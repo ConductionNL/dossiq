@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
 use OCA\Dossiq\Listener\KpiCacheInvalidationListener;
+use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\Event;
 use OCP\ICache;
 use OCP\ICacheFactory;
@@ -239,4 +240,34 @@ class KpiCacheInvalidationListenerTest extends TestCase {
 		$this->assertInstanceOf(KpiCacheInvalidationListener::class, $listener);
 	}//end testConstructorCallsCreateLocal()
 
+	/**
+	 * An object change bumps the caller's KPI cache version, and the listener's body makes no access decision.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/role-routing-via-or-rbac/spec.md#scenario-listener-fires-without-an-access-check
+	 */
+	public function testAnObjectChangeInvalidatesTheKpiCacheWithoutAnAccessCheck(): void {
+		$this->userSession->method('getUser')->willReturn($this->mockUser(uid: 'alice'));
+		$this->cache->method('get')->with('dossiq_kpis_alice_ver')->willReturn(3);
+		$this->cache->expects($this->once())->method('set')->with('dossiq_kpis_alice_ver', 4);
+
+		$this->listener->handle($this->createMock(originalClassName: ObjectUpdatedEvent::class));
+
+		$source = '';
+		foreach (token_get_all((string)file_get_contents(filename: __DIR__.'/../../../lib/Listener/KpiCacheInvalidationListener.php')) as $token) {
+			if (is_array(value: $token) === false) {
+				$source .= $token;
+				continue;
+			}
+
+			if ($token[0] !== T_COMMENT && $token[0] !== T_DOC_COMMENT) {
+				$source .= $token[1];
+			}
+		}
+
+		foreach (['isInGroup', 'IGroupManager', 'insert(', 'saveObject', 'permission'] as $word) {
+			$this->assertStringNotContainsStringIgnoringCase(needle: $word, haystack: $source, message: $word);
+		}
+	}//end testAnObjectChangeInvalidatesTheKpiCacheWithoutAnAccessCheck()
 }//end class

@@ -66,6 +66,7 @@ fixed. When this requirement was introduced, the 14-entry baseline was hiding
 - **AND** PHPStan analysis reports `[OK] No errors` with exit code 0
 
 #### Scenario: A reintroduced baseline cannot silently hide errors
+@e2e exclude a repository rule with no screen; no baseline exists to be emptied, asserted by tests/Unit/Architecture/NoQualityBaselineTest.php::testPhpstanRunsWithoutABaseline (phpunit), and an unchanged result by the CI quality job
 
 - **WHEN** a developer empties or deletes the suppression configuration
 - **THEN** PHPStan's result SHALL be unchanged, because no error is being

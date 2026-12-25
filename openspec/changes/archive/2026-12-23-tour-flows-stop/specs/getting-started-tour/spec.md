@@ -21,6 +21,8 @@ person.
 - **THEN** the tour moves to step 3, although the page does not change
 
 #### Scenario: A person who cannot see Flows
+@e2e exclude covered by tests/vitest/tourTellsTheTruth.spec.js ('lets the person skip only the optional Flows stop', "has the board's six steps, with the optional Flows stop before the last") (vitest)
+
 - **GIVEN** the tour at the Flows stop
 - **WHEN** the person has no Flows item in the menu
 - **THEN** the stop offers Next, and Next goes on to the last step

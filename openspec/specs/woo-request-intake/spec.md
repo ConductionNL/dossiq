@@ -73,6 +73,7 @@ hydra `openspec/changes/woo-citizen-journey/specs/woo-citizen-journey/spec.md`, 
 from pipelinq alike".
 
 #### Scenario: A resident starts a request from a dossier
+@e2e exclude covered by tests/Unit/Disclosure/WooRequestIntakeTest.php::testARequestOpensAWooCaseForTheResident + ::testEveryDossierItemBecomesACaseObject (phpunit)
 - **GIVEN** a resident's dossier with two publications
 - **WHEN** `start()` runs with that dossier, an onderwerp and `origin: portal`
 - **THEN** a Woo request case MUST exist with `portalSubject` the resident's subjectRef
@@ -168,6 +169,7 @@ The Woo request intake SHALL file a new request on the version of the Woo reques
 A rule that holds for Woo requests only SHALL hold for a case on any version of the Woo request case type: the first version by its fixed id, a later one by the shared identifier.
 
 #### Scenario: a clarification on version 2
+@e2e exclude covered by tests/Unit/Service/AanvullingsverzoekServiceTest.php::testAClarificationIsAskedOnEveryVersionOfTheWooCaseType (phpunit)
 - **WHEN** a handler asks a clarification on a case of version 2
 - **THEN** it is asked, as on version 1, and refused on a case of another type
 
@@ -176,6 +178,7 @@ A rule that holds for Woo requests only SHALL hold for a case on any version of 
 A Woo request that carries a requester name SHALL write that name as the case's `initiatorDisplayName`, unless the writer set one, whichever path wrote it: the intake writes it, and a case written straight into the case schema (portaliq's create, decision 179) gets it from the answer its case type's `portalIntake.requesterName` names. The case page's Requester SHALL show `initiatorDisplayName`, so a request filed by a resident without a register row reads with their name, and a case naming nobody reads as empty.
 
 #### Scenario: A portal request shows its requester
+@e2e exclude covered by tests/Unit/Disclosure/WooRequestIntakeTest.php::testTheCaseNamesWhoAsked (phpunit)
 - **GIVEN** a resident who files a Woo request on the portal as "Sanne de Vries"
 - **WHEN** a handler opens the case
 - **THEN** Requester reads "Sanne de Vries"
@@ -209,6 +212,7 @@ When a Woo request starts from the resident's own dossier, `start()` SHALL check
 A case written by the system for a resident SHALL take every empty opening field from its case type (first status, handler, handling group, confidentiality, the moment it entered its first status), and SHALL be announced as created once, so every listener that answers a new case runs for it. A value the writer set SHALL be kept.
 
 #### Scenario: A Woo request filed through the portal is acknowledged
+@e2e exclude covered by tests/Unit/Disclosure/PortalFiledCaseOpensLikeAStaffCaseTest.php::testTheFiledCaseIsAnnouncedAndItsReceiptIsQueued (phpunit)
 
 - **GIVEN** the shipped Woo request case type
 - **WHEN** a resident files a Woo request through the portal
@@ -296,7 +300,6 @@ OpenRegister, the dossiq register, the case type or the term engine is missing, 
 `unavailable` and SHALL write nothing.
 
 #### Scenario: The term counts from the moment the requester sent it
-@e2e exclude covered by tests/Unit/Disclosure/WooRequestIntakeReceiveTest.php::testTheTermCountsFromWhenTheRequesterSentIt (phpunit)
 - **GIVEN** a portal form sent on 2026-11-27 and delivered by portaliq's job on 2026-11-30
 - **WHEN** the delivery calls `receiveWooRequest()` with `receivedAt` 2026-11-27T23:50:00+01:00
 - **THEN** the case `startDate` SHALL be 2026-11-27 and `dueAt` SHALL be 2026-12-28
@@ -344,14 +347,16 @@ published as `binnenTermijnPct`) as met / (met + missed) with one decimal, or nu
 SHALL show no figure for null.
 
 #### Scenario: One extension, a second refused
-@e2e exclude covered by tests/Unit/Service/Term/StatutoryTermParityTest.php::testTheSecondExtensionIsRefused (phpunit)
+@e2e exclude covered by tests/Unit/Service/Term/StatutoryTermParityTest.php::testTheFirstExtensionIsGrantedForTwoWeeks and ::testTheSecondExtensionIsRefused and ::testARefusedSecondExtensionChangesNothing (phpunit)
+
 - **GIVEN** a Woo case received 2026-10-05 with `deadline` 2026-11-02
 - **WHEN** the handler extends with the reason "Zienswijzen van derden" and then tries again
 - **THEN** the first extension SHALL move the deadline to 2026-11-16
 - **AND** the second SHALL be refused with HTTP 409 and the deadline SHALL stay 2026-11-16
 
 #### Scenario: A suspension stops the clock and a resume restarts it
-@e2e exclude covered by tests/Unit/Service/Term/StatutoryTermParityTest.php::testAPauseSuspendsTheTermAndLeavesNoDueMoment and tests/Unit/Service/Term/StatutoryTermParityTest.php::testAResumePutsTheTermBackOnTheClock (phpunit)
+@e2e exclude covered by tests/Unit/Service/Term/StatutoryTermParityTest.php::testAPauseSuspendsTheTermAndLeavesNoDueMoment and ::testAResumePutsTheTermBackOnTheClock (phpunit)
+
 - **GIVEN** a running Woo term with `deadline` 2026-11-02 and a requester reachable by e-mail
 - **WHEN** the handler asks for clarification on 2026-10-12 and the requester answers on 2026-10-19
 - **THEN** while suspended the term SHALL report `suspended` and no reminder or expiry SHALL fire
@@ -365,6 +370,7 @@ SHALL show no figure for null.
 
 #### Scenario: A share of nothing is not full compliance
 @e2e exclude covered by tests/Unit/Service/Term/StatutoryTermParityTest.php::testAShareOfNothingIsNotFullCompliance (phpunit)
+
 - **GIVEN** two running Woo terms and none decided in the quarter
 - **WHEN** the quarterly report is read
 - **THEN** `metShare` for the Woo case type SHALL be null, not 100
@@ -397,7 +403,6 @@ The declaration SHALL:
 5. stamp `migratedTo` (the case uuid) and `migratedAt`, and answer `termTimer` as the source timer.
 
 #### Scenario: A running request moves with its remaining time
-@e2e exclude covered by tests/Unit/Service/Import/CaseRecordImportTest.php::testARunningRequestMovesWithItsRemainingTime (phpunit)
 - **GIVEN** an opencatalogi `wooRequest` WOO-2026-A1B2C3, `received` on 2026-10-05, `dueAt` 2026-11-02, no extension
 - **WHEN** the import runs on 2026-10-20
 - **THEN** a Woo case SHALL exist with `startDate` 2026-10-05, `deadline` 2026-11-02 and status "Ontvangst"
@@ -412,7 +417,6 @@ The declaration SHALL:
 - **AND** a later extension on the case SHALL be refused with 409
 
 #### Scenario: Running the import twice changes nothing
-@e2e exclude covered by tests/Unit/Service/Import/CaseRecordImportTest.php::testASecondRunImportsNothingAndArmsNothing (phpunit)
 - **GIVEN** an import that already migrated every request
 - **WHEN** it runs again
 - **THEN** `imported` SHALL be 0, `alreadyImported` SHALL equal the number of requests, no timer SHALL be armed and `unmigrated` SHALL be 0
@@ -468,6 +472,7 @@ Per REQ-CDD-003: without filinq (not installed, or nobody answered the event) th
 placeholder document SHALL be filed. The decision response SHALL carry that answer.
 
 #### Scenario: No filinq, no fake letter
+@e2e exclude covered by tests/Unit/Service/Drafts/CaseDocumentDraftsTest.php::testAnUnhandledEventIsFilinqMissing (phpunit)
 - **GIVEN** filinq is not installed
 - **WHEN** the handler creates the decision
 - **THEN** the decision SHALL be stored, the response SHALL carry `draft.status` `filinq-missing`, and no new document SHALL be on the case

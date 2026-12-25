@@ -458,4 +458,48 @@ class WozAdapterTest extends TestCase {
 		$this->assertSame(['tier' => 'test'], $result->extras);
 		$this->assertSame(['timeout' => 10, 'headers' => ['Accept' => 'application/hal+json']], $captured['options']);
 	}//end testObjectLookupBareBodyIsFound()
+
+	/**
+	 * Every tier, dormant or live, sends no lookup to a wozwaardeloket.nl host.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/brk-woz-register-adapters/spec.md#scenario-no-request-ever-targets-the-waardeloket
+	 */
+	public function testNoTierEverTargetsTheWaardeloket(): void {
+		$urls = [];
+		$client = $this->createMock(originalClassName: IClient::class);
+		$client->method('get')->willReturnCallback(
+			function (string $url) use (&$urls): IResponse {
+				$urls[] = $url;
+				$response = $this->createMock(originalClassName: IResponse::class);
+				$response->method('getStatusCode')->willReturn(404);
+				$response->method('getBody')->willReturn('');
+				return $response;
+			}
+		);
+		$service = $this->createMock(originalClassName: IClientService::class);
+		$service->method('newClient')->willReturn($client);
+
+		$adapters = [new LogWozAdapter(logger: $this->createMock(originalClassName: LoggerInterface::class))];
+		foreach (['test', 'live'] as $tier) {
+			$adapters[] = new WozApiAdapter(
+				clientService: $service,
+				mode: $this->mode(config: ['integration.woz.mode' => $tier]),
+				mapper: new WozResponseMapper(),
+				logger: $this->createMock(originalClassName: LoggerInterface::class),
+			);
+		}
+
+		foreach ($adapters as $adapter) {
+			$adapter->lookupAddress(postcode: '1234AB', houseNumber: '10');
+			$adapter->lookupByNummeraanduiding(addressDesignationId: '0518010000123456');
+			$adapter->lookupByWozObjectNummer(wozobjectnummer: '05180000001234');
+		}
+
+		$this->assertCount(expectedCount: 6, haystack: $urls, message: 'both API tiers made their three lookups');
+		foreach ($urls as $url) {
+			$this->assertStringNotContainsStringIgnoringCase(needle: 'wozwaardeloket', haystack: (string)parse_url(url: $url, component: PHP_URL_HOST));
+		}
+	}//end testNoTierEverTargetsTheWaardeloket()
 }//end class

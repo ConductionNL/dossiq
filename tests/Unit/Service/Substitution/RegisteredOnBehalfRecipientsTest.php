@@ -70,4 +70,28 @@ final class RegisteredOnBehalfRecipientsTest extends TestCase {
 			$this->assertSame(expected: [], actual: $resolver->resolve(object: $this->substitution(data: $data), context: []));
 		}
 	}//end testOwnRegistrationAndAnUnknownRegistrarReachNobody()
+
+	/**
+	 * A created registration notifies both people: the substitute by field, the absentee through this resolver.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/handler-vervanging-waarneming/spec.md#scenario-coordinator-registers-a-substitution-on-behalf-of-an-absent-handler
+	 */
+	public function testACreatedRegistrationNotifiesTheSubstituteAndTheAbsentee(): void {
+		$fragment = json_decode(
+			json: (string)file_get_contents(filename: __DIR__.'/../../../../lib/Settings/register.d/62-handler-vervanging.json'),
+			associative: true
+		);
+		$rules    = [];
+		foreach ($fragment['components']['schemas'] as $schema) {
+			$rules += (array)($schema['x-openregister-notifications'] ?? []);
+		}
+
+		$created = array_filter($rules, static fn (array $rule): bool => ($rule['trigger']['type'] ?? '') === 'created' && ($rule['enabled'] ?? false) === true);
+		$recipients = array_merge(...array_values(array_map(static fn (array $rule): array => $rule['recipients'], $created)));
+
+		$this->assertContains(needle: ['kind' => 'field', 'field' => 'substitute'], haystack: $recipients);
+		$this->assertContains(needle: ['kind' => 'expression', 'resolver' => RegisteredOnBehalfRecipients::class], haystack: $recipients);
+	}//end testACreatedRegistrationNotifiesTheSubstituteAndTheAbsentee()
 }//end class

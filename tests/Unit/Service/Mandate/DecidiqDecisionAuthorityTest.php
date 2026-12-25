@@ -54,6 +54,7 @@ class DecidiqDecisionAuthorityTest extends TestCase {
 		} catch (RefusedException $e) {
 			$this->assertSame('decision-authority-refused', $e->getRule());
 			$this->assertSame(RefusedException::STATUS_FORBIDDEN, $e->getStatus());
+			$this->assertSame('You do not hold the mandate for this decision.', $e->getSentence());
 		}
 	}//end testARefusedActIsForbidden()
 
@@ -64,6 +65,7 @@ class DecidiqDecisionAuthorityTest extends TestCase {
 		} catch (RefusedException $e) {
 			$this->assertSame('decision-authority-unreadable', $e->getRule());
 			$this->assertSame(RefusedException::STATUS_INDETERMINATE, $e->getStatus());
+			$this->assertSame('The mandate register could not be asked, so this decision cannot be checked right now.', $e->getSentence());
 		}
 	}//end testADecidiqThatCannotAnswerIsUndetermined()
 }//end class

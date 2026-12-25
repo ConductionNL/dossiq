@@ -443,6 +443,7 @@ from the organisation's working-day calendar (the built-in list when no calendar
 change it before planning.
 
 #### Scenario: On a Friday
+@e2e exclude covered by tests/Unit/Service/Queue/PlannedItemDefaultsTest.php::testAFridayIsFollowedByMonday (phpunit)
 
 - GIVEN today is Friday 9 October 2026 and the weekend is not worked
 - WHEN the reader opens "Iets inplannen"

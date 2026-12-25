@@ -230,4 +230,20 @@ class ComplaintStepsHaveTheirOwnNextStepTest extends TestCase {
 			message: 'the crumb lands on a view that exists'
 		);
 	}//end testTheTrailNamesTheComplaintsList()
+
+	/**
+	 * A complaint moved on to Oordeel reads the verdict's own card: step 4,
+	 * then the answer letter, not the hearing's card.
+	 *
+	 * @return void
+	 */
+	public function testTheVerdictReadsItsOwnCard(): void {
+		$stages = $this->complaintType()['nextStep']['stages'];
+		$nl     = json_decode((string)file_get_contents(dirname(__DIR__, 3) . '/l10n/source/nl.json'), true)['translations'];
+
+		$verdict = $stages['oordeel'];
+		$this->assertSame(expected: 'Wat nu? Stap 4: oordeel', actual: $nl[$verdict['title']]);
+		$this->assertSame(expected: 'Daarna: naar stap 5, antwoordbrief', actual: $nl[$verdict['after']]);
+		$this->assertNotSame(expected: $stages['hoorgesprek']['title'], actual: $verdict['title']);
+	}//end testTheVerdictReadsItsOwnCard()
 }//end class

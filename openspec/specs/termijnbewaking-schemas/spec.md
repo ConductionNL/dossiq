@@ -166,6 +166,7 @@ calendar's time zone as answered by the engine, and SHALL NOT read
 termijn settings.
 
 #### Scenario: The zone is the calendar's
+@e2e exclude covered by tests/Unit/Service/Term/TermZoneIsTheCalendarsTest.php::testTheStartDateIsTheDayInTheCalendarsZone (phpunit)
 
 - **GIVEN** the organisation calendar answers Europe/Amsterdam
 - **WHEN** an instance is created at 23:30 UTC on 1 June
@@ -204,7 +205,6 @@ only the day it lands on SHALL be rolled.
 - **AND** the reminder a week earlier SHALL also land on an ordinary day
 
 #### Scenario: The ingebrekestelling grace ends on a Sunday
-@e2e exclude covered by tests/Unit/Service/Money/AccrualNoticeServiceTest.php::testTheGracePeriodEndingOnASundayMovesToTheMonday and tests/Unit/Service/Money/AccrualNoticeServiceTest.php::testTheRollDoesNotChangeTheValidityRules (phpunit)
 
 - **GIVEN** a receipt date whose grace period of the regime ends on a Sunday
 - **WHEN** `AccrualNoticeService` computes the start of the dwangsom window
@@ -212,7 +212,6 @@ only the day it lands on SHALL be rolled.
 - **AND** the regime's validity rules SHALL be unchanged
 
 #### Scenario: A pause credit lands on a holiday
-@e2e exclude covered by tests/Unit/Service/DeadlinePauseExtensionServiceTest.php::testAPauseCreditLandingOnTweedeKerstdagRollsToTheNextOrdinaryDay and tests/Unit/Service/DeadlinePauseExtensionServiceTest.php::testAnUnusedRemainderAlsoLandsOnAWorkingDay (phpunit)
 
 - **GIVEN** a suspension whose credited days put `endDateCurrent` on Second Christmas Day
 - **WHEN** the pause is resolved
@@ -442,6 +441,7 @@ log the fall back. Phase terms, remedies and information requests keep the
 counting their declarations name.
 
 #### Scenario: A ten working day internal target spans a holiday
+@e2e exclude covered by tests/Unit/Service/WorkingDaysAreAdministeredTest.php::testATenWorkingDayTargetSpansAnAdministeredClosure (phpunit)
 
 - **GIVEN** an administered calendar that works Monday to Friday and closes on Monday 2026-12-28
 - **AND** a case type whose `internalTargetDays` is 10

@@ -17,6 +17,7 @@ its history card with a string that reads "Historie" in Dutch.
 - **THEN** the header shows "Afwijken met reden" and "Meer" without a Follow toggle or follower count
 
 #### Scenario: Side column
+@e2e exclude covered by tests/vitest/lhsAdvicePageBoard.spec.js ("shows the recommendation and the deviation as side cards, in board order", "leaves only the matrix and the violation in the main column" and "titles the history card Historie, as the board does") (vitest)
 
 - **GIVEN** an enforcement advice page
 - **THEN** the side column shows Zaak, Classificatie, Aanbeveling, Afwijking en definitief and Historie, in that order
