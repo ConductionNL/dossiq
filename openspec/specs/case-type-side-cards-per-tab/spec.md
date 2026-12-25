@@ -12,6 +12,7 @@ Versions beside every tab but Fields, Data beside every tab but Overview and Fie
 and the parent type beside Fields. The Overview body SHALL NOT show the publish check.
 
 #### Scenario: Overview
+@e2e exclude covered by tests/vitest/caseTypeSideCardsPerTab.spec.js ("shows the board's cards beside Overview, Phases and tasks and Fields") (vitest)
 
 - **GIVEN** a case type page on Overview
 - **THEN** the side column shows Versions and Check, as on board DqCaseTypeOverview

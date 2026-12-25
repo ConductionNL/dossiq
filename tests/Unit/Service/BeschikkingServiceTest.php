@@ -1060,6 +1060,7 @@ class BeschikkingServiceTest extends TestCase {
 		} catch (RefusedException $e) {
 			$this->assertSame(expected: 'decision-authority-refused', actual: $e->getRule());
 			$this->assertSame(expected: RefusedException::STATUS_FORBIDDEN, actual: $e->getStatus());
+			$this->assertStringContainsString('mandate', $e->getSentence());
 		}
 
 		$this->assertSame(

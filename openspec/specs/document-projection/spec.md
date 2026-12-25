@@ -129,6 +129,7 @@ A case whose join points at a document whose file lives in another case's folder
 A repair step SHALL move every existing document's file into the folder of the case that owns it, the owning case being the case of its earliest `zaakinformatieobject` by `registratiedatum`, and SHALL refresh `fileId` when the move changed it. The step SHALL run once per version behind a persisted version key, SHALL be idempotent, and SHALL leave a document whose file cannot be found untouched, naming it in the log.
 
 #### Scenario: The migration moves a document once
+@e2e exclude covered by tests/Unit/Repair/MoveDocumentsIntoCaseFoldersTest.php::testEachDocumentMovesIntoItsEarliestCaseOnce + ::testASecondRunMovesNothing (phpunit)
 
 - **GIVEN** three documents whose files sit in their records' own folders, each joined to one case
 - **WHEN** the repair step runs

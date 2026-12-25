@@ -73,6 +73,7 @@ test.describe('workflow definitions projected onto flows', () => {
 		}
 	})
 
+	// @e2e workflow-definitions-to-flow::the-menu-offers-flows-once
 	test('the settings menu offers Flows once, not Flows and Workflow definitions', async ({
 		page,
 	}) => {

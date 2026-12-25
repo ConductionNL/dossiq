@@ -524,6 +524,22 @@ class CaseRelationServiceTest extends TestCase {
 	}//end testInvalidAardRelatieRejected()
 
 	/**
+	 * A relation without a type is refused like an unknown type.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/related-case-linking/spec.md
+	 */
+	public function testAMissingAardRelatieIsRejected(): void {
+		$store = ['a' => ['id' => 'a'], 'b' => ['id' => 'b']];
+		$service = $this->makeService($store);
+
+		$result = $service->addRelation(caseId: 'a', targetId: 'b', natureRelationship: '');
+		$this->assertFalse($result['ok']);
+		$this->assertSame('invalid_aard_relatie', $result['reason']);
+	}//end testAMissingAardRelatieIsRejected()
+
+	/**
 	 * A duplicate {caseId, aardRelatie} pair is rejected, but the same target
 	 * with a DIFFERENT aardRelatie is accepted.
 	 *
