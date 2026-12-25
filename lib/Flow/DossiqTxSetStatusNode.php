@@ -16,8 +16,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Flow;
 
-use OCA\Dossiq\Flow\Support\RunsInjectedHandler;
 use OCA\Dossiq\Kernel\Contracts\SetStatusHandlerInterface;
+use OCA\Dossiq\Service\Transitions\ActionHandlerInterface as TransitionActionHandler;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use UnexpectedValueException;
@@ -36,8 +36,6 @@ use UnexpectedValueException;
  */
 class DossiqTxSetStatusNode extends DossiqTransitionNode {
 
-    use RunsInjectedHandler;
-
     /**
      * Constructor.
      *
@@ -55,6 +53,21 @@ class DossiqTxSetStatusNode extends DossiqTransitionNode {
         parent::__construct(l10n: $l10n, urls: $urls);
 
     }//end __construct()
+
+
+    /**
+     * The handler this node runs.
+     *
+     * Declared here rather than through RunsInjectedHandler: the diff-scoped
+     * static analysis reads only changed files, and a trait's read of the
+     * promoted `$handler` is then invisible to it.
+     *
+     * @return TransitionActionHandler The action handler.
+     */
+    protected function handler(): TransitionActionHandler {
+        return $this->handler;
+
+    }//end handler()
 
 
     /**
