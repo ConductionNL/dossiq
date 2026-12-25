@@ -185,19 +185,28 @@ class ConsultationTaskReader {
 
 		$legacyRef = self::LEGACY_PREFIX . trim($consultationId);
 		foreach (($tasks ?? []) as $task) {
-			if (($task['kind'] ?? null) === AdviceTaskStore::KIND
-				&& (string)(((array)($task['metadata'] ?? []))['legacyRef'] ?? '') === $legacyRef
-				&& str_starts_with((string)($task['assignee'] ?? ''), AdvicePortalParty::PARTY_PREFIX) === true
-				&& ($task['isTerminal'] ?? false) === true
-				&& ($task['state'] ?? '') === 'completed'
-				&& ($task['outcome'] ?? null) !== 'expired'
-			) {
+			if ((string)(((array)($task['metadata'] ?? []))['legacyRef'] ?? '') === $legacyRef && $this->completedByPortalParty(task: $task) === true) {
 				return true;
 			}
 		}
 
 		return false;
 	}//end answeredInPortal()
+
+	/**
+	 * Whether an advice task was assigned to a portal party and completed with an answer, not by the timer.
+	 *
+	 * @param array<string, mixed> $task The task row.
+	 *
+	 * @return boolean True when the party completed it.
+	 */
+	private function completedByPortalParty(array $task): bool {
+		return ($task['kind'] ?? null) === AdviceTaskStore::KIND
+			&& str_starts_with((string)($task['assignee'] ?? ''), AdvicePortalParty::PARTY_PREFIX) === true
+			&& ($task['isTerminal'] ?? false) === true
+			&& ($task['state'] ?? '') === 'completed'
+			&& ($task['outcome'] ?? null) !== 'expired';
+	}//end completedByPortalParty()
 
 	/**
 	 * Whether a task stands for a consultation row.

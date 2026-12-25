@@ -65,8 +65,11 @@ class PortalAdviceController extends Controller {
 
 	/**
 	 * The portal audiences this action is offered to: an account made for a register object is a `supplier`.
+	 *
+	 * Protected, not private: only the trait VerifiesPortalAssertions reads it, and
+	 * phpstan reports a private constant read only through a trait as unused.
 	 */
-	private const AUDIENCES = ['supplier'];
+	protected const AUDIENCES = ['supplier'];
 
 	/**
 	 * Constructor.
