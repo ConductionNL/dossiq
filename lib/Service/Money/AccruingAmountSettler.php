@@ -84,15 +84,22 @@ class AccruingAmountSettler implements AccruingAmountSettlerInterface {
 	): ?array {
 		return $this->settled(
 			store: $this->storeFor(schemaConfigKey: $schemaConfigKey),
-			settlement: [
-				'id'          => $id,
-				'status'      => $status,
-				'stopAt'      => ($options['stopAt'] ?? null),
-				'amountField' => ($options['amountField'] ?? 'cumulativeAmount'),
-				'lockField'   => ($options['lockField'] ?? 'definitiveAmount'),
-			]
+			settlement: self::withDefaults(settlement: ['id' => $id, 'status' => $status] + $options)
 		);
 	}//end settle()
+
+	/**
+	 * A settlement with the option defaults filled in where an option is absent or null.
+	 *
+	 * @param array<string, mixed> $settlement The `id`, `status` and the caller's options.
+	 *
+	 * @return array<string, mixed> The settlement with `stopAt`, `amountField` and `lockField` set.
+	 */
+	private static function withDefaults(array $settlement): array {
+		$given = array_filter($settlement, static fn (mixed $value): bool => $value !== null);
+
+		return $given + ['stopAt' => null, 'amountField' => 'cumulativeAmount', 'lockField' => 'definitiveAmount'];
+	}//end withDefaults()
 
 	/**
 	 * Stop the stored object's accrual, set its status and lock the accrued amount.
