@@ -194,18 +194,29 @@ class DerivedStatusTimelineListener implements IEventListener {
 			kind: TimelineKindsInterface::STATUS_CHANGE,
 			message: $message,
 			options: [
-				'fields' => [
-					'from' => $staged['from'],
-					'to' => $staged['to'],
-					'actor' => '',
-					'explanation' => '',
-					'label' => 'Afgeleide status',
-					'statusRecordId' => '',
-				],
+				'fields' => self::moveFields(staged: $staged),
 				'visibility' => $visibility,
 			],
 		);
 	}//end recordMove()
+
+	/**
+	 * The fields of a derived status move's timeline entry.
+	 *
+	 * @param array<string, mixed> $staged The staged move: its `from` and `to`.
+	 *
+	 * @return array<string, mixed> The fields.
+	 */
+	private static function moveFields(array $staged): array {
+		return [
+			'from' => $staged['from'],
+			'to' => $staged['to'],
+			'actor' => '',
+			'explanation' => '',
+			'label' => 'Afgeleide status',
+			'statusRecordId' => '',
+		];
+	}//end moveFields()
 
 	/**
 	 * The sentence a derived move is recorded with, and who may read it.

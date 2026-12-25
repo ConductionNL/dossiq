@@ -84,11 +84,7 @@ class RelatedCaseStarter implements RelatedCaseStarterInterface {
 			throw new RuntimeException('case_type_required');
 		}
 
-		$objects = $this->settingsService->getObjectService();
-		$register = $this->settingsService->getConfigValue('register');
-		if ($objects === null || $register === '') {
-			throw new RuntimeException('storage_unavailable');
-		}
+		[$objects, $register] = $this->storage();
 
 		$sourceWant = ['register' => $register, 'key' => 'case_schema', 'id' => $caseId, 'missing' => 'case_not_found'];
 		$source     = $this->required(objects: $objects, want: $sourceWant);
@@ -100,6 +96,23 @@ class RelatedCaseStarter implements RelatedCaseStarterInterface {
 
 		return $created;
 	}//end start()
+
+	/**
+	 * The object service and the register the cases live in.
+	 *
+	 * @return array{0: object, 1: string} The object service and the register.
+	 *
+	 * @throws RuntimeException `storage_unavailable` when either is missing.
+	 */
+	private function storage(): array {
+		$objects  = $this->settingsService->getObjectService();
+		$register = $this->settingsService->getConfigValue('register');
+		if ($objects === null || $register === '') {
+			throw new RuntimeException('storage_unavailable');
+		}
+
+		return [$objects, $register];
+	}//end storage()
 
 	/**
 	 * The new case: its type at the type's initial status, a title, today, and the source's description.
@@ -180,11 +193,7 @@ class RelatedCaseStarter implements RelatedCaseStarterInterface {
 			throw new RuntimeException($missing, 0, $e);
 		}
 
-		if ($found === null) {
-			throw new RuntimeException($missing);
-		}
-
-		return $found;
+		return $found ?? throw new RuntimeException($missing);
 	}//end required()
 
 	/**

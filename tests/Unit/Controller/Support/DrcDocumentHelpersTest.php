@@ -57,6 +57,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\ZgwWriteCheck
  * @uses \OCA\Dossiq\Controller\Support\DocumentReferenceRules
  * @uses \OCA\Dossiq\Service\Zgw\DocumentReferences
+ * @uses \OCA\Dossiq\Service\Zgw\ResourceRoute
  */
 class DrcDocumentHelpersTest extends TestCase {
 

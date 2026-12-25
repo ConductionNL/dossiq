@@ -174,4 +174,26 @@ abstract class RegisterBackedSource implements QueueSource {
 
 		return trim($value);
 	}//end dateOf()
+
+	/**
+	 * The queue item fields of a case row: its title, priority, deadline and detail route.
+	 *
+	 * @param array<string, mixed> $row The case row.
+	 * @param string               $id  The case id.
+	 *
+	 * @return array<string, mixed> The fields, for a QueueItem.
+	 *
+	 * @spec openspec/specs/my-work/spec.md
+	 */
+	protected function caseFields(array $row, string $id): array {
+		return [
+			'source' => $this->name(),
+			'subjectType' => 'case',
+			'subjectId' => $id,
+			'title' => (string)($row['title'] ?? $id),
+			'priority' => (string)($row['priority'] ?? ''),
+			'dueAt' => $this->dateOf(row: $row, key: 'deadline'),
+			'route' => ['name' => 'CaseDetail', 'params' => ['id' => $id]],
+		];
+	}//end caseFields()
 }//end class

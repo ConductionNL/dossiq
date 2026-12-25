@@ -41,6 +41,7 @@ use Throwable;
  *
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @covers \OCA\Dossiq\Service\CaseTransfer\TransferStore
+ * @uses \OCA\Dossiq\Service\Custody\CustodyMove
  */
 class CaseTransferServiceGoldenTest extends TestCase {
 

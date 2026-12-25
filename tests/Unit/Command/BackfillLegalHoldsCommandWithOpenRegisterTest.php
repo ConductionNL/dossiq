@@ -43,6 +43,7 @@ use Symfony\Component\Console\Tester\CommandTester;
 
 /**
  * @covers \OCA\Dossiq\Command\BackfillLegalHoldsCommand
+ * @uses \OCA\Dossiq\Command\Backfill\HoldRun
  * @runTestsInSeparateProcesses
  * @preserveGlobalState disabled
  */

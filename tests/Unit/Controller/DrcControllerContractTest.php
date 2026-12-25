@@ -128,6 +128,7 @@ interface DrcContractObjectServiceStub {
  * @uses \OCA\Dossiq\Controller\Support\DrcDocumentRemoval
  * @uses \OCA\Dossiq\Service\Zgw\DocumentReferences
  * @uses \OCA\Dossiq\Service\Zgw\MappedObjectCalls
+ * @uses \OCA\Dossiq\Service\Zgw\ResourceRoute
  */
 class DrcControllerContractTest extends TestCase {
 

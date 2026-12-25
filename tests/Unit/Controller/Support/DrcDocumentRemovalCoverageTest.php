@@ -52,6 +52,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Zgw\ZgwSearchScope
  * @uses \OCA\Dossiq\Controller\EioRelationLookup
  * @uses \OCA\Dossiq\Controller\EioDocument
+ * @uses \OCA\Dossiq\Service\Zgw\ResourceRoute
  */
 final class DrcDocumentRemovalCoverageTest extends TestCase {
 

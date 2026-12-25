@@ -30,6 +30,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\Dossiq\Service\Transitions\DateReachedGuard
  * @uses   \OCA\Dossiq\Service\Transitions\GuardResult
+ * @uses \OCA\Dossiq\Support\CaseFieldValue
  */
 class DateReachedGuardTest extends TestCase {
 

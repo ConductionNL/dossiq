@@ -68,6 +68,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * @uses \OCA\Dossiq\Service\Notification\EmailNoticeChannel
  * @uses \OCA\Dossiq\Service\Term\NoticeTemplates
  * @uses \OCA\Dossiq\Service\Term\TermStarts
+ * @uses \OCA\Dossiq\Service\Term\TermNotice
  */
 class TermNotificationServiceTest extends TestCase {
 	use MakesRealTermNoticeSender;

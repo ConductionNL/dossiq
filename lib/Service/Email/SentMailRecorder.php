@@ -128,15 +128,27 @@ final class SentMailRecorder {
 			kind: TimelineKinds::MAIL_OUT,
 			message: $mail->subject,
 			options: [
-				'fields' => [
-					'recipient' => $mail->to,
-					'subject' => $mail->subject,
-					'documentId' => $messageId,
-					'delivery' => $mail->delivery,
-					'sender' => $mail->fromAddress,
-				],
+				'fields' => $this->mailOutFields(mail: $mail, messageId: $messageId),
 				'visibility' => CaseTimeline::PUBLIC_ENTRY,
 			],
 		);
 	}//end recordMailOut()
+
+	/**
+	 * The fields of the timeline entry for a sent mail.
+	 *
+	 * @param SentCaseMail $mail      The mail.
+	 * @param string       $messageId The document it was recorded as.
+	 *
+	 * @return array<string, string> The recipient, subject, document, delivery and sender.
+	 */
+	private function mailOutFields(SentCaseMail $mail, string $messageId): array {
+		return [
+			'recipient' => $mail->to,
+			'subject' => $mail->subject,
+			'documentId' => $messageId,
+			'delivery' => $mail->delivery,
+			'sender' => $mail->fromAddress,
+		];
+	}//end mailOutFields()
 }//end class

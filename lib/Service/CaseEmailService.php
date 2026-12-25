@@ -708,10 +708,7 @@ class CaseEmailService implements CaseEmailServiceInterface {
 			]
 		);
 
-		$this->logger->info(
-			'Inbound email auto-linked to case ' . $caseId,
-			['app' => AppIdentity::APP_ID],
-		);
+		$this->logger->info('Inbound email auto-linked to case ' . $caseId, ['app' => AppIdentity::APP_ID]);
 
 		return ['linked' => true, 'caseId' => $caseId, 'messageId' => $messageId, 'method' => 'auto'];
 	}//end linkToCase()

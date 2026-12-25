@@ -1,0 +1,156 @@
+{
+  "change": "dossiq-duplication-to-abstractions",
+  "project": "dossiq",
+  "repo": "ConductionNL/dossiq",
+  "base_branch": "main",
+  "tracking_issue": 10361,
+  "feature_branch": "feature/10361/dossiq-duplication-to-abstractions",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "0.1 Inventory every dossiq schema against OpenRegister's entities and",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "0.2 Confirm the counterparts by opening the file AND comparing columns",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "0.3 Grep the sibling checkouts for duck-typed reads of any dossiq slug",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "1.1 `cnFormFieldRenderer.js`: add `field.type === 'file'`. Needed by the",
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "title": "1.2 `CnObjectListWidget`: the document list on a case, rendered from the",
+      "status": "done"
+    },
+    {
+      "id": 6,
+      "title": "1.3 `CnIndexPage`: let a column's `link` name a route. Unblocks",
+      "status": "done"
+    },
+    {
+      "id": 7,
+      "title": "1.4 `actionsDispatcher.js`: an action `type: \"run-action\"` that runs a",
+      "status": "done"
+    },
+    {
+      "id": 8,
+      "title": "1.5 Docs page + JSDoc per changed prop, `check:docs` and `check:jsdoc`",
+      "status": "done"
+    },
+    {
+      "id": 9,
+      "title": "2.1 Pin: `CreateTaskHandlerTest`, `TaskCompletionResumeListenerTest`",
+      "status": "done"
+    },
+    {
+      "id": 10,
+      "title": "2.2 Map: the 15 `caseTask` properties onto `Task` columns. **Done, and",
+      "status": "done"
+    },
+    {
+      "id": 11,
+      "title": "2.3a Dual-run, WRITE half. `EngineTaskGateway` mirrors every task the",
+      "status": "done"
+    },
+    {
+      "id": 12,
+      "title": "2.3b Dual-run, READ half: `useEngineTaskStore`",
+      "status": "done"
+    },
+    {
+      "id": 13,
+      "title": "2.9 The flow-resume path is migrated, and it was the load-bearing",
+      "status": "done"
+    },
+    {
+      "id": 14,
+      "title": "2.4 The dossiq task detail page reads `Task` and keeps its own surface",
+      "status": "done"
+    },
+    {
+      "id": 15,
+      "title": "2.5 `DossiqAskPersonNode` carries a form, so the answer is recorded and",
+      "status": "done"
+    },
+    {
+      "id": 16,
+      "title": "2.6 (live pass, decision 139: a provisioned instance with cron, or `helpers/occ.ts` driving the projection job) Confirm the VTODO projection reaches NC Tasks for a dossiq task, and",
+      "status": "done"
+    },
+    {
+      "id": 17,
+      "title": "2.7 Remove `caseTask`. **Planned in full as its own change,",
+      "status": "done"
+    },
+    {
+      "id": 18,
+      "title": "2.8 (all three halves written; the form half has not run yet: live pass, decision 139) e2e: a task created by a transition, completed with a form, resuming",
+      "status": "done"
+    },
+    {
+      "id": 19,
+      "title": "3.1 **Advice** (6 schemas, 58 properties): `adviceRequest`,",
+      "status": "pending"
+    },
+    {
+      "id": 20,
+      "title": "3.2 **Inspection checklists** (7 schemas, 57 properties):",
+      "status": "pending"
+    },
+    {
+      "id": 21,
+      "title": "4.1 **Tenancy** onto `Organisation`. Existing change now at 3/5: the",
+      "status": "done"
+    },
+    {
+      "id": 22,
+      "title": "4.2 **Documents** onto `File` + the files leaf (7 schemas, including",
+      "status": "pending"
+    },
+    {
+      "id": 23,
+      "title": "4.3 **Workflow / case plan** onto `Flow` + `CaseItem` (2 schemas).",
+      "status": "done"
+    },
+    {
+      "id": 24,
+      "title": "4.4 **Federation onto `FederatedShare`: REJECTED at field level.**",
+      "status": "done"
+    },
+    {
+      "id": 25,
+      "title": "4.5 **Case location onto `MapLink`: REJECTED at field level.**",
+      "status": "done"
+    },
+    {
+      "id": 26,
+      "title": "4.6 **Contacts** (existing change at 12/16) and **email** (at 8/20) are",
+      "status": "pending"
+    },
+    {
+      "id": 27,
+      "title": "5.1 Every cluster graded `field-verified`, `owned elsewhere` or",
+      "status": "pending"
+    },
+    {
+      "id": 28,
+      "title": "5.2 Every retired slug is gone from every place that RESOLVES it —",
+      "status": "pending"
+    },
+    {
+      "id": 29,
+      "title": "5.3 No sibling app's duck-typed lookup points at a removed slug",
+      "status": "pending"
+    }
+  ]
+}

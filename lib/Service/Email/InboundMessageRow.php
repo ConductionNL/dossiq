@@ -54,17 +54,30 @@ final class InboundMessageRow {
 			accountId: (int)($row['accountId'] ?? $accountId),
 			mailbox: (string)($row['mailbox'] ?? $mailbox),
 			uid: (int)($row['uid'] ?? 0),
-			fields: [
-				'messageId' => (string)($row['messageId'] ?? ($row['mailMessageId'] ?? '')),
-				'subject' => (string)($row['subject'] ?? ''),
-				'from' => (string)($row['from'] ?? ''),
-				'to' => (string)($row['to'] ?? ''),
-				'sentAt' => (string)($row['sentAt'] ?? ''),
-				'headers' => $this->headers(row: $row),
-				'source' => (string)($row['source'] ?? ''),
-			],
+			fields: $this->fields(row: $row),
 		);
 	}//end message()
+
+	/**
+	 * The message fields the row carries, each empty when the row omits it.
+	 *
+	 * @param array<string, mixed> $row The normalised row.
+	 *
+	 * @return array<string, mixed> The fields the message constructor takes.
+	 *
+	 * @spec openspec/specs/inbound-mail-filters/spec.md
+	 */
+	private function fields(array $row): array {
+		return [
+			'messageId' => (string)($row['messageId'] ?? ($row['mailMessageId'] ?? '')),
+			'subject' => (string)($row['subject'] ?? ''),
+			'from' => (string)($row['from'] ?? ''),
+			'to' => (string)($row['to'] ?? ''),
+			'sentAt' => (string)($row['sentAt'] ?? ''),
+			'headers' => $this->headers(row: $row),
+			'source' => (string)($row['source'] ?? ''),
+		];
+	}//end fields()
 
 	/**
 	 * The row's headers, keyed by lower-case name; none when the row carries no list.

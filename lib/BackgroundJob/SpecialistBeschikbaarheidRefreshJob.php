@@ -153,12 +153,37 @@ class SpecialistBeschikbaarheidRefreshJob extends TimedJob {
 			return null;
 		}
 
-		$pollInterval = max(5, (int)$this->settingsService->getKccConfigValue('specialist_availability_polling_interval'));
-		$run->staleSeconds = ($pollInterval * self::STALE_FACTOR);
+		return $this->timed(run: $run);
+	}//end openRun()
+
+	/**
+	 * The run stamped with the time it starts and how old a record may get.
+	 *
+	 * @param AvailabilityRun $run The run.
+	 *
+	 * @return AvailabilityRun The same run.
+	 *
+	 * @spec openspec/specs/kcc-werkplek-zaaksysteem-bridge/spec.md#requirement-specialist-beschikbaarheid-cache-stays-fresh
+	 */
+	private function timed(AvailabilityRun $run): AvailabilityRun {
+		$run->staleSeconds = $this->staleSeconds();
 		$run->now = time();
 
 		return $run;
-	}//end openRun()
+	}//end timed()
+
+	/**
+	 * How old a record may get before it is stale: four poll intervals of at least five seconds.
+	 *
+	 * @return int The seconds.
+	 *
+	 * @spec openspec/specs/kcc-werkplek-zaaksysteem-bridge/spec.md#requirement-specialist-beschikbaarheid-cache-stays-fresh
+	 */
+	private function staleSeconds(): int {
+		$pollInterval = max(5, (int)$this->settingsService->getKccConfigValue('specialist_availability_polling_interval'));
+
+		return ($pollInterval * self::STALE_FACTOR);
+	}//end staleSeconds()
 
 	/**
 	 * The availability records; a failed read is logged, keeps the cache and answers null.

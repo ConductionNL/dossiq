@@ -196,29 +196,45 @@ class ApplicantPortalActs implements ApplicantPortalActsInterface {
 	 * @return void
 	 */
 	private function recordOnTimeline(ApplicantWrite $write): void {
-		$act = $write->act;
-		$fields = $write->fields;
-		$touched = implode(', ', array_filter(array_map('strval', $fields), static fn (string $field): bool => $field !== ''));
-
-		$message = self::WRITE_ACTS[$act];
-		if ($touched !== '') {
-			$message .= ': ' . $touched;
-		}
+		$touched = self::touchedFields(fields: $write->fields);
 
 		$this->timeline->record(
 			caseId: $write->caseId,
 			kind: TimelineKindsInterface::APPLICANT_RESPONSE,
-			message: $message,
+			message: self::writeMessage(act: $write->act, touched: $touched),
 			options: [
-				'fields' => [
-					'act' => $act,
-					'fields' => $touched,
-					'occurredAt' => $write->occurredAt,
-				],
+				'fields' => ['act' => $write->act, 'fields' => $touched, 'occurredAt' => $write->occurredAt],
 				'visibility' => CaseTimelineInterface::INTERNAL,
 			],
 		);
 	}//end recordOnTimeline()
+
+	/**
+	 * The fields a write touched, as one comma-separated line without empty names.
+	 *
+	 * @param array<array-key, mixed> $fields The fields the write touched.
+	 *
+	 * @return string The line, or '' when it touched none.
+	 */
+	private static function touchedFields(array $fields): string {
+		return implode(', ', array_filter(array_map('strval', $fields), static fn (string $field): bool => $field !== ''));
+	}//end touchedFields()
+
+	/**
+	 * The timeline sentence of a write: the act, and the fields it touched when there are any.
+	 *
+	 * @param string $act     The act, a key of WRITE_ACTS.
+	 * @param string $touched The fields it touched, or ''.
+	 *
+	 * @return string The sentence.
+	 */
+	private static function writeMessage(string $act, string $touched): string {
+		if ($touched === '') {
+			return self::WRITE_ACTS[$act];
+		}
+
+		return self::WRITE_ACTS[$act] . ': ' . $touched;
+	}//end writeMessage()
 
 	/**
 	 * A write made for someone else under a mandate is told to that person on
@@ -231,28 +247,38 @@ class ApplicantPortalActs implements ApplicantPortalActsInterface {
 	 * @return void
 	 */
 	private function tellTheRepresented(ApplicantWrite $write): void {
-		$act = $write->act;
-		$mandate = $write->mandate;
-		$party = trim((string)($mandate['actingFor'] ?? ''));
+		$party = trim((string)($write->mandate['actingFor'] ?? ''));
 		if ($party === '') {
 			return;
-		}
-
-		$label = trim((string)($mandate['actingForLabel'] ?? ''));
-		if ($label === '') {
-			$label = $party;
 		}
 
 		$this->timeline->record(
 			caseId: $write->caseId,
 			kind: TimelineKindsInterface::APPLICANT_RESPONSE,
-			message: 'Namens ' . $label . ': ' . self::ACTING_FOR_ACTS[$act],
+			message: 'Namens ' . self::partyLabel(mandate: $write->mandate, party: $party) . ': ' . self::ACTING_FOR_ACTS[$write->act],
 			options: [
-				'fields' => ['act' => $act, 'actingFor' => $party, 'occurredAt' => $write->occurredAt],
+				'fields' => ['act' => $write->act, 'actingFor' => $party, 'occurredAt' => $write->occurredAt],
 				'visibility' => CaseTimelineInterface::PUBLIC_ENTRY,
 			],
 		);
 	}//end tellTheRepresented()
+
+	/**
+	 * The name of the represented party: the mandate's label, else its reference.
+	 *
+	 * @param array<string, mixed> $mandate The mandate the write ran under.
+	 * @param string               $party   The party reference, not empty.
+	 *
+	 * @return string The name.
+	 */
+	private static function partyLabel(array $mandate, string $party): string {
+		$label = trim((string)($mandate['actingForLabel'] ?? ''));
+		if ($label === '') {
+			return $party;
+		}
+
+		return $label;
+	}//end partyLabel()
 
 	/**
 	 * Record a withdrawal the applicant made from the portal and tell the assignee.
@@ -273,19 +299,9 @@ class ApplicantPortalActs implements ApplicantPortalActsInterface {
 			return false;
 		}
 
-		$this->timeline->record(
+		$this->recordWithdrawalOnTimeline(
 			caseId: $caseId,
-			kind: TimelineKindsInterface::APPLICANT_RESPONSE,
-			message: 'The applicant withdrew the request in the portal',
-			options: [
-				'fields' => [
-					'act' => self::ACT_WITHDRAWAL,
-					'status' => $status,
-					'reason' => $reason,
-					'occurredAt' => $occurredAt,
-				],
-				'visibility' => CaseTimelineInterface::INTERNAL,
-			],
+			fields: ['act' => self::ACT_WITHDRAWAL, 'status' => $status, 'reason' => $reason, 'occurredAt' => $occurredAt],
 		);
 
 		$this->notifyAssignee(
@@ -297,6 +313,26 @@ class ApplicantPortalActs implements ApplicantPortalActsInterface {
 
 		return true;
 	}//end recordWithdrawal()
+
+	/**
+	 * Write the applicant's withdrawal on the case's internal timeline.
+	 *
+	 * @param string               $caseId The case that was withdrawn.
+	 * @param array<string, mixed> $fields The act, the status, the reason and the moment.
+	 *
+	 * @return void
+	 */
+	private function recordWithdrawalOnTimeline(string $caseId, array $fields): void {
+		$this->timeline->record(
+			caseId: $caseId,
+			kind: TimelineKindsInterface::APPLICANT_RESPONSE,
+			message: 'The applicant withdrew the request in the portal',
+			options: [
+				'fields' => $fields,
+				'visibility' => CaseTimelineInterface::INTERNAL,
+			],
+		);
+	}//end recordWithdrawalOnTimeline()
 
 	/**
 	 * The case in dossiq's own register and case schema, or null when it is not ours.

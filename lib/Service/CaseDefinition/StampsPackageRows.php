@@ -61,23 +61,32 @@ trait StampsPackageRows {
 	 */
 	private function record(PackageInstallRun $run, array $written): bool {
 		foreach ($written as $row) {
-			$stamped = $this->ledger->stamp(
-				row: [
-					'set' => $run->id,
-					'targetSchema' => (string)$row['schema'],
-					'targetObject' => (string)$row['id'],
-					'object' => (array)$row['row'],
-					'version' => $run->version,
-					'objectsKey' => (string)($row['schemaKey'] ?? ''),
-				]
-			);
-			if ($stamped === false) {
+			if ($this->ledger->stamp(row: $this->packageLedgerRow(run: $run, row: $row)) === false) {
 				return false;
 			}
 		}
 
 		return true;
 	}//end record()
+
+	/**
+	 * The ledger row that records one written row under the package id.
+	 *
+	 * @param PackageInstallRun    $run The install; its package id is the set name.
+	 * @param array<string, mixed> $row The row written.
+	 *
+	 * @return array<string, mixed> The ledger row.
+	 */
+	private function packageLedgerRow(PackageInstallRun $run, array $row): array {
+		return [
+			'set' => $run->id,
+			'targetSchema' => (string)$row['schema'],
+			'targetObject' => (string)$row['id'],
+			'object' => (array)$row['row'],
+			'version' => $run->version,
+			'objectsKey' => (string)($row['schemaKey'] ?? ''),
+		];
+	}//end packageLedgerRow()
 
 	/**
 	 * The adopted rows this package has not recorded before.

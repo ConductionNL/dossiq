@@ -21,17 +21,9 @@
 			"source": "tree",
 			"from": "the 'reason' literals of the field list in the same class"
 		},
-		"lib/Flow/DossiqCaseApprovalNode.php::refusal::$sentence": {
+		"lib/Flow/FlowStepRefusal.php::failureOf::$sentence": {
 			"source": "tree",
-			"from": "RefusedException sentences of ApprovalRequest and the approval gate, written in lib/ where each is thrown; an empty sentence falls back to the exception message, untranslated"
-		},
-		"lib/Flow/DossiqCaseHoldNode.php::refusal::$sentence": {
-			"source": "tree",
-			"from": "RefusedException sentences of CaseHoldActs, written in lib/ where each is thrown; an empty sentence falls back to the exception message, untranslated"
-		},
-		"lib/Flow/DossiqCaseEndingNode.php::refusal::$sentence": {
-			"source": "tree",
-			"from": "RefusedException sentences of the case endings (finish, abort, archive), written in lib/ where each is thrown; an empty sentence falls back to the exception message, untranslated"
+			"from": "RefusedException sentences of the approval, case hold and case ending flow steps (ApprovalRequest and the approval gate, CaseHoldActs, finish, abort, archive), written in lib/ where each is thrown; an empty sentence falls back to the exception message, untranslated"
 		},
 		"lib/Controller/Support/TranslatesRefusals.php::refusalSentence::$sentence": {
 			"source": "tree",

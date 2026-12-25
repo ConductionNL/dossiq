@@ -33,6 +33,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Listener\Registrar;
 
+use OCA\Dossiq\Listener\MandateDecisionUseListener;
 use OCA\Dossiq\Listener\TaskCompletionEffectsListener;
 use OCA\Dossiq\Listener\TaskCompletionResumeListener;
 use OCA\OpenRegister\Event\TaskTerminalEvent;
@@ -88,6 +89,13 @@ class TaskListenerRegistrar {
 		$context->registerEventListener(
 			event: TaskTerminalEvent::class,
 			listener: TaskCompletionEffectsListener::class
+		);
+
+		// A third job on the same event: an approved mandate-decision task
+		// records its use in decidiq, whichever inbox completed it.
+		$context->registerEventListener(
+			event: TaskTerminalEvent::class,
+			listener: MandateDecisionUseListener::class
 		);
 	}//end register()
 }//end class

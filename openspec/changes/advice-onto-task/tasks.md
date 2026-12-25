@@ -296,13 +296,14 @@ task 3.1. The five steps of `tenancy-onto-openregister-organisation`.
       `ExternalConsultationLinkServiceTest` (collect),
       `ConsultationControllerActionsTest` +1; 7 of 7 mutations killed. Live
       with 4.7.
-- [ ] 4.5b The portal path of D7, option A: the handler names a portal party
-      reference per external advisor at the request; the advice task is
-      `assignee: party:<ref>` with `metadata.completeVia` dossiq's portal
-      action, completed for the verified subject as
-      `ExternalInspectionRunService` does. GATED on integriq's eHerkenning IdP
-      adapter (an organisation cannot identify at the portal before it);
-      the case link keeps answering until this lands.
+- [ ] 4.5b The portal path of D7, option A (REQ-ADV-TASK-08): `advisoryBody`
+      gains `portalSubject`, filled by an admin through portaliq's generic
+      `POST /api/accounts/for-object`; an external advice to an advisory body
+      that holds it is `assignee: party:<portalSubject>` with
+      `metadata.completeVia` dossiq's portal action, completed for the
+      verified subject as `ExternalInspectionRunService` does. An advisory
+      body without it keeps the case link. 25 Dec (jc-8): spec delta and D7
+      written; build next.
 - [x] 4.6 A repair step moves every `adviesAanvraag` and `consultation` row to
       a task, idempotent on `metadata.legacyRef`.
       5 Dec (helper-dossiq-2): `lib/Repair/MoveAdviceRequestsOntoTasks.php`

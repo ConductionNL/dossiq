@@ -100,9 +100,8 @@ class InboundMessageDocument {
 	 * @spec openspec/specs/case-email-integration/spec.md
 	 */
 	private function documentMetadata(array $metadata, array $names): array {
-		['title' => $title, 'sender' => $sender] = $names;
 		$document = [
-			'title' => $title,
+			'title' => $names['title'],
 			'format' => 'message/rfc822',
 			'description' => (string)($metadata['from'] ?? ''),
 			'direction' => 'incoming',
@@ -110,8 +109,8 @@ class InboundMessageDocument {
 			'creatiedatum' => $this->names->day(sentAt: (string)($metadata['sentAt'] ?? '')),
 			'informatieobjecttype' => $this->type(),
 		];
-		if ($sender !== '') {
-			$document['sender'] = $sender;
+		if ($names['sender'] !== '') {
+			$document['sender'] = $names['sender'];
 		}
 
 		return $document;
