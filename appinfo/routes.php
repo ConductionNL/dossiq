@@ -995,6 +995,9 @@ $extra = [
     // The external inspector completes their inspection task (inspection-checklists-onto-task 4.3):
     // portaliq forwards the task's completeVia action here with a signed X-Portal-Subject assertion.
     ['name' => 'portalInspection#complete', 'url' => '/api/portal/inspectie/checklist', 'verb' => 'POST'],
+    // An advisory body's portal account answers its advice task (advice-onto-task 4.5b):
+    // portaliq forwards the task's completeVia action here with a signed X-Portal-Subject assertion.
+    ['name' => 'portalAdvice#complete', 'url' => '/api/portal/advies/antwoord', 'verb' => 'POST'],
 
         // LLM-assisted redaction-span proposal (woo-llm-anonymisation): an ASSIST
         // to the existing WOORedactionService, never a replacement — proposals are
