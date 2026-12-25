@@ -16,15 +16,19 @@
 
 import { primeRelatedLabels } from './formatters.js'
 
-/** The routes whose list shows the related labels. */
-export const LABEL_LIST_ROUTES = ['Cases']
+/**
+ * The routes whose rows show the related labels: the case list, and the
+ * Dashboard, whose widgets label their case rows with the same case types
+ * and statuses (read whole here, they need no `_ids` read after the rows).
+ */
+export const LABEL_LIST_ROUTES = ['Cases', 'Dashboard']
 
 /**
  * Whether a route is a list that shows the related labels.
  *
  * @spec openspec/specs/case-management/spec.md
  * @param {object|null|undefined} route A vue-router route.
- * @return {boolean} True for the case list.
+ * @return {boolean} True for the case list and the Dashboard.
  */
 export function isLabelListRoute(route) {
 	return Boolean(route && LABEL_LIST_ROUTES.includes(route.name))
