@@ -190,18 +190,7 @@ class CoordinatorSeatSource extends RegisterBackedSource {
 	 * @return QueueItem The item.
 	 */
 	private function caseItem(array $row, string $id): QueueItem {
-		return new QueueItem(
-			fields: [
-				'source' => $this->name(),
-				'subjectType' => 'case',
-				'subjectId' => $id,
-				'title' => (string)($row['title'] ?? $id),
-				'priority' => (string)($row['priority'] ?? ''),
-				'dueAt' => $this->dateOf(row: $row, key: 'deadline'),
-				'coveredFor' => null,
-				'route' => ['name' => 'CaseDetail', 'params' => ['id' => $id]],
-			]
-		);
+		return new QueueItem(fields: $this->caseFields(row: $row, id: $id));
 	}//end caseItem()
 
 	/**

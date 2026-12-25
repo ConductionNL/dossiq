@@ -154,20 +154,11 @@ class AssignedCasesSource extends RegisterBackedSource {
 	 * @spec openspec/specs/my-work/spec.md
 	 */
 	private function itemOf(array $row, string $id): QueueItem {
-		return new QueueItem(
-			fields: [
-				'source' => $this->name(),
-				'subjectType' => 'case',
-				'subjectId' => $id,
-				'title' => (string)($row['title'] ?? $id),
-				'priority' => (string)($row['priority'] ?? ''),
-				'dueAt' => $this->dateOf(row: $row, key: 'deadline'),
-				'coveredFor' => null,
-				'route' => ['name' => 'CaseDetail', 'params' => ['id' => $id]],
-				'waiting' => $this->waitingFactsOf(row: $row),
-				'subject' => $row,
-			]
-		);
+		$fields = $this->caseFields(row: $row, id: $id);
+		$fields['waiting'] = $this->waitingFactsOf(row: $row);
+		$fields['subject'] = $row;
+
+		return new QueueItem(fields: $fields);
 	}//end itemOf()
 
 	/**
