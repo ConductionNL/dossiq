@@ -63,9 +63,6 @@
 
 'use strict'
 
-const {
-	libraryEntries,
-} = require('@conduction/nextcloud-vue/scripts/library-l10n-entries.js')
 const fs = require('fs')
 const path = require('path')
 
@@ -315,6 +312,11 @@ function main() {
 		// serves only the reader's language and nothing is bundled. The app wins
 		// on a shared key, also where its entry is an identity one that
 		// browserEntries drops: in English the app's key is its own text.
+		// Required here, not at load: the coverage check imports this file for
+		// sortKeys only and runs where node_modules is not installed.
+		const {
+			libraryEntries,
+		} = require('@conduction/nextcloud-vue/scripts/library-l10n-entries.js')
 		const library = libraryEntries(locale)
 		const appKeys = locale.startsWith(SOURCE_LOCALE)
 			? { ...sourceTranslations(), ...doc.translations }
