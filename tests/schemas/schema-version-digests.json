@@ -1759,6 +1759,10 @@
         "version": "1.0.0",
         "digest": "c80f0ab5414808ddb708c434d5d64dfec32c6b6d247c999e09254d2b1ac21a0b"
     },
+    "lib/Settings/register.d/94-advisory-body-portal-subject.json::advisoryBody": {
+        "version": "1.2.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
     "lib/Settings/register.d/94-consultation-answer.json::consultation": {
         "version": "1.1.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"

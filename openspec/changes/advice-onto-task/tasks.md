@@ -303,7 +303,26 @@ task 3.1. The five steps of `tenancy-onto-openregister-organisation`.
       `metadata.completeVia` dossiq's portal action, completed for the
       verified subject as `ExternalInspectionRunService` does. An advisory
       body without it keeps the case link. 25 Dec (jc-8): spec delta and D7
-      written; build next.
+      written; build next. 25 Dec (jc-7): built the schema property
+      (`register.d/94-advisory-body-portal-subject.json`), the portal party
+      on a consultation's task (`AdvicePortalParty`, from
+      `AdviceTaskStore::fileConsultation`), the action `completeAdviceTask`
+      on the supplier contribution and `POST /api/portal/advies/antwoord`
+      (`PortalAdviceController`, `ExternalAdviceCompletion`). Unit:
+      `AdviceTaskStoreTest` +3, `ExternalAdviceCompletionTest` 6,
+      `PortalAdviceControllerTest` 3. 25 Dec (jc-8): the case link refuses
+      an answer once the portal task is completed
+      (`ConsultationTaskReader::answeredInPortal`, checked first in
+      `ExternalConsultationLinkService::collect`; an expired task still takes
+      a late answer). The PDF: the action declares `files` (portaliq
+      REQ-RAF-001, part `adviesdocument[]`, one file, 10 MB), the task carries
+      `metadata.upload` (one optional `application/pdf`), and the upload goes
+      to OpenRegister as the completion's file, which scans it, stores it on
+      the case and records it as evidence; a refusal under the upload rules
+      answers 422. Unit: `ConsultationTaskReaderTest` +1,
+      `ExternalConsultationLinkServiceTest` +2, `ExternalAdviceCompletionTest`
+      +3, `PortalAdviceControllerTest` +1, `AdviceTaskStoreTest` upload rules.
+      Open: the live check on a stack with portaliq.
 - [x] 4.6 A repair step moves every `adviesAanvraag` and `consultation` row to
       a task, idempotent on `metadata.legacyRef`.
       5 Dec (helper-dossiq-2): `lib/Repair/MoveAdviceRequestsOntoTasks.php`
