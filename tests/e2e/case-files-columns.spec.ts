@@ -110,6 +110,7 @@ test.afterAll(async () => {
 })
 
 test.describe('the case files list columns', () => {
+	// @e2e document-zaakdossier::a-received-letter-shows-its-sender-and-type
 	test('a received letter shows its sender and type', async ({ page }) => {
 		const caseId = objectId(
 			await seedCase(api, token, {

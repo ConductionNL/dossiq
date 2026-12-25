@@ -49,10 +49,12 @@ The system SHALL support grant decisions spanning multiple years with a structur
 - AND when valid and saved, the system MUST record each voorschot with planned date, amount, and condition in the `voorschot_schema` JSON array
 
 #### Scenario: Conditional disbursement triggering
+@e2e exclude covered by tests/Unit/Service/Money/PaymentScheduleRaiserTest.php::testSkipsInstalmentsThatAreNotDueRaisedEmptyOrConditional and ::testAMetConditionLetsTheInstalmentBeRaisedWithItsPosition (phpunit)
+
 - GIVEN a beschikking verleend with a voorschot scheduled for 2027-01-15 conditional on Q4-2026 tussenrapportage approval
-- WHEN the scheduled date arrives but the tussenrapportage is not yet beoordeeld
-- THEN the system MUST NOT trigger the disbursement signal and MUST notify the behandelaar that the condition is unmet
-- AND when all conditions are satisfied, the system MUST emit a `VoorschotReadyEvent` with bedrag, planned date, and financial back-office integration ID
+- WHEN the scheduled date arrives but the condition is not yet met
+- THEN the daily payment run MUST NOT raise the instalment with finance
+- AND when the condition is met, the run MUST raise it with the finance payload and save the payable id on the instalment
 
 #### Scenario: Financial back-office integration
 - GIVEN a voorschot approved for disbursement

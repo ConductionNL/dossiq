@@ -4,6 +4,17 @@
 	"after": [
 		"opencatalogi"
 	],
+	"seed": {
+		"$comment": "The enforcement matrix (lhs-matrix, which the set changes) and the administrative decision route (besluitvorming, College-besluit), as `occ dossiq:package:install` installs them. OpenRegister runs this hook after the set's own content, so changes that need a package arrive with the next run (the daily refresh). Remove leaves the packages. Replaces the package step of workspace-demo's zuiddrecht setup.sh (OpenRegister change example-sets-from-config, task 3.3).",
+		"hook": "OCA\\Dossiq\\Service\\CaseDefinition\\PackageSeedHook",
+		"seed": "zuiddrecht-packages",
+		"options": {
+			"packages": [
+				"lhs-matrix",
+				"besluitvorming"
+			]
+		}
+	},
 	"groups": [
 		{
 			"group": "dossiq-medewerkers",

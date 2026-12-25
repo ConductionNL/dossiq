@@ -99,6 +99,26 @@ class CaseTypePrivateRecordsTest extends TestCase {
 	}//end testEveryPrivateRecordSchemaIsPrivateAndDeclaresNoHierarchy()
 
 	/**
+	 * None of the eight Woo schemas declares a hierarchy, and each of the seven is private.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/woo-review-triage/spec.md#requirement-a-woo-request-is-an-authorisation-container-req-wrt-006
+	 */
+	public function testNoWooSchemaDeclaresAHierarchyAndTheSevenArePrivate(): void {
+		$seven = ['documentReview', 'reviewBatch', 'triageRule', 'wooExclusion', 'wooSearchPlan', 'wooCollectionQuery', 'wooDeliveredSet'];
+		$schemas = (array)($this->merged['components']['schemas'] ?? []);
+		foreach (array_merge(['wooDocumentAssessment'], $seven) as $slug) {
+			self::assertArrayHasKey($slug, $schemas, $slug . ' is not shipped');
+			self::assertArrayNotHasKey('x-openregister-hierarchy', $schemas[$slug], $slug . ' declares a hierarchy');
+		}
+
+		foreach ($seven as $slug) {
+			self::assertSame('private', ($schemas[$slug]['authorization']['scope'] ?? null), $slug . ' is not private');
+		}
+	}//end testNoWooSchemaDeclaresAHierarchyAndTheSevenArePrivate()
+
+	/**
 	 * The Woo request type lists the records of REQ-WRT-006 whose creators reconcile, and none reads for all users.
 	 *
 	 * @return void

@@ -204,4 +204,82 @@ class ConductionIssuesPackageTest extends TestCase {
 			$this->assertContains(needle: $field, haystack: $issueFields);
 		}
 	}//end testJiraWorkflowCaseTypes()
+
+	/**
+	 * The transitions of one shipped flow as "From > To" => the Dutch label.
+	 *
+	 * @param string $identifier The case type identifier, also the flow file name.
+	 *
+	 * @return array<string, string> The transitions keyed by their two status names.
+	 */
+	private function transitionsOf(string $identifier): array {
+		$doc    = $this->read(relative: 'packages/conduction-issues/case-type.json');
+		$names  = array_column(array: $doc['statusTypes'], column_key: 'name', index_key: 'id');
+		$flow   = $this->read(relative: 'packages/conduction-issues/flows/'.$identifier.'.json');
+		$result = [];
+		foreach (json_decode(json: $flow['transitions'], associative: true) as $transition) {
+			$result[$names[$transition['fromStatus']]['nl'].' > '.$names[$transition['toStatus']]['nl']] = $transition['label']['nl'];
+		}
+
+		return $result;
+	}//end transitionsOf()
+
+	/**
+	 * Scenario: an issue follows the Jira-like flow.
+	 *
+	 * @return void
+	 */
+	public function testAnApprovedReviewResolvesAndAResolvedIssueClosesOrReopens(): void {
+		$flow = $this->transitionsOf(identifier: 'conduction-issue');
+
+		$this->assertSame(expected: 'Goedkeuren', actual: $flow['In review > Opgelost']);
+		$this->assertArrayHasKey(key: 'Opgelost > Gesloten', array: $flow);
+		$this->assertArrayHasKey(key: 'Opgelost > In behandeling', array: $flow);
+	}//end testAnApprovedReviewResolvesAndAResolvedIssueClosesOrReopens()
+
+	/**
+	 * Scenario: a refined issue and a fix waiting for deployment.
+	 *
+	 * @return void
+	 */
+	public function testARefinedIssueAndAFixWaitingForDeployment(): void {
+		$flow = $this->transitionsOf(identifier: 'conduction-issue');
+
+		$edges = [
+			'Nieuw > Refinement',
+			'Refinement > Opgepakt',
+			'Refinement > In behandeling',
+			'Refinement > Gesloten',
+			'In review > Te deployen',
+			'Te deployen > Opgelost',
+			'Te deployen > In behandeling',
+		];
+		foreach ($edges as $edge) {
+			$this->assertArrayHasKey(key: $edge, array: $flow);
+		}
+	}//end testARefinedIssueAndAFixWaitingForDeployment()
+
+	/**
+	 * Scenario: a service request waits on the client.
+	 *
+	 * @return void
+	 */
+	public function testAServiceRequestWaitsOnTheClientAndTheClientApproves(): void {
+		$flow = $this->transitionsOf(identifier: 'conduction-beheermelding');
+
+		$this->assertSame(expected: 'Naar klant', actual: $flow['Te deployen > Wacht op klant']);
+		$this->assertSame(expected: 'Klant akkoord', actual: $flow['Wacht op klant > Opgelost']);
+	}//end testAServiceRequestWaitsOnTheClientAndTheClientApproves()
+
+	/**
+	 * Scenario: a partner decision is recorded.
+	 *
+	 * @return void
+	 */
+	public function testARejectedPartnerDecisionIsAfgewezenAndClosesAsGesloten(): void {
+		$flow = $this->transitionsOf(identifier: 'conduction-partnerbesluit');
+
+		$this->assertArrayHasKey(key: 'Besluit > Afgewezen', array: $flow);
+		$this->assertSame(expected: 'Sluiten', actual: $flow['Afgewezen > Gesloten']);
+	}//end testARejectedPartnerDecisionIsAfgewezenAndClosesAsGesloten()
 }//end class

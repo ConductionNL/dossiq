@@ -196,6 +196,31 @@ class WorkingDaysAreAdministeredTest extends TestCase {
 	}//end testTheArithmeticSkipsAnAdministeredClosureDay()
 
 	/**
+	 * A ten working day internal target spans an administered closure day.
+	 *
+	 * Counting from Monday 14 December, the closure on Monday 28 December is
+	 * skipped, so the tenth working day is Tuesday 29 December and not the
+	 * Thursday 24 December that ten calendar days give.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/termijnbewaking-schemas/spec.md#requirement-lead-times-and-the-work-queue-count-working-days-on-the-administered-calendar-req-ote-04
+	 */
+	public function testATenWorkingDayTargetSpansAnAdministeredClosure(): void {
+		$calculator = new WorkingDayCalculator(
+			administered: $this->administering(closures: ['2026-12-28'])
+		);
+
+		$landed = $calculator->addWorkingDays(
+			start: new DateTimeImmutable('2026-12-14'),
+			days: 10
+		);
+
+		self::assertSame('2026-12-29', $landed->format('Y-m-d'));
+		self::assertNotSame('2026-12-24', $landed->format('Y-m-d'));
+	}//end testATenWorkingDayTargetSpansAnAdministeredClosure()
+
+	/**
 	 * With no calendar answering, the built-in Dutch list decides exactly as
 	 * it always has, and the instance can be told that it did.
 	 *

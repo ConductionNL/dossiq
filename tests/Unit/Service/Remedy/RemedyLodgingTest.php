@@ -108,6 +108,7 @@ class RemedyLodgingTest extends TestCase {
 		$this->assertSame(['caseId' => 'bezwaar-1', 'objectionId' => 'objection-1', 'deadline' => '2027-01-26', 'isTimely' => true], $answer);
 		$this->assertSame('case', $this->objects->saved[0][0]);
 		$this->assertSame('bezwaar-type', $this->objects->saved[0][1]['caseType']);
+		$this->assertSame('2026-12-01', $this->objects->saved[0][1]['startDate']);
 		// The link to the decided case is the objection path's, through CaseRelationService (typed, symmetric).
 		$this->assertArrayNotHasKey('relatedCases', $this->objects->saved[0][1]);
 		$this->assertSame('Bezwaar: Verlichting fietspad Lindelaan', $this->objects->saved[0][1]['title']);

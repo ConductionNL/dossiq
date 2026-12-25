@@ -10,6 +10,7 @@ What dossiq does for document integrity check. The requirements were first writt
 A daily job MUST hash each stored document's file again, a batch per run, compare it with the stored `integrity.value`, and record `integrity.status` (unchanged, changed, missing, unchecked) and `integrity.checkedAt` on the document. It MUST NOT rewrite the stored hash or its date.
 
 #### Scenario: a file changed after it was stored
+@e2e exclude covered by tests/Unit/Service/CaseDocuments/DocumentIntegrityVerifierTest.php::testRecordsTheOutcomeAndTimeOfEachCheck (phpunit)
 - GIVEN a document whose file no longer hashes to its stored value
 - WHEN the check runs
 - THEN the document reads status `changed` with the time of the check, and the stored hash is the original
