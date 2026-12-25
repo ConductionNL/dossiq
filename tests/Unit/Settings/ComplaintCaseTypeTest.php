@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
+use OCA\Dossiq\Service\Complaint\EmployeeComplaintCounts;
 use OCA\Dossiq\Service\Import\RecordCaseMapping;
 use OCA\Dossiq\Service\Session\SessionDefinitionReader;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
@@ -231,4 +232,33 @@ class ComplaintCaseTypeTest extends TestCase {
 		self::assertSame(expected: 'vertrouwelijk', actual: $case['confidentiality']);
 		self::assertSame(expected: 'complaint-1', actual: $case['externalReference']);
 	}//end testAStoredComplaintMapsOntoACase()
+
+	/**
+	 * The employee a stored complaint concerns lands on the case as betrokkenMedewerker, which the
+	 * employee complaint threshold alert counts.
+	 *
+	 * @spec openspec/specs/complaint-management/spec.md#requirement-existing-complaint-records-move-onto-cases-once-req-cmp-ct-02
+	 *
+	 * @return void
+	 */
+	public function testTheConcernedEmployeeLandsOnTheCase(): void {
+		$complaint = [
+			'subject' => 'Onvriendelijk te woord gestaan aan de balie',
+			'receiptDate' => '2026-10-13',
+			'status' => 'received',
+			'involvedEmployee' => 'j.jansen',
+			'involvedDepartment' => 'Burgerzaken',
+		];
+
+		$case = (new RecordCaseMapping(dates: $this->caseDates()))->map(
+			import: $this->caseType()['recordImports'][0],
+			record: $complaint,
+			recordId: 'complaint-2',
+			caseTypeId: 'klacht-type-id'
+		)['case'];
+
+		$byName = array_column(array: $case['properties'], column_key: 'value', index_key: 'name');
+		self::assertSame(expected: 'j.jansen', actual: $byName[EmployeeComplaintCounts::EMPLOYEE_PROPERTY] ?? null);
+		self::assertSame(expected: 'Burgerzaken', actual: $byName['afdeling'] ?? null);
+	}//end testTheConcernedEmployeeLandsOnTheCase()
 }//end class
