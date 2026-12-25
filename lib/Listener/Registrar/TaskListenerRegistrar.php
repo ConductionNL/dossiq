@@ -69,8 +69,7 @@ class TaskListenerRegistrar {
 		// The ENGINE's terminal event, not an object update. Tasks are
 		// OpenRegister `Task` rows now, so nothing writes a `caseTask` object
 		// and an ObjectUpdatedEvent listener would never fire again: the run
-		// would only resume on DossiqAskPersonNode's 30-minute heartbeat, and
-		// a wedge that recovers half an hour late still reads as a wedge.
+		// would never resume a run waiting on a dossiq.createTask task.
 		$context->registerEventListener(
 			event: TaskTerminalEvent::class,
 			listener: TaskCompletionResumeListener::class
