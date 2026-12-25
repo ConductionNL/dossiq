@@ -16,8 +16,8 @@ permissions:
 jobs:
   triage:
     permissions:
-      contents: read
       issues: write
+      contents: read
     uses: ConductionNL/.github/.github/workflows/issue-triage.yml@main
     with:
       app-name: dossiq
