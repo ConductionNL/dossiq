@@ -66,8 +66,9 @@ class PortalAdviceController extends Controller {
 	/**
 	 * The portal audiences this action is offered to: an account made for a register object is a `supplier`.
 	 *
-	 * Protected, not private: only the trait VerifiesPortalAssertions reads it, and
-	 * phpstan reports a private constant read only through a trait as unused.
+	 * Protected, not private, like the verifier, throttler and logger: only the
+	 * trait VerifiesPortalAssertions reads them, and the diff-scoped phpstan run
+	 * does not analyse the trait, so it reported them unused.
 	 */
 	protected const AUDIENCES = ['supplier'];
 
@@ -84,10 +85,10 @@ class PortalAdviceController extends Controller {
 	public function __construct(
 		string $appName,
 		IRequest $request,
-		private readonly PortalAssertionVerifierInterface $verifier,
+		protected readonly PortalAssertionVerifierInterface $verifier,
 		private readonly ExternalAdviceCompletion $advice,
-		private readonly IThrottler $throttler,
-		private readonly LoggerInterface $logger,
+		protected readonly IThrottler $throttler,
+		protected readonly LoggerInterface $logger,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()
