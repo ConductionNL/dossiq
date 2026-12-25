@@ -103,7 +103,11 @@ final class StatusMove {
 			$value = $value[$segment];
 		}
 
-		return is_scalar($value) === true ? trim((string)$value) : '';
+		if (is_scalar($value) === false) {
+			return '';
+		}
+
+		return trim((string)$value);
 	}//end nameFor()
 
 	/**
