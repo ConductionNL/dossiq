@@ -285,6 +285,7 @@ test.describe('the first run names the minimum', () => {
 	 * the rest: the First run card on the Advanced tab of the admin page (the
 	 * in-app /settings page is gone; the SPA sends it to My work).
 	 */
+	// @e2e first-time-setup::an-unconfigured-instance-is-still-usable
 	test('an unconfigured item does not gate the app', async ({ page }) => {
 		await page.goto(`${APP_BASE}/`)
 		await expect(page.locator('.app-navigation, #app-navigation')).toBeVisible({

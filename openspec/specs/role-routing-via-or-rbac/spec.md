@@ -92,6 +92,7 @@ MUST NOT write to a parallel audit or permission store. Its IUserSession use MUS
 be limited to keying the per-user KPI cache version.
 
 #### Scenario: Listener fires without an access check
+@e2e exclude covered by tests/Unit/Listener/KpiCacheInvalidationListenerTest.php::testAnObjectChangeInvalidatesTheKpiCacheWithoutAnAccessCheck (phpunit)
 
 - GIVEN `KpiCacheInvalidationListener` registered on OR object events
 - WHEN any dossiq-register object is mutated

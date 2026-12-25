@@ -126,6 +126,7 @@ the entry SHALL be logged and SHALL NOT fail the act being recorded.
 - **WHEN** a handler sends a mail from the case
 - **THEN** the mail SHALL be sent and recorded as before
 - **AND** the failure SHALL be logged
+@e2e exclude covered by tests/Unit/Service/Timeline/CaseTimelineTest.php::testARefusedWriteIsSwallowedAndLogged and tests/Unit/Service/Email/SentMailRecorderTest.php::testAFailedTimelineWriteStillAnswersTheRecordedMail (phpunit)
 
 ### Requirement: One entry reaches every case it is about (REQ-TL-13)
 

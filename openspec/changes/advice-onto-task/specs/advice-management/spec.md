@@ -6,6 +6,8 @@ When the `advice_store` setting is `task`, asking for advice, opening a consulta
 
 #### Scenario: Asking for advice creates a task
 
+@e2e exclude covered by tests/Unit/Service/Advice/AdviceTaskStoreTest.php::testAnInternalAdviceRequestIsAnAssignedAdviceTask and ::testAdviceTasksReadAsAdviceRequests (phpunit)
+
 - **GIVEN** `advice_store` is `task`
 - **WHEN** a handler asks "Welstand" for advice on a case with deadline 20 November
 - **THEN** one task of kind `advice` SHALL exist on the case, assigned to Welstand, due 20 November
@@ -13,11 +15,15 @@ When the `advice_store` setting is `task`, asking for advice, opening a consulta
 
 #### Scenario: An external advisor is not notified as a user
 
+@e2e exclude covered by tests/Unit/Service/Advice/AdviceTaskStoreTest.php::testAnExternalAdvisorIsNotTheAssignee (phpunit)
+
 - **GIVEN** `advice_store` is `task`
 - **WHEN** a handler asks the Veiligheidsregio for advice
 - **THEN** the task SHALL have performer type `external` and nobody SHALL be notified as its assignee
 
 #### Scenario: The old store is one setting away
+
+@e2e exclude covered by tests/Unit/Service/Advice/AdviceTaskStoreTest.php::testTheSchemaStoreWritesNoTask and ::testOnlyTaskSelectsTheTaskStore and tests/Unit/Service/Advice/AdviceRequestFilingTest.php::testNoTaskStoreAnswerMeansTheRowsAreRead (phpunit)
 
 - **GIVEN** advice requests created while `advice_store` was `task`
 - **WHEN** the setting is changed back to `schema`
@@ -29,6 +35,8 @@ A committee referral SHALL keep its bezwaar, committee, panel, signature evidenc
 
 #### Scenario: Referral links its task
 
+@e2e exclude covered by tests/Unit/Service/Advice/AdviceTaskStoreTest.php::testAReferralIsAnAdviceTaskOnTheObjection (phpunit)
+
 - **GIVEN** `advice_store` is `task`
 - **WHEN** a bezwaar is referred to its committee
 - **THEN** the `bacAdviceRequest` SHALL hold the committee and panel and reference one advice task due twelve weeks after the referral
@@ -39,11 +47,15 @@ The `advice-request-overdue` attention condition SHALL read the advice requests 
 
 #### Scenario: Overdue advice marks the case
 
+@e2e exclude covered by tests/Unit/Service/CaseAttentionConditionServiceTest.php::testOverdueAdviceRequestsAreCounted (phpunit)
+
 - **GIVEN** a case with an advice request whose deadline has passed and which has not been received
 - **WHEN** the case's attention markers are evaluated
 - **THEN** the `advice-request-overdue` marker SHALL be on
 
 #### Scenario: An expired advice stays overdue until a late answer
+
+@e2e exclude covered by tests/Unit/Service/CaseAttentionConditionServiceTest.php::testOverdueAdviceRequestsAreCounted (phpunit)
 
 - **GIVEN** a case with an advice request the advice timer stored as `expired`
 - **WHEN** the case's attention markers are evaluated
@@ -56,6 +68,8 @@ The `advice-request-overdue` attention condition SHALL read the advice requests 
 `GET /api/cases/{id}/advice-requests` SHALL answer the case's advice requests from the task store when `advice_store` is `task`, and from the `adviesAanvraag` rows otherwise or when the task engine cannot be asked. A task read this way SHALL carry the id of the row it stands for (so a reminder or transition posted on it reaches that row while both stores are written), its own task uuid, the advisor (the external party of an external advice, else the assignee), when it was asked, its deadline, when the answer came and its status. A consultation's or an objection referral's task on the same case SHALL NOT be read as advice on the case. The closing guard SHALL keep reading the rows until external advice is answered through the portal task.
 
 #### Scenario: The card reads the tasks under the task store
+
+@e2e exclude covered by tests/Unit/Service/Advice/AdviceRequestFilingTest.php::testTheCasesAdviceRequestsComeFromTheTaskStore (phpunit)
 
 - **GIVEN** `advice_store` is `task` and a case with an advice request to Lars received on 10 November and an external advice to the Welstandscommissie still open
 - **WHEN** the case's advice requests are asked for
@@ -112,11 +126,15 @@ When `advice_store` is `task`, an advice whose advisor has no engine identity SH
 
 #### Scenario: The handler records an external advice as received
 
+@e2e exclude covered by tests/Unit/Service/Advice/AdviceTaskStoreTest.php::testAReceivedExternalAdviceIsClosedByDossiq (phpunit)
+
 - **GIVEN** `advice_store` is `task` and an open external advice request to the Welstandscommissie on a case
 - **WHEN** the handler records the advice as received
 - **THEN** its advice task SHALL be completed with outcome `received` and `dossiq` as who completed it
 
 #### Scenario: An answer collected from the case link closes the consultation's task
+
+@e2e exclude covered by tests/Unit/Service/Advice/ConsultationTaskFollowerTest.php::testAnAnswerFromTheCaseLinkIsClosedByDossiq (phpunit)
 
 - **GIVEN** `advice_store` is `task` and a consultation of the Brandweer answered through the case link
 - **WHEN** the handler collects the answer

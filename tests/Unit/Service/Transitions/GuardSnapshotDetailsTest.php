@@ -277,6 +277,31 @@ class GuardSnapshotDetailsTest extends TestCase {
 	}//end testAllPassedReadsTheSnapshot()
 
 	/**
+	 * With several guards on a transition every one is evaluated, the snapshot says which are unmet, and only all of them met opens it.
+	 *
+	 * @return void
+	 */
+	public function testSeveralGuardsAllMustHoldAndTheSnapshotNamesTheUnmetOnes(): void {
+		$registry = $this->registry();
+		$guards   = [
+			['type' => 'requiredField', 'field' => 'decision-details'],
+			['type' => 'requiredDocument', 'documentType' => 'rechtsmiddelen-clausule'],
+		];
+
+		$blocked = $registry->evaluateAll(guards: $guards, case: ['decision-details' => 'Besluit', 'documents' => []], userId: 'admin');
+		self::assertSame(expected: ['requiredField', 'requiredDocument'], actual: array_column($blocked, 'type'));
+		self::assertSame(expected: [true, false], actual: array_column($blocked, 'passed'));
+		self::assertFalse(condition: $registry->allPassed(results: $blocked));
+
+		$open = $registry->evaluateAll(
+			guards: $guards,
+			case: ['decision-details' => 'Besluit', 'documents' => [['documentType' => 'rechtsmiddelen-clausule']]],
+			userId: 'admin',
+		);
+		self::assertTrue(condition: $registry->allPassed(results: $open));
+	}//end testSeveralGuardsAllMustHoldAndTheSnapshotNamesTheUnmetOnes()
+
+	/**
 	 * A registry wired with the real evaluators.
 	 *
 	 * @return GuardRegistry

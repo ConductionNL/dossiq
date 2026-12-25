@@ -56,6 +56,7 @@ audit trail with its reason.
 @e2e exclude A same-process event between dossiq and shillinq has no browser surface; covered by tests/Unit/Service/ShillinqIntegrationServiceTest.php, live pass in dossiq-delivers-nothing phase 5.
 
 #### Scenario: Export retries then defers on failure
+@e2e exclude A same-process event between dossiq and shillinq has no browser surface; covered by tests/Unit/Service/ShillinqIntegrationServiceTest.php (testNoListenerAnsweringIsARefusalToo).
 
 - **GIVEN** shillinq is not installed, or no shillinq listener answers
 - **WHEN** the tenant's month is invoiced

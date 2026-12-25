@@ -44,7 +44,6 @@ the same case, beside the week those hours land in.
   renders (ADR-113)
 
 #### Scenario: No cross-app register query survives
-@e2e exclude covered by tests/Unit/Architecture/RetiredSurfacesStayGoneTest.php::testNoManifestQueriesTheHumaniqRegister (phpunit)
 
 - **WHEN** `src/manifest.json` is searched for `"register": "humaniq"`
 - **THEN** there SHALL be no match at all, in a widget or anywhere else
