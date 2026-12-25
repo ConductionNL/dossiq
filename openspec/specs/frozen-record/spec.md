@@ -23,6 +23,7 @@ SHALL be refused when it is read; a refused entry SHALL be logged and skipped, a
 entries SHALL still apply. With no entries configured, nothing SHALL be frozen.
 
 #### Scenario: An incomplete entry does not silently freeze nothing
+@e2e exclude covered by tests/Unit/Service/FrozenRecord/FreezeRegistryAndSuccessorTest.php::testBrokenEntryIsSkippedAndLogged (phpunit)
 
 - **GIVEN** a configuration with one entry that names no frozen status and one valid entry
 - **WHEN** the entries are read
@@ -40,6 +41,7 @@ payload that cannot be read SHALL be refused on a frozen record. A write-once fi
 its first value at any status and refuse any other value after that.
 
 #### Scenario: The frozen field does not move
+@e2e exclude covered by tests/Unit/Service/FrozenRecord/FrozenRecordGuardTest.php::testFrozenFieldIsRefused (phpunit)
 
 - **GIVEN** a fixture record frozen at `issued` with `amount` frozen
 - **WHEN** a write changes `amount`
@@ -47,6 +49,7 @@ its first value at any status and refuse any other value after that.
 - **AND** a write that only changes an unfrozen field SHALL pass
 
 #### Scenario: A frozen record does not thaw
+@e2e exclude covered by tests/Unit/Service/FrozenRecord/FrozenRecordGuardTest.php::testThawIsRefused (phpunit)
 
 - **GIVEN** a fixture record at `issued`
 - **WHEN** a write sets its status to `draft`
@@ -62,6 +65,7 @@ later change of the entry does not break earlier seals; a changed or emptied sea
 fail verification, and a field added later that is not sealed SHALL NOT.
 
 #### Scenario: Tampering is visible
+@e2e exclude covered by tests/Unit/Service/FrozenRecord/RecordSealTest.php::testTamperIsDetected (phpunit)
 
 - **GIVEN** a record sealed over `body`, `amount` and `reference`
 - **WHEN** `amount` is changed in the database behind the API
@@ -78,6 +82,7 @@ refused with 409 `record-not-frozen` for a record that is not frozen, with 409
 when the entry declares no successor.
 
 #### Scenario: The chain stays linear
+@e2e exclude covered by tests/Unit/Service/FrozenRecord/FrozenRecordSuccessorFieldsTest.php::testAlreadyReplaced (phpunit)
 
 - **GIVEN** a frozen fixture record that already names a successor
 - **WHEN** a second successor is requested

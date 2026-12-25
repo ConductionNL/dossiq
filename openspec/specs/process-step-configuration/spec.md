@@ -153,6 +153,7 @@ was missing.
 - **THEN** the advice task SHALL exist on one and not the other
 
 #### Scenario: an unresolvable form refuses publication
+@e2e exclude covered by tests/Unit/Service/Task/PerTaskConfigurationTest.php::testAnUnresolvableFormRefusesPublication (phpunit)
 
 - **GIVEN** a case type whose task names a form that does not exist
 - **WHEN** it is published
@@ -176,12 +177,14 @@ term.
 - **AND** the always-available three SHALL be marked as such
 
 #### Scenario: an always-available act is not a phase
+@e2e exclude covered by tests/Unit/Service/CaseType/CaseTypePhasesTest.php::testAlwaysAvailableActsAndAnUnreadableType (phpunit)
 
 - **GIVEN** a case type with always-available acts
 - **WHEN** the phase strip and the progress figure are read
 - **THEN** neither SHALL include them
 
 #### Scenario: an act unavailable on this case says why
+@e2e exclude covered by tests/Unit/Service/CaseType/AlwaysAvailableActsTest.php::testEachActIsDecidedByItsRequiredRole (phpunit)
 
 - **GIVEN** an always-available act refused by a guard
 - **WHEN** a handler reads the acts

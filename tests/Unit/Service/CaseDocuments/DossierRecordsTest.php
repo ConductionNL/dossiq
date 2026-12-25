@@ -117,6 +117,30 @@ class DossierRecordsTest extends TestCase {
 	}//end testUnlinkingRemovesTheJoinsOnly()
 
 	/**
+	 * A document joined to two cases loses only the join to the case it is unlinked from.
+	 *
+	 * @spec openspec/specs/document-zaakdossier/spec.md#req-zak-001c-unlink-preserves-informatieobject
+	 *
+	 * @return void
+	 */
+	public function testUnlinkingFromOneCaseKeepsTheDocumentAndTheOtherJoin(): void {
+		$this->register->seed(schema: 'zio', uuid: 'j-a', row: ['case' => 'case-a', 'informatieobject' => 'doc-1']);
+		$this->register->seed(schema: 'zio', uuid: 'j-b', row: ['case' => 'case-b', 'informatieobject' => 'doc-1']);
+		$document = ['title' => 'Besluit', 'fileId' => 42, 'folder' => 'case-a'];
+		$this->register->seed(schema: 'io', uuid: 'doc-1', row: $document);
+
+		$this->assertTrue(condition: $this->records()->unlink(caseId: 'case-b', infoObjectId: 'doc-1'));
+
+		$joins = array_values($this->register->all('zio'));
+		$this->assertCount(expectedCount: 1, haystack: $joins);
+		$this->assertSame(expected: 'case-a', actual: $joins[0]['case']);
+		$this->assertSame(expected: 'doc-1', actual: $joins[0]['informatieobject']);
+		foreach ($document as $key => $value) {
+			$this->assertSame(expected: $value, actual: $this->register->row('io', 'doc-1')[$key], message: $key);
+		}
+	}//end testUnlinkingFromOneCaseKeepsTheDocumentAndTheOtherJoin()
+
+	/**
 	 * A join row without an id cannot be deleted, so unlinking it removes nothing.
 	 *
 	 * @return void

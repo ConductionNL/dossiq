@@ -33,6 +33,7 @@ SHALL write the `auditTrail` property of either schema.
 - **AND** the session's trail SHALL hold a `dossiq.bezwaar.audio-upload-denied` row tagged `avg-art-6`
 
 #### Scenario: The actor is never taken from the caller
+@e2e exclude covered by tests/Unit/Service/Audit/RecordEntryTrailTest.php::testTheActorComesFromTheSessionNeverThePayload (phpunit)
 - **GIVEN** a payload that carries an `actor` key naming another user
 - **WHEN** an entry is recorded in a session of user `handler-1`
 - **THEN** the row's actor SHALL be `handler-1`
@@ -69,6 +70,7 @@ the write throws, the act SHALL NOT be reported as done.
 - **AND** the `hearingSession` it saved SHALL be deleted
 
 #### Scenario: A signed advice is recorded before the status moves
+@e2e exclude covered by tests/Unit/Service/Objection/AdvisoryCommitteeServiceTest.php::testASignedAdviceIsRecordedBeforeTheStatusMoves (phpunit)
 - **GIVEN** an advice request in deliberation with its advice content complete
 - **WHEN** the chair moves it to `advice-issued` and the status write then fails
 - **THEN** the trail SHALL hold `dossiq.bezwaar.advice-signed-by-chair` followed by `dossiq.bezwaar.advice-signed-by-chair-not-applied`

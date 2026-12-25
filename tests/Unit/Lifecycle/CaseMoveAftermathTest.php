@@ -58,4 +58,28 @@ class CaseMoveAftermathTest extends TestCase {
 		$this->assertSame('rec-1', $record['id']);
 		$this->assertCount(2, $dispatched);
 	}
+
+	/**
+	 * A status without a checklist adds nothing, and the transition's own actions still run.
+	 *
+	 * @spec openspec/specs/status-transition-engine/spec.md#requirement-a-status-brings-its-checklist-tasks-with-it-req-ste-01
+	 */
+	public function testAStatusWithoutAListStillRunsTheTransitionsOwnActions(): void {
+		$declarations = $this->createMock(CaseDeclarations::class);
+		$specReader = $this->createMock(TransitionSpecReader::class);
+		$ledger = $this->createMock(CaseMoveLedger::class);
+
+		$declarations->method('checklistActions')->with('st-done', ['id' => 'case-1'], 'jan')->willReturn([]);
+		$specReader->method('extractActions')->with(['id' => 'e'])->willReturn([['type' => 'sendEmail'], ['type' => 'notify']]);
+		$ledger->method('record')->willReturn(['id' => 'rec-1']);
+		$ledger->expects($this->once())->method('dispatch')
+			->with([['type' => 'sendEmail'], ['type' => 'notify']], ['id' => 'case-1'], $this->anything(), ['id' => 'rec-1'])
+			->willReturn([['type' => 'sendEmail', 'ok' => true], ['type' => 'notify', 'ok' => true]]);
+		$ledger->method('writeBack')->willReturnArgument(0);
+
+		[, $dispatched] = (new CaseMoveAftermath(declarations: $declarations, specReader: $specReader, ledger: $ledger))
+			->follow(caseId: 'case-1', case: ['id' => 'case-1'], transition: ['id' => 'e'], move: ['toStatus' => 'st-done', 'actor' => 'jan']);
+
+		$this->assertSame(['sendEmail', 'notify'], array_column($dispatched, 'type'));
+	}
 }

@@ -326,7 +326,7 @@ class SchemaAnnotationReconciler {
 	 */
 	private function writeElevated(callable $write, string $slug): int {
 		try {
-			(new SystemOperation())->run($write);
+			(new SystemOperation(container: $this->container))->run($write);
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				'Dossiq: Failed to reconcile declarative configuration for schema ' . $slug,

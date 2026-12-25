@@ -37,6 +37,8 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\Dossiq\Service\DecisionMoves
  * @uses \OCA\Dossiq\Service\Support\DeclaredLifecycleMoves
+ * @uses \OCA\Dossiq\Exception\InvalidTransitionException
+ * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
  */
 class DecisionMovesTest extends TestCase {
 	/**
@@ -125,8 +127,29 @@ class DecisionMovesTest extends TestCase {
 		$this->assertFalse($this->moves('sent', 'draft'));
 		$this->assertFalse($this->moves('archived', 'sent'));
 		$this->assertFalse($this->moves('signed', 'draft'));
+		$this->assertFalse($this->moves('signed', 'archived'));
 		$this->assertFalse($this->moves('unknown', 'draft'));
 	}//end testInvalidTransitionsRejected()
+
+	/**
+	 * A refused move names the states the declared lifecycle allows; a permitted move passes silently.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/beschikking-generatie/spec.md#scenario-invalid-state-transition-is-rejected
+	 */
+	public function testARefusedMoveNamesTheAllowedNextStates(): void {
+		$this->status = 'draft';
+		$this->service->requireMove('b-1', 'approved-mandate');
+
+		try {
+			$this->service->requireMove('b-1', 'signed');
+			$this->fail('draft to signed must be refused');
+		} catch (\OCA\Dossiq\Exception\InvalidTransitionException $refusal) {
+			$this->assertSame('invalid_transition', $refusal->getMessage());
+			$this->assertSame($this->service->allowedNext('b-1'), $refusal->allowedNext());
+		}
+	}//end testARefusedMoveNamesTheAllowedNextStates()
 
 	/**
 	 * The answer is the register's: an unknown beschikking may not move at all.

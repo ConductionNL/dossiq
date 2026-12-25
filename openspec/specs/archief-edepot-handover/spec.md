@@ -39,6 +39,7 @@ dossiq SHALL release the hold. Suspension enforcement (retention evaluator and d
 skipping held objects) is OpenRegister's.
 
 #### Scenario: Bezwaar places a hold
+@e2e exclude covered by tests/Unit/Listener/BezwaarLegalHoldApplyTest.php::testHoldsArePlacedAndReleasedOnlyWhenTheyChangeSomething (phpunit); skipping held objects is OpenRegister's
 
 - **GIVEN** a closed case nominated for handover
 - **WHEN** a bezwaar is registered against it
@@ -46,12 +47,14 @@ skipping held objects) is OpenRegister's.
 - **AND** OR's transfer and destruction processing MUST skip the case while the hold stands
 
 #### Scenario: Final outcome releases the hold
+@e2e exclude covered by tests/Unit/Listener/BezwaarLegalHoldApplyTest.php::testAnObjectionDecisionReleasesTheHoldOnItsObjectionsCase (phpunit); re-evaluation is OpenRegister's
 
 - **WHEN** the bezwaar/beroep chain reaches a final outcome
 - **THEN** dossiq MUST release the hold
 - **AND** the case MUST re-enter OR's archival evaluation without manual re-nomination
 
 #### Scenario: A proceeding that ends without a decision releases the hold
+@e2e exclude covered by tests/Unit/Listener/BezwaarLegalHoldApplyTest.php::testAFinalStatusReleasesTheHoldAndARunningUpdateChangesNothing (phpunit)
 
 - **GIVEN** a case on legal hold for an objection proceeding
 - **WHEN** the proceeding is written with status Handled, Inadmissible or Withdrawn
@@ -275,6 +278,7 @@ alone. The schema SHALL declare no schema-wide `category`, because the class
 differs per result type.
 
 #### Scenario: a closing case carries its result type's class
+@e2e exclude covered by tests/Unit/Settings/CaseArchivalCategoryDeclaredTest.php::testTheCaseCarriesTheResultTypesClass (phpunit)
 
 - **GIVEN** a result type whose `selectionListClass` is a selectielijst resultaat URL
 - **WHEN** a case closes with that result

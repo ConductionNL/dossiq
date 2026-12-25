@@ -17,12 +17,14 @@ schema and its case-detail linkage SHALL be preserved — this requirement retir
 a page, not data.
 
 #### Scenario: The case index still plots locations
+@e2e exclude covered by tests/vitest/caseLocationSurface.spec.js (vitest)
 
 - **GIVEN** the `Cases` index page
 - **THEN** its `config.viewModes` includes `map`
 - **AND** `config.mapConfig` still declares the geo field and popup field
 
 #### Scenario: The standalone locations page is gone
+@e2e exclude covered by tests/Unit/Architecture/RetiredPagesStayGoneTest.php::testTheStandaloneLocationsPageIsGone (phpunit)
 
 - **GIVEN** the manifest
 - **THEN** no `Locations` page, no `LocationDetail` route, and no locations menu entry exist

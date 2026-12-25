@@ -99,6 +99,10 @@ class AdviceController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
+	 * @no-admin-idor-exempt The guard is AdviceAuthorizationGuard::assertTransitionAuthorized(), called by
+	 *   AdviceService::transitionStatus() before any write: only the adviseur, the handler of the linked case or
+	 *   an admin may move the advice, anything else is refused.
+	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */

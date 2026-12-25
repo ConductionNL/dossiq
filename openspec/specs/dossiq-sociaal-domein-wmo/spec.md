@@ -133,6 +133,7 @@ Every read-action on a WMO zaak with medische gegevens MUST be logged immutably 
 The implementation chain MUST load three realistic WMO seed cases (OpenRegister-backed) so testers can immediately explore the zaaktype.
 
 #### Scenario: Three representative WMO cases are seeded
+@e2e exclude covered by tests/Unit/Settings/SociaalDomeinSeedCasesTest.php::testThreeRepresentativeWmoCasesAreSeeded (phpunit)
 - **GIVEN** the WMO register patch is applied with seed data
 - **WHEN** a tester lists WMO cases
 - **THEN** a post-surgical temporary-support case (`zaak-2026-wmo-04832`, 75-plus, huishoudelijke-hulp 4u/wk/12mnd, status `beschikking-verleend`, AVG medisch, 15-jaar bewaartermijn) is present
@@ -149,6 +150,7 @@ assessment reference SHALL be fields flagged `sensitive`; the move to Besluit in
 require the support question, checked as the system.
 
 #### Scenario: Restricted data stays restricted
+@e2e exclude covered by tests/Unit/Settings/SocialDomainCaseTypesTest.php::testARestrictedFieldStaysRestricted (phpunit)
 - **GIVEN** the old record restricted `bsn`, `supportRequest`, `householdsComposition` and `needsAssessmentId` to dossiq-sensitive
 - **THEN** on the case they SHALL be `subjectBsn` and `sensitiveProperties`
 

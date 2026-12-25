@@ -103,6 +103,13 @@ class FrozenRecordGuardTest extends TestCase {
 				incoming: FrozenRecordFixture::record(status: 'issued', extra: ['amount' => 11]),
 			)
 		);
+
+		// The same record still takes a write that only changes an unfrozen field.
+		$this->guard->assertUpdatable(
+			definition: FrozenRecordFixture::definition(),
+			stored: FrozenRecordFixture::record(status: 'issued'),
+			incoming: FrozenRecordFixture::record(status: 'issued', extra: ['note' => 'moved']),
+		);
 	}//end testFrozenFieldIsRefused()
 
 	/**

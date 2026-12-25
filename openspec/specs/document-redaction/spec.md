@@ -11,6 +11,7 @@ For a document assessed as partly public, the system SHALL detect the passages t
 
 
 #### Scenario: Filinq and Hermiq both find a name
+@e2e exclude covered by tests/Unit/Service/Redaction/DocumentRedactionServiceTest.php::testDetectMergesFilinqAndHermiqAndStoresAnUncheckedList (phpunit)
 
 - **GIVEN** a partly public document whose file filinq detects "Sanne de Vries" (PERSON) in, and whose text Hermiq marks "P. Jansen" as a name
 - **WHEN** the officer opens the redaction of that document
@@ -18,6 +19,7 @@ For a document assessed as partly public, the system SHALL detect the passages t
 - **AND** the assessment's `redaction` carries the list and no `checkedBy`
 
 #### Scenario: A public document is not redacted
+@e2e exclude covered by tests/Unit/Service/Redaction/DocumentRedactionServiceTest.php::testAPublicDocumentIsNotRedacted (phpunit)
 
 - **GIVEN** a document assessed as public
 - **WHEN** a detection is asked for it
@@ -29,6 +31,7 @@ The system SHALL write filinq's review mark only when the officer confirms a non
 
 
 #### Scenario: No check, no copy
+@e2e exclude covered by tests/Unit/Service/Redaction/DocumentRedactionServiceTest.php::testWithoutACheckNoCopyIsMade (phpunit)
 
 - **GIVEN** a detected, unchecked list
 - **WHEN** the officer asks for the redacted copy
@@ -36,6 +39,7 @@ The system SHALL write filinq's review mark only when the officer confirms a non
 - **AND** filinq is not asked and `redactedDocumentRef` stays empty
 
 #### Scenario: Checked, then redacted
+@e2e exclude covered by tests/Unit/Service/Redaction/DocumentRedactionServiceTest.php::testACheckedListIsRedactedAndTheCopyRecorded (phpunit)
 
 - **GIVEN** the officer confirmed the list
 - **WHEN** they ask for the redacted copy
@@ -43,12 +47,14 @@ The system SHALL write filinq's review mark only when the officer confirms a non
 - **AND** filinq writes the copy, it is recorded as an informatieobject of the case, and `redactedDocumentRef` names that informatieobject
 
 #### Scenario: The check covered another list
+@e2e exclude covered by tests/Unit/Service/Redaction/DocumentRedactionServiceTest.php::testFilinqRefusesWhenItsMarkCoversAnotherList (phpunit)
 
 - **GIVEN** filinq holds a mark for a different list of the same file
 - **WHEN** the copy is asked for
 - **THEN** filinq refuses and the system answers `not-checked`, with `redactedDocumentRef` still empty
 
 #### Scenario: Entity detection is off
+@e2e exclude covered by tests/Unit/Service/Redaction/DocumentRedactionServiceTest.php::testNoLiveDetectorIsRefusedWithTheRepair (phpunit)
 
 - **GIVEN** OpenRegister's entity recognition is switched off
 - **WHEN** the copy is asked for
@@ -71,6 +77,7 @@ For a partly public document the officer SHALL be able to upload a version redac
 
 
 #### Scenario: Upload instead of filinq
+@e2e exclude covered by tests/Unit/Service/Redaction/DocumentRedactionServiceTest.php::testAnUploadedVersionIsRecordedAndReferenced (phpunit)
 
 - **GIVEN** a partly public document and no filinq run
 - **WHEN** the officer uploads "offerte-gelakt.pdf"

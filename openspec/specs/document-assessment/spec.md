@@ -20,11 +20,13 @@ When the server answers that a document's assessment is saved, the assessment di
 `GET /api/cases/{id}/review/verdicts` SHALL answer, for a reader of the case, the number of documents under review, the number that carry a verdict, what remains, the count per verdict value, and every ground cited on those documents with its label and the titles of the documents citing it, a partly withheld document marked as such. A reader without read access to the case SHALL get a refusal and nothing SHALL be read.
 
 #### Scenario: four of seven documents assessed
+@e2e exclude covered by tests/Unit/Review/DocumentVerdictsTest.php::testCountsTheVerdictsAndListsTheGroundsWithTheirDocuments and tests/Unit/Controller/DocumentVerdictsControllerTest.php::testAReaderGetsTheVerdicts (phpunit)
 - **GIVEN** a case with seven documents under review, two judged public, one partly public citing 5.1.2.e and one not public citing 5.1.2.e
 - **WHEN** a reader of the case asks for its verdicts
 - **THEN** the answer reads 7 documents, 4 assessed, 3 remaining, the counts per verdict, and ground 5.1.2.e with both documents, the partly public one marked
 
 #### Scenario: A reader without access asks for verdicts
+@e2e exclude covered by tests/Unit/Controller/DocumentVerdictsControllerTest.php::testAUserWhoMayNotReadTheCaseIsRefusedBeforeAnyRead (phpunit)
 - **GIVEN** a user who may not read the case
 - **WHEN** they ask for its verdicts
 - **THEN** the answer is a refusal and no assessment is read
@@ -45,11 +47,13 @@ SHALL NOT answer a list.
 Nothing in this capability names a procedure. Which case types assess documents is configuration.
 
 #### Scenario: Three documents, one assessed
+@e2e exclude covered by tests/Unit/Service/Assessment/OutstandingDocumentsTest.php::testItNamesTheDocumentsWithoutAnAssessment and tests/Unit/Controller/DocumentAssessmentControllerTest.php::testAReaderGetsTheOutstandingDocuments (phpunit)
 - **GIVEN** a case with three documents, one of which has an assessment
 - **WHEN** a handler who may read the case asks for the outstanding documents
 - **THEN** the answer SHALL carry `count` 2 and the two documents with their titles
 
 #### Scenario: A reader without access asks for outstanding documents
+@e2e exclude covered by tests/Unit/Controller/DocumentAssessmentControllerTest.php::testAUserWithoutCaseAccessIsRefused (phpunit)
 - **GIVEN** a user without read access to the case
 - **WHEN** they ask for the outstanding documents
 - **THEN** the answer SHALL be 403 and SHALL carry no documents
@@ -75,6 +79,7 @@ section itself waits for its board (decision 162). Which fields of an assessment
 is configuration of that screen.
 
 #### Scenario: Three documents under review
+@e2e exclude covered by tests/Unit/Service/Assessment/AssessedDocumentsTest.php::testEveryDocumentUnderReviewIsListed and tests/Unit/Service/Assessment/AssessedDocumentsTest.php::testAnAssessedDocumentCarriesItsAssessment (phpunit)
 - **GIVEN** a case with an unassessed document, a document the caller assessed as not public on one ground, and a document set aside
 - **WHEN** a handler who may read the case asks for the document assessments
 - **THEN** the answer SHALL carry `count` 2 and `outstanding` 1
@@ -140,6 +145,7 @@ server's sentence, SHALL NOT read as decided, and the outstanding list SHALL be 
 - **THEN** the dialog SHALL name that document and SHALL offer nothing to save
 
 #### Scenario: A case without documents is not decided yet
+@e2e exclude covered by tests/Unit/Service/DecisionDocument/AssessedDecisionReadinessTest.php::testACaseWithNothingToDecideOnIsRefused (phpunit) + tests/vitest/assessmentDecisionDialog.coverage.spec.js::says no documents were gathered and offers nothing to save on a case without documents (vitest)
 - **GIVEN** a case with no document under review
 - **AND** the case does not record that its search found nothing (`documentSearchOutcome` `nothing_found` with a `documentSearchNote`)
 - **WHEN** the handler opens the dialog
@@ -147,6 +153,7 @@ server's sentence, SHALL NOT read as decided, and the outstanding list SHALL be 
 - **AND** the decision route SHALL refuse the decision with that sentence
 
 #### Scenario: A case whose search found nothing is decided
+@e2e exclude covered by tests/Unit/Service/DecisionDocument/AssessedDecisionReadinessTest.php::testACaseThatRecordsNothingFoundIsDecidable (phpunit)
 - **GIVEN** a case with no document under review that records its search found nothing, with a note
 - **WHEN** the handler records the decision
 - **THEN** the decision route SHALL accept it

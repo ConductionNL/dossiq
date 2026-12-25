@@ -83,6 +83,7 @@ link off without revoking it, and switching it back on SHALL restore it.
 - **AND** no dossiq-minted token SHALL be written on the share
 
 #### Scenario: Revoking the share revokes the link
+@e2e exclude covered by tests/Unit/Service/Sharing/CaseAccessLinkServiceTest.php::testRevokeShareRevokesTheLink (phpunit)
 
 - **GIVEN** a case share carrying an access link
 - **WHEN** the handler revokes the share
@@ -90,6 +91,7 @@ link off without revoking it, and switching it back on SHALL restore it.
 - **AND** the share SHALL record who revoked it and when
 
 #### Scenario: Only the colleague who minted a link can revoke it
+@e2e exclude covered by tests/Unit/Service/Sharing/CaseAccessLinkServiceTest.php::testRevokeByAnotherUserIsReported (phpunit)
 
 - **GIVEN** a link minted by one handler and a second handler on the same case
 - **WHEN** the second handler revokes the share
@@ -97,6 +99,7 @@ link off without revoking it, and switching it back on SHALL restore it.
 - **AND** dossiq SHALL report the refusal rather than reporting a revoke that did not happen
 
 #### Scenario: A share over a case the caller cannot open is refused
+@e2e exclude covered by tests/Unit/Controller/CaseShareActingUserTest.php::testShareRefusesACallerWhoForgesAnAuthorisedOwner (phpunit)
 
 - **GIVEN** a user who is not assigned to the case
 - **WHEN** they ask for a share on it
@@ -114,6 +117,7 @@ a file link SHALL receive that file and nothing else of the case. Revoking the
 share SHALL revoke every file link it minted.
 
 #### Scenario: One report leaves the dossier, the dossier does not
+@e2e exclude covered by tests/Unit/Service/Sharing/CaseAccessLinkServiceTest.php::testSharedDocumentsMintFileLinks (phpunit)
 
 - **GIVEN** a case carrying four documents
 - **WHEN** the handler shares one of them
@@ -122,6 +126,7 @@ share SHALL revoke every file link it minted.
 - **AND** the other three documents SHALL have no link
 
 #### Scenario: Revoking the share takes the file links with it
+@e2e exclude covered by tests/Unit/Service/Sharing/CaseAccessLinkServiceTest.php::testRevokeTakesFileLinksWithIt (phpunit)
 
 - **GIVEN** a share carrying a case link and two file links
 - **WHEN** the handler revokes the share
@@ -171,6 +176,7 @@ ever minted the token they read, so the surface could never be entered.
 - **THEN** only the comment written by that link SHALL be recorded
 
 #### Scenario: The token page is gone
+@e2e exclude covered by tests/Unit/Architecture/RetiredPagesStayGoneTest.php::testTheConsultationTokenPageIsGone (phpunit)
 
 - **GIVEN** the dossiq codebase after this change
 - **WHEN** `ConsultationPublicController`, `ExternalConsultationResponsePage.vue` and `/api/public/consultations/{token}` are looked for
@@ -207,6 +213,7 @@ a holder through dossiq today.
 - **AND** the uuid, the name and the published date SHALL still be present
 
 #### Scenario: A preview of a link on another case is refused
+@e2e exclude covered by tests/Unit/Controller/CaseSharingControllerAccessLinkTest.php::testPreviewRefusesALinkOnAnotherCase (phpunit)
 
 - **GIVEN** a handler assigned to case A and a share on case B
 - **WHEN** the handler asks for the preview of case B's share
@@ -221,6 +228,7 @@ otherwise. A share is revocable by the colleague who created it while it is acti
 answer OpenRegister's refusal as 409 with an error notice.
 
 #### Scenario: Revoke refused
+@e2e exclude covered by tests/Unit/Controller/CaseShareControllerTest.php::testARefusedRevokeAnswersWithANotice (phpunit)
 
 - **GIVEN** a share created by Pieter
 - **WHEN** Anouk revokes it
@@ -228,6 +236,7 @@ answer OpenRegister's refusal as 409 with an error notice.
   wie hem maakte."
 
 #### Scenario: A share of another case
+@e2e exclude covered by tests/Unit/Controller/CaseShareControllerTest.php::testAShareOfAnotherCaseIsNotRevoked (phpunit)
 
 - **WHEN** a handler of case A names the id of a share of case B
 - **THEN** the answer is 403 and nothing is revoked

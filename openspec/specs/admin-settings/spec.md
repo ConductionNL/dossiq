@@ -33,6 +33,7 @@ All admin settings data is stored as OpenRegister objects in the `dossiq` regist
 The system MUST register a settings page in the Nextcloud admin panel under the standard administration section, using the `AdminSettings` and `SettingsSection` classes to integrate with Nextcloud's settings framework.
 
 #### Scenario: Admin settings page is accessible
+@e2e exclude covered by tests/Unit/Settings/AdminSettingsRegistrationTest.php::testTheAdminPageIsRegisteredInItsOwnAdminSection (phpunit)
 - GIVEN a Nextcloud admin user
 - WHEN they navigate to Administration settings
 - THEN a "Dossiq" entry MUST appear in the admin settings navigation
@@ -40,6 +41,7 @@ The system MUST register a settings page in the Nextcloud admin panel under the 
 - AND the page MUST render the `AdminRoot.vue` component with case type management and ZGW API mapping sections
 
 #### Scenario: Regular users cannot access admin settings
+@e2e exclude covered by tests/Unit/Settings/AdminSettingsRegistrationTest.php::testNoPersonalSettingsEntryExists (phpunit)
 - GIVEN a regular (non-admin) Nextcloud user
 - WHEN they attempt to navigate to Administration > Dossiq
 - THEN the system MUST deny access
@@ -144,13 +146,13 @@ The admin MUST be able to create new case types that start in draft status, foll
 - AND the admin MUST be redirected to (or remain on) the detail view to add statuses and other type definitions
 
 #### Scenario: Validation on required fields
+@e2e tests/e2e/case-type-required-fields.spec.ts
 
-
-- GIVEN the admin tries to save a case type without filling in the title
-- WHEN they click Save
-- THEN the system MUST display a validation error indicating "Title is required"
-- AND the case type MUST NOT be created
-- AND all other required fields (purpose, trigger, subject, processingDeadline, origin, confidentiality, responsibleUnit) MUST also show validation errors if empty
+- GIVEN the admin opens the New case type form and has filled in nothing
+- THEN the footer MUST name every required field still empty: "Fill in: Title, Processing deadline, Purpose, Responsible unit"
+- AND "Create as draft" MUST stay off
+- AND each field the admin fills in MUST leave the footer list, and "Create as draft" MUST be offered only when the list is empty
+- AND the case type MUST NOT be created while any of them is missing
 
 #### Scenario: Duplicate case type title warning
 
@@ -539,6 +541,7 @@ The admin settings MUST enforce validation rules on case type configuration, wit
 - AND invalid values (negative numbers, zero, non-numeric input) MUST be rejected with a clear error message
 
 #### Scenario: Valid from must precede valid until
+@e2e exclude covered by tests/Unit/Listener/CaseTypeValidityWindowListenerTest.php::testAnEndBeforeTheStartIsRefusedWithTheSentence (phpunit)
 - GIVEN the admin sets validFrom = 2027-01-01 and validUntil = 2026-12-31
 - WHEN they try to save
 - THEN the system MUST display: "'Valid until' must be after 'Valid from'" (in Dutch: "'Geldig tot' moet na 'Geldig vanaf' liggen"), the sentence case-types CT-14f ships
@@ -599,18 +602,21 @@ The admin settings MUST handle error conditions gracefully, preserving user data
 - `load()` — admin-only. SHALL force a fresh re-import of the dossiq register from `dossiq_register.json` via `SettingsService::loadConfiguration(force: true)` and return the raw result envelope from that service.
 
 #### Scenario: index reports admin status correctly
+@e2e exclude covered by tests/Unit/Controller/SettingsControllerReadTest.php::testAnAdminGetsTheFullSettings (phpunit)
 - **GIVEN** a logged-in user `alice` who is a member of the `admin` group
 - **WHEN** `GET /apps/dossiq/api/settings` (index) is invoked
 - **THEN** the response SHALL contain `"isAdmin": true`
 - **AND** SHALL contain `"openRegisters": true` if the `openregister` app is installed
 
 #### Scenario: index works for non-admins
+@e2e exclude covered by tests/Unit/Controller/SettingsControllerReadTest.php::testANonAdminGetsThePublicSettingsAndTheHint (phpunit)
 - **GIVEN** a logged-in user `bob` who is NOT in the `admin` group
 - **WHEN** `index()` is invoked
 - **THEN** the response SHALL contain `"isAdmin": false`
 - **AND** SHALL still return the current `config` so the Vue app renders in read-only mode
 
 #### Scenario: load forces a fresh register re-import
+@e2e exclude covered by tests/Unit/Controller/SettingsControllerReadTest.php::testLoadForcesTheConfigurationImport (phpunit)
 - **WHEN** an admin invokes `load()`
 - **THEN** the controller SHALL call `SettingsService::loadConfiguration(force: true)`
 - **AND** SHALL return the result envelope unchanged (no `success: true` wrapper)
@@ -881,6 +887,7 @@ SHALL show each with present or missing, read live. `composer.json`,
 declaration, proven by a unit test.
 
 #### Scenario: A missing extension is named
+@e2e exclude covered by tests/Unit/PrerequisitesTest.php::testAMissingExtensionIsNamed (phpunit)
 
 - **GIVEN** `ext-zip` is absent
 - **WHEN** the admin opens the dossiq settings section
@@ -894,6 +901,7 @@ declaration, proven by a unit test.
 - **THEN** humaniq SHALL be listed as optional, missing, with what it unlocks
 
 #### Scenario: The four sources agree
+@e2e exclude covered by tests/Unit/PrerequisitesTest.php::testComposerAgrees, ::testInfoXmlAgrees and ::testTheReadmeTableAgrees (phpunit)
 
 - **GIVEN** the declaration
 - **WHEN** `composer.json`, `info.xml` and the README table are parsed
@@ -1051,6 +1059,7 @@ of the request that sent it, whether integriq is absent or its listener fails.
 - **AND** the KCC row SHALL read Configured on the next page load
 
 #### Scenario: Without integriq nothing is sent and nothing breaks
+@e2e exclude covered by tests/Unit/Service/IntegrationStatusServiceTest.php::testWithoutIntegriqNothingIsSentOrLogged (phpunit)
 
 - **GIVEN** integriq is not installed
 - **WHEN** the admin's page reads the Nextcloud Mail accounts
@@ -1079,6 +1088,7 @@ step SHALL run again on the next repair until none is left.
 **Feature tier**: MVP
 
 #### Scenario: A fresh install has no old schema
+@e2e exclude covered by tests/Unit/Repair/RemoveRetiredIntegrationRowsTest.php::testAFreshInstallShipsNoIntegrationSchema (phpunit)
 
 - **GIVEN** a fresh install of this version
 - **WHEN** the register import runs
@@ -1086,6 +1096,7 @@ step SHALL run again on the next repair until none is left.
 - **AND** no config key for one SHALL be set
 
 #### Scenario: An upgrade deletes the leftover rows
+@e2e exclude covered by tests/Unit/Repair/RemoveRetiredIntegrationRowsTest.php::testEveryRowGoesAndTheKeyIsDropped and tests/Unit/Repair/RemoveRetiredIntegrationRowsTest.php::testARowThatStaysKeepsTheStepOpen (phpunit)
 
 - **GIVEN** an instance upgraded from a version that held the old connection-status rows
 - **WHEN** the repair step runs
@@ -1443,6 +1454,7 @@ Rows: `11.24` (dossiq matrix).
 The Integrations tab SHALL list Openregister and Integriq as needed and Filinq, Pipelinq, Portaliq and Humaniq as working alongside, each by its product name, with the app id it was found under (its canonical id when it is not installed) and a Present or Not installed pill.
 
 #### Scenario: An app installed under its former id
+@e2e exclude covered by tests/Unit/Settings/DependencyAppsTest.php::testAnAppFoundUnderItsFormerIdNamesThatId (phpunit)
 
 - **GIVEN** an instance that has integriq installed as `openconnector`
 - **WHEN** an administrator opens Integrations
@@ -1534,12 +1546,14 @@ case number the administrator gives. Only an administrator SHALL read or change 
 - **THEN** the row shows the shipped wording again
 
 #### Scenario: a preview with a case
+@e2e exclude covered by tests/Unit/Service/Notification/ResidentNoticeTextsTest.php::testPreviewFillsTheCaseNumber (phpunit)
 
 - **GIVEN** the editor of a row is open
 - **WHEN** the administrator previews it with case number 2026-0110
 - **THEN** the subject and text show 2026-0110 where `{reference}` stands
 
 #### Scenario: a non-administrator
+@e2e exclude covered by tests/Unit/Controller/ResidentNoticeTextsControllerTest.php::testEveryActionIsAdminOnly (phpunit)
 
 - **WHEN** a user who is not an administrator asks for the texts
 - **THEN** the request is refused

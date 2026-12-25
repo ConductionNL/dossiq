@@ -409,8 +409,10 @@ The system SHALL offer `POST /apps/dossiq/api/conflict-records/{id}/resolve` wit
 - **THEN** the system SHALL answer 409 with "Op kantoor is de tekst intussen opnieuw gewijzigd. Kies opnieuw."
 - **AND** store the new office text as `serverVersion`, so the card shows it on the next read
 - **AND** write nothing to the target object
+- @e2e exclude covered by tests/Unit/Service/Sync/ConflictResolutionServiceTest.php::testTheOfficeChangedTheTextAgain (phpunit)
 
 #### Scenario: Someone without access to the case
+@e2e exclude covered by tests/Unit/Service/Sync/ConflictResolutionServiceTest.php::testNoUpdateRightIsForbidden and tests/Unit/Controller/ConflictRecordControllerTest.php::testARefusalKeepsItsStatus (phpunit)
 
 
 - **GIVEN** a user who can read the conflict record but may not update the target object

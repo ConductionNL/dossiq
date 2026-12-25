@@ -677,6 +677,7 @@ menu entry at all, while DqSidebar draws "Taken" under Zaken and the menu has sh
 - AND the affordance MUST be discoverable above the fold
 
 #### Scenario: Existing /tasks deep links continue to resolve
+@e2e exclude covered by tests/Unit/Architecture/RetiredNavEntriesStayGoneTest.php::testTheTasksDeepLinkStillResolves (phpunit)
 
 - GIVEN a stored bookmark or external link points to `/tasks`
 - WHEN a user opens that URL
@@ -839,6 +840,7 @@ the other two: they are the question being withdrawn, and a run carried past a
 withdrawn ask would proceed as though somebody had answered it.
 
 #### Scenario: Completing a flow task resumes its run
+@e2e exclude covered by tests/Unit/Listener/TaskCompletionResumeListenerTest.php::testCompletingAFlowTaskResumesItsRun (phpunit)
 
 - **GIVEN** a suspended run awaiting a task
 - **WHEN** the task transitions to completed
@@ -853,6 +855,7 @@ shipped journey. The seam call shape is pinned by
 TaskCompletionResumeListenerTest.
 
 #### Scenario: A withdrawn ask advances nothing
+@e2e exclude covered by tests/Unit/Listener/TaskCompletionResumeListenerTest.php::testAWithdrawnTaskResumesNothing and tests/Unit/Flow/AskPersonExchangeTest.php::testAWithdrawnTaskFailsTheStep (phpunit)
 
 - **GIVEN** a suspended run awaiting a task
 - **WHEN** the task is cancelled rather than completed, so it reaches a terminal state that is not a completion
@@ -889,6 +892,7 @@ unit-pinned (TaskCompletionResumeListenerTest).
 
 #### Scenario: A task without a run resumes nothing
 
+@e2e exclude covered by tests/Unit/Listener/TaskCompletionResumeListenerTest.php::testATaskWithNoRunResumesNothing (phpunit)
 - **WHEN** a task recording no run is completed
 - **THEN** the task is completed normally
 - **AND** no run is resumed and no error is raised
@@ -1083,12 +1087,14 @@ when both are empty SHALL the task be unassigned. An action with
 - **AND** it SHALL appear under Mine on Tasks
 
 #### Scenario: The team gets the task when there is no handler
+@e2e exclude covered by tests/Unit/Service/Transitions/CreateTaskHandlerTest.php::testTheCasesTeamIsCarriedOntoTheTask (phpunit)
 
 - **GIVEN** a case with no assignee and team Permits
 - **WHEN** a task is created without an authored assignee
 - **THEN** the task SHALL carry team Permits as its assignee group
 
 #### Scenario: An action opts out
+@e2e exclude covered by tests/Unit/Service/Transitions/CreateTaskHandlerTest.php::testAnActionCanOptOutWithNone (phpunit)
 
 - **GIVEN** an action with `assignee: "none"` on an assigned case
 - **WHEN** the task is created
@@ -1181,6 +1187,7 @@ available effects.
 - **THEN** the term SHALL resume
 
 #### Scenario: an unresolvable effect refuses the completion
+@e2e exclude covered by tests/Unit/Controller/CaseTaskControllerTest.php::testAnUnresolvableEffectRefusesTheCompletion (phpunit)
 
 - **GIVEN** a task whose declared handler cannot be resolved
 - **WHEN** a handler completes it
@@ -1188,6 +1195,7 @@ available effects.
 - **AND** the refusal SHALL name the handler, in the pattern the board `DqCaseTasks` draws for a refused cancel: "Annuleren geweigerd voor Documenten beoordelen: de engine staat annuleren niet toe zolang de stap Beoordeling loopt."
 
 #### Scenario: an unknown handler refuses publication
+@e2e exclude covered by tests/Unit/Service/Task/PerTaskConfigurationTest.php::testAnUnknownEffectRefusesPublication (phpunit)
 
 - **GIVEN** a case type declaring an effect the registry does not have
 - **WHEN** it is published
@@ -1240,6 +1248,7 @@ produced it. A file SHALL NOT remain reachable only from a closed task.
 - **THEN** the file SHALL NOT yet be among them
 
 #### Scenario: completing the task publishes the file to the case
+@e2e exclude covered by tests/Unit/Service/Task/TaskAttachmentTest.php::testCompletingPublishesTheFileAndRecordsTheTask (phpunit)
 @e2e tests/e2e/task-as-a-first-class-record.spec.ts
 
 - **GIVEN** the same task
@@ -1248,6 +1257,7 @@ produced it. A file SHALL NOT remain reachable only from a closed task.
 - **AND** it SHALL record the task it came from
 
 #### Scenario: a file is removed while the task is open
+@e2e exclude covered by tests/Unit/Service/Task/TaskAttachmentTest.php::testAFileIsRemovedWhileTheTaskIsOpen (phpunit)
 @e2e tests/e2e/task-as-a-first-class-record.spec.ts
 
 - **GIVEN** an open task with an uploaded file
@@ -1334,6 +1344,7 @@ chain. Actions SHALL be scheduled one at a time, not created in advance.
 - **AND** it SHALL carry the owner its type resolves
 
 #### Scenario: A chain ends where the type says so
+@e2e exclude covered by tests/Unit/Service/PlannedAction/PlannedActionServiceTest.php::testEndingTheChainStillRecordsTheCompletion + ::testACaseWithNothingPlannedAnswersNull (phpunit)
 
 - **GIVEN** an action type declaring no successor
 - **WHEN** the action is completed

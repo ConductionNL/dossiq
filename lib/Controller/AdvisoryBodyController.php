@@ -95,6 +95,8 @@ class AdvisoryBodyController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
+	 * @no-admin-idor-exempt Configuration catalogue of advisory bodies: no case or personal data, open to every signed-in user by design.
+	 *
 	 * @spec openspec/changes/archive/2026-06-13-consultation-management/tasks.md#TASK-CN-04
 	 */
 	public function searchAdvisoryBodies(): JSONResponse {

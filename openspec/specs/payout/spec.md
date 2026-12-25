@@ -11,6 +11,7 @@ When dossiq prepares a payout of a settled amount and a finance app answers `Pay
 
 
 #### Scenario: The penalty payout reaches finance
+@e2e exclude covered by tests/Unit/Service/Money/PayoutServiceTest.php::testPreparePayoutRaisesItInFinance (phpunit)
 
 - GIVEN a settled calculation of 357 euros
 - WHEN the caseworker prepares the payout to J. Burger
@@ -22,6 +23,7 @@ An objection against the amount SHALL withdraw a payout that is with finance (`P
 
 
 #### Scenario: Objection, then a lower amount
+@e2e exclude covered by tests/Unit/Service/Money/PayoutServiceTest.php::testWithdrawAndRaiseAgain (phpunit)
 
 - GIVEN a payout of 500 euros with finance
 - WHEN an objection is registered and later resolved at 300 euros
@@ -33,6 +35,7 @@ An objection against the amount SHALL withdraw a payout that is with finance (`P
 
 
 #### Scenario: Finance reports the payout paid
+@e2e exclude covered by tests/Unit/Service/Money/PayoutServiceTest.php::testHandleCallbackUpdatesUitbetaling (phpunit)
 
 - GIVEN the shared secret is set on both sides
 - WHEN shillinq posts status `paid` with the date and bank reference, signed

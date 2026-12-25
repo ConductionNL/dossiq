@@ -130,6 +130,27 @@ class UrgencyScorerTest extends TestCase {
 	}//end testTheScoreAddsItsThreeParts()
 
 	/**
+	 * Within one tier, an urgent case due a day later still outranks a low one.
+	 *
+	 * The work queue is ordered by score (QueueOrdering::order), so the larger
+	 * score is the case listed first.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/werkvoorraad-intelligent-queue/spec.md#urgency-does-not-follow-the-deadline-alone
+	 */
+	public function testUrgencyDoesNotFollowTheDeadlineAlone(): void {
+		$scorer = $this->scorer();
+		// Monday 13 July: five working days is Monday 20 July, six is Tuesday 21 July.
+		$urgent = $scorer->scoreItem(deadline: '2026-07-21', priority: 'urgent', referenceDate: null, now: $this->monday());
+		$low    = $scorer->scoreItem(deadline: '2026-07-20', priority: 'low', referenceDate: null, now: $this->monday());
+
+		$this->assertSame(expected: ['warning', 6], actual: [$urgent['deadlineTier'], $urgent['daysUntilDeadline']]);
+		$this->assertSame(expected: ['warning', 5], actual: [$low['deadlineTier'], $low['daysUntilDeadline']]);
+		$this->assertGreaterThan(expected: $low['score'], actual: $urgent['score']);
+	}//end testUrgencyDoesNotFollowTheDeadlineAlone()
+
+	/**
 	 * The administered calendar is asked for the days after today up to the target, and for the
 	 * target up to today when the deadline has passed; its count is signed by the direction.
 	 *

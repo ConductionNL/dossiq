@@ -44,6 +44,7 @@ The system SHALL evaluate all guards on a status transition before allowing the 
 - **AND** the system SHALL display: "Vereist document ontbreekt: Besluit"
 
 #### Scenario: Role guard evaluation
+@e2e exclude covered by tests/Unit/Service/Transitions/OfferedTransitionsFilterTest.php::testMalformedAndRoleHiddenTransitionsAreDropped and tests/Unit/Service/Transitions/RoleGuardTest.php::testFailsSilentlyOnRoleMismatch (phpunit)
 
 - **WHEN** a transition is restricted to role "Afdelingshoofd"
 - **AND** the current user has role "Behandelaar" on the case
@@ -138,6 +139,7 @@ page.
 - **THEN** the Tasks pane SHALL show the two tasks
 
 #### Scenario: A status without a list creates nothing
+@e2e exclude covered by tests/Unit/Service/Transitions/StatusChecklistTest.php::testAnAbsentOrEmptyListYieldsNothing and tests/Unit/Lifecycle/CaseMoveAftermathTest.php::testAStatusWithoutAListStillRunsTheTransitionsOwnActions (phpunit)
 
 - **GIVEN** a status whose `checklist` is empty or absent
 - **WHEN** a case enters it
@@ -197,6 +199,7 @@ reason beside the stage.
 - **THEN** the stage In behandeling SHALL be offered with no reason beside it
 
 #### Scenario: The guard fails server-side too
+@e2e exclude covered by tests/Unit/Service/StatusTransitionServiceEnforcementTest.php::testAnOpenRequiredChecklistItemRefusesThePostedTransition (phpunit)
 
 - **GIVEN** a case in Intake with a required item's task still open
 - **WHEN** the transition is posted to the API
@@ -358,6 +361,7 @@ the deadline moves and the audit row is written.
 - **AND** `isFinalStatus` SHALL be false
 
 #### Scenario: A user without the reopen scope is refused
+@e2e exclude covered by tests/Unit/Controller/CaseLifecycleControllerTest.php::testReopenIsRefusedWithoutTheReopenAuthority (phpunit)
 
 - **GIVEN** a case in a final status
 - **WHEN** a user without the reopen scope posts the reopen request
@@ -424,6 +428,7 @@ desk over an outage, and the statutory term keeps running either way.
 - **AND** a fourth case SHALL then be accepted
 
 #### Scenario: a transition authored before the capacity is still bound
+@e2e exclude covered by tests/Unit/Service/Transitions/CapacityGuardTest.php::testATransitionAuthoredBeforeTheCapacityIsStillBound (phpunit)
 @e2e tests/e2e/status-capacity-limit.spec.ts
 
 - **GIVEN** a transition into the status defined before `capacity` was set on it
@@ -446,6 +451,7 @@ desk over an outage, and the statutory term keeps running either way.
 - **AND** it SHALL NOT be hidden, because a move that vanishes reads as a broken workflow
 
 #### Scenario: an unreadable count allows the move
+@e2e exclude covered by tests/Unit/Service/Transitions/CapacityGuardGoldenTest.php::testEvaluateAnswersEachVerdictWithItsDetails (phpunit)
 
 - **GIVEN** a store that cannot answer the count
 - **WHEN** a case is moved into a capped status
@@ -462,6 +468,7 @@ object and answers `refused` with the first failed guard's message, so the
 capacity guard fires per case and the cases that fit move.
 
 #### Scenario: ten cases into three free places
+@e2e exclude covered by tests/Unit/Service/Transitions/CapacityGuardWiringTest.php::testTheBulkActionAppliesPerCase, tests/Unit/Service/Transitions/CapacityGuardTest.php::testTheCasePastTheLimitIsRefused and tests/Unit/Service/Transitions/CapacityGuardTest.php::testTheRefusalNamesTheNumbers (phpunit)
 
 - **GIVEN** a status with `capacity: 12` holding nine cases, and ten cases selected
 - **WHEN** the handler runs the bulk transition
@@ -518,6 +525,7 @@ with the number of actions that did not run, and SHALL still refresh the page:
 the move itself happened.
 
 #### Scenario: Every action ran
+@e2e exclude covered by tests/Unit/Service/StatusTransitionServiceFailedActionsTest.php::testExecuteAnswersOkWhenEveryActionRan (phpunit)
 
 - **GIVEN** a transition whose dispatched actions all report `ok: true`
 - **WHEN** the transition is executed
@@ -526,6 +534,7 @@ the move itself happened.
 - **AND** no warning SHALL be logged
 
 #### Scenario: An action failed after the case moved
+@e2e exclude covered by tests/Unit/Service/StatusTransitionServiceFailedActionsTest.php::testExecuteAnswersPartialAndNamesTheFailedActions (phpunit)
 
 - **GIVEN** a transition that dispatches `createTask` and `sendEmail`
 - **AND** `createTask` reports `ok: false` with error `no_actor`
@@ -567,6 +576,7 @@ open dependency, not only the status the case type names as closed.
 - **THEN** the closing statuses SHALL be offered again
 
 #### Scenario: A second kind of dependency needs no new service
+@e2e exclude covered by tests/Unit/Service/Obligations/TransitionPreconditionTest.php::testASecondKindOfDependencyNeedsNoNewService (phpunit)
 
 - **GIVEN** a case type declaring an unpaid fee as a dependency of closing
 - **WHEN** the fee is unpaid
@@ -602,6 +612,7 @@ its date and the person, and the case type SHALL be able to name who may be
 asked instead.
 
 #### Scenario: The author of a decision may not approve it
+@e2e exclude covered by tests/Unit/Service/Obligations/FourEyesTransitionTest.php::testTheAuthorOfADecisionMayNotApproveIt (phpunit)
 @e2e tests/e2e/what-a-transition-declares.spec.ts
 
 - **GIVEN** a case whose draft decision was written by a handler
@@ -610,6 +621,7 @@ asked instead.
 - **AND** the refusal SHALL name the act and its date
 
 #### Scenario: A colleague may approve it
+@e2e exclude covered by tests/Unit/Service/Obligations/FourEyesTransitionTest.php::testAColleagueMayApproveIt (phpunit)
 @e2e tests/e2e/what-a-transition-declares.spec.ts
 
 - **GIVEN** the same case
@@ -617,6 +629,7 @@ asked instead.
 - **THEN** the transition SHALL proceed
 
 #### Scenario: The same person may approve a case they did not prepare
+@e2e exclude covered by tests/Unit/Service/Obligations/FourEyesTransitionTest.php::testTheSamePersonMayApproveACaseTheyDidNotPrepare (phpunit)
 
 - **GIVEN** a second case the same handler did not prepare
 - **WHEN** they approve it
@@ -632,6 +645,7 @@ status that declares no conditions SHALL keep being reached by a chosen
 transition, as it is today.
 
 #### Scenario: The case becomes complete when the file is complete
+@e2e exclude covered by tests/Unit/Service/Status/DerivedStatusTest.php::testTheCaseMovesWhenEveryConditionHolds (phpunit)
 @e2e tests/e2e/what-a-status-declares.spec.ts
 
 - **GIVEN** a case type whose status Complete declares the intake form and four documents
@@ -647,6 +661,7 @@ transition, as it is today.
 - **AND** the statuses that declare no conditions SHALL still be offered
 
 #### Scenario: An unmet derivation says what is missing
+@e2e exclude covered by tests/Unit/Service/Status/DerivedStatusTest.php::testAnUnmetDerivationNamesTheMissingDocument (phpunit)
 @e2e tests/e2e/what-a-status-declares.spec.ts
 
 - **GIVEN** a case with three of the four documents
@@ -661,6 +676,7 @@ party SHALL be distinct values. Queue and team counts SHALL be built on that
 declaration. The existing `role` values SHALL keep working unchanged.
 
 #### Scenario: Two waiting statuses are told apart
+@e2e exclude covered by tests/Unit/Service/Status/StatusWaitingOnTest.php::testWaitingOnTheApplicantIsNotWaitingOnAThirdParty (phpunit)
 @e2e tests/e2e/what-a-status-declares.spec.ts
 
 - **GIVEN** a status Waiting for the applicant and a status Waiting for advice
@@ -668,6 +684,7 @@ declaration. The existing `role` values SHALL keep working unchanged.
 - **THEN** the first SHALL declare the applicant and the second a third party
 
 #### Scenario: A team sees what is theirs to move
+@e2e exclude covered by tests/Unit/Service/Status/WorkQueueWaitingCountTest.php::testTheQueueIsCountedByWhoIsWaitedOn (phpunit)
 @e2e tests/e2e/what-a-status-declares.spec.ts
 
 - **GIVEN** a queue of forty cases, twelve waiting on the applicant and six on a third party
@@ -676,6 +693,7 @@ declaration. The existing `role` values SHALL keep working unchanged.
 - **AND** the other two counts SHALL be reported separately
 
 #### Scenario: The shipped flow keeps reading role
+@e2e exclude covered by tests/Unit/Service/Status/StatusWaitingOnTest.php::testRoleIsUntouchedByTheNewDeclaration (phpunit)
 
 - **GIVEN** a status whose `role` is `pending-info`
 - **WHEN** the shipped flow reads it
@@ -698,6 +716,7 @@ statutory term or its state.
 - **AND** the case term SHALL still read as not breached
 
 #### Scenario: Leaving the status cancels the timer
+@e2e exclude covered by tests/Unit/Service/Status/StatusDwellTimerTest.php::testLeavingTheStatusCancelsTheTimer (phpunit)
 
 - **GIVEN** a case in a status with a declared maximum
 - **WHEN** it moves to the next status before the maximum
@@ -705,6 +724,7 @@ statutory term or its state.
 - **AND** no breach SHALL be recorded
 
 #### Scenario: The maximum counts working days
+@e2e exclude covered by tests/Unit/Service/Status/StatusDwellTimerTest.php::testTheMaximumIsArmedInWorkingDaysOnTheEngineCalendar (phpunit; the engine calendar counts the business days)
 
 - **GIVEN** a status with a maximum of five days entered on a Friday
 - **WHEN** the weekend and a general holiday fall inside the window
@@ -744,6 +764,7 @@ starts being enforced rather than gaining a rival.
 - **AND** the case page SHALL show the sentence the status declared
 
 #### Scenario: A rule that names groups leaves the others alone
+@e2e exclude covered by tests/Unit/Service/Status/StatusFieldRuleDeclarationTest.php::testARuleNamingGroupsKeepsThem and ::testARuleNamingNoGroupIsPublishedWithoutTheKey (phpunit)
 
 - **GIVEN** a status that locks the confidentiality for `dossiq-handlers`
 - **WHEN** the declarations are published
@@ -751,6 +772,7 @@ starts being enforced rather than gaining a rival.
 - **AND** a declaration naming no group SHALL be published without one
 
 #### Scenario: A conditional rule is published as a condition, not as a second status
+@e2e exclude covered by tests/Unit/Service/Status/StatusFieldRuleDeclarationTest.php::testAFieldEqualsConditionBecomesJsonLogic (phpunit)
 
 - **GIVEN** a rule requiring the motivation only when the decision is a refusal
 - **WHEN** the declarations are published
@@ -758,6 +780,7 @@ starts being enforced rather than gaining a rival.
 - **AND** no second status SHALL be created for the branch
 
 #### Scenario: A field required from a status keeps being required
+@e2e exclude covered by tests/Unit/Service/Status/CaseStateFieldRuleProjectorTest.php::testAPropertyRequiredFromAStatusIsPublished (phpunit)
 
 - **GIVEN** a property declaring `requiredAtStatus` of Besluitvorming
 - **WHEN** the case type is published
@@ -813,18 +836,21 @@ and `deadline` is readOnly. An unexpected failure SHALL answer with the code
 `change_failed`, which the page translates.
 
 #### Scenario: Pausing a case with a statutory term succeeds
+@e2e exclude covered by tests/Unit/Service/CaseLifecycleServiceTest.php::testPauseOnATermSavesTheCaseTheMirrorWrote (phpunit)
 
 - **GIVEN** a case with a statutory term instance
 - **WHEN** a handler pauses it and the mirror moves the case's deadline
 - **THEN** the gesture SHALL succeed and the case SHALL keep the term's new end
 
 #### Scenario: Extending a case with a statutory term succeeds
+@e2e exclude covered by tests/Unit/Service/CaseLifecycleServiceTest.php::testExtendOnATermSavesTheCaseTheMirrorWrote (phpunit)
 
 - **GIVEN** a case with a statutory term instance
 - **WHEN** a handler extends it
 - **THEN** the case SHALL carry the new planned end date and extension count on top of the deadline the mirror wrote
 
 #### Scenario: An unexpected failure answers a code the page translates
+@e2e exclude covered by tests/Unit/Controller/CaseLifecycleControllerTest.php::testAnUnexpectedFailureWithholdsItsDetail (phpunit)
 
 - **GIVEN** a gesture that fails for a reason that is not a refusal
 - **WHEN** the controller answers
@@ -836,12 +862,14 @@ The guard kind `documentAssessment` SHALL accept `require: redacted`. It SHALL p
 
 
 #### Scenario: One copy is missing
+@e2e exclude covered by tests/Unit/Service/Transitions/DocumentAssessmentGuardRedactedTest.php::testOneMissingCopyHoldsTheMove (phpunit)
 
 - **GIVEN** a Woo request in Lakken / Anonimiseren with two partly public documents, one with a redacted copy
 - **WHEN** the handler opens the moves out of its status
 - **THEN** "Besluit voorbereiden" is disabled with "1 van 2 deels openbare documenten wachten nog op een gelakte versie"
 
 #### Scenario: Every copy is there
+@e2e exclude covered by tests/Unit/Service/Transitions/DocumentAssessmentGuardRedactedTest.php::testEveryCopyLetsTheMovePass (phpunit)
 
 - **GIVEN** the same case after the second redacted copy is recorded
 - **THEN** "Besluit voorbereiden" is offered
@@ -860,6 +888,7 @@ whether the field is answered: the guard's details and message SHALL carry the f
 never the value. A case that cannot be read SHALL fail the guard.
 
 #### Scenario: A klantmanager outside dossiq-sensitive completes the tests
+@e2e exclude covered by tests/Unit/Service/Transitions/RequiredFieldGuardTest.php::testASensitiveAnswerIsCheckedAsTheSystemWithoutShowingIt (phpunit)
 - **GIVEN** a Bijstandsaanvraag whose asset and income tests are answered in `sensitiveProperties`
 - **AND** a mover who cannot read them
 - **WHEN** the mover takes "Toetsing afronden"
@@ -870,12 +899,14 @@ never the value. A case that cannot be read SHALL fail the guard.
 The engine SHALL offer a guard kind `documentAssessment`. With `require: gathered` it SHALL pass only when the case has at least one document under review. With `require: assessed` it SHALL pass only when the case has at least one document under review and none waits for an assessment. When the documents cannot be read, it SHALL fail with a sentence saying so.
 
 #### Scenario: Nothing gathered
+@e2e exclude covered by tests/Unit/Settings/WooFlowGuardsTest.php::testAssessingWaitsForGatheredDocuments (phpunit)
 
 - **GIVEN** a case with no documents under review
 - **WHEN** the handler opens the moves out of its status
 - **THEN** a move guarded by `documentAssessment` is offered disabled with "Er zijn nog geen documenten verzameld"
 
 #### Scenario: One document still waits
+@e2e exclude covered by tests/Unit/Settings/WooFlowGuardsTest.php::testRedactionWaitsForEveryAssessment (phpunit)
 
 - **GIVEN** a case with two documents under review and one assessed
 - **THEN** a move guarded by `require: assessed` is disabled with "1 van 2 documenten wachten nog op een beoordeling"
@@ -885,12 +916,14 @@ The engine SHALL offer a guard kind `documentAssessment`. With `require: gathere
 The Woo request case type SHALL name a shipped flow as its default route. In that flow, assessing documents SHALL need gathered documents. Redaction and the decision stage SHALL need every gathered document assessed. Publication SHALL be withheld until the decision is made. Closing from Publicatie SHALL be withheld until the decision is published. The resident's withdrawal SHALL have a direct move from every status it is open in.
 
 #### Scenario: The 13 October walk is refused
+@e2e exclude covered by tests/Unit/Settings/WooFlowGuardsTest.php::testAssessingWaitsForGatheredDocuments, tests/Unit/Settings/WooFlowGuardsTest.php::testNoDocumentsIsNotEveryDocumentAssessed, tests/Unit/Settings/WooFlowGuardsTest.php::testPublicationWaitsForTheDecision and tests/Unit/Settings/WooFlowGuardsTest.php::testClosingWaitsForThePublication (phpunit)
 
 - **GIVEN** a new Woo request with no documents and no decision
 - **WHEN** the coordinator tries to take it to Publicatie
 - **THEN** the move into Beoordelen documenten is refused, and so is every move after it
 
 #### Scenario: Publication waits for the decision
+@e2e exclude covered by tests/Unit/Settings/WooFlowGuardsTest.php::testPublicationWaitsForTheDecision (phpunit)
 
 - **GIVEN** a Woo request in Besluit whose documents are all assessed
 - **AND** no decision is made
@@ -901,12 +934,14 @@ The Woo request case type SHALL name a shipped flow as its default route. In tha
 When a case records `documentSearchOutcome: nothing_found` with a non-empty `documentSearchNote`, the `documentAssessment` guard SHALL pass for both requirements. An outcome without a note SHALL count for nothing.
 
 #### Scenario: Nothing found, with a note
+@e2e exclude covered by tests/Unit/Settings/WooFlowGuardsTest.php::testARecordedNothingFoundCountsAsAssessed (phpunit)
 
 - **GIVEN** a Woo request in Zoeken documenten with no documents
 - **AND** the coordinator records "nothing found" and where was searched
 - **THEN** the moves through Beoordelen documenten, Lakken / Anonimiseren and Besluit are allowed
 
 #### Scenario: Nothing found, without a note
+@e2e exclude covered by tests/Unit/Settings/WooFlowGuardsTest.php::testARecordedNothingFoundCountsAsAssessed (phpunit)
 
 - **GIVEN** the same request with the outcome but no note
 - **THEN** "Documenten beoordelen" stays disabled
@@ -916,6 +951,7 @@ When a case records `documentSearchOutcome: nothing_found` with a non-empty `doc
 A move that closes a Woo request without a published decision SHALL be withheld until its reason is recorded on the case: `inadmissibilityReason` for "Niet ontvankelijk", `withdrawalReason` for the withdrawal.
 
 #### Scenario: A request that is not admissible
+@e2e exclude covered by tests/Unit/Settings/WooFlowGuardsTest.php::testAnInadmissibleRequestClosesWithItsReason (phpunit)
 
 - **GIVEN** a Woo request in Beoordeling ontvankelijkheid
 - **WHEN** no `inadmissibilityReason` is recorded
@@ -927,6 +963,7 @@ A move that closes a Woo request without a published decision SHALL be withheld 
 An upgrade SHALL bind every open case that is still on a backfilled basis flow of its case type to the flow the case type names as `workflowDefinition`, when that flow is not itself a basis. Closed cases, cases on another flow and unbound cases SHALL be left alone. Running it again SHALL change nothing.
 
 #### Scenario: An open Woo request on the basis flow
+@e2e exclude covered by tests/Unit/Repair/RebindCasesOffTheBasisFlowTest.php::testOnlyTheOpenCaseOnTheBasisFlowMoves (phpunit)
 
 - **GIVEN** an open Woo request bound to "Woo-verzoek (basis)"
 - **AND** the Woo case type names the shipped flow
@@ -938,12 +975,14 @@ An upgrade SHALL bind every open case that is still on a backfilled basis flow o
 The engine SHALL offer a guard type `delegatedAuthorityGuard` that passes only when decidiq's delegatie- en mandaatregister answers that the acting person holds the authority for the act the guard names. The act is the guard's `act`, or the value of the case field or case-type property named by `actField`. The actor is the case field named by `actorField` (default `signatory`), or the current user when the case names nobody. When `amountField` is set, its value in euro cents is passed as euro. The guard type `mandaatGuard` MUST stay answered by the same guard, reading the act from `mandaatCategorie`.
 
 #### Scenario: An authorised signatory passes
+@e2e exclude covered by tests/Unit/Service/Transitions/DelegatedAuthorityGuardTest.php::testAnAuthorisedSignatoryPasses (phpunit)
 
 - GIVEN a case whose signatory decidiq reports as authorised for the act
 - WHEN the guarded transition is attempted
 - THEN the guard passes and records the covering allocation
 
 #### Scenario: Every uncertain answer refuses
+@e2e exclude covered by tests/Unit/Service/Transitions/DelegatedAuthorityGuardTest.php::testEveryUncertainAnswerRefuses and ::testARefusalCarriesItsReason (phpunit)
 
 - GIVEN decidiq is not installed, throws, answers `no-allocation`, `over-ceiling` or `register-unreadable`, or the case names no act, or the amount is not a number
 - WHEN the guarded transition is attempted

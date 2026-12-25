@@ -23,7 +23,7 @@ namespace OCA\OpenRegister\Service\Gdpr;
 /**
  * The subject value, the optional GdprEntity type, and the match mode a discovery runs under.
  *
- * @spec openspec/specs/gdpr-data-subject-rights/spec.md
+ * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
  */
 final class SubjectQuery {
 	/**
@@ -33,7 +33,7 @@ final class SubjectQuery {
 	 * @param string|null $type      Optional GdprEntity type filter.
 	 * @param string      $mode      `exact` (default) or `ilike`.
 	 *
-	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function __construct(
 		public readonly string $subjectId,

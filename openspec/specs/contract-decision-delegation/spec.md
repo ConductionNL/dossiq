@@ -76,12 +76,14 @@ recorded `Besluit` SHALL keep that `Besluit` as the authoritative historical rec
 SHALL be dropped by the migration.
 
 #### Scenario: Open case is linked to a decidesk Decision
+@e2e exclude covered by tests/Unit/Repair/LinkInFlightContractDecisionsRepairTest.php::testEveryCaseTypeIsWalkedAndCounted (phpunit)
 
 - **GIVEN** an open contract case with no decision recorded yet
 - **WHEN** the repair step runs
 - **THEN** the case SHALL be linked to a decidesk `Decision` so its outcome can complete in decidesk
 
 #### Scenario: Already-decided case keeps its historical Besluit
+@e2e exclude covered by tests/Unit/Repair/LinkInFlightContractDecisionsRepairTest.php::testEveryCaseTypeIsWalkedAndCounted (phpunit)
 
 - **GIVEN** a closed case that already has a recorded ZGW `Besluit`
 - **WHEN** the repair step runs
@@ -107,6 +109,7 @@ state machine for the decision.
 - **AND** no dossiq-local approval state machine SHALL advance the decision
 
 #### Scenario: Bezwaar and advice decisions dispatch the same event
+@e2e exclude covered by tests/Unit/Service/RemainingDecisionDelegationTest.php::testBezwaarSiblingRaisesBezwaarDecision and tests/Unit/Service/RemainingDecisionDelegationTest.php::testAdviceSiblingRaisesAdviceDecisionWithItsContext (phpunit)
 
 - **GIVEN** a bezwaar or advice request and decidesk installed
 - **WHEN** dossiq delegates the decision via `BezwaarDecisionDelegationService` or `AdviceDelegationService`
@@ -131,6 +134,7 @@ approval.
 - **AND** no contract SHALL be marked approved/renewed and no dossiq-local approval state SHALL be set
 
 #### Scenario: Unhandled event blocks the decision
+@e2e exclude covered by tests/Unit/Service/RemainingDecisionDelegationTest.php::testRaiseDecisionFailsClosedWhenEventUnhandled (phpunit)
 
 - **GIVEN** decidesk is installed but its listener does not handle the event (`isHandled()` false or `getDecisionId()` null)
 - **WHEN** dossiq dispatches the `DecisionRequestedEvent`
@@ -150,6 +154,7 @@ signing reference → recorded audit fields) and materialise the ZGW `Besluit` o
 regress. The old `consumeOutcome()` / `getDecisionOutcome()` poll path SHALL be removed.
 
 #### Scenario: Concluded decision materialises a ZGW Besluit
+@e2e exclude covered by tests/Unit/Listener/DecisionConcludedListenerTest.php::testMaterialisesBesluitForDossiqSourceApp (phpunit)
 
 - **GIVEN** decidesk dispatches a `DecisionConcludedEvent` with `getSourceApp()` `dossiq`, `getStatus()` `approved`, an outcome and a decidedAt
 - **WHEN** the `DecisionConcludedListener` handles the event
@@ -157,12 +162,14 @@ regress. The old `consumeOutcome()` / `getDecisionOutcome()` poll path SHALL be 
 - **AND** the `Besluit` SHALL preserve the prior Besluiten-API schema shape
 
 #### Scenario: Event from another source app is ignored
+@e2e exclude covered by tests/Unit/Listener/DecisionConcludedListenerTest.php::testIgnoresOtherSourceApp (phpunit)
 
 - **GIVEN** a `DecisionConcludedEvent` with `getSourceApp()` not equal to `dossiq`
 - **WHEN** the listener receives the event
 - **THEN** dossiq SHALL ignore it and SHALL NOT materialise a Besluit
 
 #### Scenario: No dossiq-local poll of decidesk remains
+@e2e exclude covered by tests/Unit/Architecture/RetiredSurfacesStayGoneTest.php::testNoLocalPollOfTheDecisionApp (phpunit)
 
 - **GIVEN** this change has shipped
 - **WHEN** the source is searched for `consumeOutcome`, `getDecisionOutcome`, `getLeaf` and `OCA\OpenRegister\Service\IntegrationService`
@@ -183,6 +190,7 @@ lets it run out (`ending`), a rejected or withdrawn one puts it back in force; t
 `decisionOutcome`.
 
 #### Scenario: A renewal request puts the contract under Decision needed
+@e2e exclude covered by tests/Unit/Service/Contract/ContractDecisionRequesterTest.php::testARenewalIsRaisedAndTheContractWaitsOnIt (phpunit)
 
 - **GIVEN** an active contract and decidiq installed
 - **WHEN** a contract manager chooses "Request renewal" on its row
@@ -190,12 +198,14 @@ lets it run out (`ending`), a rejected or withdrawn one puts it back in force; t
 - **AND** the contract SHALL be `renewal-decision` with the decision's id as `decisionRef`
 
 #### Scenario: Without decidiq nothing changes
+@e2e exclude covered by tests/Unit/Service/Contract/ContractDecisionRequesterTest.php::testWithoutDecidiqNothingChanges (phpunit)
 
 - **GIVEN** decidiq is not installed
 - **WHEN** the request endpoint is called
 - **THEN** it SHALL answer 503 and the contract SHALL keep its status
 
 #### Scenario: The outcome comes back onto the contract
+@e2e exclude covered by tests/Unit/Listener/ContractDecisionOutcomeListenerTest.php::testTheOutcomeGoesBackOntoTheContract (phpunit)
 
 - **GIVEN** a contract waiting in `termination-decision` on decision D
 - **WHEN** decidiq concludes D as approved

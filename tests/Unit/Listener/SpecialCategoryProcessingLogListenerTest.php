@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
 use OCA\Dossiq\Kernel\Contracts\ObjectSchemaSlugResolverInterface;
-use OCA\Dossiq\Kernel\Contracts\TenantAuditTrailServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\TenantAuditLogServiceInterface;
 use OCA\Dossiq\Listener\SpecialCategoryProcessingLogListener;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
@@ -54,9 +54,9 @@ class SpecialCategoryProcessingLogListenerTest extends TestCase {
 	/**
 	 * The audit trail mock.
 	 *
-	 * @var TenantAuditTrailServiceInterface&\PHPUnit\Framework\MockObject\MockObject
+	 * @var TenantAuditLogServiceInterface&\PHPUnit\Framework\MockObject\MockObject
 	 */
-	private TenantAuditTrailServiceInterface $auditTrail;
+	private TenantAuditLogServiceInterface $auditTrail;
 
 	/**
 	 * The logger mock.
@@ -79,7 +79,7 @@ class SpecialCategoryProcessingLogListenerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->rows = [];
-		$this->auditTrail = $this->createMock(originalClassName: TenantAuditTrailServiceInterface::class);
+		$this->auditTrail = $this->createMock(originalClassName: TenantAuditLogServiceInterface::class);
 		$this->auditTrail->method('emit')->willReturnCallback(
 			function (array $payload): array {
 				$this->rows[] = $payload;
@@ -169,7 +169,7 @@ class SpecialCategoryProcessingLogListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusedRowIsWarnedAbout(): void {
-		$auditTrail = $this->createMock(originalClassName: TenantAuditTrailServiceInterface::class);
+		$auditTrail = $this->createMock(originalClassName: TenantAuditLogServiceInterface::class);
 		$auditTrail->method('emit')->willThrowException(new RuntimeException(message: 'down'));
 		$resolver = $this->createMock(originalClassName: ObjectSchemaSlugResolverInterface::class);
 		$resolver->method('resolveFromPayload')->willReturn('case');

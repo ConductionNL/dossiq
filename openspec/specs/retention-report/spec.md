@@ -15,11 +15,13 @@ The retention report behind the Archiving card on the reports page: of the close
 The retention report SHALL count the closed cases that carry an archive nomination (`vernietigen` or `blijvend_bewaren`) and an archive action date. For the chosen year it SHALL give the number of cases destroyed and the number transferred in that year, the number of cases whose action date has passed while their archive status is still `nog_te_archiveren`, the cases per year their action date falls in (destroyed and transferred apart), and the chosen year's cases in order of their action date. A case without a nomination or an action date SHALL NOT be counted. The year SHALL default to the current year.
 
 #### Scenario: A year's destroyed and transferred cases
+@e2e exclude covered by tests/Unit/Service/Archival/RetentionReportTest.php::testTheYearsDestroyedAndTransferredCases (phpunit)
 - **GIVEN** closed cases due to be destroyed on 1 March 2026 and 1 June 2026, and one to be transferred on 1 September 2026
 - **WHEN** the report is read for 2026
 - **THEN** it SHALL count 2 to destroy and 1 to transfer, and list the three cases from March to September
 
 #### Scenario: A case past its action date
+@e2e exclude covered by tests/Unit/Service/Archival/RetentionReportTest.php::testTheYearsDestroyedAndTransferredCases (phpunit)
 - **GIVEN** a closed case to be destroyed on 1 January 2026 whose archive status is still `nog_te_archiveren`
 - **WHEN** the report is read on 8 December 2026
 - **THEN** it SHALL count that case as past its action date
@@ -29,6 +31,7 @@ The retention report SHALL count the closed cases that carry an archive nominati
 `GET /api/reports/retention` SHALL answer only the reporting audience, as the other reports on the reports page, and read the cases as the caller, so a case the caller may not read is not counted. Any other caller SHALL get 403 before the report is computed.
 
 #### Scenario: A reader outside the audience
+@e2e exclude covered by tests/Unit/Service/Archival/RetentionReportTest.php::testTheControllerIsForTheReportingAudience (phpunit)
 - **GIVEN** a signed-in user outside the reporting audience
 - **WHEN** they ask for the retention report
 - **THEN** the report SHALL answer 403

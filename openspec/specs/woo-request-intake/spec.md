@@ -15,16 +15,19 @@ value outside its list, or an address that is not an e-mail address, MUST be ref
 REQ-WRI-002 MUST stay as they are, so pipelinq's conversion is unaffected.
 
 #### Scenario: A request with document kinds
+@e2e exclude covered by tests/Unit/Disclosure/WooRequestIntakeTest.php::testTheRequestKeepsTheDocumentKindsAndTheRequester (phpunit)
 - **GIVEN** a portal request with `documentSoorten` `["besluiten", "correspondentie"]`
 - **WHEN** `start()` runs
 - **THEN** `case.wooRequest.documentSoorten` MUST hold both values
 
 #### Scenario: An unknown document kind
+@e2e exclude covered by tests/Unit/Disclosure/WooRequestIntakeTest.php::testAnAnswerOutsideItsListIsRefusedAndWritesNothing (phpunit)
 - **GIVEN** a request with `documentSoorten` `["geheim"]`
 - **WHEN** `start()` runs
 - **THEN** it MUST refuse with `invalid` and write no case
 
 #### Scenario: Pipelinq without the new fields
+@e2e exclude covered by tests/Unit/Disclosure/WooRequestIntakeTest.php::testAConversionWithoutTheNewAnswersCarriesNone (phpunit)
 - **GIVEN** a pipelinq conversion with only `onderwerp`
 - **WHEN** `start()` runs
 - **THEN** the case MUST be opened as today
@@ -49,6 +52,7 @@ windows open in its first two statuses. Implements hydra `openspec/changes/woo-c
 pipelinq alike" (the case "shows under Mijn zaken with its legal deadline").
 
 #### Scenario: A fresh install has a Woo request case type
+@e2e exclude covered by tests/Unit/Settings/WooVerzoekSeedTest.php::testTheCaseTypeIsSeededUnderTheIdTheIntakeOpens, tests/Unit/Settings/WooVerzoekSeedTest.php::testEightStatusesFromOntvangstToAfgehandeld and tests/Unit/Settings/WooVerzoekSeedTest.php::testFourResultTypes (phpunit)
 - **GIVEN** dossiq installed with its register imported
 - **WHEN** an admin opens the case types
 - **THEN** "Woo-verzoek" MUST be listed with eight statuses and four result types
@@ -75,11 +79,13 @@ from pipelinq alike".
 - **AND** it MUST have two case objects of type `opencatalogi.publication` pointing at those publications
 
 #### Scenario: An employee converts a question
+@e2e exclude covered by tests/Unit/Disclosure/WooRequestIntakeTest.php::testAConvertedQuestionOpensTheSameKindOfCase (phpunit)
 - **GIVEN** a ticket asked from a dossier
 - **WHEN** pipelinq calls `start()` with `origin: pipelinq` and the ticket as `originReference`
 - **THEN** the case MUST be the same kind of case, for the same resident, with the dossier's items as case objects
 
 #### Scenario: A request without a dossier
+@e2e exclude covered by tests/Unit/Disclosure/WooRequestIntakeTest.php::testARequestWithoutADossier (phpunit)
 - **GIVEN** no `collectionId`
 - **WHEN** `start()` runs
 - **THEN** the case MUST be opened without case objects
@@ -92,6 +98,7 @@ When `collectionId` is given, `start()` MUST read the opencatalogi
 else unless shared".
 
 #### Scenario: Someone else's dossier
+@e2e exclude covered by tests/Unit/Disclosure/WooRequestIntakeTest.php::testSomeoneElsesDossierIsNotFound (phpunit)
 - **GIVEN** a dossier owned by another subject
 - **WHEN** `start()` runs with its id
 - **THEN** it MUST refuse with `not_found`, the same as for an id that does not exist
@@ -104,6 +111,7 @@ Implements hydra `openspec/changes/woo-citizen-journey/specs/woo-citizen-journey
 back to that dossier" (the link it comes back by).
 
 #### Scenario: The dossier knows the request
+@e2e exclude covered by tests/Unit/Disclosure/WooRequestIntakeTest.php::testTheDossierRecordsTheCaseOnce (phpunit)
 - **GIVEN** a request started from a dossier
 - **WHEN** the dossier is read
 - **THEN** its `sourceOf` MUST hold the case reference
@@ -114,11 +122,13 @@ back to that dossier" (the link it comes back by).
 The Woo request intake SHALL read a period date written as `jjjj-mm-dd` or day first (`dd-mm-jjjj`, also with `/` or `.` and without leading zeros) and SHALL keep it as `jjjj-mm-dd`. It SHALL read the requester kind from its stored value or from the Dutch word the form shows for it (Inwoner, Journalist, Organisatie), in any case.
 
 #### Scenario: A resident writes the period day first
+@e2e exclude covered by tests/Unit/Disclosure/PortalWooRequestDutchAnswersTest.php::testADayWrittenDayFirstIsKeptAsADate (phpunit)
 - GIVEN Sanne asks for documents from 01-01-2026 to 13/10/2026
 - WHEN the portal forwards her request
 - THEN the case is opened and keeps the period as 2026-01-01 to 2026-10-13
 
 #### Scenario: A resident's requester kind arrives as the word she read
+@e2e exclude covered by tests/Unit/Disclosure/PortalWooRequestDutchAnswersTest.php::testTheRequestersDutchWordIsKeptAsItsValue (phpunit)
 - GIVEN the request says she asks as "Inwoner"
 - WHEN it is opened
 - THEN the case keeps `burger`
@@ -128,6 +138,7 @@ The Woo request intake SHALL read a period date written as `jjjj-mm-dd` or day f
 When the portal route refuses a Woo request because of one answer, it SHALL answer 400 with `errors` holding that field's name and one sentence, and SHALL word that sentence in Dutch unless the forward asks for English. Nothing SHALL be written.
 
 #### Scenario: A day that does not exist
+@e2e exclude covered by tests/Unit/Disclosure/PortalWooRequestDutchAnswersTest.php::testAnImpossibleDayIsRefusedOnItsFieldInDutch (phpunit)
 - GIVEN Sanne writes 31-02-2026 as the start of the period
 - WHEN the portal forwards her request
 - THEN the route answers 400 with `errors.periodeVan` "Schrijf de datum als dag-maand-jaar, bijvoorbeeld 1-3-2026." and opens no case
@@ -137,6 +148,7 @@ When the portal route refuses a Woo request because of one answer, it SHALL answ
 The answer to a Woo request that was opened SHALL carry each of its dates (term start, deadline, receipt) also as the day a person reads ("14 oktober 2026"), written by the formatter the letters use, beside the stored value. The portal confirmation SHALL name the readable days.
 
 #### Scenario: Sanne reads her confirmation
+@e2e exclude covered by tests/Unit/Disclosure/PortalWooRequestDutchAnswersTest.php::testSannesConfirmationReadsHerDates (phpunit)
 - GIVEN her request was received on 14 October 2026 at 12:34 and must be answered by 11 November 2026
 - WHEN the confirmation shows
 - THEN it reads "Wij tellen de termijn vanaf 14 oktober 2026. U krijgt uiterlijk op 11 november 2026 antwoord."
@@ -146,6 +158,7 @@ The answer to a Woo request that was opened SHALL carry each of its dates (term 
 The Woo request intake SHALL file a new request on the version of the Woo request case type that nothing has superseded, found from the seeded first version along `supersededBy`. A link that cannot be read SHALL end the walk on the last readable version, and a loop SHALL end where it would repeat.
 
 #### Scenario: version 2 is current
+@e2e exclude covered by tests/Unit/Disclosure/WooRequestIntakeReceiveTest.php::testARequestIsFiledOnTheCurrentVersionOfTheCaseType (phpunit)
 - **GIVEN** version 1 is superseded by version 2
 - **WHEN** a resident sends a request
 - **THEN** the case is filed on version 2
@@ -168,11 +181,13 @@ A Woo request that carries a requester name SHALL write that name as the case's 
 - **THEN** Requester reads "Sanne de Vries"
 
 #### Scenario: A request portaliq writes straight into the case names its requester
+@e2e exclude covered by tests/Unit/Service/Intake/CaseTypeIntakeTest.php::testAReceivedRequestIsCompleted (phpunit)
 - **GIVEN** the Woo case type's `portalIntake.requesterName` is `verzoekerNaam`
 - **WHEN** portaliq creates a case whose answers carry `verzoekerNaam` "Sanne de Vries" and no `initiatorDisplayName`
 - **THEN** the case carries `initiatorDisplayName` "Sanne de Vries"
 
 #### Scenario: A request without a name names nobody
+@e2e exclude covered by tests/Unit/Disclosure/WooRequestIntakeTest.php::testTheCaseNamesWhoAsked (phpunit)
 - **GIVEN** a request converted from a phone call without a requester name
 - **WHEN** the case is written
 - **THEN** it carries no `initiatorDisplayName`
@@ -201,6 +216,7 @@ A case written by the system for a resident SHALL take every empty opening field
 - **AND** an acknowledgement of receipt is queued for it
 
 #### Scenario: The filed case carries its case type's opening fields
+@e2e exclude covered by tests/Unit/Disclosure/PortalFiledCaseOpensLikeAStaffCaseTest.php::testTheFiledCaseTakesItsOpeningFieldsFromItsCaseType (phpunit)
 
 - **GIVEN** a case type with handling group `behandelaars` and confidentiality `intern`
 - **WHEN** a resident files a case of that type through the portal
@@ -255,12 +271,14 @@ calling `receive()` with origin `portal-form`.
 - **AND** the case SHALL carry `wooRequest.origin` `portal-form`, `intakeChannel` `website` and `wooRequest.verzoekerEmail` `j@example.nl`
 
 #### Scenario: A request for nothing is refused and stores nothing
+@e2e exclude covered by tests/Unit/Disclosure/WooRequestIntakeReceiveTest.php::testARequestForNothingIsRefusedAndWritesNothing (phpunit)
 - **GIVEN** answers with an empty `requestedInformation`
 - **WHEN** `receive()` is called
 - **THEN** it SHALL answer `outcome` `refused` with a message saying what is missing, and empty `requestId`, `reference` and `dueAt`
 - **AND** no case SHALL have been written
 
 #### Scenario: The same keys on both sides
+@e2e exclude covered by tests/Unit/Disclosure/WooRequestIntakeReceiveTest.php::testEveryOutcomeCarriesAllSixKeysAsStrings (phpunit)
 - **GIVEN** opencatalogi's `receiveWooRequest()` docblock return shape `{outcome, requestId, reference, dueAt, message}`
 - **WHEN** dossiq's `receiveWooRequest()` answers any outcome
 - **THEN** every one of those five keys SHALL be present and a string
@@ -278,6 +296,7 @@ OpenRegister, the dossiq register, the case type or the term engine is missing, 
 `unavailable` and SHALL write nothing.
 
 #### Scenario: The term counts from the moment the requester sent it
+@e2e exclude covered by tests/Unit/Disclosure/WooRequestIntakeReceiveTest.php::testTheTermCountsFromWhenTheRequesterSentIt (phpunit)
 - **GIVEN** a portal form sent on 2026-11-27 and delivered by portaliq's job on 2026-11-30
 - **WHEN** the delivery calls `receiveWooRequest()` with `receivedAt` 2026-11-27T23:50:00+01:00
 - **THEN** the case `startDate` SHALL be 2026-11-27 and `dueAt` SHALL be 2026-12-28
@@ -293,12 +312,14 @@ OpenRegister, the dossiq register, the case type or the term engine is missing, 
 - **THEN** its text SHALL name the receipt date 2026-11-27 and the due date 2026-12-28, the same `dueAt` the intake answered
 
 #### Scenario: A case without a running term is not reported as armed
+@e2e exclude covered by tests/Unit/Disclosure/WooRequestIntakeReceiveTest.php::testARefusedTimerIsNotArmed (phpunit)
 - **GIVEN** a term engine that refuses to arm the timer
 - **WHEN** `receive()` writes the case
 - **THEN** it SHALL answer `not-armed` with the case uuid and identifier and an empty `dueAt`
 - **AND** the case SHALL carry an internal timeline entry naming the refusal
 
 #### Scenario: No term engine, no case
+@e2e exclude covered by tests/Unit/Disclosure/WooRequestIntakeReceiveTest.php::testNoTermEngineWritesNoCase (phpunit)
 - **GIVEN** OpenRegister's term engine classes do not resolve
 - **WHEN** `receive()` is called with a valid request
 - **THEN** it SHALL answer `unavailable` and no case SHALL exist afterwards
@@ -323,23 +344,27 @@ published as `binnenTermijnPct`) as met / (met + missed) with one decimal, or nu
 SHALL show no figure for null.
 
 #### Scenario: One extension, a second refused
+@e2e exclude covered by tests/Unit/Service/Term/StatutoryTermParityTest.php::testTheSecondExtensionIsRefused (phpunit)
 - **GIVEN** a Woo case received 2026-10-05 with `deadline` 2026-11-02
 - **WHEN** the handler extends with the reason "Zienswijzen van derden" and then tries again
 - **THEN** the first extension SHALL move the deadline to 2026-11-16
 - **AND** the second SHALL be refused with HTTP 409 and the deadline SHALL stay 2026-11-16
 
 #### Scenario: A suspension stops the clock and a resume restarts it
+@e2e exclude covered by tests/Unit/Service/Term/StatutoryTermParityTest.php::testAPauseSuspendsTheTermAndLeavesNoDueMoment and tests/Unit/Service/Term/StatutoryTermParityTest.php::testAResumePutsTheTermBackOnTheClock (phpunit)
 - **GIVEN** a running Woo term with `deadline` 2026-11-02 and a requester reachable by e-mail
 - **WHEN** the handler asks for clarification on 2026-10-12 and the requester answers on 2026-10-19
 - **THEN** while suspended the term SHALL report `suspended` and no reminder or expiry SHALL fire
 - **AND** after the resume the `deadline` SHALL be 2026-11-09
 
 #### Scenario: The report counts like opencatalogi's
+@e2e exclude covered by tests/Unit/Service/Term/StatutoryTermParityTest.php::testTermsReportCountsEveryOutcome (phpunit)
 - **GIVEN** four Woo terms in one quarter: one decided on time, one decided late, one running, one suspended
 - **WHEN** the quarterly report is read for that quarter
 - **THEN** the Woo case type SHALL report `met` 1, `missed` 1, `running` 1, `suspended` 1 and `metShare` 50.0
 
 #### Scenario: A share of nothing is not full compliance
+@e2e exclude covered by tests/Unit/Service/Term/StatutoryTermParityTest.php::testAShareOfNothingIsNotFullCompliance (phpunit)
 - **GIVEN** two running Woo terms and none decided in the quarter
 - **WHEN** the quarterly report is read
 - **THEN** `metShare` for the Woo case type SHALL be null, not 100
@@ -372,6 +397,7 @@ The declaration SHALL:
 5. stamp `migratedTo` (the case uuid) and `migratedAt`, and answer `termTimer` as the source timer.
 
 #### Scenario: A running request moves with its remaining time
+@e2e exclude covered by tests/Unit/Service/Import/CaseRecordImportTest.php::testARunningRequestMovesWithItsRemainingTime (phpunit)
 - **GIVEN** an opencatalogi `wooRequest` WOO-2026-A1B2C3, `received` on 2026-10-05, `dueAt` 2026-11-02, no extension
 - **WHEN** the import runs on 2026-10-20
 - **THEN** a Woo case SHALL exist with `startDate` 2026-10-05, `deadline` 2026-11-02 and status "Ontvangst"
@@ -379,17 +405,20 @@ The declaration SHALL:
 - **AND** the source SHALL carry `migratedTo` with that case uuid
 
 #### Scenario: An extended, suspended request keeps both
+@e2e exclude covered by tests/Unit/Service/Import/CaseRecordImportTest.php::testAnExtendedSuspendedRequestKeepsBoth + tests/Unit/Service/DeadlineExtensionLimitTest.php::testALaterExtensionOfASuspendedExtendedTermIsAConflict + tests/Unit/Controller/AssessedCaseControllerTest.php::testASecondWooExtensionAnswers409 (phpunit)
 - **GIVEN** a source request with `extensionCount` 1, `extensionReason` "Zienswijzen", status `awaiting_clarification` and `dueAt` 2026-11-23
 - **WHEN** the import runs
 - **THEN** the case term SHALL show one extension with that reason, status suspended, and `deadline` 2026-11-23
 - **AND** a later extension on the case SHALL be refused with 409
 
 #### Scenario: Running the import twice changes nothing
+@e2e exclude covered by tests/Unit/Service/Import/CaseRecordImportTest.php::testASecondRunImportsNothingAndArmsNothing (phpunit)
 - **GIVEN** an import that already migrated every request
 - **WHEN** it runs again
 - **THEN** `imported` SHALL be 0, `alreadyImported` SHALL equal the number of requests, no timer SHALL be armed and `unmigrated` SHALL be 0
 
 #### Scenario: A half-finished request is completed, not duplicated
+@e2e exclude covered by tests/Unit/Service/Import/CaseRecordImportTest.php::testAHalfFinishedRequestIsCompletedNotDuplicated (phpunit)
 - **GIVEN** a source request whose case was written but whose timer failed to arm in the last run
 - **WHEN** the import runs again with the engine available
 - **THEN** the existing case SHALL get its timer, the source SHALL be stamped, and only one case SHALL refer to that source
@@ -400,6 +429,7 @@ The declaration SHALL:
 - **THEN** the case SHALL be in the results
 
 #### Scenario: No opencatalogi, nothing to import
+@e2e exclude covered by tests/Unit/Service/Import/CaseRecordImportTest.php::testWithoutOpencatalogiNothingIsImported and tests/Unit/Command/ImportCaseRecordsCommandTest.php::testAnAbsentSourceAppIsSaidAndExitsZero (phpunit)
 - **GIVEN** opencatalogi is not installed
 - **WHEN** `occ dossiq:case:import-records woo-verzoek` runs
 - **THEN** it SHALL say opencatalogi is not installed, answer zeros, exit 0 and write nothing

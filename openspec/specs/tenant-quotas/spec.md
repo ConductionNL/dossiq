@@ -40,6 +40,7 @@ The system SHALL enforce quotas atomically per request with warn/throttle/block 
 - **AND** the tenant admin SHALL receive an upgrade-prompt email
 
 #### Scenario: Soft-limit warning at 80%
+@e2e exclude covered by tests/Unit/Listener/QuotaConsumptionListenerTest.php::testCrossingTheSoftLimitNotifiesTheAdministratorsOnce (phpunit)
 
 - **GIVEN** softLimitWarningPercent=80 on a 100-case quota
 - **WHEN** the tenant reaches 80 cases
@@ -50,6 +51,7 @@ The system SHALL enforce quotas atomically per request with warn/throttle/block 
 The system SHALL reset monthly quota usage on a daily background job for quotas whose reset time has passed.
 
 #### Scenario: Reset only due quotas
+@e2e exclude covered by tests/Unit/Service/TenantQuotaServiceTest.php::testResetIfDueResetsExpiredWindow (phpunit)
 
 - **GIVEN** the daily reset job runs
 - **WHEN** it processes monthly-reset quotas
@@ -85,6 +87,7 @@ The user limit SHALL be OpenRegister's organisation `userQuota` and the storage 
 - **THEN** the create SHALL be refused naming "5 users", the number the quota card shows
 
 #### Scenario: An upload past the storage limit is refused
+@e2e exclude covered by tests/Unit/Service/CaseDocuments/DossierUploadQuotaTest.php::testAnUploadPastTheStorageLimitIsRefusedAndNothingIsStored (phpunit)
 
 - **GIVEN** a tenant whose storage limit is 10 MB, enforced as `block`, with 9 MB counted
 - **WHEN** a handler uploads a 2 MB document to a case

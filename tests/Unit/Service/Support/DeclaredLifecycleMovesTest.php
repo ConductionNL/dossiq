@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Support;
 
 use OCA\Dossiq\Service\Support\DeclaredLifecycleMoves;
+use OCA\Dossiq\Service\Support\SystemOperation;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -56,6 +57,18 @@ class DeclaredLifecycleMovesTest extends TestCase {
 		$this->assertTrue($moves->allows(objectId: 'b-1', to: 'sent'));
 		$this->assertFalse($moves->allows(objectId: 'b-1', to: 'archived'));
 	}//end testAMoveTheRegisterListsIsAllowed()
+
+	/**
+	 * The allowed targets are the moves the register lists, without the blocked ones; none without the port.
+	 *
+	 * @return void
+	 */
+	public function testTheAllowedTargetsLeaveOutBlockedMoves(): void {
+		$answer = [['to' => 'sent'], ['to' => 'withdrawn', 'blocked' => true], ['to' => 'archived']];
+
+		$this->assertSame(['sent', 'archived'], $this->moves(answer: $answer)->allowedTargets(objectId: 'd-1'));
+		$this->assertSame([], $this->moves(answer: $answer, available: false)->allowedTargets(objectId: 'd-1'));
+	}
 
 	public function testABlockedMoveIsNotAllowed(): void {
 		$moves = $this->moves(answer: [['action' => 'send', 'to' => 'sent', 'blocked' => true]]);
@@ -141,4 +154,63 @@ class DeclaredLifecycleMovesTest extends TestCase {
 		$this->assertSame(expected: ['b-7'], actual: $port->asked);
 		$this->assertSame(expected: 1, actual: \OCA\OpenRegister\Service\SystemOperationContext::$runs);
 	}//end testActionsAskThePortInsideTheSystemScope()
+
+	/**
+	 * Against an OpenRegister with the scope contract, the port is asked
+	 * inside the contract's instance run(), never a static call.
+	 *
+	 * Runs in its own process because it defines a stand-in for the contract.
+	 *
+	 * @return void
+	 */
+	#[RunInSeparateProcess]
+	public function testActionsAskThePortInsideTheScopeContract(): void {
+		$this->assertFalse(condition: interface_exists(SystemOperation::CONTRACT));
+		eval(
+			'namespace OCA\\OpenRegister\\Kernel\\Contracts;'
+			. 'interface SystemOperationContextInterface {'
+			. 'public function run(callable $operation);'
+			. 'public function isActive(): bool; }'
+		);
+		$scope = eval(
+			'return new class implements \\OCA\\OpenRegister\\Kernel\\Contracts\\SystemOperationContextInterface {'
+			. 'public int $runs = 0;'
+			. 'public function run(callable $operation) { $this->runs++; return $operation(); }'
+			. 'public function isActive(): bool { return false; } };'
+		);
+
+		$port = new class {
+			/** @var array<int, string> */
+			public array $asked = [];
+
+			/**
+			 * @param string $objectId The object.
+			 *
+			 * @return array<int, array<string, mixed>>
+			 */
+			public function availableActions(string $objectId): array {
+				$this->asked[] = $objectId;
+				return [['action' => 'close', 'to' => 'closed']];
+			}
+		};
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->method('get')->willReturnMap(
+			[
+				[DeclaredLifecycleMoves::PORT, $port],
+				[SystemOperation::CONTRACT, $scope],
+			]
+		);
+
+		$moves = new DeclaredLifecycleMoves(container: $container, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$actions = (new \ReflectionMethod($moves, 'actions'))->invoke($moves, 'b-9');
+
+		$this->assertSame(expected: [['action' => 'close', 'to' => 'closed']], actual: $actions);
+		$this->assertSame(expected: ['b-9'], actual: $port->asked);
+		$this->assertSame(expected: 1, actual: $scope->runs);
+		$this->assertFalse(condition: class_exists('OCA\\OpenRegister\\Service\\SystemOperationContext'));
+
+		// The port plus the contract alone (no pre-contract static class) is enough to ask.
+		eval('namespace OCA\\OpenRegister\\Kernel\\Contracts; interface LifecycleActionsInterface {}');
+		$this->assertTrue(condition: (new \ReflectionMethod($moves, 'portAvailable'))->invoke($moves));
+	}//end testActionsAskThePortInsideTheScopeContract()
 }//end class

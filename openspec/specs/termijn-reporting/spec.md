@@ -14,6 +14,7 @@ Produces termijn and dwangsom reporting for management and audit, including a qu
 The system SHALL produce a quarterly termijn-KPI report per zaaktype and an annual dwangsom audit report for the jaarrekening, and SHALL expose an aggregated dashboard KPI endpoint.
 
 #### Scenario: Quarterly KPI report per zaaktype
+@e2e exclude covered by tests/Unit/Service/DeadlineReportingServiceTest.php::testQuarterlyReportAggregatesPerType and tests/Unit/Service/DeadlineReportingServiceTest.php::testQuarterlyReportCountsNoticesAndPenaltiesFromAccruals and tests/Unit/Service/DeadlineReportingServiceTest.php::testCsvExportShape (phpunit)
 
 - **GIVEN** an afdelingshoofd requests the kwartaalrapport for a period
 - **WHEN** the report is generated
@@ -36,6 +37,7 @@ The system SHALL produce a quarterly termijn-KPI report per zaaktype and an annu
 - **AND** the penalty total SHALL add up the accruing amounts of the counted terms: each one's definitive amount, else what it accrued so far
 
 #### Scenario: Quarterly report for one department
+@e2e exclude covered by tests/Unit/Service/DeadlineReportingServiceTest.php::testQuarterlyReportFiltersOnTheCaseTypesResponsibleUnit (phpunit)
 
 - **GIVEN** the case type Omgevingsvergunning names `Vergunningen` as its responsible unit, and Woo-verzoek names none
 - **WHEN** the kwartaalrapport is asked for department `Vergunningen`
@@ -78,6 +80,7 @@ object store and SHALL NOT be a stored report or a nightly job. It SHALL
 NOT be computed from closed cases.
 
 #### Scenario: a teamleider sees the age of what is still standing
+@e2e exclude covered by tests/Unit/Service/OpenWorkloadAgeTest.php::testAnAgePerStatusOverTheOpenCases (phpunit)
 @e2e tests/e2e/phase-terms-and-the-internal-target.spec.ts
 
 - **GIVEN** open cases sitting in three statuses
@@ -85,6 +88,7 @@ NOT be computed from closed cases.
 - **THEN** it SHALL give an age per status over the open cases
 
 #### Scenario: closed cases do not enter the number
+@e2e exclude covered by tests/Unit/Service/OpenWorkloadAgeTest.php::testClosedCasesAreFilteredByTheStore (phpunit)
 
 - **GIVEN** a status holding both open and closed cases
 - **WHEN** the workload age is read
@@ -95,6 +99,7 @@ NOT be computed from closed cases.
 - **GIVEN** a case that has just changed status
 - **WHEN** the workload age is read again
 - **THEN** the case SHALL be counted under its new status
+- @e2e exclude covered by tests/Unit/Service/OpenWorkloadAgeTest.php::testTheReportIsReadLive (phpunit)
 
 ### Requirement: The annual audit lists the forfeited payments by case
 
@@ -105,6 +110,7 @@ payment status, plus the count, the total and the number disputed. A year outsid
 a caller outside the audience with 403. A payment whose case cannot be read SHALL still be listed with what is known.
 
 #### Scenario: Audit 2026
+@e2e exclude covered by tests/Unit/Service/PenaltyPaymentRowsTest.php::testNamesEachPaymentByItsCase and tests/Unit/Service/PenaltyPaymentRowsTest.php::testSummarisesTheYear (phpunit)
 
 - **GIVEN** three payments forfeited in 2026 (one disputed) and one in 2025
 - **WHEN** the audit for 2026 is read
@@ -125,18 +131,22 @@ with a year field and "Audit laden", inside their cards; it SHALL NOT offer the 
 The deadline dashboard MUST list every notice of default, newest receipt first, with its case (opening the case), the day it came in, its assessment, the penalty it started and where that money stands, read from `GET /api/deadlines/notices` behind the reporting audience gate.
 
 #### Scenario: a fixed penalty
+@e2e exclude covered by tests/vitest/termijnenNoticesByCase.spec.js ('words the receipt and the penalty', 'draws the assessment and the money as pills in words, and no money as plain text') (vitest)
 - GIVEN notice 2026-4863 Kapvergunning Parkstraat, received 7 August, valid, its penalty fixed at € 1.442
 - THEN its row reads "Ontvangen 7 aug", "Geldig", "€ 1.442, vastgesteld" and "Betaalsignaal verstuurd"
 
 #### Scenario: a running penalty
+@e2e exclude covered by tests/vitest/termijnenNoticesByCase.spec.js ('words the receipt and the penalty', 'draws the assessment and the money as pills in words, and no money as plain text') (vitest)
 - GIVEN a valid notice whose penalty has run since 16 October and stands at € 207
 - THEN its row reads "€ 207, loopt sinds 16 okt" and "Bedrag nog niet vast"
 
 #### Scenario: no penalty
+@e2e exclude covered by tests/vitest/termijnenNoticesByCase.spec.js ('words the receipt and the penalty', 'draws the assessment and the money as pills in words, and no money as plain text') (vitest)
 - GIVEN a notice received while the term still ran
 - THEN its row reads "Te vroeg: termijn loopt nog", "Geen" and "Niet van toepassing"
 
 #### Scenario: outside the audience
+@e2e exclude covered by tests/Unit/Controller/DeadlineNoticesControllerTest.php::testNoticesRefusesACallerOutsideTheAudience (phpunit)
 - GIVEN a caller outside the reporting audience
 - THEN the endpoint answers 403 and reads nothing
 
@@ -160,12 +170,14 @@ be counted under `unresolved`, and the report SHALL list those instance ids in
 `metadata.unresolvedInstances`. No term SHALL be counted under `unknown`.
 
 #### Scenario: Woo terms are reported under the Woo case type
+@e2e exclude covered by tests/Unit/Service/DeadlineReportingServiceTest.php::testWooTermsAreGroupedUnderTheWooCaseType (phpunit)
 - **GIVEN** three Woo cases and two omgevingsvergunning cases, each with a term instance in 2026 Q4
 - **WHEN** GET `/api/termijn/reports/kwartaal?period=2026-Q4` is called
 - **THEN** `perType` SHALL hold the Woo request case type with `totaal` 3 and the omgevingsvergunning type with `totaal` 2
 - **AND** `perType` SHALL have no key `unknown`
 
 #### Scenario: A term without a resolvable case is visible, not hidden
+@e2e exclude covered by tests/Unit/Service/DeadlineReportingServiceTest.php::testNoTermIsReportedUnderUnknown (phpunit)
 - **GIVEN** a term instance whose case was deleted and whose definition names no case type
 - **WHEN** the quarterly report is generated
 - **THEN** it SHALL be counted under `unresolved` and its id SHALL be listed in `metadata.unresolvedInstances`
@@ -179,6 +191,7 @@ and `suspended`, and `metShare` (met over met plus missed, as a percentage with 
 existing keys SHALL keep their meaning, because the dashboard reads them.
 
 #### Scenario: Met, missed, running and suspended for Woo
+@e2e exclude covered by tests/Unit/Service/DeadlineReportingServiceTest.php::testMetMissedRunningAndSuspendedAreCounted (phpunit)
 - **GIVEN** in 2026 Q4 four Woo terms: one completed on time, one completed two days late, one running and one suspended for clarification
 - **WHEN** the quarterly report is generated for 2026-Q4
 - **THEN** the Woo case type SHALL report `received` 4, `met` 1, `missed` 1, `running` 1, `suspended` 1 and `metShare` 50.0

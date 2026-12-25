@@ -87,12 +87,14 @@ file is ready and unexpired.
 - **AND** the reason SHALL name the withheld objects
 
 #### Scenario: A complete erasure lets the case close
+@e2e exclude covered by tests/Unit/Service/Transitions/ErasureCompletePreconditionTest.php::testACompleteRunLetsTheCaseClose (phpunit)
 
 - **GIVEN** a run the platform reported complete
 - **WHEN** the same move is offered
 - **THEN** it SHALL be available
 
 #### Scenario: An expired export is not offered
+@e2e exclude covered by tests/Unit/Service/Gdpr/DataSubjectRequestCaseTest.php::testAnExpiredExportIsNotOffered + ::testAnExpiredExportCanBeAskedForAgain (phpunit)
 
 - **GIVEN** an inzage case whose export has passed its seven day life
 - **WHEN** the case is read

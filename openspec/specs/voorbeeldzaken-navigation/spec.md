@@ -81,6 +81,7 @@ it MUST answer 404 for a case the reader may not read. The case MUST keep its st
 - AND the note MUST stay in its status
 
 #### Scenario: Somebody else cannot initial
+@e2e exclude covered by tests/Unit/Service/Cases/CaseApprovalRouteTest.php::testRefusals and tests/Unit/Controller/CaseApprovalRouteControllerTest.php::testRefusalsAndFailures (phpunit)
 - GIVEN Wouter, who may read MVZ-2026-4021 but is not on turn
 - WHEN he posts `act: sign`
 - THEN the endpoint MUST answer 400 and decidiq MUST record nothing
@@ -120,6 +121,7 @@ and Wouter's and Daan's approval actions; every one of them MUST be found after 
 enabled before decidiq (workspace-demo's ministry order).
 
 #### Scenario: The Wdto note's route
+@e2e exclude covered by tests/Unit/Service/Cases/CaseApprovalRouteTest.php::testTheRouteAsTheBoardReadsIt and tests/Unit/Service/Cases/CaseApprovalRouteTest.php::testAnotherReaderAndAReturnedStep (phpunit)
 - GIVEN an instance with decidiq, the beleidsnota package and the voorbeeldzaken example set installed
 - WHEN Annemiek opens MVZ-2026-4021
 - THEN the Overview tab MUST show Parafen with Wouter Dijkstra (submitted), Daan Mulder (approved with a remark, and

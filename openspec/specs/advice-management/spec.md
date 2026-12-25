@@ -159,11 +159,13 @@ subject and question. An external advisor is an organisation and SHALL NOT be no
 SHALL keep its conclusion, text and the conditions checked, and the notification SHALL carry the summary.
 
 #### Scenario: External advice
+@e2e exclude covered by tests/Unit/Service/AdviceKindAndOutcomeTest.php::testAnExternalRequestKeepsItsKindAndNotifiesNobody (phpunit)
 
 - **WHEN** a handler asks the Veiligheidsregio for advice
 - **THEN** the request is stored with type `extern` and nobody is notified as its advisor
 
 #### Scenario: Received with conditions
+@e2e exclude covered by tests/Unit/Service/AdviceKindAndOutcomeTest.php::testReceivingStoresTheOutcome (phpunit)
 
 - **WHEN** the advice is received as positive with conditions
 - **THEN** the request keeps the conclusion, the text and the conditions
@@ -188,6 +190,7 @@ The case page SHALL hold the card board DqCaseDecisions draws on the Decisions t
 - @e2e tests/e2e/advice-on-the-case.spec.ts
 
 #### Scenario: An open request can be reminded
+@e2e exclude covered by tests/Unit/Service/AdviceServiceCoverageTest.php::testReminderAsUserAuthorizesThenNotifiesTheAdvisor (phpunit)
 
 - **GIVEN** an open advice request
 - **WHEN** the handler chooses Remind

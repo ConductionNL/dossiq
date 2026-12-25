@@ -114,6 +114,7 @@ test.describe('scan verdict on the row', () => {
 	})
 
 	// @e2e openspec/specs/document-zaakdossier/spec.md#no-scanner-no-claim
+	// @e2e document-zaakdossier::no-scanner-no-claim
 	test('no scanner, no claim', async ({ page, request }) => {
 		await page.goto(`/apps/dossiq/cases/${caseId}`)
 		await page

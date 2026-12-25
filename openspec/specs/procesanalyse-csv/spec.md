@@ -14,6 +14,7 @@ language. It SHALL refuse a reader outside the controller, beheerder or admin gr
 unknown `statistic` before reading anything.
 
 #### Scenario: DqProcessAnalysis Downloaden
+@e2e exclude covered by tests/Unit/Controller/ProcessMiningCsvTest.php::testDownloadsTheMedianWhenAsked (phpunit)
 
 - **GIVEN** the Procesanalyse page with "Mediaan" chosen
 - **WHEN** the reader activates "Downloaden"

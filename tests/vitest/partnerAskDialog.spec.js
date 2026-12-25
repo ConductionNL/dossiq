@@ -7,7 +7,7 @@
  * without sending, sends a complete one to portaliq and closes, and keeps
  * itself open with portaliq's refusal.
  *
- * @spec openspec/specs/partner-tasks-in-the-portal/spec.md (portaliq, REQ-PTP-002)
+ * @spec exclude the ask is specified in portaliq (partner-tasks-in-the-portal, REQ-PTP-002); dossiq holds no spec of its own for this caller's sentences.
  */
 
 import { flushPromises, mount } from '@vue/test-utils'

@@ -29,6 +29,7 @@ This is the authorization-management surface of the ZGW stack — it is where ap
 The AC API SHALL serve `GET /api/zgw/autorisaties/v1/applicaties` (list, paginated envelope `{count, next, previous, results}`), `POST` (create), `GET /{uuid}` (retrieve), `PUT /{uuid}` and `PATCH /{uuid}` (update), and `DELETE /{uuid}` (delete). Each applicatie is persisted as an OpenRegister `Consumer` via `ConsumerMapper`, with bidirectional translation between the ZGW `applicatie` shape (`url`, `uuid`, `clientIds`, `label`, `heeftAlleAutorisaties`, `autorisaties`) and the consumer's `name` / `description` / `authorizationConfiguration`. The list endpoint supports filtering by `clientId` or `clientIds` query parameter, searching the consumer `name` first and then `authorizationConfiguration.clientIds` for extra identifiers.
 
 #### Scenario: List applicaties returns a ZGW pagination envelope
+@e2e exclude covered by tests/Unit/Controller/AcControllerCharacterisationTest.php::testIndexListsEveryApplicatie (phpunit)
 - **GIVEN** a valid JWT and at least one stored consumer
 - **WHEN** `GET /api/zgw/autorisaties/v1/applicaties` is called
 - **THEN** the response SHALL be `{count, next: null, previous: null, results: [...]}`
@@ -36,12 +37,14 @@ The AC API SHALL serve `GET /api/zgw/autorisaties/v1/applicaties` (list, paginat
 - **AND** `clientIds` SHALL be the consumer `name` followed by any `authorizationConfiguration.clientIds`, never empty
 
 #### Scenario: Create maps an applicatie body to a consumer
+@e2e exclude covered by tests/Unit/Controller/AcControllerCharacterisationTest.php::testCreateAllowsSuperuserToGrantAll (phpunit)
 - **GIVEN** a valid JWT and a body with `clientIds: ["client-a", "client-b"]`, `label`, `heeftAlleAutorisaties`, `autorisaties`
 - **WHEN** `POST /api/zgw/autorisaties/v1/applicaties` is called and validation passes
 - **THEN** a consumer SHALL be created with `name = "client-a"`, `authorizationConfiguration.clientIds = ["client-b"]`, `authorizationType = "jwt-zgw"`, `algorithm = "HS256"`
 - **AND** the response SHALL be `201 Created` with the mapped applicatie
 
 #### Scenario: Filter by clientId falls back to authConfig extras
+@e2e exclude covered by tests/Unit/Controller/AcControllerCharacterisationTest.php::testIndexFallsBackToExtraClientIds (phpunit)
 - **GIVEN** a consumer whose extra clientId lives only in `authorizationConfiguration.clientIds`
 - **WHEN** `GET .../applicaties?clientId=<extra-id>` is called and the name search returns zero
 - **THEN** the controller SHALL scan all consumers and include any whose `authorizationConfiguration.clientIds` contains the requested id
@@ -52,11 +55,13 @@ The AC API SHALL serve `GET /api/zgw/autorisaties/v1/applicaties` (list, paginat
 On create and update, the system SHALL ensure that none of the requested `clientIds` are already in use by a different applicatie. The check compares each requested id against every existing consumer's full clientId set (primary `name` + `authorizationConfiguration.clientIds`), excluding the applicatie being updated by its `uuid`. A collision SHALL return `400 Bad Request` with `invalidParams[].code = "clientId-exists"`.
 
 #### Scenario: Duplicate clientId is rejected
+@e2e exclude covered by tests/Unit/Controller/AcControllerCharacterisationTest.php::testCreateAppliesClientIdUniqueness and tests/Unit/Controller/Support/ApplicatieRulesTest.php::testAClientIdAnotherApplicatieHoldsIsRefused (phpunit)
 - **GIVEN** an existing applicatie with clientId `"client-x"`
 - **WHEN** `POST .../applicaties` is called with `clientIds: ["client-x"]`
 - **THEN** the response SHALL be `400` with an `invalidParams` entry `{name: "clientIds", code: "clientId-exists"}`
 
 #### Scenario: Updating an applicatie does not collide with itself
+@e2e exclude covered by tests/Unit/Controller/AcControllerCharacterisationTest.php::testClientIdUniquenessSkipsTheApplicatieItself and tests/Unit/Controller/Support/ApplicatieRulesTest.php::testTheUpdatedApplicatieIsExcluded (phpunit)
 - **GIVEN** an applicatie owning clientId `"client-y"`
 - **WHEN** it is updated with the same `clientIds: ["client-y"]` and its own `uuid` is excluded
 - **THEN** the uniqueness check SHALL skip the self record and not raise a collision
@@ -67,11 +72,13 @@ On create and update, the system SHALL ensure that none of the requested `client
 When `heeftAlleAutorisaties` is `true`, the `autorisaties` array SHALL be empty; when `false`, `autorisaties` SHALL be non-empty (if the key is present). Violations SHALL return `400 Bad Request` with `invalidParams[].name = "nonFieldErrors"` and code `ambiguous-authorizations-specified` (true + non-empty) or `missing-authorizations` (false + empty). The boolean SHALL be normalized from `true`/`"true"`/`"1"`/`1` and `false`/`"false"`/`"0"`/`0`.
 
 #### Scenario: heeftAlleAutorisaties true with autorisaties is ambiguous
+@e2e exclude covered by tests/Unit/Controller/AcControllerCharacterisationTest.php::testCreateAppliesTheConsistencyRule and tests/Unit/Controller/Support/ApplicatieRulesTest.php::testAllAuthorisationsWithAListIsAmbiguous (phpunit)
 - **GIVEN** a create body with `heeftAlleAutorisaties: true` and a non-empty `autorisaties`
 - **WHEN** validation runs
 - **THEN** the response SHALL be `400` with code `ambiguous-authorizations-specified`
 
 #### Scenario: heeftAlleAutorisaties false with empty autorisaties is incomplete
+@e2e exclude covered by tests/Unit/Controller/AcControllerCharacterisationTest.php::testCreateAppliesTheConsistencyRule and tests/Unit/Controller/Support/ApplicatieRulesTest.php::testNoAuthorisationsWithAnEmptyListIsMissing (phpunit)
 - **GIVEN** a create body with `heeftAlleAutorisaties: false` and an explicitly-present empty `autorisaties`
 - **WHEN** validation runs
 - **THEN** the response SHALL be `400` with code `missing-authorizations`
@@ -82,12 +89,14 @@ When `heeftAlleAutorisaties` is `true`, the `autorisaties` array SHALL be empty;
 For each entry in `autorisaties`, when the component/scope combination implies a domain, the system SHALL require the matching reference fields: `zrc` with a scope containing `"zaken"` requires `zaaktype` and `maxVertrouwelijkheidaanduiding`; `drc` with a scope containing `"documenten"` requires `informatieobjecttype` and `maxVertrouwelijkheidaanduiding`; `brc` with a scope containing `"besluiten"` requires `besluittype`. Each missing field SHALL append an `invalidParams` entry `{name: "autorisaties.{index}.{field}", code: "required"}`; any violation SHALL return `400 Bad Request`.
 
 #### Scenario: ZRC zaken-scoped autorisatie missing zaaktype is rejected
+@e2e exclude covered by tests/Unit/Controller/AcControllerCharacterisationTest.php::testCreateAppliesTheScopeRules (phpunit)
 - **GIVEN** an autorisatie `{component: "zrc", scopes: ["zaken.lezen"]}` without `zaaktype`
 - **WHEN** validation runs
 - **THEN** the response SHALL be `400` with an `invalidParams` entry for `autorisaties.0.zaaktype` code `required`
 - **AND** a missing `maxVertrouwelijkheidaanduiding` SHALL produce a second `required` entry
 
 #### Scenario: BRC besluiten-scoped autorisatie missing besluittype is rejected
+@e2e exclude covered by tests/Unit/Controller/AcControllerCharacterisationTest.php::testCreateAppliesTheScopeRules (phpunit)
 - **GIVEN** an autorisatie `{component: "brc", scopes: ["besluiten.aanmaken"]}` without `besluittype`
 - **WHEN** validation runs
 - **THEN** the response SHALL be `400` with an `invalidParams` entry for `autorisaties.0.besluittype` code `required`
@@ -98,11 +107,13 @@ For each entry in `autorisaties`, when the component/scope combination implies a
 Every AC endpoint SHALL call `ZgwService::validateJwtAuth()` before performing any work, returning `401 NotAuthenticated` when the `Authorization` header is absent and `403` when `AuthorizationService::authorizeJwt()` rejects the token. When `ConsumerMapper` is not available, endpoints SHALL return `503 Service Unavailable` with `{detail: "Consumer service not available"}`. Internal errors SHALL be caught, logged via the ZGW logger, and surfaced as `500` (list) or `400` (write) without leaking stack traces.
 
 #### Scenario: Missing Authorization header is rejected
+@e2e exclude covered by tests/Unit/Service/Zgw/ZgwCallerAuthTest.php::testNoCredentialIsA401 and tests/Unit/Controller/AcControllerCharacterisationTest.php::testIndexReturnsTheAuthenticationRefusal (phpunit)
 - **GIVEN** a request with no `Authorization` header
 - **WHEN** any AC endpoint is invoked
 - **THEN** the response SHALL be `401` with `code: "not_authenticated"`
 
 #### Scenario: ConsumerMapper unavailable degrades to 503
+@e2e exclude covered by tests/Unit/Controller/AcControllerCharacterisationTest.php::testIndexWithoutMapperIsUnavailable (phpunit)
 - **GIVEN** a valid JWT but no `ConsumerMapper` injected
 - **WHEN** any AC endpoint (other than the `show('consumer')` alias) is invoked
 - **THEN** the response SHALL be `503` with `detail: "Consumer service not available"`

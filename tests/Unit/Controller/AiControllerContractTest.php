@@ -364,6 +364,35 @@ class AiControllerContractTest extends TestCase {
 	}//end testRecordActionRejectsAMissingUserActionAndWritesNothing()
 
 	/**
+	 * recordAction() refuses when any one of caseId, type or userAction is missing, and writes nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/ai-assistance/spec.md#scenario-recordaction-required-fields
+	 */
+	public function testRecordActionRejectsEachMissingRequiredField(): void {
+		$this->authenticate();
+		$this->auditService->expects($this->never())->method('recordUserAction');
+		$full = ['caseId' => 'case-1', 'type' => 'routing', 'userAction' => 'accepted'];
+		$params = [];
+		$this->request->method('getParam')->willReturnCallback(
+			static function (string $key, mixed $default = null) use (&$params): mixed {
+				return ($params[$key] ?? $default);
+			}
+		);
+
+		foreach (array_keys($full) as $missing) {
+			$params = $full;
+			unset($params[$missing]);
+
+			$response = $this->controller->recordAction();
+
+			$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus(), $missing);
+			$this->assertSame(['error' => 'caseId, type, and userAction are required'], $response->getData(), $missing);
+		}
+	}//end testRecordActionRejectsEachMissingRequiredField()
+
+	/**
 	 * recordAction() writes the oversight entry with its seven arguments in the
 	 * declared order — caseId, type, userAction, suggestion, actualValue,
 	 * reason, userId — and the recorded user id comes from the SESSION, not

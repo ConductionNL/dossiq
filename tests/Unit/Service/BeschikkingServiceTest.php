@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service;
 
+use OCA\Dossiq\Exception\InvalidTransitionException;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\BerichtenboxService;
 use OCA\Dossiq\Service\DecisionDocument\AuditPacketBuilder;
@@ -222,6 +223,7 @@ class FakeObjectService {
  * @uses \OCA\Dossiq\Service\DecisionDocument\AuditPacketBuilder
  * @uses \OCA\Dossiq\Service\DocumentSeries\DocumentSeriesNumberer
  * @uses \OCA\Dossiq\Exception\RefusedException
+ * @uses \OCA\Dossiq\Exception\InvalidTransitionException
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository
  * @uses \OCA\Dossiq\Service\DecisionDocument\ObjectionTermDates
  * @uses \OCA\Dossiq\Service\DecisionDocument\MandaatVerifier
@@ -241,6 +243,7 @@ class FakeObjectService {
  * @uses \OCA\Dossiq\Service\DecisionMoves
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Exception\RefusedException
+ * @uses \OCA\Dossiq\Exception\InvalidTransitionException
  * @uses \OCA\Dossiq\Service\Email\CaseContactDirectory
  * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRecorder
@@ -702,6 +705,10 @@ class BeschikkingServiceTest extends TestCase {
 				self::fail($rule.' must be refused.');
 			} catch (RefusedException $refusal) {
 				self::assertSame($rule, $refusal->getRule());
+				if ($rule === 'successor-of-a-draft') {
+					self::assertSame(RefusedException::STATUS_REFUSED, $refusal->getStatus(), 'a correction of a draft is a 409');
+					self::assertStringContainsString('Change the draft', $refusal->getSentence());
+				}
 			}
 		}
 
@@ -1094,6 +1101,28 @@ class BeschikkingServiceTest extends TestCase {
 		// Cannot verzend straight from ontwerp.
 		$this->service->verzend($decision['id'], 'afdelingsmanager-wmo-15');
 	}//end testInvalidTransitionRejected()
+
+	/**
+	 * A refused transition names the states the declared lifecycle allows, and the status stays.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/beschikking-generatie/spec.md#scenario-invalid-state-transition-is-rejected
+	 */
+	public function testARefusedTransitionNamesTheAllowedNextStates(): void {
+		$decision = $this->composeWmo();
+		$before   = $this->objects->store['beschikking'][$decision['id']]['currentStatus'];
+
+		try {
+			$this->service->verzend($decision['id'], 'afdelingsmanager-wmo-15');
+			$this->fail('verzend straight from the draft must be refused');
+		} catch (InvalidTransitionException $refusal) {
+			$this->assertSame('invalid_transition', $refusal->getMessage());
+			$this->assertSame(['approved-mandate', 'approved'], $refusal->allowedNext());
+		}
+
+		$this->assertSame($before, $this->objects->store['beschikking'][$decision['id']]['currentStatus']);
+	}//end testARefusedTransitionNamesTheAllowedNextStates()
 
 	/**
 	 * The audit-pakket is a non-empty, verifiable ZIP. [V04]

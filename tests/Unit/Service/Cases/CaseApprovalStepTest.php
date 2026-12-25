@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Unit tests for CaseApprovalStep: one row of a case's approval route.
+ * Unit tests for CaseSignOffStep: one row of a case's approval route.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -22,13 +22,13 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Cases;
 
-use OCA\Dossiq\Service\Cases\CaseApprovalStep;
+use OCA\Dossiq\Service\Cases\CaseSignOffStep;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Who a stage belongs to, and the state, signature and times its row shows.
  *
- * @covers \OCA\Dossiq\Service\Cases\CaseApprovalStep
+ * @covers \OCA\Dossiq\Service\Cases\CaseSignOffStep
  */
 class CaseApprovalStepTest extends TestCase {
 
@@ -38,7 +38,7 @@ class CaseApprovalStepTest extends TestCase {
 	 * @return void
 	 */
 	public function testThePersonOfAStage(): void {
-		$step = new CaseApprovalStep();
+		$step = new CaseSignOffStep();
 
 		$this->assertSame('pieter', $step->personOf(['status' => 'decided', 'assignedPerson' => 'anna'], ['actor' => ' pieter ']));
 		$this->assertSame('anna', $step->personOf(['status' => 'decided', 'assignedPerson' => ' anna '], ['actor' => '  ']));
@@ -54,8 +54,8 @@ class CaseApprovalStepTest extends TestCase {
 	public function testAnActiveStageIsTheReadersOwnOrJustActive(): void {
 		$stage = ['sequence' => '2', 'label' => ' Teamleider ', 'status' => 'active', 'assignedPerson' => 'anna'];
 
-		$mine = (new CaseApprovalStep())->row($stage, ['comment' => ' graag snel '], ['reader' => 'anna', 'person' => 'Anna de Vries'], '2026-11-01');
-		$theirs = (new CaseApprovalStep())->row($stage, [], ['reader' => 'jan', 'person' => 'Anna de Vries'], '2026-11-01');
+		$mine = (new CaseSignOffStep())->row($stage, ['comment' => ' graag snel '], ['reader' => 'anna', 'person' => 'Anna de Vries'], '2026-11-01');
+		$theirs = (new CaseSignOffStep())->row($stage, [], ['reader' => 'jan', 'person' => 'Anna de Vries'], '2026-11-01');
 
 		$this->assertSame(
 			['sequence' => 2, 'name' => 'Anna de Vries', 'role' => 'Teamleider', 'state' => 'yours', 'signed' => 'no', 'at' => '', 'waitingSince' => '2026-11-01', 'comment' => 'graag snel'],
@@ -70,7 +70,7 @@ class CaseApprovalStepTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnassignedStageIsNobodysOwn(): void {
-		$row = (new CaseApprovalStep())->row(['label' => 'Directeur', 'status' => 'active'], [], ['reader' => '', 'person' => ''], '');
+		$row = (new CaseSignOffStep())->row(['label' => 'Directeur', 'status' => 'active'], [], ['reader' => '', 'person' => ''], '');
 
 		$this->assertSame(['active', 'Directeur', ''], [$row['state'], $row['name'], $row['role']]);
 	}//end testAnUnassignedStageIsNobodysOwn()
@@ -84,7 +84,7 @@ class CaseApprovalStepTest extends TestCase {
 	 * @dataProvider decidedStages
 	 */
 	public function testADecidedStage(array $stage, array $last, string $state, string $signed, string $at, string $comment): void {
-		$row = (new CaseApprovalStep())->row(['status' => 'decided', 'label' => 'Jurist'] + $stage, $last, ['reader' => 'x', 'person' => 'P'], '2026-01-01');
+		$row = (new CaseSignOffStep())->row(['status' => 'decided', 'label' => 'Jurist'] + $stage, $last, ['reader' => 'x', 'person' => 'P'], '2026-01-01');
 
 		$this->assertSame([$state, $signed, $at, '', $comment], [$row['state'], $row['signed'], $row['at'], $row['waitingSince'], $row['comment']]);
 	}//end testADecidedStage()
@@ -111,7 +111,7 @@ class CaseApprovalStepTest extends TestCase {
 	 * @return void
 	 */
 	public function testSkippedAndPendingStages(): void {
-		$step = new CaseApprovalStep();
+		$step = new CaseSignOffStep();
 		$names = ['reader' => 'anna', 'person' => 'Anna'];
 
 		$skipped = $step->row(['status' => 'skipped', 'assignedPerson' => 'anna'], [], $names, '2026-01-01');

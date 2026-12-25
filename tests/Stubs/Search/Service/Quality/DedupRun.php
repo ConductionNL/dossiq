@@ -71,7 +71,7 @@ final class DedupRun {
 	 *
 	 * @return self
 	 *
-	 * @spec openspec/specs/duplicate-detection/spec.md
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function withConfig(DedupConfig $config): self {
 		$copy = clone $this;
@@ -87,7 +87,7 @@ final class DedupRun {
 	 *
 	 * @return self
 	 *
-	 * @spec openspec/specs/duplicate-detection/spec.md
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function withObjects(array $objects): self {
 		$copy = clone $this;

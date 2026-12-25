@@ -30,6 +30,7 @@ show at most once, on a load after the tour is behind them.
 dossiq SHALL read the app config `show_support_note`. When it is `false`, `0`, `no` or `off`, the support note SHALL NOT open for any user. Any other value, and no value, SHALL leave the note's behaviour unchanged (REQ-FLO-001).
 
 #### Scenario: A demo instance never shows the note
+@e2e exclude covered by tests/Unit/Listener/SupportNoteInitialStateListenerTest.php::testAnAdministratorSwitchesItOff (phpunit)
 - **GIVEN** `occ config:app:set dossiq show_support_note --value=false`
 - **WHEN** a user who finished the tour loads dossiq
 - **THEN** the support note does not open

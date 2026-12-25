@@ -226,11 +226,18 @@ The system MUST support a draft/published lifecycle for case types. Draft case t
 - AND display: "Cannot publish case type: at least one status type must be marked as final"
 
 #### Scenario CT-02e: Publish a case type -- blocked, validFrom not set
+@e2e exclude covered by tests/Unit/Service/Zgw/ZtcPublishAndDeleteChecksTest.php::testWhatIsMissingIsNamed (phpunit)
+
+The refusal belongs to the ZGW Catalogi publish (`/zaaktypen/{uuid}/publish`),
+which mirrors the catalogue as declared. Publishing from the Dossiq case type
+page does not refuse: a version without a `validFrom` takes effect today, and a
+date the author typed is kept (zaaktype-versioning, `CaseTypeVersionWindow::open`).
+Amended 22 Dec 2026 to the shipped product.
 
 - GIVEN a draft case type with `validFrom` not set
-- WHEN the admin attempts to publish
+- WHEN a ZGW client publishes it through the Catalogi API
 - THEN the system MUST reject the publication
-- AND display: "Cannot publish case type: 'Valid from' date must be set"
+- AND name the reason: "'Valid from' date must be set before publishing"
 
 #### Scenario CT-02f: Withdraw a published case type
 
@@ -426,6 +433,7 @@ The system MUST support configuring extension and suspension rules on case types
 - THEN cases of this type MUST allow one deadline extension of 28 days
 
 #### Scenario CT-06b: Extension allowed without a period
+@e2e exclude covered by tests/Unit/Settings/ExtensionAllowedWithoutAPeriodTest.php::testTheCaseTypeSchemaAcceptsExtensionWithoutAPeriod and ::testExtendingWithoutANamedDateIsRefused (phpunit)
 
 Amended 12 Dec 2026 to the shipped product: refusing the save would refuse
 CT-06a's own flow, where the admin switches extension on and then types the
@@ -672,10 +680,17 @@ The system SHALL support defining decision types for each case type.
 - THEN the decision type selection MUST only show types defined by the case type
 
 #### Scenario CT-11c: Decision type with objection period
+@e2e exclude covered by tests/Unit/Service/DecisionDocument/ObjectionTermDatesTest.php::testACaseTypesOwnTermLengthReplacesTheSixWeeks (phpunit)
 
-- GIVEN a decision type "Vergunningsbesluit" with `objectionPeriod = "P42D"`
-- WHEN a decision of this type is recorded with `effectiveDate = "2026-03-01"`
-- THEN the system SHOULD calculate and display the objection deadline: "2026-04-12"
+The term length is read from the case type's remedy declaration (its
+`termDays`, through `RemedyClauseDeclaration::termDaysFor`); a decision type's
+own `objectionPeriod` is not read for it. Without a declared length the term is
+the Awb 6:7 six weeks. Amended 22 Dec 2026 to the shipped product.
+
+- GIVEN a case type that declares an objection term of 28 days
+- WHEN a decision on such a case is made known on 2026-03-16
+- THEN the system SHOULD calculate the objection deadline 2026-04-13
+- AND the reminder date one week earlier, 2026-04-06
 
 ---
 
@@ -1457,6 +1472,7 @@ and name every shipped object that import still could not write.
 - **AND** the register is imported again, so the case type is updated to 1.4.7 with `handling.defaultGroup: behandelaars` and the flow
 
 #### Scenario: Nothing new to install
+@e2e exclude covered by tests/Unit/Repair/InstallShippedPackagesTest.php::testCurrentPackagesImportNothing (phpunit)
 
 - **WHEN** every automatic package is already current
 - **THEN** the register is not imported again
@@ -1470,6 +1486,7 @@ a case type without a handling group SHALL be left as they are. Only
 `assignedGroup` SHALL be written, and a second run SHALL write nothing.
 
 #### Scenario: A case filed while its case type had no handling block
+@e2e exclude covered by tests/Unit/Repair/AssignOpenCasesTheirCaseTypeTeamTest.php::testOnlyOpenCasesWithoutATeamGetTheHandlingTeam (phpunit)
 
 - **GIVEN** an open case of the Woo case type with no `assignedGroup`
 - **AND** the case type now has `handling.defaultGroup: behandelaars`
@@ -1510,11 +1527,13 @@ JSON string, and each row SHALL match its schema's types, enums and required
 properties.
 
 #### Scenario: A shipped package installs with its example case
+@e2e exclude covered by tests/Unit/Service/CaseDefinition/PackageInstallerTest.php::testTheShippedBezwaarPackageInstallsWithItsExampleCase (phpunit)
 - GIVEN an instance that loaded example data
 - WHEN bezwaar-beroep is installed
 - THEN its example case is written, with `statusHistory` as a JSON string
 
 #### Scenario: Every shipped example row matches its schema
+@e2e exclude covered by tests/Unit/Settings/PackageExampleRowsMatchTheirSchemasTest.php::testEveryExampleRowMatchesItsSchemaAsWritten (phpunit)
 - GIVEN every `examples/*.json` file of every shipped package
 - WHEN its rows are prepared as the installer writes them
 - THEN no row has a property of another type than its schema declares
@@ -1622,11 +1641,13 @@ MUST read and write as the system user, MUST leave every other value alone,
 and running it again MUST change nothing.
 
 #### Scenario: a result type saved by the retired editor
+@e2e exclude covered by tests/Unit/Repair/MapLegacyArchivalActionsTest.php::testLegacyValuesAreMappedAndTheRestIsLeftAlone (phpunit)
 - GIVEN a result type with archivalAction `destroy`
 - WHEN dossiq is upgraded
 - THEN its archivalAction reads `vernietigen`
 
 #### Scenario: a second upgrade
+@e2e exclude covered by tests/Unit/Repair/MapLegacyArchivalActionsTest.php::testASecondPassOverMappedRowsWritesNothing (phpunit)
 - GIVEN every legacy value has been mapped
 - WHEN the step runs again
 - THEN nothing is written
@@ -1745,6 +1766,7 @@ It SHALL NOT show raw codes such as the handling model or the confidentiality
 key.
 
 #### Scenario: A shipped case type
+@e2e exclude a card declaration read; covered by tests/vitest/caseTypeBoards.spec.js ('name a shipped case type as shipped') (vitest)
 
 - **GIVEN** a case type owned by `__system__`
 - **WHEN** its page opens
@@ -2123,12 +2145,14 @@ Every title and line the Rules tab shows for the case schema's rules SHALL have 
 A package install SHALL read and write the rows it ships past the caller's access check, so a CLI run with no user refreshes a case it shipped earlier. A plain install SHALL still keep a row changed here, and only `--over-local-changes` SHALL let the package's keys replace it.
 
 #### Scenario: jeugdwet 1.12.0 over local changes from occ
+@e2e exclude covered by tests/Unit/Service/PackageRowRefreshAsSystemTest.php::testOverLocalChangesFillsTheKeysThePackageAdded (phpunit)
 
 - **GIVEN** case e0b306d2 was shipped by jeugdwet 1.0.0 without `legalBasis`
 - **WHEN** `occ dossiq:package:install jeugdwet --over-local-changes` runs
 - **THEN** the case reads `legalBasis` "Jeugdwet artikel 2.3" and `initiatorDisplayName` "Huisarts, met toestemming van de ouders"
 
 #### Scenario: a plain install keeps a local edit
+@e2e exclude covered by tests/Unit/Service/PackageRowRefreshAsSystemTest.php::testAPlainInstallKeepsALocalEdit (phpunit)
 
 - **GIVEN** the case's assignee was changed here
 - **WHEN** the package is installed without `--over-local-changes`
@@ -2147,6 +2171,7 @@ The jeugdwet package SHALL give its case type the colour teal.
 `occ dossiq:package:install` SHALL print how many rows already present were refreshed and which were kept.
 
 #### Scenario: jeugdwet over local changes
+@e2e exclude covered by tests/Unit/Command/InstallPackageCommandTest.php::testTheOutputNamesTheRefreshedAndKeptRows (phpunit)
 
 - **THEN** the output reads "2 row(s) refreshed, 1 kept as this instance holds them: c-1"
 
@@ -2155,6 +2180,7 @@ The jeugdwet package SHALL give its case type the colour teal.
 A status type SHALL be able to say it is off the main path (`offPath`), and the case's stages strip SHALL leave such a status out unless the case is in it.
 
 #### Scenario: Melding Jeugdwet
+@e2e exclude covered by tests/Unit/Settings/SocialDomainCaseTypesTest.php::testTheJeugdwetSideStatusesAreOffThePath (phpunit)
 
 - **THEN** the strip draws Melding ontvangen to Afgehandeld, without Verlenging aangevraagd and Ingetrokken
 
@@ -2275,12 +2301,14 @@ with the package, after the seed rows, recorded in the shipped-set ledger
 like every other row.
 
 #### Scenario: Example rows install with the package
+@e2e exclude covered by tests/Unit/Service/CaseDefinition/PackageInstallerTest.php::testExampleRowsInstallWhenTheInstanceOptedIntoExampleData (phpunit)
 - GIVEN an instance that loaded example data
 - AND a package that declares `examples` with one case row
 - WHEN the package is installed
 - THEN the case is written and recorded under the package
 
 #### Scenario: Dates are relative to the install day
+@e2e exclude covered by tests/Unit/Service/CaseDefinition/PackageInstallerTest.php::testExampleRowsInstallWhenTheInstanceOptedIntoExampleData (phpunit)
 - GIVEN an example row whose `startDate` is `{{date:-3}}`
 - WHEN the package is installed
 - THEN the case's `startDate` is the date three days before the install day
@@ -2293,11 +2321,13 @@ other instance, never asked or "None" chosen, it SHALL install the package
 without them and log one line.
 
 #### Scenario: A production install gets no example case
+@e2e exclude covered by tests/Unit/Service/CaseDefinition/PackageInstallerTest.php::testExampleRowsAreSkippedWithoutTheOptIn (phpunit)
 - GIVEN an instance whose operator chose "None" for example data
 - WHEN a package with an `examples` part is installed
 - THEN the case type is written and the example case is not
 
 #### Scenario: An instance with example data gets the example case
+@e2e exclude covered by tests/Unit/Service/CaseDefinition/PackageInstallerTest.php::testExampleRowsInstallWhenTheInstanceOptedIntoExampleData (phpunit)
 - GIVEN an instance whose operator loaded example data
 - WHEN a package with an `examples` part is installed
 - THEN the example case is written with the package
@@ -2309,6 +2339,7 @@ type that only an on-request package ships. Example data of such a case type
 SHALL ship with its package.
 
 #### Scenario: The set installs without the on-request packages
+@e2e exclude covered by tests/Unit/Settings/ZuiddrechtSetNeedsNoOnRequestPackageTest.php::testNoLookupNeedsAnOnRequestPackage (phpunit)
 - GIVEN an instance without bezwaar-beroep, jeugdwet and aanbesteding
 - WHEN the Zuiddrecht set is checked
 - THEN no lookup of dossiq's fragment refers to a key only those packages ship
@@ -2318,6 +2349,7 @@ SHALL ship with its package.
 A case type rights row SHALL accept department `$ownTeam`, granting its actions on the cases assigned to a team the caller is a member of, resolved when access is checked.
 
 #### Scenario: an intaker sees only their own team's cases
+@e2e exclude covered by tests/Unit/Service/Access/CaseTypeRightsEnforcedAccessTest.php::testAnIntakerReadsTheirOwnTeamOnBothPaths (phpunit)
 
 - **GIVEN** case type Omgevingsvergunning regulier with a row Intaker, `$ownTeam`, read
 - **AND** user A, an Intaker in team Vergunningen
@@ -2329,6 +2361,7 @@ A case type rights row SHALL accept department `$ownTeam`, granting its actions 
 A rights row SHALL accept `statuses`. Its edit verbs SHALL apply only while the case is in one of them; its read verbs SHALL apply in every status.
 
 #### Scenario: an intaker edits in the first phase only
+@e2e exclude covered by tests/Unit/Service/Access/CaseTypeRightsEnforcedAccessTest.php::testAnIntakerEditsOnlyInTheRowsStatuses (phpunit)
 
 - **GIVEN** a row Intaker, `$ownTeam`, read and update, statuses [Ontvangen]
 - **WHEN** A edits a case in Ontvangen and one in In behandeling
@@ -2340,6 +2373,7 @@ A rights row SHALL accept `statuses`. Its edit verbs SHALL apply only while the 
 A rights row SHALL accept `documentActions` (`read`, `add`, `delete`), enforced on the case's files.
 
 #### Scenario: an inspector reads documents and adds none
+@e2e exclude covered by tests/Unit/Service/Access/CaseTypeRightsEnforcedAccessTest.php::testAnInspectorReadsOnly (phpunit)
 
 - **GIVEN** a row Toezichthouder, `*`, read, documents read
 - **WHEN** an inspector lists a case's files and then uploads one
@@ -2730,6 +2764,7 @@ version for saved, the status for status entered, the creation for created), and
 change nothing. A rule that adds a task SHALL add it once per case.
 
 #### Scenario: Saved twice
+@e2e exclude covered by tests/Unit/Service/Transitions/CreateTaskHandlerTest.php::testAOnceKeyedTaskIsNotAddedTwice (phpunit)
 
 - **GIVEN** the rule "when saved, if bouwkosten is greater than 100000, add task Toets door constructeur"
 - **WHEN** a case with bouwkosten 150000 is saved, and saved again with another change
@@ -2806,10 +2841,10 @@ The `CaseTypes` page SHALL show the case types in sections by `package`, each he
 `GET /api/packages` SHALL answer every signed-in user. It SHALL decide whether the caller is an administrator before it reads the catalogue. An administrator SHALL get the full catalogue; any other user SHALL get only each package's `id`, `title`, `summary` and `version`. A request without a user SHALL get 401. Install and reload SHALL stay admin-only.
 
 #### Scenario: A non-admin reads the names
+@e2e exclude covered by tests/Unit/Controller/PackageControllerTest.php::testANonAdminReadsOnlyTheNames (phpunit)
 - **GIVEN** a signed-in user who is not an administrator
 - **WHEN** they GET `/api/packages`
 - **THEN** each result holds only id, title, summary and version
-- @e2e exclude covered by `PackageControllerTest::testANonAdminReadsOnlyTheNames`
 
 ### Requirement: A message template says when and how it goes out
 
@@ -2824,6 +2859,7 @@ SHALL keep the moment, channel and message category its edit does not name, and 
 - @e2e exclude covered by `EmailTemplateMomentChannelTest`
 
 #### Scenario: Clearing the moment
+@e2e exclude covered by tests/Unit/Service/EmailTemplateMomentChannelTest.php::testUpdateClearsAFieldTheEditSetsToNothing (phpunit)
 
 - **GIVEN** the template "Besluit" with moment decision-made
 - **WHEN** an administrator saves it with the moment set to nothing (an explicit null)
@@ -2873,6 +2909,7 @@ who opted out; besluit and statutory templates SHALL.
 - **THEN** only the acknowledgement of receipt goes out, not the template beside it
 
 #### Scenario: The shipped templates say what kind of mail they are
+@e2e exclude covered by tests/Unit/Settings/EmailTemplateFragmentTest.php::testSeedObjectsDeclareTheirMessageCategory, tests/Unit/Service/CaseEmailServiceTest.php::testATemplateMarkedBesluitIsSentToAnOptedOutRecipient and tests/Unit/Service/OptOutGateTest.php::testAnAbsentClassStillSendsABesluit (phpunit)
 
 - **GIVEN** the shipped templates Ontvangstbevestiging, Informatieverzoek and Besluit
 - **THEN** Ontvangstbevestiging and Informatieverzoek are of message category statutory and Besluit of besluit
@@ -2953,6 +2990,7 @@ The Phases and tasks tab of the case type page SHALL show the case type's handli
 - **AND** Falls to reads "Nobody: the group picks it up from the queue"
 
 #### Scenario: a legacy handler is shown
+@e2e exclude covered by tests/Unit/Service/CaseType/CaseTypePhaseCardsTest.php::testTheHandlingBlockKeepsTheLegacyHandler (phpunit)
 
 - **GIVEN** a case type with `defaultAssignee` pieter and no `handling.defaultHandler`
 - **WHEN** `GET /api/case-types/{id}/handling` is called
@@ -2980,6 +3018,7 @@ The Phases and tasks tab SHALL list the reusable steps the case type references,
 - **AND** its pill reads "2 case types"
 
 #### Scenario: an unreadable case type
+@e2e exclude covered by tests/Unit/Controller/CaseTypePhaseCardsControllerTest.php::testTheReadGuardRefusesBeforeReading (phpunit)
 
 - **GIVEN** a case type the caller may not read
 - **WHEN** its reusable steps are asked for
@@ -2992,6 +3031,7 @@ The Phases and tasks tab SHALL list the reusable steps the case type references,
 The Fields tab of the case type page SHALL list every form of another app that opens a case of the type. Each form is listed with its owning app, and either how many fields it maps or its first finding. Its state is shown as "Mapping fits", or as the finding's code when the mapping no longer fits the case schema or the case type's intake requirements. The list SHALL be judged the way publishing judges it (`BoundFormsCheck`), fitting forms included. `GET /api/case-types/{id}/bound-forms` SHALL answer 404 for a case type the caller may not read.
 
 #### Scenario: a fitting and a broken form
+@e2e exclude covered by tests/Unit/Service/CaseType/CaseTypePhaseCardsTest.php::testEachBoundFormSaysWhetherItsMappingFits (phpunit)
 
 - **GIVEN** portaliq forms Aanvraag omgevingsvergunning (12 fields mapped, fits) and Melding sloop (required field soortBouwwerk unmapped), both bound to case type Omgevingsvergunning
 - **WHEN** an administrator opens the Fields tab of Omgevingsvergunning

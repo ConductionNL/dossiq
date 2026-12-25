@@ -21,6 +21,7 @@ unreadable lookup schema SHALL leave the whole run unread, so no record moves wi
 whose status is not declared SHALL take `statuses["*"]` when declared, and is refused otherwise.
 
 #### Scenario: A nested, typed record lands in the case type's fields
+@e2e exclude covered by tests/Unit/Service/Import/RecordCaseMappingTest.php::testANestedTypedRecordAnswersTheCaseTypesFields (phpunit)
 - **GIVEN** a declaration with a `property` entry over a nested boolean, a `json` entry over a list of objects and `statuses["*"]`
 - **WHEN** a record without a status is mapped
 - **THEN** `case.properties` SHALL hold one entry per answered field with its definition, name and text value
@@ -37,6 +38,7 @@ A declaration with `carriesTerm: false` SHALL NOT carry a term: the case is writ
 stamped, and the record counts as moved whatever the term engine would answer.
 
 #### Scenario: A record moves onto a case type with no term
+@e2e exclude covered by tests/Unit/Service/Import/CaseRecordImportTest.php::testACaseTypeWithoutATermImportsWithoutOne (phpunit)
 - **GIVEN** a declaration with `carriesTerm: false`
 - **WHEN** a running record is imported
 - **THEN** it SHALL be in `migrated` and the term engine SHALL NOT be asked
@@ -50,6 +52,7 @@ after `InstallShippedPackages` and print the counts per declaration, warning on 
 without failing the upgrade.
 
 #### Scenario: An upgrade moves the flagged records once
+@e2e exclude covered by tests/Unit/Service/Import/CaseRecordImportTest.php::testAnUpgradeRunsOnlyTheFlaggedImportsOnce (phpunit)
 - **GIVEN** a case type in use whose declaration is flagged `runOnUpgrade`, and one that is not
 - **WHEN** the upgrade runs twice
 - **THEN** only the flagged declaration SHALL run, and the second run SHALL import nothing
@@ -62,11 +65,13 @@ the same run, as that case: it is stamped with that case, its references are mov
 is listed in `duplicates`, not in `migrated`.
 
 #### Scenario: A seeded record twice is one case
+@e2e exclude covered by tests/Unit/Service/Import/CaseRecordImportTest.php::testADuplicateNumberBecomesOneCaseAndIsReported (phpunit)
 - **GIVEN** two source records with the same case number
 - **WHEN** the import runs twice
 - **THEN** one case SHALL exist, the second record SHALL be in `duplicates` and stamped with that case, and the second run SHALL import nothing
 
 #### Scenario: A half-finished record whose number became another case is a conflict
+@e2e exclude covered by tests/Unit/Service/Import/CaseRecordImportTest.php::testAHalfFinishedRecordWhoseNumberIsOnAnotherCaseIsAConflict (phpunit)
 - **GIVEN** a half-finished record whose number became another case
 - **WHEN** the import runs
 - **THEN** it SHALL be listed in `failed` naming both cases, SHALL NOT be stamped or counted, and a later record with that number SHALL join the first case
@@ -102,11 +107,13 @@ and `closedOn`; `stamp` `{caseId, at}`, the source fields written once a record 
 term state, an empty required field or a value outside its list.
 
 #### Scenario: Every declared shape lands on the case
+@e2e exclude covered by tests/Unit/Service/Import/RecordCaseMappingTest.php::testEveryDeclaredShapeLandsOnTheCase (phpunit)
 - **GIVEN** a declaration with a fixed value, an `@id`, an integer, a date, a moment, a listed value and a cut text
 - **WHEN** a record is mapped
 - **THEN** each value SHALL be at its dot path in its shape, with the case type and the declared status
 
 #### Scenario: A record the declaration cannot read is refused
+@e2e exclude covered by tests/Unit/Service/Import/RecordCaseMappingTest.php::testARecordTheDeclarationCannotReadIsRefused (phpunit)
 - **GIVEN** a record with an undeclared status, or an empty required field, or a value outside its list
 - **WHEN** it is mapped
 - **THEN** the mapping SHALL refuse it with a reason naming the status, the field or the allowed values
@@ -131,16 +138,19 @@ answer `installed: false` and zeros and write nothing. A dry run SHALL count unm
 write nothing.
 
 #### Scenario: Running the import twice changes nothing
+@e2e exclude covered by tests/Unit/Service/Import/CaseRecordImportTest.php::testASecondRunImportsNothingAndArmsNothing (phpunit)
 - **GIVEN** an import that already moved every record
 - **WHEN** it runs again
 - **THEN** `imported` SHALL be 0, `alreadyImported` SHALL equal the number of records, no timer SHALL be armed and `unmigrated` SHALL be 0
 
 #### Scenario: A half-finished record is completed, not duplicated
+@e2e exclude covered by tests/Unit/Service/Import/CaseRecordImportTest.php::testAHalfFinishedRequestIsCompletedNotDuplicated (phpunit)
 - **GIVEN** a record whose case was written but whose timer failed to arm in the last run
 - **WHEN** the import runs again with the engine available
 - **THEN** the existing case SHALL get its timer, the source SHALL be stamped, and only one case SHALL refer to that source
 
 #### Scenario: A refused or dropped stamp is a failure
+@e2e exclude covered by tests/Unit/Service/Import/CaseRecordImportTest.php::testARefusedStampIsAFailureNotAMigration (phpunit)
 - **GIVEN** a source schema that refuses the stamp, or drops its keys
 - **WHEN** the import runs
 - **THEN** the record SHALL be in `failed`, not in `migrated`
@@ -162,16 +172,19 @@ suspended source has no fire moment), the end SHALL be the term's current end mo
 the timer SHALL answer `not-armed`; a case without a statutory term `missing`.
 
 #### Scenario: An extended, suspended source keeps both
+@e2e exclude covered by tests/Unit/Service/Import/CaseRecordImportTest.php::testAnExtendedSuspendedRequestKeepsBoth (phpunit)
 - **GIVEN** a source term with one extension, suspended, ending 2026-11-23
 - **WHEN** it is carried onto a case whose fresh term ends 28 days after receipt
 - **THEN** the term SHALL end 2026-11-23 with one extension, status `paused`, a new timer armed at that end and suspended, and the fresh timer cancelled
 
 #### Scenario: A suspended source without an end date keeps its extension
+@e2e exclude covered by tests/Unit/Service/Term/TermCarryOverTest.php::testASuspendedRequestWithoutAnEndKeepsItsExtension (phpunit)
 - **GIVEN** a source term with one extension, suspended, without an end date
 - **WHEN** it is carried onto a case whose fresh term ends 2026-12-08, with an extension period of 14 days
 - **THEN** the term SHALL end 2026-12-22 with one extension, status `paused`, and a new timer armed at that end and suspended
 
 #### Scenario: A carried term is not armed twice
+@e2e exclude covered by tests/Unit/Service/Term/TermCarryOverTest.php::testATermCarriedBeforeIsKept (phpunit)
 - **GIVEN** a term carried by an earlier run
 - **WHEN** it is carried again with the same source state
 - **THEN** nothing SHALL be cancelled, armed or recorded

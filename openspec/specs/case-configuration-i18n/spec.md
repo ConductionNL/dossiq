@@ -39,6 +39,7 @@ declares none leaves every property on the hardcoded fallback.
 - **THEN** the response SHALL carry the Dutch title
 
 #### Scenario: Every translatable property names its source language
+@e2e exclude covered by tests/Unit/Settings/TranslatableLabelsTest.php::testEveryTranslatableLabelDeclaresItsSourceLanguage (phpunit)
 
 - **WHEN** the shipped register files are checked
 - **THEN** every property declaring `translatable: true` SHALL also declare
@@ -58,6 +59,7 @@ has wrapped every row written since 2026-09-18 into `{"nl": …}`, and unmarking
 it without a repair step would render those stored rows as an object.
 
 #### Scenario: The case schema declares no translatable property
+@e2e exclude covered by tests/Unit/Settings/TranslatableLabelsTest.php::testTheCaseItselfIsNotTranslatable (phpunit)
 
 - **WHEN** the register fragments are checked
 - **THEN** no property of `case` SHALL declare `translatable: true`
@@ -102,6 +104,7 @@ does not own it.
 - **THEN** the English chip SHALL report "8 van 10 velden" and "2 ontbreken", as on board DqCaseTypeOverview
 
 #### Scenario: The page offers only the labels the engine holds
+@e2e exclude covered by tests/vitest/caseTypeTranslations.spec.js ('offers only the labels OpenRegister holds as translatable') (vitest)
 
 - **GIVEN** a case type whose envelope names two translatable properties
 - **WHEN** the page is opened
@@ -142,6 +145,7 @@ unlike the schema path, so a list under an unmoved version reaches no instance
 that already holds the register.
 
 #### Scenario: The prefixed key is gone
+@e2e exclude covered by tests/Unit/Settings/TranslatableLabelsTest.php::testThePrefixedKeyIsGone (phpunit)
 
 - **WHEN** the register files are checked
 - **THEN** `x-translatable` SHALL appear in none of them

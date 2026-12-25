@@ -13,6 +13,7 @@ DqDeadlines SHALL draw it under the quarterly table as "Kwartaal {quarter} van {
 {withinTerm} binnen de wettelijke of verlengde termijn ({share} %)."
 
 #### Scenario: three of four decided terms met
+@e2e exclude covered by tests/Unit/Service/DeadlineReportingServiceTest.php::testQuarterlyReportSummarisesTheDecidedTerms (phpunit)
 
 - **GIVEN** four terms in 2026-Q2 that were decided, three of them in time
 - **THEN** `summaryRows` is `[{ period: "2026-Q2", quarter: 2, year: 2026, decided: 4, withinTerm: 3, share: 75 }]`

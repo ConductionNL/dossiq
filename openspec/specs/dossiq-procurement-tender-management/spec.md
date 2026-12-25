@@ -58,6 +58,7 @@ ARW 2016 (Aanbestedingsreglement Werken). EU Directives 2014/24/EU
   per-tender controller is invoked.
 
 #### Scenario: Reviewer confirms no parallel storage
+@e2e exclude covered by tests/Unit/Architecture/RetiredSurfacesStayGoneTest.php::testNoMapperStoresProcurementRecords (phpunit)
 
 - **GIVEN** the dossiq codebase
 - **WHEN** scanned for `lib/Db/` Mapper classes naming `tender_`,

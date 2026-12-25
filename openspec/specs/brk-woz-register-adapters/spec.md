@@ -11,6 +11,7 @@ Read BRK and WOZ data through adapters chosen by configuration. The default make
 external call to Kadaster is ever made unknowingly.
 
 #### Scenario: Fresh install calls no external BRK
+@e2e exclude covered by tests/Unit/Service/External/Brk/BrkAdapterTest.php::testModeDefaultsToLog and tests/Unit/Service/External/Brk/BrkAdapterTest.php::testLogAdapterDefersAndIsDormant (phpunit)
 
 - **GIVEN** a fresh dossiq install with no `integration.brk.mode` config
 - **WHEN** any flow calls `BrkAdapterInterface::lookupByKadastraleAanduiding()` or `::lookupObject()`
@@ -32,6 +33,7 @@ optional `appartementsrechtVolgnummer` against `^A[0-9]{1,4}$`, before making an
 returning `INVALID_INPUT` on a malformed value.
 
 #### Scenario: Malformed sectie is rejected without a network call
+@e2e exclude covered by tests/Unit/Service/External/Brk/BrkAdapterTest.php::testInvalidKadastraleAanduidingInputIsRejectedWithoutNetworkCall (phpunit)
 
 - **GIVEN** a caller supplies sectie `"ABC"` (too long) or perceelnummer `"not-a-number"`
 - **WHEN** `lookupByKadastraleAanduiding()` is called
@@ -39,6 +41,7 @@ returning `INVALID_INPUT` on a malformed value.
 - **AND** no HTTP request MUST be made
 
 #### Scenario: Valid kadastrale aanduiding resolves a parcel
+@e2e exclude covered by tests/Unit/Service/External/Brk/BrkAdapterTest.php::testKadastraleAanduidingSearchBuildsRequestWithHeadersAndQuery (phpunit)
 
 - **GIVEN** a live adapter bound to a fixture/test endpoint
 - **WHEN** `lookupByKadastraleAanduiding('VBSTD', 'A', '1234')` is called and the endpoint returns
@@ -54,6 +57,7 @@ returning `INVALID_INPUT` on a malformed value.
 `naam`, `bsn`) SHALL NOT appear in the normalized `zakelijkGerechtigden` envelope.
 
 #### Scenario: A raw fragment carrying personal-data fields is scoped down
+@e2e exclude covered by tests/Unit/Service/External/Brk/BrkResponseMapperTest.php::testZakelijkGerechtigdenNeverLeaksPersonalDataFields (phpunit)
 
 - **GIVEN** a raw `zakelijkGerechtigdheid` fragment containing `naam` and `bsn` fields
 - **WHEN** `BrkResponseMapper::map()` normalizes it
@@ -67,6 +71,7 @@ returning `INVALID_INPUT` on a malformed value.
 transport/HTTP failure (5xx, network error) to `LOOKUP_ERROR`, never throwing into the caller.
 
 #### Scenario: Unknown parcel id resolves NOT_FOUND, not an exception
+@e2e exclude covered by tests/Unit/Service/External/Brk/BrkAdapterTest.php::testObjectLookup404IsNotFound (phpunit)
 
 - **GIVEN** a live adapter and a parcel id that does not exist in the register
 - **WHEN** `lookupObject('00000000000000')` is called and Kadaster returns HTTP 404
@@ -92,6 +97,7 @@ a web-only individual-consultation viewer with no programmatic API.
 When the mode is unset or unknown, the Log adapter SHALL be bound.
 
 #### Scenario: Fresh install calls no external WOZ
+@e2e exclude covered by tests/Unit/Service/External/Woz/WozAdapterTest.php::testModeDefaultsToLog and tests/Unit/Service/External/Woz/WozAdapterTest.php::testLogAdapterDefersAndIsDormant (phpunit)
 
 - **GIVEN** a fresh dossiq install with no `integration.woz.mode` config
 - **WHEN** any flow calls a `WozAdapterInterface` lookup method
@@ -106,6 +112,7 @@ When the mode is unset or unknown, the Log adapter SHALL be bound.
 search.
 
 #### Scenario: A caller with a nummeraanduidingId skips address search
+@e2e exclude covered by tests/Unit/Service/External/Woz/WozAdapterTest.php::testNummeraanduidingLookupBuildsCorrectQuery (phpunit)
 
 - **GIVEN** a caller already holds a `nummeraanduidingId`
 - **WHEN** `lookupByNummeraanduiding(nummeraanduidingId)` is called
@@ -118,6 +125,7 @@ search.
 regardless of the array's input order.
 
 #### Scenario: Valuation history is sorted before selection
+@e2e exclude covered by tests/Unit/Service/External/Woz/WozResponseMapperTest.php::testFullRecordSelectsMostRecentValuation (phpunit)
 
 - **GIVEN** a raw WOZ object fragment with two `vastgesteldeWaarden[]` entries, dated 2024-01-01
   and 2025-01-01, in that (ascending) order
@@ -130,6 +138,7 @@ regardless of the array's input order.
 other transport/HTTP failure to `LOOKUP_ERROR`, never throwing into the caller.
 
 #### Scenario: Unknown wozobjectnummer resolves NOT_FOUND, not an exception
+@e2e exclude covered by tests/Unit/Service/External/Woz/WozAdapterTest.php::testObjectLookup404IsNotFound (phpunit)
 
 - **GIVEN** a live adapter and a wozobjectnummer that does not exist
 - **WHEN** `lookupByWozObjectNummer('00000000000000')` is called and Kadaster returns HTTP 404
@@ -144,6 +153,7 @@ configured" — mirroring `BagController`. HTTP error statuses are reserved for 
 problems (400) and unauthenticated access (401).
 
 #### Scenario: Dormant BRK adapter still returns 200
+@e2e exclude covered by tests/Unit/Controller/BrkControllerTest.php::testParcelReturns200WithLookupDeferredWhenDormant (phpunit)
 
 - **GIVEN** `integration.brk.mode` is unset (Log adapter bound)
 - **WHEN** an authenticated user calls
@@ -151,12 +161,14 @@ problems (400) and unauthenticated access (401).
 - **THEN** the response MUST be HTTP 200 with `lookupStatus = LOOKUP_DEFERRED` in the body
 
 #### Scenario: Dormant WOZ adapter still returns 200
+@e2e exclude covered by tests/Unit/Controller/WozControllerTest.php::testValueReturns200WithLookupDeferredWhenDormant (phpunit)
 
 - **GIVEN** `integration.woz.mode` is unset (Log adapter bound)
 - **WHEN** an authenticated user calls `GET /api/external/woz/value?postcode=1234AB&huisnummer=10`
 - **THEN** the response MUST be HTTP 200 with `lookupStatus = LOOKUP_DEFERRED` in the body
 
 #### Scenario: Missing required query parameters is a 400
+@e2e exclude covered by tests/Unit/Controller/BrkControllerTest.php::testParcelReturns400WhenParamsMissing (phpunit)
 
 - **GIVEN** an authenticated user calls `GET /api/external/brk/parcel` with no
   `kadastraleGemeenteCode`, `sectie`, or `perceelnummer`, OR calls `GET /api/external/woz/value`
@@ -165,6 +177,7 @@ problems (400) and unauthenticated access (401).
 - **THEN** the response MUST be HTTP 400 with an error message identifying the missing parameters
 
 #### Scenario: Unauthenticated access is rejected
+@e2e exclude covered by tests/Unit/Controller/BrkControllerTest.php::testParcelReturns401WhenNotAuthenticated and tests/Unit/Controller/BrkControllerTest.php::testObjectReturns401WhenNotAuthenticated and tests/Unit/Controller/WozControllerTest.php::testValueReturns401WhenNotAuthenticated and tests/Unit/Controller/WozControllerTest.php::testObjectReturns401WhenNotAuthenticated (phpunit)
 
 - **GIVEN** no active user session
 - **WHEN** any `brk#*` or `woz#*` route is called

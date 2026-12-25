@@ -18,7 +18,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/specs/apphost-boilerplate/spec.md
+ * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\AppHost;
  * One leaf app's adoption request: the app id plus the documented overrides of
  * {@see Bootstrap::register()}.
  *
- * @spec openspec/specs/apphost-boilerplate/spec.md
+ * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
  */
 final class LeafAdoption {
 
@@ -39,7 +39,7 @@ final class LeafAdoption {
 	 * @param string               $appId   Leaf app id.
 	 * @param array<string, mixed> $options The overrides documented on {@see Bootstrap::register()}.
 	 *
-	 * @spec openspec/specs/apphost-boilerplate/spec.md
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function __construct(
 		public readonly string $appId,
@@ -52,7 +52,7 @@ final class LeafAdoption {
 	 *
 	 * @return string StudlyCase form.
 	 *
-	 * @spec openspec/specs/apphost-boilerplate/spec.md
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function studly(): string {
 		$parts = preg_split(pattern: '/[_\-]+/', subject: $this->appId);
@@ -76,7 +76,7 @@ final class LeafAdoption {
 	 *
 	 * @return string The namespace.
 	 *
-	 * @spec openspec/specs/apphost-boilerplate/spec.md
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function namespace(string $option, string $suffix): string {
 		$base = rtrim(string: (string)($this->options['namespace'] ?? ('OCA\\' . $this->studly())), characters: '\\');
@@ -88,7 +88,7 @@ final class LeafAdoption {
 	 *
 	 * @return array{id: string, name: string, icon: string, priority: int, adminPriority: int} The section.
 	 *
-	 * @spec openspec/specs/apphost-boilerplate/spec.md
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function section(): array {
 		return [
@@ -107,7 +107,7 @@ final class LeafAdoption {
 	 *
 	 * @return bool False only when the leaf passed `false`.
 	 *
-	 * @spec openspec/specs/apphost-boilerplate/spec.md
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function enabled(string $flag): bool {
 		return ($this->options[$flag] ?? true) !== false;
@@ -118,7 +118,7 @@ final class LeafAdoption {
 	 *
 	 * @return array<mixed> The widget classes.
 	 *
-	 * @spec openspec/specs/apphost-boilerplate/spec.md
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function dashboardWidgets(): array {
 		return (array)($this->options['dashboardWidgets'] ?? []);
@@ -129,7 +129,7 @@ final class LeafAdoption {
 	 *
 	 * @return string|null The provider class.
 	 *
-	 * @spec openspec/specs/apphost-boilerplate/spec.md
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function mcpProvider(): ?string {
 		if (isset($this->options['mcpProvider']) === false) {

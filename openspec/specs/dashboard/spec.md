@@ -908,18 +908,21 @@ placement (`widgetKey` with grid coordinates) SHALL NOT count as a
 definition.
 
 #### Scenario: a widget without a declaration fails the build
+@e2e exclude covered by tests/Unit/Architecture/WidgetDeclaresRolesTest.php::testEveryDashboardWidgetDeclaresRolesOrSaysWhyNot (phpunit)
 
 - **GIVEN** a new widget declared with no roles
 - **WHEN** the structural test runs
-- **THEN** it SHALL fail, naming the widget and its page
+- **THEN** it SHALL fail, naming the widget (by its id; the page is not named, amended 22 Dec 2026 to the shipped test)
 
 #### Scenario: a widget for everyone says so
+@e2e exclude covered by tests/Unit/Architecture/WidgetDeclaresRolesTest.php::testEveryDashboardWidgetDeclaresRolesOrSaysWhyNot (phpunit)
 
 - **GIVEN** a widget every reader may see
 - **WHEN** it is allowlisted with that reason
 - **THEN** the structural test SHALL pass
 
 #### Scenario: A widget inside a view is checked
+@e2e exclude covered by tests/Unit/Service/Dashboard/WidgetRoleResolutionTest.php::testItReadsTheWidgetsDeclaredInsideAViewOfADashboardPage (phpunit)
 
 - GIVEN a dashboard page whose view "team" declares a widget `team-sla`
   with `roles: ["dossiq-teamleider"]`
@@ -963,6 +966,7 @@ and SHALL NOT render it as an empty box.
 - **THEN** no placeholder SHALL be shown where it would have been
 
 #### Scenario: asking for it directly still refuses
+@e2e exclude covered by tests/Unit/Controller/DashboardEndpointsControllerTest.php::testEndingFirstRefusesOutsideTheAudience (phpunit)
 
 - **GIVEN** a reader holding none of a widget's roles
 - **WHEN** they call the widget's data endpoint directly
@@ -1086,6 +1090,7 @@ rebuild from the schema, and a wrong filter arrives as a blank card rather
 than a refusal.
 
 #### Scenario: An administrator adds a list they did not have to configure
+@e2e exclude covered by tests/vitest/declarationsReachTheLibrary.spec.js::offers the two preset lists through the library that reads them (vitest)
 
 - **GIVEN** an administrator on the Dashboard in buildiq edit mode
 - **WHEN** they open "Add widget" under the buildiq button
@@ -1267,6 +1272,7 @@ A reader arranging a dashboard SHALL be able to add a KPI as a gauge that shows 
 Rows: `10.1` (dossiq matrix).
 
 #### Scenario: A gauge against its target
+@e2e exclude covered by tests/vitest/kpiTargetGauge.spec.js ('shows 80 against 90 and reads "80% of target 90%"') (vitest)
 - **GIVEN** a KPI of 80 percent on time against a target of 90
 - **WHEN** a reader adds it as a gauge
 - **THEN** the gauge shows 80 against 90 and reads "80% of target 90%"

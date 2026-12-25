@@ -238,6 +238,31 @@ class DwellTimeAnalyzerTest extends TestCase {
 	}//end testNegativeDurationIsClampedToZero()
 
 	/**
+	 * Two records with the same timestamp: the first visit is a zero-hour
+	 * interval, kept rather than omitted.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/process-mining-bottlenecks/spec.md
+	 */
+	public function testIdenticalTimestampsYieldAZeroHourInterval(): void {
+		$intervals = $this->intervals(
+			[
+				'case-1' => [
+					['statusType' => 'intake', 'createdAt' => '2026-06-01T09:00:00+00:00'],
+					['statusType' => 'review', 'createdAt' => '2026-06-01T09:00:00+00:00'],
+				],
+			],
+			['case-1' => ['endDate' => '2026-06-02T09:00:00+00:00']]
+		);
+
+		self::assertSame(['intake', 'review'], array_column($intervals, 'statusId'));
+		self::assertSame(0.0, $intervals[0]['hours']);
+		self::assertEqualsWithDelta(24.0, $intervals[1]['hours'], 0.01);
+
+	}//end testIdenticalTimestampsYieldAZeroHourInterval()
+
+	/**
 	 * An unparseable endDate falls back to "now" rather than dropping the
 	 * case.
 	 *

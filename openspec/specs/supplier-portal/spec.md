@@ -51,6 +51,7 @@ through the dossiq register on app install or upgrade, including the relations b
   date field
 
 #### Scenario: SupplierMessage is declared write-once
+@e2e exclude covered by tests/Unit/Settings/SupplierPortalRegisterSchemasTest.php::testSupplierMessageIsWriteOnce (phpunit)
 
 - GIVEN the `SupplierMessage` schema is registered
 - WHEN its schema definition is inspected
@@ -590,6 +591,7 @@ concerned, so an instance holding the old slug reaches the import through
 either path.
 
 #### Scenario: The slug is renamed in place
+@e2e exclude covered by tests/Unit/Repair/RenameCollidingSchemaSlugsTest.php::testRenamesTheSlugInPlace (phpunit)
 
 - **GIVEN** an install carrying a dossiq-owned `supplierInvoice` schema
 - **WHEN** the repair step runs
@@ -600,6 +602,7 @@ either path.
 - **WHEN** the register JSON is read
 - **THEN** `caseSupplierInvoice` is declared and `supplierInvoice` is not, so the
   import cannot create a second schema behind the renamed row.
+- @e2e exclude covered by tests/Unit/Repair/RenameCollidingSchemaSlugsTest.php::testTheRegisterDeclaresTheNamespacedSlug (phpunit)
 
 ### Requirement: A supplier reads its own tenders, contracts and messages through portal collections (REQ-SUP-COL-01)
 

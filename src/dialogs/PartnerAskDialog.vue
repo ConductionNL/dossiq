@@ -103,7 +103,7 @@ import { askPayload, askRefusal, emptyAsk, sendAsk } from '../services/partnerAs
  * `ask-partner` action, offered on the case page. A refusal keeps the dialog
  * open with the reason; `sent` carries portaliq's answer.
  *
- * @spec openspec/specs/partner-tasks-in-the-portal/spec.md (portaliq, REQ-PTP-002)
+ * @spec exclude the ask is specified in portaliq (partner-tasks-in-the-portal, REQ-PTP-002); dossiq holds no spec of its own for this caller's sentences.
  */
 export default {
 	name: 'PartnerAskDialog',

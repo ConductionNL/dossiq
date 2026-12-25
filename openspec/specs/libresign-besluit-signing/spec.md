@@ -21,6 +21,7 @@ filinq's request id. While a request is open a second one SHALL be refused (409)
 not installed or does not take the request, the answer SHALL be 503 and nothing SHALL be written.
 
 #### Scenario: Filinq takes the request
+@e2e exclude covered by tests/Unit/Service/BeschikkingServiceTest.php::testAskingForTheSignatureLeavesTheDecisionWaiting (phpunit)
 
 - **GIVEN** an approved decision and filinq installed
 - **WHEN** its signature is asked for
@@ -28,6 +29,7 @@ not installed or does not take the request, the answer SHALL be 503 and nothing 
 - **AND** the decision SHALL keep its status and carry `signing.state = requested`
 
 #### Scenario: Filinq is absent
+@e2e exclude covered by tests/Unit/Service/BeschikkingServiceTest.php::testWithoutFilinqTheSignatureIsRefused + tests/Unit/Controller/BeschikkingControllerTest.php::testOndertekenAnswersAcceptedOrUnavailable (phpunit)
 
 - **GIVEN** filinq does not take the request
 - **WHEN** the signature is asked for
@@ -45,6 +47,7 @@ NOT be written by any other identity: the decision keeps `signing.state = reques
 naming the decision and the signing request SHALL be logged.
 
 #### Scenario: Filinq's request expires
+@e2e exclude covered by tests/Unit/Service/BeschikkingServiceTest.php::testARequestThatEndsUnsignedIsShownAsNotConcluded (phpunit)
 
 - **GIVEN** a decision waiting on a signing request
 - **WHEN** filinq concludes it `expired` after `signing_request_expiry_days`
@@ -52,6 +55,7 @@ naming the decision and the signing request SHALL be logged.
 - **AND** its signature MAY be asked for again
 
 #### Scenario: No usable service account
+@e2e exclude covered by tests/Unit/Listener/SigningConcludedListenerTest.php::testWithoutAServiceAccountNothingIsWrittenAndTheDecisionIsNamed (phpunit)
 
 - **GIVEN** a decision waiting on a signing request and no usable background service account
 - **WHEN** filinq concludes the request
@@ -71,6 +75,7 @@ validation report is available and names filinq's signing request, rather than a
 produced.
 
 #### Scenario: A decision signed through filinq is exported
+@e2e exclude covered by tests/Unit/Service/BeschikkingServiceTest.php::testTheAuditPacketSaysNoValidationReportIsAvailable (phpunit)
 
 - **GIVEN** a decision signed through filinq
 - **WHEN** its audit packet is exported

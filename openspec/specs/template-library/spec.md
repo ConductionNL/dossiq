@@ -18,11 +18,13 @@ Ship a library of zaaktype templates (JSON files bundled with the app) and provi
 The system SHALL expose three `@NoAdminRequired` JSON endpoints on `TemplateController`: `index()` returns `{results: [...]}` with the template list, `show(id)` returns the full template payload or HTTP 404 `{error: 'Template not found'}`, and `activate(id)` returns the activation result or HTTP 400 `{error: <message>}` on `\RuntimeException`.
 
 #### Scenario: Not found
+@e2e exclude covered by tests/Unit/Controller/TemplateControllerTest.php::testShowReturnsTheTemplateOr404 (phpunit)
 
 - WHEN `show(id)` is called with an id that no template advertises
 - THEN the controller SHALL return HTTP 404 `{error: 'Template not found'}`
 
 #### Scenario: Activation failure wrapping
+@e2e exclude covered by tests/Unit/Controller/TemplateControllerTest.php::testARefusedActivationIs400 (phpunit)
 
 - WHEN `activate(id)` raises `\RuntimeException`
 - THEN the controller SHALL return HTTP 400 `{error: <exception message>}`
@@ -32,21 +34,25 @@ The system SHALL expose three `@NoAdminRequired` JSON endpoints on `TemplateCont
 The system SHALL discover templates by scanning `lib/Settings/templates/*.json` (relative to `TemplateLibraryService`), parsing each as JSON, and emitting metadata rows of `{id, title, description, category, version, file}` for every valid file.
 
 #### Scenario: Missing directory
+@e2e exclude covered by tests/Unit/Service/TemplateLibrary/TemplateLibraryDirectoryTest.php::testAMissingDirectoryListsAndLoadsNothing (phpunit)
 
 - WHEN `lib/Settings/templates/` does not exist
 - THEN `listTemplates()` SHALL return an empty array (not an error)
 
 #### Scenario: Invalid JSON
+@e2e exclude covered by tests/Unit/Service/TemplateLibrary/TemplateLibraryDirectoryTest.php::testBrokenFilesAreSkipped (phpunit)
 
 - WHEN a `*.json` file fails to parse or is not an object
 - THEN the service SHALL log a warning `'Invalid template file: <basename>'` and skip the file (other files still surface)
 
 #### Scenario: id fallback
+@e2e exclude covered by tests/Unit/Service/TemplateLibrary/TemplateLibraryDirectoryTest.php::testBrokenFilesAreSkipped and tests/Unit/Service/TemplateLibrary/TemplateMetadataTest.php::testAnEmptyTemplateFallsBackToTheDefaults (phpunit)
 
 - WHEN a template JSON lacks an `id` field
 - THEN the service SHALL fall back to the file's basename (without `.json`)
 
 #### Scenario: Default values
+@e2e exclude covered by tests/Unit/Service/TemplateLibrary/TemplateMetadataTest.php::testAnEmptyTemplateFallsBackToTheDefaults (phpunit)
 
 - WHEN a template JSON omits `category` or `version`
 - THEN they SHALL default to `'general'` and `'1.0.0'` respectively
@@ -56,16 +62,19 @@ The system SHALL discover templates by scanning `lib/Settings/templates/*.json` 
 The system SHALL match `loadTemplate(templateId)` against either the JSON's explicit `id` field or — when absent — the file's basename, returning the full parsed payload on match or `null` on miss.
 
 #### Scenario: Match against explicit id
+@e2e exclude covered by tests/Unit/Service/TemplateLibrary/TemplateLibraryDirectoryTest.php::testBrokenFilesAreSkipped (phpunit)
 
 - WHEN a template file declares `"id": "vth-omgevingsvergunning"`
 - THEN `loadTemplate('vth-omgevingsvergunning')` SHALL return its full parsed payload
 
 #### Scenario: Match against filename fallback
+@e2e exclude covered by tests/Unit/Service/TemplateLibrary/TemplateLibraryDirectoryTest.php::testBrokenFilesAreSkipped (phpunit)
 
 - WHEN a file `omgevingsplan.json` has no explicit `id`
 - THEN `loadTemplate('omgevingsplan')` SHALL return its parsed payload
 
 #### Scenario: No match
+@e2e exclude covered by tests/Unit/Service/TemplateLibrary/TemplateLibraryDirectoryTest.php::testBrokenFilesAreSkipped and tests/Unit/Service/TemplateLibrary/TemplateLibraryDirectoryTest.php::testAMissingDirectoryListsAndLoadsNothing (phpunit)
 
 - WHEN no file matches by either id or basename
 - THEN the service SHALL return `null`
@@ -75,22 +84,26 @@ The system SHALL match `loadTemplate(templateId)` against either the JSON's expl
 The system SHALL activate a template by creating one `caseType` object, then iterating the template's `statusTypes`, `propertyDefinitions`, `documentTypes`, `decisionTypes`, and `roleTypes` collections — each child object SHALL have its `caseType` foreign key set to the newly-created case-type UUID before persistence. The result SHALL be `{templateId, caseType: <uuid>, statuses: [uuid...], properties: [uuid...], documents: [uuid...], decisions: [uuid...], roles: [uuid...]}`.
 
 #### Scenario: Template not found
+@e2e exclude covered by tests/Unit/Service/TemplateLibrary/TemplateActivationGoldenTest.php::testGoldenActivation (phpunit)
 
 - WHEN `activateTemplate(<unknown id>)` is called
 - THEN it SHALL throw `\RuntimeException('Template not found: <id>')`
 
 #### Scenario: OpenRegister or register guards
+@e2e exclude covered by tests/Unit/Service/TemplateLibrary/TemplateActivationGoldenTest.php::testGoldenActivation (phpunit)
 
 - WHEN OpenRegister is unavailable
 - THEN the service SHALL throw `\RuntimeException('OpenRegister is not available')`
 - AND when `register` config is unset it SHALL throw `\RuntimeException('Dossiq register not configured')`
 
 #### Scenario: Child objects linked to caseType
+@e2e exclude covered by tests/Unit/Service/TemplateLibrary/TemplateActivationGoldenTest.php::testGoldenActivation (phpunit)
 
 - WHEN activation processes any of the five child collections
 - THEN every child payload SHALL be mutated to set `caseType = <new caseTypeId>` before `saveObject`
 
 #### Scenario: Empty collections
+@e2e exclude covered by tests/Unit/Service/TemplateLibrary/TemplateActivationGoldenTest.php::testGoldenActivation (phpunit)
 
 - WHEN a template omits one of the child collections (e.g. `decisionTypes`)
 - THEN activation SHALL treat it as `[]` and the corresponding result array SHALL be empty
