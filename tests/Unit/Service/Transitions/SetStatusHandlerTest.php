@@ -413,17 +413,26 @@ class SetStatusHandlerTest extends TestCase {
 	}//end testAStepNamingNeitherARoleNorANameFails()
 
 	/**
+	 * Run one `statusFrom` step on a case and return its result; `$saved` receives the stored case.
+	 *
+	 * @param array      $case    The case the step runs on.
+	 * @param string     $found   The status id the lookup resolves to.
+	 * @param array|null $saved   Receives the case as stored.
+	 *
+	 * @return \OCA\Dossiq\Service\Transitions\ActionResult The step's result.
+	 */
+	private function runStatusFrom(array $case, string $found, ?array &$saved): object {
+		$handler = $this->handler($this->settings($saved), $this->lookup($found));
+
+		return $handler->handle(['type' => 'setStatus', 'statusFrom' => 'labelStatus'], $case + ['id' => 'case-1', 'caseType' => 'ct-1'], []);
+	}//end runStatusFrom()
+
+	/**
 	 * The status name read from the item moves the case exactly as a literal one does.
 	 */
 	public function testTheStatusNameCanComeFromTheItem(): void {
 		$saved = null;
-		$handler = $this->handler($this->settings($saved), $this->lookup('status-uuid-7'));
-
-		$result = $handler->handle(
-			actionConfig: ['type' => 'setStatus', 'statusFrom' => 'labelStatus'],
-			case: ['id' => 'case-1', 'caseType' => 'ct-1', 'labelStatus' => 'Gereed'],
-			transitionContext: []
-		);
+		$result = $this->runStatusFrom(['labelStatus' => 'Gereed'], 'status-uuid-7', $saved);
 
 		self::assertTrue($result->succeeded);
 		self::assertSame('status-uuid-7', $saved['status']);
@@ -435,13 +444,7 @@ class SetStatusHandlerTest extends TestCase {
 	 */
 	public function testAnEmptyStatusPathFailsTheStep(): void {
 		$saved = null;
-		$handler = $this->handler($this->settings($saved), $this->lookup('x'));
-
-		$result = $handler->handle(
-			actionConfig: ['type' => 'setStatus', 'statusFrom' => 'labelStatus'],
-			case: ['id' => 'case-1', 'caseType' => 'ct-1', 'labelStatus' => ''],
-			transitionContext: []
-		);
+		$result = $this->runStatusFrom(['labelStatus' => ''], 'x', $saved);
 
 		self::assertFalse($result->succeeded);
 		self::assertSame('set_status_missing_status', $result->error);
