@@ -97,18 +97,29 @@ class StatusMoveEntry {
 			return;
 		}
 
-		$this->recordMove(
-			caseId: $caseId,
-			move: [
-				'to' => $toStatus,
-				'from' => (string) ($move['fromStatus'] ?? ''),
-				'label' => (string) ($move['label'] ?? ''),
-				'comment' => ($move['comment'] ?? null),
-				'record' => $record,
-				'actor' => (string) ($move['actor'] ?? ''),
-			]
-		);
+		$this->recordMove(caseId: $caseId, move: $this->moveOf(move: $move, record: $record));
 	}//end record()
+
+	/**
+	 * The fields `recordMove` takes, read off the move the caller passed.
+	 *
+	 * @param array<string, mixed> $move   The move as `record` takes it.
+	 * @param array<string, mixed> $record The statusRecord just written.
+	 *
+	 * @return array<string, mixed> The `to`, `from`, `label`, `comment`, `record` and `actor` fields.
+	 *
+	 * @spec openspec/specs/case-history-surface/spec.md
+	 */
+	private function moveOf(array $move, array $record): array {
+		return [
+			'to' => (string) ($move['toStatus'] ?? ''),
+			'from' => (string) ($move['fromStatus'] ?? ''),
+			'label' => (string) ($move['label'] ?? ''),
+			'comment' => ($move['comment'] ?? null),
+			'record' => $record,
+			'actor' => (string) ($move['actor'] ?? ''),
+		];
+	}//end moveOf()
 
 	/**
 	 * Write the timeline entry for one status move.

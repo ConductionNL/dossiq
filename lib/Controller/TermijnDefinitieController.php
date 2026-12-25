@@ -238,11 +238,8 @@ class TermijnDefinitieController extends Controller {
 	 */
 	private function saveFailure(Throwable $error): JSONResponse {
 		// A body the schema refuses is the caller's mistake, not a server failure.
-		if ($error instanceof RuntimeException || $error instanceof ValidationException || $error instanceof CustomValidationException) {
-			return new JSONResponse(
-				['message' => $error->getMessage()],
-				Http::STATUS_UNPROCESSABLE_ENTITY
-			);
+		if ($this->isRefusedBody(error: $error) === true) {
+			return new JSONResponse(['message' => $error->getMessage()], Http::STATUS_UNPROCESSABLE_ENTITY);
 		}
 
 		$this->logger->error(
@@ -254,6 +251,19 @@ class TermijnDefinitieController extends Controller {
 			Http::STATUS_INTERNAL_SERVER_ERROR
 		);
 	}//end saveFailure()
+
+	/**
+	 * Whether a save failed because the schema refused the body.
+	 *
+	 * @param Throwable $error What went wrong.
+	 *
+	 * @return bool True for a refused body.
+	 */
+	private function isRefusedBody(Throwable $error): bool {
+		return $error instanceof RuntimeException
+			|| $error instanceof ValidationException
+			|| $error instanceof CustomValidationException;
+	}//end isRefusedBody()
 
 	/**
 	 * index() on its old address.
