@@ -57,7 +57,7 @@ whoever deletes the code to discover.
       > `StufZdsCaseRequestedListener` routes `creeerZaak` (zakLk01) and `actualiseerZaak`
       > (zakLk02) to `StufZdsCaseClient`. dossiq's own senders are deleted and it has no
       > caller of either verb; a caller asks through `StufIntegriqBridge`'s event.
-- [ ] When a municipality's zaaksysteem needs dossiq's case updates over StUF-ZDS (the first
+- [ ] (moved to ConductionNL/dossiq#10392 on archive, 24 Dec 2026) When a municipality's zaaksysteem needs dossiq's case updates over StUF-ZDS (the first
       production caller of a case update): ask integriq for `updateZaak` and pass the case's old
       values as `previous`, so integriq skips its `geefZaakdetails` round trip, and ask for
       `actualiseerZaakstatus` for a status change. Both are on integriq `development` since
@@ -155,7 +155,7 @@ should not be read as unfinished engineering. `BerichtenboxReadStatusJob` was re
 2026-10-08: Logius Berichtenbox has no read status (integriq spec `berichtenbox-client`), so
 there is nothing for a cron to poll.
 
-- [ ] When a real MijnOverheid transport is commissioned: build it as an integriq provider quintet
+- [ ] (moved to ConductionNL/dossiq#10392 on archive, 24 Dec 2026) When a real MijnOverheid transport is commissioned: build it as an integriq provider quintet
       (controller + provider seam + sync service + `*_message` schema + retry job, the
       IwmoIjw/StufZkn pattern); dossiq keeps `BerichtenboxRoutingService` (channel choice is
       domain) and calls through the delivery seam.
@@ -168,9 +168,9 @@ there is nothing for a cron to poll.
       that appears to confirm citizens are reading post no instance has sent is worse than no
       cron. The open item is therefore "register it in the same change that binds a real
       transport", not "fix a dead cron".
-- [ ] When cross-municipality ZGW push activates: bind `ZgwExternalAdapterInterface` to an
+- [ ] (moved to ConductionNL/dossiq#10392 on archive, 24 Dec 2026) When cross-municipality ZGW push activates: bind `ZgwExternalAdapterInterface` to an
       integriq source (`zgw-external`) instead of a local HTTP client.
-- [ ] DSO-LV: land production auth (OAuth2 + PKIoverheid mTLS) on integriq's `dso-omgevingsloket`
+- [ ] (moved to ConductionNL/dossiq#10392 on archive, 24 Dec 2026) DSO-LV: land production auth (OAuth2 + PKIoverheid mTLS) on integriq's `dso-omgevingsloket`
       source config; `DsoLvAuthService` retires.
 
 ## Phase 5: Shillinq billing export
