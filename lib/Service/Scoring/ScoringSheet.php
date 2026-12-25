@@ -144,31 +144,58 @@ class ScoringSheet implements ScoringSheetInterface {
 			return ['formula' => null, 'inputs' => [], 'fixed' => [], 'submissions' => [], 'refusal' => $formula['refusal']];
 		}
 
-		$evaluations = $this->records->evaluationsBy(userId: $userId, submissions: $submissions);
-		$rows        = [];
-		foreach ($submissions as $submission) {
-			$id     = $this->value->idOf(row: $submission);
-			$rows[] = [
-				'id' => $id,
-				'label' => $this->value->labelOf(submission: $submission),
-				'price' => $this->value->numberOf(value: ($submission['priceAmount'] ?? null)),
-				'total' => $this->value->numberOf(value: ($evaluations[$id]['weightedTotal'] ?? null)),
-				'scores' => (array)($evaluations[$id]['criterionScores'] ?? []),
-				'state' => (string)($submission['state'] ?? ''),
-				'lot' => (string)($submission['lot'] ?? ''),
-			];
-		}
-
-		$refusal = null;
-		if ($rows === []) {
-			$refusal = $this->l10n->t('There is no admissible bid to score on this case.');
-		}
-
 		return array_merge(
 			$this->methodOf(formula: $formula, criteria: $criteria),
-			['submissions' => $rows, 'refusal' => $refusal]
+			$this->rowsFor(submissions: $submissions, userId: $userId)
 		);
 	}//end forCase()
+
+	/**
+	 * One sheet row per scorable submission, with the evaluator's own totals and scores,
+	 * and why the sheet cannot be scored when no admissible bid is on it.
+	 *
+	 * @param list<array<string, mixed>> $submissions The scorable submissions.
+	 * @param string                     $userId      The evaluator's user id.
+	 *
+	 * @return array{submissions: list<array<string, mixed>>, refusal: string|null}
+	 *
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
+	 */
+	private function rowsFor(array $submissions, string $userId): array {
+		$evaluations = $this->records->evaluationsBy(userId: $userId, submissions: $submissions);
+		$rows        = array_map(
+			fn (array $submission): array => $this->rowOf(submission: $submission, evaluations: $evaluations),
+			$submissions
+		);
+		if ($rows === []) {
+			return ['submissions' => [], 'refusal' => $this->l10n->t('There is no admissible bid to score on this case.')];
+		}
+
+		return ['submissions' => $rows, 'refusal' => null];
+	}//end rowsFor()
+
+	/**
+	 * The sheet row of one submission.
+	 *
+	 * @param array<string, mixed>                $submission  The submission.
+	 * @param array<string, array<string, mixed>> $evaluations The evaluator's evaluations, by submission id.
+	 *
+	 * @return array<string, mixed> The row.
+	 *
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
+	 */
+	private function rowOf(array $submission, array $evaluations): array {
+		$id = $this->value->idOf(row: $submission);
+		return [
+			'id' => $id,
+			'label' => $this->value->labelOf(submission: $submission),
+			'price' => $this->value->numberOf(value: ($submission['priceAmount'] ?? null)),
+			'total' => $this->value->numberOf(value: ($evaluations[$id]['weightedTotal'] ?? null)),
+			'scores' => (array)($evaluations[$id]['criterionScores'] ?? []),
+			'state' => (string)($submission['state'] ?? ''),
+			'lot' => (string)($submission['lot'] ?? ''),
+		];
+	}//end rowOf()
 
 	/**
 	 * What the evaluator enters: a score per award criterion when the tender
