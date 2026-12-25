@@ -46,12 +46,12 @@ The system SHALL record every completed inspection checklist as one OpenRegister
 - @e2e tests/e2e/vth-inspection-result-authz.spec.ts
 
 #### Scenario: Photo capture on failed items
+@e2e exclude covered by tests/Unit/Service/Inspection/InspectionRunServiceTest.php::testARefusedRunWritesNothing and ::testASubmittedRunIsOneCompletedTask (phpunit)
 
 - **WHEN** an inspector answers nee on an item whose photoRequired is if_no, or any answer on an item whose photoRequired is altijd
 - **THEN** the system SHALL refuse the submission until that answer carries at least one photo, and SHALL write no task
 - **THEN** photos SHALL be uploaded to the case folder in Nextcloud Files and listed as the task's evidence
 - **THEN** each photo SHALL be linked to its answer
-- @e2e exclude the gate is asserted on ChecklistService and the run service in PHPUnit; staging a camera upload headless is not deterministic
 
 #### Scenario: Follow-up task on non-conformity
 

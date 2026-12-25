@@ -385,6 +385,22 @@ class ConsultationSettingsReadersTest extends TestCase {
 		self::assertSame(expected: 'advice_uitgebracht', actual: $answer['status']);
 	}//end testAnAnswerSettlesTheAdviceObligation()
 	/**
+	 * Whether a consultation was answered in the portal is the task reader's answer; without one it never was.
+	 *
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-an-advisory-body-with-a-portal-account-answers-through-the-portal-task-req-adv-task-08
+	 *
+	 * @return void
+	 */
+	public function testAnsweredInPortalIsTheTaskReadersAnswer(): void {
+		$store  = new SettingsReadersObjectStore();
+		$reader = $this->createMock(originalClassName: ConsultationTaskReader::class);
+		$reader->expects($this->once())->method('answeredInPortal')->with('case-1', 'cn-1')->willReturn(true);
+
+		self::assertTrue($this->service(store: $store, taskReader: $reader)->isAnsweredInPortal(caseId: 'case-1', consultationId: 'cn-1'));
+		self::assertFalse($this->service(store: $store)->isAnsweredInPortal(caseId: 'case-1', consultationId: 'cn-1'));
+	}//end testAnsweredInPortalIsTheTaskReadersAnswer()
+
+	/**
 	 * Under the task store the case's consultations come from its tasks; the rows answer when it does not answer.
 	 *
 	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-cases-consultations-read-the-store-the-setting-names-req-adv-task-05

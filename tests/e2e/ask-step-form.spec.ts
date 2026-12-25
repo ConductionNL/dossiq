@@ -62,11 +62,11 @@ function askGraph(form: Record<string, unknown>) {
 			},
 			{
 				id: 'ask',
-				type: 'dossiq.askPerson',
+				type: 'openregister.user-task',
 				config: {
-					question: 'Hoor de belanghebbende',
-					details: 'Leg het gesprek vast.',
-					assignee: 'admin',
+					title: 'Hoor de belanghebbende',
+					description: 'Leg het gesprek vast.',
+					assignee: { type: 'user', id: 'admin' },
 					...form,
 				},
 				position: { x: 200, y: 0 },

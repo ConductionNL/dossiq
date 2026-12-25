@@ -121,6 +121,7 @@ test.describe('The family plan, and the ground a cross-domain lookup runs on', (
 	 *
 	 * @spec openspec/specs/dossiq-sociaal-domein-jeugdwet/spec.md#requirement-a-case-plan-holds-interventions-with-a-goal-a-provider-and-dates-req-cpn-01
 	 */
+	// @e2e dossiq-sociaal-domein-jeugdwet::a-plan-with-two-goals-and-three-interventions
 	test('a plan carries two goals and three interventions, one goal with two', async ({
 		playwright,
 		baseURL,

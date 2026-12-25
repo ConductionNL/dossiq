@@ -105,6 +105,7 @@ use OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff;
  * @uses \OCA\Dossiq\Lifecycle\CaseMoveAftermath
  * @uses \OCA\Dossiq\Lifecycle\CaseMoveNotes
  * @uses \OCA\Dossiq\Lifecycle\CaseMoveStamp
+ * @uses \OCA\Dossiq\Service\Transitions\GuardFailedException
  */
 class StatusTransitionServiceEnforcementTest extends TestCase {
 

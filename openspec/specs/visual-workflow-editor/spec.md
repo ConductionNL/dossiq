@@ -82,6 +82,7 @@ with a per-issue message list.
 **Feature tier**: V1
 
 #### Scenario: Orphaned status node warning
+@e2e exclude covered by tests/vitest/workflowGraphValidation.spec.js ("ORPHAN_NODE: flags a status with no incoming or outgoing transitions") and tests/vitest/workflowEditorSmoke.spec.js ("renders the per-issue message text for each validation error") (vitest)
 
 - **WHEN** a status node has no incoming or outgoing transitions and more
   than one status node exists
@@ -89,12 +90,14 @@ with a per-issue message list.
   node's name
 
 #### Scenario: Missing final status error
+@e2e exclude covered by tests/vitest/workflowGraphValidation.spec.js ("NO_FINAL_STATUS: flags a graph with no isFinal:true status") and tests/vitest/workflowEditorSmoke.spec.js ("renders the per-issue message text for each validation error") (vitest)
 
 - **WHEN** the workflow has no status marked as `isFinal`
 - **THEN** the editor SHALL display an error banner: "Workflow has no
   final status. Add at least one final status."
 
 #### Scenario: Unreachable final status error (NEW)
+@e2e exclude covered by tests/vitest/workflowGraphValidation.spec.js ("UNREACHABLE_FINAL: flags a final status with no path from any clear starting status") and tests/vitest/workflowEditorSmoke.spec.js ("renders the per-issue message text for each validation error") (vitest)
 
 - **GIVEN** a status node marked `isFinal`
 - **WHEN** no path of transitions from any starting status (a status with
@@ -103,6 +106,7 @@ with a per-issue message list.
   status
 
 #### Scenario: Dangling transition error (NEW)
+@e2e exclude covered by tests/vitest/workflowGraphValidation.spec.js ("DANGLING_EDGE: flags a transition referencing a status not in the graph") and tests/vitest/workflowEditorSmoke.spec.js ("renders the per-issue message text for each validation error") (vitest)
 
 - **WHEN** a transition's `fromStatus` or `toStatus` does not reference a
   status node that belongs to this workflow
@@ -113,11 +117,13 @@ with a per-issue message list.
   check
 
 #### Scenario: Duplicate transition warning (NEW)
+@e2e exclude covered by tests/vitest/workflowGraphValidation.spec.js ("DUPLICATE_TRANSITION: flags two transitions with the same from/to pair") and tests/vitest/workflowEditorSmoke.spec.js ("renders the per-issue message text for each validation error") (vitest)
 
 - **WHEN** two transitions share the same `fromStatus`/`toStatus` pair
 - **THEN** the editor SHALL display a warning on the duplicate
 
 #### Scenario: Circular transition warning
+@e2e exclude covered by tests/vitest/workflowGraphValidation.spec.js ("CYCLE_NO_EXIT: flags a cycle that can never reach a final status") and tests/vitest/workflowEditorSmoke.spec.js ("renders the per-issue message text for each validation error") (vitest)
 
 - **WHEN** the transitions form a cycle without any exit path to a final
   status

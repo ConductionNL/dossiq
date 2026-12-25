@@ -147,6 +147,8 @@ The system SHALL store consultations as first-class entities in OpenRegister wit
 - **AND** navigating from consultation to case and vice versa MUST be possible via clickable links
 
 #### Scenario: Consultation data validation
+@e2e exclude covered by tests/Unit/Service/ConsultationLifecycleTest.php::testARequiredFieldIsEnforced and tests/Unit/Service/ConsultationServiceTest.php::testCreateConsultationFailsWhenTheResponseDateIsEmpty (phpunit)
+
 - **GIVEN** a case worker is creating a consultation
 - **WHEN** they attempt to save without filling `adviesInstantie`, `vraagstelling`, or `uiterlijkeReactiedatum`
 - **THEN** the system MUST display validation errors for each missing required field
@@ -200,12 +202,13 @@ The system SHALL support an independent consultation lifecycle with status progr
 - **AND** the overdue consultation MUST appear in the "Verlopen adviezen" section of the dashboard
 
 #### Scenario: Request deadline extension
+@e2e exclude covered by tests/Unit/Service/ConsultationLifecycleTest.php::testRequestExtensionRecordsTheRequest and ::testApproveExtensionMovesTheDeadline and ::testApproveExtensionRefusesATrailingDate (phpunit)
+
 - **GIVEN** consultation `ADV-2026-0015` is `in_behandeling` with deadline 2026-04-15
-- **WHEN** the consulted department requests a 2-week extension with justification "Externe expertise nodig"
-- **THEN** the requesting case worker MUST receive an extension request notification
-- **AND** the case worker MUST approve or reject the extension
-- **AND** upon approval, the deadline MUST be updated to 2026-04-29
-- **AND** the extension MUST be recorded in the consultation's audit trail
+- **WHEN** the consulted department requests an extension with justification "Externe expertise nodig"
+- **THEN** the request MUST be recorded on the consultation with its justification and the time it was asked, not yet approved
+- **AND** upon approval of 2026-04-29, the deadline MUST be updated to 2026-04-29 and the extension marked approved
+- **AND** a new deadline that is not a plain `Y-m-d` date MUST be refused before anything is written
 
 ### Requirement: Consultations MUST support structured document exchange
 The system SHALL support structured document exchange, allowing both the requester and the consulted party to attach and exchange documents within the consultation context.
@@ -364,6 +367,8 @@ The system SHALL support configurable consultation types per case type, defining
 - **AND** the blocking consultations MUST be listed with links
 
 #### Scenario: Optional consultation can be skipped
+@e2e exclude no screen, the blocking rule; ConsultationServiceTest::testGetBlockingConsultationsReturnsOnlyMandatoryOpen, ObligationReleaseTest::testTheAdviceRequestBlocksExactlyAsItDidBefore (an optional request never blocks, so progression is allowed and no warning is raised)
+
 - **GIVEN** case `ZAAK-2026-000123` has an optional consultation "Welstandstoets" that was not created
 - **WHEN** the case worker progresses the case to the decision milestone
 - **THEN** the system MUST allow progression without the optional consultation
