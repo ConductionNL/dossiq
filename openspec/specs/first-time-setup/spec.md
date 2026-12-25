@@ -179,6 +179,8 @@ The `demo-data` setup step MUST be a cards choice step with `loadAction: load-de
 
 #### Scenario: The operator loads a dataset from its card
 
+@e2e exclude covered by tests/Unit/Controller/SetupControllerStatusTest.php::testTheCardPostsItsDatasetAndTheLoadRecordsTheChoice and ::testAFailedCardLoadStoresNothing (phpunit)
+
 - GIVEN the setup wizard shows the example data cards
 - WHEN the operator presses Load on a card
 - THEN the wizard posts `{ "dataset": <card value> }` to `/api/setup/action/load-demo-data`
@@ -269,6 +271,8 @@ administrator set stays as it was. `GET /api/setup/status` SHALL report
 - **THEN** `demo_dataset` SHALL still read "demo"
 
 #### Scenario: Another browser does not reopen the wizard
+
+@e2e exclude covered by tests/Unit/Controller/SetupControllerStatusTest.php::testStatusReportsTheClosedVersion and ::testNoCloseNoDismissedKey (phpunit)
 
 - **GIVEN** `setup_dismissed_version` holds 1 and the manifest `setup.version` is 1
 - **WHEN** the status is read
@@ -387,16 +391,25 @@ The installed version of every shipped set, once read completely from the ledger
 
 ### Requirement: A user's page does not ask for the admin-only setup status
 
-The SPA page SHALL preload `setup_status` as `{forbidden: true}` for a signed-in user who is not an administrator, so the shell settles without calling `GET /api/setup/status`. An administrator's page SHALL NOT carry that preload.
+The SPA page SHALL preload `setup_status` as `{forbidden: true}` for a signed-in user who may not read the setup status, so the shell settles without calling `GET /api/setup/status`. The users who may read it are the ones the endpoint admits: an administrator, and a member of a group Nextcloud delegated Dossiq's admin settings to. Their page SHALL NOT carry that preload.
 
 #### Scenario: A user opens Dossiq
+@e2e exclude covered by tests/Unit/Listener/SetupStatusInitialStateListenerTest.php::testAUsersPagePreloadsForbidden (phpunit)
 - **GIVEN** sanne is signed in and is not an administrator
 - **WHEN** she opens any Dossiq page
 - **THEN** the page's initial state holds `setup_status` = `{forbidden: true}`
 - **AND** the shell does not request `/apps/dossiq/api/setup/status`
 
 #### Scenario: An administrator opens Dossiq
+@e2e exclude covered by tests/Unit/Listener/SetupStatusInitialStateListenerTest.php::testAnAdminsPagePreloadsNothing (phpunit)
 - **GIVEN** admin is signed in and is an administrator
 - **WHEN** they open any Dossiq page
 - **THEN** the page carries no `setup_status` initial state
 - **AND** the shell reads the live setup status as before
+
+#### Scenario: A delegated administrator opens Dossiq
+@e2e exclude covered by tests/Unit/Listener/SetupStatusInitialStateListenerTest.php::testADelegatedAdminsPagePreloadsNothing (phpunit)
+- **GIVEN** pieter is signed in, is not an administrator, and is in a group delegated Dossiq's admin settings
+- **WHEN** they open any Dossiq page
+- **THEN** the page carries no `setup_status` initial state
+- **AND** the shell reads the live setup status, so the setup wizard can show for them

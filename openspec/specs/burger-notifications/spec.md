@@ -502,7 +502,6 @@ that went into the portal inbox SHALL NOT also be sent as digital post by dossiq
 forwards inbox messages to the message box through `PortalMessageBoxRecipient` (no double send).
 
 #### Scenario: A portal requester gets the notice in the portal inbox
-@e2e exclude covered by tests/Unit/Service/Notification/RequesterNoticeSenderTest.php::testAPortalRequesterGetsAPortalMessageAndNoDigitalPost (phpunit)
 - **GIVEN** a Woo case started from the portal, with `portalSubject` set, and portaliq installed
 - **WHEN** dossiq sends the acknowledgement
 - **THEN** a `portaalBericht` addressed to that `portalSubject` SHALL exist with the acknowledgement text
@@ -531,7 +530,6 @@ holding the reason sentence. A public timeline entry saying the acknowledgement 
 timeline entry SHALL say it was not sent and why.
 
 #### Scenario: The duty is not recorded as met when nothing went out
-@e2e exclude covered by tests/Unit/BackgroundJob/AcknowledgementDispatchJobSystemScopeTest.php::testThreeUnsentAttemptsLeaveTheDutyUnmet + tests/Unit/Service/AcknowledgementDutyTest.php::testNoPublicSentLineWhenNothingWentOut (phpunit)
 - **GIVEN** a new Woo case whose requester has no reachable channel
 - **WHEN** `AcknowledgementDispatchJob` runs all three attempts
 - **THEN** `acknowledgementDuty.status` SHALL be `unmet` and `lastError` SHALL name the missing channel
@@ -591,7 +589,6 @@ once per extension.
 - **AND** the case SHALL store the extension notice with status `sent`
 
 #### Scenario: The extension notice could not go out
-@e2e exclude covered by tests/Unit/Controller/AssessedCaseControllerExtensionNoticeTest.php::testAnUnsentExtensionNoticeIsReportedButTheExtensionStands (phpunit)
 - **GIVEN** a Woo case with no reachable channel
 - **WHEN** the handler extends the term with a reason
 - **THEN** the term SHALL be extended
@@ -708,12 +705,14 @@ recorded on the case's public timeline.
 - **THEN** the applicant is sent the instance status-change text once for that status entry
 
 #### Scenario: an undeclared moment
+@e2e exclude covered by tests/Unit/Service/Notification/InstanceNoticeFallbackTest.php::testNoMailWhereNoneWentBefore (phpunit)
 
 - **GIVEN** a case type without a template on decision-made that does not declare case-decided
 - **WHEN** a decision is added to a case of that type
 - **THEN** nothing is sent to the applicant
 
 #### Scenario: a declared moment switched off
+@e2e exclude covered by tests/Unit/Service/Notification/InstanceNoticeFallbackTest.php::testNoMailWhereNoneWentBefore (phpunit)
 
 - **GIVEN** a case type that declares status-changed with enabled false and has no template on it
 - **WHEN** a case of that type moves to another status

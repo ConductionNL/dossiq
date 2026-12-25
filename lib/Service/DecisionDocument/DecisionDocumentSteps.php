@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\DecisionDocument;
 
+use OCA\Dossiq\Exception\InvalidTransitionException;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\DecisionMoves;
 use RuntimeException;
@@ -214,7 +215,7 @@ class DecisionDocumentSteps {
 	 */
 	private function guardedStatus(string $decisionId, array $decision, string $to, string $actor): string {
 		if ($this->moves->allowsMove(decisionId: $decisionId, nextStatus: $to) === false) {
-			throw new RuntimeException('invalid_transition');
+			throw new InvalidTransitionException(allowedNext: $this->moves->allowedNext(decisionId: $decisionId));
 		}
 
 		$changes = $this->lifecycle->transition(

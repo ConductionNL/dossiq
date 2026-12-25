@@ -156,6 +156,22 @@ class MandaatCheckServiceTest extends TestCase {
 	}
 
 	/**
+	 * A waarnemer asking for subdelegation is refused when the held mandate forbids it.
+	 *
+	 * @spec openspec/specs/mandaat-matrix/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAWaarnemerCannotSubdelegateAMandateThatForbidsIt(): void {
+		$r = $this->service->isAuthorized('bob', 'wmo-toekenning', 'Z/2026/4', [
+			'bedragCents' => 100000,
+			'subdelegatieRequested' => true,
+		]);
+		self::assertFalse($r['authorized']);
+		self::assertSame('subdelegatie_non_permitted', $r['reason']);
+	}
+
+	/**
 	 * @return void
 	 */
 	public function testManagerWithSubdelegatiePermitted(): void {

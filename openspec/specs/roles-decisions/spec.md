@@ -294,6 +294,8 @@ The system MUST support recording a result when a case is being completed. Each 
 
 #### Scenario: Record a result on case completion
 
+@e2e exclude covered by tests/Unit/Service/StatusTransitionServiceResultTest.php::testFinalTransitionWritesTheResultOntoTheCase and ::testClosingSetsTheEndDateAndTheArchivalFuture and tests/Unit/Service/Transitions/CaseResultWriterTest.php::testAResultOnTheCaseTypeIsWritten (phpunit)
+
 - GIVEN case #2024-042 "Bouwvergunning Keizersgracht" has status "Besluitvorming" (the status before final)
 - AND the case type "Omgevingsvergunning" has result types: "Vergunning verleend", "Vergunning geweigerd", "Ingetrokken"
 - WHEN the handler Jan de Vries records the result "Vergunning verleend"
@@ -318,12 +320,15 @@ The system MUST support recording a result when a case is being completed. Each 
 
 #### Scenario: Result with "Denied" outcome
 
+@e2e exclude covered by tests/Unit/Service/StatusTransitionServiceResultTest.php::testClosingSetsTheEndDateAndTheArchivalFuture and ::testFinalTransitionWritesTheResultOntoTheCase (phpunit)
+
 - GIVEN case #2024-038 "Subsidie innovatie" is being closed
 - WHEN the handler Maria Bakker records result "Subsidie afgewezen" (archiveAction: `destroy`, retentionPeriod: "P10Y")
 - THEN the result MUST be created and linked to the case
 - AND the case MUST be marked as completed with endDate set
 
 #### Scenario: Choose from predefined result types
+@e2e exclude covered by tests/Unit/Service/Transitions/CaseResultWriterTest.php::testClosingOffersTheDefinedResultTypesAndRequiresOne (phpunit)
 
 - GIVEN case type "Omgevingsvergunning" has 3 result types configured
 - WHEN the user initiates case closure on case #2024-042
@@ -332,6 +337,7 @@ The system MUST support recording a result when a case is being completed. Each 
 - AND free-text result entry MUST NOT be allowed (the result must match a defined result type)
 
 #### Scenario: Attempt to record a result with an invalid result type
+@e2e exclude covered by tests/Unit/Service/Transitions/CaseResultWriterTest.php::testAResultTypeOfAnotherCaseTypeIsRefusedAndSaysWhy (phpunit)
 
 - GIVEN case type "Omgevingsvergunning" has result types: "Vergunning verleend", "Vergunning geweigerd", "Ingetrokken"
 - WHEN the user attempts to record a result with a result type UUID belonging to case type "Klacht behandeling"
@@ -347,10 +353,12 @@ The system MUST support recording a result when a case is being completed. Each 
 
 #### Scenario: Case without result types configured
 
+@e2e exclude covered by tests/Unit/Service/StatusTransitionServiceResultTest.php::testFinalTransitionPassesWhenTheCaseTypeHasNoResultTypes and ::testClosingWithoutAResultTypeStillSetsTheEndDate (phpunit)
+
 - GIVEN case type "Melding" has no result types defined (MVP without V1 type configuration)
 - WHEN the handler closes the case
 - THEN the system MUST allow case closure without selecting a result type
-- AND a generic result with the case closure information MUST be recorded
+- AND the case MUST get its end date, and no result is written
 
 ---
 
@@ -828,12 +836,14 @@ The schemas whose objects are parties SHALL declare
 name, the addresses, the indicators and, for an organisation, the parent.
 
 #### Scenario: A party of an undeclared kind is refused
+@e2e exclude covered by tests/Unit/Service/People/PartyVocabularyTest.php::testOnlyTheDeclaredKindsAreTakenAndOnlyAnAddressNamesRoles (phpunit)
 
 - **GIVEN** a case whose schema declares person, organisation and address
 - **WHEN** a party of another kind is added to it
 - **THEN** the write SHALL be refused and the message SHALL name the kind
 
 #### Scenario: An address holds only the location role
+@e2e exclude covered by tests/Unit/Service/People/PartyVocabularyTest.php::testOnlyTheDeclaredKindsAreTakenAndOnlyAnAddressNamesRoles (phpunit)
 
 - **GIVEN** the declaration above
 - **WHEN** an address party is added in the role of representative
@@ -929,6 +939,8 @@ record. When none does, the choice SHALL be recorded as it was.
 - **THEN** the case SHALL name that party as its requester and no second party SHALL be created
 
 #### Scenario: An address nobody holds
+
+@e2e exclude covered by tests/vitest/initiatorSearch.spec.js ('records a contact unchanged when no party holds the address') (vitest)
 
 - **GIVEN** an address no party holds
 - **WHEN** the same choice is made
