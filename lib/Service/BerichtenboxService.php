@@ -156,14 +156,6 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 	 * @return array<string, mixed> What the adapter answered.
 	 */
 	private function sendThroughAdapter(array $letter): array {
-		// Get attachment content if provided.
-		$attachmentContent = null;
-		if ($letter['attachmentFileId'] !== null) {
-			// Attachment validation would check file size here.
-			$attachmentContent = '';
-			// Placeholder -- actual file reading via IRootFolder.
-		}
-
 		// Send via whichever adapter this instance has. The default is
 		// IntegriqAdapter, which dispatches integriq's typed send command and
 		// refuses rather than simulating; the mock is still selectable by
@@ -178,12 +170,29 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 			$letter['body'],
 			$letter['typeCode'],
 			[
-				'attachment' => $attachmentContent,
+				'attachment' => $this->attachmentContentOf(letter: $letter),
 				'category' => $letter['category'],
 				'caseRef' => $letter['caseId'],
 			]
 		);
 	}//end sendThroughAdapter()
+
+	/**
+	 * The attachment content of a letter, or null when it has none.
+	 *
+	 * @param array<string, mixed> $letter The letter, as {@see self::send()} takes it.
+	 *
+	 * @return string|null The content; empty for an attachment, which is not read yet.
+	 */
+	private function attachmentContentOf(array $letter): ?string {
+		if ($letter['attachmentFileId'] === null) {
+			return null;
+		}
+
+		// Attachment validation would check file size here.
+		// Placeholder -- actual file reading via IRootFolder.
+		return '';
+	}//end attachmentContentOf()
 
 	/**
 	 * Store the message record of a send, journal it and log it, and answer what was stored.

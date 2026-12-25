@@ -409,15 +409,7 @@ class CaseSharingController extends Controller {
 	 */
 	private function startTransfer(mixed $caseId, IUser $user): JSONResponse {
 		$transfer = $this->caseTransferService->initiateTransfer(
-			request: [
-				'caseId' => $caseId,
-				'sourceOrganization' => $this->request->getParam('sourceOrganization', ''),
-				'targetOrganization' => $this->request->getParam('targetOrganization'),
-				'reason' => $this->request->getParam('reason', ''),
-				'requestedDate' => $this->request->getParam('requestedDate', date('Y-m-d')),
-				'initiatedBy' => $user->getUID(),
-				'remoteCloudId' => $this->nonEmptyOrNull(value: $this->request->getParam('remoteCloudId')),
-			],
+			request: $this->transferRequest(caseId: $caseId, user: $user),
 		);
 
 		if (isset($transfer['error']) === true) {
@@ -426,6 +418,26 @@ class CaseSharingController extends Controller {
 
 		return new JSONResponse(['success' => true, 'transfer' => $transfer]);
 	}//end startTransfer()
+
+	/**
+	 * The transfer request the caller's parameters describe.
+	 *
+	 * @param mixed $caseId The case.
+	 * @param IUser $user   The caller, who initiates it.
+	 *
+	 * @return array<string, mixed> The request for the transfer service.
+	 */
+	private function transferRequest(mixed $caseId, IUser $user): array {
+		return [
+			'caseId' => $caseId,
+			'sourceOrganization' => $this->request->getParam('sourceOrganization', ''),
+			'targetOrganization' => $this->request->getParam('targetOrganization'),
+			'reason' => $this->request->getParam('reason', ''),
+			'requestedDate' => $this->request->getParam('requestedDate', date('Y-m-d')),
+			'initiatedBy' => $user->getUID(),
+			'remoteCloudId' => $this->nonEmptyOrNull(value: $this->request->getParam('remoteCloudId')),
+		];
+	}//end transferRequest()
 
 	/**
 	 * A value, or null when it is empty.

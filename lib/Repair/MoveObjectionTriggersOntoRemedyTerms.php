@@ -232,12 +232,24 @@ class MoveObjectionTriggersOntoRemedyTerms implements IRepairStep {
 				changes: ['archiveTriggerActive' => false]
 			);
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				'Dossiq: a handed-over objection-period trigger could not be switched off',
-				['trigger' => $triggerId, 'error' => $e->getMessage()]
-			);
+			$this->warnNotSwitchedOff(triggerId: $triggerId, error: $e);
 		}
 	}//end switchOff()
+
+	/**
+	 * Log a handed-over trigger that could not be switched off.
+	 *
+	 * @param string    $triggerId The trigger id.
+	 * @param Throwable $error     The failure.
+	 *
+	 * @return void
+	 */
+	private function warnNotSwitchedOff(string $triggerId, Throwable $error): void {
+		$this->logger->warning(
+			'Dossiq: a handed-over objection-period trigger could not be switched off',
+			['trigger' => $triggerId, 'error' => $error->getMessage()]
+		);
+	}//end warnNotSwitchedOff()
 
 	/**
 	 * The active triggers, or none when they cannot be read (logged).
