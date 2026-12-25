@@ -127,3 +127,33 @@ When `advice_store` is `task`, an advice whose advisor has no engine identity SH
 - **GIVEN** a case worker posts an answer to a consultation with `answeredOutside` in the body
 - **WHEN** the answer is recorded
 - **THEN** the key SHALL be dropped and the task SHALL follow as an answer by that case worker
+
+### Requirement: An advisory body with a portal account answers through the portal task (REQ-ADV-TASK-08)
+
+An `advisoryBody` SHALL be able to hold `portalSubject`, the `subjectRef` of the portal account that answers for it. An admin fills it through portaliq's generic `POST /api/accounts/for-object` for the advisory body object and its e-mail address; dossiq SHALL NOT call portaliq from its backend for it. When `advice_store` is `task` and a handler asks for external advice from an active advisory body that holds `portalSubject`, the advice task SHALL be assigned to `party:<portalSubject>`, name dossiq's portal action in `metadata.completeVia`, and SHALL be completed only for a signed-in portal subject whose `partyReference()` equals that assignee, with the advisor's conclusion as the task's outcome. An advisory body without `portalSubject` SHALL keep the case link as its external path (REQ-ADV-TASK-07). The case link of a request answered through the portal SHALL stop accepting an answer once its task is completed.
+
+#### Scenario: Asking an advisory body with a portal account addresses the portal party
+
+- **GIVEN** `advice_store` is `task` and the advisory body Welstandscommissie holds `portalSubject` `welstand@example.org`
+- **WHEN** a handler asks the Welstandscommissie for advice on a case with deadline 20 November
+- **THEN** one task of kind `advice` SHALL exist on the case, assigned to `party:welstand@example.org`, due 20 November, with dossiq's portal action in `metadata.completeVia`
+
+#### Scenario: The advisory body answers in the portal
+
+- **GIVEN** that open advice task
+- **WHEN** the portal subject `welstand@example.org` completes it with conclusion `positive` and a PDF
+- **THEN** the task SHALL be completed with outcome `positive`, the PDF as evidence and that subject as who completed it
+- **AND** the case's advice card SHALL show the request as received
+
+#### Scenario: Another portal subject cannot answer
+
+- **GIVEN** that open advice task
+- **WHEN** a different signed-in portal subject posts an answer for it
+- **THEN** the answer SHALL be refused and the task SHALL stay open
+
+#### Scenario: An advisory body without a portal account keeps the case link
+
+- **GIVEN** `advice_store` is `task` and the advisory body Veiligheidsregio holds no `portalSubject`
+- **WHEN** a handler asks the Veiligheidsregio for advice
+- **THEN** the task SHALL have performer type `external` and the answer SHALL come in through the case link as REQ-ADV-TASK-07 describes
+
