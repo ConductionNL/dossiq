@@ -37,6 +37,7 @@ use RuntimeException;
  *
  * @covers \OCA\Dossiq\Service\Advice\ExternalAdviceCompletion
  * @uses   \OCA\Dossiq\Exception\RefusedException
+ * @uses \OCA\Dossiq\Portal\PortalTaskSeam
  */
 final class ExternalAdviceCompletionTest extends TestCase {
 

@@ -40,6 +40,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Service\Advice\AdviceTaskRow
  * @uses \OCA\Dossiq\Service\Advice\ConsultationTaskFollower
  * @uses \OCA\Dossiq\Service\Advice\AdvicePortalParty
+ * @uses \OCA\Dossiq\Portal\PortalTaskSeam
  */
 class AdviceTaskStoreTest extends TestCase {
 
