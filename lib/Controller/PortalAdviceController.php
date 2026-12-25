@@ -100,31 +100,33 @@ class PortalAdviceController extends Controller {
 	 *
 	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-an-advisory-body-with-a-portal-account-answers-through-the-portal-task-req-adv-task-08
 	 */
-	#[PublicPage]
-	#[NoCSRFRequired]
-	#[AnonRateLimit(limit: 20, period: 60)]
 	#[BruteForceProtection(action: self::THROTTLE_ACTION)]
+	#[AnonRateLimit(limit: 20, period: 60)]
+	#[NoCSRFRequired]
+	#[PublicPage]
 	public function complete(): JSONResponse {
 		$claims = $this->portalClaims();
-		if ($claims instanceof JSONResponse) {
-			return $claims;
+		if (is_array($claims) === true) {
+			$result = $this->advice->complete(claims: $claims, request: $this->answerRequest());
+			$claims = new JSONResponse($result['body'], $result['status']);
 		}
 
-		$taskId = $this->request->getParam('taskId', '');
-		if (is_string($taskId) === false) {
-			$taskId = '';
-		}
+		return $claims;
+	}//end complete()
 
-		$payload = [
+	/**
+	 * The forwarded answer: the task id, the conclusion, the explanation and the document.
+	 *
+	 * @return array<string, mixed> The request.
+	 */
+	private function answerRequest(): array {
+		return [
+			'taskId' => $this->request->getParam('taskId', ''),
 			'conclusion' => $this->request->getParam('conclusion'),
 			'comment' => $this->request->getParam('comment'),
 			'files' => self::uploadEntries(uploaded: $this->request->getUploadedFile(AdvicePortalParty::DOCUMENT_FIELD)),
 		];
-
-		$result = $this->advice->complete(claims: $claims, taskId: $taskId, payload: $payload);
-
-		return new JSONResponse($result['body'], $result['status']);
-	}//end complete()
+	}//end answerRequest()
 
 	/**
 	 * The advice document portaliq forwarded, one upload or PHP's parallel-array shape, as a list of entries.
@@ -143,16 +145,26 @@ class PortalAdviceController extends Controller {
 			$uploaded = array_map(static fn (mixed $part): array => [$part], $uploaded);
 		}
 
-		$entries = [];
-		foreach (array_keys((array)$uploaded['tmp_name']) as $key) {
-			$entries[] = [
-				'name' => basename((string)($uploaded['name'][$key] ?? '')),
-				'type' => (string)($uploaded['type'][$key] ?? ''),
-				'size' => (int)($uploaded['size'][$key] ?? 0),
-				'tmp_name' => (string)$uploaded['tmp_name'][$key],
-			];
-		}
-
-		return $entries;
+		return array_map(
+			static fn (int|string $key): array => self::uploadEntry(uploaded: $uploaded, key: $key),
+			array_keys((array)$uploaded['tmp_name'])
+		);
 	}//end uploadEntries()
+
+	/**
+	 * One entry of PHP's parallel-array upload shape.
+	 *
+	 * @param array<string, mixed> $uploaded The upload, every part a list.
+	 * @param int|string           $key      The entry's key.
+	 *
+	 * @return array{name: string, type: string, size: int, tmp_name: string} The entry.
+	 */
+	private static function uploadEntry(array $uploaded, int|string $key): array {
+		return [
+			'name' => basename((string)($uploaded['name'][$key] ?? '')),
+			'type' => (string)($uploaded['type'][$key] ?? ''),
+			'size' => (int)($uploaded['size'][$key] ?? 0),
+			'tmp_name' => (string)($uploaded['tmp_name'][$key] ?? ''),
+		];
+	}//end uploadEntry()
 }//end class

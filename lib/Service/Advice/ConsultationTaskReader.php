@@ -178,13 +178,8 @@ class ConsultationTaskReader {
 	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-an-advisory-body-with-a-portal-account-answers-through-the-portal-task-req-adv-task-08
 	 */
 	public function answeredInPortal(string $caseId, string $consultationId): bool {
-		$tasks = null;
-		if ($this->store->writesTasks() === true && trim($caseId) !== '' && trim($consultationId) !== '') {
-			$tasks = $this->tasks->tasksOnObject(objectUuid: $caseId);
-		}
-
 		$legacyRef = self::LEGACY_PREFIX . trim($consultationId);
-		foreach (($tasks ?? []) as $task) {
+		foreach ($this->adviceTasksOn(caseId: $caseId, consultationId: $consultationId) as $task) {
 			if ((string)(((array)($task['metadata'] ?? []))['legacyRef'] ?? '') === $legacyRef && $this->completedByPortalParty(task: $task) === true) {
 				return true;
 			}
@@ -192,6 +187,22 @@ class ConsultationTaskReader {
 
 		return false;
 	}//end answeredInPortal()
+
+	/**
+	 * The tasks on the case under the task store, or none when it is not asked or nothing is named.
+	 *
+	 * @param string $caseId         The case.
+	 * @param string $consultationId The consultation.
+	 *
+	 * @return array<int, array<string, mixed>> The tasks.
+	 */
+	private function adviceTasksOn(string $caseId, string $consultationId): array {
+		if ($this->store->writesTasks() === false || trim($caseId) === '' || trim($consultationId) === '') {
+			return [];
+		}
+
+		return ($this->tasks->tasksOnObject(objectUuid: $caseId) ?? []);
+	}//end adviceTasksOn()
 
 	/**
 	 * Whether an advice task was assigned to a portal party and completed with an answer, not by the timer.

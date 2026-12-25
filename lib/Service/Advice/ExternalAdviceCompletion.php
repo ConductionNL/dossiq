@@ -34,6 +34,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Advice;
 
 use OCA\Dossiq\Exception\RefusedException;
+use OCA\Dossiq\Portal\PortalTaskSeam;
 use OCA\Dossiq\Service\Inspection\ExternalInspectionRunService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Exception\TaskConflictException;
@@ -63,18 +64,18 @@ class ExternalAdviceCompletion {
 	private const NOT_FOUND = 'This advice task does not exist.';
 
 	/**
-	 * The longest subject reference accepted.
-	 *
-	 * @var integer
-	 */
-	private const MAX_REF = 255;
-
-	/**
 	 * The longest explanation accepted.
 	 *
 	 * @var integer
 	 */
 	private const MAX_COMMENT = 4000;
+
+	/**
+	 * OpenRegister's portal task seam.
+	 *
+	 * @var PortalTaskSeam
+	 */
+	private PortalTaskSeam $seam;
 
 	/**
 	 * Constructor.
@@ -83,85 +84,134 @@ class ExternalAdviceCompletion {
 	 * @param LoggerInterface $logger          Logger.
 	 */
 	public function __construct(
-		private readonly SettingsService $settingsService,
+		SettingsService $settingsService,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->seam = new PortalTaskSeam(settingsService: $settingsService);
 	}//end __construct()
 
 	/**
-	 * Complete the subject's own advice task with their conclusion.
+	 * Complete the subject's own advice task with their conclusion and document.
 	 *
 	 * Order, fail-closed: the subject from the claims (401), the task id
-	 * (400), the conclusion (422), the task as the seam shows it to that
-	 * subject and dossiq's own check that it is an external advice task stored
-	 * for this party (404, the same answer as a task that does not exist),
-	 * then the completion. Nothing is written before the last step.
+	 * (400), the answer (422), the seam (503), the task as the seam shows it
+	 * to that subject and dossiq's own check that it is an external advice
+	 * task stored for this party (404, the same answer as a task that does not
+	 * exist), then the completion. Nothing is written before the last step.
 	 *
 	 * @param array<string, mixed> $claims  The verified assertion claims.
-	 * @param string               $taskId  The task uuid.
-	 * @param array<string, mixed> $payload The conclusion and the explanation.
+	 * @param array<string, mixed> $request The task id (`taskId`), the conclusion, the explanation and the document (`files`).
 	 *
 	 * @return array{status: int, body: array<string, mixed>} The HTTP status and body.
 	 *
 	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-an-advisory-body-with-a-portal-account-answers-through-the-portal-task-req-adv-task-08
 	 */
-	public function complete(array $claims, string $taskId, array $payload): array {
-		$ref    = self::subjectRef(value: (string)($claims['sub'] ?? ''));
-		$taskId = trim($taskId);
-		$answer = self::answer(payload: $payload);
-		$portal = $this->portalTasks();
-
-		$refusal = match (true) {
-			$ref === null => ['status' => 401, 'body' => ['error' => 'unauthorized']],
-			$taskId === '' => ['status' => 400, 'body' => ['error' => 'invalid', 'message' => 'taskId is required']],
-			$answer === null => ['status' => 422, 'body' => ['error' => 'invalid', 'message' => 'Choose one of the listed conclusions.']],
-			$answer['files'] === null => ['status' => 422, 'body' => ['error' => 'invalid', 'message' => 'Add at most one PDF of up to 10 MB.']],
-			$portal === null => ['status' => 503, 'body' => ['error' => 'unavailable']],
-			default => null,
-		};
+	public function complete(array $claims, array $request): array {
+		$call    = $this->call(claims: $claims, request: $request);
+		$refusal = self::refusal(call: $call);
 		if ($refusal !== null) {
 			return $refusal;
 		}
 
-		$subject = $this->subject(ref: (string)$ref, claims: $claims);
+		$call['subject'] = $this->seam->subject(ref: (string)$call['ref'], claims: $claims);
 		try {
-			$task = $this->ownTask(portal: $portal, subject: $subject, taskId: $taskId, party: AdvicePortalParty::PARTY_PREFIX . $ref);
+			$call['taskId'] = $this->ownTask(call: $call);
 		} catch (RefusedException $e) {
 			return ['status' => $e->getStatus(), 'body' => ['error' => 'not_found']];
 		}
 
-		return $this->completeOwnTask(portal: $portal, subject: $subject, taskId: (string)($task['uuid'] ?? $taskId), answer: $answer);
+		return $this->completeOwnTask(call: $call);
 	}//end complete()
 
 	/**
-	 * The conclusion, explanation and document of an answer, or null when the conclusion is not one of the listed ones.
+	 * What the request asks: the subject reference, the task id, the answer and the seam.
 	 *
-	 * `files` is null when more than one document came, or one over the
-	 * limit: portaliq checks both, and they are checked again here because
-	 * this route trusts the assertion, not the forwarder's checks. Whether it
-	 * is a PDF is OpenRegister's check, on the task's `metadata.upload`.
+	 * @param array<string, mixed> $claims  The verified assertion claims.
+	 * @param array<string, mixed> $request The request.
 	 *
-	 * @param array<string, mixed> $payload The request body.
-	 *
-	 * @return array{conclusion: string, comment: string|null, files: list<array<string, mixed>>|null}|null The answer.
+	 * @return array<string, mixed> The call.
 	 */
-	private static function answer(array $payload): ?array {
-		$conclusion = $payload['conclusion'] ?? null;
+	private function call(array $claims, array $request): array {
+		return [
+			'ref' => $this->seam->subjectRef(value: (string)($claims['sub'] ?? '')),
+			'taskId' => self::taskId(value: $request['taskId'] ?? ''),
+			'answer' => self::answer(request: $request),
+			'portal' => $this->seam->tasks(),
+		];
+	}//end call()
+
+	/**
+	 * The trimmed task id, or '' when it is not a string.
+	 *
+	 * @param mixed $value The task id the request carried.
+	 *
+	 * @return string The task id.
+	 */
+	private static function taskId(mixed $value): string {
+		if (is_string($value) === false) {
+			return '';
+		}
+
+		return trim($value);
+	}//end taskId()
+
+	/**
+	 * The refusal of a call that cannot go on, or null.
+	 *
+	 * @param array<string, mixed> $call The call.
+	 *
+	 * @return array{status: int, body: array<string, mixed>}|null The refusal.
+	 */
+	private static function refusal(array $call): ?array {
+		return match (true) {
+			$call['ref'] === null => ['status' => 401, 'body' => ['error' => 'unauthorized']],
+			$call['taskId'] === '' => ['status' => 400, 'body' => ['error' => 'invalid', 'message' => 'taskId is required']],
+			is_string($call['answer']) => ['status' => 422, 'body' => ['error' => 'invalid', 'message' => $call['answer']]],
+			$call['portal'] === null => ['status' => 503, 'body' => ['error' => 'unavailable']],
+			default => null,
+		};
+	}//end refusal()
+
+	/**
+	 * The conclusion, explanation and document of an answer, or the sentence that refuses it.
+	 *
+	 * More than one document, or one over the limit, is refused here too:
+	 * portaliq checks both, and this route trusts the assertion, not the
+	 * forwarder's checks. Whether it is a PDF is OpenRegister's check, on the
+	 * task's `metadata.upload`.
+	 *
+	 * @param array<string, mixed> $request The request.
+	 *
+	 * @return array{conclusion: string, comment: string|null, files: list<array<string, mixed>>}|string The answer or the refusal.
+	 */
+	private static function answer(array $request): array|string {
+		$conclusion = $request['conclusion'] ?? null;
 		if (is_string($conclusion) === false || in_array($conclusion, self::CONCLUSIONS, true) === false) {
+			return 'Choose one of the listed conclusions.';
+		}
+
+		$files = self::documents(files: $request['files'] ?? []);
+		if ($files === null) {
+			return 'Add at most one PDF of up to 10 MB.';
+		}
+
+		return ['conclusion' => $conclusion, 'comment' => self::comment(value: $request['comment'] ?? null), 'files' => $files];
+	}//end answer()
+
+	/**
+	 * The trimmed explanation, at most MAX_COMMENT characters, or null when there is none.
+	 *
+	 * @param mixed $value The explanation.
+	 *
+	 * @return string|null The explanation.
+	 */
+	private static function comment(mixed $value): ?string {
+		if (is_string($value) === false || trim($value) === '') {
 			return null;
 		}
 
-		$comment = $payload['comment'] ?? null;
-		if (is_string($comment) === false || trim($comment) === '') {
-			$comment = null;
-		}
-
-		if ($comment !== null) {
-			$comment = mb_substr(trim($comment), 0, self::MAX_COMMENT);
-		}
-
-		return ['conclusion' => $conclusion, 'comment' => $comment, 'files' => self::documents(files: $payload['files'] ?? [])];
-	}//end answer()
+		return mb_substr(trim($value), 0, self::MAX_COMMENT);
+	}//end comment()
 
 	/**
 	 * The advice document as a list of at most one upload within the limit, or null.
@@ -188,127 +238,100 @@ class ExternalAdviceCompletion {
 	/**
 	 * Complete the task, already proven the subject's, with the answer.
 	 *
-	 * @param object                                          $portal  OpenRegister's portal task seam.
-	 * @param object                                          $subject The portal subject.
-	 * @param string                                          $taskId  The task uuid.
-	 * @param array{conclusion: string, comment: string|null, files: list<array<string, mixed>>|null} $answer The answer.
+	 * @param array<string, mixed> $call The call, with the subject and the task uuid.
 	 *
 	 * @return array{status: int, body: array<string, mixed>} The HTTP status and body.
 	 */
-	private function completeOwnTask(object $portal, object $subject, string $taskId, array $answer): array {
-		$completionClass = ExternalInspectionRunService::COMPLETION;
-		$completion      = new $completionClass(
-			answers: ['conclusion' => $answer['conclusion']],
-			comment: $answer['comment'],
-			files: ($answer['files'] ?? []),
-			outcome: $answer['conclusion']
-		);
-
+	private function completeOwnTask(array $call): array {
 		try {
-			$portal->complete(subject: $subject, uuid: $taskId, completion: $completion, viaApp: 'dossiq');
+			$completion = self::completion(answer: $call['answer']);
+			$call['portal']->complete(subject: $call['subject'], uuid: $call['taskId'], completion: $completion, viaApp: 'dossiq');
 		} catch (Throwable $e) {
-			if ($e instanceof TaskConflictException) {
-				return ['status' => 409, 'body' => ['error' => 'conflict', 'message' => 'This advice was already given.']];
-			}
-
-			if ($e instanceof TaskValidationException) {
-				return ['status' => 422, 'body' => ['error' => 'invalid', 'message' => $e->getMessage()]];
-			}
-
-			$this->logger->warning('Dossiq: an external advice task could not be completed', ['task' => $taskId, 'error' => $e->getMessage()]);
-			return ['status' => 503, 'body' => ['error' => 'unavailable']];
+			return $this->refused(taskId: $call['taskId'], exception: $e);
 		}
 
-		return ['status' => 200, 'body' => ['task' => $taskId, 'conclusion' => $answer['conclusion']]];
+		return ['status' => 200, 'body' => ['task' => $call['taskId'], 'conclusion' => $call['answer']['conclusion']]];
 	}//end completeOwnTask()
 
 	/**
-	 * The task, when it is an external advice task stored for this party.
+	 * OpenRegister's completion for the answer: the conclusion as its outcome, the document as its upload.
+	 *
+	 * @param array{conclusion: string, comment: string|null, files: list<array<string, mixed>>} $answer The answer.
+	 *
+	 * @return object The completion.
+	 */
+	private static function completion(array $answer): object {
+		$completionClass = ExternalInspectionRunService::COMPLETION;
+
+		return new $completionClass(
+			answers: ['conclusion' => $answer['conclusion']],
+			comment: $answer['comment'],
+			files: $answer['files'],
+			outcome: $answer['conclusion']
+		);
+	}//end completion()
+
+	/**
+	 * The answer to a completion OpenRegister refused.
+	 *
+	 * @param string    $taskId    The task uuid.
+	 * @param Throwable $exception What OpenRegister threw.
+	 *
+	 * @return array{status: int, body: array<string, mixed>} The HTTP status and body.
+	 */
+	private function refused(string $taskId, Throwable $exception): array {
+		if ($exception instanceof TaskConflictException) {
+			return ['status' => 409, 'body' => ['error' => 'conflict', 'message' => 'This advice was already given.']];
+		}
+
+		if ($exception instanceof TaskValidationException) {
+			return ['status' => 422, 'body' => ['error' => 'invalid', 'message' => $exception->getMessage()]];
+		}
+
+		$this->logger->warning('Dossiq: an external advice task could not be completed', ['task' => $taskId, 'error' => $exception->getMessage()]);
+		return ['status' => 503, 'body' => ['error' => 'unavailable']];
+	}//end refused()
+
+	/**
+	 * The task's uuid, when it is an external advice task stored for this party.
 	 *
 	 * The seam already refuses a task that is not the subject's; the check is
 	 * made again on the stored values, because this endpoint is the one that
 	 * decides, and a task of another kind is not an advice to give.
 	 *
-	 * @param object $portal  OpenRegister's portal task seam.
-	 * @param object $subject The portal subject.
-	 * @param string $taskId  The task uuid.
-	 * @param string $party   The subject's party reference.
+	 * @param array<string, mixed> $call The call, with the subject.
 	 *
-	 * @return array<string, mixed> The serialised task.
+	 * @return string The task uuid.
 	 *
 	 * @throws RefusedException A 404 when the task is absent or not the party's to answer.
 	 */
-	private function ownTask(object $portal, object $subject, string $taskId, string $party): array {
+	private function ownTask(array $call): string {
 		try {
-			$task = $portal->show(subject: $subject, uuid: $taskId)->jsonSerialize();
+			$task = $call['portal']->show(subject: $call['subject'], uuid: $call['taskId'])->jsonSerialize();
 		} catch (Throwable $e) {
 			// Absent, not this subject's, or held back: all read as absent.
 			throw new RefusedException(rule: 'advice-task-not-found', sentence: self::NOT_FOUND, status: 404, previous: $e);
 		}
 
-		if (is_array($task) === false
-			|| (string)($task['kind'] ?? '') !== AdviceTaskStore::KIND
-			|| (string)($task['performerType'] ?? '') !== 'external'
-			|| hash_equals($party, (string)($task['assignee'] ?? '')) === false
-		) {
+		if (self::isAdviceTaskOf(task: $task, party: AdvicePortalParty::PARTY_PREFIX . (string)$call['ref']) === false) {
 			throw new RefusedException(rule: 'advice-task-not-found', sentence: self::NOT_FOUND, status: 404);
 		}
 
-		return $task;
+		return (string)($task['uuid'] ?? $call['taskId']);
 	}//end ownTask()
 
 	/**
-	 * OpenRegister's portal task seam, or null when OpenRegister or its portal classes are absent.
+	 * Whether a serialised task is an external advice task assigned to this party.
 	 *
-	 * @return object|null The seam.
+	 * @param mixed  $task  The serialised task.
+	 * @param string $party The subject's party reference.
+	 *
+	 * @return boolean True when it is.
 	 */
-	private function portalTasks(): ?object {
-		$classes = [ExternalInspectionRunService::SUBJECT, ExternalInspectionRunService::SUBJECT_CLAIMS, ExternalInspectionRunService::COMPLETION];
-		foreach ($classes as $class) {
-			if (class_exists($class) === false) {
-				return null;
-			}
-		}
-
-		return $this->settingsService->getOpenRegisterClass(class: ExternalInspectionRunService::PORTAL_TASKS);
-	}//end portalTasks()
-
-	/**
-	 * OpenRegister's portal subject for the verified claims.
-	 *
-	 * @param string               $ref    The subject reference.
-	 * @param array<string, mixed> $claims The verified assertion claims.
-	 *
-	 * @return object The subject.
-	 */
-	private function subject(string $ref, array $claims): object {
-		$claimsClass  = ExternalInspectionRunService::SUBJECT_CLAIMS;
-		$subjectClass = ExternalInspectionRunService::SUBJECT;
-
-		return new $subjectClass(
-			subjectRef: $ref,
-			claims: new $claimsClass(
-				audience: (string)($claims['audience'] ?? ''),
-				organisation: (string)($claims['organisation'] ?? ''),
-				trust: (string)($claims['trust'] ?? ''),
-				jti: (string)($claims['jti'] ?? '')
-			)
-		);
-	}//end subject()
-
-	/**
-	 * A usable subject reference, or null: non-empty, no whitespace, not over-long.
-	 *
-	 * @param string $value The reference.
-	 *
-	 * @return string|null The trimmed reference.
-	 */
-	private static function subjectRef(string $value): ?string {
-		$ref = trim($value);
-		if ($ref === '' || strlen($ref) > self::MAX_REF || preg_match('/\s/', $ref) === 1) {
-			return null;
-		}
-
-		return $ref;
-	}//end subjectRef()
+	private static function isAdviceTaskOf(mixed $task, string $party): bool {
+		return is_array($task) === true
+			&& (string)($task['kind'] ?? '') === AdviceTaskStore::KIND
+			&& (string)($task['performerType'] ?? '') === 'external'
+			&& hash_equals($party, (string)($task['assignee'] ?? '')) === true;
+	}//end isAdviceTaskOf()
 }//end class

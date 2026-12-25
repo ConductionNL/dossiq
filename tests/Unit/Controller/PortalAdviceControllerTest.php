@@ -126,7 +126,7 @@ final class PortalAdviceControllerTest extends TestCase {
 		$claims = ['sub' => 'welstand@example.org', 'audience' => 'supplier'];
 		$this->verifier->method('verify')->willReturn($claims);
 		$this->advice->expects($this->once())->method('complete')
-			->with($claims, 'task-9', ['conclusion' => 'positive', 'comment' => 'Past.', 'files' => []])
+			->with($claims, ['taskId' => 'task-9', 'conclusion' => 'positive', 'comment' => 'Past.', 'files' => []])
 			->willReturn(['status' => 200, 'body' => ['task' => 'task-9', 'conclusion' => 'positive']]);
 
 		$response = $this->controller()->complete();
@@ -149,8 +149,8 @@ final class PortalAdviceControllerTest extends TestCase {
 		$this->advice->expects($this->once())->method('complete')
 			->with(
 				$claims,
-				'task-9',
 				[
+					'taskId' => 'task-9',
 					'conclusion' => 'positive',
 					'comment' => 'Past.',
 					'files' => [['name' => 'advies.pdf', 'type' => 'application/pdf', 'size' => 2048, 'tmp_name' => '/tmp/php-advies']],

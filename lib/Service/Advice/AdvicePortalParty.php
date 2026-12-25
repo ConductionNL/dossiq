@@ -28,6 +28,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Advice;
 
 use OCA\Dossiq\Kernel\Contracts\AdvisoryBodyServiceInterface;
+use OCA\Dossiq\Portal\PortalTaskSeam;
 
 /**
  * Turns a built advice task into the portal task of an advisory body's portal account.
@@ -83,13 +84,6 @@ class AdvicePortalParty {
 	];
 
 	/**
-	 * The longest portal subject reference accepted.
-	 *
-	 * @var integer
-	 */
-	private const MAX_SUBJECT = 255;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param AdvisoryBodyServiceInterface|null $bodies The advisory bodies; none wired keeps every task as built.
@@ -133,7 +127,22 @@ class AdvicePortalParty {
 	 * @return string|null The subject reference: non-empty, no whitespace, not over-long.
 	 */
 	private function subjectOf(string $bodyId): ?string {
-		$bodyId = trim($bodyId);
+		$body = $this->activeBody(bodyId: trim($bodyId));
+		if ($body === null) {
+			return null;
+		}
+
+		return (new PortalTaskSeam())->subjectRef(value: (string)($body['portalSubject'] ?? ''));
+	}//end subjectOf()
+
+	/**
+	 * The advisory body, when it exists and is active.
+	 *
+	 * @param string $bodyId The advisory body's uuid.
+	 *
+	 * @return array<string, mixed>|null The body.
+	 */
+	private function activeBody(string $bodyId): ?array {
 		if ($bodyId === '' || $this->bodies === null) {
 			return null;
 		}
@@ -143,11 +152,6 @@ class AdvicePortalParty {
 			return null;
 		}
 
-		$subject = trim((string)($body['portalSubject'] ?? ''));
-		if ($subject === '' || strlen($subject) > self::MAX_SUBJECT || preg_match('/\s/', $subject) === 1) {
-			return null;
-		}
-
-		return $subject;
-	}//end subjectOf()
+		return $body;
+	}//end activeBody()
 }//end class

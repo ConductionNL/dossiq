@@ -47,11 +47,7 @@ final class ExternalAdviceCompletionTest extends TestCase {
 	 */
 	public function testThePortalSubjectAnswersItsOwnAdvice(): void {
 		$portal = self::portal(task: self::openTask());
-		$result = $this->service(portal: $portal)->complete(
-			claims: ['sub' => 'welstand@example.org', 'audience' => 'supplier', 'trust' => 'low', 'organisation' => 'org', 'jti' => 's1'],
-			taskId: 'task-9',
-			payload: ['conclusion' => 'positive', 'comment' => ' Past in de straat. ']
-		);
+		$result = $this->service(portal: $portal)->complete(claims: ['sub' => 'welstand@example.org', 'audience' => 'supplier', 'trust' => 'low', 'organisation' => 'org', 'jti' => 's1'], request: ['taskId' => 'task-9', 'conclusion' => 'positive', 'comment' => ' Past in de straat. ']);
 
 		$this->assertSame(expected: ['status' => 200, 'body' => ['task' => 'task-9', 'conclusion' => 'positive']], actual: $result);
 		$this->assertSame(expected: 'welstand@example.org', actual: $portal->shown[0]->subjectRef);
@@ -71,7 +67,7 @@ final class ExternalAdviceCompletionTest extends TestCase {
 	 */
 	public function testAnotherSubjectCannotAnswer(): void {
 		$portal = self::portal(task: self::openTask());
-		$result = $this->service(portal: $portal)->complete(claims: ['sub' => 'iemand@example.org'], taskId: 'task-9', payload: self::answer());
+		$result = $this->service(portal: $portal)->complete(claims: ['sub' => 'iemand@example.org'], request: ['taskId' => 'task-9'] + self::answer());
 
 		$this->assertSame(expected: ['status' => 404, 'body' => ['error' => 'not_found']], actual: $result);
 		$this->assertSame(expected: [], actual: $portal->completed);
@@ -90,7 +86,7 @@ final class ExternalAdviceCompletionTest extends TestCase {
 			}
 
 			$portal = self::portal(task: $task);
-			$result = $this->service(portal: $portal)->complete(claims: ['sub' => 'welstand@example.org'], taskId: 'task-9', payload: self::answer());
+			$result = $this->service(portal: $portal)->complete(claims: ['sub' => 'welstand@example.org'], request: ['taskId' => 'task-9'] + self::answer());
 
 			$this->assertSame(expected: 404, actual: $result['status']);
 			$this->assertSame(expected: [], actual: $portal->completed);
@@ -112,7 +108,7 @@ final class ExternalAdviceCompletionTest extends TestCase {
 		];
 		foreach ($cases as [$claims, $taskId, $payload, $status]) {
 			$portal = self::portal(task: self::openTask());
-			$result = $this->service(portal: $portal)->complete(claims: $claims, taskId: $taskId, payload: $payload);
+			$result = $this->service(portal: $portal)->complete(claims: $claims, request: ['taskId' => $taskId] + $payload);
 
 			$this->assertSame(expected: $status, actual: $result['status']);
 			$this->assertSame(expected: [], actual: $portal->shown);
@@ -125,7 +121,7 @@ final class ExternalAdviceCompletionTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutThePortalSeamItIsUnavailable(): void {
-		$result = $this->service(portal: null)->complete(claims: ['sub' => 'welstand@example.org'], taskId: 'task-9', payload: self::answer());
+		$result = $this->service(portal: null)->complete(claims: ['sub' => 'welstand@example.org'], request: ['taskId' => 'task-9'] + self::answer());
 
 		$this->assertSame(expected: ['status' => 503, 'body' => ['error' => 'unavailable']], actual: $result);
 	}//end testWithoutThePortalSeamItIsUnavailable()
@@ -137,9 +133,9 @@ final class ExternalAdviceCompletionTest extends TestCase {
 	 */
 	public function testARefusedCompletionIsAnswered(): void {
 		$conflict = $this->service(portal: self::portal(task: self::openTask(), throws: new TaskConflictException('terminal')))
-			->complete(claims: ['sub' => 'welstand@example.org'], taskId: 'task-9', payload: ['conclusion' => 'positive']);
+			->complete(claims: ['sub' => 'welstand@example.org'], request: ['taskId' => 'task-9', 'conclusion' => 'positive']);
 		$failure  = $this->service(portal: self::portal(task: self::openTask(), throws: new RuntimeException('down')))
-			->complete(claims: ['sub' => 'welstand@example.org'], taskId: 'task-9', payload: ['conclusion' => 'positive']);
+			->complete(claims: ['sub' => 'welstand@example.org'], request: ['taskId' => 'task-9', 'conclusion' => 'positive']);
 
 		$this->assertSame(expected: 409, actual: $conflict['status']);
 		$this->assertSame(expected: ['status' => 503, 'body' => ['error' => 'unavailable']], actual: $failure);
@@ -154,11 +150,7 @@ final class ExternalAdviceCompletionTest extends TestCase {
 	public function testTheAdviceDocumentIsTheCompletionsUpload(): void {
 		$portal   = self::portal(task: self::openTask());
 		$document = ['name' => 'advies.pdf', 'type' => 'application/pdf', 'size' => 2048, 'tmp_name' => '/tmp/php-advies'];
-		$result   = $this->service(portal: $portal)->complete(
-			claims: ['sub' => 'welstand@example.org'],
-			taskId: 'task-9',
-			payload: ['conclusion' => 'positive', 'files' => [$document]]
-		);
+		$result   = $this->service(portal: $portal)->complete(claims: ['sub' => 'welstand@example.org'], request: ['taskId' => 'task-9', 'conclusion' => 'positive', 'files' => [$document]]);
 
 		$this->assertSame(expected: 200, actual: $result['status']);
 		$this->assertSame(expected: [$document], actual: $portal->completed[0]['completion']->files);
@@ -173,11 +165,7 @@ final class ExternalAdviceCompletionTest extends TestCase {
 		$pdf = ['name' => 'a.pdf', 'type' => 'application/pdf', 'size' => 10, 'tmp_name' => '/tmp/a'];
 		foreach ([[$pdf, $pdf], [['size' => 10485761] + $pdf]] as $files) {
 			$portal = self::portal(task: self::openTask());
-			$result = $this->service(portal: $portal)->complete(
-				claims: ['sub' => 'welstand@example.org'],
-				taskId: 'task-9',
-				payload: ['conclusion' => 'positive', 'files' => $files]
-			);
+			$result = $this->service(portal: $portal)->complete(claims: ['sub' => 'welstand@example.org'], request: ['taskId' => 'task-9', 'conclusion' => 'positive', 'files' => $files]);
 
 			$this->assertSame(expected: 422, actual: $result['status']);
 			$this->assertSame(expected: [], actual: $portal->shown);
@@ -192,7 +180,7 @@ final class ExternalAdviceCompletionTest extends TestCase {
 	public function testADocumentOpenRegisterRefusesIsInvalid(): void {
 		$refusal = new TaskValidationException("File 'foto.jpg' has type 'image/jpeg', which is not one of application/pdf (uploadAcceptedTypes).");
 		$result  = $this->service(portal: self::portal(task: self::openTask(), throws: $refusal))
-			->complete(claims: ['sub' => 'welstand@example.org'], taskId: 'task-9', payload: ['conclusion' => 'positive']);
+			->complete(claims: ['sub' => 'welstand@example.org'], request: ['taskId' => 'task-9', 'conclusion' => 'positive']);
 
 		$this->assertSame(expected: ['status' => 422, 'body' => ['error' => 'invalid', 'message' => $refusal->getMessage()]], actual: $result);
 	}//end testADocumentOpenRegisterRefusesIsInvalid()
