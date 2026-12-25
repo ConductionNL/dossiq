@@ -411,4 +411,40 @@ class SetStatusHandlerTest extends TestCase {
 		self::assertFalse($result->succeeded);
 		self::assertSame('set_status_missing_status', $result->error);
 	}//end testAStepNamingNeitherARoleNorANameFails()
+
+	/**
+	 * The status name read from the item moves the case exactly as a literal one does.
+	 */
+	public function testTheStatusNameCanComeFromTheItem(): void {
+		$saved = null;
+		$handler = $this->handler($this->settings($saved), $this->lookup('status-uuid-7'));
+
+		$result = $handler->handle(
+			actionConfig: ['type' => 'setStatus', 'statusFrom' => 'labelStatus'],
+			case: ['id' => 'case-1', 'caseType' => 'ct-1', 'labelStatus' => 'Gereed'],
+			transitionContext: []
+		);
+
+		self::assertTrue($result->succeeded);
+		self::assertSame('status-uuid-7', $saved['status']);
+		self::assertSame('Gereed', $result->data['statusName']);
+	}//end testTheStatusNameCanComeFromTheItem()
+
+	/**
+	 * A path that reads nothing refuses as a step naming no status does, and the case keeps its status.
+	 */
+	public function testAnEmptyStatusPathFailsTheStep(): void {
+		$saved = null;
+		$handler = $this->handler($this->settings($saved), $this->lookup('x'));
+
+		$result = $handler->handle(
+			actionConfig: ['type' => 'setStatus', 'statusFrom' => 'labelStatus'],
+			case: ['id' => 'case-1', 'caseType' => 'ct-1', 'labelStatus' => ''],
+			transitionContext: []
+		);
+
+		self::assertFalse($result->succeeded);
+		self::assertSame('set_status_missing_status', $result->error);
+		self::assertNull($saved);
+	}//end testAnEmptyStatusPathFailsTheStep()
 }//end class

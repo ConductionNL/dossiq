@@ -66,15 +66,45 @@ final class StatusMove {
 	/**
 	 * Read the step and the case.
 	 *
-	 * @param array $actionConfig The step config: `status`, `role`, `required`.
+	 * @param array $actionConfig The step config: `status`, `role`, `statusFrom`, `required`.
 	 * @param array $case         The case being walked.
 	 */
 	public function __construct(array $actionConfig, public readonly array $case) {
-		$this->name = trim((string)($actionConfig['status'] ?? ''));
 		$this->role = trim((string)($actionConfig['role'] ?? ''));
+		$this->name = $this->nameFor(actionConfig: $actionConfig, case: $case);
 		$this->caseTypeId = (string)($case['caseType'] ?? '');
 		$this->optional = ($actionConfig['required'] ?? true) === false;
 	}//end __construct()
+
+	/**
+	 * The status name: the literal one, else the one `statusFrom` reads from the case.
+	 *
+	 * A literal `status` or a `role` wins, so `statusFrom` only fills a step that names neither.
+	 *
+	 * @param array $actionConfig The step config.
+	 * @param array $case         The item the step runs on.
+	 *
+	 * @return string The trimmed name, or ''.
+	 *
+	 * @spec openspec/specs/status-transition-engine/spec.md
+	 */
+	private function nameFor(array $actionConfig, array $case): string {
+		$literal = trim((string)($actionConfig['status'] ?? ''));
+		if ($literal !== '' || $this->role !== '') {
+			return $literal;
+		}
+
+		$value = $case;
+		foreach (explode('.', trim((string)($actionConfig['statusFrom'] ?? ''))) as $segment) {
+			if ($segment === '' || is_array($value) === false || array_key_exists($segment, $value) === false) {
+				return '';
+			}
+
+			$value = $value[$segment];
+		}
+
+		return is_scalar($value) === true ? trim((string)$value) : '';
+	}//end nameFor()
 
 	/**
 	 * Why this step cannot move the case at all, or null when it can try.
