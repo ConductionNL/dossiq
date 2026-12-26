@@ -241,14 +241,7 @@ class CaseLegalisationTest extends TestCase {
 		$this->objects->store['lhsRecommendation']['adv-1'] = ['id' => 'adv-1', 'case' => 'enf', 'inspection' => 'rapport-9'];
 		$this->objects->store['lhsRecommendation']['adv-2'] = ['id' => 'adv-2', 'case' => 'enf', 'inspection' => 'insp-old'];
 		$this->objects->store['inspectieRapport']['insp-old'] = ['id' => 'insp-old', 'remarks' => 'Never carried'];
-		$run  = [
-			'id'             => 'task-1',
-			'remarks'        => 'Shed built',
-			'location'       => ['address' => 'Molenweg 4', 'source' => 'manual'],
-			'inspectionDate' => '2026-11-12',
-			'inspector'      => 'jamal',
-			'result'         => 'non_conform',
-		];
+		$run  = $this->shedRun(id: 'task-1');
 		$runs = $this->createMock(originalClassName: InspectionRunService::class);
 		$runs->method('runOfCase')->willReturnMap([['enf', 'rapport-9', 'jamal', $run]]);
 
@@ -275,14 +268,7 @@ class CaseLegalisationTest extends TestCase {
 		$this->objects->store['lhsRecommendation']['adv-1'] = ['id' => 'adv-1', 'case' => 'enf'];
 		$this->objects->store['lhsRecommendation']['adv-2'] = ['id' => 'adv-2', 'case' => 'quiet'];
 		$older  = ['id' => 'task-1', 'remarks' => 'Older', 'inspector' => 'jamal'];
-		$latest = [
-			'id'             => 'task-2',
-			'remarks'        => 'Shed built',
-			'location'       => ['address' => 'Molenweg 4'],
-			'inspectionDate' => '2026-11-12',
-			'inspector'      => 'jamal',
-			'result'         => 'non_conform',
-		];
+		$latest = $this->shedRun(id: 'task-2');
 		$runs   = $this->createMock(originalClassName: InspectionRunService::class);
 		$runs->method('runsForCase')->willReturnMap([['enf', 'jamal', [$older, $latest]], ['quiet', 'jamal', []]]);
 
@@ -296,4 +282,22 @@ class CaseLegalisationTest extends TestCase {
 		$this->assertArrayNotHasKey(key: 'remarks', array: $facts->forRecommendation(recommendationId: 'adv-2', actor: 'jamal'));
 		$this->assertArrayNotHasKey(key: 'remarks', array: $facts->forRecommendation(recommendationId: 'adv-1'));
 	}//end testAnAdviceWithoutAnInspectionShowsTheLatestRunOfItsCase()
+
+	/**
+	 * An inspection run of the Molenweg 4 shed, as the run service answers it.
+	 *
+	 * @param string $id The run's task uuid.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function shedRun(string $id): array {
+		return [
+			'id'             => $id,
+			'remarks'        => 'Shed built',
+			'location'       => ['address' => 'Molenweg 4', 'source' => 'manual'],
+			'inspectionDate' => '2026-11-12',
+			'inspector'      => 'jamal',
+			'result'         => 'non_conform',
+		];
+	}//end shedRun()
 }//end class
