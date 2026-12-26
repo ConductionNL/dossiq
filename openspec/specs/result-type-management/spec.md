@@ -38,6 +38,8 @@ rules compliant with the Archiefwet/Selectielijst.
 - THEN the result type MUST be removed from OpenRegister
 - AND the tab list MUST no longer show this result type
 
+@e2e exclude The delete runs through the case-type page's own list and the server's part-delete guard. `tests/vitest/caseTypePartsPages.spec.js` ("case-type-results opens ResultTypeDetail and deletes a row") proves the results widget is deletable, scoped to the case type and not offered an object-op row action; the refusal for a result type cases use is covered by `CaseTypePartDeleteGuardTest`.
+
 #### Scenario: Name is required
 @e2e exclude covered by tests/vitest/resultTypeManagement.spec.js::requires a name and the case type it belongs to (vitest)
 
