@@ -126,16 +126,27 @@ class RoleLinkService implements RoleLinkServiceInterface {
 			register: $this->settingsService->getConfigValue(key: 'register'),
 		);
 		foreach ($this->definitionsFor(location: $location, caseId: $caseId) as $definition) {
-			if ($definition->target === RoleLinkDefinition::TARGET_OBJECT
-				&& $definition->targetSchema === $targetSchema
-				&& $definition->opensRecord() === true
-			) {
+			if (self::opensObject(definition: $definition, targetSchema: $targetSchema) === true) {
 				return $definition->role;
 			}
 		}
 
 		return null;
 	}//end roleTo()
+
+	/**
+	 * Whether a definition links to an object of the given schema and opens a record.
+	 *
+	 * @param RoleLinkDefinition $definition   The case type's role link definition.
+	 * @param string             $targetSchema The schema the link points at.
+	 *
+	 * @return bool
+	 */
+	private static function opensObject(RoleLinkDefinition $definition, string $targetSchema): bool {
+		return $definition->target === RoleLinkDefinition::TARGET_OBJECT
+			&& $definition->targetSchema === $targetSchema
+			&& $definition->opensRecord() === true;
+	}//end opensObject()
 
 	/**
 	 * Link a case with a role to the target the caller names.
