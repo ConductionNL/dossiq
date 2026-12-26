@@ -39,6 +39,8 @@ rules compliant with the Archiefwet/Selectielijst.
 - AND the tab list MUST no longer show this result type
 
 #### Scenario: Name is required
+@e2e exclude covered by tests/vitest/resultTypeManagement.spec.js::requires a name and the case type it belongs to (vitest)
+
 - GIVEN the result type creation form
 - WHEN the admin submits with an empty name
 - THEN the system MUST reject with "Name is required"
