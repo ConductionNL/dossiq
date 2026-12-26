@@ -117,7 +117,9 @@ class ViolationFacts {
 		} elseif ($this->runs !== null && $caseId !== '' && $actor !== '') {
 			// An advice that names no inspection shows the latest inspection run of its case.
 			$latest = array_values($this->runs->runsForCase(caseId: $caseId, actor: $actor));
-			$facts  = $latest === [] ? [] : $this->runFacts(run: $latest[count($latest) - 1]);
+			if ($latest !== []) {
+				$facts = $this->runFacts(run: $latest[(count($latest) - 1)]);
+			}
 		}
 
 		$legalisation = $this->legalisation->forCase(caseId: $caseId);

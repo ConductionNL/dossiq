@@ -275,14 +275,24 @@ class CaseLegalisationTest extends TestCase {
 		$this->objects->store['lhsRecommendation']['adv-1'] = ['id' => 'adv-1', 'case' => 'enf'];
 		$this->objects->store['lhsRecommendation']['adv-2'] = ['id' => 'adv-2', 'case' => 'quiet'];
 		$older  = ['id' => 'task-1', 'remarks' => 'Older', 'inspector' => 'jamal'];
-		$latest = ['id' => 'task-2', 'remarks' => 'Shed built', 'location' => ['address' => 'Molenweg 4'], 'inspectionDate' => '2026-11-12', 'inspector' => 'jamal', 'result' => 'non_conform'];
+		$latest = [
+			'id'             => 'task-2',
+			'remarks'        => 'Shed built',
+			'location'       => ['address' => 'Molenweg 4'],
+			'inspectionDate' => '2026-11-12',
+			'inspector'      => 'jamal',
+			'result'         => 'non_conform',
+		];
 		$runs   = $this->createMock(originalClassName: InspectionRunService::class);
 		$runs->method('runsForCase')->willReturnMap([['enf', 'jamal', [$older, $latest]], ['quiet', 'jamal', []]]);
 
 		$facts = new ViolationFacts(settingsService: $this->settings, legalisation: $this->legalisation, runs: $runs);
 
 		$answer = $facts->forRecommendation(recommendationId: 'adv-1', actor: 'jamal');
-		$this->assertSame(expected: ['task-2', 'Shed built', 'Molenweg 4', 'non_conform'], actual: [$answer['id'], $answer['remarks'], $answer['location'], $answer['result']]);
+		$this->assertSame(
+			expected: ['task-2', 'Shed built', 'Molenweg 4', 'non_conform'],
+			actual: [$answer['id'], $answer['remarks'], $answer['location'], $answer['result']]
+		);
 		$this->assertArrayNotHasKey(key: 'remarks', array: $facts->forRecommendation(recommendationId: 'adv-2', actor: 'jamal'));
 		$this->assertArrayNotHasKey(key: 'remarks', array: $facts->forRecommendation(recommendationId: 'adv-1'));
 	}//end testAnAdviceWithoutAnInspectionShowsTheLatestRunOfItsCase()
