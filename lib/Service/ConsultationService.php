@@ -277,6 +277,20 @@ class ConsultationService implements ConsultationServiceInterface {
 	}//end getConsultation()
 
 	/**
+	 * Whether the advisory body already answered the consultation through its portal task.
+	 *
+	 * @param string $caseId         The parent case UUID.
+	 * @param string $consultationId The consultation UUID.
+	 *
+	 * @return boolean True when the consultation's portal task is completed.
+	 *
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-an-advisory-body-with-a-portal-account-answers-through-the-portal-task-req-adv-task-08
+	 */
+	public function isAnsweredInPortal(string $caseId, string $consultationId): bool {
+		return $this->records->repository->answeredInPortal(caseId: $caseId, consultationId: $consultationId);
+	}//end isAnsweredInPortal()
+
+	/**
 	 * Update consultation status with transition validation.
 	 *
 	 * @param string $consultationId The consultation UUID

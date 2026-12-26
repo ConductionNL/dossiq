@@ -49,6 +49,7 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRecorder
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRun
  * @uses \OCA\Dossiq\Exception\RefusedException
+ * @uses \OCA\Dossiq\Exception\InvalidTransitionException
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSteps
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentStatuses

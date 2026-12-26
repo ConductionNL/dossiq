@@ -15,12 +15,14 @@ the case header and SHALL draw a status it passed without reaching as missed in 
 Without it the case page SHALL look as before.
 
 #### Scenario: A KvK annual-account case
+@e2e exclude covered by tests/vitest/manifestStepProgress.spec.js::shows the steps chip in the case header only for a case type with stepProgress and tests/vitest/manifestStepProgress.spec.js::marks a skipped status missed in the stage strip where the case type says so and tests/vitest/manifestStepProgress.spec.js::turns it on for every case type of the handelsregister packages (vitest)
 
 - **GIVEN** a case of a type from the handelsregister packages, which set `stepProgress: true`
 - **WHEN** the case page opens
 - **THEN** the header shows "Stap 4 van 5" and a skipped status is red with "Gemist" beside it
 
 #### Scenario: Any other case type
+@e2e exclude covered by tests/vitest/manifestStepProgress.spec.js::shows the steps chip in the case header only for a case type with stepProgress and tests/vitest/manifestCaseStatusBadge.spec.js::gives way to the step chip on a case type with stepProgress (vitest)
 
 - **GIVEN** a case of a type without `stepProgress`
 - **WHEN** the case page opens

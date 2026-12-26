@@ -129,6 +129,87 @@ export function textsAndAccessFields(t) {
 }
 
 /**
+ * The notification kinds about a case, its handling and the case quota.
+ *
+ * @param {(app: string, text: string) => string} t The app's translate.
+ * @return {Array<Array<string>>} The [subject, label] pairs.
+ */
+function caseNotificationKinds(t) {
+	return [
+		['note_mention', t('dossiq', 'You were mentioned in a note')],
+		['case_status_changed', t('dossiq', 'A case you handle changed status')],
+		[
+			'case_role_notified',
+			t('dossiq', 'A case you handle needs your attention'),
+		],
+		['milestone_bottleneck', t('dossiq', 'A case is stuck on a milestone')],
+		['tenant_quota_soft_limit', t('dossiq', 'Quota nearly reached')],
+	]
+}
+
+/**
+ * The notification kinds about advice and transferred cases.
+ *
+ * @param {(app: string, text: string) => string} t The app's translate.
+ * @return {Array<Array<string>>} The [subject, label] pairs.
+ */
+function adviceNotificationKinds(t) {
+	return [
+		[
+			'advice_bottleneck',
+			t('dossiq', 'Advice is piling up at an advisory body'),
+		],
+		['cases_reassigned', t('dossiq', 'Cases were transferred to you')],
+		['advice_requested', t('dossiq', 'Advice requested')],
+		['advies_ontvangen', t('dossiq', 'Advice received')],
+		['advies_herinnering', t('dossiq', 'Advice reminder')],
+	]
+}
+
+/**
+ * The notification kinds about terms, deadlines and applicants.
+ *
+ * @param {(app: string, text: string) => string} t The app's translate.
+ * @return {Array<Array<string>>} The [subject, label] pairs.
+ */
+function termNotificationKinds(t) {
+	return [
+		['woo_deadline_warning', t('dossiq', 'Woo deadline nearing')],
+		['woo_deadline_overdue', t('dossiq', 'Woo deadline passed')],
+		['dso_deadline_warning', t('dossiq', 'Permit deadline nearing')],
+		['dso_deadline_critical', t('dossiq', 'Permit deadline critical')],
+		['dso_deadline_overdue', t('dossiq', 'Permit deadline passed')],
+		['dso_triage', t('dossiq', 'A DSO request needs a case type')],
+		['term_nearing', t('dossiq', 'Term nearing')],
+		['term_exceeded', t('dossiq', 'Term exceeded')],
+		['applicant_responded', t('dossiq', 'The applicant responded')],
+		['applicant_withdrew', t('dossiq', 'The applicant withdrew')],
+	]
+}
+
+/**
+ * The notification kinds about connections, the instance and complaints.
+ *
+ * @param {(app: string, text: string) => string} t The app's translate.
+ * @return {Array<Array<string>>} The [subject, label] pairs.
+ */
+function systemNotificationKinds(t) {
+	return [
+		['stuf_circuit_open', t('dossiq', 'StUF connection paused')],
+		['stuf_timeout', t('dossiq', 'StUF request timed out')],
+		['stuf_permanent_error', t('dossiq', 'StUF request refused')],
+		[
+			'background_service_account_missing',
+			t('dossiq', 'Background account missing'),
+		],
+		[
+			'employee_complaint_threshold',
+			t('dossiq', 'Employee reached the complaint threshold'),
+		],
+	]
+}
+
+/**
  * The administrator's own text for each notification dossiq sends
  * (REQ-CRS-13). One field per kind, keyed `notification_text_<subject>` as
  * `ConfigKeys::NOTIFICATION_TEXT_KEYS` lists them; the Notifier reads the key
@@ -141,39 +222,10 @@ export function textsAndAccessFields(t) {
  */
 export function notificationTextFields(t) {
 	const kinds = [
-		['note_mention', t('dossiq', 'You were mentioned in a note')],
-		['case_status_changed', t('dossiq', 'A case you handle changed status')],
-		[
-			'case_role_notified',
-			t('dossiq', 'A case you handle needs your attention'),
-		],
-		['milestone_bottleneck', t('dossiq', 'A case is stuck on a milestone')],
-		[
-			'advice_bottleneck',
-			t('dossiq', 'Advice is piling up at an advisory body'),
-		],
-		['cases_reassigned', t('dossiq', 'Cases were transferred to you')],
-		['advice_requested', t('dossiq', 'Advice requested')],
-		['advies_ontvangen', t('dossiq', 'Advice received')],
-		['advies_herinnering', t('dossiq', 'Advice reminder')],
-		['woo_deadline_warning', t('dossiq', 'Woo deadline nearing')],
-		['woo_deadline_overdue', t('dossiq', 'Woo deadline passed')],
-		['dso_deadline_warning', t('dossiq', 'Permit deadline nearing')],
-		['dso_deadline_critical', t('dossiq', 'Permit deadline critical')],
-		['dso_deadline_overdue', t('dossiq', 'Permit deadline passed')],
-		['dso_triage', t('dossiq', 'A DSO request needs a case type')],
-		['term_nearing', t('dossiq', 'Term nearing')],
-		['term_exceeded', t('dossiq', 'Term exceeded')],
-		['applicant_responded', t('dossiq', 'The applicant responded')],
-		['applicant_withdrew', t('dossiq', 'The applicant withdrew')],
-		['stuf_circuit_open', t('dossiq', 'StUF connection paused')],
-		['stuf_timeout', t('dossiq', 'StUF request timed out')],
-		['stuf_permanent_error', t('dossiq', 'StUF request refused')],
-		[
-			'background_service_account_missing',
-			t('dossiq', 'Background account missing'),
-		],
-		['tenant_quota_soft_limit', t('dossiq', 'Quota nearly reached')],
+		...caseNotificationKinds(t),
+		...adviceNotificationKinds(t),
+		...termNotificationKinds(t),
+		...systemNotificationKinds(t),
 	]
 	return [
 		{

@@ -50,7 +50,6 @@ case type it opens are configuration on the case type.
 - **AND** an objection record SHALL link that case and the decision
 
 #### Scenario: No decision, nothing to lodge against
-@e2e exclude covered by tests/Unit/Service/Remedy/RemedyLodgingTest.php::testNoDecisionAnswers409AndCreatesNothing (phpunit)
 - **GIVEN** a case without a decision
 - **WHEN** POST `/api/cases/{id}/remedy` is called
 - **THEN** it SHALL answer 409 and no case SHALL be opened

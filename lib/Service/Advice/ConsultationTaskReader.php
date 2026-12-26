@@ -164,6 +164,62 @@ class ConsultationTaskReader {
 	}//end status()
 
 	/**
+	 * Whether the consultation's task went to a portal party and was completed there.
+	 *
+	 * Only a completed task counts: an expired one (the timer completes it with
+	 * outcome `expired`) or a cancelled one is no answer, so the case link
+	 * keeps working for a late reply.
+	 *
+	 * @param string $caseId         The case the consultation hangs off.
+	 * @param string $consultationId The consultation row's uuid.
+	 *
+	 * @return boolean True when the advisory body already answered in the portal.
+	 *
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-an-advisory-body-with-a-portal-account-answers-through-the-portal-task-req-adv-task-08
+	 */
+	public function answeredInPortal(string $caseId, string $consultationId): bool {
+		$legacyRef = self::LEGACY_PREFIX . trim($consultationId);
+		foreach ($this->adviceTasksOn(caseId: $caseId, consultationId: $consultationId) as $task) {
+			if ((string)(((array)($task['metadata'] ?? []))['legacyRef'] ?? '') === $legacyRef && $this->completedByPortalParty(task: $task) === true) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end answeredInPortal()
+
+	/**
+	 * The tasks on the case under the task store, or none when it is not asked or nothing is named.
+	 *
+	 * @param string $caseId         The case.
+	 * @param string $consultationId The consultation.
+	 *
+	 * @return array<int, array<string, mixed>> The tasks.
+	 */
+	private function adviceTasksOn(string $caseId, string $consultationId): array {
+		if ($this->store->writesTasks() === false || trim($caseId) === '' || trim($consultationId) === '') {
+			return [];
+		}
+
+		return ($this->tasks->tasksOnObject(objectUuid: $caseId) ?? []);
+	}//end adviceTasksOn()
+
+	/**
+	 * Whether an advice task was assigned to a portal party and completed with an answer, not by the timer.
+	 *
+	 * @param array<string, mixed> $task The task row.
+	 *
+	 * @return boolean True when the party completed it.
+	 */
+	private function completedByPortalParty(array $task): bool {
+		return ($task['kind'] ?? null) === AdviceTaskStore::KIND
+			&& str_starts_with((string)($task['assignee'] ?? ''), AdvicePortalParty::PARTY_PREFIX) === true
+			&& ($task['isTerminal'] ?? false) === true
+			&& ($task['state'] ?? '') === 'completed'
+			&& ($task['outcome'] ?? null) !== 'expired';
+	}//end completedByPortalParty()
+
+	/**
 	 * Whether a task stands for a consultation row.
 	 *
 	 * @param array<string, mixed> $task The task row.
