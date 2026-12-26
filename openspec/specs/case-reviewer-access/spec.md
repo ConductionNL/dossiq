@@ -332,6 +332,7 @@ OpenRegister's answer as it was. A read that throws SHALL refuse.
 - **THEN** dossiq SHALL refuse with `case-supervisor-required`
 
 #### Scenario: A coordinator may
+@e2e exclude covered by tests/Unit/Listener/CaseReassignGuardListenerTest.php::testACoordinatorMayAndGrantsMove (phpunit)
 - **WHEN** a member of `dossiq-coordinators` asks to change the same decision
 - **THEN** dossiq SHALL allow it
 

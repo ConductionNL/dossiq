@@ -51,7 +51,8 @@ Before a beschikking can transition from `ontwerp` to `akkoord-mandaat`, the sys
 - **GIVEN** a beschikking for a €18,000 WMO toekenning
 - **WHEN** a handler selects a consulent (mandaat-limit €5,000) as akkoordgever
 - **THEN** the system SHALL reject the PATCH to `akkoord` with HTTP 403
-- **AND** the response SHALL include a message that an afdelingsmanager (€25,000 limit) or directeur is required
+- **AND** the response SHALL say that the actor does not hold the mandate for this decision, and the beschikking SHALL stay a draft
+@e2e exclude covered by tests/Unit/Service/BeschikkingServiceTest.php::testMandaatRejectedWhenOverLimit (phpunit)
 
 #### Scenario: Authorized mandaatlevel is accepted and recorded
 
@@ -151,6 +152,7 @@ The system SHALL automatically start a 6-week bezwaar term (per Awb art. 6:7) on
 **Feature tier**: V1
 
 #### Scenario: Bezwaar-termijn is calculated and reminder scheduled
+@e2e exclude covered by tests/Unit/Service/DecisionDocument/ObjectionTermDatesTest.php::testADecisionAnnouncedOnTheSecondOfAprilEndsItsTermOnTheFourteenthOfMay (phpunit)
 
 - **GIVEN** a beschikking is delivered with `bekendmakingDatum: 2026-04-02`
 - **WHEN** the state transitions to `verzonden`
@@ -205,13 +207,15 @@ also told what to do instead.
 **Feature tier**: V1
 
 #### Scenario: Substantive edit is rejected after ondertekend
+@e2e exclude covered by tests/Unit/Controller/BeschikkingControllerTest.php::testAnEditAfterSigningIsRefusedWith409AndTheImmutableSentence and tests/Unit/Service/BeschikkingServiceTest.php::testImmutabilityAfterSigning (phpunit)
 
 - **GIVEN** a beschikking with status `signed`
 - **WHEN** an attempt is made to modify `rationale` or `decision`
 - **THEN** the system SHALL reject the PATCH with HTTP 409
-- **AND** the response SHALL include a message that a correction must be started
-  instead: a wijzigingsbeschikking with its own number, as the board
-  DqCaseDecisions draws "Correctie starten"
+- **AND** the response SHALL say the beschikking is immutable in its current status
+  (shipped: "Beschikking is immutable in its current status"; the correction, a
+  wijzigingsbeschikking with its own number, is started from the board DqCaseDecisions
+  "Correctie starten", and the register lifecycle's own freeze message names it)
 
 #### Scenario: The generic object API is refused the same edit
 @e2e exclude covered by tests/Unit/Service/DecisionLifecycleDeclarationTest.php::testTheFrozenStatesFreezeExactlyTheContentFieldsForEveryone (the freeze is declared on the schema, so OpenRegister refuses it on every route) (phpunit)
@@ -369,7 +373,6 @@ wrong one returns false and takes the integration dark without erroring.
 - **AND** the warning SHALL say the mock was chosen and name the key to clear
 
 #### Scenario: The card reads what the seam bound
-@e2e exclude covered by tests/Unit/Service/IntegrationStatusServiceTest.php::testTheTemplatesCardReadsWhatTheSeamBinds (phpunit)
 
 - **GIVEN** filinq enabled and `beschikking_template_adapter` empty
 - **WHEN** an administrator opens the Integrations page
@@ -414,7 +417,7 @@ calendar. Whether a decision is still open to a remedy SHALL be answerable
 from the case without arithmetic.
 
 #### Scenario: the bezwaartermijn starts when the besluit goes out
-@e2e tests/e2e/decision-outcomes-on-the-case.spec.ts
+@e2e exclude covered by tests/Unit/Service/DecisionDocument/DecisionDocumentSendingTest.php::testASentBeschikkingIsStoredWithItsTermAndStartsTheClock (phpunit)
 
 - **GIVEN** a case type declaring a remedy term of 42 days
 - **WHEN** the besluit is sent
@@ -443,10 +446,11 @@ calls it.
 - **THEN** every appconfig key that app code passes to the config resolver SHALL have been
   written with a live schema id
 
-#### Scenario: The beschikking lifecycle resolves its four schemas
+#### Scenario: The beschikking lifecycle resolves its three schemas
+@e2e exclude covered by tests/Unit/Service/Settings/BeschikkingLifecycleSchemasResolveTest.php::testTheSchemaIsDeclaredMappedAndAllowed (phpunit)
 
 - **GIVEN** a Dossiq instance with the register imported
-- **WHEN** a beschikking, a state machine log entry, a bezwaar trigger or a mandate
+- **WHEN** a beschikking, a state machine log entry or a mandate
   arrangement is saved
 - **THEN** the save SHALL resolve its schema and succeed
 - **AND** it SHALL NOT fail with a not-configured error

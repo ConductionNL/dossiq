@@ -12,6 +12,7 @@
  *
  * @spec openspec/specs/dossiq-sociaal-domein-participatiewet/spec.md
  * @spec openspec/specs/dossiq-sociaal-domein-wmo/spec.md
+ * @spec openspec/specs/dossiq-sociaal-domein-jeugdwet/spec.md
  */
 
 declare(strict_types=1);
@@ -391,4 +392,75 @@ class SocialDomainCaseTypesTest extends TestCase {
 			}
 		}
 	}//end testTheFlowReachesEveryStatusAndGuardsDeclaredFields()
+
+	/**
+	 * A Jeugdwet report still before its decision carries its eight-week term
+	 * onto its case: the case type declares P8W, a term definition of 56 days
+	 * binds to it, and every status before the decision maps to a running term
+	 * while every status after it closes the term.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/dossiq-sociaal-domein-jeugdwet/spec.md#requirement-a-jeugdwet-report-runs-on-an-eight-week-decision-term-req-jw-ct-004
+	 */
+	public function testAJeugdwetReportBeforeItsDecisionCarriesItsTerm(): void {
+		$import = $this->import(package: 'jeugdwet');
+		self::assertSame(expected: 'P8W', actual: $this->caseTypeFile(package: 'jeugdwet')['caseType']['processingDeadline']);
+		self::assertTrue(condition: $import['carriesTerm']);
+		$definitions = array_column($this->json(path: self::SETTINGS . '/termijnbewaking_seed_data.json')['termijnDefinities'], null, 'caseType');
+		self::assertSame(expected: 56, actual: $definitions['melding-jeugdwet']['standardDurationDays']);
+		foreach (['report', 'gezinsplan-opstellen', 'gezinsplan-gereed'] as $before) {
+			self::assertSame(expected: 'running', actual: $import['statuses'][$before]['term'], message: $before);
+		}
+
+		foreach (['support-gestart', 'support-loopt', 'evaluation', 'extension-requested', 'closed'] as $after) {
+			self::assertSame(expected: 'closed', actual: $import['statuses'][$after]['term'], message: $after);
+		}
+	}//end testAJeugdwetReportBeforeItsDecisionCarriesItsTerm()
+
+	/**
+	 * The Jeugdwet import moves what points at a report onto its case: the
+	 * family plan and the consents by caseId, the case meetings as a list.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/dossiq-sociaal-domein-jeugdwet/spec.md#requirement-stored-jeugdwet-reports-move-onto-cases-without-loss-or-duplicates-req-jw-ct-002
+	 */
+	public function testAJeugdwetReportTakesItsFamilyPlanAlong(): void {
+		$references = $this->import(package: 'jeugdwet')['references'];
+		self::assertContains(needle: ['schema' => 'gezinsplan', 'field' => 'caseId'], haystack: $references);
+		self::assertContains(needle: ['schema' => 'toestemming', 'field' => 'caseId'], haystack: $references);
+		self::assertContains(needle: ['schema' => 'mdoOverleg', 'field' => 'caseIds', 'list' => true], haystack: $references);
+	}//end testAJeugdwetReportTakesItsFamilyPlanAlong()
+
+	/**
+	 * A Wmo report's case meetings are a list reference, so a meeting about
+	 * two reports has only the moved one replaced by its case.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/dossiq-sociaal-domein-wmo/spec.md
+	 */
+	public function testAWmoReportKeepsTheOtherCasesOfItsMeeting(): void {
+		self::assertContains(
+			needle: ['schema' => 'mdoOverleg', 'field' => 'caseIds', 'list' => true],
+			haystack: $this->import(package: 'wmo-melding')['references']
+		);
+	}//end testAWmoReportKeepsTheOtherCasesOfItsMeeting()
+
+	/**
+	 * The young person's BSN moves onto subjectBsn, which only dossiq-sensitive
+	 * reads, as the old record's jeugdigeBsn did.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/dossiq-sociaal-domein-jeugdwet/spec.md#requirement-a-jeugdwet-report-is-a-case-of-the-melding-jeugdwet-case-type-req-jw-ct-001
+	 */
+	public function testTheYoungPersonsBsnStaysRestricted(): void {
+		$schemas = $this->register()['components']['schemas'];
+		$sensitive = [['group' => 'dossiq-sensitive']];
+		self::assertSame(expected: $sensitive, actual: $schemas['jeugdwetZaak']['properties']['jeugdigeBsn']['authorization']['read']);
+		self::assertContains(needle: ['to' => 'subjectBsn', 'from' => 'jeugdigeBsn'], haystack: $this->import(package: 'jeugdwet')['fields']);
+		self::assertSame(expected: $sensitive, actual: $schemas['case']['properties']['subjectBsn']['authorization']['read']);
+	}//end testTheYoungPersonsBsnStaysRestricted()
 }//end class

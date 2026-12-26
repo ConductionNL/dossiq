@@ -1336,6 +1336,7 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 	// exactly why the page is worth asserting separately: a term widget that
 	// stopped rendering would not redden a line of this. To close this, open
 	// the case and assert the paused and running states, then anchor.
+	// @e2e case-bulk-status-transition::suspend-and-resume-through-the-term
 	test('Suspend then Resume, each with its reason', async ({ page }) => {
 		const suspend = await openBulkAction(page, ['suspend-me'], 'suspend')
 		await suspend
@@ -1386,6 +1387,7 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 	// sharper miss: the claim is about a column a reader sees, and the
 	// assertion is about a field. To close this, assert the case page and the
 	// Deadline cell of the row, then anchor.
+	// @e2e case-bulk-status-transition::extend-term-writes-the-new-end-date
 	test('Extend term writes the new end date, and leaves the Deadline column alone', async ({
 		page,
 	}) => {

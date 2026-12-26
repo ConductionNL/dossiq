@@ -170,6 +170,7 @@ abort the run; the cursor SHALL advance only over processed messages. Last-run s
 scanned, linked, last error) SHALL be recorded per user for the settings surface.
 
 #### Scenario: New mail is linked within the job interval
+@e2e exclude covered by tests/Unit/Service/CaseEmailMatchServiceTest.php::testANewMailIsLinkedAndTheCursorAdvancesPastIt (phpunit)
 
 - **GIVEN** an enabled user whose account receives an email containing `2026-0042` in the subject
 - **WHEN** the next `CaseEmailMatchJob` run completes
