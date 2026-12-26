@@ -162,6 +162,38 @@ final class PortalAdviceControllerTest extends TestCase {
 	}//end testTheForwardedDocumentReachesTheCompletion()
 
 	/**
+	 * An upload PHP failed to receive never reaches the completion; the good one beside it does.
+	 *
+	 * @return void
+	 */
+	public function testAFailedUploadIsDroppedBeforeTheCompletion(): void {
+		$claims = ['sub' => 'welstand@example.org', 'audience' => 'supplier'];
+		$this->verifier->method('verify')->willReturn($claims);
+		$this->request->method('getUploadedFile')->with('adviesdocument')->willReturn(
+			[
+				'name' => ['kapot.pdf', 'advies.pdf'],
+				'type' => ['application/pdf', 'application/pdf'],
+				'size' => [0, 2048],
+				'tmp_name' => ['', '/tmp/php-advies'],
+				'error' => [UPLOAD_ERR_PARTIAL, UPLOAD_ERR_OK],
+			]
+		);
+		$this->advice->expects($this->once())->method('complete')
+			->with(
+				$claims,
+				[
+					'taskId' => 'task-9',
+					'conclusion' => 'positive',
+					'comment' => 'Past.',
+					'files' => [['name' => 'advies.pdf', 'type' => 'application/pdf', 'size' => 2048, 'tmp_name' => '/tmp/php-advies']],
+				]
+			)
+			->willReturn(['status' => 200, 'body' => ['task' => 'task-9', 'conclusion' => 'positive']]);
+
+		$this->assertSame(expected: 200, actual: $this->controller()->complete()->getStatus());
+	}//end testAFailedUploadIsDroppedBeforeTheCompletion()
+
+	/**
 	 * The controller under test.
 	 *
 	 * @return PortalAdviceController The controller.
