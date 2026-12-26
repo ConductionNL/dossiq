@@ -243,7 +243,7 @@ class ConsultationServiceTest extends TestCase {
 		$this->settings->method('getConfigValue')->willReturn('some-id');
 
 		$this->expectException(\RuntimeException::class);
-		$this->expectExceptionMessage('parentZaak is required');
+		$this->expectExceptionMessage('parentCase is required');
 
 		$this->service->createConsultation(data: [
 			'adviceAuthority' => 'Brandweer',
@@ -264,7 +264,7 @@ class ConsultationServiceTest extends TestCase {
 		$this->settings->method('getConfigValue')->willReturn('some-id');
 
 		$this->expectException(exception: \RuntimeException::class);
-		$this->expectExceptionMessage(message: 'vraagstelling is required');
+		$this->expectExceptionMessage(message: 'questionFormulation is required');
 
 		$this->service->createConsultation(data: [
 			'adviceAuthority' => 'Brandweer',
@@ -285,7 +285,7 @@ class ConsultationServiceTest extends TestCase {
 		$this->settings->method('getConfigValue')->willReturn('some-id');
 
 		$this->expectException(exception: \RuntimeException::class);
-		$this->expectExceptionMessage(message: 'uiterlijkeReactiedatum is required');
+		$this->expectExceptionMessage(message: 'latestResponseDate is required');
 
 		$this->service->createConsultation(data: [
 			'adviceAuthority' => 'Brandweer',
