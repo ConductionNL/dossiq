@@ -31,6 +31,14 @@ export function notificationLabels() {
 			'dossiq',
 			'A case I follow changes status',
 		),
+		'mandateEscalation.mandateEscalationApproved': t(
+			'dossiq',
+			'The decision I escalated is approved',
+		),
+		'mandateEscalation.mandateEscalationRejected': t(
+			'dossiq',
+			'The decision I escalated is rejected',
+		),
 		'consultation.onCreate': t('dossiq', 'A consultation is requested'),
 		'consultation.onStatusChange': t('dossiq', 'A consultation changes status'),
 		'substitution.substitutionRegisteredForSubstitute': t(
