@@ -149,14 +149,42 @@ class FormulaScorer {
 		$this->tokens = $this->tokeniser->split(expression: $expression);
 		$this->position = 0;
 		$this->depth = 0;
-		$this->values = [];
+		$this->values = $this->numbers(values: $values);
+
+		$result = $this->sum();
+		$this->assertFinished(result: $result);
+
+		return $result;
+	}//end evaluate()
+
+	/**
+	 * The named values that are numbers, as floats; anything else is not usable in a formula.
+	 *
+	 * @param array<string, mixed> $values The named values.
+	 *
+	 * @return array<string, float>
+	 */
+	private function numbers(array $values): array {
+		$numbers = [];
 		foreach ($values as $name => $value) {
 			if (is_string($name) === true && (is_int($value) === true || is_float($value) === true)) {
-				$this->values[$name] = (float)$value;
+				$numbers[$name] = (float)$value;
 			}
 		}
 
-		$result = $this->sum();
+		return $numbers;
+	}//end numbers()
+
+	/**
+	 * Refuse a parse that left tokens over or a result that is not a finite number.
+	 *
+	 * @param float $result The parsed result.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException On a malformed expression or a result that is not finite.
+	 */
+	private function assertFinished(float $result): void {
 		if ($this->position !== count($this->tokens)) {
 			throw new InvalidArgumentException('scoring_formula_malformed');
 		}
@@ -164,9 +192,7 @@ class FormulaScorer {
 		if (is_finite($result) === false) {
 			throw new InvalidArgumentException('scoring_formula_not_finite');
 		}
-
-		return $result;
-	}//end evaluate()
+	}//end assertFinished()
 
 	/**
 	 * A sum: terms joined by `+` and `-`.
@@ -200,21 +226,34 @@ class FormulaScorer {
 		$value = $this->factor();
 		while ($this->peekOp(op: '*') === true || $this->peekOp(op: '/') === true) {
 			$op = $this->tokens[$this->position++][1];
-			$right = $this->factor();
-			if ($op === '/' && $right === 0.0) {
-				throw new InvalidArgumentException('scoring_formula_division_by_zero');
-			}
-
-			if ($op === '*') {
-				$value *= $right;
-				continue;
-			}
-
-			$value /= $right;
+			$value = $this->timesOrOver(value: $value, op: $op);
 		}
 
 		return $value;
 	}//end product()
+
+	/**
+	 * The value multiplied or divided by the next factor.
+	 *
+	 * @param float  $value The value so far.
+	 * @param string $op    `*` or `/`.
+	 *
+	 * @return float
+	 *
+	 * @throws InvalidArgumentException On a division by zero.
+	 */
+	private function timesOrOver(float $value, string $op): float {
+		$right = $this->factor();
+		if ($op === '*') {
+			return $value * $right;
+		}
+
+		if ($right === 0.0) {
+			throw new InvalidArgumentException('scoring_formula_division_by_zero');
+		}
+
+		return $value / $right;
+	}//end timesOrOver()
 
 	/**
 	 * A factor: a number, a named value, a call, a parenthesised sum, or a negated factor.
@@ -309,14 +348,7 @@ class FormulaScorer {
 			throw new InvalidArgumentException('scoring_formula_unknown_function: ' . $name);
 		}
 
-		$this->expectOp(op: '(');
-		$arguments = [$this->nested(step: fn (): float => $this->sum())];
-		while ($this->peekOp(op: ',') === true) {
-			$this->position++;
-			$arguments[] = $this->nested(step: fn (): float => $this->sum());
-		}
-
-		$this->expectOp(op: ')');
+		$arguments = $this->arguments();
 		[$least, $most] = self::FUNCTIONS[$name];
 		if (count($arguments) < $least || count($arguments) > $most) {
 			throw new InvalidArgumentException('scoring_formula_wrong_arguments: ' . $name);
@@ -329,6 +361,26 @@ class FormulaScorer {
 			'round' => round($arguments[0], (int)($arguments[1] ?? 0)),
 		};
 	}//end call()
+
+	/**
+	 * A call's parenthesised, comma-separated arguments.
+	 *
+	 * @return list<float>
+	 *
+	 * @throws InvalidArgumentException On a missing parenthesis or an argument past the maximum depth.
+	 */
+	private function arguments(): array {
+		$this->expectOp(op: '(');
+		$arguments = [$this->nested(step: fn (): float => $this->sum())];
+		while ($this->peekOp(op: ',') === true) {
+			$this->position++;
+			$arguments[] = $this->nested(step: fn (): float => $this->sum());
+		}
+
+		$this->expectOp(op: ')');
+
+		return $arguments;
+	}//end arguments()
 
 	/**
 	 * Run a parse step one level deeper, refusing past the maximum depth.

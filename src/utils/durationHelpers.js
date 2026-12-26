@@ -28,13 +28,10 @@ export function isValidDuration(value) {
  */
 export function parseDuration(iso) {
 	if (!isValidDuration(iso)) return null
-	const match = iso.match(DURATION_REGEX)
-	return {
-		years: parseInt(match[1] || '0', 10),
-		months: parseInt(match[2] || '0', 10),
-		weeks: parseInt(match[3] || '0', 10),
-		days: parseInt(match[4] || '0', 10),
-	}
+	const [, years, months, weeks, days] = iso
+		.match(DURATION_REGEX)
+		.map((part) => parseInt(part ?? '0', 10))
+	return { years, months, weeks, days }
 }
 
 // The units of a duration, largest first, each with its one and many form

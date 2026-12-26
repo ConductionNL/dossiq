@@ -278,21 +278,25 @@ class ZrcCaseFieldRules extends ZgwRulesBase {
 		foreach ($relevanteCases as $idx => $relCase) {
 			$relUrl = $relCase['url'] ?? '';
 			if ($relUrl !== '' && $this->isValidUrl(url: $relUrl) === false) {
-				return $this->error(
-					status: 400,
-					detail: 'relevanteAndereZaken bevat een ongeldige URL.',
-					invalidParams: [$this->fieldError(
-						fieldName: "relevanteAndereZaken.{$idx}.url",
-						code: 'bad-url',
-						reason: 'De URL is ongeldig.'
-					)
-					]
-				);
+				return $this->badRelevantUrl(idx: $idx);
 			}
 		}
 
 		return null;
 	}//end checkRelevanteAndereZaken()
+
+	/**
+	 * The refusal for an invalid URL in one relevanteAndereZaken entry.
+	 *
+	 * @param int|string $idx The entry's index in the list
+	 *
+	 * @return array The validation error
+	 */
+	private function badRelevantUrl(int|string $idx): array {
+		$invalid = $this->fieldError(fieldName: "relevanteAndereZaken.{$idx}.url", code: 'bad-url', reason: 'De URL is ongeldig.');
+
+		return $this->error(status: 400, detail: 'relevanteAndereZaken bevat een ongeldige URL.', invalidParams: [$invalid]);
+	}//end badRelevantUrl()
 
 	/**
 	 * Zrc-012: a gegevensgroep (opschorting, verlenging) needs all of its required fields.
@@ -309,6 +313,23 @@ class ZrcCaseFieldRules extends ZgwRulesBase {
 			return null;
 		}
 
+		$errors = $this->missingFields(group: $group, required: $required);
+		if (empty($errors) === true) {
+			return null;
+		}
+
+		return $this->error(status: 400, detail: $detail, invalidParams: $errors);
+	}//end checkGegevensgroep()
+
+	/**
+	 * The required-field errors of a gegevensgroep, one per missing field.
+	 *
+	 * @param array                $group    The gegevensgroep from the body
+	 * @param array<string, mixed> $required The `required` fields (body key => [field name, reason, null-only])
+	 *
+	 * @return array The field errors
+	 */
+	private function missingFields(array $group, array $required): array {
 		$errors = [];
 		foreach ($required as $key => [$fieldName, $reason, $nullOnly]) {
 			// The opschorting indicatie is a boolean: only a missing one counts, false is an answer.
@@ -322,12 +343,8 @@ class ZrcCaseFieldRules extends ZgwRulesBase {
 			}
 		}
 
-		if (empty($errors) === true) {
-			return null;
-		}
-
-		return $this->error(status: 400, detail: $detail, invalidParams: $errors);
-	}//end checkGegevensgroep()
+		return $errors;
+	}//end missingFields()
 
 	/**
 	 * Zrc-014: betalingsindicatie "nvt" and a laatsteBetaaldatum do not go together.
@@ -427,14 +444,23 @@ class ZrcCaseFieldRules extends ZgwRulesBase {
 
 		foreach (['archiefnominatie', 'archiefactiedatum'] as $field) {
 			if (empty($body[$field] ?? null) === true) {
-				return $this->error(
-					status: 400,
-					detail: $field.' is vereist als archiefstatus niet "nog_te_archiveren" is.',
-					invalidParams: [$this->fieldError(fieldName: $field, code: $field.'-not-set', reason: 'Vereist.')]
-				);
+				return $this->archiveFieldMissing(field: $field);
 			}
 		}
 
 		return null;
 	}//end checkArchiefstatus()
+
+	/**
+	 * The refusal for an archive field that an archived zaak must carry.
+	 *
+	 * @param string $field The missing field
+	 *
+	 * @return array The validation error
+	 */
+	private function archiveFieldMissing(string $field): array {
+		$invalid = $this->fieldError(fieldName: $field, code: $field.'-not-set', reason: 'Vereist.');
+
+		return $this->error(status: 400, detail: $field.' is vereist als archiefstatus niet "nog_te_archiveren" is.', invalidParams: [$invalid]);
+	}//end archiveFieldMissing()
 }//end class

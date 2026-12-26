@@ -71,10 +71,39 @@ class ShippedRowAdopter {
 			return ['outcome' => ShippedConfigurationService::REFRESH_UNCHANGED, 'reason' => ''];
 		}
 
+		return $this->adoptionRefusal(row: $row + ['current' => $current], how: $how) ?? $this->adopted(row: $row, how: $how);
+	}//end refresh()
+
+	/**
+	 * Take the row over and say so, or say why it was kept.
+	 *
+	 * @param array<string, mixed> $row The shipped row.
+	 * @param array<string, mixed> $how The run.
+	 *
+	 * @return array{outcome: string, reason: string} `refreshed` or `kept`, and why it was kept.
+	 */
+	private function adopted(array $row, array $how): array {
+		$adopted = $this->take(row: $row, how: $how);
+		if ($adopted['adopted'] === true) {
+			return ['outcome' => ShippedConfigurationService::REFRESH_DONE, 'reason' => ''];
+		}
+
+		return ['outcome' => ShippedConfigurationService::REFRESH_KEPT, 'reason' => $adopted['reason']];
+	}//end adopted()
+
+	/**
+	 * The refusal to take over a row the ledger does not hand to this set, or null when it may be taken.
+	 *
+	 * @param array<string, mixed> $row The shipped row: objectsKey, targetSchema, targetObject, newShipped, set, and the row as it stands (current).
+	 * @param array<string, mixed> $how The run: rows, overLocalChange.
+	 *
+	 * @return array{outcome: string, reason: string}|null The kept outcome, or null.
+	 */
+	private function adoptionRefusal(array $row, array $how): ?array {
 		$state = $this->ledger->stateOf(
 			targetSchema: $row['targetSchema'],
 			targetObject: $row['targetObject'],
-			object: (new ShippedRowShape())->asWritten(object: $current, objectsKey: $row['objectsKey']),
+			object: (new ShippedRowShape())->asWritten(object: $row['current'], objectsKey: $row['objectsKey']),
 			shippedKeys: array_map('strval', array_keys($row['newShipped'])),
 		);
 		// A row the ledger does not know ('' as its set), under the id this set ships it by, was written before the
@@ -84,13 +113,8 @@ class ShippedRowAdopter {
 			return ['outcome' => ShippedConfigurationService::REFRESH_KEPT, 'reason' => 'not_shipped_by_this_set'];
 		}
 
-		$adopted = $this->take(row: $row, how: $how);
-		if ($adopted['adopted'] === true) {
-			return ['outcome' => ShippedConfigurationService::REFRESH_DONE, 'reason' => ''];
-		}
-
-		return ['outcome' => ShippedConfigurationService::REFRESH_KEPT, 'reason' => $adopted['reason']];
-	}//end refresh()
+		return null;
+	}//end adoptionRefusal()
 
 	/**
 	 * What both adoptions do, with the one difference between them.
@@ -149,12 +173,14 @@ class ShippedRowAdopter {
 		}
 
 		$this->ledger->stamp(
-			set: $row['set'],
-			targetSchema: $row['targetSchema'],
-			targetObject: $row['targetObject'],
-			object: (new ShippedRowShape())->asWritten(object: $saved, objectsKey: $row['objectsKey']),
-			version: $how['version'],
-			shipped: $row['newShipped'],
+			row: [
+				'set' => $row['set'],
+				'targetSchema' => $row['targetSchema'],
+				'targetObject' => $row['targetObject'],
+				'object' => (new ShippedRowShape())->asWritten(object: $saved, objectsKey: $row['objectsKey']),
+				'version' => $how['version'],
+				'shipped' => $row['newShipped'],
+			]
 		);
 
 		return true;

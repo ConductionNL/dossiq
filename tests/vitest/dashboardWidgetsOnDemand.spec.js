@@ -47,12 +47,11 @@ describe('dashboardWidgets entry', () => {
 			widget: { title: 'Stalled' },
 		})
 		await vi.waitFor(() => expect(app.mount).toHaveBeenCalledTimes(1))
-		expect(app.mount).toHaveBeenCalledWith(
-			'procest_stalled_cases_widget',
+		expect(app.mount).toHaveBeenCalledWith('procest_stalled_cases_widget', {
 			el,
-			{ widget: { title: 'Stalled' } },
-			expect.any(String),
-		)
+			context: { widget: { title: 'Stalled' } },
+			version: expect.any(String),
+		})
 	})
 
 	it('imports nothing from the library, so it does not pull the shared nextcloud-vue chunk', () => {

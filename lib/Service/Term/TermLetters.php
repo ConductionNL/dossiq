@@ -343,26 +343,46 @@ class TermLetters {
 			return $this->letter(key: 'ontvangstbevestiging.withheld', locale: $letter->locale, values: []);
 		}
 
+		return $this->letter(key: 'ontvangstbevestiging', locale: $letter->locale, values: $this->acknowledgementValues(letter: $letter));
+	}//end acknowledgement()
+
+	/**
+	 * The values the acknowledgement fills in: the reference, the subject, the term and the contact lines.
+	 *
+	 * @param TermLetter $letter The case, the end date, the language and the render context.
+	 *
+	 * @return array<string, string>
+	 */
+	private function acknowledgementValues(TermLetter $letter): array {
 		$locale = $letter->locale;
 		$subject = $letter->text(key: 'subject');
 		$contact = $letter->text(key: 'contact');
+		return [
+			'reference' => $letter->reference,
+			'subjectPhrase' => $this->part(applies: $subject !== '', key: 'ontvangstbevestiging.subject', locale: $locale, values: ['subject' => $subject]),
+			'termStartLines' => $this->termStartLines(context: $letter->context, locale: $locale),
+			'termLine' => $this->termLine(letter: $letter),
+			'contactLine' => $this->part(applies: $contact !== '', key: 'ontvangstbevestiging.contact', locale: $locale, values: ['contact' => $contact]),
+		];
+	}//end acknowledgementValues()
+
+	/**
+	 * The acknowledgement's line on the statutory term: its end date, or that none applies.
+	 *
+	 * @param TermLetter $letter The letter being written.
+	 *
+	 * @return string The line.
+	 *
+	 * @spec openspec/specs/burger-notifications/spec.md
+	 */
+	private function termLine(TermLetter $letter): string {
 		// The end date IS the test for a statutory term: a separate flag could
 		// say "no statutory period applies" beside the date itself.
 		$hasTerm = ($letter->end !== '' && $letter->end !== '–');
 
-		return $this->letter(
-			key: 'ontvangstbevestiging',
-			locale: $locale,
-			values: [
-				'reference' => $letter->reference,
-				'subjectPhrase' => $this->part(applies: $subject !== '', key: 'ontvangstbevestiging.subject', locale: $locale, values: ['subject' => $subject]),
-				'termStartLines' => $this->termStartLines(context: $letter->context, locale: $locale),
-				'termLine' => $this->part(applies: $hasTerm, key: 'ontvangstbevestiging.term', locale: $locale, values: ['end' => $letter->end])
-					. $this->part(applies: $hasTerm === false, key: 'ontvangstbevestiging.no-term', locale: $locale),
-				'contactLine' => $this->part(applies: $contact !== '', key: 'ontvangstbevestiging.contact', locale: $locale, values: ['contact' => $contact]),
-			]
-		);
-	}//end acknowledgement()
+		return $this->part(applies: $hasTerm, key: 'ontvangstbevestiging.term', locale: $letter->locale, values: ['end' => $letter->end])
+			. $this->part(applies: $hasTerm === false, key: 'ontvangstbevestiging.no-term', locale: $letter->locale);
+	}//end termLine()
 
 	/**
 	 * When the request arrived, and when its clock started.

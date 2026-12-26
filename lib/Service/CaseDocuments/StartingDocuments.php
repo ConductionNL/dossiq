@@ -180,7 +180,7 @@ class StartingDocuments {
 			return $content;
 		}
 
-		return (new StartingDocumentStyler())->apply(content: $content, style: $style, house: $house);
+		return (new StartingDocumentStyler(house: $house))->apply(content: $content, style: $style);
 	}//end styled()
 
 	/**
@@ -261,17 +261,42 @@ class StartingDocuments {
 	private function pathOf(array $type): ?string {
 		$declared = trim((string)($type[self::FIELD] ?? ''));
 		$root = realpath(self::ROOT);
-		if ($declared === '' || $root === false || isset(self::FORMATS[$this->extensionOf(path: $declared)]) === false) {
+		if ($root === false || $this->isOffered(declared: $declared) === false) {
 			return null;
 		}
 
 		$path = realpath($root . '/' . ltrim($declared, '/'));
-		if ($path === false || str_starts_with($path, $root . DIRECTORY_SEPARATOR) === false || is_file($path) === false) {
+		if ($this->isFileUnder(path: $path, root: $root) === false) {
 			return null;
 		}
 
 		return $path;
 	}//end pathOf()
+
+	/**
+	 * Whether a declared starting file is named and has a format the app offers.
+	 *
+	 * @param string $declared The declared path, trimmed.
+	 *
+	 * @return bool True when it may be resolved.
+	 */
+	private function isOffered(string $declared): bool {
+		return $declared !== '' && isset(self::FORMATS[$this->extensionOf(path: $declared)]) === true;
+	}//end isOffered()
+
+	/**
+	 * Whether a resolved path is a file inside the root directory.
+	 *
+	 * @param string|false $path The resolved path, or false when it did not resolve.
+	 * @param string       $root The resolved root directory.
+	 *
+	 * @return bool True when the file lies under the root.
+	 *
+	 * @psalm-assert-if-true string $path
+	 */
+	private function isFileUnder(string|false $path, string $root): bool {
+		return $path !== false && str_starts_with($path, $root . DIRECTORY_SEPARATOR) === true && is_file($path) === true;
+	}//end isFileUnder()
 
 	/**
 	 * The new file's name: the type's name and the case number, with the starting file's extension.

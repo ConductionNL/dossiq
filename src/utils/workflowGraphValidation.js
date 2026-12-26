@@ -49,6 +49,20 @@ function asArray(raw) {
 }
 
 /**
+ * The rules that read only the graph, in the order their issues are listed.
+ *
+ * @type {Array<function(object): Array<object>>}
+ * @spec openspec/specs/visual-workflow-editor/spec.md#requirement-workflow-editor-validation
+ */
+const GRAPH_RULES = [
+	duplicateTransitionIssues,
+	noFinalStatusIssues,
+	orphanNodeIssues,
+	unreachableFinalIssues,
+	cycleNoExitIssues,
+]
+
+/**
  * Validate a workflow graph against the constraints the publish engine
  * actually enforces (plus editor-only UX rules: duplicate/orphan/cycle).
  *
@@ -71,11 +85,7 @@ export function validateWorkflowGraph({ statusNodes, transitions } = {}) {
 	const graph = workflowGraph(nodes, edges)
 	return [
 		...danglingEdgeIssues(graph, edges),
-		...duplicateTransitionIssues(graph),
-		...noFinalStatusIssues(graph),
-		...orphanNodeIssues(graph),
-		...unreachableFinalIssues(graph),
-		...cycleNoExitIssues(graph),
+		...GRAPH_RULES.flatMap((rule) => rule(graph)),
 	]
 }
 
@@ -93,21 +103,32 @@ function workflowGraph(nodes, edges) {
 	const validEdges = edges.filter(
 		(edge) => nodeIds.has(edge.fromStatus) && nodeIds.has(edge.toStatus),
 	)
+	return {
+		nodes,
+		nodeIds,
+		edges: validEdges,
+		finalNodes: nodes.filter((n) => n.isFinal === true),
+		...adjacencyOf(nodes, validEdges),
+		nodeName: (id) => nodes.find((n) => n.id === id)?.name || id,
+	}
+}
+
+/**
+ * The forward and reverse adjacency of the nodes over the valid transitions.
+ *
+ * @param {Array<object>} nodes The `statusType` objects
+ * @param {Array<object>} validEdges The transitions between two of them
+ * @return {{forward: Map<string, Array<string>>, reverse: Map<string, Array<string>>}} The adjacency
+ * @spec openspec/specs/visual-workflow-editor/spec.md#requirement-workflow-editor-validation
+ */
+function adjacencyOf(nodes, validEdges) {
 	const forward = new Map(nodes.map((n) => [n.id, []]))
 	const reverse = new Map(nodes.map((n) => [n.id, []]))
 	validEdges.forEach((edge) => {
 		forward.get(edge.fromStatus).push(edge.toStatus)
 		reverse.get(edge.toStatus).push(edge.fromStatus)
 	})
-	return {
-		nodes,
-		nodeIds,
-		edges: validEdges,
-		finalNodes: nodes.filter((n) => n.isFinal === true),
-		forward,
-		reverse,
-		nodeName: (id) => nodes.find((n) => n.id === id)?.name || id,
-	}
+	return { forward, reverse }
 }
 
 /**
@@ -151,22 +172,30 @@ function duplicateTransitionIssues(graph) {
 	graph.edges.forEach((edge) => {
 		const key = `${edge.fromStatus}::${edge.toStatus}`
 		if (seenPairs.has(key)) {
-			issues.push({
-				type: 'warning',
-				code: RULES.DUPLICATE_TRANSITION,
-				message: t(
-					'dossiq',
-					'Duplicate transition from "{from}" to "{to}"',
-					{
-						from: graph.nodeName(edge.fromStatus),
-						to: graph.nodeName(edge.toStatus),
-					},
-				),
-			})
+			issues.push(duplicateIssue(graph, edge))
 		}
 		seenPairs.add(key)
 	})
 	return issues
+}
+
+/**
+ * The warning for one transition that repeats an earlier from/to pair.
+ *
+ * @param {object} graph The graph
+ * @param {object} edge The repeating transition
+ * @return {object} The issue
+ * @spec openspec/specs/visual-workflow-editor/spec.md#requirement-workflow-editor-validation
+ */
+function duplicateIssue(graph, edge) {
+	return {
+		type: 'warning',
+		code: RULES.DUPLICATE_TRANSITION,
+		message: t('dossiq', 'Duplicate transition from "{from}" to "{to}"', {
+			from: graph.nodeName(edge.fromStatus),
+			to: graph.nodeName(edge.toStatus),
+		}),
+	}
 }
 
 /**

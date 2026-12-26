@@ -63,12 +63,8 @@ export function coordinatesOf(chosen) {
  * @spec openspec/specs/case-dashboard-view/spec.md
  */
 export function parcelOf(result) {
-	const linked = result?.parcel || result?.gekoppeld_perceel
-	const raw = Array.isArray(linked) ? linked[0] : linked
-	if (typeof raw !== 'string') {
-		return null
-	}
-	const match = raw.match(/^([A-Z0-9]+)-([A-Z]+)-(\d+)$/i)
+	const raw = linkedParcelText(result)
+	const match = raw === null ? null : raw.match(/^([A-Z0-9]+)-([A-Z]+)-(\d+)$/i)
 	if (match === null) {
 		return null
 	}
@@ -227,4 +223,17 @@ export async function saveCaseLocation(record) {
 		record,
 	)
 	return data
+}
+
+/**
+ * The parcel text a lookup result links, the first when it links several.
+ *
+ * @param {object|null} result The lookup result.
+ * @return {string|null} The parcel text, or null when it links none.
+ * @spec openspec/specs/case-location/spec.md
+ */
+function linkedParcelText(result) {
+	const linked = result?.parcel || result?.gekoppeld_perceel
+	const raw = Array.isArray(linked) ? linked[0] : linked
+	return typeof raw === 'string' ? raw : null
 }

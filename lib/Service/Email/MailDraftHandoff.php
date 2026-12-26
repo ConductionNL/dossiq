@@ -95,20 +95,11 @@ final class MailDraftHandoff {
 
 		$accountId = (int)$account->getId();
 		$draft     = ($this->draftRow)($accountId, $message);
-		$drafts->saveMessage(
-			$account,
-			$draft,
-			self::recipientsOf(message: $message),
-			[],
-			[],
-			$this->attachmentsOf(userId: $userId, attachments: $attachments, message: $message)
-		);
+		$files     = $this->attachmentsOf(userId: $userId, attachments: $attachments, message: $message);
+		$drafts->saveMessage($account, $draft, self::recipientsOf(message: $message), [], [], $files);
 
-		return [
-			'state' => $this->moveToDraftsFolder(drafts: $drafts, draft: $draft, account: $account),
-			'accountId' => $accountId,
-			'draftsMailboxId' => self::draftsMailboxOf(account: $account),
-		];
+		$state = $this->moveToDraftsFolder(drafts: $drafts, draft: $draft, account: $account);
+		return ['state' => $state, 'accountId' => $accountId, 'draftsMailboxId' => self::draftsMailboxOf(account: $account)];
 	}//end save()
 
 	/**

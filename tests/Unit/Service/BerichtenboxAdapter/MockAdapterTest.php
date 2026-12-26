@@ -95,7 +95,7 @@ class MockAdapterTest extends TestCase {
 			subject: 'Besluit',
 			body: 'De tekst',
 			typeCode: 'BESLUIT',
-			attachment: 'files/besluit.pdf',
+			options: ['attachment' => 'files/besluit.pdf'],
 		);
 
 		$this->assertSame('MockBerichtenbox: Message sent', $logged['message']);

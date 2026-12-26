@@ -142,8 +142,18 @@ class EngineTaskSource implements QueueSource {
 			throw new RuntimeException($failure);
 		}
 
-		$adviceElsewhere = ($this->adviceTasks?->writesTasks() === true);
+		return $this->itemsOf(rows: $rows, adviceElsewhere: ($this->adviceTasks?->writesTasks() === true));
+	}//end itemsFor()
 
+	/**
+	 * The items of the open task rows, leaving out advice tasks another group lists.
+	 *
+	 * @param array<int, array<string, mixed>> $rows            The open task rows.
+	 * @param bool                           $adviceElsewhere Whether advice tasks are listed by another group.
+	 *
+	 * @return array<int, QueueItem> The items.
+	 */
+	private function itemsOf(array $rows, bool $adviceElsewhere): array {
 		$items = [];
 		foreach ($rows as $row) {
 			$id = trim((string)($row['uuid'] ?? ($row['id'] ?? '')));
@@ -155,7 +165,7 @@ class EngineTaskSource implements QueueSource {
 		}
 
 		return $items;
-	}//end itemsFor()
+	}//end itemsOf()
 
 	/**
 	 * The queue item for one open task.
@@ -171,14 +181,16 @@ class EngineTaskSource implements QueueSource {
 		$due = $this->dueOf(row: $row);
 
 		return new QueueItem(
-			source: $this->name(),
-			subjectType: 'task',
-			subjectId: $id,
-			title: (string)($row['title'] ?? ($row['name'] ?? $id)),
-			priority: (string)($row['priority'] ?? ''),
-			dueAt: $due,
-			coveredFor: null,
-			route: ['name' => 'TaskDetail', 'params' => ['id' => $id]]
+			fields: [
+				'source' => $this->name(),
+				'subjectType' => 'task',
+				'subjectId' => $id,
+				'title' => (string)($row['title'] ?? ($row['name'] ?? $id)),
+				'priority' => (string)($row['priority'] ?? ''),
+				'dueAt' => $due,
+				'coveredFor' => null,
+				'route' => ['name' => 'TaskDetail', 'params' => ['id' => $id]],
+			]
 		);
 	}//end taskItem()
 

@@ -445,39 +445,14 @@ export function actionSentence(action, names = {}) {
  * @spec openspec/specs/case-types/spec.md#requirement-the-rules-tab-reads-and-writes-the-case-types-rules
  */
 export function caseTypeRuleRow(rule, fields, names = {}) {
-	const clauses = []
-	if (rule?.when?.event === 'statusEntered') {
-		clauses.push(
-			t(
-				'dossiq',
-				'status {status} is entered',
-				{
-					status:
-						(names.statuses && names.statuses[rule.when.status])
-						|| rule.when.status
-						|| '',
-				},
-				NO_ESCAPE,
-			),
-		)
-	} else if (rule?.when?.event === 'created') {
-		clauses.push(t('dossiq', 'a case is created'))
-	}
-	for (const condition of rule?.conditions || []) {
-		clauses.push(conditionSentence(toEditorCondition(condition), fields))
-	}
+	const clauses = [
+		...momentClauses(rule, names),
+		...conditionClauses(rule, fields),
+	]
 	const actions = (rule?.actions || []).map((a) => actionSentence(a, names))
 	return {
 		id: String(rule?.id ?? ''),
-		title:
-			clauses.length > 0
-				? t(
-						'dossiq',
-						'If {conditions}',
-						{ conditions: clauses.join(t('dossiq', ' and ')) },
-						NO_ESCAPE,
-					)
-				: t('dossiq', 'Always'),
+		title: ruleTitle(clauses),
 		line: t(
 			'dossiq',
 			'then {actions}',
@@ -486,6 +461,68 @@ export function caseTypeRuleRow(rule, fields, names = {}) {
 		),
 		pill: rule?.enabled === false ? 'off' : 'on',
 	}
+}
+
+/**
+ * One sentence per condition of a rule.
+ *
+ * @param {object} rule The stored rule.
+ * @param {Array<object>} fields The fields from `ruleFields`.
+ * @return {string[]} The clauses.
+ */
+function conditionClauses(rule, fields) {
+	return (rule?.conditions || []).map((condition) =>
+		conditionSentence(toEditorCondition(condition), fields),
+	)
+}
+
+/**
+ * The title line of a rule row: its clauses joined, or "Always" without any.
+ *
+ * @param {string[]} clauses The moment and condition clauses.
+ * @return {string} The title.
+ */
+function ruleTitle(clauses) {
+	return clauses.length > 0
+		? t(
+				'dossiq',
+				'If {conditions}',
+				{ conditions: clauses.join(t('dossiq', ' and ')) },
+				NO_ESCAPE,
+			)
+		: t('dossiq', 'Always')
+}
+
+/**
+ * The clause that names the moment a rule fires on, as a list of zero or one.
+ *
+ * @param {object} rule The stored rule.
+ * @param {object} names Name maps (`statuses`).
+ * @return {string[]} The clauses.
+ */
+function momentClauses(rule, names) {
+	if (rule?.when?.event === 'statusEntered') {
+		return [
+			t(
+				'dossiq',
+				'status {status} is entered',
+				{ status: statusLabel(rule.when.status, names) },
+				NO_ESCAPE,
+			),
+		]
+	}
+	return rule?.when?.event === 'created' ? [t('dossiq', 'a case is created')] : []
+}
+
+/**
+ * The name a status goes by in the rule row, else its id, else nothing.
+ *
+ * @param {string} status The status id.
+ * @param {object} names Name maps (`statuses`).
+ * @return {string} The label.
+ */
+function statusLabel(status, names) {
+	return (names.statuses && names.statuses[status]) || status || ''
 }
 
 /**

@@ -96,14 +96,7 @@ final class CaseOpeningDefaults {
 	 * @return array<string, mixed> The case.
 	 */
 	private function withTypeDefaults(array $case, array $caseType): array {
-		$fromType = [
-			'status' => trim((string)($caseType['initialStatus'] ?? '')),
-			'assignee' => $this->handling->defaultHandler(caseType: $caseType),
-			'assignedGroup' => $this->handling->defaultGroup(caseType: $caseType),
-			'confidentiality' => trim((string)($caseType['confidentiality'] ?? '')),
-		];
-
-		foreach ($fromType as $field => $value) {
+		foreach ($this->typeDefaults(caseType: $caseType) as $field => $value) {
 			if ($value !== '' && $this->isEmpty(value: ($case[$field] ?? null)) === true) {
 				$case[$field] = $value;
 			}
@@ -117,6 +110,24 @@ final class CaseOpeningDefaults {
 
 		return $case;
 	}//end withTypeDefaults()
+
+	/**
+	 * What the case type gives a case that leaves the field empty.
+	 *
+	 * @param array<string, mixed> $caseType The case type.
+	 *
+	 * @return array<string, string> The default per field, '' when the type names none.
+	 *
+	 * @spec openspec/specs/case-management/spec.md
+	 */
+	private function typeDefaults(array $caseType): array {
+		return [
+			'status' => trim((string)($caseType['initialStatus'] ?? '')),
+			'assignee' => $this->handling->defaultHandler(caseType: $caseType),
+			'assignedGroup' => $this->handling->defaultGroup(caseType: $caseType),
+			'confidentiality' => trim((string)($caseType['confidentiality'] ?? '')),
+		];
+	}//end typeDefaults()
 
 	/**
 	 * The case stamped with the moment it entered its first status, when it has a status and no such moment.

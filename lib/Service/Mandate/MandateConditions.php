@@ -47,22 +47,7 @@ final class MandateConditions {
 	 * @spec openspec/changes/archive/2026-06-13-mandaat-matrix-02-authorization-engine/tasks.md
 	 */
 	public function evaluate(array $mandate, array $caseProperties): array {
-		$voorw = (array)($mandate['terms'] ?? []);
-		$failed = [];
-		$redenen = [];
-
-		// Plafond check (cents).
-		if ($this->plafondExceeded(terms: $voorw, caseProperties: $caseProperties) === true) {
-			$failed[] = 'plafond';
-			$redenen[] = MandaatCheckService::REDEN_PLAFOND_OVERSCHREDEN;
-		}
-
-		// Subdelegation check.
-		if ($this->subdelegatieDenied(terms: $voorw, caseProperties: $caseProperties) === true) {
-			$failed[] = 'subdelegatie';
-			$redenen[] = MandaatCheckService::REDEN_SUBDELEGATIE_NIET_TOEGESTAAN;
-		}
-
+		[$failed, $redenen] = $this->failedConditions(terms: (array)($mandate['terms'] ?? []), caseProperties: $caseProperties);
 		if (count($failed) === 0) {
 			return ['passed' => true, 'reason' => '', 'failedConditions' => []];
 		}
@@ -73,6 +58,30 @@ final class MandateConditions {
 
 		return ['passed' => false, 'reason' => $effectiveReason, 'failedConditions' => $failed];
 	}//end evaluate()
+
+	/**
+	 * The conditions the case fails, with their reasons, plafond first.
+	 *
+	 * @param array<string, mixed> $terms          The mandate's terms.
+	 * @param array<string, mixed> $caseProperties The case properties.
+	 *
+	 * @return array{0: array<int, string>, 1: array<int, string>} The failed conditions and their reasons.
+	 */
+	private function failedConditions(array $terms, array $caseProperties): array {
+		$failed = [];
+		$redenen = [];
+		if ($this->plafondExceeded(terms: $terms, caseProperties: $caseProperties) === true) {
+			$failed[] = 'plafond';
+			$redenen[] = MandaatCheckService::REDEN_PLAFOND_OVERSCHREDEN;
+		}
+
+		if ($this->subdelegatieDenied(terms: $terms, caseProperties: $caseProperties) === true) {
+			$failed[] = 'subdelegatie';
+			$redenen[] = MandaatCheckService::REDEN_SUBDELEGATIE_NIET_TOEGESTAAN;
+		}
+
+		return [$failed, $redenen];
+	}//end failedConditions()
 
 	/**
 	 * Check whether the case amount exceeds the mandaat plafond.

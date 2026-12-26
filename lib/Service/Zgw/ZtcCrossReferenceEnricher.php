@@ -170,33 +170,46 @@ class ZtcCrossReferenceEnricher implements ZtcCrossReferenceEnricherInterface {
 	 * @return array The enriched besluittype
 	 */
 	private function enrichBesluittype(array $data, ZtcEnrichmentTarget $target): array {
-		$objectService = $target->objectService;
-		$uuid = $target->uuid;
-		$baseUrl = $target->baseUrl;
 		$mappingConfig = $this->zgwService->loadMappingConfig(self::ZGW_API, 'besluittypen');
 		if ($mappingConfig === null) {
 			return $data;
 		}
 
 		try {
-			$objectData = $this->lookup->findIn(objectService: $objectService, mapping: $mappingConfig, id: $uuid);
-
-			$iotUrls = $this->uuidUrls->urls(stored: $objectData['documentTypes'] ?? '', prefix: $baseUrl.'/informatieobjecttypen/');
-			if ($iotUrls !== null) {
-				$data['informatieobjecttypen'] = $iotUrls;
-			}
-
-			$caseTypeUrls = $this->uuidUrls->urls(stored: $objectData['caseTypes'] ?? '', prefix: $baseUrl.'/zaaktypen/');
-			if ($caseTypeUrls !== null) {
-				$data['zaaktypen'] = $caseTypeUrls;
-			}
+			return $this->withBesluittypeUrls(data: $data, source: ['target' => $target, 'mappingConfig' => $mappingConfig]);
 		} catch (\Throwable $e) {
 			// Proceed without enrichment.
 			return $data;
 		}
+	}//end enrichBesluittype()
+
+	/**
+	 * The besluittype with its informatieobjecttypen and zaaktypen URLs read from the stored object.
+	 *
+	 * @param array                $data   The besluittype data
+	 * @param array<string, mixed> $source The stored object's `target` (ZtcEnrichmentTarget: store, uuid, base URL) and the besluittypen `mappingConfig`
+	 *
+	 * @return array The data with the lists the stored object holds
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+	 */
+	private function withBesluittypeUrls(array $data, array $source): array {
+		$target = $source['target'];
+		$mappingConfig = $source['mappingConfig'];
+		$objectData = $this->lookup->findIn(objectService: $target->objectService, mapping: $mappingConfig, id: $target->uuid);
+
+		$iotUrls = $this->uuidUrls->urls(stored: $objectData['documentTypes'] ?? '', prefix: $target->baseUrl.'/informatieobjecttypen/');
+		if ($iotUrls !== null) {
+			$data['informatieobjecttypen'] = $iotUrls;
+		}
+
+		$caseTypeUrls = $this->uuidUrls->urls(stored: $objectData['caseTypes'] ?? '', prefix: $target->baseUrl.'/zaaktypen/');
+		if ($caseTypeUrls !== null) {
+			$data['zaaktypen'] = $caseTypeUrls;
+		}
 
 		return $data;
-	}//end enrichBesluittype()
+	}//end withBesluittypeUrls()
 
 	/**
 	 * Fill a zaaktype's lists: deelzaaktypen, besluittypen, gerelateerdeZaaktypen,

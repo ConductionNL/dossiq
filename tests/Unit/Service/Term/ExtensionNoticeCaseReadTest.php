@@ -25,6 +25,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Term;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Term\ExtensionNotice;
 use OCA\Dossiq\Service\TermNotificationService;
+use OCA\Dossiq\Tests\Unit\Service\FakeStoredObject;
 use OCA\Dossiq\Tests\Unit\Service\FakeTermijnStore;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -127,4 +128,52 @@ class ExtensionNoticeCaseReadTest extends TestCase {
 		self::assertSame('sent', $answer['noticeStatus']);
 		self::assertSame('', $answer['noticeChannel']);
 	}//end testASendWithoutAChannelHasNone()
+
+	/**
+	 * A case row read without an id is told with the asked id filled in, beside its own fields.
+	 *
+	 * @return void
+	 */
+	public function testACaseRowWithoutAnIdCarriesTheAskedId(): void {
+		$store = new class extends FakeTermijnStore {
+			/**
+			 * Answer a stored case row that carries no id.
+			 *
+			 * @param int|string             $id            The id asked for.
+			 * @param ObjectFindOptions|null $options       The read options.
+			 * @param bool                   $_rbac         Unused.
+			 * @param bool                   $_multitenancy Unused.
+			 *
+			 * @return FakeStoredObject
+			 */
+			public function find(int|string $id, ?ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true): FakeStoredObject {
+				return new FakeStoredObject(data: ['identifier' => 'Z-2026-9']);
+			}
+		};
+		$settings = $this->createMock(SettingsService::class);
+		$settings->method('getObjectService')->willReturn($store);
+		$settings->method('getConfigValue')->willReturnCallback(
+			static fn (string $key): string => match ($key) {
+				'register' => 'dossiq',
+				'case_schema' => 'case',
+				default => '',
+			}
+		);
+
+		$notifications = $this->createMock(originalClassName: TermNotificationService::class);
+		$notifications->expects(self::once())->method('sendTermijnNotification')
+			->with(
+				'extension',
+				'ti-9',
+				'',
+				self::callback(static fn (array $data): bool => $data['case'] === 'Z-2026-9'),
+				['identifier' => 'Z-2026-9', 'id' => 'case-9']
+			)
+			->willReturn([]);
+
+		$notice = new ExtensionNotice(settings: $settings, notifications: $notifications, logger: $this->createMock(LoggerInterface::class));
+		$answer = $notice->tell('case-9', 'ti-9', 'Advies', '2026-12-01');
+
+		self::assertSame('sent', $answer['noticeStatus']);
+	}//end testACaseRowWithoutAnIdCarriesTheAskedId()
 }//end class

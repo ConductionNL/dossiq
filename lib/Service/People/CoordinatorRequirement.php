@@ -113,6 +113,20 @@ class CoordinatorRequirement implements CoordinatorRequirementInterface {
 			return false;
 		}
 
+		return $this->declares(caseId: $caseId, caseTypeId: $caseTypeId);
+	}//end applies()
+
+	/**
+	 * Whether the case type declares the requirement; an unreadable case type does not.
+	 *
+	 * @param string $caseId     The case uuid, for the log.
+	 * @param string $caseTypeId The case type id.
+	 *
+	 * @return bool True when the case type declares the requirement.
+	 *
+ * @spec openspec/specs/people-on-the-case/spec.md#requirement-a-case-type-may-require-a-coordinator-before-signing-req-hand-06
+	 */
+	private function declares(string $caseId, string $caseTypeId): bool {
 		try {
 			$caseType = $this->caseTypes->effectiveCaseType(caseTypeId: $caseTypeId);
 		} catch (Throwable $e) {
@@ -125,7 +139,7 @@ class CoordinatorRequirement implements CoordinatorRequirementInterface {
 		}
 
 		return (($caseType[self::DECLARATION] ?? false) === true);
-	}//end applies()
+	}//end declares()
 
 	/**
 	 * Refuse the signing of a case whose coordinator seat is empty.
@@ -171,17 +185,7 @@ class CoordinatorRequirement implements CoordinatorRequirementInterface {
 		}
 
 		try {
-			$objectService = $this->settingsService->getObjectService();
-			if ($objectService === null) {
-				throw new RuntimeException('OpenRegister is not available');
-			}
-
-			$case = $this->findObjectAsArray(
-				objectService: $objectService,
-				register: $this->settingsService->getConfigValue('register'),
-				schema: $this->settingsService->getConfigValue('case_schema'),
-				id: $caseId,
-			);
+			$case = $this->storedCase(caseId: $caseId);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Dossiq coordinator seat: the case could not be read',
@@ -193,4 +197,27 @@ class CoordinatorRequirement implements CoordinatorRequirementInterface {
 
 		return ($case ?? []);
 	}//end caseOf()
+
+	/**
+	 * The stored case, or null when the register does not hold it.
+	 *
+	 * @param string $caseId The trimmed case uuid.
+	 *
+	 * @return array<string, mixed>|null The case.
+	 *
+	 * @throws Throwable When OpenRegister is not available or the read fails.
+	 */
+	private function storedCase(string $caseId): ?array {
+		$objectService = $this->settingsService->getObjectService();
+		if ($objectService === null) {
+			throw new RuntimeException('OpenRegister is not available');
+		}
+
+		return $this->findObjectAsArray(
+			objectService: $objectService,
+			register: $this->settingsService->getConfigValue('register'),
+			schema: $this->settingsService->getConfigValue('case_schema'),
+			id: $caseId,
+		);
+	}//end storedCase()
 }//end class

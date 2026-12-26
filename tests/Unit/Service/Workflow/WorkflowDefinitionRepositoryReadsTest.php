@@ -155,6 +155,24 @@ class WorkflowDefinitionRepositoryReadsTest extends TestCase {
 	}//end testStatusTypeIdsAreListed()
 
 	/**
+	 * A case type with many statusTypes lists every one of them.
+	 *
+	 * @return void
+	 */
+	public function testEveryStatusTypeOfACaseTypeIsListed(): void {
+		$rows = [];
+		$expected = [];
+		for ($i = 1; $i <= 30; $i++) {
+			$rows[] = ['id' => 'st-' . $i, 'caseType' => 'ct-1'];
+			$expected[] = 'st-' . $i;
+		}
+
+		$store = $this->store(['statusType' => $rows]);
+
+		$this->assertSame($expected, $this->repository(store: $store)->listStatusTypeIds('ct-1'));
+	}//end testEveryStatusTypeOfACaseTypeIsListed()
+
+	/**
 	 * Whether a case type has cases; unknown, unconfigured or unreadable
 	 * counts as having cases.
 	 *

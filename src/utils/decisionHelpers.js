@@ -200,19 +200,25 @@ export function validateDecision(form) {
 		errors.title = t('dossiq', 'Title is required')
 	}
 
-	if (form.effectiveDate && form.expiryDate) {
-		const effective = new Date(form.effectiveDate)
-		const expiry = new Date(form.expiryDate)
-		if (expiry <= effective) {
-			errors.expiryDate = t(
-				'dossiq',
-				'Expiry date must be after effective date',
-			)
-		}
+	if (expiresTooSoon(form)) {
+		errors.expiryDate = t('dossiq', 'Expiry date must be after effective date')
 	}
 
 	return {
 		valid: Object.keys(errors).length === 0,
 		errors,
 	}
+}
+
+/**
+ * Whether a decision with both dates expires on or before it takes effect.
+ *
+ * @param {object} form The decision form.
+ * @return {boolean} True when the expiry date is not after the effective date.
+ */
+function expiresTooSoon(form) {
+	if (!form.effectiveDate || !form.expiryDate) {
+		return false
+	}
+	return new Date(form.expiryDate) <= new Date(form.effectiveDate)
 }

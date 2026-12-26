@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller;
 
+use OCA\Dossiq\Service\Zgw\ResourceRoute;
 use OCA\Dossiq\Support\NormalisesObjectRows;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -63,4 +64,17 @@ abstract class ZgwController extends Controller {
 			statusCode: Http::STATUS_FORBIDDEN
 		);
 	}//end scopeDeniedResponse()
+
+	/**
+	 * The route of the current request over one resource of a ZGW API.
+	 *
+	 * @param string $api      The ZGW API group.
+	 * @param string $resource The ZGW resource name.
+	 * @param string $uuid     The resource UUID, empty for a collection.
+	 *
+	 * @return ResourceRoute The route.
+	 */
+	protected function zgwRoute(string $api, string $resource, string $uuid = ''): ResourceRoute {
+		return new ResourceRoute(request: $this->request, api: $api, resource: $resource, uuid: $uuid);
+	}//end zgwRoute()
 }//end class

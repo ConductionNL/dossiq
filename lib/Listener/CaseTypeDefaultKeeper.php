@@ -134,28 +134,63 @@ class CaseTypeDefaultKeeper implements IEventListener {
 			return;
 		}
 
+		$found = $this->lookUpDefaults(objectService: $objectService, scope: ['register' => $register, 'schema' => $schema]);
+		foreach ($this->othersMarked(found: $found, keep: $keep) as $other) {
+			$this->unmark(objectService: $objectService, caseType: $other, register: $register, schema: $schema);
+		}
+	}//end unmarkOthers()
+
+	/**
+	 * The case types the register holds that carry the default mark, or none when it cannot be asked.
+	 *
+	 * @param object                $objectService The object service.
+	 * @param array<string, string> $scope         The register and the case type schema.
+	 *
+	 * @return array<int, mixed> The rows found.
+	 */
+	private function lookUpDefaults(object $objectService, array $scope): array {
 		try {
-			$found = $objectService->searchObjects(
-				[
-					'@self'     => ['register' => $register, 'schema' => $schema],
-					'isDefault' => true,
-					'_limit'    => 50,
-				],
-				_rbac: false,
-				_multitenancy: false
-			);
+			$found = $objectService->searchObjects(self::defaultsQuery(scope: $scope), _rbac: false, _multitenancy: false);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Dossiq: the previous default case type could not be looked up',
 				['exception' => $e->getMessage()]
 			);
-			return;
+			return [];
 		}
 
 		if (is_array($found) === false) {
-			return;
+			return [];
 		}
 
+		return $found;
+	}//end lookUpDefaults()
+
+	/**
+	 * The search for the case types that carry the default mark.
+	 *
+	 * @param array<string, string> $scope The register and the case type schema.
+	 *
+	 * @return array<string, mixed> The search.
+	 */
+	private static function defaultsQuery(array $scope): array {
+		return [
+			'@self'     => ['register' => $scope['register'], 'schema' => $scope['schema']],
+			'isDefault' => true,
+			'_limit'    => 50,
+		];
+	}//end defaultsQuery()
+
+	/**
+	 * The found case types, other than the one kept, that still carry the default mark.
+	 *
+	 * @param array<int, mixed> $found The rows found.
+	 * @param string            $keep  The new default.
+	 *
+	 * @return array<int, array<string, mixed>> The case types to unmark.
+	 */
+	private function othersMarked(array $found, string $keep): array {
+		$others = [];
 		foreach ($found as $row) {
 			$other = $this->objectArray(entity: $row);
 			if ($other === null || self::idOf(object: $other) === $keep
@@ -164,9 +199,11 @@ class CaseTypeDefaultKeeper implements IEventListener {
 				continue;
 			}
 
-			$this->unmark(objectService: $objectService, caseType: $other, register: $register, schema: $schema);
+			$others[] = $other;
 		}
-	}//end unmarkOthers()
+
+		return $others;
+	}//end othersMarked()
 
 	/**
 	 * Save one case type with `isDefault` off.

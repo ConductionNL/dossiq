@@ -78,6 +78,32 @@ describe('pages-seen reporter', () => {
 		expect(axios.post.mock.calls[1][1]).toEqual({ pages: [4] })
 	})
 
+	it('ignores a page number that is not a whole number from 1, and its count too', async () => {
+		const reporter = createPagesSeenReporter({ caseId: 'case-x', documentRef: 'doc-1' })
+
+		reporter.displayed(0)
+		reporter.displayed(-1)
+		reporter.displayed(1.5)
+		await vi.runAllTimersAsync()
+		expect(axios.post).not.toHaveBeenCalled()
+
+		reporter.displayed(1, 0)
+		reporter.displayed(2, 2.5)
+		await vi.runAllTimersAsync()
+		expect(axios.post.mock.calls[0][1]).toEqual({ pages: [1, 2] })
+	})
+
+	it('does not restart the wait when a page that is already pending shows again', async () => {
+		const reporter = createPagesSeenReporter({ caseId: 'case-x', documentRef: 'doc-1' })
+
+		reporter.displayed(1)
+		await vi.advanceTimersByTimeAsync(300)
+		reporter.displayed(1)
+		await vi.advanceTimersByTimeAsync(150)
+
+		expect(axios.post).toHaveBeenCalledTimes(1)
+	})
+
 	it('settles: sends what is pending and resolves only once every report in flight is answered', async () => {
 		let answerFirst
 		axios.post.mockImplementationOnce(

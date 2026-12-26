@@ -41,6 +41,10 @@ describe('intakeScreenFor', () => {
 		expect(intakeScreenFor(null, pages)).toBe('case-intake')
 	})
 
+	it('opens the standard screen when the case type names none, even beside a page without an id', () => {
+		expect(intakeScreenFor({ handling: {} }, [{}, ...pages])).toBe('case-intake')
+	})
+
 	it('falls back rather than routing to a page the manifest does not have', () => {
 		expect(
 			intakeScreenFor(

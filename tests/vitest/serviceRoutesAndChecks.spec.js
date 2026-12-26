@@ -456,6 +456,23 @@ describe('duplicate check', () => {
 		})
 	})
 
+	it('treats a match list that is no list as no matches', async () => {
+		axios.post.mockResolvedValueOnce({ data: { matches: 'oops' } })
+		expect(await duplicates.checkForDuplicates({})).toEqual({
+			matches: [],
+			total: 0,
+			threshold: 0,
+			checked: true,
+		})
+		axios.post.mockResolvedValueOnce({ data: null })
+		expect(await duplicates.checkForDuplicates({})).toEqual({
+			matches: [],
+			total: 0,
+			threshold: 0,
+			checked: true,
+		})
+	})
+
 	it('reports nothing checked for no candidate or a failure', async () => {
 		const empty = { matches: [], total: 0, threshold: 0, checked: false }
 		expect(await duplicates.checkForDuplicates(null)).toEqual(empty)
@@ -553,6 +570,21 @@ describe('OpenRegister check', () => {
 		})
 	})
 
+	it('reads a settings answer without OpenRegister or config as neither', async () => {
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(async () => ({
+				ok: true,
+				json: async () => ({ openRegisters: false }),
+			})),
+		)
+		expect(await checkOpenRegisterStatus()).toEqual({
+			available: false,
+			configured: false,
+			error: null,
+		})
+	})
+
 	it('reports an HTTP or network failure', async () => {
 		vi.stubGlobal(
 			'fetch',
@@ -634,5 +666,9 @@ describe('notice payout', () => {
 		})
 		expect(noticeRowOf([{ id: 3 }, 7])).toEqual({ id: 3 })
 		expect(noticeRowOf([])).toBeNull()
+		expect(noticeRowOf([{ id: 4, item: 'not-a-row' }])).toEqual({
+			id: 4,
+			item: 'not-a-row',
+		})
 	})
 })

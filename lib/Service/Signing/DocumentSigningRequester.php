@@ -125,37 +125,69 @@ class DocumentSigningRequester {
 	 * @return array{requested:bool,requestId:string,reason:string}
 	 */
 	private function raise(array $request): array {
-		$eventClass = self::REQUESTED_EVENT;
-		$provenanceClass = self::PROVENANCE;
-		if (class_exists($eventClass) === false || class_exists($provenanceClass) === false) {
+		if (class_exists(self::REQUESTED_EVENT) === false || class_exists(self::PROVENANCE) === false) {
 			return self::notRequested(reason: self::REASON_NO_FILINQ);
 		}
 
-		$signers = [];
-		foreach ($request['signerUserIds'] as $userId) {
-			$signers[] = ['userId' => $userId];
-		}
-
 		try {
-			$event = new $eventClass(
-				provenance: new $provenanceClass(
-					sourceApp: Application::APP_ID,
-					subjectId: $request['subjectId'],
-					externalReference: $request['subjectId'],
-					correlationId: bin2hex(random_bytes(16)),
-				),
-				subjectLabel: $request['subjectLabel'],
-				documentReference: $request['fileId'],
-				signers: $signers,
-				signatureLevel: $request['level'],
-			);
-			$this->dispatcher->dispatchTyped($event);
+			$event = $this->dispatched(request: $request);
 		} catch (Throwable $e) {
 			$this->logger->warning('Dossiq: the signing request could not be raised', ['exception' => $e::class, 'message' => $e->getMessage()]);
 
 			return self::notRequested(reason: self::REASON_NOT_TAKEN);
 		}
 
+		return $this->answerOf(event: $event, request: $request);
+	}//end raise()
+
+	/**
+	 * The signing request event, dispatched.
+	 *
+	 * @param array{subjectId:string,subjectLabel:string,fileId:string,signerUserIds:list<string>,level:string} $request The request.
+	 *
+	 * @return object The event, as filinq left it.
+	 */
+	private function dispatched(array $request): object {
+		$eventClass = self::REQUESTED_EVENT;
+		$event      = new $eventClass(
+			provenance: self::provenanceOf(subjectId: $request['subjectId']),
+			subjectLabel: $request['subjectLabel'],
+			documentReference: $request['fileId'],
+			signers: array_map(static fn (string $userId): array => ['userId' => $userId], $request['signerUserIds']),
+			signatureLevel: $request['level'],
+		);
+		$this->dispatcher->dispatchTyped($event);
+
+		return $event;
+	}//end dispatched()
+
+	/**
+	 * Where the request comes from: this app, for this subject, under a fresh correlation id.
+	 *
+	 * @param string $subjectId The subject, also the external reference.
+	 *
+	 * @return object
+	 */
+	private static function provenanceOf(string $subjectId): object {
+		$provenanceClass = self::PROVENANCE;
+
+		return new $provenanceClass(
+			sourceApp: Application::APP_ID,
+			subjectId: $subjectId,
+			externalReference: $subjectId,
+			correlationId: bin2hex(random_bytes(16)),
+		);
+	}//end provenanceOf()
+
+	/**
+	 * Filinq's answer, read from the dispatched event.
+	 *
+	 * @param object                                                                                              $event   The event, as filinq left it.
+	 * @param array{subjectId:string,subjectLabel:string,fileId:string,signerUserIds:list<string>,level:string} $request The request.
+	 *
+	 * @return array{requested:bool,requestId:string,reason:string}
+	 */
+	private function answerOf(object $event, array $request): array {
 		$requestId = (string)($event->getSigningRequestId() ?? '');
 		if ($event->isHandled() === false || $requestId === '') {
 			$this->logger->warning('Dossiq: filinq did not take the signing request', ['subjectId' => $request['subjectId'], 'level' => $request['level']]);
@@ -164,7 +196,7 @@ class DocumentSigningRequester {
 		}
 
 		return ['requested' => true, 'requestId' => $requestId, 'reason' => ''];
-	}//end raise()
+	}//end answerOf()
 
 	/**
 	 * The signature level this instance asks for: `signing.level` when it holds SES, AdES or QES, else SES.

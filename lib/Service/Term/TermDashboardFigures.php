@@ -53,6 +53,19 @@ class TermDashboardFigures {
 	private const RUNNING = ['lopend', 'paused', 'verlengd'];
 
 	/**
+	 * The KPI counters before any row is counted.
+	 *
+	 * @var array{total:int,within:int,missed:int,overrun:int,durations:array<int,int>}
+	 */
+	private const EMPTY_TALLY = [
+		'total' => 0,
+		'within' => 0,
+		'missed' => 0,
+		'overrun' => 0,
+		'durations' => [],
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SettingsService      $settingsService Settings and the object service.
@@ -126,29 +139,52 @@ class TermDashboardFigures {
 	 */
 	private function running(array $rows, DateTimeImmutable $today): array {
 		$todayDate = $today->format('Y-m-d');
+		$running = self::runningRows(rows: $rows);
+		$ends = array_filter(array_map(static fn (array $row): string => substr((string)($row['endDateCurrent'] ?? ''), 0, 10), $running));
+		$weekEnds = self::endingWithinWeek(ends: $ends, today: $today);
+		$types = $this->caseTypes->resolve(rows: $running);
+
+		return [
+			'runningCount' => count($running),
+			'runningCaseTypeCount' => count(array_unique(array_column($types['byRow'], 'key'))),
+			'dueThisWeekCount' => count($weekEnds),
+			'dueThisWeekNote' => $this->leadCaseTypeNote(types: array_intersect_key($types['byRow'], $weekEnds)),
+			'overdueCount' => count(array_filter($ends, static fn (string $end): bool => $end < $todayDate)),
+		];
+	}//end running()
+
+	/**
+	 * The end dates from today up to and including seven days later.
+	 *
+	 * @param array<int, string> $ends  End dates (Y-m-d), keyed like the rows.
+	 * @param DateTimeImmutable  $today The day the figures are read on.
+	 *
+	 * @return array<int, string>
+	 */
+	private static function endingWithinWeek(array $ends, DateTimeImmutable $today): array {
+		$todayDate = $today->format('Y-m-d');
 		$weekEnd = $today->modify('+7 days')->format('Y-m-d');
-		$running = array_values(
+
+		return array_filter($ends, static fn (string $end): bool => $end >= $todayDate && $end <= $weekEnd);
+	}//end endingWithinWeek()
+
+	/**
+	 * The term instances that are running.
+	 *
+	 * @param array<int, array<string, mixed>> $rows The term instances.
+	 *
+	 * @return array<int, array<string, mixed>> The running ones, reindexed.
+	 *
+	 * @spec openspec/specs/termijn-reporting/spec.md
+	 */
+	private static function runningRows(array $rows): array {
+		return array_values(
 			array_filter(
 				$rows,
 				static fn (array $row): bool => in_array((string)($row['status'] ?? ''), self::RUNNING, true)
 			)
 		);
-
-		$ends = array_filter(array_map(static fn (array $row): string => substr((string)($row['endDateCurrent'] ?? ''), 0, 10), $running));
-		$overdue = count(array_filter($ends, static fn (string $end): bool => $end < $todayDate));
-		$weekEnds = array_filter($ends, static fn (string $end): bool => $end >= $todayDate && $end <= $weekEnd);
-
-		$types = $this->caseTypes->resolve(rows: $running);
-		$keys = array_unique(array_map(static fn (array $type): string => $type['key'], $types['byRow']));
-
-		return [
-			'runningCount' => count($running),
-			'runningCaseTypeCount' => count($keys),
-			'dueThisWeekCount' => count($weekEnds),
-			'dueThisWeekNote' => $this->leadCaseTypeNote(types: array_intersect_key($types['byRow'], $weekEnds)),
-			'overdueCount' => $overdue,
-		];
-	}//end running()
+	}//end runningRows()
 
 	/**
 	 * The case type most of the given terms belong to, as "2 at Woo-verzoek";
@@ -161,23 +197,15 @@ class TermDashboardFigures {
 	 * @spec openspec/specs/termijn-reporting/spec.md
 	 */
 	private function leadCaseTypeNote(array $types): string {
-		$counts = [];
-		$titles = [];
-		foreach ($types as $type) {
-			if ($type['title'] === '') {
-				continue;
-			}
-
-			$counts[$type['key']] = (($counts[$type['key']] ?? 0) + 1);
-			$titles[$type['key']] = $type['title'];
-		}
-
-		if ($counts === [] || $this->l10n === null) {
+		$titled = array_filter($types, static fn (array $type): bool => $type['title'] !== '');
+		if ($titled === [] || $this->l10n === null) {
 			return '';
 		}
 
+		$counts = array_count_values(array_column($titled, 'key'));
 		arsort($counts);
-		$lead = (string)array_key_first($counts);
+		$lead = array_key_first($counts);
+		$titles = array_column($titled, 'title', 'key');
 
 		return $this->l10n->n('%n at %s', '%n at %s', $counts[$lead], [$titles[$lead]]);
 	}//end leadCaseTypeNote()
@@ -260,17 +288,9 @@ class TermDashboardFigures {
 	 * @spec openspec/specs/termijn-reporting/spec.md
 	 */
 	private function penalties(): array {
-		$objectService = $this->settingsService->getObjectService();
-		$register = (string)$this->settingsService->getConfigValue('register');
-		$schema = (string)$this->settingsService->getConfigValue(MoneyConfigKeys::ACCRUING_AMOUNT_SCHEMA);
-		if ($objectService === null || $register === '' || $schema === '') {
+		$rows = $this->accruingRows();
+		if ($rows === null) {
 			return ['penaltyRunningEuros' => 0.0, 'penaltyRunningCount' => 0, 'penaltyRunningNote' => ''];
-		}
-
-		try {
-			$rows = $this->searchObjectsAsArrays(objectService: $objectService, register: $register, schema: $schema, filters: []);
-		} catch (\Throwable $e) {
-			$rows = [];
 		}
 
 		$running = array_filter($rows, static fn (array $row): bool => (string)($row['status'] ?? '') === 'lopend');
@@ -282,6 +302,29 @@ class TermDashboardFigures {
 			'penaltyRunningNote'  => $this->penaltyNote(running: array_values($running)),
 		];
 	}//end penalties()
+
+	/**
+	 * Every accruing amount in the register; empty when the read fails, null
+	 * when no object service, register or accruing amount schema is set.
+	 *
+	 * @return array<int, array<string, mixed>>|null
+	 */
+	private function accruingRows(): ?array {
+		$objectService = $this->settingsService->getObjectService();
+		$register = (string)$this->settingsService->getConfigValue('register');
+		$schema = (string)$this->settingsService->getConfigValue(MoneyConfigKeys::ACCRUING_AMOUNT_SCHEMA);
+		if ($objectService === null || in_array('', [$register, $schema], true) === true) {
+			return null;
+		}
+
+		try {
+			$rows = $this->searchObjectsAsArrays(objectService: $objectService, register: $register, schema: $schema, filters: []);
+		} catch (\Throwable $e) {
+			$rows = [];
+		}
+
+		return $rows;
+	}//end accruingRows()
 
 	/**
 	 * The share of decided terms met per case type, as parallel arrays a
@@ -348,13 +391,7 @@ class TermDashboardFigures {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function tally(array $rows, array $filters): array {
-		$totals = [
-			'total' => 0,
-			'within' => 0,
-			'missed' => 0,
-			'overrun' => 0,
-			'durations' => [],
-		];
+		$totals = self::EMPTY_TALLY;
 		foreach ($rows as $row) {
 			if (isset($filters['caseType']) === true && (string)($row['caseType'] ?? '') !== $filters['caseType']) {
 				continue;
@@ -376,15 +413,7 @@ class TermDashboardFigures {
 	 */
 	private function countRow(array $totals, array $row): array {
 		$totals['total']++;
-		$outcome = $this->outcomes->classify(row: $row);
-		if ($outcome === TermOutcome::MET) {
-			$totals['within']++;
-		}
-
-		if ($outcome === TermOutcome::MISSED) {
-			$totals['missed']++;
-		}
-
+		$totals = $this->countOutcome(totals: $totals, row: $row);
 		if ((string)($row['status'] ?? '') === 'exceeded') {
 			$totals['overrun']++;
 		}
@@ -396,6 +425,27 @@ class TermDashboardFigures {
 
 		return $totals;
 	}//end countRow()
+
+	/**
+	 * Count one instance row's outcome: met into `within`, missed into `missed`.
+	 *
+	 * @param array{total:int,within:int,missed:int,overrun:int,durations:array<int,int>} $totals The counters so far.
+	 * @param array<string, mixed>                                                           $row    An instance row.
+	 *
+	 * @return array{total:int,within:int,missed:int,overrun:int,durations:array<int,int>} The counters.
+	 */
+	private function countOutcome(array $totals, array $row): array {
+		$outcome = $this->outcomes->classify(row: $row);
+		if ($outcome === TermOutcome::MET) {
+			$totals['within']++;
+		}
+
+		if ($outcome === TermOutcome::MISSED) {
+			$totals['missed']++;
+		}
+
+		return $totals;
+	}//end countOutcome()
 
 	/**
 	 * The days from an instance's start to its current end, or null when either is missing.

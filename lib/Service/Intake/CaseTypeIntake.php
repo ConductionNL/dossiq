@@ -228,10 +228,7 @@ class CaseTypeIntake {
 	 * @return array<string, mixed>
 	 */
 	private function keptAnswers(array $case, array $config, array $answers): array {
-		if ($config['origin'] !== '' && trim((string)($answers['origin'] ?? '')) === '') {
-			$answers['origin'] = $config['origin'];
-		}
-
+		$answers = $this->withOrigin(origin: (string)$config['origin'], answers: $answers);
 		foreach ($config['copy'] as $answer => $field) {
 			if (array_key_exists($answer, $answers) === false && is_scalar($case[$field] ?? null) === true) {
 				$answers[$answer] = $case[$field];
@@ -240,6 +237,22 @@ class CaseTypeIntake {
 
 		return $answers;
 	}//end keptAnswers()
+
+	/**
+	 * The answers with the case type's origin when they name none.
+	 *
+	 * @param string               $origin  The case type's origin; '' sets none.
+	 * @param array<string, mixed> $answers The answers as sent.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function withOrigin(string $origin, array $answers): array {
+		if ($origin !== '' && trim((string)($answers['origin'] ?? '')) === '') {
+			$answers['origin'] = $origin;
+		}
+
+		return $answers;
+	}//end withOrigin()
 
 	/**
 	 * The `copy` map: answer name to case field, plain names only.

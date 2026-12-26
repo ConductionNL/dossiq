@@ -138,16 +138,23 @@ export async function fetchRuleVocabulary() {
  * @spec openspec/specs/status-transition-engine/spec.md
  */
 export async function fetchSchemaRules(schema, scope = {}) {
+	const { data } = await axios.get(ruleInventoryUrl(schema), scopeRequestOf(scope))
+
+	return Array.isArray(data?.rules) ? data.rules : []
+}
+
+/**
+ * The request options that narrow the inventory to one scope.
+ *
+ * @param {object} [scope] Property => value.
+ * @return {{params: object}|undefined} The options, or undefined for no scope.
+ */
+function scopeRequestOf(scope) {
 	const params = {}
 	for (const [property, value] of Object.entries(scope || {})) {
 		params[`scope[${property}]`] = value
 	}
-	const { data } = await axios.get(
-		ruleInventoryUrl(schema),
-		Object.keys(params).length > 0 ? { params } : undefined,
-	)
-
-	return Array.isArray(data?.rules) ? data.rules : []
+	return Object.keys(params).length > 0 ? { params } : undefined
 }
 
 /**
@@ -188,8 +195,19 @@ export function traceOf(result) {
 		verdict: String(trace.verdict ?? ''),
 		operand: String(trace.operand ?? ''),
 		operandValue: String(trace.operandValue ?? ''),
-		message: String(trace.message ?? result?.error?.message ?? ''),
+		message: traceMessageOf(trace, result),
 	}
+}
+
+/**
+ * The message of a trial: the trace's own, else the error's.
+ *
+ * @param {object} trace The trace.
+ * @param {object} result The trial result.
+ * @return {string} The message, or ''.
+ */
+function traceMessageOf(trace, result) {
+	return String(trace.message ?? result?.error?.message ?? '')
 }
 
 /**

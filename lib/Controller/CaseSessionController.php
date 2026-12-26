@@ -127,8 +127,7 @@ class CaseSessionController extends Controller {
 				sessionKey: trim((string)$this->request->getParam('sessionKey', '')),
 				scheduledDate: trim((string)$this->request->getParam('scheduledDate', '')),
 				chairpersonId: $this->chairpersonOf(user: $user),
-				invitees: array_values($invitees),
-				payload: $payload,
+				plan: ['invitees' => array_values($invitees)] + $payload,
 			);
 		} catch (InvalidArgumentException $e) {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);

@@ -200,6 +200,17 @@ class AdviceTaskStore {
 			return null;
 		}
 
+		return self::adviceRequestsIn(tasks: $tasks);
+	}//end adviceRequestsOn()
+
+	/**
+	 * The advice requests among a case's tasks, as rows.
+	 *
+	 * @param array<int, array<string, mixed>> $tasks The tasks on the case.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private static function adviceRequestsIn(array $tasks): array {
 		$requests = [];
 		$rows     = new AdviceTaskRow();
 		foreach ($tasks as $task) {
@@ -211,7 +222,7 @@ class AdviceTaskStore {
 		}
 
 		return $requests;
-	}//end adviceRequestsOn()
+	}//end adviceRequestsIn()
 
 	/**
 	 * Write the task for an advice request on the case (`adviesAanvraag`, design D2 stack A).
@@ -255,42 +266,9 @@ class AdviceTaskStore {
 	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-an-external-advice-answered-outside-closes-its-task-req-adv-task-07
 	 */
 	public function followAdviceRequest(string $rowId, array $update, array $row = []): bool {
-		$status = (string)($update['status'] ?? '');
-		if (in_array($status, ['received', 'expired'], true) === false || $this->writesTasks() === false) {
-			return false;
-		}
+		$follower = new AdviceRequestTaskFollower(tasks: $this->tasks, store: $this, actor: $this->session?->getUser()?->getUID());
 
-		$taskId = $this->tasks->keyedTaskId(key: 'dossiq:adviesAanvraag/' . trim($rowId));
-		if ($taskId === '') {
-			return false;
-		}
-
-		if ($status === 'expired') {
-			return $this->tasks->closeAsExpired(taskId: $taskId, reason: 'The advice deadline passed.');
-		}
-
-		if (($row['type'] ?? '') === 'extern') {
-			return $this->tasks->closeBySystem(
-				taskId: $taskId,
-				outcome: 'received',
-				reason: 'The external advice was recorded as received by the handler.'
-			);
-		}
-
-		// The advice text is the answer's result. The conclusion and the
-		// conditions are not sent: the engine refuses answer fields a task
-		// does not declare, and an advice task declares no form yet.
-		$resultText = null;
-		if (is_string($update['adviceText'] ?? null) === true && trim($update['adviceText']) !== '') {
-			$resultText = $update['adviceText'];
-		}
-
-		return $this->tasks->completeWithResult(
-			taskId: $taskId,
-			outcome: 'received',
-			resultText: $resultText,
-			actor: $this->session?->getUser()?->getUID()
-		);
+		return $follower->follow(rowId: $rowId, transition: ['update' => $update, 'row' => $row]);
 	}//end followAdviceRequest()
 
 	/**
@@ -351,15 +329,8 @@ class AdviceTaskStore {
 			return '';
 		}
 
-		$metadata = $this->metadata(route: self::ROUTE_OBJECTION, legacyRef: 'bacAdviceRequest/' . $rowId);
-		foreach (['bezwaar', 'committee'] as $field) {
-			$value = trim((string)($request[$field] ?? ''));
-			if ($value !== '') {
-				$metadata[$field] = $value;
-			}
-		}
-
-		$task = [
+		$metadata = $this->objectionMetadata(request: $request, rowId: $rowId);
+		$task     = [
 			'title'         => 'Advies van de bezwaaradviescommissie',
 			'description'   => 'Het advies van de commissie over dit bezwaar (Awb art. 7:13).',
 			'dueDate'       => (string)($request['deadline'] ?? ''),
@@ -369,6 +340,26 @@ class AdviceTaskStore {
 
 		return $this->write(task: $task, metadata: $metadata, caseId: (string)($request['bezwaar'] ?? ''), rowId: $rowId);
 	}//end fileObjectionReferral()
+
+	/**
+	 * The metadata of an objection referral: its route and legacy row, and the objection and committee it names.
+	 *
+	 * @param array<string, mixed> $request The referral.
+	 * @param string               $rowId   The legacy row id.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function objectionMetadata(array $request, string $rowId): array {
+		$metadata = $this->metadata(route: self::ROUTE_OBJECTION, legacyRef: 'bacAdviceRequest/' . $rowId);
+		foreach (['bezwaar', 'committee'] as $field) {
+			$value = trim((string)($request[$field] ?? ''));
+			if ($value !== '') {
+				$metadata[$field] = $value;
+			}
+		}
+
+		return $metadata;
+	}//end objectionMetadata()
 
 	/**
 	 * Move one existing row to its advice task, once (advice-onto-task 4.6).
@@ -447,14 +438,7 @@ class AdviceTaskStore {
 		$external = (($request['type'] ?? '') === 'extern');
 		$metadata = $this->metadata(route: self::ROUTE_CASE, legacyRef: 'adviesAanvraag/' . $rowId);
 
-		$task = [
-			'title'         => (string)($request['subject'] ?? ''),
-			'description'   => (string)($request['questions'] ?? ''),
-			'dueDate'       => (string)($request['deadline'] ?? ''),
-			'requester'     => (string)($request['requestedBy'] ?? ''),
-			'performerType' => 'user',
-			'assignee'      => $advisor,
-		];
+		$task = self::requestedTask(request: $request, advisor: $advisor);
 		if ($external === true) {
 			// An organisation is never anybody's assignee: nobody is notified.
 			unset($task['assignee']);
@@ -464,6 +448,25 @@ class AdviceTaskStore {
 
 		return ['task' => $task, 'metadata' => $metadata, 'caseId' => (string)($request['case'] ?? ''), 'rowId' => $rowId];
 	}//end adviceRequestTask()
+
+	/**
+	 * The task an advice request asks of a user advisor.
+	 *
+	 * @param array<string, mixed> $request The advice request.
+	 * @param string               $advisor The advisor, trimmed.
+	 *
+	 * @return array<string, string>
+	 */
+	private static function requestedTask(array $request, string $advisor): array {
+		return [
+			'title'         => (string)($request['subject'] ?? ''),
+			'description'   => (string)($request['questions'] ?? ''),
+			'dueDate'       => (string)($request['deadline'] ?? ''),
+			'requester'     => (string)($request['requestedBy'] ?? ''),
+			'performerType' => 'user',
+			'assignee'      => $advisor,
+		];
+	}//end requestedTask()
 
 	/**
 	 * The task a consultation row becomes (design D2 stack B), its metadata and its case.

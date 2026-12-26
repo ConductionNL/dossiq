@@ -140,6 +140,17 @@ class ReceiptMomentTest extends TestCase {
 	}//end testAnUpdateIsNoReceipt()
 
 	/**
+	 * A save still under way carries its object but is no receipt yet: only the stored create or the activation is.
+	 *
+	 * @return void
+	 */
+	public function testACreateStillUnderWayIsNoReceipt(): void {
+		$event = new ObjectCreatingEvent($this->entity(status: 'active'));
+
+		$this->assertNull((new ReceiptMoment())->receivedObject(event: $event, for: 'a-listener'));
+	}//end testACreateStillUnderWayIsNoReceipt()
+
+	/**
 	 * With decision 227 a sent draft is announced as created and then as activated: one receipt.
 	 *
 	 * @return void

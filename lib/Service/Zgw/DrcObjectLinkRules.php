@@ -265,15 +265,9 @@ class DrcObjectLinkRules {
 			return null;
 		}
 
-		return new RelationSearch(
-			register: $register,
-			schema: $schema,
-			requestParams: [
-				$relation['searchField'] => $link->objectUuid,
-				'document' => $link->documentUuid,
-				'_limit' => 1,
-			]
-		);
+		$params = [$relation['searchField'] => $link->objectUuid, 'document' => $link->documentUuid, '_limit' => 1];
+
+		return new RelationSearch(register: $register, schema: $schema, requestParams: $params);
 	}//end relationSearch()
 
 	/**
@@ -330,16 +324,8 @@ class DrcObjectLinkRules {
 			$detail = 'Er bestaat geen ZaakInformatieObject in de Zaken API voor deze combinatie.';
 		}
 
-		return $this->results->error(
-			status: 400,
-			detail: $detail,
-			invalidParams: [
-				$this->results->fieldError(
-					fieldName: 'nonFieldErrors',
-					code: 'inconsistent-relation',
-					reason: $detail
-				),
-			]
-		);
+		$field = $this->results->fieldError(fieldName: 'nonFieldErrors', code: 'inconsistent-relation', reason: $detail);
+
+		return $this->results->error(status: 400, detail: $detail, invalidParams: [$field]);
 	}//end missingRelation()
 }//end class

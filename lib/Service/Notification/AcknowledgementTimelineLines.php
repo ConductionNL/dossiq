@@ -74,15 +74,26 @@ final class AcknowledgementTimelineLines {
 			caseId: $caseId,
 			kind: TimelineKinds::ACKNOWLEDGEMENT,
 			message: 'Ontvangstbevestiging verzonden',
-			fields: [
-				'channel' => (string)$met['channel'],
-				'recipient' => (string)$met['recipient'],
-				'template' => CaseTypeAcknowledgement::TEMPLATE,
-				'sentAt' => $met['sentAt'],
-			],
-			visibility: CaseTimeline::PUBLIC_ENTRY,
+			options: ['fields' => self::sentFields(met: $met), 'visibility' => CaseTimeline::PUBLIC_ENTRY],
 		);
 	}//end sent()
+
+	/**
+	 * The fields of the public line: the transport, the recipient, the
+	 * template and the transport's own moment.
+	 *
+	 * @param array<string, mixed> $met The met duty (`channel`, `recipient`, `sentAt`).
+	 *
+	 * @return array<string, mixed> The line's fields.
+	 */
+	private static function sentFields(array $met): array {
+		return [
+			'channel' => (string)$met['channel'],
+			'recipient' => (string)$met['recipient'],
+			'template' => CaseTypeAcknowledgement::TEMPLATE,
+			'sentAt' => $met['sentAt'],
+		];
+	}//end sentFields()
 
 	/**
 	 * The internal line: the acknowledgement went out through no transport.
@@ -100,18 +111,30 @@ final class AcknowledgementTimelineLines {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function notSent(string $caseId, NoticeNotSentException $notice): void {
-		$delivery = $notice->getDelivery();
-		$code = $notice->getReasonCode();
-
 		$this->timeline->record(
-			caseId: $caseId, kind: TimelineKinds::ACKNOWLEDGEMENT, message: 'Ontvangstbevestiging niet verzonden',
-			fields: [
-				'template' => CaseTypeAcknowledgement::TEMPLATE,
-				'reasonCode' => $code,
-				'reason' => $notice->getMessage(),
-				'channelsTried' => count((array)($delivery['channelsTried'] ?? [])),
-			],
-			visibility: CaseTimeline::INTERNAL,
+			caseId: $caseId,
+			kind: TimelineKinds::ACKNOWLEDGEMENT,
+			message: 'Ontvangstbevestiging niet verzonden',
+			options: ['fields' => self::notSentFields(notice: $notice), 'visibility' => CaseTimeline::INTERNAL],
 		);
 	}//end notSent()
+
+	/**
+	 * The fields of the internal line: the template, why the sender refused
+	 * and how many channels it tried.
+	 *
+	 * @param NoticeNotSentException $notice What the sender answered.
+	 *
+	 * @return array<string, mixed> The line's fields.
+	 */
+	private static function notSentFields(NoticeNotSentException $notice): array {
+		$delivery = $notice->getDelivery();
+
+		return [
+			'template' => CaseTypeAcknowledgement::TEMPLATE,
+			'reasonCode' => $notice->getReasonCode(),
+			'reason' => $notice->getMessage(),
+			'channelsTried' => count((array)($delivery['channelsTried'] ?? [])),
+		];
+	}//end notSentFields()
 }//end class

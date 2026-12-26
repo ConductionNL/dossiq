@@ -97,20 +97,19 @@ final class DrcLockRule {
 	 */
 	private function lockRefusal(mixed $requestLock, mixed $existingLock): ?array {
 		if ($requestLock === '') {
-			return $this->results->fieldRefusal(
-				fieldName: 'lock',
-				code: 'required',
-				detail: 'Het document is vergrendeld. Geef een geldig lock ID mee.',
-				reason: 'Het document is vergrendeld.'
-			);
+			$detail = 'Het document is vergrendeld. Geef een geldig lock ID mee.';
+
+			return $this->results->fieldRefusal(fieldName: 'lock', code: 'required', detail: $detail, reason: 'Het document is vergrendeld.');
 		}
 
 		if ($requestLock !== $existingLock) {
+			$reason = 'Het opgegeven lock ID komt niet overeen.';
+
 			return $this->results->fieldRefusal(
 				fieldName: 'lock',
 				code: 'incorrect-lock-id',
 				detail: 'Het opgegeven lock ID is niet geldig.',
-				reason: 'Het opgegeven lock ID komt niet overeen.'
+				reason: $reason
 			);
 		}
 

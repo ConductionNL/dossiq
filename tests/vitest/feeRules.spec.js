@@ -43,7 +43,7 @@ describe('fee rules in the VTH settings', () => {
 
 	it('says how each kind of rule works the amount out', () => {
 		const fmt = (rule) =>
-			feeRuleCalculation(rule, t, 'nl-NL').replace(/\u00A0/g, ' ')
+			feeRuleCalculation(rule, { t, locale: 'nl-NL' }).replace(/\u00A0/g, ' ')
 		expect(
 			fmt({
 				calculation: 'percentage',

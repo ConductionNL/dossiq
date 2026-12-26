@@ -161,15 +161,41 @@ class DecidiqDecisionStore {
 		);
 
 		$title = self::text(value: ($besluit['title'] ?? ''));
-		$case  = self::text(value: ($besluit['case'] ?? ''));
-		$request->subject = ['subjectRegister' => '', 'subjectSchema' => '', 'subjectId' => $case, 'subjectLabel' => $title];
+		$request->subject = self::subjectOf(case: self::text(value: ($besluit['case'] ?? '')), title: $title);
+		$request->actorId = (string)($this->userSession->getUser()?->getUID() ?? '');
+		$request->payload = $this->payloadOf(besluit: $besluit, title: $title);
+
+		return $request;
+	}//end requestFor()
+
+	/**
+	 * The subject of the request: the case it is about, in the dossiq register, or none.
+	 *
+	 * @param string $case  The case id, or ''.
+	 * @param string $title The besluit's title.
+	 *
+	 * @return array<string, string> The subject.
+	 */
+	private static function subjectOf(string $case, string $title): array {
+		$subject = ['subjectRegister' => '', 'subjectSchema' => '', 'subjectId' => $case, 'subjectLabel' => $title];
 		if ($case !== '') {
-			$request->subject['subjectRegister'] = 'dossiq';
-			$request->subject['subjectSchema']   = 'case';
+			$subject['subjectRegister'] = 'dossiq';
+			$subject['subjectSchema']   = 'case';
 		}
 
-		$request->actorId = (string)($this->userSession->getUser()?->getUID() ?? '');
-		$request->payload = array_filter(
+		return $subject;
+	}//end subjectOf()
+
+	/**
+	 * The payload of the request, without the empty fields.
+	 *
+	 * @param array<string, mixed> $besluit The besluit.
+	 * @param string               $title   The besluit's title.
+	 *
+	 * @return array<string, mixed> The payload.
+	 */
+	private function payloadOf(array $besluit, string $title): array {
+		return array_filter(
 			[
 				'title' => $title,
 				'text' => self::text(value: ($besluit['description'] ?? '')),
@@ -178,9 +204,7 @@ class DecidiqDecisionStore {
 			],
 			static fn (mixed $value): bool => $value !== ''
 		);
-
-		return $request;
-	}//end requestFor()
+	}//end payloadOf()
 
 	/**
 	 * The record block: the besluit's fields under decidiq's names.
@@ -218,10 +242,8 @@ class DecidiqDecisionStore {
 			throw new RuntimeException('OpenRegister is not available to read the besluit back.');
 		}
 
-		$found = $objectService->find(
-			$decisionId,
-			new ObjectFindOptions(register: self::REGISTER, schema: $this->settings->decidiqDecisionSchemaId())
-		);
+		$options = new ObjectFindOptions(register: self::REGISTER, schema: $this->settings->decidiqDecisionSchemaId());
+		$found = $objectService->find($decisionId, $options);
 		if ($found === null) {
 			throw new RuntimeException('decidiq answered with a decision that cannot be read back.');
 		}

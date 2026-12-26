@@ -143,39 +143,87 @@ class RoleGenericRoleStampListener implements IEventListener {
 		$objectService = $this->settingsService->getObjectService();
 		$register      = $this->settingsService->getConfigValue('register');
 		$schema        = $this->settingsService->getConfigValue('role_type_schema');
-		if ($roleTypeId === '' || $objectService === null || $register === '' || $schema === '') {
+		if ($objectService === null || in_array('', [$roleTypeId, $register, $schema], true) === true) {
 			return null;
 		}
 
-		try {
-			// Unscoped: on a portal filing the anonymous evaluation scope
-			// outranks runAsSystem() and a scoped read finds no role type.
-			$roleType = $this->runAsSystemIfAvailable(
-				objectService: $objectService,
-				operation: fn (): ?array => $this->objectToArrayOrNull(
-					value: $objectService->find(
-						id: $roleTypeId,
-						options: new ObjectFindOptions(register: $register, schema: $schema),
-						_rbac: false,
-						_multitenancy: false
-					)
-				)
-			);
-		} catch (DoesNotExistException) {
-			return null;
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'Dossiq: the role type of a role row could not be read, the row carries no generic role',
-				['roleType' => $roleTypeId, 'exception' => $e->getMessage()]
-			);
-			return null;
-		}
+		$roleType = $this->readRoleType(objectService: $objectService, ids: [$roleTypeId, $register, $schema]);
 
+		return self::genericOf(roleType: $roleType);
+	}//end genericRoleOf()
+
+	/**
+	 * The generic role a role type carries, or null when it carries none.
+	 *
+	 * @param array<string, mixed>|null $roleType The role type, null when it could not be read.
+	 *
+	 * @return string|null The generic role.
+	 */
+	private static function genericOf(?array $roleType): ?string {
 		$generic = trim((string)(($roleType ?? [])[self::FIELD] ?? ''));
+
 		if ($generic === '') {
 			return null;
 		}
 
 		return $generic;
-	}//end genericRoleOf()
+	}//end genericOf()
+
+	/**
+	 * Read a role type as the system, or null when it is gone or cannot be read.
+	 *
+	 * @param object             $objectService The object service.
+	 * @param array<int, string> $ids           The role type uuid, the register and the role type schema.
+	 *
+	 * @return array<string, mixed>|null The role type.
+	 */
+	private function readRoleType(object $objectService, array $ids): ?array {
+		try {
+			// Unscoped: on a portal filing the anonymous evaluation scope
+			// outranks runAsSystem() and a scoped read finds no role type.
+			return $this->runAsSystemIfAvailable(
+				objectService: $objectService,
+				operation: fn (): ?array => $this->findRoleType(objectService: $objectService, ids: $ids)
+			);
+		} catch (DoesNotExistException) {
+			return null;
+		} catch (Throwable $e) {
+			$this->unreadable(roleTypeId: $ids[0], error: $e);
+			return null;
+		}
+	}//end readRoleType()
+
+	/**
+	 * Note a role type that could not be read: the row carries no generic role.
+	 *
+	 * @param string    $roleTypeId The role type uuid.
+	 * @param Throwable $error      Why it could not be read.
+	 *
+	 * @return void
+	 */
+	private function unreadable(string $roleTypeId, Throwable $error): void {
+		$this->logger->warning(
+			'Dossiq: the role type of a role row could not be read, the row carries no generic role',
+			['roleType' => $roleTypeId, 'exception' => $error->getMessage()]
+		);
+	}//end unreadable()
+
+	/**
+	 * Find a role type, unscoped.
+	 *
+	 * @param object             $objectService The object service.
+	 * @param array<int, string> $ids           The role type uuid, the register and the role type schema.
+	 *
+	 * @return array<string, mixed>|null The role type, null when the object cannot be turned into an array.
+	 */
+	private function findRoleType(object $objectService, array $ids): ?array {
+		return $this->objectToArrayOrNull(
+			value: $objectService->find(
+				id: $ids[0],
+				options: new ObjectFindOptions(register: $ids[1], schema: $ids[2]),
+				_rbac: false,
+				_multitenancy: false
+			)
+		);
+	}//end findRoleType()
 }//end class

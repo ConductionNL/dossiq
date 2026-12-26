@@ -128,19 +128,30 @@ class SenderBlocklist implements SenderBlocklistInterface {
 			return false;
 		}
 
-		$domain = strstr($address, '@');
 		foreach ($this->entries() as $entry) {
-			if ($entry === $address) {
-				return true;
-			}
-
-			if (str_starts_with($entry, '@') === true && $domain === $entry) {
+			if (self::matches(entry: $entry, address: $address) === true) {
 				return true;
 			}
 		}
 
 		return false;
 	}//end blocks()
+
+	/**
+	 * Whether one blocklist entry names this address, or its whole domain as `@domain`.
+	 *
+	 * @param string $entry   The entry.
+	 * @param string $address The bare address.
+	 *
+	 * @return boolean True when the entry blocks the address.
+	 */
+	private static function matches(string $entry, string $address): bool {
+		if ($entry === $address) {
+			return true;
+		}
+
+		return str_starts_with($entry, '@') === true && strstr($address, '@') === $entry;
+	}//end matches()
 
 	/**
 	 * Whether Nextcloud Mail's trusted-sender list carries this address.

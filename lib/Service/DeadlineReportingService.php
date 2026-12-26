@@ -92,6 +92,23 @@ class DeadlineReportingService implements DeadlineReportingServiceInterface {
 	];
 
 	/**
+	 * The counters of an empty per-type bucket, after its title.
+	 */
+	private const EMPTY_BUCKET = [
+		'totaal' => 0,
+		'withinTerm' => 0,
+		'doorlooptijdenDagen' => [],
+		'verlengingen' => 0,
+		'overschrijdingen' => 0,
+		'ingebrekestellingen' => 0,
+		'dwangsomTotalCents' => 0,
+		'met' => 0,
+		'missed' => 0,
+		'running' => 0,
+		'suspended' => 0,
+	];
+
+	/**
 	 * Resolves each term's case type for the quarterly report.
 	 *
 	 * @var TermCaseTypeResolver
@@ -190,23 +207,35 @@ class DeadlineReportingService implements DeadlineReportingServiceInterface {
 			byType: $this->aggregateByType(rows: $this->inDepartment(rows: $rows, department: $department, types: $types['byRow']), types: $types['byRow'])
 		);
 
-		return [
-			'period' => $period,
-			'department' => $department,
-			'from' => $bounds['from'],
-			'until' => $bounds['until'],
+		// The bounds add `from` and `until` after the period and department.
+		return (['period' => $period, 'department' => $department] + $bounds + [
 			'perType' => $perType,
 			'rows' => $this->perTypeRows->listOf(perType: $perType),
 			'summaryRows' => $this->quarterSummary(period: $period, perType: $perType),
-			'metadata' => [
-				'generatedAt' => (new DateTimeImmutable())->format('Y-m-d\TH:i:sP'),
-				'rowsScanned' => count($rows),
-				// A term whose case type could not be resolved is counted under
-				// `unresolved` and named here, never hidden under `unknown`.
-				'unresolvedInstances' => $types['unresolved'],
-			],
-		];
+			'metadata' => self::reportMetadata(rowsScanned: count($rows), unresolved: $types['unresolved']),
+		]);
 	}//end generateQuarterlyReport()
+
+	/**
+	 * The quarterly report's metadata: when it was made, how many rows it read,
+	 * and which term instances had no resolvable case type.
+	 *
+	 * @param int                $rowsScanned The term instances read.
+	 * @param array<int, string> $unresolved  The instances without a case type.
+	 *
+	 * @return array<string, mixed> The metadata.
+	 *
+	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-09-reporting-dashboard/tasks.md
+	 */
+	private static function reportMetadata(int $rowsScanned, array $unresolved): array {
+		return [
+			'generatedAt' => (new DateTimeImmutable())->format('Y-m-d\TH:i:sP'),
+			'rowsScanned' => $rowsScanned,
+			// A term whose case type could not be resolved is counted under
+			// `unresolved` and named here, never hidden under `unknown`.
+			'unresolvedInstances' => $unresolved,
+		];
+	}//end reportMetadata()
 
 	/**
 	 * The quarter's decided terms as one row a footnote reads: how many were
@@ -221,29 +250,37 @@ class DeadlineReportingService implements DeadlineReportingServiceInterface {
 	 * @spec openspec/specs/termijnen-week-and-footnote/spec.md#requirement-the-quarterly-report-summarises-the-decided-terms
 	 */
 	private function quarterSummary(string $period, array $perType): array {
-		$met = 0;
-		$decided = 0;
-		foreach ($perType as $figures) {
-			$met += (int)($figures['met'] ?? 0);
-			$decided += ((int)($figures['met'] ?? 0) + (int)($figures['missed'] ?? 0));
-		}
-
+		$met     = array_sum(array_map(static fn (array $figures): int => (int)($figures['met'] ?? 0), $perType));
+		$decided = ($met + array_sum(array_map(static fn (array $figures): int => (int)($figures['missed'] ?? 0), $perType)));
 		if ($decided === 0) {
 			return [];
 		}
 
-		[$year, $quarter] = explode('-Q', $period);
-		return [
-			[
-				'period' => $period,
-				'quarter' => (int)$quarter,
-				'year' => (int)$year,
-				'decided' => $decided,
-				'withinTerm' => $met,
-				'share' => (int)round(((float)$met / (float)$decided) * 100.0),
-			],
-		];
+		return [$this->quarterRow(period: $period, counts: ['met' => $met, 'decided' => $decided])];
 	}//end quarterSummary()
+
+	/**
+	 * The quarter's summary row: decided terms, those within term, and the share.
+	 *
+	 * @param string           $period The quarter, YYYY-Qn.
+	 * @param array<string, int> $counts The `met` decided terms and the `decided` terms, more than zero.
+	 *
+	 * @return array<string, int|string> The row.
+	 *
+	 * @spec openspec/specs/termijnen-week-and-footnote/spec.md#requirement-the-quarterly-report-summarises-the-decided-terms
+	 */
+	private function quarterRow(string $period, array $counts): array {
+		[$year, $quarter] = explode('-Q', $period);
+		['met' => $met, 'decided' => $decided] = $counts;
+		return [
+			'period' => $period,
+			'quarter' => (int)$quarter,
+			'year' => (int)$year,
+			'decided' => $decided,
+			'withinTerm' => $met,
+			'share' => (int)round(((float)$met / (float)$decided) * 100.0),
+		];
+	}//end quarterRow()
 
 	/**
 	 * Bucket instance rows per case type.
@@ -292,12 +329,9 @@ class DeadlineReportingService implements DeadlineReportingServiceInterface {
 		return array_filter(
 			$rows,
 			static function (array $row, int $index) use ($department, $types): bool {
-				$unit = (string)($row['department'] ?? '');
-				if ($unit === '') {
-					$unit = ($types[$index]['department'] ?? '');
-				}
-
-				return $unit === $department;
+				// The row's own department, else its case type's.
+				$units = array_diff([(string)($row['department'] ?? ''), (string)($types[$index]['department'] ?? '')], ['']);
+				return (array_values($units)[0] ?? '') === $department;
 			},
 			ARRAY_FILTER_USE_BOTH
 		);
@@ -313,20 +347,7 @@ class DeadlineReportingService implements DeadlineReportingServiceInterface {
 	 * @spec openspec/specs/termijn-reporting/spec.md
 	 */
 	private function emptyBucket(string $title): array {
-		return [
-			'title' => $title,
-			'totaal' => 0,
-			'withinTerm' => 0,
-			'doorlooptijdenDagen' => [],
-			'verlengingen' => 0,
-			'overschrijdingen' => 0,
-			'ingebrekestellingen' => 0,
-			'dwangsomTotalCents' => 0,
-			'met' => 0,
-			'missed' => 0,
-			'running' => 0,
-			'suspended' => 0,
-		];
+		return (['title' => $title] + self::EMPTY_BUCKET);
 	}//end emptyBucket()
 
 	/**
@@ -342,33 +363,39 @@ class DeadlineReportingService implements DeadlineReportingServiceInterface {
 	 * @spec openspec/specs/termijn-reporting/spec.md
 	 */
 	private function accrualsByInstance(): array {
-		$objectService = $this->settingsService->getObjectService();
-		$register = (string)$this->settingsService->getConfigValue('register');
-		$schema = (string)$this->settingsService->getConfigValue(MoneyConfigKeys::ACCRUING_AMOUNT_SCHEMA);
-		if ($objectService === null || $register === '' || $schema === '') {
-			return [];
-		}
-
-		$rows = $this->searchObjectsAsArrays(objectService: $objectService, register: $register, schema: $schema, filters: []);
-
 		$byInstance = [];
-		foreach ($rows as $row) {
+		foreach ($this->rowsOfSchema(schemaKey: MoneyConfigKeys::ACCRUING_AMOUNT_SCHEMA) as $row) {
 			$instance = (string)($row['deadlineInstance'] ?? '');
 			if ($instance === '') {
 				continue;
 			}
 
-			$byInstance[$instance] ??= ['notices' => [], 'cents' => 0];
-			$notice = (string)($row['noticeOfDefault'] ?? '');
-			if ($notice !== '') {
-				$byInstance[$instance]['notices'][$notice] = true;
-			}
-
-			$byInstance[$instance]['cents'] += (int)($row['definitiveAmount'] ?? $row['cumulativeAmount'] ?? 0);
+			self::addAccrual(byInstance: $byInstance, row: $row);
 		}
 
 		return $byInstance;
 	}//end accrualsByInstance()
+
+	/**
+	 * Add one accruing amount to its instance: the notice it started from and its cents.
+	 *
+	 * @param array<string, array{notices: array<string, true>, cents: int}> $byInstance Per instance id, by reference.
+	 * @param array<string, mixed>                                            $row        The accruing amount, naming its `deadlineInstance`.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/termijn-reporting/spec.md
+	 */
+	private static function addAccrual(array &$byInstance, array $row): void {
+		$instance = (string)($row['deadlineInstance'] ?? '');
+		$byInstance[$instance] ??= ['notices' => [], 'cents' => 0];
+		$notice = (string)($row['noticeOfDefault'] ?? '');
+		if ($notice !== '') {
+			$byInstance[$instance]['notices'][$notice] = true;
+		}
+
+		$byInstance[$instance]['cents'] += (int)($row['definitiveAmount'] ?? $row['cumulativeAmount'] ?? 0);
+	}//end addAccrual()
 
 	/**
 	 * Add a term instance's notices of default and penalty amount to its bucket:
@@ -406,23 +433,25 @@ class DeadlineReportingService implements DeadlineReportingServiceInterface {
 	private function accumulateRow(array $row, array &$bucket): void {
 		$bucket['totaal']++;
 		$outcome = $this->outcomes->classify(row: $row);
-		if ($outcome === TermOutcome::MET) {
-			$bucket['withinTerm']++;
-		}
-
-		$status = (string)($row['status'] ?? '');
-		if ($status === 'exceeded') {
-			$bucket['overschrijdingen']++;
-		}
-
-		if ((int)($row['countExtensions'] ?? 0) > 0) {
-			$bucket['verlengingen']++;
-		}
-
+		$bucket['withinTerm']       += (int)($outcome === TermOutcome::MET);
+		$bucket['overschrijdingen'] += (int)((string)($row['status'] ?? '') === 'exceeded');
+		$bucket['verlengingen']     += (int)((int)($row['countExtensions'] ?? 0) > 0);
 		if ($outcome !== '') {
 			$bucket[$outcome]++;
 		}
 
+		$this->accumulateDuration(row: $row, bucket: $bucket);
+	}//end accumulateRow()
+
+	/**
+	 * Add the row's processing days to the bucket when it has a start and an end.
+	 *
+	 * @param array<string, mixed> $row    The deadline instance.
+	 * @param array<string, mixed> $bucket The bucket, by reference.
+	 *
+	 * @return void
+	 */
+	private function accumulateDuration(array $row, array &$bucket): void {
 		$start = (string)($row['startDate'] ?? '');
 		$end = (string)($row['endDateCurrent'] ?? '');
 		if ($start !== '' && $end !== '') {
@@ -430,7 +459,7 @@ class DeadlineReportingService implements DeadlineReportingServiceInterface {
 			$endD = new DateTimeImmutable($end);
 			$bucket['doorlooptijdenDagen'][] = $this->days->between(from: $startD, to: $endD);
 		}
-	}//end accumulateRow()
+	}//end accumulateDuration()
 
 	/**
 	 * Reduce the raw per-zaaktype tallies into the reported percentages and averages.
@@ -630,29 +659,52 @@ class DeadlineReportingService implements DeadlineReportingServiceInterface {
 	 * @return array<int, array<string, mixed>>
 	 */
 	private function listInstances(string $from, string $until): array {
-		$objectService = $this->settingsService->getObjectService();
-		$register = (string)$this->settingsService->getConfigValue('register');
-		$schema = (string)$this->settingsService->getConfigValue('termijn_instance_schema');
-		if ($objectService === null || $register === '' || $schema === '') {
-			return [];
-		}
-
 		try {
-			$rows = $this->searchObjectsAsArrays(objectService: $objectService, register: $register, schema: $schema, filters: []);
+			$rows = $this->rowsOfSchema(schemaKey: 'termijn_instance_schema');
 		} catch (\Throwable $e) {
 			return [];
 		}
 
-		$out = [];
-		foreach ($rows as $row) {
-			$start = substr((string)($row['startDate'] ?? ''), 0, 10);
-			if ($start === '' || ($start >= $from && $start <= $until) === false) {
-				continue;
-			}
+		return array_values(
+			array_filter($rows, static fn (array $row): bool => self::startsWithin(row: $row, period: ['from' => $from, 'until' => $until]))
+		);
+	}//end listInstances()
 
-			$out[] = $row;
+	/**
+	 * Whether a term instance's start date falls within the bounds.
+	 *
+	 * @param array<string, mixed> $row   The deadline instance.
+	 * @param array{from: string, until: string} $period The first and last day, YYYY-MM-DD.
+	 *
+	 * @return bool True when it starts within them.
+	 *
+	 * @spec openspec/specs/termijn-reporting/spec.md
+	 */
+	private static function startsWithin(array $row, array $period): bool {
+		$start = substr((string)($row['startDate'] ?? ''), 0, 10);
+		return $start !== '' && $start >= $period['from'] && $start <= $period['until'];
+	}//end startsWithin()
+
+	/**
+	 * Every row of the schema a config key names in the app's register, or
+	 * none when the register, the schema or OpenRegister is not there.
+	 *
+	 * @param string $schemaKey The config key naming the schema.
+	 *
+	 * @return array<int, array<string, mixed>> The rows.
+	 *
+	 * @throws \Throwable When the rows cannot be read.
+	 *
+	 * @spec openspec/specs/termijn-reporting/spec.md
+	 */
+	private function rowsOfSchema(string $schemaKey): array {
+		$objectService = $this->settingsService->getObjectService();
+		$register      = (string)$this->settingsService->getConfigValue('register');
+		$schema        = (string)$this->settingsService->getConfigValue($schemaKey);
+		if ($objectService === null || $register === '' || $schema === '') {
+			return [];
 		}
 
-		return $out;
-	}//end listInstances()
+		return $this->searchObjectsAsArrays(objectService: $objectService, register: $register, schema: $schema, filters: []);
+	}//end rowsOfSchema()
 }//end class

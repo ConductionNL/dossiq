@@ -42,6 +42,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\TermKind
  * @uses \OCA\Dossiq\Service\Term\TermDefinitions
  * @uses \OCA\Dossiq\Service\CaseTermBinding
+ * @uses \OCA\Dossiq\Service\LeadTimeClock
  */
 class CaseTermsServicePlannedDefinitionTest extends TestCase {
 	use BindsTermFixtures;

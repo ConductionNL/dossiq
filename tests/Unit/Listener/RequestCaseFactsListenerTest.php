@@ -193,6 +193,22 @@ class RequestCaseFactsListenerTest extends TestCase {
 	}//end testAnUnreadableCaseIsLogged()
 
 	/**
+	 * A request that already carries every fact does not read its case at all.
+	 *
+	 * @return void
+	 */
+	public function testACompleteRequestDoesNotReadItsCase(): void {
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->never())->method('warning');
+
+		$event = new ObjectCreatingEvent(
+			$this->entity(payload: ['case' => 'case-parking', 'portalSubject' => 'subject-1', 'caseTitle' => 'Melding', 'portalTheme' => 'parking'])
+		);
+		$this->listener(fails: true, logger: $logger)->handle($event);
+		$this->assertSame(expected: [], actual: $event->getModifiedData());
+	}//end testACompleteRequestDoesNotReadItsCase()
+
+	/**
 	 * With no case schema configured the case is not read and the save is left alone.
 	 *
 	 * @return void

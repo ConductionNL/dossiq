@@ -73,6 +73,31 @@ describe('the twelve widget kinds', () => {
 		expect(kindName('metro_line')).toBe('metro-line')
 	})
 
+	it('never copies the `widget` key of a served config into a built widget', () => {
+		const known = pageWidgetsById(caseDetail)
+		const built = servedWidget(
+			{ id: 'text', config: { widget: 'case-conversations', title: 'Note' } },
+			known,
+			'w-text',
+		)
+		expect(built.title).toBe('Note')
+		expect(built.content.widget).toBeUndefined()
+	})
+
+	it('titles a built widget by the first non-empty text, and leaves the title out of its content', () => {
+		const known = pageWidgetsById(caseDetail)
+		const fromLabel = servedWidget(
+			{
+				id: 'text',
+				config: { widget: 'case-conversations', title: '', label: 'Label' },
+			},
+			known,
+			'w-text',
+		)
+		expect(fromLabel.title).toBe('Label')
+		expect(fromLabel.content.title).toBeUndefined()
+	})
+
 	it('renders every kind from the real case page', () => {
 		const known = pageWidgetsById(caseDetail)
 		const placed = Object.keys(CASE_PAGE_WIDGET_KINDS).map((name, i) =>

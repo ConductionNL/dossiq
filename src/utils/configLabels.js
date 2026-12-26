@@ -40,20 +40,28 @@ function labelOf(text, config) {
 function walk(node, config) {
 	if (Array.isArray(node)) {
 		node.forEach((item, index) => {
-			node[index] =
-				typeof item === 'string' ? labelOf(item, config) : walk(item, config)
+			node[index] = labelled(item, config)
 		})
 		return node
 	}
 	if (node && typeof node === 'object') {
 		for (const [key, value] of Object.entries(node)) {
-			node[key] =
-				typeof value === 'string'
-					? labelOf(value, config)
-					: walk(value, config)
+			node[key] = labelled(value, config)
 		}
 	}
 	return node
+}
+
+/**
+ * One value with its labels filled in: a string is looked up, anything else
+ * is walked.
+ *
+ * @param {unknown} value The value.
+ * @param {object} config The labels.
+ * @return {unknown} The labelled value.
+ */
+function labelled(value, config) {
+	return typeof value === 'string' ? labelOf(value, config) : walk(value, config)
 }
 
 /**

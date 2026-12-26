@@ -112,10 +112,52 @@ class UploadedDocumentWriterTest extends TestCase {
 		$this->assertSame(expected: 'vertrouwelijk', actual: $record['vertrouwelijkheidaanduiding']);
 		$this->assertSame(expected: hash(algo: 'sha256', data: 'bytes'), actual: $record['integrity']['value']);
 		$this->assertSame(expected: 5, actual: $record['bestandsomvang']);
+		$this->assertSame(expected: 'sha256', actual: $record['integrity']['algorithm']);
+		$this->assertSame(expected: 'nld', actual: $record['taal']);
 		$this->assertSame(expected: self::SENDER, actual: $written['correspondents']);
 		$this->assertSame(expected: $written['id'], actual: $written['summary']['id']);
 		$this->assertSame(expected: 'Sanne de Vries', actual: $written['summary']['sender']['name']);
 	}//end testANewUploadGetsADraftRecord()
+
+	/**
+	 * Every field the upload submits lands on the record, and the resolved profile fills the rest.
+	 *
+	 * @return void
+	 */
+	public function testASubmittedUploadCarriesItsMetadataOntoTheRecord(): void {
+		$files = $this->createMock(originalClassName: DocumentRecordStore::class);
+		$files->method('storeFileOnObject')->willReturn(0);
+		$metadata = [
+			'informatieobjecttype' => 'type-1',
+			'title' => 'Aanvraag',
+			'format' => 'application/pdf',
+			'auteur' => 'Sanne',
+			'keywords' => ['bouw', 'dak'],
+			'creatiedatum' => '2026-01-02',
+			'bronorganisatie' => '123456782',
+			'taal' => 'eng',
+			'beschrijving' => 'De aanvraag',
+			'direction' => 'outgoing',
+		];
+
+		$written = $this->writer(files: $files)->write(caseId: 'case-1', fileName: 'brief.pdf', content: 'bytes', metadata: $metadata);
+
+		$record = $this->register->row('io', $written['id']);
+		$keywords = (new InformatieobjectMetadataNormaliser())->keywords(value: ['bouw', 'dak']);
+		$this->assertNotEmpty(actual: $keywords);
+		$this->assertSame(expected: $keywords, actual: $record['keywords']);
+		$this->assertSame(expected: 'application/pdf', actual: $record['format']);
+		$this->assertSame(expected: 'Sanne', actual: $record['auteur']);
+		$this->assertSame(expected: '2026-01-02', actual: $record['creatiedatum']);
+		$this->assertSame(expected: '123456782', actual: $record['bronorganisatie']);
+		$this->assertSame(expected: 'eng', actual: $record['taal']);
+		$this->assertSame(expected: 'De aanvraag', actual: $record['description']);
+		$this->assertSame(expected: self::SENDER['sender'], actual: $record['sender']);
+		$this->assertSame(expected: self::SENDER['recipients'], actual: $record['recipients']);
+		$this->assertSame(expected: 'type-1', actual: $record['informatieobjecttype']);
+		$this->assertSame(expected: (new InformatieobjectMetadataNormaliser())->direction(value: 'outgoing'), actual: $record['direction']);
+		$this->assertNotNull(actual: $record['direction']);
+	}//end testASubmittedUploadCarriesItsMetadataOntoTheRecord()
 
 	/**
 	 * A file the listener already recorded keeps its record, which gets the upload's metadata.

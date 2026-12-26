@@ -629,6 +629,23 @@ class NextcloudMailGateway implements MailGatewayInterface {
 		$draft->setType(self::TYPE_DRAFT);
 		$draft->setAccountId($accountId);
 		$draft->setSubject((string)($message['subject'] ?? ''));
+		self::setBodies(draft: $draft, message: $message);
+		$draft->setUpdatedAt(time());
+
+		return $draft;
+	}//end draftRow()
+
+	/**
+	 * Put the message's html and plain bodies on the draft row, and the editor body where this Mail has one.
+	 *
+	 * @param object               $draft   The unsaved LocalMessage.
+	 * @param array<string, mixed> $message subject, html, plain.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-email-integration/spec.md
+	 */
+	private static function setBodies(object $draft, array $message): void {
 		$draft->setBodyHtml((string)($message['html'] ?? ''));
 		$draft->setBodyPlain((string)($message['plain'] ?? ''));
 		$draft->setHtml(true);
@@ -636,9 +653,5 @@ class NextcloudMailGateway implements MailGatewayInterface {
 		if (property_exists($draft, 'editorBody') === true) {
 			$draft->setEditorBody((string)($message['html'] ?? ''));
 		}
-
-		$draft->setUpdatedAt(time());
-
-		return $draft;
-	}//end draftRow()
+	}//end setBodies()
 }//end class

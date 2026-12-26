@@ -90,6 +90,24 @@ class DocumentAccessExceptionWriter implements DocumentAccessExceptionWriterInte
 			throw new InvalidArgumentException('Give a reason for the exception');
 		}
 
+		$this->assertKnown(users: $users, groups: $groups);
+
+		return ['users' => $users, 'groups' => $groups, 'reason' => $reason];
+	}//end validated()
+
+	/**
+	 * Refuse a person or group that does not exist.
+	 *
+	 * @param list<string> $users  The people named.
+	 * @param list<string> $groups The groups named.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException On an unknown person or group.
+	 *
+	 * @spec openspec/specs/document-access-exception/spec.md#requirement-a-document-can-carry-an-access-exception-with-a-reason
+	 */
+	private function assertKnown(array $users, array $groups): void {
 		foreach ($users as $uid) {
 			if ($this->userManager->userExists($uid) === false) {
 				throw new InvalidArgumentException('Unknown person: ' . $uid);
@@ -101,9 +119,7 @@ class DocumentAccessExceptionWriter implements DocumentAccessExceptionWriterInte
 				throw new InvalidArgumentException('Unknown group: ' . $gid);
 			}
 		}
-
-		return ['users' => $users, 'groups' => $groups, 'reason' => $reason];
-	}//end validated()
+	}//end assertKnown()
 
 	/**
 	 * Set or change the exception of a record.
@@ -280,17 +296,7 @@ class DocumentAccessExceptionWriter implements DocumentAccessExceptionWriterInte
 		}
 
 		try {
-			if ($old === null) {
-				$this->files->lift(fileId: $fileId);
-				return;
-			}
-
-			$this->files->restrict(
-				fileId: $fileId,
-				users: (array)$old['users'],
-				groups: (array)$old['groups'],
-				reason: (string)$old['reason']
-			);
+			$this->putBack(fileId: $fileId, old: $old);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'Dossiq: the file restriction could not be put back after a failed save',
@@ -298,6 +304,28 @@ class DocumentAccessExceptionWriter implements DocumentAccessExceptionWriterInte
 			);
 		}
 	}//end restoreFile()
+
+	/**
+	 * Lift the file's restriction, or restrict it to the old exception when there was one.
+	 *
+	 * @param int                       $fileId The file.
+	 * @param array<string, mixed>|null $old    The exception before.
+	 *
+	 * @return void
+	 */
+	private function putBack(int $fileId, array|null $old): void {
+		if ($old === null) {
+			$this->files->lift(fileId: $fileId);
+			return;
+		}
+
+		$this->files->restrict(
+			fileId: $fileId,
+			users: (array)$old['users'],
+			groups: (array)$old['groups'],
+			reason: (string)$old['reason']
+		);
+	}//end putBack()
 
 	/**
 	 * The record's history with one more entry.

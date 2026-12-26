@@ -73,12 +73,7 @@ class AdviceNotifier {
 	 *
 	 * @spec openspec/specs/advice-management/spec.md
 	 */
-	public function sendUserNotification(
-		string $userId,
-		string $subject,
-		string $objectId,
-		string $message = '',
-	): void {
+	public function sendUserNotification(string $userId, string $subject, string $objectId, string $message = ''): void {
 		try {
 			$this->notificationManager->notify(
 				$this->notificationFor(userId: $userId, about: ['subject' => $subject, 'objectId' => $objectId, 'message' => $message])

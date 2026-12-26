@@ -113,16 +113,31 @@ class PublicSurvivorView {
 	 * @spec openspec/specs/case-management/spec.md#requirement-the-old-number-still-finds-the-case-req-cm-38
 	 */
 	private function isFollowable(mixed $link): bool {
-		foreach (['getSubjectType', 'getSubjectId', 'hasPassword'] as $method) {
-			if (is_object($link) === false || method_exists($link, $method) === false) {
-				return false;
-			}
+		if ($this->isShareLink(link: $link) === false) {
+			return false;
 		}
 
 		return $link->getSubjectType() === 'object'
 			&& $link->hasPassword() === false
 			&& (string)$link->getSubjectId() !== '';
 	}//end isFollowable()
+
+	/**
+	 * Whether a link is an object that answers every share-link question asked of it.
+	 *
+	 * @param mixed $link The link.
+	 *
+	 * @return bool True when it does.
+	 */
+	private function isShareLink(mixed $link): bool {
+		foreach (['getSubjectType', 'getSubjectId', 'hasPassword'] as $method) {
+			if (is_object($link) === false || method_exists($link, $method) === false) {
+				return false;
+			}
+		}
+
+		return true;
+	}//end isShareLink()
 
 	/**
 	 * The survivor as the link's holder may see it, through OpenRegister's own link reader.

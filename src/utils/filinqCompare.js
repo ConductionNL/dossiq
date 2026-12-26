@@ -41,9 +41,8 @@ export function isFilinqInstalled(roots = globalThis.OC?.appswebroots ?? {}) {
  * @spec openspec/specs/document-compare/spec.md#requirement-an-original-and-the-file-that-went-out-are-compared-side-by-side-req-dcp-001
  */
 export function loadFilinqCompare(env = {}) {
-	const win = env.win || window
-	const doc = env.doc || document
-	const found = () => win.OCA?.Filinq?.mountCompare || null
+	const page = pageOf(env)
+	const found = () => page.win.OCA?.Filinq?.mountCompare || null
 	if (!isFilinqInstalled(env.roots)) {
 		return Promise.resolve(null)
 	}
@@ -51,23 +50,44 @@ export function loadFilinqCompare(env = {}) {
 		return Promise.resolve(found())
 	}
 	if (!loading) {
-		loading = new Promise((resolve) => {
-			const script = doc.createElement('script')
-			script.src = generateFilePath('filinq', 'js', 'filinq-compare.js')
-			script.async = true
-			if (win.OC?.requestToken) {
-				script.nonce = btoa(win.OC.requestToken)
-			}
-			script.onload = () => resolve(found())
-			script.onerror = () => {
-				// Let a later dialog try again: the failure may be transient.
-				loading = null
-				resolve(null)
-			}
-			doc.head.appendChild(script)
-		})
+		loading = loadCompareScript(page, found)
 	}
 	return loading
+}
+
+/**
+ * The window and document to load into: the given ones, else the page's own.
+ *
+ * @param {{win?: Window, doc?: Document}} env The environment.
+ * @return {{win: Window, doc: Document}} The window and document.
+ */
+function pageOf(env) {
+	return { win: env.win || window, doc: env.doc || document }
+}
+
+/**
+ * Add filinq's compare script to the page.
+ *
+ * @param {{win: Window, doc: Document}} page The window and document.
+ * @param {() => (object|null)} found Reads the compare mount once the script ran.
+ * @return {Promise<object|null>} The mount, or null when the script failed.
+ */
+function loadCompareScript(page, found) {
+	return new Promise((resolve) => {
+		const script = page.doc.createElement('script')
+		script.src = generateFilePath('filinq', 'js', 'filinq-compare.js')
+		script.async = true
+		if (page.win.OC?.requestToken) {
+			script.nonce = btoa(page.win.OC.requestToken)
+		}
+		script.onload = () => resolve(found())
+		script.onerror = () => {
+			// Let a later dialog try again: the failure may be transient.
+			loading = null
+			resolve(null)
+		}
+		page.doc.head.appendChild(script)
+	})
 }
 
 /**

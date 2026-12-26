@@ -26,6 +26,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Advice;
 
 use OCA\Dossiq\Service\AdviceDelegationService;
 use OCA\Dossiq\Service\Advice\AdviceTransitionGuards;
+use OCA\Dossiq\Service\Audit\RecordEntryCommand;
 use OCA\Dossiq\Service\Audit\RecordEntryTrail;
 use OCA\Dossiq\Service\Objection\PanelIndependenceChecker;
 use OCA\Dossiq\Service\Transitions\GuardFailedException;
@@ -40,6 +41,7 @@ use RuntimeException;
  * @covers \OCA\Dossiq\Service\Advice\AdviceTransitionGuards
  * @uses   \OCA\Dossiq\Service\Objection\ReadsPanelMembers
  * @uses \OCA\Dossiq\Service\Transitions\GuardFailedException
+ * @uses \OCA\Dossiq\Service\Audit\RecordEntryCommand
  */
 class AdviceTransitionGuardsTest extends TestCase {
 
@@ -139,11 +141,14 @@ class AdviceTransitionGuardsTest extends TestCase {
 	public function testAConflictingMemberIsRecordedAndRefused(): void {
 		$this->independence->method('check')->willReturn(['ok' => false, 'member' => 'bob', 'reason' => 'party']);
 		$this->auditTrail->expects($this->once())->method('recordRefusal')->with(
-			'reg',
-			'adviceRequest',
-			'req-1',
-			'independence-check-failed',
-			['conflictingMember' => 'bob', 'reason' => 'party'],
+			new RecordEntryCommand(
+				register: 'reg',
+				schema: 'adviceRequest',
+				objectUuid: 'req-1',
+				event: 'independence-check-failed',
+				payload: ['conflictingMember' => 'bob', 'reason' => 'party'],
+				tag: '',
+			),
 		);
 
 		$this->expectException(exception: GuardFailedException::class);
@@ -160,7 +165,7 @@ class AdviceTransitionGuardsTest extends TestCase {
 	public function testUnverifiableIndependenceIsRefused(): void {
 		$this->independence->method('check')->willReturn(['ok' => false, 'member' => null, 'reason' => 'no lookup']);
 		$this->auditTrail->expects($this->once())->method('recordRefusal')
-			->with($this->anything(), $this->anything(), $this->anything(), 'independence-check-unverifiable', $this->anything());
+			->with($this->callback(static fn (RecordEntryCommand $c): bool => $c->event === 'independence-check-unverifiable'));
 
 		$this->expectException(exception: GuardFailedException::class);
 		$this->expectExceptionMessage(message: 'Panel independence could not be verified (Awb Art. 7:13 lid 3): no lookup');

@@ -37,6 +37,7 @@ use DateTimeImmutable;
 use OCA\Dossiq\Service\DecisionDocument\CaseRemedy;
 use OCA\Dossiq\Service\DecisionDocument\RemedyClauseDeclaration;
 use OCA\Dossiq\Service\CaseTermsService;
+use OCA\Dossiq\Service\LeadTimeClock;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\TermDeclarationReader;
@@ -78,16 +79,16 @@ class RemedyTermBindingTest extends TestCase {
 
 		$terms = $this->createMock(originalClassName: CaseTermsService::class);
 		$terms->method('bindLeadTime')->willReturnCallback(
-			function (string $caseId, string $kind, int $days, DateTimeImmutable $start, array $extra = []): array {
+			function (LeadTimeClock $clock): array {
 				$this->bound[] = [
-					'caseId' => $caseId,
-					'kind' => $kind,
-					'days' => $days,
-					'start' => $start->format('Y-m-d'),
-					'extra' => $extra,
+					'caseId' => $clock->caseId,
+					'kind' => $clock->kind,
+					'days' => $clock->days,
+					'start' => $clock->start->format('Y-m-d'),
+					'extra' => $clock->extra,
 				];
 
-				return ['id' => 'term-1', 'kind' => $kind];
+				return ['id' => 'term-1', 'kind' => $clock->kind];
 			}
 		);
 

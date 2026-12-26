@@ -237,28 +237,31 @@ class BrcDocumentLinkHandler implements BrcDocumentLinkHandlerInterface {
 		$objectUuid = $objectData['id'] ?? ($objectData['@self']['id'] ?? '');
 
 		$baseUrl = $this->zgwService->requestParts()->baseUrl($bio->request, self::ZGW_API, $resource);
-		$mapped = $this->zgwService->fieldMapping()->outboundFor(
-			objectData: $objectData,
-			mappingConfig: $mappingConfig,
-			baseUrl: $baseUrl
-		);
+		$mapped = $this->zgwService->fieldMapping()->outboundFor(objectData: $objectData, mappingConfig: $mappingConfig, baseUrl: $baseUrl);
 
-		// Brc-005a: Create OIO in DRC. The request speaks ZGW: the besluit URL is `besluit`.
+		$this->createOio(enrichedBody: $enrichedBody);
+
+		$this->zgwService->notifications()->publish(self::ZGW_API, $resource, $baseUrl . '/' . $objectUuid, 'create');
+
+		return new JSONResponse(data: $mapped, statusCode: Http::STATUS_CREATED);
+	}//end createdResponse()
+
+	/**
+	 * Create the OIO in DRC when the body names both a besluit and an informatieobject (brc-005a).
+	 *
+	 * The request speaks ZGW: the besluit URL is `besluit`.
+	 *
+	 * @param array $enrichedBody The validated request body
+	 *
+	 * @return void
+	 */
+	private function createOio(array $enrichedBody): void {
 		$decisionUrl = $enrichedBody['besluit'] ?? '';
 		$ioUrl = $enrichedBody['informatieobject'] ?? '';
 		if ($decisionUrl !== '' && $ioUrl !== '') {
 			$this->sync->createOioInDrc(decisionUrl: $decisionUrl, ioUrl: $ioUrl);
 		}
-
-		$this->zgwService->notifications()->publish(
-			self::ZGW_API,
-			$resource,
-			$baseUrl . '/' . $objectUuid,
-			'create'
-		);
-
-		return new JSONResponse(data: $mapped, statusCode: Http::STATUS_CREATED);
-	}//end createdResponse()
+	}//end createOio()
 
 	/**
 	 * Delete a BesluitInformatieObject and its OIO in DRC (brc-005b).

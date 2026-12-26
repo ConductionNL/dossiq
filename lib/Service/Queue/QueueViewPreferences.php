@@ -236,8 +236,17 @@ class QueueViewPreferences implements QueueViewPreferencesInterface {
 			$raw = '';
 		}
 
-		$decoded = (new JsonPreference())->decode(raw: $raw);
+		return self::hiddenMap(decoded: (new JsonPreference())->decode(raw: $raw));
+	}//end storedHidden()
 
+	/**
+	 * The hidden groups of a decoded preference: group to day, both strings.
+	 *
+	 * @param array<mixed> $decoded The decoded preference.
+	 *
+	 * @return array<string, string> The map.
+	 */
+	private static function hiddenMap(array $decoded): array {
 		$map = [];
 		foreach ($decoded as $group => $day) {
 			if (is_string($group) === true && is_string($day) === true) {
@@ -246,5 +255,5 @@ class QueueViewPreferences implements QueueViewPreferencesInterface {
 		}
 
 		return $map;
-	}//end storedHidden()
+	}//end hiddenMap()
 }//end class

@@ -26,14 +26,20 @@ export function labelText(value) {
  * other languages, a plain string becomes the new text.
  *
  * @param {string|object|null|undefined} value The label.
- * @param {string} text The new text.
- * @param {string} [locale] The language the text is in; the reader's by default.
+ * @param {string} text The new text, in the reader's language.
  * @return {string|object} The new label.
  * @spec openspec/specs/workflow-definition-model/spec.md
  */
-export function withLabelText(value, text, locale = getUserLocale()) {
-	if (value !== null && typeof value === 'object' && !Array.isArray(value)) {
-		return { ...value, [locale]: text }
-	}
-	return text
+export function withLabelText(value, text) {
+	return isLanguageMap(value) ? { ...value, [getUserLocale()]: text } : text
+}
+
+/**
+ * Whether a label is a language map rather than a plain string.
+ *
+ * @param {unknown} value The label.
+ * @return {boolean} True for a non-array object.
+ */
+function isLanguageMap(value) {
+	return value !== null && typeof value === 'object' && !Array.isArray(value)
 }

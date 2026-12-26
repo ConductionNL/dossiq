@@ -97,7 +97,6 @@
 
 <script>
 import { CnStatusBadge } from '@conduction/nextcloud-vue'
-import { subscribe, unsubscribe } from '@nextcloud/event-bus'
 import { translate as t } from '@nextcloud/l10n'
 import NcActionCheckbox from '@nextcloud/vue/components/NcActionCheckbox'
 import NcActions from '@nextcloud/vue/components/NcActions'
@@ -106,14 +105,13 @@ import ChevronDown from 'vue-material-design-icons/ChevronDown.vue'
 import ChevronUp from 'vue-material-design-icons/ChevronUp.vue'
 import FilterOutline from 'vue-material-design-icons/FilterOutline.vue'
 import { caseTypeWidget } from '../../mixins/caseTypeWidget.js'
+import { readsOnPageRefresh } from '../../mixins/readsOnPageRefresh.js'
 import {
 	fetchBlueprintCatalogue,
 	fetchRoleNamesByGroup,
 } from '../../services/caseTypeRules.js'
 import { useObjectStore } from '../../store/modules/object.js'
 import { fieldRightsMatrix } from '../../utils/fieldRightsMatrix.js'
-
-const PAGE_REFRESH = 'cn:page:refresh'
 
 export default {
 	name: 'CaseTypeFieldRightsWidget',
@@ -128,7 +126,7 @@ export default {
 		NcLoadingIcon,
 	},
 
-	mixins: [caseTypeWidget],
+	mixins: [caseTypeWidget, readsOnPageRefresh],
 
 	data() {
 		return {
@@ -187,15 +185,6 @@ export default {
 				roleNames: this.roleNames,
 			})
 		},
-	},
-
-	async mounted() {
-		subscribe(PAGE_REFRESH, this.load)
-		await this.load()
-	},
-
-	beforeUnmount() {
-		unsubscribe(PAGE_REFRESH, this.load)
 	},
 
 	methods: {

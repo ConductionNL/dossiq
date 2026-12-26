@@ -150,21 +150,23 @@ class SubstitutableAdapterRegistrar {
 
 		return (new ConfiguredAdapter())->resolve(
 			container: $container,
-			configKey: self::BERICHTENBOX_CONFIG_KEY,
-			interface: BerichtenboxAdapterInterface::class,
-			mockClass: IntegriqAdapter::class,
-			fallbackReason: $container->get(IL10N::class)->t(
-				'No Berichtenbox adapter is configured, so digital post goes through '
-				. 'integriq. An instance without integriq refuses each send and says so, '
-				. 'rather than simulating one. Set berichtenbox_adapter to mock to go '
-				. 'back to simulating.'
-			),
-			simulated: [
-				'class' => MockAdapter::class,
-				'reason' => $container->get(IL10N::class)->t(
-					'berichtenbox_adapter names the mock, so Berichtenbox messages are simulated '
-					. 'and nothing reaches Mijn Overheid. Clear berichtenbox_adapter to send through integriq.'
+			seam: [
+				'configKey' => self::BERICHTENBOX_CONFIG_KEY,
+				'interface' => BerichtenboxAdapterInterface::class,
+				'mockClass' => IntegriqAdapter::class,
+				'fallbackReason' => $container->get(IL10N::class)->t(
+					'No Berichtenbox adapter is configured, so digital post goes through '
+					. 'integriq. An instance without integriq refuses each send and says so, '
+					. 'rather than simulating one. Set berichtenbox_adapter to mock to go '
+					. 'back to simulating.'
 				),
+				'simulated' => [
+					'class' => MockAdapter::class,
+					'reason' => $container->get(IL10N::class)->t(
+						'berichtenbox_adapter names the mock, so Berichtenbox messages are simulated '
+						. 'and nothing reaches Mijn Overheid. Clear berichtenbox_adapter to send through integriq.'
+					),
+				],
 			],
 		);
 	}//end berichtenboxAdapter()
@@ -183,15 +185,17 @@ class SubstitutableAdapterRegistrar {
 
 		return (new ConfiguredAdapter())->resolve(
 			container: $container,
-			configKey: self::TEMPLATE_CONFIG_KEY,
-			interface: TemplateEngineAdapterInterface::class,
-			mockClass: MockTemplateEngineAdapter::class,
-			fallbackReason: $l10n->t(
-				'Filinq is not installed, so every beschikking is rendered by a mock. '
-				. 'Install filinq to render through it.'
-			),
-			defaultClass: self::defaultTemplateAdapter(container: $container),
-			chosenMockReason: self::chosenTemplateMockReason(l10n: $l10n),
+			seam: [
+				'configKey' => self::TEMPLATE_CONFIG_KEY,
+				'interface' => TemplateEngineAdapterInterface::class,
+				'mockClass' => MockTemplateEngineAdapter::class,
+				'fallbackReason' => $l10n->t(
+					'Filinq is not installed, so every beschikking is rendered by a mock. '
+					. 'Install filinq to render through it.'
+				),
+				'defaultClass' => self::defaultTemplateAdapter(container: $container),
+				'chosenMockReason' => self::chosenTemplateMockReason(l10n: $l10n),
+			],
 		);
 	}//end templateAdapter()
 

@@ -18,7 +18,7 @@ vi.mock('../../src/store/modules/object.js', () => ({
 	useObjectStore: () => ({ objectTypeRegistry: registry.value }),
 }))
 
-const { fetchTasksForCases, normalizeCalDavTask } =
+const { fetchTasksForCases, fetchTasksForObject, normalizeCalDavTask } =
 	await import('../../src/services/taskApi.js')
 
 describe('fetchTasksForCases golden', () => {
@@ -73,6 +73,27 @@ describe('fetchTasksForCases golden', () => {
 			'/apps/openregister/api/objects/r1/s1/c19/tasks',
 		)
 		expect(tasks.map((task) => task.id)).toEqual(['a', 'b', 'c'])
+	})
+
+	it('reads no tasks from a refused answer and warns unless it is a 404', async () => {
+		const body = { results: [{ uid: 'x' }] }
+		globalThis.fetch = vi.fn(async (url) => ({
+			ok: false,
+			status: url.includes('/gone/') ? 404 : 500,
+			json: async () => body,
+		}))
+
+		expect(
+			await fetchTasksForObject({ register: 'r1', schema: 's1' }, 'gone'),
+		).toEqual([])
+		expect(console.warn).not.toHaveBeenCalled()
+
+		expect(
+			await fetchTasksForObject({ register: 'r1', schema: 's1' }, 'c1'),
+		).toEqual([])
+		expect(console.warn).toHaveBeenCalledWith(
+			'Failed to fetch tasks for object c1: 500',
+		)
 	})
 })
 

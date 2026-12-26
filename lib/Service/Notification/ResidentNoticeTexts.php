@@ -144,7 +144,7 @@ class ResidentNoticeTexts {
 			throw new InvalidArgumentException('This notice does not fill: {' . implode('}, {', $unknown) . '}');
 		}
 
-		$this->write(key: $key, subject: $subject, body: $body, placeholders: $standard['placeholders']);
+		$this->write(key: $key, content: ['subject' => $subject, 'body' => $body, 'placeholders' => $standard['placeholders']]);
 
 		return $this->entry(key: $key, subject: $subject, body: $body);
 	}//end save()
@@ -163,7 +163,7 @@ class ResidentNoticeTexts {
 	 */
 	public function restore(string $key): array {
 		$standard = $this->standardOf(key: $key);
-		$this->write(key: $key, subject: $standard['subject'], body: $standard['body'], placeholders: $standard['placeholders']);
+		$this->write(key: $key, content: ['subject' => $standard['subject'], 'body' => $standard['body'], 'placeholders' => $standard['placeholders']]);
 
 		return $this->entry(key: $key, subject: $standard['subject'], body: $standard['body']);
 	}//end restore()
@@ -259,16 +259,34 @@ class ResidentNoticeTexts {
 	/**
 	 * Write the Dutch row of a notice: update the register's row, or create it.
 	 *
-	 * @param string             $key          The notice.
-	 * @param string             $subject      The subject line.
-	 * @param string             $body         The text.
-	 * @param array<int, string> $placeholders The notice's keys.
+	 * @param string                                                                 $key     The notice.
+	 * @param array{subject: string, body: string, placeholders: array<int, string>} $content The subject line, the text and the notice's keys.
 	 *
 	 * @return void
 	 *
 	 * @throws RuntimeException When the register is not configured.
 	 */
-	private function write(string $key, string $subject, string $body, array $placeholders): void {
+	private function write(string $key, array $content): void {
+		$store = $this->noticeStore();
+		$uuid = $this->rowIdFor(rows: $this->noticeRows(store: $store, key: $key), key: $key);
+
+		$this->saveObjectAsArrayUnscoped(
+			objectService: $store['objectService'],
+			register: $store['register'],
+			schema: $store['schema'],
+			object: (['key' => $key, 'language' => self::LANGUAGE] + $content),
+			uuid: $this->uuidOrNull(uuid: $uuid),
+		);
+	}//end write()
+
+	/**
+	 * The object service and the register and schema the notice rows live in.
+	 *
+	 * @return array{objectService: object, register: string, schema: string}
+	 *
+	 * @throws RuntimeException When the register is not configured.
+	 */
+	private function noticeStore(): array {
 		$objectService = $this->settings->getObjectService();
 		$register = $this->settings->getConfigValue('register');
 		$schema = $this->settings->getConfigValue('notice_template_schema');
@@ -276,28 +294,43 @@ class ResidentNoticeTexts {
 			throw new RuntimeException('The notice templates are not configured in the register.');
 		}
 
-		$existing = $this->searchObjectsAsArraysUnscoped(
-			objectService: $objectService,
-			register: $register,
-			schema: $schema,
+		return ['objectService' => $objectService, 'register' => $register, 'schema' => $schema];
+	}//end noticeStore()
+
+	/**
+	 * The stored rows of this notice's Dutch wording.
+	 *
+	 * @param array{objectService: object, register: string, schema: string} $store The store.
+	 * @param string                                                         $key   The notice.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function noticeRows(array $store, string $key): array {
+		return $this->searchObjectsAsArraysUnscoped(
+			objectService: $store['objectService'],
+			register: $store['register'],
+			schema: $store['schema'],
 			filters: ['key' => $key, 'language' => self::LANGUAGE, '_limit' => 10]
 		);
-		$uuid = null;
-		foreach ($existing as $row) {
+	}//end noticeRows()
+
+	/**
+	 * The id of the stored row that is this notice in Dutch, or null when there is none.
+	 *
+	 * @param array<int, array<string, mixed>> $rows The candidate rows.
+	 * @param string                           $key  The notice.
+	 *
+	 * @return string|null The id ('' when the row carries none), or null.
+	 */
+	private function rowIdFor(array $rows, string $key): ?string {
+		foreach ($rows as $row) {
 			if (($row['key'] ?? '') === $key && ($row['language'] ?? '') === self::LANGUAGE) {
-				$uuid = (string)($row['id'] ?? ($row['@self']['id'] ?? ''));
-				break;
+				return (string)($row['id'] ?? ($row['@self']['id'] ?? ''));
 			}
 		}
 
-		$this->saveObjectAsArrayUnscoped(
-			objectService: $objectService,
-			register: $register,
-			schema: $schema,
-			object: ['key' => $key, 'language' => self::LANGUAGE, 'subject' => $subject, 'body' => $body, 'placeholders' => $placeholders],
-			uuid: $this->uuidOrNull(uuid: $uuid),
-		);
-	}//end write()
+		return null;
+	}//end rowIdFor()
 
 	/**
 	 * The row to update, or null to create one.

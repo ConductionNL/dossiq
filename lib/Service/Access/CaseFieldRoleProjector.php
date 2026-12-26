@@ -265,19 +265,15 @@ class CaseFieldRoleProjector implements CaseFieldRoleProjectorInterface {
 		// exception makes "this app is not installed" indistinguishable from
 		// "the write failed" in the logs. `has()` asks the question directly.
 		if ($this->container->has(self::SCHEMA_MAPPER) === false) {
-			$this->logger->info(
-				'Dossiq: no OpenRegister SchemaMapper, so the per-role field rules were not published'
-			);
+			$this->logger->info('Dossiq: no OpenRegister SchemaMapper, so the per-role field rules were not published');
 			return false;
 		}
 
 		try {
 			return $this->writeToSchema(caseTypeId: $caseTypeId, own: $own);
 		} catch (Throwable $e) {
-			$this->logger->error(
-				'Dossiq: could not publish the per-role field rules onto the case schema',
-				['caseType' => $caseTypeId, 'exception' => $e->getMessage()]
-			);
+			$context = ['caseType' => $caseTypeId, 'exception' => $e->getMessage()];
+			$this->logger->error('Dossiq: could not publish the per-role field rules onto the case schema', $context);
 			return false;
 		}
 	}//end write()

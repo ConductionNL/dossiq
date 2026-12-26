@@ -95,10 +95,9 @@ class StartingDocumentStylerTest extends TestCase {
 
 	public function testTheFileTakesTheHouseStylesNameColoursAndLogo(): void {
 		$logo = self::png(600, 143);
-		$styled = (new StartingDocumentStyler())->apply(
+		$styled = (new StartingDocumentStyler(house: ['name' => 'Gemeente Baarn', 'primary' => '1A7ABF', 'logo' => $logo]))->apply(
 			content: (string)file_get_contents(self::SHIPPED),
-			style: self::declared(),
-			house: ['name' => 'Gemeente Baarn', 'primary' => '1A7ABF', 'logo' => $logo]
+			style: self::declared()
 		);
 		$parts = self::parts($styled);
 		$all = implode("\n", array_filter($parts, static fn (string $name): bool => str_ends_with($name, '.xml'), ARRAY_FILTER_USE_KEY));
@@ -125,10 +124,9 @@ class StartingDocumentStylerTest extends TestCase {
 	}//end testTheFileTakesTheHouseStylesNameColoursAndLogo()
 
 	public function testAWiderLogoKeepsTheOldWidth(): void {
-		$styled = (new StartingDocumentStyler())->apply(
+		$styled = (new StartingDocumentStyler(house: ['name' => '', 'primary' => '', 'logo' => self::png(1000, 100)]))->apply(
 			content: (string)file_get_contents(self::SHIPPED),
-			style: self::declared(),
-			house: ['name' => '', 'primary' => '', 'logo' => self::png(1000, 100)]
+			style: self::declared()
 		);
 
 		self::assertStringContainsString('<wp:extent cx="1764000" cy="176400"', self::parts($styled)['word/header1.xml']);
@@ -136,10 +134,9 @@ class StartingDocumentStylerTest extends TestCase {
 
 	public function testALogoThatIsNoPngLeavesTheOldLogoAndItsBox(): void {
 		$shipped = self::parts((string)file_get_contents(self::SHIPPED));
-		$styled = (new StartingDocumentStyler())->apply(
+		$styled = (new StartingDocumentStyler(house: ['name' => '', 'primary' => '', 'logo' => "GIF89a\x01\x00\x01\x00 not a png"]))->apply(
 			content: (string)file_get_contents(self::SHIPPED),
-			style: self::declared(),
-			house: ['name' => '', 'primary' => '', 'logo' => "GIF89a\x01\x00\x01\x00 not a png"]
+			style: self::declared()
 		);
 		$parts = self::parts($styled);
 
@@ -149,18 +146,17 @@ class StartingDocumentStylerTest extends TestCase {
 
 	public function testTheSameOrganisationOrAnUnsetStyleLeavesTheFileAsItIs(): void {
 		$shipped = (string)file_get_contents(self::SHIPPED);
-		$styler = new StartingDocumentStyler();
+		$styled = static fn (array $style, array $house): string => (new StartingDocumentStyler(house: $house))->apply(content: $shipped, style: $style);
 
-		self::assertSame($shipped, $styler->apply(content: $shipped, style: self::declared(), house: ['name' => '', 'primary' => '', 'logo' => '']));
-		self::assertSame($shipped, $styler->apply(content: $shipped, style: self::declared(), house: ['name' => 'gemeente zuiddrecht', 'primary' => '', 'logo' => '']));
-		self::assertSame($shipped, $styler->apply(content: $shipped, style: [], house: ['name' => 'Gemeente Baarn', 'primary' => '1A7ABF', 'logo' => self::png(10, 10)]));
+		self::assertSame($shipped, $styled(self::declared(), ['name' => '', 'primary' => '', 'logo' => '']));
+		self::assertSame($shipped, $styled(self::declared(), ['name' => 'gemeente zuiddrecht', 'primary' => '', 'logo' => '']));
+		self::assertSame($shipped, $styled([], ['name' => 'Gemeente Baarn', 'primary' => '1A7ABF', 'logo' => self::png(10, 10)]));
 	}//end testTheSameOrganisationOrAnUnsetStyleLeavesTheFileAsItIs()
 
 	public function testOnlyTheColoursChangeWhenOnlyTheColourIsSet(): void {
-		$parts = self::parts((new StartingDocumentStyler())->apply(
+		$parts = self::parts((new StartingDocumentStyler(house: ['name' => '', 'primary' => '1A7ABF', 'logo' => '']))->apply(
 			content: (string)file_get_contents(self::SHIPPED),
-			style: self::declared(),
-			house: ['name' => '', 'primary' => '1A7ABF', 'logo' => '']
+			style: self::declared()
 		));
 
 		self::assertStringContainsString('Gemeente Zuiddrecht  ·  Collegeadvies', $parts['word/footer1.xml']);
@@ -190,10 +186,9 @@ class StartingDocumentStylerTest extends TestCase {
 	}//end package()
 
 	public function testAFileThatIsNoPackageIsReturnedAsItIs(): void {
-		$styled = (new StartingDocumentStyler())->apply(
+		$styled = (new StartingDocumentStyler(house: ['name' => 'Gemeente Baarn', 'primary' => '1A7ABF', 'logo' => '']))->apply(
 			content: 'plain text, not a package',
-			style: self::declared(),
-			house: ['name' => 'Gemeente Baarn', 'primary' => '1A7ABF', 'logo' => '']
+			style: self::declared()
 		);
 
 		self::assertSame('plain text, not a package', $styled);
@@ -203,10 +198,9 @@ class StartingDocumentStylerTest extends TestCase {
 		$header = '<w:hdr><wp:extent cx="2000" cy="1000"/><a:ext cx="500" cy="0"/><wp:extent cx="3000" cy="3000"/></w:hdr>';
 		$rels = '<Relationships><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>';
 		$logo = self::png(400, 100);
-		$parts = self::parts((new StartingDocumentStyler())->apply(
+		$parts = self::parts((new StartingDocumentStyler(house: ['name' => '', 'primary' => '', 'logo' => $logo]))->apply(
 			content: self::package(['_rels/.rels' => $rels, 'word/header1.xml' => $header, 'word/media/image1.png' => self::png(200, 100)]),
-			style: ['logo' => 'word/media/image1.png'],
-			house: ['name' => '', 'primary' => '', 'logo' => $logo]
+			style: ['logo' => 'word/media/image1.png']
 		));
 
 		// The 2:1 box keeps its width and halves its height; the empty and the square box are someone else's.
@@ -218,10 +212,9 @@ class StartingDocumentStylerTest extends TestCase {
 
 	public function testALogoPartTheFileDoesNotHoldIsNotAdded(): void {
 		$header = '<w:hdr><wp:extent cx="2000" cy="1000"/></w:hdr>';
-		$parts = self::parts((new StartingDocumentStyler())->apply(
+		$parts = self::parts((new StartingDocumentStyler(house: ['name' => '', 'primary' => '', 'logo' => self::png(400, 100)]))->apply(
 			content: self::package(['word/header1.xml' => $header]),
-			style: ['logo' => 'word/media/image9.png'],
-			house: ['name' => '', 'primary' => '', 'logo' => self::png(400, 100)]
+			style: ['logo' => 'word/media/image9.png']
 		));
 
 		self::assertSame(['word/header1.xml' => $header], $parts);
@@ -238,6 +231,24 @@ class StartingDocumentStylerTest extends TestCase {
 	}//end tearDown()
 
 	/**
+	 * A declared text replacement whose value is no string is skipped, the organisation's name still changes.
+	 *
+	 * @return void
+	 */
+	public function testADeclaredTextThatIsNoStringIsSkipped(): void {
+		$style = self::declared();
+		$style['texts'] = ['Zuiddrecht' => 42];
+		$parts = self::parts((new StartingDocumentStyler(house: ['name' => 'Gemeente Baarn', 'primary' => '', 'logo' => '']))->apply(
+			content: (string)file_get_contents(self::SHIPPED),
+			style: $style
+		));
+		$all = implode("\n", $parts);
+
+		self::assertStringContainsString('Gemeente Baarn', $all);
+		self::assertStringNotContainsString('42 ', $all);
+	}//end testADeclaredTextThatIsNoStringIsSkipped()
+
+	/**
 	 * Without a temp file to restyle in, the shipped file is handed back as it is.
 	 *
 	 * @return void
@@ -250,7 +261,7 @@ class StartingDocumentStylerTest extends TestCase {
 			return false;
 		});
 
-		$styled = (new StartingDocumentStyler())->apply(content: $shipped, style: self::declared(), house: ['name' => 'Gemeente Baarn', 'primary' => '1A7ABF', 'logo' => '']);
+		$styled = (new StartingDocumentStyler(house: ['name' => 'Gemeente Baarn', 'primary' => '1A7ABF', 'logo' => '']))->apply(content: $shipped, style: self::declared());
 
 		self::assertSame($shipped, $styled);
 		self::assertSame(['dossiq-start-'], $asked);

@@ -27,6 +27,7 @@ use RuntimeException;
  * @covers \OCA\Dossiq\Listener\CaseGovernanceBodyListener
  * @uses   \OCA\Dossiq\Listener\Support\PreSaveCheck
  * @uses   \OCA\Dossiq\Listener\Support\SchemaMembership
+ * @uses \OCA\Dossiq\Listener\Support\CaseOnSave
  */
 class CaseGovernanceBodyListenerTest extends TestCase {
 
@@ -143,6 +144,11 @@ class CaseGovernanceBodyListenerTest extends TestCase {
 		$untyped = new ObjectCreatingEvent($this->entity(payload: ['title' => 'Zonder type']));
 		$this->listener()->handle($untyped);
 		$this->assertSame(expected: [], actual: $untyped->getModifiedData());
+
+		// Without a type there is no declared body to follow, so a body the case carries stays.
+		$untypedWithBody = new ObjectUpdatingEvent($this->entity(payload: ['title' => 'Zonder type', 'governanceBody' => 'body-operations']));
+		$this->listener()->handle($untypedWithBody);
+		$this->assertSame(expected: [], actual: $untypedWithBody->getModifiedData());
 
 		$logger = $this->createMock(originalClassName: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning');

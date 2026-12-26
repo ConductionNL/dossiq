@@ -164,12 +164,12 @@ class ChannelIntakeRefusalTest extends TestCase {
 	 */
 	private function expectRefusal(string $reason): void {
 		$this->log->expects($this->once())->method('recordChannelMessage')->with(
-			'mail-1',
-			'msg-9',
-			'jan@example.org',
-			'Onderwerp',
-			IntakeLog::OUTCOME_REFUSED,
-			$this->stringContains($reason)
+			['channel' => 'mail-1', 'channelMessageId' => 'msg-9', 'sender' => 'jan@example.org', 'subject' => 'Onderwerp'],
+			$this->callback(
+				static fn (array $placed): bool => $placed['outcome'] === IntakeLog::OUTCOME_REFUSED
+					&& str_contains($placed['reason'], $reason)
+					&& !isset($placed['case'])
+			)
 		);
 	}//end expectRefusal()
 
@@ -305,13 +305,8 @@ class ChannelIntakeRefusalTest extends TestCase {
 	public function testAWrittenCaseIsRecordedUnderItsSelfId(): void {
 		$this->freshLog();
 		$this->log->expects($this->once())->method('recordChannelMessage')->with(
-			'mail-1',
-			'msg-9',
-			'jan@example.org',
-			'Onderwerp',
-			IntakeLog::OUTCOME_CASE,
-			'Opened by routing rule "Meldingen".',
-			'case-self'
+			['channel' => 'mail-1', 'channelMessageId' => 'msg-9', 'sender' => 'jan@example.org', 'subject' => 'Onderwerp'],
+			['outcome' => IntakeLog::OUTCOME_CASE, 'reason' => 'Opened by routing rule "Meldingen".', 'case' => 'case-self']
 		);
 		$objects = self::objectService(saved: ['@self' => ['id' => 'case-self'], 'id' => 'other']);
 

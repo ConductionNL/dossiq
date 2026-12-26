@@ -53,9 +53,11 @@ function typeLabels() {
  *
  * @param {object} field The field.
  * @return {string} The kind, or '' for a field without a type.
+ *
+ * @spec openspec/specs/case-types/spec.md
  */
 export function fieldKind(field) {
-	const row = field && typeof field === 'object' ? field : {}
+	const row = rowOf(field)
 	const kind = baseKind(row)
 	if (kind === '') {
 		return ''
@@ -115,10 +117,30 @@ function sourcedKind(row, kind) {
  * @return {string} The kind.
  */
 function calculatedKind(row, kind) {
-	if (typeof row.calculation === 'string' && row.calculation !== '') {
+	if (hasText(row.calculation)) {
 		return t('dossiq', '{kind}, calculated', { kind })
 	}
 	return kind
+}
+
+/**
+ * The field as a plain row, an empty one when it is not an object.
+ *
+ * @param {unknown} field The field.
+ * @return {object} The row.
+ */
+function rowOf(field) {
+	return field && typeof field === 'object' ? field : {}
+}
+
+/**
+ * Whether a value is a non-empty string.
+ *
+ * @param {unknown} value The value.
+ * @return {boolean} Whether it is text.
+ */
+function hasText(value) {
+	return typeof value === 'string' && value !== ''
 }
 
 /**
@@ -127,9 +149,11 @@ function calculatedKind(row, kind) {
  *
  * @param {object} field The field.
  * @return {string} The words.
+ *
+ * @spec openspec/specs/case-types/spec.md
  */
 export function fieldFill(field) {
-	const row = field && typeof field === 'object' ? field : {}
+	const row = rowOf(field)
 	if (typeof row.calculation === 'string' && row.calculation !== '') {
 		return t('dossiq', 'Read only')
 	}
@@ -144,11 +168,25 @@ export function fieldFill(field) {
  *
  * @param {object} field The field.
  * @return {string} The words.
+ *
+ * @spec openspec/specs/case-types/spec.md
  */
 export function fieldTitle(field) {
-	const row = field && typeof field === 'object' ? field : {}
+	const row = rowOf(field)
 	const title = resolveTranslatable(row.title ?? '').text.trim()
-	return title !== '' ? title : String(row.name ?? '')
+	return hasText(title) ? title : String(row.name ?? '')
+}
+
+/**
+ * The words for a field inherited from a parent type, naming it when known.
+ *
+ * @param {unknown} parentTitle The parent case type's title.
+ * @return {string} The words.
+ */
+function inheritedWords(parentTitle) {
+	return hasText(parentTitle)
+		? t('dossiq', 'Inherited from {caseType}', { caseType: parentTitle })
+		: t('dossiq', 'Inherited')
 }
 
 /**
@@ -158,17 +196,13 @@ export function fieldTitle(field) {
  *
  * @param {object} field The field.
  * @return {string} The words.
+ *
+ * @spec openspec/specs/case-types/spec.md
  */
 export function fieldOrigin(field) {
-	const row = field && typeof field === 'object' ? field : {}
+	const row = rowOf(field)
 	if (row.origin === 'inherited') {
-		const title =
-			typeof row.originCaseTypeTitle === 'string'
-				? row.originCaseTypeTitle
-				: ''
-		return title !== ''
-			? t('dossiq', 'Inherited from {caseType}', { caseType: title })
-			: t('dossiq', 'Inherited')
+		return inheritedWords(row.originCaseTypeTitle)
 	}
 	if (row.origin === 'shared') {
 		return t('dossiq', 'Shared')
@@ -197,19 +231,34 @@ export function fieldInCaseList(field, caseType) {
  * @param {object} field The field.
  * @param {object|null} caseType The case type the page shows.
  * @return {boolean} Whether `x-index.columns` names the field.
+ *
+ * @spec openspec/specs/case-types/spec.md
  */
 export function fieldShownInCaseList(field, caseType) {
-	const columns =
-		caseType && caseType['x-index'] && Array.isArray(caseType['x-index'].columns)
-			? caseType['x-index'].columns
-			: []
-	const name = field && typeof field.name === 'string' ? field.name : ''
+	const name = rowOf(field).name
 	return (
-		name !== ''
-		&& columns.some(
-			(column) =>
-				(typeof column === 'string' ? column : column && column.key)
-				=== name,
-		)
+		hasText(name)
+		&& listColumns(caseType).some((column) => columnKey(column) === name)
 	)
+}
+
+/**
+ * The columns a case type's list declares.
+ *
+ * @param {object|null} caseType The case type.
+ * @return {Array} The columns, empty when none.
+ */
+function listColumns(caseType) {
+	const columns = rowOf(caseType)['x-index']?.columns
+	return Array.isArray(columns) ? columns : []
+}
+
+/**
+ * The field name a list column points at: a bare name or a `{ key }` entry.
+ *
+ * @param {unknown} column The column.
+ * @return {unknown} The key.
+ */
+function columnKey(column) {
+	return typeof column === 'string' ? column : column?.key
 }

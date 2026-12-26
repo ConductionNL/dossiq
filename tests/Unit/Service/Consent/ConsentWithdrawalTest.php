@@ -136,6 +136,34 @@ class ConsentWithdrawalTest extends TestCase {
 	}//end testAConsentWithoutAnEndIsWithdrawnToday()
 
 	/**
+	 * Case and consent ids are read without surrounding spaces.
+	 *
+	 * @return void
+	 */
+	public function testPaddedIdsAreTrimmed(): void {
+		$service = $this->withdrawal(consents: ['k1' => ['id' => 'k1', 'caseId' => 'case-1']]);
+
+		$result = $service->withdraw(caseId: ' case-1 ', consentId: ' k1 ', userId: 'pieter', today: new DateTimeImmutable('2026-11-29'));
+
+		$this->assertSame(expected: ConsentWithdrawal::WITHDRAWN, actual: $result['outcome']);
+		$this->assertSame(expected: [['k1', ['withdrawn' => true, 'validTo' => '2026-11-29']]], actual: $this->store->patches);
+	}//end testPaddedIdsAreTrimmed()
+
+	/**
+	 * An empty consent id is not found, even when the store would answer for it.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyConsentIdIsNotFound(): void {
+		$service = $this->withdrawal(consents: ['' => ['id' => '', 'caseId' => 'case-1']]);
+
+		$result = $service->withdraw(caseId: 'case-1', consentId: '  ', userId: 'pieter');
+
+		$this->assertSame(expected: ['outcome' => ConsentWithdrawal::NOT_FOUND, 'consent' => null], actual: $result);
+		$this->assertSame(expected: [], actual: $this->store->patches);
+	}//end testAnEmptyConsentIdIsNotFound()
+
+	/**
 	 * An end date later than today moves to today; an earlier one stays.
 	 *
 	 * @return void

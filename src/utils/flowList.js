@@ -93,6 +93,20 @@ export function flowListRows(statuses = [], steps = [], trigger = null) {
 }
 
 /**
+ * Where a step lands when it moves one place, or null when it cannot.
+ *
+ * @param {number} from Its index among its siblings.
+ * @param {{direction: string, count: number}} move `up` or `down`, and how many siblings there are.
+ * @return {number|null} The new index.
+ */
+function targetIndex(from, move) {
+	const { direction, count } = move
+	const step = { up: -1, down: 1 }[direction]
+	const to = step === undefined ? -1 : from + step
+	return to >= 0 && to < count ? to : null
+}
+
+/**
  * Move one step up or down among the steps of its own status, renumbering
  * that status's steps 1..n. Steps of other statuses are left as they are.
  *
@@ -110,11 +124,8 @@ export function moveStepWithin(steps, stepId, direction) {
 	}
 	const siblings = byOrder(copy.filter((step) => step.status === moving.status))
 	const from = siblings.indexOf(moving)
-	const to = direction === 'up' ? from - 1 : from + 1
-	if (direction !== 'up' && direction !== 'down') {
-		return null
-	}
-	if (to < 0 || to >= siblings.length) {
+	const to = targetIndex(from, { direction, count: siblings.length })
+	if (to === null) {
 		return null
 	}
 	siblings.splice(from, 1)

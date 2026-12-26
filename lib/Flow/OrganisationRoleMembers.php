@@ -91,14 +91,7 @@ class OrganisationRoleMembers {
 
 		$uids = [];
 		foreach ($this->groupsOf(roles: $this->matching(name: $name)) as $groupId) {
-			$group = $this->groupManager->get($groupId);
-			if ($group === null) {
-				continue;
-			}
-
-			foreach ($group->getUsers() as $user) {
-				$uids[$user->getUID()] = true;
-			}
+			$uids += $this->uidsIn(groupId: $groupId);
 		}
 
 		$uids = array_map('strval', array_keys($uids));
@@ -106,6 +99,27 @@ class OrganisationRoleMembers {
 
 		return $uids;
 	}//end resolve()
+
+	/**
+	 * The user ids in one group, as keys.
+	 *
+	 * @param string $groupId The Nextcloud group id.
+	 *
+	 * @return array<int|string, bool> The user ids as keys; empty when the group is gone.
+	 */
+	private function uidsIn(string $groupId): array {
+		$uids  = [];
+		$group = $this->groupManager->get($groupId);
+		if ($group === null) {
+			return $uids;
+		}
+
+		foreach ($group->getUsers() as $user) {
+			$uids[$user->getUID()] = true;
+		}
+
+		return $uids;
+	}//end uidsIn()
 
 	/**
 	 * The roles a name or id points at.

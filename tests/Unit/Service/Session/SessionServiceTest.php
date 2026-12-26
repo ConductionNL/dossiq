@@ -219,7 +219,7 @@ class SessionServiceTest extends TestCase {
 			sessionKey: 'hearing',
 			scheduledDate: '2026-10-20T10:00:00+00:00',
 			chairpersonId: self::CHAIR,
-			invitees: [['role' => 'applicant']]
+			plan: ['invitees' => [['role' => 'applicant']]]
 		);
 
 		$stored = $this->store->row(schema: 'hearingSession', uuid: $saved['id']);
@@ -240,7 +240,8 @@ class SessionServiceTest extends TestCase {
 		$timeline = $this->createMock(originalClassName: CaseTimelineInterface::class);
 		$recorded = [];
 		$timeline->method('record')->willReturnCallback(
-			static function (string $caseId, string $kind, string $message, array $fields = []) use (&$recorded): string {
+			static function (string $caseId, string $kind, string $message, array $options = []) use (&$recorded): string {
+				$fields = $options['fields'] ?? [];
 				$recorded[] = [$caseId, $kind, $fields['act'] ?? null, $fields['sessionKey'] ?? null, $fields['sessionId'] ?? null, $message];
 				return 'entry-1';
 			}
@@ -257,7 +258,7 @@ class SessionServiceTest extends TestCase {
 			sessionKey: 'hearing',
 			scheduledDate: '2026-10-20T10:00:00+00:00',
 			chairpersonId: self::CHAIR,
-			invitees: [['role' => 'applicant']]
+			plan: ['invitees' => [['role' => 'applicant']]]
 		);
 
 		self::assertCount(expectedCount: 1, haystack: $recorded);
@@ -286,7 +287,7 @@ class SessionServiceTest extends TestCase {
 			followUps: new SessionFollowUps(marks: $marks)
 		);
 
-		$id = $service->schedule(caseId: self::CASE_ID, sessionKey: 'hearing', scheduledDate: '2026-10-20T10:00:00+00:00', chairpersonId: self::CHAIR, invitees: [['role' => 'applicant']])['id'];
+		$id = $service->schedule(caseId: self::CASE_ID, sessionKey: 'hearing', scheduledDate: '2026-10-20T10:00:00+00:00', chairpersonId: self::CHAIR, plan: ['invitees' => [['role' => 'applicant']]])['id'];
 		$service->addMinutes(sessionId: $id, payload: ['minutesSummary' => 'Heard']);
 	}//end testPlanningAndMinutesMarkTheSessionsCase()
 
@@ -315,7 +316,7 @@ class SessionServiceTest extends TestCase {
 			sessionKey: 'hearing',
 			scheduledDate: '2026-10-20T10:00:00+00:00',
 			chairpersonId: self::CHAIR,
-			invitees: [['role' => 'applicant']]
+			plan: ['invitees' => [['role' => 'applicant']]]
 		);
 
 		$stored = $this->store->row(schema: 'hearingSession', uuid: $saved['id']);
@@ -334,8 +335,7 @@ class SessionServiceTest extends TestCase {
 			sessionKey: 'hearing',
 			scheduledDate: '2026-10-20T10:00:00+00:00',
 			chairpersonId: self::CHAIR,
-			invitees: [['role' => 'applicant', 'channel' => 'email']],
-			payload: ['location' => 'Room 2']
+			plan: ['invitees' => [['role' => 'applicant', 'channel' => 'email']]] + ['location' => 'Room 2']
 		);
 
 		$stored = $this->store->row(schema: 'hearingSession', uuid: $saved['id']);
@@ -350,6 +350,22 @@ class SessionServiceTest extends TestCase {
 	}//end testAPlannedSessionCarriesItsKeyAndFitsTheSchema()
 
 	/**
+	 * A planned session keeps the recording consent it was planned with, and
+	 * reads "not requested" when none was given.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-session-with-parties-and-minutes/spec.md
+	 */
+	public function testAPlannedSessionKeepsItsRecordingConsent(): void {
+		$asked = $this->service->schedule(caseId: self::CASE_ID, sessionKey: 'hearing', scheduledDate: '2026-10-20T10:00:00+00:00', chairpersonId: self::CHAIR, plan: ['invitees' => [['role' => 'applicant']]] + ['recordingConsent' => 'granted']);
+		$plain = $this->service->schedule(caseId: self::CASE_ID, sessionKey: 'hearing', scheduledDate: '2026-10-21T10:00:00+00:00', chairpersonId: self::CHAIR, plan: ['invitees' => [['role' => 'applicant']]]);
+
+		self::assertSame('granted', $this->store->row(schema: 'hearingSession', uuid: $asked['id'])['recordingConsent']);
+		self::assertSame('not_requested', $this->store->row(schema: 'hearingSession', uuid: $plain['id'])['recordingConsent']);
+	}//end testAPlannedSessionKeepsItsRecordingConsent()
+
+	/**
 	 * A session planned inside the floor, or with a role not declared, is refused and nothing is stored.
 	 *
 	 * @return void
@@ -361,7 +377,7 @@ class SessionServiceTest extends TestCase {
 			['2026-10-20T10:00:00+00:00', [], 'at least 1 invitee'],
 		] as [$date, $invitees, $message]) {
 			try {
-				$this->service->schedule(caseId: self::CASE_ID, sessionKey: 'hearing', scheduledDate: $date, chairpersonId: self::CHAIR, invitees: $invitees);
+				$this->service->schedule(caseId: self::CASE_ID, sessionKey: 'hearing', scheduledDate: $date, chairpersonId: self::CHAIR, plan: ['invitees' => $invitees]);
 				self::fail("Accepted: $message");
 			} catch (InvalidArgumentException $e) {
 				self::assertStringContainsString($message, $e->getMessage());
@@ -378,7 +394,7 @@ class SessionServiceTest extends TestCase {
 	 */
 	public function testAnUndeclaredSessionIsRefused(): void {
 		$this->expectExceptionMessage("declares no session 'zitting'");
-		$this->service->schedule(caseId: self::CASE_ID, sessionKey: 'zitting', scheduledDate: '2026-10-20T10:00:00+00:00', chairpersonId: self::CHAIR, invitees: [['role' => 'applicant']]);
+		$this->service->schedule(caseId: self::CASE_ID, sessionKey: 'zitting', scheduledDate: '2026-10-20T10:00:00+00:00', chairpersonId: self::CHAIR, plan: ['invitees' => [['role' => 'applicant']]]);
 	}//end testAnUndeclaredSessionIsRefused()
 
 	/**
@@ -390,7 +406,7 @@ class SessionServiceTest extends TestCase {
 	 * @spec openspec/specs/complaint-management/spec.md#requirement-the-handler-records-a-sessions-minutes-from-the-case-req-cmp-ct-06
 	 */
 	public function testMinutesOnAPlannedSessionFollowTheLifecycle(): void {
-		$id = $this->service->schedule(caseId: self::CASE_ID, sessionKey: 'hearing', scheduledDate: '2026-10-20T10:00:00+00:00', chairpersonId: self::CHAIR, invitees: [['role' => 'applicant']])['id'];
+		$id = $this->service->schedule(caseId: self::CASE_ID, sessionKey: 'hearing', scheduledDate: '2026-10-20T10:00:00+00:00', chairpersonId: self::CHAIR, plan: ['invitees' => [['role' => 'applicant']]])['id'];
 		$this->store->judgesMoves = true;
 		$this->store->moves       = [];
 
@@ -407,7 +423,7 @@ class SessionServiceTest extends TestCase {
 	 */
 	public function testTheCaseTypesStatusNamesAreWritten(): void {
 		$this->store->judgesMoves = true;
-		$saved = $this->service->schedule(caseId: self::CASE_ID, sessionKey: 'site-visit', scheduledDate: '2026-10-11T09:30:00+00:00', chairpersonId: self::CHAIR, invitees: []);
+		$saved = $this->service->schedule(caseId: self::CASE_ID, sessionKey: 'site-visit', scheduledDate: '2026-10-11T09:30:00+00:00', chairpersonId: self::CHAIR, plan: ['invitees' => []]);
 
 		self::assertSame('uitgenodigd', $saved['status']);
 		self::assertSame('uitgenodigd', $this->store->row('hearingSession', (string)$saved['id'])['status']);
@@ -446,7 +462,7 @@ class SessionServiceTest extends TestCase {
 			sessionKey: 'hearing',
 			scheduledDate: '2026-10-20T10:00:00+00:00',
 			chairpersonId: self::CHAIR,
-			invitees: [['role' => 'applicant']]
+			plan: ['invitees' => [['role' => 'applicant']]]
 		);
 		$id = (string)$planned['id'];
 		$this->service->addMinutes(sessionId: $id, payload: ['minutesSummary' => 'Heard']);
@@ -462,7 +478,7 @@ class SessionServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAttendanceClosesAfterTheGraceWindow(): void {
-		$saved = $this->service->schedule(caseId: self::CASE_ID, sessionKey: 'hearing', scheduledDate: '2026-10-20T10:00:00+00:00', chairpersonId: self::CHAIR, invitees: [['role' => 'applicant']]);
+		$saved = $this->service->schedule(caseId: self::CASE_ID, sessionKey: 'hearing', scheduledDate: '2026-10-20T10:00:00+00:00', chairpersonId: self::CHAIR, plan: ['invitees' => [['role' => 'applicant']]]);
 		$id    = $saved['id'];
 
 		$this->now = new DateTimeImmutable('2026-10-20T10:59:00+00:00');
@@ -492,7 +508,7 @@ class SessionServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testMinutesAndRecordingConsentFollowTheDefinition(): void {
-		$id = $this->service->schedule(caseId: self::CASE_ID, sessionKey: 'hearing', scheduledDate: '2026-10-20T10:00:00+00:00', chairpersonId: self::CHAIR, invitees: [['role' => 'applicant']])['id'];
+		$id = $this->service->schedule(caseId: self::CASE_ID, sessionKey: 'hearing', scheduledDate: '2026-10-20T10:00:00+00:00', chairpersonId: self::CHAIR, plan: ['invitees' => [['role' => 'applicant']]])['id'];
 
 		foreach ([
 			[[], 'needs minutes'],
@@ -520,7 +536,7 @@ class SessionServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testMinutesKeepAStoredConsentDenial(): void {
-		$id = $this->service->schedule(caseId: self::CASE_ID, sessionKey: 'hearing', scheduledDate: '2026-10-20T10:00:00+00:00', chairpersonId: self::CHAIR, invitees: [['role' => 'applicant']])['id'];
+		$id = $this->service->schedule(caseId: self::CASE_ID, sessionKey: 'hearing', scheduledDate: '2026-10-20T10:00:00+00:00', chairpersonId: self::CHAIR, plan: ['invitees' => [['role' => 'applicant']]])['id'];
 		$denied = array_merge($this->store->row(schema: 'hearingSession', uuid: $id), ['recordingConsent' => 'denied']);
 
 		foreach ([
@@ -553,7 +569,7 @@ class SessionServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testASessionWithoutAMinutesRequirementClosesBare(): void {
-		$id = $this->service->schedule(caseId: self::CASE_ID, sessionKey: 'site-visit', scheduledDate: '2026-10-12T09:00:00+00:00', chairpersonId: self::CHAIR, invitees: [['role' => 'applicant']])['id'];
+		$id = $this->service->schedule(caseId: self::CASE_ID, sessionKey: 'site-visit', scheduledDate: '2026-10-12T09:00:00+00:00', chairpersonId: self::CHAIR, plan: ['invitees' => [['role' => 'applicant']]])['id'];
 
 		$closed = $this->service->addMinutes(sessionId: $id, payload: ['audioRecording' => 'a1f0c1d5-7b1a-4e7e-9a59-3c2f2f0b9a11']);
 
@@ -579,7 +595,7 @@ class SessionServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheListingNamesDefinitionsAndSessions(): void {
-		$this->service->schedule(caseId: self::CASE_ID, sessionKey: 'hearing', scheduledDate: '2026-10-20T10:00:00+00:00', chairpersonId: self::CHAIR, invitees: [['role' => 'applicant']]);
+		$this->service->schedule(caseId: self::CASE_ID, sessionKey: 'hearing', scheduledDate: '2026-10-20T10:00:00+00:00', chairpersonId: self::CHAIR, plan: ['invitees' => [['role' => 'applicant']]]);
 
 		$listing = $this->service->sessionsFor(caseId: self::CASE_ID);
 		self::assertSame(['hearing', 'site-visit'], array_column($listing['definitions'], 'key'));

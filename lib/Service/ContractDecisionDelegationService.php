@@ -205,14 +205,10 @@ class ContractDecisionDelegationService implements ContractDecisionDelegationInt
 		array $subject,
 		array $mandateContext,
 	): string {
+		$actorId = (string)($mandateContext['requestedBy'] ?? '');
 		return $this->dispatchFilled(
 			request: new DelegatedDecisionRequest(decisionType: $decisionType, externalReference: $caseRef),
-			fill: [
-				'subject' => $subject,
-				'subjectId' => $contractRef,
-				'actorId' => (string)($mandateContext['requestedBy'] ?? ''),
-				'context' => $mandateContext,
-			],
+			fill: ['subject' => $subject, 'subjectId' => $contractRef, 'actorId' => $actorId, 'context' => $mandateContext],
 		);
 	}//end raiseContractDecision()
 
@@ -246,15 +242,10 @@ class ContractDecisionDelegationService implements ContractDecisionDelegationInt
 		array $context = [],
 		string $governanceBody = '',
 	): string {
+		$actorId = (string)($context['actorId'] ?? '');
 		return $this->dispatchFilled(
 			request: new DelegatedDecisionRequest(decisionType: $decisionType, externalReference: $externalReference),
-			fill: [
-				'subject'        => $subject,
-				'subjectId'      => '',
-				'actorId'        => (string)($context['actorId'] ?? ''),
-				'context'        => $context,
-				'governanceBody' => trim($governanceBody),
-			],
+			fill: ['subject' => $subject, 'subjectId' => '', 'actorId' => $actorId, 'context' => $context, 'governanceBody' => trim($governanceBody)],
 		);
 	}//end raiseDecision()
 
@@ -298,10 +289,7 @@ class ContractDecisionDelegationService implements ContractDecisionDelegationInt
 			'subjectLabel' => (string)($subject['subjectLabel'] ?? ''),
 		];
 		$request->actorId = $fill['actorId'];
-		$request->payload = [
-			'title' => (string)($subject['subjectLabel'] ?? ''),
-			'context' => $fill['context'],
-		];
+		$request->payload = ['title' => (string)($subject['subjectLabel'] ?? ''), 'context' => $fill['context']];
 		// Decidiq decides the walk under this body's domain; without one it
 		// resolves to the restricted domain, where nothing can be decided.
 		if (($fill['governanceBody'] ?? '') !== '') {
@@ -463,17 +451,27 @@ class ContractDecisionDelegationService implements ContractDecisionDelegationInt
 			default => null,
 		};
 
-		if ($state === null) {
-			$this->logger->warning(
-				'ContractDecisionDelegationService: decidiq reported a decision status this app does not know; treating it as still open',
-				['decisionRef' => $decisionId, 'status' => $status]
-			);
-
-			$state = self::DECISION_STATE_OPEN;
-		}
+		$state = ($state ?? $this->unknownStatus(decisionId: $decisionId, status: $status));
 
 		return $this->stateAnswer(state: $state, status: $status, envelope: $envelope);
 	}//end stateFromEnvelope()
+
+	/**
+	 * A decision status this app does not know reads as still open, and is logged.
+	 *
+	 * @param string $decisionId The decision reference.
+	 * @param string $status     The status decidiq reported.
+	 *
+	 * @return string The open state.
+	 */
+	private function unknownStatus(string $decisionId, string $status): string {
+		$this->logger->warning(
+			'ContractDecisionDelegationService: decidiq reported a decision status this app does not know; treating it as still open',
+			['decisionRef' => $decisionId, 'status' => $status]
+		);
+
+		return self::DECISION_STATE_OPEN;
+	}//end unknownStatus()
 
 	/**
 	 * One answer shape, so no caller has to interpret an absent key.
@@ -524,15 +522,9 @@ class ContractDecisionDelegationService implements ContractDecisionDelegationInt
 		if ($eventClass === null) {
 			$this->logger->error(
 				'ContractDecisionDelegationService: the decision app is not installed (DecisionRequestedEvent missing under any known namespace); failing closed',
-				[
-					'externalReference' => $request->externalReference,
-					'decisionType' => $request->decisionType,
-					'tried' => self::DECISION_REQUESTED_EVENTS,
-				]
+				['externalReference' => $request->externalReference, 'decisionType' => $request->decisionType, 'tried' => self::DECISION_REQUESTED_EVENTS]
 			);
-			throw new RuntimeException(
-				'Decision service unavailable: the decision app is not installed. Decision cannot proceed.'
-			);
+			throw new RuntimeException('Decision service unavailable: the decision app is not installed. Decision cannot proceed.');
 		}
 
 		return $eventClass;
@@ -551,26 +543,7 @@ class ContractDecisionDelegationService implements ContractDecisionDelegationInt
 	 */
 	private function dispatchRequestEvent(DelegatedDecisionRequest $request, string $eventClass): object {
 		try {
-			// Positional ctor args (decidesk contract): sourceApp, subjectRegister,
-			// subjectSchema, subjectId, subjectLabel, decisionType, actorId,
-			// payload, externalReference, correlationId.
-			//
-			// sourceApp is FROZEN — see self::SOURCE_APP, which carries the
-			// reason and is the one place both halves of this contract read it
-			// from.
-			$event = new $eventClass(
-				self::SOURCE_APP,
-				(string)$request->subject['subjectRegister'],
-				(string)$request->subject['subjectSchema'],
-				(string)$request->subject['subjectId'],
-				(string)$request->subject['subjectLabel'],
-				$request->decisionType,
-				$request->actorId,
-				$request->payload,
-				$request->externalReference,
-				$request->externalReference
-			);
-
+			$event = $this->requestEvent(request: $request, eventClass: $eventClass);
 			$this->eventDispatcher->dispatchTyped($event);
 		} catch (Throwable $e) {
 			$this->logger->error(
@@ -582,6 +555,36 @@ class ContractDecisionDelegationService implements ContractDecisionDelegationInt
 
 		return $event;
 	}//end dispatchRequestEvent()
+
+	/**
+	 * The decision-requested event for the request, in the decidesk contract's shape.
+	 *
+	 * @param DelegatedDecisionRequest $request    The request.
+	 * @param string                   $eventClass The installed event class.
+	 *
+	 * @return object The event.
+	 */
+	private function requestEvent(DelegatedDecisionRequest $request, string $eventClass): object {
+		// Positional ctor args (decidesk contract): sourceApp, subjectRegister,
+		// subjectSchema, subjectId, subjectLabel, decisionType, actorId,
+		// payload, externalReference, correlationId.
+		//
+		// sourceApp is FROZEN — see self::SOURCE_APP, which carries the
+		// reason and is the one place both halves of this contract read it
+		// from.
+		return new $eventClass(
+			self::SOURCE_APP,
+			(string)$request->subject['subjectRegister'],
+			(string)$request->subject['subjectSchema'],
+			(string)$request->subject['subjectId'],
+			(string)$request->subject['subjectLabel'],
+			$request->decisionType,
+			$request->actorId,
+			$request->payload,
+			$request->externalReference,
+			$request->externalReference
+		);
+	}//end requestEvent()
 
 	/**
 	 * The decision id the decidesk listener wrote back onto the event
@@ -597,18 +600,16 @@ class ContractDecisionDelegationService implements ContractDecisionDelegationInt
 	private function raisedDecisionId(DelegatedDecisionRequest $request, object $event): string {
 		$handled = (bool)$event->isHandled();
 		$decisionId = $event->getDecisionId();
+		$context    = ['externalReference' => $request->externalReference, 'decisionType' => $request->decisionType];
 		if ($handled === false || $decisionId === null || $decisionId === '') {
 			$this->logger->error(
 				'ContractDecisionDelegationService: decidesk did not handle the decision request; failing closed',
-				['externalReference' => $request->externalReference, 'decisionType' => $request->decisionType, 'handled' => $handled]
+				$context + ['handled' => $handled]
 			);
 			throw new RuntimeException('Decision service unavailable: decidesk did not handle the decision request. Decision cannot proceed.');
 		}
 
-		$this->logger->info(
-			'ContractDecisionDelegationService: decidesk Decision raised via event',
-			['externalReference' => $request->externalReference, 'decisionType' => $request->decisionType, 'decisionRef' => (string)$decisionId]
-		);
+		$this->logger->info('ContractDecisionDelegationService: decidesk Decision raised via event', $context + ['decisionRef' => (string)$decisionId]);
 
 		return (string)$decisionId;
 	}//end raisedDecisionId()

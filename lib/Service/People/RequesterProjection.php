@@ -89,6 +89,25 @@ class RequesterProjection implements RequesterProjectionInterface {
 			return [];
 		}
 
+		$match = $this->firstMatch(source: $source, uuid: $uuid);
+		if ($match === null) {
+			return [];
+		}
+
+		return $this->shape(type: $match[0], row: $match[1]);
+	}//end forRequester()
+
+	/**
+	 * The first set holding the requester, as its type and row; a set that cannot be read is skipped.
+	 *
+	 * @param array{0: object, 1: mixed}  $source The object service and register.
+	 * @param string                      $uuid   The requester uuid.
+	 *
+	 * @return array{0: string, 1: array<string, mixed>}|null Null when no set holds it.
+	 *
+	 * @spec openspec/specs/initiator-display/spec.md
+	 */
+	private function firstMatch(array $source, string $uuid): ?array {
 		[$objectService, $register] = $source;
 		foreach (self::SETS as $schema => $type) {
 			try {
@@ -98,12 +117,12 @@ class RequesterProjection implements RequesterProjectionInterface {
 			}
 
 			if (is_array($rows[0] ?? null) === true) {
-				return $this->shape(type: $type, row: $rows[0]);
+				return [$type, $rows[0]];
 			}
 		}
 
-		return [];
-	}//end forRequester()
+		return null;
+	}//end firstMatch()
 
 	/**
 	 * The object service and register, when both are in hand and the uuid is not blank.
@@ -155,32 +174,29 @@ class RequesterProjection implements RequesterProjectionInterface {
 	 * @return array{initiatorType: string, initiatorSourceId: string, initiatorDisplayName: string}
 	 */
 	private function shape(string $type, array $row): array {
-		if ($type === 'organisation') {
-			// No registry number to show: it projects as a company without a source id.
-			return [
-				'initiatorType' => 'company',
-				'initiatorSourceId' => '',
-				'initiatorDisplayName' => (string)($row['name'] ?? ''),
-			];
-		}
-
-		if ($type === 'company') {
-			return [
+		// An organisation has no registry number to show: it projects as a company without a source id.
+		return match ($type) {
+			'organisation' => ['initiatorType' => 'company', 'initiatorSourceId' => '', 'initiatorDisplayName' => (string)($row['name'] ?? '')],
+			'company' => [
 				'initiatorType' => 'company',
 				'initiatorSourceId' => (string)($row['kvkNumber'] ?? ''),
 				'initiatorDisplayName' => (string)($row['tradeName'] ?? ''),
-			];
-		}
+			],
+			default => $this->personShape(row: $row),
+		};
+	}//end shape()
 
-		$name = '';
-		if (is_array($row['name'] ?? null) === true) {
-			$parts = [$row['name']['givenNames'] ?? '', $row['name']['namePrefix'] ?? '', $row['name']['surname'] ?? ''];
-			$name = implode(' ', array_filter(array_map(static fn (mixed $part): string => trim((string)$part), $parts)));
-		}
-
+	/**
+	 * The projection of a person row: the display name, else the parts of the name.
+	 *
+	 * @param array<string, mixed> $row The person row.
+	 *
+	 * @return array{initiatorType: string, initiatorSourceId: string, initiatorDisplayName: string}
+	 */
+	private function personShape(array $row): array {
 		$display = trim((string)($row['displayName'] ?? ''));
 		if ($display === '') {
-			$display = $name;
+			$display = $this->nameOf(row: $row);
 		}
 
 		return [
@@ -188,5 +204,21 @@ class RequesterProjection implements RequesterProjectionInterface {
 			'initiatorSourceId' => (string)($row['citizenServiceNumber'] ?? ''),
 			'initiatorDisplayName' => $display,
 		];
-	}//end shape()
+	}//end personShape()
+
+	/**
+	 * A person's name from its given names, prefix and surname.
+	 *
+	 * @param array<string, mixed> $row The person row.
+	 *
+	 * @return string The name, '' when the row has no structured name.
+	 */
+	private function nameOf(array $row): string {
+		if (is_array($row['name'] ?? null) === false) {
+			return '';
+		}
+
+		$parts = [$row['name']['givenNames'] ?? '', $row['name']['namePrefix'] ?? '', $row['name']['surname'] ?? ''];
+		return implode(' ', array_filter(array_map(static fn (mixed $part): string => trim((string)$part), $parts)));
+	}//end nameOf()
 }//end class

@@ -122,21 +122,44 @@ trait WritesPackageRows {
 			return trim((string)$stored->getUuid());
 		}
 
+		$stored = $this->serialised(stored: $stored);
+		if (is_array($stored) === false) {
+			return '';
+		}
+
+		return $this->rowId(row: $stored);
+		}//end storedId()
+
+	/**
+	 * What the store answered, as its serialised form when it is an entity.
+	 *
+	 * @param mixed $stored Whatever the store answered.
+	 *
+	 * @return mixed The serialised entity, or the answer as it came.
+	 */
+	private function serialised(mixed $stored): mixed {
 		if (is_object($stored) === true && method_exists($stored, 'jsonSerialize') === true) {
-			$stored = $stored->jsonSerialize();
+			return $stored->jsonSerialize();
 		}
 
-		if (is_array($stored) === true) {
-			$self = ($stored['@self'] ?? []);
-			if (is_array($self) === true && trim((string)($self['uuid'] ?? '')) !== '') {
-				return trim((string)$self['uuid']);
-			}
+		return $stored;
+	}//end serialised()
 
-			return trim((string)($stored['id'] ?? ''));
+	/**
+	 * The id of a stored row: its metadata uuid, else its id.
+	 *
+	 * @param array<mixed> $row The stored row.
+	 *
+	 * @return string The id, or the empty string.
+	 */
+	private function rowId(array $row): string {
+		$self = ($row['@self'] ?? []);
+		if (is_array($self) === true && trim((string)($self['uuid'] ?? '')) !== '') {
+			return trim((string)$self['uuid']);
 		}
 
-		return '';
-	}//end storedId()
+		return trim((string)($row['id'] ?? ''));
+	}//end rowId()
 
 	/**
 	 * Take back the rows this run created for a component that then failed.

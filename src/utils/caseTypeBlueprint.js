@@ -87,25 +87,33 @@ function idOf(row) {
  * @param {object} row A blueprint row.
  * @param {object} labels The already-translated labels.
  * @return {{badge: string, badgeTitle: string}} The badge and its title.
+ * @spec openspec/specs/case-types/spec.md
  */
 function badgeFor(row, labels) {
 	const origin = String(row?.origin ?? 'own')
 
 	if (origin === 'inherited') {
-		const parent = String(row?.originCaseTypeTitle ?? '')
-		return {
-			badge: labels.inherited,
-			badgeTitle: parent
-				? `${labels.inheritedFrom} ${parent}`
-				: labels.inherited,
-		}
+		return inheritedBadge(String(row?.originCaseTypeTitle ?? ''), labels)
 	}
 
-	if (origin === 'shared') {
-		return { badge: labels.shared, badgeTitle: labels.sharedTitle }
-	}
+	return origin === 'shared'
+		? { badge: labels.shared, badgeTitle: labels.sharedTitle }
+		: { badge: '', badgeTitle: '' }
+}
 
-	return { badge: '', badgeTitle: '' }
+/**
+ * The badge of an inherited row, its title naming the parent type when known.
+ *
+ * @param {string} parent The parent case type's title, or ''.
+ * @param {object} labels The already-translated labels.
+ * @return {{badge: string, badgeTitle: string}} The badge and its title.
+ * @spec openspec/specs/case-types/spec.md
+ */
+function inheritedBadge(parent, labels) {
+	return {
+		badge: labels.inherited,
+		badgeTitle: parent ? `${labels.inheritedFrom} ${parent}` : labels.inherited,
+	}
 }
 
 /**

@@ -103,6 +103,17 @@ final class StartableFlowLookup {
 			return $found;
 		}
 
+		return (self::serialisedOf(found: $found) ?? (array)$found);
+	}//end asArray()
+
+	/**
+	 * What a found object's `jsonSerialize` returns when that is an array, else null.
+	 *
+	 * @param mixed $found What the ObjectService answered.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private static function serialisedOf(mixed $found): ?array {
 		if (method_exists($found, 'jsonSerialize') === true) {
 			$serialized = $found->jsonSerialize();
 			if (is_array($serialized) === true) {
@@ -110,6 +121,6 @@ final class StartableFlowLookup {
 			}
 		}
 
-		return (array)$found;
-	}//end asArray()
+		return null;
+	}//end serialisedOf()
 }//end class

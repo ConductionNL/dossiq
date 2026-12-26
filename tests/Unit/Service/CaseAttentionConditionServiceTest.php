@@ -106,6 +106,21 @@ class CaseAttentionConditionServiceTest extends TestCase {
 	}//end testOnlyTheAdviceConditionNeedsContext()
 
 	/**
+	 * One overdue advice request is worded in the singular.
+	 *
+	 * @return void
+	 */
+	public function testOneOverdueAdviceRequestIsWordedInTheSingular(): void {
+		$service = new CaseAttentionConditionService($this->createMock(LoggerInterface::class));
+		$context = ['adviceRequests' => [['status' => 'open', 'deadline' => '2026-11-01'], ['status' => 'open', 'deadline' => '2026-11-14']]];
+
+		$this->assertSame(
+			expected: '1 advice request is past the date it was asked for.',
+			actual: $service->reasonFor('advice-request-overdue', [], self::now(), $context)
+		);
+	}//end testOneOverdueAdviceRequestIsWordedInTheSingular()
+
+	/**
 	 * Open advice requests past their date and expired ones are counted; answered, closed or undated open ones and malformed rows are not.
 	 *
 	 * @return void

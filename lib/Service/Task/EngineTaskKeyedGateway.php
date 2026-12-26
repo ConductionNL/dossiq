@@ -85,28 +85,7 @@ class EngineTaskKeyedGateway extends EngineTaskGateway {
         }
 
         try {
-            $rows = [];
-            foreach ($this->container->get(self::OBJECT_TASK_READER)->tasksOnObject(trim($objectUuid)) as $record) {
-                if (property_exists($record, 'kind') === false) {
-                    return null;
-                }
-
-                $rows[] = [
-                    'uuid'       => (string)$record->uuid,
-                    'title'      => (string)$record->title,
-                    'kind'       => $record->kind,
-                    'state'      => (string)$record->state,
-                    'isTerminal' => ($record->isTerminal === true),
-                    'outcome'    => $record->outcome,
-                    'dueAt'      => (string)$record->dueAt?->format('Y-m-d'),
-                    'assignee'   => $record->assignee,
-                    'createdAt'  => (string)$record->createdAt?->format('c'),
-                    'decidedAt'  => (string)$record->decidedAt?->format('c'),
-                    'metadata'   => (array)($record->metadata ?? []),
-                ];
-            }
-
-            return $rows;
+            return $this->rowsOn(objectUuid: trim($objectUuid));
         } catch (Throwable $e) {
             $this->engineRefused(
                 sentence: 'Dossiq: the engine could not list the tasks on an object',
@@ -116,6 +95,49 @@ class EngineTaskKeyedGateway extends EngineTaskGateway {
 
         return null;
     }//end tasksOnObject()
+
+    /**
+     * The task rows OpenRegister's reader answers for the object, or null when its records carry no kind.
+     *
+     * @param string $objectUuid The object, trimmed.
+     *
+     * @return array<int, array<string, mixed>>|null
+     */
+    private function rowsOn(string $objectUuid): ?array {
+        $rows = [];
+        foreach ($this->container->get(self::OBJECT_TASK_READER)->tasksOnObject($objectUuid) as $record) {
+            if (property_exists($record, 'kind') === false) {
+                return null;
+            }
+
+            $rows[] = self::rowOf(record: $record);
+        }
+
+        return $rows;
+    }//end rowsOn()
+
+    /**
+     * One task record as a plain row.
+     *
+     * @param object $record The record.
+     *
+     * @return array<string, mixed>
+     */
+    private static function rowOf(object $record): array {
+        return [
+            'uuid'       => (string)$record->uuid,
+            'title'      => (string)$record->title,
+            'kind'       => $record->kind,
+            'state'      => (string)$record->state,
+            'isTerminal' => ($record->isTerminal === true),
+            'outcome'    => $record->outcome,
+            'dueAt'      => (string)$record->dueAt?->format('Y-m-d'),
+            'assignee'   => $record->assignee,
+            'createdAt'  => (string)$record->createdAt?->format('c'),
+            'decidedAt'  => (string)$record->decidedAt?->format('c'),
+            'metadata'   => (array)($record->metadata ?? []),
+        ];
+    }//end rowOf()
 
     /**
      * The uuid of the task carrying this external key, or '' when there is none.

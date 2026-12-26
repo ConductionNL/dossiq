@@ -90,7 +90,7 @@ class BerichtenboxSendGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testSendingMatchesTheRecording(array $letter, array $result, ?bool $installed): void {
-		$answer = $this->service(result: $result, installed: $installed)->sendMessage(...$letter);
+		$answer = $this->service(result: $result, installed: $installed)->sendMessage($letter);
 
 		$name = trim(strtolower((string)preg_replace('/[^a-z]+/i', '-', $this->dataName())), '-');
 		$this->assertMatchesGolden(name: 'berichtenbox-send/' . $name, value: ['calls' => $this->log, 'answer' => $answer]);
@@ -107,7 +107,9 @@ class BerichtenboxSendGoldenTest extends TestCase {
 	private function service(array $result, ?bool $installed): BerichtenboxService {
 		$adapter = $this->createMock(originalClassName: BerichtenboxAdapterInterface::class);
 		$adapter->method('sendMessage')->willReturnCallback(
-			function (mixed ...$args) use ($result): array {
+			function (string $bsn, string $subject, string $body, string $typeCode, array $options) use ($result): array {
+				// Logged as the seven positional arguments the recording was made with.
+				$args = [$bsn, $subject, $body, $typeCode, $options['attachment'], $options['category'], $options['caseRef']];
 				$this->log[] = ['adapter' => $args];
 				return $result;
 			}
@@ -149,7 +151,9 @@ class BerichtenboxSendGoldenTest extends TestCase {
 
 		$timeline = $this->createMock(originalClassName: CaseTimeline::class);
 		$timeline->method('record')->willReturnCallback(
-			function (string $caseId, string $kind, string $message, array $fields = [], string $visibility = 'internal'): string {
+			function (string $caseId, string $kind, string $message, array $options = []): string {
+				$fields = $options['fields'] ?? [];
+				$visibility = $options['visibility'] ?? 'internal';
 				$this->log[] = ['timeline' => compact('caseId', 'kind', 'message', 'fields', 'visibility')];
 				return 'entry-1';
 			}

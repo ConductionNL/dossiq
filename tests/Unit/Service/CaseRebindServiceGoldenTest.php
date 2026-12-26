@@ -215,7 +215,8 @@ class CaseRebindServiceGoldenTest extends TestCase {
 			$log = [];
 			$service = $this->service(behaviour: $behaviour, log: $log);
 			try {
-				$answer = $service->$method(...$args);
+				// rebind takes its named arguments as one request array.
+				$answer = ($method === 'rebind' ? $service->rebind(request: $args) : $service->$method(...$args));
 			} catch (RefusedException $e) {
 				$answer = ['refused' => $e->getRule(), 'sentence' => $e->getSentence(), 'status' => $e->getStatus()];
 			} catch (Throwable $e) {
@@ -237,7 +238,7 @@ class CaseRebindServiceGoldenTest extends TestCase {
 		$cases = self::cases();
 		[, $args, $behaviour] = $cases['rebind / happy path'];
 		$log = [];
-		$answer = $this->service(behaviour: $behaviour, log: $log)->rebind(...$args);
+		$answer = $this->service(behaviour: $behaviour, log: $log)->rebind(request: $args);
 
 		self::assertTrue(condition: $answer['rebound']);
 		$actors = [];

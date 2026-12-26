@@ -98,37 +98,71 @@ class CaseVersionDiff {
 	 */
 	private function differences(array $case, array $versions): array {
 		[$sourceId, $targetId] = $versions;
-		$sourceStatuses = $this->statusesByName(caseTypeId: $sourceId);
-		$targetStatuses = $this->statusesByName(caseTypeId: $targetId);
-		$sourceFields = $this->fieldNames(caseTypeId: $sourceId);
-		$targetFields = $this->fieldNames(caseTypeId: $targetId);
-
-		$statusName = $this->currentStatusName(case: $case, statuses: $sourceStatuses);
-		$mapped = ($targetStatuses[$this->key(name: $statusName)] ?? []);
-		$removedFields = array_values(array_diff($sourceFields, $targetFields));
+		$statuses = [$this->statusesByName(caseTypeId: $sourceId), $this->statusesByName(caseTypeId: $targetId)];
+		$statusName = $this->currentStatusName(case: $case, statuses: $statuses[0]);
+		$mapped = ($statuses[1][$this->key(name: $statusName)] ?? []);
 
 		return [
 			'from' => $this->versionLabel(caseTypeId: $sourceId),
 			'to' => $this->versionLabel(caseTypeId: $targetId),
-			'status' => [
-				'from' => $statusName,
-				'to' => $this->text->forReader(value: ($mapped['name'] ?? null)),
-				'targetStatusId' => (string)($mapped['id'] ?? ''),
-				'mapped' => ($mapped !== []),
-			],
-			'statuses' => [
-				'added' => $this->namesOnlyIn(left: $targetStatuses, right: $sourceStatuses),
-				'removed' => $this->namesOnlyIn(left: $sourceStatuses, right: $targetStatuses),
-			],
-			'fields' => [
-				'added' => array_values(array_diff($targetFields, $sourceFields)),
-				'removed' => $removedFields,
-				'answered' => $this->answeredAmong(case: $case, names: $removedFields),
-			],
+			'status' => $this->statusMove(statusName: $statusName, mapped: $mapped),
+			'statuses' => $this->statusDifferences(statuses: $statuses),
+			'fields' => $this->fieldDifferences(case: $case, versions: $versions),
 			'refusals' => $this->refusalsFor(statusName: $statusName, mapped: $mapped),
 			'canMove' => ($mapped !== []),
 		];
 	}//end differences()
+
+	/**
+	 * Where the case's status lands in the target version.
+	 *
+	 * @param string                            $statusName The case's current status name.
+	 * @param array{id?: string, name?: string} $mapped     The target's status of that name, or empty.
+	 *
+	 * @return array<string, mixed> The status moved from, to, and whether it maps.
+	 */
+	private function statusMove(string $statusName, array $mapped): array {
+		return [
+			'from' => $statusName,
+			'to' => $this->text->forReader(value: ($mapped['name'] ?? null)),
+			'targetStatusId' => (string)($mapped['id'] ?? ''),
+			'mapped' => ($mapped !== []),
+		];
+	}//end statusMove()
+
+	/**
+	 * The statuses a version adds or drops compared to the other.
+	 *
+	 * @param array<int, array<string, array{id: string, name: string}>> $statuses The source's and the target's statuses.
+	 *
+	 * @return array<string, array<int, string>> The added and removed names.
+	 */
+	private function statusDifferences(array $statuses): array {
+		return [
+			'added' => $this->namesOnlyIn(left: $statuses[1], right: $statuses[0]),
+			'removed' => $this->namesOnlyIn(left: $statuses[0], right: $statuses[1]),
+		];
+	}//end statusDifferences()
+
+	/**
+	 * The properties one version adds or drops compared to another, and which the case has answered.
+	 *
+	 * @param array<string, mixed>        $case     The case as it stands.
+	 * @param array{0: string, 1: string} $versions The version it is on, and the version asked about.
+	 *
+	 * @return array<string, array<int, string>> The added, removed and answered names.
+	 */
+	private function fieldDifferences(array $case, array $versions): array {
+		$sourceFields = $this->fieldNames(caseTypeId: $versions[0]);
+		$targetFields = $this->fieldNames(caseTypeId: $versions[1]);
+		$removedFields = array_values(array_diff($sourceFields, $targetFields));
+
+		return [
+			'added' => array_values(array_diff($targetFields, $sourceFields)),
+			'removed' => $removedFields,
+			'answered' => $this->answeredAmong(case: $case, names: $removedFields),
+		];
+	}//end fieldDifferences()
 
 	/**
 	 * The statuses of one version, keyed by their comparable name.

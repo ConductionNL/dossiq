@@ -241,10 +241,24 @@ async function keepAnsweredTask(store, request) {
  * @return {string} The URL.
  */
 function verbUrl(id, action) {
+	return action === 'complete'
+		? generateUrl(`${DOSSIQ_TASKS_URL}/${encodeURIComponent(id)}/complete`)
+		: flowTaskUrl(id, action)
+}
+
+/**
+ * The engine URL of one task, or of a path below it, every segment encoded.
+ *
+ * @param {...string} segments The task id, then the path segments below it.
+ * @return {string} The URL.
+ * @spec openspec/specs/task-management/spec.md
+ */
+function flowTaskUrl(...segments) {
 	return generateUrl(
-		action === 'complete'
-			? `${DOSSIQ_TASKS_URL}/${encodeURIComponent(id)}/complete`
-			: `${FLOW_TASKS_URL}/${encodeURIComponent(id)}/${encodeURIComponent(action)}`,
+		[
+			FLOW_TASKS_URL,
+			...segments.map((segment) => encodeURIComponent(segment)),
+		].join('/'),
 	)
 }
 
@@ -430,9 +444,7 @@ async function readOneTask(store, id) {
 	store.loading = true
 	store.error = null
 	try {
-		const response = await axios.get(
-			generateUrl(`${FLOW_TASKS_URL}/${encodeURIComponent(id)}`),
-		)
+		const response = await axios.get(flowTaskUrl(id))
 		return keepReadTask(store, response.data)
 	} catch (error) {
 		return clearReadTask(store, error)
@@ -641,13 +653,9 @@ export const useEngineTaskStore = defineStore('dossiqEngineTask', {
 			}
 
 			return keepAnsweredTask(this, () =>
-				axios.patch(
-					generateUrl(
-						`${FLOW_TASKS_URL}/${encodeURIComponent(id)}/checklist/${encodeURIComponent(item)}`,
-					),
-					null,
-					{ params: { checked: checked === true ? 'true' : 'false' } },
-				),
+				axios.patch(flowTaskUrl(id, 'checklist', item), null, {
+					params: { checked: checked === true ? 'true' : 'false' },
+				}),
 			)
 		},
 
@@ -679,11 +687,7 @@ export const useEngineTaskStore = defineStore('dossiqEngineTask', {
 			}
 
 			try {
-				const response = await axios.get(
-					generateUrl(
-						`${FLOW_TASKS_URL}/${encodeURIComponent(id)}/${encodeURIComponent(name)}`,
-					),
-				)
+				const response = await axios.get(flowTaskUrl(id, name))
 				return { results: leafRows(response), error: null }
 			} catch (error) {
 				return { results: [], error: leafRefusal(error) }
@@ -712,10 +716,9 @@ export const useEngineTaskStore = defineStore('dossiqEngineTask', {
 			}
 
 			try {
-				const response = await axios.post(
-					generateUrl(`${FLOW_TASKS_URL}/${encodeURIComponent(id)}/notes`),
-					{ message: text },
-				)
+				const response = await axios.post(flowTaskUrl(id, 'notes'), {
+					message: text,
+				})
 				return { note: response.data ?? null, error: null }
 			} catch (error) {
 				return { note: null, error: leafRefusal(error) }
@@ -738,11 +741,7 @@ export const useEngineTaskStore = defineStore('dossiqEngineTask', {
 			}
 
 			try {
-				await axios.delete(
-					generateUrl(
-						`${FLOW_TASKS_URL}/${encodeURIComponent(id)}/notes/${encodeURIComponent(note)}`,
-					),
-				)
+				await axios.delete(flowTaskUrl(id, 'notes', note))
 				return { removed: true, error: null }
 			} catch (error) {
 				return { removed: false, error: leafRefusal(error) }

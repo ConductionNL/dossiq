@@ -262,7 +262,7 @@ class SubstitutionServiceTest extends TestCase {
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessageMatches('/own waarnemer/');
-		$service->create(absentee: 'jan', substitute: 'jan', startDate: '2026-07-01', endDate: '2026-07-21');
+		$service->create(fields: ['absentee' => 'jan', 'substitute' => 'jan', 'startDate' => '2026-07-01', 'endDate' => '2026-07-21']);
 	}//end testSelfSubstitutionRejected()
 
 	/**
@@ -275,7 +275,7 @@ class SubstitutionServiceTest extends TestCase {
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('Both absentee and substitute are required');
-		$service->create(absentee: '  ', substitute: 'marieke', startDate: '2026-07-01', endDate: '2026-07-21');
+		$service->create(fields: ['absentee' => '  ', 'substitute' => 'marieke', 'startDate' => '2026-07-01', 'endDate' => '2026-07-21']);
 	}//end testEmptyIdentityRejected()
 
 	/**
@@ -288,7 +288,7 @@ class SubstitutionServiceTest extends TestCase {
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('Invalid scope; expected all, caseTypes or cases');
-		$service->create(absentee: 'jan', substitute: 'marieke', startDate: '2026-07-01', endDate: '2026-07-21', scope: 'everything');
+		$service->create(fields: ['absentee' => 'jan', 'substitute' => 'marieke', 'startDate' => '2026-07-01', 'endDate' => '2026-07-21', 'scope' => 'everything']);
 	}//end testUnknownScopeRejected()
 
 	/**
@@ -301,7 +301,7 @@ class SubstitutionServiceTest extends TestCase {
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('Invalid reason; expected verlof, ziekte or anders');
-		$service->create(absentee: 'jan', substitute: 'marieke', startDate: '2026-07-01', endDate: '2026-07-21', reason: 'vakantie');
+		$service->create(fields: ['absentee' => 'jan', 'substitute' => 'marieke', 'startDate' => '2026-07-01', 'endDate' => '2026-07-21', 'reason' => 'vakantie']);
 	}//end testUnknownReasonRejected()
 
 	/**
@@ -314,7 +314,7 @@ class SubstitutionServiceTest extends TestCase {
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessageMatches('/endDate/');
-		$service->create(absentee: 'jan', substitute: 'marieke', startDate: '2026-07-01', endDate: '');
+		$service->create(fields: ['absentee' => 'jan', 'substitute' => 'marieke', 'startDate' => '2026-07-01', 'endDate' => '']);
 	}//end testMissingEndDateRejected()
 
 	/**
@@ -327,7 +327,7 @@ class SubstitutionServiceTest extends TestCase {
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessageMatches('/before startDate/');
-		$service->create(absentee: 'jan', substitute: 'marieke', startDate: '2026-07-21', endDate: '2026-07-01');
+		$service->create(fields: ['absentee' => 'jan', 'substitute' => 'marieke', 'startDate' => '2026-07-21', 'endDate' => '2026-07-01']);
 	}//end testEndBeforeStartRejected()
 
 	/**
@@ -346,7 +346,7 @@ class SubstitutionServiceTest extends TestCase {
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessageMatches('/sub-1/');
-		$service->create(absentee: 'jan', substitute: 'marieke', startDate: '2026-07-10', endDate: '2026-07-25', scope: 'all');
+		$service->create(fields: ['absentee' => 'jan', 'substitute' => 'marieke', 'startDate' => '2026-07-10', 'endDate' => '2026-07-25', 'scope' => 'all']);
 	}//end testOverlappingFullScopeRejected()
 
 	/**
@@ -361,14 +361,7 @@ class SubstitutionServiceTest extends TestCase {
 		$os->expects($this->once())->method('saveObject')->willReturnArgument(2);
 		$service = $this->makeService($os);
 
-		$result = $service->create(
-			absentee: 'jan',
-			substitute: 'pieter',
-			startDate: '2026-07-01',
-			endDate: '2026-07-21',
-			scope: 'caseTypes',
-			scopeRefs: ['objectionProceeding']
-		);
+		$result = $service->create(fields: ['absentee' => 'jan', 'substitute' => 'pieter', 'startDate' => '2026-07-01', 'endDate' => '2026-07-21', 'scope' => 'caseTypes', 'scopeRefs' => ['objectionProceeding']]);
 
 		$this->assertSame('jan', $result['absentee']);
 		$this->assertSame('caseTypes', $result['scope']);
@@ -385,7 +378,7 @@ class SubstitutionServiceTest extends TestCase {
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessageMatches('/scopeRefs/');
-		$service->create(absentee: 'jan', substitute: 'marieke', startDate: '2026-07-01', endDate: '2026-07-21', scope: 'caseTypes', scopeRefs: []);
+		$service->create(fields: ['absentee' => 'jan', 'substitute' => 'marieke', 'startDate' => '2026-07-01', 'endDate' => '2026-07-21', 'scope' => 'caseTypes', 'scopeRefs' => []]);
 	}//end testNarrowedScopeRequiresRefs()
 
 	/**
@@ -789,16 +782,7 @@ class SubstitutionServiceTest extends TestCase {
 		);
 		$service = $this->makeService($os);
 
-		$result = $service->create(
-			absentee: ' jan ',
-			substitute: ' pieter ',
-			startDate: '2026-07-01',
-			endDate: '2026-07-21',
-			scope: 'caseTypes',
-			scopeRefs: [3 => 'objectionProceeding'],
-			reason: 'ziekte',
-			comment: 'griep'
-		);
+		$result = $service->create(fields: ['absentee' => ' jan ', 'substitute' => ' pieter ', 'startDate' => '2026-07-01', 'endDate' => '2026-07-21', 'scope' => 'caseTypes', 'scopeRefs' => [3 => 'objectionProceeding'], 'reason' => 'ziekte', 'comment' => 'griep']);
 		$this->assertSame(['id' => 'sub-9'], $result);
 		$this->assertSame(
 			[
@@ -816,7 +800,7 @@ class SubstitutionServiceTest extends TestCase {
 			$saved[0]['object']
 		);
 
-		$service->create(absentee: 'jan', substitute: 'pieter', startDate: '2026-07-01', endDate: '2026-07-21', scope: 'caseTypes', scopeRefs: ['x'], createdBy: 'coordinator');
+		$service->create(fields: ['absentee' => 'jan', 'substitute' => 'pieter', 'startDate' => '2026-07-01', 'endDate' => '2026-07-21', 'scope' => 'caseTypes', 'scopeRefs' => ['x'], 'createdBy' => 'coordinator']);
 		$this->assertSame('coordinator', $saved[1]['object']['createdBy']);
 	}//end testCreateStoresTheWholeRow()
 

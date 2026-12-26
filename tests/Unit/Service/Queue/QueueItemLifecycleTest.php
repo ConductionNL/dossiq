@@ -65,13 +65,15 @@ class QueueItemLifecycleTest extends TestCase {
 	 */
 	private function item(string $subjectType = 'case', ?string $coveredFor = null): QueueItem {
 		return new QueueItem(
-			source: 'assigned-cases',
-			subjectType: $subjectType,
-			subjectId: 'case-1',
-			title: 'A case',
-			priority: 'normal',
-			dueAt: null,
-			coveredFor: $coveredFor
+			fields: [
+				'source' => 'assigned-cases',
+				'subjectType' => $subjectType,
+				'subjectId' => 'case-1',
+				'title' => 'A case',
+				'priority' => 'normal',
+				'dueAt' => null,
+				'coveredFor' => $coveredFor,
+			]
 		);
 	}
 

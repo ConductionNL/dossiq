@@ -65,9 +65,7 @@ class RealBerichtenboxAdapter implements BerichtenboxAdapterInterface {
 	 * @param string $subject Message subject.
 	 * @param string $body Plain text body.
 	 * @param string $typeCode Bericht type code.
-	 * @param string|null $attachment Optional attachment.
-	 * @param string $category The letter's category.
-	 * @param string $caseRef The case.
+	 * @param array<string, mixed> $options Optional attachment, category and case reference.
 	 *
 	 * @return array<string, string> The send result.
 	 */
@@ -76,9 +74,7 @@ class RealBerichtenboxAdapter implements BerichtenboxAdapterInterface {
 		string $subject,
 		string $body,
 		string $typeCode,
-		?string $attachment = null,
-		string $category = 'case-update',
-		string $caseRef = '',
+		array $options = [],
 	): array {
 		return ['messageId' => 'real-1', 'status' => 'sent'];
 	}//end sendMessage()
@@ -215,10 +211,12 @@ class AdapterHonestyTest extends TestCase {
 	private function resolveBerichtenbox(string $named): object {
 		return (new ConfiguredAdapter())->resolve(
 			container: $this->container(named: $named),
-			configKey: SubstitutableAdapterRegistrar::BERICHTENBOX_CONFIG_KEY,
-			interface: BerichtenboxAdapterInterface::class,
-			mockClass: MockAdapter::class,
-			fallbackReason: 'no adapter configured, messages are simulated',
+			seam: [
+				'configKey' => SubstitutableAdapterRegistrar::BERICHTENBOX_CONFIG_KEY,
+				'interface' => BerichtenboxAdapterInterface::class,
+				'mockClass' => MockAdapter::class,
+				'fallbackReason' => 'no adapter configured, messages are simulated',
+			],
 		);
 	}//end resolveBerichtenbox()
 

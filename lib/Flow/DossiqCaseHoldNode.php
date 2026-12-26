@@ -124,21 +124,10 @@ class DossiqCaseHoldNode implements ICallFlowNode {
 		$this->validateConfig(config: $call->config);
 		$act    = (string)$call->config['act'];
 		$inputs = (array)($call->context['inputs'] ?? []);
-		$reason = (string)($inputs['reason'] ?? '');
 		$out    = [];
 		foreach ($call->items as $item) {
 			$case   = (array)($item['json'] ?? []);
-			$caseId = trim((string)($case['id'] ?? ($case['uuid'] ?? '')));
-			if ($caseId === '') {
-				throw new UnexpectedValueException($this->l10n->t('The step needs a case.'));
-			}
-
-			try {
-				$answer = $this->run(act: $act, caseId: $caseId, inputs: $inputs, reason: $reason);
-			} catch (RefusedException $e) {
-				throw new UnexpectedValueException($this->refusal(e: $e), 0, $e);
-			}
-
+			$answer = $this->answer(act: $act, item: ['case' => $case, 'inputs' => $inputs]);
 			$item['json'] = array_merge($case, ['hold' => $answer]);
 			$out[]        = $item;
 		}
@@ -151,12 +140,12 @@ class DossiqCaseHoldNode implements ICallFlowNode {
 	 *
 	 * @param string               $act    hold or release.
 	 * @param string               $caseId The case uuid.
-	 * @param array<string, mixed> $inputs The action's inputs.
-	 * @param string               $reason The reason.
+	 * @param array<string, mixed> $inputs The action's inputs: the reason, and for a hold the date it runs until.
 	 *
 	 * @return array<string, mixed> The hold state afterwards.
 	 */
-	private function run(string $act, string $caseId, array $inputs, string $reason): array {
+	private function run(string $act, string $caseId, array $inputs): array {
+		$reason = (string)($inputs['reason'] ?? '');
 		if ($act === self::ACT_RELEASE) {
 			return $this->holds->release(caseId: $caseId, reason: $reason);
 		}
@@ -165,18 +154,21 @@ class DossiqCaseHoldNode implements ICallFlowNode {
 	}//end run()
 
 	/**
-	 * The refusal's sentence in the reader's language, or its code when it has none.
+	 * Runs one act on one case, turning a refusal into the step's failure.
 	 *
-	 * @param RefusedException $e The refusal.
+	 * @param string               $act  hold or release.
+	 * @param array<string, mixed> $item The item's `case` and the action's `inputs`, the reason among them.
 	 *
-	 * @return string The sentence.
+	 * @return array<string, mixed> The hold state afterwards.
+	 *
+	 * @throws UnexpectedValueException When the case has no id or the act is refused.
 	 */
-	private function refusal(RefusedException $e): string {
-		$sentence = $e->getSentence();
-		if ($sentence === '') {
-			return $e->getMessage();
+	private function answer(string $act, array $item): array {
+		$caseId = (new FlowItemCaseId(l10n: $this->l10n))->caseIdOf(case: $item['case']);
+		try {
+			return $this->run(act: $act, caseId: $caseId, inputs: $item['inputs']);
+		} catch (RefusedException $e) {
+			throw (new FlowStepRefusal(l10n: $this->l10n))->failureOf(e: $e);
 		}
-
-		return $this->l10n->t($sentence);
-	}//end refusal()
+	}//end answer()
 }//end class

@@ -182,13 +182,19 @@ class CaseTeamMigration implements CaseTeamMigrationInterface {
 			return 'the case schema is not configured';
 		}
 
-		return new CaseTeamStore(
-			objectService: $objectService,
-			register: $register,
-			caseSchema: $caseSchema,
-			roleSchema: $this->settingsService->getConfigValue(key: 'organisatie_rol_schema')
-		);
+		return $this->storeOf(where: ['objectService' => $objectService, 'register' => $register, 'caseSchema' => $caseSchema]);
 	}//end caseStore()
+
+	/**
+	 * The store over the configured register and schemas.
+	 *
+	 * @param array{objectService: object, register: string, caseSchema: string} $where OpenRegister's ObjectService, the register and the case schema.
+	 *
+	 * @return CaseTeamStore The store.
+	 */
+	private function storeOf(array $where): CaseTeamStore {
+		return new CaseTeamStore(...$where, roleSchema: $this->settingsService->getConfigValue(key: 'organisatie_rol_schema'));
+	}//end storeOf()
 
 	/**
 	 * Sort every case against the organisation roles, and report.
@@ -236,12 +242,19 @@ class CaseTeamMigration implements CaseTeamMigrationInterface {
 			return;
 		}
 
-		$reference = new CaseTeamReference(
-			caseId: $this->referenceId(value: ($case['id'] ?? ($case['uuid'] ?? ($case['@self'] ?? '')))),
-			case: $case,
-			value: $value,
-			role: ($sort->roles[$value] ?? null),
-		);
+		$reference = $this->referenceOf(sort: $sort, case: $case);
+		$this->place(sort: $sort, reference: $reference);
+	}//end sortOne()
+
+	/**
+	 * Convert a case whose role names an existing group, and report the others as unmapped.
+	 *
+	 * @param CaseTeamSort      $sort      The run.
+	 * @param CaseTeamReference $reference The case and its role.
+	 *
+	 * @return void
+	 */
+	private function place(CaseTeamSort $sort, CaseTeamReference $reference): void {
 		$group = $reference->group();
 		if ($group !== '' && $this->groups->groupExists($group) === true) {
 			$this->convert(sort: $sort, reference: $reference);
@@ -249,7 +262,26 @@ class CaseTeamMigration implements CaseTeamMigrationInterface {
 		}
 
 		$sort->report->addUnmapped(row: $this->unmappedRow(reference: $reference));
-	}//end sortOne()
+	}//end place()
+
+	/**
+	 * The case and the role its stored reference names.
+	 *
+	 * @param CaseTeamSort         $sort The run.
+	 * @param array<string, mixed> $case The stored case.
+	 *
+	 * @return CaseTeamReference The reference.
+	 */
+	private function referenceOf(CaseTeamSort $sort, array $case): CaseTeamReference {
+		$value = $this->referenceId(value: ($case[self::FIELD] ?? ''));
+
+		return new CaseTeamReference(
+			caseId: $this->referenceId(value: ($case['id'] ?? ($case['uuid'] ?? ($case['@self'] ?? '')))),
+			case: $case,
+			value: $value,
+			role: ($sort->roles[$value] ?? null),
+		);
+	}//end referenceOf()
 
 	/**
 	 * Move a case to the group its role names, or count it on a dry run.
@@ -267,6 +299,18 @@ class CaseTeamMigration implements CaseTeamMigrationInterface {
 			return;
 		}
 
+		$sort->report->count(kind: $this->moveToGroup(sort: $sort, reference: $reference));
+	}//end convert()
+
+	/**
+	 * Patch the case onto its group.
+	 *
+	 * @param CaseTeamSort      $sort      The run.
+	 * @param CaseTeamReference $reference The case and its role.
+	 *
+	 * @return string The report kind: converted, or failed.
+	 */
+	private function moveToGroup(CaseTeamSort $sort, CaseTeamReference $reference): string {
 		try {
 			$this->patchObjectAsArray(
 				objectService: $sort->store->objectService,
@@ -275,15 +319,27 @@ class CaseTeamMigration implements CaseTeamMigrationInterface {
 				id: $reference->caseId,
 				changes: [self::FIELD => $reference->group()],
 			);
-			$sort->report->count(kind: 'converted');
+			return 'converted';
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				'Dossiq team migration: case {case} could not be moved to group {group}',
-				['case' => $reference->caseId, 'group' => $reference->group(), 'exception' => $e->getMessage()],
-			);
-			$sort->report->count(kind: 'failed');
+			$this->logMoveFailure(reference: $reference, message: $e->getMessage());
+			return 'failed';
 		}
-	}//end convert()
+	}//end moveToGroup()
+
+	/**
+	 * Log a case that could not be moved to its group.
+	 *
+	 * @param CaseTeamReference $reference The case and its role.
+	 * @param string            $message   The exception message.
+	 *
+	 * @return void
+	 */
+	private function logMoveFailure(CaseTeamReference $reference, string $message): void {
+		$this->logger->warning(
+			'Dossiq team migration: case {case} could not be moved to group {group}',
+			['case' => $reference->caseId, 'group' => $reference->group(), 'exception' => $message],
+		);
+	}//end logMoveFailure()
 
 	/**
 	 * The report row of a case that could not be converted.
@@ -311,14 +367,7 @@ class CaseTeamMigration implements CaseTeamMigrationInterface {
 	 * @return list<string> Group ids, without duplicates.
 	 */
 	private function hints(array $role): array {
-		$hints = [];
-		foreach (['team', 'roleName'] as $field) {
-			$candidate = trim((string)($role[$field] ?? ''));
-			if ($candidate !== '' && $this->groups->groupExists($candidate) === true) {
-				$hints[] = $candidate;
-			}
-		}
-
+		$hints = $this->namedGroups(role: $role);
 		$name = trim((string)($role['roleName'] ?? ''));
 		if ($name !== '') {
 			foreach ($this->groups->search($name) as $group) {
@@ -330,6 +379,25 @@ class CaseTeamMigration implements CaseTeamMigrationInterface {
 
 		return array_values(array_unique($hints));
 	}//end hints()
+
+	/**
+	 * The role's team and role name, when a group of that id exists.
+	 *
+	 * @param array<string, mixed> $role The organisation role, or [] when the value named none.
+	 *
+	 * @return list<string> Group ids.
+	 */
+	private function namedGroups(array $role): array {
+		$named = [];
+		foreach (['team', 'roleName'] as $field) {
+			$candidate = trim((string)($role[$field] ?? ''));
+			if ($candidate !== '' && $this->groups->groupExists($candidate) === true) {
+				$named[] = $candidate;
+			}
+		}
+
+		return $named;
+	}//end namedGroups()
 
 	/**
 	 * Every organisation role, by id.
@@ -381,12 +449,7 @@ class CaseTeamMigration implements CaseTeamMigrationInterface {
 		$offset = 0;
 		$previous = null;
 		while (true) {
-			$rows = $this->searchObjectsAsArraysUnscoped(
-				objectService: $store->objectService,
-				register: $store->register,
-				schema: $schema,
-				filters: ['_limit' => self::PAGE, '_offset' => $offset],
-			);
+			$rows = $this->pageRows(store: $store, page: ['schema' => $schema, 'offset' => $offset]);
 
 			$signature = md5((string)json_encode($rows));
 			if ($rows === [] || $signature === $previous) {
@@ -405,6 +468,23 @@ class CaseTeamMigration implements CaseTeamMigrationInterface {
 			$offset += self::PAGE;
 		}//end while
 	}//end pages()
+
+	/**
+	 * One page of a schema, read without the caller's scope.
+	 *
+	 * @param CaseTeamStore                       $store OpenRegister's ObjectService and the register.
+	 * @param array{schema: string, offset: int} $page  The schema, and its first row.
+	 *
+	 * @return array<int, array<string, mixed>> The rows.
+	 */
+	private function pageRows(CaseTeamStore $store, array $page): array {
+		return $this->searchObjectsAsArraysUnscoped(
+			objectService: $store->objectService,
+			register: $store->register,
+			schema: $page['schema'],
+			filters: ['_limit' => self::PAGE, '_offset' => $page['offset']],
+		);
+	}//end pageRows()
 
 	/**
 	 * The id a stored reference holds, whether a string or an expanded object.

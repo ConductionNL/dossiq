@@ -193,6 +193,36 @@ class DeletionWindowEngineTest extends TestCase {
 		self::assertNull($this->reader(service: new \stdClass())->windowFor(entity: $this->entity(marker: ['deletedAt' => 'x'])));
 	}//end testWithoutAnEngineOrAMarkerThereIsNoWindow()
 
+	/**
+	 * A service without windowFor(), or an answer without toArray(), is not asked and not logged as a failure: the marker is read.
+	 *
+	 * @return void
+	 */
+	public function testAServiceOrAnswerOfAnotherShapeIsNoFailure(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->never())->method('info');
+		$marker = ['destroyableFrom' => '2000-02-01', 'retentionPeriod' => 90];
+
+		$window = $this->reader(service: new \stdClass(), logger: $logger)->windowFor(entity: $this->entity(marker: $marker));
+		self::assertSame(90, $window['retentionDays']);
+
+		$service = new class {
+			/**
+			 * Answers an object without toArray().
+			 *
+			 * @param object $object The entity.
+			 * @param mixed  $schema The schema.
+			 *
+			 * @return object
+			 */
+			public function windowFor(object $object, mixed $schema): object {
+				return new \stdClass();
+			}
+		};
+		$window = $this->reader(service: $service, logger: $logger)->windowFor(entity: $this->entity(marker: $marker));
+		self::assertSame(90, $window['retentionDays']);
+	}//end testAServiceOrAnswerOfAnotherShapeIsNoFailure()
+
 	public function testMarkerAndPayloadReadOnlyArrays(): void {
 		$reader = $this->reader(service: null);
 

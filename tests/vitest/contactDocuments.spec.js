@@ -195,3 +195,41 @@ describe('openCaseOfDocument', () => {
 		expect(assign).not.toHaveBeenCalled()
 	})
 })
+
+describe('contactDocuments row readers, edge shapes', () => {
+	it('reads the case id from @self, and answers empty when none is present', async () => {
+		const { caseIdOfDispatch } =
+			await import('../../src/utils/contactDocuments.js')
+
+		expect(caseIdOfDispatch({ case: { '@self': { id: 'self-1' } } })).toBe('self-1')
+		expect(caseIdOfDispatch({ case: {} })).toBe('')
+		expect(caseIdOfDispatch(null)).toBe('')
+	})
+
+	it('opens a Files address only for a positive integer file id', async () => {
+		const { documentUrlOfDispatch } =
+			await import('../../src/utils/contactDocuments.js')
+
+		expect(documentUrlOfDispatch({ document: { fileId: 0 } })).toBe('')
+		expect(documentUrlOfDispatch({ document: { fileId: -3 } })).toBe('')
+		expect(documentUrlOfDispatch({ document: { fileId: 2.5 } })).toBe('')
+		expect(documentUrlOfDispatch({ document: { fileId: 7 } })).toBe('/index.php/f/7')
+	})
+
+	it('prefers the file over the link and accepts only a trimmed http(s) link', async () => {
+		const { documentUrlOfDispatch } =
+			await import('../../src/utils/contactDocuments.js')
+
+		expect(
+			documentUrlOfDispatch({ document: { fileId: 7, link: 'https://x.example/a' } }),
+		).toBe('/index.php/f/7')
+		expect(documentUrlOfDispatch({ document: { link: '  https://x.example/a ' } })).toBe(
+			'https://x.example/a',
+		)
+		expect(documentUrlOfDispatch({ document: { link: 'http://x.example/a' } })).toBe(
+			'http://x.example/a',
+		)
+		expect(documentUrlOfDispatch({ document: { link: 'httpx://x.example' } })).toBe('')
+		expect(documentUrlOfDispatch({ document: { link: 'javascript:alert(1)' } })).toBe('')
+	})
+})

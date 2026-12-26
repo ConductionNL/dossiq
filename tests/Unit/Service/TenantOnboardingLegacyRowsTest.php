@@ -65,7 +65,7 @@ class TenantOnboardingLegacyRowsTest extends TestCase {
 		parent::setUp();
 		$this->steps = $this->createMock(originalClassName: OnboardingSteps::class);
 		$this->steps->method('open')->willReturnCallback(
-			function (string $tenantId, string $step, string $title, string $status, ?string $actor, array $metadata = []): string {
+			function (string $tenantId, string $step, string $status, ?string $actor, array $metadata = []): string {
 				$this->opened[] = [$step, $status, $metadata];
 				return 'task-' . $step;
 			}

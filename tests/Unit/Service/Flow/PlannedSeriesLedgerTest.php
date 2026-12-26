@@ -100,13 +100,15 @@ class PlannedSeriesLedgerTest extends TestCase {
 	 */
 	private static function flow(string $uuid, string $recurrence, int $count, ?DateTimeImmutable $lastRunAt, bool $enabled = true): object {
 		$nodes = (new PlannedFollowUpDocument())->build(
-			caseId: 'case-1',
-			caseTypeId: 'type-controle',
-			due: new DateTimeImmutable('2026-10-15'),
-			title: 'Controle',
-			uid: 'behandelaar',
-			recurrence: $recurrence,
-			count: $count
+			followUp: [
+				'caseId' => 'case-1',
+				'caseTypeId' => 'type-controle',
+				'due' => new DateTimeImmutable('2026-10-15'),
+				'title' => 'Controle',
+				'uid' => 'behandelaar',
+				'recurrence' => $recurrence,
+				'count' => $count,
+			]
 		)['nodes'];
 
 		return new class ($uuid, (array)$nodes, $lastRunAt, $enabled) {

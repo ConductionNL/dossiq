@@ -253,12 +253,9 @@ class Notifier implements INotifier, NotifierInterface {
 	 * @spec openspec/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-notification-req-crs-13
 	 */
 	private function customText(NotificationText $text): string {
-		if ($this->appConfig === null) {
-			return '';
-		}
-
+		// No app config: no custom text (the null-safe read answers null, trimmed to '').
 		$subjectKey = (self::TEXT_KEY_ALIASES[$text->subjectKey] ?? $text->subjectKey);
-		$custom     = trim($this->appConfig->getValueString(AppIdentity::APP_ID, self::TEXT_KEY_PREFIX.$subjectKey, ''));
+		$custom     = trim((string)$this->appConfig?->getValueString(AppIdentity::APP_ID, self::TEXT_KEY_PREFIX.$subjectKey, ''));
 		if ($custom === '') {
 			return '';
 		}
@@ -546,11 +543,7 @@ class Notifier implements INotifier, NotifierInterface {
 			$subject,
 			$l->t(
 				'Overdue advice requests: %1$s. Average response time in days: %2$s, the 30 days before: %3$s.',
-				[
-					(int)($subjectRaw['overdue'] ?? 0),
-					(string)($subjectRaw['averageDays'] ?? '–'),
-					(string)($subjectRaw['previousAverageDays'] ?? '–'),
-				]
+				[(int)($subjectRaw['overdue'] ?? 0), (string)($subjectRaw['averageDays'] ?? '–'), (string)($subjectRaw['previousAverageDays'] ?? '–')]
 			),
 		];
 	}//end adviceBottleneckText()
@@ -623,18 +616,9 @@ class Notifier implements INotifier, NotifierInterface {
 		$l = $text->l;
 
 		[$subject, $fallback] = match ($text->subjectKey) {
-			self::SUBJECT_ADVICE_RECEIVED => [
-				$l->t('Your advice request was answered'),
-				$l->t('Open the request to read the advice.'),
-			],
-			self::SUBJECT_ADVICE_REMINDER => [
-				$l->t('An advice request is still open'),
-				$l->t('Open the request and send your advice.'),
-			],
-			default => [
-				$l->t('You were asked for advice'),
-				$l->t('Open the request to see what is asked.'),
-			],
+			self::SUBJECT_ADVICE_RECEIVED => [$l->t('Your advice request was answered'), $l->t('Open the request to read the advice.')],
+			self::SUBJECT_ADVICE_REMINDER => [$l->t('An advice request is still open'), $l->t('Open the request and send your advice.')],
+			default => [$l->t('You were asked for advice'), $l->t('Open the request to see what is asked.')],
 		};
 
 		$message = trim((string)($text->parameters['message'] ?? ''));
@@ -724,23 +708,14 @@ class Notifier implements INotifier, NotifierInterface {
 	 */
 	private function stufText(string $subjectKey, \OCP\IL10N $l): array {
 		if ($subjectKey === self::SUBJECT_STUF_TIMEOUT) {
-			return [
-				$l->t('A StUF message timed out'),
-				$l->t('The other system did not answer. Check the endpoint and try again.'),
-			];
+			return [$l->t('A StUF message timed out'), $l->t('The other system did not answer. Check the endpoint and try again.')];
 		}
 
 		if ($subjectKey === self::SUBJECT_STUF_PERMANENT_ERROR) {
-			return [
-				$l->t('A StUF message was refused'),
-				$l->t('The other system rejected it. Open the endpoint log to see why.'),
-			];
+			return [$l->t('A StUF message was refused'), $l->t('The other system rejected it. Open the endpoint log to see why.')];
 		}
 
-		return [
-			$l->t('A StUF connection was switched off'),
-			$l->t('Too many failures in a row. Check the endpoint settings.'),
-		];
+		return [$l->t('A StUF connection was switched off'), $l->t('Too many failures in a row. Check the endpoint settings.')];
 	}//end stufText()
 
 	/**
@@ -764,16 +739,10 @@ class Notifier implements INotifier, NotifierInterface {
 		if ($text->subjectKey === self::SUBJECT_APPLICANT_WITHDREW) {
 			$reason = trim((string)($text->parameters['reason'] ?? ''));
 			if ($reason !== '') {
-				return [
-					$l->t('The applicant withdrew a case you handle'),
-					$l->t('Reason given: %s', [$reason]),
-				];
+				return [$l->t('The applicant withdrew a case you handle'), $l->t('Reason given: %s', [$reason])];
 			}
 
-			return [
-				$l->t('The applicant withdrew a case you handle'),
-				$l->t('Open the case to close it the way its case type prescribes.'),
-			];
+			return [$l->t('The applicant withdrew a case you handle'), $l->t('Open the case to close it the way its case type prescribes.')];
 		}
 
 		$message = match ((string)($text->parameters['act'] ?? '')) {

@@ -163,10 +163,22 @@ final class AdviceRequestFiling {
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $advice['register'], schema: $this->adviceSchema()))
 		);
 
-		// OpenRegister answers the stored ObjectEntity, not an array. Reading
-		// only an array dropped every real save: the request answered `[]`,
-		// the decision was raised on the case instead of the advice, and no
-		// decisionRef was ever stored on it.
+		return self::asRecord(saved: $saved);
+	}//end savedAdvice()
+
+	/**
+	 * The saved advice as an array.
+	 *
+	 * OpenRegister answers the stored ObjectEntity, not an array. Reading
+	 * only an array dropped every real save: the request answered `[]`,
+	 * the decision was raised on the case instead of the advice, and no
+	 * decisionRef was ever stored on it.
+	 *
+	 * @param mixed $saved What saveObject() answered.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function asRecord(mixed $saved): array {
 		$savedRecord = [];
 		if (is_array($saved) === true) {
 			$savedRecord = $saved;
@@ -178,7 +190,7 @@ final class AdviceRequestFiling {
 		}
 
 		return $savedRecord;
-	}//end savedAdvice()
+	}//end asRecord()
 
 
 	/**

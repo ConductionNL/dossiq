@@ -95,32 +95,57 @@ class ExtensionNotice implements ExtensionNoticeInterface {
 	 * @return array{noticeStatus: string, noticeChannel: string, noticeReasonCode: string, noticeReason: string}
 	 */
 	private function tellOn(array $case, array $extension): array {
-		$caseId = $extension['caseId'];
-		$instanceId = $extension['instanceId'];
-		$newEnd = $extension['newEnd'];
-
 		try {
-			$payload = $this->notifications->sendTermijnNotification(
-				'extension',
-				$instanceId,
-				'',
-				[
-					'case' => (string)($case['identifier'] ?? $caseId),
-					'reason' => $extension['reason'],
-					'newEinddatum' => $newEnd,
-					'dedupeKey' => 'extension|' . $instanceId . '|' . $newEnd,
-				],
-				$case,
-			);
+			$payload = $this->send(case: $case, extension: $extension);
 		} catch (NoticeNotSentException $e) {
 			return $this->notSent(code: $e->getReasonCode(), reason: $e->getMessage());
 		} catch (Throwable $e) {
-			$this->logger->error('Dossiq: the extension notice could not be sent', ['case' => $caseId, 'exception' => $e]);
+			$this->logger->error('Dossiq: the extension notice could not be sent', ['case' => $extension['caseId'], 'exception' => $e]);
 			return $this->notSent(code: 'send-failed', reason: 'The extension notice could not be sent.');
 		}
 
 		return $this->sent(channel: (string)($payload['dispatch']['channel'] ?? ''));
 	}//end tellOn()
+
+	/**
+	 * Send the extension notice through the notification service.
+	 *
+	 * @param array<string, mixed>  $case      The case row.
+	 * @param array<string, string> $extension The extension.
+	 *
+	 * @return array<string, mixed> What the notification service answered.
+	 *
+	 * @throws NoticeNotSentException When the notice is not sent for a known reason.
+	 * @throws Throwable              When sending fails otherwise.
+	 */
+	private function send(array $case, array $extension): array {
+		return $this->notifications->sendTermijnNotification(
+			'extension',
+			$extension['instanceId'],
+			'',
+			self::noticeData(case: $case, extension: $extension),
+			$case,
+		);
+	}//end send()
+
+	/**
+	 * The fields the extension notice fills in: the case number, the reason, the new end date and its dedupe key.
+	 *
+	 * @param array<string, mixed> $case      The case.
+	 * @param array<string, string> $extension The extension.
+	 *
+	 * @return array<string, string> The notice data.
+	 *
+	 * @spec openspec/specs/burger-notifications/spec.md#requirement-an-extension-reaches-the-requester-with-its-reason-req-wrn-005
+	 */
+	private static function noticeData(array $case, array $extension): array {
+		return [
+			'case' => (string)($case['identifier'] ?? $extension['caseId']),
+			'reason' => $extension['reason'],
+			'newEinddatum' => $extension['newEnd'],
+			'dedupeKey' => 'extension|' . $extension['instanceId'] . '|' . $extension['newEnd'],
+		];
+	}//end noticeData()
 
 	/**
 	 * The case row, read as the system; just its id when it cannot be read.
@@ -138,22 +163,49 @@ class ExtensionNotice implements ExtensionNoticeInterface {
 		}
 
 		try {
-			$row = $this->runAsSystemIfAvailable(
-				objectService: $objectService,
-				operation: fn (): ?array => $this->findObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: $caseId)
-			);
+			$row = $this->readAsSystem(objectService: $objectService, where: ['register' => $register, 'schema' => $schema, 'caseId' => $caseId]);
 		} catch (Throwable $e) {
 			$this->logger->warning('Dossiq: the case behind an extension notice could not be read', ['case' => $caseId]);
 			$row = null;
 		}
 
+		return self::withId(row: $row, caseId: $caseId);
+	}//end caseRow()
+
+	/**
+	 * Read the case row as the system when that is available.
+	 *
+	 * @param object $objectService OpenRegister's object service.
+	 * @param array{register: string, schema: string, caseId: string} $where The register, the case schema and the case UUID.
+	 *
+	 * @return mixed The case row, or null when not found.
+	 *
+	 * @throws Throwable When the read fails.
+	 */
+	private function readAsSystem(object $objectService, array $where): mixed {
+		['register' => $register, 'schema' => $schema, 'caseId' => $caseId] = $where;
+		return $this->runAsSystemIfAvailable(
+			objectService: $objectService,
+			operation: fn (): ?array => $this->findObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: $caseId)
+		);
+	}//end readAsSystem()
+
+	/**
+	 * The case row with its id set, or just the id when there is no row.
+	 *
+	 * @param mixed  $row    The row read, or null.
+	 * @param string $caseId The case UUID.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function withId(mixed $row, string $caseId): array {
 		if (is_array($row) === false) {
 			return ['id' => $caseId];
 		}
 
 		$row['id'] = (string)($row['id'] ?? $caseId);
 		return $row;
-	}//end caseRow()
+	}//end withId()
 
 	/**
 	 * The notice part of the extension answer for a notice that went out.

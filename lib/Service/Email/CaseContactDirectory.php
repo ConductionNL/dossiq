@@ -77,6 +77,18 @@ class CaseContactDirectory {
 			array_splice($candidates, 1, 0, [($wooRequest['verzoekerEmail'] ?? '')]);
 		}
 
+		return array_values(array_unique([...$emails, ...$this->addressesAmong(candidates: $candidates)]));
+	}//end applicantAddresses()
+
+	/**
+	 * The candidates that read as e-mail addresses, normalised.
+	 *
+	 * @param array<int, mixed> $candidates The candidate values.
+	 *
+	 * @return array<int, string> The addresses, in candidate order.
+	 */
+	private function addressesAmong(array $candidates): array {
+		$addresses = [];
 		foreach ($candidates as $candidate) {
 			if (is_scalar($candidate) === false) {
 				continue;
@@ -84,12 +96,12 @@ class CaseContactDirectory {
 
 			$address = $this->normalizeContactEmail(value: (string)$candidate);
 			if ($address !== null) {
-				$emails[] = $address;
+				$addresses[] = $address;
 			}
 		}
 
-		return array_values(array_unique($emails));
-	}//end applicantAddresses()
+		return $addresses;
+	}//end addressesAmong()
 
 	/**
 	 * Collect the normalised (lowercased) email addresses of all contacts on a case.

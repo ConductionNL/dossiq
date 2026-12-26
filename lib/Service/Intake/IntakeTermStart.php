@@ -236,16 +236,7 @@ class IntakeTermStart implements IntakeTermStartInterface {
 	 * @spec openspec/specs/burger-notifications/spec.md#requirement-dossiq-sets-the-receipt-and-start-dates-when-a-case-is-created-req-term-042
 	 */
 	public function receiptAnswerOf(array $case): string {
-		$entries = ($case['properties'] ?? []);
-		if (is_string($entries) === true) {
-			$entries = json_decode($entries, true);
-		}
-
-		if (is_array($entries) === false) {
-			return '';
-		}
-
-		foreach ($entries as $entry) {
+		foreach ($this->propertyEntriesOf(case: $case) as $entry) {
 			if (is_array($entry) === false || ($entry['name'] ?? null) !== self::RECEIPT_DATE) {
 				continue;
 			}
@@ -258,6 +249,26 @@ class IntakeTermStart implements IntakeTermStartInterface {
 
 		return '';
 	}//end receiptAnswerOf()
+
+	/**
+	 * The case's property entries, decoded from JSON when stored as text.
+	 *
+	 * @param array<string, mixed> $case The case.
+	 *
+	 * @return array<int|string, mixed> The entries; empty when there are none to read.
+	 */
+	private function propertyEntriesOf(array $case): array {
+		$entries = ($case['properties'] ?? []);
+		if (is_string($entries) === true) {
+			$entries = json_decode($entries, true);
+		}
+
+		if (is_array($entries) === false) {
+			return [];
+		}
+
+		return $entries;
+	}//end propertyEntriesOf()
 
 	/**
 	 * The receipt a case names, and whether it names a day only.

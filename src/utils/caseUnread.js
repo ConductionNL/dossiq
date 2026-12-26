@@ -22,6 +22,7 @@ import { showError, showSuccess } from '@nextcloud/dialogs'
 import { translate as t } from '@nextcloud/l10n'
 import { markRead, markUnread } from '../services/readStateApi.js'
 import { announceCasesChanged } from './casesChanged.js'
+import { refusalSentence } from './refusalSentence.js'
 
 /**
  * The case uuid of a list row.
@@ -49,21 +50,10 @@ function caseIdOf(item) {
  * @spec openspec/specs/case-management/spec.md
  */
 export async function markCaseUnread({ item }) {
-	const caseId = caseIdOf(item)
-	if (caseId === '') {
-		return
-	}
-
-	try {
-		await markUnread(caseId)
-		showSuccess(t('dossiq', 'You will see this as unread again.'))
-		announceCasesChanged(caseId)
-	} catch (err) {
-		const refusal = String(err?.response?.data?.message ?? '')
-		showError(
-			refusal !== '' ? refusal : t('dossiq', 'This did not work. Try again.'),
-		)
-	}
+	await markCase(item, {
+		write: markUnread,
+		done: t('dossiq', 'You will see this as unread again.'),
+	})
 }
 
 /**
@@ -81,19 +71,32 @@ export async function markCaseUnread({ item }) {
  * @spec openspec/specs/case-management/spec.md
  */
 export async function markCaseRead({ item }) {
+	await markCase(item, {
+		write: markRead,
+		done: t('dossiq', 'You have marked this case read.'),
+	})
+}
+
+/**
+ * Write one read state for the row's case, then say so or show the refusal.
+ *
+ * @param {object} item The row the action was used on.
+ * @param {{write: function(string): Promise, done: string}} act The write, and what to say once it landed.
+ * @return {Promise<void>}
+ *
+ * @spec openspec/specs/case-management/spec.md
+ */
+async function markCase(item, act) {
 	const caseId = caseIdOf(item)
 	if (caseId === '') {
 		return
 	}
 
 	try {
-		await markRead(caseId)
-		showSuccess(t('dossiq', 'You have marked this case read.'))
+		await act.write(caseId)
+		showSuccess(act.done)
 		announceCasesChanged(caseId)
 	} catch (err) {
-		const refusal = String(err?.response?.data?.message ?? '')
-		showError(
-			refusal !== '' ? refusal : t('dossiq', 'This did not work. Try again.'),
-		)
+		showError(refusalSentence(err))
 	}
 }

@@ -167,7 +167,7 @@ class IntegriqAdapterTest extends TestCase {
 			}
 		);
 
-		$result = $this->adapter()->sendMessage('123456782', 'Besluit', 'De tekst', 'BESLUIT', 'UEZE', 'besluit', 'case-7');
+		$result = $this->adapter()->sendMessage('123456782', 'Besluit', 'De tekst', 'BESLUIT', ['attachment' => 'UEZE', 'category' => 'besluit', 'caseRef' => 'case-7']);
 
 		$this->assertSame(['messageId', 'status', 'sentAt'], array_keys($result));
 		$this->assertSame('dp-9', $result['messageId']);
@@ -394,7 +394,7 @@ class IntegriqAdapterTest extends TestCase {
 			}
 		);
 
-		$result = $this->adapter()->sendMessage('123456782', 'Besluit', 'De tekst', 'BESLUIT', null, 'besluit', 'case-1');
+		$result = $this->adapter()->sendMessage('123456782', 'Besluit', 'De tekst', 'BESLUIT', ['category' => 'besluit', 'caseRef' => 'case-1']);
 
 		$this->assertSame('besluit', $this->dispatched->getCategory());
 		$this->assertSame('case-1', $this->dispatched->getCaseRef());
@@ -437,7 +437,7 @@ class IntegriqAdapterTest extends TestCase {
 			}
 		);
 
-		$result = $this->adapter()->sendMessage('123456782', 'Stand', 'De tekst', 'INFO', null, 'case-update', 'case-1');
+		$result = $this->adapter()->sendMessage('123456782', 'Stand', 'De tekst', 'INFO', ['category' => 'case-update', 'caseRef' => 'case-1']);
 
 		$this->assertTrue($result['refused']);
 		$this->assertSame('opted-out', $result['code']);

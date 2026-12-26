@@ -512,17 +512,62 @@ const OVERLAY_ID_LISTS = ['removals', 'settingsSection', 'integrationsSection']
  */
 export function withProfileOverlay(profileFile, overlay) {
 	const file = profileFile || {}
-	if (!overlay || typeof overlay !== 'object' || Array.isArray(overlay)) {
+	if (!isPlainObject(overlay)) {
 		return file
 	}
-	const overlayMenu = listOf(overlay.menu).filter(
+	return {
+		...file,
+		...overlayMenuOf(file, overlay),
+		...overlayIdLists(file, overlay),
+		...overlayObjects(file, overlay),
+		...overlayPagesOf(file, overlay),
+	}
+}
+
+/**
+ * Whether a value is a plain object (not null, not an array).
+ *
+ * @param {unknown} value The value.
+ * @return {boolean} True for a plain object.
+ */
+function isPlainObject(value) {
+	return Boolean(value) && typeof value === 'object' && !Array.isArray(value)
+}
+
+/**
+ * The overlay's menu entries that carry an id.
+ *
+ * @param {object} overlay The overlay.
+ * @return {object[]} The valid entries.
+ */
+function overlayMenuEntries(overlay) {
+	return listOf(overlay.menu).filter(
 		(entry) => entry && typeof entry.id === 'string',
 	)
-	const broughtBack = new Set(overlayMenu.map((entry) => entry.id))
-	const out = { ...file }
-	if (overlayMenu.length > 0) {
-		out.menu = [...overlayMenu, ...listOf(file.menu)]
-	}
+}
+
+/**
+ * The menu key an overlay's own menu entries put in front of the file's, or nothing.
+ *
+ * @param {object} file The profile file.
+ * @param {object} overlay The overlay.
+ * @return {object} `{ menu }` or an empty object.
+ */
+function overlayMenuOf(file, overlay) {
+	const entries = overlayMenuEntries(overlay)
+	return entries.length > 0 ? { menu: [...entries, ...listOf(file.menu)] } : {}
+}
+
+/**
+ * The id lists (removals and sections) with the overlay's ids appended.
+ *
+ * @param {object} file The profile file.
+ * @param {object} overlay The overlay.
+ * @return {object} The merged lists, keyed by list name.
+ */
+function overlayIdLists(file, overlay) {
+	const broughtBack = new Set(overlayMenuEntries(overlay).map((entry) => entry.id))
+	const out = {}
 	for (const key of OVERLAY_ID_LISTS) {
 		const own = listOf(file[key]).filter(
 			(id) => key === 'integrationsSection' || !broughtBack.has(id),
@@ -532,17 +577,35 @@ export function withProfileOverlay(profileFile, overlay) {
 			out[key] = [...own, ...added]
 		}
 	}
+	return out
+}
+
+/**
+ * The `relocations` and `nav` objects with the overlay's keys laid over the file's.
+ *
+ * @param {object} file The profile file.
+ * @param {object} overlay The overlay.
+ * @return {object} The merged objects, keyed by name.
+ */
+function overlayObjects(file, overlay) {
+	const out = {}
 	for (const key of ['relocations', 'nav']) {
-		if (
-			overlay[key]
-			&& typeof overlay[key] === 'object'
-			&& !Array.isArray(overlay[key])
-		) {
+		if (isPlainObject(overlay[key])) {
 			out[key] = { ...(file[key] || {}), ...overlay[key] }
 		}
 	}
-	if (listOf(overlay.pages).length > 0) {
-		out.pages = [...listOf(file.pages), ...listOf(overlay.pages)]
-	}
 	return out
+}
+
+/**
+ * The pages key with the overlay's pages after the file's, or nothing.
+ *
+ * @param {object} file The profile file.
+ * @param {object} overlay The overlay.
+ * @return {object} `{ pages }` or an empty object.
+ */
+function overlayPagesOf(file, overlay) {
+	return listOf(overlay.pages).length > 0
+		? { pages: [...listOf(file.pages), ...listOf(overlay.pages)] }
+		: {}
 }

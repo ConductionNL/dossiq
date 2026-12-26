@@ -37,6 +37,7 @@ describe('contentTemplateOption', () => {
 
 		expect(option.presets).toEqual({})
 		expect(option.body).toBe('')
+		expect(contentTemplateOption({ id: 'tpl-2', presets: 'title=x' }).presets).toEqual({})
 	})
 
 	it('falls back to the id when a template has no name', () => {

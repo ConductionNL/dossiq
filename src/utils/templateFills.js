@@ -50,17 +50,26 @@ function dayOf(value) {
  */
 function periodWords(iso) {
 	const parts = parseDuration(iso)
-	if (
-		parts
-		&& parts.years === 0
-		&& parts.months === 0
-		&& parts.weeks === 0
+	return isWholeWeeksInDays(parts)
+		? formatDuration(`P${parts.days / 7}W`)
+		: formatDuration(iso)
+}
+
+/**
+ * Whether a parsed period is only days, and a whole number of weeks of them.
+ *
+ * @param {object|null} parts The parsed period.
+ * @return {boolean} Whether it reads better as weeks.
+ */
+function isWholeWeeksInDays(parts) {
+	if (!parts) {
+		return false
+	}
+	return (
+		parts.years + parts.months + parts.weeks === 0
 		&& parts.days > 0
 		&& parts.days % 7 === 0
-	) {
-		return formatDuration(`P${parts.days / 7}W`)
-	}
-	return formatDuration(iso)
+	)
 }
 
 /**

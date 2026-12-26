@@ -89,37 +89,69 @@ class AdviceRepository {
 	 */
 	public function find(string $adviceId): ?array {
 		$objectService = $this->settingsService->getObjectService();
-		if ($objectService === null) {
-			return null;
-		}
-
-		$register = $this->settingsService->getConfigValue('register');
-		$schema = $this->settingsService->getConfigValue('advies_aanvraag_schema');
-
-		if (empty($register) === true || empty($schema) === true) {
+		$target        = $this->adviceTarget();
+		if ($objectService === null || $target === null) {
 			return null;
 		}
 
 		try {
-			$advice = $this->findObjectAsArrayUnscoped(objectService: $objectService, register: $register, schema: $schema, id: $adviceId);
+			$advice = $this->findObjectAsArrayUnscoped(objectService: $objectService, register: $target[0], schema: $target[1], id: $adviceId);
 		} catch (Throwable $e) {
-			$this->logger->error(
-				'Dossiq: failed to load advice: ' . $e->getMessage(),
-				['app' => AppIdentity::APP_ID]
-			);
+			$this->loadFailed(failure: $e);
 			return null;
 		}
 
-		// A row that is not there is null, never an empty array: every caller
-		// reads null as "no such request" and refuses, and an empty array
-		// passed the admin through the guard (a reminder for a made-up id
-		// answered "reminded").
+		return $this->normalizedOrNull(advice: $advice);
+	}//end find()
+
+	/**
+	 * The loaded advice request, normalised; null when it is not there.
+	 *
+	 * A row that is not there is null, never an empty array: every caller
+	 * reads null as "no such request" and refuses, and an empty array
+	 * passed the admin through the guard (a reminder for a made-up id
+	 * answered "reminded").
+	 *
+	 * @param array<string, mixed>|null $advice The loaded row.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function normalizedOrNull(?array $advice): ?array {
 		if ($advice === null) {
 			return null;
 		}
 
 		return $this->normalize(result: $advice);
-	}//end find()
+	}//end normalizedOrNull()
+
+	/**
+	 * The register and the advice request schema; null when either is not configured.
+	 *
+	 * @return array{0: string, 1: string}|null
+	 */
+	private function adviceTarget(): ?array {
+		$register = $this->settingsService->getConfigValue('register');
+		$schema = $this->settingsService->getConfigValue('advies_aanvraag_schema');
+		if (empty($register) === true || empty($schema) === true) {
+			return null;
+		}
+
+		return [$register, $schema];
+	}//end adviceTarget()
+
+	/**
+	 * Log an advice request that could not be loaded.
+	 *
+	 * @param Throwable $failure What the load threw.
+	 *
+	 * @return void
+	 */
+	private function loadFailed(Throwable $failure): void {
+		$this->logger->error(
+			'Dossiq: failed to load advice: ' . $failure->getMessage(),
+			['app' => AppIdentity::APP_ID]
+		);
+	}//end loadFailed()
 
 	/**
 	 * Get all advice requests linked to a case.
@@ -187,19 +219,7 @@ class AdviceRepository {
 		// the caller in, and OpenRegister's patchObject() looks its target up
 		// under the caller's read rules whatever the flags.
 		try {
-			$stored = $this->findObjectAsArrayUnscoped(objectService: $objectService, register: $register, schema: $schema, id: $adviceId);
-			if ($stored === null) {
-				throw new RuntimeException('Advice request not found');
-			}
-
-			unset($stored['@self'], $stored['id'], $stored['uuid']);
-			$advice = $this->saveObjectAsArrayUnscoped(
-				objectService: $objectService,
-				register: $register,
-				schema: $schema,
-				object: array_merge($stored, $update),
-				uuid: $adviceId
-			);
+			$advice = $this->mergedAndSaved(store: [$objectService, $register, $schema], update: $update, adviceId: $adviceId);
 		} catch (Throwable $e) {
 			$this->logTransitionFailed(error: $e);
 			throw new RuntimeException('Could not update advice request');
@@ -212,6 +232,34 @@ class AdviceRepository {
 
 		return $saved;
 	}//end save()
+
+	/**
+	 * Read the stored advice whole, merge the update onto it and save it, both past the caller's rules.
+	 *
+	 * @param array{0: object, 1: string, 2: string} $store    The object service, register and schema.
+	 * @param array<string, mixed>                   $update   The fields to change.
+	 * @param string                                 $adviceId The advice request id.
+	 *
+	 * @return mixed What the save answered.
+	 *
+	 * @throws RuntimeException When the advice request is not found.
+	 */
+	private function mergedAndSaved(array $store, array $update, string $adviceId): mixed {
+		[$objectService, $register, $schema] = $store;
+		$stored = $this->findObjectAsArrayUnscoped(objectService: $objectService, register: $register, schema: $schema, id: $adviceId);
+		if ($stored === null) {
+			throw new RuntimeException('Advice request not found');
+		}
+
+		unset($stored['@self'], $stored['id'], $stored['uuid']);
+		return $this->saveObjectAsArrayUnscoped(
+			objectService: $objectService,
+			register: $register,
+			schema: $schema,
+			object: array_merge($stored, $update),
+			uuid: $adviceId
+		);
+	}//end mergedAndSaved()
 
 	/**
 	 * The object service, register and advice schema advice requests are written to.

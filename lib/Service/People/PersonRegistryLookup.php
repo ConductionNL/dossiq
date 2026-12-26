@@ -163,36 +163,79 @@ class PersonRegistryLookup {
 	 * @spec openspec/specs/brp-register/spec.md#requirement-a-person-or-company-is-looked-up-in-the-live-registry-when-one-is-connected-req-crs-23
 	 */
 	public static function personOf(array $row, string $bsn): array {
-		$name = [
+		$name   = self::nameOf(row: $row);
+		$person = [
+			'citizenServiceNumber' => $bsn,
+			'name' => $name,
+			'displayName' => self::displayNameOf(name: $name, bsn: $bsn),
+		];
+
+		return array_merge($person, self::detailsOf(row: $row));
+	}//end personOf()
+
+	/**
+	 * The name parts of a HaalCentraal person, in the register's naming.
+	 *
+	 * @param array<string, mixed> $row The registry's person.
+	 *
+	 * @return array{givenNames: string, namePrefix: string, surname: string}
+	 *
+ * @spec openspec/specs/brp-register/spec.md#requirement-a-person-or-company-is-looked-up-in-the-live-registry-when-one-is-connected-req-crs-23
+	 */
+	private static function nameOf(array $row): array {
+		return [
 			'givenNames' => self::text(value: $row['naam']['voornamen'] ?? null),
 			'namePrefix' => self::text(value: $row['naam']['voorvoegsel'] ?? null),
 			'surname' => self::text(value: $row['naam']['geslachtsnaam'] ?? null),
 		];
-		$person = [
-			'citizenServiceNumber' => $bsn,
-			'name' => $name,
-			'displayName' => trim(implode(' ', array_filter($name, static fn (string $part): bool => $part !== ''))),
-		];
-		if ($person['displayName'] === '') {
-			$person['displayName'] = $bsn;
+	}//end nameOf()
+
+	/**
+	 * The name parts joined, or the BSN when the registry gave no name.
+	 *
+	 * @param array<string, string> $name The name parts.
+	 * @param string                $bsn  The BSN asked for.
+	 *
+	 * @return string
+	 *
+ * @spec openspec/specs/brp-register/spec.md#requirement-a-person-or-company-is-looked-up-in-the-live-registry-when-one-is-connected-req-crs-23
+	 */
+	private static function displayNameOf(array $name, string $bsn): string {
+		$displayName = trim(implode(' ', array_filter($name, static fn (string $part): bool => $part !== '')));
+		if ($displayName === '') {
+			return $bsn;
 		}
 
-		$birth = self::text(value: $row['geboorte']['datum']['datum'] ?? null);
+		return $displayName;
+	}//end displayNameOf()
+
+	/**
+	 * The birth date, residence and secrecy flag of a HaalCentraal person, each only when the registry has it.
+	 *
+	 * @param array<string, mixed> $row The registry's person.
+	 *
+	 * @return array<string, mixed>
+	 *
+ * @spec openspec/specs/brp-register/spec.md#requirement-a-person-or-company-is-looked-up-in-the-live-registry-when-one-is-connected-req-crs-23
+	 */
+	private static function detailsOf(array $row): array {
+		$details = [];
+		$birth   = self::text(value: $row['geboorte']['datum']['datum'] ?? null);
 		if ($birth !== '') {
-			$person['birth'] = ['date' => $birth];
+			$details['birth'] = ['date' => $birth];
 		}
 
 		$residence = self::residenceOf(row: $row);
 		if ($residence !== []) {
-			$person['residence'] = $residence;
+			$details['residence'] = $residence;
 		}
 
 		if (($row['geheimhoudingPersoonsgegevens'] ?? false) === true) {
-			$person['indicatieGeheim'] = true;
+			$details['indicatieGeheim'] = true;
 		}
 
-		return $person;
-	}//end personOf()
+		return $details;
+	}//end detailsOf()
 
 	/**
 	 * The residence of a HaalCentraal person, in the register's naming.
@@ -201,7 +244,7 @@ class PersonRegistryLookup {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/specs/brp-register/spec.md#requirement-a-person-or-company-is-looked-up-in-the-live-registry-when-one-is-connected-req-crs-23
+ * @spec openspec/specs/brp-register/spec.md#requirement-a-person-or-company-is-looked-up-in-the-live-registry-when-one-is-connected-req-crs-23
 	 */
 	private static function residenceOf(array $row): array {
 		$address = ($row['verblijfplaats']['verblijfadres'] ?? null);
@@ -210,7 +253,7 @@ class PersonRegistryLookup {
 		}
 
 		$residence = [];
-		$street = self::text(value: $address['officieleStraatnaam'] ?? ($address['korteStraatnaam'] ?? null));
+		$street    = self::text(value: $address['officieleStraatnaam'] ?? ($address['korteStraatnaam'] ?? null));
 		if ($street !== '') {
 			$residence['street'] = $street;
 		}
@@ -219,15 +262,29 @@ class PersonRegistryLookup {
 			$residence['houseNumber'] = (int)$address['huisnummer'];
 		}
 
+		return array_merge($residence, self::placeOf(address: $address));
+	}//end residenceOf()
+
+	/**
+	 * The postcode and city of an address, each only when present.
+	 *
+	 * @param array<string, mixed> $address The registry's address.
+	 *
+	 * @return array<string, string>
+	 *
+ * @spec openspec/specs/brp-register/spec.md#requirement-a-person-or-company-is-looked-up-in-the-live-registry-when-one-is-connected-req-crs-23
+	 */
+	private static function placeOf(array $address): array {
+		$place = [];
 		foreach (['postcode' => 'postcode', 'woonplaats' => 'city'] as $from => $to) {
 			$value = self::text(value: $address[$from] ?? null);
 			if ($value !== '') {
-				$residence[$to] = $value;
+				$place[$to] = $value;
 			}
 		}
 
-		return $residence;
-	}//end residenceOf()
+		return $place;
+	}//end placeOf()
 
 	/**
 	 * A scalar as trimmed text, empty when absent.

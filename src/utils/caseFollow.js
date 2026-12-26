@@ -26,6 +26,7 @@ import { showError, showSuccess } from '@nextcloud/dialogs'
 import { translate as t } from '@nextcloud/l10n'
 import { isFollowing, objectIdOf, setFollowing } from '../services/watcherApi.js'
 import { announceCasesChanged } from './casesChanged.js'
+import { refusalSentence } from './refusalSentence.js'
 
 /**
  * The signal the case lists listen for, so a row that changed repaints.
@@ -63,9 +64,6 @@ export async function toggleCaseFollow({ item }) {
 		)
 		announceCasesChanged(caseId)
 	} catch (err) {
-		const refusal = String(err?.response?.data?.message ?? '')
-		showError(
-			refusal !== '' ? refusal : t('dossiq', 'This did not work. Try again.'),
-		)
+		showError(refusalSentence(err))
 	}
 }

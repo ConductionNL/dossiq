@@ -102,11 +102,23 @@ class BesluitvormingPublishHandler implements ActionHandlerInterface, Besluitvor
 
 			return new ActionResult(succeeded: true, data: $result);
 		} catch (\Throwable $e) {
-			$this->logger->error(
-				'BesluitvormingPublishHandler failed',
-				['exception' => $e->getMessage(), 'context' => $transitionContext],
-			);
-			return new ActionResult(succeeded: false, error: 'publication_failed');
+			return $this->failedPublication(error: $e, transitionContext: $transitionContext);
 		}//end try
 	}//end published()
+
+	/**
+	 * Log a failed publication and answer it as not published.
+	 *
+	 * @param \Throwable           $error             What publish() threw.
+	 * @param array<string, mixed> $transitionContext Transition context.
+	 *
+	 * @return ActionResult
+	 */
+	private function failedPublication(\Throwable $error, array $transitionContext): ActionResult {
+		$this->logger->error(
+			'BesluitvormingPublishHandler failed',
+			['exception' => $error->getMessage(), 'context' => $transitionContext],
+		);
+		return new ActionResult(succeeded: false, error: 'publication_failed');
+	}//end failedPublication()
 }//end class

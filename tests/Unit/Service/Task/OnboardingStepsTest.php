@@ -167,7 +167,7 @@ class OnboardingStepsTest extends TestCase {
 	public function testASkippedStepIsTerminatedWithTheOutcomeSkipped(): void {
 		$steps = $this->realOnboardingSteps();
 
-		$uuid = $steps->open(tenantId: self::ORG, step: 'sso_setup', title: 'sso_setup', status: 'skipped', actor: 'beheerder');
+		$uuid = $steps->open(tenantId: self::ORG, step: 'sso_setup', status: 'skipped', actor: 'beheerder');
 
 		$this->assertSame('terminated', $this->engine->tasks[$uuid]['state']);
 		$this->assertSame('skipped', $this->engine->tasks[$uuid]['outcome']);
@@ -244,15 +244,15 @@ class OnboardingStepsTest extends TestCase {
 			inboxQuery: new EngineInboxQuery(settings: $settings, container: $container, logger: $logger)
 		);
 
-		$this->assertSame('', $absent->open(tenantId: self::ORG, step: 'contract', title: 'contract', status: 'pending', actor: 'a'));
+		$this->assertSame('', $absent->open(tenantId: self::ORG, step: 'contract', status: 'pending', actor: 'a'));
 		$this->assertSame([], $absent->forTenant(tenantId: self::ORG, actor: 'a'));
 		$this->assertFalse($absent->complete(taskId: 'task-1', actor: 'a'));
 		$this->assertSame('OpenRegister is not available.', $absent->lastError());
 
 		$this->engine->refuseImports = true;
 		$steps = $this->realOnboardingSteps();
-		$this->assertSame('', $steps->open(tenantId: self::ORG, step: 'contract', title: 'contract', status: 'pending', actor: 'a'));
+		$this->assertSame('', $steps->open(tenantId: self::ORG, step: 'contract', status: 'pending', actor: 'a'));
 		$this->assertSame('the engine refused the task', $steps->lastError());
-		$this->assertSame('', $steps->open(tenantId: self::ORG, step: 'contract', title: 'contract', status: 'unknown', actor: 'a'), 'an unknown status is not written');
+		$this->assertSame('', $steps->open(tenantId: self::ORG, step: 'contract', status: 'unknown', actor: 'a'), 'an unknown status is not written');
 	}//end testWithoutTheEngineNothingIsOpened()
 }//end class

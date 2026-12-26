@@ -112,7 +112,7 @@ class LhsControllerCoverageTest extends TestCase {
 		$response = $controller->recommend();
 
 		$this->assertSame(expected: ['id' => 'rec-1'], actual: $response->getData());
-		$this->assertSame(expected: 'insp-7', actual: end($seen));
+		$this->assertSame(expected: 'insp-7', actual: $seen[0]['inspection']);
 	}//end testRecommendPassesTheInspection()
 
 	/**

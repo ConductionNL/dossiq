@@ -146,50 +146,6 @@ class TermNoticeSender {
 	}//end categoryFor()
 
 	/**
-	 * Mail one notice.
-	 *
-	 * @param string $template   The template the notice was rendered from.
-	 * @param string $instanceId The term instance, or '' when there is none.
-	 * @param string $recipient  The address.
-	 * @param string $caseRef    The case, so a case-scoped opt-out matches.
-	 * @param string $subject    The subject.
-	 * @param string $body       The body, as plain text.
-	 * @param string $dedupeKey  The caller's name for this notice, or '' to key on its content.
-	 * @param array<string, mixed> $case The case row, when the caller has it: a notice
-	 *        configured to the Mail account then leaves from the account its case type names.
-	 *
-	 * @return array<string, mixed> The delivery record.
-	 *
-	 * @throws NoticeNotSentException When nothing was sent.
-	 *
-	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-term-notice-is-mailed-after-integriq-allows-it-req-term-070
-	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-term-notice-is-sent-once-per-deadline-req-term-071
-	 */
-	public function send(
-		string $template,
-		string $instanceId,
-		string $recipient,
-		string $caseRef,
-		string $subject,
-		string $body,
-		string $dedupeKey = '',
-		array $case = [],
-	): array {
-		return $this->sendNotice(
-			notice: new TermNotice(
-				template: $template,
-				instanceId: $instanceId,
-				recipient: $recipient,
-				caseRef: $caseRef,
-				subject: $subject,
-				body: $body,
-				dedupeKey: $dedupeKey,
-				case: $case,
-			)
-		);
-	}//end send()
-
-	/**
 	 * Mail one notice: refuse one without an address, claim it once, ask
 	 * integriq whether it may go, send it and settle the claim.
 	 *
@@ -202,7 +158,7 @@ class TermNoticeSender {
 	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-term-notice-is-mailed-after-integriq-allows-it-req-term-070
 	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-term-notice-is-sent-once-per-deadline-req-term-071
 	 */
-	public function sendNotice(TermNotice $notice): array {
+	public function send(TermNotice $notice): array {
 		$this->requireAddress(notice: $notice);
 
 		$run = self::runFor(notice: $notice);
@@ -220,7 +176,7 @@ class TermNoticeSender {
 		$this->deliver(run: $run, unsubscribe: $decision['unsubscribe']);
 
 		return $this->settleSent(run: $run, code: $decision['code']);
-	}//end sendNotice()
+	}//end send()
 
 	/**
 	 * Start the send of a notice: its claim key and opt-out category.
@@ -402,21 +358,35 @@ class TermNoticeSender {
 	 * @throws NoticeNotSentException When there is no sender or the transport took nothing.
 	 */
 	private function deliver(TermNoticeRun $run, ?array $unsubscribe): void {
-		$notice = $run->notice;
 		try {
-			$sender = $this->outbound->senderFor(caseData: $notice->case, kind: MailTransportPolicy::KIND_NOTICE);
-			$this->outbound->send(
-				sender: $sender,
-				to: $notice->address(),
-				subject: $notice->subject,
-				body: nl2br(htmlspecialchars($notice->body, ENT_QUOTES)),
-				unsubscribe: $unsubscribe,
-				plain: $notice->body,
-			);
+			$this->mailNotice(notice: $run->notice, unsubscribe: $unsubscribe);
 		} catch (RefusedException $e) {
 			$this->refuseTransport(run: $run, refusal: $e);
 		}
 	}//end deliver()
+
+	/**
+	 * Send the notice through the case's notice sender, as HTML and plain text.
+	 *
+	 * @param TermNotice               $notice      The notice.
+	 * @param array<string,mixed>|null $unsubscribe integriq's link material, or null.
+	 *
+	 * @return void
+	 *
+	 * @throws RefusedException When there is no sender or the transport took nothing.
+	 */
+	private function mailNotice(TermNotice $notice, ?array $unsubscribe): void {
+		$this->outbound->send(
+			sender: $this->outbound->senderFor(caseData: $notice->case, kind: MailTransportPolicy::KIND_NOTICE),
+			mail: [
+				'to' => $notice->address(),
+				'subject' => $notice->subject,
+				'body' => nl2br(htmlspecialchars($notice->body, ENT_QUOTES)),
+				'unsubscribe' => $unsubscribe,
+				'plain' => $notice->body,
+			],
+		);
+	}//end mailNotice()
 
 	/**
 	 * Give the claim back for a notice the outbound mail refused, and say why.

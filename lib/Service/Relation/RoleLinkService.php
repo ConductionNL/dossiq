@@ -89,10 +89,7 @@ class RoleLinkService implements RoleLinkServiceInterface {
 	 */
 	#[Override]
 	public function rolesFor(string $caseId): array {
-		$location = new RoleLinkRegister(
-			objectService: $this->reads()->objectService(),
-			register: $this->settingsService->getConfigValue(key: 'register'),
-		);
+		$location = $this->registerLocation();
 		$roles    = $this->definitionsFor(location: $location, caseId: $caseId);
 
 		$answer  = [];
@@ -129,16 +126,27 @@ class RoleLinkService implements RoleLinkServiceInterface {
 			register: $this->settingsService->getConfigValue(key: 'register'),
 		);
 		foreach ($this->definitionsFor(location: $location, caseId: $caseId) as $definition) {
-			if ($definition->target === RoleLinkDefinition::TARGET_OBJECT
-				&& $definition->targetSchema === $targetSchema
-				&& $definition->opensRecord() === true
-			) {
+			if (self::opensObject(definition: $definition, targetSchema: $targetSchema) === true) {
 				return $definition->role;
 			}
 		}
 
 		return null;
 	}//end roleTo()
+
+	/**
+	 * Whether a definition links to an object of the given schema and opens a record.
+	 *
+	 * @param RoleLinkDefinition $definition   The case type's role link definition.
+	 * @param string             $targetSchema The schema the link points at.
+	 *
+	 * @return bool
+	 */
+	private static function opensObject(RoleLinkDefinition $definition, string $targetSchema): bool {
+		return $definition->target === RoleLinkDefinition::TARGET_OBJECT
+			&& $definition->targetSchema === $targetSchema
+			&& $definition->opensRecord() === true;
+	}//end opensObject()
 
 	/**
 	 * Link a case with a role to the target the caller names.
@@ -178,10 +186,7 @@ class RoleLinkService implements RoleLinkServiceInterface {
 	 * @throws RuntimeException When the register cannot be reached or a write is refused.
 	 */
 	private function linkAs(RoleLinkRequest $request, string $role): array {
-		$location = new RoleLinkRegister(
-			objectService: $this->reads()->objectService(),
-			register: $this->settingsService->getConfigValue(key: 'register'),
-		);
+		$location = $this->registerLocation();
 		$roles    = $this->definitionsFor(location: $location, caseId: $request->caseId);
 		if (isset($roles[$role]) === false) {
 			throw new InvalidArgumentException("This case type declares no relation role '$role'.");
@@ -266,17 +271,11 @@ class RoleLinkService implements RoleLinkServiceInterface {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function resolveLinkedCase(RoleLinkScope $scope, string $targetId): string {
-		$location = $scope->location;
 		$definition = $scope->definition;
-		$schemaKey = 'case_schema';
-		if ($definition->target === RoleLinkDefinition::TARGET_OBJECT) {
-			$schemaKey = $definition->targetSchema;
-		}
-
-		$target = $this->findObjectAsArray(
-			objectService: $location->objectService,
-			register: $location->register,
-			schema: $this->reads()->schemaKey(key: $schemaKey),
+		$target     = $this->findObjectAsArray(
+			objectService: $scope->location->objectService,
+			register: $scope->location->register,
+			schema: $this->reads()->schemaKey(key: $this->targetSchemaKey(definition: $definition)),
 			id: $targetId
 		);
 		if ($target === null) {
@@ -308,46 +307,87 @@ class RoleLinkService implements RoleLinkServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-30-linked-case-with-a-role/tasks.md#2.2
 	 */
 	private function openRecord(RoleLinkScope $scope, RoleLinkRequest $request): ?array {
-		$definition = $scope->definition;
-		if ($definition->opensRecord() === false) {
+		if ($scope->definition->opensRecord() === false) {
 			return null;
 		}
 
-		$objectService = $scope->location->objectService;
-		$register      = $scope->location->register;
-		$caseId        = $request->caseId;
-		$targetId      = $request->targetId;
-
-		$schema   = $this->reads()->schemaKey(key: $definition->recordSchema);
-		$existing = $this->searchObjectsAsArrays(
-			objectService: $objectService,
-			register: $register,
-			schema: $schema,
-			filters: [
-				$definition->recordCaseField   => $caseId,
-				$definition->recordTargetField => $targetId,
-			]
-		);
-		if ($existing !== []) {
-			return $existing[0];
+		$schema   = $this->reads()->schemaKey(key: $scope->definition->recordSchema);
+		$existing = $this->existingRecord(scope: $scope, where: ['schema' => $schema, 'caseId' => $request->caseId, 'targetId' => $request->targetId]);
+		if ($existing !== null) {
+			return $existing;
 		}
 
-		// The caller's fields, without an id or a status: the record is new and
-		// starts in its schema's initial status.
-		$record = array_diff_key($request->payload, CallerIdentity::KEYS + ['status' => true]);
-		$record[$definition->recordCaseField]   = $caseId;
-		$record[$definition->recordTargetField] = $targetId;
+		$record = $this->newRecord(scope: $scope, request: $request);
+
+		return ($this->saveRecord(scope: $scope, write: ['schema' => $schema, 'record' => $record]) ?? $record);
+	}//end openRecord()
+
+	/**
+	 * The role's record already open between the case and the target, if any.
+	 *
+	 * @param RoleLinkScope                                         $scope The object service and register, and the role.
+	 * @param array{schema: mixed, caseId: string, targetId: string} $where The record schema, the linked case and the target.
+	 *
+	 * @return array<string, mixed>|null The record, or null when none is open.
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-linked-case-with-a-role/tasks.md#2.2
+	 */
+	private function existingRecord(RoleLinkScope $scope, array $where): ?array {
+		$existing = $this->searchObjectsAsArrays(
+			objectService: $scope->location->objectService,
+			register: $scope->location->register,
+			schema: $where['schema'],
+			filters: [
+				$scope->definition->recordCaseField   => $where['caseId'],
+				$scope->definition->recordTargetField => $where['targetId'],
+			]
+		);
+
+		return ($existing[0] ?? null);
+	}//end existingRecord()
+
+	/**
+	 * The new record: the caller's fields without an id or a status, the case, the target and the actor.
+	 *
+	 * Without an id or a status the record is new and starts in its schema's initial status.
+	 *
+	 * @param RoleLinkScope   $scope   The object service and register, and the role.
+	 * @param RoleLinkRequest $request The linked case, the target and the caller fields.
+	 *
+	 * @return array<string, mixed> The record to save.
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-linked-case-with-a-role/tasks.md#2.2
+	 */
+	private function newRecord(RoleLinkScope $scope, RoleLinkRequest $request): array {
+		$definition = $scope->definition;
+		$record     = array_diff_key($request->payload, CallerIdentity::KEYS + ['status' => true]);
+		$record[$definition->recordCaseField]   = $request->caseId;
+		$record[$definition->recordTargetField] = $request->targetId;
 		if ($definition->recordActorField !== null) {
 			$record[$definition->recordActorField] = $this->actor();
 		}
 
-		return ($this->saveObjectAsArray(
-			objectService: $objectService,
-			register: $register,
-			schema: $schema,
-			object: $record
-		) ?? $record);
-	}//end openRecord()
+		return $record;
+	}//end newRecord()
+
+	/**
+	 * Save the new record in the role's schema.
+	 *
+	 * @param RoleLinkScope                                     $scope The object service and register, and the role.
+	 * @param array{schema: mixed, record: array<string, mixed>} $write The record schema and the record.
+	 *
+	 * @return array<string, mixed>|null The saved record, or null when the store answered none.
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-linked-case-with-a-role/tasks.md#2.2
+	 */
+	private function saveRecord(RoleLinkScope $scope, array $write): ?array {
+		return $this->saveObjectAsArray(
+			objectService: $scope->location->objectService,
+			register: $scope->location->register,
+			schema: $write['schema'],
+			object: $write['record']
+		);
+	}//end saveRecord()
 
 	/**
 	 * Whether a case already holds a link for a role.
@@ -369,13 +409,52 @@ class RoleLinkService implements RoleLinkServiceInterface {
 			) !== [];
 		}
 
+		return $this->hasRelationOfNature(caseId: $caseId, nature: $definition->natureRelationship);
+	}//end isLinked()
+
+	/**
+	 * Where the register's objects are read and written.
+	 *
+	 * @return RoleLinkRegister The object service and the configured register.
+	 */
+	private function registerLocation(): RoleLinkRegister {
+		return new RoleLinkRegister(
+			objectService: $this->reads()->objectService(),
+			register: $this->settingsService->getConfigValue(key: 'register'),
+		);
+	}//end registerLocation()
+
+	/**
+	 * The settings key of the schema a role's target is read from.
+	 *
+	 * @param RoleLinkDefinition $definition The role.
+	 *
+	 * @return string The settings key.
+	 */
+	private function targetSchemaKey(RoleLinkDefinition $definition): string {
+		if ($definition->target === RoleLinkDefinition::TARGET_OBJECT) {
+			return $definition->targetSchema;
+		}
+
+		return 'case_schema';
+	}//end targetSchemaKey()
+
+	/**
+	 * Whether the case has a relation of this nature.
+	 *
+	 * @param string $caseId The case.
+	 * @param string $nature The relation nature.
+	 *
+	 * @return bool True when one exists.
+	 */
+	private function hasRelationOfNature(string $caseId, string $nature): bool {
 		foreach ($this->relations->listRelations(caseId: $caseId) as $relation) {
-			if (($relation['aardRelatie'] ?? '') === $definition->natureRelationship) {
+			if (($relation['aardRelatie'] ?? '') === $nature) {
 				return true;
 			}
 		}
 
 		return false;
-	}//end isLinked()
+	}//end hasRelationOfNature()
 
 }//end class

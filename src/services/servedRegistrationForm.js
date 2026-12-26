@@ -182,25 +182,54 @@ export function withServedForm(candidate, form) {
 		return candidate
 	}
 	const written = { ...candidate }
-	for (const preset of Array.isArray(form.presets) ? form.presets : []) {
+	writePresets(written, form.presets)
+	writeChannel(written, form.channel)
+	return written
+}
+
+/**
+ * Write each hidden preset onto the candidate where the field is still empty.
+ *
+ * @param {object} written The candidate being written (mutated).
+ * @param {Array<object>|undefined} presets The served presets, when an array.
+ * @return {void}
+ */
+function writePresets(written, presets) {
+	for (const preset of Array.isArray(presets) ? presets : []) {
 		const key = nameOf(preset, 'field')
-		if (
-			key !== ''
-			&& isAnswered(preset.value)
-			&& !isAnswered(written[key])
-			&& fits(key, preset.value)
-		) {
+		if (key !== '' && presetFills(written, { key, value: preset.value })) {
 			written[key] = preset.value
 		}
 	}
-	const channel = written[FIELD_INTAKE_CHANNEL]
+}
+
+/**
+ * Whether a preset value may fill a still-empty field.
+ *
+ * @param {object} written The candidate being written.
+ * @param {{key: string, value: unknown}} preset The case field and the preset's value.
+ * @return {boolean} True when the field is empty and the value is answered and fits.
+ */
+function presetFills(written, preset) {
+	const { key, value } = preset
+	return isAnswered(value) && !isAnswered(written[key]) && fits(key, value)
+}
+
+/**
+ * Write the form's channel where the candidate has none or still the default.
+ *
+ * @param {object} written The candidate being written (mutated).
+ * @param {unknown} channel The served form's channel.
+ * @return {void}
+ */
+function writeChannel(written, channel) {
+	const current = written[FIELD_INTAKE_CHANNEL]
 	if (
-		fits(FIELD_INTAKE_CHANNEL, form.channel)
-		&& (!isAnswered(channel) || channel === DEFAULT_INTAKE_CHANNEL)
+		fits(FIELD_INTAKE_CHANNEL, channel)
+		&& (!isAnswered(current) || current === DEFAULT_INTAKE_CHANNEL)
 	) {
-		written[FIELD_INTAKE_CHANNEL] = form.channel
+		written[FIELD_INTAKE_CHANNEL] = channel
 	}
-	return written
 }
 
 /**
@@ -260,35 +289,66 @@ export const SERVED_ORDER_FROM = -10000
  */
 export function servedFormLayout(form) {
 	const fields = Array.isArray(form?.fields) ? form.fields : []
-	const sections = new Map()
-	for (const section of Array.isArray(form?.sections) ? form.sections : []) {
-		const id = nameOf(section, 'name')
-		if (id !== '') {
-			sections.set(
-				id,
-				typeof section.label === 'string' && section.label !== ''
-					? section.label
-					: id,
-			)
-		}
-	}
+	const sections = sectionLabels(form?.sections)
 	const layout = {}
 	fields.forEach((field) => {
 		const key = nameOf(field, 'name')
 		if (key === '' || key.includes('.') || Object.hasOwn(layout, key)) {
 			return
 		}
-		const override = { order: SERVED_ORDER_FROM + Object.keys(layout).length }
-		const section =
-			typeof field.section === 'string'
-				? sections.get(field.section)
-				: undefined
-		if (section !== undefined) {
-			override.section = section
-		}
-		layout[key] = override
+		layout[key] = overrideOf(field, {
+			sections,
+			index: Object.keys(layout).length,
+		})
 	})
 	return Object.keys(layout).length > 0 ? layout : null
+}
+
+/**
+ * The layout override of one served field: its order and, when it sits in a
+ * known section, that section's label.
+ *
+ * @param {object} field The served field.
+ * @param {{sections: Map<string, string>, index: number}} placing The section label per section name, and how many fields were placed before this one.
+ * @return {{order: number, section?: string}} The override.
+ */
+function overrideOf(field, placing) {
+	const { sections, index } = placing
+	const override = { order: SERVED_ORDER_FROM + index }
+	const section =
+		typeof field.section === 'string' ? sections.get(field.section) : undefined
+	if (section !== undefined) {
+		override.section = section
+	}
+	return override
+}
+
+/**
+ * The label each served section goes by, keyed by the section's name.
+ *
+ * @param {Array<object>|undefined} list The served sections, when an array.
+ * @return {Map<string, string>} The label per section name (the name when unlabelled).
+ */
+function sectionLabels(list) {
+	const sections = new Map()
+	for (const section of Array.isArray(list) ? list : []) {
+		const id = nameOf(section, 'name')
+		if (id !== '') {
+			sections.set(id, labelOr(section.label, id))
+		}
+	}
+	return sections
+}
+
+/**
+ * A label when it is a non-empty string, otherwise the fallback.
+ *
+ * @param {unknown} label The served label.
+ * @param {string} fallback The name to use instead.
+ * @return {string} The label or the fallback.
+ */
+function labelOr(label, fallback) {
+	return typeof label === 'string' && label !== '' ? label : fallback
 }
 
 /**
@@ -320,7 +380,7 @@ export async function caseTypeServedLayout(caseTypeId) {
  */
 export function servedDraft(answer) {
 	const form = firstForm(answer)
-	if (form === null || typeof form.id !== 'string' || form.id === '') {
+	if (form === null || nameOrEmpty(form.id) === '') {
 		return null
 	}
 	const newest = newestDraftOf(answer?.drafts, form.id)
@@ -331,6 +391,16 @@ export function servedDraft(answer) {
 	return Object.keys(values).length > 0
 		? { values, updated: newest.updated }
 		: null
+}
+
+/**
+ * A value when it is a string, otherwise the empty string.
+ *
+ * @param {unknown} value Anything.
+ * @return {string} The string, or ''.
+ */
+function nameOrEmpty(value) {
+	return typeof value === 'string' ? value : ''
 }
 
 /**
@@ -350,11 +420,17 @@ function isDraftOfForm(draft, formId) {
 	) {
 		return false
 	}
-	return (
-		Boolean(draft.values)
-		&& typeof draft.values === 'object'
-		&& !Array.isArray(draft.values)
-	)
+	return isValuesObject(draft.values)
+}
+
+/**
+ * Whether a value is a plain values object (not null, not an array).
+ *
+ * @param {unknown} value The draft's values.
+ * @return {boolean} True for a non-array object.
+ */
+function isValuesObject(value) {
+	return Boolean(value) && typeof value === 'object' && !Array.isArray(value)
 }
 
 /**
@@ -369,15 +445,27 @@ function isDraftOfForm(draft, formId) {
 function newestDraftOf(drafts, formId) {
 	let newest = null
 	for (const draft of Array.isArray(drafts) ? drafts : []) {
-		if (!isDraftOfForm(draft, formId)) {
-			continue
-		}
-		const updated = typeof draft.updatedAt === 'string' ? draft.updatedAt : ''
-		if (newest === null || updated > newest.updated) {
-			newest = { values: draft.values, updated }
+		if (isDraftOfForm(draft, formId)) {
+			newest = newerDraft(newest, {
+				values: draft.values,
+				updated: nameOrEmpty(draft.updatedAt),
+			})
 		}
 	}
 	return newest
+}
+
+/**
+ * The later of two offered drafts; the first one wins a tie.
+ *
+ * @param {{values: object, updated: string}|null} current The newest so far.
+ * @param {{values: object, updated: string}} candidate The draft to compare.
+ * @return {{values: object, updated: string}} The newer of the two.
+ */
+function newerDraft(current, candidate) {
+	return current === null || candidate.updated > current.updated
+		? candidate
+		: current
 }
 
 /**

@@ -109,25 +109,48 @@ class FirstResponseOutcome implements FirstResponseOutcomeInterface {
 		DateTimeImmutable $sent,
 		string $countingMode = WorkingDayRoll::MODE_WORKING_DAYS,
 	): array {
-		$overrun = 0;
-		$status = self::MET;
+		$outcome = $this->outcome(moments: ['due' => $due, 'sent' => $sent], countingMode: $countingMode);
 
+		$this->write(caseId: $caseId, changes: $this->changesOf(outcome: $outcome, sent: $sent));
+
+		return $outcome;
+	}//end record()
+
+	/**
+	 * The case fields an outcome is stored in.
+	 *
+	 * @param array{status: string, overrunDays: int} $outcome The outcome.
+	 * @param DateTimeImmutable                       $sent    When the response went out.
+	 *
+	 * @return array<string, mixed> The fields.
+	 */
+	private function changesOf(array $outcome, DateTimeImmutable $sent): array {
+		return [
+			'firstResponseStatus' => $outcome['status'],
+			'firstResponseOverrunDays' => $outcome['overrunDays'],
+			'firstResponseAt' => $sent->format('Y-m-d\TH:i:sP'),
+		];
+	}//end changesOf()
+
+	/**
+	 * Whether the first response met its term, and by how many days it ran
+	 * over when it did not.
+	 *
+	 * @param array{due: DateTimeImmutable, sent: DateTimeImmutable} $moments      When it was promised and when it went out.
+	 * @param string                                                 $countingMode Whether the term counts working or calendar days.
+	 *
+	 * @return array{status: string, overrunDays: int} The outcome.
+	 *
+	 * @spec openspec/specs/termijnbewaking-schemas/spec.md#requirement-a-case-type-declares-a-first-response-term-and-the-overrun-is-stored-req-tcf-01
+	 */
+	private function outcome(array $moments, string $countingMode): array {
+		['due' => $due, 'sent' => $sent] = $moments;
 		if ($sent > $due) {
-			$status = self::MISSED;
-			$overrun = $this->overrunBetween(due: $due, sent: $sent, countingMode: $countingMode);
+			return ['status' => self::MISSED, 'overrunDays' => $this->overrunBetween(due: $due, sent: $sent, countingMode: $countingMode)];
 		}
 
-		$this->write(
-			caseId: $caseId,
-			changes: [
-				'firstResponseStatus' => $status,
-				'firstResponseOverrunDays' => $overrun,
-				'firstResponseAt' => $sent->format('Y-m-d\TH:i:sP'),
-			]
-		);
-
-		return ['status' => $status, 'overrunDays' => $overrun];
-	}//end record()
+		return ['status' => self::MET, 'overrunDays' => 0];
+	}//end outcome()
 
 	/**
 	 * How many first responses were missed, and by how much on average.
@@ -144,36 +167,56 @@ class FirstResponseOutcome implements FirstResponseOutcomeInterface {
 	 */
 	#[Override]
 	public function report(array $filters = []): array {
-		$missed = 0;
-		$met = 0;
-		$total = 0;
-
-		foreach ($this->casesWithAnOutcome(filters: $filters) as $case) {
-			$status = (string)($case['firstResponseStatus'] ?? '');
-			if ($status === self::MET) {
-				$met++;
-				continue;
-			}
-
-			if ($status !== self::MISSED) {
-				continue;
-			}
-
-			$missed++;
-			$total += max(0, (int)($case['firstResponseOverrunDays'] ?? 0));
-		}
-
-		$average = 0.0;
-		if ($missed !== 0) {
-			$average = round(($total / $missed), 2);
-		}
+		$tally = $this->tallyOf(cases: $this->casesWithAnOutcome(filters: $filters));
 
 		return [
-			'missed' => $missed,
-			'met' => $met,
-			'averageOverrunDays' => $average,
+			'missed' => $tally['missed'],
+			'met' => $tally['met'],
+			'averageOverrunDays' => self::averageOf(total: $tally['total'], count: $tally['missed']),
 		];
 	}//end report()
+
+	/**
+	 * Count the met and missed outcomes and sum the stored overruns.
+	 *
+	 * @param array<int, array<string, mixed>> $cases The cases that carry an outcome.
+	 *
+	 * @return array{missed: int, met: int, total: int} The tally.
+	 */
+	private function tallyOf(array $cases): array {
+		$tally = ['missed' => 0, 'met' => 0, 'total' => 0];
+		foreach ($cases as $case) {
+			$status = (string)($case['firstResponseStatus'] ?? '');
+			if ($status === self::MET) {
+				$tally['met']++;
+			}
+
+			if ($status === self::MISSED) {
+				$tally['missed']++;
+				$tally['total'] += max(0, (int)($case['firstResponseOverrunDays'] ?? 0));
+			}
+		}
+
+		return $tally;
+	}//end tallyOf()
+
+	/**
+	 * The average overrun in days, to two decimals; 0 when nothing was missed.
+	 *
+	 * @param int $total The summed overrun days.
+	 * @param int $count The number of missed first responses.
+	 *
+	 * @return float The average.
+	 *
+	 * @spec openspec/specs/termijnbewaking-schemas/spec.md#requirement-a-case-type-declares-a-first-response-term-and-the-overrun-is-stored-req-tcf-01
+	 */
+	private static function averageOf(int $total, int $count): float {
+		if ($count === 0) {
+			return 0.0;
+		}
+
+		return round(($total / $count), 2);
+	}//end averageOf()
 
 	/**
 	 * The cases that carry an outcome at all.
@@ -188,21 +231,33 @@ class FirstResponseOutcome implements FirstResponseOutcomeInterface {
 			return [];
 		}
 
-		[$objectService, $register, $schema] = $source;
-
 		try {
-			return $this->searchObjectsAsArrays(
-				objectService: $objectService,
-				register: $register,
-				schema: $schema,
-				filters: $filters
-			);
+			return $this->searchCases(source: $source, filters: $filters);
 		} catch (Throwable $e) {
 			$this->logger->warning('Dossiq: the first-response report could not be read: ' . $e->getMessage());
 
 			return [];
 		}
 	}//end casesWithAnOutcome()
+
+	/**
+	 * Search the case schema for the given filters.
+	 *
+	 * @param array<int, mixed>    $source  The object service, register and schema.
+	 * @param array<string, mixed> $filters The caller's filters.
+	 *
+	 * @return array<int, array<string, mixed>> The cases.
+	 */
+	private function searchCases(array $source, array $filters): array {
+		[$objectService, $register, $schema] = $source;
+
+		return $this->searchObjectsAsArrays(
+			objectService: $objectService,
+			register: $register,
+			schema: $schema,
+			filters: $filters
+		);
+	}//end searchCases()
 
 	/**
 	 * Write the outcome onto the case.

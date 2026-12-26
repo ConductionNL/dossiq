@@ -52,13 +52,6 @@ class AdviceRequestBoard implements AdviceRequestBoardInterface {
 	private const NEAREST = 3;
 
 	/**
-	 * The inbox fields a reader may sort on besides the deadline.
-	 *
-	 * @var string[]
-	 */
-	private const SORTABLE = ['consultationNumber', 'subject', 'applicant', 'adviceAuthority', 'status', 'priority'];
-
-	/**
 	 * Constructor.
 	 *
 	 * @param ConsultationRepository       $repository The stored advice requests.
@@ -97,34 +90,38 @@ class AdviceRequestBoard implements AdviceRequestBoardInterface {
 		$today  = (new DateTimeImmutable('today'))->format('Y-m-d');
 		$answer = self::teamFigures(waiting: $waiting, teams: $this->teams->teamsOf(user: $user), today: $today);
 
-		$answer['coordinator']   = $coordinator;
-		$answer['bodies']        = [];
-		$answer['bottlenecks']   = [];
-		$answer['hasBottleneck'] = false;
+		$answer['coordinator'] = $coordinator;
+		$figures = ['bodies' => [], 'bottlenecks' => [], 'hasBottleneck' => false];
 		if ($coordinator === true) {
-			$days   = ConsultationTerms::BOTTLENECK_WINDOW_DAYS;
-			$twice  = ($this->tasks?->recent(days: 2 * $days) ?? $this->repository->getRecentConsultations(days: 2 * $days));
-			$since  = (new DateTimeImmutable($today))->modify('-' . $days . ' days')->format('Y-m-d');
-			$recent = array_values(
-				array_filter($twice, static fn (array $request): bool => substr((string)($request['createdAt'] ?? ''), 0, 10) >= $since)
-			);
+			$figures = $this->coordinatorFigures(waiting: $waiting, today: $today);
+		}
 
-			$answer['bodies']        = self::bodyFigures(
-				report: $this->terms->bottlenecks(consultations: $recent),
-				recent: $recent,
-				today: $today
-			);
-			$answer['bottlenecks']   = self::bottleneckSignals(
-				bodies: $answer['bodies'],
-				waiting: $waiting,
-				requests: $twice,
-				window: ['today' => $today, 'since' => $since]
-			);
-			$answer['hasBottleneck'] = ($answer['bottlenecks'] !== []);
-		}//end if
-
-		return $answer;
+		return ($answer + $figures);
 	}//end board()
+
+	/**
+	 * The coordinator's per-body figures and bottleneck signals over the bottleneck window.
+	 *
+	 * @param array<int, array<string, mixed>> $waiting The waiting requests the reader may read.
+	 * @param string                           $today   Today as Y-m-d.
+	 *
+	 * @return array<string, mixed> `bodies`, `bottlenecks` and `hasBottleneck`.
+	 *
+	 * @spec openspec/specs/consultation-management/spec.md#requirement-dashboard-must-show-consultation-kpis
+	 */
+	private function coordinatorFigures(array $waiting, string $today): array {
+		$days   = ConsultationTerms::BOTTLENECK_WINDOW_DAYS;
+		$twice  = ($this->tasks?->recent(days: 2 * $days) ?? $this->repository->getRecentConsultations(days: 2 * $days));
+		$since  = (new DateTimeImmutable($today))->modify('-' . $days . ' days')->format('Y-m-d');
+		$recent = array_values(
+			array_filter($twice, static fn (array $request): bool => substr((string)($request['createdAt'] ?? ''), 0, 10) >= $since)
+		);
+
+		$bodies      = self::bodyFigures(report: $this->terms->bottlenecks(consultations: $recent), recent: $recent, today: $today);
+		$bottlenecks = self::bottleneckSignals(bodies: $bodies, waiting: $waiting, requests: $twice, window: ['today' => $today, 'since' => $since]);
+
+		return ['bodies' => $bodies, 'bottlenecks' => $bottlenecks, 'hasBottleneck' => ($bottlenecks !== [])];
+	}//end coordinatorFigures()
 
 	/**
 	 * The department advice inbox: one page of the reader's teams' open advice requests.
@@ -172,50 +169,11 @@ class AdviceRequestBoard implements AdviceRequestBoardInterface {
 	 * @spec openspec/specs/consultation-management/spec.md#requirement-consulted-departments-must-have-a-dedicated-inbox-view
 	 */
 	public static function inboxPage(array $rows, array $teams, array $query): array {
-		$search = mb_strtolower(trim((string)($query['search'] ?? '')));
-		$status = trim((string)($query['status'] ?? ''));
-		$rows   = array_values(
-			array_filter(
-				$rows,
-				static function (array $row) use ($search, $status): bool {
-					if ($status !== '' && $row['status'] !== $status) {
-						return false;
-					}
+		$inbox = new AdviceInboxRows();
+		$rows = $inbox->sortedRows(rows: $inbox->filteredRows(rows: $rows, query: $query), query: $query);
 
-					$text = mb_strtolower(implode(' ', [$row['consultationNumber'], $row['subject'], $row['applicant'], $row['adviceAuthority']]));
-					return $search === '' || str_contains($text, $search) === true;
-				}
-			)
-		);
-
-		$field = (string)($query['orderField'] ?? '');
-		if ($field === 'latestResponseDate') {
-			$field = 'deadline';
-		}
-
-		if ($field !== '' && $field !== 'deadline' && in_array($field, self::SORTABLE, true) === true) {
-			usort($rows, static fn (array $first, array $second): int => strcmp((string)$first[$field], (string)$second[$field]));
-		}
-
-		if (strtolower((string)($query['orderDirection'] ?? 'asc')) === 'desc') {
-			$rows = array_reverse($rows);
-		}
-
-		$limit = max(1, min(500, (int)($query['limit'] ?? 20)));
-		$total = count($rows);
-		$pages = max(1, (int)ceil($total / $limit));
-		$page  = max(1, min($pages, (int)($query['page'] ?? 1)));
-		$slice = array_slice($rows, ($page - 1) * $limit, $limit);
-
-		return [
-			'results' => array_map(
-				static fn (array $row): array => (['id' => $row['parentCase'], 'consultationId' => $row['id'], 'latestResponseDate' => $row['deadline']] + $row),
-				$slice
-			),
-			'total'   => $total,
-			'page'    => $page,
-			'pages'   => $pages,
-			'teams'   => array_values(array_map(static fn (array $team): string => $team['name'], $teams)),
+		return $inbox->pageOf(rows: $rows, query: $query) + [
+			'teams' => array_values(array_map(static fn (array $team): string => $team['name'], $teams)),
 		];
 	}//end inboxPage()
 
@@ -256,12 +214,8 @@ class AdviceRequestBoard implements AdviceRequestBoardInterface {
 	 * @spec openspec/specs/consultation-management/spec.md#requirement-consulted-departments-must-have-a-dedicated-inbox-view
 	 */
 	public static function teamRows(array $waiting, array $teams, string $today): array {
-		$groupIds = [];
-		$names    = [];
-		foreach ($teams as $team) {
-			$groupIds = array_merge($groupIds, [$team['groupId']], ($team['groupIds'] ?? []));
-			$names[]  = mb_strtolower(trim($team['name']));
-		}
+		$groupIds = array_merge(...array_map(static fn (array $team): array => array_merge([$team['groupId']], ($team['groupIds'] ?? [])), $teams));
+		$names    = array_map(static fn (array $team): string => mb_strtolower(trim($team['name'])), $teams);
 
 		$mine = array_values(
 			array_filter(
@@ -271,21 +225,30 @@ class AdviceRequestBoard implements AdviceRequestBoardInterface {
 			)
 		);
 
-		usort(
-			$mine,
-			static function (array $first, array $second): int {
-				$one = (string)($first['latestResponseDate'] ?? '');
-				$two = (string)($second['latestResponseDate'] ?? '');
-				if ($one === '' || $two === '') {
-					return (($one === '') <=> ($two === ''));
-				}
-
-				return strcmp($one, $two);
-			}
-		);
+		usort($mine, self::byLatestResponse(...));
 
 		return array_map(static fn (array $request): array => self::row(request: $request, today: $today), $mine);
 	}//end teamRows()
+
+	/**
+	 * Orders two requests by latest response date, the ones without a date last.
+	 *
+	 * @param array<string, mixed> $first  One request.
+	 * @param array<string, mixed> $second Another request.
+	 *
+	 * @return int The comparison.
+	 *
+	 * @spec openspec/specs/consultation-management/spec.md#requirement-consulted-departments-must-have-a-dedicated-inbox-view
+	 */
+	private static function byLatestResponse(array $first, array $second): int {
+		$one = (string)($first['latestResponseDate'] ?? '');
+		$two = (string)($second['latestResponseDate'] ?? '');
+		if ($one === '' || $two === '') {
+			return (($one === '') <=> ($two === ''));
+		}
+
+		return strcmp($one, $two);
+	}//end byLatestResponse()
 
 	/**
 	 * Per advisory body: the bottleneck row with the average response time and the on-time share added.
@@ -299,38 +262,12 @@ class AdviceRequestBoard implements AdviceRequestBoardInterface {
 	 * @spec openspec/specs/consultation-management/spec.md#requirement-dashboard-must-show-consultation-kpis
 	 */
 	public static function bodyFigures(array $report, array $recent, string $today): array {
-		$answered = [];
-		foreach ($recent as $request) {
-			$body    = trim((string)($request['adviceAuthority'] ?? ''));
-			$created = substr((string)($request['createdAt'] ?? ''), 0, 10);
-			$closed  = substr((string)($request['closedAt'] ?? ''), 0, 10);
-			if ($body === '' || $created === '' || $closed === '' || $closed > $today) {
-				continue;
-			}
-
-			$deadline = (string)($request['latestResponseDate'] ?? '');
-			$answered[$body] ??= ['days' => 0, 'count' => 0, 'onTime' => 0];
-			$answered[$body]['days'] += (new DayCount())->between(from: new DateTimeImmutable($created), to: new DateTimeImmutable($closed));
-			$answered[$body]['count']++;
-			if ($deadline === '' || $closed <= $deadline) {
-				$answered[$body]['onTime']++;
-			}
-		}
-
-		$rows = [];
-		foreach ($report['bodies'] as $row) {
-			$tally = ($answered[$row['adviceAuthority']] ?? null);
-			$row['answered']         = ($tally['count'] ?? 0);
-			$row['averageDays']      = null;
-			$row['onTimePercent']    = null;
-			$row['lateSharePercent'] = (int)round(100 * $row['lateShare']);
-			if ($tally !== null) {
-				$row['averageDays']   = round($tally['days'] / $tally['count'], 1);
-				$row['onTimePercent'] = (int)round(100 * $tally['onTime'] / $tally['count']);
-			}
-
-			$rows[] = $row;
-		}
+		$tallies  = new AdviceBodyTallies();
+		$answered = $tallies->tallies(recent: $recent, today: $today);
+		$rows     = array_map(
+			static fn (array $row): array => $tallies->withTally(row: $row, tally: ($answered[$row['adviceAuthority']] ?? null)),
+			$report['bodies']
+		);
 
 		usort(
 			$rows,
@@ -353,6 +290,51 @@ class AdviceRequestBoard implements AdviceRequestBoardInterface {
 	 * @spec openspec/specs/consultation-management/spec.md#requirement-dashboard-must-show-consultation-kpis
 	 */
 	public static function bottleneckSignals(array $bodies, array $waiting, array $requests, array $window): array {
+		$before = self::earlierAverages(requests: $requests, window: $window);
+		$signals = [];
+		foreach ($bodies as $row) {
+			if ($row['flagged'] !== true) {
+				continue;
+			}
+
+			$body    = $row['adviceAuthority'];
+			$overdue = self::overdueCount(waiting: $waiting, of: ['body' => $body, 'today' => $window['today']]);
+
+			$signals[] = self::signalRow(row: $row + ['overdue' => $overdue, 'previous' => ($before[$body] ?? null)]);
+		}//end foreach
+
+		return $signals;
+	}//end bottleneckSignals()
+
+	/**
+	 * One flagged body's signal.
+	 *
+	 * @param array<string, mixed> $row The body's figures, with its overdue requests (`overdue`) and its average response days
+	 *                                  in the window before, or null (`previous`).
+	 *
+	 * @return array<string, mixed> The signal row.
+	 */
+	private static function signalRow(array $row): array {
+		$previous = $row['previous'];
+
+		return [
+			'adviceAuthority'     => $row['adviceAuthority'],
+			'overdue'             => $row['overdue'],
+			'averageDays'         => $row['averageDays'],
+			'previousAverageDays' => ($previous ?? '–'),
+			'rising'              => ($row['averageDays'] !== null && $previous !== null && $row['averageDays'] > $previous),
+		];
+	}//end signalRow()
+
+	/**
+	 * The average response days per advisory body in the window before the current one.
+	 *
+	 * @param array<int, array<string, mixed>>    $requests The requests of the last two windows.
+	 * @param array{today: string, since: string} $window   Today and the first day of the current window, Y-m-d.
+	 *
+	 * @return array<string, mixed> The average days, keyed by advisory body.
+	 */
+	private static function earlierAverages(array $requests, array $window): array {
 		$earlier = array_values(
 			array_filter($requests, static fn (array $request): bool => substr((string)($request['createdAt'] ?? ''), 0, 10) < $window['since'])
 		);
@@ -361,34 +343,29 @@ class AdviceRequestBoard implements AdviceRequestBoardInterface {
 			$before[$row['adviceAuthority']] = $row['averageDays'];
 		}
 
-		$signals = [];
-		foreach ($bodies as $row) {
-			if ($row['flagged'] !== true) {
-				continue;
-			}
+		return $before;
+	}//end earlierAverages()
 
-			$body    = $row['adviceAuthority'];
-			$overdue = count(
-				array_filter(
-					$waiting,
-					static fn (array $request): bool => trim((string)($request['adviceAuthority'] ?? '')) === $body
-						&& (string)($request['latestResponseDate'] ?? '') !== ''
-						&& (string)$request['latestResponseDate'] < $window['today']
-				)
-			);
+	/**
+	 * How many waiting requests of an advisory body are past their latest response date.
+	 *
+	 * @param array<int, array<string, mixed>>  $waiting The waiting requests.
+	 * @param array{body: string, today: string} $of      The advisory body, and today (Y-m-d).
+	 *
+	 * @return int The overdue count.
+	 */
+	private static function overdueCount(array $waiting, array $of): int {
+		['body' => $body, 'today' => $today] = $of;
 
-			$previous  = ($before[$body] ?? null);
-			$signals[] = [
-				'adviceAuthority'     => $body,
-				'overdue'             => $overdue,
-				'averageDays'         => $row['averageDays'],
-				'previousAverageDays' => ($previous ?? '–'),
-				'rising'              => ($row['averageDays'] !== null && $previous !== null && $row['averageDays'] > $previous),
-			];
-		}//end foreach
-
-		return $signals;
-	}//end bottleneckSignals()
+		return count(
+			array_filter(
+				$waiting,
+				static fn (array $request): bool => trim((string)($request['adviceAuthority'] ?? '')) === $body
+					&& (string)($request['latestResponseDate'] ?? '') !== ''
+					&& (string)$request['latestResponseDate'] < $today
+			)
+		);
+	}//end overdueCount()
 
 	/**
 	 * A bottleneck-shaped row per advisory body named in the requests, for averaging an earlier window.

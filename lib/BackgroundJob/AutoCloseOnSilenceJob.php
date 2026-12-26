@@ -138,42 +138,109 @@ class AutoCloseOnSilenceJob extends TimedJob {
 	 * @spec openspec/specs/case-status-machinery/spec.md
 	 */
 	private function sweep(): void {
+		$scope = $this->sweepScope();
+		if ($scope === null) {
+			return;
+		}
+
+		$now = $scope[3];
+		$state = ['warn' => 0, 'close' => 0, 'seen' => 0, 'until' => ($now + self::TIME_BUDGET)];
+		$finished = $this->sweepTypes(scope: $scope, state: $state);
+		if ($finished === true) {
+			$scope[2]->finish(now: $now);
+		}
+
+		$this->reportSweep(state: $state, finished: $finished);
+	}//end sweep()
+
+	/**
+	 * Where the cases live, which case types opted in and where the last run stopped, or null when there is nothing to sweep now.
+	 *
+	 * @return array{0: OpenCaseSweep, 1: list<string>, 2: SilenceSweepCursor, 3: int}|null Null without OpenRegister,
+	 *         without an opted-in type, or when the next sweep is not due yet.
+	 *
+	 * @spec openspec/specs/case-status-machinery/spec.md
+	 */
+	private function sweepScope(): ?array {
 		$sweep = $this->caseSweep();
 		if ($sweep === null) {
-			return;
+			return null;
 		}
 
 		// One read of the case types; when none opted in, no case is read.
 		$types = $this->optedInTypes(sweep: $sweep);
 		if ($types === []) {
-			return;
+			return null;
 		}
 
+		$due = $this->dueCursor();
+		if ($due === null) {
+			return null;
+		}
+
+		return [$sweep, $types, $due[0], $due[1]];
+	}//end sweepScope()
+
+	/**
+	 * Where the last run stopped and the time now, or null when the next sweep is not due yet.
+	 *
+	 * @return array{0: SilenceSweepCursor, 1: int}|null
+	 *
+	 * @spec openspec/specs/case-status-machinery/spec.md
+	 */
+	private function dueCursor(): ?array {
 		$cursor = new SilenceSweepCursor(settings: $this->settingsService);
 		$now = $this->time->getTime();
 		if ($cursor->due(now: $now) === false) {
-			return;
+			return null;
 		}
 
-		$state = ['warn' => 0, 'close' => 0, 'seen' => 0, 'until' => ($now + self::TIME_BUDGET)];
+		return [$cursor, $now];
+	}//end dueCursor()
+
+	/**
+	 * Sweep the opted-in case types from where the last run stopped, until done or out of budget.
+	 *
+	 * @param array{0: OpenCaseSweep, 1: list<string>, 2: SilenceSweepCursor, 3: int} $scope The sweep, the opted-in
+	 *                                                                                      types, the cursor and now.
+	 * @param array{warn: int, close: int, seen: int, until: int}                       $state The run's tally and time limit.
+	 *
+	 * @return bool True when every type was swept, false when the budget ran out (the cursor then holds the stop).
+	 *
+	 * @spec openspec/specs/case-status-machinery/spec.md
+	 */
+	private function sweepTypes(array $scope, array &$state): bool {
+		[$sweep, $types, $cursor] = $scope;
 		$start = $cursor->start();
 		foreach ($this->typesFrom(types: $types, first: $start['type']) as $type) {
-			$offset = 0;
-			if ($type === $start['type']) {
-				$offset = $start['offset'];
-			}
-
+			$offset = $this->offsetFor(start: $start, type: $type);
 			$stoppedAt = $this->sweepType(sweep: $sweep, type: $type, offset: $offset, state: $state);
 			if ($stoppedAt >= 0) {
 				$cursor->stopAt(type: $type, offset: $stoppedAt);
-				$this->reportSweep(state: $state, finished: false);
-				return;
+				return false;
 			}
 		}
 
-		$cursor->finish(now: $now);
-		$this->reportSweep(state: $state, finished: true);
-	}//end sweep()
+		return true;
+	}//end sweepTypes()
+
+	/**
+	 * How many open cases of a type to skip: the stop of the last run for its type, none for the others.
+	 *
+	 * @param array{type: string, offset: int} $start Where the last run stopped.
+	 * @param string                           $type  The case type about to be swept.
+	 *
+	 * @return int
+	 *
+	 * @spec openspec/specs/case-status-machinery/spec.md
+	 */
+	private function offsetFor(array $start, string $type): int {
+		if ($type === $start['type']) {
+			return $start['offset'];
+		}
+
+		return 0;
+	}//end offsetFor()
 
 	/**
 	 * Read and evaluate one case type's open cases in batches, until done or out of budget.

@@ -86,12 +86,14 @@ class PackageRowRefreshAsSystemTest extends TestCase {
 		$case = ['id' => self::CASE_ID, 'title' => 'Melding Jeugdwet gezin Oosthaven', 'assignee' => 'fatma.kaya'];
 		$this->harness->seed(schema: 'case', uuid: self::CASE_ID, row: $case);
 		$this->shipped->stamp(
-			set: 'jeugdwet',
-			targetSchema: 'case',
-			targetObject: self::CASE_ID,
-			object: $case,
-			version: '1.0.0',
-			shipped: ['title' => 'Melding Jeugdwet gezin Oosthaven', 'assignee' => 'fatma.kaya'],
+			row: [
+				'set' => 'jeugdwet',
+				'targetSchema' => 'case',
+				'targetObject' => self::CASE_ID,
+				'object' => $case,
+				'version' => '1.0.0',
+				'shipped' => ['title' => 'Melding Jeugdwet gezin Oosthaven', 'assignee' => 'fatma.kaya'],
+			]
 		);
 		$this->harness->register->refusedToCaller = ['case'];
 	}//end setUp()

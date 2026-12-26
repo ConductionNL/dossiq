@@ -130,42 +130,32 @@ class ShippedConfigurationService implements ShippedConfigurationServiceInterfac
 	 * than adding a second one, so a repair step that runs twice does not make
 	 * the screen list everything twice.
 	 *
-	 * @param string               $set          The set name.
-	 * @param string               $targetSchema The seeded object's schema slug.
-	 * @param string               $targetObject The seeded object's id.
-	 * @param array<string, mixed> $object       The object as it shipped.
-	 * @param string|null          $version      The set's version, when the caller
-	 *                                           read it from the package itself;
-	 *                                           null to look it up in ShippedSets.
-	 * @param array<string, mixed>|null $shipped The row as the set ships it, hashed as
-	 *                                           `shippedFingerprint`; null hashes `$object`.
-	 * @param string               $objectsKey   The app config key naming the schema; when given,
-	 *                                           the row is stamped as this instance stores it, read
-	 *                                           back, because the store fills properties a set never
-	 *                                           named. Empty stamps `$object` as given.
+	 * @param array<string, mixed> $row The seeded row: `set` (the set name), `targetSchema` (the seeded object's
+	 *                                  schema slug), `targetObject` (its id), `object` (the object as it shipped)
+	 *                                  and, optionally, `version` (the set's version when the caller read it from
+	 *                                  the package itself; null looks it up in ShippedSets), `shipped` (the row as
+	 *                                  the set ships it, hashed as `shippedFingerprint`; null hashes `object`) and
+	 *                                  `objectsKey` (the app config key naming the schema; when given, the row is
+	 *                                  stamped as this instance stores it, read back, because the store fills
+	 *                                  properties a set never named; empty stamps `object` as given).
 	 *
 	 * @return boolean True when the stamp was written.
 	 *
 	 * @spec openspec/changes/starter-content-and-templates/specs/case-type-seed-data/spec.md
 	 * @spec openspec/specs/case-types/spec.md
 	 */
-	public function stamp(
-		string $set,
-		string $targetSchema,
-		string $targetObject,
-		array $object,
-		?string $version = null,
-		?array $shipped = null,
-		string $objectsKey = '',
-	): bool {
+	public function stamp(array $row): bool {
 		$stamp = new LedgerStamp();
-		$stamp->set = $set;
-		$stamp->targetObject = $targetObject;
-		$stamp->object = $object;
-		$stamp->shipped = $shipped;
-		$this->stampAsStored(stamp: $stamp, objectsKey: $objectsKey);
+		$stamp->set = (string) $row['set'];
+		$stamp->targetObject = (string) $row['targetObject'];
+		$stamp->object = (array) $row['object'];
+		$stamp->shipped = ($row['shipped'] ?? null);
+		$this->stampAsStored(stamp: $stamp, objectsKey: (string) ($row['objectsKey'] ?? ''));
 
-		return $this->writeNamedStamp(stamp: $stamp, named: ['targetSchema' => $targetSchema, 'version' => $version]);
+		return $this->writeNamedStamp(
+			stamp: $stamp,
+			named: ['targetSchema' => (string) $row['targetSchema'], 'version' => ($row['version'] ?? null)]
+		);
 	}//end stamp()
 
 	/**
@@ -290,11 +280,13 @@ class ShippedConfigurationService implements ShippedConfigurationServiceInterfac
 	 */
 	public function recordPackage(string $set, string $version, string $digest): bool {
 		return $this->stamp(
-			set: $set,
-			targetSchema: self::PACKAGE_RECORD,
-			targetObject: $set,
-			object: ['package' => $set, 'contentDigest' => $digest],
-			version: $version,
+			row: [
+				'set' => $set,
+				'targetSchema' => self::PACKAGE_RECORD,
+				'targetObject' => $set,
+				'object' => ['package' => $set, 'contentDigest' => $digest],
+				'version' => $version,
+			]
 		);
 	}//end recordPackage()
 

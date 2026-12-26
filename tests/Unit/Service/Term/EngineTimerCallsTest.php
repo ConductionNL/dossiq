@@ -88,6 +88,21 @@ class EngineTimerCallsTest extends TestCase {
 	}//end testArmingAnswersTheEnginesUuid()
 
 	/**
+	 * An armed timer is logged with its term kind, instance and uuid.
+	 *
+	 * @return void
+	 */
+	public function testAnArmedTimerIsLoggedWithItsTerm(): void {
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->once())->method('info')->with(
+			$this->anything(),
+			['kind' => 'beslistermijn', 'instance' => 'ti-1', 'timer' => 'timer-1']
+		);
+
+		$this->calls(logger: $logger)->arm(config: [], term: ['kind' => 'beslistermijn', 'instance' => 'ti-1']);
+	}//end testAnArmedTimerIsLoggedWithItsTerm()
+
+	/**
 	 * Suspend, resume, extend and cancel reach the engine with what they were given.
 	 *
 	 * @return void

@@ -74,12 +74,26 @@ class SensitiveAnswerCheck {
 			schema: (string)$this->settings->getConfigValue('case_schema'),
 			id: $caseId
 		);
-		foreach ((array)($case['sensitiveProperties'] ?? []) as $entry) {
-			if (is_array($entry) === true && (string)($entry['name'] ?? '') === $name && trim((string)($entry['value'] ?? '')) !== '') {
-				return true;
-			}
-		}
 
-		return false;
+		return self::holdsAnswer(case: $case, name: $name);
 	}//end isAnswered()
+
+	/**
+	 * Whether the case holds a non-blank answer for the named sensitive property.
+	 *
+	 * @param array<string, mixed>|null $case The stored case.
+	 * @param string                    $name The sensitive property name.
+	 *
+	 * @return bool
+	 */
+	private static function holdsAnswer(?array $case, string $name): bool {
+		$answered = array_filter(
+			(array)($case['sensitiveProperties'] ?? []),
+			static fn(mixed $entry): bool => is_array($entry) === true
+				&& (string)($entry['name'] ?? '') === $name
+				&& trim((string)($entry['value'] ?? '')) !== ''
+		);
+
+		return $answered !== [];
+	}//end holdsAnswer()
 }//end class

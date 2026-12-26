@@ -36,12 +36,12 @@ function t(text, vars) {
  * @return {string} The text.
  */
 function fmt(rule, locale = 'nl-NL') {
-	return feeRuleCalculation(rule, t, locale).replace(/\u00A0/g, ' ')
+	return feeRuleCalculation(rule, { t, locale }).replace(/\u00A0/g, ' ')
 }
 
 describe('feeRuleCalculation golden', () => {
 	it.each([null, undefined, 0, ''])('is empty for %j', (rule) => {
-		expect(feeRuleCalculation(rule, t, 'nl-NL')).toBe('')
+		expect(feeRuleCalculation(rule, { t, locale: 'nl-NL' })).toBe('')
 	})
 
 	it('reads a percentage with and without a minimum', () => {
@@ -101,6 +101,6 @@ describe('feeRuleCalculation golden', () => {
 
 	it('formats in the given locale, or the default one without', () => {
 		expect(fmt({ amount: 1234.5 }, 'en-US')).toBe('€1,234.50')
-		expect(typeof feeRuleCalculation({ amount: 1 }, t, '')).toBe('string')
+		expect(typeof feeRuleCalculation({ amount: 1 }, { t, locale: '' })).toBe('string')
 	})
 })

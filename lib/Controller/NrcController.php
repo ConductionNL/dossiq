@@ -104,7 +104,11 @@ class NrcController extends ZgwController {
 	 */
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
 	public function create(string $resource): JSONResponse {
-		return $this->requireWriteScope() ?? $this->zgwService->resources()->create($this->request, self::ZGW_API, $resource, null, true);
+		return $this->requireWriteScope() ?? $this->zgwService->resources()->create(
+			$this->zgwRoute(api: self::ZGW_API, resource: $resource),
+			null,
+			true
+		);
 	}//end create()
 
 	/**
@@ -142,16 +146,7 @@ class NrcController extends ZgwController {
 	 */
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
 	public function update(string $resource, string $uuid): JSONResponse {
-		return $this->requireWriteScope() ?? $this->zgwService->resources()->update(
-			$this->request,
-			self::ZGW_API,
-			$resource,
-			$uuid,
-			false,
-			null,
-			null,
-			true
-		);
+		return $this->requireWriteScope() ?? $this->forcedResourceUpdate(resource: $resource, uuid: $uuid);
 	}//end update()
 
 	/**
@@ -170,16 +165,7 @@ class NrcController extends ZgwController {
 	 */
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
 	public function patch(string $resource, string $uuid): JSONResponse {
-		return $this->requireWriteScope() ?? $this->zgwService->resources()->update(
-			$this->request,
-			self::ZGW_API,
-			$resource,
-			$uuid,
-			true,
-			null,
-			null,
-			true
-		);
+		return $this->requireWriteScope() ?? $this->forcedResourcePatch(resource: $resource, uuid: $uuid);
 	}//end patch()
 
 	/**
@@ -198,15 +184,7 @@ class NrcController extends ZgwController {
 	 */
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
 	public function destroy(string $resource, string $uuid): JSONResponse {
-		return $this->requireWriteScope() ?? $this->zgwService->resources()->destroy(
-			$this->request,
-			self::ZGW_API,
-			$resource,
-			$uuid,
-			null,
-			null,
-			true
-		);
+		return $this->requireWriteScope() ?? $this->forcedResourceDestroy(resource: $resource, uuid: $uuid);
 	}//end destroy()
 
 	/**

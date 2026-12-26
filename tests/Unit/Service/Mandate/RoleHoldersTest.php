@@ -83,4 +83,19 @@ class RoleHoldersTest extends TestCase {
 			$this->assertSame(RefusedException::STATUS_INDETERMINATE, $e->getStatus());
 		}
 	}//end testAnUnconfiguredStoreHasNoHoldersAndAFailingOneIsUnknown()
+	public function testAnAssignmentOfAnotherRoleIsNotCountedEvenWhenTheStoreReturnsIt(): void {
+		$store = new class {
+			public function searchObjectsBySlug(string $register, string $schema, array $filters): array {
+				// A store that ignores the filter, as a degraded index may.
+				return [['userId' => 'els', 'roleId' => 'r-intake'], ['userId' => 'pieter', 'roleId' => 'r-vv']];
+			}
+		};
+		$settings = $this->createMock(SettingsService::class);
+		$settings->method('getObjectService')->willReturn($store);
+		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key): string => ['register' => 'dossiq', 'medewerker_rol_toewijzing_schema' => 'medewerkerRolToewijzing'][$key] ?? '');
+
+		$holders = new RoleHolders($settings, $this->createMock(LoggerInterface::class));
+
+		$this->assertSame(['pieter'], $holders->holdersOf(['r-vv'], new DateTimeImmutable('2026-12-07')));
+	}//end testAnAssignmentOfAnotherRoleIsNotCountedEvenWhenTheStoreReturnsIt()
 }//end class

@@ -314,20 +314,16 @@ class LhsControllerContractTest extends TestCase {
 			->method('recommend')
 			->willReturnCallback(
 				static function (
-					string $caseId,
-					string $severity,
-					string $behaviour,
-					string $actorType,
+					array $question,
 					?int $lhsVersion = null,
-					?string $inspection = null,
 				) use (&$captured): array {
 					$captured = [
-						'caseId' => $caseId,
-						'severity' => $severity,
-						'behaviour' => $behaviour,
-						'actorType' => $actorType,
+						'caseId' => $question['caseId'],
+						'severity' => $question['severity'],
+						'behaviour' => $question['behaviour'],
+						'actorType' => $question['actorType'],
 						'lhsVersion' => $lhsVersion,
-						'inspection' => $inspection,
+						'inspection' => $question['inspection'],
 					];
 
 					return ['id' => 'rec-1', 'intervention' => 'waarschuwing'];

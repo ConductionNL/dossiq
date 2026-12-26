@@ -110,26 +110,73 @@ class RequestCaseFactsListener implements IEventListener {
 	 * @return void
 	 */
 	private function fill(ObjectCreatingEvent|ObjectUpdatingEvent $event, ObjectEntity $entity): void {
-		$payload = (new PreSaveCheck(logger: $this->logger))->read(entity: $entity, check: 'request case facts');
-		if ($payload === null
-			|| $this->slugResolver->resolveFromPayload(payload: $payload) !== AanvullingsverzoekServiceInterface::SCHEMA
-		) {
+		$request = $this->requestOf(event: $event, entity: $entity);
+		if ($request === null) {
 			return;
 		}
 
-		$modified = $event->getModifiedData();
-		$request  = array_merge($payload, $modified);
-		$missing  = array_filter(
-			self::FACTS,
-			static fn (string $field): bool => trim((string)($request[$field] ?? '')) === '',
-			ARRAY_FILTER_USE_KEY
-		);
-		$caseId = trim((string)($request['case'] ?? ''));
+		$missing = $this->missingFacts(request: $request);
+		$caseId  = trim((string)($request['case'] ?? ''));
 		if ($missing === [] || $caseId === '') {
 			return;
 		}
 
-		$case = $this->caseOf(caseId: $caseId);
+		$facts = $this->factsOfCase(caseId: $caseId, missing: $missing);
+		if ($facts !== []) {
+			$event->setModifiedData(array_merge($event->getModifiedData(), $facts));
+		}
+	}//end fill()
+
+	/**
+	 * The request as it will be saved, or null when the object is no request.
+	 *
+	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event  The pre-persist event.
+	 * @param ObjectEntity                            $entity The object being written.
+	 *
+	 * @return array<string, mixed>|null The stored fields with the modified ones on top, or null.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md
+	 */
+	private function requestOf(ObjectCreatingEvent|ObjectUpdatingEvent $event, ObjectEntity $entity): ?array {
+		$payload = (new PreSaveCheck(logger: $this->logger))->read(entity: $entity, check: 'request case facts');
+		if ($payload === null
+			|| $this->slugResolver->resolveFromPayload(payload: $payload) !== AanvullingsverzoekServiceInterface::SCHEMA
+		) {
+			return null;
+		}
+
+		return array_merge($payload, $event->getModifiedData());
+	}//end requestOf()
+
+	/**
+	 * The facts the request does not carry yet, each with the case field it is read from.
+	 *
+	 * @param array<string, mixed> $request The request.
+	 *
+	 * @return array<string, string> The missing facts.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md
+	 */
+	private function missingFacts(array $request): array {
+		return array_filter(
+			self::FACTS,
+			static fn (string $field): bool => trim((string)($request[$field] ?? '')) === '',
+			ARRAY_FILTER_USE_KEY
+		);
+	}//end missingFacts()
+
+	/**
+	 * The missing facts the case has a value for.
+	 *
+	 * @param string                $caseId  The case uuid.
+	 * @param array<string, string> $missing The missing facts and their case fields.
+	 *
+	 * @return array<string, string> The facts to fill.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md
+	 */
+	private function factsOfCase(string $caseId, array $missing): array {
+		$case  = $this->caseOf(caseId: $caseId);
 		$facts = [];
 		foreach ($missing as $field => $caseField) {
 			$value = trim((string)($case[$caseField] ?? ''));
@@ -138,10 +185,8 @@ class RequestCaseFactsListener implements IEventListener {
 			}
 		}
 
-		if ($facts !== []) {
-			$event->setModifiedData(array_merge($modified, $facts));
-		}
-	}//end fill()
+		return $facts;
+	}//end factsOfCase()
 
 	/**
 	 * The request's case, or [] when it cannot be read.

@@ -79,19 +79,33 @@ final class SentMailRecorder {
 			delivery: $sent['delivery']
 		);
 
-		// Record the sent email as a case document.
-		$messageId = $this->repository->recordSentEmail(
-			caseId: $mail->caseId,
-			fromAddress: $mail->fromAddress,
-			to: $mail->to,
-			subject: $mail->subject,
-			body: $mail->body,
-		);
+		$messageId = $this->recordDocument(mail: $mail);
+		$this->recordMailOut(mail: $mail, messageId: $messageId);
 
-		$this->recordMailOut(mail: $mail, messageId: (string)$messageId);
-
-		return (string)$messageId;
+		return $messageId;
 	}//end record()
+
+	/**
+	 * Record the sent mail as a case document.
+	 *
+	 * @param SentCaseMail $mail The mail.
+	 *
+	 * @return string The message id of the stored email record.
+	 *
+	 * @spec openspec/specs/flow-nodes-to-their-owners/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+	 */
+	private function recordDocument(SentCaseMail $mail): string {
+		return (string)$this->repository->recordSentEmail(
+			mail: [
+				'caseId' => $mail->caseId,
+				'fromAddress' => $mail->fromAddress,
+				'to' => $mail->to,
+				'subject' => $mail->subject,
+				'body' => $mail->body,
+			]
+		);
+	}//end recordDocument()
 
 	/**
 	 * Put a sent mail's line on the case timeline.
@@ -113,14 +127,28 @@ final class SentMailRecorder {
 			caseId: $mail->caseId,
 			kind: TimelineKinds::MAIL_OUT,
 			message: $mail->subject,
-			fields: [
-				'recipient' => $mail->to,
-				'subject' => $mail->subject,
-				'documentId' => $messageId,
-				'delivery' => $mail->delivery,
-				'sender' => $mail->fromAddress,
+			options: [
+				'fields' => $this->mailOutFields(mail: $mail, messageId: $messageId),
+				'visibility' => CaseTimeline::PUBLIC_ENTRY,
 			],
-			visibility: CaseTimeline::PUBLIC_ENTRY,
 		);
 	}//end recordMailOut()
+
+	/**
+	 * The fields of the timeline entry for a sent mail.
+	 *
+	 * @param SentCaseMail $mail      The mail.
+	 * @param string       $messageId The document it was recorded as.
+	 *
+	 * @return array<string, string> The recipient, subject, document, delivery and sender.
+	 */
+	private function mailOutFields(SentCaseMail $mail, string $messageId): array {
+		return [
+			'recipient' => $mail->to,
+			'subject' => $mail->subject,
+			'documentId' => $messageId,
+			'delivery' => $mail->delivery,
+			'sender' => $mail->fromAddress,
+		];
+	}//end mailOutFields()
 }//end class

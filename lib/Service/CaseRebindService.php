@@ -238,14 +238,12 @@ class CaseRebindService implements CaseRebindServiceInterface {
 	/**
 	 * Rebind this case, in the order D-2 sets out.
 	 *
-	 * @param string               $caseId           The case uuid.
-	 * @param string               $targetCaseTypeId The case type to rebind onto.
-	 * @param string               $targetStatusId   The status it lands in.
-	 * @param string               $reason           Why it is being rebound.
-	 * @param array<string, mixed> $properties       The answers to what the target requires and the case lacks.
-	 * @param string               $actorUid         The coordinator doing it.
-	 * @param array<string, string> $remap           Dropped answer name => target field name.
-	 * @param array<int, string>   $confirmDropped   The dropped answer names the coordinator saw and accepted.
+	 * @param array<string, mixed> $request The rebind: `caseId` (the case uuid), `targetCaseTypeId` (the case type to
+	 *                                      rebind onto), `targetStatusId` (the status it lands in), `reason` (why),
+	 *                                      `properties` (the answers to what the target requires and the case lacks),
+	 *                                      `actorUid` (the coordinator doing it), and optionally `remap` (dropped
+	 *                                      answer name => target field name) and `confirmDropped` (the dropped answer
+	 *                                      names the coordinator saw and accepted).
 	 *
 	 * @return array<string, mixed> What was applied.
 	 *
@@ -254,24 +252,20 @@ class CaseRebindService implements CaseRebindServiceInterface {
 	 * @spec openspec/specs/zaaktype-versioning/spec.md
 	 * @spec openspec/specs/zaaktype-versioning/spec.md
 	 */
-	public function rebind(
-		string $caseId,
-		string $targetCaseTypeId,
-		string $targetStatusId,
-		string $reason,
-		array $properties,
-		string $actorUid,
-		array $remap = [],
-		array $confirmDropped = [],
-	): array {
+	public function rebind(array $request): array {
 		$move = new RebindMove(
-			caseId: $caseId,
-			targetCaseTypeId: $targetCaseTypeId,
-			targetStatusId: $targetStatusId,
-			reason: $this->gate->assertMayRebind(actorUid: $actorUid, reason: $reason),
+			caseId: $request['caseId'],
+			targetCaseTypeId: $request['targetCaseTypeId'],
+			targetStatusId: $request['targetStatusId'],
+			reason: $this->gate->assertMayRebind(actorUid: $request['actorUid'], reason: $request['reason']),
 		);
 
-		$asked = ['actorUid' => $actorUid, 'remap' => $remap, 'answers' => $properties, 'confirmDropped' => $confirmDropped];
+		$asked = [
+			'actorUid' => $request['actorUid'],
+			'remap' => ($request['remap'] ?? []),
+			'answers' => $request['properties'],
+			'confirmDropped' => ($request['confirmDropped'] ?? []),
+		];
 		$applied = $this->applyRebind(move: $move, applied: $this->assessRebind(move: $move, asked: $asked));
 
 		return $move->outcome(applied: $applied);

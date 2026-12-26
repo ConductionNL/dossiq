@@ -36,13 +36,15 @@ class MintedShareTest extends TestCase {
 		$extra = ['key' => 7];
 
 		$value = new MintedShare(
-			caseId: $caseId,
-			label: $label,
-			createdBy: $createdBy,
-			link: $link,
-			capabilities: $capabilities,
-			documents: $documents,
-			extra: $extra,
+			fields: [
+				'caseId' => $caseId,
+				'label' => $label,
+				'createdBy' => $createdBy,
+				'link' => $link,
+				'capabilities' => $capabilities,
+				'documents' => $documents,
+				'extra' => $extra,
+			]
 		);
 
 		self::assertSame(expected: $caseId, actual: $value->caseId);

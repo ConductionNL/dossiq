@@ -115,28 +115,54 @@ class InboundMailIntake implements InboundMailIntakeInterface {
 	 */
 	public function processBatch(array $rows, int $accountId, string $mailbox): array {
 		$counts = [];
-		foreach ($rows as $row) {
-			if ($this->log->findMailEntry(accountId: $accountId, mailbox: $mailbox, uid: (int)($row['uid'] ?? 0)) !== null) {
-				continue;
-			}
-
+		foreach ($this->unlogged(rows: $rows, folder: ['accountId' => $accountId, 'mailbox' => $mailbox]) as $row) {
 			try {
-				$outcome = $this->process(
-					message: $this->hydrate(row: $row, accountId: $accountId, mailbox: $mailbox)
-				);
+				$outcome = $this->process(message: $this->hydrate(row: $row, accountId: $accountId, mailbox: $mailbox));
 			} catch (Throwable $e) {
-				$this->logger->error(
-					'Dossiq: intake failed on one message and the rest of the batch continues',
-					['error' => $e->getMessage()]
-				);
+				$this->logFailedMessage(error: $e);
 				continue;
 			}
 
 			$counts[$outcome] = (($counts[$outcome] ?? 0) + 1);
-		}//end foreach
+		}
 
 		return $counts;
 	}//end processBatch()
+
+	/**
+	 * The rows no earlier sweep logged yet, in their order.
+	 *
+	 * @param array<int, array<string, mixed>>           $rows   The message rows.
+	 * @param array{accountId: integer, mailbox: string} $folder The account they came from, and the folder they sit in.
+	 *
+	 * Lazy on purpose: each row is checked only after the one before it went through the path, so a uid that
+	 * appears twice in one batch is logged once.
+	 *
+	 * @return iterable<int, array<string, mixed>> The rows still to take through the path.
+	 *
+	 * @spec openspec/specs/inbound-mail-filters/spec.md
+	 */
+	private function unlogged(array $rows, array $folder): iterable {
+		foreach ($rows as $row) {
+			if ($this->log->findMailEntry(...$folder, uid: (int)($row['uid'] ?? 0)) === null) {
+				yield $row;
+			}
+		}
+	}//end unlogged()
+
+	/**
+	 * Say that one message failed; the rest of the batch continues.
+	 *
+	 * @param Throwable $error What the path threw.
+	 *
+	 * @return void
+	 */
+	private function logFailedMessage(Throwable $error): void {
+		$this->logger->error(
+			'Dossiq: intake failed on one message and the rest of the batch continues',
+			['error' => $error->getMessage()]
+		);
+	}//end logFailedMessage()
 
 	/**
 	 * Take one message through the whole path.
@@ -380,18 +406,29 @@ class InboundMailIntake implements InboundMailIntakeInterface {
 		}
 
 		$this->archiveOnCase(message: $message, onCase: $onCase);
-
-		$this->log->record(
-			message: $message,
-			verdict: $screened->verdict,
-			results: $screened->results,
-			outcome: IntakeLog::OUTCOME_CASE,
-			reason: $reason,
-			caseId: $onCase
-		);
+		$this->logFiledOnCase(screened: $screened, filing: ['reason' => $reason, 'caseId' => $onCase]);
 
 		return IntakeLog::OUTCOME_CASE;
 	}//end fileScreened()
+
+	/**
+	 * Write the intake log line of a message filed on a case.
+	 *
+	 * @param ScreenedMessage                        $screened The message, the pipeline's verdict and the four authentication results.
+	 * @param array{reason: string, caseId: string} $filing   Why it went to this case, and the case it was filed on.
+	 *
+	 * @return void
+	 */
+	private function logFiledOnCase(ScreenedMessage $screened, array $filing): void {
+		$this->log->record(
+			message: $screened->message,
+			verdict: $screened->verdict,
+			results: $screened->results,
+			outcome: IntakeLog::OUTCOME_CASE,
+			reason: $filing['reason'],
+			caseId: $filing['caseId']
+		);
+	}//end logFiledOnCase()
 
 	/**
 	 * The case to file on and the reason, falling back to the fallback case type.
@@ -487,23 +524,36 @@ class InboundMailIntake implements InboundMailIntakeInterface {
 			return '';
 		}
 
-		$threadingResult = ($results['threading'] ?? AuthenticationVerdict::UNKNOWN['threading']);
-		if ($this->checks->threading->allowsSubjectTagLink(threadingResult: $threadingResult) === false) {
-			$this->logger->warning(
-				'Dossiq: a message naming case {identifier} claims a reply this account never sent, '
-					. 'so the subject tag was not honoured',
-				['identifier' => $identifier, 'sender' => $message->senderAddress()]
-			);
+		if ($this->honoursSubjectTag(message: $message, results: $results) === false) {
 			return '';
 		}
 
-		$caseId = $this->filing->cases->findCaseIdByIdentifier($identifier);
-		if ($caseId === null) {
-			return '';
-		}
-
-		return $caseId;
+		return ($this->filing->cases->findCaseIdByIdentifier($identifier) ?? '');
 	}//end matchedCaseId()
+
+	/**
+	 * Whether the threading check lets the subject's case tag link the message; logs a refusal.
+	 *
+	 * @param InboundMessage        $message The inbound message; its subject names the case number.
+	 * @param array<string, string> $results The four authentication results.
+	 *
+	 * @return bool False when the message claims a reply this account never sent.
+	 *
+	 * @spec openspec/specs/inbound-mail-filters/spec.md
+	 */
+	private function honoursSubjectTag(InboundMessage $message, array $results): bool {
+		$threadingResult = ($results['threading'] ?? AuthenticationVerdict::UNKNOWN['threading']);
+		if ($this->checks->threading->allowsSubjectTagLink(threadingResult: $threadingResult) === true) {
+			return true;
+		}
+
+		$this->logger->warning(
+			'Dossiq: a message naming case {identifier} claims a reply this account never sent, '
+				. 'so the subject tag was not honoured',
+			['identifier' => $this->identifierFromSubject(subject: $message->subject), 'sender' => $message->senderAddress()]
+		);
+		return false;
+	}//end honoursSubjectTag()
 
 	/**
 	 * The bare case identifier inside a subject tag.
@@ -573,11 +623,24 @@ class InboundMailIntake implements InboundMailIntakeInterface {
 			return '';
 		}
 
+		return self::caseTypeIdOf(record: $record);
+	}//end caseTypeOf()
+
+	/**
+	 * The case type id a case record carries, whether it holds the id or the expanded type.
+	 *
+	 * @param array<string, mixed> $record The case record.
+	 *
+	 * @return string The case type id, or ''.
+	 *
+	 * @spec openspec/specs/inbound-mail-filters/spec.md
+	 */
+	private static function caseTypeIdOf(array $record): string {
 		$caseType = ($record['caseType'] ?? '');
 		if (is_array($caseType) === true) {
 			return (string)($caseType['id'] ?? '');
 		}
 
 		return (string)$caseType;
-	}//end caseTypeOf()
+	}//end caseTypeIdOf()
 }//end class

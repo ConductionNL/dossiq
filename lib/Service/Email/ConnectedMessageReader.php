@@ -70,24 +70,37 @@ final class ConnectedMessageReader {
 			return null;
 		}
 
-		$source      = (new MailSourceReader())->read(
+		$source      = self::sourceOf(call: $call, clientFactory: $clientFactory, subject: ['mailbox' => $mailbox, 'message' => $message]);
+		$attachments = $call->manager->getMailAttachments($call->account, $mailbox, $message);
+
+		return array_merge(self::headers(source: $source), ['source' => $source, 'attachments' => self::attachmentFiles(found: $attachments)]);
+	}//end read()
+
+	/**
+	 * The raw source of a message, '' when Mail answers none.
+	 *
+	 * @param ThreadingLookup $call          Mail's manager and the account.
+	 * @param Closure         $clientFactory Opens an IMAP client for the account.
+	 * @param array{mailbox: object, message: object} $subject Mail's mailbox and the message in it.
+	 *
+	 * @return string The source.
+	 */
+	private static function sourceOf(ThreadingLookup $call, Closure $clientFactory, array $subject): string {
+		['mailbox' => $mailbox, 'message' => $message] = $subject;
+		$source = (new MailSourceReader())->read(
 			manager: $call->manager,
 			clientFactory: $clientFactory,
 			account: $call->account,
 			mailbox: (string)$mailbox->getName(),
 			uid: (int)$message->getUid()
 		);
-		$attachments = $call->manager->getMailAttachments($call->account, $mailbox, $message);
 
 		if (is_string($source) === false) {
-			$source = '';
+			return '';
 		}
 
-		return array_merge(
-			self::headers(source: $source),
-			['source' => $source, 'attachments' => self::attachmentFiles(found: $attachments)]
-		);
-	}//end read()
+		return $source;
+	}//end sourceOf()
 
 	/**
 	 * The subject, addresses, date and Message-ID a raw message carries.
@@ -99,36 +112,67 @@ final class ConnectedMessageReader {
 	 * @spec openspec/specs/case-email-integration/spec.md
 	 */
 	public static function headers(string $source): array {
-		$block   = preg_split('/\r?\n\r?\n/', $source, 2)[0] ?? '';
-		$decoded = iconv_mime_decode_headers($block, ICONV_MIME_DECODE_CONTINUE_ON_ERROR, 'UTF-8');
-		if (is_array($decoded) === false) {
-			$decoded = [];
-		}
-
-		$headers = array_change_key_case($decoded, CASE_LOWER);
-		$first   = static function (string $name) use ($headers): string {
-			$value = ($headers[$name] ?? '');
-			if (is_array($value) === true) {
-				$value = (string)($value[0] ?? '');
-			}
-
-			return trim((string)$value);
-		};
-
-		$sentAt = '';
-		$time   = strtotime($first('date'));
-		if ($time !== false) {
-			$sentAt = gmdate('Y-m-d\TH:i:s\Z', $time);
-		}
+		$headers = self::headerBlock(source: $source);
+		$first   = static fn (string $name): string => self::firstValue(value: ($headers[$name] ?? ''));
 
 		return [
 			'subject' => $first('subject'),
 			'from' => $first('from'),
 			'to' => $first('to'),
-			'sentAt' => $sentAt,
+			'sentAt' => self::utcTime(date: $first('date')),
 			'messageId' => trim($first('message-id'), '<> '),
 		];
 	}//end headers()
+
+	/**
+	 * The decoded header block of a raw message, keyed by lower-case name.
+	 *
+	 * @param string $source The raw message.
+	 *
+	 * @return array<string, mixed> The headers.
+	 */
+	private static function headerBlock(string $source): array {
+		$block   = preg_split('/\r?\n\r?\n/', $source, 2)[0] ?? '';
+		$decoded = iconv_mime_decode_headers($block, ICONV_MIME_DECODE_CONTINUE_ON_ERROR, 'UTF-8');
+		if (is_array($decoded) === false) {
+			return [];
+		}
+
+		return array_change_key_case($decoded, CASE_LOWER);
+	}//end headerBlock()
+
+	/**
+	 * A header's value, the first one when the header repeats.
+	 *
+	 * @param mixed $value The decoded value.
+	 *
+	 * @return string The value, trimmed.
+	 */
+	private static function firstValue(mixed $value): string {
+		if (is_array($value) === true) {
+			$value = (string)($value[0] ?? '');
+		}
+
+		return trim((string)$value);
+	}//end firstValue()
+
+	/**
+	 * A Date header as an ISO 8601 UTC time.
+	 *
+	 * @param string $date The Date header.
+	 *
+	 * @return string The time, or '' when the header cannot be read.
+	 *
+	 * @spec openspec/specs/case-email-integration/spec.md
+	 */
+	private static function utcTime(string $date): string {
+		$time = strtotime($date);
+		if ($time === false) {
+			return '';
+		}
+
+		return gmdate('Y-m-d\TH:i:s\Z', $time);
+	}//end utcTime()
 
 	/**
 	 * Mail's attachment objects as name, type and bytes; ones without bytes are left out.
@@ -146,28 +190,52 @@ final class ConnectedMessageReader {
 
 		$files = [];
 		foreach ($found as $attachment) {
-			if (is_object($attachment) === false || method_exists($attachment, 'getContent') === false) {
-				continue;
+			$file = self::fileOf(attachment: $attachment);
+			if ($file !== null) {
+				$files[] = $file;
 			}
-
-			$content = (string)$attachment->getContent();
-			if ($content === '') {
-				continue;
-			}
-
-			$name = '';
-			if (method_exists($attachment, 'getName') === true) {
-				$name = (string)$attachment->getName();
-			}
-
-			$type = '';
-			if (method_exists($attachment, 'getType') === true) {
-				$type = (string)$attachment->getType();
-			}
-
-			$files[] = ['name' => $name, 'mimeType' => $type, 'content' => $content];
-		}//end foreach
+		}
 
 		return $files;
 	}//end attachmentFiles()
+
+	/**
+	 * One attachment as a file with its name, type and content, or null without content.
+	 *
+	 * @param mixed $attachment What the mail app returned for one attachment.
+	 *
+	 * @return array{name: string, mimeType: string, content: string}|null The file.
+	 */
+	private static function fileOf(mixed $attachment): ?array {
+		if (is_object($attachment) === false || method_exists($attachment, 'getContent') === false) {
+			return null;
+		}
+
+		$content = (string)$attachment->getContent();
+		if ($content === '') {
+			return null;
+		}
+
+		return [
+			'name'     => self::textOf(attachment: $attachment, method: 'getName'),
+			'mimeType' => self::textOf(attachment: $attachment, method: 'getType'),
+			'content'  => $content,
+		];
+	}//end fileOf()
+
+	/**
+	 * What an attachment's getter returns as text, or '' when it has no such getter.
+	 *
+	 * @param object $attachment The attachment.
+	 * @param string $method     The getter's name.
+	 *
+	 * @return string The text.
+	 */
+	private static function textOf(object $attachment, string $method): string {
+		if (method_exists($attachment, $method) === false) {
+			return '';
+		}
+
+		return (string)$attachment->$method();
+	}//end textOf()
 }//end class

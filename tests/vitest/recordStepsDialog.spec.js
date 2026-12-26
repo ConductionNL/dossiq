@@ -89,11 +89,15 @@ describe('the steps of a record', () => {
 	})
 
 	it('starts from the source record, without a value the select does not offer', () => {
-		expect(prefillValues({ final: 'y' }, { final: 'type' }, STEPS)).toEqual({
-			type: 'y',
-		})
-		expect(prefillValues({ final: 'z' }, { final: 'type' }, STEPS)).toEqual({})
-		expect(prefillValues(undefined, { final: 'type' }, STEPS)).toEqual({})
+		expect(
+			prefillValues({ final: 'y' }, { map: { final: 'type' }, steps: STEPS }),
+		).toEqual({ type: 'y' })
+		expect(
+			prefillValues({ final: 'z' }, { map: { final: 'type' }, steps: STEPS }),
+		).toEqual({})
+		expect(
+			prefillValues(undefined, { map: { final: 'type' }, steps: STEPS }),
+		).toEqual({})
 	})
 
 	it('takes the defaults from the fields', () => {
@@ -104,8 +108,7 @@ describe('the steps of a record', () => {
 		expect(
 			recordFromValues(
 				{ type: 'x', amount: '500', date: '2026-12-01', days: 14 },
-				STEPS,
-				'c-1',
+				{ steps: STEPS, caseId: 'c-1' },
 			),
 		).toEqual({ case: 'c-1', type: 'x', amount: 500 })
 	})
@@ -115,16 +118,20 @@ describe('the steps of a record', () => {
 		expect(
 			followUpTask(
 				{ title: 'Assess', dueInDaysField: 'days' },
-				{ days: 14 },
-				'c-1',
-				now,
+				{ values: { days: 14 }, caseId: 'c-1', now },
 			),
 		).toEqual({
 			case: 'c-1',
 			title: 'Assess',
 			dueDate: '2026-11-20T23:59:59+00:00',
 		})
-		expect(followUpTask(null, {}, 'c-1', now)).toBeNull()
+		expect(followUpTask(null, { values: {}, caseId: 'c-1', now })).toBeNull()
+		expect(
+			followUpTask(
+				{ title: 'Assess', dueInDaysField: 'days' },
+				{ values: { days: 0 }, caseId: 'c-1', now },
+			),
+		).toEqual({ case: 'c-1', title: 'Assess' })
 	})
 })
 

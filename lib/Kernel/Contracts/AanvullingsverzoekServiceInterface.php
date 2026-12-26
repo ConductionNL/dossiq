@@ -51,16 +51,11 @@ interface AanvullingsverzoekServiceInterface {
 	/**
 	 * Ask the applicant for what is missing, and write the request down.
 	 *
-	 * @param string             $caseId       The case UUID.
-	 * @param array<int, string> $items        What is missing, one line each.
-	 * @param string             $recipient    Who to send it to.
-	 * @param integer            $durationDays How long the applicant is given.
-	 * @param string             $userId       Who is asking.
-	 * @param string             $pauseReason  The administered reason that types it.
-	 * @param string             $rationale    Why the case cannot be decided yet.
-	 * @param string             $party        The party being asked.
-	 * @param string|null        $question     The one question of a `verduidelijking` (Woo only), as the
-	 *                                         requester reads it; null asks for documents.
+	 * @param array<string, mixed> $request  The case (caseId), what is missing (items, one line each), who to send it
+	 *                                       to (recipient), the days given (durationDays) and who asks (userId), plus
+	 *                                       optionally the pauseReason, the rationale and the party being asked.
+	 * @param string|null        $question  The one question of a `verduidelijking` (Woo only), as the
+	 *                                      requester reads it; null asks for documents.
 	 *
 	 * @return array<string, mixed> The written request.
 	 *
@@ -69,14 +64,7 @@ interface AanvullingsverzoekServiceInterface {
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 */
 	public function ask(
-		string $caseId,
-		array $items,
-		string $recipient,
-		int $durationDays,
-		string $userId,
-		string $pauseReason = '',
-		string $rationale = '',
-		string $party = '',
+		array $request,
 		?string $question = null,
 	): array;
 

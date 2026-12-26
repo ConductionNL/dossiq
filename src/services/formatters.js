@@ -241,25 +241,16 @@ const relatedSingleReads = {}
  */
 function lookupRelatedName(type, uuid) {
 	if (!uuid) return '-'
-	let store
-	try {
-		store = useObjectStore()
-	} catch {
+	const store = objectStoreOrNull()
+	if (store === null) {
 		return uuid
 	}
-	const label =
-		collectionLabel(store.collections[type], uuid)
-		|| (relatedLabels[type] && relatedLabels[type][uuid])
+	const label = knownLabel(store, { type, uuid })
 	if (label) {
 		return label
 	}
-	if (!relatedFetchStarted[type] && canLookUp(store, type)) {
-		startRelatedLookup(store, type)
-	}
-	if (relatedFetchStarted[type] && relatedLabels[type] === undefined) {
-		return ''
-	}
-	return singleReadLabel(store, type, uuid)
+	startLookupOnce(store, type)
+	return lookupPending(type) ? '' : singleReadLabel(store, type, uuid)
 }
 
 /**
@@ -314,6 +305,43 @@ function settleSingleRead(type, uuid, label) {
 }
 
 /**
+ * The label of a related object the store or the fetched cache already holds.
+ *
+ * @param {object} store The object store.
+ * @param {{type: string, uuid: string}} related The registered object type and the related object's UUID.
+ * @return {string|undefined} The label, when known.
+ */
+function knownLabel(store, related) {
+	const { type, uuid } = related
+	return (
+		collectionLabel(store.collections[type], uuid) || relatedLabels[type]?.[uuid]
+	)
+}
+
+/**
+ * Whether the lookup of a type has started and has not answered yet.
+ *
+ * @param {string} type Registered object type.
+ * @return {boolean} True while the labels are on their way.
+ */
+function lookupPending(type) {
+	return Boolean(relatedFetchStarted[type]) && relatedLabels[type] === undefined
+}
+
+/**
+ * Start the label lookup of a type once, when the store can run it.
+ *
+ * @param {object} store The object store.
+ * @param {string} type Registered object type.
+ * @return {void}
+ */
+function startLookupOnce(store, type) {
+	if (!relatedFetchStarted[type] && canLookUp(store, type)) {
+		startRelatedLookup(store, type)
+	}
+}
+
+/**
  * `lookupRelatedName` for a formatter that serves both table cells and row
  * templates. A cell is formatted with the row and its property (five
  * arguments) and keeps the '-' placeholder for an empty reference; a row
@@ -342,9 +370,69 @@ function relatedNameFor(type, args) {
  */
 function collectionLabel(collection, uuid) {
 	const hit = (collection || []).find(
-		(o) => o.id === uuid || (o['@self'] && o['@self'].id === uuid),
+		(o) => o.id === uuid || o['@self']?.id === uuid,
 	)
-	return hit && (hit.title || hit.name) ? hit.title || hit.name : undefined
+	return hit ? hit.title || hit.name || undefined : undefined
+}
+
+/**
+ * The text a column's `labels` option gives a code, or ''.
+ *
+ * @param {{labels?: object}|undefined} options The column's formatter options.
+ * @param {string} code The cell's code.
+ * @return {string} The label text, or ''.
+ */
+function optionText(options, code) {
+	const text = options?.labels?.[code]
+	return typeof text === 'string' ? text : ''
+}
+
+/**
+ * The phrase the formatter options hold for a number's sign, '' for no number.
+ *
+ * @param {number} num The number.
+ * @param {object|undefined} options The column's formatter options.
+ * @return {string|undefined} The phrase.
+ */
+function phraseFor(num, options) {
+	return Number.isFinite(num) ? signPhrase(num, options || {}) : ''
+}
+
+/**
+ * The phrase a sign picks from the formatter options.
+ *
+ * @param {number} num The number.
+ * @param {{negative?: string, zero?: string, positive?: string}} opts The options.
+ * @return {string|undefined} The phrase for a negative, positive or zero number.
+ */
+function signPhrase(num, opts) {
+	if (num < 0) {
+		return opts.negative
+	}
+	return num > 0 ? opts.positive : opts.zero
+}
+
+/**
+ * Whether a list value, or a comma separated text, holds a token.
+ *
+ * @param {unknown} value A list of codes, or a comma separated text.
+ * @param {unknown} token The token to look for.
+ * @return {boolean} True when an entry equals the token.
+ */
+function listHolds(value, token) {
+	const list = Array.isArray(value) ? value : String(value ?? '').split(',')
+	return list.some((entry) => String(entry).trim() === String(token ?? ''))
+}
+
+/**
+ * Whether a record was replaced by a newer version (`supersededBy` is set).
+ *
+ * @param {object|undefined} row The record.
+ * @return {boolean} True when a successor is named.
+ */
+function isReplaced(row) {
+	const successor = row?.supersededBy
+	return successor !== undefined && successor !== null && successor !== ''
 }
 
 /**
@@ -701,10 +789,7 @@ export default {
 	 */
 	optionLabel: (value, row, property, options) => {
 		const code = value === null || value === undefined ? '' : String(value)
-		const label =
-			options && options.labels && typeof options.labels[code] === 'string'
-				? options.labels[code]
-				: ''
+		const label = optionText(options, code)
 		return label === '' ? code : t('dossiq', label)
 	},
 
@@ -724,19 +809,14 @@ export default {
 	 * @spec openspec/specs/sign-phrases-translated/spec.md
 	 */
 	conditionalPhrase: (value, row, property, options) => {
-		if (value === null || value === undefined || value === '') {
+		if (isBlank(value)) {
 			return ''
 		}
-		const num = Number(value)
-		if (!Number.isFinite(num)) {
-			return String(value)
-		}
-		const opts = options || {}
-		const phrase = num < 0 ? opts.negative : num > 0 ? opts.positive : opts.zero
+		const phrase = phraseFor(Number(value), options)
 		if (typeof phrase !== 'string' || phrase === '') {
 			return String(value)
 		}
-		return t('dossiq', phrase, { n: Math.abs(num) })
+		return t('dossiq', phrase, { n: Math.abs(Number(value)) })
 	},
 
 	/**
@@ -823,10 +903,7 @@ export default {
 	 */
 	containsLabel: (value, row, property, options) => {
 		const opts = options || {}
-		const list = Array.isArray(value) ? value : String(value ?? '').split(',')
-		const holds = list.some(
-			(entry) => String(entry).trim() === String(opts.token ?? ''),
-		)
+		const holds = listHolds(value, opts.token)
 		return t('dossiq', holds ? opts.yes || 'Yes' : opts.no || 'No')
 	},
 
@@ -1119,10 +1196,7 @@ export default {
 		if (row?.lifecycleAct === 'retired') {
 			return t('dossiq', 'Withdrawn')
 		}
-		const successor = row?.supersededBy
-		return successor !== undefined && successor !== null && successor !== ''
-			? t('dossiq', 'Replaced')
-			: t('dossiq', 'Published')
+		return isReplaced(row) ? t('dossiq', 'Replaced') : t('dossiq', 'Published')
 	},
 
 	/**

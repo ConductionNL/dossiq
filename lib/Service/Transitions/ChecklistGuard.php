@@ -134,30 +134,53 @@ class ChecklistGuard implements GuardEvaluatorInterface {
 		// A blank actor reads as an empty task list with no error, which in
 		// derive mode PASSES; refuse it, as StatusChecklist::tasksFor() does (#2406).
 		if (trim($userId) === '') {
-			$this->logger->warning('ChecklistGuard: no acting user, so the case tasks cannot be read', ['case' => $caseId]);
-
-			return new GuardResult(passed: false, failureMessage: $this->l10n->t('No acting user for the checklist check'));
+			return $this->noActor(caseId: $caseId);
 		}
 
 		$tasks = $this->engineTasks->forCase(caseId: $caseId, actor: $userId);
 
-		// A case with no tasks and an engine that could not be read both
-		// answer with an empty list, and the difference decides the
-		// transition: no tasks means no unchecked items, which PASSES. So
-		// the failure is asked for by name rather than inferred from the
-		// count, and an unreadable engine fails closed.
-		$failure = $this->engineTasks->lastError();
-		if ($failure !== '') {
-			$this->logger->error(
-				'ChecklistGuard: case task list failed',
-				['case' => $caseId, 'engine' => $failure]
-			);
+		return $this->unreadableTasks(caseId: $caseId) ?? $this->verdict(tasks: $tasks, requiredItems: $requiredItems);
+	}//end evaluateCaseTasks()
 
-			return new GuardResult(passed: false, failureMessage: $this->l10n->t('Tasks of the case not found'));
+	/**
+	 * The refusal for a check without an acting user, logged.
+	 *
+	 * @param string $caseId The case UUID.
+	 *
+	 * @return GuardResult
+	 */
+	private function noActor(string $caseId): GuardResult {
+		$this->logger->warning('ChecklistGuard: no acting user, so the case tasks cannot be read', ['case' => $caseId]);
+
+		return new GuardResult(passed: false, failureMessage: $this->l10n->t('No acting user for the checklist check'));
+	}//end noActor()
+
+	/**
+	 * The refusal when the engine could not read the case tasks just asked for; null when it could.
+	 *
+	 * A case with no tasks and an engine that could not be read both
+	 * answer with an empty list, and the difference decides the
+	 * transition: no tasks means no unchecked items, which PASSES. So
+	 * the failure is asked for by name rather than inferred from the
+	 * count, and an unreadable engine fails closed.
+	 *
+	 * @param string $caseId The case UUID.
+	 *
+	 * @return GuardResult|null
+	 */
+	private function unreadableTasks(string $caseId): ?GuardResult {
+		$failure = $this->engineTasks->lastError();
+		if ($failure === '') {
+			return null;
 		}
 
-		return $this->verdict(tasks: $tasks, requiredItems: $requiredItems);
-	}//end evaluateCaseTasks()
+		$this->logger->error(
+			'ChecklistGuard: case task list failed',
+			['case' => $caseId, 'engine' => $failure]
+		);
+
+		return new GuardResult(passed: false, failureMessage: $this->l10n->t('Tasks of the case not found'));
+	}//end unreadableTasks()
 
 	/**
 	 * Turn a set of tasks into a guard verdict.
@@ -221,34 +244,34 @@ class ChecklistGuard implements GuardEvaluatorInterface {
 	 * @return array{0: array<int, string>, 1: array<int, string>} [ticked, unticked]
 	 */
 	private function labelStates(array $tasks): array {
-		$ticked = [];
-		$unticked = [];
-		foreach ($tasks as $task) {
-			if (is_array($task) === false) {
-				continue;
-			}
+		$states = [[], []];
+		foreach ($this->labelledItems(tasks: $tasks) as [$label, $checked]) {
+			$states[(int)($checked === false)][] = $label;
+		}
 
-			foreach ($this->resolveItems(task: $task) as $item) {
-				$label = '';
-				if (is_array($item) === true) {
-					$label = $this->itemLabel(item: $item);
-				}
-
-				if ($label === '') {
-					continue;
-				}
-
-				if ((bool)($item['checked'] ?? false) === true) {
-					$ticked[] = $label;
-					continue;
-				}
-
-				$unticked[] = $label;
-			}
-		}//end foreach
-
-		return [$ticked, $unticked];
+		return $states;
 	}//end labelStates()
+
+	/**
+	 * Every labelled checklist item of the tasks, with whether it is ticked.
+	 *
+	 * @param array<int, mixed> $tasks The case's tasks.
+	 *
+	 * @return array<int, array{0: string, 1: bool}> The label and whether it is ticked, in order.
+	 */
+	private function labelledItems(array $tasks): array {
+		$labelled = [];
+		foreach (array_filter($tasks, 'is_array') as $task) {
+			foreach (array_filter($this->resolveItems(task: $task), 'is_array') as $item) {
+				$label = $this->itemLabel(item: $item);
+				if ($label !== '') {
+					$labelled[] = [$label, ((bool)($item['checked'] ?? false) === true)];
+				}
+			}
+		}
+
+		return $labelled;
+	}//end labelledItems()
 
 	/**
 	 * Read the checklist items off a task object, tolerating both shapes.

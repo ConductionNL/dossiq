@@ -108,10 +108,7 @@ class FreeFormMove {
 		$case = $this->caseForAdmin(caseId: $caseId, userId: $userId);
 		$this->assertHandSettable(case: $case, toStatusId: $toStatusId);
 
-		$move = array_replace(
-			self::MOVE,
-			['fromStatus' => (string)($case['status'] ?? ''), 'toStatus' => $toStatusId, 'comment' => $comment, 'actor' => $userId],
-		);
+		$move = self::moveOf(case: $case, change: ['toStatus' => $toStatusId, 'comment' => $comment, 'actor' => $userId]);
 
 		// Under the edges lifecycle no save may move the status off the edges,
 		// so the stamped fields are saved with the status unchanged, and the
@@ -124,8 +121,20 @@ class FreeFormMove {
 			case: $written,
 			toStatus: (string)($case['status'] ?? ''),
 		);
-		return $this->moveAndRecord(caseId: $caseId, move: $move, ending: ['written' => $written, 'before' => $case]);
+		return $this->moveAndRecord(plan: ['caseId' => $caseId, 'move' => $move, 'written' => $written, 'before' => $case]);
 	}//end execute()
+
+	/**
+	 * The free-form move as it is recorded.
+	 *
+	 * @param array<string, mixed>                                   $case   The case as loaded.
+	 * @param array{toStatus: string, comment: ?string, actor: string} $change The target status, comment and acting administrator.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function moveOf(array $case, array $change): array {
+		return array_replace(self::MOVE, ['fromStatus' => (string)($case['status'] ?? '')], $change);
+	}//end moveOf()
 
 	/**
 	 * Move the case off the edges and record the move once.
@@ -144,36 +153,57 @@ class FreeFormMove {
 	 * a refused close leaves no end date or result on a case whose status
 	 * never moved.
 	 *
-	 * @param string                                                     $caseId Case UUID
-	 * @param array<string, mixed>                                       $move   The free-form move as recorded
-	 * @param array{written: array<string, mixed>, before: array<string, mixed>} $ending The case as saved before the move, and as loaded
+	 * @param array<string, mixed> $plan caseId, the free-form move as recorded, and the case as saved before the move (written) and as loaded (before)
 	 *
 	 * @return array<string, mixed> The move's outcome.
 	 */
-	private function moveAndRecord(string $caseId, array $move, array $ending): array {
-		$toStatusId = (string)$move['toStatus'];
+	private function moveAndRecord(array $plan): array {
+		$case = $this->movedOffTheEdges(plan: $plan);
+
+		$announced = $this->notes?->takeOutcome(caseId: $plan['caseId']);
+		if ($announced === null) {
+			$announced = $this->recordedHere(plan: $plan, case: $case);
+		}
+
+		return (new MoveOutcome(logger: $this->logger))->answer(caseId: $plan['caseId'], recorded: $announced);
+	}//end moveAndRecord()
+
+	/**
+	 * Move the case off the edges with the move handed to the listener; a refused move puts the case back.
+	 *
+	 * @param array<string, mixed> $plan caseId, the free-form move as recorded, and the case as saved before the move (written) and as loaded (before)
+	 *
+	 * @return array<string, mixed> The case as OpenRegister moved it.
+	 */
+	private function movedOffTheEdges(array $plan): array {
+		['caseId' => $caseId, 'move' => $move] = $plan;
 		$this->notes?->keepMove(caseId: $caseId, move: $move);
-		$moved = false;
+		[$moved, $reason] = [false, 'Free-form status change by administrator '.(string)$move['actor']];
 		try {
-			$case = $this->moves->moveOffTheEdges(
-				caseId: $caseId,
-				toStatus: $toStatusId,
-				reason: 'Free-form status change by administrator '.(string)$move['actor'],
-			);
+			$case = $this->moves->moveOffTheEdges(caseId: $caseId, toStatus: (string)$move['toStatus'], reason: $reason);
 			$moved = true;
 		} finally {
 			$this->notes?->takeMove(caseId: $caseId);
 			// A refused move puts the case back; the refusal still reaches the caller.
 			if ($moved === false) {
-				$this->putBack(caseId: $caseId, written: $ending['written'], before: $ending['before']);
+				$this->putBack(caseId: $caseId, written: $plan['written'], before: $plan['before']);
 			}
 		}
 
-		$announced = $this->notes?->takeOutcome(caseId: $caseId);
-		if ($announced !== null) {
-			return (new MoveOutcome(logger: $this->logger))->answer(caseId: $caseId, recorded: $announced);
-		}
+		return $case;
+	}//end movedOffTheEdges()
 
+	/**
+	 * Record a move nobody announced and run its status checklist.
+	 *
+	 * @param array<string, mixed> $plan caseId and the free-form move as recorded
+	 * @param array<string, mixed> $case The case as OpenRegister moved it
+	 *
+	 * @return array{0: array<string, mixed>, 1: array<int, array<string, mixed>>} The status record and the dispatched actions.
+	 */
+	private function recordedHere(array $plan, array $case): array {
+		['caseId' => $caseId, 'move' => $move] = $plan;
+		$toStatusId = (string)$move['toStatus'];
 		$this->declarations->retime(caseId: $caseId, toStatus: $toStatusId);
 
 		$record = $this->ledger->record(caseId: $caseId, move: $move);
@@ -184,8 +214,8 @@ class FreeFormMove {
 			record: $record,
 		);
 
-		return (new MoveOutcome(logger: $this->logger))->answer(caseId: $caseId, recorded: [$record, $dispatched]);
-	}//end moveAndRecord()
+		return [$record, $dispatched];
+	}//end recordedHere()
 
 	/**
 	 * Put a case back after OpenRegister refused the free-form move.
@@ -210,15 +240,26 @@ class FreeFormMove {
 			return;
 		}
 
+		$this->removeResult(resultId: $resultId);
+	}//end putBack()
+
+	/**
+	 * Remove the result a refused close wrote; a failure is logged, the refusal is what the caller hears.
+	 *
+	 * @param string $resultId The result object's id.
+	 *
+	 * @return void
+	 */
+	private function removeResult(string $resultId): void {
 		try {
-			$this->results->remove(resultId: $resultId);
+			$this->results?->remove(resultId: $resultId);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Dossiq: a result a refused free-form close wrote could not be removed',
 				['result' => $resultId, 'exception' => $e->getMessage()]
 			);
 		}
-	}//end putBack()
+	}//end removeResult()
 
 	/**
 	 * The stored case with every field the save changed given back.

@@ -384,13 +384,13 @@ class OutboundThroughMailAccountTest extends TestCase {
 		self::assertSame('zaken@gemeente.nl', $sender['from']);
 
 		$gateway->sendState = OutboundState::QUEUED;
-		self::assertSame(OutboundState::QUEUED, $outbound->send($sender, 'burger@example.nl', 'S', '<p>B</p>', null)['state']);
+		self::assertSame(OutboundState::QUEUED, $outbound->send($sender, ['to' => 'burger@example.nl', 'subject' => 'S', 'body' => '<p>B</p>', 'unsubscribe' => null])['state']);
 		self::assertSame(['burger@example.nl'], $gateway->sent[0]['message']['to']);
 		self::assertSame('<p>B</p>', $gateway->sent[0]['message']['html']);
 
 		$gateway->sendState = OutboundState::UNAVAILABLE;
 		try {
-			$outbound->send($sender, 'burger@example.nl', 'S', '<p>B</p>', null);
+			$outbound->send($sender, ['to' => 'burger@example.nl', 'subject' => 'S', 'body' => '<p>B</p>', 'unsubscribe' => null]);
 			self::fail('A send nothing took must be refused.');
 		} catch (RefusedException $e) {
 			self::assertSame('mail-account-unavailable', $e->getRule());
@@ -415,7 +415,7 @@ class OutboundThroughMailAccountTest extends TestCase {
 		self::assertSame(MailTransportPolicy::TRANSPORT_IMAILER, $sender['transport']);
 		self::assertSame('service@gemeente.nl', $sender['from']);
 
-		$result = $outbound->send($sender, 'burger@example.nl', 'S', '<p>B</p>', null);
+		$result = $outbound->send($sender, ['to' => 'burger@example.nl', 'subject' => 'S', 'body' => '<p>B</p>', 'unsubscribe' => null]);
 
 		self::assertSame(OutboundState::SENT, $result['state']);
 		self::assertSame([], $gateway->sent, 'nothing went through the Mail account');
@@ -436,6 +436,13 @@ class OutboundThroughMailAccountTest extends TestCase {
 			self::assertSame('mail-sender-not-configured', $e->getRule());
 		}
 
+		try {
+			$this->outbound(gateway: $gateway, transports: '{"case-mail":"imailer"}', from: 'noreply@example.nl')->senderFor([], MailTransportPolicy::KIND_CASE_MAIL);
+			self::fail('The example placeholder address must be refused.');
+		} catch (RefusedException $e) {
+			self::assertSame('mail-sender-not-configured', $e->getRule());
+		}
+
 		$mailer = $this->createMock(IMailer::class);
 		$mailer->method('createMessage')->willReturn(new RecordingMessage());
 		$mailer->method('send')->willThrowException(new RuntimeException('smtp.internal:25 refused'));
@@ -443,14 +450,14 @@ class OutboundThroughMailAccountTest extends TestCase {
 		$sender   = $outbound->senderFor([], MailTransportPolicy::KIND_CASE_MAIL);
 
 		try {
-			$outbound->send($sender, 'burger@example.nl', 'S', 'B', null, ['brief.pdf']);
+			$outbound->send($sender, ['to' => 'burger@example.nl', 'subject' => 'S', 'body' => 'B', 'unsubscribe' => null, 'attachments' => ['brief.pdf']]);
 			self::fail('Attachments through the mailer must be refused.');
 		} catch (RefusedException $e) {
 			self::assertSame('attachments-need-mail-account', $e->getRule());
 		}
 
 		try {
-			$outbound->send($sender, 'burger@example.nl', 'S', 'B', null);
+			$outbound->send($sender, ['to' => 'burger@example.nl', 'subject' => 'S', 'body' => 'B', 'unsubscribe' => null]);
 			self::fail('A refusing mail server must be refused.');
 		} catch (RefusedException $e) {
 			self::assertSame('mail-transport-unavailable', $e->getRule());
@@ -473,7 +480,7 @@ class OutboundThroughMailAccountTest extends TestCase {
 
 		self::assertSame(
 			['state' => OutboundState::SENT, 'outboxId' => null],
-			$outbound->send($sender, 'burger@example.nl', 'Uw aanvraag', '<p>Tekst</p>', null, [], 'Tekst')
+			$outbound->send($sender, ['to' => 'burger@example.nl', 'subject' => 'Uw aanvraag', 'body' => '<p>Tekst</p>', 'unsubscribe' => null, 'attachments' => [], 'plain' => 'Tekst'])
 		);
 		self::assertSame(['burger@example.nl'], $message->to);
 		self::assertSame('Uw aanvraag', $message->subject);
@@ -484,7 +491,7 @@ class OutboundThroughMailAccountTest extends TestCase {
 		$refusing->expects(self::never())->method('createMessage');
 		$attached = $this->outbound(gateway: $gateway, transports: '{"case-mail":"imailer"}', mailer: $refusing);
 		try {
-			$attached->send($sender, 'burger@example.nl', 'S', 'B', null, ['brief.pdf']);
+			$attached->send($sender, ['to' => 'burger@example.nl', 'subject' => 'S', 'body' => 'B', 'unsubscribe' => null, 'attachments' => ['brief.pdf']]);
 			self::fail('Attachments through the mailer must be refused.');
 		} catch (RefusedException $e) {
 			self::assertSame([422, 'Attachments can only be sent through a Nextcloud Mail account, and this kind of mail is set to leave through Nextcloud\'s mailer.'], [$e->getStatus(), $e->getSentence()]);
@@ -494,7 +501,7 @@ class OutboundThroughMailAccountTest extends TestCase {
 		$broken->method('createMessage')->willReturn(new RecordingMessage());
 		$broken->method('send')->willThrowException(new RuntimeException('down'));
 		try {
-			$this->outbound(gateway: $gateway, transports: '{"case-mail":"imailer"}', mailer: $broken)->send($sender, 'burger@example.nl', 'S', 'B', null);
+			$this->outbound(gateway: $gateway, transports: '{"case-mail":"imailer"}', mailer: $broken)->send($sender, ['to' => 'burger@example.nl', 'subject' => 'S', 'body' => 'B', 'unsubscribe' => null]);
 			self::fail('A refusing mail server must be refused.');
 		} catch (RefusedException $e) {
 			self::assertSame([503, 'The mail server did not take the message, so it was not sent. Try again later.'], [$e->getStatus(), $e->getSentence()]);

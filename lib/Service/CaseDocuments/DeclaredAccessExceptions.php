@@ -65,37 +65,138 @@ class DeclaredAccessExceptions implements DeclaredAccessExceptionsInterface {
 	 * @spec openspec/specs/document-access-exception/spec.md#requirement-an-exception-written-straight-onto-a-document-is-applied-as-the-writer-applies-it
 	 */
 	#[Override]
-	public function apply(array $record, ?array $before): bool {
-		$value = new AccessExceptionValue();
-		$exception = $value->exceptionOf(record: $record);
-		if ($exception === null || (string)($record['id'] ?? '') === '') {
+	public function apply(array $record, array|null $before): bool {
+		$exception = $this->declaredOn(record: $record);
+		if ($exception === null) {
 			return false;
 		}
 
-		$history = $this->historyOf(record: $record);
-		$last = end($history);
-		$recorded = $this->sameException(left: $last, right: $exception);
+		$recorded = $this->recordedIn(record: $record, exception: $exception);
+		$fileNamed = $this->fileToRestrict(fileId: (int)($record['fileId'] ?? 0), recorded: $recorded, before: $before);
 
-		$fileId = (int)($record['fileId'] ?? 0);
-		$fileNamed = $this->fileToRestrict(fileId: $fileId, recorded: $recorded, before: $before);
-
-		if ($recorded === true && $fileNamed === false && $this->readersInStep(record: $record) === true) {
+		if ($this->quiet(recorded: $recorded, fileNamed: $fileNamed) === true && $this->readersInStep(record: $record) === true) {
 			return false;
 		}
 
-		if ($fileNamed === true) {
-			$this->files->restrict(fileId: $fileId, users: $exception['users'], groups: $exception['groups'], reason: $exception['reason']);
-		}
-
-		if ($recorded === false) {
-			$history[] = $this->entry(exception: $exception, last: $last);
-			$record[AccessExceptionValue::HISTORY] = $history;
-		}
-
-		$this->readers->save(record: $record);
+		$this->persist(record: $record, declared: ['exception' => $exception, 'fileNamed' => $fileNamed]);
 
 		return true;
 	}//end apply()
+
+	/**
+	 * Restrict the file when the record names one, then write the exception onto the record.
+	 *
+	 * @param array<string, mixed> $record    The record.
+	 * @param array{exception: array<string, mixed>, fileNamed: bool} $declared The exception it declares and whether its file is to be restricted.
+	 *
+	 * @return void
+	 */
+	private function persist(array $record, array $declared): void {
+		['exception' => $exception, 'fileNamed' => $fileNamed] = $declared;
+		if ($fileNamed === true) {
+			$this->restrict(record: $record, exception: $exception);
+		}
+
+		$this->write(record: $record, exception: $exception);
+	}//end persist()
+
+	/**
+	 * Whether the record's history already ends in the exception.
+	 *
+	 * @param array<string, mixed> $record    The document record.
+	 * @param array<string, mixed> $exception The declared exception.
+	 *
+	 * @return bool
+	 */
+	private function recordedIn(array $record, array $exception): bool {
+		$history = $this->historyOf(record: $record);
+
+		return $this->sameException(left: end($history), right: $exception);
+	}//end recordedIn()
+
+	/**
+	 * The exception a saved record declares; null when it declares none or has no id yet.
+	 *
+	 * @param array<string, mixed> $record The document record.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function declaredOn(array $record): array|null {
+		$exception = (new AccessExceptionValue())->exceptionOf(record: $record);
+		if ((string)($record['id'] ?? '') === '') {
+			return null;
+		}
+
+		return $exception;
+	}//end declaredOn()
+
+	/**
+	 * Whether the write adds nothing to the record: the exception is recorded and no file is to be restricted.
+	 *
+	 * @param bool $recorded  Whether the history already holds the exception.
+	 * @param bool $fileNamed Whether the file is to be restricted.
+	 *
+	 * @return bool
+	 */
+	private function quiet(bool $recorded, bool $fileNamed): bool {
+		return $recorded === true && $fileNamed === false;
+	}//end quiet()
+
+	/**
+	 * Restrict the record's file to the exception's readers.
+	 *
+	 * @param array<string, mixed> $record    The document record.
+	 * @param array<string, mixed> $exception The declared exception.
+	 *
+	 * @return void
+	 */
+	private function restrict(array $record, array $exception): void {
+		$this->files->restrict(
+			fileId: (int)($record['fileId'] ?? 0),
+			users: $exception['users'],
+			groups: $exception['groups'],
+			reason: $exception['reason']
+		);
+	}//end restrict()
+
+	/**
+	 * Append the exception to the history when it is new, and save the record.
+	 *
+	 * @param array<string, mixed> $record    The document record.
+	 * @param array<string, mixed> $exception The declared exception.
+	 *
+	 * @return void
+	 */
+	private function write(array $record, array $exception): void {
+		$last = $this->historyOf(record: $record);
+		$last = end($last);
+		$entry = null;
+		if ($this->sameException(left: $last, right: $exception) === false) {
+			$entry = $this->entry(exception: $exception, last: $last);
+		}
+
+		$this->readers->save(record: $this->withEntry(record: $record, entry: $entry));
+	}//end write()
+
+	/**
+	 * The record with a new history entry appended, or unchanged when there is none.
+	 *
+	 * @param array<string, mixed>      $record The document record.
+	 * @param array<string, mixed>|null $entry  The entry to append, null when the exception is already recorded.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function withEntry(array $record, array|null $entry): array {
+		if ($entry === null) {
+			return $record;
+		}
+
+		$history = $this->historyOf(record: $record);
+		$history[] = $entry;
+		$record[AccessExceptionValue::HISTORY] = $history;
+
+		return $record;
+	}//end withEntry()
 
 	/**
 	 * Whether this write asks for the file to be restricted: the record names a file, and either the exception is
@@ -142,27 +243,51 @@ class DeclaredAccessExceptions implements DeclaredAccessExceptionsInterface {
 	 * @return array<string, mixed> The entry.
 	 */
 	private function entry(array $exception, mixed $last): array {
-		$action = 'set';
-		$old = null;
-		if (is_array($last) === true && is_array($last['new'] ?? null) === true) {
-			$action = 'change';
-			$old = $last['new'];
-		}
-
-		$setAt = $exception['setAt'];
-		if ($setAt === '') {
-			$setAt = (new DateTimeImmutable())->format(DATE_ATOM);
+		$old = self::previousOf(last: $last);
+		$action = 'change';
+		if ($old === null) {
+			$action = 'set';
 		}
 
 		return [
 			'action' => $action,
 			'by' => $exception['setBy'],
-			'at' => $setAt,
+			'at' => self::setAtOf(exception: $exception),
 			'old' => $old,
 			'new' => $exception,
 			'reason' => $exception['reason'],
 		];
 	}//end entry()
+
+	/**
+	 * The exception the newest history entry set, or null when there is none to change.
+	 *
+	 * @param mixed $last The newest entry so far, false when none.
+	 *
+	 * @return array<string, mixed>|null The previous exception.
+	 */
+	private static function previousOf(mixed $last): ?array {
+		if (is_array($last) === true && is_array($last['new'] ?? null) === true) {
+			return $last['new'];
+		}
+
+		return null;
+	}//end previousOf()
+
+	/**
+	 * When the exception was set, now when it does not say.
+	 *
+	 * @param array<string, mixed> $exception The exception.
+	 *
+	 * @return string The moment, as an ATOM date.
+	 */
+	private static function setAtOf(array $exception): string {
+		if ($exception['setAt'] === '') {
+			return (new DateTimeImmutable())->format(DATE_ATOM);
+		}
+
+		return $exception['setAt'];
+	}//end setAtOf()
 
 	/**
 	 * The record's history as a list of entries.

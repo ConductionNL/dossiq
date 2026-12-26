@@ -130,24 +130,34 @@ class DossiqFlowNodeListener implements IEventListener {
         }
 
         foreach (self::NODES as $class) {
-            try {
-                $node = $this->container->get($class);
-            } catch (Throwable $e) {
-                $this->logger->warning(
-                    'DossiqFlowNodeListener: could not construct a flow node; it will not be offered',
-                    ['node' => $class, 'error' => $e->getMessage()],
-                );
-                continue;
+            $node = $this->resolveNode(class: $class);
+            if (($node instanceof IFlowNode) === true) {
+                $event->registerNode(node: $node);
             }
-
-            if (($node instanceof IFlowNode) === false) {
-                continue;
-            }
-
-            $event->registerNode(node: $node);
-        }//end foreach
+        }
 
     }//end handle()
+
+
+    /**
+     * Resolve one node from the container, or null when it cannot be built.
+     *
+     * @param string $class The node class to resolve.
+     *
+     * @return mixed The node, or null (logged) when it cannot be constructed.
+     */
+    private function resolveNode(string $class): mixed {
+        try {
+            return $this->container->get($class);
+        } catch (Throwable $e) {
+            $this->logger->warning(
+                'DossiqFlowNodeListener: could not construct a flow node; it will not be offered',
+                ['node' => $class, 'error' => $e->getMessage()],
+            );
+            return null;
+        }
+
+    }//end resolveNode()
 
 
 }//end class

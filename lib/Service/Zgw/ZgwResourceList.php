@@ -78,10 +78,9 @@ class ZgwResourceList {
 	 */
 	public function answer(ResourceRoute $route, array $mappingConfig, \Closure $records): JSONResponse {
 		if (($mappingConfig['enabled'] ?? true) === false) {
-			return new JSONResponse(
-				data: ['detail' => "ZGW mapping for {$route->api}/{$route->resource} is disabled"],
-				statusCode: Http::STATUS_NOT_FOUND
-			);
+			$detail = "ZGW mapping for {$route->api}/{$route->resource} is disabled";
+
+			return new JSONResponse(data: ['detail' => $detail], statusCode: Http::STATUS_NOT_FOUND);
 		}
 
 		try {
@@ -89,10 +88,7 @@ class ZgwResourceList {
 		} catch (\Throwable $e) {
 			$this->logger->error('ZGW list error: ' . $e->getMessage(), ['exception' => $e]);
 
-			return new JSONResponse(
-				data: ['detail' => 'Internal server error'],
-				statusCode: Http::STATUS_INTERNAL_SERVER_ERROR
-			);
+			return new JSONResponse(data: ['detail' => 'Internal server error'], statusCode: Http::STATUS_INTERNAL_SERVER_ERROR);
 		}//end try
 	}//end answer()
 
@@ -186,8 +182,7 @@ class ZgwResourceList {
 		$paginatedResult = $this->pagination->wrapResults(
 			mappedObjects: $mapped,
 			totalCount: $totalCount,
-			page: $page,
-			pageSize: $pageSize,
+			window: ['page' => $page, 'pageSize' => $pageSize],
 			baseUrl: $baseUrl,
 			queryParams: $params
 		);
@@ -237,10 +232,7 @@ class ZgwResourceList {
 				$objectData = $object->jsonSerialize();
 			}
 
-			$mapped[] = $this->zgw->fieldMapping()->outbound(
-				objectData: $objectData,
-				outbound: $outbound
-			);
+			$mapped[] = $this->zgw->fieldMapping()->outbound(objectData: $objectData, outbound: $outbound);
 		}
 
 		return $mapped;

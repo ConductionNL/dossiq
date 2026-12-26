@@ -94,6 +94,18 @@ describe('the team source', () => {
 		await expect(fetchMyTeam()).resolves.toBeNull()
 	})
 
+	it('ignores empty and non-text entries in the team lists', async () => {
+		get.mockResolvedValue({ data: { groupId: 'woo', name: 'Woo', groupIds: ['woo', '', 7, null], names: ['Woo', '', 3] } })
+		await expect(fetchMyTeam()).resolves.toBe('woo')
+		await expect(fetchMyTeamName()).resolves.toBe('Woo')
+		get.mockResolvedValue({ data: { groupId: '', name: '', groupIds: 'woo', names: 'Woo' } })
+		await expect(fetchMyTeam()).resolves.toBeNull()
+		await expect(fetchMyTeamName()).resolves.toBeNull()
+		get.mockResolvedValue({ data: null })
+		await expect(fetchMyTeam()).resolves.toBeNull()
+		await expect(fetchMyTeamName()).resolves.toBeNull()
+	})
+
 	it('answers null when the server cannot read the team', async () => {
 		failWith = new Error('Request failed with status code 503')
 		await expect(fetchMyTeam()).resolves.toBeNull()

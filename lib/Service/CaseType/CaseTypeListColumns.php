@@ -105,36 +105,9 @@ class CaseTypeListColumns {
 			return null;
 		}
 
-		$index = [];
-		if (is_array($caseType['x-index'] ?? null) === true) {
-			$index = $caseType['x-index'];
-		}
+		$caseType['x-index'] = self::indexWith(index: $caseType['x-index'] ?? null, field: ['name' => $name, 'shown' => $shown]);
 
-		$now = [];
-		if (is_array($index['columns'] ?? null) === true) {
-			$now = $index['columns'];
-		}
-
-		$index['columns'] = self::withField(columns: $now, name: $name, shown: $shown);
-		$caseType['x-index'] = $index;
-
-		$objectService = $this->settingsService->getObjectService();
-		$register = $this->settingsService->getConfigValue(key: 'register');
-		$schema = $this->settingsService->getConfigValue(key: 'case_type_schema');
-		if ($objectService === null || $register === '' || $schema === '') {
-			return null;
-		}
-
-		try {
-			$objectService->saveObject(
-				object: $caseType,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema))
-			);
-		} catch (Throwable $e) {
-			$this->logger->error(
-				'Case type list columns: save failed',
-				['exception' => $e->getMessage(), 'caseType' => $caseTypeId]
-			);
+		if ($this->save(caseType: $caseType, caseTypeId: $caseTypeId) === false) {
 			return null;
 		}
 
@@ -145,6 +118,84 @@ class CaseTypeListColumns {
 
 		return $saved;
 	}//end setShown()
+
+	/**
+	 * The case type's `x-index` with one field shown or hidden.
+	 *
+	 * @param mixed                            $index The `x-index` now.
+	 * @param array{name: string, shown: bool} $field The field's name and whether the list shows it.
+	 *
+	 * @return array<string, mixed> The new `x-index`.
+	 */
+	private static function indexWith(mixed $index, array $field): array {
+		$result = [];
+		if (is_array($index) === true) {
+			$result = $index;
+		}
+
+		$now = [];
+		if (is_array($result['columns'] ?? null) === true) {
+			$now = $result['columns'];
+		}
+
+		$result['columns'] = self::withField(columns: $now, name: $field['name'], shown: $field['shown']);
+		return $result;
+	}//end indexWith()
+
+	/**
+	 * Write the case type, answering whether it was saved.
+	 *
+	 * @param array<string, mixed> $caseType   The case type.
+	 * @param string               $caseTypeId The case type's id, for the log.
+	 *
+	 * @return boolean True when saved.
+	 */
+	private function save(array $caseType, string $caseTypeId): bool {
+		$objectService = $this->settingsService->getObjectService();
+		$target = $this->target();
+		if ($objectService === null || $target === null) {
+			return false;
+		}
+
+		try {
+			$objectService->saveObject(object: $caseType, options: new ObjectSaveOptions(target: $target));
+		} catch (Throwable $e) {
+			$this->logSaveFailure(caseTypeId: $caseTypeId, error: $e);
+			return false;
+		}
+
+		return true;
+	}//end save()
+
+	/**
+	 * Log that the case type could not be saved.
+	 *
+	 * @param string    $caseTypeId The case type's id.
+	 * @param Throwable $error      Why it failed.
+	 *
+	 * @return void
+	 */
+	private function logSaveFailure(string $caseTypeId, Throwable $error): void {
+		$this->logger->error(
+			'Case type list columns: save failed',
+			['exception' => $error->getMessage(), 'caseType' => $caseTypeId]
+		);
+	}//end logSaveFailure()
+
+	/**
+	 * The configured register and schema of the case types.
+	 *
+	 * @return ObjectFindTarget|null The target, or null when not configured.
+	 */
+	private function target(): ObjectFindTarget|null {
+		$register = $this->settingsService->getConfigValue(key: 'register');
+		$schema = $this->settingsService->getConfigValue(key: 'case_type_schema');
+		if ($register === '' || $schema === '') {
+			return null;
+		}
+
+		return new ObjectFindTarget(register: $register, schema: $schema);
+	}//end target()
 
 	/**
 	 * The key of one column entry: a bare name or a `{key}` object.

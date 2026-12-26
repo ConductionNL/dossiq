@@ -142,6 +142,7 @@ describe('the parcel reference of a PDOK result', () => {
 	it('names none for a result without a parcel', () => {
 		expect(parcelOf({})).toBeNull()
 		expect(parcelOf({ gekoppeld_perceel: 'nonsense' })).toBeNull()
+		expect(parcelOf({ parcel: 42 })).toBeNull()
 	})
 })
 

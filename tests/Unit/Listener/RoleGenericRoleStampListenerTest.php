@@ -253,6 +253,27 @@ class RoleGenericRoleStampListenerTest extends TestCase {
 	}//end testNoGenericRoleClearsTheField()
 
 	/**
+	 * Without a configured role type schema nothing is read and nothing is reported: no generic role.
+	 *
+	 * @return void
+	 */
+	public function testAnUnconfiguredRoleTypeSchemaIsNotReadAndNotReported(): void {
+		$config = ['register' => '7', 'role_schema' => self::ROLE_SCHEMA];
+		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings->method('getConfigValue')->willReturnCallback(
+			static fn (string $key, string $default = ''): string => ($config[$key] ?? $default)
+		);
+		$settings->method('getObjectService')->willReturn($this->store());
+		$this->readThrows = true;
+		$this->logger->expects($this->never())->method('warning');
+		$event = new ObjectCreatingEvent($this->entity(payload: ['case' => 'case-1', 'roleType' => 'rt-co', 'genericRole' => 'co_initiator']));
+
+		(new RoleGenericRoleStampListener(settingsService: $settings, logger: $this->logger))->handle($event);
+
+		$this->assertSame(expected: ['genericRole' => null], actual: $event->getModifiedData());
+	}//end testAnUnconfiguredRoleTypeSchemaIsNotReadAndNotReported()
+
+	/**
 	 * A role type that cannot be read fails closed and says so.
 	 *
 	 * @return void

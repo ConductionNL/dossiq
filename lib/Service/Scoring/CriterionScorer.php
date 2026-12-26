@@ -112,9 +112,34 @@ class CriterionScorer {
 	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#4.2
 	 */
 	public function score(array $criteria, array $scores): array {
-		$entered  = [];
-		$weighted = 0.0;
-		$weights  = 0.0;
+		$entries = $this->entries(criteria: $criteria, scores: $scores);
+		if (is_string($entries) === true) {
+			return ['refusal' => $entries];
+		}
+
+		$weights = array_sum(array_column($entries, 2));
+		if ($weights <= 0.0) {
+			return ['refusal' => $this->l10n->t('The award criteria of this tender carry no weight, so no total can be given.')];
+		}
+
+		$weighted = array_sum(array_map(static fn (array $entry): float => ($entry[2] * $entry[1]), $entries));
+
+		return [
+			'entered' => array_combine(array_column($entries, 0), array_column($entries, 1)),
+			'total' => round($weighted / $weights, 2),
+		];
+	}//end score()
+
+	/**
+	 * The key, score and weight of every criterion with a key, or the refusal for the first score out of range.
+	 *
+	 * @param array<int, array<string, mixed>> $criteria The tender's award criteria.
+	 * @param array<string, mixed>             $scores   The scores entered, by criterion key.
+	 *
+	 * @return array<int, array{0: string, 1: float, 2: float}>|string The entries, or the refusal.
+	 */
+	private function entries(array $criteria, array $scores): array|string {
+		$entries = [];
 		foreach ($criteria as $criterion) {
 			$key = trim((string)($criterion['key'] ?? ''));
 			if ($key === '') {
@@ -122,21 +147,24 @@ class CriterionScorer {
 			}
 
 			$score = $this->value->numberOf(value: ($scores[$key] ?? null));
-			if ($score === null || $score < 0.0 || $score > self::MAX_SCORE) {
-				$label = trim((string)($criterion['label'] ?? $key));
-				return ['refusal' => $this->l10n->t('Enter a score from 0 to 10 for %s.', [$label])];
+			if (self::outOfRange(score: $score) === true) {
+				return $this->l10n->t('Enter a score from 0 to 10 for %s.', [trim((string)($criterion['label'] ?? $key))]);
 			}
 
-			$weight        = ($this->value->numberOf(value: ($criterion['weight'] ?? null)) ?? 0.0);
-			$entered[$key] = $score;
-			$weighted     += ($weight * $score);
-			$weights      += $weight;
+			$entries[] = [$key, $score, ($this->value->numberOf(value: ($criterion['weight'] ?? null)) ?? 0.0)];
 		}
 
-		if ($weights <= 0.0) {
-			return ['refusal' => $this->l10n->t('The award criteria of this tender carry no weight, so no total can be given.')];
-		}
+		return $entries;
+	}//end entries()
 
-		return ['entered' => $entered, 'total' => round($weighted / $weights, 2)];
-	}//end score()
+	/**
+	 * Whether a score is missing or outside 0 to the maximum.
+	 *
+	 * @param float|null $score The score entered.
+	 *
+	 * @return bool True when it cannot be used.
+	 */
+	private static function outOfRange(?float $score): bool {
+		return $score === null || $score < 0.0 || $score > self::MAX_SCORE;
+	}//end outOfRange()
 }//end class

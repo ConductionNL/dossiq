@@ -68,7 +68,8 @@ class InterimReportHistoryTest extends TestCase {
 
 		$timeline = $this->createMock(originalClassName: CaseTimelineInterface::class);
 		$timeline->method('record')->willReturnCallback(
-			callback: function (string $caseId, string $kind, string $message, array $fields = []): string {
+			callback: function (string $caseId, string $kind, string $message, array $options = []): string {
+				$fields = $options['fields'] ?? [];
 				$this->written[] = ['caseId' => $caseId, 'kind' => $kind, 'message' => $message, 'fields' => $fields];
 				return 'entry-' . count(value: $this->written);
 			}

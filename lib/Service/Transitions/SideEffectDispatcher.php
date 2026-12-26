@@ -32,6 +32,7 @@ use OCA\Dossiq\Service\Flow\RetiredActionRunner;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\FlowNodeInvoker;
 use OCA\OpenRegister\Service\Flow\FlowNodeRegistry;
+use OCA\OpenRegister\Service\Flow\IFlowNode;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -147,10 +148,7 @@ class SideEffectDispatcher {
 		try {
 			$registry = $this->container->get('OCA\\OpenRegister\\Service\\Flow\\FlowNodeRegistry');
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				'SideEffectDispatcher: OpenRegister node catalogue unavailable; using the local handlers',
-				['error' => $e->getMessage()],
-			);
+			$this->catalogueUnavailable(error: $e);
 			return null;
 		}
 
@@ -160,6 +158,20 @@ class SideEffectDispatcher {
 
 		return $registry;
 	}//end nodes()
+
+	/**
+	 * Log that OpenRegister's node catalogue could not be had, so the local handlers run.
+	 *
+	 * @param Throwable $error What the container threw.
+	 *
+	 * @return void
+	 */
+	private function catalogueUnavailable(Throwable $error): void {
+		$this->logger->warning(
+			'SideEffectDispatcher: OpenRegister node catalogue unavailable; using the local handlers',
+			['error' => $error->getMessage()],
+		);
+	}//end catalogueUnavailable()
 
 	/**
 	 * Run one action through OpenRegister's node catalogue.
@@ -184,32 +196,54 @@ class SideEffectDispatcher {
 		try {
 			$node = $nodes->get(type: 'dossiq.' . $type);
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				'SideEffectDispatcher: unknown action type',
-				['type' => $type, 'context' => $transitioned->transitionContext],
-			);
-			return ['type' => $type, 'ok' => false, 'error' => 'unknown_action_type'];
+			return $this->unknownType(type: $type, transitioned: $transitioned);
 		}
 
 		try {
-			(new FlowNodeInvoker())->execute(
-				node: $node,
-				call: new FlowNodeCall(items: [['json' => $transitioned->case]], config: $action, context: $transitioned->transitionContext)
-			);
+			self::runNode(step: ['node' => $node, 'action' => $action], transitioned: $transitioned);
 		} catch (Throwable $e) {
-			// An exception with an empty message still has to report SOMETHING —
-			// 'ok' => false with a blank error reads downstream as "failed, cause
-			// unknown", which is indistinguishable from a bug in this handler.
-			$message = $e->getMessage();
-			if ($message === '') {
-				$message = 'action_failed';
-			}
-
-			return ['type' => $type, 'ok' => false, 'error' => $message];
+			return self::failedRow(type: $type, failure: $e);
 		}
 
 		return ['type' => $type, 'ok' => true];
 	}//end viaNode()
+
+	/**
+	 * Run one OpenRegister node on the moved case.
+	 *
+	 * @param array{node: IFlowNode, action: array<string, mixed>} $step The node from the catalogue and the action declaration, the node's config.
+	 * @param TransitionedCase                                     $transitioned The case and its transition context.
+	 *
+	 * @return void
+	 */
+	private static function runNode(array $step, TransitionedCase $transitioned): void {
+		['node' => $node, 'action' => $action] = $step;
+		(new FlowNodeInvoker())->execute(
+			node: $node,
+			call: new FlowNodeCall(items: [['json' => $transitioned->case]], config: $action, context: $transitioned->transitionContext)
+		);
+	}//end runNode()
+
+	/**
+	 * The result row of a node that threw.
+	 *
+	 * An exception with an empty message still has to report SOMETHING —
+	 * 'ok' => false with a blank error reads downstream as "failed, cause
+	 * unknown", which is indistinguishable from a bug in this handler.
+	 *
+	 * @param string    $type    The action type.
+	 * @param Throwable $failure What the node threw.
+	 *
+	 * @return array{type: string, ok: bool, error: string}
+	 */
+	private static function failedRow(string $type, Throwable $failure): array {
+		$message = $failure->getMessage();
+		if ($message === '') {
+			$message = 'action_failed';
+		}
+
+		return ['type' => $type, 'ok' => false, 'error' => $message];
+	}//end failedRow()
 
 	/**
 	 * Run one action through dossiq's own handler registry.
@@ -227,11 +261,7 @@ class SideEffectDispatcher {
 		$type = (string)($action['type'] ?? '');
 		$handler = $this->registry->getHandler(type: $type);
 		if ($handler === null) {
-			$this->logger->warning(
-				'SideEffectDispatcher: unknown action type',
-				['type' => $type, 'context' => $transitioned->transitionContext],
-			);
-			return ['type' => $type, 'ok' => false, 'error' => 'unknown_action_type'];
+			return $this->unknownType(type: $type, transitioned: $transitioned);
 		}
 
 		$result = $handler->handle(actionConfig: $action, case: $transitioned->case, transitionContext: $transitioned->transitionContext);
@@ -242,4 +272,20 @@ class SideEffectDispatcher {
 
 		return $entry;
 	}//end viaHandler()
+
+	/**
+	 * Log an action type no handler is registered for, and answer it as failed.
+	 *
+	 * @param string           $type         The action type.
+	 * @param TransitionedCase $transitioned The case and its transition context.
+	 *
+	 * @return array{type: string, ok: bool, error: string}
+	 */
+	private function unknownType(string $type, TransitionedCase $transitioned): array {
+		$this->logger->warning(
+			'SideEffectDispatcher: unknown action type',
+			['type' => $type, 'context' => $transitioned->transitionContext],
+		);
+		return ['type' => $type, 'ok' => false, 'error' => 'unknown_action_type'];
+	}//end unknownType()
 }//end class

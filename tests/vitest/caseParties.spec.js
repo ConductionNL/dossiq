@@ -88,6 +88,21 @@ describe('resolving an address before a second party is created', () => {
 		expect(party.id).toBe('p-jan')
 	})
 
+	it('reads a party out of a wrapper and by any of its three ids, and refuses an answer without one', async () => {
+		get.mockResolvedValueOnce({ data: { party: { id: 'p-wrapped' } } })
+		expect((await resolvePartyByAddress('a@example.nl')).id).toBe('p-wrapped')
+		get.mockResolvedValueOnce({ data: { '@self': { id: 'p-self' } } })
+		expect((await resolvePartyByAddress('b@example.nl'))['@self'].id).toBe('p-self')
+		get.mockResolvedValueOnce({ data: { uuid: 'p-uuid' } })
+		expect((await resolvePartyByAddress('c@example.nl')).uuid).toBe('p-uuid')
+		get.mockResolvedValueOnce({ data: { name: 'No id' } })
+		expect(await resolvePartyByAddress('d@example.nl')).toBeNull()
+		get.mockResolvedValueOnce({ data: 'not an object' })
+		expect(await resolvePartyByAddress('e@example.nl')).toBeNull()
+		get.mockResolvedValueOnce({ data: null })
+		expect(await resolvePartyByAddress('f@example.nl')).toBeNull()
+	})
+
 	it('answers null when nobody holds it, and asks nothing for an empty address', async () => {
 		get.mockRejectedValueOnce({ response: { status: 404 } })
 		expect(await resolvePartyByAddress('nobody@example.nl')).toBeNull()

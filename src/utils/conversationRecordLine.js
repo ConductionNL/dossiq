@@ -25,17 +25,19 @@ function toDate(value) {
 }
 
 /**
+ * A date formatter for the locale, or for the default locale when the tag is
+ * not one Intl accepts.
+ *
  * @param {string|undefined} locale A BCP 47 tag.
  * @param {object} options Intl.DateTimeFormat options.
- * @param {Date} date The moment.
- * @return {string} The formatted part.
+ * @return {Intl.DateTimeFormat} The formatter.
  * @spec openspec/specs/case-management/spec.md
  */
-function format(locale, options, date) {
+function dateFormat(locale, options) {
 	try {
-		return new Intl.DateTimeFormat(locale, options).format(date)
+		return new Intl.DateTimeFormat(locale, options)
 	} catch {
-		return new Intl.DateTimeFormat(undefined, options).format(date)
+		return new Intl.DateTimeFormat(undefined, options)
 	}
 }
 
@@ -123,11 +125,10 @@ export function conversationWhen(record, options = {}) {
 		return ''
 	}
 	const locale = options.locale || userLanguage()
-	const date = format(locale, dayOptionsFor(start, options.now), start).replace(
-		/\.$/,
-		'',
-	)
-	const from = format(locale, TIME_OPTIONS, start)
+	const date = dateFormat(locale, dayOptionsFor(start, options.now))
+		.format(start)
+		.replace(/\.$/, '')
+	const from = dateFormat(locale, TIME_OPTIONS).format(start)
 	const end = endOf(record)
 	if (end === null) {
 		return `${date}, ${from}`
@@ -135,7 +136,7 @@ export function conversationWhen(record, options = {}) {
 	return t('dossiq', '{date}, {start} to {end}', {
 		date,
 		start: from,
-		end: format(locale, TIME_OPTIONS, end),
+		end: dateFormat(locale, TIME_OPTIONS).format(end),
 	})
 }
 

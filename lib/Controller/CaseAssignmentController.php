@@ -41,6 +41,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller;
 
+use OCA\Dossiq\Controller\Support\AnswersSignedOutCallers;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseAssignmentServiceInterface;
@@ -61,6 +62,7 @@ use RuntimeException;
  * @spec openspec/specs/case-management/spec.md
  */
 class CaseAssignmentController extends Controller {
+	use AnswersSignedOutCallers;
 
 	/**
 	 * The status each refusal answers with.
@@ -139,6 +141,18 @@ class CaseAssignmentController extends Controller {
 			return $refusal;
 		}
 
+		return $this->claimed(caseId: $caseId, user: $user);
+	}//end claim()
+
+	/**
+	 * Claim the case for the user and answer, marking the route deprecated.
+	 *
+	 * @param string $caseId The case UUID.
+	 * @param IUser  $user   The signed-in user.
+	 *
+	 * @return JSONResponse The claim's answer.
+	 */
+	private function claimed(string $caseId, IUser $user): JSONResponse {
 		return $this->deprecated(
 			response: $this->answer(
 				caseId: $caseId,
@@ -146,7 +160,7 @@ class CaseAssignmentController extends Controller {
 			),
 			action: 'claim',
 		);
-	}//end claim()
+	}//end claimed()
 
 	/**
 	 * Give this case back to the queue.
@@ -165,20 +179,24 @@ class CaseAssignmentController extends Controller {
 		}
 
 		if ($this->caseAccessGuard->allowsHandle(caseId: $caseId, user: $user) === false) {
-			return new JSONResponse(
-				['error' => $this->l10n->t('You can only release a case you handle yourself.')],
-				Http::STATUS_FORBIDDEN
-			);
+			return $this->forbidden(message: $this->l10n->t('You can only release a case you handle yourself.'));
 		}
 
-		return $this->deprecated(
-			response: $this->answer(
-				caseId: $caseId,
-				run: fn (): array => $this->assignment->release(caseId: $caseId, userId: $user->getUID()),
-			),
-			action: 'release',
-		);
+		$run = fn (): array => $this->assignment->release(caseId: $caseId, userId: $user->getUID());
+
+		return $this->deprecated(response: $this->answer(caseId: $caseId, run: $run), action: 'release');
 	}//end release()
+
+	/**
+	 * A 403 answer carrying one message.
+	 *
+	 * @param string $message The translated refusal.
+	 *
+	 * @return JSONResponse
+	 */
+	private function forbidden(string $message): JSONResponse {
+		return new JSONResponse(['error' => $message], Http::STATUS_FORBIDDEN);
+	}//end forbidden()
 
 	/**
 	 * Marks a claim or release answer as deprecated in favour of the declared action.
@@ -273,17 +291,29 @@ class CaseAssignmentController extends Controller {
 		} catch (RuntimeException $e) {
 			return $this->refusal(code: $e->getMessage(), caseId: $caseId);
 		} catch (\Throwable $e) {
-			$this->logger->error(
-				'CaseAssignmentController: the gesture failed',
-				['exception' => $e->getMessage(), 'caseId' => $caseId]
-			);
-
-			return new JSONResponse(
-				['error' => $this->l10n->t('The assignment could not be changed.')],
-				Http::STATUS_INTERNAL_SERVER_ERROR
-			);
+			return $this->failed(error: $e, caseId: $caseId);
 		}//end try
 	}//end answer()
+
+	/**
+	 * The 500 answer for a gesture that failed unexpectedly; the failure is logged.
+	 *
+	 * @param \Throwable $error  What went wrong.
+	 * @param string     $caseId The case UUID.
+	 *
+	 * @return JSONResponse
+	 */
+	private function failed(\Throwable $error, string $caseId): JSONResponse {
+		$this->logger->error(
+			'CaseAssignmentController: the gesture failed',
+			['exception' => $error->getMessage(), 'caseId' => $caseId]
+		);
+
+		return new JSONResponse(
+			['error' => $this->l10n->t('The assignment could not be changed.')],
+			Http::STATUS_INTERNAL_SERVER_ERROR
+		);
+	}//end failed()
 
 	/**
 	 * One refusal, as a sentence a handler reads and a code a surface acts on.
@@ -315,16 +345,4 @@ class CaseAssignmentController extends Controller {
 			(self::REFUSAL_STATUS[$code] ?? Http::STATUS_BAD_REQUEST)
 		);
 	}//end refusal()
-
-	/**
-	 * The 401 for a caller without a session.
-	 *
-	 * @return JSONResponse
-	 */
-	private function notSignedIn(): JSONResponse {
-		return new JSONResponse(
-			['error' => $this->l10n->t('You are not signed in.')],
-			Http::STATUS_UNAUTHORIZED
-		);
-	}//end notSignedIn()
 }//end class

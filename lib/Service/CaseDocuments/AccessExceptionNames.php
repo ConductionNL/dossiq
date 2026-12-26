@@ -66,18 +66,31 @@ class AccessExceptionNames {
 					return $document;
 				}
 
-				$names = [];
-				foreach ($exception['users'] as $uid) {
-					$names[] = ($this->userManager->getDisplayName($uid) ?? $uid);
-				}
-
-				foreach ($exception['groups'] as $gid) {
-					$names[] = ($this->groupManager->get($gid)?->getDisplayName() ?? $gid);
-				}
-
-				return [...$document, 'accessExceptionNames' => $names];
+				return [...$document, 'accessExceptionNames' => $this->namesOf(exception: $exception)];
 			},
 			$documents
 		);
 	}//end withNames()
+
+	/**
+	 * The display names of the exception's people, then of its groups; an unknown one reads as its id.
+	 *
+	 * @param array{users: list<string>, groups: list<string>} $exception The exception.
+	 *
+	 * @return list<string> The names.
+	 *
+	 * @spec openspec/specs/document-access-exception/spec.md#requirement-the-who-can-see-this-card-shows-the-exception-and-changes-it
+	 */
+	private function namesOf(array $exception): array {
+		$names = [];
+		foreach ($exception['users'] as $uid) {
+			$names[] = ($this->userManager->getDisplayName($uid) ?? $uid);
+		}
+
+		foreach ($exception['groups'] as $gid) {
+			$names[] = ($this->groupManager->get($gid)?->getDisplayName() ?? $gid);
+		}
+
+		return $names;
+	}//end namesOf()
 }//end class

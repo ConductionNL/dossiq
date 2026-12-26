@@ -89,10 +89,56 @@ class InstanceNoticeFallback {
 	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-declared-moment-without-a-case-type-template-gets-the-instance-text-req-ntx-002
 	 */
 	public function send(array $case, string $moment, string $occurrence): bool {
-		$mapped = (self::MOMENTS[$moment] ?? null);
-		$caseTypeId = (new ReferenceId())->idOf(value: ($case['caseType'] ?? null));
-		if ($mapped === null || $caseTypeId === '') {
+		$plan = $this->planFor(case: $case, moment: $moment);
+		if ($plan === null) {
 			return false;
+		}
+
+		$outcome = $this->messages->send(
+			case: $case,
+			caseType: $plan['caseType'],
+			moment: $plan['declared'],
+			template: $plan['template'],
+			context: $this->contextFor(case: $case, moment: $moment, occurrence: $occurrence),
+		);
+
+		return $this->wasSent(outcome: $outcome, moment: $moment);
+	}//end send()
+
+	/**
+	 * The case type and the declared moment and template to send, or null when nothing goes out.
+	 *
+	 * @param array<string, mixed> $case   The stored case.
+	 * @param string               $moment The message moment the save reached.
+	 *
+	 * @return array{caseType: array<string, mixed>, declared: string, template: string}|null
+	 */
+	private function planFor(array $case, string $moment): ?array {
+		$mapped = (self::MOMENTS[$moment] ?? null);
+		if ($mapped === null) {
+			return null;
+		}
+
+		$caseType = $this->declaringCaseType(case: $case, mapped: $mapped);
+		if ($caseType === null) {
+			return null;
+		}
+
+		return ['caseType' => $caseType] + $mapped;
+	}//end planFor()
+
+	/**
+	 * The case's effective case type, when it declares the moment and sends its template.
+	 *
+	 * @param array<string, mixed>                    $case   The stored case.
+	 * @param array{declared: string, template: string} $mapped The declared moment and template.
+	 *
+	 * @return array<string, mixed>|null The case type, or null.
+	 */
+	private function declaringCaseType(array $case, array $mapped): ?array {
+		$caseTypeId = (new ReferenceId())->idOf(value: ($case['caseType'] ?? null));
+		if ($caseTypeId === '') {
+			return null;
 		}
 
 		$caseType = $this->caseTypeOf(caseTypeId: $caseTypeId);
@@ -101,26 +147,31 @@ class InstanceNoticeFallback {
 		) {
 			// Not declared, switched off, or left out of an explicit
 			// `automaticMessages` list: nothing goes out.
-			return false;
+			return null;
 		}
 
-		$outcome = $this->messages->send(
-			case: $case,
-			caseType: $caseType,
-			moment: $mapped['declared'],
-			template: $mapped['template'],
-			context: $this->contextFor(case: $case, moment: $moment, occurrence: $occurrence),
+		return $caseType;
+	}//end declaringCaseType()
+
+	/**
+	 * Whether the message went out; logs why when it did not.
+	 *
+	 * @param array<string, mixed> $outcome The send outcome.
+	 * @param string               $moment  The message moment.
+	 *
+	 * @return boolean
+	 */
+	private function wasSent(array $outcome, string $moment): bool {
+		if (($outcome['sent'] ?? false) === true) {
+			return true;
+		}
+
+		$this->logger->info(
+			'Dossiq message moment: the instance text was not sent',
+			['moment' => $moment, 'reason' => (string)($outcome['reason'] ?? '')]
 		);
-		if (($outcome['sent'] ?? false) !== true) {
-			$this->logger->info(
-				'Dossiq message moment: the instance text was not sent',
-				['moment' => $moment, 'reason' => (string)($outcome['reason'] ?? '')]
-			);
-			return false;
-		}
-
-		return true;
-	}//end send()
+		return false;
+	}//end wasSent()
 
 	/**
 	 * What the instance text needs beside the case number, and its once-key.

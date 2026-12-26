@@ -436,3 +436,24 @@ describe("buildiq's own served shape (fields and sections by name, presets by fi
 		)
 	})
 })
+
+describe('served draft, tie and malformed entries', () => {
+	const answer = (drafts) => ({ items: [served], drafts })
+
+	it('keeps the first draft when two share the same timestamp', () => {
+		const draft = servedDraft(answer([
+			{ registrationFormId: 'c1d2', values: { applicantName: 'Eerste' }, updatedAt: '2026-12-03T09:00:00Z' },
+			{ registrationFormId: 'c1d2', values: { applicantName: 'Tweede' }, updatedAt: '2026-12-03T09:00:00Z' },
+		]))
+		expect(draft.values).toEqual({ applicantName: 'Eerste' })
+	})
+
+	it('reports an empty timestamp for a draft without updatedAt', () => {
+		const draft = servedDraft(answer([{ registrationFormId: 'c1d2', values: { applicantName: 'Jan' } }]))
+		expect(draft).toEqual({ values: { applicantName: 'Jan' }, updated: '' })
+	})
+
+	it('skips a draft whose values are an array', () => {
+		expect(servedDraft(answer([{ registrationFormId: 'c1d2', values: ['applicantName'], updatedAt: '2026-12-03T09:00:00Z' }]))).toBeNull()
+	})
+})

@@ -39,6 +39,7 @@ use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseCaptureServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseConversationServiceInterface;
+use OCA\Dossiq\Service\Conversation\CaptureFiling;
 use OCA\Dossiq\Kernel\Contracts\MajorCaseDeclarationInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -191,6 +192,8 @@ class CaseConversationController extends Controller {
 	 * @return JSONResponse The case document, or a refusal.
 	 *
 	 * @spec openspec/specs/case-management/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) `CaptureFiling::create()` is the value object's named constructor.
 	 */
 	#[NoAdminRequired]
 	public function capture(
@@ -207,12 +210,14 @@ class CaseConversationController extends Controller {
 
 		return $this->answer(
 			result: $this->captures->attachCapture(
-				caseId: $caseId,
-				fileName: $fileName,
-				mimeType: $mimeType,
-				content: $content,
-				taskId: $taskId,
-				author: $user->getUID(),
+				capture: CaptureFiling::create(
+					caseId: $caseId,
+					fileName: $fileName,
+					mimeType: $mimeType,
+					content: $content,
+					taskId: $taskId,
+					author: $user->getUID(),
+				)
 			)
 		);
 	}//end capture()

@@ -97,7 +97,11 @@ class PortalReportRevealRecorderTest extends TestCase {
 		][$key] ?? '');
 
 		$timeline = $this->createMock(CaseTimelineInterface::class);
-		$timeline->method('record')->willReturnCallback(function (string $caseId, string $kind, string $message, array $fields = [], string $visibility = CaseTimelineInterface::INTERNAL, array $relatedCaseIds = [], array $audienceGroups = []): string {
+		$timeline->method('record')->willReturnCallback(function (string $caseId, string $kind, string $message, array $options = []): string {
+			$fields = $options['fields'] ?? [];
+			$visibility = $options['visibility'] ?? CaseTimelineInterface::INTERNAL;
+			$relatedCaseIds = $options['relatedCaseIds'] ?? [];
+			$audienceGroups = $options['audienceGroups'] ?? [];
 			$this->recorded[] = compact('caseId', 'kind', 'message', 'fields', 'visibility', 'relatedCaseIds', 'audienceGroups');
 			return 'entry-1';
 		});

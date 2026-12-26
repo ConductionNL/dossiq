@@ -100,6 +100,9 @@ class CriterionScorerTest extends TestCase {
 
 		$scores['socialReturn'] = 11;
 		$this->assertSame(['refusal' => 'Enter a score from 0 to 10 for Social return.'], $this->scorer()->score(criteria: self::criteria(), scores: $scores));
+
+		$scores['socialReturn'] = -1;
+		$this->assertSame(['refusal' => 'Enter a score from 0 to 10 for Social return.'], $this->scorer()->score(criteria: self::criteria(), scores: $scores));
 	}//end testAMissingOrOutOfRangeScoreIsRefused()
 
 	/**

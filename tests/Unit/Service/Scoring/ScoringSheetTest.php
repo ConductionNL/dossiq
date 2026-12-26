@@ -233,13 +233,14 @@ class ScoringSheetTest extends TestCase {
 		$this->register->seed(
 			schema: 'bid',
 			id: 'bid-lot',
-			row: ['tender' => 'tender-1', 'case' => 'lot-1', 'priceAmount' => 40000, 'state' => 'admissible']
+			row: ['tender' => 'tender-1', 'case' => 'lot-1', 'priceAmount' => 40000, 'state' => 'admissible', 'lot' => 'Lot 1']
 		);
 
 		$sheet = $this->sheet()->forCase(caseId: 'lot-1', userId: 'eva');
 
 		$this->assertSame('price-quality', $sheet['formula']['key']);
 		$this->assertSame(['bid-lot'], array_column($sheet['submissions'], 'id'));
+		$this->assertSame(expected: 'Lot 1', actual: $sheet['submissions'][0]['lot'], message: 'the row names the bid\'s lot');
 		$result = $this->sheet()->score(caseId: 'lot-1', submissionId: 'bid-lot', scores: ['quality' => 50], userId: 'eva');
 		$this->assertSame(70.0, $result['total'], 'the lowest price is the lot\'s own');
 	}//end testALotIsScoredByTheFormulaOfItsTender()

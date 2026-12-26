@@ -90,9 +90,7 @@ class CaseAccessLinkService implements CaseAccessLinkServiceInterface {
 	 * @param string $caseId The case uuid.
 	 * @param string $userId The handler minting it.
 	 * @param array<int, string> $capabilities What the holder may do.
-	 * @param string|null $expiresAt When the link stops answering.
-	 * @param string|null $password An optional password, checked at use.
-	 * @param string|null $label What the link is called.
+	 * @param array<string, string|null> $terms Optional `expiresAt`, `password` and `label`.
 	 *
 	 * @return array<string, mixed> The link row plus its url, or an error array.
 	 *
@@ -102,11 +100,9 @@ class CaseAccessLinkService implements CaseAccessLinkServiceInterface {
 		string $caseId,
 		string $userId,
 		array $capabilities = self::DEFAULT_CAPABILITIES,
-		?string $expiresAt = null,
-		?string $password = null,
-		?string $label = null,
+		array $terms = [],
 	): array {
-		$terms = ['capabilities' => $capabilities, 'expiresAt' => $expiresAt, 'password' => $password, 'label' => $label];
+		$terms['capabilities'] = $capabilities;
 
 		return $this->mint(request: $this->linkRequest(subject: ['userId' => $userId, 'type' => 'object', 'id' => $caseId], terms: $terms));
 	}//end mintCaseLink()
@@ -121,9 +117,7 @@ class CaseAccessLinkService implements CaseAccessLinkServiceInterface {
 	 * @param string $caseId The uuid of the object carrying the file.
 	 * @param string $fileId The file id on that object.
 	 * @param string $userId The handler minting it.
-	 * @param string|null $expiresAt When the link stops answering.
-	 * @param string|null $password An optional password, checked at use.
-	 * @param string|null $label What the link is called.
+	 * @param array<string, string|null> $terms Optional `expiresAt`, `password` and `label`.
 	 *
 	 * @return array<string, mixed> The link row plus its url, or an error array.
 	 *
@@ -133,16 +127,14 @@ class CaseAccessLinkService implements CaseAccessLinkServiceInterface {
 		string $caseId,
 		string $fileId,
 		string $userId,
-		?string $expiresAt = null,
-		?string $password = null,
-		?string $label = null,
+		array $terms = [],
 	): array {
 		$subjectId = $this->fileSubjectId(caseId: $caseId, fileId: $fileId);
 		if ($subjectId === '') {
 			return ['error' => 'A file link must name both the case and the file'];
 		}
 
-		$terms = ['capabilities' => ['read'], 'expiresAt' => $expiresAt, 'password' => $password, 'label' => $label];
+		$terms['capabilities'] = ['read'];
 
 		return $this->mint(request: $this->linkRequest(subject: ['userId' => $userId, 'type' => 'file', 'id' => $subjectId], terms: $terms));
 	}//end mintFileLink()
@@ -157,13 +149,15 @@ class CaseAccessLinkService implements CaseAccessLinkServiceInterface {
 	 */
 	private function linkRequest(array $subject, array $terms): AccessLinkRequest {
 		return new AccessLinkRequest(
-			userId: $subject['userId'],
-			subjectType: $subject['type'],
-			subjectId: $subject['id'],
-			capabilities: $terms['capabilities'],
-			expiresAt: $terms['expiresAt'],
-			password: $terms['password'],
-			label: $terms['label']
+			fields: [
+				'userId' => $subject['userId'],
+				'subjectType' => $subject['type'],
+				'subjectId' => $subject['id'],
+				'capabilities' => $terms['capabilities'],
+				'expiresAt' => ($terms['expiresAt'] ?? null),
+				'password' => ($terms['password'] ?? null),
+				'label' => ($terms['label'] ?? null),
+			]
 		);
 	}//end linkRequest()
 

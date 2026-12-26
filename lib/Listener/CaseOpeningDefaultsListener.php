@@ -117,26 +117,52 @@ class CaseOpeningDefaultsListener implements IEventListener {
 			return;
 		}
 
-		$caseTypeId = (new ReferenceId())->idOf(value: ($payload['caseType'] ?? null));
-		if ($caseTypeId === '') {
+		$caseType = $this->caseTypeOf(payload: $payload);
+		if ($caseType === []) {
 			return;
 		}
 
+		$changes = $this->openingChanges(case: array_merge($payload, $event->getModifiedData()), caseType: $caseType);
+		if ($changes === []) {
+			return;
+		}
+
+		$event->setModifiedData(array_merge($event->getModifiedData(), $changes));
+	}//end apply()
+
+	/**
+	 * The effective case type a case names, or none when it names none or it cannot be read.
+	 *
+	 * @param array<string, mixed> $payload The case as written.
+	 *
+	 * @return array<string, mixed> The case type, [] when there is none.
+	 */
+	private function caseTypeOf(array $payload): array {
+		$caseTypeId = (new ReferenceId())->idOf(value: ($payload['caseType'] ?? null));
+		if ($caseTypeId === '') {
+			return [];
+		}
+
 		try {
-			$caseType = $this->resolver->effectiveCaseType(caseTypeId: $caseTypeId);
+			return $this->resolver->effectiveCaseType(caseTypeId: $caseTypeId);
 		} catch (Throwable $e) {
 			$this->logger->debug(
 				'Dossiq: the case type of a new case could not be read for its opening defaults',
 				['caseType' => $caseTypeId, 'error' => $e->getMessage()]
 			);
-			return;
+			return [];
 		}
+	}//end caseTypeOf()
 
-		if ($caseType === []) {
-			return;
-		}
-
-		$case    = array_merge($payload, $event->getModifiedData());
+	/**
+	 * The fields the case type's opening defaults add to a case, or change on it.
+	 *
+	 * @param array<string, mixed> $case     The case as it will be written.
+	 * @param array<string, mixed> $caseType The effective case type.
+	 *
+	 * @return array<string, mixed> The changes.
+	 */
+	private function openingChanges(array $case, array $caseType): array {
 		$filled  = ($this->defaults ?? new CaseOpeningDefaults())->apply(case: $case, caseType: $caseType);
 		$changes = array_diff_key($filled, $case);
 		foreach ($filled as $field => $value) {
@@ -145,10 +171,6 @@ class CaseOpeningDefaultsListener implements IEventListener {
 			}
 		}
 
-		if ($changes === []) {
-			return;
-		}
-
-		$event->setModifiedData(array_merge($event->getModifiedData(), $changes));
-	}//end apply()
+		return $changes;
+	}//end openingChanges()
 }//end class

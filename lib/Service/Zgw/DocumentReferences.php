@@ -113,14 +113,25 @@ final class DocumentReferences {
 			return false;
 		}
 
-		$query = $objectService->buildSearchQuery(
-			requestParams: ['document' => '%' . $eioUuid . '%', '_limit' => 100],
-			register: $grScope->register,
-			schema: $grScope->schema
-		);
+		$params = ['document' => '%' . $eioUuid . '%', '_limit' => 100];
+		$query = $objectService->buildSearchQuery(requestParams: $params, register: $grScope->register, schema: $grScope->schema);
 		$result = $objectService->searchObjectsPaginated(query: $query);
 
-		foreach (($result['results'] ?? []) as $gr) {
+		$this->deleteAll(objectService: $objectService, rights: ($result['results'] ?? []));
+
+		return true;
+	}//end deleteUsageRightsOf()
+
+	/**
+	 * Delete each gebruiksrecht of a search result.
+	 *
+	 * @param object   $objectService The object service
+	 * @param iterable $rights        The gebruiksrechten found
+	 *
+	 * @return void
+	 */
+	private function deleteAll(object $objectService, iterable $rights): void {
+		foreach ($rights as $gr) {
 			$grData = $this->objectToArray(row: $gr);
 
 			$grUuid = $grData['id'] ?? ($grData['@self']['id'] ?? '');
@@ -128,9 +139,7 @@ final class DocumentReferences {
 				$this->objects->delete(objectService: $objectService, uuid: $grUuid);
 			}
 		}
-
-		return true;
-	}//end deleteUsageRightsOf()
+	}//end deleteAll()
 
 	/**
 	 * How many gebruiksrechten point at a document (drc-006).

@@ -104,12 +104,8 @@ class LhsRecommendationService implements LhsRecommendationServiceInterface {
 	 * carrying the lookup result. Identity is always derived from the
 	 * session — never from caller-supplied data.
 	 *
-	 * @param string $caseId The parent case UUID
-	 * @param string $severity Severity axis value
-	 * @param string $behaviour Behaviour axis value
-	 * @param string $actorType Actor-type axis value
+	 * @param array<string, string|null> $question caseId, severity, behaviour, actorType and optionally inspection (the rapport UUID)
 	 * @param int|null $lhsVersion Optional explicit matrix version; null = active
-	 * @param string|null $inspection Optional inspection rapport UUID for traceability
 	 *
 	 * @return array<string, mixed> The persisted recommendation row
 	 *
@@ -119,23 +115,16 @@ class LhsRecommendationService implements LhsRecommendationServiceInterface {
 	 * @spec openspec/specs/enforcement-lhs/spec.md
 	 */
 	#[Override]
-	public function recommend(
-		string $caseId,
-		string $severity,
-		string $behaviour,
-		string $actorType,
-		?int $lhsVersion = null,
-		?string $inspection = null,
-	): array {
-		$question = new LhsQuestion(
-			caseId: $caseId,
-			severity: $severity,
-			behaviour: $behaviour,
-			actorType: $actorType,
-			inspection: $inspection,
+	public function recommend(array $question, ?int $lhsVersion = null): array {
+		$asked = new LhsQuestion(
+			caseId: (string)$question['caseId'],
+			severity: (string)$question['severity'],
+			behaviour: (string)$question['behaviour'],
+			actorType: (string)$question['actorType'],
+			inspection: $question['inspection'] ?? null,
 		);
 
-		return $this->recommendFor(question: $question, lhsVersion: $lhsVersion);
+		return $this->recommendFor(question: $asked, lhsVersion: $lhsVersion);
 	}//end recommend()
 
 	/**

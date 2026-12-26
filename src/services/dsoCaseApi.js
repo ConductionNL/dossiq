@@ -32,15 +32,14 @@ export function dsoCaseUrl(caseId, action) {
  * Forward a case to another competent authority.
  *
  * @param {string} caseId The case.
- * @param {string} authority The authority it goes to.
- * @param {string} reason Why.
+ * @param {{authority: string, note: string}} forward The authority it goes to, and why.
  * @return {Promise<object>} The server's answer.
  * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
  */
-export async function forwardCase(caseId, authority, reason) {
+export async function forwardCase(caseId, { authority, note }) {
 	const { data } = await axios.post(dsoCaseUrl(caseId, 'doorsturen'), {
 		targetBevoegdGezag: authority,
-		reason,
+		reason: note,
 	})
 	return data
 }
@@ -49,15 +48,14 @@ export async function forwardCase(caseId, authority, reason) {
  * Start a collaboration on a case with another competent authority.
  *
  * @param {string} caseId The case.
- * @param {string} authority The authority asked to collaborate.
- * @param {string} rationale Why.
+ * @param {{authority: string, note: string}} request The authority asked to collaborate, and why.
  * @return {Promise<object>} The collaboration request the server made.
  * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
  */
-export async function startCollaboration(caseId, authority, rationale) {
+export async function startCollaboration(caseId, { authority, note }) {
 	const { data } = await axios.post(dsoCaseUrl(caseId, 'samenwerking'), {
 		requestedCompetentAuthority: authority,
-		rationale,
+		rationale: note,
 	})
 	return data
 }

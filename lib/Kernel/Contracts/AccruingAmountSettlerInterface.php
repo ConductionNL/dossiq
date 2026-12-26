@@ -44,9 +44,8 @@ interface AccruingAmountSettlerInterface {
 	 * @param string                 $schemaConfigKey The app config key naming the schema.
 	 * @param string                 $id              The object id.
 	 * @param string                 $status          The status the object moves to.
-	 * @param DateTimeImmutable|null $stopAt          The stop moment (now when null).
-	 * @param string                 $amountField     The materialised accrued amount.
-	 * @param string                 $lockField       The field the amount is locked into.
+	 * @param array<string, mixed> $options Optional `stopAt` (DateTimeImmutable, now when absent), `amountField` (default
+	 *                                  cumulativeAmount) and `lockField` (default definitiveAmount).
 	 *
 	 * @return array<string, mixed>|null The settled object, or null when it does not exist.
 	 *
@@ -58,8 +57,6 @@ interface AccruingAmountSettlerInterface {
 		string $schemaConfigKey,
 		string $id,
 		string $status,
-		?DateTimeImmutable $stopAt = null,
-		string $amountField = 'cumulativeAmount',
-		string $lockField = 'definitiveAmount',
+		array $options = [],
 	): ?array;
 }//end interface

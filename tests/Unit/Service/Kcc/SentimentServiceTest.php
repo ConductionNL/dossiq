@@ -82,6 +82,18 @@ class SentimentServiceTest extends TestCase {
 	/**
 	 * @return void
 	 */
+	public function testAPileOfNegativeWordsIsClampedAtMinusOne(): void {
+		$result = $this->service->analyzeSentiment(
+			text: 'Ik ben woedend en boos! Dit is verschrikkelijk en schandalig.'
+		);
+
+		// -0.8 -0.6 -0.7 -0.7 sums to -2.8: the score stops at the bound.
+		self::assertSame(-1.0, $result['score']);
+	}//end testAPileOfNegativeWordsIsClampedAtMinusOne()
+
+	/**
+	 * @return void
+	 */
 	public function testSeriousTriggerEscalatesImmediately(): void {
 		$result = $this->service->analyzeSentiment(
 			text: 'Als jullie dit niet oplossen ga ik naar de advocaat en de krant.'

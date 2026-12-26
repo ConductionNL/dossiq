@@ -156,8 +156,11 @@ class DerivedStatusTimelineListenerEdgesTest extends TestCase {
 			'case-1',
 			self::anything(),
 			'Status ging van Open naar Gereed omdat de zaak daaraan voldoet',
-			self::callback(static fn (array $fields): bool => $fields['from'] === 'st-open' && $fields['to'] === 'st-done'),
-			CaseTimelineInterface::INTERNAL,
+			self::callback(
+				static fn (array $options): bool => ($options['fields']['from'] ?? null) === 'st-open'
+					&& ($options['fields']['to'] ?? null) === 'st-done'
+					&& ($options['visibility'] ?? null) === CaseTimelineInterface::INTERNAL
+			),
 		);
 
 		$entity = self::saved(id: 'case-1', status: 'st-done');

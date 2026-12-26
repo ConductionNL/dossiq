@@ -53,34 +53,29 @@ export function canSend(message, loading) {
  * @spec openspec/specs/case-assistant-via-hermiq/spec.md
  */
 export function assistantErrorMessage(error) {
-	const status = error?.response?.status
-	const errorCode = error?.response?.data?.errorCode
-
-	if (errorCode === 'guardrail_blocked') {
-		return t(
-			'dossiq',
-			"This message was blocked by your organisation's AI guardrail policy.",
-		)
+	if (error?.response?.data?.errorCode === 'guardrail_blocked') {
+		return t('dossiq', "This message was blocked by your organisation's AI guardrail policy.")
 	}
 
+	return statusMessage(error?.response?.status)
+}
+
+/**
+ * The sentence for a failed assistant call, by its HTTP status.
+ *
+ * @param {number|undefined} status The status.
+ * @return {string} The sentence.
+ */
+function statusMessage(status) {
 	switch (status) {
 		case 400:
-			return t(
-				'dossiq',
-				'The message could not be sent. It may be empty or too long.',
-			)
+			return t('dossiq', 'The message could not be sent. It may be empty or too long.')
 		case 401:
 		case 403:
-			return t(
-				'dossiq',
-				'You are not allowed to use the assistant on this case.',
-			)
+			return t('dossiq', 'You are not allowed to use the assistant on this case.')
 		case 404:
 			return t('dossiq', 'This case could not be found.')
 		default:
-			return t(
-				'dossiq',
-				'The case assistant is currently unavailable. Please try again later.',
-			)
+			return t('dossiq', 'The case assistant is currently unavailable. Please try again later.')
 	}
 }

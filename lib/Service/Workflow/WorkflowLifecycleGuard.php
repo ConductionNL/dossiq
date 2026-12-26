@@ -494,18 +494,30 @@ class WorkflowLifecycleGuard implements WorkflowLifecycleGuardInterface {
 		}
 
 		foreach ($transitions as $transition) {
-			if (is_array($transition) === false) {
-				continue;
-			}
-
-			foreach (['fromStatus', 'toStatus'] as $key) {
-				$ref = (string)($transition[$key] ?? '');
-				if ($ref !== '' && in_array($ref, $statusIds, true) === false) {
-					return true;
-				}
+			if (is_array($transition) === true && $this->pointsOutside(transition: $transition, statusIds: $statusIds) === true) {
+				return true;
 			}
 		}
 
 		return false;
 	}//end transitionsReferenceForeignStatuses()
+
+	/**
+	 * Whether a transition's from or to status is a status type of another case type.
+	 *
+	 * @param array<string, mixed> $transition The transition.
+	 * @param array<int, string>   $statusIds  The case type's own status type ids.
+	 *
+	 * @return bool True when it names a status outside the case type.
+	 */
+	private function pointsOutside(array $transition, array $statusIds): bool {
+		foreach (['fromStatus', 'toStatus'] as $key) {
+			$ref = (string)($transition[$key] ?? '');
+			if ($ref !== '' && in_array($ref, $statusIds, true) === false) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end pointsOutside()
 }//end class

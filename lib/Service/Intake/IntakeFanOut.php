@@ -136,24 +136,38 @@ class IntakeFanOut implements IntakeFanOutInterface {
 
 		$destinations = [];
 		foreach ($declared as $entry) {
-			if (is_array($entry) === false || ($entry['enabled'] ?? true) === false) {
-				continue;
+			$destination = $this->destinationOf(entry: $entry);
+			if ($destination !== null) {
+				$destinations[] = $destination;
 			}
-
-			$target = $this->referenceOf(value: ($entry['caseType'] ?? ''));
-			if ($target === '') {
-				continue;
-			}
-
-			$destinations[] = [
-				'title' => trim((string)($entry['title'] ?? '')),
-				'caseType' => $target,
-				'department' => trim((string)($entry['department'] ?? '')),
-			];
 		}
 
 		return $destinations;
 	}//end destinationsFor()
+
+	/**
+	 * One declared destination, or null when it is disabled or names no case type.
+	 *
+	 * @param mixed $entry One declared entry.
+	 *
+	 * @return array{title: string, caseType: string, department: string}|null The destination.
+	 */
+	private function destinationOf(mixed $entry): ?array {
+		if (is_array($entry) === false || ($entry['enabled'] ?? true) === false) {
+			return null;
+		}
+
+		$target = $this->referenceOf(value: ($entry['caseType'] ?? ''));
+		if ($target === '') {
+			return null;
+		}
+
+		return [
+			'title' => trim((string)($entry['title'] ?? '')),
+			'caseType' => $target,
+			'department' => trim((string)($entry['department'] ?? '')),
+		];
+	}//end destinationOf()
 
 	/**
 	 * Open one case per declared destination, and tie them together.
@@ -258,13 +272,7 @@ class IntakeFanOut implements IntakeFanOutInterface {
 	 * @spec openspec/specs/kcc-routing/spec.md
 	 */
 	private function tieTogether(array $created): void {
-		$ids = [];
-		foreach ($created as $case) {
-			$id = trim((string)($case['id'] ?? ''));
-			if ($id !== '') {
-				$ids[] = $id;
-			}
-		}
+		$ids = $this->idsOf(cases: $created);
 
 		$count = count($ids);
 		for ($i = 0; $i < $count; $i++) {
@@ -278,6 +286,25 @@ class IntakeFanOut implements IntakeFanOutInterface {
 			}
 		}
 	}//end tieTogether()
+
+	/**
+	 * The non-empty identifiers of the opened cases.
+	 *
+	 * @param array<int, array<string, mixed>> $cases The cases that were opened.
+	 *
+	 * @return array<int, string> The identifiers.
+	 */
+	private function idsOf(array $cases): array {
+		$ids = [];
+		foreach ($cases as $case) {
+			$id = trim((string)($case['id'] ?? ''));
+			if ($id !== '') {
+				$ids[] = $id;
+			}
+		}
+
+		return $ids;
+	}//end idsOf()
 
 	/**
 	 * Open one case for one destination.
@@ -298,20 +325,43 @@ class IntakeFanOut implements IntakeFanOutInterface {
 			object: self::payloadFor(destination: $destination, run: $run)
 		);
 		if ($stored === null) {
-			throw new RefusedException(
-				rule: self::RULE_NOT_CONFIGURED,
-				sentence: 'The case for ' . $destination['title'] . ' was not written.',
-				status: RefusedException::STATUS_UNPROCESSABLE,
-			);
+			throw $this->notWritten(title: $destination['title']);
 		}
 
+		return $this->openedCase(destination: $destination, stored: $stored);
+	}//end open()
+
+	/**
+	 * The refusal for a case the register did not write.
+	 *
+	 * @param string $title The destination's title.
+	 *
+	 * @return RefusedException The refusal.
+	 */
+	private function notWritten(string $title): RefusedException {
+		return new RefusedException(
+			rule: self::RULE_NOT_CONFIGURED,
+			sentence: 'The case for ' . $title . ' was not written.',
+			status: RefusedException::STATUS_UNPROCESSABLE,
+		);
+	}//end notWritten()
+
+	/**
+	 * What the fan-out reports for a written case.
+	 *
+	 * @param array{title: string, caseType: string, department: string} $destination The destination.
+	 * @param array<string, mixed>                                      $stored      The stored object.
+	 *
+	 * @return array<string, mixed> `{id, caseType, department, title}`.
+	 */
+	private function openedCase(array $destination, array $stored): array {
 		return [
 			'id' => (string)($stored['@self']['id'] ?? ($stored['id'] ?? '')),
 			'caseType' => $destination['caseType'],
 			'department' => $destination['department'],
 			'title' => $destination['title'],
 		];
-	}//end open()
+	}//end openedCase()
 
 	/**
 	 * The ObjectService, register and schema cases are written to.
@@ -382,15 +432,13 @@ class IntakeFanOut implements IntakeFanOutInterface {
 		$register = $this->settingsService->getConfigValue(key: 'register');
 		$schema = $this->settingsService->getConfigValue(key: 'case_schema');
 		foreach ($created as $case) {
-			$siblings = array_values(array_diff(array_column($created, 'title'), [$case['title']]));
-			$note = (new RoutingNote())->intakeSplit(submission: $run->submissionId, siblings: $siblings, failed: $failed);
 			try {
 				$this->patchObjectAsArray(
 					objectService: $objectService,
 					register: $register,
 					schema: $schema,
 					id: (string)$case['id'],
-					changes: ['routingNote' => $note]
+					changes: ['routingNote' => self::splitNote(run: $run, title: (string)$case['title'])]
 				);
 			} catch (Throwable $e) {
 				$this->logger->warning(
@@ -400,6 +448,22 @@ class IntakeFanOut implements IntakeFanOutInterface {
 			}
 		}
 	}//end noteRouting()
+
+	/**
+	 * The routing note of one case of a split submission: the other cases it became and what failed.
+	 *
+	 * @param FanOutRun $run   The fan-out run.
+	 * @param string    $title The case's title.
+	 *
+	 * @return array<string, mixed> The note.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+	 */
+	private static function splitNote(FanOutRun $run, string $title): array {
+		$siblings = array_values(array_diff(array_column($run->created, 'title'), [$title]));
+
+		return (new RoutingNote())->intakeSplit(submission: $run->submissionId, siblings: $siblings, failed: $run->failed);
+	}//end splitNote()
 
 	/**
 	 * Why one destination failed, in a sentence a handler can read.

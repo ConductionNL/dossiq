@@ -431,6 +431,20 @@ class NotificationRoutingTest extends TestCase {
 	}//end testAScopeAskedForReachesThePlatform()
 
 	/**
+	 * An empty scope pins nothing: the platform is asked for every scope.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-management/spec.md#requirement-a-notification-preference-says-which-layer-decided-it-req-urs-05
+	 */
+	public function testAnEmptyScopePinsNothing(): void {
+		$platform = $this->platform(entries: [$this->digestEntry(enabled: true, source: 'schema-default')]);
+		$this->routing(service: $platform)->effectiveFor(userId: 'alice', scope: '');
+
+		$this->assertSame(expected: [], actual: $platform->askedScopes);
+	}//end testAnEmptyScopePinsNothing()
+
+	/**
 	 * An entry for another rule is not mistaken for the digest.
 	 *
 	 * @return void

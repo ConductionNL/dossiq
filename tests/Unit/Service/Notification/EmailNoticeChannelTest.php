@@ -16,6 +16,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Notification;
 
 use OCA\Dossiq\Exception\NoticeNotSentException;
 use OCA\Dossiq\Service\Notification\EmailNoticeChannel;
+use OCA\Dossiq\Service\Term\TermNotice;
 use OCA\Dossiq\Service\Term\TermNoticeSender;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -24,6 +25,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Dossiq\Service\Notification\EmailNoticeChannel
  * @uses \OCA\Dossiq\Service\Email\CaseContactDirectory
  * @uses \OCA\Dossiq\Exception\NoticeNotSentException
+ * @uses \OCA\Dossiq\Service\Term\TermNotice
  */
 class EmailNoticeChannelTest extends TestCase {
 
@@ -81,7 +83,7 @@ class EmailNoticeChannelTest extends TestCase {
 	 */
 	public function testTheCasesAddressIsUsedWhenTheCallerHoldsNone(): void {
 		$this->email->expects(self::once())->method('send')
-			->with(self::anything(), self::anything(), 'jan@example.nl')
+			->with(self::callback(static fn (TermNotice $n): bool => $n->recipient === 'jan@example.nl'))
 			->willReturn(['messageId' => 'm-1', 'sentOn' => '2026-11-30T01:00:00+00:00']);
 
 		$answer = (new EmailNoticeChannel(email: $this->email))->deliver(
@@ -102,7 +104,7 @@ class EmailNoticeChannelTest extends TestCase {
 	 */
 	public function testTheCallersAddressComesFirstAndADuplicateSaysSo(): void {
 		$this->email->expects(self::once())->method('send')
-			->with(self::anything(), self::anything(), 'given@example.nl')
+			->with(self::callback(static fn (TermNotice $n): bool => $n->recipient === 'given@example.nl'))
 			->willReturn(['messageId' => 'm-2', 'duplicate' => true]);
 
 		$answer = (new EmailNoticeChannel(email: $this->email))->deliver(

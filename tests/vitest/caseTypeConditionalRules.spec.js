@@ -239,6 +239,13 @@ describe('a case type rule as a row', () => {
 		})
 	})
 
+	it('names the moment a rule fires on: a created case, a status by name or id, no moment at all', () => {
+		expect(caseTypeRuleRow({ id: 'c', when: { event: 'created' }, actions: [] }, fields, names).title).toBe('Als een zaak wordt aangemaakt')
+		expect(caseTypeRuleRow({ id: 's', when: { event: 'statusEntered', status: 'st-onbekend' }, actions: [] }, fields, names).title).toBe('Als status st-onbekend wordt')
+		expect(caseTypeRuleRow({ id: 'n', when: { event: 'statusEntered' }, actions: [] }, fields, {}).title).toBe('Als status  wordt')
+		expect(caseTypeRuleRow({ id: 'x', actions: [] }, fields, names).title).toBe('Altijd')
+	})
+
 	it('round-trips every condition kind through the editor', () => {
 		const kinds = [
 			{ kind: 'fieldCompare', field: 'bouwkosten', op: 'gt', value: 100000 },

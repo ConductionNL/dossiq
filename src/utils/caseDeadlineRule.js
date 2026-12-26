@@ -53,41 +53,71 @@ export function deadlineRuleLines(rule, t, locale) {
 		return null
 	}
 
-	let window = ''
-	if (rule.opensAt && rule.deadline) {
-		window = t('dossiq', 'From {from} to {to}', {
+	const window = deadlineWindow(rule, { t, locale })
+	const rows = basis.map((row, index) => ({
+		key: `${row.edge || 'term'}-${index}`,
+		label: row.label || row.anchor || '',
+		detail: rowDetail(row, { t, locale }),
+		note: rowNote(row, t),
+		decides: row.decides === true,
+		waiting: !row.date,
+	}))
+
+	return { window, rows }
+}
+
+/**
+ * The window a rule sets: from the opening day to the deadline, or only the
+ * deadline; '' when it sets no deadline.
+ *
+ * @param {object} rule `{opensAt, deadline}`.
+ * @param {{t: (app: string, text: string, vars?: object) => string, locale: string}} reader The `t` binding and the reader's locale.
+ *
+ * @return {string} The window.
+ * @spec openspec/changes/archive/2026-11-30-deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
+ */
+function deadlineWindow(rule, { t, locale }) {
+	if (!rule.deadline) {
+		return ''
+	}
+	if (rule.opensAt) {
+		return t('dossiq', 'From {from} to {to}', {
 			from: longDate(rule.opensAt, locale),
 			to: longDate(rule.deadline, locale),
 		})
-	} else if (rule.deadline) {
-		window = t('dossiq', 'At the latest {date}', {
-			date: longDate(rule.deadline, locale),
-		})
 	}
-
-	const rows = basis.map((row, index) => {
-		const label = row.label || row.anchor || ''
-		let detail
-		if (row.date) {
-			detail = longDate(row.date, locale)
-		} else {
-			detail = t('dossiq', 'Waiting for {field}', { field: row.anchor || '' })
-		}
-		let note = ''
-		if (row.decides) {
-			note = t('dossiq', 'This sets the deadline')
-		} else if (row.edge === 'opens') {
-			note = t('dossiq', 'The term opens')
-		}
-		return {
-			key: `${row.edge || 'term'}-${index}`,
-			label,
-			detail,
-			note,
-			decides: row.decides === true,
-			waiting: !row.date,
-		}
+	return t('dossiq', 'At the latest {date}', {
+		date: longDate(rule.deadline, locale),
 	})
+}
 
-	return { window, rows }
+/**
+ * What a basis row shows: its date, or what it still waits for.
+ *
+ * @param {object} row One basis row.
+ * @param {{t: (app: string, text: string, vars?: object) => string, locale: string}} reader The `t` binding and the reader's locale.
+ *
+ * @return {string} The detail.
+ * @spec openspec/changes/archive/2026-11-30-deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
+ */
+function rowDetail(row, { t, locale }) {
+	return row.date
+		? longDate(row.date, locale)
+		: t('dossiq', 'Waiting for {field}', { field: row.anchor || '' })
+}
+
+/**
+ * The note under a basis row: that it sets the deadline, or opens the term.
+ *
+ * @param {object} row One basis row.
+ * @param {(app: string, text: string, vars?: object) => string} t The `t` binding.
+ *
+ * @return {string} The note, or ''.
+ * @spec openspec/changes/archive/2026-11-30-deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
+ */
+function rowNote(row, t) {
+	if (row.decides) {
+		return t('dossiq', 'This sets the deadline')
+	}
+	return row.edge === 'opens' ? t('dossiq', 'The term opens') : ''
 }

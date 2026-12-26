@@ -34,9 +34,9 @@ interface BerichtenboxAdapterInterface {
 	 * @param string $subject Message subject
 	 * @param string $body Plain text message body
 	 * @param string $typeCode Bericht type code
-	 * @param string|null $attachment PDF attachment content (base64)
-	 * @param string $category What the letter is: `case-update`, `besluit` or `statutory` (opt-out-before-send)
-	 * @param string $caseRef The case the letter is about, so a case opt-out can match
+	 * @param array{attachment?: string|null, category?: string, caseRef?: string} $options `attachment`: PDF content (base64);
+	 *        `category`: what the letter is, `case-update` (default), `besluit` or `statutory` (opt-out-before-send);
+	 *        `caseRef`: the case the letter is about, so a case opt-out can match
 	 *
 	 * @return array Result with messageId, status
 	 *
@@ -48,8 +48,6 @@ interface BerichtenboxAdapterInterface {
 		string $subject,
 		string $body,
 		string $typeCode,
-		?string $attachment = null,
-		string $category = 'case-update',
-		string $caseRef = '',
+		array $options = [],
 	): array;
 }//end interface

@@ -245,7 +245,8 @@ class DataSubjectRequestCaseTest extends TestCase {
 
 		$recorded = [];
 		$this->timeline->method('record')->willReturnCallback(
-			static function (string $caseId, string $kind, string $message, array $fields = []) use (&$recorded): string {
+			static function (string $caseId, string $kind, string $message, array $options = []) use (&$recorded): string {
+				$fields = $options['fields'] ?? [];
 				$recorded = ['message' => $message, 'fields' => $fields];
 
 				return 't1';

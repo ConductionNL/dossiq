@@ -270,20 +270,34 @@ class OutcomeCascade implements OutcomeCascadeInterface {
 			throw new InvalidArgumentException('A setDependents step needs schema, field and values.');
 		}
 
-		$changes    = $this->values(values: $spec['values'], inputs: $run->inputs);
+		$changes = $this->values(values: $spec['values'], inputs: $run->inputs);
+		foreach ($this->dependentIds(run: $run, where: ['schema' => $schemaKey, 'field' => $field]) as $id) {
+			$this->write(schemaKey: $schemaKey, written: ['id' => $id, 'changes' => $changes]);
+		}
+	}//end setDependents()
+
+	/**
+	 * The ids of the objects whose field references the target of the run.
+	 *
+	 * @param CascadeRun            $run        The cascade run.
+	 * @param array<string, string> $where      The `schema` of the dependents and the `field` that references the target.
+	 *
+	 * @return array<int, string> The non-empty ids.
+	 */
+	private function dependentIds(CascadeRun $run, array $where): array {
 		$dependents = $this->searchObjectsAsArrays(
 			objectService: $this->objectService(),
 			register: $this->settingsService->getConfigValue(key: 'register'),
-			schema: $this->schema(key: $schemaKey),
-			filters: [$field => $run->targetId]
+			schema: $this->schema(key: $where['schema']),
+			filters: [$where['field'] => $run->targetId]
 		);
-		foreach ($dependents as $dependent) {
-			$id = $this->text(value: ($dependent['@self']['id'] ?? ($dependent['id'] ?? '')));
-			if ($id !== '') {
-				$this->write(schemaKey: $schemaKey, written: ['id' => $id, 'changes' => $changes]);
-			}
-		}
-	}//end setDependents()
+		$ids = array_map(
+			fn(array $dependent): string => $this->text(value: ($dependent['@self']['id'] ?? ($dependent['id'] ?? ''))),
+			$dependents
+		);
+
+		return array_values(array_filter($ids, static fn(string $id): bool => $id !== ''));
+	}//end dependentIds()
 
 	/**
 	 * Run a named transition on the case of the target, or of an object it references.

@@ -41,52 +41,110 @@ use Override;
  */
 final class QueueItem implements JsonSerializable {
 	/**
+	 * The declared source that produced this item.
+	 *
+	 * @var string
+	 */
+	public readonly string $source;
+
+	/**
+	 * What the item points at: case, task, consultation, decision, mention, plannedItem.
+	 *
+	 * @var string
+	 */
+	public readonly string $subjectType;
+
+	/**
+	 * The subject's identifier in the mechanism that owns it.
+	 *
+	 * @var string
+	 */
+	public readonly string $subjectId;
+
+	/**
+	 * What the reader sees.
+	 *
+	 * @var string
+	 */
+	public readonly string $title;
+
+	/**
+	 * One of the case priority words, or an empty string when the subject has none.
+	 *
+	 * @var string
+	 */
+	public readonly string $priority;
+
+	/**
+	 * The date the subject is due, `Y-m-d`, or null.
+	 *
+	 * @var string|null
+	 */
+	public readonly ?string $dueAt;
+
+	/**
+	 * The absent colleague this work belongs to, or null when it is the reader's own.
+	 *
+	 * @var string|null
+	 */
+	public readonly ?string $coveredFor;
+
+	/**
+	 * The vue-router location that opens the subject.
+	 *
+	 * @var array
+	 */
+	public readonly array $route;
+
+	/**
+	 * Who this subject is waiting on, since when, and how many reminders have gone out. Empty when nobody
+	 * is waiting.
+	 *
+	 * @var array
+	 */
+	public readonly array $waiting;
+
+	/**
+	 * The subject row as its mechanism answers it NOW, or empty when the source did not read one.
+	 * `QueueItemLifecycle` needs it to say whether the item still stands, and it is carried on the item
+	 * rather than fetched again because the source has just read it: fetching it twice would double the
+	 * reads behind every queue and could disagree with itself between the two. EMPTY IS NOT "GONE". A
+	 * source that passes nothing is saying it does not know, and the queue leaves its items alone; only a
+	 * source that DID read the subject can have its items dropped.
+	 *
+	 * @var array
+	 */
+	public readonly array $subject;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param string      $source      The declared source that produced this item.
-	 * @param string      $subjectType What the item points at: case, task, consultation, decision, mention, plannedItem.
-	 * @param string      $subjectId   The subject's identifier in the mechanism that owns it.
-	 * @param string      $title       What the reader sees.
-	 * @param string      $priority    One of the case priority words, or an empty string when the subject has none.
-	 * @param string|null $dueAt       The date the subject is due, `Y-m-d`, or null.
-	 * @param string|null $coveredFor  The absent colleague this work belongs to, or null when it is the reader's own.
-	 * @param array       $route       The vue-router location that opens the subject.
-	 * @param array       $waiting     Who this subject is waiting on, since when, and how many
-	 *                                 reminders have gone out. Empty when nobody is waiting.
-	 *                                 Last in the list on purpose: every existing caller keeps
-	 *                                 working unchanged, and only a source that knows the answer
-	 *                                 passes one.
-	 * @param array       $subject     The subject row as its mechanism answers it NOW, or empty
-	 *                                 when the source did not read one. `QueueItemLifecycle` needs
-	 *                                 it to say whether the item still stands, and it is carried on
-	 *                                 the item rather than fetched again because the source has just
-	 *                                 read it: fetching it twice would double the reads behind every
-	 *                                 queue and could disagree with itself between the two.
-	 *                                 EMPTY IS NOT "GONE". A source that passes nothing is saying it
-	 *                                 does not know, and the queue leaves its items alone; only a
-	 *                                 source that DID read the subject can have its items dropped.
+	 * @param array<string, mixed> $fields The item: `source`, `subjectType`, `subjectId` and `title`, and
+	 *                                     optionally `priority` (''), `dueAt` (null), `coveredFor` (null),
+	 *                                     `route` ([]), `waiting` ([]) and `subject` ([]); each is described on
+	 *                                     its property.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
-	public function __construct(
-		public readonly string $source,
-		public readonly string $subjectType,
-		public readonly string $subjectId,
-		public readonly string $title,
-		public readonly string $priority = '',
-		public readonly ?string $dueAt = null,
-		public readonly ?string $coveredFor = null,
-		public readonly array $route = [],
-		public readonly array $waiting = [],
-		public readonly array $subject = [],
-	) {
+	public function __construct(array $fields) {
+		$this->source      = (string) $fields['source'];
+		$this->subjectType = (string) $fields['subjectType'];
+		$this->subjectId   = (string) $fields['subjectId'];
+		$this->title       = (string) $fields['title'];
+		$this->priority    = (string) ($fields['priority'] ?? '');
+		$this->dueAt       = ($fields['dueAt'] ?? null);
+		$this->coveredFor  = ($fields['coveredFor'] ?? null);
+		$this->route       = (array) ($fields['route'] ?? []);
+		$this->waiting     = (array) ($fields['waiting'] ?? []);
+		$this->subject     = (array) ($fields['subject'] ?? []);
 	}//end __construct()
 
 	/**
-	 * The absent colleague's display name, for a covered item; null until {@see self::withCover()} names it.
+	 * The absent colleague's display name, for a covered item; null until {@see self::withCover()} names
+	 * it.
 	 *
 	 * @var string|null
 	 */
@@ -191,7 +249,7 @@ final class QueueItem implements JsonSerializable {
 	 */
 	#[Override]
 	public function jsonSerialize(): array {
-		$wire = [
+		return [
 			'id' => $this->identity(),
 			'source' => $this->source,
 			'subjectType' => $this->subjectType,
@@ -203,12 +261,19 @@ final class QueueItem implements JsonSerializable {
 			'covered' => $this->isCovered(),
 			'route' => $this->route,
 			'waiting' => $this->waiting,
-		];
-		if ($this->isCovered() === true) {
-			$wire['coveredForName'] = $this->coveredForName();
-			$wire['coveredUntil']   = $this->coveredUntil();
+		] + $this->coveredFields();
+	}//end jsonSerialize()
+
+	/**
+	 * Who the item is covered for and until when, nothing when it is not covered.
+	 *
+	 * @return array<string, mixed> The extra wire fields of a covered item.
+	 */
+	private function coveredFields(): array {
+		if ($this->isCovered() === false) {
+			return [];
 		}
 
-		return $wire;
-	}//end jsonSerialize()
+		return ['coveredForName' => $this->coveredForName(), 'coveredUntil' => $this->coveredUntil()];
+	}//end coveredFields()
 }//end class

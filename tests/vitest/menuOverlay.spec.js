@@ -116,6 +116,11 @@ describe('withProfileOverlay', () => {
 		expect(simpleFile.removals).toContain(removed)
 	})
 
+	it('keeps an integrations section id the overlay brings back as a menu entry', () => {
+		const file = withProfileOverlay({ integrationsSection: ['calendar'] }, { menu: [{ id: 'calendar' }] })
+		expect(file.integrationsSection).toEqual(['calendar'])
+	})
+
 	it('merges nav and relocations key by key', () => {
 		const file = withProfileOverlay(simpleFile, {
 			nav: { primaryAction: { label: 'New' } },

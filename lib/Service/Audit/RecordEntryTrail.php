@@ -277,12 +277,8 @@ class RecordEntryTrail implements RecordEntryTrailInterface {
 	 * So no hearing or advice request stands without its entry.
 	 *
 	 * @param object               $objectService OpenRegister's ObjectService, the one the record was saved through.
-	 * @param string               $register      The register.
-	 * @param string               $schema        The schema.
-	 * @param string               $objectUuid    The record just created.
-	 * @param string               $event         Event slug.
-	 * @param array<string, mixed> $payload       Structured payload.
-	 * @param string               $tag           Statutory tag, or ''.
+	 * @param array<string, mixed> $entry         The entry: register, schema, objectUuid (the record just created),
+	 *                                            event (slug), payload (structured) and optionally tag (statutory tag).
 	 *
 	 * @return void
 	 *
@@ -290,17 +286,14 @@ class RecordEntryTrail implements RecordEntryTrailInterface {
 	 *
 	 * @spec openspec/specs/bezwaar-awb-audit-trail/spec.md
 	 */
-	public function recordForNewRecord(
-		object $objectService,
-		string $register,
-		string $schema,
-		string $objectUuid,
-		string $event,
-		array $payload,
-		string $tag = '',
-	): void {
+	public function recordForNewRecord(object $objectService, array $entry): void {
 		$command = new RecordEntryCommand(
-			register: $register, schema: $schema, objectUuid: $objectUuid, event: $event, payload: $payload, tag: $tag
+			register: $entry['register'],
+			schema: $entry['schema'],
+			objectUuid: $entry['objectUuid'],
+			event: $entry['event'],
+			payload: $entry['payload'],
+			tag: ($entry['tag'] ?? ''),
 		);
 
 		$this->recordOrDelete(objectService: $objectService, command: $command);
@@ -367,12 +360,8 @@ class RecordEntryTrail implements RecordEntryTrailInterface {
 	 * entry is written gets a `<event>-not-applied` entry, so the trail does
 	 * not claim an act that did not happen, and the failure is raised.
 	 *
-	 * @param string               $register   The register.
-	 * @param string               $schema     The schema.
-	 * @param string               $objectUuid The record.
-	 * @param string               $event      Event slug.
-	 * @param array<string, mixed> $payload    Structured payload.
-	 * @param string               $tag        Statutory tag, or ''.
+	 * @param array<string, mixed> $entry The entry: register, schema, objectUuid (the record), event (slug),
+	 *                                    payload (structured) and tag (statutory tag, or '').
 	 * @param callable             $apply      Makes the change; its return value is returned.
 	 *
 	 * @return mixed What $apply returned.
@@ -382,17 +371,14 @@ class RecordEntryTrail implements RecordEntryTrailInterface {
 	 *
 	 * @spec openspec/specs/bezwaar-awb-audit-trail/spec.md
 	 */
-	public function recordThenApply(
-		string $register,
-		string $schema,
-		string $objectUuid,
-		string $event,
-		array $payload,
-		string $tag,
-		callable $apply,
-	): mixed {
+	public function recordThenApply(array $entry, callable $apply): mixed {
 		$command = new RecordEntryCommand(
-			register: $register, schema: $schema, objectUuid: $objectUuid, event: $event, payload: $payload, tag: $tag
+			register: $entry['register'],
+			schema: $entry['schema'],
+			objectUuid: $entry['objectUuid'],
+			event: $entry['event'],
+			payload: $entry['payload'],
+			tag: $entry['tag'],
 		);
 
 		return $this->applyAfterEntry(command: $command, apply: $apply);
@@ -452,14 +438,7 @@ class RecordEntryTrail implements RecordEntryTrailInterface {
 	 * @return void
 	 */
 	private function recordNotApplied(RecordEntryCommand $command, Throwable $failure): void {
-		$this->recordRefusal(
-			register: $command->register,
-			schema: $command->schema,
-			objectUuid: $command->objectUuid,
-			event: $command->event.'-not-applied',
-			payload: $command->payload + ['error' => $failure->getMessage()],
-			tag: $command->tag,
-		);
+		$this->recordRefusal(command: $command->notApplied(error: $failure->getMessage()));
 	}//end recordNotApplied()
 
 	/**
@@ -468,27 +447,15 @@ class RecordEntryTrail implements RecordEntryTrailInterface {
 	 * REQ-BAT-003: a refusal refuses either way. When its entry cannot be
 	 * written, the full entry goes to the error log instead of being lost.
 	 *
-	 * @param string               $register   The register.
-	 * @param string               $schema     The schema.
-	 * @param string               $objectUuid The record.
-	 * @param string               $event      Event slug.
-	 * @param array<string, mixed> $payload    Structured payload.
-	 * @param string               $tag        Statutory tag, or ''.
+	 * @param RecordEntryCommand $command The entry of the refusal.
 	 *
 	 * @return bool Whether the entry was written.
 	 *
 	 * @spec openspec/specs/bezwaar-awb-audit-trail/spec.md
 	 */
-	public function recordRefusal(
-		string $register,
-		string $schema,
-		string $objectUuid,
-		string $event,
-		array $payload,
-		string $tag = '',
-	): bool {
+	public function recordRefusal(RecordEntryCommand $command): bool {
 		try {
-			$this->record(register: $register, schema: $schema, objectUuid: $objectUuid, event: $event, payload: $payload, tag: $tag);
+			$this->recordCommand(command: $command);
 		} catch (EntryNotWrittenException $notWritten) {
 			$this->logger->error('Dossiq: entry not written', $notWritten->logContext());
 			return false;

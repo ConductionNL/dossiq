@@ -27,6 +27,7 @@ use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\ICallFlowNode;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use OCP\IUser;
 use OCP\IUserSession;
 use OCP\WorkflowEngine\IManager;
 use UnexpectedValueException;
@@ -131,30 +132,42 @@ class DossiqCasePublicationNode implements ICallFlowNode {
 			throw new UnexpectedValueException($this->l10n->t('Only a signed-in handler can publish a decision.'));
 		}
 
-		$act        = (string)$call->config['act'];
 		$decisionId = (string)(((array)($call->context['inputs'] ?? []))['decisionId'] ?? '');
+		$step       = ['act' => (string)$call->config['act'], 'user' => $user, 'decisionId' => $decisionId];
 		$out        = [];
 		foreach ($call->items as $item) {
-			$case   = (array)($item['json'] ?? []);
-			$caseId = trim((string)($case['id'] ?? ($case['uuid'] ?? '')));
-			if ($caseId === '') {
-				throw new UnexpectedValueException($this->l10n->t('The step needs a case.'));
-			}
-
-			$response = match ($act) {
-				self::ACT_WITHDRAW => $this->publications->requireHandlerToWithdraw(caseId: $caseId, user: $user, decisionId: $decisionId),
-				default => $this->publications->requireHandlerToPublish(caseId: $caseId, user: $user, decisionId: $decisionId),
-			};
-
-			$answer = (array)$response->getData();
-			if ($response->getStatus() >= 300) {
-				throw new UnexpectedValueException((string)($answer['message'] ?? ($answer['error'] ?? $this->l10n->t('The publication could not be changed.'))));
-			}
-
-			$item['json'] = array_merge($case, ['publication' => $answer]);
-			$out[]        = $item;
+			$out[] = $this->published(item: $item, step: $step);
 		}
 
 		return $out;
 	}//end execute()
+
+	/**
+	 * Publishes or withdraws one item's decision and returns the item with the answer.
+	 *
+	 * @param array<string, mixed>                           $item The flow item (its `json` is the case).
+	 * @param array{act: string, user: IUser, decisionId: string} $step The act (publish or withdraw), the signed-in handler and the decision.
+	 *
+	 * @return array<string, mixed> The item with the answer under `publication`.
+	 *
+	 * @throws UnexpectedValueException When the item has no case id or the publication could not be changed.
+	 */
+	private function published(array $item, array $step): array {
+		['act' => $act, 'user' => $user, 'decisionId' => $decisionId] = $step;
+		$case     = (array)($item['json'] ?? []);
+		$caseId   = (new FlowItemCaseId(l10n: $this->l10n))->caseIdOf(case: $case);
+		$response = match ($act) {
+			self::ACT_WITHDRAW => $this->publications->requireHandlerToWithdraw(caseId: $caseId, user: $user, decisionId: $decisionId),
+			default => $this->publications->requireHandlerToPublish(caseId: $caseId, user: $user, decisionId: $decisionId),
+		};
+
+		$answer = (array)$response->getData();
+		if ($response->getStatus() >= 300) {
+			throw new UnexpectedValueException((string)($answer['message'] ?? ($answer['error'] ?? $this->l10n->t('The publication could not be changed.'))));
+		}
+
+		$item['json'] = array_merge($case, ['publication' => $answer]);
+
+		return $item;
+	}//end published()
 }//end class

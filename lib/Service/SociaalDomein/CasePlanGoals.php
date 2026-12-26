@@ -267,14 +267,7 @@ class CasePlanGoals implements CasePlanGoalsInterface {
 	private function closeRead(array $goal, array $closing): array {
 		['state' => $state, 'onDate' => $onDate] = $closing;
 		// A closed goal keeps its first closing: closing it again overwrote what was seen.
-		if ($this->stateOf(goal: $goal) !== 'open') {
-			throw new RefusedException(
-				rule: 'goal-already-closed',
-				sentence: 'This goal is already closed.',
-				status: RefusedException::STATUS_REFUSED,
-			);
-		}
-
+		$this->refuseWhenClosed(goal: $goal);
 		self::refuseUnlessClosing(state: $state);
 		$observation = trim($closing['observation']);
 		self::refuseWithoutObservation(goal: $goal, observation: $observation);
@@ -285,6 +278,27 @@ class CasePlanGoals implements CasePlanGoalsInterface {
 
 		return $this->store->write(schema: self::SCHEMA, object: $goal);
 	}//end closeRead()
+
+	/**
+	 * Refuse closing a goal that is no longer open.
+	 *
+	 * @param array<string, mixed> $goal The goal as read.
+	 *
+	 * @return void
+	 *
+	 * @throws RefusedException When the goal is already closed.
+	 */
+	private function refuseWhenClosed(array $goal): void {
+		if ($this->stateOf(goal: $goal) === 'open') {
+			return;
+		}
+
+		throw new RefusedException(
+			rule: 'goal-already-closed',
+			sentence: 'This goal is already closed.',
+			status: RefusedException::STATUS_REFUSED,
+		);
+	}//end refuseWhenClosed()
 
 	/**
 	 * The goal that was read; refused when there is none.
