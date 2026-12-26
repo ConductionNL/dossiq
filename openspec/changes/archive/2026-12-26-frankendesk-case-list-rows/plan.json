@@ -25,7 +25,7 @@
     {
       "id": 4,
       "title": "frankendesk seed installs `werkplek-beheer` before the set (frankendesk PR, lane FD)",
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": 5,

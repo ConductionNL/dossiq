@@ -44,8 +44,8 @@
     },
     {
       "id": 8,
-      "title": "7b The deprecated alias routes (not the payment callback's). The requirement \"A renamed address keeps its old",
-      "status": "pending"
+      "title": "7b Moved to the change `drop-renamed-alias-routes` (story #10453), which waits for dossiq 1.0.",
+      "status": "done"
     }
   ]
 }
