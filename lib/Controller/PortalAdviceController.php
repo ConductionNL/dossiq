@@ -145,19 +145,29 @@ class PortalAdviceController extends Controller {
 			$uploaded = array_map(static fn (mixed $part): array => [$part], $uploaded);
 		}
 
-		// A part PHP failed to receive is dropped here, so dossiq refuses a failed upload itself.
-		$keys = array_filter(
-			array_keys((array)$uploaded['tmp_name']),
-			static fn (int|string $key): bool => ($uploaded['error'][$key] ?? UPLOAD_ERR_OK) === UPLOAD_ERR_OK
-		);
-
 		return array_values(
 			array_map(
 				static fn (int|string $key): array => self::uploadEntry(uploaded: $uploaded, key: $key),
-				$keys
+				self::receivedKeys(uploaded: $uploaded)
 			)
 		);
 	}//end uploadEntries()
+
+	/**
+	 * The keys of the parts PHP received whole; a failed part is dropped so dossiq refuses a failed upload itself.
+	 *
+	 * @param array<string, mixed> $uploaded The upload, every part a list.
+	 *
+	 * @return list<int|string> The keys.
+	 */
+	private static function receivedKeys(array $uploaded): array {
+		return array_values(
+			array_filter(
+				array_keys((array)$uploaded['tmp_name']),
+				static fn (int|string $key): bool => ($uploaded['error'][$key] ?? UPLOAD_ERR_OK) === UPLOAD_ERR_OK
+			)
+		);
+	}//end receivedKeys()
 
 	/**
 	 * One entry of PHP's parallel-array upload shape.
