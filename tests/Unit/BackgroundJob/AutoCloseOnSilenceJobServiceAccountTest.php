@@ -74,6 +74,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\Dossiq\Service\Support\RowList
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  * @uses \OCA\Dossiq\Service\Support\SessionUid
+ * @uses \OCA\Dossiq\BackgroundJob\SilenceSweepCursor
  */
 class AutoCloseOnSilenceJobServiceAccountTest extends TestCase {
 	use MakesBackgroundServiceAccount;
