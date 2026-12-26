@@ -858,7 +858,7 @@ shipped journey. The seam call shape is pinned by
 TaskCompletionResumeListenerTest.
 
 #### Scenario: A withdrawn ask advances nothing
-@e2e exclude covered by tests/Unit/Listener/TaskCompletionResumeListenerTest.php::testAWithdrawnTaskResumesNothing and tests/Unit/Flow/AskPersonExchangeTest.php::testAWithdrawnTaskFailsTheStep (phpunit)
+@e2e exclude covered by tests/Unit/Listener/TaskCompletionResumeListenerTest.php::testAWithdrawnTaskResumesNothing and openregister tests/Unit/Service/Flow/Nodes/UserTaskNodeTest.php::testAFlowThatOptsInStopsOnAWithdrawnTask (phpunit)
 
 - **GIVEN** a suspended run awaiting a task
 - **WHEN** the task is cancelled rather than completed, so it reaches a terminal state that is not a completion
