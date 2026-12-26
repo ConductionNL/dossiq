@@ -31,11 +31,16 @@ describe('the advice words on the side cards (DqEnforcement)', () => {
 })
 
 describe('the inspection on the advice cards (DqEnforcement)', () => {
-	it('names the inspection by where it took place, its report having no title', () => {
-		const labels = page.config.sideColumn
+	it('names the inspection by where it took place, in the violation card and not a side card', () => {
+		// inspection-checklists-onto-task (dossiq#10449): a side card resolved the
+		// inspection against the retiring report schema; the violation card reads it
+		// through the violation endpoint, which knows the inspection task.
+		const sideRows = page.config.sideColumn
 			.flatMap((entry) => (entry.content && entry.content.fields) || [])
 			.filter((field) => field.path === 'inspection')
-			.map((field) => field.resolve.labelField)
-		expect(labels).toEqual(['location', 'location'])
+		expect(sideRows).toEqual([])
+		const violation = page.config.widgets.find((w) => w.id === 'lhs-violation')
+		const where = violation.content.fields.find((f) => f.path === 'location')
+		expect(where.label).toBe('Where')
 	})
 })
