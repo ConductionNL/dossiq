@@ -10,8 +10,9 @@
  * row is in, keyed on the row so a second run writes nothing. The rows stay:
  * the schemas leave the register only in the remove step, one release later.
  *
- * With `advice_store` at `schema` (the default) it does nothing: a task
- * written then would not follow the row's later transitions.
+ * With `advice_store` set to `schema` it does nothing: a task written then
+ * would not follow the row's later transitions. An unset setting reads as
+ * `task` (design decision 7), so an upgraded instance moves its rows once.
  *
  * @category Repair
  * @package  OCA\Dossiq\Repair
