@@ -35,6 +35,7 @@ namespace OCA\Dossiq\Listener\Registrar;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Listener\CaseLegalHoldListener;
 use OCA\Dossiq\Listener\RecordLifecycleObserver;
+use OCA\Dossiq\Listener\RoleHandoverListener;
 use OCA\Dossiq\Listener\Support\ObservedProcedureRecords;
 use OCA\Dossiq\Service\Archival\HeldCaseRecords;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
@@ -77,6 +78,35 @@ class NarrowedSubscriptionRegistrar {
 	private const REGISTERS = ['dossiq'];
 
 	/**
+	 * The narrowed listeners and the schemas each reacts to, on create and on update.
+	 *
+	 * - Record lifecycle observer: logs the procedure records' events
+	 *   (ObservedProcedureRecords) without transition logic. See ADR-022 + REQ-BL-8.
+	 *   Declares its register/schema interest up front instead of re-deriving
+	 *   it inside every handler call. Registered globally this listener was
+	 *   invoked on every object write on the instance — a larpingapp character
+	 *   create reached `handle()` and bailed at the
+	 *   `in_array($schemaSlug, ObservedProcedureRecords::SCHEMAS)` guard.
+	 * - Bezwaar/beroep legal hold: when an Awb proceeding (objection) is
+	 *   registered the linked case gets an OpenRegister legal hold; when the
+	 *   proceeding reaches its final outcome (bezwaarDecision / appealDecision,
+	 *   or an objection proceeding written into a final status) the hold is
+	 *   released. Updates are subscribed for that last case: a withdrawn or
+	 *   inadmissible proceeding produces no decision record. Hold storage +
+	 *   enforcement are OpenRegister's (ADR-022 / migrate-archival-to-or).
+	 * - Mandate escalations follow the role: a created or changed role
+	 *   assignment queues a handover of that role's open escalations to
+	 *   whoever holds it today (mandaat-matrix, escalation rerouting).
+	 *
+	 * @var array<int, array{0: class-string, 1: array<int, string>}>
+	 */
+	private const SUBSCRIPTIONS = [
+		[RecordLifecycleObserver::class, ObservedProcedureRecords::SCHEMAS],
+		[CaseLegalHoldListener::class, self::LEGAL_HOLD_SCHEMAS],
+		[RoleHandoverListener::class, [RoleHandoverListener::SCHEMA]],
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ContainerInterface|null $container The container the fallback's logger comes from.
@@ -98,41 +128,13 @@ class NarrowedSubscriptionRegistrar {
 	 * @spec openspec/changes/archive/2026-11-29-a-finished-objection-releases-its-hold/tasks.md
 	 */
 	public function subscribe(IEventDispatcher $dispatcher): void {
-		// Record lifecycle observer: logs the procedure records' events
-		// (ObservedProcedureRecords) without transition logic. See ADR-022 + REQ-BL-8.
-		//
-		// Declares its register/schema interest up front instead of re-deriving
-		// it inside every handler call. Registered globally this listener was
-		// invoked on every object write on the instance — a larpingapp character
-		// create reached `handle()` and bailed at the
-		// `in_array($schemaSlug, ObservedProcedureRecords::SCHEMAS)` guard.
-		foreach ([ObjectCreatedEvent::class, ObjectUpdatedEvent::class] as $event) {
-			$this->subscribeFiltered(
-				dispatcher: $dispatcher,
-				subscription: new FilteredSubscription(
-					event: $event,
-					listener: RecordLifecycleObserver::class,
-					schemas: ObservedProcedureRecords::SCHEMAS
-				)
-			);
-		}
-
-		// Bezwaar/beroep legal hold: when an Awb proceeding (objection) is
-		// registered the linked case gets an OpenRegister legal hold; when the
-		// proceeding reaches its final outcome (bezwaarDecision / appealDecision,
-		// or an objection proceeding written into a final status) the hold is
-		// released. Updates are subscribed for that last case: a withdrawn or
-		// inadmissible proceeding produces no decision record. Hold storage +
-		// enforcement are OpenRegister's (ADR-022 / migrate-archival-to-or).
-		foreach ([ObjectCreatedEvent::class, ObjectUpdatedEvent::class] as $event) {
-			$this->subscribeFiltered(
-				dispatcher: $dispatcher,
-				subscription: new FilteredSubscription(
-					event: $event,
-					listener: CaseLegalHoldListener::class,
-					schemas: self::LEGAL_HOLD_SCHEMAS
-				)
-			);
+		foreach (self::SUBSCRIPTIONS as [$listener, $schemas]) {
+			foreach ([ObjectCreatedEvent::class, ObjectUpdatedEvent::class] as $event) {
+				$this->subscribeFiltered(
+					dispatcher: $dispatcher,
+					subscription: new FilteredSubscription(event: $event, listener: $listener, schemas: $schemas)
+				);
+			}
 		}
 	}//end subscribe()
 
