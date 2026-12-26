@@ -60,7 +60,8 @@
     {
       "id": 11,
       "title": "Waiting on Q-dossiq-L6-4 (open, 10 Oct): OpenRegister's step carries the table inline and has no store for named tables, while the admin tab, `RetiredNodeTranslator` and the VTH LHS lookup still read stored rows. Retire ",
-      "status": "pending"
+      "status": "done",
+      "note": "Done by decision-tables-live-in-openregister (archived 20 Nov 2026); the last step, retiring the decisionTable schema and its repair, moved to dossiq#10473."
     },
     {
       "id": 12,
