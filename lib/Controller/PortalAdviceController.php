@@ -145,9 +145,17 @@ class PortalAdviceController extends Controller {
 			$uploaded = array_map(static fn (mixed $part): array => [$part], $uploaded);
 		}
 
-		return array_map(
-			static fn (int|string $key): array => self::uploadEntry(uploaded: $uploaded, key: $key),
-			array_keys((array)$uploaded['tmp_name'])
+		// A part PHP failed to receive is dropped here, so dossiq refuses a failed upload itself.
+		$keys = array_filter(
+			array_keys((array)$uploaded['tmp_name']),
+			static fn (int|string $key): bool => ($uploaded['error'][$key] ?? UPLOAD_ERR_OK) === UPLOAD_ERR_OK
+		);
+
+		return array_values(
+			array_map(
+				static fn (int|string $key): array => self::uploadEntry(uploaded: $uploaded, key: $key),
+				$keys
+			)
 		);
 	}//end uploadEntries()
 
