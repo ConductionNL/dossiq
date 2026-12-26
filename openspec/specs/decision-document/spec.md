@@ -72,6 +72,7 @@ neither one of the five statuses nor a stored name.
 - **THEN** the delegated-authority check SHALL be asked for that act, not the kind's authority act
 
 #### Scenario: A beschikking is approved under mandate or not at all
+@e2e exclude covered by tests/Unit/Service/DecisionDocument/DecisionDocumentTest.php::testABeschikkingIsApprovedUnderMandateOrNotAtAll (phpunit); the approval rule lives in the lifecycle service, and decidiq is a mocked authority in a unit run
 
 - **GIVEN** the beschikking kind (`authorityRequired`, `approved` stored as `approved-mandate`) and a
   case type that names an act for `toekenning` only
