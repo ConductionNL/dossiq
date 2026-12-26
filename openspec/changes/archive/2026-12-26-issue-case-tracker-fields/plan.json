@@ -15,12 +15,12 @@
     {
       "id": 2,
       "title": "1.2 After integriq's `issue-tracker-sync` builds its inbound handler, check that a synced case shows the fields on the case page. Verify: the Playwright run in integriq's sync PR.",
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": 3,
       "title": "1.3 Archive the change.",
-      "status": "pending"
+      "status": "done"
     }
   ]
 }
