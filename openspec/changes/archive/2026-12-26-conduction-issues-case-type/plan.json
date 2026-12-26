@@ -29,18 +29,18 @@
     },
     {
       "id": 5,
-      "title": "3c. Case types Epic, Beheermelding, Partnerbesluit and ISO-registratie with their flows, and Issue fields acceptatiecriteria, schatting, tshirt (package 1.2.0, REQ-CTP-ISSUE-04).",
+      "title": "3c. Case types Epic, Beheermelding, Partnerbesluit and ISO-registratie with their flows, and Issue fields acceptatiecriteria, schatting, tshirt (package 1.2.0, REQ-CTP-ISSUE-05).",
       "status": "done"
     },
     {
       "id": 6,
       "title": "4. Install the package and set on a dev instance and check the case list.",
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": 7,
-      "title": "5. Follow-up: Jira import through Integriq.",
-      "status": "pending"
+      "title": "5. Follow-up: Jira import through Integriq. Moved to ConductionNL/dossiq#10458.",
+      "status": "done"
     }
   ]
 }
