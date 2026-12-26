@@ -328,6 +328,7 @@ test.describe('A coordinator rebinds a running case to the right case type', () 
 	 *
 	 * @spec openspec/specs/zaaktype-versioning/spec.md#requirement-a-coordinator-may-rebind-a-running-case-with-a-mapping-and-a-reason-req-zv-07
 	 */
+	// @e2e openspec/specs/zaaktype-versioning/spec.md#a-handler-is-refused
 	test('a handler outside the coordinators is refused by the endpoint', async ({
 		playwright,
 		baseURL,
@@ -381,6 +382,7 @@ test.describe('A coordinator rebinds a running case to the right case type', () 
 	 *
 	 * @spec openspec/specs/zaaktype-versioning/spec.md#requirement-a-coordinator-may-rebind-a-running-case-with-a-mapping-and-a-reason-req-zv-07
 	 */
+	// @e2e openspec/specs/zaaktype-versioning/spec.md#refile-a-case-under-the-right-type
 	test('the case is rebound with its answers, and keeps its number', async ({
 		playwright,
 		baseURL,

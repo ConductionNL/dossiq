@@ -19,6 +19,8 @@ A fresh install SHALL load nothing.
 
 #### Scenario: A set with an invalid value
 
+@e2e exclude covered by tests/Unit/Controller/SetupControllerStatusTest.php::testAFailedCardLoadStoresNothing and ::testAFailedLoadOnNextKeepsTheWizardOnTheStep (phpunit)
+
 - **GIVEN** a set OpenRegister refuses
 - **WHEN** the admin loads it
 - **THEN** nothing is written, the pick is not recorded and the message names the refusal

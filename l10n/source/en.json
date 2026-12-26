@@ -1979,6 +1979,7 @@
         "Berichtenbox delivery record": "Berichtenbox delivery record",
         "Berichtenbox Message": "Berichtenbox message",
         "Berichtenbox message identifier": "Berichtenbox message identifier",
+        "berichtenbox_adapter names the mock, so Berichtenbox messages are simulated and nothing reaches Mijn Overheid. Clear berichtenbox_adapter to send through integriq.": "berichtenbox_adapter names the mock, so Berichtenbox messages are simulated and nothing reaches Mijn Overheid. Clear berichtenbox_adapter to send through integriq.",
         "Beroep": "Appeal",
         "Beroepen": "Beroepen",
         "Beroepstermijn": "Beroepstermijn",

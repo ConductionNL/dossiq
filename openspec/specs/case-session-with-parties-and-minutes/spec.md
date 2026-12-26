@@ -71,6 +71,7 @@ Waiving MUST need a reason and MUST be refused for a session not declared
 the declared waived status.
 
 #### Scenario: A session that cannot be waived
+@e2e exclude covered by tests/Unit/Service/Session/SessionServiceTest.php::testOnlyAWaivableSessionIsWaived (phpunit)
 - **GIVEN** a session `site-visit` not declared waivable
 - **WHEN** a party waives it
 - **THEN** the waiver MUST be refused
