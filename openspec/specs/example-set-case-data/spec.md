@@ -1,7 +1,7 @@
 # example-set-case-data Specification
 
 ## Purpose
-What dossiq does for example set case data. The requirements were first written by the change `frankendesk-case-list-rows` (archived 2026-12-26 under `openspec/changes/archive/2026-12-26-frankendesk-case-list-rows/`) and cover: Dossiq ships the generic case types for managing a shared workplace, and the La Frankendesk example set seeds the cases board DqCases lists.
+What dossiq does for example set case data. The requirements were first written by the change `frankendesk-case-list-rows` (archived 2026-12-26 under `openspec/changes/archive/2026-12-26-frankendesk-case-list-rows/`) and cover: Dossiq ships the generic case types for managing a shared workplace, and the La Frankendesk example set seeds the cases board DqCases lists. The change `frankendesk-onboarding-case-data` (archived 2026-12-26 under `openspec/changes/archive/2026-12-26-frankendesk-onboarding-case-data/`) added the people, documents, checklist and note of the onboarding case.
 
 ## Requirements
 
@@ -26,3 +26,15 @@ offset dates, so that Inês Carvalho has five open cases, one due today and one 
 - THEN the list shows 2026-0398, 2026-0412, 2026-0405, 2026-0377 and 2026-0401 as open
 - AND 2026-0398 is due today
 - AND 2026-0405 is under the tab Wacht op organisatie
+
+### Requirement: The La Frankendesk onboarding case carries its people, documents, checklist and note
+The frankendesk example set SHALL seed case 2026-0412 with the people, documents, intake checklist and note that
+board DqCase draws, through the installer's generic object, task and note rows.
+
+#### Scenario: Inês opens the onboarding case of Stadt Freiburg
+- GIVEN the frankendesk example set is installed
+- WHEN Inês opens case 2026-0412
+- THEN the people read Mathilde Lefèvre as Aanvrager, Inês Carvalho as Behandelaar and Jonas Weber as Techniek
+- AND the files list the four documents of the board
+- AND the Intake task shows six checklist points, four of them done
+- AND the notes show her note on the Keycloak coupling, left yesterday at 16:40
