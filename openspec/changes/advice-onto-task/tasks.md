@@ -376,6 +376,12 @@ task 3.1. The five steps of `tenancy-onto-openregister-organisation`.
       moving status from expired to requested"): the timer expires the row
       on save and the request then writes `requested` over it.
 
+- [x] 4.8 The default flips to `task` (D7): `AdviceTaskStore::store()` reads an
+      unset or empty `advice_store` as `task`; `schema` and any other value keep
+      the schemas. The repair step follows it through `writesTasks()`, so an
+      upgraded instance without a setting moves its rows on upgrade. Precondition
+      met by 4.7 (pin e2e 3/3 under both stores). dossiq#10466.
+
 ## 5. Remove
 
 - [ ] 5.1 After one release with `task` as default: `adviceRequest`,
