@@ -154,7 +154,7 @@ class ConductionIssuesPackageTest extends TestCase {
 	}//end testExampleSetUsesDeclaredFields()
 
 	/**
-	 * Scenario: the Jira issue types with a workflow of their own are case types, each with its own flow (REQ-CTP-ISSUE-04).
+	 * Scenario: the Jira issue types with a workflow of their own are case types, each with its own flow (REQ-CTP-ISSUE-05).
 	 *
 	 * @return void
 	 */
