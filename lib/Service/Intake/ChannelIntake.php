@@ -255,15 +255,7 @@ class ChannelIntake implements ChannelIntakeInterface {
 			return '';
 		}
 
-		$this->log->recordChannelMessage(
-			channel: $routed->channel,
-			channelMessageId: $routed->externalId,
-			sender: $this->facts->correspondent(message: $routed->message),
-			subject: $this->facts->titleFor(message: $routed->message, payload: $routed->payload),
-			outcome: IntakeLog::OUTCOME_CASE,
-			reason: 'Opened by routing rule "' . $routed->ruleName . '".',
-			caseId: $caseId
-		);
+		$this->recordOpened(routed: $routed, caseId: $caseId);
 
 		// The files go on the case only when this message opened it: a second
 		// delivery answers the first case above and files nothing twice.
@@ -271,6 +263,28 @@ class ChannelIntake implements ChannelIntakeInterface {
 
 		return $caseId;
 	}//end openCase()
+
+	/**
+	 * Log the message as the one that opened the case.
+	 *
+	 * @param RoutedMessage $routed The message, its rule and channel.
+	 * @param string        $caseId The case it opened.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/intake-from-a-channel/spec.md
+	 */
+	private function recordOpened(RoutedMessage $routed, string $caseId): void {
+		$this->log->recordChannelMessage(
+			message: [
+				'channel' => $routed->channel,
+				'channelMessageId' => $routed->externalId,
+				'sender' => $this->facts->correspondent(message: $routed->message),
+				'subject' => $this->facts->titleFor(message: $routed->message, payload: $routed->payload),
+			],
+			placed: ['outcome' => IntakeLog::OUTCOME_CASE, 'reason' => 'Opened by routing rule "' . $routed->ruleName . '".', 'case' => $caseId]
+		);
+	}//end recordOpened()
 
 	/**
 	 * Write the case, elevated, from fields this app chose.
@@ -523,12 +537,13 @@ class ChannelIntake implements ChannelIntakeInterface {
 		);
 
 		$this->log->recordChannelMessage(
-			channel: $routed->channel,
-			channelMessageId: $routed->externalId,
-			sender: $this->facts->correspondent(message: $routed->message),
-			subject: $this->facts->titleFor(message: $routed->message, payload: []),
-			outcome: IntakeLog::OUTCOME_REFUSED,
-			reason: $reason
+			message: [
+				'channel' => $routed->channel,
+				'channelMessageId' => $routed->externalId,
+				'sender' => $this->facts->correspondent(message: $routed->message),
+				'subject' => $this->facts->titleFor(message: $routed->message, payload: []),
+			],
+			placed: ['outcome' => IntakeLog::OUTCOME_REFUSED, 'reason' => $reason]
 		);
 	}//end refuse()
 

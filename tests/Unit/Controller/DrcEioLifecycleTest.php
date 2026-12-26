@@ -89,6 +89,8 @@ interface DrcLifecycleObjectServiceStub {
  * @uses \OCA\Dossiq\Service\Zgw\ZgwOutboundMapping
  * @uses \OCA\Dossiq\Service\Zgw\ZtcHelperFactory
  * @uses \OCA\Dossiq\Service\Zgw\ZgwSearchScopes
+ * @uses \OCA\Dossiq\Controller\ZgwController
+ * @uses \OCA\Dossiq\Service\Zgw\ResourceRoute
  */
 class DrcEioLifecycleTest extends TestCase {
 

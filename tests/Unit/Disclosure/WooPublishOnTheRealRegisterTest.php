@@ -210,7 +210,6 @@ class WooPublishOnTheRealRegisterTest extends TestCase {
 			'pub-1',
 			'nota.pdf',
 			base64_encode('%PDF nota'),
-			'application/pdf',
 		);
 		$apps = $this->createMock(IAppManager::class);
 		$apps->method('isInstalled')->willReturn(true);

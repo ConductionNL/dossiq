@@ -219,15 +219,29 @@ class DataSubjectRequestCase implements DataSubjectRequestCaseInterface {
 			caseId: $caseId,
 			kind: TimelineKinds::DATA_SUBJECT_REQUEST,
 			message: 'The erasure preview was taken: ' . $this->countSentence(counts: $counts),
-			fields: [
-				'act' => 'preview',
-				'previewId' => (string)($preview['uuid'] ?? ''),
-				'erasable' => $this->bucketTotal(counts: $counts, bucket: 'erasable'),
-				'pseudonymised' => $this->bucketTotal(counts: $counts, bucket: 'pseudonymised'),
-				'protected' => count($protected),
-			],
+			options: ['fields' => $this->previewFields(preview: $preview, report: [$counts, $protected])],
 		);
 	}//end recordPreview()
+
+	/**
+	 * The fields of the preview entry: the preview and its totals per bucket.
+	 *
+	 * @param array<string, mixed>                                        $preview The platform's preview.
+	 * @param array{0: array<string, mixed>, 1: array<int|string, mixed>} $report  The counts and the protected records.
+	 *
+	 * @return array<string, mixed> The entry's fields.
+	 */
+	private function previewFields(array $preview, array $report): array {
+		[$counts, $protected] = $report;
+
+		return [
+			'act' => 'preview',
+			'previewId' => (string)($preview['uuid'] ?? ''),
+			'erasable' => $this->bucketTotal(counts: $counts, bucket: 'erasable'),
+			'pseudonymised' => $this->bucketTotal(counts: $counts, bucket: 'pseudonymised'),
+			'protected' => count($protected),
+		];
+	}//end previewFields()
 
 	/**
 	 * The counts and the protected records of a preview's report.
@@ -308,14 +322,29 @@ class DataSubjectRequestCase implements DataSubjectRequestCaseInterface {
 			caseId: $caseId,
 			kind: TimelineKinds::DATA_SUBJECT_REQUEST,
 			message: $this->runSentence(outcome: $outcome, withheld: $withheld),
-			fields: [
-				'act' => 'run',
-				'previewId' => self::previewIdOf(case: $case),
-				'withheld' => $withheld,
-				'complete' => (($outcome['complete'] ?? false) === true),
-			],
+			options: ['fields' => self::runFields(case: $case, withheld: $withheld)],
 		);
 	}//end recordRun()
+
+	/**
+	 * The fields of the run entry: the preview it ran, what it left behind and
+	 * whether it finished.
+	 *
+	 * @param array<string, mixed> $case     The case, carrying the preview and the run's outcome.
+	 * @param int                  $withheld How many records the run left behind.
+	 *
+	 * @return array<string, mixed> The entry's fields.
+	 */
+	private static function runFields(array $case, int $withheld): array {
+		$outcome = (array)$case['erasureOutcome'];
+
+		return [
+			'act' => 'run',
+			'previewId' => self::previewIdOf(case: $case),
+			'withheld' => $withheld,
+			'complete' => (($outcome['complete'] ?? false) === true),
+		];
+	}//end runFields()
 
 	/**
 	 * Ask the platform for this subject's own export, and record it.
@@ -376,7 +405,9 @@ class DataSubjectRequestCase implements DataSubjectRequestCaseInterface {
 			caseId: $caseId,
 			kind: TimelineKinds::DATA_SUBJECT_REQUEST,
 			message: 'The subject export was asked for. It is ready when the platform says so.',
-			fields: ['act' => 'export', 'exportId' => (string)($export['uuid'] ?? '')],
+			options: [
+				'fields' => ['act' => 'export', 'exportId' => (string)($export['uuid'] ?? '')],
+			],
 		);
 	}//end recordExport()
 

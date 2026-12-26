@@ -21,6 +21,7 @@ member of the reader group while that report is on, the parties half for any sig
 that report is on.
 
 #### Scenario: Off on a fresh install
+@e2e exclude covered by tests/Unit/Controller/WooReportControllerTest.php::testOffAnswers403 (phpunit)
 @e2e tests/e2e/woo-review-reports.spec.ts
 
 - **GIVEN** a fresh install
@@ -28,6 +29,7 @@ that report is on.
 - **THEN** the route SHALL answer 403 with the not-switched-on sentence
 
 #### Scenario: No reader group, no throughput report
+@e2e exclude covered by tests/Unit/Controller/SettingsControllerWriteTest.php::testARefusedThroughputSwitchAnswers422WithTheSentence (phpunit)
 @e2e tests/e2e/woo-review-reports.spec.ts
 
 - **GIVEN** an administrator with no reader group set

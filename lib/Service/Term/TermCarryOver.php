@@ -271,21 +271,34 @@ class TermCarryOver {
 	 * @return void
 	 */
 	private function recordExtensions(string $instanceId, CarriedTerm $carried): void {
+		$event = $this->extensionEvent(instanceId: $instanceId, carried: $carried);
+		for ($i = 0; $i < $carried->extensions; $i++) {
+			$this->terms->recordEvent(event: $event);
+		}
+	}//end recordExtensions()
+
+	/**
+	 * The verdaging event one carried extension records.
+	 *
+	 * @param string      $instanceId The instance.
+	 * @param CarriedTerm $carried    The carried state, under its definition.
+	 *
+	 * @return array<string, mixed> The event.
+	 */
+	private function extensionEvent(string $instanceId, CarriedTerm $carried): array {
 		$reason = $carried->reason;
 		if ($reason === '') {
 			$reason = self::REASON;
 		}
 
-		for ($i = 0; $i < $carried->extensions; $i++) {
-			$this->terms->recordEvent(
-				termInstanceId: $instanceId,
-				type: 'verdaging',
-				basis: (string)($carried->definitie['legalBasis'] ?? ''),
-				rationale: $reason,
-				daysImpact: $carried->days,
-			);
-		}
-	}//end recordExtensions()
+		return [
+			'termInstanceId' => $instanceId,
+			'type' => 'verdaging',
+			'basis' => (string)($carried->definitie['legalBasis'] ?? ''),
+			'rationale' => $reason,
+			'daysImpact' => $carried->days,
+		];
+	}//end extensionEvent()
 
 	/**
 	 * Whether the instance already carries the state, with a timer armed on it.

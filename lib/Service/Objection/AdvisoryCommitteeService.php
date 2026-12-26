@@ -344,17 +344,30 @@ class AdvisoryCommitteeService implements AdvisoryCommitteeServiceInterface {
 		// trail; a request whose entry cannot be written is deleted again.
 		$this->auditTrail->recordForNewRecord(
 			objectService: $store['objectService'],
-			register: $store['register'],
-			schema: $store['schema'],
-			objectUuid: (string)($saved['@self']['id'] ?? ($saved['id'] ?? ($saved['uuid'] ?? ''))),
-			event: 'panel-member-added',
-			payload: [
-				'panel' => $record['panel'],
-				'commissieId' => $record['committee'],
-				'objectionProceeding' => $record['bezwaar'],
+			entry: [
+				'register' => $store['register'],
+				'schema' => $store['schema'],
+				'objectUuid' => (string)($saved['@self']['id'] ?? ($saved['id'] ?? ($saved['uuid'] ?? ''))),
+				'event' => 'panel-member-added',
+				'payload' => $this->panelPayload(record: $record),
 			],
 		);
 	}//end recordPanel()
+
+	/**
+	 * The trail payload of a new request's panel.
+	 *
+	 * @param array<string, mixed> $record The request as saved.
+	 *
+	 * @return array<string, mixed> The panel, the committee and the objection proceeding.
+	 */
+	private function panelPayload(array $record): array {
+		return [
+			'panel' => $record['panel'],
+			'commissieId' => $record['committee'],
+			'objectionProceeding' => $record['bezwaar'],
+		];
+	}//end panelPayload()
 
 	/**
 	 * Refuse a committee that does not exist or no longer accepts referrals.

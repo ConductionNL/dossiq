@@ -75,6 +75,7 @@ dossiq MUST pass a category on `DigitalPostSendRequestedEvent`: `case-update` by
 - **AND** dossiq shows "Nothing was sent" with the reason
 
 #### Scenario: A Berichtenbox besluit is delivered
+@e2e exclude covered by tests/Unit/Service/BerichtenboxAdapter/IntegriqAdapterTest.php::testTheCategoryAndTheCaseReachIntegriq (phpunit); the opt-out check itself is integriq's, dossiq passes `besluit` and records the delivery
 
 - **GIVEN** the citizen has an instance-wide opt-out
 - **WHEN** a handler sends a Berichtenbox message with category `besluit`

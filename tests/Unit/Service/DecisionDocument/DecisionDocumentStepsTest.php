@@ -32,6 +32,7 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentStatuses
  * @uses \OCA\Dossiq\Exception\RefusedException
+ * @uses \OCA\Dossiq\Exception\InvalidTransitionException
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRun
  */
 class DecisionDocumentStepsTest extends TestCase {

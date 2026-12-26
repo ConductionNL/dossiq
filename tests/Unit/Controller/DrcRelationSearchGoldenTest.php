@@ -87,6 +87,7 @@ interface DrcRelationSearchObjectServiceStub {
  * @uses \OCA\Dossiq\Controller\Support\DrcDocumentCreate
  * @uses \OCA\Dossiq\Controller\Support\DrcDocumentRemoval
  * @uses \OCA\Dossiq\Service\Zgw\DocumentReferences
+ * @uses \OCA\Dossiq\Service\Zgw\ResourceRoute
  */
 class DrcRelationSearchGoldenTest extends TestCase {
 

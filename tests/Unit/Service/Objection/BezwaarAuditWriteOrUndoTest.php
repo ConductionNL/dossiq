@@ -47,15 +47,14 @@ class BezwaarAuditWriteOrUndoTest extends TestCase {
 	}//end setUp()
 
 	public function testANewRecordWithItsEntryIsKept(): void {
-		$this->bezwaarAuditTrail()->recordForNewRecord(
-			objectService: $this->store,
-			register: 'dossiq',
-			schema: 'hearingSession',
-			objectUuid: 'session-1',
-			event: 'hearing-scheduled',
-			payload: ['case' => 'case-1'],
-			tag: StatutoryEntryTags::TAG_SCHEDULED,
-		);
+		$this->bezwaarAuditTrail()->recordForNewRecord(objectService: $this->store, entry: [
+				'register' => 'dossiq',
+				'schema' => 'hearingSession',
+				'objectUuid' => 'session-1',
+				'event' => 'hearing-scheduled',
+				'payload' => ['case' => 'case-1'],
+				'tag' => StatutoryEntryTags::TAG_SCHEDULED,
+			]);
 
 		self::assertSame('case-1', $this->store->row('hearingSession', 'session-1')['case']);
 		self::assertSame(['dossiq.bezwaar.hearing-scheduled'], $this->trail->actionsOn('session-1'));
@@ -66,14 +65,13 @@ class BezwaarAuditWriteOrUndoTest extends TestCase {
 		$this->trail->failsAll = true;
 
 		try {
-			$this->bezwaarAuditTrail()->recordForNewRecord(
-				objectService: $this->store,
-				register: 'dossiq',
-				schema: 'hearingSession',
-				objectUuid: 'session-1',
-				event: 'hearing-scheduled',
-				payload: [],
-			);
+			$this->bezwaarAuditTrail()->recordForNewRecord(objectService: $this->store, entry: [
+				'register' => 'dossiq',
+				'schema' => 'hearingSession',
+				'objectUuid' => 'session-1',
+				'event' => 'hearing-scheduled',
+				'payload' => [],
+			]);
 			self::fail('the act must be refused');
 		} catch (EntryNotWrittenException $notWritten) {
 			self::assertSame('dossiq.bezwaar.hearing-scheduled', $notWritten->logContext()['action']);
@@ -106,7 +104,13 @@ class BezwaarAuditWriteOrUndoTest extends TestCase {
 
 		$this->expectException(exception: EntryNotWrittenException::class);
 		try {
-			$this->bezwaarAuditTrail()->recordForNewRecord(objectService: $objects, register: 'dossiq', schema: 'hearingSession', objectUuid: 'session-1', event: 'hearing-scheduled', payload: []);
+			$this->bezwaarAuditTrail()->recordForNewRecord(objectService: $objects, entry: [
+				'register' => 'dossiq',
+				'schema' => 'hearingSession',
+				'objectUuid' => 'session-1',
+				'event' => 'hearing-scheduled',
+				'payload' => [],
+			]);
 		} finally {
 			self::assertSame(
 				['Dossiq: the record without an entry could not be deleted', ['object' => 'session-1', 'exception' => 'locked']],
@@ -117,18 +121,17 @@ class BezwaarAuditWriteOrUndoTest extends TestCase {
 
 	public function testRecordThenApplyWritesTheEntryFirstAndAnswersTheChange(): void {
 		$order = [];
-		$result = $this->bezwaarAuditTrail()->recordThenApply(
-			register: 'dossiq',
-			schema: 'hearingSession',
-			objectUuid: 'session-1',
-			event: 'hearing-waived',
-			payload: ['reason' => 'afgezien'],
-			tag: StatutoryEntryTags::TAG_WAIVER,
-			apply: function () use (&$order): string {
+		$result = $this->bezwaarAuditTrail()->recordThenApply(apply: function () use (&$order): string {
 				$order[] = $this->trail->actionsOn('session-1');
 				return 'applied';
-			},
-		);
+			}, entry: [
+				'register' => 'dossiq',
+				'schema' => 'hearingSession',
+				'objectUuid' => 'session-1',
+				'event' => 'hearing-waived',
+				'payload' => ['reason' => 'afgezien'],
+				'tag' => StatutoryEntryTags::TAG_WAIVER,
+			]);
 
 		self::assertSame('applied', $result);
 		self::assertSame([['dossiq.bezwaar.hearing-waived']], $order);
@@ -139,17 +142,16 @@ class BezwaarAuditWriteOrUndoTest extends TestCase {
 		$applied = false;
 
 		try {
-			$this->bezwaarAuditTrail()->recordThenApply(
-				register: 'dossiq',
-				schema: 'hearingSession',
-				objectUuid: 'session-1',
-				event: 'hearing-waived',
-				payload: [],
-				tag: StatutoryEntryTags::TAG_WAIVER,
-				apply: static function () use (&$applied): void {
+			$this->bezwaarAuditTrail()->recordThenApply(apply: static function () use (&$applied): void {
 					$applied = true;
-				},
-			);
+				}, entry: [
+				'register' => 'dossiq',
+				'schema' => 'hearingSession',
+				'objectUuid' => 'session-1',
+				'event' => 'hearing-waived',
+				'payload' => [],
+				'tag' => StatutoryEntryTags::TAG_WAIVER,
+			]);
 			self::fail('must throw');
 		} catch (EntryNotWrittenException $notWritten) {
 			self::assertFalse($applied);
@@ -160,17 +162,16 @@ class BezwaarAuditWriteOrUndoTest extends TestCase {
 
 	public function testAFailedChangeIsRecordedAsNotAppliedAndRethrown(): void {
 		try {
-			$this->bezwaarAuditTrail()->recordThenApply(
-				register: 'dossiq',
-				schema: 'hearingSession',
-				objectUuid: 'session-1',
-				event: 'verslag-recorded',
-				payload: ['summary' => 'x'],
-				tag: StatutoryEntryTags::TAG_VERSLAG,
-				apply: static function (): void {
+			$this->bezwaarAuditTrail()->recordThenApply(apply: static function (): void {
 					throw new RuntimeException('save failed');
-				},
-			);
+				}, entry: [
+				'register' => 'dossiq',
+				'schema' => 'hearingSession',
+				'objectUuid' => 'session-1',
+				'event' => 'verslag-recorded',
+				'payload' => ['summary' => 'x'],
+				'tag' => StatutoryEntryTags::TAG_VERSLAG,
+			]);
 			self::fail('must rethrow');
 		} catch (RuntimeException $e) {
 			self::assertSame('save failed', $e->getMessage());

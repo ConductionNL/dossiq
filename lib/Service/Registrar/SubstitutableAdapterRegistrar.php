@@ -160,6 +160,13 @@ class SubstitutableAdapterRegistrar {
 					. 'rather than simulating one. Set berichtenbox_adapter to mock to go '
 					. 'back to simulating.'
 				),
+				'simulated' => [
+					'class' => MockAdapter::class,
+					'reason' => $container->get(IL10N::class)->t(
+						'berichtenbox_adapter names the mock, so Berichtenbox messages are simulated '
+						. 'and nothing reaches Mijn Overheid. Clear berichtenbox_adapter to send through integriq.'
+					),
+				],
 			],
 		);
 	}//end berichtenboxAdapter()

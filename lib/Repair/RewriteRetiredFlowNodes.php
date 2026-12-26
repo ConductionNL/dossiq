@@ -383,7 +383,7 @@ class RewriteRetiredFlowNodes implements IRepairStep {
 	}//end warningMessage()
 
 	/**
-	 * The warning for a step that could not be carried over: retired, or deprecated and still running.
+	 * The warning for a step that could not be carried over because it is retired.
 	 *
 	 * @param array<string, mixed> $change The change row, with the flow as `flow`.
 	 *
@@ -391,9 +391,6 @@ class RewriteRetiredFlowNodes implements IRepairStep {
 	 */
 	private static function unmappableMessage(array $change): string {
 		$head = 'Dossiq: flow ' . $change['flow'] . ', step "' . $change['step'] . '" could not be carried over: ' . $change['type'];
-		if (in_array($change['type'], RetiredNodeMap::STILL_RUNS, true) === true) {
-			return $head . ' is deprecated (' . $change['reason'] . '). It keeps running for one release; rebuild it in the flow editor before then.';
-		}
 
 		return $head . ' is retired (' . $change['reason'] . '). Rebuild it in the flow editor; until then the run stops at it.';
 	}//end unmappableMessage()

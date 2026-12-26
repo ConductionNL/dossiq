@@ -18,6 +18,7 @@ filters per kind, the received date, the term, the status and the handler. A
 row SHALL open `CaseDetail`.
 
 #### Scenario: An erasure request is listed under its kind
+@e2e exclude covered by tests/vitest/listViewOverrides.spec.js::has the notice, the kind chips and the Kind and Term columns and tests/vitest/listViewOverrides.spec.js::locks the list to the request kinds (vitest)
 
 - **GIVEN** a case with `dataSubjectRequestType` verwijdering
 - **WHEN** you open the data subject requests and pick Erasure

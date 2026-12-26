@@ -227,7 +227,8 @@ final class GuardedCaseActionsTest extends TestCase {
 		$messages = [];
 		$timeline = $this->createMock(originalClassName: CaseTimelineInterface::class);
 		$timeline->expects($this->exactly(2))->method('record')->willReturnCallback(
-			static function (string $caseId, string $kind, string $message, array $fields) use (&$messages): string {
+			static function (string $caseId, string $kind, string $message, array $options = []) use (&$messages): string {
+				$fields = $options['fields'] ?? [];
 				$messages[] = [$caseId, $message, $fields['counterpart']];
 				return 'entry';
 			}

@@ -12,6 +12,7 @@ import { describe, expect, it, vi } from 'vitest'
 import {
 	createSuggestionTracker,
 	postDecision,
+	SUGGESTION_LIFETIME_MS,
 } from '../../src/services/aiSuggestionTracker.js'
 
 vi.mock('@nextcloud/axios', () => ({ default: { post: vi.fn() } }))
@@ -109,6 +110,10 @@ describe('createSuggestionTracker', () => {
 			userAction: 'ignored',
 			unusedBecause: 'expired',
 		})
+	})
+
+	it('lets an undecided suggestion expire after 30 minutes', () => {
+		expect(SUGGESTION_LIFETIME_MS).toBe(30 * 60 * 1000)
 	})
 
 	it('reports nothing when a decided suggestion expires', async () => {

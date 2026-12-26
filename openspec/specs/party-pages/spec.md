@@ -106,6 +106,7 @@ A contact page SHALL carry a Notities card with "Notitie toevoegen" and a Sjablo
 A contact page SHALL offer, under Meer, "Contact verwijderen", "Gegevens exporteren (inzage)", "Gegevens wissen (verwijderverzoek)" and "Relatie beëindigen". Deleting SHALL always ask for confirmation, and the AVG actions SHALL show only to whoever holds the right. It mirrors pipelinq `client-management` Client Deletion and GDPR Data Subject Rights (decision 305).
 
 #### Scenario: DqContact deletion names what hangs on the contact
+@e2e exclude covered by tests/vitest/contactDelete.spec.js ("deletes the person and leaves for the contact list", "always asks first, naming the cases and tickets that hang on the contact" and "speaks the board words in Dutch") (vitest)
 
 - **GIVEN** Sanne de Vries with 8 cases and 4 tickets
 - **WHEN** a handler chooses Contact verwijderen
@@ -131,6 +132,7 @@ The board's sentence "hangt aan 8 zaken en 4 tickets" reads wrong at one case or
 A contact whose relationship has ended SHALL show the end date, who ended it, and the destruction date two years later. An active contact SHALL show no destruction date. It mirrors pipelinq `client-retention` REQ-PCR-001 (decision 305).
 
 #### Scenario: DqContact after the relationship ended
+@e2e exclude covered by tests/vitest/contactRelationEnded.spec.js ("computes the destruction date two years after the end, on save" and "shows the card only while the relationship has ended") (vitest)
 
 - **GIVEN** the relationship was ended on 12 September 2026 by Pieter Jansen
 - **THEN** the contact reads "Relatie beëindigd" with that date and name, and "Vernietiging 12 september 2028, twee jaar na het einde"
@@ -477,6 +479,7 @@ person has an active portal account, the newest contact moment, and that phone a
 registration.
 
 #### Scenario: DqContact Bereikbaar via
+@e2e exclude covered by tests/Unit/Service/People/PersonReachabilityTest.php::testThePortalMailboxAndTheLastContact (phpunit)
 
 - **GIVEN** Sanne de Vries has an active DigiD portal account and wrote through the portal on 4 October
 - **THEN** Bereikbaar via reads "Mijn Zuiddrecht, berichtenbox" and "Laatst contact op 4 oktober, via webformulier"

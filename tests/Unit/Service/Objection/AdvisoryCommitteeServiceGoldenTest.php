@@ -53,6 +53,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\Dossiq\Service\Advice\AdviceTransitionGuards
  * @uses \OCA\Dossiq\Service\Advice\AdviceTransitionWriter
  * @uses \OCA\Dossiq\Service\Objection\ReadsPanelMembers
+ * @uses \OCA\Dossiq\Service\Audit\RecordEntryCommand
  */
 class AdvisoryCommitteeServiceGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
@@ -197,7 +198,7 @@ class AdvisoryCommitteeServiceGoldenTest extends TestCase {
 				'record' => null,
 				'recordRefusal' => true,
 				'resolveActor' => 'chair-anna',
-				'recordThenApply' => static fn (string $register, string $schema, string $objectUuid, string $event, array $payload, string $tag, callable $apply): mixed => $apply(),
+				'recordThenApply' => static fn (array $entry, callable $apply): mixed => $apply(),
 			]
 		);
 		$independence = $this->double(PanelIndependenceChecker::class, ['check' => ($world['independence'] ?? ['ok' => true, 'member' => null, 'reason' => ''])]);

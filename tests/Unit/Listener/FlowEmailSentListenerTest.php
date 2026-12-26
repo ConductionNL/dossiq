@@ -81,12 +81,12 @@ class FlowEmailSentListenerTest extends TestCase {
 
 		$repository = $this->createMock(CaseEmailRepository::class);
 		$repository->method('recordSentEmail')->willReturnCallback(
-			function (string $caseId, string $fromAddress, string $to, string $subject, string $body) use ($repositoryThrows): string {
+			function (array $mail) use ($repositoryThrows): string {
 				if ($repositoryThrows === true) {
 					throw new RuntimeException('store down');
 				}
 
-				$this->stored[] = ['caseId' => $caseId, 'fromAddress' => $fromAddress, 'to' => $to, 'subject' => $subject, 'body' => $body];
+				$this->stored[] = $mail;
 
 				return 'msg-1';
 			}
@@ -94,7 +94,9 @@ class FlowEmailSentListenerTest extends TestCase {
 
 		$timeline = $this->createMock(CaseTimeline::class);
 		$timeline->method('record')->willReturnCallback(
-			function (string $caseId, string $kind, string $message, array $fields = [], string $visibility = ''): string {
+			function (string $caseId, string $kind, string $message, array $options = []): string {
+				$fields = $options['fields'] ?? [];
+				$visibility = $options['visibility'] ?? '';
 				$this->lines[] = ['caseId' => $caseId, 'kind' => $kind, 'message' => $message, 'fields' => $fields, 'visibility' => $visibility];
 
 				return 'line-1';

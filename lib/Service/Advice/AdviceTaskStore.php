@@ -31,6 +31,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Advice;
 
+use OCA\Dossiq\Kernel\Contracts\AdvisoryBodyServiceInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Task\EngineTaskKeyedGateway;
 use OCP\IUserSession;
@@ -134,11 +135,13 @@ class AdviceTaskStore {
 	 * @param SettingsService   $settings The dossiq settings.
 	 * @param EngineTaskKeyedGateway $tasks    The seam onto OpenRegister's task engine.
 	 * @param IUserSession|null $session  Who answers an advice; none in a background job.
+	 * @param AdvisoryBodyServiceInterface|null $bodies The advisory bodies, to find a body's portal account.
 	 */
 	public function __construct(
 		private readonly SettingsService $settings,
 		private readonly EngineTaskKeyedGateway $tasks,
 		private readonly ?IUserSession $session = null,
+		private readonly ?AdvisoryBodyServiceInterface $bodies = null,
 	) {
 	}//end __construct()
 
@@ -263,42 +266,9 @@ class AdviceTaskStore {
 	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-an-external-advice-answered-outside-closes-its-task-req-adv-task-07
 	 */
 	public function followAdviceRequest(string $rowId, array $update, array $row = []): bool {
-		$status = (string)($update['status'] ?? '');
-		if (in_array($status, ['received', 'expired'], true) === false || $this->writesTasks() === false) {
-			return false;
-		}
+		$follower = new AdviceRequestTaskFollower(tasks: $this->tasks, store: $this, actor: $this->session?->getUser()?->getUID());
 
-		$taskId = $this->tasks->keyedTaskId(key: 'dossiq:adviesAanvraag/' . trim($rowId));
-		if ($taskId === '') {
-			return false;
-		}
-
-		if ($status === 'expired') {
-			return $this->tasks->closeAsExpired(taskId: $taskId, reason: 'The advice deadline passed.');
-		}
-
-		if (($row['type'] ?? '') === 'extern') {
-			return $this->tasks->closeBySystem(
-				taskId: $taskId,
-				outcome: 'received',
-				reason: 'The external advice was recorded as received by the handler.'
-			);
-		}
-
-		// The advice text is the answer's result. The conclusion and the
-		// conditions are not sent: the engine refuses answer fields a task
-		// does not declare, and an advice task declares no form yet.
-		$resultText = null;
-		if (is_string($update['adviceText'] ?? null) === true && trim($update['adviceText']) !== '') {
-			$resultText = $update['adviceText'];
-		}
-
-		return $this->tasks->completeWithResult(
-			taskId: $taskId,
-			outcome: 'received',
-			resultText: $resultText,
-			actor: $this->session?->getUser()?->getUID()
-		);
+		return $follower->follow(rowId: $rowId, transition: ['update' => $update, 'row' => $row]);
 	}//end followAdviceRequest()
 
 	/**
@@ -315,19 +285,29 @@ class AdviceTaskStore {
 	/**
 	 * Write the task for a consultation (design D2 stack B).
 	 *
+	 * A consultation of an active advisory body that holds a portal account
+	 * becomes that account's portal task (design D7, REQ-ADV-TASK-08); any
+	 * other keeps its assignee and the case link.
+	 *
 	 * @param array<string, mixed> $consultation The saved consultation data.
 	 * @param string               $rowId        The saved row's uuid.
 	 *
 	 * @return string The task uuid, or '' when none was written.
 	 *
 	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-an-advice-request-runs-as-an-openregister-task-req-adv-task-01
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-an-advisory-body-with-a-portal-account-answers-through-the-portal-task-req-adv-task-08
 	 */
 	public function fileConsultation(array $consultation, string $rowId): string {
 		if ($this->writesTasks() === false) {
 			return '';
 		}
 
-		return $this->write(...$this->consultationTask(consultation: $consultation, rowId: $rowId));
+		$built = (new AdvicePortalParty(bodies: $this->bodies))->address(
+			built: $this->consultationTask(consultation: $consultation, rowId: $rowId),
+			bodyId: (string)($consultation['advisoryBodyId'] ?? '')
+		);
+
+		return $this->write(...$built);
 	}//end fileConsultation()
 
 	/**

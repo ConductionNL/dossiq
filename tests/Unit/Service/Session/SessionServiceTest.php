@@ -240,7 +240,8 @@ class SessionServiceTest extends TestCase {
 		$timeline = $this->createMock(originalClassName: CaseTimelineInterface::class);
 		$recorded = [];
 		$timeline->method('record')->willReturnCallback(
-			static function (string $caseId, string $kind, string $message, array $fields = []) use (&$recorded): string {
+			static function (string $caseId, string $kind, string $message, array $options = []) use (&$recorded): string {
+				$fields = $options['fields'] ?? [];
 				$recorded[] = [$caseId, $kind, $fields['act'] ?? null, $fields['sessionKey'] ?? null, $fields['sessionId'] ?? null, $message];
 				return 'entry-1';
 			}
@@ -451,6 +452,27 @@ class SessionServiceTest extends TestCase {
 	}//end testOnlyAWaivableSessionIsWaived()
 
 	/**
+	 * A hearing that was already held cannot be waived afterwards.
+	 *
+	 * @return void
+	 */
+	public function testAHeldSessionCannotBeWaivedAfterwards(): void {
+		$planned = $this->service->schedule(
+			caseId: self::CASE_ID,
+			sessionKey: 'hearing',
+			scheduledDate: '2026-10-20T10:00:00+00:00',
+			chairpersonId: self::CHAIR,
+			plan: ['invitees' => [['role' => 'applicant']]]
+		);
+		$id = (string)$planned['id'];
+		$this->service->addMinutes(sessionId: $id, payload: ['minutesSummary' => 'Heard']);
+
+		$this->expectException(\InvalidArgumentException::class);
+		$this->expectExceptionMessage('Hoorzitting heeft reeds plaatsgevonden');
+		$this->service->waive(caseId: self::CASE_ID, sessionKey: 'hearing', chairpersonId: self::CHAIR, reason: 'Too late');
+	}//end testAHeldSessionCannotBeWaivedAfterwards()
+
+	/**
 	 * Inside the grace window attendance is added; after it, an entry without a reason changes nothing.
 	 *
 	 * @return void
@@ -547,7 +569,7 @@ class SessionServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testASessionWithoutAMinutesRequirementClosesBare(): void {
-		$id = $this->service->schedule(caseId: self::CASE_ID, sessionKey: 'site-visit', scheduledDate: '2026-10-12T09:00:00+00:00', chairpersonId: self::CHAIR, plan: ['invitees' => []])['id'];
+		$id = $this->service->schedule(caseId: self::CASE_ID, sessionKey: 'site-visit', scheduledDate: '2026-10-12T09:00:00+00:00', chairpersonId: self::CHAIR, plan: ['invitees' => [['role' => 'applicant']]])['id'];
 
 		$closed = $this->service->addMinutes(sessionId: $id, payload: ['audioRecording' => 'a1f0c1d5-7b1a-4e7e-9a59-3c2f2f0b9a11']);
 

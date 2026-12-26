@@ -394,10 +394,12 @@ class IntegriqAdapterTest extends TestCase {
 			}
 		);
 
-		$this->adapter()->sendMessage('123456782', 'Besluit', 'De tekst', 'BESLUIT', ['category' => 'besluit', 'caseRef' => 'case-1']);
+		$result = $this->adapter()->sendMessage('123456782', 'Besluit', 'De tekst', 'BESLUIT', ['category' => 'besluit', 'caseRef' => 'case-1']);
 
 		$this->assertSame('besluit', $this->dispatched->getCategory());
 		$this->assertSame('case-1', $this->dispatched->getCaseRef());
+		$this->assertSame('sent', $result['status']);
+		$this->assertArrayNotHasKey('refused', $result);
 	}//end testTheCategoryAndTheCaseReachIntegriq()
 
 	/**

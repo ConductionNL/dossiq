@@ -1,12 +1,21 @@
 <?php
 
 /**
- * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * Dossiq QueryRefusalTest.
+ *
+ * @category Tests
+ * @package  OCA\Dossiq\Tests\Unit\Controller\Support
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
  * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * A malformed report query is refused with the first check it fails.
+ * @version GIT: <git-id>
  *
- * @spec openspec/changes/archive/2026-06-13-doorlooptijd-dashboard/tasks.md#T02
+ * @link https://conduction.nl
  */
 
 declare(strict_types=1);
@@ -15,11 +24,15 @@ namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 
 use OCA\Dossiq\Controller\Support\QueryRefusal;
 use OCP\AppFramework\Http;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Controller\Support\QueryRefusal
+ * The 400 a report query earns for the first check it fails.
+ *
+ * @spec openspec/changes/archive/2026-06-13-doorlooptijd-dashboard/tasks.md#T02
  */
+#[CoversClass(QueryRefusal::class)]
 class QueryRefusalTest extends TestCase {
 
 	/**
@@ -28,20 +41,20 @@ class QueryRefusalTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoRefusalWhenEveryCheckReads(): void {
-		$this->assertNull((new QueryRefusal())->firstFailed(['a' => true, 'b' => true]));
-		$this->assertNull((new QueryRefusal())->firstFailed([]));
+		$this->assertNull(actual: (new QueryRefusal())->firstFailed(checks: ['a is bad' => true, 'b is bad' => true]));
+		$this->assertNull(actual: (new QueryRefusal())->firstFailed(checks: []));
 	}//end testNoRefusalWhenEveryCheckReads()
 
 	/**
-	 * The first failed check, in order, is the refusal.
+	 * The first failed check names the 400, later failures are ignored.
 	 *
 	 * @return void
 	 */
 	public function testFirstFailedCheckIsRefused(): void {
-		$response = (new QueryRefusal())->firstFailed(['ok' => true, 'bad range' => false, 'bad unit' => false]);
+		$response = (new QueryRefusal())->firstFailed(checks: ['ok' => true, 'from is bad' => false, 'to is bad' => false]);
 
-		$this->assertNotNull($response);
-		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
-		$this->assertSame(['message' => 'bad range'], $response->getData());
+		$this->assertNotNull(actual: $response);
+		$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $response->getStatus());
+		$this->assertSame(expected: ['message' => 'from is bad'], actual: $response->getData());
 	}//end testFirstFailedCheckIsRefused()
 }//end class

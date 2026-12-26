@@ -34,8 +34,8 @@ namespace OCA\Dossiq\Listener;
 
 use OCA\Dossiq\Kernel\Contracts\CaseTypeResolverInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
+use OCA\Dossiq\Listener\Support\CaseOnSave;
 use OCA\Dossiq\Listener\Support\PreSaveCheck;
-use OCA\Dossiq\Listener\Support\SchemaMembership;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
@@ -43,7 +43,6 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Override;
 use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * Stamps a case with its case type's governance body.
@@ -96,7 +95,7 @@ class CaseGovernanceBodyListener implements IEventListener {
 	 * @return void
 	 */
 	private function stamp(ObjectCreatingEvent|ObjectUpdatingEvent $event, ObjectEntity $entity): void {
-		$case = $this->caseOf(event: $event, entity: $entity);
+		$case = $this->caseOnSave()->caseOf(event: $event, entity: $entity);
 		if ($case === null) {
 			return;
 		}
@@ -111,27 +110,6 @@ class CaseGovernanceBodyListener implements IEventListener {
 	}//end stamp()
 
 	/**
-	 * The case as it will be saved, or null when the object is no case.
-	 *
-	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event  The pre-persist event.
-	 * @param ObjectEntity                            $entity The object being written.
-	 *
-	 * @return array<string, mixed>|null The stored fields with the modified ones on top, or null.
-	 */
-	private function caseOf(ObjectCreatingEvent|ObjectUpdatingEvent $event, ObjectEntity $entity): ?array {
-		$payload = (new PreSaveCheck(logger: $this->logger))->read(entity: $entity, check: 'governance body stamp');
-		$isCase  = (new SchemaMembership())->belongsTo(
-			object: ($payload ?? []),
-			expected: (string)$this->settingsService->getConfigValue('case_schema')
-		);
-		if ($payload === null || $isCase === false) {
-			return null;
-		}
-
-		return array_merge($payload, $event->getModifiedData());
-	}//end caseOf()
-
-	/**
 	 * The governance body the case type declares, trimmed; null without a case type or when it cannot be read.
 	 *
 	 * @param string $caseTypeId The case type id, or ''.
@@ -143,19 +121,27 @@ class CaseGovernanceBodyListener implements IEventListener {
 			return null;
 		}
 
-		try {
-			$caseType = $this->resolver->effectiveCaseType(caseTypeId: $caseTypeId);
-		} catch (Throwable $e) {
-			// The save goes on with the body it carried; the next save puts it right.
-			$this->logger->warning(
-				'Dossiq: the case type of a case could not be read, so its governance body was left as it was',
-				['caseType' => $caseTypeId, 'exception' => $e->getMessage()]
-			);
+		$caseType = $this->caseOnSave()->caseTypeOf(caseTypeId: $caseTypeId, field: 'governance body');
+		if ($caseType === null) {
 			return null;
 		}
 
 		return trim((string)($caseType[self::FIELD] ?? ''));
 	}//end bodyOf()
+
+	/**
+	 * Reads the case of the save and its case type.
+	 *
+	 * @return CaseOnSave
+	 */
+	private function caseOnSave(): CaseOnSave {
+		return new CaseOnSave(
+			settingsService: $this->settingsService,
+			resolver: $this->resolver,
+			logger: $this->logger,
+			check: 'governance body stamp'
+		);
+	}//end caseOnSave()
 
 	/**
 	 * The stored value of a body: an empty body is stored as null, never as '', so the field reads "none".

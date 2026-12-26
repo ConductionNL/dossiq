@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service;
 
+use OCA\Dossiq\Exception\InvalidTransitionException;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\BerichtenboxService;
 use OCA\Dossiq\Service\DecisionDocument\AuditPacketBuilder;
@@ -222,6 +223,7 @@ class FakeObjectService {
  * @uses \OCA\Dossiq\Service\DecisionDocument\AuditPacketBuilder
  * @uses \OCA\Dossiq\Service\DocumentSeries\DocumentSeriesNumberer
  * @uses \OCA\Dossiq\Exception\RefusedException
+ * @uses \OCA\Dossiq\Exception\InvalidTransitionException
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository
  * @uses \OCA\Dossiq\Service\DecisionDocument\ObjectionTermDates
  * @uses \OCA\Dossiq\Service\DecisionDocument\MandaatVerifier
@@ -241,6 +243,7 @@ class FakeObjectService {
  * @uses \OCA\Dossiq\Service\DecisionMoves
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Exception\RefusedException
+ * @uses \OCA\Dossiq\Exception\InvalidTransitionException
  * @uses \OCA\Dossiq\Service\Email\CaseContactDirectory
  * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRecorder
@@ -367,10 +370,11 @@ class BeschikkingServiceTest extends TestCase {
 				string $caseId,
 				string $kind,
 				string $message,
-				array $fields = [],
-				string $visibility = 'internal',
-				array $relatedCaseIds = [],
+					array $options = [],
 			): string {
+					$fields         = $options['fields'] ?? [];
+					$visibility     = $options['visibility'] ?? 'internal';
+					$relatedCaseIds = $options['relatedCaseIds'] ?? [];
 				$this->entries[] = compact('caseId', 'kind', 'message', 'fields', 'visibility');
 
 				return 'entry-' . count($this->entries);
@@ -412,8 +416,8 @@ class BeschikkingServiceTest extends TestCase {
 		$this->postAnswer = ['externalMessageId' => 'mijnoverheid-msg-1', 'sentAt' => '2026-10-10T09:00:00+02:00'];
 		$post = $this->createMock(BerichtenboxService::class);
 		$post->method('sendMessage')->willReturnCallback(
-			function (string $caseId, string $bsn, string $subject, string $body, string $typeCode, ?string $attachmentFileId = null, string $category = 'case-update'): array {
-				$this->posted[] = compact('caseId', 'bsn', 'subject', 'body', 'typeCode', 'category');
+			function (array $letter): array {
+				$this->posted[] = array_intersect_key($letter, array_flip(['caseId', 'bsn', 'subject', 'body', 'typeCode', 'category']));
 
 				return $this->postAnswer;
 			}
@@ -1057,6 +1061,7 @@ class BeschikkingServiceTest extends TestCase {
 		} catch (RefusedException $e) {
 			$this->assertSame(expected: 'decision-authority-refused', actual: $e->getRule());
 			$this->assertSame(expected: RefusedException::STATUS_FORBIDDEN, actual: $e->getStatus());
+			$this->assertStringContainsString('mandate', $e->getSentence());
 		}
 
 		$this->assertSame(
@@ -1098,6 +1103,28 @@ class BeschikkingServiceTest extends TestCase {
 		// Cannot verzend straight from ontwerp.
 		$this->service->verzend($decision['id'], 'afdelingsmanager-wmo-15');
 	}//end testInvalidTransitionRejected()
+
+	/**
+	 * A refused transition names the states the declared lifecycle allows, and the status stays.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/beschikking-generatie/spec.md#scenario-invalid-state-transition-is-rejected
+	 */
+	public function testARefusedTransitionNamesTheAllowedNextStates(): void {
+		$decision = $this->composeWmo();
+		$before   = $this->objects->store['beschikking'][$decision['id']]['currentStatus'];
+
+		try {
+			$this->service->verzend($decision['id'], 'afdelingsmanager-wmo-15');
+			$this->fail('verzend straight from the draft must be refused');
+		} catch (InvalidTransitionException $refusal) {
+			$this->assertSame('invalid_transition', $refusal->getMessage());
+			$this->assertSame(['approved-mandate', 'approved'], $refusal->allowedNext());
+		}
+
+		$this->assertSame($before, $this->objects->store['beschikking'][$decision['id']]['currentStatus']);
+	}//end testARefusedTransitionNamesTheAllowedNextStates()
 
 	/**
 	 * The audit-pakket is a non-empty, verifiable ZIP. [V04]

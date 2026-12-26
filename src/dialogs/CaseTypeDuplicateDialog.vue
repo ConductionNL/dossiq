@@ -74,10 +74,6 @@ export default {
 
 	emits: ['close'],
 
-	data() {
-		return { busy: false, error: '' }
-	},
-
 	methods: {
 		t,
 

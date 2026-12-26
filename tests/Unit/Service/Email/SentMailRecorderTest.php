@@ -55,8 +55,8 @@ final class SentMailRecorderTest extends TestCase {
 	private function recorder(mixed $messageId): SentMailRecorder {
 		$repository = $this->createMock(originalClassName: CaseEmailRepository::class);
 		$repository->method('recordSentEmail')->willReturnCallback(
-			function (...$args) use ($messageId) {
-				$this->calls[] = ['document', ...$args];
+			function (array $mail) use ($messageId) {
+				$this->calls[] = ['document', ...array_values($mail)];
 				return $messageId;
 			}
 		);
@@ -98,15 +98,15 @@ final class SentMailRecorderTest extends TestCase {
 					'mail-uitgaand',
 					'Uw aanvraag',
 					[
-						'recipient' => 'anna@example.test',
-						'subject' => 'Uw aanvraag',
-						'documentId' => 'msg-1',
-						'delivery' => 'sent-not-filed',
-						'sender' => 'zaken@gemeente.test',
+						'fields' => [
+							'recipient' => 'anna@example.test',
+							'subject' => 'Uw aanvraag',
+							'documentId' => 'msg-1',
+							'delivery' => 'sent-not-filed',
+							'sender' => 'zaken@gemeente.test',
+						],
+						'visibility' => 'public',
 					],
-					'public',
-					[],
-					[],
 				],
 			],
 			actual: $this->calls
@@ -125,8 +125,29 @@ final class SentMailRecorderTest extends TestCase {
 		);
 
 		$this->assertSame(expected: 'msg-2', actual: $id);
-		$this->assertSame(expected: 'msg-2', actual: $this->calls[1][4]['documentId']);
-		$this->assertSame(expected: 'queued', actual: $this->calls[1][4]['delivery']);
-		$this->assertSame(expected: '', actual: $this->calls[1][4]['sender']);
+		$this->assertSame(expected: 'msg-2', actual: $this->calls[1][4]['fields']['documentId']);
+		$this->assertSame(expected: 'queued', actual: $this->calls[1][4]['fields']['delivery']);
+		$this->assertSame(expected: '', actual: $this->calls[1][4]['fields']['sender']);
 	}//end testAnUnknownSenderIsRecordedEmpty()
+
+	/**
+	 * A timeline that answers no entry (its write failed and was logged) does not undo the recorded mail.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-history-surface/spec.md
+	 */
+	public function testAFailedTimelineWriteStillAnswersTheRecordedMail(): void {
+		$repository = $this->createMock(originalClassName: CaseEmailRepository::class);
+		$repository->method('recordSentEmail')->willReturn('msg-3');
+		$timeline = $this->createMock(originalClassName: CaseTimeline::class);
+		$timeline->expects($this->once())->method('record')->willReturn('');
+
+		$id = (new SentMailRecorder(repository: $repository, timeline: $timeline))->record(
+			caseId: 'case-3',
+			sent: ['fromAddress' => 'z@example.test', 'to' => 'c@example.test', 'subject' => 'S', 'body' => 'B', 'delivery' => 'sent-not-filed'],
+		);
+
+		$this->assertSame(expected: 'msg-3', actual: $id);
+	}//end testAFailedTimelineWriteStillAnswersTheRecordedMail()
 }//end class

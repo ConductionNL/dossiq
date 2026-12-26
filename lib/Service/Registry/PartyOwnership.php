@@ -71,17 +71,12 @@ final class PartyOwnership {
 			return self::local(reason: IntegriqLeaf::REASON_NOT_INSTALLED);
 		}
 
-		$read = Fleet::getService(container: $this->container, canonical: 'integriq', relative: self::READ);
-		if ($read === null || method_exists($read, 'forObject') === false) {
+		$read = $this->ownershipRead();
+		if ($read === null) {
 			return self::local(reason: 'ownership-read-missing');
 		}
 
-		$state  = $read->forObject($id);
-		$answer = [];
-		if (is_object($state) === true && method_exists($state, 'toArray') === true) {
-			$answer = $state->toArray();
-		}
-
+		$answer = self::answerOf(state: $read->forObject($id));
 		if (is_array($answer) === false || is_string($answer['mode'] ?? null) === false) {
 			return self::local(reason: 'ownership-answer-unreadable');
 		}
@@ -90,6 +85,35 @@ final class PartyOwnership {
 
 		return $answer;
 	}//end forObject()
+
+	/**
+	 * Integriq's ownership read service, or null when it is missing or has no `forObject`.
+	 *
+	 * @return object|null
+	 */
+	private function ownershipRead(): ?object {
+		$read = Fleet::getService(container: $this->container, canonical: 'integriq', relative: self::READ);
+		if ($read === null || method_exists($read, 'forObject') === false) {
+			return null;
+		}
+
+		return $read;
+	}//end ownershipRead()
+
+	/**
+	 * The array form of integriq's ownership state, empty when it has none.
+	 *
+	 * @param mixed $state What integriq's ownership read returned.
+	 *
+	 * @return mixed
+	 */
+	private static function answerOf(mixed $state): mixed {
+		if (is_object($state) === true && method_exists($state, 'toArray') === true) {
+			return $state->toArray();
+		}
+
+		return [];
+	}//end answerOf()
 
 	/**
 	 * The answer for a record nobody outside dossiq owns.

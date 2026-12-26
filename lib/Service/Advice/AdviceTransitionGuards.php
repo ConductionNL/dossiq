@@ -156,16 +156,15 @@ class AdviceTransitionGuards {
 	 * @return void
 	 */
 	private function recordPanelRefusal(array $request, array $refusal): void {
-		['event' => $event, 'independence' => $independence] = $refusal;
 		$this->auditTrail->recordRefusal(
 			command: new RecordEntryCommand(
 				register: $request['register'],
 				schema: $request['schema'],
 				objectUuid: $request['id'],
-				event: $event,
+				event: $refusal['event'],
 				payload: [
-					'conflictingMember' => $independence['member'],
-					'reason' => $independence['reason'],
+					'conflictingMember' => $refusal['independence']['member'],
+					'reason' => $refusal['independence']['reason'],
 				],
 				tag: '',
 			),

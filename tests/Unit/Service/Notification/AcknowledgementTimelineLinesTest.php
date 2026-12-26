@@ -50,13 +50,12 @@ class AcknowledgementTimelineLinesTest extends TestCase {
 			'c-1',
 			TimelineKinds::ACKNOWLEDGEMENT,
 			'Ontvangstbevestiging verzonden',
-			[
+			['fields' => [
 				'channel' => 'portal',
 				'recipient' => 'a@example.nl',
 				'template' => CaseTypeAcknowledgement::TEMPLATE,
 				'sentAt' => '2026-11-29T10:00:00+00:00',
-			],
-			CaseTimeline::PUBLIC_ENTRY,
+			], 'visibility' => CaseTimeline::PUBLIC_ENTRY],
 		)->willReturn('tl-1');
 
 		(new AcknowledgementTimelineLines(timeline: $timeline))->sent(
@@ -78,13 +77,12 @@ class AcknowledgementTimelineLinesTest extends TestCase {
 			'c-1',
 			TimelineKinds::ACKNOWLEDGEMENT,
 			'Ontvangstbevestiging niet verzonden',
-			[
+			['fields' => [
 				'template' => CaseTypeAcknowledgement::TEMPLATE,
 				'reasonCode' => 'no-transport',
 				'reason' => 'No channel took it.',
 				'channelsTried' => 2,
-			],
-			CaseTimeline::INTERNAL,
+			], 'visibility' => CaseTimeline::INTERNAL],
 		)->willReturn('tl-2');
 
 		(new AcknowledgementTimelineLines(timeline: $timeline))->notSent(

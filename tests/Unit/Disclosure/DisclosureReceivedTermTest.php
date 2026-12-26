@@ -125,8 +125,7 @@ class DisclosureReceivedTermTest extends TestCase {
 			'c1',
 			'termijngebeurtenis',
 			'De wettelijke termijn is niet gestart: the case has no statutory term.',
-			['event' => 'not-started', 'term' => 'statutory'],
-			'internal'
+			['fields' => ['event' => 'not-started', 'term' => 'statutory'], 'visibility' => 'internal'],
 		);
 
 		$this->term([], timeline: $timeline)->noteNotStarted(caseId: 'c1', reason: 'the case has no statutory term.');

@@ -49,6 +49,7 @@ use ReflectionMethod;
  * @uses \OCA\Dossiq\Service\Lifecycle\EndingLanding
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Service\Support\LanguageMapText
+ * @uses \OCA\Dossiq\Service\Lifecycle\EndingWrite
  */
 class CaseEndingActsGoldenTest extends TestCase {
 	use MatchesGoldenFiles;

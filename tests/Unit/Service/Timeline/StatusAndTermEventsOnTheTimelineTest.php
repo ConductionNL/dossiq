@@ -144,10 +144,11 @@ class StatusAndTermEventsOnTheTimelineTest extends TestCase {
 				string $caseId,
 				string $kind,
 				string $message,
-				array $fields = [],
-				string $visibility = 'internal',
-				array $relatedCaseIds = [],
+					array $options = [],
 			) use ($answer): string {
+					$fields         = $options['fields'] ?? [];
+					$visibility     = $options['visibility'] ?? 'internal';
+					$relatedCaseIds = $options['relatedCaseIds'] ?? [];
 				$this->seen = compact('caseId', 'kind', 'message', 'fields', 'visibility', 'relatedCaseIds');
 				$this->writes++;
 
@@ -363,11 +364,13 @@ class StatusAndTermEventsOnTheTimelineTest extends TestCase {
 		$service = $this->termService();
 
 		$service->recordEvent(
-			termInstanceId: 'ti-1',
-			type: 'pause',
-			basis: 'AWB 4:5',
-			rationale: 'Aanvulling gevraagd; termijn opgeschort',
-			daysImpact: 14,
+			event: [
+				'termInstanceId' => 'ti-1',
+				'type' => 'pause',
+				'basis' => 'AWB 4:5',
+				'rationale' => 'Aanvulling gevraagd; termijn opgeschort',
+				'daysImpact' => 14,
+			]
 		);
 
 		self::assertSame(1, $this->writes);
@@ -398,11 +401,13 @@ class StatusAndTermEventsOnTheTimelineTest extends TestCase {
 		$service = $this->termService();
 
 		$event = $service->recordEvent(
-			termInstanceId: 'ti-1',
-			type: 'hervat',
-			basis: 'AWB 4:15',
-			rationale: 'Aanvulling ontvangen; termijn hervat',
-			daysImpact: 0,
+			event: [
+				'termInstanceId' => 'ti-1',
+				'type' => 'hervat',
+				'basis' => 'AWB 4:15',
+				'rationale' => 'Aanvulling ontvangen; termijn hervat',
+				'daysImpact' => 0,
+			]
 		);
 
 		self::assertSame(1, $this->writes);
@@ -484,11 +489,13 @@ class StatusAndTermEventsOnTheTimelineTest extends TestCase {
 		$service = $this->termService();
 
 		$service->recordEvent(
-			termInstanceId: 'ti-unknown',
-			type: 'exceeded',
-			basis: 'AWB 4:13',
-			rationale: 'Termijn overschreden zonder beschikking',
-			daysImpact: 0,
+			event: [
+				'termInstanceId' => 'ti-unknown',
+				'type' => 'exceeded',
+				'basis' => 'AWB 4:13',
+				'rationale' => 'Termijn overschreden zonder beschikking',
+				'daysImpact' => 0,
+			]
 		);
 
 		self::assertSame(0, $this->writes);

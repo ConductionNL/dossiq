@@ -177,23 +177,7 @@ class DossiqCaseEndingNode implements ICallFlowNode {
 		try {
 			return $this->run(act: $step['act'], caseId: $caseId, inputs: $step['inputs']);
 		} catch (RefusedException $e) {
-			throw new UnexpectedValueException($this->refusal(e: $e), 0, $e);
+			throw (new FlowStepRefusal(l10n: $this->l10n))->failureOf(e: $e);
 		}
 	}//end answer()
-
-	/**
-	 * The refusal's sentence in the reader's language, or its code when it has none.
-	 *
-	 * @param RefusedException $e The refusal.
-	 *
-	 * @return string The sentence.
-	 */
-	private function refusal(RefusedException $e): string {
-		$sentence = $e->getSentence();
-		if ($sentence === '') {
-			return $e->getMessage();
-		}
-
-		return $this->l10n->t($sentence);
-	}//end refusal()
 }//end class

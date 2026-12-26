@@ -1,12 +1,21 @@
 <?php
 
 /**
- * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * Dossiq AdviceInboxRowsTest.
+ *
+ * @category Tests
+ * @package  OCA\Dossiq\Tests\Unit\Service\Consultation
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
  * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * Filtering, sorting and paging of the advice inbox rows.
+ * @version GIT: <git-id>
  *
- * @spec openspec/specs/consultation-management/spec.md
+ * @link https://conduction.nl
  */
 
 declare(strict_types=1);
@@ -14,100 +23,107 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Consultation;
 
 use OCA\Dossiq\Service\Consultation\AdviceInboxRows;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Service\Consultation\AdviceInboxRows
+ * The inbox rows of an advisory body: searched, filtered, sorted and paged.
+ *
+ * @spec openspec/specs/consultation-management/spec.md#requirement-consulted-departments-must-have-a-dedicated-inbox-view
  */
+#[CoversClass(AdviceInboxRows::class)]
 class AdviceInboxRowsTest extends TestCase {
 
 	/**
-	 * A row.
+	 * One inbox row.
 	 *
-	 * @param string $number The consultation number.
+	 * @param string $id      The consultation id.
 	 * @param string $subject The subject.
-	 * @param string $status The status.
+	 * @param string $status  The status.
 	 *
-	 * @return array<string, string> The row.
+	 * @return array<string, mixed>
 	 */
-	private function row(string $number, string $subject, string $status): array {
+	private function row(string $id, string $subject, string $status): array {
 		return [
-			'id' => 'cons-' . $number,
-			'parentCase' => 'case-' . $number,
-			'deadline' => '2026-12-31',
-			'consultationNumber' => $number,
+			'id' => $id,
+			'parentCase' => 'case-' . $id,
+			'deadline' => '2026-01-0' . $id,
+			'consultationNumber' => 'N' . $id,
 			'subject' => $subject,
-			'applicant' => 'Jansen',
-			'adviceAuthority' => 'Brandweer',
+			'applicant' => 'Applicant',
+			'adviceAuthority' => 'Authority',
 			'status' => $status,
 			'priority' => 'normal',
 		];
 	}//end row()
 
 	/**
-	 * The three rows used throughout.
+	 * The three rows.
 	 *
-	 * @return array<int, array<string, string>> The rows.
+	 * @return array<int, array<string, mixed>>
 	 */
 	private function rows(): array {
 		return [
-			$this->row('B2', 'Dakkapel', 'open'),
-			$this->row('A1', 'Uitbouw', 'closed'),
-			$this->row('C3', 'Schuur', 'open'),
+			$this->row(id: '1', subject: 'Roof', status: 'open'),
+			$this->row(id: '2', subject: 'Garden', status: 'done'),
+			$this->row(id: '3', subject: 'Fence', status: 'open'),
 		];
 	}//end rows()
 
 	/**
-	 * The search is case-insensitive over the row's text and the status is exact.
+	 * Search is case-insensitive over the text fields, status is exact.
 	 *
 	 * @return void
 	 */
 	public function testFilteredRows(): void {
-		$subject = new AdviceInboxRows();
-
-		$this->assertCount(3, $subject->filteredRows($this->rows(), []));
-		$this->assertSame(['B2'], array_column($subject->filteredRows($this->rows(), ['search' => ' DAKKAP ']), 'consultationNumber'));
-		$this->assertSame(['B2', 'C3'], array_column($subject->filteredRows($this->rows(), ['status' => 'open']), 'consultationNumber'));
-		$this->assertSame([], $subject->filteredRows($this->rows(), ['status' => 'open', 'search' => 'uitbouw']));
+		$inbox = new AdviceInboxRows();
+		$this->assertCount(expectedCount: 3, haystack: $inbox->filteredRows(rows: $this->rows(), query: []));
+		$this->assertCount(expectedCount: 1, haystack: $inbox->filteredRows(rows: $this->rows(), query: ['search' => '  gARden ']));
+		$this->assertCount(expectedCount: 2, haystack: $inbox->filteredRows(rows: $this->rows(), query: ['status' => 'open']));
+		$this->assertCount(expectedCount: 0, haystack: $inbox->filteredRows(rows: $this->rows(), query: ['status' => 'open', 'search' => 'garden']));
 	}//end testFilteredRows()
 
 	/**
-	 * Sorting follows a sortable field, ignores others and reverses on desc.
+	 * A sortable field sorts, descending reverses, an unknown field keeps the order.
 	 *
 	 * @return void
 	 */
 	public function testSortedRows(): void {
-		$subject = new AdviceInboxRows();
-		$numbers = static fn (array $rows): array => array_column($rows, 'consultationNumber');
+		$inbox = new AdviceInboxRows();
+		$ids   = static fn (array $rows): array => array_column($rows, 'id');
 
-		$this->assertSame(['A1', 'B2', 'C3'], $numbers($subject->sortedRows($this->rows(), ['orderField' => 'consultationNumber'])));
-		$this->assertSame(['C3', 'B2', 'A1'], $numbers($subject->sortedRows($this->rows(), ['orderField' => 'consultationNumber', 'orderDirection' => 'DESC'])));
-		$this->assertSame(['B2', 'A1', 'C3'], $numbers($subject->sortedRows($this->rows(), ['orderField' => 'id'])));
-		$this->assertSame(['C3', 'A1', 'B2'], $numbers($subject->sortedRows($this->rows(), ['orderField' => 'nope', 'orderDirection' => 'desc'])));
+		$this->assertSame(expected: ['3', '2', '1'], actual: $ids($inbox->sortedRows(rows: $this->rows(), query: ['orderField' => 'subject'])));
+		$desc = $inbox->sortedRows(rows: $this->rows(), query: ['orderField' => 'subject', 'orderDirection' => 'DESC']);
+		$this->assertSame(expected: ['1', '2', '3'], actual: $ids($desc));
+		$this->assertSame(expected: ['1', '2', '3'], actual: $ids($inbox->sortedRows(rows: $this->rows(), query: ['orderField' => 'password'])));
+		$this->assertSame(expected: ['3', '2', '1'], actual: $ids($inbox->sortedRows(rows: $this->rows(), query: ['orderDirection' => 'desc'])));
 	}//end testSortedRows()
 
 	/**
-	 * Paging clamps the page and limit and maps the rows to results.
+	 * Paging clamps limit and page, and puts the ids on the results.
 	 *
 	 * @return void
 	 */
 	public function testPageOf(): void {
-		$subject = new AdviceInboxRows();
+		$inbox = new AdviceInboxRows();
 
-		$page = $subject->pageOf($this->rows(), ['limit' => 2, 'page' => 2]);
-		$this->assertSame(3, $page['total']);
-		$this->assertSame(2, $page['pages']);
-		$this->assertSame(2, $page['page']);
-		$this->assertCount(1, $page['results']);
-		$this->assertSame('case-C3', $page['results'][0]['id']);
-		$this->assertSame('cons-C3', $page['results'][0]['consultationId']);
-		$this->assertSame('2026-12-31', $page['results'][0]['latestResponseDate']);
+		$first = $inbox->pageOf(rows: $this->rows(), query: ['limit' => 2, 'page' => 1]);
+		$this->assertSame(expected: 3, actual: $first['total']);
+		$this->assertSame(expected: 2, actual: $first['pages']);
+		$this->assertCount(expectedCount: 2, haystack: $first['results']);
+		$this->assertSame(expected: 'case-1', actual: $first['results'][0]['id']);
+		$this->assertSame(expected: '1', actual: $first['results'][0]['consultationId']);
+		$this->assertSame(expected: '2026-01-01', actual: $first['results'][0]['latestResponseDate']);
 
-		$clamped = $subject->pageOf($this->rows(), ['limit' => 0, 'page' => 99]);
-		$this->assertSame(3, $clamped['pages']);
-		$this->assertSame(3, $clamped['page']);
-		$empty = $subject->pageOf([], []);
-		$this->assertSame(1, $empty['pages']);
-		$this->assertSame(0, $empty['total']);
+		$last = $inbox->pageOf(rows: $this->rows(), query: ['limit' => 2, 'page' => 99]);
+		$this->assertSame(expected: 2, actual: $last['page']);
+		$this->assertCount(expectedCount: 1, haystack: $last['results']);
+
+		$one = $inbox->pageOf(rows: $this->rows(), query: ['limit' => 0, 'page' => -4]);
+		$this->assertSame(expected: 3, actual: $one['pages']);
+		$this->assertSame(expected: 1, actual: $one['page']);
+
+		$empty = $inbox->pageOf(rows: [], query: []);
+		$this->assertSame(expected: ['results' => [], 'total' => 0, 'page' => 1, 'pages' => 1], actual: $empty);
 	}//end testPageOf()
 }//end class

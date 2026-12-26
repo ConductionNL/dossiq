@@ -50,6 +50,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\Dossiq\Service\Email\InboundMessage
  * @uses \OCA\Dossiq\Service\Email\MailAddress
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
+ * @uses \OCA\Dossiq\Service\Consultation\ConsultationRepository
+ * @uses \OCA\Dossiq\Service\Email\IntakeLogStore
  */
 class IntakeLogGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
@@ -145,7 +147,9 @@ class IntakeLogGoldenTest extends TestCase {
 		$timeline = [];
 		$caseTimeline = $this->createMock(CaseTimeline::class);
 		$caseTimeline->method('record')->willReturnCallback(
-			static function (string $caseId, string $kind, string $message, array $fields = [], string $visibility = '') use (&$timeline): string {
+			static function (string $caseId, string $kind, string $message, array $options = []) use (&$timeline): string {
+				$fields = $options['fields'] ?? [];
+				$visibility = $options['visibility'] ?? '';
 				$timeline[] = ['caseId' => $caseId, 'kind' => $kind, 'message' => $message, 'fields' => $fields, 'visibility' => $visibility];
 				return 't1';
 			}
@@ -198,13 +202,8 @@ class IntakeLogGoldenTest extends TestCase {
 			caseId: $caseId,
 		);
 		$channel = static fn (string $caseId = 'case-1'): \Closure => static fn (IntakeLog $log): string => $log->recordChannelMessage(
-			channel: 'teams',
-			channelMessageId: 'msg-9',
-			sender: 'Bob',
-			subject: 'Vraag',
-			outcome: IntakeLog::OUTCOME_INBOX,
-			reason: 'Nothing matched',
-			caseId: $caseId,
+			message: ['channel' => 'teams', 'channelMessageId' => 'msg-9', 'sender' => 'Bob', 'subject' => 'Vraag'],
+			placed: ['outcome' => IntakeLog::OUTCOME_INBOX, 'reason' => 'Nothing matched', 'case' => $caseId],
 		);
 		$recordWith = static fn (array $res): \Closure => static fn (IntakeLog $log): string => $log->record(
 			message: self::message(),
@@ -242,12 +241,13 @@ class IntakeLogGoldenTest extends TestCase {
 			'channel, store answers nothing' => ['store' => ['saveObject' => null], 'call' => $channel()],
 			'channel, store fails' => ['store' => ['saveObject' => 'throw'], 'call' => $channel()],
 			'channel, long fields' => ['store' => $saved, 'call' => static fn (IntakeLog $log): string => $log->recordChannelMessage(
-				channel: str_repeat('c', 300),
-				channelMessageId: str_repeat('m', 300),
-				sender: str_repeat('s', 300),
-				subject: str_repeat('o', 300),
-				outcome: IntakeLog::OUTCOME_REFUSED,
-				reason: 'r',
+				message: [
+					'channel' => str_repeat('c', 300),
+					'channelMessageId' => str_repeat('m', 300),
+					'sender' => str_repeat('s', 300),
+					'subject' => str_repeat('o', 300),
+				],
+				placed: ['outcome' => IntakeLog::OUTCOME_REFUSED, 'reason' => 'r'],
 			)],
 			'amend, patched' => ['store' => ['patchObject' => ['id' => 'e1']], 'call' => static fn (IntakeLog $log): bool => $log->amend(entryId: 'e1', changes: ['outcome' => 'released'])],
 			'amend, patch answers nothing' => ['store' => ['patchObject' => null], 'call' => static fn (IntakeLog $log): bool => $log->amend(entryId: 'e1', changes: ['a' => 1])],

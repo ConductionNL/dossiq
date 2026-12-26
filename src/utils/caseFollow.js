@@ -26,6 +26,7 @@ import { showError, showSuccess } from '@nextcloud/dialogs'
 import { translate as t } from '@nextcloud/l10n'
 import { isFollowing, objectIdOf, setFollowing } from '../services/watcherApi.js'
 import { announceCasesChanged } from './casesChanged.js'
+import { refusalSentence } from './refusalSentence.js'
 
 /**
  * The signal the case lists listen for, so a row that changed repaints.
@@ -63,18 +64,6 @@ export async function toggleCaseFollow({ item }) {
 		)
 		announceCasesChanged(caseId)
 	} catch (err) {
-		showError(refusalOf(err))
+		showError(refusalSentence(err))
 	}
-}
-
-/**
- * What to tell the person when a follow or unfollow failed: the server's
- * words, else a plain retry sentence.
- *
- * @param {object} err The error.
- * @return {string} The message.
- */
-function refusalOf(err) {
-	const refusal = String(err?.response?.data?.message ?? '')
-	return refusal !== '' ? refusal : t('dossiq', 'This did not work. Try again.')
 }

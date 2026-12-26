@@ -814,6 +814,7 @@ test.describe('Integrations', () => {
 	 * Nextcloud answers 412 and the identity check would fail for a reason
 	 * that is not the identity.
 	 */
+	// @e2e admin-settings::a-regular-user-is-not-answered-the-rows-either
 	test('answers an ordinary account no integration rows over the API', async ({
 		browser,
 		playwright,

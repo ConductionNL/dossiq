@@ -207,6 +207,20 @@ class MunicipalRoleSetService implements MunicipalRoleSetServiceInterface {
 			return false;
 		}
 
+		$this->stampRole(saved: $saved);
+		return true;
+	}//end seedRole()
+
+	/**
+	 * Stamp a written role as part of the shipped municipal role set.
+	 *
+	 * @param array<string, mixed> $saved The role as written.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/starter-content-and-templates/specs/case-type-seed-data/spec.md
+	 */
+	private function stampRole(array $saved): void {
 		$this->shippedRoles->shipped->stamp(
 			row: [
 				'set' => ShippedSets::MUNICIPAL_ROLES,
@@ -215,8 +229,7 @@ class MunicipalRoleSetService implements MunicipalRoleSetServiceInterface {
 				'object' => $saved,
 			]
 		);
-		return true;
-	}//end seedRole()
+	}//end stampRole()
 
 	/**
 	 * What the roles screen should show: the set, whether it is adopted, and

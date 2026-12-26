@@ -85,8 +85,8 @@ class AanvullingsverzoekServiceAskGoldenTest extends TestCase {
 
 		$act = $this->createMock(originalClassName: InformationRequestService::class);
 		$act->method('ask')->willReturnCallback(
-			function (string $caseId, array $items, string $recipient, int $durationDays, string $rationale = '', string $pauseReason = '') use ($world): array {
-				$this->calls[] = ['act::ask', compact('caseId', 'items', 'recipient', 'durationDays', 'rationale', 'pauseReason')];
+			function (array $request) use ($world): array {
+				$this->calls[] = ['act::ask', array_intersect_key($request, array_flip(['caseId', 'items', 'recipient', 'durationDays', 'rationale', 'pauseReason']))];
 				if (($world['act'] ?? null) === 'throw') {
 					throw new RuntimeException('term unreadable');
 				}
@@ -147,7 +147,7 @@ class AanvullingsverzoekServiceAskGoldenTest extends TestCase {
 		);
 
 		try {
-			$answer = ['written' => $service->ask(...$world['ask'])];
+			$answer = ['written' => $service->ask(request: array_diff_key($world['ask'], ['question' => true]), question: $world['ask']['question'] ?? null)];
 		} catch (Throwable $e) {
 			$answer = ['throws' => get_class($e), 'message' => $e->getMessage()];
 			if ($e instanceof RefusedException === true) {

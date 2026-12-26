@@ -51,6 +51,7 @@ use RuntimeException;
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Dossiq\Service\Consultation\AdviceRequestBoard::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Dossiq\Service\Support\FlowTimerEngine::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Dossiq\Service\Consultation\AdviceBodyTallies::class)]
 class AdviceBottleneckSignalCoverageTest extends TestCase {
 
 	/**

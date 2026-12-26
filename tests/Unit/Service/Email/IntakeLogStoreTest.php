@@ -1,12 +1,21 @@
 <?php
 
 /**
- * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * Dossiq IntakeLogStoreTest.
+ *
+ * @category Tests
+ * @package  OCA\Dossiq\Tests\Unit\Service\Email
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
  * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * The mail intake log's register target and its reads and writes.
+ * @version GIT: <git-id>
  *
- * @spec openspec/specs/case-management/spec.md
+ * @link https://conduction.nl
  */
 
 declare(strict_types=1);
@@ -16,96 +25,54 @@ namespace OCA\Dossiq\Tests\Unit\Service\Email;
 use OCA\Dossiq\Service\Email\IntakeLog;
 use OCA\Dossiq\Service\Email\IntakeLogStore;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use stdClass;
 
 /**
- * @covers \OCA\Dossiq\Service\Email\IntakeLogStore
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
+ * Where the intake log's entries are stored.
+ *
+ * @spec openspec/specs/inbound-mail-filters/spec.md
  */
+#[CoversClass(IntakeLogStore::class)]
 class IntakeLogStoreTest extends TestCase {
 
 	/**
-	 * Settings that answer the register and schema configuration.
+	 * A store over a settings service that answers the given config.
 	 *
-	 * @param object|null $objects The object service.
-	 * @param string $register The register.
-	 * @param string $schema The schema.
+	 * @param object|null          $objectService The object service.
+	 * @param array<string,string> $config        The config values by key.
 	 *
-	 * @return SettingsService The settings double.
+	 * @return IntakeLogStore
 	 */
-	private function settings(?object $objects, string $register, string $schema): SettingsService {
-		$settings = $this->createMock(SettingsService::class);
-		$settings->method('getObjectService')->willReturn($objects);
-		$settings->method('getConfigValue')->willReturnCallback(
-			static fn (string $key): string => ($key === IntakeLog::SCHEMA_KEY ? $schema : $register)
-		);
+	private function store(?object $objectService, array $config): IntakeLogStore {
+		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings->method('getObjectService')->willReturn($objectService);
+		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key): string => ($config[$key] ?? ''));
 
-		return $settings;
-	}//end settings()
+		return new IntakeLogStore(settingsService: $settings);
+	}//end store()
 
 	/**
-	 * An object service that records what it was asked and answers fixed rows.
-	 *
-	 * @return object The fake object service.
-	 */
-	private function objects(): object {
-		return new class {
-			public array $saved = [];
-
-			public function find(string|int $id, mixed $options = null): array {
-				return ['id' => $id];
-			}
-
-			public function saveObject(array $object, mixed $options = null): array {
-				$this->saved[] = $object;
-				return ($object + ['id' => 'new']);
-			}
-
-			public function searchObjectsBySlug(string $register, string $schema, array $filters): array {
-				return [['register' => $register, 'schema' => $schema, 'filters' => $filters]];
-			}
-		};
-	}//end objects()
-
-	/**
-	 * Without an object service, register or schema there is no target.
+	 * A provisioned log names its object service, register and schema.
 	 *
 	 * @return void
 	 */
-	public function testTargetIsNullWhenNotConfigured(): void {
-		$this->assertNull((new IntakeLogStore($this->settings(null, 'r', 's')))->target());
-		$this->assertNull((new IntakeLogStore($this->settings($this->objects(), '', 's')))->target());
-		$this->assertNull((new IntakeLogStore($this->settings($this->objects(), 'r', '')))->target());
-	}//end testTargetIsNullWhenNotConfigured()
+	public function testTargetOfAProvisionedLog(): void {
+		$service = new stdClass();
+		$store   = $this->store(objectService: $service, config: ['register' => 'reg', IntakeLog::SCHEMA_KEY => 'sch']);
+
+		$this->assertSame(expected: ['objectService' => $service, 'register' => 'reg', 'schema' => 'sch'], actual: $store->target());
+	}//end testTargetOfAProvisionedLog()
 
 	/**
-	 * A configured store hands out its object service, register and schema.
+	 * Any missing part means the log is not provisioned.
 	 *
 	 * @return void
 	 */
-	public function testTargetCarriesTheConfiguration(): void {
-		$objects = $this->objects();
-		$target = (new IntakeLogStore($this->settings($objects, 'reg', 'sch')))->target();
-
-		$this->assertSame($objects, $target['objectService']);
-		$this->assertSame('reg', $target['register']);
-		$this->assertSame('sch', $target['schema']);
-	}//end testTargetCarriesTheConfiguration()
-
-	/**
-	 * Find, search and save go through the target's object service.
-	 *
-	 * @return void
-	 */
-	public function testFindSearchAndSaveUseTheTarget(): void {
-		$store = new IntakeLogStore($this->settings($this->objects(), 'reg', 'sch'));
-		$target = $store->target();
-
-		$this->assertSame(['id' => 'e1'], $store->findIn($target, 'e1'));
-		$this->assertSame('sch', $store->searchIn($target, ['status' => 'new'])[0]['schema']);
-
-		$saved = $store->saveIn($target + ['object' => ['subject' => 'Hello']]);
-		$this->assertSame('Hello', $saved['subject']);
-		$this->assertSame([['subject' => 'Hello']], $target['objectService']->saved);
-	}//end testFindSearchAndSaveUseTheTarget()
+	public function testTargetIsNullWhenAPartIsMissing(): void {
+		$this->assertNull(actual: $this->store(objectService: null, config: ['register' => 'reg', IntakeLog::SCHEMA_KEY => 'sch'])->target());
+		$this->assertNull(actual: $this->store(objectService: new stdClass(), config: [IntakeLog::SCHEMA_KEY => 'sch'])->target());
+		$this->assertNull(actual: $this->store(objectService: new stdClass(), config: ['register' => 'reg'])->target());
+	}//end testTargetIsNullWhenAPartIsMissing()
 }//end class

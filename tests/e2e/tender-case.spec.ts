@@ -320,6 +320,7 @@ test.describe('A tender is worked end to end on its case page', () => {
 		).toBeTruthy()
 	}
 
+	// @e2e dossiq-procurement-tender-management::a-bid-arriving-after-the-deadline-is-kept-marked-late
 	test('a bid registered after the closing date is kept, marked late, and admitted only with a reason', async () => {
 		const closing = day(-1)
 		const caseId = await tenderCase('late bid', 'Inschrijving', {

@@ -147,14 +147,16 @@ class ExternalConsultationLinkServiceTest extends TestCase {
 		$shares->expects($this->once())
 			->method('createTokenShare')
 			->with(
-				'case-1',
-				'Brandweer Midden-Nederland',
-				'anja',
-				'2030-03-01',
-				['read', 'comment'],
-				null,
-				[],
-				['advisoryBody' => 'Brandweer Midden-Nederland', 'consultationId' => 'cn-1']
+				[
+					'caseId' => 'case-1',
+					'label' => 'Brandweer Midden-Nederland',
+					'createdBy' => 'anja',
+					'expiresAt' => '2030-03-01',
+					'capabilities' => ['read', 'comment'],
+					'password' => null,
+					'sharedDocuments' => [],
+					'extra' => ['advisoryBody' => 'Brandweer Midden-Nederland', 'consultationId' => 'cn-1'],
+				]
 			)
 			->willReturn(['share' => $this->share(), 'url' => 'https://example.test/l/abc']);
 
@@ -551,4 +553,51 @@ class ExternalConsultationLinkServiceTest extends TestCase {
 		$this->expectExceptionMessage('The comments on this case could not be read, so advice cannot be collected');
 		$service->collect(consultationId: 'cn-1', advice: 'positive');
 	}//end testCollectRefusesWhenTheCommentReadFails()
+
+	/**
+	 * Once the advisory body answered its task in the portal, the case link takes no answer and nothing is
+	 * recorded (REQ-ADV-TASK-08).
+	 *
+	 * @return void
+	 */
+	public function testCollectRefusesAConsultationAnsweredInThePortal(): void {
+		$consultations = $this->createMock(ConsultationService::class);
+		$consultations->method('getConsultation')->willReturn(['id' => 'cn-1', 'parentCase' => 'case-1']);
+		$consultations->expects($this->never())->method('submitResponse');
+
+		$linkShares = $this->createMock(CaseLinkShares::class);
+		$linkShares->method('listForCase')->willReturn([$this->share()]);
+		$linkShares->expects($this->never())->method('markCollected');
+
+		$consultations->expects($this->once())->method('isAnsweredInPortal')->with('case-1', 'cn-1')->willReturn(true);
+
+		$notes = [['id' => 31, 'message' => 'Geen bezwaar.', 'actorType' => 'openregister_links', 'actorId' => 'link:uuid-7']];
+		$service = $this->makeService($notes, $consultations, $this->createMock(CaseSharingService::class), $linkShares);
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('already answered this consultation in the portal');
+		$service->collect(consultationId: 'cn-1', advice: 'positive');
+	}//end testCollectRefusesAConsultationAnsweredInThePortal()
+
+	/**
+	 * A consultation whose task is still open in the portal is collected from the link as before.
+	 *
+	 * @return void
+	 */
+	public function testCollectStillWorksWhileThePortalTaskIsOpen(): void {
+		$consultations = $this->createMock(ConsultationService::class);
+		$consultations->method('getConsultation')->willReturn(['id' => 'cn-1', 'parentCase' => 'case-1']);
+		$consultations->expects($this->once())->method('submitResponse')->willReturn(['id' => 'cn-1']);
+
+		$linkShares = $this->createMock(CaseLinkShares::class);
+		$linkShares->method('listForCase')->willReturn([$this->share()]);
+		$linkShares->method('markCollected')->willReturn(true);
+
+		$consultations->method('isAnsweredInPortal')->willReturn(false);
+
+		$notes = [['id' => 31, 'message' => 'Geen bezwaar.', 'actorType' => 'openregister_links', 'actorId' => 'link:uuid-7']];
+		$service = $this->makeService($notes, $consultations, $this->createMock(CaseSharingService::class), $linkShares);
+
+		self::assertTrue($service->collect(consultationId: 'cn-1', advice: 'positive')['collected']);
+	}//end testCollectStillWorksWhileThePortalTaskIsOpen()
 }//end class

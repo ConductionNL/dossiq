@@ -1,13 +1,21 @@
 <?php
 
 /**
- * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * Dossiq EndingWriteTest.
+ *
+ * @category Tests
+ * @package  OCA\Dossiq\Tests\Unit\Service\Lifecycle
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
  * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * What ending a case writes: the refusal, the held status, the journal entry
- * and the status move.
+ * @version GIT: <git-id>
  *
- * @spec openspec/specs/case-management/spec.md
+ * @link https://conduction.nl
  */
 
 declare(strict_types=1);
@@ -16,95 +24,109 @@ namespace OCA\Dossiq\Tests\Unit\Service\Lifecycle;
 
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\Lifecycle\EndingWrite;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Service\Lifecycle\EndingWrite
+ * What an ending writes, under the edges lifecycle or not.
+ *
+ * @spec openspec/specs/case-management/spec.md
  */
+#[CoversClass(EndingWrite::class)]
+#[UsesClass(RefusedException::class)]
 class EndingWriteTest extends TestCase {
 
 	/**
 	 * An ending.
 	 *
-	 * @param array<string, mixed> $over Fields to override.
+	 * @param string $from   The status the case stands on.
+	 * @param string $status The status the ending lands on.
 	 *
-	 * @return array<string, mixed> The ending.
+	 * @return array<string, mixed>
 	 */
-	private function ending(array $over = []): array {
-		return ($over + [
-			'caseId' => 'c1',
+	private function ending(string $from, string $status): array {
+		return [
 			'act' => 'finish',
 			'reason' => 'done',
-			'resultTypeId' => 'rt1',
+			'resultTypeId' => 'rt-1',
 			'skippedPhases' => ['p2'],
-			'status' => 'ended',
-			'from' => 'open',
-		]);
+			'caseId' => 'c-1',
+			'from' => $from,
+			'status' => $status,
+		];
 	}//end ending()
 
 	/**
-	 * Under edges, a case without status cannot be ended.
+	 * Under the edges a case without a status is refused with a sentence.
 	 *
 	 * @return void
 	 */
-	public function testRefusesACaseWithoutStatusUnderEdges(): void {
-		$this->expectException(RefusedException::class);
-		(new EndingWrite(true))->refuseWithoutStatus($this->ending(['from' => '']));
-	}//end testRefusesACaseWithoutStatusUnderEdges()
+	public function testRefusesWithoutStatusUnderEdges(): void {
+		try {
+			(new EndingWrite(underEdges: true))->refuseWithoutStatus(ending: $this->ending(from: '', status: 'done'));
+			$this->fail(message: 'expected a refusal');
+		} catch (RefusedException $refused) {
+			$this->assertSame(expected: 'case-has-no-status', actual: $refused->getRule());
+			$this->assertSame(expected: RefusedException::STATUS_REFUSED, actual: $refused->getStatus());
+		}
+	}//end testRefusesWithoutStatusUnderEdges()
 
 	/**
-	 * Without edges, or with a status, nothing is refused.
+	 * A status, or no edges lifecycle, is not refused.
 	 *
 	 * @return void
 	 */
 	public function testDoesNotRefuseOtherwise(): void {
-		(new EndingWrite(false))->refuseWithoutStatus($this->ending(['from' => '']));
-		(new EndingWrite(true))->refuseWithoutStatus($this->ending());
-		$this->addToAssertionCount(1);
+		(new EndingWrite(underEdges: true))->refuseWithoutStatus(ending: $this->ending(from: 'open', status: 'done'));
+		(new EndingWrite(underEdges: false))->refuseWithoutStatus(ending: $this->ending(from: '', status: 'done'));
+		$this->addToAssertionCount(count: 1);
 	}//end testDoesNotRefuseOtherwise()
 
 	/**
-	 * Off the edges only under edges, with a from status that differs from the target.
+	 * Off the edges only when under edges, standing on a status and landing elsewhere.
 	 *
 	 * @return void
 	 */
 	public function testOffTheEdges(): void {
-		$this->assertTrue((new EndingWrite(true))->offTheEdges($this->ending()));
-		$this->assertFalse((new EndingWrite(false))->offTheEdges($this->ending()));
-		$this->assertFalse((new EndingWrite(true))->offTheEdges($this->ending(['from' => ''])));
-		$this->assertFalse((new EndingWrite(true))->offTheEdges($this->ending(['from' => 'ended'])));
+		$under = new EndingWrite(underEdges: true);
+		$this->assertTrue(condition: $under->offTheEdges(ending: $this->ending(from: 'open', status: 'done')));
+		$this->assertFalse(condition: $under->offTheEdges(ending: $this->ending(from: 'open', status: 'open')));
+		$this->assertFalse(condition: $under->offTheEdges(ending: $this->ending(from: '', status: 'done')));
+		$this->assertFalse(condition: (new EndingWrite(underEdges: false))->offTheEdges(ending: $this->ending(from: 'open', status: 'done')));
 	}//end testOffTheEdges()
 
 	/**
-	 * The status is held at the from status only when off the edges.
+	 * The saved case keeps its status when the ending is off the edges.
 	 *
 	 * @return void
 	 */
 	public function testHeldStatus(): void {
-		$this->assertSame('open', (new EndingWrite(true))->heldStatus(['status' => 'x'], $this->ending())['status']);
-		$this->assertSame('x', (new EndingWrite(false))->heldStatus(['status' => 'x'], $this->ending())['status']);
+		$case = ['status' => 'done', 'title' => 'T'];
+		$off  = $this->ending(from: 'open', status: 'done');
+		$held = (new EndingWrite(underEdges: true))->heldStatus(case: $case, ending: $off);
+		$this->assertSame(expected: ['status' => 'open', 'title' => 'T'], actual: $held);
+		$this->assertSame(expected: $case, actual: (new EndingWrite(underEdges: false))->heldStatus(case: $case, ending: $off));
 	}//end testHeldStatus()
 
 	/**
-	 * The journal entry carries the act and flags a finish as a decision.
+	 * The journal entry and the status move carry the ending's fields.
 	 *
 	 * @return void
 	 */
-	public function testJournalEntry(): void {
-		$entry = (new EndingWrite(true))->journalEntry($this->ending());
-		$this->assertSame(['type' => 'finish', 'reason' => 'done', 'resultType' => 'rt1', 'skippedPhases' => ['p2'], 'besluit' => true], $entry);
-		$this->assertFalse((new EndingWrite(true))->journalEntry($this->ending(['act' => 'cancel']))['besluit']);
-	}//end testJournalEntry()
-
-	/**
-	 * The status move labels the act.
-	 *
-	 * @return void
-	 */
-	public function testStatusMove(): void {
+	public function testJournalEntryAndStatusMove(): void {
+		$write = new EndingWrite(underEdges: true);
 		$this->assertSame(
-			['caseId' => 'c1', 'toStatus' => 'ended', 'fromStatus' => 'open', 'label' => 'Finish', 'comment' => 'done'],
-			(new EndingWrite(true))->statusMove($this->ending())
+			expected: ['type' => 'finish', 'reason' => 'done', 'resultType' => 'rt-1', 'skippedPhases' => ['p2'], 'besluit' => true],
+			actual: $write->journalEntry(ending: $this->ending(from: 'open', status: 'done'))
 		);
-	}//end testStatusMove()
+
+		$stop = $this->ending(from: 'open', status: 'done');
+		$stop['act'] = 'cancel';
+		$this->assertFalse(condition: $write->journalEntry(ending: $stop)['besluit']);
+		$this->assertSame(
+			expected: ['caseId' => 'c-1', 'toStatus' => 'done', 'fromStatus' => 'open', 'label' => 'Cancel', 'comment' => 'done'],
+			actual: $write->statusMove(ending: $stop)
+		);
+	}//end testJournalEntryAndStatusMove()
 }//end class

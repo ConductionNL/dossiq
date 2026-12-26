@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
 use OCA\Dossiq\Kernel\Contracts\SupplementRequestResolutionInterface;
+use OCA\Dossiq\Tests\Support\TermEventArgs;
 use OCA\Dossiq\Kernel\Contracts\CaseObjectReaderInterface;
 use OCA\Dossiq\Kernel\Contracts\DeadlineEscalationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DeadlinePauseServiceInterface;
@@ -149,7 +150,7 @@ class TermTimerFiredListenerEdgesTest extends TestCase {
 	 */
 	public function testAFailingRequestExpiryIsLoggedAndTheTermStillResumes(): void {
 		$this->terms->method('getTermijnInstance')->willReturn(['id' => 'ti-1', 'case' => 'case-1', 'status' => 'paused']);
-		$this->terms->expects(self::once())->method('recordEvent')->with('ti-1', 'pause-expired', 'AWB 4:5', 'Pauzetermijn verlopen zonder aanvulling', 0);
+		$this->terms->expects(self::once())->method('recordEvent')->with(TermEventArgs::starting('ti-1', 'pause-expired', 'AWB 4:5', 'Pauzetermijn verlopen zonder aanvulling', 0));
 
 		$requests = $this->createMock(SupplementRequestResolutionInterface::class);
 		$requests->method('expireIfRunOut')->with('case-1')->willThrowException(new RuntimeException('locked'));

@@ -46,6 +46,7 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  * @uses \OCA\Dossiq\Controller\Support\ZrcClosedCaseState
  * @uses \OCA\Dossiq\Service\Zgw\ZgwParentStateResolver
+ * @uses \OCA\Dossiq\Service\Zgw\ResourceRoute
  */
 final class ZrcDestroyTest extends TestCase {
 

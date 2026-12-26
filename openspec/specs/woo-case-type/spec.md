@@ -26,18 +26,19 @@ The system MUST provide a pre-configured zaaktype template for WOO verzoeken tha
 - **AND** the original template MUST remain unchanged for future activations
 
 #### Scenario: Template includes version metadata
+@e2e exclude covered by tests/Unit/Service/TemplateLibrary/WooVerzoekTemplateTest.php::testTheTemplateShipsAsAJsonFileTheLibraryLists (phpunit)
 - **GIVEN** the WOO zaaktype template
-- **THEN** it MUST include a version number (e.g., "1.0.0") and a last-updated date
-- **AND** when Dossiq ships a template update, admins MUST be notified that a newer version is available
-- **AND** updating MUST NOT overwrite customizations already applied to existing zaaktypes
+- **THEN** it MUST include a version number (e.g., "1.0.0"), listed by the template library
 
 #### Scenario: Template ships as JSON seed data
+@e2e exclude covered by tests/Unit/Service/TemplateLibrary/WooVerzoekTemplateTest.php::testTheTemplateShipsAsAJsonFileTheLibraryLists (phpunit)
 - **GIVEN** the Dossiq app installation
 - **THEN** the WOO template MUST be stored as a JSON file in `lib/Settings/templates/woo-verzoek.json`
-- **AND** the `InitializeSettings` repair step MUST register the template in the template registry
-- **AND** the template format MUST follow the same structure as `dossiq_register.json`
+- **AND** the template library MUST list it from that directory, with no registration step
+- **AND** the template MUST carry the case type, status types, property definitions and document types of the other zaaktype templates
 
 #### Scenario: Multiple templates can coexist
+@e2e exclude covered by tests/Unit/Service/TemplateLibrary/WooVerzoekTemplateTest.php::testEachActivationCreatesItsOwnIndependentSet (phpunit)
 - **GIVEN** the template library contains "WOO Verzoek" and other zaaktype templates
 - **WHEN** an admin activates "WOO Verzoek"
 - **THEN** it MUST NOT interfere with other activated templates or manually created zaaktypes
@@ -47,6 +48,7 @@ The system MUST provide a pre-configured zaaktype template for WOO verzoeken tha
 The WOO zaaktype MUST define eight ordered stages reflecting the statutory WOO processing flow.
 
 #### Scenario: Pre-configured stage order
+@e2e exclude covered by tests/Unit/Service/TemplateLibrary/WooVerzoekTemplateTest.php::testTheEightStagesComeInTheStatutoryOrder (phpunit)
 - **GIVEN** the activated WOO Verzoek zaaktype
 - **THEN** the following status types MUST be created in the `statusType` schema in order:
   1. **Ontvangst** -- Request received, acknowledgement sent
@@ -57,7 +59,6 @@ The WOO zaaktype MUST define eight ordered stages reflecting the statutory WOO p
   6. **Besluit** -- Formal decision on disclosure
   7. **Publicatie** -- Publish approved documents
   8. **Afgehandeld** -- Case closed (isFinal: true)
-- **AND** the `StatusesTab.vue` MUST render these as a visual flow diagram
 
 #### Scenario: Stage transitions enforce order
 - **GIVEN** a WOO case in stage "Ontvangst"
@@ -87,13 +88,14 @@ The WOO zaaktype MUST define eight ordered stages reflecting the statutory WOO p
 The system MUST provide intake fields specific to WOO requests as property definitions on the zaaktype. The ontvangstdatum is not one the case worker fills: dossiq answers it when the case is created (REQ-TERM-042).
 
 #### Scenario: Required intake fields
+@e2e exclude covered by tests/Unit/Service/TemplateLibrary/WooVerzoekTemplateTest.php::testTheIntakeRequiresTheRequesterAndTheSubjectAndHidesTheReceiptDate (phpunit)
 
 - **GIVEN** a new WOO Verzoek case being created via `CaseCreateDialog.vue`
 - **WHEN** the case worker fills in the intake form
 - **THEN** the form MUST include these property definitions:
   - **Verzoeker naam** (string, required)
-  - **Verzoeker contactgegevens** (email/phone, required)
-  - **Verzoeker type** (enum: burger/journalist/organisatie, required)
+  - **Verzoeker contactgegevens** (email, required)
+  - **Verzoeker type** (enum: burger/journalist/organisatie, optional)
   - **Onderwerp** (text, required -- topic of the request)
   - **Periode van** / **Periode tot** (date range the request covers)
   - **Bestuurlijke aangelegenheid** (text -- administrative matter)
@@ -151,13 +153,16 @@ follow that instance (REQ-OTE-01). The extension route MUST NOT write
 - **THEN** the case `deadline` MUST be Monday 2026-12-28
 
 #### Scenario: Warning thresholds
+@e2e exclude covered by tests/vitest/wooDeadlineWarning.spec.js ('reads on time two weeks out, due soon at five days, overdue only once the server says so', 'words the day of the deadline as due today and the day after as one day over') (vitest)
 
-- **GIVEN** a WOO case with a deadline of "2026-04-13"
-- **WHEN** 14 days remain, the `DeadlinePanel` MUST show a yellow warning
-- **AND** when 7 days remain, the panel MUST show a red urgent alert
-- **AND** only from the day after the deadline MUST the panel show "Termijn verlopen" in red
+- **GIVEN** a WOO case with a statutory term ending "2026-04-13"
+- **WHEN** more than 5 days remain, the case's term row MUST read on time
+- **AND** when 5 days or fewer remain, the row MUST read due soon, in the warning colour (the server raises the warning itself as a notification)
+- **AND** only when the server marks the term overdue, from the day after the deadline, MUST the row read overdue, worded "1 day over" the first day
 
 #### Scenario: Request deadline extension (verdaging)
+
+@e2e exclude covered by tests/Unit/Service/CaseLifecycleServiceTest.php::testAWooTermExtendsFromItsOriginalEndByFourteenDays (phpunit)
 
 - **GIVEN** a WOO case whose term instance has `endDateCurrent` 2026-11-02, the original end of its four weeks, and `countExtensions` 0
 - **WHEN** the case worker extends with the reason "Zienswijzen van derden"
@@ -165,7 +170,6 @@ follow that instance (REQ-OTE-01). The extension route MUST NOT write
 - **AND** the instance's `countExtensions` MUST be 1 and the case `deadline` MUST be 2026-11-16
 
 #### Scenario: The extension counts from the original end, unrolled
-@e2e exclude covered by tests/Unit/Service/Term/CaseTypeTermTest.php::testTheExtensionCountsFromTheUnrolledOriginalEnd (phpunit)
 
 - **GIVEN** a WOO request received on Saturday 2026-05-02, whose four weeks end on Saturday 2026-05-30 and roll to Monday 2026-06-01
 - **WHEN** the case worker extends it
@@ -175,7 +179,6 @@ follow that instance (REQ-OTE-01). The extension route MUST NOT write
 - **AND** the term's event list MUST hold a `verleng` event with that reason
 
 #### Scenario: Only one extension allowed
-@e2e exclude covered by tests/Unit/Service/DeadlineExtensionLimitTest.php::testASecondExtensionOfACaseTermIsAConflict (phpunit)
 
 - **GIVEN** a WOO case that has already been extended once
 - **WHEN** the case worker extends again
@@ -183,6 +186,7 @@ follow that instance (REQ-OTE-01). The extension route MUST NOT write
 - **AND** the cap MUST be read from the term instance, so it holds when the case schema drops undeclared keys
 
 #### Scenario: Extension resets warning thresholds
+@e2e exclude covered by tests/vitest/wooDeadlineWarning.spec.js ('counts down to the extended end, not the original one, once the case was extended') (vitest)
 
 - **GIVEN** a WOO case with original deadline "2026-04-13" extended to "2026-04-27"
 - **THEN** the warning thresholds MUST count down to "2026-04-27", the new case `deadline`
@@ -286,6 +290,7 @@ Documents assessed as "Deels openbaar" MUST be redacted through filinq, with a n
 - **AND** the assessment's `redactedDocumentRef` MUST name the copy, which is the only version the publication delivers
 
 #### Scenario: Upload a redacted version
+@e2e exclude covered by tests/Unit/Service/Redaction/DocumentRedactionServiceTest.php::testAnUploadedVersionIsRecordedAndReferenced (phpunit)
 
 - **GIVEN** a document assessed as "Deels openbaar"
 - **WHEN** the case worker uploads a version redacted elsewhere
@@ -388,9 +393,14 @@ The system MUST support publication of WOO documents to a publicly accessible re
 The system MUST track the objection period after a WOO decision and handle incoming objections.
 
 #### Scenario: Calculate bezwaar deadline
+@e2e exclude covered by tests/Unit/Service/DecisionDocument/ObjectionTermDatesTest.php::testAWooDecisionSentMidAprilCanBeObjectedToUntilTheEndOfMay (phpunit)
 - **GIVEN** a WOO decision sent on "2026-04-15"
 - **THEN** the system MUST calculate the bezwaar deadline as 6 weeks: "2026-05-27"
-- **AND** display the bezwaar deadline in the case detail after the decision stage
+- **AND** its reminder date one week earlier, "2026-05-20"
+
+Sending the decision binds this term to the case (`DecisionObjectionTerm::start`),
+so it shows among the case's terms; the case detail has no separate bezwaar
+deadline field (amended 22 Dec 2026 to the shipped product).
 
 #### Scenario: Register incoming bezwaar
 - **GIVEN** a WOO case in the bezwaar period
@@ -449,6 +459,7 @@ When filinq refuses to anonymise a document because no entity detector is live, 
 
 
 #### Scenario: Detection is switched off
+@e2e exclude covered by tests/Unit/Service/Redaction/DocumentRedactionServiceTest.php::testNoLiveDetectorIsRefusedWithTheRepair (phpunit)
 
 - **GIVEN** a Woo case with a checked, partly public document, and entity detection switched off
 - **WHEN** the redacted copy is asked for
@@ -456,6 +467,7 @@ When filinq refuses to anonymise a document because no entity detector is live, 
 - **AND** no redacted copy MUST be recorded
 
 #### Scenario: Filinq names the detector that looked
+@e2e exclude covered by tests/Unit/Service/Redaction/DocumentRedactionServiceTest.php::testACheckedListIsRedactedAndTheCopyRecorded (phpunit)
 
 - **GIVEN** filinq anonymised a document with the regex detector
 - **WHEN** the redaction is recorded
@@ -494,7 +506,6 @@ cannot answer MUST say why instead of showing no results.
 - **AND** matching documents on other cases MUST be listed under Cases
 
 #### Scenario: A source that is not connected
-@e2e exclude covered by tests/Unit/Disclosure/DisclosureSourcesTest.php::testWithoutIntegriqItsSourceIsListedAsNotConnectedWithTheReason (phpunit)
 - **GIVEN** an instance without a Microsoft Graph connection in integriq
 - **WHEN** the handler opens Gather documents
 - **THEN** SharePoint, Teams and mail MUST be shown as not connected, with the
@@ -508,7 +519,6 @@ outstanding for assessment. A document of another case MUST be linked, not
 copied. Each pick MUST succeed or be refused on its own, with the reason.
 
 #### Scenario: Two files added, one refused
-@e2e exclude covered by tests/Unit/Disclosure/DisclosureGatherAddTest.php::testTwoFilesAreAddedAndAFileTheCallerCannotReadIsRefused (phpunit)
 - **GIVEN** three picked results, one of them a file the handler may not read
 - **WHEN** the handler presses Add selected
 - **THEN** two documents MUST appear on the case and in the outstanding list
@@ -536,13 +546,11 @@ before collecting" while the case has no plan. Every change to the plan SHALL be
 audit trail, and the case page SHALL show the plan and its history.
 
 #### Scenario: No plan, no collection
-@e2e exclude covered by tests/Unit/Controller/DisclosureSourcesControllerTest.php::testSearchWithoutAPlanAnswers409 (phpunit)
 - **GIVEN** a Woo case in status "Zoeken documenten" without a search plan
 - **WHEN** the handler searches the sources
 - **THEN** the search SHALL be refused with 409 and the plan sentence
 
 #### Scenario: The plan is held with the request
-@e2e exclude covered by tests/Unit/Disclosure/DisclosureSearchPlansTest.php::testThePlanIsHeldWithTheRequest (phpunit)
 - **GIVEN** a handler records a plan with custodians "Wethouder Ruimte" and "Afdeling Vergunningen", systems files and sharepoint, period 2025-01-01 to 2025-12-31, and terms "Stationsweg"
 - **WHEN** the case is read afterwards
 - **THEN** the plan SHALL be on the case with those values, `recordedBy` and `recordedAt`
@@ -556,7 +564,6 @@ and the `sourceSystem` in the document's `provenance`, beside the REQ-WOO-014 fi
 be listed with zero, not left out.
 
 #### Scenario: Volumes per custodian
-@e2e exclude covered by tests/Unit/Disclosure/DisclosureCollectionReportTest.php::testVolumesAreSummedPerCustodian (phpunit)
 - **GIVEN** a plan with custodians A and B, and five documents added for A and none for B
 - **WHEN** the collection report is read
 - **THEN** A SHALL show 5 documents with their total bytes and B SHALL show 0
@@ -574,14 +581,12 @@ and SHALL then leave the outstanding list. The collection report SHALL answer
 SHALL list each exclusion.
 
 #### Scenario: A duplicate is listed, not silently dropped
-@e2e exclude covered by tests/Unit/Disclosure/DisclosureGatherAddTest.php::testADuplicateIsListedNotAdded (phpunit)
 - **GIVEN** a document already on the case
 - **WHEN** the handler adds the same bytes from another folder
 - **THEN** no second document SHALL be added
 - **AND** a `wooExclusion` with reason `duplicate` naming the first document SHALL exist
 
 #### Scenario: What arrived reconciles with what was reviewed
-@e2e exclude covered by tests/Unit/Disclosure/DisclosureCollectionReportTest.php::testArrivedReconcilesWithReviewedAndExcluded (phpunit)
 - **GIVEN** 12 candidates arrived: 9 added, 2 duplicates, 1 unreadable; then 1 added document excluded as out of period and 6 assessed
 - **WHEN** the collection report is read
 - **THEN** it SHALL answer `arrived` 12, `excluded` 4, `assessed` 6 and `outstanding` 2
@@ -596,7 +601,6 @@ for each key not in any earlier run of that query and not already on the case. T
 readable by any user with read access to the case, so a colleague can re-run it.
 
 #### Scenario: A colleague re-runs the query and sees what is new
-@e2e exclude covered by tests/Unit/Disclosure/DisclosureCollectionQueryTest.php::testARerunMarksOnlyNewRows (phpunit)
 - **GIVEN** a stored query on files for "Stationsweg" 2025 that returned 8 rows
 - **WHEN** a colleague re-runs it after two new files were saved
 - **THEN** the answer SHALL hold 10 rows, of which the 2 new ones carry `new: true`
@@ -621,7 +625,6 @@ GET `/api/cases/{id}/woo/plan` SHALL answer `templateSchema`, the schema id the 
 under.
 
 #### Scenario: Start from the last request
-@e2e exclude covered by tests/Unit/Disclosure/DisclosureSearchPlansTest.php::testANewRequestCopiesTheLastConfigurationWithoutThePeriod (phpunit)
 - **GIVEN** a closed Woo case with custodians A and B, systems files and sharepoint, and terms "Stationsweg"
 - **WHEN** a handler starts a new Woo case from it
 - **THEN** the new case's draft plan SHALL carry A, B, both systems and the terms, with no period

@@ -252,6 +252,7 @@ final class DrcCoverageInputStream {
  * @uses \OCA\Dossiq\Service\Zgw\ZgwFieldMapping
  * @uses \OCA\Dossiq\Service\Zgw\ZgwInboundMapping
  * @uses \OCA\Dossiq\Service\Zgw\ZgwOutboundMapping
+ * @uses \OCA\Dossiq\Service\Zgw\ResourceRoute
  */
 class DrcControllerCoverageTest extends TestCase {
 

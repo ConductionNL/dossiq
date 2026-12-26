@@ -163,8 +163,10 @@ class DisclosureReceivedTerm {
 			caseId: $caseId,
 			kind: TimelineKindsInterface::TERM_EVENT,
 			message: 'De wettelijke termijn is niet gestart: ' . $reason,
-			fields: ['event' => 'not-started', 'term' => TermKind::STATUTORY],
-			visibility: CaseTimelineInterface::INTERNAL,
+			options: [
+				'fields' => ['event' => 'not-started', 'term' => TermKind::STATUTORY],
+				'visibility' => CaseTimelineInterface::INTERNAL,
+			],
 		);
 	}//end noteNotStarted()
 

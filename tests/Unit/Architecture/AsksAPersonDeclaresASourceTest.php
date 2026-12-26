@@ -120,7 +120,7 @@ class AsksAPersonDeclaresASourceTest extends TestCase {
 		$inventory = $this->inventory();
 
 		self::assertGreaterThan(10, count($inventory), 'The scanner found almost nothing, so it did not run.');
-		self::assertContains('flow:DossiqAskPersonNode', $inventory);
+		self::assertContains('flow:DossiqTxCreateTaskNode', $inventory);
 		self::assertContains('notification:caseAssigned', $inventory);
 	}
 
@@ -196,7 +196,7 @@ class AsksAPersonDeclaresASourceTest extends TestCase {
 	public function testANewMechanismWithNoSourceFails(): void {
 		$offenders = QueueSourceScanner::offenders(
 			inventory: ['flow:DossiqAskForCoffeeNode'],
-			declared: ['flow:DossiqAskPersonNode'],
+			declared: ['flow:DossiqTxCreateTaskNode'],
 			allowed: []
 		);
 

@@ -124,6 +124,7 @@ test.describe('the shipped configuration', () => {
 		}
 	})
 
+	// @e2e case-type-seed-data::an-administrator-sees-what-shipped-and-what-they-changed
 	test('a shipped object an administrator edited reads as changed here', async ({
 		request,
 	}) => {

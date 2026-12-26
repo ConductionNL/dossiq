@@ -33,6 +33,7 @@ The frankendesk example set's `my-caseload` view SHALL hide the bulk band until 
 and the Filter button, as board DqCases draws none of them.
 
 #### Scenario: Opening my cases shows no bulk band, view switch or Filter
+@e2e exclude covered by tests/vitest/frankendeskCaseList.spec.js ('draws no bulk band before a selection, no view switch and no Filter button, as the board') (vitest)
 - GIVEN the frankendesk example set is installed
 - WHEN a reader opens My cases (`savedView=default:my-caseload`)
 - THEN no bulk band, no view switch and no Filter button show above the table
@@ -46,6 +47,7 @@ The frankendesk example set's `my-caseload` view SHALL name the table as the onl
 board look draws no switch with disabled cards, board and map segments.
 
 #### Scenario: Opening my cases shows no disabled view segments
+@e2e exclude covered by tests/vitest/frankendeskCaseList.spec.js ('draws no bulk band before a selection, no view switch and no Filter button, as the board'; viewSwitch is the table alone) (vitest)
 - GIVEN the frankendesk example set is installed
 - WHEN a reader opens My cases (`savedView=default:my-caseload`)
 - THEN no view switch shows above the table, neither enabled nor disabled segments
@@ -55,6 +57,7 @@ The frankendesk example set's `my-caseload` view SHALL declare the header button
 button labelled Export with the upload icon, and the add button as the primary button.
 
 #### Scenario: Opening my cases shows Export and New case beside the title
+@e2e exclude covered by tests/vitest/frankendeskCaseList.spec.js ('draws Columns, Export and New case beside the title, as the board') (vitest)
 - GIVEN the frankendesk example set is installed
 - WHEN a Dutch reader opens My cases (`savedView=default:my-caseload`)
 - THEN Exporteren and Nieuwe zaak show beside the title
@@ -65,6 +68,7 @@ The frankendesk example set's `my-caseload` view SHALL declare, beside the title
 and the export button as text buttons (variant tertiary) and the add button as the primary button.
 
 #### Scenario: Opening my cases shows Kolommen and Exporteren as text buttons
+@e2e exclude covered by tests/vitest/frankendeskCaseList.spec.js ('draws Columns, Export and New case beside the title, as the board') (vitest)
 - GIVEN the frankendesk example set is installed
 - WHEN a Dutch reader opens My cases (`savedView=default:my-caseload`)
 - THEN Kolommen, Exporteren and Nieuwe zaak show beside the title in that order
@@ -77,6 +81,7 @@ workplaces, the contacts entry Persons with the Account icon, the documentation 
 foldout Settings, SHALL give Case types the Book icon, and SHALL give My cases and the team queue a count.
 
 #### Scenario: A Dutch reader opens Dossiq
+@e2e exclude covered by tests/vitest/frankendeskCaseList.spec.js ('draws the navigation words and icons of board Sidebar') (vitest)
 - GIVEN the frankendesk example set is installed
 - WHEN a Dutch reader opens Dossiq
 - THEN the navigation reads Werkvoorraad team, Gedeelde werkplekken, Personen, Hulp and Instellingen
@@ -88,6 +93,7 @@ case type with the deadline in this month) and `awaiting-organisation` (open cas
 to the Cases page, and SHALL pin both in Inês Carvalho's menu (her `cn_saved_view_menu` preference).
 
 #### Scenario: A reader pinned both views
+@e2e exclude covered by tests/vitest/frankendeskCaseList.spec.js ('ships the two views board Sidebar pins under My views') + tests/Unit/Settings/FrankendeskCaseListRowsTest.php::testInesPinsTheBoardsTwoViews (vitest, phpunit)
 - GIVEN a reader whose `cn_saved_view_menu` preference lists `default:onboardings-this-month` and
   `default:awaiting-organisation` on page Cases
 - WHEN the reader opens Dossiq in Dutch
@@ -104,6 +110,7 @@ The frankendesk example set's my-caseload view MUST override `actions` to `[]`, 
 `showDeleteAction` to `false` and `headerFilters` to `false`.
 
 #### Scenario: The list of board DqCases
+@e2e exclude covered by tests/vitest/frankendeskCaseList.spec.js ('draws no row actions column and no filters on the column heads, as the board') (vitest)
 - GIVEN the frankendesk example set's overlay over the simple structure profile
 - WHEN the my-caseload view of the Cases page is read
 - THEN its overrides MUST carry `actions: []`, the three built-in toggles false and `headerFilters: false`
@@ -113,6 +120,7 @@ The frankendesk example set's my-caseload view MUST declare, after its case type
 select labelled Status and a `sort` select labelled Sort with the one option Deadline.
 
 #### Scenario: The toolbar of board DqCases
+@e2e exclude covered by tests/vitest/frankendeskCaseList.spec.js ('draws the case type, status and sort selects after the segment switch, as the board') (vitest)
 - GIVEN the frankendesk example set's overlay over the simple structure profile
 - WHEN the my-caseload view of the Cases page is read
 - THEN its `filterSelects` MUST be the case type select, `{ kind: 'quickFilters', label: 'Status' }` and

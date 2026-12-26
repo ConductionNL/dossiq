@@ -49,6 +49,7 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRecorder
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRun
  * @uses \OCA\Dossiq\Exception\RefusedException
+ * @uses \OCA\Dossiq\Exception\InvalidTransitionException
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSteps
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentStatuses
@@ -167,7 +168,7 @@ class DecisionDocumentSendingTest extends TestCase {
 		$this->remedy->expects($this->never())->method('bindTerm');
 		$this->stateMachine->expects($this->never())->method('logTransition');
 		$this->timeline->expects($this->once())->method('record')
-			->with('case-9', $this->anything(), 'Beschikking niet verzonden', $this->anything(), CaseTimeline::INTERNAL);
+			->with('case-9', $this->anything(), 'Beschikking niet verzonden', $this->callback(static fn (array $options): bool => ($options['visibility'] ?? null) === CaseTimeline::INTERNAL));
 
 		$this->expectException(exception: RefusedException::class);
 		$this->sending()->send(decisionId: 'b-1', actor: 'anna');

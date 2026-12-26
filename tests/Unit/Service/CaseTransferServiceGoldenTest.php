@@ -41,6 +41,7 @@ use Throwable;
  *
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @covers \OCA\Dossiq\Service\CaseTransfer\TransferStore
+ * @uses \OCA\Dossiq\Service\Custody\CustodyMove
  */
 class CaseTransferServiceGoldenTest extends TestCase {
 
@@ -145,7 +146,7 @@ class CaseTransferServiceGoldenTest extends TestCase {
 		foreach (self::cases() as $name => [$method, $args, $behaviour]) {
 			$service = $this->recordedTransferService(behaviour: $behaviour);
 			try {
-				$answer = $service->$method(...$args);
+				$answer = $method === 'initiateTransfer' ? $service->initiateTransfer(request: $args) : $service->$method(...$args);
 			} catch (Throwable $e) {
 				$answer = ['threw' => get_class($e), 'message' => $e->getMessage()];
 			}

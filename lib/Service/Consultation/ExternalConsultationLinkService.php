@@ -124,22 +124,32 @@ class ExternalConsultationLinkService implements ExternalConsultationLinkService
 	 * @return array<string, mixed> What minting the link answered.
 	 */
 	private function mintedLink(array $invite, array $minter): array {
-		$body = $invite['body'];
-
-		return $this->shares->createTokenShare(
-			caseId: $invite['caseId'],
-			label: $body,
-			createdBy: $minter['userId'],
-			expiresAt: $this->deadlineOf(consultation: $invite['consultation']),
-			capabilities: ['read', 'comment'],
-			password: $minter['password'],
-			sharedDocuments: [],
-			extra: [
-				'advisoryBody' => $body,
-				'consultationId' => $invite['consultationId'],
-			]
-		);
+		return $this->shares->createTokenShare(request: $this->linkRequest(invite: $invite, minter: $minter));
 	}//end mintedLink()
+
+	/**
+	 * The read-and-comment link to mint for the advisory body, as the sharing service takes it.
+	 *
+	 * @param array<string, mixed>                         $invite The `consultation`, its `consultationId`, the advisory `body` and the `caseId`.
+	 * @param array{userId: string, password: string|null} $minter The `userId` minting it and the link's `password`, or null.
+	 *
+	 * @return array<string, mixed> The case, label, minter, deadline, capabilities, password and the consultation it serves.
+	 */
+	private function linkRequest(array $invite, array $minter): array {
+		return [
+			'caseId' => $invite['caseId'],
+			'label' => $invite['body'],
+			'createdBy' => $minter['userId'],
+			'expiresAt' => $this->deadlineOf(consultation: $invite['consultation']),
+			'capabilities' => ['read', 'comment'],
+			'password' => $minter['password'],
+			'sharedDocuments' => [],
+			'extra' => [
+				'advisoryBody' => $invite['body'],
+				'consultationId' => $invite['consultationId'],
+			],
+		];
+	}//end linkRequest()
 
 	/**
 	 * The minted link with where it goes, refusing when the share could not be minted.
@@ -230,9 +240,10 @@ class ExternalConsultationLinkService implements ExternalConsultationLinkService
 	 *
 	 * @return array<string, mixed> What was recorded, or `collected => false` when there was nothing new.
 	 *
-	 * @throws RuntimeException When the consultation or its share is not there.
+	 * @throws RuntimeException When the consultation or its share is not there, or its portal task was already completed.
 	 *
 	 * @spec openspec/specs/case-share-via-shares-leaf/spec.md#requirement-an-external-consultation-rides-the-links-comment-capability-req-cal-03
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-an-advisory-body-with-a-portal-account-answers-through-the-portal-task-req-adv-task-08
 	 */
 	#[Override]
 	public function collect(string $consultationId, string $advice): array {
@@ -260,11 +271,15 @@ class ExternalConsultationLinkService implements ExternalConsultationLinkService
 	 *
 	 * @return array<string, mixed> The share.
 	 *
-	 * @throws RuntimeException When the consultation carries no link.
+	 * @throws RuntimeException When the consultation carries no link, or its portal task was already completed.
 	 *
 	 * @spec openspec/specs/case-share-via-shares-leaf/spec.md#requirement-an-external-consultation-rides-the-links-comment-capability-req-cal-03
 	 */
 	private function requireShare(string $consultationId, string $caseId): array {
+		if ($this->consultations->isAnsweredInPortal(caseId: $caseId, consultationId: $consultationId) === true) {
+			throw new RuntimeException('The advisory body already answered this consultation in the portal, so the case link takes no answer');
+		}
+
 		$share = $this->shareFor(consultationId: $consultationId, caseId: $caseId);
 		if ($share === null) {
 			throw new RuntimeException('That consultation carries no link, so nobody outside can have answered it');

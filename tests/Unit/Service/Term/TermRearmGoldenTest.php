@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Term;
 
 use OCA\Dossiq\Exception\NoTermDefinitionException;
+use OCA\Dossiq\Tests\Support\TermEventArgs;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Term\TermRearm;
 use OCA\Dossiq\Service\TermService;
@@ -89,7 +90,8 @@ class TermRearmGoldenTest extends TestCase {
 			}
 		);
 		$this->terms->method('recordEvent')->willReturnCallback(
-			static function (...$args) use (&$calls): ?array {
+			static function (array $event) use (&$calls): ?array {
+				$args = TermEventArgs::list(event: $event);
 				$calls[] = ['event', $args];
 				return null;
 			}

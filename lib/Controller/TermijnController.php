@@ -130,6 +130,21 @@ class TermijnController extends Controller {
 			return $denied;
 		}
 
+		$request = $this->startRequest();
+		if ($request instanceof JSONResponse) {
+			return $request;
+		}
+
+		[$caseId, $caseType] = $request;
+		return $this->runningTermConflict(caseId: $caseId) ?? $this->startTerm(caseId: $caseId, caseType: $caseType);
+	}//end create()
+
+	/**
+	 * The case id and case type slug a create request names, or the answer that refuses it.
+	 *
+	 * @return array{0: string, 1: string}|JSONResponse The case id and slug, or a 400/403.
+	 */
+	private function startRequest(): array|JSONResponse {
 		$body = $this->jsonBody();
 		$caseId = (string)($body['caseId'] ?? '');
 		$caseTypeRef = (string)($body['caseType'] ?? '');
@@ -137,40 +152,94 @@ class TermijnController extends Controller {
 			return $this->badRequest(msg: 'zaakId and zaaktype are required');
 		}
 
-		// Starting a term changes the case, so it asks the same right as the
-		// other case writes. Without it a caller who may not handle the case
-		// reached the store and got a 400 'could not persist' for a 403.
-		if ($this->caseAccess !== null) {
-			$refusal = (new CaseAccessRefusal(userSession: $this->userSession, guard: $this->caseAccess))->writer(caseId: $caseId);
-			if ($refusal instanceof JSONResponse) {
-				return $refusal;
-			}
+		$refusal = $this->writeRefusal(caseId: $caseId);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
-		// A caller holding a case reads its `caseType` as a uuid, while a
-		// deadlineDefinition binds by slug. Both are accepted here and resolve
-		// to the slug, so this endpoint and the created-case listener agree.
+		return $this->resolvedRequest(caseId: $caseId, caseTypeRef: $caseTypeRef);
+	}//end startRequest()
+
+	/**
+	 * The case id with the case type reference resolved to its slug, or the 400 when it does not resolve.
+	 *
+	 * A caller holding a case reads its `caseType` as a uuid, while a
+	 * deadlineDefinition binds by slug. Both are accepted here and resolve
+	 * to the slug, so this endpoint and the created-case listener agree.
+	 *
+	 * @param string $caseId      The case.
+	 * @param string $caseTypeRef The case type, by uuid or slug.
+	 *
+	 * @return array{0: string, 1: string}|JSONResponse
+	 */
+	private function resolvedRequest(string $caseId, string $caseTypeRef): array|JSONResponse {
 		$caseType = $this->caseTypeSlugs->toSlug(reference: $caseTypeRef);
 		if ($caseType === '') {
 			return $this->badRequest(msg: 'zaaktype could not be resolved');
 		}
 
-		// A case has one statutory term; a second POST started a second clock beside it.
-		$running = $this->term->runningStatutoryTerm($caseId);
-		if ($running !== null) {
-			return new JSONResponse(
-				['message' => 'This case already runs its statutory term.', 'rule' => 'term-already-running', 'id' => (string)($running['id'] ?? '')],
-				Http::STATUS_CONFLICT
-			);
+		return [$caseId, $caseType];
+	}//end resolvedRequest()
+
+	/**
+	 * The 403 when the caller may not write the case, null when they may.
+	 *
+	 * Starting a term changes the case, so it asks the same right as the
+	 * other case writes. Without it a caller who may not handle the case
+	 * reached the store and got a 400 'could not persist' for a 403.
+	 *
+	 * @param string $caseId The case.
+	 *
+	 * @return JSONResponse|null
+	 */
+	private function writeRefusal(string $caseId): ?JSONResponse {
+		if ($this->caseAccess === null) {
+			return null;
 		}
 
+		$refusal = (new CaseAccessRefusal(userSession: $this->userSession, guard: $this->caseAccess))->writer(caseId: $caseId);
+		if ($refusal instanceof JSONResponse) {
+			return $refusal;
+		}
+
+		return null;
+	}//end writeRefusal()
+
+	/**
+	 * The 409 when the case already runs its statutory term: a second POST started a second clock beside it.
+	 *
+	 * @param string $caseId The case.
+	 *
+	 * @return JSONResponse|null
+	 */
+	private function runningTermConflict(string $caseId): ?JSONResponse {
+		$running = $this->term->runningStatutoryTerm($caseId);
+		if ($running === null) {
+			return null;
+		}
+
+		return new JSONResponse(
+			['message' => 'This case already runs its statutory term.', 'rule' => 'term-already-running', 'id' => (string)($running['id'] ?? '')],
+			Http::STATUS_CONFLICT
+		);
+	}//end runningTermConflict()
+
+	/**
+	 * Start the case's term and answer it as created.
+	 *
+	 * @param string $caseId   The case.
+	 * @param string $caseType The case type slug.
+	 *
+	 * @return JSONResponse 201 with the instance, or the error answer.
+	 */
+	private function startTerm(string $caseId, string $caseType): JSONResponse {
 		try {
 			$row = $this->term->createTermijnInstance($caseId, $caseType);
 			return new JSONResponse($row, Http::STATUS_CREATED);
 		} catch (Throwable $e) {
 			return $this->error(e: $e, log: 'Termijn create failed');
 		}
-	}//end create()
+	}//end startTerm()
 
 	/**
 	 * Get a TermijnInstance by id.
@@ -209,37 +278,26 @@ class TermijnController extends Controller {
 	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-10-bezwaar-rest-api/tasks.md
 	 */
 	public function pauze(string $id): JSONResponse {
-		$denied = $this->ensureAuthenticated();
-		if ($denied !== null) {
-			return $denied;
-		}
-
-		$settled = $this->refuseSettled(id: $id);
-		if ($settled !== null) {
-			return $settled;
+		$refused = $this->refusedChange(id: $id);
+		if ($refused !== null) {
+			return $refused;
 		}
 
 		$body = $this->jsonBody();
-		$durationDays = (int)($body['duurDagen'] ?? 0);
-		$rationale = (string)($body['rationale'] ?? '');
-		$documentLink = (string)($body['documentLink'] ?? '');
-
-		try {
-			// The declared reason reaches this path too. Without it a pause
-			// registered here could never carry one, and a case suspended
-			// through the term endpoint would be the one case in the app that
-			// silently chases nobody.
-			$row = $this->pause->registerPauze(
+		// The declared reason reaches this path too. Without it a pause
+		// registered here could never carry one, and a case suspended
+		// through the term endpoint would be the one case in the app that
+		// silently chases nobody.
+		return $this->answer(
+			write: fn (): array => $this->pause->registerPauze(
 				$id,
-				$durationDays,
-				$rationale,
-				$documentLink,
+				(int)($body['duurDagen'] ?? 0),
+				(string)($body['rationale'] ?? ''),
+				(string)($body['documentLink'] ?? ''),
 				(string)($body['pauseReason'] ?? '')
-			);
-			return new JSONResponse($row);
-		} catch (Throwable $e) {
-			return $this->error(e: $e, log: 'Pauze failed');
-		}
+			),
+			log: 'Pauze failed'
+		);
 	}//end pauze()
 
 	/**
@@ -254,14 +312,9 @@ class TermijnController extends Controller {
 	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-10-bezwaar-rest-api/tasks.md
 	 */
 	public function hervat(string $id): JSONResponse {
-		$denied = $this->ensureAuthenticated();
-		if ($denied !== null) {
-			return $denied;
-		}
-
-		$settled = $this->refuseSettled(id: $id);
-		if ($settled !== null) {
-			return $settled;
+		$refused = $this->refusedChange(id: $id);
+		if ($refused !== null) {
+			return $refused;
 		}
 
 		$body = $this->jsonBody();
@@ -271,12 +324,7 @@ class TermijnController extends Controller {
 			return $resumeAt;
 		}
 
-		try {
-			$row = $this->pause->resumeAfterPauze($id, $resumeAt);
-			return new JSONResponse($row);
-		} catch (Throwable $e) {
-			return $this->error(e: $e, log: 'Hervat failed');
-		}
+		return $this->answer(write: fn (): array => $this->pause->resumeAfterPauze($id, $resumeAt), log: 'Hervat failed');
 	}//end hervat()
 
 	/**
@@ -291,14 +339,9 @@ class TermijnController extends Controller {
 	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-10-bezwaar-rest-api/tasks.md
 	 */
 	public function verleng(string $id): JSONResponse {
-		$denied = $this->ensureAuthenticated();
-		if ($denied !== null) {
-			return $denied;
-		}
-
-		$settled = $this->refuseSettled(id: $id);
-		if ($settled !== null) {
-			return $settled;
+		$refused = $this->refusedChange(id: $id);
+		if ($refused !== null) {
+			return $refused;
 		}
 
 		$body = $this->jsonBody();
@@ -310,11 +353,7 @@ class TermijnController extends Controller {
 		}
 
 		$body['newEinddatum'] = $newEndDate;
-		try {
-			return new JSONResponse($this->extend(id: $id, body: $body));
-		} catch (Throwable $e) {
-			return $this->error(e: $e, log: 'Verleng failed');
-		}
+		return $this->answer(write: fn (): array => $this->extend(id: $id, body: $body), log: 'Verleng failed');
 	}//end verleng()
 
 	/**
@@ -350,14 +389,9 @@ class TermijnController extends Controller {
 	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-10-bezwaar-rest-api/tasks.md
 	 */
 	public function voltooi(string $id): JSONResponse {
-		$denied = $this->ensureAuthenticated();
-		if ($denied !== null) {
-			return $denied;
-		}
-
-		$settled = $this->refuseSettled(id: $id);
-		if ($settled !== null) {
-			return $settled;
+		$refused = $this->refusedChange(id: $id);
+		if ($refused !== null) {
+			return $refused;
 		}
 
 		$body = $this->jsonBody();
@@ -368,12 +402,33 @@ class TermijnController extends Controller {
 			return $completedAt;
 		}
 
-		try {
-			return $this->completeTermijn(id: $id, completion: ['at' => $completedAt, 'documentLink' => $documentLink]);
-		} catch (Throwable $e) {
-			return $this->error(e: $e, log: 'Voltooi failed');
-		}
+		return $this->answer(
+			write: fn (): JSONResponse => $this->completeTermijn(id: $id, completion: ['at' => $completedAt, 'documentLink' => $documentLink]),
+			log: 'Voltooi failed'
+		);
 	}//end voltooi()
+
+	/**
+	 * Run one term write and answer its row, or the error answer when it throws.
+	 *
+	 * @param callable(): (array<string, mixed>|JSONResponse) $write The write.
+	 * @param string                                          $log   What the log line says on failure.
+	 *
+	 * @return JSONResponse
+	 */
+	private function answer(callable $write, string $log): JSONResponse {
+		try {
+			$row = $write();
+		} catch (Throwable $e) {
+			return $this->error(e: $e, log: $log);
+		}
+
+		if ($row instanceof JSONResponse) {
+			return $row;
+		}
+
+		return new JSONResponse($row);
+	}//end answer()
 
 	/**
 	 * Mark a termijn completed and answer the updated row.
@@ -398,6 +453,17 @@ class TermijnController extends Controller {
 
 		return new JSONResponse($row);
 	}//end completeTermijn()
+
+	/**
+	 * The refusal of a change to a deadline: no signed-in user, or a deadline already settled; else null.
+	 *
+	 * @param string $id The deadline.
+	 *
+	 * @return JSONResponse|null The refusal, or null when the change may go on.
+	 */
+	private function refusedChange(string $id): ?JSONResponse {
+		return $this->ensureAuthenticated() ?? $this->refuseSettled(id: $id);
+	}//end refusedChange()
 
 	/**
 	 * The 409 refusal for an act on a term that is already completed, else null.

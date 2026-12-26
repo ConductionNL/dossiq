@@ -77,13 +77,9 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 	/**
 	 * Send a message to the Berichtenbox.
 	 *
-	 * @param string $caseId The case UUID.
-	 * @param string $bsn Citizen BSN.
-	 * @param string $subject Message subject.
-	 * @param string $body Plain text message body.
-	 * @param string $typeCode Bericht type code.
-	 * @param string|null $attachmentFileId Optional Nextcloud file ID of the attachment.
-	 * @param string $category What the letter is: `case-update` (default), `besluit` or `statutory`.
+	 * @param array<string, mixed> $letter The letter: caseId, bsn, subject, body and typeCode, plus optional
+	 *                                     attachmentFileId (Nextcloud file ID) and category (`case-update` by
+	 *                                     default, `besluit` or `statutory`).
 	 *
 	 * @return array<string, mixed> The stored message record or an error payload.
 	 *
@@ -91,24 +87,16 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 	 * @spec openspec/specs/case-message-opt-out/spec.md#requirement-digital-post-carries-a-category-to-integriq-req-coo-004
 	 */
 	#[Override]
-	public function sendMessage(
-		string $caseId,
-		string $bsn,
-		string $subject,
-		string $body,
-		string $typeCode,
-		?string $attachmentFileId = null,
-		string $category = 'case-update',
-	): array {
+	public function sendMessage(array $letter): array {
 		return $this->sendAsServiceAccountWhenNobodyIsSignedIn(
 			letter: [
-				'caseId' => $caseId,
-				'bsn' => $bsn,
-				'subject' => $subject,
-				'body' => $body,
-				'typeCode' => $typeCode,
-				'attachmentFileId' => $attachmentFileId,
-				'category' => $category,
+				'caseId' => $letter['caseId'],
+				'bsn' => $letter['bsn'],
+				'subject' => $letter['subject'],
+				'body' => $letter['body'],
+				'typeCode' => $letter['typeCode'],
+				'attachmentFileId' => ($letter['attachmentFileId'] ?? null),
+				'category' => ($letter['category'] ?? 'case-update'),
 			]
 		);
 	}//end sendMessage()
@@ -168,14 +156,6 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 	 * @return array<string, mixed> What the adapter answered.
 	 */
 	private function sendThroughAdapter(array $letter): array {
-		// Get attachment content if provided.
-		$attachmentContent = null;
-		if ($letter['attachmentFileId'] !== null) {
-			// Attachment validation would check file size here.
-			$attachmentContent = '';
-			// Placeholder -- actual file reading via IRootFolder.
-		}
-
 		// Send via whichever adapter this instance has. The default is
 		// IntegriqAdapter, which dispatches integriq's typed send command and
 		// refuses rather than simulating; the mock is still selectable by
@@ -190,12 +170,29 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 			$letter['body'],
 			$letter['typeCode'],
 			[
-				'attachment' => $attachmentContent,
+				'attachment' => $this->attachmentContentOf(letter: $letter),
 				'category' => $letter['category'],
 				'caseRef' => $letter['caseId'],
 			]
 		);
 	}//end sendThroughAdapter()
+
+	/**
+	 * The attachment content of a letter, or null when it has none.
+	 *
+	 * @param array<string, mixed> $letter The letter, as {@see self::send()} takes it.
+	 *
+	 * @return string|null The content; empty for an attachment, which is not read yet.
+	 */
+	private function attachmentContentOf(array $letter): ?string {
+		if ($letter['attachmentFileId'] === null) {
+			return null;
+		}
+
+		// Attachment validation would check file size here.
+		// Placeholder -- actual file reading via IRootFolder.
+		return '';
+	}//end attachmentContentOf()
 
 	/**
 	 * Store the message record of a send, journal it and log it, and answer what was stored.

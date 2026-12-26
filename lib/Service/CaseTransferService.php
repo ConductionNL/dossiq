@@ -87,39 +87,19 @@ class CaseTransferService implements CaseTransferServiceInterface {
 	 * transfer object) is minted so the remote org can later authenticate
 	 * its accept/reject call via {@see resolveFederatedTransferShare()}.
 	 *
-	 * @param string $caseId The UUID of the case to transfer
-	 * @param string $sourceOrganization The source organization identifier
-	 * @param string $targetOrganization The UUID of the target partner organization
-	 * @param string $reason The reason for transfer
-	 * @param string $requestedDate The requested transfer date (ISO 8601)
-	 * @param string $initiatedBy User ID of the initiator (custody audit trail)
-	 * @param string|null $remoteCloudId The federated target (slug@host), or null for a local-only transfer
+	 * @param array<string, mixed> $request The transfer: caseId (the case UUID), sourceOrganization,
+	 *                                      targetOrganization (the partner organization UUID), reason,
+	 *                                      requestedDate (ISO 8601), initiatedBy (the user ID for the custody
+	 *                                      audit trail, default empty) and remoteCloudId (the federated target,
+	 *                                      slug@host; null or absent for a local-only transfer).
 	 *
 	 * @return array The created (or existing, when idempotent) transfer request data
 	 *
 	 * @spec openspec/specs/federated-case-collaboration/spec.md#case-transfer-extends-across-federation-with-idempotent-acceptreject-and-a-custody-audit-trail
 	 */
 	#[Override]
-	public function initiateTransfer(
-		string $caseId,
-		string $sourceOrganization,
-		string $targetOrganization,
-		string $reason,
-		string $requestedDate,
-		string $initiatedBy = '',
-		?string $remoteCloudId = null,
-	): array {
-		return $this->initiate(
-			request: [
-				'caseId' => $caseId,
-				'sourceOrganization' => $sourceOrganization,
-				'targetOrganization' => $targetOrganization,
-				'reason' => $reason,
-				'requestedDate' => $requestedDate,
-				'initiatedBy' => $initiatedBy,
-				'remoteCloudId' => $remoteCloudId,
-			]
-		);
+	public function initiateTransfer(array $request): array {
+		return $this->initiate(request: $request + ['initiatedBy' => '', 'remoteCloudId' => null]);
 	}//end initiateTransfer()
 
 	/**
@@ -194,9 +174,7 @@ class CaseTransferService implements CaseTransferServiceInterface {
 			remoteCloudId: $request['remoteCloudId'],
 			caseId: (string)$request['caseId'],
 			targetOrganization: (string)$request['targetOrganization'],
-			register: $store->register,
-			schema: $store->schema,
-			objectService: $store->objectService,
+			store: $store,
 		);
 		if ($precheck['answer'] !== null) {
 			return $precheck['answer'];
@@ -479,6 +457,8 @@ class CaseTransferService implements CaseTransferServiceInterface {
 	 * @param array<string, mixed> $outcome      The status being moved to, and who answered.
 	 *
 	 * @return array<string, mixed>|null The refusal, or null when the case moved or need not move.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) `CustodyMove::create()` is the value object's named constructor.
 	 */
 	private function custodyRefusal(array $transferData, array $outcome): ?array {
 		if ($outcome['status'] !== 'accepted') {
@@ -698,6 +678,8 @@ class CaseTransferService implements CaseTransferServiceInterface {
 	 * @param array<string, string> $handover The case, the receiving team, why it moves and who handed it on.
 	 *
 	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) `CustodyMove::create()` is the value object's named constructor.
 	 */
 	private function openTeamHolding(array $handover): void {
 		$this->custody->move(CustodyMove::create(

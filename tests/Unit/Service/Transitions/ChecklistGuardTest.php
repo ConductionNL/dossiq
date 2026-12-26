@@ -327,4 +327,25 @@ class ChecklistGuardTest extends TestCase {
 			self::assertSame('No acting user for the checklist check', $result->failureMessage);
 		}
 	}//end testBlankUserFailsClosedWithoutReadingTheCaseTasks()
+
+	/**
+	 * Two of three items ticked refuses and names the one that is not; ticking it opens the guard.
+	 *
+	 * @return void
+	 */
+	public function testTheRefusalNamesTheUntickedItemAndOpensOnceItIsTicked(): void {
+		$items = [
+			['label' => 'technical-review', 'checked' => true],
+			['label' => 'public-consultation-summary', 'checked' => true],
+			['label' => 'impact-assessment', 'checked' => false],
+		];
+
+		$blocked = $this->guard(namedTask: ['checklist' => $items])->evaluate(guardConfig: ['taskId' => 't-1'], case: ['id' => 'c'], userId: 'u');
+		self::assertFalse(condition: $blocked->passed);
+		self::assertSame(expected: "1 checklist item not ticked: 'impact-assessment'", actual: $blocked->failureMessage);
+
+		$items[2]['checked'] = true;
+		$open = $this->guard(namedTask: ['checklist' => $items])->evaluate(guardConfig: ['taskId' => 't-1'], case: ['id' => 'c'], userId: 'u');
+		self::assertTrue(condition: $open->passed);
+	}//end testTheRefusalNamesTheUntickedItemAndOpensOnceItIsTicked()
 }//end class

@@ -10,6 +10,7 @@ What follows a recorded finding is configuration on its case type: approval by a
 A case type MAY declare `findingApproval.genericRole`. A finding on a case of that type SHALL be approved only by a person who holds that generic role on the case, and only once; the finding SHALL record who approved it and when. A case type that declares no approval SHALL refuse an approval as having nothing to approve.
 
 #### Scenario: The complaints coordinator approves the verdict
+@e2e exclude covered by tests/Unit/Service/Finding/FindingApprovalTest.php::testTheHolderOfTheNamedRoleApproves and tests/vitest/caseOverviewSectionsActions.spec.js::enables the letter once approved, and drops both once the letter is made (phpunit, vitest)
 
 - **GIVEN** a complaint whose handler recorded the verdict Gegrond, and Joris Vink holds the Klachtencoördinator role (generic role coordinator) on it
 - **WHEN** Joris approves the verdict
@@ -28,6 +29,7 @@ A case type MAY declare `findingApproval.genericRole`. A finding on a case of th
 A case type MAY declare `findingLetter` (a Filinq template by slug and namespace, the block it reads, and the case fields that fill each key). Writing the letter SHALL render that template with the block, the finding's verdict, label and motivation, today's date and the approver as signatory, and SHALL file it on the case as an outgoing letter. When the case type asks for approval the letter SHALL wait for it, and a finding SHALL get one letter.
 
 #### Scenario: The handler writes the reply letter after approval
+@e2e exclude covered by tests/Unit/Service/Finding/FindingLetterTest.php::testAnApprovedVerdictGetsItsLetter and tests/vitest/caseOverviewSectionsActions.spec.js::enables the letter once approved, and drops both once the letter is made (phpunit, vitest)
 
 - **GIVEN** a complaint with an approved verdict
 - **WHEN** the handler presses "Antwoordbrief maken" on the Oordeel card
@@ -35,6 +37,7 @@ A case type MAY declare `findingLetter` (a Filinq template by slug and namespace
 - **AND** the letter is filed under the case's documents and the card shows "Brief gemaakt"
 
 #### Scenario: The letter waits for the approval
+@e2e exclude covered by tests/Unit/Service/Finding/FindingLetterTest.php::testTheLetterWaitsForTheApproval and tests/vitest/caseOverviewSectionsActions.spec.js::offers approval for a recorded verdict and keeps the letter waiting (phpunit, vitest)
 
 - **GIVEN** a complaint whose verdict is recorded but not approved
 - **WHEN** the handler opens the Oordeel card

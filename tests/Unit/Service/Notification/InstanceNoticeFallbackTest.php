@@ -166,6 +166,8 @@ class InstanceNoticeFallbackTest extends TestCase {
 	/**
 	 * An undeclared moment, one switched off, the close and a case without a type send nothing.
 	 *
+	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-declared-moment-without-a-case-type-template-gets-the-instance-text-req-ntx-002
+	 *
 	 * @return void
 	 */
 	public function testNoMailWhereNoneWentBefore(): void {
@@ -177,6 +179,13 @@ class InstanceNoticeFallbackTest extends TestCase {
 			)
 		);
 		$this->assertFalse(condition: $this->sendsFor(fallback: $this->fallback(declared: null), moment: 'decision-made', occurrence: 'd-1'));
+		$this->assertFalse(
+			condition: $this->sendsFor(
+				fallback: $this->fallback(declared: [['moment' => 'status-changed']]),
+				moment: 'decision-made',
+				occurrence: 'd-1'
+			)
+		);
 		$this->assertFalse(
 			condition: $this->sendsFor(
 				fallback: $this->fallback(declared: [['moment' => 'status-changed', 'enabled' => false]]),

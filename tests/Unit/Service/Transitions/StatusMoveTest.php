@@ -58,4 +58,29 @@ class StatusMoveTest extends TestCase {
 		$this->assertSame('role "intake"', (new StatusMove(['role' => 'intake'], $case))->tried());
 		$this->assertSame('', (new StatusMove([], $case))->tried());
 	}//end testTriedListsRoleBeforeName()
+
+	public function testTheNameComesFromTheItemWhenTheStepNamesNoStatus(): void {
+		$case = ['caseType' => 'ct-9', 'labelStatus' => ' Gereed ', 'issue' => ['label' => ['status' => 'Open']]];
+
+		$move = new StatusMove(['statusFrom' => 'labelStatus'], $case);
+		$this->assertSame('Gereed', $move->name);
+		$this->assertNull($move->refusal());
+		$this->assertSame('name "Gereed"', $move->tried());
+		$this->assertSame('Open', (new StatusMove(['statusFrom' => 'issue.label.status'], $case))->name);
+	}//end testTheNameComesFromTheItemWhenTheStepNamesNoStatus()
+
+	public function testAnEmptyOrMissingPathIsRefusedAsBefore(): void {
+		$case = ['caseType' => 'ct-9', 'labelStatus' => '  ', 'list' => ['a']];
+
+		foreach (['labelStatus', 'nowhere', 'issue.label', 'list', '', '.'] as $path) {
+			$this->assertSame('set_status_missing_status', (new StatusMove(['statusFrom' => $path], $case))->refusal(), $path);
+		}
+	}//end testAnEmptyOrMissingPathIsRefusedAsBefore()
+
+	public function testALiteralStatusOrARoleWinsOverThePath(): void {
+		$case = ['caseType' => 'ct-9', 'labelStatus' => 'Gereed'];
+
+		$this->assertSame('Open', (new StatusMove(['status' => 'Open', 'statusFrom' => 'labelStatus'], $case))->name);
+		$this->assertSame('', (new StatusMove(['role' => 'intake', 'statusFrom' => 'labelStatus'], $case))->name);
+	}//end testALiteralStatusOrARoleWinsOverThePath()
 }//end class

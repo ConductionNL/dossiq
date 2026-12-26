@@ -66,10 +66,8 @@ import { getCanonicalLocale } from '@nextcloud/l10n'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import { loadOnMount } from '../../../mixins/loadOnMount.js'
-import {
-	SEARCH_INDEX_COMMAND,
-	searchIndexStatus,
-} from '../../../services/searchIndexApi.js'
+import { searchIndexStatusReader } from '../../../mixins/searchIndexStatusReader.js'
+import { SEARCH_INDEX_COMMAND } from '../../../services/searchIndexApi.js'
 
 export default {
 	name: 'SearchIndexTab',
@@ -79,7 +77,7 @@ export default {
 		NcNoteCard,
 	},
 
-	mixins: [loadOnMount],
+	mixins: [loadOnMount, searchIndexStatusReader],
 
 	data() {
 		return {
@@ -141,26 +139,7 @@ export default {
 		},
 	},
 
-	methods: {
-		/**
-		 * Read what openregister says about its indexes.
-		 *
-		 * @return {Promise<void>}
-		 * @spec openspec/changes/archive/2026-11-28-case-search-declares-its-fields/specs/case-search-via-or-unified-search/spec.md
-		 */
-		async load() {
-			this.loading = true
-			this.error = ''
-
-			try {
-				this.status = await searchIndexStatus()
-			} catch (e) {
-				this.error = String(e?.message ?? e)
-			} finally {
-				this.loading = false
-			}
-		},
-	},
+	methods: {},
 }
 </script>
 

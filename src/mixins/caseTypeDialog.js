@@ -25,6 +25,10 @@ export const caseTypeDialog = {
 		},
 	},
 
+	data() {
+		return { busy: false, error: '' }
+	},
+
 	computed: {
 		/**
 		 * The sentences a refusal can carry, already translated.

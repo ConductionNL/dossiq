@@ -175,14 +175,27 @@ final class CaseClockRebind {
 			return ['from' => '', 'to' => ''];
 		}
 
-		$this->terms->recordEvent(
-			termInstanceId: $instanceId,
-			type: 'rebound',
-			basis: 'one-term-capability',
-			rationale: sprintf('The case\'s own deadline %s is now the statutory term\'s end %s.', $from, $to),
-			daysImpact: (int)round((strtotime($to) - strtotime($from)) / 86400)
-		);
+		$move = ['from' => $from, 'to' => $to];
+		$this->terms->recordEvent(event: self::reboundEvent(instanceId: $instanceId, move: $move));
 
-		return ['from' => $from, 'to' => $to];
+		return $move;
 	}//end recordMove()
+
+	/**
+	 * The term event that records the case's deadline moving onto the term's end.
+	 *
+	 * @param string                           $instanceId The term instance.
+	 * @param array{from: string, to: string} $move       The old deadline and the term's end, Y-m-d.
+	 *
+	 * @return array<string, mixed> The event.
+	 */
+	private static function reboundEvent(string $instanceId, array $move): array {
+		return [
+			'termInstanceId' => $instanceId,
+			'type' => 'rebound',
+			'basis' => 'one-term-capability',
+			'rationale' => sprintf('The case\'s own deadline %s is now the statutory term\'s end %s.', $move['from'], $move['to']),
+			'daysImpact' => (int)round((strtotime($move['to']) - strtotime($move['from'])) / 86400),
+		];
+	}//end reboundEvent()
 }//end class

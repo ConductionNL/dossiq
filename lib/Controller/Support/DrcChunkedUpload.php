@@ -238,32 +238,46 @@ final class DrcChunkedUpload {
 
 		[$chunkSize, $uploadedParts] = $this->storeChunkAndCount(uuid: $uuid, sequenceNumber: $sequenceNumber, content: $content, totalParts: $totalParts);
 
-		if ($uploadedParts === $totalParts) {
-			// All chunks present — merge into final file.
-			$mergedSize = $this->mergeUploadedChunks(objectData: $objectData, uuid: $uuid, totalParts: $totalParts, mappingConfig: $mappingConfig);
-
-			return $this->chunkProgress(
-				progress: [
+		return $this->chunkProgress(
+			progress: $this->progressAfter(
+				objectData: $objectData,
+				chunk: [
+					'uuid' => $uuid,
 					'sequenceNumber' => $sequenceNumber,
 					'size' => $chunkSize,
-					'uploadComplete' => true,
-					'bestandsomvang' => $mergedSize,
 					'uploadedParts' => $uploadedParts,
 					'totalParts' => $totalParts,
+					'mappingConfig' => $mappingConfig,
 				]
-			);
-		}//end if
-
-		return $this->chunkProgress(
-			progress: [
-				'sequenceNumber' => $sequenceNumber,
-				'size' => $chunkSize,
-				'uploadComplete' => false,
-				'uploadedParts' => $uploadedParts,
-				'totalParts' => $totalParts,
-			]
+			)
 		);
 	}//end receive()
+
+	/**
+	 * The progress a stored chunk answers; when it was the last one, the chunks are merged into the final file first.
+	 *
+	 * @param array<string, mixed> $objectData The document.
+	 * @param array<string, mixed> $chunk      uuid, sequenceNumber, size, uploadedParts, totalParts and mappingConfig.
+	 *
+	 * @return array<string, mixed> The progress, with bestandsomvang once the upload is complete.
+	 */
+	private function progressAfter(array $objectData, array $chunk): array {
+		$complete = $chunk['uploadedParts'] === $chunk['totalParts'];
+		$progress = ['sequenceNumber' => $chunk['sequenceNumber'], 'size' => $chunk['size'], 'uploadComplete' => $complete];
+		if ($complete === true) {
+			// All chunks present: merge into the final file.
+			$progress['bestandsomvang'] = $this->mergeUploadedChunks(
+				objectData: $objectData,
+				uuid: $chunk['uuid'],
+				totalParts: $chunk['totalParts'],
+				mappingConfig: $chunk['mappingConfig']
+			);
+		}
+
+		$progress['uploadedParts'] = $chunk['uploadedParts'];
+		$progress['totalParts'] = $chunk['totalParts'];
+		return $progress;
+	}//end progressAfter()
 
 	/**
 	 * Store one chunk, then count how many of the document's chunks are in.
