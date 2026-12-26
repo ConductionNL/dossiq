@@ -296,7 +296,7 @@ task 3.1. The five steps of `tenancy-onto-openregister-organisation`.
       `ExternalConsultationLinkServiceTest` (collect),
       `ConsultationControllerActionsTest` +1; 7 of 7 mutations killed. Live
       with 4.7.
-- [ ] 4.5b The portal path of D7, option A (REQ-ADV-TASK-08): `advisoryBody`
+- [x] 4.5b The portal path of D7, option A (REQ-ADV-TASK-08): `advisoryBody`
       gains `portalSubject`, filled by an admin through portaliq's generic
       `POST /api/accounts/for-object`; an external advice to an advisory body
       that holds it is `assignee: party:<portalSubject>` with
@@ -322,7 +322,19 @@ task 3.1. The five steps of `tenancy-onto-openregister-organisation`.
       answers 422. Unit: `ConsultationTaskReaderTest` +1,
       `ExternalConsultationLinkServiceTest` +2, `ExternalAdviceCompletionTest`
       +3, `PortalAdviceControllerTest` +1, `AdviceTaskStoreTest` upload rules.
-      Open: the live check on a stack with portaliq.
+      26 Dec (rn-7, jc-8), live on Nextcloud 35.0.4 (SQLite) with OpenRegister,
+      dossiq, portaliq and decidiq from main, `advice_store` = `task`: a
+      consultation to an advisory body holding `portalSubject`
+      welstand@example.org became task `party:welstand@example.org`,
+      performer `external`, with `completeVia`; one to a body without it kept
+      a plain task. An assertion signed by portaliq's
+      `SubjectAssertionIssuer` for another subject got 404 and the task stayed
+      open; one for welstand@example.org with conclusion `positive` and a PDF
+      got 200, the task completed with outcome `positive`, the PDF as
+      evidence and `party:welstand@example.org` as who completed it, and the
+      case's consultation reads `advice_uitgebracht`. The PDF needed
+      files_antivirus with a scanner (OpenRegister refuses uploads without
+      one); a stand-in scanner was used.
 - [x] 4.6 A repair step moves every `adviesAanvraag` and `consultation` row to
       a task, idempotent on `metadata.legacyRef`.
       5 Dec (helper-dossiq-2): `lib/Repair/MoveAdviceRequestsOntoTasks.php`
