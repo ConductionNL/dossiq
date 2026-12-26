@@ -114,6 +114,10 @@ class ViolationFacts {
 		$facts          = [];
 		if ($inspectionId !== '') {
 			$facts = $this->inspectionFacts(caseId: $caseId, inspectionId: $inspectionId, actor: $actor);
+		} elseif ($this->runs !== null && $caseId !== '' && $actor !== '') {
+			// An advice that names no inspection shows the latest inspection run of its case.
+			$latest = array_values($this->runs->runsForCase(caseId: $caseId, actor: $actor));
+			$facts  = $latest === [] ? [] : $this->runFacts(run: $latest[count($latest) - 1]);
 		}
 
 		$legalisation = $this->legalisation->forCase(caseId: $caseId);
@@ -146,6 +150,17 @@ class ViolationFacts {
 			return $this->findRow(schemaKey: 'inspectie_rapport_schema', id: $inspectionId);
 		}
 
+		return $this->runFacts(run: $run);
+	}//end inspectionFacts()
+
+	/**
+	 * The card's inspection fields from one inspection run.
+	 *
+	 * @param array<string, mixed> $run The run, as the run service answers it.
+	 *
+	 * @return array<string, mixed> The card's inspection fields.
+	 */
+	private function runFacts(array $run): array {
 		$location = ($run['location'] ?? null);
 		if (is_array($location) === true) {
 			$location = ($location['address'] ?? null);

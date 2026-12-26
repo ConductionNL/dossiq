@@ -262,4 +262,28 @@ class CaseLegalisationTest extends TestCase {
 		$this->assertSame(expected: 'Never carried', actual: $facts->forRecommendation(recommendationId: 'adv-2', actor: 'jamal')['remarks']);
 		$this->assertArrayNotHasKey(key: 'remarks', array: $facts->forRecommendation(recommendationId: 'adv-1'));
 	}//end testViolationFactsReadTheInspectionRun()
+
+	/**
+	 * An advice that names no inspection shows the latest inspection run of its case, which is how the
+	 * seeded Molenweg 4 advice finds its inspection task.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/inspection-checklists-onto-task/tasks.md
+	 */
+	public function testAnAdviceWithoutAnInspectionShowsTheLatestRunOfItsCase(): void {
+		$this->objects->store['lhsRecommendation']['adv-1'] = ['id' => 'adv-1', 'case' => 'enf'];
+		$this->objects->store['lhsRecommendation']['adv-2'] = ['id' => 'adv-2', 'case' => 'quiet'];
+		$older  = ['id' => 'task-1', 'remarks' => 'Older', 'inspector' => 'jamal'];
+		$latest = ['id' => 'task-2', 'remarks' => 'Shed built', 'location' => ['address' => 'Molenweg 4'], 'inspectionDate' => '2026-11-12', 'inspector' => 'jamal', 'result' => 'non_conform'];
+		$runs   = $this->createMock(originalClassName: InspectionRunService::class);
+		$runs->method('runsForCase')->willReturnMap([['enf', 'jamal', [$older, $latest]], ['quiet', 'jamal', []]]);
+
+		$facts = new ViolationFacts(settingsService: $this->settings, legalisation: $this->legalisation, runs: $runs);
+
+		$answer = $facts->forRecommendation(recommendationId: 'adv-1', actor: 'jamal');
+		$this->assertSame(expected: ['task-2', 'Shed built', 'Molenweg 4', 'non_conform'], actual: [$answer['id'], $answer['remarks'], $answer['location'], $answer['result']]);
+		$this->assertArrayNotHasKey(key: 'remarks', array: $facts->forRecommendation(recommendationId: 'adv-2', actor: 'jamal'));
+		$this->assertArrayNotHasKey(key: 'remarks', array: $facts->forRecommendation(recommendationId: 'adv-1'));
+	}//end testAnAdviceWithoutAnInspectionShowsTheLatestRunOfItsCase()
 }//end class
