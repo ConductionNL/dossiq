@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/ui-facing-names-are-generic/specs/ui-facing-names/spec.md
+ * @spec openspec/specs/ui-facing-names/spec.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ namespace OCA\Dossiq\Service\Dashboard;
 /**
  * Old id => new id, and the rewrite of a stored manifest delta.
  *
- * @spec openspec/changes/ui-facing-names-are-generic/specs/ui-facing-names/spec.md
+ * @spec openspec/specs/ui-facing-names/spec.md
  */
 final class RenamedLayoutIds {
 
@@ -110,7 +110,7 @@ final class RenamedLayoutIds {
 	 *
 	 * @return mixed The value with renamed ids rewritten.
 	 *
-	 * @spec openspec/changes/ui-facing-names-are-generic/specs/ui-facing-names/spec.md
+	 * @spec openspec/specs/ui-facing-names/spec.md
 	 */
 	public function rewrite(mixed $value, ?string $key = null): mixed {
 		if (is_string($value) === true) {

@@ -30,7 +30,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/ui-facing-names-are-generic/specs/ui-facing-names/spec.md
+ * @spec openspec/specs/ui-facing-names/spec.md
  */
 
 declare(strict_types=1);
@@ -50,7 +50,7 @@ use Override;
 /**
  * Writes each renamed setting's stored value under its current key.
  *
- * @spec openspec/changes/ui-facing-names-are-generic/specs/ui-facing-names/spec.md
+ * @spec openspec/specs/ui-facing-names/spec.md
  */
 class CarryRenamedSettingKeys implements IRepairStep {
 
@@ -71,7 +71,7 @@ class CarryRenamedSettingKeys implements IRepairStep {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/ui-facing-names-are-generic/specs/ui-facing-names/spec.md
+	 * @spec openspec/specs/ui-facing-names/spec.md
 	 */
 	#[Override]
 	public function getName(): string {
@@ -85,7 +85,7 @@ class CarryRenamedSettingKeys implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/ui-facing-names-are-generic/specs/ui-facing-names/spec.md
+	 * @spec openspec/specs/ui-facing-names/spec.md
 	 */
 	#[Override]
 	public function run(IOutput $output): void {

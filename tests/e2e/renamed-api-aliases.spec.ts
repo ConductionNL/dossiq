@@ -127,7 +127,7 @@ test.describe('Renamed API addresses keep their old address', () => {
 		await api.dispose()
 	})
 
-	// @e2e openspec/changes/ui-facing-names-are-generic/specs/ui-facing-names/spec.md#an-old-address-answers-as-the-new-one
+	// @e2e openspec/specs/ui-facing-names/spec.md#an-old-address-answers-as-the-new-one
 	for (const [verb, generic, earlier] of PAIRS) {
 		test(`${verb} ${earlier} answers as ${generic}`, async () => {
 			const now = await call(verb, generic)
@@ -144,7 +144,7 @@ test.describe('Renamed API addresses keep their old address', () => {
 		})
 	}
 
-	// @e2e openspec/changes/ui-facing-names-are-generic/specs/ui-facing-names/spec.md#a-bookmarked-page-address-lands-on-the-renamed-page
+	// @e2e openspec/specs/ui-facing-names/spec.md#a-bookmarked-page-address-lands-on-the-renamed-page
 	test('the earlier reports page address lands on the document review reports page', async ({
 		page,
 	}) => {

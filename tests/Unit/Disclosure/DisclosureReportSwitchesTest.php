@@ -143,7 +143,7 @@ class DisclosureReportSwitchesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/ui-facing-names-are-generic/specs/ui-facing-names/spec.md
+	 * @spec openspec/specs/ui-facing-names/spec.md
 	 */
 	public function testTheEarlierKeyIsReadUntilTheCurrentOneIsWritten(): void {
 		$legacy = ['wooReviewerThroughputReport' => 'true', 'wooReviewerThroughputReaders' => 'woo-leiding', 'wooCollectionPartiesReport' => 'true'];

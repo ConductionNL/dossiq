@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/ui-facing-names-are-generic/specs/ui-facing-names/spec.md
+ * @spec openspec/specs/ui-facing-names/spec.md
  */
 
 declare(strict_types=1);

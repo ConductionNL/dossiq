@@ -32,7 +32,7 @@ The system SHALL produce a quarterly termijn-KPI report per zaaktype and an annu
 
 - **GIVEN** the dashboard requests the termijn KPI widget
 - **WHEN** `GET /api/dossiq/dashboard/termijn-kpi` is called
-- **THEN** the response SHALL return totalZaken, withinTermijnPercent, avgDurationDays, overrunCount, dwangsomTotal, and lastUpdated
+- **THEN** the response SHALL return totalCases, withinTermPercent, avgDurationDays, overrunCount, dwangsomTotal, and lastUpdated
 - **AND** the aggregate SHALL be cached and refreshed at least hourly
 - **AND** the penalty total SHALL add up the accruing amounts of the counted terms: each one's definitive amount, else what it accrued so far
 
