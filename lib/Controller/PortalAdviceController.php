@@ -145,11 +145,9 @@ class PortalAdviceController extends Controller {
 			$uploaded = array_map(static fn (mixed $part): array => [$part], $uploaded);
 		}
 
-		return array_values(
-			array_map(
-				static fn (int|string $key): array => self::uploadEntry(uploaded: $uploaded, key: $key),
-				self::receivedKeys(uploaded: $uploaded)
-			)
+		return array_map(
+			static fn (int|string $key): array => self::uploadEntry(uploaded: $uploaded, key: $key),
+			self::receivedKeys(uploaded: $uploaded)
 		);
 	}//end uploadEntries()
 
