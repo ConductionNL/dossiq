@@ -497,7 +497,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return array<string, mixed> The settings, current keys filled in.
 	 *
-	 * @spec openspec/changes/ui-facing-names-are-generic/specs/ui-facing-names/spec.md
+	 * @spec openspec/specs/ui-facing-names/spec.md
 	 */
 	private function withCurrentReportKeys(array $data): array {
 		foreach (array_diff_key(DisclosureReportSwitches::LEGACY_KEYS, $data) as $current => $earlier) {
