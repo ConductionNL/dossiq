@@ -1,7 +1,7 @@
 # example-set-case-list Specification
 
 ## Purpose
-What dossiq does for example set case list. The requirements were first written by the change `frankendesk-cases-segments` (archived 2026-12-02 under `openspec/changes/archive/2026-12-02-frankendesk-cases-segments/`) and cover: La Frankendesk's My cases switches between mine, my team's and all cases. The change `frankendesk-case-list-tabs` (archived 2026-12-02 under `openspec/changes/archive/2026-12-02-frankendesk-case-list-tabs/`) added that its state tabs draw as underlined tabs.
+What dossiq does for example set case list. The requirements were first written by the change `frankendesk-cases-segments` (archived 2026-12-02 under `openspec/changes/archive/2026-12-02-frankendesk-cases-segments/`) and cover: La Frankendesk's My cases switches between mine, my team's and all cases. The change `frankendesk-case-list-tabs` (archived 2026-12-02 under `openspec/changes/archive/2026-12-02-frankendesk-case-list-tabs/`) added that its state tabs draw as underlined tabs. The change `frankendesk-my-cases-list` (archived 2026-12-26 under `openspec/changes/archive/2026-12-26-frankendesk-my-cases-list/`) added that an example set can open My cases on a configured case list view.
 
 ## Requirements
 
@@ -136,3 +136,19 @@ the menu.
 - GIVEN the frankendesk example set is loaded
 - WHEN a reader opens case 2026-0412
 - THEN the header reads "2026-0412 · stap 2 van 5 · behandelaar Inês Carvalho" above the name and the actions sit under the description line
+
+### Requirement: An example set can open My cases on a configured case list view
+An example set's `menu_overlay` SHALL be able to point the My cases menu entry at a saved view of the case list
+and give that view its own columns, counted tabs and header lines, without code changes.
+
+#### Scenario: Inês opens My cases in La Frankendesk
+- GIVEN the frankendesk example set is installed
+- WHEN Inês clicks My cases in Dossiq's navigation
+- THEN the case list opens on the view my-caseload, showing only cases she handles
+- AND the columns read Zaak, Organisatie, Stap, Status, Termijn and Behandelaar
+- AND the tabs read Open, Wacht op organisatie, Afgerond and Alles, each with its count
+
+#### Scenario: The line under the title counts her cases
+- GIVEN Inês has open cases, one due today and one waiting on the organisation
+- WHEN the view my-caseload is shown
+- THEN the line under the title reads "<n> open zaken, <n> met een termijn vandaag, <n> wacht op de organisatie."
