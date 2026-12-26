@@ -162,13 +162,12 @@ final class PortalAdviceControllerTest extends TestCase {
 	}//end testTheForwardedDocumentReachesTheCompletion()
 
 	/**
-	 * An upload PHP failed to receive never reaches the completion; the good one beside it does.
+	 * An upload PHP failed to receive is refused with 422 and the task is not completed.
 	 *
 	 * @return void
 	 */
-	public function testAFailedUploadIsDroppedBeforeTheCompletion(): void {
-		$claims = ['sub' => 'welstand@example.org', 'audience' => 'supplier'];
-		$this->verifier->method('verify')->willReturn($claims);
+	public function testAFailedUploadIsRefusedBeforeTheCompletion(): void {
+		$this->verifier->method('verify')->willReturn(['sub' => 'welstand@example.org', 'audience' => 'supplier']);
 		$this->request->method('getUploadedFile')->with('adviesdocument')->willReturn(
 			[
 				'name' => ['kapot.pdf', 'advies.pdf'],
@@ -176,6 +175,31 @@ final class PortalAdviceControllerTest extends TestCase {
 				'size' => [0, 2048],
 				'tmp_name' => ['', '/tmp/php-advies'],
 				'error' => [UPLOAD_ERR_PARTIAL, UPLOAD_ERR_OK],
+			]
+		);
+		$this->advice->expects($this->never())->method('complete');
+
+		$response = $this->controller()->complete();
+
+		$this->assertSame(expected: 422, actual: $response->getStatus());
+		$this->assertSame(expected: 'invalid', actual: $response->getData()['error']);
+	}//end testAFailedUploadIsRefusedBeforeTheCompletion()
+
+	/**
+	 * A part without a file is no document: it is dropped and the good one beside it reaches the completion.
+	 *
+	 * @return void
+	 */
+	public function testAPartWithoutAFileIsDroppedBeforeTheCompletion(): void {
+		$claims = ['sub' => 'welstand@example.org', 'audience' => 'supplier'];
+		$this->verifier->method('verify')->willReturn($claims);
+		$this->request->method('getUploadedFile')->with('adviesdocument')->willReturn(
+			[
+				'name' => ['', 'advies.pdf'],
+				'type' => ['', 'application/pdf'],
+				'size' => [0, 2048],
+				'tmp_name' => ['', '/tmp/php-advies'],
+				'error' => [UPLOAD_ERR_NO_FILE, UPLOAD_ERR_OK],
 			]
 		);
 		$this->advice->expects($this->once())->method('complete')
@@ -191,7 +215,7 @@ final class PortalAdviceControllerTest extends TestCase {
 			->willReturn(['status' => 200, 'body' => ['task' => 'task-9', 'conclusion' => 'positive']]);
 
 		$this->assertSame(expected: 200, actual: $this->controller()->complete()->getStatus());
-	}//end testAFailedUploadIsDroppedBeforeTheCompletion()
+	}//end testAPartWithoutAFileIsDroppedBeforeTheCompletion()
 
 	/**
 	 * The controller under test.

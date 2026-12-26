@@ -41,6 +41,7 @@ use OCA\Dossiq\Kernel\Contracts\PortalAssertionVerifierInterface;
 use OCA\Dossiq\Service\Advice\AdvicePortalParty;
 use OCA\Dossiq\Service\Advice\ExternalAdviceCompletion;
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\BruteForceProtection;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
@@ -107,12 +108,51 @@ class PortalAdviceController extends Controller {
 	public function complete(): JSONResponse {
 		$claims = $this->portalClaims();
 		if (is_array($claims) === true) {
-			$result = $this->advice->complete(claims: $claims, request: $this->answerRequest());
-			$claims = new JSONResponse($result['body'], $result['status']);
+			$claims = $this->answer(claims: $claims);
 		}
 
 		return $claims;
 	}//end complete()
+
+	/**
+	 * Complete the task for a verified subject, or refuse a document PHP did not receive whole.
+	 *
+	 * @param array<string, mixed> $claims The verified assertion claims.
+	 *
+	 * @return JSONResponse 200 the task and conclusion; 422 when the document failed to arrive, or the completion's refusal.
+	 */
+	private function answer(array $claims): JSONResponse {
+		if (self::uploadFailed(uploaded: $this->request->getUploadedFile(AdvicePortalParty::DOCUMENT_FIELD)) === true) {
+			return new JSONResponse(
+				['error' => 'invalid', 'message' => 'The document did not arrive whole. Add it again.'],
+				Http::STATUS_UNPROCESSABLE_ENTITY
+			);
+		}
+
+		$result = $this->advice->complete(claims: $claims, request: $this->answerRequest());
+		return new JSONResponse($result['body'], $result['status']);
+	}//end answer()
+
+	/**
+	 * Whether a part of the upload failed to arrive; a part without a file (UPLOAD_ERR_NO_FILE) is no document, not a failure.
+	 *
+	 * @param mixed $uploaded What `IRequest::getUploadedFile()` answered.
+	 *
+	 * @return bool True when a part failed.
+	 */
+	private static function uploadFailed(mixed $uploaded): bool {
+		if (is_array($uploaded) === false || isset($uploaded['error']) === false) {
+			return false;
+		}
+
+		foreach ((array)$uploaded['error'] as $error) {
+			if (in_array((int)$error, [UPLOAD_ERR_OK, UPLOAD_ERR_NO_FILE], true) === false) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end uploadFailed()
 
 	/**
 	 * The forwarded answer: the task id, the conclusion, the explanation and the document.
@@ -152,7 +192,7 @@ class PortalAdviceController extends Controller {
 	}//end uploadEntries()
 
 	/**
-	 * The keys of the parts PHP received whole; a failed part is dropped so dossiq refuses a failed upload itself.
+	 * The keys of the parts PHP received whole; a part without a file is dropped (a failed one is refused before this).
 	 *
 	 * @param array<string, mixed> $uploaded The upload, every part a list.
 	 *
