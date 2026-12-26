@@ -684,7 +684,7 @@ class DeadlineReportingServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/ui-facing-names-are-generic/specs/ui-facing-names/spec.md
+	 * @spec openspec/specs/ui-facing-names/spec.md
 	 */
 	public function testReportsCarryOnlyTheGenericKeys(): void {
 		$this->objects->seed('dwangsomUitbetaling', [
