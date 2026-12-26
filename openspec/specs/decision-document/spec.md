@@ -36,6 +36,7 @@ and decision kind; fields the drafter supplies SHALL win over those defaults, ex
 case and the status.
 
 #### Scenario: The drafter's field wins, the kind does not move
+@e2e exclude covered by tests/Unit/Service/DecisionDocument/DecisionDocumentTest.php::testTheDraftersFieldWinsAndTheKindDoesNotMove (phpunit); the draft is composed in the service, the screen only posts the drafter's fields
 
 - **GIVEN** a kind whose configuration names a template and a remedy clause
 - **WHEN** a drafter starts a draft of that kind with their own remedy clause and another kind

@@ -257,6 +257,32 @@ class DecisionDocumentTest extends TestCase {
 	}//end testDraft()
 
 	/**
+	 * The drafter's remedy clause wins; the kind, the case and the draft status do not move.
+	 *
+	 * @spec openspec/specs/decision-document/spec.md
+	 *
+	 * @return void
+	 */
+	public function testTheDraftersFieldWinsAndTheKindDoesNotMove(): void {
+		$draft = $this->lifecycle(container: $this->container())->draft(
+			definition: $this->definition(),
+			caseId: 'case-1',
+			fields: [
+				'remedyClause' => 'Object within four weeks.',
+				'kind' => 'another-kind',
+				'caseId' => 'case-2',
+				'currentStatus' => 'approved',
+			],
+		);
+
+		self::assertSame('Object within four weeks.', $draft['remedyClause']);
+		self::assertSame($this->definition()->template, $draft['template']);
+		self::assertSame('notice', $draft['kind']);
+		self::assertSame('case-1', $draft['caseId']);
+		self::assertSame('draft', $draft['currentStatus']);
+	}//end testTheDraftersFieldWinsAndTheKindDoesNotMove()
+
+	/**
 	 * Missing fields, a missing remedy clause and a failing rule are all listed.
 	 *
 	 * @return void
