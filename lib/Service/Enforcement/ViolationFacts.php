@@ -111,7 +111,10 @@ class ViolationFacts {
 		$recommendation = $this->recommendation(recommendationId: $recommendationId);
 		$inspectionId   = $this->legalisation->referenceId(value: $recommendation['inspection'] ?? null);
 		$caseId         = $this->legalisation->referenceId(value: $recommendation['case'] ?? null);
-		$facts          = $this->inspectionFactsFor(caseId: $caseId, inspectionId: $inspectionId, actor: $actor);
+		$facts          = $this->latestRunFacts(caseId: $caseId, actor: $actor);
+		if ($inspectionId !== '') {
+			$facts = $this->inspectionFacts(caseId: $caseId, inspectionId: $inspectionId, actor: $actor);
+		}
 
 		$legalisation = $this->legalisation->forCase(caseId: $caseId);
 
@@ -125,31 +128,25 @@ class ViolationFacts {
 	}//end forRecommendation()
 
 	/**
-	 * What the inspection established: the named one, else the latest run of the case.
+	 * The latest inspection run of a case, for an advice that names no inspection.
 	 *
-	 * @param string $caseId       The advice's case uuid.
-	 * @param string $inspectionId The inspection the advice names, or ''.
-	 * @param string $actor        The reader's uid.
+	 * @param string $caseId The advice's case uuid.
+	 * @param string $actor  The reader's uid.
 	 *
-	 * @return array<string, mixed> The card's inspection fields.
+	 * @return array<string, mixed> The card's inspection fields, or an empty array.
 	 */
-	private function inspectionFactsFor(string $caseId, string $inspectionId, string $actor): array {
-		if ($inspectionId !== '') {
-			return $this->inspectionFacts(caseId: $caseId, inspectionId: $inspectionId, actor: $actor);
-		}
-
+	private function latestRunFacts(string $caseId, string $actor): array {
 		if ($this->runs === null || $caseId === '' || $actor === '') {
 			return [];
 		}
 
 		$latest = array_values($this->runs->runsForCase(caseId: $caseId, actor: $actor));
-
 		if ($latest === []) {
 			return [];
 		}
 
 		return $this->runFacts(run: $latest[(count($latest) - 1)]);
-	}//end inspectionFactsFor()
+	}//end latestRunFacts()
 
 	/**
 	 * What the inspection established: the run, else the older report.
