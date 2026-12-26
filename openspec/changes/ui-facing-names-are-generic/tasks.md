@@ -16,8 +16,7 @@
       `ProcessingTimeSeriesPublisher` publishes `dossiq-sla-*` only. `RewriteRenamedLayoutIds` keeps rewriting stored
       `procest-sla-*` arrangement ids. No caller outside dossiq reads the old keys or series (org code search, 3 Dec).
       termijn-reporting REQ-TERM-009 and woo-request-intake REQ-WTO-003 MODIFIED to the generic key names.
-- [ ] 7b The deprecated alias routes (not the payment callback's). The requirement "A renamed address keeps its old
-      address" keeps them routed until the next major release, not one release, so they wait for dossiq 1.0. The
-      `/api/vth/cases/{id}/inspection-result(s)` pair also takes replays from offline clients' queues.
-      Decided 10 Dec 2026 (Ruben, RUBEN-DECISIONS 13, option a): no 1.0 date now. This stays open and is re-checked
-      at 1.0; the aliases cost nothing meanwhile.
+- [x] 7b Moved to the change `drop-renamed-alias-routes` (story #10453), 26 Dec 2026. The deprecated alias routes
+      (not the payment callback's) stay routed until the next major release, per the requirement "A renamed address
+      keeps its old address". Decided 10 Dec 2026 (Ruben, RUBEN-DECISIONS 13, option a): no 1.0 date now, so that
+      change waits, blocked, until a 1.0 release is planned.
