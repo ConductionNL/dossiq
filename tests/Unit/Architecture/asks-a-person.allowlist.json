@@ -15,7 +15,7 @@
 		},
 		{
 			"mechanism": "flow:DossiqTxSuspendTermNode",
-			"reason": "Suspends the case term through DeadlinePauseService and asks nobody for anything. In a macro the step after it (dossiq.askPerson) is what asks the handler, and that node is covered by its own queue source."
+			"reason": "Suspends the case term through DeadlinePauseService and asks nobody for anything. In a macro the step after it (an openregister.user-task) is what asks the handler, and the engine lists that task."
 		},
 		{
 			"mechanism": "flow:DossiqTxRaiseDecisionNode",

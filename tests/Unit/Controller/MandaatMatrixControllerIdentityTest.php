@@ -38,7 +38,6 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\MandaatMatrixController;
 use OCA\Dossiq\Service\MandaatCheckService;
-use OCA\Dossiq\Service\MandaatEscalatieService;
 use OCA\Dossiq\Service\MandaatGebruikService;
 use OCA\Dossiq\Service\MandaatImportService;
 use OCA\Dossiq\Service\SettingsService;
@@ -96,11 +95,11 @@ class MandaatMatrixControllerIdentityTest extends TestCase {
 			request: $this->createMock(IRequest::class),
 			userSession: $this->createMock(IUserSession::class),
 			check: $this->createMock(MandaatCheckService::class),
-			escalation: $this->createMock(MandaatEscalatieService::class),
 			gebruik: $this->createMock(MandaatGebruikService::class),
 			import: $this->createMock(MandaatImportService::class),
 			settings: $settings,
 			logger: $this->createMock(LoggerInterface::class),
+			decisions: $this->createMock(originalClassName: \OCA\Dossiq\Service\Mandate\MandateDecisions::class),
 		);
 	}//end controllerWithCase()
 

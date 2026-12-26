@@ -320,6 +320,7 @@ same place and only one of them is a decision somebody made.
 - **AND** the event result SHALL read `linked`
 
 #### Scenario: A message nobody can place is declined in words
+@e2e exclude covered by tests/Unit/Listener/MessageReceivedListenerTest.php::testAMessageWithNoReferenceGetsItsOwnSentence (no reference, no fallback: outcome `declined`, the reason in dossiq's intake log) (phpunit)
 
 - **GIVEN** an incoming message with no reference and no fallback case type
 - **WHEN** integriq offers it

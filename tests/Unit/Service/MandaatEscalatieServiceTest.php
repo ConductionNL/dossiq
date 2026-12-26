@@ -129,24 +129,6 @@ class MandaatEscalatieServiceTest extends TestCase {
 	/**
 	 * @return void
 	 */
-	public function testApproveByCorrectMandateHolder(): void {
-		$created = $this->openEscalation('Z/2026/E2', 'non_competent');
-		$approved = $this->service->approveEscalatie((string)$created['id'], 'carol');
-		self::assertSame('approved', $approved['status']);
-	}//end testApproveByCorrectMandateHolder()
-
-	/**
-	 * @return void
-	 */
-	public function testApproveByWrongUserRejects(): void {
-		$created = $this->openEscalation('Z/2026/E3', 'non_competent');
-		$this->expectException(RuntimeException::class);
-		$this->service->approveEscalatie((string)$created['id'], 'bob');
-	}//end testApproveByWrongUserRejects()
-
-	/**
-	 * @return void
-	 */
 	public function testRejectEscalatieRecordsReason(): void {
 		$created = $this->openEscalation('Z/2026/E4', 'non_competent');
 		$rejected = $this->service->rejectEscalatie((string)$created['id'], 'Onvoldoende onderbouwing');

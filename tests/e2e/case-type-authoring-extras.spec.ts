@@ -846,6 +846,7 @@ test.describe('Colour, versions, folders and the AVG fields', () => {
 	//
 	// Assert the title and read the status names, then anchor. Both are cheap
 	// on an instance and neither is safe to write blind.
+	// @e2e workflow-import-export::duplicate-opens-the-copy
 	test('Duplicate lands you on the copy, with the same statuses', async ({
 		page,
 	}) => {

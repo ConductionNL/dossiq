@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Advice;
 
+use OCA\Dossiq\Kernel\Contracts\AdvisoryBodyServiceInterface;
 use OCA\Dossiq\Service\Advice\AdviceTaskStore;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Task\EngineTaskKeyedGateway;
@@ -38,6 +39,8 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-an-advice-request-runs-as-an-openregister-task-req-adv-task-01
  * @uses \OCA\Dossiq\Service\Advice\AdviceTaskRow
  * @uses \OCA\Dossiq\Service\Advice\ConsultationTaskFollower
+ * @uses \OCA\Dossiq\Service\Advice\AdvicePortalParty
+ * @uses \OCA\Dossiq\Portal\PortalTaskSeam
  */
 class AdviceTaskStoreTest extends TestCase {
 
@@ -51,11 +54,12 @@ class AdviceTaskStoreTest extends TestCase {
 	/**
 	 * A store on the given setting value, recording every engine write.
 	 *
-	 * @param string $setting The advice_store value.
+	 * @param string                                   $setting The advice_store value.
+	 * @param array<string, array<string, mixed>>|null $bodies  The advisory bodies by uuid, or null for none wired.
 	 *
 	 * @return AdviceTaskStore
 	 */
-	private function store(string $setting): AdviceTaskStore {
+	private function store(string $setting, ?array $bodies = null): AdviceTaskStore {
 		// SettingsService&MockObject $settings
 		$settings = $this->createMock(originalClassName: SettingsService::class);
 		$settings->method('getConfigValue')->willReturnCallback(
@@ -77,7 +81,14 @@ class AdviceTaskStoreTest extends TestCase {
 			}
 		);
 
-		return new AdviceTaskStore(settings: $settings, tasks: $tasks);
+		$registry = null;
+		if ($bodies !== null) {
+			// AdvisoryBodyServiceInterface&MockObject $registry
+			$registry = $this->createMock(originalClassName: AdvisoryBodyServiceInterface::class);
+			$registry->method('findById')->willReturnCallback(static fn (string $id): ?array => ($bodies[$id] ?? null));
+		}
+
+		return new AdviceTaskStore(settings: $settings, tasks: $tasks, bodies: $registry);
 	}//end store()
 
 	/**
@@ -225,6 +236,68 @@ class AdviceTaskStoreTest extends TestCase {
 			actual: $written['task']['metadata']
 		);
 	}//end testAConsultationIsAnAdviceTaskOnItsParentCase()
+
+	/**
+	 * An advisory body with a portal account gets the advice as its portal task (REQ-ADV-TASK-08).
+	 *
+	 * @return void
+	 */
+	public function testAnAdvisoryBodyWithAPortalAccountIsThePortalParty(): void {
+		$body = ['name' => 'Welstandscommissie', 'active' => true, 'portalSubject' => 'welstand@example.org'];
+		$this->store(setting: 'task', bodies: ['body-1' => $body])->fileConsultation(
+			consultation: ['parentCase' => 'case-9', 'advisoryBodyId' => 'body-1', 'latestResponseDate' => '2026-11-20', 'assignee' => 'jan'],
+			rowId: 'row-7'
+		);
+
+		$task = $this->written[0]['task'];
+		$this->assertSame(expected: 'advice', actual: $task['kind']);
+		$this->assertSame(expected: '2026-11-20', actual: $task['dueDate']);
+		$this->assertSame(expected: 'external', actual: $task['performerType']);
+		$this->assertSame(expected: 'party:welstand@example.org', actual: $task['assignee']);
+		$this->assertSame(expected: ['app' => 'dossiq', 'action' => 'completeAdviceTask'], actual: $task['metadata']['completeVia']);
+		$this->assertSame(expected: 'party:welstand@example.org', actual: $task['metadata']['partyReference']);
+		$this->assertSame(
+			expected: ['required' => false, 'maxFiles' => 1, 'acceptedTypes' => ['application/pdf'], 'maxSizeBytes' => 10485760],
+			actual: $task['metadata']['upload']
+		);
+	}//end testAnAdvisoryBodyWithAPortalAccountIsThePortalParty()
+
+	/**
+	 * A body without a usable portal account, an inactive one or an unknown one keeps the case link.
+	 *
+	 * @return void
+	 */
+	public function testABodyWithoutAPortalAccountKeepsTheCaseLink(): void {
+		$bodies = [
+			'none' => ['name' => 'Veiligheidsregio', 'active' => true],
+			'inactive' => ['name' => 'Oud', 'active' => false, 'portalSubject' => 'oud'],
+			'spaced' => ['name' => 'Fout', 'portalSubject' => 'a b'],
+		];
+		$store = $this->store(setting: 'task', bodies: $bodies);
+		foreach (['none', 'inactive', 'spaced', 'unknown'] as $i => $bodyId) {
+			$store->fileConsultation(consultation: ['parentCase' => 'case-9', 'advisoryBodyId' => $bodyId, 'assignee' => 'jan'], rowId: 'row-' . $i);
+		}
+
+		foreach ($this->written as $written) {
+			$this->assertSame(expected: 'jan', actual: $written['task']['assignee']);
+			$this->assertArrayNotHasKey(key: 'completeVia', array: $written['task']['metadata']);
+			$this->assertArrayNotHasKey(key: 'performerType', array: $written['task']);
+		}
+
+		$this->assertCount(expectedCount: 4, haystack: $this->written);
+	}//end testABodyWithoutAPortalAccountKeepsTheCaseLink()
+
+	/**
+	 * Without the advisory body registry wired, a consultation keeps its assignee.
+	 *
+	 * @return void
+	 */
+	public function testNoRegistryKeepsTheAssignee(): void {
+		$consultation = ['parentCase' => 'case-9', 'advisoryBodyId' => 'body-1', 'assignee' => 'jan'];
+		$this->store(setting: 'task')->fileConsultation(consultation: $consultation, rowId: 'row-7');
+
+		$this->assertSame(expected: 'jan', actual: $this->written[0]['task']['assignee']);
+	}//end testNoRegistryKeepsTheAssignee()
 
 	/**
 	 * A normal consultation without a requester is written by the system at normal priority.

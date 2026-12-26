@@ -25,6 +25,7 @@ The system SHALL detect patterns in complaints, as recurring complaints about th
 - **AND** categories with significantly increased frequency (>50% increase vs. previous quarter) MUST be flagged
 
 #### Scenario: Employee complaint threshold alert
+@e2e exclude covered by tests/Unit/Service/Complaint/EmployeeComplaintCountsTest.php::testThreeComplaintsInSixMonthsRaiseASignal and tests/Unit/Service/Complaint/EmployeeComplaintAlertTest.php::testTheAudienceHearsOnceByPseudonymUntilTheCountRises (phpunit)
 - **GIVEN** 3 complaints in the last 6 months reference the same `betrokkenMedewerker`
 - **WHEN** the threshold of 3 complaints per employee per 6 months is exceeded
 - **THEN** the system MUST alert the HR coordinator and the department head
@@ -105,7 +106,7 @@ Dossiq SHALL ship, in its register, the case type "Klacht behandeling" (`klacht-
 
 ### Requirement: Existing complaint records move onto cases once (REQ-CMP-CT-02)
 
-The upgrade SHALL carry every stored `complaint` object into a case of type "Klacht behandeling" through the case type's `recordImports` declaration (run by the generic repair step `RunUpgradeRecordImports`), keeping its receipt date, subject, complainant, handler, intake channel, term end and outcome, the record's id in `externalReference` and its complaint number as a former reference, and a second run SHALL create nothing.
+The upgrade SHALL carry every stored `complaint` object into a case of type "Klacht behandeling" through the case type's `recordImports` declaration (run by the generic repair step `RunUpgradeRecordImports`), keeping its receipt date, subject, complainant, handler, intake channel, department and the employee it concerns (`betrokkenMedewerker`), term end and outcome, the record's id in `externalReference` and its complaint number as a former reference, and a second run SHALL create nothing.
 
 #### Scenario: The carry-over is idempotent
 
@@ -148,6 +149,7 @@ Existing cases get `statusStage` from the repair step `BackfillCaseStatusStage`.
 - **THEN** the card reads "Wat nu? Stap 3: hoorgesprek" with "Ontvangstbevestiging verstuurd" ticked, "Hoorgesprek gepland" and "Leg het verslag van het hoorgesprek vast", and "Daarna: naar stap 4, oordeel"
 
 #### Scenario: The verdict has a card of its own
+@e2e exclude covered by tests/Unit/Settings/ComplaintStepsHaveTheirOwnNextStepTest.php::testTheVerdictReadsItsOwnCard + ::testEveryStepHasACardOfItsOwn (phpunit)
 - **GIVEN** a complaint moved on to Oordeel
 - **WHEN** the handler opens it
 - **THEN** the card reads "Wat nu? Stap 4: oordeel" and "Daarna: naar stap 5, antwoordbrief", not the hearing's card
@@ -230,6 +232,7 @@ and readable by the caller, holding the same value of that field. A fact the cas
 count of zero) MUST write no line, and a type that declares none MUST draw nothing above its related cases.
 
 #### Scenario: The handler reads what the complaint is about and how often its department drew complaints
+@e2e exclude covered by tests/Unit/Service/CaseRelatedFactsTest.php::testTheSubjectIsTheFieldWithItsNote and tests/Unit/Service/CaseRelatedFactsTest.php::testCountsThisYearsOtherCasesWithTheSameValue (phpunit)
 - **GIVEN** a complaint about Melding 2026-1187 against Beheer openbare ruimte, three other complaints against that
   department this year, one against Vergunningen and one against Beheer openbare ruimte last year
 - **WHEN** the handler opens the complaint

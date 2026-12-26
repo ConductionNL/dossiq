@@ -269,6 +269,24 @@
             "Open the case and decide how to handle it."
         ]
     },
+    "employee_complaint_threshold": {
+        "empty": [
+            "Employee  reached the complaint threshold: 0 complaints in six months",
+            "Received from  to . Categories: ."
+        ],
+        "filled": [
+            "Employee  reached the complaint threshold: 4 complaints in six months",
+            "Received from  to . Categories: ."
+        ],
+        "one": [
+            "Employee  reached the complaint threshold: 1 complaints in six months",
+            "Received from  to . Categories: ."
+        ],
+        "negative": [
+            "Employee  reached the complaint threshold: 0 complaints in six months",
+            "Received from  to . Categories: ."
+        ]
+    },
     "milestone_bottleneck": {
         "empty": [
             "A case is stuck on a milestone",
