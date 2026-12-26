@@ -213,6 +213,8 @@ The system MUST support assigning tasks to Nextcloud users by their user UID. Un
 - AND the task MUST appear in Jan de Vries's "My Work" view
 - AND the audit trail MUST record the assignment
 
+@e2e exclude covered for the assignment itself by tests/vitest/taskAssignDialog.spec.js ('assigns the route task to the picked colleague and refreshes the page') (vitest): the dialog posts the picked user to the engine's assign verb and refreshes the page (seen failing when the assign route is broken); the My Work view and the audit trail entry are not asserted by any test yet
+
 #### Scenario: Assign a task with notification
 
 - GIVEN an available task "Beoordeel constructieberekening"
@@ -242,6 +244,8 @@ The system MUST support assigning tasks to Nextcloud users by their user UID. Un
 - WHEN the user attempts to assign it to "nonexistent.user"
 - THEN the system MUST reject the assignment
 - AND the error message MUST indicate that the user does not exist in Nextcloud
+
+@e2e exclude the dialog only offers users it found by search, so a non-existent uid cannot be typed in; a refusal from the engine stays in the dialog with the engine's own sentence (tests/vitest/taskAssignDialog.spec.js, "keeps the dialog open with the engine's own refusal") (vitest). A server-side refusal of an unknown uid is not asserted by any test yet
 
 ---
 
