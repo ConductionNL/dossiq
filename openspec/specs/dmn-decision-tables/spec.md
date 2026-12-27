@@ -183,11 +183,13 @@ policies in its enum throughout, so the refusal was visible to users as a form
 that offered a choice the engine would not honour.
 
 #### Scenario: PRIORITY returns the highest-priority match
+@e2e exclude covered by OpenRegister tests/Unit/Service/Dmn/DecisionTableEvaluatorHitPolicyGoldenTest.php, case 'priority' (phpunit, in openregister)
 - **GIVEN** a decision table with `hitPolicy: PRIORITY` and matching rules of priority 1, 10 and 5
 - **WHEN** it is evaluated
 - **THEN** the rule with priority 10 MUST win
 
 #### Scenario: ANY refuses rules that disagree
+@e2e exclude covered by OpenRegister tests/Unit/Service/Dmn/DecisionTableEvaluatorHitPolicyGoldenTest.php, case 'any disagreeing' (phpunit, in openregister)
 - **GIVEN** a table with `hitPolicy: ANY` and two matching rules with different outputs
 - **WHEN** it is evaluated
 - **THEN** the system MUST raise `hit_policy_violation` and MUST NOT pick one
