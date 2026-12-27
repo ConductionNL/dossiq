@@ -11,7 +11,10 @@ Usage (against the sandbox stack that ConductionNL/.github scripts/cloud-env/sta
 
     PHP_CLI_SERVER_WORKERS=10 /opt/stack/serve.sh
     python3 tests/performance/objects-api.py [--base http://127.0.0.1:8080] \
-        [--user admin] [--password-file /opt/stack/admin-pass] [--users 1,10] [--json out.json]
+        [--user admin] [--password-file /opt/stack/admin-pass] [--users 1,10] [--json out.json] [--check]
+
+The budget is measured on Nextcloud with PostgreSQL, APCu and PHP-FPM, without Xdebug, signed in
+with an app password; tests/performance/README.md has the set-up and the latest figures.
 
 The stack should have a memory cache configured (`occ config:system:set memcache.local
 --value '\\OC\\Memcache\\APCu'`), or the rights-rows cache is cold on every request.
@@ -34,6 +37,10 @@ import urllib.request
 
 ROUNDS = 5
 WARMUP = 2
+
+# The request budget of the objects API (ConductionNL/openregister#17840): list, search
+# and read at most 300 ms, create at most 500 ms, warm, median of five rounds.
+BUDGET_MS = {"list": 300, "search": 300, "read": 300, "create": 500}
 
 
 class Client:
@@ -109,6 +116,11 @@ def main():
     parser.add_argument("--register", default="dossiq")
     parser.add_argument("--users", default="1,10")
     parser.add_argument("--json", help="also write the results to this file")
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="exit 1 when an operation is over its budget or a call failed",
+    )
     args = parser.parse_args()
 
     with open(args.password_file, encoding="utf-8") as handle:
@@ -124,15 +136,27 @@ def main():
     }
 
     results = {}
+    over = []
     for name, operation in operations.items():
         for users in (int(value) for value in args.users.split(",")):
             median, failures = measure(operation, users)
-            results[f"{name}@{users}"] = {"medianMs": median, "failures": failures}
-            print(f"{name:7} {users:3} users  median {median:8.1f} ms  failures {failures}", flush=True)
+            budget = BUDGET_MS[name]
+            results[f"{name}@{users}"] = {"medianMs": median, "failures": failures, "budgetMs": budget}
+            verdict = "ok" if median <= budget and failures == 0 else "OVER"
+            if verdict == "OVER":
+                over.append(f"{name}@{users}")
+            print(
+                f"{name:7} {users:3} users  median {median:8.1f} ms  budget {budget} ms  failures {failures}  {verdict}",
+                flush=True,
+            )
 
     if args.json:
         with open(args.json, "w", encoding="utf-8") as handle:
             json.dump(results, handle, indent=2)
+
+    if args.check and over:
+        print("over budget or failing: " + ", ".join(over), file=sys.stderr)
+        sys.exit(1)
 
 
 if __name__ == "__main__":
