@@ -353,6 +353,7 @@ REQ-POR-010: Citizens SHALL be able to choose which notification channels (email
 REQ-POR-011: The portal MUST meet Web Content Accessibility Guidelines (WCAG) 2.2 Level AA. All interactive elements MUST be keyboard accessible; all information conveyed visually MUST have a text alternative; color contrast MUST meet WCAG standards.
 
 #### Scenario: Keyboard navigation through case list
+@e2e exclude not covered, spec drift: the citizen views this scenario describes are no longer in dossiq (`src/registry.js` records that the Zaakportaal "Mijn gemeente" portal moved to Portaliq), so no dossiq page, form or button exists to check; its accessibility is Portaliq's to prove.
 - **GIVEN** a citizen uses only a keyboard (no mouse) to navigate the portal
 - **WHEN** she presses Tab to navigate through the case list
 - **THEN** focus moves visibly through each case row
@@ -360,6 +361,7 @@ REQ-POR-011: The portal MUST meet Web Content Accessibility Guidelines (WCAG) 2.
 - **AND** all buttons (Bericht sturen, Bezwaar indienen) are reachable via Tab and activatable via Enter/Space
 
 #### Scenario: Screen reader announces case timeline
+@e2e exclude not covered, spec drift: the citizen views this scenario describes are no longer in dossiq (`src/registry.js` records that the Zaakportaal "Mijn gemeente" portal moved to Portaliq), so no dossiq page, form or button exists to check; its accessibility is Portaliq's to prove.
 - **GIVEN** a citizen uses a screen reader (NVDA, JAWS, VoiceOver)
 - **WHEN** she navigates to the timeline section
 - **THEN** the screen reader announces:
@@ -370,11 +372,13 @@ REQ-POR-011: The portal MUST meet Web Content Accessibility Guidelines (WCAG) 2.
   - "Deadline: April 15, 2026, 5 days remaining, on track"
 
 #### Scenario: Sufficient color contrast in timeline
+@e2e exclude not covered, spec drift: the citizen views this scenario describes are no longer in dossiq (`src/registry.js` records that the Zaakportaal "Mijn gemeente" portal moved to Portaliq), so no dossiq page, form or button exists to check; its accessibility is Portaliq's to prove.
 - **GIVEN** the timeline uses color to indicate status (green = on-track, orange = approaching, red = exceeded)
 - **WHEN** measured with a contrast checker (e.g., WebAIM)
 - **THEN** all text against colored backgrounds meets WCAG AA minimum contrast ratio of 4.5:1 for text
 
 #### Scenario: Form error messages are associated with inputs
+@e2e exclude not covered, spec drift: the citizen views this scenario describes are no longer in dossiq (`src/registry.js` records that the Zaakportaal "Mijn gemeente" portal moved to Portaliq), so no dossiq page, form or button exists to check; its accessibility is Portaliq's to prove.
 - **GIVEN** a citizen submits a bezwaarschrift form without filling "Motivering"
 - **WHEN** the form validation fails
 - **THEN** an error message appears inline near the field
@@ -387,6 +391,7 @@ REQ-POR-011: The portal MUST meet Web Content Accessibility Guidelines (WCAG) 2.
 REQ-POR-012: The portal SHALL use NL Design System components (Button, Link, TextInput, Select, etc.) for visual consistency and to align with government digital standards.
 
 #### Scenario: Buttons follow NL Design System
+@e2e exclude not covered, spec drift: the citizen views this scenario describes are no longer in dossiq (`src/registry.js` records that the Zaakportaal "Mijn gemeente" portal moved to Portaliq), so no dossiq page, form or button exists to check; its accessibility is Portaliq's to prove.
 - **GIVEN** the portal uses buttons throughout (Bezwaar indienen, Bericht sturen, etc.)
 - **WHEN** rendered
 - **THEN** all buttons match the NL Design System Button component style:
@@ -395,6 +400,7 @@ REQ-POR-012: The portal SHALL use NL Design System components (Button, Link, Tex
   - Disabled state: gray background, lower opacity
 
 #### Scenario: Form inputs use NL Design System
+@e2e exclude not covered, spec drift: the citizen views this scenario describes are no longer in dossiq (`src/registry.js` records that the Zaakportaal "Mijn gemeente" portal moved to Portaliq), so no dossiq page, form or button exists to check; its accessibility is Portaliq's to prove.
 - **GIVEN** forms (bezwaar, klacht, messaging) use text inputs and textareas
 - **WHEN** rendered
 - **THEN** all inputs use the NL Design System TextInput/Textarea style:
