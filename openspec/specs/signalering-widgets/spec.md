@@ -131,12 +131,14 @@ The system SHALL register Nextcloud-native dashboard widgets (IWidget) for the s
 
 
 #### Scenario: Deadline Alerts Nextcloud widget available
+@e2e exclude covered in part by tests/Unit/Dashboard/SignaleringWidgetsTest.php::testDeadlineAlertsWidgetId, ::testDeadlineAlertsWidgetOrder and ::testAllWidgetsLinkToDashboard (the widget is registered, ordered and links to the dashboard), tests/Unit/AppInfo/DashboardWidgetListTest.php::testTheSignaleringWidgetsAreListedInTheirOrder and tests/vitest/dashboardWidgetsAppMount.spec.js::'draws deadline signals due within three days in the warning colour (DASH-V1-001b)' (deadline order and the three-day warning) (phpunit, vitest); the top-5 limit is only asserted for the Stalled Cases widget and no browser test opens the widget picker
 - **WHEN** the user views the main Nextcloud dashboard widget picker
 - **THEN** a "Termijnsignalen" (en "Deadline Alerts") widget MUST be available for selection
 - **THEN** the widget MUST show the top 5 at-risk and overdue cases with title, days remaining/overdue, and severity indicator
 - **THEN** clicking the widget header MUST navigate to the Dossiq dashboard
 
 #### Scenario: Task Reminders Nextcloud widget available
+@e2e exclude covered in part by tests/Unit/Dashboard/SignaleringWidgetsTest.php::testTaskRemindersWidgetId and ::testAllWidgetsLinkToDashboard (the widget is registered and links to the dashboard) and tests/Unit/AppInfo/DashboardWidgetListTest.php::testTheSignaleringWidgetsAreListedInTheirOrder (phpunit); the top-5 list, its due-date text and the click-through to the task have no test
 - **WHEN** the user views the main Nextcloud dashboard widget picker
 - **THEN** a "Taakherinneringen" (en "Task Reminders") widget MUST be available for selection
 - **THEN** the widget MUST show the top 5 urgent tasks with title, due date info, and parent case
@@ -239,6 +241,7 @@ The Dashboard SHALL show, in one table titled "Termijnsignalen" (English source 
 - @e2e covered by `tests/e2e/dashboard-tiles.spec.ts`
 
 #### Scenario: A long term with days to spare stays out
+@e2e exclude covered in part by tests/vitest/dashboardWorkTables.spec.js::'deadline signals hold the late cases and those in the last quarter of their term (REQ-SIG-004)' (the table filters on termSignalFrom up to today) and ::'termSignalFrom is the start date plus three quarters of the term, saved on the case' (so a case with 5 of 56 days left has a signal date still ahead and is not listed) (vitest); no test runs the filter over a real 56-day case
 - **GIVEN** an open case with five days of a 56-day term left
 - **WHEN** you open the Dashboard
 - **THEN** the Termijnsignalen table does not list it
