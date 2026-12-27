@@ -660,6 +660,7 @@ Amended 2026-12-10 to the board (cov-pw-local NOTE 9 Dec): the earlier text said
 menu entry at all, while DqSidebar draws "Taken" under Zaken and the menu has shipped it there.
 
 #### Scenario: Tasks stands under Cases in the simple menu
+@e2e exclude the menu is built from the layout files, with nothing to click; covered by tests/vitest/navDedupAndGrouping.spec.js ('puts Tasks under the Cases caption of the simple menu, after Board and before Objects') (vitest)
 
 - GIVEN a behandelaar opens the Dossiq app on the default simple structure
 - WHEN the left navigation renders
@@ -667,6 +668,7 @@ menu entry at all, while DqSidebar draws "Taken" under Zaken and the menu has sh
 - AND it MUST NOT stand in the first, captionless group beside Dashboard, My work and Team queue
 
 #### Scenario: Tasks stands under My work in the full menu
+@e2e exclude the menu is built from the layout files, with nothing to click; covered by tests/vitest/navDedupAndGrouping.spec.js ('holds the eight work surfaces, none of them top-level, each on its own route') (vitest)
 
 - GIVEN the full structure (`menu_structure` = `full`)
 - WHEN the left navigation renders
@@ -681,6 +683,7 @@ menu entry at all, while DqSidebar draws "Taken" under Zaken and the menu has sh
 - AND the affordance MUST be discoverable above the fold
 
 #### Scenario: Existing /tasks deep links continue to resolve
+@e2e exclude a route declaration in the manifest, with nothing to click; covered by tests/vitest/navDedupAndGrouping.spec.js ('keeps /tasks as the Tasks index page in the full structure' and 'in the simple structure') (vitest)
 
 - GIVEN a stored bookmark or external link points to `/tasks`
 - WHEN a user opens that URL
