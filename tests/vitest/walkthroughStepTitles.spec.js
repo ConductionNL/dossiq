@@ -34,6 +34,15 @@ const steps = (manifest.walkthrough?.tours ?? []).flatMap((tour) =>
 )
 
 describe('tour step titles', () => {
+	it('names step 3 of the getting-started tour "All cases", and reads "Alle zaken" in Dutch', () => {
+		const tour = (manifest.walkthrough?.tours ?? []).find(
+			(entry) => entry.id === 'dossiq:getting-started',
+		)
+		expect(tour.steps[2].title).toBe('All cases')
+		expect(en['All cases']).toBe('All cases')
+		expect(nl['All cases']).toBe('Alle zaken')
+	})
+
 	it('finds the steps to check, which is the control', () => {
 		expect(steps.length).toBeGreaterThan(5)
 	})
