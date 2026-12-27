@@ -34,6 +34,67 @@ use PHPUnit\Framework\TestCase;
 class SlugMapOwnedKeysTest extends TestCase {
 
 	/**
+	 * Schemas that still lack one of the two annotations. The list only shrinks (ConductionNL/dossiq#10590).
+	 *
+	 * @var string[]
+	 */
+	private const UNANNOTATED = [
+		'caseIncident',
+		'workflowTemplate',
+		'automaticAction',
+		'beroep',
+		'mapLayer',
+		'wmsLayer',
+		'case-location',
+		'obligation',
+		'consultation',
+		'adviceResponse',
+		'advisoryBody',
+		'adviesAanvraag',
+		'handhavingsactie',
+		'lhsMatrix',
+		'lhsRecommendation',
+		'inspectieChecklist',
+		'inspectieRapport',
+		'inspectionChecklistTemplate',
+		'inspectionChecklistRun',
+		'tenant',
+		'aiAuditEntry',
+		'caseShare',
+		'caseFederatedShare',
+		'caseFederatedActivity',
+		'partnerOrganization',
+		'casetransfer',
+		'bezwaaradviescommissie',
+		'complaint',
+		'hearing',
+		'complaintDisposition',
+		'complaintCategory',
+		'tenantConfiguration',
+		'tenantQuota',
+		'tenantUser',
+		'tenantMandate',
+		'tenantBillingEvent',
+		'supplier',
+		'supplierUser',
+		'supplierTender',
+		'supplierContract',
+		'caseSupplierInvoice',
+		'caseBerichtenboxMessage',
+		'supplierMessage',
+		'supplierKpi',
+		'tenantOnboardingTask',
+		'emailTemplate',
+		'adviceRequest',
+		'checklistItem',
+		'inspectionChecklist',
+		'inspectionResult',
+		'lhsMatrixCell',
+		'caseCustody',
+		'caseTakeover',
+	];
+
+	/**
 	 * One case per slug of the map.
 	 *
 	 * @return array<string, array{string, string}>
@@ -74,4 +135,34 @@ class SlugMapOwnedKeysTest extends TestCase {
 		$this->assertSame(expected: ['title', 'caseType'], actual: $schemas['case']['required']);
 		$this->assertArrayNotHasKey(key: 'task', array: $schemas);
 	}//end testCaseSchemaRequiresTitleAndCaseTypeAndNoTaskSchemaExists()
+
+	/**
+	 * Every schema carries x-schema-org and x-zgw-equivalent, except the recorded gaps.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/openregister-integration/spec.md#scenario-all-schemas-include-type-annotations
+	 */
+	public function testEverySchemaIsAnnotatedExceptTheRecordedGaps(): void {
+		$schemas = $this->schemas();
+		$bare    = [];
+		foreach ($schemas as $name => $schema) {
+			if (isset($schema['x-schema-org'], $schema['x-zgw-equivalent']) === false) {
+				$bare[] = (string) $name;
+			}
+		}
+
+		$this->assertEqualsCanonicalizing(expected: self::UNANNOTATED, actual: $bare, message: 'annotate a schema and remove it from UNANNOTATED');
+	}//end testEverySchemaIsAnnotatedExceptTheRecordedGaps()
+
+	/**
+	 * The register's schemas.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private function schemas(): array {
+		$register = json_decode((string) file_get_contents(__DIR__ . '/../../../../lib/Settings/dossiq_register.json'), true, 512, JSON_THROW_ON_ERROR);
+
+		return $register['components']['schemas'];
+	}//end schemas()
 }//end class

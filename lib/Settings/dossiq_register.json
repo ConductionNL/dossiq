@@ -5846,6 +5846,7 @@
                 "version": "1.0.0",
                 "x-zgw-equivalent": "ZaakEigenschap",
                 "title": "Case Property",
+                "x-schema-org": "schema:PropertyValue",
                 "description": "A property value on a specific case",
                 "type": "object",
                 "required": [
@@ -5958,6 +5959,7 @@
                 "version": "1.0.1",
                 "x-zgw-equivalent": "ZaakInformatieObject",
                 "title": "Case Document Link",
+                "x-schema-org": "schema:DigitalDocument",
                 "description": "Links a document to a case",
                 "type": "object",
                 "required": [
@@ -6003,6 +6005,7 @@
                 "version": "1.2.1",
                 "x-zgw-equivalent": "ZaakObject",
                 "title": "Case Object",
+                "x-schema-org": "schema:Thing",
                 "description": "Links an external object to a case",
                 "type": "object",
                 "required": [
@@ -6086,6 +6089,7 @@
                 "version": "1.1.0",
                 "x-zgw-equivalent": "KlantContact",
                 "title": "Customer Contact",
+                "x-schema-org": "schema:CommunicateAction",
                 "description": "A customer contact moment for a case",
                 "type": "object",
                 "configuration": {
@@ -6141,6 +6145,7 @@
                 "searchable": false,
                 "x-zgw-equivalent": "BesluitInformatieObject",
                 "title": "Decision Document Link",
+                "x-schema-org": "schema:DigitalDocument",
                 "description": "Links a document to a decision",
                 "type": "object",
                 "required": [
@@ -6170,6 +6175,7 @@
                 "version": "1.0.0",
                 "x-zgw-equivalent": "Verzending",
                 "title": "Dispatch",
+                "x-schema-org": "schema:SendAction",
                 "description": "A document dispatch record",
                 "type": "object",
                 "required": [
