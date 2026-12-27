@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service;
 
+use OCA\Dossiq\Service\Advice\AdviceTaskStore;
 use OCA\Dossiq\Service\Consultation\ConsultationRecords;
 use OCA\Dossiq\Service\AdviceDelegationService;
 use OCA\Dossiq\Service\Consultation\ConsultationDependencyGraph;
@@ -444,6 +445,112 @@ class ConsultationServiceTest extends TestCase {
 
 		$this->assertSame(expected: 'con-9', actual: $created['id']);
 	}//end testASavedArrayNamesTheConsultation()
+
+	/**
+	 * A consultation service over a stored row 'con-9', with the given repository, obligations and task store.
+	 *
+	 * @param ConsultationRepository $repository  The repository double.
+	 * @param ObligationService      $obligations The obligations double.
+	 * @param AdviceTaskStore        $taskStore   The task store double.
+	 *
+	 * @return ConsultationService
+	 */
+	private function serviceOverOneRow(
+		ConsultationRepository $repository,
+		ObligationService $obligations,
+		AdviceTaskStore $taskStore,
+	): ConsultationService {
+		$objectService = new class {
+			/**
+			 * Store the consultation under a new id.
+			 *
+			 * @param array<string, mixed> $object  The data.
+			 * @param mixed                $options Ignored.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function saveObject(array $object, mixed $options = null, bool $_rbac = true): array {
+				return ['id' => 'con-9'] + $object;
+			}
+		};
+		$this->settings->method('getObjectService')->willReturn($objectService);
+		$this->settings->method('getConfigValue')->willReturn('some-id');
+		$repository->method('nextConsultationNumber')->willReturn('CON-2026-001');
+		$this->adviceDelegation->method('raiseAdviceDecision')
+			->willThrowException(new \RuntimeException('decidesk is not installed'));
+
+		return new ConsultationService(
+			settingsService: $this->settings,
+			logger: $this->logger,
+			adviceDelegation: $this->adviceDelegation,
+			records: new ConsultationRecords(
+				repository: $repository,
+				dependencyGraph: new ConsultationDependencyGraph(repository: $repository),
+				obligations: $obligations,
+				taskStore: $taskStore,
+			),
+			dates: $this->caseDates(),
+		);
+	}//end serviceOverOneRow()
+
+	/**
+	 * A mandatory consultation decidesk refuses.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function mandatoryRequest(): array {
+		return [
+			'parentCase' => 'case-1',
+			'adviceAuthority' => 'Brandweer',
+			'questionFormulation' => 'Is het brandveilig?',
+			'latestResponseDate' => '2026-07-01',
+			'mandatory' => true,
+		];
+	}//end mandatoryRequest()
+
+	/**
+	 * A refused raise deletes the saved row and places no obligation and no task.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#scenario-a-refused-consultation-writes-nothing
+	 */
+	public function testARefusedConsultationLeavesNoRowObligationOrTask(): void {
+		$repository = $this->createMock(originalClassName: ConsultationRepository::class);
+		$repository->expects($this->once())->method('deleteConsultation')->with('con-9')->willReturn(true);
+		$obligations = $this->createMock(originalClassName: ObligationService::class);
+		$obligations->expects($this->never())->method('place');
+		$taskStore = $this->createMock(originalClassName: AdviceTaskStore::class);
+		$taskStore->expects($this->never())->method('fileConsultation');
+		$service = $this->serviceOverOneRow(repository: $repository, obligations: $obligations, taskStore: $taskStore);
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('Decision service unavailable: decidesk is not installed');
+
+		$service->createConsultation(data: $this->mandatoryRequest());
+	}//end testARefusedConsultationLeavesNoRowObligationOrTask()
+
+	/**
+	 * When the refused row cannot be deleted, its obligation still holds the case.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#scenario-a-refused-consultation-writes-nothing
+	 */
+	public function testARowThatCannotBeTakenBackStillHoldsTheCase(): void {
+		$repository = $this->createMock(originalClassName: ConsultationRepository::class);
+		$repository->method('deleteConsultation')->willThrowException(new \RuntimeException('OpenRegister is not available'));
+		$obligations = $this->createMock(originalClassName: ObligationService::class);
+		$obligations->expects($this->once())->method('place')
+			->with($this->callback(static fn (array $o): bool => $o['source'] === 'con-9' && $o['case'] === 'case-1'));
+		$taskStore = $this->createMock(originalClassName: AdviceTaskStore::class);
+		$taskStore->expects($this->never())->method('fileConsultation');
+		$service = $this->serviceOverOneRow(repository: $repository, obligations: $obligations, taskStore: $taskStore);
+
+		$this->expectException(\RuntimeException::class);
+
+		$service->createConsultation(data: $this->mandatoryRequest());
+	}//end testARowThatCannotBeTakenBackStillHoldsTheCase()
 
 	/**
 	 * updateStatus throws RuntimeException for an unrecognized status.
