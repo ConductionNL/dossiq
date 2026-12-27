@@ -151,16 +151,19 @@ Dossiq MUST expose exactly these write tools via `#[McpTool]`, each on the named
 No curated write MUST bypass its owning service to write through `ObjectService`, and no derived (`x-openregister-mcp`) write verb MUST be declared on any Dossiq schema (REQ-MCP-102 stands).
 
 #### Scenario: Agent transition runs the full state machine
+@e2e exclude covered in part by tests/Unit/Service/Mcp/CaseToolsTest.php::testTransitionRunsTheEngineAsTheCaller (the transition goes through the status transition engine as the caller, marked as made through the assistant); the engine's own guard evaluation, statusRecord, automatic actions and termijn recalculation are asserted in its own tests (phpunit)
 
 - **WHEN** an agent invokes `dossiq.transitionCase` for a permitted transition
 - **THEN** guard evaluation, `statusRecord` emission, automatic actions and termijn recalculation SHALL all occur exactly as for the same transition performed in the UI
 
 #### Scenario: Guards can say no
+@e2e exclude covered by tests/Unit/Service/Mcp/CaseToolsTest.php::testTransitionOnACaseTheCallerMayNotChangeIsRefusedBeforeTheEngine and ::testAFailedGuardComesBackAsAnEnvelope (a case the caller may not change is refused, a failed guard comes back as an error envelope naming the guard) (phpunit)
 
 - **WHEN** a non-privileged user's agent invokes any REQ-MCP-204 tool on a case that user may not modify
 - **THEN** the owning service SHALL deny the action and the tool SHALL return an error, not a partial effect
 
 #### Scenario: Task completion goes through the engine
+@e2e exclude covered in part by tests/Unit/Service/Mcp/CaseToolsTest.php::testATaskCompletesThroughTheEngineVerb (a task completes through the engine verb); that no tool creates or edits a task object directly is not asserted here (phpunit)
 
 - **WHEN** an agent completes a task via `dossiq.completeTask`
 - **THEN** the workflow engine SHALL advance the step and materialise `isTerminalStatus`
@@ -210,6 +213,7 @@ Whether an AI write waits for a human (Hermiq `ApprovalService`, EU AI Act Art. 
 Dossiq MUST NOT expose, curated or derived: beschikking approval, signing, or dispatch (`akkoord`/`onderteken`/`verzend` — mandate via `MandaatCheckService`, parafering route, citizen dispatch; drafting per REQ-MCP-204 is the automation boundary); case creation or deletion (intake paths and the Archiefwet own them — REQ-MCP-102's reasoning stands); freeform or bulk status transitions (`StatusTransitionController::freeform`/`bulkExecute` — guard-bypassing and mass-effect variants); and any tool over tenant, mandate, parafering, or audit administration schemas/services.
 
 #### Scenario: An agent cannot issue a beschikking
+@e2e exclude covered by tests/Unit/Service/Mcp/DecisionDocumentToolsTest.php::testTheToolClassOffersNoApproveSignOrSend (the tool class has no approve, sign or send method) and ::testDraftingOnACaseTheCallerMayNotChangeIsRefused (phpunit)
 
 - **WHEN** an agent is asked to sign and send the beschikking for a case
 - **THEN** no tool SHALL exist for approval, signing, or dispatch — only `dossiq.draftBeschikking` (gated, draft only) — and the agent SHALL answer that signing and sending are human acts on the beschikking detail page
