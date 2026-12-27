@@ -313,6 +313,7 @@ what was received.
 When the case type declares pause reasons, the Opschorten form SHALL offer them in a picker with an Other entry, SHALL show the picked reason's legal basis under the days, and SHALL post the picked reason's key. The server SHALL store a declared key on the pause and SHALL refuse a key the case type does not declare. Without declared reasons, the form SHALL keep the free-text reason.
 
 #### Scenario: A handler picks a declared reason
+@e2e exclude covered by tests/vitest/suspendPicksAPauseReason.spec.js ("shows the picked reason's legal basis under the days", "waits for a pick, then posts the key without asking for text") (vitest)
 
 - **GIVEN** a case whose case type declares the pause reason "Wacht op machtiging van de verzoeker" with legal basis "Awb 4:5, hersteltermijn"
 - **WHEN** the handler opens Opschorten and picks that reason
@@ -321,6 +322,7 @@ When the case type declares pause reasons, the Opschorten form SHALL offer them 
 - **AND** the pause is registered with that reason's key, and its name as the rationale
 
 #### Scenario: A handler writes their own reason
+@e2e exclude covered by tests/vitest/suspendPicksAPauseReason.spec.js ("needs the text after Other, and posts no key", "asks for the free text without reasons, and with them only after Other") (vitest)
 
 - **GIVEN** the same case type
 - **WHEN** the handler picks Other
