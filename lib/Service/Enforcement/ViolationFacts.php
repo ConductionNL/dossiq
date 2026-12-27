@@ -111,7 +111,7 @@ class ViolationFacts {
 		$recommendation = $this->recommendation(recommendationId: $recommendationId);
 		$inspectionId   = $this->legalisation->referenceId(value: $recommendation['inspection'] ?? null);
 		$caseId         = $this->legalisation->referenceId(value: $recommendation['case'] ?? null);
-		$facts          = [];
+		$facts          = $this->latestRunFacts(caseId: $caseId, actor: $actor);
 		if ($inspectionId !== '') {
 			$facts = $this->inspectionFacts(caseId: $caseId, inspectionId: $inspectionId, actor: $actor);
 		}
@@ -126,6 +126,27 @@ class ViolationFacts {
 			]
 		);
 	}//end forRecommendation()
+
+	/**
+	 * The latest inspection run of a case, for an advice that names no inspection.
+	 *
+	 * @param string $caseId The advice's case uuid.
+	 * @param string $actor  The reader's uid.
+	 *
+	 * @return array<string, mixed> The card's inspection fields, or an empty array.
+	 */
+	private function latestRunFacts(string $caseId, string $actor): array {
+		if ($this->runs === null || $caseId === '' || $actor === '') {
+			return [];
+		}
+
+		$latest = array_values($this->runs->runsForCase(caseId: $caseId, actor: $actor));
+		if ($latest === []) {
+			return [];
+		}
+
+		return $this->runFacts(run: $latest[(count($latest) - 1)]);
+	}//end latestRunFacts()
 
 	/**
 	 * What the inspection established: the run, else the older report.
@@ -146,6 +167,17 @@ class ViolationFacts {
 			return $this->findRow(schemaKey: 'inspectie_rapport_schema', id: $inspectionId);
 		}
 
+		return $this->runFacts(run: $run);
+	}//end inspectionFacts()
+
+	/**
+	 * The card's inspection fields from one inspection run.
+	 *
+	 * @param array<string, mixed> $run The run, as the run service answers it.
+	 *
+	 * @return array<string, mixed> The card's inspection fields.
+	 */
+	private function runFacts(array $run): array {
 		$location = ($run['location'] ?? null);
 		if (is_array($location) === true) {
 			$location = ($location['address'] ?? null);
