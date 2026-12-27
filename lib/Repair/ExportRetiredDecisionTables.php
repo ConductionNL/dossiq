@@ -45,6 +45,8 @@ use Override;
 
 /**
  * Writes the rows left in the retired decisionTable schema to app data.
+ *
+ * @spec openspec/specs/decision-tables/spec.md#requirement-the-upgrade-moves-the-stored-tables-req-dto-002
  */
 class ExportRetiredDecisionTables implements IRepairStep {
 	use RunsUnderSystemIdentity;
@@ -78,6 +80,8 @@ class ExportRetiredDecisionTables implements IRepairStep {
 	 * The step's name.
 	 *
 	 * @return string
+	 *
+	* @spec openspec/specs/decision-tables/spec.md#requirement-the-upgrade-moves-the-stored-tables-req-dto-002
 	 */
 	#[Override]
 	public function getName(): string {
@@ -90,6 +94,8 @@ class ExportRetiredDecisionTables implements IRepairStep {
 	 * @param IOutput $output The repair output.
 	 *
 	 * @return void
+	 *
+	* @spec openspec/specs/decision-tables/spec.md#requirement-the-upgrade-moves-the-stored-tables-req-dto-002
 	 */
 	#[Override]
 	public function run(IOutput $output): void {
@@ -139,7 +145,8 @@ class ExportRetiredDecisionTables implements IRepairStep {
 		}
 
 		$output->warning(
-			'ExportRetiredDecisionTables: '.count($rows).' decision table(s) left in the retired schema were written to dossiq\'s app data, '.self::FOLDER.'/'.self::FILE.'.'
+			'ExportRetiredDecisionTables: '.count($rows).' decision table(s) left in the retired schema were written to '
+			.'dossiq\'s app data, '.self::FOLDER.'/'.self::FILE.'.'
 		);
 	}//end export()
 

@@ -73,6 +73,7 @@ final class TemplatesConnectionListenerTest extends TestCase {
 	public function testAWatchedAppChangeReportsTheTemplatesRow(Event $event): void {
 		$status = $this->createMock(originalClassName: IntegrationStatusService::class);
 		$status->expects($this->once())->method('recordTemplates')->willReturn(true);
+		$status->expects($this->once())->method('recordDmn')->willReturn(true);
 
 		$this->listener(status: $status)->handle(event: $event);
 	}//end testAWatchedAppChangeReportsTheTemplatesRow()

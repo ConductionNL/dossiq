@@ -120,5 +120,16 @@ class TemplatesConnectionListener implements IEventListener {
 				['app' => 'dossiq', 'changedApp' => $appId, 'reason' => $e->getMessage()]
 			);
 		}
+
+		// The Decision tables card is reported, not derived from a setting
+		// (dossiq#10473), so a fresh install sends it when its row is created.
+		try {
+			$this->status->recordDmn();
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'Dossiq: could not report the Decision tables connection after {changedApp} changed: {reason}',
+				['app' => 'dossiq', 'changedApp' => $appId, 'reason' => $e->getMessage()]
+			);
+		}
 	}//end handle()
 }//end class
