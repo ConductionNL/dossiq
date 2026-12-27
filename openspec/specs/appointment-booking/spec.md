@@ -24,18 +24,13 @@ Enable Dossiq cases to schedule, manage, and cancel citizen appointments through
 - `cancelAppointment(string $externalId): bool` — cancel by external ID; return `true` on success.
 - `rescheduleAppointment(string $externalId, string $newDateTime): array` — reschedule and return the updated booking.
 
-The interface SHALL be the only point of coupling between `AppointmentService` and external systems. Three implementations SHALL ship with Dossiq: `JccBackend` (JCC Afspraken), `QmaticBackend` (Qmatic Orchestra), and `LocalBackend` (no external system — appointments stored only in OpenRegister).
+The interface SHALL be the only point of coupling between `AppointmentService` and external systems. Two implementations SHALL ship with Dossiq: `JccBackend` (JCC Afspraken) and `QmaticBackend` (Qmatic Orchestra). The local backend, which stored appointments only in OpenRegister, was retired; `RetiredSurfacesStayGoneTest::testTheLocalAppointmentBackendIsGone` keeps it gone.
 
 #### Scenario: Every shipped backend implements the contract
-- **GIVEN** the three shipped backends `JccBackend`, `QmaticBackend`, `LocalBackend`
+- **GIVEN** the two shipped backends `JccBackend` and `QmaticBackend`
 - **WHEN** the autoloader resolves each class
 - **THEN** each SHALL be `instanceof AppointmentBackendInterface`
 - **AND** each SHALL expose the four contract methods with matching signatures
-
-#### Scenario: LocalBackend short-circuits external calls
-- **GIVEN** the active backend is `LocalBackend`
-- **WHEN** `bookAppointment($data)` is invoked
-- **THEN** no outbound HTTP call SHALL be issued — the result SHALL be generated locally and returned
 
 #### Notes
 - Adding a new municipal-system backend requires only a new class implementing the interface plus a config entry — no `AppointmentService` changes.
