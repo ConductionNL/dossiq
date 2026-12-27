@@ -147,6 +147,7 @@ follow that instance (REQ-OTE-01). The extension route MUST NOT write
 - **AND** display the deadline in the `DeadlinePanel.vue` component
 
 #### Scenario: A Woo term ending on a holiday rolls
+@e2e exclude covered by tests/Unit/Service/TermijnTimerRollTest.php::testAWooTermEndingOnAHolidayRollsToTheMonday (phpunit: 28 days from 2026-11-27 end on the closed 25 December and roll to Monday 28 December on the organisation's calendar)
 
 - **GIVEN** an organisation calendar that marks 2026-12-25 and 2026-12-26 as holidays
 - **WHEN** a Woo request received on Friday 2026-11-27 is created
