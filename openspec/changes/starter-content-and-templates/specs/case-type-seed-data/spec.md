@@ -75,6 +75,7 @@ no grant has been made against a role in it.
 
 #### Scenario: the roles are there to adopt, not already granted
 @e2e tests/e2e/starter-content-and-templates.spec.ts
+@e2e exclude covered by tests/Unit/Service/MunicipalRoleSetTest.php::testTheShippedRolesArriveDormantAndUngranted (phpunit)
 
 - **GIVEN** a fresh instance
 - **WHEN** an administrator opens the roles screen
@@ -106,6 +107,7 @@ and restoring SHALL each be recorded with who did it and when.
 
 #### Scenario: a regeling that ended stops taking new cases
 @e2e tests/e2e/starter-content-and-templates.spec.ts
+@e2e exclude covered by tests/Unit/Service/CaseTypeRetirementServiceTest.php::testRetiringStopsNewCasesAndLeavesTheRunningOnes (phpunit)
 
 - **GIVEN** a case type with running cases
 - **WHEN** an administrator retires it
@@ -138,6 +140,7 @@ success.
 
 #### Scenario: a new case type starts from a known good one
 @e2e tests/e2e/starter-content-and-templates.spec.ts
+@e2e exclude covered by tests/Unit/Service/CaseTypeCopyServiceTest.php::testCopyDeepCopiesCaseTypeAndChildren (phpunit)
 
 - **GIVEN** a published case type
 - **WHEN** an administrator copies it and names the copy

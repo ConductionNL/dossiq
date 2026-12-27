@@ -227,6 +227,8 @@ agree.
 
 #### Scenario: Every column of the Cases list has a funnel
 
+@e2e exclude covered by tests/vitest/simpleListAndDashboard.spec.js ('shows a filter funnel on every column, as DqCases draws them on Zaak, Type, Status, Behandelaar, Team and Termijn') (vitest)
+
 - **GIVEN** the simple structure is on
 - **WHEN** a handler opens the Cases list
 - **THEN** the Case, Type, Status, Handler and Deadline columns SHALL each show a filter funnel in the header

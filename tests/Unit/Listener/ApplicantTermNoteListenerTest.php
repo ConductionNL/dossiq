@@ -301,7 +301,16 @@ class ApplicantTermNoteListenerTest extends TestCase {
 			'plannedDecisionDate' => '2026-11-24',
 		])->getModifiedData();
 
+		$absent = $this->update(payload: [
+			'caseType' => 'ct-1',
+			'deadline' => '2026-12-01',
+			'legalDecisionDate' => '2026-12-01',
+			'termNote' => '',
+			'plannedDecisionDate' => '2026-11-24',
+		])->getModifiedData();
+
 		self::assertSame(expected: ['plannedDecisionDate' => null], actual: $cleared);
+		self::assertSame(expected: ['plannedDecisionDate' => null], actual: $absent, message: 'a case with no plannedEndDate at all loses its planned decision date');
 		self::assertSame(expected: [], actual: $unchanged);
 	}//end testNoPlannedEndDateClearsThePlannedDecisionDate()
 

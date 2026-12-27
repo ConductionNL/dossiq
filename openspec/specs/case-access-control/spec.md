@@ -323,6 +323,7 @@ deleting a case stays with administrators.
 - **AND** it SHALL declare no `$ref` and no `format`
 
 #### Scenario: A handling team member reads the cases of its case type and may claim one
+@e2e exclude covered by tests/Unit/Service/Access/CaseTeamAccessRulesTest.php::testATeamReadsAndUpdatesItsCaseTypesAndDeletesNothing (phpunit)
 - **GIVEN** a case type whose handling teams are `["vergunningen"]`
 - **AND** a case of that type, owned and assigned by somebody else
 - **WHEN** a member of `vergunningen` reads it, and claims it

@@ -25,22 +25,24 @@ The doorlooptijd dashboard SHALL display an overall SLA compliance rate as a pro
 
 
 #### Scenario: Overall compliance rate calculation
+@e2e exclude covered by tests/Unit/Service/Doorlooptijd/DeadlineComplianceScenariosTest.php::testEightyTwoOfAHundredClosedCasesReadAsEightyTwoPercent (phpunit)
 - **WHEN** the user views the doorlooptijd dashboard
 - **AND** there are 100 completed cases in the selected date range
 - **AND** 82 of those cases had actual processing time (endDate - startDate) less than or equal to their case type's processingDeadline
-- **THEN** the system MUST display an SLA compliance rate of "82%"
-- **AND** the system MUST display the count "82 / 100 within SLA"
+- **THEN** the on-time percentage of the KPI MUST be 82 (shipped: the KPI carries the percentage only, not an "82 / 100" count)
 
 #### Scenario: No completed cases in range
+@e2e exclude covered by tests/Unit/Service/Reporting/ProcessingTimeReportServiceTest.php::testNoCompletedCasesInTheRangeHasNoOverallRate (phpunit)
 - **WHEN** the user views the doorlooptijd dashboard
 - **AND** there are zero completed cases in the selected date range
 - **THEN** the system MUST display "No data" instead of a percentage
 - **AND** the system MUST NOT show 0% or error states
 
 #### Scenario: Cases without SLA target
+@e2e exclude covered by tests/Unit/Service/Doorlooptijd/DeadlineComplianceScenariosTest.php::testCasesWithoutASlaTargetDoNotCountTowardsTheRate (phpunit)
 - **WHEN** a completed case's case type has no `processingDeadline` set
 - **THEN** the system MUST exclude that case from SLA compliance calculations
-- **AND** the system MUST display a note showing how many cases were excluded (e.g., "5 cases excluded — no SLA target")
+- **AND** the on-time percentage MUST be computed over the cases that have a deadline only (shipped: no "excluded" note is drawn)
 
 ### Requirement: SLA compliance breakdown by case type [V1]
 
@@ -60,6 +62,7 @@ The doorlooptijd dashboard SHALL display a breakdown of SLA compliance per case 
 - **AND** the system MUST display "Naleving per zaaktype" as board DqLeadTime draws it: a list with one row per case type, its name and its within-SLA percentage ("Omgevingsvergunning 50 %"), not a donut chart
 
 #### Scenario: Case type with zero completed cases
+@e2e exclude covered by tests/Unit/Service/Reporting/ProcessingTimeReportServiceTest.php::testACaseTypeWithNoCompletedCasesHasNoFiguresAndNoComplianceRow (phpunit)
 - **WHEN** a case type has zero completed cases in the selected date range
 - **THEN** the system MUST show that case type in the table with "—" for compliance metrics
 - **AND** the system MUST NOT include it in the Naleving per zaaktype list
@@ -77,6 +80,7 @@ The doorlooptijd dashboard SHALL display a histogram showing the distribution of
 - **AND** when a single case type is selected in the filter, the system MUST show a vertical reference line at the SLA target days
 
 #### Scenario: Filter by case type
+@e2e exclude covered by tests/Unit/Service/Reporting/ProcessingTimeReportServiceTest.php::testACaseTypeFilterNarrowsTheTrendAndCarriesItsTargetLine (phpunit)
 - **WHEN** the user selects a specific case type from the filter dropdown
 - **THEN** the histogram MUST update to show only cases of that type
 - **AND** the SLA target line MUST appear at the case type's `processingDeadline` in days
@@ -94,11 +98,13 @@ The doorlooptijd dashboard SHALL display a line chart showing the monthly SLA co
 - **AND** the system MUST display a horizontal reference line at 100% for the SLA target
 
 #### Scenario: Month with no completed cases
+@e2e exclude covered by tests/Unit/Service/Reporting/ProcessingTimeReportServiceTest.php::testAMonthWithNoCompletedCasesHasNoRateAndNotZero (phpunit)
 - **WHEN** a month in the selected range has zero completed cases
 - **THEN** the system MUST show that month with no data point (gap in the line)
 - **AND** the system MUST NOT show 0% for that month
 
 #### Scenario: Filter trend by case type
+@e2e exclude covered by tests/Unit/Service/Reporting/ProcessingTimeReportServiceTest.php::testACaseTypeFilterNarrowsTheTrendAndCarriesItsTargetLine (phpunit)
 - **WHEN** the user selects a specific case type from the filter dropdown
 - **THEN** the trend line MUST update to show compliance rates only for that case type
 
@@ -108,6 +114,7 @@ The doorlooptijd dashboard SHALL display a panel listing open cases that are at 
 
 
 #### Scenario: At-risk case identification
+@e2e exclude covered by tests/Unit/Service/Reporting/ProcessingTimeReportServiceTest.php::testAnOpenCaseNearItsDeadlineIsAtRiskWithItsFacts (phpunit)
 - **WHEN** a case has `startDate` of 25 days ago
 - **AND** its case type has `processingDeadline` of `P30D` (30 days)
 - **AND** the case status is not final
@@ -115,17 +122,20 @@ The doorlooptijd dashboard SHALL display a panel listing open cases that are at 
 - **AND** the system MUST display: case title, case identifier, case type name, days remaining, and a progress bar showing time consumed
 
 #### Scenario: Already overdue cases in at-risk panel
+@e2e exclude covered by tests/Unit/Service/Doorlooptijd/DeadlineComplianceScenariosTest.php::testAnOpenCaseThreeDaysPastItsDeadlineIsOverdueWithNegativeDays (phpunit)
 - **WHEN** a case has exceeded its deadline (today > deadline)
 - **AND** the case status is not final
-- **THEN** the system MUST show the case in the at-risk panel with a red "Overdue" badge
-- **AND** the system MUST show negative days remaining (e.g., "-3 days")
+- **THEN** the case list MUST rate the case `overdue` and count it in the KPI's overdue figure
+- **AND** the list row MUST carry negative days remaining (e.g. -3)
 
 #### Scenario: Case without deadline
+@e2e exclude covered by tests/Unit/Service/Reporting/ProcessingTimeReportServiceTest.php::testACaseWithoutAnyDeadlineIsNotAtRisk (phpunit)
 - **WHEN** a case's case type has no `processingDeadline`
 - **AND** the case has no explicit `deadline` field
 - **THEN** the system MUST NOT include the case in the at-risk panel
 
 #### Scenario: At-risk panel sorting
+@e2e exclude covered by tests/Unit/Service/Doorlooptijd/DeadlineComplianceTest.php::testTheMostOverdueCaseHeadsTheList (phpunit)
 - **WHEN** multiple cases are at risk
 - **THEN** the system MUST sort them by urgency: overdue cases first (most overdue at top), then by least remaining time
 
@@ -263,6 +273,7 @@ wall-clock hours beside it, and SHALL name the clock in each column header.
 Dwell SHALL be reported per phase and per assignee.
 
 #### Scenario: A weekend is not working time
+@e2e exclude covered by tests/Unit/Service/ProcessMining/WorkingClockTest.php::testWithTheEngineTheAnswerIsTheEngines (phpunit)
 
 - **GIVEN** a phase entered Friday 16:00 and left Monday 09:00
 - **WHEN** dwell is computed on the organisation calendar

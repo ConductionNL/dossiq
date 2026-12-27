@@ -224,6 +224,7 @@ Rows: `10.4` (dossiq matrix).
 - **THEN** the Review cell for week 12 is the darkest and names its median
 
 #### Scenario: Half a year of weeks stays legible
+@e2e exclude covered by tests/Unit/Service/ProcessMining/DwellHeatmapTest.php::testLabelsNameTheYearOnlyWhereItStarts (phpunit)
 - **GIVEN** visits entered in the last week of 2026 and the first weeks of 2027
 - **WHEN** you open the heatmap
 - **THEN** the columns read `2026 W52`, `W53`, `2027 W01`, `W02`

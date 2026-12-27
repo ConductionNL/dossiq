@@ -294,6 +294,7 @@ final class DossiqTransitionNodesTest extends TestCase {
 
 		$subject->validateConfig(config: ['status' => 'open']);
 		$subject->validateConfig(config: ['role' => 'afgehandeld']);
+		$subject->validateConfig(config: ['statusFrom' => 'labelStatus']);
 
 		$this->expectException(UnexpectedValueException::class);
 		$this->expectExceptionMessage('Set case status needs a status to move the case to: either a "role" or a literal "status" name.');

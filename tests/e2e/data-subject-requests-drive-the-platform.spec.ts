@@ -138,6 +138,7 @@ test.describe('data subject requests drive the platform', () => {
 		expect(stored.erasureApprovedBy ?? '').toBe('')
 	})
 
+	// @e2e avg-processing-surface::the-close-is-withheld-and-says-what-is-left
 	test('an incomplete erasure withholds the close and names what is left', async ({
 		request,
 	}) => {

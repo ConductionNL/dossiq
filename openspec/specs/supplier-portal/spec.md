@@ -615,6 +615,7 @@ A signed-in supplier SHALL see on the portal the tenders, contracts, invoices an
 - **THEN** exactly its own contract SHALL be listed
 
 #### Scenario: A supplier replies to a message
+@e2e exclude covered by tests/Unit/Portal/PortalContributionProviderTest.php::testASupplierRepliesToAMessageAsAnInboundSupplierMessage (phpunit)
 
 - **GIVEN** a message from the buyer in the supplier's inbox
 - **WHEN** the supplier replies

@@ -26,6 +26,7 @@ The KvK example set MUST hold at least three open cases in status "Ontvangen" wi
 `assignee`, so the queue of cases without a handler shows work coming in. Every other open case keeps its handler.
 
 #### Scenario: Sanne opens the queue
+@e2e exclude covered by tests/Unit/Settings/KvkExampleSetQueueTest.php::testNewCasesWaitInTheQueue (phpunit)
 
 - GIVEN the KvK set is installed
 - WHEN Sanne (registration group) opens the cases without a handler
@@ -57,6 +58,7 @@ Dossiq's part of the `kvk` example set MUST declare Sanne Verhoeven's appointmen
 15:30, each linked to the case it is about, so the start page's agenda is not empty.
 
 #### Scenario: Sanne opens her start page agenda
+@e2e exclude covered by tests/Unit/Settings/KvkAgendaAndCompanyCasesTest.php::testSannesDayHasTheFourAppointmentsOfTheBoard (phpunit)
 
 - GIVEN the `kvk` example set is installed with `--daily`
 - WHEN Sanne Verhoeven opens her start page on any day
@@ -68,6 +70,7 @@ A case in the `kvk` set about Groenwerk Van Dijk B.V. MUST have the bv as `reque
 MUST be the bv's name, as Dossiq's requester projection writes it.
 
 #### Scenario: the bv's company page
+@e2e exclude covered by tests/Unit/Settings/KvkAgendaAndCompanyCasesTest.php::testTheBvIsTheRequesterOfItsThreeCases (phpunit)
 
 - GIVEN the `kvk` example set is installed
 - WHEN a colleague who may read the cases opens Groenwerk Van Dijk B.V. in Dossiq
@@ -110,6 +113,7 @@ Afspraak Fenna Roelofs at balie 2, Terugbellen Sem de Bruijn, Werkinstructie UBO
 agenda MUST hold the five meetings of board kvk/LpTeamLead at 09:30, 10:30, 13:00, 15:30 and 16:30, each on a case.
 
 #### Scenario: Ruud opens his start page agenda
+@e2e exclude covered by tests/Unit/Settings/KvkTeamCaseloadTest.php::testRuudsDayHasTheFiveMeetingsOfTheBoard + tests/Unit/Settings/KvkAgendaAndCompanyCasesTest.php::testRuudsAppointmentsCarryTheTeamLeadBoardsLines (phpunit)
 
 - GIVEN the `kvk` example set is installed with `--daily`
 - WHEN Ruud Hofstede opens his start page on any day
@@ -123,12 +127,14 @@ The `kvk` example set SHALL give each appointment the place the KvK boards print
 the place, or print another line instead, the location SHALL carry that line.
 
 #### Scenario: Sanne's agenda
+@e2e exclude covered by tests/Unit/Settings/KvkAgendaAndCompanyCasesTest.php::testSannesAppointmentsCarryTheBoardsPlaces (phpunit)
 
 - GIVEN the `kvk` example set is installed
 - WHEN Sanne's appointments for today are read
 - THEN their locations are "kamer 3.08 · Ruud Hofstede", "balie 2", "telefonisch" and "online", in that order
 
 #### Scenario: Ruud's agenda
+@e2e exclude covered by tests/Unit/Settings/KvkAgendaAndCompanyCasesTest.php::testRuudsAppointmentsCarryTheTeamLeadBoardsLines (phpunit)
 
 - GIVEN the `kvk` example set is installed
 - WHEN Ruud's appointments for today are read
@@ -150,12 +156,14 @@ Dossiq's part of the `kvk` example set MUST declare two private saved views owne
 Inschrijvingen vandaag and Termijn deze week, and MUST put both, in that order, in her menu under My views.
 
 #### Scenario: Sanne opens Dossiq
+@e2e exclude covered by tests/Unit/Settings/KvkSavedViewsTest.php::testHerMenuListsBothViews (phpunit)
 
 - GIVEN the `kvk` example set is installed
 - WHEN Sanne Verhoeven opens Dossiq
 - THEN the navigation lists Inschrijvingen vandaag and Termijn deze week under her own views
 
 #### Scenario: Termijn deze week lists her own cases due within a week
+@e2e exclude covered by tests/Unit/Settings/KvkSavedViewsTest.php::testTermijnDezeWeekHoldsHerOpenCasesDueThisWeek (phpunit)
 
 - GIVEN the `kvk` example set is installed
 - WHEN Sanne Verhoeven opens Termijn deze week
@@ -211,6 +219,7 @@ In the `kvk` example set, HR-2026-0412, HR-2026-0380, HR-2026-0401 and HR-2026-0
 who MUST keep seven open cases, and the team queue MUST hold four unassigned cases in status Ontvangen.
 
 #### Scenario: Sanne opens her start page work queue
+@e2e exclude covered by tests/Unit/Settings/KvkTeamCaseloadTest.php::testTheOpenCasesAreSpreadAsOnTheBoard + ::testSannesQueueHoldsTheGroenwerkDeregistrationAndSemsRegistration (phpunit)
 
 - GIVEN the `kvk` example set is installed
 - WHEN Sanne Verhoeven opens her start page
@@ -218,6 +227,7 @@ who MUST keep seven open cases, and the team queue MUST hold four unassigned cas
   inschrijving of Sem de Bruijn
 
 #### Scenario: the team queue keeps four cases
+@e2e exclude covered by tests/Unit/Settings/KvkExampleSetQueueTest.php::testNewCasesWaitInTheQueue (phpunit)
 
 - GIVEN the `kvk` example set is installed
 - WHEN the team lead reads the cases without a handler

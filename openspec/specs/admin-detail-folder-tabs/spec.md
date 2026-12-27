@@ -12,10 +12,14 @@ NOT declare `variant: "segmented"`, so the library draws its folder strip.
 
 #### Scenario: Case type Overview
 
+@e2e exclude covered by tests/vitest/adminDetailFolderTabs.spec.js (vitest): case-type-panels declares no segmented variant
+
 - **GIVEN** the case type page in the board look
 - **THEN** "Overzicht", "Velden", "Statussen" and the other parts are folder tabs and the open one joins the first card
 
 #### Scenario: Organisation Overview
+
+@e2e exclude covered by tests/vitest/adminDetailFolderTabs.spec.js (vitest): organisation-panels declares no segmented variant
 
 - **GIVEN** an organisation on this environment in the board look
 - **THEN** "Overzicht", "Gebruikers", "Mandaten" and "Facturatie" are folder tabs, as on board DqTenant

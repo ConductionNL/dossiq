@@ -128,6 +128,7 @@ async function adviceRow(page: any, caseId: string, subject: string) {
 }
 
 test.describe('advice on the case', () => {
+	// @e2e advice-management::asking-for-advice-with-a-deadline
 	test('asking for advice with a deadline', async ({ page }) => {
 		const errors = trackDossiqErrors(page)
 		const { caseId } = await caseWithAdvice('Welstand', '2099-11-20')
@@ -141,6 +142,7 @@ test.describe('advice on the case', () => {
 		expect(errors).toHaveLength(0)
 	})
 
+	// @e2e advice-management::the-answer-shows-on-the-case
 	test('the answer shows on the case', async ({ page }) => {
 		const { caseId, adviceId } = await caseWithAdvice('Verkeer', '2099-11-20')
 		const answered = await api.post(`${API}/advice/${adviceId}/transition`, {

@@ -91,6 +91,34 @@ class CaseTypeInspectionChecklistTest extends TestCase {
 	}//end testTheVthPackageNamesAChecklistItShipsOnTheSupervisionCaseType()
 
 	/**
+	 * The shipped fundering checklist has its four items, each with the answer type and photo gate
+	 * the register's checklist schema accepts, at version 1 and written for the supervision case type.
+	 *
+	 * @return void
+	 */
+	public function testTheShippedFunderingChecklistHasItsFourItemsAtVersionOne(): void {
+		$rows = array_column((array)$this->json(path: 'lib/Settings/packages/vth/seed/inspection-checklists.json')['rows'], null, 'seedKey');
+		$checklist = $rows['bouwtoezicht-fase-1-fundering'];
+		$caseTypes = array_column((array)$this->json(path: 'lib/Settings/packages/vth/case-type.json')['caseType'], null, 'identifier');
+
+		$this->assertSame(1, $checklist['version']);
+		$this->assertSame($caseTypes['toezichtzaak-bouw']['id'], $checklist['caseType']);
+
+		$items = $checklist['sections'][0]['items'];
+		$this->assertSame(
+			['Fundering conform tekening', 'Wapening aanwezig en correct', 'Waterkering conform bestek', 'Maatvoering gecontroleerd'],
+			array_column($items, 'label')
+		);
+		$this->assertSame(['yes_no_na', 'yes_no_na', 'yes_no_na', 'getal'], array_column($items, 'responseType'));
+		$this->assertSame(['nooit', 'nooit', 'if_no', 'nooit'], array_column($items, 'photoRequired'));
+
+		$register = json_encode($this->json(path: 'lib/Settings/dossiq_register.json'));
+		foreach (['yes_no_na', 'getal', 'nooit', 'if_no'] as $accepted) {
+			$this->assertStringContainsString('"' . $accepted . '"', (string)$register, $accepted . ' must be a value the register schema accepts');
+		}
+	}//end testTheShippedFunderingChecklistHasItsFourItemsAtVersionOne()
+
+	/**
 	 * The case page places the checklist on a case whose case type names one, by
 	 * the property and never by the case type's name.
 	 *

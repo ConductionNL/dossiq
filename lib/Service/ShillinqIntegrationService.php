@@ -26,7 +26,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/dossiq-delivers-nothing/tasks.md
+ * @spec openspec/changes/archive/2026-12-24-dossiq-delivers-nothing/tasks.md
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use Throwable;
 /**
  * Raises shillinq's invoice command for a tenant month and reads its answer.
  *
- * @spec openspec/changes/dossiq-delivers-nothing/tasks.md
+ * @spec openspec/changes/archive/2026-12-24-dossiq-delivers-nothing/tasks.md
  */
 class ShillinqIntegrationService {
 	/**
@@ -104,7 +104,7 @@ class ShillinqIntegrationService {
 	 *
 	 * @throws InvalidArgumentException When an event carries no readable quantity or unit price.
 	 *
-	 * @spec openspec/changes/dossiq-delivers-nothing/tasks.md
+	 * @spec openspec/changes/archive/2026-12-24-dossiq-delivers-nothing/tasks.md
 	 */
 	public function buildInvoicePayload(string $tenantId, string $month, array $events): array {
 		$lines = [];
@@ -160,7 +160,7 @@ class ShillinqIntegrationService {
 	 *
 	 * @return array{success:bool, invoiceRef?:string, invoiceNumber?:string, duplicated?:bool, attempts:int, lastError?:string}
 	 *
-	 * @spec openspec/changes/dossiq-delivers-nothing/tasks.md
+	 * @spec openspec/changes/archive/2026-12-24-dossiq-delivers-nothing/tasks.md
 	 */
 	public function exportInvoice(array $payload): array {
 		$month = new InvoiceMonth(tenantId: (string)($payload['tenantId'] ?? ''), period: (string)($payload['period'] ?? ''));
@@ -186,7 +186,7 @@ class ShillinqIntegrationService {
 	 *
 	 * @return object|array<string, mixed> The dispatched event, or the refusal.
 	 *
-	 * @spec openspec/changes/dossiq-delivers-nothing/tasks.md
+	 * @spec openspec/changes/archive/2026-12-24-dossiq-delivers-nothing/tasks.md
 	 */
 	private function dispatchInvoice(array $invoice, InvoiceMonth $month): object|array {
 		[$eventClass, $payload] = [$invoice['eventClass'], $invoice['payload']];
@@ -211,7 +211,7 @@ class ShillinqIntegrationService {
 	 *
 	 * @return array{success:bool, invoiceRef?:string, invoiceNumber?:string, duplicated?:bool, attempts:int, lastError?:string}
 	 *
-	 * @spec openspec/changes/dossiq-delivers-nothing/tasks.md
+	 * @spec openspec/changes/archive/2026-12-24-dossiq-delivers-nothing/tasks.md
 	 */
 	private function answerOf(object $event, InvoiceMonth $month): array {
 		if ((bool)$event->isHandled() === false) {
@@ -235,7 +235,7 @@ class ShillinqIntegrationService {
 	 *
 	 * @return string The listener's error, or that no listener answered.
 	 *
-	 * @spec openspec/changes/dossiq-delivers-nothing/tasks.md
+	 * @spec openspec/changes/archive/2026-12-24-dossiq-delivers-nothing/tasks.md
 	 */
 	private function unhandledReason(object $event): string {
 		$reason = (string)($event->getError() ?? '');

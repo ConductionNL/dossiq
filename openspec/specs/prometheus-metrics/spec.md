@@ -37,6 +37,7 @@ The system MUST expose a Prometheus-compatible metrics endpoint that can be scra
 - AND the response body MUST be parseable by the Prometheus text format parser
 
 #### Scenario PROM-001b: Metrics endpoint requires admin authentication
+@e2e exclude covered by tests/Unit/Controller/MetricsControllerTest.php::testARefusedRequestGetsNoMetrics (phpunit)
 
 - GIVEN a non-admin user "medewerker1" authenticated via Nextcloud
 - WHEN the user sends `GET /index.php/apps/dossiq/api/metrics`

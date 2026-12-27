@@ -186,4 +186,26 @@ class DeadlineComplianceTest extends TestCase {
 		);
 		self::assertSame(['id' => '1', 'identifier' => '', 'title' => '', 'caseTypeTitle' => ''], array_slice($rows[3], 0, 4));
 	}//end testTheCaseListRatesAndSortsOpenCases()
+
+	/**
+	 * Overdue cases come first, the most overdue at the top, then the least time left.
+	 *
+	 * @spec openspec/specs/doorlooptijd-dashboard/spec.md
+	 *
+	 * @return void
+	 */
+	public function testTheMostOverdueCaseHeadsTheList(): void {
+		$cases = [
+			$this->enriched(['_isOpen' => true, '_daysRemaining' => 3, 'id' => 1]),
+			$this->enriched(['_isOpen' => true, '_daysRemaining' => -2, 'id' => 2]),
+			$this->enriched(['_isOpen' => true, '_daysRemaining' => -9, 'id' => 3]),
+			$this->enriched(['_isOpen' => true, '_daysRemaining' => 1, 'id' => 4]),
+		];
+
+		$rows = (new DeadlineComplianceCalculator())->buildCaseList($cases, 10);
+
+		self::assertSame(['3', '2', '4', '1'], array_column($rows, 'id'));
+		self::assertSame([-9, -2, 1, 3], array_column($rows, 'daysRemaining'));
+		self::assertSame(['overdue', 'overdue', 'at-risk', 'at-risk'], array_column($rows, 'ragStatus'));
+	}//end testTheMostOverdueCaseHeadsTheList()
 }//end class

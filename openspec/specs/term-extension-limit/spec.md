@@ -56,6 +56,7 @@ the requester another way before the first term ends.
 - **AND** the dialog SHALL warn that the requester was not told, with that reason
 
 #### Scenario: Extended, and the requester was told
+@e2e exclude covered by tests/vitest/caseLifecycleHelpers.spec.js ("says the requester was told when the notice went out") (vitest) and tests/Unit/Service/Lifecycle/TermExtensionRuleTest.php::testTheEnginesNoticeIsPassedOn (phpunit)
 - **GIVEN** a case with a running statutory term and a requester who can be reached by e-mail
 - **WHEN** the handler extends the term with a reason
 - **THEN** the dialog SHALL say that the term is extended and the requester was told

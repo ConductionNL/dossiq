@@ -31,6 +31,7 @@ namespace OCA\Dossiq\Tests\Unit\Disclosure;
 use OCA\Dossiq\Controller\PortalRequestController;
 use OCA\Dossiq\Controller\Support\SubmissionMadeOnce;
 use OCA\Dossiq\Portal\PortalAssertionVerifier;
+use OCA\Dossiq\Portal\DisclosureRequestPortalForm;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Tests\Unit\Portal\PortalAssertionVerifierTest;
@@ -269,4 +270,39 @@ class PortalWooRequestDutchAnswersTest extends TestCase {
 		self::assertSame('2026-11-11', $answer['deadline'], 'the stored value stays');
 		self::assertArrayNotHasKey('receivedDay', $answer, 'no day without a value');
 	}//end testTheConfirmationNamesItsDatesAsDays()
+
+	/**
+	 * Sanne's confirmation reads her receipt day and her due day as a letter writes them.
+	 *
+	 * The portal fills the confirmation's placeholders from the route's answer;
+	 * this fills them the same way and reads the sentence she sees.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/woo-request-intake/spec.md#requirement-the-confirmation-names-its-dates-as-days-req-wdi-003
+	 */
+	public function testSannesConfirmationReadsHerDates(): void {
+		$answer = (new WrittenCase())->read(
+			saved: [
+				'id' => 'case-1',
+				'identifier' => '2026-0101',
+				'termStartsAt' => '2026-10-14T12:34:29+00:00',
+				'deadline' => '2026-11-11',
+			]
+		)['answer'];
+
+		$body = strtr(
+			string: DisclosureRequestPortalForm::CONFIRMATION['body'],
+			from: [
+				'{identifier}' => $answer['identifier'],
+				'{termStartsDay}' => $answer['termStartsDay'],
+				'{deadlineDay}' => $answer['deadlineDay'],
+			]
+		);
+
+		self::assertStringContainsString(
+			needle: 'Wij tellen de termijn vanaf 14 oktober 2026. U krijgt uiterlijk op 11 november 2026 antwoord.',
+			haystack: $body
+		);
+	}//end testSannesConfirmationReadsHerDates()
 }//end class

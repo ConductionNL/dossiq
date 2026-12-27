@@ -649,6 +649,25 @@ class CaseLifecycleServiceTest extends TestCase {
 	}//end testTheTermIsAskedForTheDateBeforeTheRoll()
 
 	/**
+	 * A Woo case's four weeks end on 2 November; extending adds 14 days to that end and counts one extension.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/woo-case-type/spec.md
+	 */
+	public function testAWooTermExtendsFromItsOriginalEndByFourteenDays(): void {
+		$service = $this->serviceWithTheDeadlineMirror();
+		$this->case['plannedEndDate'] = '2026-11-02';
+
+		$state = $service->extend(caseId: 'case-1', reason: 'Zienswijzen van derden');
+
+		$this->assertSame(expected: '2026-11-16', actual: $this->askedOfTheTerm);
+		$this->assertSame(expected: 1, actual: $state['extensionCount']);
+		$this->assertSame(expected: '2026-11-16', actual: $state['deadline']);
+		$this->assertSame(expected: '2026-11-16', actual: $this->case['deadline']);
+	}//end testAWooTermExtendsFromItsOriginalEndByFourteenDays()
+
+	/**
 	 * A case type that states how often its term may be extended is held to
 	 * it: the extension past the limit is refused by name, and the state says
 	 * beforehand that it is no longer offered.

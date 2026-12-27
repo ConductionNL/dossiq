@@ -335,6 +335,74 @@ class MilestoneServiceProgressTest extends TestCase {
 	}//end testMarkAgainAnswersTheExistingRecord()
 
 	/**
+	 * Marking a milestone does not wait for a predecessor: a dependency orders the timeline, it does not gate reaching.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/milestone-tracking/spec.md
+	 */
+	public function testMarkDoesNotWaitForAPredecessor(): void {
+		$store = new class {
+			/**
+			 * The records: milestone 1 reached, milestone 2 still pending.
+			 *
+			 * @var array<int, array<string, string>>
+			 */
+			public array $rows = [['case' => 'case-1', 'milestoneDefinition' => 'd1', 'reachedBy' => 'anna']];
+
+			/**
+			 * Search: the records of this case and definition.
+			 *
+			 * @param mixed ...$args The search arguments.
+			 *
+			 * @return array<int, mixed> The matching rows.
+			 */
+			public function searchObjectsBySlug(mixed ...$args): array {
+				$filters = json_encode($args);
+
+				return array_values(
+					array_filter(
+						$this->rows,
+						static fn (array $row): bool => str_contains((string) $filters, '"'.$row['milestoneDefinition'].'"')
+					)
+				);
+			}
+
+			/**
+			 * Save a record.
+			 *
+			 * @param array<string, string> $object  The record.
+			 * @param ObjectSaveOptions     $options The options.
+			 *
+			 * @return object The saved entity.
+			 */
+			public function saveObject(array $object, ObjectSaveOptions $options): object {
+				$this->rows[] = $object;
+
+				return new class {
+					/**
+					 * The uuid.
+					 *
+					 * @return string The uuid.
+					 */
+					public function getUuid(): string {
+						return 'rec-4';
+					}
+				};
+			}
+		};
+		$this->settings->method('getObjectService')->willReturn($store);
+		$this->configure(register: 'dossiq', schema: 'milestone-record');
+		$this->repository->expects($this->never())->method($this->anything());
+
+		$result = $this->service()->markMilestone(caseId: 'case-1', definitionId: 'd4', userId: 'bob');
+
+		$this->assertSame(expected: 'rec-4', actual: $result['id']);
+		$reached = array_column($store->rows, 'milestoneDefinition');
+		$this->assertSame(expected: ['d1', 'd4'], actual: $reached);
+	}//end testMarkDoesNotWaitForAPredecessor()
+
+	/**
 	 * Reversing a milestone that was never reached answers false and deletes nothing.
 	 *
 	 * @return void

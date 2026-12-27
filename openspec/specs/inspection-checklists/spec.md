@@ -70,6 +70,8 @@ The system SHALL support completing inspection checklists to generate `inspectie
 
 #### Scenario: Photo capture on failed items
 
+@e2e exclude covered by tests/Unit/Service/Inspection/InspectionRunServiceTest.php::testARefusedRunWritesNothing and ::testASubmittedRunIsOneCompletedTask (phpunit)
+
 - **WHEN** an inspector marks a checklist item with fotoRequired=true as "nee" (failed)
 - **THEN** the system SHALL require at least one photo before the rapport can be submitted
 - **THEN** photos SHALL be uploaded to the case folder in Nextcloud Files

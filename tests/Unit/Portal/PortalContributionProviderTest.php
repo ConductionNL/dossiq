@@ -684,7 +684,7 @@ class PortalContributionProviderTest extends TestCase {
 	public function testASupplierRepliesToAMessageAsAnInboundSupplierMessage(): void {
 		$contribution = $this->provider->getContribution(['audience' => 'supplier']);
 
-		$this->assertSame(['replyToSupplierMessage'], array_column($contribution['actions'], 'id'));
+		$this->assertSame(['replyToSupplierMessage', 'completeAdviceTask'], array_column($contribution['actions'], 'id'));
 		$action = $contribution['actions'][0];
 		$this->assertSame('create', $action['type']);
 		$this->assertSame('dossiq', $action['register']);

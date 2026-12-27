@@ -175,6 +175,7 @@ test.describe('Notice of default from the case', () => {
 		expect(body.termEnds).toBe(day(10))
 	})
 
+	// @e2e ingebrekestelling::preparing-the-payout-sends-the-signal
 	test('preparing the payout sends the signal (REQ-ING-CASE-02)', async ({
 		request,
 		playwright,

@@ -132,4 +132,80 @@ class KvkTeamLeadReadsAppealsTest extends TestCase {
 		$this->assertSame(expected: ['HR-2026-0380', 'HR-2026-0401', 'HR-2026-0393'], actual: array_slice(array_keys($deadlines), 0, 3));
 		$this->assertSame(expected: [3, 8, 9], actual: array_slice(array_values($deadlines), 0, 3), message: '0401 stays out of the week (<= today + 7)');
 	}//end testGroenwerkDeregistrationIsSannesThirdCase()
+
+	/**
+	 * The open cases of the set, by object key.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private static function openCases(): array {
+		$open = [];
+		foreach (self::set()['objects'] as $row) {
+			if (($row['schema'] ?? '') === 'case' && isset($row['data']['endDate']) === false) {
+				$open[(string)$row['key']] = $row;
+			}
+		}
+
+		return $open;
+	}//end openCases()
+
+	/**
+	 * Team registratie's werkvoorraad holds the 42 open cases of the set, the two appeals among them.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-set/spec.md#scenario-the-team-lead-counts-the-appeals-in-his-teams-open-cases
+	 */
+	public function testTheWerkvoorraadHoldsFortyTwoOpenCasesWithBothAppeals(): void {
+		$identifiers = array_map(static fn (array $row): string => (string)$row['data']['identifier'], array_values(self::openCases()));
+
+		$this->assertCount(expectedCount: 42, haystack: $identifiers);
+		$this->assertContains(needle: 'BR-2026-0031', haystack: $identifiers);
+		$this->assertContains(needle: 'BR-2026-0034', haystack: $identifiers);
+	}//end testTheWerkvoorraadHoldsFortyTwoOpenCasesWithBothAppeals()
+
+	/**
+	 * Five statutory terms stand paused, each on an open case of the set.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-set/spec.md#scenario-the-team-lead-counts-the-stopped-clocks
+	 */
+	public function testTheTeamLeadCountsFiveStoppedClocks(): void {
+		$open   = self::openCases();
+		$paused = [];
+		foreach (self::set()['objects'] as $row) {
+			if (($row['schema'] ?? '') === 'deadlineInstance' && ($row['data']['status'] ?? '') === 'paused') {
+				preg_match('/^\{\{object:([^.]+)\.id\}\}$/', (string)$row['data']['case'], $key);
+				$this->assertArrayHasKey(key: ($key[1] ?? ''), array: $open, message: (string)$row['key'].' must sit on an open case');
+				$paused[] = $row['key'];
+			}
+		}
+
+		$this->assertCount(expectedCount: 5, haystack: $paused);
+	}//end testTheTeamLeadCountsFiveStoppedClocks()
+
+	/**
+	 * HR-2026-0410 has waited on the entrepreneur for twelve days, and its paused term ended two days ago.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-set/spec.md#scenario-the-paused-ubo-opgave-has-waited-twelve-days
+	 */
+	public function testThePausedUboOpgaveHasWaitedTwelveDays(): void {
+		$term = array_values(
+			array_filter(
+				self::set()['objects'],
+				static fn (array $row): bool => ($row['key'] ?? '') === 'kvk-termijn-hr-2026-0410'
+			)
+		);
+
+		$this->assertCount(expectedCount: 1, haystack: $term);
+		$this->assertSame(expected: 'HR-2026-0410', actual: self::openCases()['kvk-nordlicht-ubo']['data']['identifier']);
+		$this->assertSame(expected: '{{object:kvk-nordlicht-ubo.id}}', actual: $term[0]['data']['case']);
+		$this->assertSame(expected: 'paused', actual: $term[0]['data']['status']);
+		$this->assertSame(expected: 'applicant', actual: $term[0]['data']['pauseWaitingOn']);
+		$this->assertSame(expected: '{{date:-12}}', actual: $term[0]['data']['pauzeStartDatum']);
+		$this->assertSame(expected: '{{date:-2}}', actual: $term[0]['data']['endDateCurrent']);
+	}//end testThePausedUboOpgaveHasWaitedTwelveDays()
 }//end class

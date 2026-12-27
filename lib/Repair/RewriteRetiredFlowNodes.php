@@ -342,11 +342,6 @@ class RewriteRetiredFlowNodes implements IRepairStep {
 		if ($change['outcome'] === 'unmappable') {
 			$message = 'Dossiq: flow ' . $label . ', step "' . $change['step'] . '" could not be carried over: '
 				. $change['type'] . ' is retired (' . $change['reason'] . '). Rebuild it in the flow editor; until then the run stops at it.';
-			if (in_array($change['type'], RetiredNodeMap::STILL_RUNS, true) === true) {
-				$message = 'Dossiq: flow ' . $label . ', step "' . $change['step'] . '" could not be carried over: '
-					. $change['type'] . ' is deprecated (' . $change['reason'] . '). It keeps running for one release; rebuild it in the flow editor before then.';
-			}
-
 			$output->warning($message);
 			$this->logger->warning($message, $context);
 			return;

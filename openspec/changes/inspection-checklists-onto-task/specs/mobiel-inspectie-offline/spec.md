@@ -14,15 +14,16 @@ The system SHALL allow inspectors to answer checklist questions completely offli
   - Remain fully responsive (no network roundtrip)
 
 #### Scenario: Required field validation blocks save
+@e2e exclude covered by tests/Unit/Service/Inspection/InspectionRunServiceTest.php::testARefusedRunWritesNothing (phpunit)
 
 - **GIVEN** an item marked `required: true` whose `photoRequired` is `altijd`
 - **WHEN** the inspector attempts to mark the question answered without a photo
 - **THEN** the system SHALL display validation error: "Foto verplicht voor deze vraag"
 - **AND** SHALL NOT store the answer or queue a sync
 - **AND** the server SHALL refuse the same run on sync, writing no task
-- @e2e exclude the client gate needs a camera upload; the server gate is asserted on ChecklistService in PHPUnit
 
 #### Scenario: A finished checklist syncs as one run
+@e2e exclude covered by tests/Unit/Service/Inspection/InspectionRunServiceTest.php::testASubmittedRunIsOneCompletedTask (phpunit)
 
 - **GIVEN** an inspector finished a checklist offline
 - **WHEN** the device reconnects

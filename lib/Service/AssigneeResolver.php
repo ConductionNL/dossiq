@@ -4,7 +4,7 @@
  * Who a piece of work goes to.
  *
  * 🔴 THIS IS THE ONLY PLACE THAT ANSWERS THAT QUESTION, AND IT IS ONE PLACE ON
- * PURPOSE. The rule was written once, inline, in `DossiqAskPersonNode`, and it
+ * PURPOSE. The rule was written once, inline, in the retired `dossiq.askPerson` flow step, and it
  * is not a simple rule: a declaration cannot name a real person because the uid
  * differs per case, so it writes `{{ case.assignee }}`, and somebody has to
  * render it. The engine does not; it templates only inside its own set-fields

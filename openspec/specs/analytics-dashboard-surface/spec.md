@@ -20,6 +20,7 @@ The page header (title, subtitle, period/filter controls) SHALL be supplied by
 the dashboard page type, not re-implemented inside a slot component.
 
 #### Scenario: The three analytics pages share one render path
+@e2e exclude covered by tests/vitest/analyticsDashboardPages.spec.js (vitest)
 
 - **GIVEN** the manifest pages `TermijnDashboard`, `Doorlooptijd` and `ProcessMiningDashboard`
 - **THEN** each declares `type: "dashboard"`

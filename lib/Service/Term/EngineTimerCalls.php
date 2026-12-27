@@ -47,6 +47,14 @@ use Psr\Log\LoggerInterface;
 final class EngineTimerCalls {
 
 	/**
+	 * Whether the absent engine was logged already, so a request with many
+	 * timer calls logs it once.
+	 *
+	 * @var boolean
+	 */
+	private bool $absenceLogged = false;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SettingsService $settingsService Lazy OpenRegister access.
@@ -264,10 +272,25 @@ final class EngineTimerCalls {
 	/**
 	 * Resolve the engine, or null when OpenRegister (or the timer stack) is absent.
 	 *
+	 * An absent engine is logged once, naming it: the domain flow carries on
+	 * on case data, and the warning is the operator's signal that no engine
+	 * clock runs beside it.
+	 *
 	 * @return object|null The FlowTimerService.
+	 *
+	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	private function engine(): ?object {
-		return $this->settingsService->getOpenRegisterClass(TermTimerServiceInterface::ENGINE_CLASS);
+		$engine = $this->settingsService->getOpenRegisterClass(TermTimerServiceInterface::ENGINE_CLASS);
+		if ($engine === null && $this->absenceLogged === false) {
+			$this->absenceLogged = true;
+			$this->logger->warning(
+				'Dossiq termijn: timer engine unavailable, domain flow continues on case data',
+				['engine' => TermTimerServiceInterface::ENGINE_CLASS]
+			);
+		}
+
+		return $engine;
 	}//end engine()
 
 	/**

@@ -10,6 +10,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
  * @spec openspec/specs/dashboard/spec.md
+ * @spec openspec/specs/signalering-widgets/spec.md
  */
 
 declare(strict_types=1);
@@ -17,11 +18,22 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\AppInfo;
 
 use OCA\Dossiq\Dashboard\DashboardWidgetList;
+use OCA\Dossiq\Dashboard\DeadlineAlertsWidget;
 use OCA\Dossiq\Dashboard\MyOpenWorkWidget;
+use OCA\Dossiq\Dashboard\StalledCasesWidget;
+use OCA\Dossiq\Dashboard\TaskRemindersWidget;
+use OCA\Dossiq\Service\Dashboard\WidgetAudience;
+use OCP\IL10N;
+use OCP\IURLGenerator;
+use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\Dossiq\Dashboard\DashboardWidgetList
+ * @uses \OCA\Dossiq\Dashboard\DashboardPageWidget
+ * @uses \OCA\Dossiq\Dashboard\DeadlineAlertsWidget
+ * @uses \OCA\Dossiq\Dashboard\StalledCasesWidget
+ * @uses \OCA\Dossiq\Dashboard\TaskRemindersWidget
  */
 class DashboardWidgetListTest extends TestCase {
 	public function testEveryListedWidgetClassExistsOnce(): void {
@@ -35,5 +47,35 @@ class DashboardWidgetListTest extends TestCase {
 		foreach ($classes as $class) {
 			self::assertTrue(class_exists($class), $class);
 		}
+	}
+
+	/**
+	 * The three signalering widgets are registered once each, in the order their getOrder() gives.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/signalering-widgets/spec.md
+	 */
+	public function testTheSignaleringWidgetsAreListedInTheirOrder(): void {
+		$signalering = [DeadlineAlertsWidget::class, TaskRemindersWidget::class, StalledCasesWidget::class];
+		$listed = array_values(array_filter(
+			(new DashboardWidgetList())->classes(),
+			static fn (string $class): bool => in_array(needle: $class, haystack: $signalering, strict: true)
+		));
+
+		$orders = array_map(
+			fn (string $class): int => (new $class(
+				l10n: $this->createMock(originalClassName: IL10N::class),
+				url: $this->createMock(originalClassName: IURLGenerator::class),
+				audience: $this->createMock(originalClassName: WidgetAudience::class),
+				userSession: $this->createMock(originalClassName: IUserSession::class)
+			))->getOrder(),
+			$listed
+		);
+		$sorted = $orders;
+		sort($sorted);
+
+		self::assertSame(expected: $signalering, actual: $listed);
+		self::assertSame(expected: $sorted, actual: $orders);
 	}
 }

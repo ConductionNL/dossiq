@@ -132,6 +132,20 @@ class ConsultationRepository {
 	}//end consultationsOnCase()
 
 	/**
+	 * Whether the consultation's task went to a portal party and was completed there.
+	 *
+	 * @param string $caseId         The parent case UUID.
+	 * @param string $consultationId The consultation UUID.
+	 *
+	 * @return boolean True when the advisory body already answered in the portal.
+	 *
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-an-advisory-body-with-a-portal-account-answers-through-the-portal-task-req-adv-task-08
+	 */
+	public function answeredInPortal(string $caseId, string $consultationId): bool {
+		return $this->taskReader?->answeredInPortal(caseId: $caseId, consultationId: $consultationId) === true;
+	}//end answeredInPortal()
+
+	/**
 	 * Get a single consultation by ID.
 	 *
 	 * @param string $consultationId The consultation UUID

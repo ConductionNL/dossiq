@@ -10,7 +10,7 @@
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @spec openspec/changes/dossiq-delivers-nothing/tasks.md
+ * @spec openspec/changes/archive/2026-12-24-dossiq-delivers-nothing/tasks.md
  */
 
 declare(strict_types=1);

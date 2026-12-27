@@ -60,6 +60,7 @@ own `POST /api/notes/mention` endpoint and rendered by a registered `INotifier`.
   naming the mentioning user, an absolute-URL icon, and a message
 
 #### Scenario: Self-mentions and duplicate mentions are not double-notified
+@e2e exclude covered by tests/Unit/Service/MentionNotificationServiceTest.php::testSkipsSelfMention and ::testDeduplicatesRepeatedMentions (phpunit)
 
 - **GIVEN** a note's `mentionedUserIds` contains the note author's own uid, or the same
   mentioned uid twice
@@ -126,6 +127,7 @@ id are configuration vocabulary; they travel as subject parameters so the render
 link can use them, and the recipient reads prose.
 
 #### Scenario: A sender adds a subject key without registering it
+@e2e exclude covered by tests/Unit/Notification/NotifierTest.php::testPrepareRejectsUnknownSubject (phpunit)
 
 - **GIVEN** a service dispatches a notification under a subject key absent from
   `Notifier::KNOWN_SUBJECTS`

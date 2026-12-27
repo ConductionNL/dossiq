@@ -7,8 +7,8 @@
  * import, escalation approve/reject/list, audit-trail retrieval.
  * Defers all business logic to the services in lib/Service/Mandaat*
  * (ADR-022). Per-object IDOR guards live in the services themselves
- * (e.g. {@see MandaatEscalatieService::approveEscalatie} re-checks
- * that the caller is the resolved mandate holder).
+ * (e.g. {@see MandateDecisions::approve} re-checks that the caller
+ * holds the mandate).
  *
  * @category Controller
  * @package  OCA\Dossiq\Controller
@@ -35,11 +35,11 @@ use OCA\Dossiq\Controller\Support\ReadsJsonRequests;
 use OCA\Dossiq\Controller\Support\TranslatesRefusals;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\MandaatCheckServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\MandaatEscalatieServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\MandaatGebruikServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\MandaatImportServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Service\Mandate\CaseMandates;
+use OCA\Dossiq\Service\Mandate\MandateDecisions;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -83,11 +83,11 @@ class MandaatMatrixController extends Controller {
 	 * @param IRequest $request Request.
 	 * @param IUserSession $userSession User session (for current user id).
 	 * @param MandaatCheckServiceInterface $check Check service.
-	 * @param MandaatEscalatieServiceInterface $escalation Escalation service.
 	 * @param MandaatGebruikServiceInterface $gebruik Audit log service.
 	 * @param MandaatImportServiceInterface $import Import service.
 	 * @param SettingsServiceInterface $settings Settings (OpenRegister access).
 	 * @param LoggerInterface $logger Logger.
+	 * @param MandateDecisions $decisions Approves or rejects a mandate-decision user task.
 	 * @param CaseMandates|null $held A case's mandate questions for decidiq: held mandates, escalation.
 	 */
 	public function __construct(
@@ -95,11 +95,11 @@ class MandaatMatrixController extends Controller {
 		IRequest $request,
 		private readonly IUserSession $userSession,
 		private readonly MandaatCheckServiceInterface $check,
-		private readonly MandaatEscalatieServiceInterface $escalation,
 		private readonly MandaatGebruikServiceInterface $gebruik,
 		private readonly MandaatImportServiceInterface $import,
 		private readonly SettingsServiceInterface $settings,
 		private readonly LoggerInterface $logger,
+		private readonly MandateDecisions $decisions,
 		private readonly ?CaseMandates $held = null,
 	) {
 		parent::__construct(appName: $appName, request: $request);
@@ -376,36 +376,40 @@ class MandaatMatrixController extends Controller {
 	}//end escalateCreate()
 
 	/**
-	 * Approve an open escalation.
+	 * Approve an escalated decision on its mandate-decision user task.
 	 *
-	 * @param string $id Escalation id.
+	 * The id is the user task CaseMandates::escalate() opened. MandateDecisions
+	 * decides as the session user, never a body field.
+	 *
+	 * @param string $id The mandate-decision task id.
 	 *
 	 * @return JSONResponse
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/archive/2026-06-13-mandaat-matrix-03-escalation-engine/tasks.md
+	 * @spec openspec/specs/mandate-matrix/spec.md#requirement-an-escalated-decision-is-decided-on-its-user-task
 	 */
 	public function escalateApprove(string $id): JSONResponse {
-		$userId = $this->currentUserId();
+		// No ensureAuthenticated(): Nextcloud refuses an anonymous call before
+		// this runs, and MandateDecisions decides as the session user, whose
+		// empty uid holds no mandate.
 		try {
-			$r = $this->escalation->approveEscalatie($id, $userId);
-			return new JSONResponse($r);
-		} catch (Throwable $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_FORBIDDEN);
+			return new JSONResponse($this->decisions->approve(taskId: $id));
+		} catch (RefusedException $e) {
+			return $this->refused(op: 'escalateApprove', e: $e);
 		}
 	}//end escalateApprove()
 
 	/**
-	 * Reject an open escalation.
+	 * Reject an escalated decision on its mandate-decision user task.
 	 *
-	 * @param string $id Escalation id.
+	 * @param string $id The mandate-decision task id.
 	 *
 	 * @return JSONResponse
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/archive/2026-06-13-mandaat-matrix-03-escalation-engine/tasks.md
+	 * @spec openspec/specs/mandate-matrix/spec.md#requirement-an-escalated-decision-is-decided-on-its-user-task
 	 */
 	public function escalateReject(string $id): JSONResponse {
 		$denied = $this->ensureAuthenticated();
@@ -420,10 +424,9 @@ class MandaatMatrixController extends Controller {
 		}
 
 		try {
-			$r = $this->escalation->rejectEscalatie($id, $reason);
-			return new JSONResponse($r);
-		} catch (Throwable $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+			return new JSONResponse($this->decisions->reject(taskId: $id, reason: $reason));
+		} catch (RefusedException $e) {
+			return $this->refused(op: 'escalateReject', e: $e);
 		}
 	}//end escalateReject()
 

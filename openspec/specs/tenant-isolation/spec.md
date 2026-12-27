@@ -66,6 +66,7 @@ organisation row filter, and a lookup of another tenant's resource SHALL answer 
 so tenant existence does not leak.
 
 #### Scenario: The context carries no schema
+@e2e exclude covered by tests/Unit/Service/TenantContextTest.php::testTheContextCarriesNoSchema (phpunit)
 - **GIVEN** a session whose active tenant resolves
 - **WHEN** `TenantContextMiddleware` binds it
 - **THEN** `TenantContext` SHALL carry the tenant id and slug

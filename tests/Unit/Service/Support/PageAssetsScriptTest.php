@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Support;
 
 use OCA\Dossiq\Controller\Support\SurfaceLoadEvents;
+use OCA\Dossiq\Dashboard\DeadlineAlertsWidget;
 use OCA\Dossiq\Dashboard\StartCaseWidget;
 use OCA\Dossiq\Listener\MailCreateDialogListener;
 use OCA\Dossiq\Service\Dashboard\WidgetAudience;
@@ -89,6 +90,30 @@ final class PageAssetsScriptTest extends TestCase {
 		$this->assertSame(expected: ['dossiq' => ['dossiq/js/dossiq-dashboardWidgets-l10nOnDemand']], actual: $this->queuedScripts());
 		$this->assertSame(expected: [['dossiq', 'dashboardWidgets', false]], actual: \OC_Util::$styles);
 	}//end testAWidgetLoadsTheRegistrarScriptAndItsStylesheet()
+
+	/**
+	 * A signalering widget's load() queues the same shared registrar, and no bundle of its own.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/signalering-widgets/spec.md
+	 */
+	#[RunInSeparateProcess]
+	public function testASignaleringWidgetLoadsOnlyTheSharedRegistrar(): void {
+		$this->defineScriptDependency();
+		\OC_Util::$styles = [];
+
+		$widget = new DeadlineAlertsWidget(
+			l10n: $this->createMock(originalClassName: IL10N::class),
+			url: $this->createMock(originalClassName: IURLGenerator::class),
+			audience: $this->createMock(originalClassName: WidgetAudience::class),
+			userSession: $this->createMock(originalClassName: IUserSession::class)
+		);
+		$widget->load();
+
+		$this->assertSame(expected: ['dossiq' => ['dossiq/js/dossiq-dashboardWidgets-l10nOnDemand']], actual: $this->queuedScripts());
+		$this->assertSame(expected: [['dossiq', 'dashboardWidgets', false]], actual: \OC_Util::$styles);
+	}//end testASignaleringWidgetLoadsOnlyTheSharedRegistrar()
 
 	/**
 	 * Mail's page for a signed-in user gets the dialog script; any other page gets nothing.

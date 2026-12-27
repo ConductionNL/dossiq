@@ -393,6 +393,7 @@ test.describe('The requester on the case', () => {
 	// INITIATOR PICKER". The first half is asserted here and the second
 	// cannot be on this runtime. Re-anchor when the form-field registry
 	// mounts its entry and the picker is what paints the field.
+	// @e2e initiator-selection::the-edit-form-carries-the-picker
 	test('the edit form carries the requester field, enabled', async ({ page }) => {
 		await page.goto(`${DASHBOARD_URL}cases/${noRequesterCaseId}`, PAGE_LOAD)
 		// The tab strip, not a KPI card. This is only a load signal, and
@@ -490,6 +491,7 @@ test.describe('The requester on the case', () => {
 	// The test stays, uncited, as the round-trip guard for the company shape:
 	// it is the fixture every browser test below reads from, and a projection
 	// that did not survive the seed would surface here first.
+	// @e2e initiator-selection::a-company-selection-persists-as-uuid-and-projection
 	test('a company requester persists as the uuid and the projection', async () => {
 		const saved = await showObject(api, 'case', companyCaseId)
 		expect(saved.requester, 'the uuid of the kvkCompany row').toBe(companyId)

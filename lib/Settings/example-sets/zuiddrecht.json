@@ -4,6 +4,17 @@
 	"after": [
 		"opencatalogi"
 	],
+	"seed": {
+		"$comment": "The enforcement matrix (lhs-matrix, which the set changes) and the administrative decision route (besluitvorming, College-besluit), as `occ dossiq:package:install` installs them. OpenRegister runs this hook after the set's own content, so changes that need a package arrive with the next run (the daily refresh). Remove leaves the packages. Replaces the package step of workspace-demo's zuiddrecht setup.sh (OpenRegister change example-sets-from-config, task 3.3).",
+		"hook": "OCA\\Dossiq\\Service\\CaseDefinition\\PackageSeedHook",
+		"seed": "zuiddrecht-packages",
+		"options": {
+			"packages": [
+				"lhs-matrix",
+				"besluitvorming"
+			]
+		}
+	},
 	"groups": [
 		{
 			"group": "dossiq-medewerkers",
@@ -4705,36 +4716,11 @@
 			}
 		},
 		{
-			"key": "inspectierapport-molenweg-4",
-			"register": "dossiq",
-			"schema": "inspectieRapport",
-			"lookups": {
-				"template": {
-					"schema": "inspectionChecklistTemplate",
-					"where": {
-						"seedKey": "bouwtoezicht-fase-3-oplevering"
-					}
-				}
-			},
-			"data": {
-				"case": "{{object:kapvergunning-molenweg.id}}",
-				"checklist": "{{lookup:template}}",
-				"inspector": "{{cast:jamal.uid}}",
-				"inspectionDate": "{{datetime:-14 14:30}}",
-				"location": "Molenweg 4, 3312 KL Zuiddrecht",
-				"result": "non_conform",
-				"failedItems": 1,
-				"remarks": "Bouwen van een bijgebouw zonder vergunning",
-				"followUpRequired": true
-			}
-		},
-		{
 			"key": "lhs-advies-molenweg-4",
 			"register": "dossiq",
 			"schema": "lhsRecommendation",
 			"data": {
 				"case": "{{object:kapvergunning-molenweg.id}}",
-				"inspection": "{{object:inspectierapport-molenweg-4.id}}",
 				"severity": "ernstig",
 				"behaviour": "onverschillig",
 				"actorType": "burger",
@@ -5620,110 +5606,6 @@
 			}
 		},
 		{
-			"key": "inspectie-oplevering-esra",
-			"register": "dossiq",
-			"schema": "inspectionChecklistRun",
-			"lookups": {
-				"template": {
-					"schema": "inspectionChecklistTemplate",
-					"where": {
-						"seedKey": "bouwtoezicht-fase-3-oplevering"
-					}
-				}
-			},
-			"data": {
-				"case": "{{object:terras-slagerij.id}}",
-				"template": "{{lookup:template}}",
-				"templateVersion": 1,
-				"templateSnapshot": {
-					"name": "Bouwtoezicht fase 3 - Oplevering",
-					"version": 1,
-					"sections": [
-						{
-							"order": 1,
-							"name": "Bouwtoezicht fase 3 - Oplevering",
-							"items": [
-								{
-									"order": 1,
-									"label": "Afwerking conform bestek",
-									"responseType": "yes_no_na",
-									"required": true,
-									"photoRequired": "nooit",
-									"helpText": "Controleer afwerking vloeren, wanden en plafonds",
-									"id": "oplevering-1"
-								},
-								{
-									"order": 2,
-									"label": "Installaties werkend",
-									"responseType": "yes_no_na",
-									"required": true,
-									"photoRequired": "nooit",
-									"helpText": "Test verwarming, ventilatie, elektra en sanitair",
-									"id": "oplevering-2"
-								},
-								{
-									"order": 3,
-									"label": "Brandveiligheid gewaarborgd",
-									"responseType": "yes_no_na",
-									"required": true,
-									"photoRequired": "if_no",
-									"helpText": "Controleer rookmelders, vluchtroutes, noodverlichting",
-									"id": "oplevering-3"
-								},
-								{
-									"order": 4,
-									"label": "Toegankelijkheid conform Bouwbesluit",
-									"responseType": "yes_no_na",
-									"required": true,
-									"photoRequired": "nooit",
-									"helpText": "Controleer drempels, deurbreedtes, toilet toegankelijkheid",
-									"id": "oplevering-4"
-								},
-								{
-									"order": 5,
-									"label": "Energielabel bepaald",
-									"responseType": "text",
-									"required": true,
-									"photoRequired": "nooit",
-									"helpText": "Noteer het energielabel (A++++ t/m G)",
-									"id": "oplevering-5"
-								},
-								{
-									"order": 6,
-									"label": "As-built tekeningen ontvangen",
-									"responseType": "yes_no_na",
-									"required": true,
-									"photoRequired": "nooit",
-									"helpText": "Controleer of as-built tekeningen zijn aangeleverd",
-									"id": "oplevering-6"
-								}
-							]
-						}
-					]
-				},
-				"inspector": "{{cast:esra.uid}}",
-				"assignedInspectorRef": "{{cast:esra.uid}}",
-				"startedAt": "{{datetime:-0 09:30}}",
-				"status": "in_execution",
-				"syncState": "queued",
-				"responses": [
-					{
-						"itemId": "oplevering-1",
-						"value": "ja",
-						"respondedAt": "{{datetime:-0 09:41}}",
-						"syncState": "queued"
-					},
-					{
-						"itemId": "oplevering-2",
-						"value": "ja",
-						"respondedAt": "{{datetime:-0 09:47}}",
-						"syncState": "queued"
-					}
-				],
-				"photos": []
-			}
-		},
-		{
 			"key": "outbox-dag-geladen",
 			"register": "dossiq",
 			"schema": "syncQueue",
@@ -5746,7 +5628,7 @@
 			"data": {
 				"deviceId": "toestel-pieter",
 				"operationType": "update",
-				"targetEntity": "inspectionChecklistRun",
+				"targetEntity": "task",
 				"label": "Molenweg 4, checklist",
 				"summary": "18 antwoorden, 4 foto's",
 				"queuedAt": "{{datetime:0 10:12}}",
@@ -5761,7 +5643,7 @@
 			"data": {
 				"deviceId": "toestel-pieter",
 				"operationType": "upload",
-				"targetEntity": "inspectionChecklistRun",
+				"targetEntity": "task",
 				"label": "Kerkplein 7, foto",
 				"summary": "Vraag 7",
 				"queuedAt": "{{datetime:0 10:13}}",
@@ -5776,7 +5658,7 @@
 			"data": {
 				"deviceId": "toestel-pieter",
 				"operationType": "update",
-				"targetEntity": "inspectionChecklistRun",
+				"targetEntity": "task",
 				"label": "Molenweg 4, bevinding",
 				"queuedAt": "{{datetime:0 10:14}}",
 				"attemptCount": 1,
@@ -6027,310 +5909,6 @@
 						]
 					}
 				]
-			}
-		},
-		{
-			"key": "inspectie-brandveiligheid-pieter",
-			"register": "dossiq",
-			"schema": "inspectionChecklistRun",
-			"data": {
-				"case": "{{object:parkeren-henk.id}}",
-				"template": "{{object:inspectie-checklist-brandveiligheid.id}}",
-				"templateVersion": 3,
-				"templateSnapshot": {
-					"name": "Brandveiligheid",
-					"version": 3,
-					"sections": [
-						{
-							"order": 1,
-							"name": "Gebouw en gebruik",
-							"items": [
-								{
-									"order": 1,
-									"label": "Komt het gebruik overeen met de gebruiksmelding?",
-									"responseType": "yes_no_na",
-									"required": true,
-									"photoRequired": "nooit",
-									"helpText": "Vergelijk het gebruik ter plaatse met de melding brandveilig gebruik",
-									"id": "brandveiligheid-1"
-								},
-								{
-									"order": 2,
-									"label": "Is het maximale aantal personen aangegeven?",
-									"responseType": "yes_no_na",
-									"required": true,
-									"photoRequired": "nooit",
-									"helpText": "Bij de hoofdingang, leesbaar",
-									"id": "brandveiligheid-2"
-								},
-								{
-									"order": 3,
-									"label": "Zijn de brandcompartimenten intact?",
-									"responseType": "yes_no_na",
-									"required": true,
-									"photoRequired": "nooit",
-									"helpText": "Let op nieuwe sparingen en openstaande luiken",
-									"id": "brandveiligheid-3"
-								},
-								{
-									"order": 4,
-									"label": "Sluiten de brandwerende deuren zelfstandig?",
-									"responseType": "yes_no_na",
-									"required": true,
-									"photoRequired": "if_no",
-									"helpText": "Open de deur helemaal en laat los",
-									"id": "brandveiligheid-4"
-								},
-								{
-									"order": 5,
-									"label": "Zijn doorvoeringen in brandscheidingen afgedicht?",
-									"responseType": "yes_no_na",
-									"required": true,
-									"photoRequired": "if_no",
-									"helpText": "Kabels en leidingen door wanden en vloeren",
-									"id": "brandveiligheid-5"
-								},
-								{
-									"order": 6,
-									"label": "Is de brandmeldinstallatie in bedrijf?",
-									"responseType": "yes_no_na",
-									"required": true,
-									"photoRequired": "nooit",
-									"helpText": "Brandmeldcentrale zonder storing of uitschakeling",
-									"id": "brandveiligheid-6"
-								}
-							]
-						},
-						{
-							"order": 2,
-							"name": "Vluchtwegen",
-							"items": [
-								{
-									"order": 7,
-									"label": "Zijn de vluchtwegen vrij?",
-									"responseType": "yes_no_na",
-									"required": true,
-									"photoRequired": "if_no",
-									"helpText": "Geen opslag, fietsen of meubilair in gangen en trappenhuizen",
-									"id": "brandveiligheid-7"
-								},
-								{
-									"order": 8,
-									"label": "Werken de noodverlichting en de bordjes?",
-									"responseType": "yes_no_na",
-									"required": true,
-									"photoRequired": "if_no",
-									"helpText": "Test met de testschakelaar, kijk of alle bordjes branden",
-									"id": "brandveiligheid-8"
-								},
-								{
-									"order": 9,
-									"label": "Openen de nooduitgangen zonder sleutel?",
-									"responseType": "yes_no_na",
-									"required": true,
-									"photoRequired": "nooit",
-									"helpText": "Van binnenuit, in de vluchtrichting",
-									"id": "brandveiligheid-9"
-								},
-								{
-									"order": 10,
-									"label": "Is de vluchtrouteaanduiding overal zichtbaar?",
-									"responseType": "yes_no_na",
-									"required": true,
-									"photoRequired": "nooit",
-									"helpText": "Vanaf elke verblijfsplek een bordje in zicht",
-									"id": "brandveiligheid-10"
-								},
-								{
-									"order": 11,
-									"label": "Zijn trappen en gangen vrij van brandbare opslag?",
-									"responseType": "yes_no_na",
-									"required": true,
-									"photoRequired": "nooit",
-									"id": "brandveiligheid-11"
-								},
-								{
-									"order": 12,
-									"label": "Hoeveel nooduitgangen zijn er?",
-									"responseType": "getal",
-									"required": true,
-									"photoRequired": "nooit",
-									"helpText": "Tel de uitgangen die uitkomen op de openbare weg",
-									"id": "brandveiligheid-12"
-								}
-							]
-						},
-						{
-							"order": 3,
-							"name": "Blusmiddelen",
-							"items": [
-								{
-									"order": 13,
-									"label": "Hangen de blustoestellen op de aangegeven plek?",
-									"responseType": "yes_no_na",
-									"required": true,
-									"photoRequired": "nooit",
-									"id": "brandveiligheid-13"
-								},
-								{
-									"order": 14,
-									"label": "Zijn de blustoestellen in het afgelopen jaar gekeurd?",
-									"responseType": "yes_no_na",
-									"required": true,
-									"photoRequired": "if_no",
-									"helpText": "Kijk naar het keuringslabel",
-									"id": "brandveiligheid-14"
-								},
-								{
-									"order": 15,
-									"label": "Werkt de brandslanghaspel?",
-									"responseType": "yes_no_na",
-									"required": true,
-									"photoRequired": "nooit",
-									"helpText": "Rol een stuk uit en open de kraan kort",
-									"id": "brandveiligheid-15"
-								},
-								{
-									"order": 16,
-									"label": "Zijn de blusmiddelen bereikbaar en aangeduid?",
-									"responseType": "yes_no_na",
-									"required": true,
-									"photoRequired": "nooit",
-									"id": "brandveiligheid-16"
-								},
-								{
-									"order": 17,
-									"label": "Hoeveel blustoestellen zijn er?",
-									"responseType": "getal",
-									"required": true,
-									"photoRequired": "nooit",
-									"id": "brandveiligheid-17"
-								},
-								{
-									"order": 18,
-									"label": "Is er een blusdeken in de keuken?",
-									"responseType": "yes_no_na",
-									"required": true,
-									"photoRequired": "nooit",
-									"id": "brandveiligheid-18"
-								}
-							]
-						},
-						{
-							"order": 4,
-							"name": "Organisatie",
-							"items": [
-								{
-									"order": 19,
-									"label": "Is er een ontruimingsplan aanwezig?",
-									"responseType": "yes_no_na",
-									"required": true,
-									"photoRequired": "nooit",
-									"id": "brandveiligheid-19"
-								},
-								{
-									"order": 20,
-									"label": "Is er in het afgelopen jaar een ontruimingsoefening gehouden?",
-									"responseType": "yes_no_na",
-									"required": true,
-									"photoRequired": "nooit",
-									"id": "brandveiligheid-20"
-								},
-								{
-									"order": 21,
-									"label": "Zijn er genoeg bhv'ers aanwezig?",
-									"responseType": "yes_no_na",
-									"required": true,
-									"photoRequired": "nooit",
-									"helpText": "Volgens het bhv-plan, voor de openingstijden",
-									"id": "brandveiligheid-21"
-								},
-								{
-									"order": 22,
-									"label": "Is het logboek brandveiligheid bijgewerkt?",
-									"responseType": "yes_no_na",
-									"required": true,
-									"photoRequired": "nooit",
-									"id": "brandveiligheid-22"
-								},
-								{
-									"order": 23,
-									"label": "Bijzonderheden",
-									"responseType": "text",
-									"required": false,
-									"photoRequired": "nooit",
-									"helpText": "Wat verder opviel, voor het rapport",
-									"id": "brandveiligheid-23"
-								},
-								{
-									"order": 24,
-									"label": "Foto van de brandmeldcentrale",
-									"responseType": "photo",
-									"required": true,
-									"photoRequired": "altijd",
-									"id": "brandveiligheid-24"
-								}
-							]
-						}
-					]
-				},
-				"inspector": "{{cast:pieter.uid}}",
-				"assignedInspectorRef": "{{cast:pieter.uid}}",
-				"startedAt": "{{datetime:0 10:47}}",
-				"status": "in_execution",
-				"syncState": "queued",
-				"responses": [
-					{
-						"itemId": "brandveiligheid-1",
-						"value": "ja",
-						"respondedAt": "{{datetime:0 10:49}}",
-						"syncState": "queued"
-					},
-					{
-						"itemId": "brandveiligheid-2",
-						"value": "ja",
-						"respondedAt": "{{datetime:0 10:52}}",
-						"syncState": "queued"
-					},
-					{
-						"itemId": "brandveiligheid-3",
-						"value": "ja",
-						"respondedAt": "{{datetime:0 10:55}}",
-						"syncState": "queued"
-					},
-					{
-						"itemId": "brandveiligheid-4",
-						"value": "ja",
-						"respondedAt": "{{datetime:0 10:58}}",
-						"syncState": "queued"
-					},
-					{
-						"itemId": "brandveiligheid-5",
-						"value": "ja",
-						"respondedAt": "{{datetime:0 11:01}}",
-						"syncState": "queued"
-					},
-					{
-						"itemId": "brandveiligheid-6",
-						"value": "ja",
-						"respondedAt": "{{datetime:0 11:03}}",
-						"syncState": "queued"
-					},
-					{
-						"itemId": "brandveiligheid-7",
-						"value": "nee",
-						"respondedAt": "{{datetime:0 11:06}}",
-						"syncState": "queued",
-						"comment": "Fietsen en kratten in de gang naar de achteruitgang"
-					},
-					{
-						"itemId": "brandveiligheid-8",
-						"value": "ja",
-						"respondedAt": "{{datetime:0 11:08}}",
-						"syncState": "queued"
-					}
-				],
-				"photos": []
 			}
 		},
 		{
@@ -11061,6 +10639,71 @@
 		}
 	],
 	"tasks": [
+		{
+			"key": "inspectie-molenweg-4",
+			"data": {
+				"title": "Inspectie: Bouwtoezicht fase 3 - Oplevering",
+				"kind": "inspection",
+				"objectUuid": "{{object:kapvergunning-molenweg.id}}",
+				"state": "completed",
+				"assignee": "{{cast:jamal.uid}}",
+				"completedAt": "{{datetime:-14 14:30}}",
+				"completedBy": "{{cast:jamal.uid}}",
+				"createdAt": "{{datetime:-14 14:00}}",
+				"outcome": "non_conform",
+				"description": "Bouwen van een bijgebouw zonder vergunning",
+				"templateVersion": 1,
+				"templateSnapshot": {
+					"name": "Bouwtoezicht fase 3 - Oplevering",
+					"version": 1,
+					"sections": [
+						{
+							"order": 1,
+							"name": "Bouwtoezicht fase 3 - Oplevering",
+							"items": [
+								{
+									"order": 1,
+									"label": "Afwerking conform bestek",
+									"responseType": "yes_no_na",
+									"required": true,
+									"photoRequired": "nooit",
+									"helpText": "Controleer afwerking vloeren, wanden en plafonds",
+									"id": "oplevering-1"
+								},
+								{
+									"order": 2,
+									"label": "Installaties werkend",
+									"responseType": "yes_no_na",
+									"required": true,
+									"photoRequired": "nooit",
+									"helpText": "Test verwarming, ventilatie, elektra en sanitair",
+									"id": "oplevering-2"
+								}
+							]
+						}
+					]
+				},
+				"responses": {
+					"oplevering-1": {
+						"itemId": "oplevering-1",
+						"value": "nee",
+						"comment": "Bouwen van een bijgebouw zonder vergunning"
+					},
+					"oplevering-2": {
+						"itemId": "oplevering-2",
+						"value": "ja"
+					}
+				},
+				"evidence": [],
+				"metadata": {
+					"location": {
+						"address": "Molenweg 4, 3312 KL Zuiddrecht",
+						"source": "manual"
+					},
+					"legacyRef": "inspectieRapport/inspectierapport-molenweg-4"
+				}
+			}
+		},
 		{
 			"key": "hoorzitting-inplannen",
 			"data": {

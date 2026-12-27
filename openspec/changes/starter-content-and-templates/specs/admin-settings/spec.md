@@ -10,6 +10,7 @@ failing test SHALL name the endpoint, the status and the reason.
 
 #### Scenario: a StUF endpoint is probed before it is relied on
 @e2e tests/e2e/starter-content-and-templates.spec.ts
+@e2e exclude covered by tests/Unit/Service/Starter/ConnectionTestServiceProbeTest.php::testBelowFiveHundredIsReachable (phpunit)
 
 - **GIVEN** a configured StUF endpoint
 - **WHEN** an administrator tests it
@@ -26,12 +27,16 @@ failing test SHALL name the endpoint, the status and the reason.
 
 #### Scenario: a failure says why
 
+@e2e exclude covered by tests/Unit/Service/Starter/ConnectionTestServiceProbeTest.php::testAThrowingCallFailsAndIsLogged and ::testFiveHundredOrNoStatusFails (phpunit)
+
 - **GIVEN** a connection pointing at an unreachable host
 - **WHEN** it is tested
 - **THEN** the result SHALL name the reason
 - **AND** it SHALL NOT report success
 
 #### Scenario: a stale result is dated
+
+@e2e exclude covered by tests/Unit/Service/Starter/ConnectionTestServiceProbeTest.php::testBelowFiveHundredIsReachable (phpunit)
 
 - **GIVEN** a connection tested a week ago
 - **WHEN** an administrator reads the screen

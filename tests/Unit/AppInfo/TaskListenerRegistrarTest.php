@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\AppInfo;
 
 use OCA\Dossiq\Listener\Registrar\TaskListenerRegistrar;
+use OCA\Dossiq\Listener\MandateDecisionUseListener;
 use OCA\Dossiq\Listener\TaskCompletionEffectsListener;
 use OCA\Dossiq\Listener\TaskCompletionResumeListener;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
@@ -55,9 +56,10 @@ class TaskListenerRegistrarTest extends TestCase {
 			expected: [
 				['OCA\OpenRegister\Event\TaskTerminalEvent', TaskCompletionResumeListener::class],
 				['OCA\OpenRegister\Event\TaskTerminalEvent', TaskCompletionEffectsListener::class],
+				['OCA\OpenRegister\Event\TaskTerminalEvent', MandateDecisionUseListener::class],
 			],
 			actual: $registered,
-			message: 'both listeners attach to TaskTerminalEvent, and neither is dropped',
+			message: 'every task listener attaches to TaskTerminalEvent, and none is dropped',
 		);
 	}//end testBothTaskListenersAttachToTheTerminalEvent()
 

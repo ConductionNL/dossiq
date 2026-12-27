@@ -46,6 +46,7 @@ The manifest object passed into the Vue render tree MUST be marked non-reactive 
 Vue does not instrument the entire navigation/widget tree with per-property reactivity on boot.
 
 #### Scenario: Manifest prop is markRaw'd
+@e2e exclude covered by tests/vitest/performanceHardeningBoot.spec.js::wraps the manifest in markRaw before passing it as a prop (vitest)
 
 - **GIVEN** `src/main.js` builds the merged manifest from `manifest.json` + `manifest.d/*.json`
   fragments and the backend `/api/manifest` delta

@@ -98,6 +98,6 @@ class EngineTaskSourceTest extends TestCase {
 		$this->assertSame('tasks', $source->name());
 		$this->assertSame('Your open tasks', $source->label());
 		$this->assertSame('A task leaves when it is completed or cancelled.', $source->closesWhen());
-		$this->assertSame(['flow:DossiqAskPersonNode', 'flow:DossiqTxCreateTaskNode'], $source->mechanisms());
+		$this->assertSame(['flow:DossiqTxCreateTaskNode'], $source->mechanisms());
 	}//end testTheSourceDescribesItself()
 }//end class

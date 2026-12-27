@@ -263,6 +263,25 @@ class MilestoneScheduleTest extends TestCase {
 	}//end testTheLatestPredecessorWins()
 
 	/**
+	 * Five working days from a Monday start land on the next Monday: the weekend is skipped.
+	 *
+	 * Pinned as literal dates, not through the calculator, so a projection
+	 * that counted calendar days (2026-03-07, a Saturday) fails here.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/milestone-tracking/spec.md
+	 */
+	public function testFiveWorkingDaysFromAMondaySkipTheWeekend(): void {
+		$dates = $this->schedule->project(
+			definitions: [$this->definition(identifier: 'documenten_compleet', order: 1, days: 5)],
+			caseStart: new DateTimeImmutable('2026-03-02')
+		);
+
+		$this->assertSame(expected: '2026-03-09', actual: $dates['documenten_compleet']->format('Y-m-d'));
+	}//end testFiveWorkingDaysFromAMondaySkipTheWeekend()
+
+	/**
 	 * `dependsOn` arriving as a JSON string is still read.
 	 *
 	 * OpenRegister answers an array property as a JSON string on some read

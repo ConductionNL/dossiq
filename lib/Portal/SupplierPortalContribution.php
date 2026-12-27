@@ -100,7 +100,8 @@ final class SupplierPortalContribution {
 		$contribution = [
 			'label' => PortalContributionProvider::SUPPLIER_GROUP,
 			'collections' => $this->collections(),
-			'actions' => [$this->replyAction()],
+			// An advisory body with a portal account answers its advice task (advice-onto-task 4.5b).
+			'actions' => [$this->replyAction(), AdviceTaskAction::DEFINITION],
 			'notifications' => ['tenderPublished', 'contractExpiring', 'invoiceDue'],
 		];
 		// A COMPANY THAT SIGNS IN WITH eHERKENNING GETS `supplier` from

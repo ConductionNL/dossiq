@@ -43,6 +43,7 @@ use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\ExternalInspectionRunInterface;
 use OCA\Dossiq\Kernel\Contracts\InspectionRunServiceInterface;
 use OCA\Dossiq\Portal\ChecklistTaskItems;
+use OCA\Dossiq\Portal\PortalTaskSeam;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Exception\TaskConflictException;
 use Psr\Log\LoggerInterface;
@@ -112,13 +113,6 @@ class ExternalInspectionRunService implements ExternalInspectionRunInterface {
 	 * @var string
 	 */
 	private const NOT_FOUND = 'This inspection task does not exist.';
-
-	/**
-	 * The longest subject reference accepted.
-	 *
-	 * @var integer
-	 */
-	private const MAX_REF = 255;
 
 	/**
 	 * The answers and the outcome rule.
@@ -341,13 +335,7 @@ class ExternalInspectionRunService implements ExternalInspectionRunInterface {
 	 * @return object|null The seam.
 	 */
 	private function portalTasks(): ?object {
-		foreach ([self::SUBJECT, self::SUBJECT_CLAIMS, self::COMPLETION] as $class) {
-			if (class_exists($class) === false) {
-				return null;
-			}
-		}
-
-		return $this->settingsService->getOpenRegisterClass(class: self::PORTAL_TASKS);
+		return (new PortalTaskSeam(settingsService: $this->settingsService))->tasks();
 	}//end portalTasks()
 
 	/**
@@ -359,18 +347,7 @@ class ExternalInspectionRunService implements ExternalInspectionRunInterface {
 	 * @return object The subject.
 	 */
 	private function subject(string $ref, array $claims): object {
-		$claimsClass = self::SUBJECT_CLAIMS;
-		$subjectClass = self::SUBJECT;
-
-		return new $subjectClass(
-			subjectRef: $ref,
-			claims: new $claimsClass(
-				audience: (string)($claims['audience'] ?? ''),
-				organisation: (string)($claims['organisation'] ?? ''),
-				trust: (string)($claims['trust'] ?? ''),
-				jti: (string)($claims['jti'] ?? '')
-			)
-		);
+		return (new PortalTaskSeam(settingsService: $this->settingsService))->subject(ref: $ref, claims: $claims);
 	}//end subject()
 
 	/**
@@ -453,12 +430,7 @@ class ExternalInspectionRunService implements ExternalInspectionRunInterface {
 	 * @return string|null The trimmed reference.
 	 */
 	private function subjectRef(string $value): ?string {
-		$ref = trim($value);
-		if ($ref === '' || strlen($ref) > self::MAX_REF || preg_match('/\s/', $ref) === 1) {
-			return null;
-		}
-
-		return $ref;
+		return (new PortalTaskSeam())->subjectRef(value: $value);
 	}//end subjectRef()
 
 	/**

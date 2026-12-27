@@ -20,6 +20,7 @@ The Dossiq-side core is BUILT and tested: contactmoment capture + immutable case
 On an inbound contact, the system MUST resolve the burger and return a case-voorblad (open zaken, recente contactmomenten, suggested topic) within the configured limits, scoped to the burger's own cases (no IDOR).
 
 #### Scenario: Known burger returns a case-voorblad
+@e2e exclude covered by tests/Unit/Service/CaseVoorbladServiceTest.php::testAKnownBurgerGetsCappedCasesAndCappedContactmomenten (phpunit)
 - **GIVEN** an authenticated KCC-medewerker
 - **WHEN** a contactmoment is created with a resolvable beller-identificatie
 - **THEN** `CaseVoorbladService::getCaseVoorblad(burgerId)` returns the burger's open zaken (capped at `max_zaken_voorblad`), recente contactmomenten (capped at `max_contactmomenten_history`), and a suggested topic
@@ -48,6 +49,7 @@ The identificatievragen flow MUST compute a weighted match score and only link t
 
 <!-- @e2e exclude DigiD OAuth2 handshake is delivered by OpenConnector (ZGW/mTLS); not exercisable from the Dossiq UI -->
 #### Scenario: DigiD assertion resolves to a pseudonymous reference
+@e2e exclude covered by tests/Unit/Service/BurgerIdentificationServiceTest.php::testDigiDResolutionPseudonymises (phpunit)
 - **GIVEN** a DigiD-validated BSN (handshake performed by OpenConnector)
 - **WHEN** `BurgerIdentificationService::resolveFromDigiD(bsn)` is called
 - **THEN** an opaque `burger:<hash>` reference is returned (no PII stored at-rest)
@@ -97,6 +99,7 @@ A warm doorverbinding MUST capture an immutable context snapshot (bellergegevens
 
 <!-- @e2e exclude SIP/SIPS warm phone transfer + screen-pop are delivered by pipelinq telephony; the Dossiq side only records the doorverbinding + snapshot -->
 #### Scenario: Warm transfer records the Dossiq-side intent
+@e2e exclude covered by tests/Unit/Service/DoorverbindingServiceTest.php::testInitiateWarmTransferSavesAnOpenTransfer (phpunit)
 - **GIVEN** a doorverbinding quick-action
 - **WHEN** `DoorverbindingService::initiateWarmTransfer()` runs
 - **THEN** a doorverbinding record with an immutable context snapshot is created with status pending (the live SIP leg is performed by pipelinq)

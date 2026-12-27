@@ -115,4 +115,42 @@ class TenantContextTest extends TestCase {
 		$ctx = $this->contextAnswering(['id' => 'abc-123', 'slug' => 's']);
 		$this->assertSame('abc-123', $ctx->getTenantId());
 	}
+
+	/**
+	 * The context carries the tenant id and slug, offers no schema, and nothing in lib/ sets a search_path.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/tenant-isolation/spec.md#scenario-the-context-carries-no-schema
+	 */
+	public function testTheContextCarriesNoSchema(): void {
+		$ctx = $this->contextAnswering(tenant: ['uuid' => 'aaa', 'slug' => 'amsterdam', 'schema' => 'tenant_amsterdam']);
+
+		$this->assertSame(expected: 'aaa', actual: $ctx->getTenantId());
+		$this->assertSame(expected: 'amsterdam', actual: $ctx->getSlug());
+		foreach (get_class_methods(object_or_class: TenantContext::class) as $method) {
+			$this->assertStringNotContainsStringIgnoringCase(needle: 'schema', haystack: $method);
+		}
+
+		$files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(directory: __DIR__.'/../../../lib', flags: \FilesystemIterator::SKIP_DOTS));
+		foreach ($files as $file) {
+			if ($file->getExtension() !== 'php') {
+				continue;
+			}
+
+			$code = '';
+			foreach (token_get_all((string)file_get_contents(filename: $file->getPathname())) as $token) {
+				if (is_array(value: $token) === false) {
+					$code .= $token;
+					continue;
+				}
+
+				if ($token[0] !== T_COMMENT && $token[0] !== T_DOC_COMMENT) {
+					$code .= $token[1];
+				}
+			}
+
+			$this->assertStringNotContainsStringIgnoringCase(needle: 'search_path', haystack: $code, message: $file->getPathname());
+		}
+	}//end testTheContextCarriesNoSchema()
 }

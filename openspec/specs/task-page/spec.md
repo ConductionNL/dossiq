@@ -49,6 +49,7 @@ The task page's header line SHALL name the number of the case the task belongs t
 deadline as today, tomorrow or yesterday when it is one of those and as a short date otherwise.
 
 #### Scenario: DqTask header line names case and deadline
+@e2e exclude covered by tests/vitest/taskDetailManifestPage.spec.js ('has a breadcrumb back to Tasks and its case and deadline beside it (DqTask "bij zaak 2026-0074, deadline vandaag")') (vitest)
 
 - **GIVEN** the task "Hoorzitting inplannen" on case 2026-0074, due today
 - **THEN** the header line reads "bij zaak 2026-0074, deadline vandaag"

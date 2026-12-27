@@ -747,8 +747,9 @@ test.describe('Walkthrough — it points at the configuration surfaces', () => {
 			.then(() => true)
 			.catch(() => false)
 		if (opened) {
-			// The counter reads "Step 1 of 6" (board DqTour: "Stap 1 van 6").
-			await expect(tour).toContainText(/\b(?:of|van) 6\b/)
+			// The counter reads "Step 1 of 7": board DqTour's six steps plus the
+			// optional Flows stop before the last (getting-started-tour spec).
+			await expect(tour).toContainText(/\b(?:of|van) 7\b/)
 			return
 		}
 

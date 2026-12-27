@@ -141,3 +141,28 @@ describe('Reports is one page of cards (REQ-PNDG-004)', () => {
 		},
 	)
 })
+
+describe('one manifest carries both structures (REQ-PNDG-008)', () => {
+	it('builds the full structure exactly as buildManifest builds it from the layout file', () => {
+		const plain = buildManifest(
+			base,
+			fragments,
+			readJson('src', 'menu-layout.json'),
+		)
+		expect(full.menu).toEqual(plain.menu)
+		expect(full.pages.map((page) => [page.id, page.route])).toEqual(
+			plain.pages.map((page) => [page.id, page.route]),
+		)
+		expect(full.menu).toHaveLength(32)
+	})
+
+	it('holds the same pages, with the same ids and routes, in both structures', () => {
+		const ids = (manifest) => manifest.pages.map((page) => page.id)
+		const routes = (manifest) =>
+			Object.fromEntries(manifest.pages.map((page) => [page.id, page.route]))
+		expect(new Set(ids(full)).size).toBe(ids(full).length)
+		expect(ids(simple)).toEqual(ids(full))
+		expect(routes(simple)).toEqual(routes(full))
+		expect(ids(full)).toHaveLength(78)
+	})
+})

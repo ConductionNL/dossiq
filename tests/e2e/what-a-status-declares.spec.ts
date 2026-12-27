@@ -161,6 +161,7 @@ test.describe('A status declares what it means', () => {
 		expect(oursRow.waitingOn).toBe('us')
 	})
 
+	// @e2e status-transition-engine::nine-weeks-in-a-status-inside-a-healthy-term
 	test('a dwell breach is its own fact and leaves the term alone', async () => {
 		const machine = await seedStateMachine(api, token)
 
@@ -195,6 +196,7 @@ test.describe('A status declares what it means', () => {
 		expect(String(stuck.endDate ?? '')).toBe('')
 	})
 
+	// @e2e doorlooptijd-dashboard::a-handler-sorts-the-work-list-by-time-in-status
 	test('the work list sorts and filters on the number the case holds', async () => {
 		const machine = await seedStateMachine(api, token)
 		const seeded = await seedCase(api, token, {

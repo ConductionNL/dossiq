@@ -22,7 +22,6 @@ use OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent;
 use OCA\Dossiq\Flow\DossiqFlowNodeListener;
 use OCA\Dossiq\Flow\DossiqTxCreateTaskNode;
 use OCA\Dossiq\Flow\DossiqTxCreateSubCaseNode;
-use OCA\Dossiq\Flow\DossiqAskPersonNode;
 use OCA\Dossiq\Flow\DossiqEnsureCommitteeNode;
 use OCA\Dossiq\Flow\DossiqTxSetStatusNode;
 use OCA\Dossiq\Flow\DossiqTxBesluitvormingPublishNode;
@@ -63,7 +62,6 @@ class DossiqFlowNodeListenerTest extends TestCase {
         DossiqTxCreateTaskNode::class => 'dossiq.createTask',
         DossiqTxCreateSubCaseNode::class => 'dossiq.createSubCase',
         DossiqTxSetStatusNode::class => 'dossiq.setStatus',
-        DossiqAskPersonNode::class => 'dossiq.askPerson',
         DossiqEnsureCommitteeNode::class => 'dossiq.ensureCommittee',
         DossiqTxBesluitvormingPublishNode::class => 'dossiq.besluitvormingPublish',
         DossiqTxSuspendTermNode::class => 'dossiq.suspendTerm',

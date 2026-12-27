@@ -73,6 +73,8 @@ final class ConfiguredAdapter {
 	 *                                  seam has a real default on this instance; null keeps the mock.
 	 * @param string|null $chosenMockReason Translated sentence logged when the key names the
 	 *                                      mock itself; null logs nothing for that choice.
+	 * @param array{class: string, reason: string}|null $simulated A second class that only simulates the
+	 *                                      seam, and the translated sentence logged when the key names it.
 	 *
 	 * @return object The adapter. Never null: a seam with no adapter would fail
 	 *                at the call site, where the caller can do nothing about it.
@@ -99,6 +101,7 @@ final class ConfiguredAdapter {
 		string $fallbackReason,
 		?string $defaultClass = null,
 		?string $chosenMockReason = null,
+		?array $simulated = null,
 	): object {
 		$logger = $container->get(LoggerInterface::class);
 		$named = $this->named(container: $container, configKey: $configKey, mockClass: $mockClass, defaultClass: $defaultClass);
@@ -108,7 +111,12 @@ final class ConfiguredAdapter {
 			return $container->get($mockClass);
 		}
 
-		return $this->buildNamed(binding: $binding, mockClass: $mockClass);
+		$adapter = $this->buildNamed(binding: $binding, mockClass: $mockClass);
+		if ($simulated !== null && $binding->named === $simulated['class']) {
+			$logger->warning($simulated['reason'], ['app' => AppIdentity::APP_ID, 'configKey' => $configKey]);
+		}
+
+		return $adapter;
 	}//end resolve()
 
 	/**

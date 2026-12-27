@@ -87,6 +87,31 @@ class CaseStepsTest extends TestCase {
 	}//end testTheSeededWooTypeFoldsToFiveSteps()
 
 	/**
+	 * A Woo request in assessment reads five steps, and the closing one is the closing status's
+	 * public label while its status name stays the internal one.
+	 *
+	 * @return void
+	 */
+	public function testAWooRequestInAssessmentClosesOnTheClosingStatusesPublicLabel(): void {
+		$statuses = $this->wooStatuses();
+		$statuses[7]['publicLabel'] = 'Afgerond';
+		$steps = (new CaseSteps())->forCase(
+			case: ['status' => 's3', 'statusHistory' => json_encode([['status' => 's1', 'enteredAt' => '2026-10-01T09:00:00+00:00']])],
+			statusTypes: $statuses
+		);
+
+		$this->assertSame(
+			['Ontvangen', 'In behandeling', 'Besluit', 'Besluit genomen', 'Afgerond'],
+			array_column($steps, 'label')
+		);
+		$this->assertSame(
+			[CaseSteps::DONE, CaseSteps::CURRENT, CaseSteps::TODO, CaseSteps::TODO, CaseSteps::TODO],
+			array_column($steps, 'state')
+		);
+		$this->assertSame('Afgehandeld', $statuses[7]['name'], 'the status name stays the internal one');
+	}//end testAWooRequestInAssessmentClosesOnTheClosingStatusesPublicLabel()
+
+	/**
 	 * The status types as OpenRegister's `searchObjects()` hands them over on
 	 * :8080: `name`, `publicLabel` and `publicDescription` are translatable, so
 	 * each arrives as a language map. Before the fix every label and

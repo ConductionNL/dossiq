@@ -16,6 +16,7 @@ The system SHALL provide seed data for permit case types that are automatically 
 **ZGW mapping**: ZaakType with StatusType[], RolType[], InformatieObjectType[], EigenschapType[]
 
 #### Scenario: Import Omgevingsvergunning Bouwactiviteit case type
+@e2e exclude covered by tests/Unit/Settings/VthCaseTypeSeedContentTest.php::testOmgevingsvergunningBouwactiviteitCarriesItsSeedConfiguration (phpunit)
 
 - **WHEN** the Dossiq app is installed or upgraded
 - **THEN** the repair step SHALL import a case type "Omgevingsvergunning Bouwactiviteit" with:
@@ -26,6 +27,7 @@ The system SHALL provide seed data for permit case types that are automatically 
   - processingDeadline: P56D (regulier) with extension P42D
 
 #### Scenario: Import Sloopmelding case type
+@e2e exclude covered by tests/Unit/Settings/VthCaseTypeSeedContentTest.php::testSloopmeldingCarriesItsSeedConfiguration (phpunit)
 
 - **WHEN** the Dossiq app is installed or upgraded
 - **THEN** the repair step SHALL import a case type "Sloopmelding" with:
@@ -50,6 +52,7 @@ The system SHALL provide seed data for supervision case types with inspection-sp
   - Property definitions: bouwvergunningZaak (reference to permit case), inspectieFases (array: fundering/ruwbouw/oplevering), laatsteInspectieResultaat (enum: conform/niet_conform/deels_conform)
 
 #### Scenario: Import Toezichtzaak Milieu case type
+@e2e exclude covered by tests/Unit/Settings/VthCaseTypeSeedContentTest.php::testToezichtzaakMilieuCarriesItsSeedConfiguration (phpunit)
 
 - **WHEN** the Dossiq app is installed or upgraded
 - **THEN** the repair step SHALL import a case type "Toezichtzaak Milieu" with:
@@ -74,6 +77,7 @@ The system SHALL provide seed data for enforcement case types with LHS-specific 
   - Property definitions: overtredingstype (string), ernst (enum: gering/aanzienlijk/ernstig), gedrag (enum: goedwillend/onverschillig/calculerend/crimineel), interventie (string), dwangsomBedrag (decimal), dwangsomMaximaal (decimal), begunstigingstermijn (integer/days), bronInspectie (reference to toezichtzaak)
 
 #### Scenario: Import Invorderingszaak case type
+@e2e exclude covered by tests/Unit/Settings/VthCaseTypeSeedContentTest.php::testInvorderingszaakCarriesItsSeedConfiguration (phpunit)
 
 - **WHEN** the Dossiq app is installed or upgraded
 - **THEN** the repair step SHALL import a case type "Invorderingszaak" with:

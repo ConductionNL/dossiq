@@ -320,6 +320,7 @@ test.describe('One personal queue', () => {
 	})
 
 	// @e2e openspec/specs/my-work/spec.md#a-planned-item-with-no-case
+	// @e2e my-work::it-is-not-a-case
 	test('A planned item reaches the queue and is not a case', async ({ page }) => {
 		await navToRoute(page, '/my-queue')
 		await page

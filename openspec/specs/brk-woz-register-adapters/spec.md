@@ -85,6 +85,7 @@ Bevragen API (LV-WOZ). It SHALL NOT issue requests to `wozwaardeloket.nl`, becau
 a web-only individual-consultation viewer with no programmatic API.
 
 #### Scenario: No request ever targets the waardeloket
+@e2e exclude covered by tests/Unit/Service/External/Woz/WozAdapterTest.php::testNoTierEverTargetsTheWaardeloket (phpunit)
 
 - **GIVEN** any configured tier of `WozAdapterInterface` (dormant or live)
 - **WHEN** any lookup method is called

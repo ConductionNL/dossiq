@@ -13339,7 +13339,7 @@
                 "@self": {
                     "register": "dossiq",
                     "schema": "caseType",
-                    "version": "1.16.0",
+                    "version": "1.17.0",
                     "slug": "klacht-behandeling"
                 },
                 "title": {"nl": "Klacht behandeling", "en": "Complaint handling"},
@@ -13779,6 +13779,13 @@
                                 "from": "involvedDepartment",
                                 "property": {
                                     "name": "afdeling"
+                                }
+                            },
+                            {
+                                "to": "properties",
+                                "from": "involvedEmployee",
+                                "property": {
+                                    "name": "betrokkenMedewerker"
                                 }
                             },
                             {

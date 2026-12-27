@@ -150,6 +150,8 @@ class DocumentIntegrityVerifierTest extends TestCase {
 		self::assertSame(expected: 'aaa', actual: $register->row(schema: 'informatieobject', uuid: 'd1')['integrity']['value']);
 		self::assertSame(expected: '2026-09-13T16:57:49', actual: $register->row(schema: 'informatieobject', uuid: 'd1')['integrity']['date']);
 		self::assertNotEmpty(actual: $register->row(schema: 'informatieobject', uuid: 'd1')['integrity']['checkedAt']);
+		self::assertSame(expected: 'bbb', actual: $register->row(schema: 'informatieobject', uuid: 'd2')['integrity']['value'], message: 'a changed file keeps its original hash');
+		self::assertNotEmpty(actual: $register->row(schema: 'informatieobject', uuid: 'd2')['integrity']['checkedAt']);
 	}//end testRecordsTheOutcomeAndTimeOfEachCheck()
 
 	/**

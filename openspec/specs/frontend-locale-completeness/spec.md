@@ -35,6 +35,7 @@ the same set of translation keys — every key present in one MUST be present in
 a non-empty value.
 
 #### Scenario: No missing Dutch translation
+@e2e exclude covered by tests/Unit/Architecture/DutchCatalogueIsCompleteTest.php::testEveryEnglishKeyHasADutchTranslation (phpunit)
 
 - **GIVEN** a translation key exists in `l10n/source/en.json`
 - **WHEN** `l10n/source/nl.json` is checked for the same key

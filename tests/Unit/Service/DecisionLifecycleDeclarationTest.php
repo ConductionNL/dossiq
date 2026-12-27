@@ -194,6 +194,38 @@ class DecisionLifecycleDeclarationTest extends TestCase {
 		}
 	}//end testTheDispatchRecordIsWritableInEveryFrozenState()
 
+	/**
+	 * After signing the process records stay writable and only the decision content is frozen.
+	 *
+	 * The dispatch record, the archive record, the signing request and the status (which carries
+	 * the receipt confirmation, sent to received-confirmation) sit outside every freeze rule, and
+	 * the one move that records a receipt is a declared edge.
+	 *
+	 * @spec openspec/specs/beschikking-generatie/spec.md#a-process-event-is-still-written
+	 *
+	 * @return void
+	 */
+	public function testProcessRecordsStayWritableAfterSigningWhileContentIsFrozen(): void {
+		$schema = $this->schema();
+		$processFields = ['dispatch', 'archive', 'signing', 'currentStatus'];
+
+		foreach ($schema['x-openregister-lifecycle']['states'] as $state => $block) {
+			foreach ($block['fields']['readOnly'] as $rule) {
+				$this->assertSame(expected: DecisionMovesInterface::CONTENT_FIELDS, actual: $rule['fields'], message: $state);
+				foreach ($processFields as $field) {
+					$this->assertNotContains($field, $rule['fields'], $state . ' freezes ' . $field);
+				}
+			}
+		}
+
+		foreach ($processFields as $field) {
+			$this->assertArrayHasKey($field, $schema['properties']);
+			$this->assertNotTrue($schema['properties'][$field]['readOnly'] ?? false, $field);
+		}
+
+		$this->assertContains('sent>received-confirmation', self::edgesOf(self::BESCHIKKING_EDGES));
+	}//end testProcessRecordsStayWritableAfterSigningWhileContentIsFrozen()
+
 	public function testTheWriteOnceFieldsAreImmutable(): void {
 		$properties = $this->schema()['properties'];
 		foreach (DecisionMovesInterface::WRITE_ONCE_FIELDS as $field) {

@@ -97,4 +97,29 @@ class PartyVocabularyTest extends TestCase {
 			self::assertStringStartsWith(prefix: '[nl] ', string: $entry['description'], message: $entry['key']);
 		}
 	}//end testEveryLabelAndDescriptionIsTranslated()
+
+	/**
+	 * The kinds are a closed set and the address is the only kind that names roles.
+	 *
+	 * @spec openspec/specs/roles-decisions/spec.md#a-party-of-an-undeclared-kind-is-refused
+	 *
+	 * @return void
+	 */
+	public function testOnlyTheDeclaredKindsAreTakenAndOnlyAnAddressNamesRoles(): void {
+		$kinds = $this->vocabulary()->kinds();
+		$keys  = array_column($kinds, 'key');
+
+		self::assertSame(expected: ['person', 'organisation', 'colleague', 'address'], actual: $keys);
+		self::assertNotContains(needle: 'vehicle', haystack: $keys);
+
+		$naming = [];
+		foreach ($kinds as $kind) {
+			if (array_key_exists('roles', $kind) === true) {
+				$naming[$kind['key']] = $kind['roles'];
+			}
+		}
+
+		self::assertSame(expected: ['address' => [PartyVocabulary::ROLE_LOCATION]], actual: $naming);
+		self::assertNotContains(needle: PartyVocabulary::ROLE_REPRESENTATIVE, haystack: $naming['address']);
+	}//end testOnlyTheDeclaredKindsAreTakenAndOnlyAnAddressNamesRoles()
 }//end class

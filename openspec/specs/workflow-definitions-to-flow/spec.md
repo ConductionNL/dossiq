@@ -62,6 +62,7 @@ A statusType uuid is minted per installation, so a flow carrying one is portable
 nowhere. `dossiq.setStatus` resolves a name inside the case's own case type.
 
 #### Scenario: The nodes carry names
+@e2e exclude covered by tests/Unit/Service/Workflow/WorkflowTemplateFlowMigratorTest.php::testStatusesTravelByName (phpunit)
 
 - **GIVEN** a template whose transitions name `Ontvangen` and `In behandeling`
 - **WHEN** it is projected
@@ -77,6 +78,7 @@ is editable, and matching on one would mint a second flow as soon as somebody
 renamed the first.
 
 #### Scenario: Running twice yields one flow
+@e2e exclude covered by tests/Unit/Service/Workflow/WorkflowTemplateFlowMigratorTest.php::testARerunUpdatesRatherThanDuplicating (phpunit)
 
 - **GIVEN** a template already projected
 - **WHEN** the migration runs again
@@ -104,6 +106,7 @@ One template that cannot be projected SHALL NOT abandon the rest, and the
 command SHALL exit non-zero when any template failed.
 
 #### Scenario: A failed write is counted
+@e2e exclude covered by tests/Unit/Service/Workflow/WorkflowTemplateFlowMigratorTest.php::testARefusedWriteFailsOnlyItsOwnTemplate and ::testAFailedWriteIsReportedAsFailed (phpunit)
 
 - **GIVEN** a flow write that is refused
 - **WHEN** the migration runs

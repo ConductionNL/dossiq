@@ -20,6 +20,7 @@ The system SHALL provide an LHSO lookup service and endpoints that return the fu
 - **THEN** the service SHALL return the matching cell with its suggested intervention and description
 
 #### Scenario: Reject invalid inputs
+@e2e exclude covered by tests/Unit/Service/LhsLookupServiceTest.php::testLookupThrowsForInvalidGedrag and ::testLookupThrowsForInvalidGevolg (phpunit)
 
 - **WHEN** a lookup uses an out-of-range gedrag (E) or gevolgen (5)
 - **THEN** the service SHALL return a validation error
