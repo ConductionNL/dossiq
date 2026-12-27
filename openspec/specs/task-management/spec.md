@@ -329,6 +329,8 @@ The system MUST support due dates and priority levels on tasks. Overdue tasks MU
 - THEN the task MUST be visually marked as overdue (red indicator)
 - AND the overdue duration MUST be displayed (e.g., "5 days overdue")
 
+@e2e exclude covered by tests/vitest/taskDueDateScenarios.spec.js ('marks an active task overdue and says how many days') (vitest); the red indicator itself is a style, asserted for the list in tests/vitest/simpleTaskListDeadlineTones.spec.js
+
 #### Scenario: Completed task is not marked overdue
 
 @e2e exclude covered by tests/vitest/taskOverdueScenarios.spec.js ('does not mark a completed task overdue although its due date is past') (vitest)
@@ -342,6 +344,8 @@ The system MUST support due dates and priority levels on tasks. Overdue tasks MU
 - GIVEN a task "Beoordeel constructie" with dueDate set to today
 - AND the task status is `active`
 - THEN the task MUST be highlighted with an amber/yellow "Due today" indicator
+
+@e2e exclude the rule that decides a task is due today is covered by tests/vitest/taskDueDateScenarios.spec.js ('flags an active task due today and nothing else') (vitest); the amber colour is not asserted by any test yet
 
 #### Scenario: Priority affects sort order
 
