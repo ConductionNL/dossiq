@@ -12,6 +12,7 @@ Runs a daily termijn-scan that sends escalating notifications as deadlines appro
 The system SHALL run a daily termijn-scan that issues escalating alerts at 14-day, 7-day, and 2-day thresholds and SHALL mark overdue instances as overschreden.
 
 #### Scenario: 14-day handler alert
+@e2e exclude covered in part by tests/Unit/Service/DeadlineEscalationServiceTest.php::testEachRungWidensTheAudienceAndRaisesTheUrgency and ::testARungAlreadySentIsNotSentAgainButTheNextOneIs and ::testANotificationLogsRecordsAndTellsInOrder (phpunit): the 14-day rung goes to the handler with the case and the deadline date, and a rung already sent is not sent again; the daily scan that finds the instance and the e-mail channel are not tested here
 
 - **GIVEN** a `TermijnInstance` has `einddatumActueel` over 13 days away
 - **WHEN** the daily termijn-scan runs
@@ -19,6 +20,7 @@ The system SHALL run a daily termijn-scan that issues escalating alerts at 14-da
 - **AND** the same threshold SHALL NOT re-notify on a subsequent run for the same instance
 
 #### Scenario: 7-day and 2-day escalation
+@e2e exclude covered in part by tests/Unit/Service/DeadlineEscalationServiceTest.php::testEachRungWidensTheAudienceAndRaisesTheUrgency (phpunit): the 7-day rung goes to the handler and teamleader with medium urgency, the 2-day rung adds the manager at high urgency; the daily scan that picks the rung is not tested here
 
 - **GIVEN** a `TermijnInstance` has `einddatumActueel` 6 days away
 - **WHEN** the daily scan runs
