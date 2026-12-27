@@ -41,5 +41,6 @@ The retention report SHALL count the closed cases that carry an archive nominati
 The Archiving card on the reports page SHALL open the retention report page. The page SHALL have no menu entry of its own.
 
 #### Scenario: Opening the card
+@e2e exclude covered by tests/vitest/reportsArchivingCardOpensRetentionReport.spec.js 'opens the retention report page' and 'is the only way in: the page has no menu entry' (vitest): the Archiving card routes to the RetentionReport page, which the manifest ships without a menu entry. That the page opens on the current year is the endpoint's default and is not asserted by that test
 - **WHEN** a reader opens the Archiving card on the reports page
 - **THEN** the retention report page SHALL open for the current year
