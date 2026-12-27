@@ -22,6 +22,7 @@ The system SHALL evaluate all guards on a status transition before allowing the 
 **Feature tier**: V1
 
 #### Scenario: Checklist guard evaluation
+@e2e exclude covered in part by tests/Unit/Service/Transitions/ChecklistGuardTest.php::testTheRefusalNamesTheUntickedItemAndOpensOnceItIsTicked (two of three items ticked refuse the move and name the unticked one) and ::testFailsAndListsMissingItems (phpunit); no browser test shows the disabled button or the tooltip
 
 - **WHEN** a transition has a checklist guard with 5 items
 - **AND** the case handler has checked 4 of 5 items
@@ -37,6 +38,7 @@ The system SHALL evaluate all guards on a status transition before allowing the 
 - **AND** the system SHALL highlight the missing field in the case form
 
 #### Scenario: Required document guard evaluation
+@e2e exclude covered in part by tests/Unit/Service/Transitions/RequiredDocumentGuardTest.php::testTheRefusalNamesTheDocumentAndOpensOnceItIsAttached (a case without the document type is refused and the refusal names it; attaching it opens the guard) (phpunit); no browser test shows the disabled button
 
 - **WHEN** a transition requires document type "Besluit" to be uploaded
 - **AND** no document of type "Besluit" is attached to the case
@@ -51,6 +53,7 @@ The system SHALL evaluate all guards on a status transition before allowing the 
 - **THEN** the transition button SHALL NOT be visible to this user
 
 #### Scenario: All guards pass
+@e2e exclude covered in part by tests/Unit/Service/StatusTransitionServiceEnforcementTest.php::testMemberMovesTheCaseAndItsActionsAreDispatched (a move with its guards satisfied saves the target status and dispatches the transition's actions) (phpunit); no browser test shows the enabled button
 
 - **WHEN** all guards on a transition are satisfied
 - **THEN** the transition button SHALL be enabled
