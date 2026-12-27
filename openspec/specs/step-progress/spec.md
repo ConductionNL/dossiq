@@ -36,6 +36,7 @@ and a dot per status, reading the case's blueprint. The case page SHALL declare 
 `caseType.stepProgress`.
 
 #### Scenario: A list that shows the step
+@e2e exclude covered by tests/vitest/manifestStepProgress.spec.js::offers a hidden, unsortable steps column on the Cases list, read per case (vitest); the dots and the step's name for a screen reader are drawn by nextcloud-vue's steps widget
 
 - **GIVEN** a saved view whose `columns` include `step`
 - **WHEN** the work queue renders
