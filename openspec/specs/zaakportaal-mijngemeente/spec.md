@@ -119,6 +119,7 @@ REQ-POR-003: The system SHALL allow a gemachtigde (wettelijk vertegenwoordiger, 
 REQ-POR-004: Upon login, the system SHALL retrieve all cases from Dossiq where the citizen (or their delegation) is involved as aanvrager, geadresseerde, or belanghebbende, and SHALL filter by BSN (for burgers/gemachtigden) or KvK (for ondernemers).
 
 #### Scenario: Burger sees her cases
+@e2e exclude partly covered by tests/Unit/Portal/PortalContributionProviderTest.php::testCitizenContributionShape (phpunit: the citizen audience contributes the `mijnZaken` collection, first of its collections). Not covered, spec drift: dossiq has no `ZaakOverzichtItem` and applies no BSN or KvK filter itself (Portaliq reads the register with the signed subject), so the filter and the list columns are not asserted here.
 - **GIVEN** burger with BSN 123456789 has the following cases in Dossiq:
   - Z/2026/09128 (Omgevingsvergunning, status vergunning-verleend)
   - Z/2026/04456 (Subsidie, status in-behandeling)
@@ -128,6 +129,7 @@ REQ-POR-004: Upon login, the system SHALL retrieve all cases from Dossiq where t
 - **AND** the list shows: kenmerk, zaaktype, onderwerp, status, ingediendOp, termijnen
 
 #### Scenario: Ondernemer sees business cases
+@e2e exclude partly covered by tests/Unit/Portal/PortalContributionProviderTest.php::testCitizenContributionShape (phpunit: the citizen audience contributes the `mijnZaken` collection, first of its collections). Not covered, spec drift: dossiq has no `ZaakOverzichtItem` and applies no BSN or KvK filter itself (Portaliq reads the register with the signed subject), so the filter and the list columns are not asserted here.
 - **GIVEN** ondernemer logs in for KvK 12345678 and has cases:
   - Z/2026/04499 (Horeca-vergunning, status in-behandeling)
   - Z/2026/00672 (Evenementenvergunning, status afgehandeld)
@@ -136,6 +138,7 @@ REQ-POR-004: Upon login, the system SHALL retrieve all cases from Dossiq where t
 - **AND** both cases appear in the list
 
 #### Scenario: No cases for a citizen
+@e2e exclude not covered, spec drift: the text "U heeft nog geen zaken." appears nowhere in lib, src or tests; the empty state of the case list is drawn by Portaliq, not by dossiq.
 - **GIVEN** a burger with BSN 999999999 has no active cases in Dossiq
 - **WHEN** she logs in and navigates to "Mijn zaken"
 - **THEN** the portal displays the message of the board `MyCases`: "U heeft nog geen zaken."
@@ -145,6 +148,7 @@ REQ-POR-004: Upon login, the system SHALL retrieve all cases from Dossiq where t
 REQ-POR-005: The system SHALL only display and allow download of documents marked with `downloadbaarVoor = ["aanvrager"]` or equivalent, and internal documents (adviezen, ambtelijke notities) MUST be completely hidden.
 
 #### Scenario: Citizen downloads only her documents
+@e2e exclude not covered, spec drift: `downloadbaarVoor` appears nowhere in lib or tests, so dossiq filters no document by it, and no 403 for an internal document is raised here.
 - **GIVEN** case Z/2026/09128 contains 12 documents in Dossiq:
   - 6 marked `downloadbaarVoor = ["aanvrager"]` (Aanvraagformulier, Bouwtekening, Beschikking, etc.)
   - 6 internal only (Interne advies, Notities behandelaar, etc.)
@@ -155,6 +159,7 @@ REQ-POR-005: The system SHALL only display and allow download of documents marke
 - **AND** if she somehow tries to download an internal document directly (e.g., via saved URL), the system returns 403 Forbidden and logs the attempt
 
 #### Scenario: Geadresseerde in bezwaar sees the decision document
+@e2e exclude not covered, spec drift: `downloadbaarVoor` appears nowhere in lib or tests, so there is no `geadresseerde` visibility to assert.
 - **GIVEN** burger is the geadresseerde (not the original aanvrager) in a bezwaar case Z/2026/bezw-001
 - **AND** the besluit document is marked `downloadbaarVoor = ["geadresseerde"]`
 - **WHEN** she opens the case
@@ -162,6 +167,7 @@ REQ-POR-005: The system SHALL only display and allow download of documents marke
 - **AND** documents marked only for "aanvrager" are hidden
 
 #### Scenario: Audit logging of document access
+@e2e exclude not covered, spec drift: nothing in dossiq writes a `document-download` audit record for a resident; the only `document-download` in the repo is the test id of the review viewer's download link.
 - **GIVEN** a burger downloads document "Beschikking_Z2026_09128.pdf"
 - **WHEN** the download completes
 - **THEN** the AuditLogger writes a record to OpenRegister with:
@@ -176,6 +182,7 @@ REQ-POR-005: The system SHALL only display and allow download of documents marke
 REQ-POR-006: The system SHALL display a visual timeline of case status transitions with planned and wettelijk deadlines, and SHALL highlight remaining time, warn when deadlines approach, and clearly indicate if a deadline has been missed.
 
 #### Scenario: Timeline for active omgevingsvergunning case
+@e2e exclude partly covered by tests/Unit/Portal/PortalContributionProviderTest.php::testTheCitizenCaseDeclaresATimeline and ::testTheTimelineIsWhatPublicEntriesAnswers (phpunit: the citizen case declares a `caseTimeline` provider and its answer is exactly the public status entries). Not covered, spec drift: there is no `StatusTimeline.vue`, so the circles, the progress bar and the "Behandeltermijn" text are not drawn by dossiq.
 - **GIVEN** case Z/2026/09128 (Omgevingsvergunning) has:
   - Status history: ingediend (2026-01-12) → ontvankelijkheid-getoetst (2026-01-15) → inhoudelijk-getoetst (2026-02-08) → vergunning-verleend (2026-04-02)
   - `afhandelTermijnWettelijk = "8 weken"` (ends 2026-04-15)
@@ -189,6 +196,7 @@ REQ-POR-006: The system SHALL display a visual timeline of case status transitio
   - Text: "Behandeltermijn: tot 15 april 2026 (nog 5 dagen)"
 
 #### Scenario: Warning when deadline approaches
+@e2e exclude not covered, spec drift: `afhandelTermijnEinde` appears nowhere in lib, src or tests, and no timeline component colours a deadline or words a warning.
 - **GIVEN** a case has `afhandelTermijnEinde = "2026-03-30"` and current date is 2026-03-25 (5 days left)
 - **AND** the case status is still "in-behandeling" (not completed)
 - **WHEN** the timeline is rendered
@@ -196,6 +204,7 @@ REQ-POR-006: The system SHALL display a visual timeline of case status transitio
 - **AND** text appears: "Behandeling loopt naar deadline 30 maart (nog 5 dagen)"
 
 #### Scenario: Deadline exceeded
+@e2e exclude not covered, spec drift: `afhandelTermijnEinde` appears nowhere in lib, src or tests, and the "Vraag om uitleg" button does not exist.
 - **GIVEN** case has `afhandelTermijnEinde = "2026-03-30"`, current date is 2026-04-05, status still "in-behandeling"
 - **WHEN** the timeline is rendered
 - **THEN** the deadline indicator is red
