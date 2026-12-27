@@ -259,7 +259,7 @@ Each document in a WOO case MUST be individually assessed for disclosure with ma
 - **AND** the progress MUST be visible in both the case detail and the case list overview
 
 #### Scenario: Bulk assessment for similar documents
-@e2e exclude Unchanged by woo-refusal-grounds-list; carried whole because the requirement is modified.
+@e2e exclude covered by tests/Unit/Review/DocumentAssessmentsTest.php::testABulkAssessmentGivesEverySelectedDocumentTheSameVerdict (phpunit); no assessment screen posts to the bulk route yet
 - **GIVEN** multiple documents that share the same assessment (e.g., all internal meeting notes are "Niet openbaar" under 5.2.1)
 - **WHEN** the case worker selects multiple documents and applies a bulk assessment
 - **THEN** all selected documents MUST receive the same assessment and weigeringsgrond
