@@ -4256,6 +4256,7 @@
 										"content": {
 											"title": "Core case data",
 											"columns": 2,
+										"showExtendsFormFields": true,
 											"include": [
 												"title",
 												"identifier",
