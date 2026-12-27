@@ -55,3 +55,13 @@ describe('tour step titles', () => {
 		},
 	)
 })
+
+describe('the getting-started tour', () => {
+	// @e2e openspec/specs/notification-labels/spec.md#step-3-of-the-getting-started-tour
+	it('titles step 3 "All cases", in Dutch "Alle zaken"', () => {
+		const step = steps.filter((entry) => entry.tour === 'dossiq:getting-started')[2]
+		expect(step.title).toBe('All cases')
+		expect(en[step.title]).toBe('All cases')
+		expect(nl[step.title]).toBe('Alle zaken')
+	})
+})
