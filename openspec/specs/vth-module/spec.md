@@ -118,6 +118,7 @@ The system MUST support configurable inspection checklists per case type or insp
 - **AND** the checklist MUST be versioned (v1, v2, ...) so in-progress inspections use their original version
 
 #### Scenario: Complete inspection checklist
+@e2e exclude partly covered by tests/Unit/Service/Inspection/InspectionAnswersTest.php::testTheOutcomeRule (phpunit: a failed item makes the run `non_conform`, a failed and a passed item `partly_conform`, nothing failed `conform`) and tests/vitest/inspectionStore.spec.js (vitest: a follow-up task naming the run is opened when the server counts failed items, and none when nothing failed). Not covered: the rapport's inspector, date and location, the rapport stored as a case document, and the follow-up task's title with the number of deviations.
 
 - **GIVEN** an inspector performing "Bouwtoezicht fase 1" on case "2026-089"
 - **WHEN** the inspector fills in all checklist items and marks 2 items as "nee" (failed)
@@ -127,6 +128,7 @@ The system MUST support configurable inspection checklists per case type or insp
 - **AND** a summary task MUST be generated: "Opvolging vereist: 2 afwijkingen geconstateerd"
 
 #### Scenario: Photo capture during inspection
+@e2e exclude partly covered by tests/Unit/Service/Inspection/InspectionAnswersTest.php::testRequiredItemsAndThePhotoGateAreChecked (phpunit: a failed item that needs a photo is refused without one and accepted with one, and photos stay on their own answer) and tests/Unit/Service/Inspection/InspectionTemplateMapperGatesTest.php::testEveryPhotoGateSpellingLandsOnAKnownGate (every spelling of the photo requirement maps to a known gate). Not covered: the storage of the photos in Nextcloud Files under the case folder.
 
 - **GIVEN** a checklist item "Waterkering conform bestek" with fotoRequired=true
 - **WHEN** the inspector marks this item as "nee" (failed)
@@ -414,6 +416,7 @@ The system SHALL support mobile inspection workflows for inspectors working in t
 **Feature tier**: V2
 
 #### Scenario: Mobile checklist completion
+@e2e exclude not covered: no test renders the checklist at a phone width, checks the touch target size or opens the camera; the layout and the camera are browser behaviour that needs a Playwright test on a mobile viewport.
 
 - **GIVEN** an inspector using a tablet or smartphone in the field
 - **WHEN** opening a planned inspection from the Nextcloud mobile app or web browser
@@ -422,6 +425,7 @@ The system SHALL support mobile inspection workflows for inspectors working in t
 - **AND** photo capture MUST use the device camera directly
 
 #### Scenario: Offline support
+@e2e exclude partly covered by tests/Unit/Service/Inspection/OfflineChecklistResultTest.php::testTheLeafAnswersMoveOntoTheSharedKeys and ::testAnInspectionAndCompletionAlreadyGivenAreKept (phpunit: the answers an offline checklist brings back, with their photos and comment, are moved onto the shared result keys). Not covered: the local saving while offline and the synced, pending and error indicator, which live in the browser.
 
 - **GIVEN** an inspector in an area with poor connectivity
 - **WHEN** the inspector starts filling in a checklist
@@ -430,6 +434,7 @@ The system SHALL support mobile inspection workflows for inspectors working in t
 - **AND** a visual indicator MUST show sync status (synced/pending/error)
 
 #### Scenario: GPS location capture
+@e2e exclude partly covered by tests/Unit/Service/Inspection/OfflineChecklistResultTest.php::testTheLeafAnswersMoveOntoTheSharedKeys (phpunit: the position captured with an answer, `gpsAtAnswer`, is kept on that answer). Not covered, spec drift: the code keeps a position per answer, not one on the `inspectieRapport` at submit, and no test checks a map pin in the rapport detail.
 
 - **GIVEN** an inspector completing a checklist
 - **WHEN** the inspector submits the rapport
