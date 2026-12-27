@@ -60,6 +60,7 @@ The run SHALL resume only on the outcome of the decision it is waiting for. An o
 When decidiq is unavailable the request SHALL fail closed — the run does not proceed as though a decision had been made.
 
 #### Scenario: Requesting a decision suspends the run
+@e2e exclude covered in part by tests/Unit/Flow/DossiqCaseApprovalNodeTest.php::testItRaisesTheInputsActAsTheSignedInPerson (phpunit): the node raises the act on the item's case as the signed-in person and hands the reference decidiq returns (`decisionRef`) to the next step. Not tested: that the reference is recorded on the case, or the suspension itself, which belongs to the engine
 - **WHEN** the flow reaches a decision step
 - **THEN** a decision is raised in decidiq for this case
 - **AND** the reference decidiq returns is recorded on the case
@@ -72,10 +73,12 @@ When decidiq is unavailable the request SHALL fail closed — the run does not p
 - **AND** the outcome is available to the steps after it, so the flow can route on it
 
 #### Scenario: An unrelated outcome does not resume the run
+@e2e exclude covered by tests/Unit/Listener/DecisionConcludedListenerTest.php::testAnUnrelatedDecisionLeavesTheRunSuspended and ::testOnlyTheRunNamingTheRefIsResumed (phpunit)
 - **WHEN** a decision concludes that this run is not waiting for
 - **THEN** the run remains suspended
 
 #### Scenario: An unavailable decision service does not become an approval
+@e2e exclude covered in part by tests/Unit/Flow/DossiqCaseApprovalNodeTest.php::testARefusedRequestFailsTheStep (phpunit): a request that is refused fails the step, so the run does not continue as though a decision had been made. Not tested: a decidiq that is not installed, as opposed to one that refuses
 - **WHEN** the decision cannot be raised because decidiq is unavailable
 - **THEN** the step fails
 - **AND** the run does not continue past the decision
@@ -87,12 +90,14 @@ After the final approval the flow SHALL generate the decision document from the 
 A case SHALL NOT be closed without its decision document. If generation fails, the case remains open and the failure is visible — a closed case with no decision is a case whose outcome cannot be evidenced.
 
 #### Scenario: An approved case is closed with its document
+@e2e exclude covered in part by tests/Unit/Flow/DossiqCaseEndingNodeTest.php::testFinishPassesTheInputs (phpunit): the finishing step closes the item's case with the reason, result and final status it is given. Not tested: generating the decision document from the template or attaching it to the case
 - **WHEN** the planning commission approves
 - **THEN** the decision document is generated from the template
 - **AND** it is attached to the case
 - **AND** the case moves to its final status
 
 #### Scenario: A failed generation does not close the case
+@e2e exclude covered in part by tests/Unit/Flow/DossiqCaseEndingNodeTest.php::testARefusedFinishFailsTheStepWithItsSentence (phpunit): a refused finish fails the step with the refusal's sentence, so the case is not closed. Not tested: a failure of the document generation itself, or that it is recorded on the run
 - **WHEN** the decision document cannot be generated
 - **THEN** the case is not moved to its final status
 - **AND** the failure is recorded on the run
