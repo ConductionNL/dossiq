@@ -33,6 +33,7 @@ The system SHALL initialise per-tenant quotas from tier templates and apply tier
 The system SHALL enforce quotas atomically per request with warn/throttle/block modes and soft-limit warnings.
 
 #### Scenario: Block at limit
+@e2e exclude covered in part by tests/Unit/Service/TenantQuotaServiceTest.php::testDecideBlocksAtLimit (a quota of 100 with 100 used and enforcement `block` decides to block) (phpunit); the 429 body with `quota_type`, `limit` and `current_usage`, and the `quota_exceeded` billing event, are not asserted
 
 - **GIVEN** a tenant has used 100 of 100 cases_per_month (enforcement="block")
 - **WHEN** they attempt to create case #101
