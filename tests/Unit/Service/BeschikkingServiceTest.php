@@ -1089,6 +1089,27 @@ class BeschikkingServiceTest extends TestCase {
 	}//end testImmutabilityAfterSigning()
 
 	/**
+	 * Filinq concluding the request signed signs the decision, with filinq's signed document as its file.
+	 *
+	 * @spec openspec/specs/libresign-besluit-signing/spec.md
+	 *
+	 * @return void
+	 */
+	public function testFilinqsSignedRequestSignsTheDecisionWithItsDocument(): void {
+		$decision = $this->composeWmo();
+		$id = $decision['id'];
+		$this->service->akkoord($id, 'afdelingsmanager-wmo-15');
+		$this->assertNotSame('9001', (string)($decision['compositeContent']['fileId'] ?? ''));
+
+		$signed = $this->sign(id: $id);
+
+		$this->assertSame('signed', $signed['currentStatus']);
+		$this->assertSame('concluded', $signed['signing']['state']);
+		$this->assertSame('9001', $signed['compositeContent']['fileId']);
+		$this->assertArrayHasKey('signature', $signed);
+	}//end testFilinqsSignedRequestSignsTheDecisionWithItsDocument()
+
+	/**
 	 * An invalid transition (verzend before onderteken) is rejected. [V05]
 	 *
 	 * @return void
