@@ -203,6 +203,7 @@ The system MUST support a draft/published lifecycle for case types. Draft case t
 - AND the case type MUST show a "DRAFT" badge in the admin list
 
 #### Scenario CT-02b: Publish a case type -- success
+@e2e exclude covered in part by tests/Unit/Service/CaseTypePublishServiceTest.php::testAReadyDraftHasNoFindings and ::testPublishingClearsTheDraftFlag (phpunit): a draft with its required fields and statuses has no finding, and publishing clears `isDraft`. Not tested: the "Published" badge or the case type appearing for new cases
 
 - GIVEN a draft case type "Subsidieaanvraag" with:
   - All required fields filled (title, purpose, trigger, subject, processingDeadline, origin, confidentiality, responsibleUnit, validFrom)
@@ -212,6 +213,7 @@ The system MUST support a draft/published lifecycle for case types. Draft case t
 - AND the case type MUST become available for creating new cases
 
 #### Scenario CT-02c: Publish a case type -- blocked, no status types
+@e2e exclude covered in part by tests/Unit/Service/CaseTypePublishServiceTest.php::testATypeWithNoStatusesIsRefused and ::testFindingsPreventEveryWrite (phpunit): a case type without statuses is refused and nothing is written. Spec drift in the wording: the finding reads "Give the case type at least one status.", not "Cannot publish case type '<name>': at least one status type must be defined"
 
 - GIVEN a draft case type "Bezwaarschrift" with no status types defined
 - WHEN the admin attempts to publish (set `isDraft = false`)
@@ -219,6 +221,7 @@ The system MUST support a draft/published lifecycle for case types. Draft case t
 - AND display: "Cannot publish case type 'Bezwaarschrift': at least one status type must be defined"
 
 #### Scenario CT-02d: Publish a case type -- blocked, no final status
+@e2e exclude covered in part by tests/Unit/Service/CaseTypePublishServiceTest.php::testALifecycleWithNoFinalStatusIsRefused (phpunit): a lifecycle with no final status is refused and the finding names the final status. The exact sentence of the spec is not asserted
 
 - GIVEN a draft case type with 2 status types, neither marked `isFinal = true`
 - WHEN the admin attempts to publish
@@ -240,6 +243,7 @@ Amended 22 Dec 2026 to the shipped product.
 - AND name the reason: "'Valid from' date must be set before publishing"
 
 #### Scenario CT-02f: Withdraw a published case type
+@e2e exclude covered in part by tests/Unit/Service/CaseTypeRetirementServiceTest.php::testRetiringStopsNewCasesAndLeavesTheRunningOnes, ::testRetirementIsRecordedWithWhoAndWhen and ::testARetiredCaseTypeComesBack (phpunit): retiring stops new cases and leaves the running ones untouched, records who and when, and restoring brings the type back into use. Not tested: the sentence shown to the admin, or the New case list
 
 A published case type does not go back to draft: its cases point at a version
 that is in force. It is withdrawn instead (dossiq#5834, amended 12 Dec 2026 to
@@ -261,6 +265,7 @@ The system MUST support validity windows on case types. Cases can only be create
 **Feature tier**: MVP
 
 #### Scenario CT-03a: Case type within validity window
+@e2e exclude covered in part by tests/Unit/Service/CaseTypeLifecycleStateTest.php::testAPublishedTypeWithNoDatesIsInUse and ::testTheLastValidDayStillTakesCases (phpunit): a published type with no dates, or on the last day of its `validUntil`, takes new cases. Not tested: a type with both dates and today inside them, or the creation dropdown
 
 - GIVEN a case type "Omgevingsvergunning" with `validFrom = "2026-01-01"` and `validUntil = "2027-12-31"`
 - AND today is "2026-06-15"
@@ -268,6 +273,7 @@ The system MUST support validity windows on case types. Cases can only be create
 - THEN the case type MUST be available for selection
 
 #### Scenario CT-03b: Case type expired
+@e2e exclude covered in part by tests/Unit/Service/CaseTypeLifecycleStateTest.php::testARegelingThatEndedIsRetired (phpunit): a type whose `validUntil` has passed is retired and takes no new cases. Not tested: the dropdown, or the API refusal "Case type '<name>' expired on <date>"
 
 - GIVEN a case type "Bouwvergunning 2024" with `validUntil = "2025-12-31"`
 - AND today is "2026-02-25"
@@ -276,6 +282,7 @@ The system MUST support validity windows on case types. Cases can only be create
 - AND if selected via API, the system MUST reject with: "Case type 'Bouwvergunning 2024' expired on 2025-12-31"
 
 #### Scenario CT-03c: Case type not yet valid
+@e2e exclude covered in part by tests/Unit/Service/CaseTypeLifecycleStateTest.php::testATypeWhoseWindowHasNotOpenedIsRetired (phpunit): a type whose `validFrom` lies ahead takes no new cases (it reads as retired). Not tested: the dropdown, or a "Not yet valid" label
 
 - GIVEN a case type "Nieuwe Subsidie 2027" with `validFrom = "2027-01-01"`
 - AND today is "2026-02-25"
@@ -283,6 +290,7 @@ The system MUST support validity windows on case types. Cases can only be create
 - THEN this case type MUST NOT appear in the dropdown (or MUST appear greyed out with "Not yet valid" label)
 
 #### Scenario CT-03d: Case type with no end date
+@e2e exclude covered in part by tests/Unit/Service/CaseTypeLifecycleStateTest.php::testAPublishedTypeWithNoDatesIsInUse and ::testAnEmptyDateDoesNotRetireTheType (phpunit): a published type with no end date, or an empty one, stays in use and takes new cases. Not tested: a type that also has a start date years back
 
 - GIVEN a case type "Klacht behandeling" with `validFrom = "2026-01-01"` and `validUntil` not set
 - AND today is "2030-12-31"
