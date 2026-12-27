@@ -135,6 +135,7 @@ The system SHALL register Nextcloud-native dashboard widgets (IWidget) for the s
 - **WHEN** the user views the main Nextcloud dashboard widget picker
 - **THEN** a "Stilstaande zaken" (en "Stalled Cases") widget MUST be available for selection
 - **THEN** the widget MUST show the top 5 most stalled cases with title, days inactive, and handler
+- @e2e exclude covered by tests/vitest/dashboardWidgetsAppMount.spec.js::"lists the five most stalled open cases on the Stalled Cases widget" (vitest)
 
 ### Requirement: Signalering Helper Functions [V1]
 
