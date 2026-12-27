@@ -361,6 +361,7 @@ The system SHALL support configurable consultation types per case type, defining
 - **AND** mandatory consultations MUST be auto-created when a case of this type is created
 
 #### Scenario: Mandatory consultation blocks case completion
+@e2e exclude covered in part by tests/Unit/Service/ConsultationServiceTest.php::testGetBlockingConsultationsReturnsOnlyMandatoryOpen and ::testOnlyAnUnansweredMandatoryRequestBlocks (phpunit): an open mandatory request blocks its case and an answered, closed, withdrawn or optional one does not; the refusal message with its links is not tested here
 - **GIVEN** case `ZAAK-2026-000123` has a mandatory consultation "Brandveiligheid" that is still `open`
 - **WHEN** the case worker attempts to progress the case to the "Besluit" milestone
 - **THEN** the system MUST block progression with message: "Verplicht advies 'Brandveiligheid' is nog niet ontvangen"
@@ -401,6 +402,7 @@ Departments and external advisory bodies that can receive consultations MUST be 
 The system SHALL support both parallel and sequential consultation patterns, as cases may require multiple consultations that can run in parallel or must complete sequentially.
 
 #### Scenario: Parallel consultations with "wait for all" completion
+@e2e exclude covered in part by tests/Unit/Service/ConsultationServiceTest.php::testGetBlockingConsultationsReturnsOnlyMandatoryOpen (phpunit): every mandatory request still unanswered blocks the case independently, so progression waits for all of them; the Adviezen 2/3 summary on the case is a screen and is not tested here
 - **GIVEN** case `ZAAK-2026-000123` has 3 mandatory consultations (Brandweer, Welstand, Milieu)
 - **WHEN** all 3 are created simultaneously
 - **THEN** all 3 MUST run independently with their own deadlines
@@ -408,6 +410,7 @@ The system SHALL support both parallel and sequential consultation patterns, as 
 - **AND** the case detail MUST show a summary: "Adviezen: 2/3 ontvangen"
 
 #### Scenario: Sequential consultation dependency
+@e2e exclude covered in part by tests/Unit/Service/Consultation/ConsultationDependencyGraphTest.php (phpunit): a dependsOn list that forms a cycle is refused; the code does not refuse creating Bodemadvies while Milieuonderzoek has no advice yet, so the scenario's last line is spec drift
 - **GIVEN** consultation "Milieuonderzoek" must complete before consultation "Bodemadvies" can start
 - **WHEN** the admin configures consultation types for the case type
 - **THEN** they MUST be able to define dependencies between consultation types
