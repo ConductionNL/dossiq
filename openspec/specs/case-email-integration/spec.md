@@ -87,6 +87,7 @@ The method MUST return the list of unresolved variable names so the frontend can
 @e2e exclude `EmailTemplateService::prefillDraft` variable resolution, unresolved-name return, and isFinal-reject are backend service logic covered by PHPUnit + the Newman draft-prefill endpoint; opening the actual NC Mail draft is cross-app (NC Mail), not a dossiq UI surface.
 
 #### Scenario: Template variables resolve before prefilling a draft
+@e2e exclude covered in part by tests/Unit/Service/EmailTemplateServiceCoverageTest.php::testUnknownPlaceholderStaysAndIsReportedOnce (phpunit): the case number and the assignee resolve in subject and body; the contact salutation variable is not tested here
 
 - **GIVEN** template body `Geachte {{contact.salutation}}, zaaknummer {{case.identifier}}`
 - **WHEN** the draft-prefill flow runs for case `ZAAK-2026-000142`
@@ -94,6 +95,7 @@ The method MUST return the list of unresolved variable names so the frontend can
 - **AND** the email MUST be opened as an NC Mail draft, NOT dispatched by dossiq
 
 #### Scenario: Unresolved variables are returned, not sent blind
+@e2e exclude covered by tests/Unit/Service/EmailTemplateServiceCoverageTest.php::testUnknownPlaceholderStaysAndIsReportedOnce (phpunit): a placeholder no key answers stays in the draft and its name is returned once in the unresolved list
 
 - **GIVEN** a template containing `{{case.nonExistentField}}`
 - **WHEN** the draft-prefill flow processes it
@@ -146,18 +148,21 @@ The job MUST be scoped strictly to ingest + auto-link, and MUST record every lin
 @e2e exclude `InboundEmailJob` is a headless TimedJob ingesting a live IMAP mailbox and writing via the NC Mail leaf endpoint (cross-app); it has no dossiq UI surface. Auto-link/skip/no-queue behaviour and the ADR-022 exception doc are covered by PHPUnit + the static ADR check.
 
 #### Scenario: Subject-tagged inbound email auto-links via the leaf
+@e2e exclude covered in part by tests/Unit/Service/CaseEmailMatchServiceTest.php::testASubjectMatchLinksWithoutReadingTheBody and ::testTheLinkNamesTheCaseTheAccountAndTheMessage (phpunit): a case number in the subject links the mail to that case through the leaf, naming the case, the account and the message; the matching runs per opted-in user mailbox in CaseEmailMatchService, not in an InboundEmailJob over a shared mailbox
 
 - **GIVEN** a shared-mailbox email with subject `[ZAAK-2026-000142] Vraag over mijn vergunning`
 - **WHEN** `InboundEmailJob` runs and the regex matches case `ZAAK-2026-000142`
 - **THEN** the email MUST be linked to that case via the leaf link endpoint, NOT stored in a dossiq `emailMessage` object
 
 #### Scenario: Already-linked message is skipped
+@e2e exclude covered by tests/Unit/Service/CaseEmailMatchServiceTest.php::testAnAlreadyLinkedMailIsNotLinkedTwice and ::testARerunOverTheSameMailMakesNoNewLinks (phpunit): a mail already linked to its case makes no second link, and a second run over the same mail links nothing
 
 - **GIVEN** a `mailMessageId` already linked to a case in the leaf link-table
 - **WHEN** `InboundEmailJob` encounters the same message during polling
 - **THEN** it MUST NOT create a duplicate link; the job MUST continue processing remaining messages
 
 #### Scenario: Unmatched email is left for the leaf's manual link affordance
+@e2e exclude covered by tests/Unit/Service/CaseEmailMatchServiceTest.php::testAMailWithoutACaseNumberIsLeftAlone (phpunit): a mail with no case number is not searched against, links nothing and creates no object of its own
 
 - **GIVEN** a shared-mailbox email with no recognizable case tag
 - **WHEN** `InboundEmailJob` processes it
@@ -466,6 +471,7 @@ vocabulary: a template authored after this change SHALL be offered `handler` and
 never `behandelaar`.
 
 #### Scenario: A template stored before the rename renders again
+@e2e exclude covered in part by tests/Unit/Service/EmailTemplateServiceCoverageTest.php::testUnknownPlaceholderStaysAndIsReportedOnce (phpunit): a stored body carrying {{behandelaar}} renders the assignee's name; that no {{ remains is not asserted, because the test's draft also carries an unknown placeholder
 
 - **GIVEN** a stored template body carrying `{{behandelaar}}`
 - **WHEN** it is rendered against a case with an assignee
