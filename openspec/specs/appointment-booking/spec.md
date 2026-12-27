@@ -27,6 +27,7 @@ Enable Dossiq cases to schedule, manage, and cancel citizen appointments through
 The interface SHALL be the only point of coupling between `AppointmentService` and external systems. Three implementations SHALL ship with Dossiq: `JccBackend` (JCC Afspraken), `QmaticBackend` (Qmatic Orchestra), and `LocalBackend` (no external system — appointments stored only in OpenRegister).
 
 #### Scenario: Every shipped backend implements the contract
+@e2e exclude covered by tests/Unit/Service/AppointmentBackend/AppointmentBackendContractTest.php::testEveryShippedBackendImplementsTheContract (phpunit); the shipped backends are JCC and Qmatic, the local backend was retired (RetiredSurfacesStayGoneTest)
 - **GIVEN** the three shipped backends `JccBackend`, `QmaticBackend`, `LocalBackend`
 - **WHEN** the autoloader resolves each class
 - **THEN** each SHALL be `instanceof AppointmentBackendInterface`
