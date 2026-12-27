@@ -117,11 +117,13 @@ A contact page SHALL offer, under Meer, "Contact verwijderen", "Gegevens exporte
 The board's sentence "hangt aan 8 zaken en 4 tickets" reads wrong at one case or one ticket ("1 zaken"); the label-and-number form says the same for every count.
 
 #### Scenario: DqContact access export
+@e2e exclude covered in part by tests/vitest/contactAvgRequests.spec.js::'contact-avg-export files a inzage case for this contact' (the Meer action files an access-request case for the contact and is hidden from anyone who may not file a case) (vitest); the exported file, its CSV form and its contents belong to the case's own export and have no test here
 
 - **WHEN** a handler with the right chooses Gegevens exporteren (inzage)
 - **THEN** one file is offered with the data, the cases, the tickets, the contact moments and the notes, also as CSV
 
 #### Scenario: DqContact erasure preview
+@e2e exclude covered in part by tests/vitest/contactAvgRequests.spec.js::'contact-avg-erasure files a verwijdering case for this contact' (the Meer action files an erasure-request case for the contact and is hidden from anyone who may not file a case) (vitest); the preview text, the anonymised name and the logged reference belong to the case's own tab and have no test here
 
 - **WHEN** a handler with the right chooses Gegevens wissen (verwijderverzoek)
 - **THEN** the preview lists what is erased and that the cases and tickets stay with the name "Geanonimiseerd"
