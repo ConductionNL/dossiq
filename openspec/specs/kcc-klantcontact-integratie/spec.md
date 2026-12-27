@@ -83,6 +83,7 @@ Amended 22 Dec 2026 to the shipped behaviour (RoutingEngine::firstMatch): the fi
 Once team is assigned, the system MUST propose the best available agent.
 
 #### Scenario: Select agent by lowest workload + skill match
+@e2e exclude covered in part by tests/Unit/Service/Kcc/RoutingEngineTest.php::testAgentRankingByWorkloadAndSkill and tests/Unit/Service/Kcc/RoutingEngineContinuityTest.php::testEarlierContactOutranksALighterWorkload (phpunit): available agents of the team are ranked with a skill match first and an earlier contact with the caller ahead of a lighter workload, offline agents and other teams are left out, and each suggestion carries a motivation such as 'bram: 30 open zaken - eerder contact gehad'; the popup with the top three and the assign click are screens and are not tested here
 - **GIVEN** ContactMoment routed to "Burgerzaken" team
 - **AND** three agents in team are available:
   - Agent A: 8 open contacts, WMO-expert, English, last-contact with caller 2 months ago
@@ -184,6 +185,7 @@ Multiple input channels MUST feed the same ContactMoment workflow.
 Agents MUST be able to schedule callbacks and the system MUST monitor and attempt them.
 
 #### Scenario: Agent schedules callback
+@e2e exclude covered in part by tests/Unit/Service/Kcc/CallbackServiceTest.php::testBuildPayloadDefaultsPreferredAgentToCaller, ::testBuildPayloadRequiresPhone and ::testBuildPayloadRejectsInvalidScheduledFor (phpunit): a new callback request carries status scheduled, attemptCount 0 and the caller as preferred agent when none is chosen, and it is refused without a phone number or with an unreadable time; the modal, the calendar invitation and the callbackRequestRef link on the contact moment are not tested here
 - **GIVEN** agent is handling ContactMoment about "Paspoort"
 - **WHEN** agent clicks "Schedule Callback" button
 - **THEN** modal opens with:
