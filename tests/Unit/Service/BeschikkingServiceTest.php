@@ -687,6 +687,27 @@ class BeschikkingServiceTest extends TestCase {
 	}//end testACorrectionIsANewNumberedSuccessor()
 
 	/**
+	 * A correction takes the series' next number, never the original's number with a suffix, and the two point at each other.
+	 *
+	 * @spec openspec/specs/numbered-document-series/spec.md#scenario-the-correction-takes-the-next-number
+	 *
+	 * @return void
+	 */
+	public function testACorrectionTakesTheNextSeriesNumber(): void {
+		$year     = (new \DateTimeImmutable())->format('Y');
+		$original = $this->composeWmo();
+		$this->objects->store['beschikking'][$original['id']]['currentStatus'] = 'sent';
+
+		$successor = $this->service->issueSuccessor($original['id'], 'amendment', ['rationale' => 'Herzien na bezwaar.']);
+
+		self::assertSame('B-' . $year . '-000001', $original['reference']);
+		self::assertSame('B-' . $year . '-000002', $successor['reference'], 'The next number of the series.');
+		self::assertStringStartsNotWith($original['reference'], $successor['reference'], 'Not the original number with a suffix.');
+		self::assertSame($original['id'], $successor['supersedes'], 'The correction points back.');
+		self::assertSame($successor['id'], $this->objects->store['beschikking'][$original['id']]['supersededBy'], 'The original points forward.');
+	}//end testACorrectionTakesTheNextSeriesNumber()
+
+	/**
 	 * A replaced beschikking refuses a second successor and names the one to correct; a draft and an unknown kind are refused.
 	 *
 	 * @return void
