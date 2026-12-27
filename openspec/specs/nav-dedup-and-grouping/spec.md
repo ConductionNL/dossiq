@@ -212,6 +212,7 @@ The app config key `menu_overlay` SHALL hold a JSON object shaped like a structu
 An instance overlay (`menu_overlay`) SHALL be able to append a seeded saved view to the Cases page through `configAppend.defaultSavedViews`, with its own title, columns and quick filters, and point a menu entry at it through the entry's `query.savedView`. The shipped views and the shipped Queue entry SHALL stay unchanged on an instance without the overlay.
 
 #### Scenario: the KvK werkvoorraad
+@e2e exclude covered in part by tests/vitest/menuOverlay.spec.js::"opens Werkvoorraad on the team view of the cases list, counting the team's open cases" and ::"adds the werkvoorraad view to the cases list with the board's columns and tabs" (the view, its title, the seven columns, the two case answers and the tabs); that it lists every case of the team, claimed or not, is only the `@myTeam` filter and has no test over real cases (vitest)
 - GIVEN the `kvk` example set is installed
 - WHEN a member of the registration team opens Werkvoorraad in the navigation
 - THEN the cases list opens on the view `werkvoorraad`, titled "Werkvoorraad Handelsregister"
@@ -232,6 +233,7 @@ and replace the OrganisationDetail header keys (`breadcrumb`, `statusPill`, `hea
 page template is expanded, keeping the template's cards. Without the overlay both pages SHALL stay as shipped.
 
 #### Scenario: the KvK company page
+@e2e exclude covered in part by tests/vitest/menuOverlay.spec.js::'names the companies Ondernemingen and draws the company header of board DqCompany' (the list title, the breadcrumb, the Actief pill, the KVK number and the registration line) (vitest); the four register cards are only counted, not drawn
 - GIVEN the `kvk` example set is installed
 - WHEN a user opens Ondernemingen and then Groenwerk Van Dijk B.V.
 - THEN the list is titled Ondernemingen and lists companies from every place
@@ -257,6 +259,7 @@ The voorbeeldzaken example set MUST carry a `menu_overlay` that draws the naviga
 - AND Werkvoorraad, Werkbord and Objecten MUST NOT be drawn
 
 #### Scenario: Kamervragen asks for attention
+@e2e exclude covered by tests/vitest/menuOverlay.spec.js::"opens Nota's and Kamervragen on saved views over their case types, Kamervragen with an attention count" (the entry opens the saved view over the case type and counts open, non-draft cases as an attention count) (vitest)
 - GIVEN open Kamervragen cases
 - THEN the Kamervragen entry MUST open the cases list on the saved view over case type kamervragen
 - AND it MUST show their count as an attention count
