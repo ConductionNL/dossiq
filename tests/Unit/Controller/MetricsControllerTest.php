@@ -105,4 +105,26 @@ class MetricsControllerTest extends TestCase {
 
 		$this->assertCount(expectedCount: 1, haystack: $attributes);
 	}//end testTheEndpointNeedsNoCsrfToken()
+
+	/**
+	 * Only an admin session (or the scraper the guard lets through) reaches the
+	 * metrics: the action declares neither the signed-in-user nor the public
+	 * attribute, so Nextcloud itself refuses a non-admin before the guard runs.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/prometheus-metrics/spec.md
+	 */
+	public function testTheEndpointIsNeitherOpenToSignedInUsersNorPublic(): void {
+		$method = new \ReflectionMethod(objectOrMethod: MetricsController::class, method: 'index');
+
+		$this->assertCount(
+			expectedCount: 0,
+			haystack: $method->getAttributes(name: \OCP\AppFramework\Http\Attribute\NoAdminRequired::class)
+		);
+		$this->assertCount(
+			expectedCount: 0,
+			haystack: $method->getAttributes(name: \OCP\AppFramework\Http\Attribute\PublicPage::class)
+		);
+	}//end testTheEndpointIsNeitherOpenToSignedInUsersNorPublic()
 }//end class
