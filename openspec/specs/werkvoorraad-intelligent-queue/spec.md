@@ -213,16 +213,19 @@ neutral style. The two error-tinted pills differ by their label, as the board
 draws them. Colours MUST come from Nextcloud CSS variables only.
 
 #### Scenario: Overdue chip
+@e2e exclude covered in part by tests/vitest/deadlineTierLabel.spec.js::'reads overdue as Late (Te laat)' (the tier reads "Te laat" in Dutch) (vitest); the error tint of the pill has no test
 
 - GIVEN a case whose deadline tier is `overdue`
 - THEN its card MUST show the pill "Te laat" in the error tint
 
 #### Scenario: Critical chip
+@e2e exclude covered in part by tests/vitest/deadlineTierLabel.spec.js::'reads critical as Critical (Kritiek)' (the tier reads "Kritiek" in Dutch) (vitest); the error tint of the pill has no test
 
 - GIVEN a case whose deadline tier is `critical`
 - THEN its card MUST show the pill "Kritiek" in the error tint, as the board draws it
 
 #### Scenario: Normal tier shows no chip
+@e2e exclude covered in part by tests/vitest/deadlineTierLabel.spec.js::'reads normal as Normal (Normaal)' (the neutral pill reads "Normaal" in Dutch) (vitest); that a case with no deadline shows no coloured chip has no test
 - GIVEN a case with no deadline
 - THEN its card MUST NOT show a coloured chip
 - AND its card MUST show the neutral pill "Normaal"
@@ -271,9 +274,10 @@ queue MUST NOT fail on a stored setting.
 - THEN the critical threshold MUST read 3
 
 #### Scenario: Warning below critical closes the Bijna band
+@e2e exclude covered by tests/Unit/Service/Queue/UrgencyScorerTest.php::testAWarningThresholdBelowTheCriticalOneClosesTheWarningBand (phpunit)
 - GIVEN the critical threshold is 5 and the warning threshold is 2
 - WHEN an item 5 working days from its deadline and one 6 days from it are scored
-- THEN they MUST be `critical` and `normal`
+- THEN they MUST be `critical` and `inSight` (the warning threshold is lifted to 5, so no item is `warning`, and the in-sight tier of 10 days now sits after it)
 
 ### Requirement: A case type overrides the thresholds
 
