@@ -305,7 +305,7 @@ The system MUST enforce Omgevingswet procedure deadlines per permit type and sup
 **Feature tier**: V1
 
 #### Scenario: Reguliere procedure deadline
-@e2e exclude not covered: the vth package seeds its term definitions in `lib/Settings/packages/vth/seed/term-definitions.json`, with a standard duration of 56 days (8 weeks, which puts a start on 2026-03-01 at 2026-04-26) for the regular term and 182 days (26 weeks) for the extended one, but no test reads that seed, and none asserts the deadline panel.
+@e2e exclude not covered: the vth package seeds its term definitions in `lib/Settings/packages/vth/seed/term-definitions.json`, with a standard duration of 56 days (8 weeks, which puts a start on 2026-03-01 at 2026-04-26) for the regular term and 182 days (26 weeks) for the extended one. tests/integration/packages/vth.postman_collection.json (newman) only checks that each seeded term definition exists with its case type; no test asserts these durations or the deadline panel.
 
 - **GIVEN** a case type "Omgevingsvergunning Bouwactiviteit" with procedure "regulier"
 - **AND** the Omgevingswet reguliere beslistermijn is 8 weeks
@@ -314,7 +314,7 @@ The system MUST enforce Omgevingswet procedure deadlines per permit type and sup
 - **AND** the deadline MUST be displayed in the case dashboard's deadline panel
 
 #### Scenario: Uitgebreide procedure deadline
-@e2e exclude not covered: the vth package seeds its term definitions in `lib/Settings/packages/vth/seed/term-definitions.json`, with a standard duration of 56 days (8 weeks, which puts a start on 2026-03-01 at 2026-04-26) for the regular term and 182 days (26 weeks) for the extended one, but no test reads that seed.
+@e2e exclude not covered: the vth package seeds its term definitions in `lib/Settings/packages/vth/seed/term-definitions.json`, with a standard duration of 56 days (8 weeks, which puts a start on 2026-03-01 at 2026-04-26) for the regular term and 182 days (26 weeks) for the extended one. tests/integration/packages/vth.postman_collection.json (newman) only checks that each seeded term definition exists with its case type; no test asserts these durations.
 
 - **GIVEN** a case requiring "uitgebreide procedure" (e.g., milieu-impact)
 - **AND** the Omgevingswet uitgebreide beslistermijn is 26 weeks
