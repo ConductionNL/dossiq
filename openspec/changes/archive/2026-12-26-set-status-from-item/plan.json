@@ -1,0 +1,15 @@
+{
+  "change": "set-status-from-item",
+  "project": "dossiq",
+  "repo": "ConductionNL/dossiq",
+  "base_branch": "main",
+  "tracking_issue": 10421,
+  "feature_branch": "feature/10421/set-status-from-item",
+  "created": "2026-12-25",
+  "tasks": [
+    {"id": 1, "title": "1.1 OpenSpec change with the three scenarios", "status": "done"},
+    {"id": 2, "title": "2.1 StatusMove reads statusFrom", "status": "done"},
+    {"id": 3, "title": "2.2 DossiqTxSetStatusNode accepts statusFrom", "status": "done"},
+    {"id": 4, "title": "3.1 PHPUnit tests", "status": "done"}
+  ]
+}
