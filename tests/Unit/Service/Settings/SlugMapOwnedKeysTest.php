@@ -34,11 +34,11 @@ use PHPUnit\Framework\TestCase;
 class SlugMapOwnedKeysTest extends TestCase {
 
 	/**
-	 * Schemas that still lack one of the two annotations. The list only shrinks (ConductionNL/dossiq#10590).
+	 * Schemas with a schema.org type and no ZGW counterpart; the spec names them as exempt.
 	 *
 	 * @var string[]
 	 */
-	private const UNANNOTATED = [
+	private const ZGW_EXEMPT = [
 		'caseIncident',
 		'workflowTemplate',
 		'automaticAction',
@@ -143,17 +143,35 @@ class SlugMapOwnedKeysTest extends TestCase {
 	 *
 	 * @spec openspec/specs/openregister-integration/spec.md#scenario-all-schemas-include-type-annotations
 	 */
-	public function testEverySchemaIsAnnotatedExceptTheRecordedGaps(): void {
+	public function testEverySchemaIsAnnotatedOrExempt(): void {
 		$schemas = $this->schemas();
 		$bare    = [];
 		foreach ($schemas as $name => $schema) {
-			if (isset($schema['x-schema-org'], $schema['x-zgw-equivalent']) === false) {
+			$zgwExempt = in_array(needle: (string) $name, haystack: self::ZGW_EXEMPT, strict: true);
+			if (isset($schema['x-schema-org']) === false || (isset($schema['x-zgw-equivalent']) === false && $zgwExempt === false)) {
 				$bare[] = (string) $name;
 			}
 		}
 
-		$this->assertEqualsCanonicalizing(expected: self::UNANNOTATED, actual: $bare, message: 'annotate a schema and remove it from UNANNOTATED');
-	}//end testEverySchemaIsAnnotatedExceptTheRecordedGaps()
+		$this->assertSame(expected: [], actual: $bare, message: 'every schema carries x-schema-org, and x-zgw-equivalent unless exempt');
+	}//end testEverySchemaIsAnnotatedOrExempt()
+
+	/**
+	 * Each ZGW-exempt schema exists, has no ZGW annotation, and is named in the spec.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/openregister-integration/spec.md#scenario-all-schemas-include-type-annotations
+	 */
+	public function testZgwExemptSchemasAreNamedInTheSpec(): void {
+		$schemas = $this->schemas();
+		$spec    = (string) file_get_contents(__DIR__ . '/../../../../openspec/specs/openregister-integration/spec.md');
+		foreach (self::ZGW_EXEMPT as $name) {
+			$this->assertArrayHasKey(key: $name, array: $schemas);
+			$this->assertArrayNotHasKey(key: 'x-zgw-equivalent', array: $schemas[$name], message: "{$name} is annotated, drop it from ZGW_EXEMPT");
+			$this->assertStringContainsString(needle: "`{$name}`", haystack: $spec, message: "{$name} is not named in the spec's exempt list");
+		}
+	}//end testEverySchemaIsAnnotatedOrExempt()
 
 	/**
 	 * The register's schemas.

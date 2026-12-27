@@ -147,7 +147,10 @@ The system MUST define its register and all schemas in a JSON configuration file
 
 - GIVEN each schema definition
 - THEN each MUST include `x-schema-org` and `x-zgw-equivalent` annotations
+- AND a schema with no ZGW counterpart MAY omit `x-zgw-equivalent` when it is named in the exempt list below
 - AND the annotations MUST reference appropriate standards (e.g., case: `schema:Project` / `Zaak`, task: `schema:Action` / `(Taak)`)
+
+Schemas exempt from `x-zgw-equivalent` (a schema.org type, no ZGW counterpart): `caseIncident`, `workflowTemplate`, `automaticAction`, `beroep`, `mapLayer`, `wmsLayer`, `case-location`, `obligation`, `consultation`, `adviceResponse`, `advisoryBody`, `adviesAanvraag`, `handhavingsactie`, `lhsMatrix`, `lhsRecommendation`, `inspectieChecklist`, `inspectieRapport`, `inspectionChecklistTemplate`, `inspectionChecklistRun`, `tenant`, `aiAuditEntry`, `caseShare`, `caseFederatedShare`, `caseFederatedActivity`, `partnerOrganization`, `casetransfer`, `bezwaaradviescommissie`, `complaint`, `hearing`, `complaintDisposition`, `complaintCategory`, `tenantConfiguration`, `tenantQuota`, `tenantUser`, `tenantMandate`, `tenantBillingEvent`, `supplier`, `supplierUser`, `supplierTender`, `supplierContract`, `caseSupplierInvoice`, `caseBerichtenboxMessage`, `supplierMessage`, `supplierKpi`, `tenantOnboardingTask`, `emailTemplate`, `adviceRequest`, `checklistItem`, `inspectionChecklist`, `inspectionResult`, `lhsMatrixCell`, `caseCustody`, `caseTakeover`.
 
 #### Scenario: Schema count matches slug-to-config mapping
 @e2e exclude a PHP constant check (SettingsService::SLUG_TO_CONFIG_KEY maps every schema slug to a CONFIG_KEYS entry) with no screen of its own; asserted by PHPUnit
