@@ -62,6 +62,7 @@ still record what went out, and re-verification catches a changed file on the ca
 - **THEN** the write SHALL be refused with 409 naming the freeze, and the file SHALL keep the bytes that went out
 
 #### Scenario: A delivered verdict cannot be changed
+@e2e exclude covered by tests/Unit/Listener/DisclosureDeliveredSetGuardTest.php::testADeliveredVerdictCannotBeChanged (a change of a delivered assessment from `openbaar` to `niet_openbaar` stops the event with the `woo-delivered-set-frozen` error and the delivered-on sentence) (phpunit); the write goes through the real event classes, not the OpenRegister HTTP API, so the unchanged stored assessment is not read back
 - **GIVEN** a frozen set naming an assessment `openbaar`
 - **WHEN** a handler changes that assessment to `niet_openbaar` through the OpenRegister API
 - **THEN** the write SHALL be refused with the delivered-on sentence and the assessment SHALL be unchanged
