@@ -81,6 +81,7 @@ SHALL recompute the SHA-256 of every delivered file and the set hash, and SHALL 
 be read SHALL be `missing`, never `match`. The route SHALL require read access to the case.
 
 #### Scenario: An untouched set verifies
+@e2e exclude covered by tests/Unit/Disclosure/DisclosureDeliveredSetVerifierTest.php::testAnUntouchedSetVerifies (phpunit)
 - **GIVEN** a frozen set whose files are unchanged
 - **WHEN** the verify route is called
 - **THEN** `verified` SHALL be true and every item SHALL be `match`

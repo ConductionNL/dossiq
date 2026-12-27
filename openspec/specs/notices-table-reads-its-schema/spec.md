@@ -12,5 +12,6 @@ content.
 
 #### Scenario: DqDeadlines
 
+@e2e exclude covered in part by tests/Unit/Service/NoticeOfDefaultRowsTest.php::testNamesEachNoticeByItsCase (phpunit) and tests/vitest/termijnenNoticesByCase.spec.js ('reads the notices by case from the deadlines API, each row opening its case') (vitest): the rows a stored notice becomes and the table that draws them; that the widget carries `register`, `schema`, `filter` and `limit` is not asserted
 - **GIVEN** three stored notices of default
 - **THEN** "Ingebrekestellingen en dwangsom" lists them
