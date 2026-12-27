@@ -495,6 +495,7 @@ their own check.
 - **AND** the header MUST offer "Withdraw publication" and "Published: view the publication", and MUST NOT offer "Publish (Woo)"
 
 #### Scenario: A refusal reads in the user's language
+@e2e exclude covered by tests/Unit/Controller/AssessedCaseControllerTest.php::testARefusalIsTranslatedForTheHeaderAction (phpunit: the no_publishable_documents refusal answers 409 with the translated sentence)
 - **GIVEN** a Woo case whose decision is ready and no document assessed as public
 - **WHEN** a Dutch-speaking handler presses "Publish (Woo)" and confirms
 - **THEN** the system MUST answer 409 with the message "Er kan nog niets gepubliceerd worden: geen enkel document is als openbaar beoordeeld."
@@ -533,6 +534,7 @@ When no document can be disclosed, publishing SHALL still publish the decision i
 - **AND** the case reads `wooPublicationStatus: published`
 
 #### Scenario: A redaction is still missing
+@e2e exclude covered by tests/Unit/Service/WooPublicationServiceTest.php::testAPartlyPublicDocumentWithoutItsRedactionIsRefused (phpunit: a partly public document without its redacted copy refuses the publish with no_publishable_documents and creates nothing)
 
 - **GIVEN** one document `niet_openbaar` and one `deels_openbaar` without its redacted version
 - **WHEN** the coordinator publishes
