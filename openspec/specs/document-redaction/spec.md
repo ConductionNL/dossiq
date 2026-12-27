@@ -66,6 +66,7 @@ The redacted copy SHALL be an informatieobject joined to the case, carrying its 
 
 
 #### Scenario: The copy does not wait for an assessment
+@e2e exclude covered by tests/Unit/Review/OutstandingDocumentsTest.php::testARedactedCopyIsNeitherUnderReviewNorOutstanding (phpunit)
 
 - **GIVEN** a case with one assessed, partly public document and its recorded redacted copy
 - **WHEN** the outstanding documents are read
