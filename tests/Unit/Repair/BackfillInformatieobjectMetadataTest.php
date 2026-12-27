@@ -28,6 +28,7 @@ use OCP\Files\IRootFolder;
 use OCP\Files\NotFoundException;
 use OCP\IUser;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -38,13 +39,13 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * informatieobject gets one, linked to its case; part files, files already
  * registered and anything that is not a file are left alone.
  *
- * @covers \OCA\Dossiq\Repair\BackfillInformatieobjectMetadata
  * @uses   \OCA\Dossiq\Repair\Support\InformatieobjectFileWrite
  * @uses   \OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Repair\InformatieobjectTarget
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Repair\BackfillInformatieobjectMetadata::class)]
 final class BackfillInformatieobjectMetadataTest extends TestCase {
 	/** 2025-10-12 12:00 UTC: the same calendar day in every time zone within twelve hours. */
 	private const NOON = 1760270400;

@@ -26,17 +26,17 @@ namespace OCA\Dossiq\Tests\Unit\Service\Cases;
 
 use OCA\Dossiq\Service\Cases\CaseSplitFields;
 use OCA\Dossiq\Service\Cases\CaseSplitPlan;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The second case's fields, its relation back, and the moved items the original records.
  *
- * @covers \OCA\Dossiq\Service\Cases\CaseSplitFields
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  * @uses \OCA\Dossiq\Service\Relation\CaseRelationCodec
  * @uses \OCA\Dossiq\Service\Support\ReferenceId
  */
+#[CoversClass(\OCA\Dossiq\Service\Cases\CaseSplitFields::class)]
 final class CaseSplitFieldsTest extends TestCase {
 
 	/**

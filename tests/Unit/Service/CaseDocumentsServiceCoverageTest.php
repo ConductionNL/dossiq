@@ -30,6 +30,7 @@ use OCA\Dossiq\Service\CaseDocuments\InformatieobjectMetadataNormaliser;
 use OCA\Dossiq\Service\CaseDocuments\InformatieobjectStatusLifecycle;
 use OCA\Dossiq\Service\CaseDocumentsService;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,13 +38,13 @@ use Psr\Log\LoggerInterface;
 /**
  * The dossier listing, the system count, one document, and an edit that changes nothing.
  *
- * @covers \OCA\Dossiq\Service\CaseDocumentsService
  * @uses   \OCA\Dossiq\Service\CaseDocuments\DossierRecords
  * @uses   \OCA\Dossiq\Service\CaseDocuments\UploadedDocumentWriter
  * @uses   \OCA\Dossiq\Service\Custody\DossierRegister
  * @uses   \OCA\Dossiq\Service\InformatieobjectStore
  * @uses   \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDocumentsService::class)]
 class CaseDocumentsServiceCoverageTest extends TestCase {
 
 	/**

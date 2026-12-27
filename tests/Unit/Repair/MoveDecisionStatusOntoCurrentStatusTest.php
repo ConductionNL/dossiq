@@ -20,17 +20,18 @@ use OCA\Dossiq\Tests\Unit\Support\BareDecisionDocumentLifecycle;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 
 /**
- * @covers \OCA\Dossiq\Repair\MoveDecisionStatusOntoCurrentStatus
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator
  * @uses \OCA\Dossiq\Service\Grant\DecisionStatusMoves
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Repair\MoveDecisionStatusOntoCurrentStatus::class)]
 class MoveDecisionStatusOntoCurrentStatusTest extends TestCase {
 
 	/**

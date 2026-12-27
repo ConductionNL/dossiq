@@ -36,6 +36,7 @@ use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -44,7 +45,6 @@ use RuntimeException;
 /**
  * The deleted lens, the window fallback and the recorded restore.
  *
- * @covers \OCA\Dossiq\Service\Recycle\CaseRecycleService
  * @uses \OCA\Dossiq\Service\Recycle\DeletedCaseVisibility
  * @uses \OCA\Dossiq\Service\Recycle\DeletionWindowReader
  * @uses \OCA\Dossiq\Service\Recycle\LiveCaseReader
@@ -52,6 +52,7 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Service\Support\ObjectAuditEvents
  * @uses \OCA\Dossiq\Service\Recycle\CaseStoreLocation
  */
+#[CoversClass(\OCA\Dossiq\Service\Recycle\CaseRecycleService::class)]
 class CaseRecycleServiceTest extends TestCase {
 
 	/**

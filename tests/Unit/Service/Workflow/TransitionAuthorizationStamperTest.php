@@ -15,11 +15,10 @@ namespace OCA\Dossiq\Tests\Unit\Service\Workflow;
 
 use OCA\Dossiq\Service\Workflow\TransitionAuthorizationStamper;
 use OCA\Dossiq\Service\WorkflowStepAuthorizationResolver;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Service\Workflow\TransitionAuthorizationStamper
- */
+#[CoversClass(\OCA\Dossiq\Service\Workflow\TransitionAuthorizationStamper::class)]
 class TransitionAuthorizationStamperTest extends TestCase {
 
 	public function testTransitionsAreStampedWithTheirResolvedGroups(): void {

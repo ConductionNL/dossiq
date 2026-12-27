@@ -33,17 +33,18 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectDeletingEvent;
 use OCP\EventDispatcher\Event;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Listener\CaseDeleteGuardListener
  *
  * @uses \OCA\Dossiq\Exception\CaseHeldException
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Listener\CaseDeleteGuardListener::class)]
 class CaseDeleteGuardListenerEdgesTest extends TestCase {
 
 	/**

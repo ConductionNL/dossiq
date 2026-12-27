@@ -34,6 +34,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -108,9 +109,8 @@ final class AccruingAmountCoverageInputStream {
 
 /**
  * Reconsidering with a body, and a calculation that resolves to no case and no row.
- *
- * @covers \OCA\Dossiq\Controller\AccruingAmountController
  */
+#[CoversClass(\OCA\Dossiq\Controller\AccruingAmountController::class)]
 final class AccruingAmountControllerCoverageTest extends TestCase {
 
 	/**

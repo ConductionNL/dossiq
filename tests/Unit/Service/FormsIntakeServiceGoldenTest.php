@@ -26,6 +26,7 @@ use OCA\Dossiq\Service\FormsIntakeService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCA\OpenRegister\Service\Form\FormSubmission;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
@@ -34,11 +35,11 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * Golden test for FormsIntakeService::caseFor(): the answer, every store and settings call, and the logs.
  *
- * @covers \OCA\Dossiq\Service\FormsIntakeService
  * @uses \OCA\Dossiq\Service\Intake\IntakeFormBinding
  * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentListingLabels
  */
+#[CoversClass(\OCA\Dossiq\Service\FormsIntakeService::class)]
 class FormsIntakeServiceGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

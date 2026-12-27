@@ -28,6 +28,7 @@ use OCA\Dossiq\Listener\PortalReportRevealedListener;
 use OCA\Dossiq\Portal\PortalReportReveal;
 use OCA\Dossiq\Portal\PortalReportRevealRecorder;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -35,9 +36,9 @@ use RuntimeException;
 /**
  * A reveal that cannot be written on the case is logged, not thrown.
  *
- * @covers \OCA\Dossiq\Listener\PortalReportRevealedListener
  * @uses   \OCA\Dossiq\Portal\PortalReportReveal
  */
+#[CoversClass(\OCA\Dossiq\Listener\PortalReportRevealedListener::class)]
 class PortalReportRevealedListenerCoverageTest extends TestCase {
 
 	/**

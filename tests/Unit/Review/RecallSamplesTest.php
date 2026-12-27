@@ -31,6 +31,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Review\RecallEstimator;
 use OCA\Dossiq\Disclosure\DisclosureCaseDocuments;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,9 +39,6 @@ use Psr\Log\LoggerInterface;
 /**
  * Drawing from the null set with a seed, judging apart from the marking, and estimating once complete.
  *
- * @covers \OCA\Dossiq\Review\RecallSamples
- * @covers \OCA\Dossiq\Review\RecallSampleStore
- * @covers \OCA\Dossiq\Review\ReviewDepth
  * @uses \OCA\Dossiq\Review\DocumentRelevance
  * @uses \OCA\Dossiq\Review\StoppingRules
  * @uses \OCA\Dossiq\Review\RecallEstimator
@@ -50,6 +48,9 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Review\RecallSamples::class)]
+#[CoversClass(\OCA\Dossiq\Review\RecallSampleStore::class)]
+#[CoversClass(\OCA\Dossiq\Review\ReviewDepth::class)]
 class RecallSamplesTest extends TestCase {
 
 	/**

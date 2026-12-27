@@ -16,13 +16,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Routing;
 
 use OCA\Dossiq\Service\Routing\Strategy\HierarchicalStrategy;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for the hierarchical fall-through strategy.
- *
- * @covers \OCA\Dossiq\Service\Routing\Strategy\HierarchicalStrategy
  */
+#[CoversClass(\OCA\Dossiq\Service\Routing\Strategy\HierarchicalStrategy::class)]
 class HierarchicalStrategyOrderTest extends TestCase {
 	/**
 	 * The roles on the case.

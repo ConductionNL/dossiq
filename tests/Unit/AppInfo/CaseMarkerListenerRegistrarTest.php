@@ -14,6 +14,7 @@ use OCA\Dossiq\Listener\Registrar\CaseMarkerListenerRegistrar;
 use OCA\Dossiq\Listener\Registrar\PrioritisedSubscription;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -23,9 +24,9 @@ use PHPUnit\Framework\TestCase;
  * @category Test
  * @package  OCA\Dossiq\Tests\Unit\AppInfo
  *
- * @covers \OCA\Dossiq\Listener\Registrar\CaseMarkerListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\PrioritisedSubscription
  */
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\CaseMarkerListenerRegistrar::class)]
 class CaseMarkerListenerRegistrarTest extends TestCase {
 	use RecordsRegistrations;
 

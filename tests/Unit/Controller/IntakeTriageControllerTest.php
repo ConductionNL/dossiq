@@ -70,6 +70,7 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -77,8 +78,6 @@ use Psr\Log\NullLogger;
 
 /**
  * Covers the declaration read, the refusal, the queue, the sleep and the fan-out.
- *
- * @covers \OCA\Dossiq\Controller\IntakeTriageController
  *
  * @uses \OCA\Dossiq\Service\Intake\AssigneeNarrowing
  * @uses \OCA\Dossiq\Service\Intake\CaseClassification
@@ -99,6 +98,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Intake\MessagePreview
  * @uses \OCA\Dossiq\Service\Support\SessionUid
  */
+#[CoversClass(\OCA\Dossiq\Controller\IntakeTriageController::class)]
 final class IntakeTriageControllerTest extends TestCase {
 
 	/**

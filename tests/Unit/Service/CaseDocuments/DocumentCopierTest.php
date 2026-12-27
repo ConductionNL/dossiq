@@ -30,12 +30,13 @@ use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Service\CaseDocuments\DocumentCopier
  * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentCopy
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDocuments\DocumentCopier::class)]
 class DocumentCopierTest extends TestCase {
 
 	/**

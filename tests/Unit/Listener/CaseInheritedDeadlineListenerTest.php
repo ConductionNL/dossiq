@@ -33,15 +33,13 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Dossiq\Listener\Registrar\PreSaveBlock;
 
 /**
- * @covers \OCA\Dossiq\Listener\CaseInheritedDeadlineListener
- * @covers \OCA\Dossiq\Listener\Support\InheritedCaseDeadline
- * @covers \OCA\Dossiq\Listener\Registrar\CaseTypeListenerRegistrar
  * @uses   \OCA\Dossiq\Service\CaseTypeResolver
  * @uses   \OCA\Dossiq\Service\CaseTypeStore
  * @uses \OCA\Dossiq\Service\CaseType\InheritedRowValues
@@ -57,6 +55,9 @@ use OCA\Dossiq\Listener\Registrar\PreSaveBlock;
  * @uses \OCA\Dossiq\Listener\Registrar\CaseTypeCarryRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\PreSaveBlock
  */
+#[CoversClass(\OCA\Dossiq\Listener\CaseInheritedDeadlineListener::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Support\InheritedCaseDeadline::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\CaseTypeListenerRegistrar::class)]
 class CaseInheritedDeadlineListenerTest extends TestCase {
 
 	/**

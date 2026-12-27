@@ -41,16 +41,17 @@ use OCA\Dossiq\Service\Sharing\CaseLinkShares;
 use OCA\Dossiq\Service\Sharing\FederatedCaseShareService;
 use OCA\Dossiq\Service\Custody\CaseTransferConsentGate;
 use OCA\Dossiq\Service\Sharing\OpenRegisterSharingGateway;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Service\CaseSharingService
  *
  * @uses \OCA\Dossiq\Service\Sharing\CaseLinkShares
  * @uses \OCA\Dossiq\Service\Sharing\CaseLinkShareRecord
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseSharingService::class)]
 class CaseShareMintRollsBackTest extends TestCase {
 
 	/**

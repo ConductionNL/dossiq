@@ -32,6 +32,8 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -41,8 +43,6 @@ use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
 /**
  * Both sweeps match their recording.
  *
- * @covers \OCA\Dossiq\BackgroundJob\AutoCloseOnSilenceJob
- * @covers \OCA\Dossiq\BackgroundJob\PaymentStateProjectionJob
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\BackgroundJob\OpenCaseSweep
  * @uses \OCA\Dossiq\BackgroundJob\SilenceSweepCursor
@@ -50,6 +50,8 @@ use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
  * @spec openspec/specs/case-status-machinery/spec.md
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\BackgroundJob\AutoCloseOnSilenceJob::class)]
+#[CoversClass(\OCA\Dossiq\BackgroundJob\PaymentStateProjectionJob::class)]
 class OpenCaseSweepJobsGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 
@@ -107,10 +109,9 @@ class OpenCaseSweepJobsGoldenTest extends TestCase {
 	 * @param bool                  $store     Whether there is an object service.
 	 * @param array<string, string> $config    The settings.
 	 *
-	 * @dataProvider worlds
-	 *
 	 * @return void
 	 */
+	#[DataProvider('worlds')]
 	public function testTheSweepMatchesTheRecording(string $job, bool $installed, bool $store, array $config): void {
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturnCallback(

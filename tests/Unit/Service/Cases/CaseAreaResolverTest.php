@@ -27,16 +27,16 @@ use DateTime;
 use OCA\Dossiq\Service\Cases\CaseAreaResolver;
 use OCA\Dossiq\Service\PdokService;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The area a case is placed in, the unplaced answer, and when an area needs resolving again.
  *
- * @covers \OCA\Dossiq\Service\Cases\CaseAreaResolver
- *
  * @spec openspec/specs/case-management/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Cases\CaseAreaResolver::class)]
 class CaseAreaResolverTest extends TestCase {
 
 	/**

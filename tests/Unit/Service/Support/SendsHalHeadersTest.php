@@ -13,13 +13,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Support;
 
 use OCA\Dossiq\Kernel\Contracts\IntegrationModeInterface;
 use OCA\Dossiq\Service\Support\SendsHalHeaders;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * With and without a configured API key.
- *
- * @covers \OCA\Dossiq\Service\Support\SendsHalHeaders
  */
+#[CoversClass(\OCA\Dossiq\Service\Support\SendsHalHeaders::class)]
 final class SendsHalHeadersTest extends TestCase {
 
 	/**

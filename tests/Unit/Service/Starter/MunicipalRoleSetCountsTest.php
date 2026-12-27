@@ -32,14 +32,13 @@ use OCA\Dossiq\Tests\Support\StarterStoreHarness;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * The grant count per role and the adopter's display name on the offer.
  *
- * @covers \OCA\Dossiq\Service\Starter\MunicipalRoleSetService
- * @covers \OCA\Dossiq\Service\Starter\RoleSetOfferFacts
  * @uses \OCA\Dossiq\Service\Starter\ShippedRoleSources
  * @uses \OCA\Dossiq\Service\Starter\StarterStore
  * @uses \OCA\Dossiq\Service\Starter\ShippedConfigurationService
@@ -53,6 +52,8 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Starter\InstalledSetVersions
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Starter\MunicipalRoleSetService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Starter\RoleSetOfferFacts::class)]
 class MunicipalRoleSetCountsTest extends TestCase {
 
 	/**

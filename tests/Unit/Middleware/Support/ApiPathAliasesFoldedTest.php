@@ -18,6 +18,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Middleware\Support;
 
 use OCA\Dossiq\Middleware\Support\ApiPathAliases;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -25,10 +26,10 @@ use PHPUnit\Framework\TestCase;
  * answers the same requests in the same order, and expanded() gives back the
  * declaration withVersionedAliases() gives.
  *
- * @covers \OCA\Dossiq\Middleware\Support\ApiPathAliases
  * @uses   \OCA\Dossiq\Middleware\Support\StandardProtocolPaths
  * @uses \OCA\Dossiq\Middleware\Support\FoldedApiRoute
  */
+#[CoversClass(\OCA\Dossiq\Middleware\Support\ApiPathAliases::class)]
 class ApiPathAliasesFoldedTest extends TestCase {
 
 	/**

@@ -32,12 +32,13 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\CasePlanProjectionService;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use UnexpectedValueException;
 
 /**
- * @covers \OCA\Dossiq\Service\CasePlanProjectionService
  * @uses \OCA\Dossiq\Service\SettingsService
  * @uses \OCA\Dossiq\Service\CaseModelConverter
  * @uses \OCA\Dossiq\Service\SentryConverter
@@ -45,6 +46,7 @@ use UnexpectedValueException;
  * @uses \OCA\Dossiq\Service\PlanItemIndex
  * @uses \OCA\Dossiq\Service\StoredCaseTypeReader
  */
+#[CoversClass(\OCA\Dossiq\Service\CasePlanProjectionService::class)]
 final class CasePlanProjectionServiceTest extends TestCase {
 
 	/**
@@ -96,9 +98,8 @@ final class CasePlanProjectionServiceTest extends TestCase {
 	 * @param array<string, mixed> $expected The JSONLogic it must become.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider operatorFixtures
 	 */
+	#[DataProvider('operatorFixtures')]
 	public function testEveryTableOperatorConverts(array $ifPart, array $expected): void {
 		$this->assertSame($expected, $this->projection->convertIfPart(ifPart: $ifPart, where: 'fixture'));
 	}//end testEveryTableOperatorConverts()
@@ -485,9 +486,8 @@ final class CasePlanProjectionServiceTest extends TestCase {
 	 * @param string $message   The refusal it must raise.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider malformedPlanItems
 	 */
+	#[DataProvider('malformedPlanItems')]
 	public function testAMalformedPlanItemListIsRefusedByName(mixed $planItems, string $message): void {
 		$this->expectException(UnexpectedValueException::class);
 		$this->expectExceptionMessage($message);

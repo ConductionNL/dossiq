@@ -27,6 +27,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Term\NoticeOfDefaultRows;
 use OCA\Dossiq\Tests\Unit\Service\FakeTermijnStore;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -34,12 +35,12 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 /**
  * Tests for NoticeOfDefaultRows when a read fails or a schema is not set.
  *
- * @covers \OCA\Dossiq\Service\Term\NoticeOfDefaultRows
  * @uses   \OCA\Dossiq\Service\Term\NoticeListRun
  * @uses   \OCA\Dossiq\Service\Money\PayoutReader
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Term\NoticeOfDefaultRows::class)]
 class NoticeOfDefaultRowsFailuresTest extends TestCase {
 
 	/**

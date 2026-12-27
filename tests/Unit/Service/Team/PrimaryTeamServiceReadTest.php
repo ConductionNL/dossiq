@@ -26,6 +26,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Team\PrimaryTeamService;
 use OCP\IGroupManager;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
@@ -34,10 +35,10 @@ use RuntimeException;
 /**
  * teamOf() / teamsOf() read the roles through the configured register and schema.
  *
- * @covers \OCA\Dossiq\Service\Team\PrimaryTeamService
  * @uses \OCA\Dossiq\Service\Team\RoleTree
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Team\PrimaryTeamService::class)]
 class PrimaryTeamServiceReadTest extends TestCase {
 
 	/**

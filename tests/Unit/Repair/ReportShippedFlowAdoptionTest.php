@@ -23,15 +23,15 @@ namespace OCA\Dossiq\Tests\Unit\Repair;
 use OCA\Dossiq\Repair\ReportShippedFlowAdoption;
 use OCA\Dossiq\Service\Flow\ShippedFlowAdoption;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Unavailable, none stored, all adopted, and each reason a flow is pending.
- *
- * @covers \OCA\Dossiq\Repair\ReportShippedFlowAdoption
  */
+#[CoversClass(\OCA\Dossiq\Repair\ReportShippedFlowAdoption::class)]
 final class ReportShippedFlowAdoptionTest extends TestCase {
 	/** @var array<int, array{0: string, 1: string}> */
 	private array $out = [];

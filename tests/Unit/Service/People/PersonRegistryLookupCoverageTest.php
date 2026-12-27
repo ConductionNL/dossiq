@@ -25,13 +25,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\People;
 use OCA\Dossiq\Service\People\PersonRegistryLookup;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Covers the answers PersonRegistryLookupTest does not seed.
- *
- * @covers \OCA\Dossiq\Service\People\PersonRegistryLookup
  */
+#[CoversClass(\OCA\Dossiq\Service\People\PersonRegistryLookup::class)]
 class PersonRegistryLookupCoverageTest extends TestCase {
 
 	/**

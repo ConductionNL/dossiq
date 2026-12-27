@@ -28,6 +28,7 @@ use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -35,11 +36,11 @@ use RuntimeException;
 /**
  * A new case type without an identifier gets one from its title (CT-01a).
  *
- * @covers \OCA\Dossiq\Listener\CaseTypeIdentifierListener
  * @uses \OCA\Dossiq\Listener\Support\PreSaveCheck
  * @uses \OCA\Dossiq\Listener\Support\SchemaMembership
  * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  */
+#[CoversClass(\OCA\Dossiq\Listener\CaseTypeIdentifierListener::class)]
 class CaseTypeIdentifierListenerTest extends TestCase {
 
 	/**

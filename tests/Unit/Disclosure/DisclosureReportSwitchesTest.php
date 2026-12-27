@@ -27,17 +27,18 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The switches are off unless an administrator said yes, and the throughput needs an existing reader group.
  *
- * @covers \OCA\Dossiq\Disclosure\DisclosureReportSwitches
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Service\Settings\RenamedSettingKeys
  *
  * @spec openspec/specs/woo-review-reports/spec.md#requirement-both-reports-are-opt-in-per-organisation-off-by-default-req-wrr-001
  */
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureReportSwitches::class)]
 class DisclosureReportSwitchesTest extends TestCase {
 
 	/**

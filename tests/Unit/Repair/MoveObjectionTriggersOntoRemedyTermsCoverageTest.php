@@ -30,17 +30,18 @@ use OCA\Dossiq\Service\DecisionDocument\CaseRemedy;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Repair\MoveObjectionTriggersOntoRemedyTerms
  * @uses   \OCA\Dossiq\Repair\Support\ObjectionTriggerRebind
  * @uses   \OCA\Dossiq\Service\Support\FlowTimerEngine
  * @uses   \OCA\Dossiq\Service\Support\ObjectSearch
  * @uses   \OCA\Dossiq\Service\TermKind
  */
+#[CoversClass(\OCA\Dossiq\Repair\MoveObjectionTriggersOntoRemedyTerms::class)]
 class MoveObjectionTriggersOntoRemedyTermsCoverageTest extends TestCase {
 
 	/**

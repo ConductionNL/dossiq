@@ -38,6 +38,7 @@ use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -151,11 +152,6 @@ final class BrcStore {
 /**
  * Characterisation tests for the Besluiten API controller.
  *
- * @covers \OCA\Dossiq\Controller\BrcController
- * @covers \OCA\Dossiq\Controller\ZgwController
- * @covers \OCA\Dossiq\Service\Zgw\BrcCrossRegisterSync
- * @covers \OCA\Dossiq\Service\Zgw\BrcDocumentLinkHandler
- * @covers \OCA\Dossiq\Service\Zgw\BrcDecisionDeletion
  * @uses \OCA\Dossiq\Service\Zgw\StoreFailureAnswer
  * @uses \OCA\Dossiq\Service\Zgw\ZgwSearchScope
  * @uses \OCA\Dossiq\Support\NormalisesObjectRows
@@ -171,6 +167,11 @@ final class BrcStore {
  * @uses \OCA\Dossiq\Service\Zgw\ZgwOutboundMapping
  * @uses \OCA\Dossiq\Service\Zgw\ZgwSearchScopes
  */
+#[CoversClass(\OCA\Dossiq\Controller\BrcController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\ZgwController::class)]
+#[CoversClass(\OCA\Dossiq\Service\Zgw\BrcCrossRegisterSync::class)]
+#[CoversClass(\OCA\Dossiq\Service\Zgw\BrcDocumentLinkHandler::class)]
+#[CoversClass(\OCA\Dossiq\Service\Zgw\BrcDecisionDeletion::class)]
 final class BrcControllerTest extends TestCase {
 
 	use StubsObjectStoreBridge;

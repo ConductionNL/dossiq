@@ -26,6 +26,7 @@ use OCA\Dossiq\Listener\OneStatutoryTermPerCaseListener;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -33,10 +34,10 @@ use RuntimeException;
 /**
  * Edge paths of OneStatutoryTermPerCaseListener.
  *
- * @covers \OCA\Dossiq\Listener\OneStatutoryTermPerCaseListener
  * @uses   \OCA\Dossiq\Service\TermKind
  * @uses   \OCA\Dossiq\Service\Support\ReferencedUuid
  */
+#[CoversClass(\OCA\Dossiq\Listener\OneStatutoryTermPerCaseListener::class)]
 class OneStatutoryTermPerCaseListenerEdgesTest extends TestCase {
 
 	/**

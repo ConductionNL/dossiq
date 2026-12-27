@@ -20,15 +20,14 @@ use OCA\OpenRegister\Service\ObjectAction\ObjectActionDefinitionsInterface;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionRequest;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionRunnerInterface;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionTarget;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Service\Task\TaskCompletionAction
- */
+#[CoversClass(\OCA\Dossiq\Service\Task\TaskCompletionAction::class)]
 class TaskCompletionActionTest extends TestCase {
 
 	/**

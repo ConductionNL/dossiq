@@ -33,6 +33,7 @@ use OCA\Dossiq\Service\AssigneeResolver;
 use OCA\Dossiq\Service\Task\EngineTaskGateway;
 use OCA\Dossiq\Service\Transitions\CreateTaskHandler;
 use OCA\Dossiq\Service\WorkingDayCalculator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -40,12 +41,12 @@ use Psr\Log\NullLogger;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Service\Transitions\CreateTaskHandler
  *
  * @uses \OCA\Dossiq\Service\AssigneeResolver
  * @uses \OCA\Dossiq\Service\Transitions\ActionResult
  * @uses \OCA\Dossiq\Service\Transitions\TaskAction
  */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\CreateTaskHandler::class)]
 class CreateTaskHandlerDeclarationTest extends TestCase {
 
 	/**

@@ -32,12 +32,10 @@ use OCA\Dossiq\Tests\Support\MakesTenantAnchors;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Controller\TenantOnboardingController
- * @covers \OCA\Dossiq\Service\TenantOnboardingService
- * @covers \OCA\Dossiq\Service\TenantService
  * @uses \OCA\Dossiq\Service\TenantOrganisationResolver
  * @uses \OCA\Dossiq\Service\Task\EngineInboxQuery
  * @uses \OCA\Dossiq\Service\Task\InboxCriteria
@@ -48,6 +46,9 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Service\Onboarding\LegacyStepRows
  * @uses \OCA\Dossiq\Service\Onboarding\OnboardingRegisterReads
  */
+#[CoversClass(\OCA\Dossiq\Controller\TenantOnboardingController::class)]
+#[CoversClass(\OCA\Dossiq\Service\TenantOnboardingService::class)]
+#[CoversClass(\OCA\Dossiq\Service\TenantService::class)]
 class TenantOnboardingControllerTest extends TestCase {
 	use MakesTenantAnchors;
 

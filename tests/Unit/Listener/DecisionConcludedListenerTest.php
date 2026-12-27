@@ -41,6 +41,7 @@ use OCA\Dossiq\Tests\Support\MakesBezwaarAuditTrail;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunMapper;
 use OCA\OpenRegister\Service\Flow\FlowRunService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -62,7 +63,6 @@ interface ConcludedObjectServiceStub {
 /**
  * Unit tests for DecisionConcludedListener.
  *
- * @covers \OCA\Dossiq\Listener\DecisionConcludedListener
  * @uses \OCA\Dossiq\Service\Support\CaseObjectReference
  * @uses \OCA\Dossiq\Service\Support\FlowDecisionSubject
  * @uses \OCA\Dossiq\Service\Objection\AdvisoryCommitteeService
@@ -76,6 +76,7 @@ interface ConcludedObjectServiceStub {
  * @uses \OCA\Dossiq\Service\Advice\AdviceTransitionWriter
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Listener\DecisionConcludedListener::class)]
 class DecisionConcludedListenerTest extends TestCase {
 	use MakesBezwaarAuditTrail;
 

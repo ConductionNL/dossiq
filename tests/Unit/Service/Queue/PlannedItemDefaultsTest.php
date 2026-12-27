@@ -27,12 +27,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Queue;
 use DateTimeImmutable;
 use OCA\Dossiq\Service\Queue\PlannedItemDefaults;
 use OCA\Dossiq\Service\WorkingDayCalculator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Service\Queue\PlannedItemDefaults
  * @uses \OCA\Dossiq\Service\WorkingDayCalculator
  */
+#[CoversClass(\OCA\Dossiq\Service\Queue\PlannedItemDefaults::class)]
 class PlannedItemDefaultsTest extends TestCase {
 	/**
 	 * The start the dialog opens with, from a given moment.

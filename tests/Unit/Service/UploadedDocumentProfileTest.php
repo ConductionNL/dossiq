@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\UploadedDocumentProfile;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every property reads back what the constructor was given.
- *
- * @covers \OCA\Dossiq\Service\UploadedDocumentProfile
  */
+#[CoversClass(\OCA\Dossiq\Service\UploadedDocumentProfile::class)]
 class UploadedDocumentProfileTest extends TestCase {
 	/**
 	 * Each property reads back unchanged.

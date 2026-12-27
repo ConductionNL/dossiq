@@ -29,16 +29,17 @@ use OCA\Dossiq\Listener\DocumentJoinHomingListener;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Covers what DocumentJoinHomingListenerTest leaves out.
  *
- * @covers \OCA\Dossiq\Listener\DocumentJoinHomingListener
  * @uses \OCA\Dossiq\Listener\Support\EventObjectPayload
  * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */
+#[CoversClass(\OCA\Dossiq\Listener\DocumentJoinHomingListener::class)]
 class DocumentJoinHomingListenerCoverageTest extends TestCase {
 
 	/**

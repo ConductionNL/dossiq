@@ -22,19 +22,20 @@ use DateTimeImmutable;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\Objection\DecisionStatusMoves;
 use OCA\Dossiq\Tests\Unit\Support\BareDecisionDocumentLifecycle;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * The status a bezwaar decision is in, and a refused move as the caller's RuntimeException.
  *
- * @covers \OCA\Dossiq\Service\Objection\DecisionStatusMoves
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentStatuses
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator
  */
+#[CoversClass(\OCA\Dossiq\Service\Objection\DecisionStatusMoves::class)]
 class DecisionStatusMovesTest extends TestCase {
 
 	/**

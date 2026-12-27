@@ -27,11 +27,10 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Transitions;
 
 use OCA\Dossiq\Service\Transitions\TransitionSpecReader;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Service\Transitions\TransitionSpecReader
- */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\TransitionSpecReader::class)]
 class TransitionSpecReaderTest extends TestCase {
 
 	/**

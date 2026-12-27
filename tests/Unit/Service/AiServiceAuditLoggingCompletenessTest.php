@@ -39,6 +39,7 @@ use OCA\Dossiq\Service\Ai\AiPiiRedactor;
 use OCA\Dossiq\Service\Ai\AiPromptFactory;
 use OCA\Dossiq\Service\AiService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -87,8 +88,6 @@ class StubbedAiService extends AiService {
 /**
  * Unit tests proving suggestion-time audit logging completeness.
  *
- * @covers \OCA\Dossiq\Service\AiService
- *
  * @uses \OCA\Dossiq\Service\Ai\AiAuditLog
  * @uses \OCA\Dossiq\Service\Ai\AiRequest
  * @uses \OCA\Dossiq\Service\Ai\AiEndpointGuard
@@ -97,6 +96,7 @@ class StubbedAiService extends AiService {
  * @uses \OCA\Dossiq\Service\Ai\AiPiiRedactor
  * @uses \OCA\Dossiq\Service\Outbound\OutboundUrlGuard
  */
+#[CoversClass(\OCA\Dossiq\Service\AiService::class)]
 class AiServiceAuditLoggingCompletenessTest extends TestCase {
 
 	/**

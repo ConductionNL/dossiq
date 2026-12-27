@@ -30,15 +30,15 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\Recycle\RetentionClocks;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The lawful-purpose clock and the archive clock, read apart.
- *
- * @covers \OCA\Dossiq\Service\Recycle\RetentionClocks
  */
+#[CoversClass(\OCA\Dossiq\Service\Recycle\RetentionClocks::class)]
 class RetentionClocksTest extends TestCase {
 
 	/**

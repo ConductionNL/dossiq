@@ -37,6 +37,7 @@ use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\IUserSession;
 use OCP\Util;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
@@ -47,12 +48,11 @@ require_once __DIR__ . '/../../../Support/RecordingOcUtil.php';
  * Each test defines a stand-in for the server's `OC\AppScriptDependency`, which
  * the bootstrap does not load, so each runs in its own process and leaks
  * nothing into the tests that rely on its absence.
- *
- * @covers \OCA\Dossiq\Service\Support\PageAssets
- * @covers \OCA\Dossiq\Dashboard\DashboardPageWidget
- * @covers \OCA\Dossiq\Listener\MailCreateDialogListener
- * @covers \OCA\Dossiq\Controller\Support\SurfaceLoadEvents
  */
+#[CoversClass(\OCA\Dossiq\Service\Support\PageAssets::class)]
+#[CoversClass(\OCA\Dossiq\Dashboard\DashboardPageWidget::class)]
+#[CoversClass(\OCA\Dossiq\Listener\MailCreateDialogListener::class)]
+#[CoversClass(\OCA\Dossiq\Controller\Support\SurfaceLoadEvents::class)]
 final class PageAssetsScriptTest extends TestCase {
 
 	/**

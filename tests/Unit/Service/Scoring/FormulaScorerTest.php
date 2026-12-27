@@ -15,13 +15,14 @@ namespace OCA\Dossiq\Tests\Unit\Service\Scoring;
 
 use InvalidArgumentException;
 use OCA\Dossiq\Service\Scoring\FormulaScorer;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Service\Scoring\FormulaScorer
  * @uses \OCA\Dossiq\Service\Scoring\FormulaTokens
  */
+#[CoversClass(\OCA\Dossiq\Service\Scoring\FormulaScorer::class)]
 final class FormulaScorerTest extends TestCase {
 
 	/**

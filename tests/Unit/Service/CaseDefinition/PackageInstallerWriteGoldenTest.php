@@ -36,6 +36,7 @@ use OCA\Dossiq\Service\CaseDefinition\PackageWriter;
 use OCA\Dossiq\Service\Starter\ShippedConfigurationService;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use ReflectionMethod;
@@ -43,10 +44,10 @@ use ReflectionMethod;
 /**
  * Golden test for PackageInstaller::install() and installOverLocalChanges().
  *
- * @covers \OCA\Dossiq\Service\CaseDefinition\PackageInstaller
- * @covers \OCA\Dossiq\Service\CaseDefinition\PackageInstallRun
  * @uses \OCA\Dossiq\Service\CaseDefinition\PackageExamples
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\PackageInstaller::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\PackageInstallRun::class)]
 class PackageInstallerWriteGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

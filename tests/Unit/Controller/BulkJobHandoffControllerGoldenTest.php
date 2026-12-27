@@ -29,6 +29,7 @@ use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -37,11 +38,11 @@ use Throwable;
 /**
  * Every hand-over answer matches the recording.
  *
- * @covers \OCA\Dossiq\Controller\BulkJobHandoffController
  * @uses \OCA\Dossiq\Service\Bulk\MixedCaseTypeVersionsException
  *
  * @spec openspec/specs/case-bulk-status-transition/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Controller\BulkJobHandoffController::class)]
 class BulkJobHandoffControllerGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

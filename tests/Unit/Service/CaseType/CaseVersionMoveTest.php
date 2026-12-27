@@ -40,14 +40,13 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\TranslatedText;
 use OCA\Dossiq\Tests\Unit\Service\Cases\BuildsRebindConverter;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
  * Unit tests for CaseVersionMove.
- *
- * @covers \OCA\Dossiq\Service\CaseType\CaseVersionMove
  *
  * @uses \OCA\Dossiq\Service\CaseType\CaseTypeVersionChain
  * @uses \OCA\Dossiq\Service\CaseType\CaseVersionDiff
@@ -68,6 +67,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * @uses \OCA\Dossiq\Service\CaseType\VersionMoveAct
  * @uses \OCA\Dossiq\Service\Support\CaseRecordAccess
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseType\CaseVersionMove::class)]
 class CaseVersionMoveTest extends TestCase {
 
 	use BuildsRebindConverter;

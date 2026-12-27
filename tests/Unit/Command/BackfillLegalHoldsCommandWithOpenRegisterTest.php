@@ -33,6 +33,8 @@ use OCA\Dossiq\Command\BackfillLegalHoldsCommand;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -41,10 +43,10 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 
 /**
- * @covers \OCA\Dossiq\Command\BackfillLegalHoldsCommand
  * @runTestsInSeparateProcesses
- * @preserveGlobalState disabled
  */
+#[CoversClass(\OCA\Dossiq\Command\BackfillLegalHoldsCommand::class)]
+#[PreserveGlobalState(false)]
 class BackfillLegalHoldsCommandWithOpenRegisterTest extends TestCase {
 
 	private const SERVICES = [

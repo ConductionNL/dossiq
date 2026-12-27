@@ -27,6 +27,7 @@ namespace OCA\Dossiq\Tests\Unit\Repair;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Repair\RepointFieldInspectionTemplates;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -34,9 +35,9 @@ use RuntimeException;
 /**
  * A template without an id is ignored, and a schema that cannot be read repoints nothing.
  *
- * @covers \OCA\Dossiq\Repair\RepointFieldInspectionTemplates
  * @uses   \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Repair\RepointFieldInspectionTemplates::class)]
 class RepointFieldInspectionTemplatesCoverageTest extends TestCase {
 
 	/**

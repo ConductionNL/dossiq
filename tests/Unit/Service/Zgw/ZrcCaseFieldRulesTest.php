@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 
 use OCA\Dossiq\Service\Zgw\ZrcCaseFieldRules;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -33,7 +34,6 @@ use PHPUnit\Framework\TestCase;
  * class is reachable on its own, and the context it is given reaches the
  * relation rules it builds.
  *
- * @covers \OCA\Dossiq\Service\Zgw\ZrcCaseFieldRules
  * @uses \OCA\Dossiq\Service\Zgw\ZrcCaseRelationRules
  * @uses \OCA\Dossiq\Service\ZgwRulesBase
  * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleLookups
@@ -43,6 +43,7 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  * @uses \OCA\Dossiq\Service\Zgw\ZgwReferenceResolver
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZrcCaseFieldRules::class)]
 class ZrcCaseFieldRulesTest extends TestCase {
 	use MakesZrcRuleGroup;
 

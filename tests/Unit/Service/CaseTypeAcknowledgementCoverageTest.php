@@ -27,14 +27,15 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use ArrayObject;
 use OCA\Dossiq\Service\CaseTypeAcknowledgement;
 use OCA\Dossiq\Tests\Unit\Service\Transitions\SourceL10n;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Covers the declarations CaseTypeAcknowledgementTest does not write.
  *
- * @covers \OCA\Dossiq\Service\CaseTypeAcknowledgement
  * @uses \OCA\Dossiq\Service\CaseType\CaseTypeHandling
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseTypeAcknowledgement::class)]
 class CaseTypeAcknowledgementCoverageTest extends TestCase {
 
 	/**

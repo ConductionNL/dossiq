@@ -33,14 +33,14 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\AssigneeResolver;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * Unit tests for AssigneeResolver.
- *
- * @covers \OCA\Dossiq\Service\AssigneeResolver
  */
+#[CoversClass(\OCA\Dossiq\Service\AssigneeResolver::class)]
 class AssigneeResolverTest extends TestCase {
 
 	/**

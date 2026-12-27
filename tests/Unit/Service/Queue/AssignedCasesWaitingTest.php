@@ -21,15 +21,16 @@ use DateTimeImmutable;
 use OCA\Dossiq\Service\Queue\Source\AssignedCasesSource;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * REQ-TERM-011: the queue reads the waiting sentence off the case.
  *
- * @covers \OCA\Dossiq\Service\Queue\Source\AssignedCasesSource
  * @uses \OCA\Dossiq\Service\Queue\Source\RegisterBackedSource
  * @uses \OCA\Dossiq\Service\Term\DayCount
  */
+#[CoversClass(\OCA\Dossiq\Service\Queue\Source\AssignedCasesSource::class)]
 class AssignedCasesWaitingTest extends TestCase {
 	/**
 	 * The source under test.

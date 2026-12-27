@@ -39,14 +39,13 @@ use OCP\IUserSession;
 use OCP\Security\Ip\IAddress;
 use OCP\Security\Ip\IFactory;
 use OCP\Security\Ip\IRange;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Service\Zgw\ApiCredentialResolver
- */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ApiCredentialResolver::class)]
 class ApiCredentialResolverTest extends TestCase {
 
 	private const FINGERPRINT = 'ab12cd34ef56ab12cd34ef56ab12cd34ef56ab12cd34ef56ab12cd34ef56ab12';

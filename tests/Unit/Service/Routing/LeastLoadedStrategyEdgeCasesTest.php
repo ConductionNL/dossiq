@@ -16,15 +16,15 @@ namespace OCA\Dossiq\Tests\Unit\Service\Routing;
 
 use OCA\Dossiq\Service\Routing\PoolMembership;
 use OCA\Dossiq\Service\Routing\Strategy\LeastLoadedStrategy;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Edge cases of the least-loaded strategy.
  *
- * @covers \OCA\Dossiq\Service\Routing\Strategy\LeastLoadedStrategy
- *
  * @uses \OCA\Dossiq\Service\Routing\PoolMembership
  */
+#[CoversClass(\OCA\Dossiq\Service\Routing\Strategy\LeastLoadedStrategy::class)]
 class LeastLoadedStrategyEdgeCasesTest extends TestCase {
 
 	/**

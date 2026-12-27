@@ -14,11 +14,10 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Transitions;
 
 use OCA\Dossiq\Service\Transitions\StatusMove;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Service\Transitions\StatusMove
- */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\StatusMove::class)]
 class StatusMoveTest extends TestCase {
 
 	public function testItTrimsTheTargetAndReadsTheCaseType(): void {

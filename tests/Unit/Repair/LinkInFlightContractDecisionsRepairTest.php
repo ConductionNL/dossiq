@@ -20,6 +20,7 @@ use OCA\Dossiq\Service\ContractDecisionDelegationService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\JsonEncodedStringProperties;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
@@ -28,9 +29,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * Characterisation tests for the in-flight contract decision link.
  *
- * @covers \OCA\Dossiq\Repair\LinkInFlightContractDecisionsRepair
  * @uses \OCA\Dossiq\Repair\InFlightDecisionLinkRun
  */
+#[CoversClass(\OCA\Dossiq\Repair\LinkInFlightContractDecisionsRepair::class)]
 class LinkInFlightContractDecisionsRepairTest extends TestCase {
 
 	/**

@@ -40,15 +40,16 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCA\Dossiq\Service\Reporting\ReportingAudience;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Wire-contract tests for DoorlooptijdController::metrics().
  *
- * @covers \OCA\Dossiq\Controller\DoorlooptijdController
  * @uses \OCA\Dossiq\Service\Csv\CsvWriter
  */
+#[CoversClass(\OCA\Dossiq\Controller\DoorlooptijdController::class)]
 class DoorlooptijdControllerContractTest extends TestCase {
 
 	/**

@@ -32,6 +32,7 @@ use OCA\Dossiq\Service\MandaatEscalatieService;
 use OCA\Dossiq\Service\Money\AccrualNoticeService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\TermService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -41,13 +42,13 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * What each save to a configured schema answers and logs.
  *
- * @covers \OCA\Dossiq\Service\Mandaat\MandaatRepository
- * @covers \OCA\Dossiq\Service\MandaatEscalatieService
- * @covers \OCA\Dossiq\Service\Money\AccrualNoticeService
  * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaWriter
  *
  * @spec openspec/changes/archive/2026-06-13-mandaat-matrix-04-decidesk-import/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Mandaat\MandaatRepository::class)]
+#[CoversClass(\OCA\Dossiq\Service\MandaatEscalatieService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Money\AccrualNoticeService::class)]
 final class ConfiguredSchemaSaveTest extends TestCase {
 	/**
 	 * The errors logged, as [message, context].

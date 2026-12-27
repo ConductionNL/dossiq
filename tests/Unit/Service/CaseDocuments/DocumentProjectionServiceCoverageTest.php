@@ -29,15 +29,15 @@ use OCA\Dossiq\Service\CaseDocuments\DocumentProjectionService;
 use OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\Files\File;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Without OpenRegister a projection runs as it is; a moved file without a record is projected afresh.
- *
- * @covers \OCA\Dossiq\Service\CaseDocuments\DocumentProjectionService
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDocuments\DocumentProjectionService::class)]
 class DocumentProjectionServiceCoverageTest extends TestCase {
 
 	/**

@@ -25,6 +25,7 @@ use OCA\OpenRegister\Db\BulkJobMember;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\IL10N;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -32,9 +33,9 @@ use RuntimeException;
  * The redistribution's write: what reaches the assignee writer, the batch id,
  * the rehearsal and the failures.
  *
- * @covers \OCA\Dossiq\BulkAction\ReassignCasesAction
  * @uses \OCA\Dossiq\BulkAction\BulkOutcome
  */
+#[CoversClass(\OCA\Dossiq\BulkAction\ReassignCasesAction::class)]
 class ReassignCasesActionTest extends TestCase {
 
 	/**

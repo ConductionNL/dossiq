@@ -28,14 +28,13 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\EventDispatcher\Event;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
- * @covers \OCA\Dossiq\Listener\CaseTypeParentCycleListener
  * @uses \OCA\Dossiq\Listener\Support\PreSaveCheck
- * @covers \OCA\Dossiq\Service\CaseTypeResolver
  * @uses   \OCA\Dossiq\Service\CaseTypeStore
  * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  * @uses \OCA\Dossiq\Listener\CaseTypeSchema
@@ -44,6 +43,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  * @uses \OCA\Dossiq\Listener\Support\SchemaMembership
  */
+#[CoversClass(\OCA\Dossiq\Listener\CaseTypeParentCycleListener::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseTypeResolver::class)]
 class CaseTypeParentCycleListenerTest extends TestCase {
 
 	/**

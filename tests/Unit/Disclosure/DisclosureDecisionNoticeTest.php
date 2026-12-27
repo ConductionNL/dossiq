@@ -33,15 +33,16 @@ use OCA\Dossiq\Disclosure\DisclosureDecisionNotice;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\L10N\IFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Disclosure\DisclosureDecisionNotice
  * @uses   \OCA\Dossiq\Portal\PortalContributionProvider
  * @uses \OCA\Dossiq\Disclosure\PublishedDecision
  */
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureDecisionNotice::class)]
 class DisclosureDecisionNoticeTest extends TestCase {
 
 	/**

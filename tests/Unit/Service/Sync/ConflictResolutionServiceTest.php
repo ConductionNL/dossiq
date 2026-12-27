@@ -31,6 +31,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Sync\ConflictResolutionOutcome;
 use OCA\Dossiq\Service\Sync\ConflictResolutionService;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -159,11 +160,11 @@ class ConflictObjectServiceDouble {
 /**
  * The resolve contract, check by check.
  *
- * @covers \OCA\Dossiq\Service\Sync\ConflictResolutionService
  * @uses   \OCA\Dossiq\Service\Sync\ConflictResolutionOutcome
  * @uses   \OCA\Dossiq\Service\Sync\DottedPath
  * @uses \OCA\Dossiq\Service\Sync\ConflictResolutionRequest
  */
+#[CoversClass(\OCA\Dossiq\Service\Sync\ConflictResolutionService::class)]
 class ConflictResolutionServiceTest extends TestCase {
 
 	/**

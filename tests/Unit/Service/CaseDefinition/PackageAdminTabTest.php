@@ -17,15 +17,16 @@ namespace OCA\Dossiq\Tests\Unit\Service\CaseDefinition;
 
 use OCA\Dossiq\Service\CaseDefinition\PackageAdminTab;
 use OCA\Dossiq\Service\CaseDefinition\ShippedPackageRules;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Service\CaseDefinition\PackageAdminTab
- * @covers \OCA\Dossiq\Service\CaseDefinition\ShippedPackageRules
  *
  * @uses \OCA\Dossiq\Service\CaseDefinition\PackagePartRules
  * @uses \OCA\Dossiq\Service\CaseDefinition\PackageSettingRules
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\PackageAdminTab::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\ShippedPackageRules::class)]
 class PackageAdminTabTest extends TestCase {
 
 	public function testAWellFormedTabIsReadWithItsListsOnceEachInDeclaredOrder(): void {

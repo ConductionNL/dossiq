@@ -36,16 +36,17 @@ use OCA\Dossiq\Service\Email\AuthenticationVerdict;
 use OCA\Dossiq\Service\Email\InboundMessage;
 use OCA\Dossiq\Service\Email\ThreadingCheck;
 use OCA\Dossiq\Tests\Support\FakeMailGateway;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for the sender-authentication verdict.
  *
- * @covers \OCA\Dossiq\Service\Email\AuthenticationVerdict
  * @uses \OCA\Dossiq\Service\Email\AuthenticationResult
  * @uses \OCA\Dossiq\Service\Email\InboundMessage
  * @uses \OCA\Dossiq\Service\Email\ThreadingCheck
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\AuthenticationVerdict::class)]
 class AuthenticationVerdictTest extends TestCase {
 
 	/**

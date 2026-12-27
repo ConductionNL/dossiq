@@ -35,14 +35,14 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Party kinds and languages behind their guards, the untyped case's own kinds, and an accepted declaration.
- *
- * @covers \OCA\Dossiq\Controller\PipelinqCaseController
  */
+#[CoversClass(\OCA\Dossiq\Controller\PipelinqCaseController::class)]
 class PipelinqCaseControllerCoverageTest extends TestCase {
 
 	/**

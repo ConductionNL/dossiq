@@ -28,11 +28,11 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Listener\CaseAnchoredDeadlineListener
  * @uses   \OCA\Dossiq\Service\Term\AnchoredDeadline
  * @uses   \OCA\Dossiq\Service\CaseTypeResolver
  * @uses   \OCA\Dossiq\Service\CaseTypeStore
@@ -42,6 +42,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Dossiq\Service\Support\ReferenceId
  * @uses   \OCA\Dossiq\Service\Support\SerialisedResult
  */
+#[CoversClass(\OCA\Dossiq\Listener\CaseAnchoredDeadlineListener::class)]
 class CaseAnchoredDeadlineListenerTest extends TestCase {
 
 	/**

@@ -23,11 +23,10 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Support;
 
 use OCA\Dossiq\Service\Support\AskedItems;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Service\Support\AskedItems
- */
+#[CoversClass(\OCA\Dossiq\Service\Support\AskedItems::class)]
 class AskedItemsTest extends TestCase {
 
 	/**

@@ -37,6 +37,7 @@ use OCA\Dossiq\Service\Transitions\StatusTypeLookup;
 use OCA\Dossiq\Service\Transitions\TransitionAsk;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -44,11 +45,11 @@ use RuntimeException;
 /**
  * Unit tests for StatusMoveEntry and TermEventEntry, called directly.
  *
- * @covers \OCA\Dossiq\Service\Timeline\StatusMoveEntry
- * @covers \OCA\Dossiq\Service\Timeline\TermEventEntry
  * @uses \OCA\Dossiq\Service\Timeline\StatusDisplayName
  * @uses \OCA\Dossiq\Service\Timeline\TermEventLine
  */
+#[CoversClass(\OCA\Dossiq\Service\Timeline\StatusMoveEntry::class)]
+#[CoversClass(\OCA\Dossiq\Service\Timeline\TermEventEntry::class)]
 class StatusMoveAndTermEventEntryTest extends TestCase {
 
 	/**

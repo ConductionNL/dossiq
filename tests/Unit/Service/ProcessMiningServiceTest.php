@@ -38,11 +38,10 @@ use OCA\Dossiq\Service\ProcessMining\TransitionMatrixBuilder;
 use OCA\Dossiq\Service\ProcessMiningService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Service\ProcessMiningService
- * @covers \OCA\Dossiq\Service\ProcessMining\ProcessMiningAnalysers
  * @uses \OCA\Dossiq\Service\ProcessMining\DwellTimeAnalyzer
  * @uses \OCA\Dossiq\Service\ProcessMining\DwellWindow
  * @uses \OCA\Dossiq\Service\ProcessMining\CaseDwell
@@ -61,6 +60,8 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Service\ProcessMining\DwellHeatmap
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\ProcessMiningService::class)]
+#[CoversClass(\OCA\Dossiq\Service\ProcessMining\ProcessMiningAnalysers::class)]
 class ProcessMiningServiceTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

@@ -25,12 +25,11 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\TenantContext;
 use OCA\Dossiq\Service\TenantSessionService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Service\TenantContext
- */
+#[CoversClass(\OCA\Dossiq\Service\TenantContext::class)]
 class TenantContextTest extends TestCase {
 	/**
 	 * A context over a session service answering the given tenant.

@@ -26,6 +26,7 @@ use OCA\Dossiq\Service\Product\CaseOutcomeProductIssuer;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -36,11 +37,11 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * Pins every store call (and whether it ran as the system), every log line
  * and every answer of issuing and changing a product.
  *
- * @covers \OCA\Dossiq\Service\Product\CaseOutcomeProductIssuer
- * @covers \OCA\Dossiq\Service\Product\ProductOutcome
- * @covers \OCA\Dossiq\Service\Product\ProductDecision
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Product\CaseOutcomeProductIssuer::class)]
+#[CoversClass(\OCA\Dossiq\Service\Product\ProductOutcome::class)]
+#[CoversClass(\OCA\Dossiq\Service\Product\ProductDecision::class)]
 class CaseOutcomeProductGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

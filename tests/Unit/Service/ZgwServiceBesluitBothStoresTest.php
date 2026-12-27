@@ -29,6 +29,7 @@ use OCA\Dossiq\Service\ZgwService;
 use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,8 +38,6 @@ use OCA\Dossiq\Tests\Support\PlainEntitiesFieldMapping;
 
 /**
  * Show, update, patch, destroy and index with a besluit in only one of the two stores.
- *
- * @covers \OCA\Dossiq\Service\ZgwService
  *
  * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
  * @uses \OCA\Dossiq\Repair\Support\ZgwMappingFiles
@@ -70,6 +69,7 @@ use OCA\Dossiq\Tests\Support\PlainEntitiesFieldMapping;
  * @uses \OCA\Dossiq\Service\Zgw\ZgwWriteStore
  * @uses \OCA\Dossiq\Service\Zgw\MappedObjectCalls
  */
+#[CoversClass(\OCA\Dossiq\Service\ZgwService::class)]
 final class ZgwServiceBesluitBothStoresTest extends TestCase {
 
 	/**

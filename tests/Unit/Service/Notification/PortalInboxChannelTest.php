@@ -24,12 +24,11 @@ namespace OCA\Dossiq\Tests\Unit\Service\Notification;
 
 use OCA\Dossiq\Service\Notification\PortalInboxChannel;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Dossiq\Service\Notification\PortalInboxChannel
- */
+#[CoversClass(\OCA\Dossiq\Service\Notification\PortalInboxChannel::class)]
 class PortalInboxChannelTest extends TestCase {
 
 	/**

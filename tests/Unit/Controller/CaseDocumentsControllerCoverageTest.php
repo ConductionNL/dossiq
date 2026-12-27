@@ -35,14 +35,14 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Branch coverage tests for CaseDocumentsController.
- *
- * @covers \OCA\Dossiq\Controller\CaseDocumentsController
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseDocumentsController::class)]
 class CaseDocumentsControllerCoverageTest extends TestCase {
 
 	/**

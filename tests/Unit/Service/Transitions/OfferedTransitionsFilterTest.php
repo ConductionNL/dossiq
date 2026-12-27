@@ -27,14 +27,15 @@ use OCA\Dossiq\Service\Transitions\GuardRegistry;
 use OCA\Dossiq\Service\Transitions\OfferedTransitions;
 use OCA\Dossiq\Service\Transitions\TransitionDeclarations;
 use OCA\Dossiq\Service\Transitions\TransitionSpecReader;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Service\Transitions\OfferedTransitions
  * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  * @uses \OCA\Dossiq\Service\Support\TranslatedText
  * @uses \OCA\Dossiq\Service\Transitions\TransitionLabel
  */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\OfferedTransitions::class)]
 class OfferedTransitionsFilterTest extends TestCase {
 
 	/**

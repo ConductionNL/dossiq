@@ -33,6 +33,8 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -41,7 +43,6 @@ use ReflectionMethod;
  * Every listener reads the event's object the same way: an array as it is, a
  * serialisable entity as its array, anything else as nothing.
  *
- * @covers \OCA\Dossiq\Listener\Support\EventObjectPayload
  * @uses \OCA\Dossiq\Listener\CaseLegalHoldListener
  * @uses \OCA\Dossiq\Listener\CustodyCaseCreatedListener
  * @uses \OCA\Dossiq\Listener\CasePhaseTermListener
@@ -51,6 +52,7 @@ use ReflectionMethod;
  * @uses \OCA\Dossiq\Listener\DependentTermListener
  * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */
+#[CoversClass(\OCA\Dossiq\Listener\Support\EventObjectPayload::class)]
 class EventObjectPayloadTest extends TestCase {
 
 	/**
@@ -73,10 +75,9 @@ class EventObjectPayloadTest extends TestCase {
 	 * @param class-string $class  The listener.
 	 * @param string       $method Its private read.
 	 *
-	 * @dataProvider listeners
-	 *
 	 * @return void
 	 */
+	#[DataProvider('listeners')]
 	public function testTheListenerReadsEveryShape(string $class, string $method): void {
 		$listener = (new ReflectionClass($class))->newInstanceWithoutConstructor();
 		$read = new ReflectionMethod($class, $method);

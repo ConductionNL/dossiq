@@ -49,14 +49,13 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Wire-contract tests for the split and rebind preflight reads.
  *
- * @covers \OCA\Dossiq\Controller\CaseSplitController
- * @covers \OCA\Dossiq\Controller\CaseRebindController
  * @uses \OCA\Dossiq\Service\Access\CaseAccessQuestion
  * @uses \OCA\Dossiq\Service\CaseRebindService
  * @uses \OCA\Dossiq\Service\Cases\CaseSplitExecutor
@@ -64,6 +63,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Controller\Support\TranslatesRefusals
  * @uses \OCA\Dossiq\Controller\Support\CaseCaller
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseSplitController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseRebindController::class)]
 class CaseSplitAndRebindContractTest extends TestCase {
 
 	/** The case every split test asks about. */

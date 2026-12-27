@@ -25,13 +25,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\SentimentService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for SentimentService.
- *
- * @covers \OCA\Dossiq\Service\SentimentService
  */
+#[CoversClass(\OCA\Dossiq\Service\SentimentService::class)]
 class SentimentServiceTest extends TestCase {
 
 	/**

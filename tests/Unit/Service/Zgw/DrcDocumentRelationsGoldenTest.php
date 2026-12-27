@@ -28,6 +28,8 @@ use OCA\Dossiq\Service\Zgw\DrcDocumentRelations;
 use OCA\Dossiq\Service\Zgw\ZgwRuleLookups;
 use OCA\Dossiq\Service\Zgw\ZgwRuleResults;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -59,13 +61,13 @@ interface DrcGoldenSearchStub {
 /**
  * Every search the uniqueness check sends and every answer it gives, per case.
  *
- * @covers \OCA\Dossiq\Service\Zgw\DrcDocumentRelations
  * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleLookups
  * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleResults
  * @uses \OCA\Dossiq\Service\FieldValidator
  *
  * @spec openspec/specs/zgw-business-rules-compliance/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\DrcDocumentRelations::class)]
 class DrcDocumentRelationsGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 
@@ -120,10 +122,9 @@ class DrcDocumentRelationsGoldenTest extends TestCase {
 	 * @param int                   $hitAt     The search (1-based) that finds a relation, 0 for none.
 	 * @param bool                  $throws    Whether the search at $hitAt (or the first) throws instead.
 	 *
-	 * @dataProvider worlds
-	 *
 	 * @return void
 	 */
+	#[DataProvider('worlds')]
 	public function testTheUniquenessCheckMatchesTheRecording(
 		string $ioUrl,
 		string $objectUrl,

@@ -25,16 +25,17 @@ namespace OCA\Dossiq\Tests\Unit\Service\Email;
 use OCA\Dossiq\Service\Email\CaseEmailRepository;
 use OCA\Dossiq\Service\Email\SavedMailImport;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Service\Email\SavedMailImport
  * @uses   \OCA\Dossiq\Service\Email\SavedMailFile
  * @uses   \OCA\Dossiq\Support\FleetAppId
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\SavedMailImport::class)]
 class SavedMailImportOddPartsTest extends TestCase {
 
 	/**

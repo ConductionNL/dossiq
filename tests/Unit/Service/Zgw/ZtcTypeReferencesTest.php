@@ -26,6 +26,7 @@ use OCA\Dossiq\Service\FieldValidator;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Zgw\ZgwRuleLookups;
 use OCA\Dossiq\Service\Zgw\ZtcTypeReferences;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -40,12 +41,12 @@ interface ZtcReferenceSearchStub {
 /**
  * Reference lists of a type, resolved to uuids, each search asserted with its schema.
  *
- * @covers \OCA\Dossiq\Service\Zgw\ZtcTypeReferences
  * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleLookups
  * @uses \OCA\Dossiq\Service\FieldValidator
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZtcTypeReferences::class)]
 class ZtcTypeReferencesTest extends TestCase {
 	private const UUID = '80000000-1111-4222-8333-444455556666';
 

@@ -25,6 +25,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Term;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Term\PenaltyPaymentRows;
 use OCA\Dossiq\Tests\Unit\Service\FakeTermijnStore;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -32,11 +33,11 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 /**
  * Tests for PenaltyPaymentRows when a read fails.
  *
- * @covers \OCA\Dossiq\Service\Term\PenaltyPaymentRows
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  */
+#[CoversClass(\OCA\Dossiq\Service\Term\PenaltyPaymentRows::class)]
 class PenaltyPaymentRowsFailuresTest extends TestCase {
 
 	/**

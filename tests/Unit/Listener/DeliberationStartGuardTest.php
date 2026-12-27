@@ -39,6 +39,7 @@ use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Exception\HookStoppedException;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -47,9 +48,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Writes and creates of an advice request, through the listeners the app registers on OpenRegister's pre-save events.
- *
- * @covers \OCA\Dossiq\Listener\DeliberationStartGuard
- * @covers \OCA\Dossiq\Listener\Registrar\UnnarrowedListenerRegistrar
  *
  * @uses \OCA\Dossiq\Service\Objection\AdvisoryCommitteeService
  * @uses \OCA\Dossiq\Service\Audit\RecordEntryTrail
@@ -63,6 +61,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\Dossiq\Service\Advice\AdviceTransitionGuards
  * @uses \OCA\Dossiq\Service\Advice\AdviceTransitionWriter
  */
+#[CoversClass(\OCA\Dossiq\Listener\DeliberationStartGuard::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\UnnarrowedListenerRegistrar::class)]
 class DeliberationStartGuardTest extends TestCase {
 	use MakesBezwaarAuditTrail;
 

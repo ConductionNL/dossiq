@@ -25,6 +25,7 @@ use OCA\Dossiq\Listener\ChecklistRunImmutabilityListener;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -32,10 +33,10 @@ use RuntimeException;
 /**
  * Edge paths of ChecklistRunImmutabilityListener.
  *
- * @covers \OCA\Dossiq\Listener\ChecklistRunImmutabilityListener
  * @uses   \OCA\Dossiq\Listener\Support\SchemaMembership
  * @uses   \OCA\Dossiq\Listener\Support\SerialisedObject
  */
+#[CoversClass(\OCA\Dossiq\Listener\ChecklistRunImmutabilityListener::class)]
 class ChecklistRunImmutabilityListenerEdgesTest extends TestCase {
 
 	/**

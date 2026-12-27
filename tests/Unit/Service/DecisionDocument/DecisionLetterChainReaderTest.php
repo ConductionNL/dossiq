@@ -20,14 +20,15 @@ use OCA\Dossiq\Service\DecisionDocument\DecisionLetterChainReader;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Service\DecisionDocument\DecisionLetterChainReader
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionLetterChain
  * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\DecisionLetterChainReader::class)]
 class DecisionLetterChainReaderTest extends TestCase {
 
 	/**

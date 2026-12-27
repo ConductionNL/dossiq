@@ -35,6 +35,7 @@ use OCA\Dossiq\Service\Transitions\TransitionAuthorizer;
 use OCA\Dossiq\Service\Transitions\TransitionSpecReader;
 use OCA\Dossiq\Service\WorkflowTemplateLoader;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use OCA\Dossiq\Tests\Support\MakesStatusDeclarations;
 use OCA\Dossiq\Tests\Support\MakesTransitionDeclarations;
@@ -46,9 +47,6 @@ use OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff;
 /**
  * The answer names the actions that did not run.
  *
- * @covers \OCA\Dossiq\Service\Transitions\GuardedMove
- * @covers \OCA\Dossiq\Service\Transitions\MoveOutcome
- * @covers \OCA\Dossiq\Service\Transitions\FreeFormMove
  * @uses \OCA\Dossiq\Service\Transitions\TransitionAsk
  * @uses \OCA\Dossiq\Service\Transitions\TransitionStep
  * @uses \OCA\Dossiq\Service\Transitions\CaseDeclarations
@@ -69,6 +67,9 @@ use OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff;
  * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  * @uses \OCA\Dossiq\Service\Transitions\TransitionSpecReader
  */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\GuardedMove::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transitions\MoveOutcome::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transitions\FreeFormMove::class)]
 final class StatusTransitionServiceFailedActionsTest extends TestCase {
 
 	use \OCA\Dossiq\Tests\Support\MovesThroughFakeOpenRegister;

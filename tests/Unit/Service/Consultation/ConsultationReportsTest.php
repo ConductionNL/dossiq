@@ -24,6 +24,7 @@ use OCA\Dossiq\Service\Consultation\ConsultationRepository;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -33,7 +34,6 @@ use OCA\Dossiq\Service\Consultation\ConsultationTerms;
 /**
  * What each report is built from, and the reader filter.
  *
- * @covers \OCA\Dossiq\Service\Consultation\ConsultationReports
  * @uses \OCA\Dossiq\Service\Consultation\ConsultationRepository
  * @uses \OCA\Dossiq\Service\Consultation\ConsultationTerms
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
@@ -46,6 +46,7 @@ use OCA\Dossiq\Service\Consultation\ConsultationTerms;
  * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Consultation\ConsultationReports::class)]
 class ConsultationReportsTest extends TestCase {
 
 	/**

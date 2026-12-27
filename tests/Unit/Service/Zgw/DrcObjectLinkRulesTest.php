@@ -28,6 +28,7 @@ use OCA\Dossiq\Service\Zgw\DrcDocumentRelations;
 use OCA\Dossiq\Service\Zgw\DrcObjectLinkRules;
 use OCA\Dossiq\Service\Zgw\ZgwRuleLookups;
 use OCA\Dossiq\Service\Zgw\ZgwRuleResults;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -43,7 +44,6 @@ interface DrcObjectLinkSearchStub {
 /**
  * The create rules of an objectinformatieobject, with the real relations behind them.
  *
- * @covers \OCA\Dossiq\Service\Zgw\DrcObjectLinkRules
  * @uses \OCA\Dossiq\Service\Zgw\DrcDocumentRelations
  * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleLookups
  * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleResults
@@ -53,6 +53,7 @@ interface DrcObjectLinkSearchStub {
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\DrcObjectLinkRules::class)]
 class DrcObjectLinkRulesTest extends TestCase {
 	private const DOCUMENT = '71000000-1111-4222-8333-444455556666';
 

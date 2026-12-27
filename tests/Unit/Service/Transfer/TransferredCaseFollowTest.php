@@ -24,6 +24,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Transfer;
 
 use OCA\Dossiq\Service\Transfer\TransferredCaseFollow;
 use OCA\Dossiq\Service\Transfer\TransferRegisterGateway;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -32,9 +33,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * Which transfer an act lands on, what the entry says, and when nothing is written.
  *
- * @covers \OCA\Dossiq\Service\Transfer\TransferredCaseFollow
  * @uses \OCA\Dossiq\Service\CaseTransfer\TransferStore
  */
+#[CoversClass(\OCA\Dossiq\Service\Transfer\TransferredCaseFollow::class)]
 class TransferredCaseFollowTest extends TestCase {
 
 	/**

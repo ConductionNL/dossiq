@@ -24,17 +24,17 @@ namespace OCA\Dossiq\Tests\Unit\Listener\Support;
 
 use OCA\Dossiq\Listener\Support\ObjectUpdatePayload;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The payload reads accept arrays, serialisable objects and toArray() objects, and answer nothing for anything else.
  *
- * @covers \OCA\Dossiq\Listener\Support\ObjectUpdatePayload
- * @covers \OCA\Dossiq\Listener\Support\ReadsEventObjects
- *
  * @spec openspec/specs/bezwaar-hearing/spec.md
  * @uses \OCA\Dossiq\Listener\Support\SerialisedObject
  */
+#[CoversClass(\OCA\Dossiq\Listener\Support\ObjectUpdatePayload::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Support\ReadsEventObjects::class)]
 class ObjectUpdatePayloadTest extends TestCase {
 
 	/**

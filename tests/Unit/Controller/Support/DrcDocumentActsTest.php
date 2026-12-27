@@ -34,14 +34,13 @@ use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Service\ZgwDocumentService;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 use Psr\Log\LoggerInterface;
 
 /**
  * The holder builds each helper once, and the helpers share what they shared in the controller.
- *
- * @covers \OCA\Dossiq\Controller\Support\DrcDocumentActs
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  * @uses \OCA\Dossiq\Controller\Support\DocumentReferenceRules
@@ -53,6 +52,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Controller\Support\DrcLockCheck
  * @uses \OCA\Dossiq\Service\Zgw\DocumentReferences
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\DrcDocumentActs::class)]
 final class DrcDocumentActsTest extends TestCase {
 
 

@@ -26,6 +26,7 @@ use OCA\Dossiq\Service\TermDeclarationReader;
 use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Service\TermKind;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -33,17 +34,17 @@ use Psr\Log\NullLogger;
 /**
  * REQ-TERM-064: a case type's term is a lead time or a fixed date.
  *
- * @covers \OCA\Dossiq\Service\CaseTermsService
  * @uses \OCA\Dossiq\Service\Term\TermDefinitionReadings
  * @uses \OCA\Dossiq\Service\Term\TermsByKind
- * @covers \OCA\Dossiq\Service\TermDeclarationReader
- * @covers \OCA\Dossiq\Service\Term\CaseTermSources
  * @uses \OCA\Dossiq\Service\TermKind
  * @uses \OCA\Dossiq\Service\Term\TermDefinitions
  * @uses \OCA\Dossiq\Service\Term\DayCount
  * @uses \OCA\Dossiq\Service\CaseTermBinding
  * @uses \OCA\Dossiq\Service\Term\TermCaseCondition
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseTermsService::class)]
+#[CoversClass(\OCA\Dossiq\Service\TermDeclarationReader::class)]
+#[CoversClass(\OCA\Dossiq\Service\Term\CaseTermSources::class)]
 class FixedDateTermTest extends TestCase {
 	use BindsTermFixtures;
 

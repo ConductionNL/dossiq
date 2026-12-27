@@ -45,13 +45,13 @@ use OCA\Dossiq\Service\Cases\CaseSplitPolicy;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Transitions\CaseMoveLedger;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * What moves, what stays, what is on both, and what is refused.
  *
- * @covers \OCA\Dossiq\Service\Cases\CaseSplitExecutor
  * @uses \OCA\Dossiq\Service\Cases\CaseSplitFields
  * @uses \OCA\Dossiq\Service\Cases\CaseSplitPlan
  * @uses \OCA\Dossiq\Service\Cases\CaseSplitPolicy
@@ -66,6 +66,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Custody\DossierRegister
  * @uses \OCA\Dossiq\Service\Relation\CaseRelationCodec
  */
+#[CoversClass(\OCA\Dossiq\Service\Cases\CaseSplitExecutor::class)]
 class CaseSplitExecutorTest extends TestCase {
 
 	/**

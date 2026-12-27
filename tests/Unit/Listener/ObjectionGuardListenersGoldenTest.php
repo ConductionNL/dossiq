@@ -29,6 +29,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
@@ -36,9 +38,6 @@ use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
 /**
  * Every config read, store call and log line of the two listeners, per world.
  *
- * @covers \OCA\Dossiq\Listener\ObjectionDecisionListener
- * @covers \OCA\Dossiq\Listener\Support\ObjectUpdatePayload
- * @covers \OCA\Dossiq\Listener\Support\ReadsEventObjects
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser
  * @uses \OCA\Dossiq\Listener\ObjectionObject
@@ -46,6 +45,9 @@ use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
  * @spec openspec/specs/bezwaar-decision/spec.md
  * @uses \OCA\Dossiq\Listener\Support\SerialisedObject
  */
+#[CoversClass(\OCA\Dossiq\Listener\ObjectionDecisionListener::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Support\ObjectUpdatePayload::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Support\ReadsEventObjects::class)]
 class ObjectionGuardListenersGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 
@@ -98,10 +100,9 @@ class ObjectionGuardListenersGoldenTest extends TestCase {
 	 * @param array<string, mixed>|null $old      The old payload.
 	 * @param bool                      $store    Whether a store is there.
 	 *
-	 * @dataProvider worlds
-	 *
 	 * @return void
 	 */
+	#[DataProvider('worlds')]
 	public function testTheListenerMatchesTheRecording(string $listener, string $kind, array $new, ?array $old, bool $store): void {
 		$settings = $this->createMock(originalClassName: SettingsService::class);
 		$settings->method('getConfigValue')->willReturnCallback(

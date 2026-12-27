@@ -43,6 +43,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -174,9 +175,6 @@ class ZrcCoverageStore {
 /**
  * Branch coverage tests for ZrcController.
  *
- * @covers \OCA\Dossiq\Controller\ZrcController
- * @covers \OCA\Dossiq\Controller\Support\ZrcCaseBodyChecks
- * @covers \OCA\Dossiq\Controller\Support\ZrcDocumentLinkSync
  * @uses \OCA\Dossiq\Service\Zgw\ZgwSearchScope
  * @uses \OCA\Dossiq\Service\Zgw\ZgwSearchScopes
  * @uses \OCA\Dossiq\Support\NormalisesObjectRows
@@ -197,6 +195,9 @@ class ZrcCoverageStore {
  * @uses \OCA\Dossiq\Service\Zgw\ZgwParentStateResolver
  * @uses \OCA\Dossiq\Controller\Support\ZrcJoinAnswer
  */
+#[CoversClass(\OCA\Dossiq\Controller\ZrcController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\Support\ZrcCaseBodyChecks::class)]
+#[CoversClass(\OCA\Dossiq\Controller\Support\ZrcDocumentLinkSync::class)]
 class ZrcControllerCoverageTest extends TestCase {
 
 	use StubsObjectStoreBridge;

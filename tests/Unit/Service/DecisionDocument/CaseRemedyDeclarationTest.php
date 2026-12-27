@@ -29,15 +29,16 @@ use OCA\Dossiq\Service\CaseTermsService;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use OCA\Dossiq\Tests\Unit\Service\Transitions\SourceL10n;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Service\DecisionDocument\CaseRemedy
  *
  * @uses \OCA\Dossiq\Service\DecisionDocument\RemedyClauseDeclaration
  * @uses \OCA\Dossiq\Service\Support\StoredArray
  */
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\CaseRemedy::class)]
 class CaseRemedyDeclarationTest extends TestCase {
 
 	/**

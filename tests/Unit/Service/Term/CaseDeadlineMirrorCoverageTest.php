@@ -28,6 +28,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Term\CaseDeadlineMirror;
 use OCA\Dossiq\Service\Term\TermInstanceStore;
 use OCA\Dossiq\Tests\Unit\Service\SubstitutionObjectServiceStub;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -36,11 +37,11 @@ use RuntimeException;
 /**
  * Covers the followIncoming() branches the other mirror tests leave out.
  *
- * @covers \OCA\Dossiq\Service\Term\CaseDeadlineMirror
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  * @uses \OCA\Dossiq\Service\Term\MirroredCaseDeadline
  * @uses \OCA\Dossiq\Service\Term\StatutoryTermReading
  */
+#[CoversClass(\OCA\Dossiq\Service\Term\CaseDeadlineMirror::class)]
 class CaseDeadlineMirrorCoverageTest extends TestCase {
 
 	/**

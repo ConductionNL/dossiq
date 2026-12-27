@@ -37,12 +37,12 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * What a release, a not-junk correction and a filing by hand send through the intake and write in the log.
  *
- * @covers \OCA\Dossiq\Controller\Support\IntakeFilingActs
  * @uses   \OCA\Dossiq\Controller\Support\IntakeEntries
  * @uses   \OCA\Dossiq\Controller\Support\IntakeRoleGate
  * @uses   \OCA\Dossiq\Controller\ManualFiling
@@ -51,6 +51,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Dossiq\Service\Email\InboundMessageRow
  * @uses   \OCA\Dossiq\Service\Support\SessionUid
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\IntakeFilingActs::class)]
 final class IntakeFilingActsFilingTest extends TestCase {
 
 	/**

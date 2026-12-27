@@ -25,17 +25,17 @@ use OCA\Dossiq\Service\Publication\PublicationCategory;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * An existing instance keeps the category its decisions were published under.
  *
- * @covers \OCA\Dossiq\Repair\CopyShippedPublicationCategories
- *
  * @uses \OCA\Dossiq\Service\Publication\PublicationCategory
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  */
+#[CoversClass(\OCA\Dossiq\Repair\CopyShippedPublicationCategories::class)]
 class CopyShippedPublicationCategoriesTest extends TestCase {
 
 	/**

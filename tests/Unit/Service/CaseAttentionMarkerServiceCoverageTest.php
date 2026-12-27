@@ -26,6 +26,7 @@ use DateTimeImmutable;
 use OCA\Dossiq\Service\CaseAttentionConditionService;
 use OCA\Dossiq\Service\CaseAttentionMarkerService;
 use OCA\Dossiq\Service\CaseTypeResolver;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
@@ -34,11 +35,11 @@ use RuntimeException;
 /**
  * The paths CaseAttentionMarkerTest does not walk.
  *
- * @covers \OCA\Dossiq\Service\CaseAttentionMarkerService
  * @uses \OCA\Dossiq\Service\CaseAttentionConditionService
  * @uses \OCA\Dossiq\Service\CaseUnderJudgement
  * @uses \OCA\Dossiq\Service\Support\ReferenceId
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseAttentionMarkerService::class)]
 class CaseAttentionMarkerServiceCoverageTest extends TestCase {
 
 	/**

@@ -26,18 +26,19 @@ namespace OCA\Dossiq\Tests\Unit\Service\Doorlooptijd;
 
 use OCA\Dossiq\Service\Doorlooptijd\CaseEnricher;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * A case type without a usable processing term derives no deadline.
  *
- * @covers \OCA\Dossiq\Service\Doorlooptijd\CaseEnricher
  * @uses   \OCA\Dossiq\Service\CaseDateNormaliser
  * @uses   \OCA\Dossiq\Service\Support\LanguageMapText
  * @uses   \OCA\Dossiq\Service\Term\DayCount
  * @uses   \OCA\Dossiq\Service\Doorlooptijd\CaseEnrichmentBasis
  */
+#[CoversClass(\OCA\Dossiq\Service\Doorlooptijd\CaseEnricher::class)]
 class CaseEnricherCoverageTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

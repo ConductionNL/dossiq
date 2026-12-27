@@ -51,6 +51,7 @@ use OCA\OpenRegister\Notifications\Service\Notification\UnsubscribeHeaders;
 use OCP\IAppConfig;
 use OCP\IL10N;
 use OCP\Mail\IMailer;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
@@ -59,10 +60,6 @@ use Psr\Log\NullLogger;
  * Security-focused unit tests for CaseEmailService.
  *
  * Covers C4 (IDOR + file-disclosure), H6 (XSS + reserved-domain), L1 (log-injection).
- *
- * @covers \OCA\Dossiq\Service\CaseEmailService
- * @covers \OCA\Dossiq\Service\Email\OutboundMailRules
- * @covers \OCA\Dossiq\Service\Email\OutboundMailPolicy
  *
  * @uses \OCA\Dossiq\Service\Email\CaseContactDirectory
  * @uses \OCA\Dossiq\Service\Email\OutboundCaseMail
@@ -82,6 +79,9 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Email\SentMailRecorder
  * @uses \OCA\Dossiq\Service\OptOutQuestion
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseEmailService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Email\OutboundMailRules::class)]
+#[CoversClass(\OCA\Dossiq\Service\Email\OutboundMailPolicy::class)]
 class CaseEmailServiceTest extends TestCase {
 
 	/**

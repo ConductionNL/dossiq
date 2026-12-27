@@ -31,6 +31,7 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -71,9 +72,9 @@ class StaffGroupCaseObjectService {
 }//end class
 
 /**
- * @covers \OCA\Dossiq\Repair\SeedStaffGroup
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Repair\SeedStaffGroup::class)]
 class SeedStaffGroupEdgesTest extends TestCase {
 
 	/**

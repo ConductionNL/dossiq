@@ -21,11 +21,10 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Support;
 
 use OCA\Dossiq\Service\Support\LanguageMapText;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Service\Support\LanguageMapText
- */
+#[CoversClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
 class LanguageMapTextTest extends TestCase {
 
 	/**

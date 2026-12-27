@@ -30,6 +30,7 @@ use OCA\Dossiq\Service\Zgw\ApiCredentialResolver;
 use OCA\Dossiq\Service\Zgw\ZgwCallerAuth;
 use OCA\Dossiq\Service\ZgwService;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -43,10 +44,10 @@ interface ScopeConsumerMapperStub {
 /**
  * Characterisation tests for the consumer scope answers.
  *
- * @covers \OCA\Dossiq\Service\ZgwService
  * @uses \OCA\Dossiq\Service\Zgw\ConsumerScopes
  * @uses \OCA\Dossiq\Service\Zgw\ZgwCallerAuth
  */
+#[CoversClass(\OCA\Dossiq\Service\ZgwService::class)]
 class ZgwServiceConsumerScopeTest extends TestCase {
 
 	/**

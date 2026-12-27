@@ -13,6 +13,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\People;
 
 use OCA\Dossiq\Service\People\RegistryPropertySource;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -22,9 +23,8 @@ require_once __DIR__.'/../../../Support/Integriq/PropertySourceResolverInterface
 
 /**
  * One registry record through integriq, or null (dossiq#3188 part 3).
- *
- * @covers \OCA\Dossiq\Service\People\RegistryPropertySource
  */
+#[CoversClass(\OCA\Dossiq\Service\People\RegistryPropertySource::class)]
 class RegistryPropertySourceTest extends TestCase {
 
 	/**

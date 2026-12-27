@@ -38,21 +38,22 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Listener\MilestoneDependencyCycleListener
  * @uses \OCA\Dossiq\Listener\Support\PreSaveCheck
- * @covers \OCA\Dossiq\Service\Settings\SchemaScopeResolver
  * @uses   \OCA\Dossiq\Service\Milestone\MilestoneSchedule
  * @uses   \OCA\Dossiq\Service\Milestone\MilestoneProjection
  * @uses   \OCA\Dossiq\Service\Milestone\ChainStep
  * @uses   \OCA\Dossiq\Service\Milestone\CycleSearch
  * @uses   \OCA\Dossiq\Service\WorkingDayCalculator
  */
+#[CoversClass(\OCA\Dossiq\Listener\MilestoneDependencyCycleListener::class)]
+#[CoversClass(\OCA\Dossiq\Service\Settings\SchemaScopeResolver::class)]
 class MilestoneDependencyCycleListenerTest extends TestCase {
 
 	/**

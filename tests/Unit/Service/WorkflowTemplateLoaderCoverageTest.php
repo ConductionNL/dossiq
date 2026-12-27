@@ -33,6 +33,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Workflow\WorkflowDefinitionRepository;
 use OCA\Dossiq\Service\Workflow\WorkflowLifecycleGuard;
 use OCA\Dossiq\Service\WorkflowTemplateLoader;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -46,9 +47,8 @@ interface LoaderCoverageObjectServiceStub {
 
 /**
  * Coverage tests for WorkflowTemplateLoader.
- *
- * @covers \OCA\Dossiq\Service\WorkflowTemplateLoader
  */
+#[CoversClass(\OCA\Dossiq\Service\WorkflowTemplateLoader::class)]
 class WorkflowTemplateLoaderCoverageTest extends TestCase {
 
 	private SettingsService&MockObject $settingsService;

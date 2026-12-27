@@ -32,6 +32,7 @@ use OCA\Dossiq\Service\Transitions\SideEffectDispatcher;
 use OCA\OpenRegister\Service\Flow\FlowNodeRegistry;
 use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -40,11 +41,11 @@ use OCA\OpenRegister\Service\Flow\ICallFlowNode;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
 
 /**
- * @covers \OCA\Dossiq\Service\Transitions\SideEffectDispatcher
  *
  * @uses \OCA\Dossiq\Service\Transitions\ActionResult
  * @uses \OCA\Dossiq\Service\Transitions\TransitionedCase
  */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\SideEffectDispatcher::class)]
 class SideEffectDispatcherFallbackTest extends TestCase {
 
 	/**

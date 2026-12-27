@@ -26,14 +26,15 @@ use OCA\Dossiq\Service\CaseFieldWriter;
 use OCA\Dossiq\Service\Notification\CaseNoticeLog;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Service\Notification\CaseNoticeLog
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  */
+#[CoversClass(\OCA\Dossiq\Service\Notification\CaseNoticeLog::class)]
 class CaseNoticeLogTest extends TestCase {
 
 	/**

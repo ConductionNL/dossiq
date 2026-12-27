@@ -29,15 +29,16 @@ use OCA\Dossiq\Service\Publication\MaterialChangeRules;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Listener\PublishedTenderFactsRecorder
  * @uses \OCA\Dossiq\Listener\Support\SchemaMembership
  * @uses \OCA\Dossiq\Service\Support\ReferenceId
  */
+#[CoversClass(\OCA\Dossiq\Listener\PublishedTenderFactsRecorder::class)]
 class PublishedTenderFactsRecorderTest extends TestCase {
 
 	/**

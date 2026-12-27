@@ -26,13 +26,12 @@ use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Review\DocumentRelevance;
 use OCA\Dossiq\Review\PagesSeen;
 use OCA\Dossiq\Review\ReviewDepth;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Recording displayed pages, and the unseen required pages a verdict, decision or publication waits on.
- *
- * @covers \OCA\Dossiq\Review\PagesSeen
  *
  * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
  * @uses \OCA\Dossiq\Exception\RefusedException
@@ -42,6 +41,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Review\ReviewDepth
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Review\PagesSeen::class)]
 class PagesSeenTest extends TestCase {
 
 	/**

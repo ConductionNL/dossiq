@@ -18,6 +18,7 @@ use OCA\Dossiq\Service\InternalWriteMarker;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -27,9 +28,9 @@ use PHPUnit\Framework\TestCase;
  * @category Test
  * @package  OCA\Dossiq\Tests\Unit\AppInfo
  *
- * @covers \OCA\Dossiq\Listener\Registrar\UnnarrowedListenerRegistrar
  * @uses \OCA\Dossiq\Service\InternalWriteMarker
  */
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\UnnarrowedListenerRegistrar::class)]
 class UnnarrowedListenerRegistrarTest extends TestCase {
 	use RecordsRegistrations;
 

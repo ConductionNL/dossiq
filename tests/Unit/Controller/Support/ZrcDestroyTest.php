@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 
+use PHPUnit\Framework\Attributes\CoversClass;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
 use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
@@ -40,12 +41,11 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 /**
  * The sub-resource delete with its OIO cleanup, and the zaak delete's steps; the scope is the controller's.
  *
- * @covers \OCA\Dossiq\Controller\Support\ZrcDestroy
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  * @uses \OCA\Dossiq\Controller\Support\ZrcClosedCaseState
  * @uses \OCA\Dossiq\Service\Zgw\ZgwParentStateResolver
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\ZrcDestroy::class)]
 final class ZrcDestroyTest extends TestCase {
 
 	use StubsObjectStoreBridge;

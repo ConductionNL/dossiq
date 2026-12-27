@@ -34,11 +34,11 @@ use OCA\Dossiq\Listener\ReportGroupingOnCreateListener;
 use OCA\Dossiq\Listener\LateSubmissionAdmissionGuard;
 use OCA\Dossiq\Listener\SubmissionClosingDateMarker;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Tests\Support\PreSaveBlockRows;
 
 /**
- * @covers \OCA\Dossiq\Listener\Registrar\ObjectListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\DocumentListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\IntakeListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\IntakeFormListenerRegistrar
@@ -61,6 +61,7 @@ use OCA\Dossiq\Tests\Support\PreSaveBlockRows;
  * @uses \OCA\Dossiq\Listener\Registrar\TemplateAndLayerListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\PreSaveBlock
  */
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\ObjectListenerRegistrar::class)]
 class ObjectListenerRegistrarTest extends TestCase {
 
 	/**

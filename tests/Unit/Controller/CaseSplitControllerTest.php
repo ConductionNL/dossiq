@@ -32,6 +32,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,10 +40,10 @@ use Psr\Log\LoggerInterface;
 /**
  * A split needs mutation access on the case; the chosen parts reach the executor as given.
  *
- * @covers \OCA\Dossiq\Controller\CaseSplitController
  * @uses   \OCA\Dossiq\Controller\Support\CaseCaller
  * @uses   \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseSplitController::class)]
 class CaseSplitControllerTest extends TestCase {
 
 	/**

@@ -34,15 +34,16 @@ use DateTimeImmutable;
 use OCA\Dossiq\Service\Status\StatusDwellService;
 use OCA\Dossiq\Service\WorkingDayCalculator;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Service\Status\StatusDwellService
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  * @uses \OCA\Dossiq\Service\WorkingDayCalculator
  *
  * @spec openspec/specs/doorlooptijd-dashboard/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Status\StatusDwellService::class)]
 class CaseDwellFieldsTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

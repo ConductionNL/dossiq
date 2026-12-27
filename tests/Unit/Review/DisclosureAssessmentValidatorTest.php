@@ -25,15 +25,16 @@ use OCA\Dossiq\Review\DisclosureAssessmentValidator;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\RefusalGroundStore;
 use OCA\Dossiq\Disclosure\DisclosureRefusalGrounds;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Review\DisclosureAssessmentValidator
  * @uses   \OCA\Dossiq\Disclosure\DisclosureRefusalGrounds
  * @uses   \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Review\DisclosureAssessmentValidator::class)]
 class DisclosureAssessmentValidatorTest extends TestCase {
 
 	/**

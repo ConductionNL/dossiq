@@ -36,18 +36,19 @@ use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Service\External\Brk\BrkApiAdapter
- * @covers \OCA\Dossiq\Service\External\Brk\BrkResponseMapper
  *
  * @uses \OCA\Dossiq\Service\External\Brk\BrkLookupResult
  * @uses \OCA\Dossiq\Service\External\IntegrationMode
  * @uses \OCA\Dossiq\Service\External\RegisterValues
  * @uses \OCA\Dossiq\Service\External\HalResponseBody
  */
+#[CoversClass(\OCA\Dossiq\Service\External\Brk\BrkApiAdapter::class)]
+#[CoversClass(\OCA\Dossiq\Service\External\Brk\BrkResponseMapper::class)]
 class BrkContractTest extends TestCase {
 	private const FIXTURES = __DIR__ . '/../../../../fixtures/contracts/brk';
 

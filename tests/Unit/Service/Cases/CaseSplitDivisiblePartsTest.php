@@ -35,13 +35,13 @@ use OCA\Dossiq\Service\Cases\CaseSplitPolicy;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Transitions\CaseMoveLedger;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The parts a split may divide, answered before anything is chosen.
  *
- * @covers \OCA\Dossiq\Service\Cases\CaseSplitExecutor
  * @uses \OCA\Dossiq\Service\Cases\CaseSplitFields
  * @uses \OCA\Dossiq\Service\Cases\CaseSplitPlan
  * @uses \OCA\Dossiq\Service\Cases\CaseSplitPolicy
@@ -51,6 +51,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Cases\CaseSplitStore
  * @uses \OCA\Dossiq\Service\Custody\DossierRegister
  */
+#[CoversClass(\OCA\Dossiq\Service\Cases\CaseSplitExecutor::class)]
 class CaseSplitDivisiblePartsTest extends TestCase {
 	/**
 	 * The store the executor reads.

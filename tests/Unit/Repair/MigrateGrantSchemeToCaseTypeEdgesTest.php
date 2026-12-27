@@ -36,6 +36,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -44,10 +45,10 @@ use RuntimeException;
 /**
  * Edge cases of MigrateGrantSchemeToCaseType.
  *
- * @covers \OCA\Dossiq\Repair\MigrateGrantSchemeToCaseType
  * @uses   \OCA\Dossiq\Repair\Support\PropertyDefinitionRecord
  * @uses   \OCA\Dossiq\Repair\MigratedScheme
  */
+#[CoversClass(\OCA\Dossiq\Repair\MigrateGrantSchemeToCaseType::class)]
 class MigrateGrantSchemeToCaseTypeEdgesTest extends TestCase {
 
 	/**

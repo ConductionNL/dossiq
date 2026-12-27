@@ -34,15 +34,16 @@ use OCA\Dossiq\Service\CaseDocumentsService;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\CaseTypeStore;
 use OCP\L10N\IFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Service\CaseDocuments\StartingDocuments
  * @uses   \OCA\Dossiq\Service\Support\LanguageMapText
  * @uses   \OCA\Dossiq\Service\CaseDocuments\StartingDocumentStyler
  * @uses \OCA\Dossiq\Service\CaseDocuments\HouseStyleColours
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDocuments\StartingDocuments::class)]
 class StartingDocumentsTest extends TestCase {
 
 	private const CASE_ID = 'case-1';

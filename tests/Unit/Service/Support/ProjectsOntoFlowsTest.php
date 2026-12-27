@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Support;
 
 use OCA\Dossiq\Service\Support\ProjectsOntoFlows;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -239,9 +240,9 @@ class PagingFlowService {
 }//end class
 
 /**
- * @covers \OCA\Dossiq\Service\Support\ProjectsOntoFlows
  * @uses \OCA\Dossiq\Service\Support\RowList
  */
+#[CoversClass(\OCA\Dossiq\Service\Support\ProjectsOntoFlows::class)]
 class ProjectsOntoFlowsTest extends TestCase {
 
 	/**

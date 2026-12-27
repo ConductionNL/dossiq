@@ -28,13 +28,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Import;
 use OCA\Dossiq\Service\Import\RecordImportReferences;
 use OCA\Dossiq\Service\Import\RecordImportStore;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for RecordImportReferences::rememberNumber() and placement().
- *
- * @covers \OCA\Dossiq\Service\Import\RecordImportReferences
  */
+#[CoversClass(\OCA\Dossiq\Service\Import\RecordImportReferences::class)]
 class RecordImportReferencesTest extends TestCase {
 
 	/**

@@ -30,6 +30,7 @@ use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Service\TermKind;
 use OCA\Dossiq\Service\WorkingDayCalculator;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -37,11 +38,8 @@ use Psr\Log\NullLogger;
 /**
  * REQ-TERM-060: every clock on a case is a term instance with a kind.
  *
- * @covers \OCA\Dossiq\Service\TermKind
- * @covers \OCA\Dossiq\Service\CaseTermsService
  * @uses \OCA\Dossiq\Service\Term\TermDefinitionReadings
  * @uses \OCA\Dossiq\Service\Term\TermsByKind
- * @covers \OCA\Dossiq\Service\Term\CaseTermSources
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  * @uses \OCA\Dossiq\Service\TermCalendarGuard
@@ -55,6 +53,9 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Term\TermCaseCondition
  * @uses \OCA\Dossiq\Service\Term\TermTimerConfigs
  */
+#[CoversClass(\OCA\Dossiq\Service\TermKind::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseTermsService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Term\CaseTermSources::class)]
 class TermijnKindTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

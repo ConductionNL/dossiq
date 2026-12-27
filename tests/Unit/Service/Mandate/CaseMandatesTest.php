@@ -17,14 +17,15 @@ use OCA\Dossiq\Kernel\Contracts\EngineTaskGatewayInterface;
 use OCA\Dossiq\Service\DecisionDocument\MandaatVerifier;
 use OCA\Dossiq\Service\Mandate\CaseMandates;
 use OCA\Dossiq\Service\Mandate\DecidiqMandates;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Service\Mandate\CaseMandates
  *
  * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Service\Mandate\CaseMandates::class)]
 class CaseMandatesTest extends TestCase {
 
 	private DecidiqMandates&MockObject $decidiq;

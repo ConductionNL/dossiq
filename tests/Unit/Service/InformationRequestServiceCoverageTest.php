@@ -30,16 +30,17 @@ use OCA\Dossiq\Service\DeadlinePauseService;
 use OCA\Dossiq\Service\InformationRequestService;
 use OCA\Dossiq\Service\TermNotificationService;
 use OCA\Dossiq\Service\TermService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Only the statutory term is suspended or resumed; without one the act is refused.
  *
- * @covers \OCA\Dossiq\Service\InformationRequestService
  * @uses   \OCA\Dossiq\Service\TermKind
  * @uses   \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Service\InformationRequestService::class)]
 class InformationRequestServiceCoverageTest extends TestCase {
 
 	/**

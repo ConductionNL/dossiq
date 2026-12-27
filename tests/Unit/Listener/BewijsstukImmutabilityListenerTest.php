@@ -36,15 +36,16 @@ use OCA\Dossiq\Service\Grant\BewijsstukService;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectDeletingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Listener\BewijsstukImmutabilityListener
  *
  * @uses \OCA\Dossiq\Service\Grant\BewijsstukService
  * @uses \OCA\Dossiq\Listener\Support\SchemaMembership
  */
+#[CoversClass(\OCA\Dossiq\Listener\BewijsstukImmutabilityListener::class)]
 class BewijsstukImmutabilityListenerTest extends TestCase {
 	/**
 	 * Schema id the listener is configured to recognise.

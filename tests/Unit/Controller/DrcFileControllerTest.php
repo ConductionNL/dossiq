@@ -37,6 +37,7 @@ use OCA\Dossiq\Service\ZgwDocumentService;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -46,7 +47,6 @@ use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\DrcControllers;
 
 /**
- * @covers \OCA\Dossiq\Controller\DrcFileController
  * @uses   \OCA\Dossiq\Controller\DrcController
  * @uses   \OCA\Dossiq\Controller\ZgwController
  * @uses   \OCA\Dossiq\Controller\Support\DrcDocumentActs
@@ -63,6 +63,7 @@ use OCA\Dossiq\Tests\Support\DrcControllers;
  * @uses \OCA\Dossiq\Middleware\Support\StandardProtocolPaths
  * @uses \OCA\Dossiq\Middleware\Support\FoldedApiRoute
  */
+#[CoversClass(\OCA\Dossiq\Controller\DrcFileController::class)]
 class DrcFileControllerTest extends TestCase {
 
 	use StubsObjectStoreBridge;

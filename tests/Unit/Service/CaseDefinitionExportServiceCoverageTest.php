@@ -28,6 +28,7 @@ use OCA\Dossiq\Service\CaseDefinitionExportService;
 use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
@@ -38,12 +39,11 @@ require_once __DIR__ . '/../../Support/function-shadows.php';
 /**
  * The slug a package is named after, and the manifest of a first export.
  *
- * @covers \OCA\Dossiq\Service\CaseDefinitionExportService
- *
  * @uses \OCA\Dossiq\Service\CaseDefinitionContents
  * @uses \OCA\Dossiq\Service\CaseDefinitionExport
  * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinitionExportService::class)]
 class CaseDefinitionExportServiceCoverageTest extends TestCase {
 
 	/**

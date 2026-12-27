@@ -24,15 +24,15 @@ namespace OCA\Dossiq\Tests\Unit\Service\Cases;
 
 
 use OCA\Dossiq\Service\Cases\CaseSplitPolicy;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Which parts a case type lets a split divide, and the sentence a refused selection gets.
  *
- * @covers \OCA\Dossiq\Service\Cases\CaseSplitPolicy
- *
  * @spec openspec/specs/case-management/spec.md#requirement-a-case-type-declares-what-a-split-may-divide-req-cm-52
  */
+#[CoversClass(\OCA\Dossiq\Service\Cases\CaseSplitPolicy::class)]
 class CaseSplitPolicyTest extends TestCase {
 
 	/**

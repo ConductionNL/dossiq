@@ -29,14 +29,15 @@ use OCP\AppFramework\Services\IInitialState;
 use OCP\EventDispatcher\Event;
 use OCP\Exceptions\AppConfigTypeConflictException;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for SupportNoteInitialStateListener.
  *
- * @covers \OCA\Dossiq\Listener\SupportNoteInitialStateListener
  * @uses \OCA\Dossiq\Listener\Support\OwnPageRender
  */
+#[CoversClass(\OCA\Dossiq\Listener\SupportNoteInitialStateListener::class)]
 final class SupportNoteInitialStateListenerTest extends TestCase {
 
 	/**

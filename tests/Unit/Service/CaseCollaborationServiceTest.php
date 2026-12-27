@@ -31,6 +31,7 @@ use OCA\Dossiq\Service\CaseCollaborationService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\TenantAuditTrailService;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -148,9 +149,9 @@ final class CcaFakeFederatedShareMapper {
 }//end class
 
 /**
- * @covers \OCA\Dossiq\Service\CaseCollaborationService
  * @uses \OCA\Dossiq\Service\FederatedActivityStore
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseCollaborationService::class)]
 class CaseCollaborationServiceTest extends TestCase {
 	private CcaFakeObjectService $objects;
 

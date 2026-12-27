@@ -25,6 +25,7 @@ use OCA\Dossiq\Service\Flow\CaseFlowActions;
 use OCA\Dossiq\Tests\Support\MakesBackgroundServiceAccount;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -32,10 +33,10 @@ use Psr\Log\LoggerInterface;
 /**
  * The hourly sweep retires spent follow-ups only with OpenRegister installed, and logs only when it retired some.
  *
- * @covers \OCA\Dossiq\BackgroundJob\PlannedFollowUpSweepJob
  * @uses   \OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount
  * @uses   \OCA\Dossiq\Service\ServiceAccount\ServiceAccount
  */
+#[CoversClass(\OCA\Dossiq\BackgroundJob\PlannedFollowUpSweepJob::class)]
 final class PlannedFollowUpSweepJobTest extends TestCase {
 	use MakesBackgroundServiceAccount;
 

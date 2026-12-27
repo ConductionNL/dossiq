@@ -25,13 +25,14 @@ use OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue;
 use OCA\Dossiq\Service\CaseDocuments\DeclaredAccessExceptions;
 use OCA\Dossiq\Service\CaseDocuments\FileRestrictionMirror;
 use OCA\Dossiq\Service\CaseDocuments\RestrictedDocumentReaders;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Service\CaseDocuments\DeclaredAccessExceptions
  * @uses   \OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDocuments\DeclaredAccessExceptions::class)]
 class DeclaredAccessExceptionsEdgesTest extends TestCase {
 
 	/**

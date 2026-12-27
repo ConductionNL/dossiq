@@ -14,13 +14,14 @@ namespace OCA\Dossiq\Tests\Unit\Service\Mandate;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\Mandate\DecidiqDecisionAuthority;
 use OCA\Dossiq\Service\Mandate\DecidiqMandates;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Service\Mandate\DecidiqDecisionAuthority
  *
  * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Service\Mandate\DecidiqDecisionAuthority::class)]
 class DecidiqDecisionAuthorityTest extends TestCase {
 
 	/**

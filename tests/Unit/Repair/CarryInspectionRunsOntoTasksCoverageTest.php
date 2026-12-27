@@ -30,6 +30,7 @@ use OCA\Dossiq\Repair\CarryInspectionRunsOntoTasks;
 use OCA\Dossiq\Service\Inspection\InspectionRunCarryOver;
 use OCA\Dossiq\Service\Inspection\InspectionTemplateMapper;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -37,12 +38,12 @@ use RuntimeException;
 /**
  * A schema that cannot be read is skipped, said once, and nothing is carried.
  *
- * @covers \OCA\Dossiq\Repair\CarryInspectionRunsOntoTasks
  * @uses   \OCA\Dossiq\Service\Inspection\InspectionRunCarryOver
  * @uses   \OCA\Dossiq\Service\Support\ObjectSearch
  * @uses   \OCA\Dossiq\Service\ChecklistService
  * @uses   \OCA\Dossiq\Service\Inspection\InspectionAnswers
  */
+#[CoversClass(\OCA\Dossiq\Repair\CarryInspectionRunsOntoTasks::class)]
 class CarryInspectionRunsOntoTasksCoverageTest extends TestCase {
 
 	/**

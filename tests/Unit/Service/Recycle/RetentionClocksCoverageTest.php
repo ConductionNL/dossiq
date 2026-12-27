@@ -27,6 +27,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Recycle;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\Recycle\RetentionClocks;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -34,9 +35,8 @@ use RuntimeException;
 
 /**
  * Edges of the lawful-purpose retention lookup.
- *
- * @covers \OCA\Dossiq\Service\Recycle\RetentionClocks
  */
+#[CoversClass(\OCA\Dossiq\Service\Recycle\RetentionClocks::class)]
 class RetentionClocksCoverageTest extends TestCase {
 
 	/**

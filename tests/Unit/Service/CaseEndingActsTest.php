@@ -33,6 +33,7 @@ use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use OCA\Dossiq\Service\Transitions\StatusTypeLookup;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -40,7 +41,6 @@ use Psr\Log\LoggerInterface;
 /**
  * Finish, abort and archive.
  *
- * @covers \OCA\Dossiq\Service\Lifecycle\CaseEndingActs
  * @uses \OCA\Dossiq\Service\Lifecycle\StatusRows
  * @uses \OCA\Dossiq\Service\Lifecycle\EndingLanding
  * @uses \OCA\Dossiq\Exception\RefusedException
@@ -50,6 +50,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Support\RowList
  * @uses \OCA\Dossiq\Service\Support\SessionUid
  */
+#[CoversClass(\OCA\Dossiq\Service\Lifecycle\CaseEndingActs::class)]
 class CaseEndingActsTest extends TestCase {
 
 	/**

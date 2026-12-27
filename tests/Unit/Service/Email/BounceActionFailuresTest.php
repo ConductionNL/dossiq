@@ -34,6 +34,7 @@ use OCA\Dossiq\Service\Email\IntakeLog;
 use OCP\IAppConfig;
 use OCP\Mail\IMailer;
 use OCP\Mail\IMessage;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -41,7 +42,6 @@ use RuntimeException;
 /**
  * Unit tests for bounces that cannot be sent, or go without the original.
  *
- * @covers \OCA\Dossiq\Service\Email\BounceAction
  * @uses \OCA\Dossiq\Service\Email\AuthenticationVerdict
  * @uses \OCA\Dossiq\Service\Email\Filters\FilterVerdict
  * @uses \OCA\Dossiq\Service\Email\InboundMessage
@@ -49,6 +49,7 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Service\Email\BounceSender
  * @uses \OCA\Dossiq\Service\Email\MailAddress
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\BounceAction::class)]
 class BounceActionFailuresTest extends TestCase {
 
 	/**

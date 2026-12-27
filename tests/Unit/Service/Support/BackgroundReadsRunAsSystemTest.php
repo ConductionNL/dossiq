@@ -26,6 +26,7 @@ use OCA\Dossiq\Service\CaseTypeSlugResolver;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -89,14 +90,14 @@ class AnonymousRefusingObjectService {
 /**
  * The two case-type reads that ran during the example-set install.
  *
- * @covers \OCA\Dossiq\Service\CaseTypeSlugResolver
- * @covers \OCA\Dossiq\Service\CasePlanProjectionService
  * @uses \OCA\Dossiq\Service\CaseModelConverter
  * @uses \OCA\Dossiq\Service\SentryConverter
  * @uses \OCA\Dossiq\Service\CaseModelSearchHits
  * @uses \OCA\Dossiq\Service\Session\CaseSessionMarks
  * @uses \OCA\Dossiq\Service\StoredCaseTypeReader
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseTypeSlugResolver::class)]
+#[CoversClass(\OCA\Dossiq\Service\CasePlanProjectionService::class)]
 class BackgroundReadsRunAsSystemTest extends TestCase {
 
 	private const CASE_TYPE = '3c0f5a00-0000-4000-a000-00000000a001';

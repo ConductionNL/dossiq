@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -43,9 +44,8 @@ use PHPUnit\Framework\TestCase;
  *
  * So: no `occ` invocation in this script may discard its output, and the one
  * command with a required option must name it.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class CiSeedScriptTest extends TestCase {
 
 	/**

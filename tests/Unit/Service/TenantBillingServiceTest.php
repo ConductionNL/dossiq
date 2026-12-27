@@ -20,14 +20,15 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use InvalidArgumentException;
 use OCA\Dossiq\Service\TenantBillingService;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Service\TenantBillingService
  * @uses \OCA\Dossiq\Service\ShillinqIntegrationService
  */
+#[CoversClass(\OCA\Dossiq\Service\TenantBillingService::class)]
 class TenantBillingServiceTest extends TestCase {
 	private TenantBillingService $svc;
 

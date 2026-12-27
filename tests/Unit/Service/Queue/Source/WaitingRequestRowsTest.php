@@ -13,11 +13,10 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Queue\Source;
 
 use OCA\Dossiq\Service\Queue\Source\WaitingRequestRows;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Service\Queue\Source\WaitingRequestRows
- */
+#[CoversClass(\OCA\Dossiq\Service\Queue\Source\WaitingRequestRows::class)]
 class WaitingRequestRowsTest extends TestCase {
 
 	public function testARowWaitsWhileItHasAnIdAndNoClosedStatus(): void {

@@ -25,13 +25,12 @@ namespace OCA\Dossiq\Tests\Unit\Service\Session;
 use OCA\Decidiq\Event\MeetingRequestedEvent;
 use OCA\Dossiq\Service\Session\SessionMeeting;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Service\Session\SessionMeeting
- */
+#[CoversClass(\OCA\Dossiq\Service\Session\SessionMeeting::class)]
 class SessionMeetingTest extends TestCase {
 
 	/**

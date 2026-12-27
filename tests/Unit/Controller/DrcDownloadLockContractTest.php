@@ -54,6 +54,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -110,8 +111,6 @@ interface DrcDownloadLockObjectServiceStub {
 /**
  * Wire-contract tests for DrcController::download() and ::lock().
  *
- * @covers \OCA\Dossiq\Controller\DrcController
- * @covers \OCA\Dossiq\Controller\DrcFileController
  * @uses \OCA\Dossiq\Controller\Support\DocumentReferenceRules
  * @uses \OCA\Dossiq\Controller\Support\DrcDocumentLocks
  * @uses \OCA\Dossiq\Controller\Support\DrcDocumentUpdate
@@ -134,6 +133,8 @@ interface DrcDownloadLockObjectServiceStub {
  * @uses \OCA\Dossiq\Service\Zgw\DocumentReferences
  * @uses \OCA\Dossiq\Service\Zgw\MappedObjectCalls
  */
+#[CoversClass(\OCA\Dossiq\Controller\DrcController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\DrcFileController::class)]
 class DrcDownloadLockContractTest extends TestCase {
 
 	use StubsObjectStoreBridge;

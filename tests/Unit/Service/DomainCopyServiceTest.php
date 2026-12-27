@@ -25,6 +25,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\CaseTypeCopyService;
 use OCA\Dossiq\Service\Starter\DomainCopyService;
 use OCA\Dossiq\Tests\Support\StarterStoreHarness;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -32,12 +33,11 @@ use Psr\Log\NullLogger;
 /**
  * Unit tests for DomainCopyService.
  *
- * @covers \OCA\Dossiq\Service\Starter\DomainCopyService
- *
  * @uses \OCA\Dossiq\Service\Starter\StarterStore
  * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Starter\DomainCopyService::class)]
 class DomainCopyServiceTest extends TestCase {
 
 	/**

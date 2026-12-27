@@ -27,11 +27,10 @@ namespace OCA\Dossiq\Tests\Unit\Service\Setup;
 use OCA\Dossiq\Service\Setup\ShippedManifestCache;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
 use OCP\ICache;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Service\Setup\ShippedManifestCache
- */
+#[CoversClass(\OCA\Dossiq\Service\Setup\ShippedManifestCache::class)]
 class ShippedManifestCacheCoverageTest extends TestCase {
 
 	/**

@@ -30,6 +30,7 @@ use OCA\Dossiq\Service\RoleResolverService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -127,10 +128,10 @@ class ExtractionArrayable {
 /**
  * Golden test for the two listeners' object extraction.
  *
- * @covers \OCA\Dossiq\Listener\RoleMutationListener
- * @covers \OCA\Dossiq\Listener\ChecklistRunImmutabilityListener
  * @uses \OCA\Dossiq\Listener\Support\SerialisedObject
  */
+#[CoversClass(\OCA\Dossiq\Listener\RoleMutationListener::class)]
+#[CoversClass(\OCA\Dossiq\Listener\ChecklistRunImmutabilityListener::class)]
 class ListenerObjectExtractionGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

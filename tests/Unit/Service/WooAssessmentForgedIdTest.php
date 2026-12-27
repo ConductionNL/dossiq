@@ -20,6 +20,8 @@ use OCA\Dossiq\Tests\Support\LifecycleRegister;
 use OCA\Dossiq\Disclosure\DisclosureRefusalGrounds;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -28,7 +30,6 @@ use Psr\Log\NullLogger;
  * created as a new one on the caller's case; the assessment those fields name
  * stays on its own case, as it was.
  *
- * @covers \OCA\Dossiq\Review\DocumentAssessments
  * @uses \OCA\Dossiq\Service\AssessmentBatchTarget
  * @uses \OCA\Dossiq\Service\Assessment\PartlyPublicRows
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
@@ -40,6 +41,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Assessment\AssessmentRecords
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Review\DocumentAssessments::class)]
 class WooAssessmentForgedIdTest extends TestCase {
 
 	/**
@@ -66,9 +68,8 @@ class WooAssessmentForgedIdTest extends TestCase {
 	 * @param array<string, mixed> $identity The forged fields.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider forged
 	 */
+	#[DataProvider('forged')]
 	public function testAForgedIdDoesNotTouchAnotherCasesAssessment(array $identity): void {
 		$register = new LifecycleRegister();
 		$register->seed(schema: 'wooDocumentAssessment', uuid: 'victim-1', row: self::VICTIM);

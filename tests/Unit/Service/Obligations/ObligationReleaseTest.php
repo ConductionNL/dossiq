@@ -38,13 +38,12 @@ use OCA\Dossiq\Service\Obligations\ObligationDeclaration;
 use OCA\Dossiq\Service\Obligations\ObligationService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversMethod;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Service\ConsultationService::consultationBlocks
- * @covers \OCA\Dossiq\Service\Obligations\ObligationDeclaration
- * @covers \OCA\Dossiq\Service\Consultation\ConsultationRecords
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  * @uses \OCA\Dossiq\Service\ConsultationService
  * @uses \OCA\Dossiq\Service\Consultation\ConsultationDependencyGraph
@@ -56,6 +55,9 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/consultation-management/spec.md
  * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
  */
+#[CoversMethod(\OCA\Dossiq\Service\ConsultationService::class, 'consultationBlocks')]
+#[CoversClass(\OCA\Dossiq\Service\Obligations\ObligationDeclaration::class)]
+#[CoversClass(\OCA\Dossiq\Service\Consultation\ConsultationRecords::class)]
 class ObligationReleaseTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

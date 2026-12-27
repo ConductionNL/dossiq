@@ -43,6 +43,7 @@ use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -52,7 +53,6 @@ use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 /**
  * Opening, closing and reading holdings.
  *
- * @covers \OCA\Dossiq\Service\Custody\CaseCustodyChain
  * @uses \OCA\Dossiq\Service\SettingsService
  * @uses \OCA\Dossiq\Tests\Support\InMemoryRegister
  * @uses \OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser
@@ -66,6 +66,7 @@ use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
  * @spec openspec/specs/case-management/spec.md
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Custody\CaseCustodyChain::class)]
 class CaseCustodyChainTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

@@ -28,14 +28,15 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
- * @covers \OCA\Dossiq\Service\Advice\AdviceAuthorizationGuard
  * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
  */
+#[CoversClass(\OCA\Dossiq\Service\Advice\AdviceAuthorizationGuard::class)]
 class AdviceAuthorizationGuardTest extends TestCase {
 	/**
 	 * The object service lookups made, as [id, register, schema].

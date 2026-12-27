@@ -19,16 +19,17 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Publication;
 
 use OCA\Dossiq\Service\Publication\DisclosableDocumentCheck;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for DisclosableDocumentCheck.
  *
- * @covers \OCA\Dossiq\Service\Publication\DisclosableDocumentCheck
  * @uses   \OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Publication\DisclosableDocumentCheck::class)]
 class DisclosableDocumentCheckTest extends TestCase {
 
 	/**

@@ -48,6 +48,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -55,15 +56,15 @@ use Psr\Log\LoggerInterface;
 /**
  * Nine acts, their statuses and their refusal bodies.
  *
- * @covers \OCA\Dossiq\Controller\CaseActsController
- * @covers \OCA\Dossiq\Controller\CaseArchiveController
- * @covers \OCA\Dossiq\Controller\Support\CaseActCalls
- * @covers \OCA\Dossiq\Service\Lifecycle\CaseActSources
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Service\Lifecycle\CaseActs
  * @uses \OCA\Dossiq\Service\Lifecycle\CaseActsMenu
  * @uses \OCA\Dossiq\Service\Lifecycle\CaseActsOverview
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseActsController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseArchiveController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\Support\CaseActCalls::class)]
+#[CoversClass(\OCA\Dossiq\Service\Lifecycle\CaseActSources::class)]
 class CaseActsControllerContractTest extends TestCase {
 
 	/**

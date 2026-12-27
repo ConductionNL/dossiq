@@ -18,14 +18,15 @@ namespace OCA\Dossiq\Tests\Unit\Service\Intake;
 
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Service\Intake\CaseTypeProperties;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Answers to property entries.
  *
- * @covers \OCA\Dossiq\Service\Intake\CaseTypeProperties
  * @uses   \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Intake\CaseTypeProperties::class)]
 class CaseTypePropertiesTest extends TestCase {
 
 	/**

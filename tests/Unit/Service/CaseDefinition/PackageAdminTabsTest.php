@@ -21,17 +21,18 @@ use OCA\Dossiq\Service\CaseDefinition\PackageAdminTabs;
 use OCA\Dossiq\Service\CaseDefinition\PackageDirectory;
 use OCA\Dossiq\Service\Settings\SchemaSlugMap;
 use OCA\Dossiq\Service\Starter\StarterStore;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Service\CaseDefinition\PackageAdminTabs
  *
  * @uses \OCA\Dossiq\Service\CaseDefinition\PackageAdminTab
  * @uses \OCA\Dossiq\Service\CaseDefinition\PackageDirectory
  * @uses \OCA\Dossiq\Service\Support\TranslatedText
  * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\PackageAdminTabs::class)]
 class PackageAdminTabsTest extends TestCase {
 
 	/**

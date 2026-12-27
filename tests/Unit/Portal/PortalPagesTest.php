@@ -27,10 +27,10 @@ namespace OCA\Dossiq\Tests\Unit\Portal;
 use OCA\Dossiq\Portal\PortalPages;
 use OCP\IL10N;
 use OCP\L10N\IFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Portal\PortalPages
  * @uses \OCA\Dossiq\Portal\DeclaredRows
  * @uses \OCA\Dossiq\Portal\CollectionPages
  * @uses \OCA\Dossiq\Portal\OverviewWords
@@ -38,6 +38,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Portal\ResidentPortal
  * @uses \OCA\Dossiq\Portal\PageStartAction
  */
+#[CoversClass(\OCA\Dossiq\Portal\PortalPages::class)]
 class PortalPagesTest extends TestCase {
 
 	/**

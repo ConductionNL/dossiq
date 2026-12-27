@@ -28,6 +28,7 @@ use OCA\Dossiq\Service\OrganisationQuotaLimits;
 use OCA\Dossiq\Service\TenantQuotaService;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -36,9 +37,8 @@ use RuntimeException;
 
 /**
  * Seeding and resetting quotas when OpenRegister is missing or refuses the write.
- *
- * @covers \OCA\Dossiq\Service\TenantQuotaService
  */
+#[CoversClass(\OCA\Dossiq\Service\TenantQuotaService::class)]
 class TenantQuotaServiceCoverageTest extends TestCase {
 
 	/**

@@ -28,16 +28,17 @@ use OCA\Dossiq\Repair\MoveAdviceRequestsOntoTasks;
 use OCA\Dossiq\Service\Advice\AdviceTaskStore;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Every advice row of both schemas is handed to the store, page by page, only with the task store.
  *
- * @covers \OCA\Dossiq\Repair\MoveAdviceRequestsOntoTasks
  * @uses   \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Repair\MoveAdviceRequestsOntoTasks::class)]
 class MoveAdviceRequestsOntoTasksTest extends TestCase {
 
 	/**

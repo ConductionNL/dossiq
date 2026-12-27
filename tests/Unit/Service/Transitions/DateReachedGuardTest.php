@@ -25,12 +25,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Transitions;
 use OCA\Dossiq\Kernel\Contracts\CaseDateNormaliserInterface;
 use OCA\Dossiq\Service\Transitions\DateReachedGuard;
 use OCA\Dossiq\Service\Transitions\GuardResult;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Service\Transitions\DateReachedGuard
  * @uses   \OCA\Dossiq\Service\Transitions\GuardResult
  */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\DateReachedGuard::class)]
 class DateReachedGuardTest extends TestCase {
 
 	/**

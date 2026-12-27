@@ -34,6 +34,7 @@ use OCA\Dossiq\Service\CaseType\DerivedCaseTypeReferences;
 use OCA\Dossiq\Service\CaseTypeCopyService;
 use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -44,8 +45,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  *
  * Set GOLDEN_RECORD=1 to rewrite the golden file; a recording run compares
  * nothing, so run once more without it.
- *
- * @covers \OCA\Dossiq\Service\CaseTypeCopyService
  *
  * @uses \OCA\Dossiq\Service\CaseType\CaseTypeChildCopy
  * @uses \OCA\Dossiq\Service\CaseType\CaseTypeCopyTarget
@@ -58,6 +57,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  * @uses \OCA\Dossiq\Service\CaseType\CopiedTransitions
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseTypeCopyService::class)]
 class CaseTypeCopyServiceGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/../../fixtures/golden/case-type-copy.json';

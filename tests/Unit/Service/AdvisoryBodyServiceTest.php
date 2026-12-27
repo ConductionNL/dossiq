@@ -26,6 +26,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\AdvisoryBodyService;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -99,10 +100,10 @@ interface AdvisoryObjectServiceStub {
 /**
  * Unit tests for AdvisoryBodyService.
  *
- * @covers \OCA\Dossiq\Service\AdvisoryBodyService
  * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\AdvisoryBodyService::class)]
 class AdvisoryBodyServiceTest extends TestCase {
 
 	/**

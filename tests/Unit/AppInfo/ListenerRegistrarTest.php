@@ -21,6 +21,7 @@ use OCA\Dossiq\Listener\Registrar\ListenerRegistrar;
 use OCA\Dossiq\Listener\Registrar\ObjectListenerRegistrar;
 use OCA\Dossiq\Listener\Registrar\TermTimerRegistrar;
 use OCA\Dossiq\Listener\Registrar\WorkflowListenerRegistrar;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -31,7 +32,6 @@ use PHPUnit\Framework\TestCase;
  * @category Test
  * @package  OCA\Dossiq\Tests\Unit\AppInfo
  *
- * @covers \OCA\Dossiq\Listener\Registrar\ListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\ObjectListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\ImmutabilityListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\CaseTypeListenerRegistrar
@@ -74,6 +74,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Listener\Registrar\DecisionListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\PreSaveBlock
  */
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\ListenerRegistrar::class)]
 class ListenerRegistrarTest extends TestCase {
 	use RecordsRegistrations;
 

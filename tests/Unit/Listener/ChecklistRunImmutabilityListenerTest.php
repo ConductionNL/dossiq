@@ -32,14 +32,15 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectLeavingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Listener\ChecklistRunImmutabilityListener
  * @uses \OCA\Dossiq\Listener\Support\SchemaMembership
  * @uses \OCA\Dossiq\Listener\Support\SerialisedObject
  */
+#[CoversClass(\OCA\Dossiq\Listener\ChecklistRunImmutabilityListener::class)]
 class ChecklistRunImmutabilityListenerTest extends TestCase {
 	/**
 	 * Schema id the listener is configured to recognise.

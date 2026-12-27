@@ -34,15 +34,16 @@ use OCA\Dossiq\Service\Lifecycle\CaseIncompleteness;
 use OCA\Dossiq\Service\Lifecycle\DraftCaseActs;
 use OCA\Dossiq\Service\Lifecycle\ProcessOwnedStatusRule;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The state half of the act read.
  *
- * @covers \OCA\Dossiq\Service\Lifecycle\CaseActsOverview
- * @covers \OCA\Dossiq\Service\Lifecycle\CaseActSources
  * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Service\Lifecycle\CaseActsOverview::class)]
+#[CoversClass(\OCA\Dossiq\Service\Lifecycle\CaseActSources::class)]
 class CaseActsOverviewTest extends TestCase {
 
 	/**

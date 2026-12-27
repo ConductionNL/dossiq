@@ -48,6 +48,7 @@ use OCA\Dossiq\Service\Transitions\StatusTypeLookup;
 use OCA\Dossiq\Tests\Unit\Service\FakeTermijnStore;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -87,9 +88,6 @@ interface StatusStoreObjectServiceStub {
 /**
  * Unit tests for the status-change and term-event timeline writers.
  *
- * @covers \OCA\Dossiq\Service\Timeline\StatusMoveEntry
- * @covers \OCA\Dossiq\Service\Timeline\TermEventEntry
- *
  * @uses \OCA\Dossiq\Service\Transitions\CaseStatusStore
  * @uses \OCA\Dossiq\Service\TermService
  * @uses \OCA\Dossiq\Service\Timeline\TimelineKinds
@@ -107,6 +105,8 @@ interface StatusStoreObjectServiceStub {
  * @uses \OCA\Dossiq\Service\Term\TermStarts
  * @uses \OCA\Dossiq\Service\Timeline\TermEventLine
  */
+#[CoversClass(\OCA\Dossiq\Service\Timeline\StatusMoveEntry::class)]
+#[CoversClass(\OCA\Dossiq\Service\Timeline\TermEventEntry::class)]
 class StatusAndTermEventsOnTheTimelineTest extends TestCase {
 
 	/**

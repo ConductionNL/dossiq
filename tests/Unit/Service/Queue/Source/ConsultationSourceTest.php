@@ -16,11 +16,11 @@ use OCA\Dossiq\Service\Advice\AdviceTaskStore;
 use OCA\Dossiq\Service\Queue\Source\ConsultationSource;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Task\EngineTaskInbox;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Service\Queue\Source\ConsultationSource
  *
  * @uses \OCA\Dossiq\Service\Queue\Source\RegisterBackedSource
  * @uses \OCA\Dossiq\Service\Queue\QueueItem
@@ -28,6 +28,7 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Queue\Source\ConsultationSource::class)]
 class ConsultationSourceTest extends TestCase {
 	use PersonalSourcesL10n;
 

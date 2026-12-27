@@ -46,6 +46,7 @@ use OCA\Dossiq\Listener\ObjectionDecisionListener;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -54,14 +55,13 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 /**
  * Unit tests for ObjectionDecisionListener.
  *
- * @covers \OCA\Dossiq\Listener\ObjectionDecisionListener
- * @covers \OCA\Dossiq\Listener\ObjectionObject
- * @covers \OCA\Dossiq\Listener\Support\ObjectUpdatePayload
- * @covers \OCA\Dossiq\Listener\Support\ReadsEventObjects
- *
  * @uses \OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser
  * @uses \OCA\Dossiq\Listener\Support\SerialisedObject
  */
+#[CoversClass(\OCA\Dossiq\Listener\ObjectionDecisionListener::class)]
+#[CoversClass(\OCA\Dossiq\Listener\ObjectionObject::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Support\ObjectUpdatePayload::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Support\ReadsEventObjects::class)]
 class ObjectionDecisionListenerTest extends TestCase {
 
 	/**

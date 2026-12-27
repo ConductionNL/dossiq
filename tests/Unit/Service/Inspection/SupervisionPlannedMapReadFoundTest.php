@@ -29,16 +29,17 @@ namespace OCA\Dossiq\Tests\Unit\Service\Inspection;
 use OCA\Dossiq\Service\Inspection\SupervisionPlannedMapRead;
 use OCA\Dossiq\Service\Inspection\SupervisionPlanReader;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A plan that reads, placed on the month's map.
  *
- * @covers \OCA\Dossiq\Service\Inspection\SupervisionPlannedMapRead
  * @uses   \OCA\Dossiq\Service\Inspection\SupervisionPlannedMap
  * @uses   \OCA\Dossiq\Service\Inspection\SupervisionClusterWords
  * @uses   \OCA\Dossiq\Service\Tenant\BillingWords
  */
+#[CoversClass(\OCA\Dossiq\Service\Inspection\SupervisionPlannedMapRead::class)]
 class SupervisionPlannedMapReadFoundTest extends TestCase {
 
 	/**

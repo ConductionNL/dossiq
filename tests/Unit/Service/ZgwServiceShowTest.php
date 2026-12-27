@@ -27,6 +27,7 @@ use OCA\Dossiq\Service\ZgwService;
 use OCA\Dossiq\Service\Zgw\StoreFailureAnswer;
 use OCA\Dossiq\Service\Zgw\ZgwOutboundMapping;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
@@ -35,8 +36,6 @@ use OCA\Dossiq\Tests\Support\PlainEntitiesFieldMapping;
 
 /**
  * Characterisation of `handleShow()` through its public entry, written on the single class first.
- *
- * @covers \OCA\Dossiq\Service\ZgwService
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  * @uses \OCA\Dossiq\Service\Zgw\ResourceRoute
@@ -50,6 +49,7 @@ use OCA\Dossiq\Tests\Support\PlainEntitiesFieldMapping;
  * @uses \OCA\Dossiq\Service\Zgw\ZgwOutboundMapping
  * @uses \OCA\Dossiq\Service\Zgw\ZgwRequestParts
  */
+#[CoversClass(\OCA\Dossiq\Service\ZgwService::class)]
 final class ZgwServiceShowTest extends TestCase {
 
 	/**

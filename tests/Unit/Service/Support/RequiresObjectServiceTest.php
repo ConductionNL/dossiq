@@ -13,15 +13,15 @@ namespace OCA\Dossiq\Tests\Unit\Service\Support;
 
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\RequiresObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use stdClass;
 
 /**
  * The object service with and without OpenRegister.
- *
- * @covers \OCA\Dossiq\Service\Support\RequiresObjectService
  */
+#[CoversClass(\OCA\Dossiq\Service\Support\RequiresObjectService::class)]
 final class RequiresObjectServiceTest extends TestCase {
 
 	/**

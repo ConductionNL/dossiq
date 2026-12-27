@@ -29,6 +29,7 @@ use OCA\Dossiq\Service\ContactMomentService;
 use OCA\Dossiq\Service\QuickActionService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\TermTimerService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -36,9 +37,9 @@ use RuntimeException;
 /**
  * Status feedback, a new case, a complaint, a call back, and what each refuses.
  *
- * @covers \OCA\Dossiq\Service\QuickActionService
  * @uses   \OCA\Dossiq\Service\Support\CastArray
  */
+#[CoversClass(\OCA\Dossiq\Service\QuickActionService::class)]
 final class QuickActionServiceActsTest extends TestCase {
 
 	/**

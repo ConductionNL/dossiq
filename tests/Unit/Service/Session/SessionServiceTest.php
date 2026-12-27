@@ -43,12 +43,11 @@ use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCA\Dossiq\Tests\Support\RealSchemaValidator;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Service\Session\SessionService
- * @covers \OCA\Dossiq\Service\Support\OpensInTheInitialState
  * @uses   \OCA\Dossiq\Service\Session\SessionDefinition
  * @uses   \OCA\Dossiq\Service\Session\SessionFollowUps
  * @uses   \OCA\Dossiq\Service\Session\SessionMeeting
@@ -59,6 +58,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Support\CaseRegisterReads
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Session\SessionService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Support\OpensInTheInitialState::class)]
 class SessionServiceTest extends TestCase {
 
 	use MakesCaseDateNormaliser;

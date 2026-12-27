@@ -30,6 +30,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Http;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,12 +39,12 @@ use RuntimeException;
 /**
  * Edge tests for DrcDocumentLocks.
  *
- * @covers \OCA\Dossiq\Controller\Support\DrcDocumentLocks
  * @uses   \OCA\Dossiq\Controller\Support\DrcLockCheck
  * @uses   \OCA\Dossiq\Service\Zgw\MappedObjectCalls
  * @uses   \OCA\Dossiq\Support\NormalisesObjectRows
  * @uses   \OCA\Dossiq\Controller\EioDocument
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\DrcDocumentLocks::class)]
 class DrcDocumentLocksEdgesTest extends TestCase {
 
 	use StubsZgwServiceParts;

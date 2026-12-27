@@ -25,13 +25,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Term;
 
 use OCA\Dossiq\Service\Term\AnchoredDeadline;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Edges of how an anchor resolves to a date.
- *
- * @covers \OCA\Dossiq\Service\Term\AnchoredDeadline
  */
+#[CoversClass(\OCA\Dossiq\Service\Term\AnchoredDeadline::class)]
 class AnchoredDeadlineCoverageTest extends TestCase {
 
 	/**

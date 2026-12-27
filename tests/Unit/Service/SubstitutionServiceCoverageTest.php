@@ -31,6 +31,7 @@ use OCA\Dossiq\Service\Substitution\HumaniqLeaveReader;
 use OCA\Dossiq\Service\Substitution\SubstitutedWorkResolver;
 use OCA\Dossiq\Service\Substitution\SubstitutionValidator;
 use OCA\Dossiq\Service\SubstitutionService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,10 +40,9 @@ use RuntimeException;
 /**
  * Covers the branches SubstitutionServiceTest leaves out.
  *
- * @covers \OCA\Dossiq\Service\SubstitutionService
- *
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\SubstitutionService::class)]
 class SubstitutionServiceCoverageTest extends TestCase {
 
 	/**

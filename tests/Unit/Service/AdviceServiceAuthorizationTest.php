@@ -41,6 +41,7 @@ use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Notification\IManager as INotificationManager;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -89,8 +90,6 @@ interface AdviceObjectServiceStub {
 /**
  * Unit tests for AdviceService transition authorization.
  *
- * @covers \OCA\Dossiq\Service\AdviceService
- *
  * @uses \OCA\Dossiq\Service\Advice\AdviceAuthorizationGuard
  * @uses \OCA\Dossiq\Service\Advice\AdviceNotifier
  * @uses \OCA\Dossiq\Service\Advice\AdviceRepository
@@ -99,6 +98,7 @@ interface AdviceObjectServiceStub {
  * @uses \OCA\Dossiq\Service\Advice\AdviceRequestFiling
  * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
  */
+#[CoversClass(\OCA\Dossiq\Service\AdviceService::class)]
 class AdviceServiceAuthorizationTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

@@ -35,15 +35,13 @@ use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Tests\Support\RealSchemaValidator;
 use OCP\IRequest;
 use OCP\Security\Bruteforce\IThrottler;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * REQ-WDS-001 through the controller portaliq forwards to, with the real services.
- *
- * @covers \OCA\Dossiq\Controller\PortalWooAnswerController
- * @covers \OCA\Dossiq\Portal\PortalWooAnswer
  *
  * @uses \OCA\Dossiq\Portal\PortalAssertionVerifier
  * @uses \OCA\Dossiq\Service\AanvullingsverzoekService
@@ -60,6 +58,8 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Controller\Support\PortalAnswerRead
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Controller\PortalWooAnswerController::class)]
+#[CoversClass(\OCA\Dossiq\Portal\PortalWooAnswer::class)]
 class PortalWooAnswerTest extends TestCase {
 
 	/**

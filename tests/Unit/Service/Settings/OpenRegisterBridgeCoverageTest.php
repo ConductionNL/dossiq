@@ -26,6 +26,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Settings;
 
 use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -33,9 +34,7 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use stdClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Settings\OpenRegisterBridge
- */
+#[CoversClass(\OCA\Dossiq\Service\Settings\OpenRegisterBridge::class)]
 class OpenRegisterBridgeCoverageTest extends TestCase {
 
 	/**

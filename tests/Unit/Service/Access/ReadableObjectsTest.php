@@ -28,16 +28,17 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * An object is readable only when the caller's own read finds it; a failed read throws.
  *
- * @covers \OCA\Dossiq\Service\Access\ReadableObjects
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Access\ReadableObjects::class)]
 final class ReadableObjectsTest extends TestCase {
 
 	/**

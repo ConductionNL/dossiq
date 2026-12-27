@@ -36,6 +36,7 @@ use OCP\App\IAppManager;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -44,7 +45,6 @@ use RuntimeException;
 /**
  * The sweep switches spent follow-ups off as the configured account, or not at all.
  *
- * @covers \OCA\Dossiq\BackgroundJob\PlannedFollowUpSweepJob
  * @uses \OCA\Dossiq\Service\Flow\CaseFlowActions
  * @uses \OCA\Dossiq\Service\Flow\PlannedSeriesLedger
  * @uses \OCA\Dossiq\Service\Flow\OccurrenceRows
@@ -56,6 +56,7 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Service\Flow\RetirementSweep
  * @uses \OCA\Dossiq\Service\Flow\PlannedCaseTypeCheck
  */
+#[CoversClass(\OCA\Dossiq\BackgroundJob\PlannedFollowUpSweepJob::class)]
 class PlannedFollowUpSweepJobServiceAccountTest extends TestCase {
 	use MakesBackgroundServiceAccount;
 

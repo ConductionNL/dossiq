@@ -27,14 +27,14 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\CitizenLookupGuard;
 use OCP\IGroupManager;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * A caller without a uid, or whose group check fails, sees no sensitive fields; rows that are not records pass through.
- *
- * @covers \OCA\Dossiq\Service\CitizenLookupGuard
  */
+#[CoversClass(\OCA\Dossiq\Service\CitizenLookupGuard::class)]
 class CitizenLookupGuardCoverageTest extends TestCase {
 
 	/**

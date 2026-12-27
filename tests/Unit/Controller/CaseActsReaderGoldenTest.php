@@ -27,6 +27,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -128,9 +129,8 @@ class CaseActsReaderGoldenTest extends TestCase {
 	 * @param string $endpoint The endpoint.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider endpoints
 	 */
+	#[DataProvider('endpoints')]
 	public function testNobodySignedInIsRefused(string $endpoint): void {
 		self::assertSame(
 			[401, ['message' => 'Sign in first.', 'error' => 'not-authenticated']],
@@ -145,9 +145,8 @@ class CaseActsReaderGoldenTest extends TestCase {
 	 * @param string $endpoint The endpoint.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider endpoints
 	 */
+	#[DataProvider('endpoints')]
 	public function testACallerWhoMayNotReadIsRefused(string $endpoint): void {
 		self::assertSame(
 			[403, ['message' => 'You do not work on this case.', 'error' => 'not-authorized']],

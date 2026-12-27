@@ -29,6 +29,7 @@ use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
 use OCA\Dossiq\Service\Signing\SigningConclusionRecorder;
 use OCA\Filinq\Event\SigningConcludedEvent;
 use OCA\Filinq\Event\SigningProvenance;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -36,9 +37,9 @@ use RuntimeException;
 /**
  * A conclusion without an id, a recorder that fails, and one no decision waits on.
  *
- * @covers \OCA\Dossiq\Listener\SigningConcludedListener
  * @uses   \OCA\Dossiq\Service\Signing\SigningConclusion
  */
+#[CoversClass(\OCA\Dossiq\Listener\SigningConcludedListener::class)]
 final class SigningConcludedListenerCoverageTest extends TestCase {
 	/**
 	 * Filinq's conclusion event for dossiq.

@@ -25,13 +25,14 @@ namespace OCA\Dossiq\Tests\Unit\Service\Support;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\ResidentQuestionTaskInterface;
 use OCA\Dossiq\Service\Support\PortalTaskOfRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
- * @covers \OCA\Dossiq\Service\Support\PortalTaskOfRequest
  * @uses   \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Service\Support\PortalTaskOfRequest::class)]
 class PortalTaskOfRequestTest extends TestCase {
 
 	/**

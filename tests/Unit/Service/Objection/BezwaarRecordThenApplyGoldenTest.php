@@ -29,15 +29,16 @@ use OCA\Dossiq\Service\Audit\RecordEntryTrail;
 use OCA\Dossiq\Service\Audit\StatutoryEntryTags;
 use OCA\Dossiq\Service\Audit\EntryNotWrittenException;
 use OCA\Dossiq\Tests\Support\MakesBezwaarAuditTrail;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Service\Audit\RecordEntryTrail
  * @uses \OCA\Dossiq\Service\Audit\RecordEntryCommand
  * @uses \OCA\Dossiq\Service\Support\ObjectAuditEvents
  * @uses \OCA\Dossiq\Service\Audit\EntryNotWrittenException
  */
+#[CoversClass(\OCA\Dossiq\Service\Audit\RecordEntryTrail::class)]
 class BezwaarRecordThenApplyGoldenTest extends TestCase {
 	use MakesBezwaarAuditTrail;
 

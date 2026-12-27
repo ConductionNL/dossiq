@@ -24,6 +24,7 @@ namespace OCA\Dossiq\Tests\Unit\Listener\Support;
 
 use OCA\Dossiq\Listener\Support\SavedObjectPayload;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -31,11 +32,11 @@ use PHPUnit\Framework\TestCase;
  * one from getOldObject(); a create is always a change; schema membership is
  * by slug or a URL ending in it.
  *
- * @covers \OCA\Dossiq\Listener\Support\SavedObjectPayload
  * @uses \OCA\Dossiq\Listener\Support\SchemaMembership
  *
  * @spec openspec/specs/termijnbewaking-op-engine-timers/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Listener\Support\SavedObjectPayload::class)]
 class SavedObjectPayloadEventTest extends TestCase {
 
 	/**

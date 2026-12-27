@@ -30,18 +30,19 @@ use OCA\Dossiq\Service\CaseDocuments\MailPartiesReport;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Disclosure\DisclosureCaseDocuments;
 use OCP\Files\IRootFolder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Service\CaseDocuments\MailPartiesReport
- * @covers \OCA\Dossiq\Service\CaseDocuments\CaseDocumentProvenance
  * @uses   \OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore
  * @uses   \OCA\Dossiq\Disclosure\DisclosureCaseDocuments
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\Custody\DossierRegister
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDocuments\MailPartiesReport::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseDocuments\CaseDocumentProvenance::class)]
 class MailPartiesReportTest extends TestCase {
 
 	private const CASE_ID = '22222222-2222-4222-8222-222222222222';

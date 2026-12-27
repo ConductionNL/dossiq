@@ -25,6 +25,7 @@ use OCA\OpenRegister\Db\BulkJobMember;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\IL10N;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -32,10 +33,10 @@ use RuntimeException;
  * The version move's refusals and failures, the actor it records and the
  * fallback sentence of a refusal without reasons.
  *
- * @covers \OCA\Dossiq\BulkAction\MoveCaseTypeVersionAction
  * @uses   \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\BulkAction\BulkOutcome
  */
+#[CoversClass(\OCA\Dossiq\BulkAction\MoveCaseTypeVersionAction::class)]
 class MoveCaseTypeVersionActionTest extends TestCase {
 
 	/**

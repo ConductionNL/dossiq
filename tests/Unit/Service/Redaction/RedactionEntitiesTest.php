@@ -31,13 +31,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Redaction;
 
 use OCA\Dossiq\Service\Redaction\RedactionEntities;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Normalising, naming and de-duplicating redaction entities.
- *
- * @covers \OCA\Dossiq\Service\Redaction\RedactionEntities
  */
+#[CoversClass(\OCA\Dossiq\Service\Redaction\RedactionEntities::class)]
 class RedactionEntitiesTest extends TestCase {
 
 	private RedactionEntities $entities;

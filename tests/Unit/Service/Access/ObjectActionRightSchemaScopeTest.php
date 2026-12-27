@@ -22,6 +22,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Access;
 
 use OCA\Dossiq\Service\Access\ObjectActionRight;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -35,9 +36,8 @@ use RuntimeException;
  * Zuiddrecht, and a scoped SchemaMapper::find threw "Schema not found", so
  * every action (handle, read, update, claim) was refused to the assignee
  * and GET /api/access-links/case/{id} answered 403.
- *
- * @covers \OCA\Dossiq\Service\Access\ObjectActionRight
  */
+#[CoversClass(\OCA\Dossiq\Service\Access\ObjectActionRight::class)]
 class ObjectActionRightSchemaScopeTest extends TestCase {
 
 	/**

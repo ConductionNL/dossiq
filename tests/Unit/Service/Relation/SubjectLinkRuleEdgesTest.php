@@ -28,6 +28,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -37,7 +38,6 @@ use Psr\Log\LoggerInterface;
  * that link without holding the subject are no holder; a case without a number
  * or title is named by its uuid.
  *
- * @covers \OCA\Dossiq\Service\Relation\SubjectLinkRule
  * @uses \OCA\Dossiq\Service\Notice\CaseActNotices
  * @uses \OCA\Dossiq\Service\Relation\CaseRelationCodec
  * @uses \OCA\Dossiq\Service\Relation\CaseRelationStore
@@ -50,6 +50,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Queue\QueueCaseFacts
  * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */
+#[CoversClass(\OCA\Dossiq\Service\Relation\SubjectLinkRule::class)]
 class SubjectLinkRuleEdgesTest extends TestCase {
 
 	/**

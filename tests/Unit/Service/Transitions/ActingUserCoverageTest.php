@@ -27,13 +27,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Transitions;
 use OCA\Dossiq\Service\Transitions\ActingUser;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The acting user: the named one, else the session's, else none.
- *
- * @covers \OCA\Dossiq\Service\Transitions\ActingUser
  */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\ActingUser::class)]
 class ActingUserCoverageTest extends TestCase {
 
 	/**

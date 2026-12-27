@@ -21,14 +21,15 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Relation;
 
 use OCA\Dossiq\Service\Relation\CaseRelationCodec;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The typed link properties, the relatedCases list, and the pair edits.
  *
- * @covers \OCA\Dossiq\Service\Relation\CaseRelationCodec
  * @uses \OCA\Dossiq\Service\Support\ReferenceId
  */
+#[CoversClass(\OCA\Dossiq\Service\Relation\CaseRelationCodec::class)]
 class CaseRelationCodecTest extends TestCase {
 
 	private CaseRelationCodec $codec;

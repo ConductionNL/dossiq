@@ -26,14 +26,13 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
  * Unit tests for VTH-specific SettingsService configuration.
- *
- * @covers \OCA\Dossiq\Service\SettingsService
  *
  * @uses \OCA\Dossiq\Service\Settings\ConfigurationImport
  * @uses \OCA\Dossiq\Service\Settings\OpenRegisterBridge
@@ -43,6 +42,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Disclosure\DisclosureReportSwitches
  * @uses \OCA\Dossiq\Service\Settings\RenamedSettingKeys
  */
+#[CoversClass(\OCA\Dossiq\Service\SettingsService::class)]
 class VthSettingsServiceTest extends TestCase {
 
 	/**

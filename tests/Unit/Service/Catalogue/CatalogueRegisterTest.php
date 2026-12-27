@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Catalogue;
 
 use OCA\Dossiq\Service\Catalogue\CatalogueRegister;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every property reads back what the constructor was given.
- *
- * @covers \OCA\Dossiq\Service\Catalogue\CatalogueRegister
  */
+#[CoversClass(\OCA\Dossiq\Service\Catalogue\CatalogueRegister::class)]
 class CatalogueRegisterTest extends TestCase {
 	/**
 	 * Each property reads back unchanged.

@@ -27,14 +27,15 @@ use OCA\Dossiq\Service\CaseDocuments\DocumentJoinHoming;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Listener\DocumentJoinHomingListener
  * @uses \OCA\Dossiq\Listener\CitedRecordDeleteGuard
  * @uses \OCA\Dossiq\Listener\Support\EventObjectPayload
  * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */
+#[CoversClass(\OCA\Dossiq\Listener\DocumentJoinHomingListener::class)]
 class DocumentJoinHomingListenerTest extends TestCase {
 
 	/**

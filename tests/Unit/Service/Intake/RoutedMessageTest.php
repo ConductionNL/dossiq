@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Intake;
 
 use OCA\Dossiq\Service\Intake\RoutedMessage;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for RoutedMessage.
- *
- * @covers \OCA\Dossiq\Service\Intake\RoutedMessage
  */
+#[CoversClass(\OCA\Dossiq\Service\Intake\RoutedMessage::class)]
 class RoutedMessageTest extends TestCase {
 
 	/**

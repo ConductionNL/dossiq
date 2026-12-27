@@ -39,6 +39,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\SubCase;
 use OCA\Dossiq\Service\SubCase\SubCaseDeriver;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Service\Relation\ParentInheritance;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -47,12 +48,12 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * Unit tests for SubCaseDeriver.
  *
- * @covers \OCA\Dossiq\Service\SubCase\SubCaseDeriver
  * @uses \OCA\Dossiq\Service\SubCase\SubCaseStore
  * @uses \OCA\Dossiq\Service\SubCase\SubCaseLink
  * @uses \OCA\Dossiq\Service\Cases\CaseMergeStore
  * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */
+#[CoversClass(\OCA\Dossiq\Service\SubCase\SubCaseDeriver::class)]
 class SubCaseDeriverTest extends TestCase {
 
 	/**

@@ -31,6 +31,7 @@ use OCA\Dossiq\Service\Consultation\ConsultationAccess;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -38,9 +39,9 @@ use RuntimeException;
 /**
  * The guard's refusal is the answer; past it, the service's result or its failure message.
  *
- * @covers \OCA\Dossiq\Controller\ConsultationController
  * @uses   \OCA\Dossiq\Service\Consultation\ConsultationAccess
  */
+#[CoversClass(\OCA\Dossiq\Controller\ConsultationController::class)]
 class ConsultationControllerExtensionTest extends TestCase {
 
 	/**

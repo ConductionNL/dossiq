@@ -19,17 +19,18 @@ use OCA\Dossiq\Listener\CaseTypeStatusActionKeysListener;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Listener\CaseTypeStatusActionKeysListener
  * @uses   \OCA\Dossiq\Listener\Support\StatusActionKeys
  * @uses   \OCA\Dossiq\Listener\Support\PreSaveCheck
  * @uses   \OCA\Dossiq\Listener\Support\SchemaMembership
  * @uses   \OCA\Dossiq\Listener\CaseTypeSchema
  */
+#[CoversClass(\OCA\Dossiq\Listener\CaseTypeStatusActionKeysListener::class)]
 class CaseTypeStatusActionKeysListenerTest extends TestCase {
 
 	/**

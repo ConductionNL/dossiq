@@ -28,6 +28,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\Transitions\TransitionAuthorizer;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -35,10 +36,9 @@ use Psr\Log\LoggerInterface;
  * Tests for TransitionAuthorizer::isTransitionGroupAuthorized(), the gate
  * StatusTransitionService delegates its role routing to.
  *
- * @covers \OCA\Dossiq\Service\Transitions\TransitionAuthorizer
- *
  * @spec openspec/changes/archive/2026-06-15-migrate-role-routing-to-or-rbac/tasks.md#P-5.1
  */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\TransitionAuthorizer::class)]
 final class StatusTransitionGroupAuthTest extends TestCase {
 
 	/**

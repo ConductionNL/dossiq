@@ -23,12 +23,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Intake;
 use OCA\Dossiq\Service\Intake\CaseClassification;
 use OCA\Dossiq\Service\Intake\ClassificationSchemes;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Service\Intake\CaseClassification
  * @uses   \OCA\Dossiq\Service\Intake\ClassificationSchemes
  */
+#[CoversClass(\OCA\Dossiq\Service\Intake\CaseClassification::class)]
 class CaseClassificationDeclarationTest extends TestCase {
 
 	/**

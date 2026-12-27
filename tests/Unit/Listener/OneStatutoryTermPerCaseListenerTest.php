@@ -26,15 +26,16 @@ use OCA\Dossiq\Service\TermService;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
- * @covers \OCA\Dossiq\Listener\OneStatutoryTermPerCaseListener
  * @uses \OCA\Dossiq\Service\TermKind
  * @uses \OCA\Dossiq\Listener\Registrar\DeadlineTimerRegistrar
  * @uses \OCA\Dossiq\Service\Support\ReferencedUuid
  */
+#[CoversClass(\OCA\Dossiq\Listener\OneStatutoryTermPerCaseListener::class)]
 class OneStatutoryTermPerCaseListenerTest extends TestCase {
 
 	/**

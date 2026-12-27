@@ -32,6 +32,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -48,11 +49,11 @@ use Psr\Container\ContainerInterface;
  * checked for a 200, or only that the response was a JSONResponse, would pass
  * against a controller that silently wrote nothing.
  *
- * @covers \OCA\Dossiq\Controller\SettingsController
  * @uses   \OCA\Dossiq\Controller\Support\AdminCaller
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Service\Settings\SettingValueRules
  */
+#[CoversClass(\OCA\Dossiq\Controller\SettingsController::class)]
 class SettingsControllerWriteTest extends TestCase {
 
 	/**

@@ -33,11 +33,11 @@ use OCA\Dossiq\Tests\Support\AnonymousRefusingRegister;
 use OCA\Dossiq\Tests\Support\MakesBackgroundServiceAccount;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJobList;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
- * @covers \OCA\Dossiq\BackgroundJob\ReportGroupingJob
  *
  * @uses \OCA\Dossiq\Service\Ai\ReportGroupingConsumer
  * @uses \OCA\Dossiq\Service\Ai\CaseTypeAiFeatures
@@ -47,6 +47,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
  * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */
+#[CoversClass(\OCA\Dossiq\BackgroundJob\ReportGroupingJob::class)]
 class ReportGroupingJobTest extends TestCase {
 	use MakesBackgroundServiceAccount;
 

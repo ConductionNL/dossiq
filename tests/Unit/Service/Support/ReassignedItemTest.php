@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Support;
 
 use OCA\Dossiq\Service\Support\ReassignedItem;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every property reads back what the constructor was given.
- *
- * @covers \OCA\Dossiq\Service\Support\ReassignedItem
  */
+#[CoversClass(\OCA\Dossiq\Service\Support\ReassignedItem::class)]
 class ReassignedItemTest extends TestCase {
 	/**
 	 * Each property reads back unchanged.

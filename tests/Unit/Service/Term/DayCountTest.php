@@ -24,13 +24,13 @@ use DateTime;
 use DateTimeImmutable;
 use DateTimeZone;
 use OCA\Dossiq\Service\Term\DayCount;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The two day counts, and the difference between them.
- *
- * @covers \OCA\Dossiq\Service\Term\DayCount
  */
+#[CoversClass(\OCA\Dossiq\Service\Term\DayCount::class)]
 class DayCountTest extends TestCase {
 	/**
 	 * A span is the same number whichever way round it is asked.

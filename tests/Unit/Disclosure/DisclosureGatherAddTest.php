@@ -65,14 +65,13 @@ use OCP\Files\IRootFolder;
 use OCP\IL10N;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Disclosure\DisclosureGatherAdd
- * @covers \OCA\Dossiq\Disclosure\DisclosurePickRefused
  * @uses   \OCA\Dossiq\Review\DocumentAssessments
  * @uses   \OCA\Dossiq\Service\AssessmentBatchTarget
  * @uses   \OCA\Dossiq\Service\Assessment\PartlyPublicRows
@@ -110,6 +109,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  * @uses \OCA\Dossiq\Service\DisclosureAssessmentLocation
  */
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureGatherAdd::class)]
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosurePickRefused::class)]
 class DisclosureGatherAddTest extends TestCase {
 
 	use MakesCaseReviewerAccess;

@@ -25,13 +25,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Intake;
 
 use OCA\Dossiq\Service\Intake\CaseTypeIntake;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Malformed configuration reads as absent; without answersAt the case itself holds the answers.
- *
- * @covers \OCA\Dossiq\Service\Intake\CaseTypeIntake
  */
+#[CoversClass(\OCA\Dossiq\Service\Intake\CaseTypeIntake::class)]
 class CaseTypeIntakeCoverageTest extends TestCase {
 
 	/**

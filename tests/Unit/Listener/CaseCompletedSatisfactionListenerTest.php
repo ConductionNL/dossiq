@@ -29,6 +29,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Transitions\CaseTypeReader;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -36,7 +37,6 @@ use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
- * @covers \OCA\Dossiq\Listener\CaseCompletedSatisfactionListener
  * @uses   \OCA\Dossiq\Service\ObjectSchemaSlugResolver
  * @uses   \OCA\Dossiq\Service\Pipelinq\PipelinqGateway
  * @uses   \OCA\Dossiq\Service\Pipelinq\ProgrammeConsumer
@@ -45,6 +45,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * @uses \OCA\Dossiq\Service\Support\ReferenceId
  * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */
+#[CoversClass(\OCA\Dossiq\Listener\CaseCompletedSatisfactionListener::class)]
 class CaseCompletedSatisfactionListenerTest extends TestCase {
 
 	/**

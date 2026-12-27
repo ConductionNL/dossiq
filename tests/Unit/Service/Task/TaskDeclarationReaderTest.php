@@ -24,16 +24,17 @@ use OCA\Dossiq\Service\Task\TaskDeclaration;
 use OCA\Dossiq\Service\Task\TaskDeclarationReader;
 use OCA\Dossiq\Service\Workflow\WorkflowJsonProperty;
 use OCA\Dossiq\Service\WorkflowDefinitionService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Service\Task\TaskDeclarationReader
  * @uses \OCA\Dossiq\Service\Task\TaskDeclaration
  * @uses \OCA\Dossiq\Service\Workflow\WorkflowJsonProperty
  */
+#[CoversClass(\OCA\Dossiq\Service\Task\TaskDeclarationReader::class)]
 class TaskDeclarationReaderTest extends TestCase {
 
 	/**

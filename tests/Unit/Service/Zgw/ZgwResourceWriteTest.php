@@ -37,6 +37,7 @@ use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -44,10 +45,6 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * Body, rules, inbound mapping, then the store (decidiq or the mapped schema), the notification and the answer.
- *
- * @covers \OCA\Dossiq\Service\Zgw\ZgwResourceWrite
- * @covers \OCA\Dossiq\Service\Zgw\ZgwWriteStore
- * @covers \OCA\Dossiq\Service\Zgw\ZgwWriteMapping
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  * @uses \OCA\Dossiq\Service\ZgwWriteCheck
@@ -61,6 +58,9 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
  * @uses \OCA\Dossiq\Service\Zgw\ZgwReadOnlyEcho
  * @uses \OCA\Dossiq\Service\Zgw\ZgwWriteRules
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwResourceWrite::class)]
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwWriteStore::class)]
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwWriteMapping::class)]
 final class ZgwResourceWriteTest extends TestCase {
 
 	use StubsZgwServiceParts;

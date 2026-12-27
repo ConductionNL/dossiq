@@ -37,15 +37,16 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Golden test for DocumentReviewController::createBatch.
  *
- * @covers \OCA\Dossiq\Controller\DocumentReviewController
  * @uses \OCA\Dossiq\Controller\Support\ReviewCaseCaller
  * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Controller\DocumentReviewController::class)]
 class ReviewBatchCreateGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

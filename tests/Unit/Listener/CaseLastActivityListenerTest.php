@@ -37,13 +37,13 @@ use OCP\Comments\CommentsEvent;
 use OCP\Comments\IComment;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for the case activity listener.
- *
- * @covers \OCA\Dossiq\Listener\CaseLastActivityListener
  */
+#[CoversClass(\OCA\Dossiq\Listener\CaseLastActivityListener::class)]
 class CaseLastActivityListenerTest extends TestCase {
 
 	/**

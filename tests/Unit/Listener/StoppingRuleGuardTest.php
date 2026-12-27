@@ -30,15 +30,13 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectDeletingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Listener\Registrar\PreSaveBlock;
 
 /**
  * Direct OpenRegister writes to the stopping rule, through the OpenRegister event classes.
- *
- * @covers \OCA\Dossiq\Listener\StoppingRuleGuard
- * @covers \OCA\Dossiq\Listener\Registrar\ReviewListenerRegistrar
  *
  * @spec openspec/specs/document-review/spec.md#requirement-a-stopping-rule-is-declared-before-review-and-then-fixed-req-wrs-001
  * @uses \OCA\Dossiq\Listener\LinkMarkerListener
@@ -48,6 +46,8 @@ use OCA\Dossiq\Listener\Registrar\PreSaveBlock;
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  * @uses \OCA\Dossiq\Listener\Registrar\PreSaveBlock
  */
+#[CoversClass(\OCA\Dossiq\Listener\StoppingRuleGuard::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\ReviewListenerRegistrar::class)]
 class StoppingRuleGuardTest extends TestCase {
 
 	/**

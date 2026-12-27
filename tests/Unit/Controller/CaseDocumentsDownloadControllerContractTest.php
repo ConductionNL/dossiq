@@ -61,6 +61,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -68,10 +69,9 @@ use Psr\Log\LoggerInterface;
 /**
  * Wire-contract tests for the CaseDocumentsDownloadController file endpoints.
  *
- * @covers \OCA\Dossiq\Controller\CaseDocumentsDownloadController
- *
  * @uses \OCA\Dossiq\Http\RangeStreamResponse
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseDocumentsDownloadController::class)]
 class CaseDocumentsDownloadControllerContractTest extends TestCase {
 
 	/**

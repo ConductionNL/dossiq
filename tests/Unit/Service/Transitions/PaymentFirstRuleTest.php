@@ -28,12 +28,12 @@ use OCA\Dossiq\Kernel\Contracts\CaseTypeReaderInterface;
 use OCA\Dossiq\Service\Money\CasePaymentState;
 use OCA\Dossiq\Service\Money\UnpaidCaseGate;
 use OCA\Dossiq\Service\Transitions\PaymentFirstRule;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The engine's own transition route refuses a move the payment rule holds.
  *
- * @covers \OCA\Dossiq\Service\Transitions\PaymentFirstRule
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Service\Money\UnpaidCaseGate
  * @uses \OCA\Dossiq\Service\Money\CasePaymentState
@@ -41,6 +41,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec openspec/specs/financial-integration/spec.md#requirement-a-case-type-decides-whether-an-unpaid-case-proceeds-req-fee-04
  */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\PaymentFirstRule::class)]
 class PaymentFirstRuleTest extends TestCase {
 	/**
 	 * The rule over a case type that does or does not require payment, and a live state.

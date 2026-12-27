@@ -31,6 +31,7 @@ use OCA\Dossiq\Service\Ai\AiAuditService;
 use OCA\Dossiq\Service\Ai\AiModelIdentity;
 use OCA\Dossiq\Service\Ai\AiOversightDelegationService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -58,14 +59,13 @@ interface AiAuditObjectServiceStub {
 /**
  * Unit tests for AiAuditService::listAuditEntries().
  *
- * @covers \OCA\Dossiq\Service\Ai\AiAuditService
- *
  * @uses \OCA\Dossiq\Service\Ai\AiAuditLog
  * @uses \OCA\Dossiq\Service\Ai\AiModelIdentity
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\Ai\AuditPageWindow
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Ai\AiAuditService::class)]
 class AiAuditServiceListTest extends TestCase {
 
 	/**

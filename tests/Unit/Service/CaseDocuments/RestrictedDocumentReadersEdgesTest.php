@@ -27,14 +27,15 @@ use OCA\Dossiq\Service\CaseDocuments\DocumentCaseIds;
 use OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore;
 use OCA\Dossiq\Service\CaseDocuments\FileRestrictionMirror;
 use OCA\Dossiq\Service\CaseDocuments\RestrictedDocumentReaders;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Service\CaseDocuments\RestrictedDocumentReaders
  * @uses   \OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDocuments\RestrictedDocumentReaders::class)]
 class RestrictedDocumentReadersEdgesTest extends TestCase {
 
 	/**

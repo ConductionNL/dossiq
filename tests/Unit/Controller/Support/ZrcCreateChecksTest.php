@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 
+use PHPUnit\Framework\Attributes\CoversClass;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Controller\Support\ZrcCreateChecks;
@@ -40,12 +41,11 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 /**
  * The rules run on an open and a closed zaak, the status and join refusals, and the join's case.
  *
- * @covers \OCA\Dossiq\Controller\Support\ZrcCreateChecks
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  * @uses \OCA\Dossiq\Service\ZgwWriteCheck
  * @uses \OCA\Dossiq\Service\Zgw\ZgwParentStateResolver
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\ZrcCreateChecks::class)]
 final class ZrcCreateChecksTest extends TestCase {
 	use StubsZgwServiceParts;
 	use StubsObjectStoreBridge;

@@ -19,13 +19,14 @@ namespace OCA\Dossiq\Tests\Unit\Service\Reporting;
 use OCA\Dossiq\Service\Reporting\AnnualPayoutStatement;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Unit\Service\FakeTermijnStore;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Service\Reporting\AnnualPayoutStatement
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Reporting\AnnualPayoutStatement::class)]
 class AnnualPayoutStatementTest extends TestCase {
 
 	/**

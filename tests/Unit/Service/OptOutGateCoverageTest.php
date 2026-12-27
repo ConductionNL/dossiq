@@ -27,6 +27,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\OptOutGate;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -34,11 +35,10 @@ use RuntimeException;
 /**
  * A switch that cannot be read leaves the check on, so the gate still asks.
  *
- * @covers \OCA\Dossiq\Service\OptOutGate
- *
  * @uses \OCA\Dossiq\Service\OptOutQuestion
  * @uses \OCA\Dossiq\Support\FleetAppId
  */
+#[CoversClass(\OCA\Dossiq\Service\OptOutGate::class)]
 class OptOutGateCoverageTest extends TestCase {
 
 	/**

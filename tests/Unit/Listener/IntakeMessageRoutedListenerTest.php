@@ -38,6 +38,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use OCA\Integriq\Event\IntakeMessageRoutedEvent;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -99,8 +100,6 @@ interface ChannelIntakeObjectServiceStub {
 /**
  * Unit tests for the channel intake seam.
  *
- * @covers \OCA\Dossiq\Listener\IntakeMessageRoutedListener
- * @covers \OCA\Dossiq\Service\Intake\ChannelIntake
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  * @uses \OCA\Dossiq\Service\Email\IntakeLog
  * @uses \OCA\Dossiq\Service\SettingsService
@@ -114,6 +113,8 @@ interface ChannelIntakeObjectServiceStub {
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  * @uses \OCA\Dossiq\Service\Intake\RoutedCaseFields
  */
+#[CoversClass(\OCA\Dossiq\Listener\IntakeMessageRoutedListener::class)]
+#[CoversClass(\OCA\Dossiq\Service\Intake\ChannelIntake::class)]
 class IntakeMessageRoutedListenerTest extends TestCase {
 
 	/**

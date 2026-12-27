@@ -37,11 +37,11 @@ use OCA\Dossiq\Tests\Unit\Service\FakeTermijnStore;
 use OCA\Dossiq\Tests\Unit\Service\FlowTimerEngineFake;
 use OCP\Migration\IOutput;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Repair\ArmTermijnEngineTimers
  *
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\TermService
@@ -62,6 +62,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Term\TermStarts
  * @uses \OCA\Dossiq\Service\Term\TermTimerConfigs
  */
+#[CoversClass(\OCA\Dossiq\Repair\ArmTermijnEngineTimers::class)]
 class ArmTermijnEngineTimersTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

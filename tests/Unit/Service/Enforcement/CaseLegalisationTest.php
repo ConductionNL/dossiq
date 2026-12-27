@@ -19,6 +19,7 @@ use OCA\Dossiq\Service\Enforcement\ViolationFacts;
 use OCA\Dossiq\Service\Inspection\InspectionRunService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -47,11 +48,11 @@ class LegalisationObjects {
 }//end class
 
 /**
- * @covers \OCA\Dossiq\Service\Enforcement\CaseLegalisation
- * @covers \OCA\Dossiq\Service\Enforcement\ViolationFacts
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionLetter
  * @uses \OCA\Dossiq\Service\People\CoordinatorRequirement
  */
+#[CoversClass(\OCA\Dossiq\Service\Enforcement\CaseLegalisation::class)]
+#[CoversClass(\OCA\Dossiq\Service\Enforcement\ViolationFacts::class)]
 class CaseLegalisationTest extends TestCase {
 
 	/**

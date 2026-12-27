@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\InvoiceMonth;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every property reads back what the constructor was given.
- *
- * @covers \OCA\Dossiq\Service\InvoiceMonth
  */
+#[CoversClass(\OCA\Dossiq\Service\InvoiceMonth::class)]
 class InvoiceMonthTest extends TestCase {
 	/**
 	 * Each property reads back unchanged.

@@ -31,11 +31,11 @@ use OCA\Dossiq\Kernel\Contracts\TermResolutionInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectActivatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Listener\DeadlineCaseCreatedListener
  * @uses   \OCA\Dossiq\Service\Intake\IntakeTermStart
  * @uses   \OCA\Dossiq\Service\Intake\ReceiptMoment
  * @uses   \OCA\Dossiq\Listener\ObjectionDecisionListener
@@ -47,6 +47,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Support\AfterCommit
  * @uses \OCA\Dossiq\Service\Term\NewCaseTermContext
  */
+#[CoversClass(\OCA\Dossiq\Listener\DeadlineCaseCreatedListener::class)]
 class DeadlineCaseCreatedListenerTest extends TestCase {
 
 	/**

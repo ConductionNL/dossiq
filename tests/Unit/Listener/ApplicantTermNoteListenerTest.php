@@ -34,6 +34,7 @@ use OCA\Dossiq\Tests\Unit\Service\FakeTermijnStore;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -41,8 +42,6 @@ use Psr\Log\LoggerInterface;
  * A case save carries what the applicant is told about the term, through the
  * two real listeners in the order they are registered.
  *
- * @covers \OCA\Dossiq\Listener\ApplicantTermNoteListener
- * @covers \OCA\Dossiq\Listener\Registrar\CaseTypeListenerRegistrar
  * @uses   \OCA\Dossiq\Service\Term\ApplicantTermNote
  * @uses   \OCA\Dossiq\Listener\CaseDeadlineFollowsTermListener
  * @uses   \OCA\Dossiq\Service\Term\CaseDeadlineMirror
@@ -63,6 +62,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Term\MirroredCaseDeadline
  * @uses \OCA\Dossiq\Service\Term\StatutoryTermReading
  */
+#[CoversClass(\OCA\Dossiq\Listener\ApplicantTermNoteListener::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\CaseTypeListenerRegistrar::class)]
 class ApplicantTermNoteListenerTest extends TestCase {
 
 	/**

@@ -25,13 +25,12 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Publication\PublicationCategory;
 use OCA\Dossiq\Service\Publication\OutcomePublisher;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * Pins the publisher's stored values, its availability answers and the payload it builds.
- *
- * @covers \OCA\Dossiq\Service\Publication\OutcomePublisher
  *
  * @uses \OCA\Dossiq\Service\Publication\CasePublicationState
  * @uses \OCA\Dossiq\Service\Publication\CatalogTransport
@@ -40,6 +39,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Publication\PublicationSources
  * @uses \OCA\Dossiq\Service\Publication\PublicationCategory
  */
+#[CoversClass(\OCA\Dossiq\Service\Publication\OutcomePublisher::class)]
 class OutcomePublisherTest extends TestCase {
 
 	/**

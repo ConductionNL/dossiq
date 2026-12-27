@@ -27,17 +27,18 @@ use OCA\Dossiq\Service\ObjectSchemaSlugResolver;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Listener\CaseLegalHoldListener
  * @uses \OCA\Dossiq\Listener\ObjectionDecisionListener
  * @uses \OCA\Dossiq\Listener\Support\EventObjectPayload
  * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  * @uses \OCA\Dossiq\Support\OptionalService
  */
+#[CoversClass(\OCA\Dossiq\Listener\CaseLegalHoldListener::class)]
 class CaseLegalHoldListenerTest extends TestCase {
 
 	/**

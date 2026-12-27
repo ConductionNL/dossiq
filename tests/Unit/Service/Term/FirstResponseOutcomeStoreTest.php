@@ -24,6 +24,7 @@ use DateTimeImmutable;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Term\FirstResponseOutcome;
 use OCA\Dossiq\Service\WorkingDayCalculator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -32,10 +33,10 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 /**
  * The first-response outcome when the store is missing, unconfigured or failing.
  *
- * @covers \OCA\Dossiq\Service\Term\FirstResponseOutcome
  * @uses   \OCA\Dossiq\Service\Term\DayCount
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Term\FirstResponseOutcome::class)]
 final class FirstResponseOutcomeStoreTest extends TestCase {
 	/**
 	 * The log lines, as [level, message].

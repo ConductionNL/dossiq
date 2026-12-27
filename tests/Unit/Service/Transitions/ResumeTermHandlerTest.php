@@ -16,16 +16,17 @@ namespace OCA\Dossiq\Tests\Unit\Service\Transitions;
 use OCA\Dossiq\Service\DeadlinePauseService;
 use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\Transitions\ResumeTermHandler;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Service\Transitions\ResumeTermHandler
  *
  * @uses \OCA\Dossiq\Service\Transitions\ActionResult
  */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\ResumeTermHandler::class)]
 class ResumeTermHandlerTest extends TestCase {
 
 	/**

@@ -28,6 +28,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Tests\Support\MakesRecordedCaseTransfers;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Throwable;
 
@@ -37,11 +38,10 @@ use Throwable;
  * Set GOLDEN_RECORD=1 to rewrite the golden file; a recording run compares
  * nothing, so run once more without it.
  *
- * @covers \OCA\Dossiq\Service\CaseTransferService
- *
  * @uses \OCA\Dossiq\Exception\RefusedException
- * @covers \OCA\Dossiq\Service\CaseTransfer\TransferStore
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseTransferService::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseTransfer\TransferStore::class)]
 class CaseTransferServiceGoldenTest extends TestCase {
 
 	/**

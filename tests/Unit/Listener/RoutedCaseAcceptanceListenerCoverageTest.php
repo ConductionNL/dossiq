@@ -33,6 +33,7 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -41,10 +42,9 @@ use RuntimeException;
 /**
  * An acceptance with no store to stamp it in, and one whose stamp fails.
  *
- * @covers \OCA\Dossiq\Listener\RoutedCaseAcceptanceListener
- *
  * @uses \OCA\Dossiq\Listener\Support\SchemaMembership
  */
+#[CoversClass(\OCA\Dossiq\Listener\RoutedCaseAcceptanceListener::class)]
 class RoutedCaseAcceptanceListenerCoverageTest extends TestCase {
 
 	/**

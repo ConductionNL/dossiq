@@ -29,14 +29,11 @@ use OCA\Dossiq\Listener\ObjectionAdviceRequestedListener;
 use OCA\Dossiq\Tests\Support\MakesBezwaarAuditTrail;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Listener\ObjectionAdviceRequestedListener
- * @covers \OCA\Dossiq\Listener\Support\ObjectUpdatePayload
- * @covers \OCA\Dossiq\Listener\Support\ReadsEventObjects
- * @covers \OCA\Dossiq\Listener\Support\ActsOnStatusEntry
  *
  * @uses \OCA\Dossiq\Service\Objection\AdvisoryCommitteeService
  * @uses \OCA\Dossiq\Service\Audit\RecordEntryTrail
@@ -47,6 +44,10 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Advice\AdviceTransitionWriter
  * @uses \OCA\Dossiq\Service\Audit\RecordEntryCommand
  */
+#[CoversClass(\OCA\Dossiq\Listener\ObjectionAdviceRequestedListener::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Support\ObjectUpdatePayload::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Support\ReadsEventObjects::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Support\ActsOnStatusEntry::class)]
 class ObjectionAdviceRequestedListenerTest extends TestCase {
 	use MakesBezwaarAuditTrail;
 

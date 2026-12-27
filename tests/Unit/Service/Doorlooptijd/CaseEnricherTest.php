@@ -23,6 +23,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Doorlooptijd;
 use DateTimeImmutable;
 use OCA\Dossiq\Service\Doorlooptijd\CaseEnricher;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -34,12 +35,12 @@ use Psr\Log\LoggerInterface;
  * left carry a sign, and the throughput of a closed case never goes below
  * zero.
  *
- * @covers \OCA\Dossiq\Service\Doorlooptijd\CaseEnricher
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  * @uses \OCA\Dossiq\Service\Term\DayCount
  * @uses \OCA\Dossiq\Service\Doorlooptijd\CaseEnrichmentBasis
  */
+#[CoversClass(\OCA\Dossiq\Service\Doorlooptijd\CaseEnricher::class)]
 class CaseEnricherTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

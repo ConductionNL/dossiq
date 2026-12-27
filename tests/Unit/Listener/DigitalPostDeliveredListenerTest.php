@@ -33,6 +33,7 @@ use OCA\Dossiq\Listener\DigitalPostDeliveredListener;
 use OCA\Dossiq\Service\BerichtenboxService;
 use OCA\Integriq\Event\DigitalPostDeliveredEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -40,10 +41,10 @@ use Psr\Log\LoggerInterface;
 /**
  * Tests that every status integriq reports reaches the case.
  *
- * @covers \OCA\Dossiq\Listener\DigitalPostDeliveredListener
  * @uses \OCA\Dossiq\Service\BerichtenboxService
  * @uses \OCA\Dossiq\Listener\Support\EventGetters
  */
+#[CoversClass(\OCA\Dossiq\Listener\DigitalPostDeliveredListener::class)]
 class DigitalPostDeliveredListenerTest extends TestCase {
 	/**
 	 * @var BerichtenboxService|MockObject

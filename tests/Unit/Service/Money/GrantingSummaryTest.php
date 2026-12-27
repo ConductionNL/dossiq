@@ -24,16 +24,17 @@ namespace OCA\Dossiq\Tests\Unit\Service\Money;
 
 use OCA\Dossiq\Service\Money\GrantingSummary;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * The summary sums what was asked and reads the latest standing decision.
  *
- * @covers \OCA\Dossiq\Service\Money\GrantingSummary
  * @uses   \OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser
  * @uses   \OCA\Dossiq\Service\Support\LanguageMapText
  */
+#[CoversClass(\OCA\Dossiq\Service\Money\GrantingSummary::class)]
 class GrantingSummaryTest extends TestCase {
 
 	/**

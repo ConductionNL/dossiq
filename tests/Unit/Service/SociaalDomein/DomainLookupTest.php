@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\SociaalDomein;
 
 use OCA\Dossiq\Service\SociaalDomein\DomainLookup;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for DomainLookup.
- *
- * @covers \OCA\Dossiq\Service\SociaalDomein\DomainLookup
  */
+#[CoversClass(\OCA\Dossiq\Service\SociaalDomein\DomainLookup::class)]
 class DomainLookupTest extends TestCase {
 
 	/**

@@ -25,15 +25,15 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Obligations;
 
 use OCA\Dossiq\Service\Obligations\ObligationDeclaration;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A declaration in an unexpected shape reads as the safe default, never as an error.
  *
- * @covers \OCA\Dossiq\Service\Obligations\ObligationDeclaration
- *
  * @spec openspec/specs/consultation-management/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Obligations\ObligationDeclaration::class)]
 class ObligationDeclarationEdgesTest extends TestCase {
 
 	/**

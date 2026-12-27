@@ -43,6 +43,7 @@ use OCA\Dossiq\Service\Cases\IncidentRecord;
 use OCA\Dossiq\Service\Cases\IncidentStore;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
@@ -50,7 +51,6 @@ use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 /**
  * Recording, listing, handing on, settling and counting.
  *
- * @covers \OCA\Dossiq\Service\Cases\IncidentStore
  * @uses \OCA\Dossiq\Service\Cases\IncidentRecord
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
@@ -63,6 +63,7 @@ use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
  * @spec openspec/specs/case-management/spec.md
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Cases\IncidentStore::class)]
 class IncidentStoreTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

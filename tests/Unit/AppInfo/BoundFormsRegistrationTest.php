@@ -51,6 +51,7 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\Notification\IManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -62,12 +63,6 @@ use OCA\Dossiq\Tests\Support\PreSaveBlockRows;
 /**
  * The registered listeners judge the forms bound to a case type, and answer for dossiq's own.
  *
- * @covers \OCA\Dossiq\Listener\Registrar\IntakeListenerRegistrar
- * @covers \OCA\Dossiq\Listener\Registrar\IntakeFormListenerRegistrar
- * @covers \OCA\Dossiq\Listener\CaseTypeBoundFormsListener
- * @covers \OCA\Dossiq\Listener\IntakeFormDependentsListener
- * @covers \OCA\Dossiq\Service\Intake\BoundFormsCheck
- * @covers \OCA\Dossiq\Service\Intake\IntakeFormBindings
  * @uses   \OCA\Dossiq\Service\Intake\IntakeFormBindingCheck
  * @uses   \OCA\Dossiq\Service\Intake\IntakeFormBinding
  * @uses   \OCA\Dossiq\Service\Intake\IntakeRequirements
@@ -76,6 +71,12 @@ use OCA\Dossiq\Tests\Support\PreSaveBlockRows;
  * @uses \OCA\Dossiq\Listener\Registrar\IntakeValidationListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\PreSaveBlock
  */
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\IntakeListenerRegistrar::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\IntakeFormListenerRegistrar::class)]
+#[CoversClass(\OCA\Dossiq\Listener\CaseTypeBoundFormsListener::class)]
+#[CoversClass(\OCA\Dossiq\Listener\IntakeFormDependentsListener::class)]
+#[CoversClass(\OCA\Dossiq\Service\Intake\BoundFormsCheck::class)]
+#[CoversClass(\OCA\Dossiq\Service\Intake\IntakeFormBindings::class)]
 class BoundFormsRegistrationTest extends TestCase {
 
 	private const CASE_TYPE_SCHEMA = '7';

@@ -30,6 +30,8 @@ use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJobList;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -41,9 +43,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * Runs the intake against an in-memory register holding the seeded type and a C1-shaped dossier.
  *
- * @covers \OCA\Dossiq\Service\Intake\RequestCaseIntake
- * @covers \OCA\Dossiq\Disclosure\DisclosureRequestRefused
- * @covers \OCA\Dossiq\Disclosure\DisclosureRequestForm
  * @uses \OCA\Dossiq\BackgroundJob\LinkCollectionToCaseJob
  * @uses \OCA\Dossiq\Service\Intake\CollectionLinkQueue
  *
@@ -68,6 +67,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\Dossiq\Service\Intake\CollectionLink
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Intake\RequestCaseIntake::class)]
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureRequestRefused::class)]
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureRequestForm::class)]
 class WooRequestIntakeTest extends TestCase {
 
 	private const RESIDENT = 'subject-ref-anna';
@@ -748,10 +750,9 @@ class WooRequestIntakeTest extends TestCase {
 	 *
 	 * @param array<string, mixed> $overrides What makes it unusable.
 	 *
-	 * @dataProvider unusableRequests
-	 *
 	 * @return void
 	 */
+	#[DataProvider('unusableRequests')]
 	public function testAnUnusableRequestIsRefused(array $overrides): void {
 		try {
 			$this->intake->start($this->request($overrides));

@@ -33,13 +33,12 @@ use OCA\Dossiq\Tests\Support\MakesRealTermNoticeSender;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\TermNotificationService;
 use OCA\Dossiq\Service\TermService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
- * @covers \OCA\Dossiq\Service\TermNotificationService
- * @covers \OCA\Dossiq\Service\Term\TermNoticeSources
  * @uses \OCA\Dossiq\Service\Support\LetterDays
  * @uses \OCA\Dossiq\Service\Term\TermLetters
  * @uses \OCA\Dossiq\Service\Term\TermLetter
@@ -69,6 +68,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * @uses \OCA\Dossiq\Service\Term\NoticeTemplates
  * @uses \OCA\Dossiq\Service\Term\TermStarts
  */
+#[CoversClass(\OCA\Dossiq\Service\TermNotificationService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Term\TermNoticeSources::class)]
 class TermNotificationServiceTest extends TestCase {
 	use MakesRealTermNoticeSender;
 

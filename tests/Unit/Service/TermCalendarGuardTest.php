@@ -29,6 +29,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\TermCalendarGuard;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,9 +38,9 @@ use RuntimeException;
 /**
  * The calendar a term names must resolve.
  *
- * @covers \OCA\Dossiq\Service\TermCalendarGuard
  * @uses   \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Service\TermCalendarGuard::class)]
 class TermCalendarGuardTest extends TestCase {
 
 	/**

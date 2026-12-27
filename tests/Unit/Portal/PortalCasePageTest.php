@@ -27,10 +27,11 @@ namespace OCA\Dossiq\Tests\Unit\Portal;
 
 use OCA\Dossiq\Portal\PortalContributionProvider;
 use OCA\Dossiq\Service\Intake\IntakeCaseTypes;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Portal\PortalContributionProvider
  * @uses   \OCA\Dossiq\Portal\PortalPages
  * @uses \OCA\Dossiq\Portal\DeclaredRows
  * @uses   \OCA\Dossiq\Portal\CitizenManifest
@@ -47,6 +48,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Portal\SupplierPortalContribution
  * @uses \OCA\Dossiq\Portal\PageStartAction
  */
+#[CoversClass(\OCA\Dossiq\Portal\PortalContributionProvider::class)]
 class PortalCasePageTest extends TestCase {
 	/**
 	 * A resident arrives as `citizen` or, since DigiD, as `client`.
@@ -63,12 +65,11 @@ class PortalCasePageTest extends TestCase {
 	/**
 	 * The case page is the table, the selected case and portaliq's case screen.
 	 *
-	 * @dataProvider residentAudienceProvider
-	 *
 	 * @param string $audience The resident audience.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('residentAudienceProvider')]
 	public function testTheCasePageCarriesTheResidentsOwnCase(string $audience): void {
 		$pages = $this->pagesById(audience: $audience);
 
@@ -116,12 +117,11 @@ class PortalCasePageTest extends TestCase {
 	 * The window's date field is pinned here: renamed on the case, every
 	 * bezwaar would read closed.
 	 *
-	 * @dataProvider residentAudienceProvider
-	 *
 	 * @param string $audience The resident audience.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('residentAudienceProvider')]
 	public function testBezwaarAndKlachtArePlacedOnTheCase(string $audience): void {
 		$contribution = $this->provider()->getContribution(['audience' => $audience]);
 		$actions = array_column($contribution['actions'], null, 'id');
@@ -171,12 +171,11 @@ class PortalCasePageTest extends TestCase {
 	 * collection. That page must be the one with the case screen, or the link
 	 * lands where nothing can be withdrawn.
 	 *
-	 * @dataProvider residentAudienceProvider
-	 *
 	 * @param string $audience The resident audience.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('residentAudienceProvider')]
 	public function testMyCasesOpensACaseOnThePageThatCanWithdrawIt(string $audience): void {
 		$contribution = $this->provider()->getContribution(['audience' => $audience]);
 
@@ -203,12 +202,11 @@ class PortalCasePageTest extends TestCase {
 	 * same id (so the site's routes stay) and the first create action of its
 	 * schema on top.
 	 *
-	 * @dataProvider residentAudienceProvider
-	 *
 	 * @param string $audience The resident audience.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('residentAudienceProvider')]
 	public function testEveryCollectionKeepsThePagePortaliqGaveIt(string $audience): void {
 		$pages = $this->pagesById(audience: $audience);
 
@@ -243,12 +241,11 @@ class PortalCasePageTest extends TestCase {
 	 * Portaliq drops a block whose reference does not resolve, and a page whose
 	 * blocks all dropped, without a word.
 	 *
-	 * @dataProvider residentAudienceProvider
-	 *
 	 * @param string $audience The resident audience.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('residentAudienceProvider')]
 	public function testEveryBlockResolvesWithinTheContribution(string $audience): void {
 		$contribution = $this->provider()->getContribution(['audience' => $audience]);
 		$collectionIds = array_column($contribution['collections'], 'id');
@@ -286,14 +283,13 @@ class PortalCasePageTest extends TestCase {
 	 * Portaliq drops a `statusLabelField` that names a field outside the
 	 * collection's `fields`, and then shows the uuid in `status` again.
 	 *
-	 * @dataProvider residentAudienceProvider
-	 *
 	 * @param string $audience The resident audience.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-req-portal-022-mijn-zaken-must-show-the-status-in-words
 	 */
+	#[DataProvider('residentAudienceProvider')]
 	public function testMyCasesShowsTheStatusInWords(string $audience): void {
 		$cases = null;
 		foreach ($this->provider()->getContribution(['audience' => $audience])['collections'] as $collection) {
@@ -318,10 +314,9 @@ class PortalCasePageTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider residentAudienceProvider
-	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-case-collection-must-name-its-outcome-fields
 	 */
+	#[DataProvider('residentAudienceProvider')]
 	public function testTheCaseNamesItsOutcomeFields(string $audience): void {
 		$cases = null;
 		foreach ($this->provider()->getContribution(['audience' => $audience])['collections'] as $collection) {
@@ -349,9 +344,8 @@ class PortalCasePageTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-case-page-must-place-the-outcome-above-its-steps
-	 *
-	 * @dataProvider residentAudienceProvider
 	 */
+	#[DataProvider('residentAudienceProvider')]
 	public function testTheOutcomeSitsAboveTheSteps(string $audience): void {
 		$blocks = $this->pagesById(audience: $audience)['mijnZaken']['blocks'];
 		$types  = array_column($blocks, 'type');

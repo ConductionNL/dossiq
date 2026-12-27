@@ -28,13 +28,13 @@ use OCA\Dossiq\Service\CaseDocuments\InformatieobjectMetadataNormaliser;
 use OCA\Dossiq\Service\CaseDocuments\InformatieobjectStatusLifecycle;
 use OCA\Dossiq\Service\CaseDocumentsService;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
- * @covers \OCA\Dossiq\Service\CaseDocumentsService
  * @uses \OCA\Dossiq\Service\DocumentUpload
  * @uses \OCA\Dossiq\Service\CaseDocuments\CorrespondentWriter
  * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentListingLabels
@@ -51,6 +51,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  * @uses \OCA\Dossiq\Service\UploadedDocumentProfile
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDocumentsService::class)]
 class DocumentCorrespondentsWriteTest extends TestCase {
 	private const CONFIG = [
 		'register' => 'dossiq',

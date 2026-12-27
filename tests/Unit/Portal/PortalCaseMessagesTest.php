@@ -27,12 +27,11 @@ use OCA\Dossiq\Portal\PortalContributionProvider;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
- * @covers \OCA\Dossiq\Portal\PortalCaseMessages
- * @covers \OCA\Dossiq\Portal\PortalContributionProvider
  * @uses   \OCA\Dossiq\Portal\PortalPages
  * @uses \OCA\Dossiq\Portal\DeclaredRows
  * @uses   \OCA\Dossiq\Portal\CitizenManifest
@@ -42,6 +41,8 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Portal\PortalCaseScope
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Portal\PortalCaseMessages::class)]
+#[CoversClass(\OCA\Dossiq\Portal\PortalContributionProvider::class)]
 class PortalCaseMessagesTest extends TestCase {
 	private const CASE_ID = '22222222-2222-4222-8222-222222222222';
 

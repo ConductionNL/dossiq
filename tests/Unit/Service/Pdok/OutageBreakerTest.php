@@ -24,12 +24,11 @@ namespace OCA\Dossiq\Tests\Unit\Service\Pdok;
 
 use OCA\Dossiq\Service\Pdok\OutageBreaker;
 use OCP\ICache;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Dossiq\Service\Pdok\OutageBreaker
- */
+#[CoversClass(\OCA\Dossiq\Service\Pdok\OutageBreaker::class)]
 class OutageBreakerTest extends TestCase {
 
 	/**

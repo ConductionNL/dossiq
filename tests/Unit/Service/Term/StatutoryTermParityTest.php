@@ -71,6 +71,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Notification\IManager as INotificationManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -79,7 +80,6 @@ use Psr\Log\NullLogger;
 /**
  * REQ-WTO-003: the term behaves as opencatalogi's did.
  *
- * @covers \OCA\Dossiq\Service\DeadlineReportingService
  * @uses \OCA\Dossiq\Service\Term\TermCaseTypeResolver
  * @uses \OCA\Dossiq\Service\Term\TermOutcome
  * @uses \OCA\Dossiq\Controller\DeadlineReportingController
@@ -113,6 +113,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Term\MirroredCaseDeadline
  * @uses \OCA\Dossiq\Service\Term\StatutoryTermReading
  */
+#[CoversClass(\OCA\Dossiq\Service\DeadlineReportingService::class)]
 class StatutoryTermParityTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

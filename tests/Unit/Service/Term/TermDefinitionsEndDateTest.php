@@ -26,17 +26,18 @@ use DateTimeImmutable;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Term\TermDefinitions;
 use OCA\Dossiq\Service\Term\WorkingDayRoll;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The calendar-day count behind a term's end date.
  *
- * @covers \OCA\Dossiq\Service\Term\TermDefinitions
  * @uses \OCA\Dossiq\Service\Term\TermDefinitionReadings
  *
  * @uses \OCA\Dossiq\Service\Term\WorkingDayRoll
  */
+#[CoversClass(\OCA\Dossiq\Service\Term\TermDefinitions::class)]
 class TermDefinitionsEndDateTest extends TestCase {
 
 	/**

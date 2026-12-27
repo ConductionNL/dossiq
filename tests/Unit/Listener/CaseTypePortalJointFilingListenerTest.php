@@ -27,18 +27,19 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Listener\CaseTypePortalJointFilingListener
- * @covers \OCA\Dossiq\Service\People\CoApplicantSeat
  * @uses \OCA\Dossiq\Listener\Support\PreSaveCheck
  * @uses \OCA\Dossiq\Listener\CaseTypeSchema
  * @uses \OCA\Dossiq\Service\Support\ReferenceId
  * @uses \OCA\Dossiq\Listener\Support\SchemaMembership
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Listener\CaseTypePortalJointFilingListener::class)]
+#[CoversClass(\OCA\Dossiq\Service\People\CoApplicantSeat::class)]
 class CaseTypePortalJointFilingListenerTest extends TestCase {
 
 	/**

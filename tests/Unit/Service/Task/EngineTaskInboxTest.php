@@ -53,13 +53,13 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Task\EngineInboxQuery;
 use OCA\Dossiq\Service\Task\EngineTaskInbox;
 use OCA\OpenRegister\Db\TaskInboxCriteria;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Service\Task\EngineTaskInbox
  *
  * `@uses` is not decoration. `beStrictAboutCoverageMetadata` makes a test RISKY
  * when it executes a class this block does not name, and `failOnRisky` turns that
@@ -69,6 +69,7 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Service\Task\EngineInboxQuery
  * @uses \OCA\Dossiq\Service\Task\InboxCriteria
  */
+#[CoversClass(\OCA\Dossiq\Service\Task\EngineTaskInbox::class)]
 class EngineTaskInboxTest extends TestCase {
 
 	/**

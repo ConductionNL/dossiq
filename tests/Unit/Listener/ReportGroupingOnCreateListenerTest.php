@@ -30,14 +30,15 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCP\BackgroundJob\IJobList;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Listener\ReportGroupingOnCreateListener
  * @uses \OCA\Dossiq\Service\Intake\ReceiptMoment
  * @uses \OCA\Dossiq\Listener\DependentTermListener
  * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */
+#[CoversClass(\OCA\Dossiq\Listener\ReportGroupingOnCreateListener::class)]
 class ReportGroupingOnCreateListenerTest extends TestCase {
 
 	/**

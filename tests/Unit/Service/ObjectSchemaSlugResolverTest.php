@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\ObjectSchemaSlugResolver;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -27,9 +28,8 @@ use Psr\Log\LoggerInterface;
 
 /**
  * Turning the schema value of an OpenRegister payload into a slug.
- *
- * @covers \OCA\Dossiq\Service\ObjectSchemaSlugResolver
  */
+#[CoversClass(\OCA\Dossiq\Service\ObjectSchemaSlugResolver::class)]
 class ObjectSchemaSlugResolverTest extends TestCase {
 
 	/**

@@ -33,6 +33,7 @@ use OCA\Dossiq\Service\Obligations\ObligationDeclaration;
 use OCA\Dossiq\Service\Obligations\ObligationService;
 use OCA\Dossiq\Service\ConsultationService;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use PHPUnit\Framework\TestCase;
@@ -104,8 +105,6 @@ interface ConsultationObjectServiceStub {
 /**
  * Unit tests for ConsultationService.
  *
- * @covers \OCA\Dossiq\Service\ConsultationService
- * @covers \OCA\Dossiq\Service\Consultation\ConsultationRecords
  * @uses \OCA\Dossiq\Service\Consultation\ConsultationDependencyGraph
  * @uses \OCA\Dossiq\Service\Consultation\ConsultationRepository
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
@@ -116,6 +115,8 @@ interface ConsultationObjectServiceStub {
  * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\ConsultationService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Consultation\ConsultationRecords::class)]
 class ConsultationServiceTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

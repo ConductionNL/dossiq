@@ -31,12 +31,11 @@ use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
-/**
- * @covers \OCA\Dossiq\Controller\Support\ZrcRelatedCases
- */
+#[CoversClass(\OCA\Dossiq\Controller\Support\ZrcRelatedCases::class)]
 class ZrcRelatedCasesUnitTest extends TestCase {
 
 	use StubsZgwServiceParts;

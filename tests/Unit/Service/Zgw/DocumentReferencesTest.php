@@ -23,6 +23,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 use OCA\Dossiq\Service\Zgw\DocumentReferences;
 use OCA\Dossiq\Service\Zgw\MappedObjectCalls;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -91,7 +92,6 @@ final class SearchTableObjectService {
 }//end class
 
 /**
- * @covers \OCA\Dossiq\Service\Zgw\DocumentReferences
  * @uses \OCA\Dossiq\Controller\EioRelationLookup
  * @uses \OCA\Dossiq\Service\Zgw\MappedObjectCalls
  * @uses \OCA\Dossiq\Service\Zgw\RelationSearch
@@ -100,6 +100,7 @@ final class SearchTableObjectService {
  * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleResults
  * @uses \OCA\Dossiq\Service\Zgw\ZtcHelperFactory
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\DocumentReferences::class)]
 final class DocumentReferencesTest extends TestCase {
 	private const DOC = '11111111-2222-3333-4444-555555555555';
 

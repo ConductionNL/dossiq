@@ -48,6 +48,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCA\Dossiq\Service\Reporting\ReportingAudience;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -55,7 +56,6 @@ use Psr\Log\LoggerInterface;
 /**
  * Wire-contract tests for DeadlineReportingController.
  *
- * @covers \OCA\Dossiq\Controller\DeadlineReportingController
  * @uses \OCA\Dossiq\Service\DeadlineReportingService
  * @uses \OCA\Dossiq\Service\Reporting\ReportingAudience
  * @uses \OCA\Dossiq\Service\Term\FirstResponseOutcome
@@ -70,6 +70,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Support\ReferenceId
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Controller\DeadlineReportingController::class)]
 class DeadlineReportingControllerContractTest extends TestCase {
 
 	/**

@@ -27,6 +27,8 @@ use OCA\Dossiq\Service\Kcc\RoutingRuleService;
 use OCA\Dossiq\Service\Kcc\RoutingTableEvaluator;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\AppFramework\OCS\OCSBadRequestException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
@@ -37,7 +39,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * routing-table evaluator, with the settings service and the OpenRegister
  * object service standing in for the storage boundary.
  *
- * @covers \OCA\Dossiq\Service\Kcc\RoutingRuleService
  * @uses   \OCA\Dossiq\Service\Kcc\RoutingEngine
  * @uses   \OCA\Dossiq\Service\Kcc\RoutingTableEvaluator
  * @uses   \OCA\Dossiq\Service\Kcc\RoutingRuleOrder
@@ -46,6 +47,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentListingLabels
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Kcc\RoutingRuleService::class)]
 class RoutingRuleServiceTest extends TestCase {
 
 	/**
@@ -325,9 +327,8 @@ class RoutingRuleServiceTest extends TestCase {
 	 * @param string $message The expected message.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider invalidRules
 	 */
+	#[DataProvider('invalidRules')]
 	public function testInvalidRulesAreRefused(array $input, string $message): void {
 		$this->configured();
 

@@ -19,17 +19,18 @@ use OCA\Dossiq\Service\WorkflowTemplateLoader;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Listener\CaseFlowPinListener
  * @uses   \OCA\Dossiq\Listener\Support\PreSaveCheck
  * @uses   \OCA\Dossiq\Listener\Support\SchemaMembership
  * @uses   \OCA\Dossiq\Service\Support\ReferenceId
  * @uses   \OCA\Dossiq\Service\Support\SerialisedResult
  */
+#[CoversClass(\OCA\Dossiq\Listener\CaseFlowPinListener::class)]
 class CaseFlowPinListenerTest extends TestCase {
 
 	/**

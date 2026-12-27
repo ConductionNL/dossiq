@@ -36,14 +36,15 @@ use OCA\OpenRegister\Event\OrganisationUpdatedEvent;
 use OCP\EventDispatcher\Event;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Listener\OrganisationStatusChangeListener
  * @uses \OCA\Dossiq\Service\TenantAuditTrailService
  * @uses \OCA\Dossiq\Service\Support\ObjectAuditEvents
  */
+#[CoversClass(\OCA\Dossiq\Listener\OrganisationStatusChangeListener::class)]
 class OrganisationStatusChangeListenerTest extends TestCase {
 	use MakesTenantAnchors;
 

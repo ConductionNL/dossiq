@@ -27,6 +27,7 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,12 +38,12 @@ use RuntimeException;
  * save typed; a role type that cannot be read or has none leaves the row
  * without one; another schema is left alone.
  *
- * @covers \OCA\Dossiq\Listener\RoleGenericRoleStampListener
  * @uses   \OCA\Dossiq\Listener\Support\PreSaveCheck
  * @uses   \OCA\Dossiq\Listener\Support\SchemaMembership
  *
  * @spec openspec/specs/portal-contribution/spec.md#requirement-a-co-applicant-reads-the-cases-shared-with-them-req-portal-031
  */
+#[CoversClass(\OCA\Dossiq\Listener\RoleGenericRoleStampListener::class)]
 class RoleGenericRoleStampListenerTest extends TestCase {
 
 	/**

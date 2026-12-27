@@ -28,12 +28,11 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\TranscriberInterface;
 use OCA\Dossiq\Service\TranscriptionService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\Dossiq\Service\TranscriptionService
- */
+#[CoversClass(\OCA\Dossiq\Service\TranscriptionService::class)]
 class TranscriptionServiceTest extends TestCase {
 	/**
 	 * @return void

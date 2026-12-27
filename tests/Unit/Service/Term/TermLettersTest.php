@@ -18,15 +18,16 @@ namespace OCA\Dossiq\Tests\Unit\Service\Term;
 
 use OCA\Dossiq\Service\Term\TermLetters;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Service\Term\TermLetters
- * @covers \OCA\Dossiq\Service\Term\TermLetter
  * @uses \OCA\Dossiq\Service\Support\LetterDays
  * @uses \OCA\Dossiq\Service\Support\ReadableDay
  * @uses \OCA\Dossiq\Service\Term\NoticeTemplates
  */
+#[CoversClass(\OCA\Dossiq\Service\Term\TermLetters::class)]
+#[CoversClass(\OCA\Dossiq\Service\Term\TermLetter::class)]
 class TermLettersTest extends TestCase {
 	use MatchesGoldenFiles;
 

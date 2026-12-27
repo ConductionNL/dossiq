@@ -25,6 +25,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\FieldValidator;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\ZgwZrcRulesService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -42,8 +43,6 @@ interface CaseEntryObjectServiceStub {
  * Written against ZgwZrcRulesService while it was one class, and green there
  * first; the bodies below did not change when the class was split by concern.
  *
- * @covers \OCA\Dossiq\Service\ZgwZrcRulesService
- * @covers \OCA\Dossiq\Service\Zgw\ZrcCaseTypeDefaults
  * @uses \OCA\Dossiq\Service\Zgw\ZrcCaseFieldRules
  * @uses \OCA\Dossiq\Service\Zgw\ZrcCaseRelationRules
  * @uses \OCA\Dossiq\Service\Zgw\ZrcSubResourceRules
@@ -56,6 +55,8 @@ interface CaseEntryObjectServiceStub {
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  * @uses \OCA\Dossiq\Service\Zgw\ZgwReferenceResolver
  */
+#[CoversClass(\OCA\Dossiq\Service\ZgwZrcRulesService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZrcCaseTypeDefaults::class)]
 class ZgwZrcCaseEntryRulesTest extends TestCase {
 	private const TYPE_UUID = 'aabbccdd-1111-2222-3333-444455556666';
 

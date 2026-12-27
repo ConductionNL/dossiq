@@ -28,13 +28,12 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Task\EngineTaskKeyedGateway;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The advice_store setting and the advice task written beside the schema row.
- *
- * @covers \OCA\Dossiq\Service\Advice\AdviceTaskStore
  *
  * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-an-advice-request-runs-as-an-openregister-task-req-adv-task-01
  * @uses \OCA\Dossiq\Service\Advice\AdviceTaskRow
@@ -42,6 +41,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Service\Advice\AdvicePortalParty
  * @uses \OCA\Dossiq\Portal\PortalTaskSeam
  */
+#[CoversClass(\OCA\Dossiq\Service\Advice\AdviceTaskStore::class)]
 class AdviceTaskStoreTest extends TestCase {
 
 	/**

@@ -32,18 +32,19 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The planned map answers an empty map without a plan, and the refusal when the plan cannot be read.
  *
- * @covers \OCA\Dossiq\Controller\SupervisionPlanController
  * @uses   \OCA\Dossiq\Service\Inspection\SupervisionPlannedMapRead
  * @uses   \OCA\Dossiq\Service\Inspection\SupervisionPlannedMap
  * @uses   \OCA\Dossiq\Service\Csv\CsvWriter
  * @uses   \OCA\Dossiq\Service\Inspection\SupervisionScheduleProposal
  */
+#[CoversClass(\OCA\Dossiq\Controller\SupervisionPlanController::class)]
 class SupervisionPlanControllerCoverageTest extends TestCase {
 
 	/**

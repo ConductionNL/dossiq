@@ -29,6 +29,7 @@ use OCA\Dossiq\Service\Outbound\OutboundUrlGuard;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\ZgwRulesBase;
 use OCA\Dossiq\Tests\Unit\Service\Outbound\OutboundFakes;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,7 +38,6 @@ use RuntimeException;
 /**
  * The base's validator and lookup delegations, and a fetch whose request fails.
  *
- * @covers \OCA\Dossiq\Service\ZgwRulesBase
  * @uses   \OCA\Dossiq\Service\Zgw\ZgwRuleLookups
  * @uses   \OCA\Dossiq\Service\Zgw\ZgwRuleResults
  * @uses   \OCA\Dossiq\Service\Zgw\ZgwReferenceResolver
@@ -45,6 +45,7 @@ use RuntimeException;
  * @uses   \OCA\Dossiq\Service\Outbound\HostResolver
  * @uses   \OCA\Dossiq\Service\FieldValidator
  */
+#[CoversClass(\OCA\Dossiq\Service\ZgwRulesBase::class)]
 class ZgwRulesBaseCoverageTest extends TestCase {
 	use OutboundFakes;
 

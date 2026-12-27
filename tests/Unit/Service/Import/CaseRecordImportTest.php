@@ -38,6 +38,7 @@ use OCA\Dossiq\Service\Term\TermCarryOver;
 use OCA\Dossiq\Tests\Support\RealSchemaValidator;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -49,15 +50,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * Runs the import over opencatalogi's own request shape (tests/Fixtures/opencatalogi-woo-requests.json)
  * in an in-memory register, with the term engine played by doubles.
  *
- * @covers \OCA\Dossiq\Service\Import\CaseRecordImport
  * @uses \OCA\Dossiq\Service\Import\RecordImportAnswer
  * @uses \OCA\Dossiq\Service\Term\PeriodDays
- * @covers \OCA\Dossiq\Service\Import\RecordCaseMapping
  * @uses \OCA\Dossiq\Service\Import\RecordFieldShape
- * @covers \OCA\Dossiq\Service\Import\RecordImportStore
- * @covers \OCA\Dossiq\Service\Import\RecordValues
- * @covers \OCA\Dossiq\Service\Import\RecordImportReferences
- * @covers \OCA\Dossiq\Service\Import\RecordImportSteps
  * @uses   \OCA\Dossiq\Service\Term\TermCarryOver
  * @uses   \OCA\Dossiq\Service\CaseDateNormaliser
  * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
@@ -68,6 +63,12 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\Dossiq\Service\Import\RecordLookups
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Import\CaseRecordImport::class)]
+#[CoversClass(\OCA\Dossiq\Service\Import\RecordCaseMapping::class)]
+#[CoversClass(\OCA\Dossiq\Service\Import\RecordImportStore::class)]
+#[CoversClass(\OCA\Dossiq\Service\Import\RecordValues::class)]
+#[CoversClass(\OCA\Dossiq\Service\Import\RecordImportReferences::class)]
+#[CoversClass(\OCA\Dossiq\Service\Import\RecordImportSteps::class)]
 class CaseRecordImportTest extends TestCase {
 
 	use MakesCaseDateNormaliser;

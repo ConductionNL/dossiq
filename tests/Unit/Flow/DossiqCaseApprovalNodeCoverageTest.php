@@ -31,14 +31,15 @@ use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\WorkflowEngine\IManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use UnexpectedValueException;
 
 /**
- * @covers \OCA\Dossiq\Flow\DossiqCaseApprovalNode
  * @uses   \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Flow\DossiqCaseApprovalNode::class)]
 class DossiqCaseApprovalNodeCoverageTest extends TestCase {
 
 	/**

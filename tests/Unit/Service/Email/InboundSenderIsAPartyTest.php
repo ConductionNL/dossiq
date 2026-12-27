@@ -21,12 +21,12 @@ use OCA\Dossiq\Service\CaseDocuments\CorrespondentWriter;
 use OCA\Dossiq\Service\CaseDocuments\DocumentCorrespondents;
 use OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore;
 use OCA\Dossiq\Service\CaseDocuments\DocumentListingLabels;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
- * @covers \OCA\Dossiq\Service\EmailArchivalService
  * @uses \OCA\Dossiq\Service\CaseDocuments\CorrespondentWriter
  * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentListingLabels
  * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentCorrespondents
@@ -34,6 +34,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore
  * @uses \OCA\Dossiq\Service\Custody\DossierRegister
  */
+#[CoversClass(\OCA\Dossiq\Service\EmailArchivalService::class)]
 class InboundSenderIsAPartyTest extends TestCase {
 	private const PARTIES = [
 		['partyUuid' => 'party-jan', 'displayName' => 'Jan Jansen', 'email' => 'jan@example.org'],

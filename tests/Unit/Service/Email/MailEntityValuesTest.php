@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Email;
 
 use OCA\Dossiq\Service\Email\MailEntityValues;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -30,9 +31,8 @@ require_once __DIR__ . '/MailCollaboratorLog.php';
 
 /**
  * Getters off Mail's entities, a synchronisation event, and attachment rows.
- *
- * @covers \OCA\Dossiq\Service\Email\MailEntityValues
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\MailEntityValues::class)]
 class MailEntityValuesTest extends TestCase {
 
 	/**

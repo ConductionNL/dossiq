@@ -20,6 +20,7 @@ use OCA\Dossiq\Service\Flow\RetiredNodeMap;
 use OCA\Dossiq\Service\Flow\RetiredNodeRewriter;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\AbstractLogger;
@@ -28,10 +29,10 @@ use RuntimeException;
 /**
  * Characterisation tests for the retired automatic action report.
  *
- * @covers \OCA\Dossiq\Repair\RewriteRetiredFlowNodes
  * @uses \OCA\Dossiq\Repair\RetiredActionReport
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Repair\RewriteRetiredFlowNodes::class)]
 class RetiredActionReportTest extends TestCase {
 
 	/**

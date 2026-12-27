@@ -24,13 +24,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\CaseType;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Service\CaseType\CaseTypeLifecycleState;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for CaseTypeLifecycleState on unparseable dates.
- *
- * @covers \OCA\Dossiq\Service\CaseType\CaseTypeLifecycleState
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseType\CaseTypeLifecycleState::class)]
 class CaseTypeLifecycleStateUnparseableDateTest extends TestCase {
 
 	/**

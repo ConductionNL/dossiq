@@ -37,6 +37,7 @@ use OCA\Dossiq\Service\ZgwPaginationHelper;
 use OCA\Dossiq\Service\ZgwService;
 use OCA\Dossiq\Service\Zgw\ZgwNotifications;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -44,12 +45,12 @@ use Psr\Log\LoggerInterface;
 /**
  * validateJwtAuth() over the credential resolver.
  *
- * @covers \OCA\Dossiq\Service\ZgwService
  * @uses   \OCA\Dossiq\Service\Zgw\ApiCredentialResolver
  * @uses \OCA\Dossiq\Service\Zgw\CredentialRefusal
  * @uses \OCA\Dossiq\Service\Zgw\ZgwCallerAuth
  * @uses \OCA\Dossiq\Service\Zgw\ZgwFieldMapping
  */
+#[CoversClass(\OCA\Dossiq\Service\ZgwService::class)]
 class ZgwServiceAuthenticationTest extends TestCase {
 
 	/**

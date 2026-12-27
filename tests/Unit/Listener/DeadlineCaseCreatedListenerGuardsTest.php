@@ -35,6 +35,7 @@ use OCA\Dossiq\Service\ObjectSchemaSlugResolver;
 use OCA\Dossiq\Service\TermService;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
@@ -43,7 +44,6 @@ use RuntimeException;
 /**
  * A new case binds its term only when it is a case with a resolvable type; failures are logged.
  *
- * @covers \OCA\Dossiq\Listener\DeadlineCaseCreatedListener
  * @uses   \OCA\Dossiq\Service\Intake\ReceiptMoment
  * @uses   \OCA\Dossiq\Service\Support\ReferencedUuid
  * @uses   \OCA\Dossiq\Service\Support\SerialisedResult
@@ -54,6 +54,7 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Service\Support\AfterCommit
  * @uses \OCA\Dossiq\Service\Term\NewCaseTermContext
  */
+#[CoversClass(\OCA\Dossiq\Listener\DeadlineCaseCreatedListener::class)]
 class DeadlineCaseCreatedListenerGuardsTest extends TestCase {
 
 	/**

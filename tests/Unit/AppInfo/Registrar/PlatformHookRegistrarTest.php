@@ -34,6 +34,7 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Security\CSP\AddContentSecurityPolicyEvent;
 use OCP\Security\IContentSecurityPolicyManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -41,8 +42,6 @@ use RuntimeException;
 use OCA\Dossiq\Listener\Registrar\PreSaveBlock;
 
 /**
- * @covers \OCA\Dossiq\AppInfo\Registrar\PlatformHookRegistrar
- * @covers \OCA\Dossiq\AppInfo\Registrar\BootRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\NarrowedSubscriptionRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\FilteredSubscription
  * @uses \OCA\Dossiq\AppInfo\Registrar\MapCspRegistrar
@@ -55,6 +54,8 @@ use OCA\Dossiq\Listener\Registrar\PreSaveBlock;
  * @uses \OCA\Dossiq\Listener\Registrar\IntakeListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\PreSaveBlock
  */
+#[CoversClass(\OCA\Dossiq\AppInfo\Registrar\PlatformHookRegistrar::class)]
+#[CoversClass(\OCA\Dossiq\AppInfo\Registrar\BootRegistrar::class)]
 class PlatformHookRegistrarTest extends TestCase {
 
 	/**

@@ -14,6 +14,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Inspection;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Service\Inspection\SupervisionPlanProgress;
 use OCA\Dossiq\Service\Inspection\SupervisionPlanReader;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -21,10 +22,10 @@ use RuntimeException;
 /**
  * The locations of a plan's cases: one search per distinct case, a failing case skipped.
  *
- * @covers \OCA\Dossiq\Service\Inspection\SupervisionPlanReader
  * @uses   \OCA\Dossiq\Service\Inspection\SupervisionPlanProgress
  * @uses   \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Inspection\SupervisionPlanReader::class)]
 class SupervisionPlanReaderCoverageTest extends TestCase {
 
 	/**

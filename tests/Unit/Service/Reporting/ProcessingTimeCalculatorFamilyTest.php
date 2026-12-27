@@ -22,16 +22,17 @@ namespace OCA\Dossiq\Tests\Unit\Service\Reporting;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Service\Reporting\ProcessingTimeCalculator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Family grouping and exclusions in the SLA table, and the trend window's edges.
  *
- * @covers \OCA\Dossiq\Service\Reporting\ProcessingTimeCalculator
  * @uses \OCA\Dossiq\Service\Reporting\SlaTally
  * @uses \OCA\Dossiq\Service\Reporting\WeeklyThroughput
  * @uses \OCA\Dossiq\Service\Term\DayCount
  */
+#[CoversClass(\OCA\Dossiq\Service\Reporting\ProcessingTimeCalculator::class)]
 class ProcessingTimeCalculatorFamilyTest extends TestCase {
 
 	/**

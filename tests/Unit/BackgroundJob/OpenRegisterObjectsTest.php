@@ -21,6 +21,7 @@ use JsonSerializable;
 use OCA\Dossiq\BackgroundJob\OpenRegisterObjects;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
@@ -28,9 +29,9 @@ use stdClass;
  * A background job reaches OpenRegister's object service only when the app is
  * installed, and reads what it returns as arrays.
  *
- * @covers \OCA\Dossiq\BackgroundJob\OpenRegisterObjects
  * @uses \OCA\Dossiq\Service\Support\CastArray
  */
+#[CoversClass(\OCA\Dossiq\BackgroundJob\OpenRegisterObjects::class)]
 class OpenRegisterObjectsTest extends TestCase {
 
 	/**

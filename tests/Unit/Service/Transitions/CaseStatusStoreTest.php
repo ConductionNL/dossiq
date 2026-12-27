@@ -18,6 +18,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Timeline\StatusMoveEntry;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use OCA\Dossiq\Service\Transitions\StatusTypeLookup;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -26,11 +27,11 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
- * @covers \OCA\Dossiq\Service\Transitions\CaseStatusStore
  * @uses   \OCA\Dossiq\Service\Support\TranslatedText
  * @uses   \OCA\Dossiq\Service\Support\LanguageMapText
  * @uses \OCA\Dossiq\Service\Support\JsonEncodedStringProperties
  */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\CaseStatusStore::class)]
 class CaseStatusStoreTest extends TestCase {
 
 	private SettingsService&MockObject $settings;

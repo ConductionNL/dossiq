@@ -41,6 +41,7 @@ use OCA\Dossiq\Service\Transitions\TransitionDestination;
 use OCA\Dossiq\Service\Transitions\TransitionPreconditions;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -48,15 +49,9 @@ use ReflectionMethod;
 /**
  * Tests for the reader's language on translatable type names.
  *
- * @covers \OCA\Dossiq\Service\Support\TranslatedText
- * @covers \OCA\Dossiq\Service\ProcessMining\DwellTimeAnalyzer
  * @uses \OCA\Dossiq\Service\ProcessMining\DwellWindow
  * @uses \OCA\Dossiq\Service\ProcessMining\CaseDwell
  * @uses \OCA\Dossiq\Service\ProcessMining\StatusVisit
- * @covers \OCA\Dossiq\Service\ProcessMining\TransitionMatrixBuilder
- * @covers \OCA\Dossiq\Service\Intake\RequestCatalogue
- * @covers \OCA\Dossiq\Service\Transitions\CaseStatusStore
- * @covers \OCA\Dossiq\Service\Transitions\TransitionPreconditions
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  * @uses \OCA\Dossiq\Service\Transitions\StatusTypeLookup
@@ -64,6 +59,12 @@ use ReflectionMethod;
  * @uses \OCA\Dossiq\Service\ProcessMining\StatusLabels
  * @uses \OCA\Dossiq\Service\Transitions\TransitionDestination
  */
+#[CoversClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
+#[CoversClass(\OCA\Dossiq\Service\ProcessMining\DwellTimeAnalyzer::class)]
+#[CoversClass(\OCA\Dossiq\Service\ProcessMining\TransitionMatrixBuilder::class)]
+#[CoversClass(\OCA\Dossiq\Service\Intake\RequestCatalogue::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transitions\CaseStatusStore::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transitions\TransitionPreconditions::class)]
 class TranslatableNamesForAnEnglishReaderTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

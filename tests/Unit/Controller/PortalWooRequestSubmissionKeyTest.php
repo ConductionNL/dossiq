@@ -34,6 +34,7 @@ use OCA\Dossiq\Disclosure\DisclosureRequestRefused;
 use OCP\ICacheFactory;
 use OCP\IRequest;
 use OCP\Security\Bruteforce\IThrottler;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -41,12 +42,12 @@ use Psr\Log\LoggerInterface;
 /**
  * Drives the controller with a real verifier, a real ledger and a mocked intake.
  *
- * @covers \OCA\Dossiq\Controller\PortalRequestController
- * @covers \OCA\Dossiq\Portal\PortalSubmissionLedger
  * @uses   \OCA\Dossiq\Portal\PortalAssertionVerifier
  * @uses   \OCA\Dossiq\Disclosure\DisclosureRequestRefused
  * @uses \OCA\Dossiq\Controller\Support\SubmissionMadeOnce
  */
+#[CoversClass(\OCA\Dossiq\Controller\PortalRequestController::class)]
+#[CoversClass(\OCA\Dossiq\Portal\PortalSubmissionLedger::class)]
 class PortalWooRequestSubmissionKeyTest extends TestCase {
 
 	private const KEY = '0f8fad5b-d9cb-469f-a165-70867728950e';

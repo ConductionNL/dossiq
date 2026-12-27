@@ -28,6 +28,7 @@ use OCA\Dossiq\Service\Zgw\ResourceRoute;
 use OCA\Dossiq\Service\Zgw\ZgwResourceShow;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
@@ -35,13 +36,12 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 /**
  * decidiq first, the mapped schema second, and the ZGW service's answers when nothing is found.
  *
- * @covers \OCA\Dossiq\Service\Zgw\ZgwResourceShow
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  * @uses \OCA\Dossiq\Service\Zgw\ResourceRoute
  * @uses \OCA\Dossiq\Service\Zgw\ZgwFieldMapping
  * @uses \OCA\Dossiq\Service\Zgw\ZgwOutboundMapping
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwResourceShow::class)]
 final class ZgwResourceShowTest extends TestCase {
 
 	use StubsZgwServiceParts;

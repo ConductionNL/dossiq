@@ -25,16 +25,16 @@ namespace OCA\Dossiq\Tests\Unit\Listener\Support;
 use JsonSerializable;
 use OCA\Dossiq\Listener\Support\SavedObjectPayload;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * An array or a serialisable entity becomes the object's array with a top-level id; anything else is nothing.
  *
- * @covers \OCA\Dossiq\Listener\Support\SavedObjectPayload
- *
  * @spec openspec/specs/termijnbewaking-op-engine-timers/spec.md
  * @uses \OCA\Dossiq\Listener\Support\SchemaMembership
  */
+#[CoversClass(\OCA\Dossiq\Listener\Support\SavedObjectPayload::class)]
 class SavedObjectPayloadTest extends TestCase {
 
 	/**

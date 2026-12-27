@@ -29,6 +29,7 @@ use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -38,9 +39,9 @@ use RuntimeException;
 /**
  * A durable audit row that cannot be written is reported, never thrown.
  *
- * @covers \OCA\Dossiq\Service\TenantAuditTrailService
  * @uses   \OCA\Dossiq\Service\Support\ObjectAuditEvents
  */
+#[CoversClass(\OCA\Dossiq\Service\TenantAuditTrailService::class)]
 class TenantAuditTrailServiceCoverageTest extends TestCase {
 
 	/**

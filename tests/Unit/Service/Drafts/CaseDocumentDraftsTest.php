@@ -36,11 +36,11 @@ use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Filinq\Event\DocumentGenerationRequestedEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
 
 /**
- * @covers \OCA\Dossiq\Service\Drafts\CaseDocumentDrafts
  * @uses   \OCA\Dossiq\Service\Drafts\CaseDraftData
  * @uses   \OCA\Dossiq\Service\CaseTypeStore
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
@@ -48,6 +48,7 @@ use OCA\Dossiq\Tests\Support\FunctionShadow;
  * @uses   \OCA\Dossiq\Service\Access\CaseRecordLookup
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Drafts\CaseDocumentDrafts::class)]
 class CaseDocumentDraftsTest extends TestCase {
 
 	private const CASE_ID = '66666666-6666-4666-8666-666666666666';

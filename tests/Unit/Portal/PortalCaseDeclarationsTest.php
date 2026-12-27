@@ -41,10 +41,10 @@ namespace OCA\Dossiq\Tests\Unit\Portal;
 
 use OCA\Dossiq\Portal\CitizenManifest;
 use OCA\Dossiq\Portal\PortalContributionProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Portal\PortalContributionProvider
  * @uses   \OCA\Dossiq\Portal\PortalPages
  * @uses \OCA\Dossiq\Portal\DeclaredRows
  * @uses   \OCA\Dossiq\Portal\CitizenManifest
@@ -61,6 +61,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Portal\SupplierPortalContribution
  * @uses \OCA\Dossiq\Portal\PageStartAction
  */
+#[CoversClass(\OCA\Dossiq\Portal\PortalContributionProvider::class)]
 class PortalCaseDeclarationsTest extends TestCase {
 	/**
 	 * The provider under test.

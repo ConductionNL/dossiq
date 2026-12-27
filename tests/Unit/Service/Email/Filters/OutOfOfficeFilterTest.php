@@ -27,16 +27,17 @@ namespace OCA\Dossiq\Tests\Unit\Service\Email\Filters;
 use OCA\Dossiq\Service\Email\Filters\FilterOutcome;
 use OCA\Dossiq\Service\Email\Filters\OutOfOfficeFilter;
 use OCA\Dossiq\Service\Email\InboundMessage;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Absence notices are refused; ordinary subjects pass.
  *
- * @covers \OCA\Dossiq\Service\Email\Filters\OutOfOfficeFilter
  * @uses \OCA\Dossiq\Service\Email\Filters\FilterOutcome
  * @uses \OCA\Dossiq\Service\Email\Filters\FilterVerdict
  * @uses \OCA\Dossiq\Service\Email\InboundMessage
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\Filters\OutOfOfficeFilter::class)]
 class OutOfOfficeFilterTest extends TestCase {
 
 	/**

@@ -34,6 +34,7 @@ use OCA\Dossiq\Service\Cases\IncidentStore;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -43,7 +44,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * Blank inputs, unreadable reports and unwritable records.
  *
- * @covers \OCA\Dossiq\Service\Cases\IncidentStore
  * @uses \OCA\Dossiq\Service\Cases\IncidentRecord
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
@@ -56,6 +56,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @spec openspec/specs/case-management/spec.md
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Cases\IncidentStore::class)]
 class IncidentStoreRefusalTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

@@ -28,6 +28,7 @@ use OCA\Dossiq\Service\Custody\ConsentRefusal;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Unit\Service\Transitions\SourceL10n;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
@@ -37,13 +38,13 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * Sharing is read through the same consents as a hand-off, but only for a
  * case type that asks for it, and it fails closed when the case type is unreadable.
  *
- * @covers \OCA\Dossiq\Service\Custody\CaseTransferConsentGate
- * @covers \OCA\Dossiq\Service\Custody\ConsentRefusal
  * @uses   \OCA\Dossiq\Service\Custody\ConsentStanding
  * @uses   \OCA\Dossiq\Service\Custody\DossierRegister
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  * @uses \OCA\Dossiq\Service\Custody\StoredInstant
  */
+#[CoversClass(\OCA\Dossiq\Service\Custody\CaseTransferConsentGate::class)]
+#[CoversClass(\OCA\Dossiq\Service\Custody\ConsentRefusal::class)]
 class ConsentForSharingTest extends TestCase {
 
 	/**

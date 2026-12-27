@@ -32,6 +32,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\TranscriberInterface;
 use OCA\Dossiq\Service\TranscriptionService;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,9 +40,8 @@ use RuntimeException;
 
 /**
  * Edge cases of TranscriptionService's persistence.
- *
- * @covers \OCA\Dossiq\Service\TranscriptionService
  */
+#[CoversClass(\OCA\Dossiq\Service\TranscriptionService::class)]
 class TranscriptionServiceEdgesTest extends TestCase {
 
 	/**

@@ -29,14 +29,14 @@ namespace OCA\Dossiq\Tests\Unit\Service\BerichtenboxAdapter;
 use DateTimeImmutable;
 use OCA\Dossiq\Service\BerichtenboxAdapter\BerichtenboxAdapterInterface;
 use OCA\Dossiq\Service\BerichtenboxAdapter\MockAdapter;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * What the mock answers and what it logs.
- *
- * @covers \OCA\Dossiq\Service\BerichtenboxAdapter\MockAdapter
  */
+#[CoversClass(\OCA\Dossiq\Service\BerichtenboxAdapter\MockAdapter::class)]
 class MockAdapterTest extends TestCase {
 
 	/**

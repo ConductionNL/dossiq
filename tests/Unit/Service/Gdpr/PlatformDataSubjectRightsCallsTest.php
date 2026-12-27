@@ -23,6 +23,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Gdpr;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\Gdpr\PlatformDataSubjectRights;
 use OCA\OpenRegister\Service\Gdpr\SubjectQuery;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -32,9 +33,9 @@ use RuntimeException;
 /**
  * Availability, preview loading, exports, and an unresolvable service.
  *
- * @covers \OCA\Dossiq\Service\Gdpr\PlatformDataSubjectRights
  * @uses   \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Service\Gdpr\PlatformDataSubjectRights::class)]
 class PlatformDataSubjectRightsCallsTest extends TestCase {
 
 	private const PREVIEW_SERVICE = 'OCA\OpenRegister\Service\Gdpr\Erasure\ErasurePreviewService';

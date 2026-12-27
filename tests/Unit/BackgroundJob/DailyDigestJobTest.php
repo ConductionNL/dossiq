@@ -46,16 +46,17 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Config\IUserConfig;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\BackgroundJob\DailyDigestJob
- * @covers \OCA\Dossiq\Service\Queue\DailyDigestComposer
- * @covers \OCA\Dossiq\Service\Queue\DigestPreferences
  * @uses \OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount
  * @uses \OCA\Dossiq\Service\ServiceAccount\ServiceAccount
  */
+#[CoversClass(\OCA\Dossiq\BackgroundJob\DailyDigestJob::class)]
+#[CoversClass(\OCA\Dossiq\Service\Queue\DailyDigestComposer::class)]
+#[CoversClass(\OCA\Dossiq\Service\Queue\DigestPreferences::class)]
 class DailyDigestJobTest extends TestCase {
 	use MakesBackgroundServiceAccount;
 

@@ -29,15 +29,15 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Term\TermRoleNotice;
 use OCP\IUserManager;
 use OCP\Notification\IManager as INotificationManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * An escalation that fails or finds nobody tells nobody and says why in the log.
- *
- * @covers \OCA\Dossiq\Service\Term\TermRoleNotice
  */
+#[CoversClass(\OCA\Dossiq\Service\Term\TermRoleNotice::class)]
 class TermRoleNoticeCoverageTest extends TestCase {
 
 	/**

@@ -28,6 +28,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Queue;
 use OCA\Dossiq\Service\Notification\NotificationRouting;
 use OCA\Dossiq\Service\Queue\DigestPreferences;
 use OCP\Config\IUserConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -35,9 +36,8 @@ use RuntimeException;
 
 /**
  * The seam degrades to the default; the hour is clamped; last-sent reads empty on failure.
- *
- * @covers \OCA\Dossiq\Service\Queue\DigestPreferences
  */
+#[CoversClass(\OCA\Dossiq\Service\Queue\DigestPreferences::class)]
 class DigestPreferencesDegradeTest extends TestCase {
 
 	/** @var IUserConfig&MockObject */

@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\FilinqRedactionClient;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
@@ -45,9 +46,9 @@ class RedactionNotReviewedException extends RuntimeException {
 /**
  * Edge cases of FilinqRedactionClient.
  *
- * @covers \OCA\Dossiq\Service\FilinqRedactionClient
  * @uses \OCA\Dossiq\Support\FleetAppId
  */
+#[CoversClass(\OCA\Dossiq\Service\FilinqRedactionClient::class)]
 class FilinqRedactionClientEdgesTest extends TestCase {
 
 	/**

@@ -22,17 +22,18 @@ namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 
 use OCA\Dossiq\Service\Zgw\DrcLockRule;
 use OCA\Dossiq\Service\Zgw\ZgwRuleResults;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Drc-006: a locked document is changed only with its own lock id.
  *
- * @covers \OCA\Dossiq\Service\Zgw\DrcLockRule
  * @uses   \OCA\Dossiq\Service\Zgw\ZgwRuleResults
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\DrcLockRule::class)]
 class DrcLockRuleTest extends TestCase {
 
 	/**

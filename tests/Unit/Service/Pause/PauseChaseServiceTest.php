@@ -33,6 +33,7 @@ use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use OCA\Dossiq\Service\Timeline\TimelineKinds;
 use OCA\Dossiq\Service\WorkingDayCalculator;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use OCA\Dossiq\Exception\NoticeNotSentException;
 use PHPUnit\Framework\TestCase;
@@ -42,8 +43,6 @@ use RuntimeException;
 /**
  * REQ-TERM-011: each reminder is sent, recorded and counted exactly once.
  *
- * @covers \OCA\Dossiq\Service\Pause\PauseChaseService
- * @covers \OCA\Dossiq\Service\Pause\PauseChaseSources
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  * @uses \OCA\Dossiq\Service\CaseType\CaseTypeHandling
  * @uses \OCA\Dossiq\Service\Pause\ChaseSchedule
@@ -52,6 +51,8 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Service\WorkingDayCalculator
  * @uses \OCA\Dossiq\Exception\NoticeNotSentException
  */
+#[CoversClass(\OCA\Dossiq\Service\Pause\PauseChaseService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Pause\PauseChaseSources::class)]
 class PauseChaseServiceTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

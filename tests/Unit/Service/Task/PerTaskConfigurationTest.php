@@ -40,17 +40,18 @@ use OCA\Dossiq\Service\Transitions\ActionHandlerRegistry;
 use OCA\Dossiq\Service\Workflow\WorkflowJsonProperty;
 use OCA\Dossiq\Service\WorkflowDefinitionService;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
 /**
- * @covers \OCA\Dossiq\Service\Task\TaskDeclaration
- * @covers \OCA\Dossiq\Service\Task\TaskDeclarationValidator
- * @covers \OCA\Dossiq\Service\Task\TaskDeclarationReader
  * @uses \OCA\Dossiq\Service\Workflow\WorkflowJsonProperty
  * @uses \OCA\Dossiq\Service\Task\TaskFormAt
  * @uses \OCA\Dossiq\Service\Task\TaskKeyAt
  */
+#[CoversClass(\OCA\Dossiq\Service\Task\TaskDeclaration::class)]
+#[CoversClass(\OCA\Dossiq\Service\Task\TaskDeclarationValidator::class)]
+#[CoversClass(\OCA\Dossiq\Service\Task\TaskDeclarationReader::class)]
 class PerTaskConfigurationTest extends TestCase {
 
 	/**

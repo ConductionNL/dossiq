@@ -30,19 +30,20 @@ use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Service\External\Woz\WozApiAdapter
- * @covers \OCA\Dossiq\Service\External\Woz\LogWozAdapter
- * @covers \OCA\Dossiq\Service\External\Woz\WozLookupResult
  *
  * @uses \OCA\Dossiq\Service\External\IntegrationMode
  * @uses \OCA\Dossiq\Service\External\Woz\WozResponseMapper
  * @uses \OCA\Dossiq\Service\External\RegisterValues
  * @uses \OCA\Dossiq\Service\External\HalResponseBody
  */
+#[CoversClass(\OCA\Dossiq\Service\External\Woz\WozApiAdapter::class)]
+#[CoversClass(\OCA\Dossiq\Service\External\Woz\LogWozAdapter::class)]
+#[CoversClass(\OCA\Dossiq\Service\External\Woz\WozLookupResult::class)]
 class WozAdapterTest extends TestCase {
 	/**
 	 * Build an IntegrationMode over a config map.

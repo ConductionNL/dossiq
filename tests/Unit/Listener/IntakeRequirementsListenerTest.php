@@ -51,6 +51,7 @@ use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -58,8 +59,6 @@ use Psr\Log\NullLogger;
 /**
  * Unit tests for the pre-persist enforcement of the intake declarations.
  *
- * @covers \OCA\Dossiq\Listener\IntakeRequirementsListener
- * @covers \OCA\Dossiq\Listener\IntakeDeclarations
  * @uses \OCA\Dossiq\Service\Intake\AssigneeNarrowing
  * @uses \OCA\Dossiq\Service\Intake\CaseClassification
  * @uses \OCA\Dossiq\Service\Intake\SpecialCategoryClassification
@@ -70,6 +69,8 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Intake\ReceiptMoment
  * @uses \OCA\Dossiq\Service\CaseDocuments\DeclaredClassificationLevels
  */
+#[CoversClass(\OCA\Dossiq\Listener\IntakeRequirementsListener::class)]
+#[CoversClass(\OCA\Dossiq\Listener\IntakeDeclarations::class)]
 class IntakeRequirementsListenerTest extends TestCase {
 
 	/**

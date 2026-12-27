@@ -58,6 +58,7 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\Dossiq\Tests\Support\RealSchemaValidator;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
@@ -66,9 +67,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * What the listener writes onto a new case.
  *
- * @covers \OCA\Dossiq\Listener\IntakeTermStartListener
- * @covers \OCA\Dossiq\Service\Intake\CaseReceiptDates
- * @covers \OCA\Dossiq\Listener\ReceiptClock
  * @uses   \OCA\Dossiq\Service\Intake\IntakeTermStart
  * @uses   \OCA\Dossiq\Service\Intake\ReceiptMoment
  * @uses   \OCA\Dossiq\Portal\CitizenManifest
@@ -81,6 +79,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  * @uses \OCA\Dossiq\Portal\PortalStarts
  */
+#[CoversClass(\OCA\Dossiq\Listener\IntakeTermStartListener::class)]
+#[CoversClass(\OCA\Dossiq\Service\Intake\CaseReceiptDates::class)]
+#[CoversClass(\OCA\Dossiq\Listener\ReceiptClock::class)]
 class IntakeTermStartListenerTest extends TestCase {
 
 	/**

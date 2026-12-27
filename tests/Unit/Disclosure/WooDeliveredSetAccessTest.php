@@ -26,19 +26,20 @@ use OCA\Dossiq\Kernel\Contracts\CaseReviewerAccessInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Disclosure\DisclosureDeliveredSetWriter;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * The reconcile after a delivered set is stored (REQ-WRT-006).
  *
- * @covers \OCA\Dossiq\Disclosure\DisclosureDeliveredSetWriter
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses   \OCA\Dossiq\Service\Support\SerialisedResult
  *
  * @spec openspec/specs/woo-review-triage/spec.md
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureDeliveredSetWriter::class)]
 class WooDeliveredSetAccessTest extends TestCase {
 
 	/**

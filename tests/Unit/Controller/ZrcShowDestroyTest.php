@@ -29,6 +29,7 @@ use OCA\Dossiq\Service\ZgwService;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
@@ -65,7 +66,6 @@ class ZrcShowDestroyStore {
 }//end class
 
 /**
- * @covers \OCA\Dossiq\Controller\ZrcController
  * @uses \OCA\Dossiq\Service\BeschikkingGenerationService
  * @uses \OCA\Dossiq\Controller\Support\ZrcCaseParts
  * @uses \OCA\Dossiq\Controller\Support\ZrcCaseRemoval
@@ -80,6 +80,7 @@ class ZrcShowDestroyStore {
  * @uses \OCA\Dossiq\Controller\Support\ZrcRelatedCases
  * @uses \OCA\Dossiq\Service\Zgw\CaseConfidentiality
  */
+#[CoversClass(\OCA\Dossiq\Controller\ZrcController::class)]
 class ZrcShowDestroyTest extends TestCase {
 
 	use StubsObjectStoreBridge;

@@ -34,10 +34,10 @@ use OCA\Dossiq\Service\Obligations\ObligationService;
 use OCA\Dossiq\Service\Status\DerivedStatusEvaluator;
 use OCA\Dossiq\Service\Status\StatusDeclaration;
 use OCA\Dossiq\Service\Transitions\TransitionPreconditions;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Service\Transitions\TransitionPreconditions
  * @uses \OCA\Dossiq\Service\Status\DerivedStatusEvaluator
  * @uses \OCA\Dossiq\Service\Status\StatusDeclaration
  * @uses   \OCA\Dossiq\Service\Obligations\ObligationDeclaration
@@ -48,6 +48,7 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/specs/status-transition-engine/spec.md
  * @uses \OCA\Dossiq\Service\Transitions\TransitionDestination
  */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\TransitionPreconditions::class)]
 class TransitionPreconditionTest extends TestCase {
 
 	/**

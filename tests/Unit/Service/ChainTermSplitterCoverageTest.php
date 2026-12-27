@@ -17,13 +17,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\ChainTermSplitter;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * REQ-TERM-065: undeclared steps share what the declared ones leave.
- *
- * @covers \OCA\Dossiq\Service\ChainTermSplitter
  */
+#[CoversClass(\OCA\Dossiq\Service\ChainTermSplitter::class)]
 class ChainTermSplitterCoverageTest extends TestCase {
 
 	/**

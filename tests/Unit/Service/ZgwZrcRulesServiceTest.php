@@ -26,6 +26,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\ZgwZrcRulesService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -53,8 +54,6 @@ interface ObjectServiceStub {
 /**
  * Unit tests for ZgwZrcRulesService.
  *
- * @covers \OCA\Dossiq\Service\ZgwZrcRulesService
- * @covers \OCA\Dossiq\Service\ZgwRulesBase
  * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleLookups
  * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleResults
  *
@@ -65,6 +64,8 @@ interface ObjectServiceStub {
  * @uses \OCA\Dossiq\Service\Zgw\ZrcCaseTypeDefaults
  * @uses \OCA\Dossiq\Service\Zgw\ZgwReferenceResolver
  */
+#[CoversClass(\OCA\Dossiq\Service\ZgwZrcRulesService::class)]
+#[CoversClass(\OCA\Dossiq\Service\ZgwRulesBase::class)]
 class ZgwZrcRulesServiceTest extends TestCase {
 
 	/**

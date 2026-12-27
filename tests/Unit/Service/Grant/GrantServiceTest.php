@@ -30,14 +30,15 @@ namespace OCA\Dossiq\Tests\Unit\Service\Grant;
 use DateTimeImmutable;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Grant\GrantService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Service\Grant\GrantService
  *
  * @spec openspec/changes/archive/2026-06-13-subsidieverlening-keten/tasks.md#TASK-SUB-04
  */
+#[CoversClass(\OCA\Dossiq\Service\Grant\GrantService::class)]
 class GrantServiceTest extends TestCase {
 
 	/**

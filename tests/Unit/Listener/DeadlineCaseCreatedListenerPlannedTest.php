@@ -29,11 +29,11 @@ use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\TermKind;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
- * @covers \OCA\Dossiq\Listener\DeadlineCaseCreatedListener
  * @uses   \OCA\Dossiq\Service\Term\TermResolution
  * @uses   \OCA\Dossiq\Service\TermKind
  * @uses   \OCA\Dossiq\Service\Intake\ReceiptMoment
@@ -48,6 +48,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Support\AfterCommit
  * @uses \OCA\Dossiq\Service\Term\NewCaseTermContext
  */
+#[CoversClass(\OCA\Dossiq\Listener\DeadlineCaseCreatedListener::class)]
 class DeadlineCaseCreatedListenerPlannedTest extends TestCase {
 
 	/**

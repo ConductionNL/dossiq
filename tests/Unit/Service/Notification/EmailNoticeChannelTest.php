@@ -17,14 +17,15 @@ namespace OCA\Dossiq\Tests\Unit\Service\Notification;
 use OCA\Dossiq\Exception\NoticeNotSentException;
 use OCA\Dossiq\Service\Notification\EmailNoticeChannel;
 use OCA\Dossiq\Service\Term\TermNoticeSender;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Service\Notification\EmailNoticeChannel
  * @uses \OCA\Dossiq\Service\Email\CaseContactDirectory
  * @uses \OCA\Dossiq\Exception\NoticeNotSentException
  */
+#[CoversClass(\OCA\Dossiq\Service\Notification\EmailNoticeChannel::class)]
 class EmailNoticeChannelTest extends TestCase {
 
 	/**

@@ -26,16 +26,17 @@ namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 
 use OCA\Dossiq\Service\Zgw\ZgwTrailReader;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The list and entry answers name the audited object by the URL the request was made on.
  *
- * @covers \OCA\Dossiq\Service\Zgw\ZgwTrailReader
  * @uses   \OCA\Dossiq\Service\Zgw\ZgwAuditedResource
  * @uses   \OCA\Dossiq\Service\Zgw\ZgwRequestParts
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwTrailReader::class)]
 class ZgwAuditTrailCoverageTest extends TestCase {
 
 	/**

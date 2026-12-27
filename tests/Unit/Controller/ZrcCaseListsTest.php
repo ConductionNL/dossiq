@@ -31,6 +31,7 @@ use OCA\Dossiq\Service\ZgwService;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
@@ -87,8 +88,6 @@ class ZrcCaseListsStore {
 }//end class
 
 /**
- * @covers \OCA\Dossiq\Controller\ZrcController
- * @covers \OCA\Dossiq\Controller\ZrcNestedController
  * @uses \OCA\Dossiq\Service\BeschikkingGenerationService
  * @uses \OCA\Dossiq\Controller\Support\ZrcCaseParts
  * @uses \OCA\Dossiq\Controller\Support\ZrcCaseReadAccess
@@ -97,6 +96,8 @@ class ZrcCaseListsStore {
  * @uses \OCA\Dossiq\Controller\Support\ZrcCaseDecisions
  * @uses \OCA\Dossiq\Service\Zgw\ZgwOutboundMapping
  */
+#[CoversClass(\OCA\Dossiq\Controller\ZrcController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\ZrcNestedController::class)]
 class ZrcCaseListsTest extends TestCase {
 
 	use StubsObjectStoreBridge;

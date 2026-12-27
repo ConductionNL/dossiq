@@ -22,14 +22,14 @@ namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 
 use OCA\Dossiq\Service\Zgw\BioRequest;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
 /**
  * Tests for BioRequest.
- *
- * @covers \OCA\Dossiq\Service\Zgw\BioRequest
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\BioRequest::class)]
 class BioRequestTest extends TestCase {
 
 	/**

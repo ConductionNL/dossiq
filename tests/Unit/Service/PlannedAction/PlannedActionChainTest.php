@@ -45,14 +45,15 @@ namespace OCA\Dossiq\Tests\Unit\Service\PlannedAction;
 use DateTimeImmutable;
 use OCA\Dossiq\Service\PlannedAction\PlannedActionChain;
 use OCA\Dossiq\Service\WorkingDayCalculator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for the planned action chain.
  *
- * @covers \OCA\Dossiq\Service\PlannedAction\PlannedActionChain
  * @uses \OCA\Dossiq\Service\WorkingDayCalculator
  */
+#[CoversClass(\OCA\Dossiq\Service\PlannedAction\PlannedActionChain::class)]
 class PlannedActionChainTest extends TestCase {
 
 	private PlannedActionChain $chain;

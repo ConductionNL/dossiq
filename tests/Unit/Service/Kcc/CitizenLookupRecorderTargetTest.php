@@ -29,6 +29,8 @@ namespace OCA\Dossiq\Tests\Unit\Service\Kcc;
 
 use OCA\Dossiq\Service\Kcc\CitizenLookupRecorder;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -39,11 +41,10 @@ use stdClass;
 /**
  * The recorder reads the register the way DossierRegister does.
  *
- * @covers \OCA\Dossiq\Service\Kcc\CitizenLookupRecorder
- *
  * @spec openspec/specs/case-management/spec.md
  * @uses \OCA\Dossiq\Service\Custody\DossierRegister
  */
+#[CoversClass(\OCA\Dossiq\Service\Kcc\CitizenLookupRecorder::class)]
 class CitizenLookupRecorderTargetTest extends TestCase {
 	/**
 	 * Each service with the name of its private register reading.
@@ -62,10 +63,9 @@ class CitizenLookupRecorderTargetTest extends TestCase {
 	 * @param class-string $class   The service.
 	 * @param string       $context Its register reading.
 	 *
-	 * @dataProvider services
-	 *
 	 * @return void
 	 */
+	#[DataProvider('services')]
 	public function testContextIsTheObjectServiceAndTheRegister(string $class, string $context): void {
 		$service = new stdClass();
 		$subject = $this->build(class: $class, settings: $this->settings(service: $service, config: ['register' => 'dossiq']));
@@ -79,10 +79,9 @@ class CitizenLookupRecorderTargetTest extends TestCase {
 	 * @param class-string $class   The service.
 	 * @param string       $context Its register reading.
 	 *
-	 * @dataProvider services
-	 *
 	 * @return void
 	 */
+	#[DataProvider('services')]
 	public function testContextRefusesWithoutOpenRegister(string $class, string $context): void {
 		$settings = $this->createMock(originalClassName: SettingsService::class);
 		$settings->method('getObjectService')->willReturn(null);
@@ -100,10 +99,9 @@ class CitizenLookupRecorderTargetTest extends TestCase {
 	 * @param class-string $class   The service.
 	 * @param string       $context Its register reading.
 	 *
-	 * @dataProvider services
-	 *
 	 * @return void
 	 */
+	#[DataProvider('services')]
 	public function testContextRefusesWithoutARegister(string $class, string $context): void {
 		$subject = $this->build(class: $class, settings: $this->settings(service: new stdClass(), config: []));
 

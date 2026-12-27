@@ -26,6 +26,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\SociaalDomein;
 
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\SociaalDomein\InterventionProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -33,9 +34,8 @@ use RuntimeException;
 
 /**
  * The arms of resolve() where no party comes back.
- *
- * @covers \OCA\Dossiq\Service\SociaalDomein\InterventionProvider
  */
+#[CoversClass(\OCA\Dossiq\Service\SociaalDomein\InterventionProvider::class)]
 class InterventionProviderCoverageTest extends TestCase {
 
 	/**

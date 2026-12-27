@@ -30,6 +30,8 @@ use OCA\Dossiq\Service\Cases\CaseSplitStore;
 use OCA\Dossiq\Service\Custody\TakeoverStore;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Transitions\CaseMoveLedger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -38,12 +40,11 @@ use stdClass;
 /**
  * Both stores read the register and their schemas the same way.
  *
- * @covers \OCA\Dossiq\Service\Cases\CaseSplitStore
- * @covers \OCA\Dossiq\Service\Custody\TakeoverStore
- *
  * @spec openspec/specs/case-management/spec.md
  * @uses \OCA\Dossiq\Service\Custody\DossierRegister
  */
+#[CoversClass(\OCA\Dossiq\Service\Cases\CaseSplitStore::class)]
+#[CoversClass(\OCA\Dossiq\Service\Custody\TakeoverStore::class)]
 class StoreRegisterContextTest extends TestCase {
 	/**
 	 * Both stores, built over the given settings.
@@ -60,12 +61,11 @@ class StoreRegisterContextTest extends TestCase {
 	/**
 	 * The object service and the configured register come back as a pair.
 	 *
-	 * @dataProvider stores
-	 *
 	 * @param string $which The store.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('stores')]
 	public function testContextIsTheObjectServiceAndTheRegister(string $which): void {
 		$service = new stdClass();
 		$store = $this->store(which: $which, settings: $this->settings(service: $service, config: ['register' => 'dossiq']));
@@ -76,12 +76,11 @@ class StoreRegisterContextTest extends TestCase {
 	/**
 	 * Without OpenRegister the context is refused, before the register is read.
 	 *
-	 * @dataProvider stores
-	 *
 	 * @param string $which The store.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('stores')]
 	public function testContextRefusesWithoutOpenRegister(string $which): void {
 		$settings = $this->createMock(originalClassName: SettingsService::class);
 		$settings->method('getObjectService')->willReturn(null);
@@ -96,12 +95,11 @@ class StoreRegisterContextTest extends TestCase {
 	/**
 	 * Without a configured register the context is refused.
 	 *
-	 * @dataProvider stores
-	 *
 	 * @param string $which The store.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('stores')]
 	public function testContextRefusesWithoutARegister(string $which): void {
 		$store = $this->store(which: $which, settings: $this->settings(service: new stdClass(), config: []));
 
@@ -113,12 +111,11 @@ class StoreRegisterContextTest extends TestCase {
 	/**
 	 * A configured schema is the value its key holds.
 	 *
-	 * @dataProvider stores
-	 *
 	 * @param string $which The store.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('stores')]
 	public function testSchemaIsTheConfiguredValue(string $which): void {
 		$store = $this->store(which: $which, settings: $this->settings(service: null, config: ['case_schema' => 'case']));
 
@@ -128,12 +125,11 @@ class StoreRegisterContextTest extends TestCase {
 	/**
 	 * An unset schema is refused with the key in the sentence.
 	 *
-	 * @dataProvider stores
-	 *
 	 * @param string $which The store.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('stores')]
 	public function testSchemaRefusesAnUnsetKey(string $which): void {
 		$store = $this->store(which: $which, settings: $this->settings(service: null, config: []));
 

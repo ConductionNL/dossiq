@@ -32,6 +32,7 @@ use OCA\Dossiq\Tests\Unit\Support\BareDecisionDocumentLifecycle;
 use OCA\Dossiq\Review\DocumentAssessments;
 use OCA\Dossiq\Review\PagesSeen;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -89,7 +90,6 @@ interface WOODecisionObjectServiceStub {
 /**
  * Unit tests for AssessedDecision.
  *
- * @covers \OCA\Dossiq\Service\DecisionDocument\AssessedDecision
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionRecordComposer
  * @uses \OCA\Dossiq\Service\DecisionDocument\PublicationReadiness
  * @uses \OCA\Dossiq\Service\DecisionDocument\CaseDecisionLink
@@ -111,6 +111,7 @@ interface WOODecisionObjectServiceStub {
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator
  * @uses \OCA\Dossiq\Service\Support\CaseReadAndPatch
  */
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\AssessedDecision::class)]
 class AssessedDecisionTest extends TestCase {
 
 	/**

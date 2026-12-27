@@ -16,6 +16,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Pipelinq;
 use OCA\Dossiq\Service\People\PartyIndicatorReader;
 use OCA\Dossiq\Service\Pipelinq\PartyRefusalReader;
 use OCA\Dossiq\Service\Pipelinq\PipelinqGateway;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -23,10 +24,10 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Service\Pipelinq\PartyRefusalReader
  *
  * @uses \OCA\Dossiq\Service\Pipelinq\PipelinqGateway
  */
+#[CoversClass(\OCA\Dossiq\Service\Pipelinq\PartyRefusalReader::class)]
 class PartyRefusalReaderTest extends TestCase {
 
 	private PartyIndicatorReader&MockObject $openRegister;

@@ -30,13 +30,14 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Obligations;
 
 use OCA\Dossiq\Service\Transitions\FourEyesRule;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Service\Transitions\FourEyesRule
  *
  * @spec openspec/specs/status-transition-engine/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\FourEyesRule::class)]
 class FourEyesTransitionTest extends TestCase {
 
 	/**

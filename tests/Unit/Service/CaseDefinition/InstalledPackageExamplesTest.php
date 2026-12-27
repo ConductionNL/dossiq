@@ -29,6 +29,7 @@ use OCA\Dossiq\Service\CaseDefinition\PackageWriter;
 use OCA\Dossiq\Service\DemoDataService;
 use OCA\Dossiq\Service\Starter\ShippedConfigurationService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,12 +40,12 @@ use Psr\Log\LoggerInterface;
  * when it has no rows; failed when the write or the ledger fails, with the
  * rows taken back; installed with its counts otherwise.
  *
- * @covers \OCA\Dossiq\Service\CaseDefinition\InstalledPackageExamples
  * @uses   \OCA\Dossiq\Service\CaseDefinition\PackageExamples
  * @uses   \OCA\Dossiq\Service\CaseDefinition\PackageExampleDates
  * @uses   \OCA\Dossiq\Service\CaseDefinition\PackageInstallRun
  * @uses   \OCA\Dossiq\Service\Support\JsonEncodedStringProperties
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\InstalledPackageExamples::class)]
 class InstalledPackageExamplesTest extends TestCase {
 	/**
 	 * The package directory.

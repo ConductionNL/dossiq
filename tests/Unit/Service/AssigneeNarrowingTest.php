@@ -35,14 +35,15 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\Intake\AssigneeNarrowing;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for the narrowing the picker reads and the write enforces.
  *
- * @covers \OCA\Dossiq\Service\Intake\AssigneeNarrowing
  * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Service\Intake\AssigneeNarrowing::class)]
 class AssigneeNarrowingTest extends TestCase {
 
 	/**

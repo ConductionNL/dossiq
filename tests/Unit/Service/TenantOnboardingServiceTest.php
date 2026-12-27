@@ -22,15 +22,16 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use InvalidArgumentException;
 use OCA\Dossiq\Service\TenantOnboardingService;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Service\TenantOnboardingService
  * @uses \OCA\Dossiq\Service\Onboarding\LegacyStepRows
  * @uses \OCA\Dossiq\Service\Onboarding\OnboardingRegisterReads
  */
+#[CoversClass(\OCA\Dossiq\Service\TenantOnboardingService::class)]
 class TenantOnboardingServiceTest extends TestCase {
 	private TenantOnboardingService $svc;
 

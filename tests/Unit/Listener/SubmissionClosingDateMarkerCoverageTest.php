@@ -30,6 +30,7 @@ use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Listener\SubmissionClosingDateMarker;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,10 +39,10 @@ use RuntimeException;
 /**
  * A payload that cannot be read is let through; properties without the closing day mark nothing.
  *
- * @covers \OCA\Dossiq\Listener\SubmissionClosingDateMarker
  * @uses   \OCA\Dossiq\Listener\Support\SchemaMembership
  * @uses   \OCA\Dossiq\Service\Support\ReferenceId
  */
+#[CoversClass(\OCA\Dossiq\Listener\SubmissionClosingDateMarker::class)]
 class SubmissionClosingDateMarkerCoverageTest extends TestCase {
 
 	/**

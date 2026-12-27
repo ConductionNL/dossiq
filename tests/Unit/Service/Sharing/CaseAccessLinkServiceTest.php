@@ -41,6 +41,7 @@ use OCA\Dossiq\Service\Sharing\OpenRegisterSharingGateway;
 use OCA\Dossiq\Service\TenantAuditTrailService;
 use OCP\App\IAppManager;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -226,7 +227,6 @@ final class CalFakeObjectService {
 }//end class
 
 /**
- * @covers \OCA\Dossiq\Service\Sharing\CaseAccessLinkService
  *
  * @uses \OCA\Dossiq\Service\CaseSharingService
  * @uses \OCA\Dossiq\Service\Sharing\AccessLinkProjection
@@ -240,6 +240,7 @@ final class CalFakeObjectService {
  * @uses \OCA\Dossiq\Service\Sharing\AccessLinkRequest
  * @uses \OCA\Dossiq\Service\Sharing\MintedShare
  */
+#[CoversClass(\OCA\Dossiq\Service\Sharing\CaseAccessLinkService::class)]
 class CaseAccessLinkServiceTest extends TestCase {
 	private CalFakeAccessLinkService $links;
 

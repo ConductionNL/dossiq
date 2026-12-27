@@ -30,6 +30,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\People\CaseSeats;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -37,12 +38,12 @@ use RuntimeException;
 /**
  * The handler, the coordinator, and finding the cases somebody coordinates.
  *
- * @covers \OCA\Dossiq\Service\People\CaseSeats
  * @uses \OCA\Dossiq\Service\Custody\DossierRegister
  *
  * @spec openspec/specs/people-on-the-case/spec.md
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\People\CaseSeats::class)]
 class CaseCoordinatorSeatTest extends TestCase {
 
 	/**

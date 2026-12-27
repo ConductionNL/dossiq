@@ -43,13 +43,12 @@ use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for the post-persist contactmoment timeline writer.
- *
- * @covers \OCA\Dossiq\Listener\ContactMomentTimelineListener
  *
  * @uses \OCA\Dossiq\Service\Timeline\TimelineKinds
  * @uses \OCA\Dossiq\Service\ObjectSchemaSlugResolver
@@ -58,6 +57,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Listener\Support\EventObjectPayload
  * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */
+#[CoversClass(\OCA\Dossiq\Listener\ContactMomentTimelineListener::class)]
 class ContactMomentTimelineListenerTest extends TestCase {
 
 	/**

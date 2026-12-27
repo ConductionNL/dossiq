@@ -50,13 +50,13 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Unit tests for AssessedCaseController.
  *
- * @covers \OCA\Dossiq\Controller\AssessedCaseController
  * @uses \OCA\Dossiq\Controller\Support\AssessmentActs
  * @uses \OCA\Dossiq\Controller\Support\CaseChangeGate
  * @uses \OCA\Dossiq\Controller\Support\DecisionAssembly
@@ -81,6 +81,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  * @uses \OCA\Dossiq\Review\RelevanceReading
  */
+#[CoversClass(\OCA\Dossiq\Controller\AssessedCaseController::class)]
 class AssessedCaseControllerTest extends TestCase {
 
 	/**

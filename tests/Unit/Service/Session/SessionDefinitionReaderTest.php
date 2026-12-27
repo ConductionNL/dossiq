@@ -24,12 +24,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Session;
 
 use OCA\Dossiq\Service\Session\SessionDefinition;
 use OCA\Dossiq\Service\Session\SessionDefinitionReader;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Service\Session\SessionDefinitionReader
  * @uses \OCA\Dossiq\Service\Session\SessionDefinition
  */
+#[CoversClass(\OCA\Dossiq\Service\Session\SessionDefinitionReader::class)]
 class SessionDefinitionReaderTest extends TestCase {
 
 	/**

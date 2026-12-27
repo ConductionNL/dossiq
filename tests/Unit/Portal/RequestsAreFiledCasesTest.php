@@ -29,12 +29,10 @@ use OCA\Dossiq\Portal\CitizenManifest;
 use OCA\Dossiq\Portal\PortalPages;
 use OCA\Dossiq\Service\Settings\ConfigKeys;
 use OCA\Dossiq\Service\Settings\SchemaSlugMap;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Portal\CitizenManifest
- * @covers \OCA\Dossiq\Portal\PortalPages
- * @covers \OCA\Dossiq\Portal\PageStartAction
  * @uses   \OCA\Dossiq\Portal\DeclaredRows
  * @uses   \OCA\Dossiq\Portal\PortalContributionProvider
  * @uses   \OCA\Dossiq\Portal\PortalConversation
@@ -45,6 +43,9 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Portal\ResidentDocumentsPage
  * @uses \OCA\Dossiq\Portal\ResidentPortal
  */
+#[CoversClass(\OCA\Dossiq\Portal\CitizenManifest::class)]
+#[CoversClass(\OCA\Dossiq\Portal\PortalPages::class)]
+#[CoversClass(\OCA\Dossiq\Portal\PageStartAction::class)]
 class RequestsAreFiledCasesTest extends TestCase {
 
 	/**

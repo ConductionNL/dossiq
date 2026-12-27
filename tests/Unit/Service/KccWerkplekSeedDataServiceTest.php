@@ -29,15 +29,16 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\KccWerkplekSeedDataService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\FakeKccSeedObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
- * @covers \OCA\Dossiq\Service\KccWerkplekSeedDataService
  * @uses \OCA\Dossiq\Service\KccSeedTarget
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\KccWerkplekSeedDataService::class)]
 class KccWerkplekSeedDataServiceTest extends TestCase {
 	private FakeKccSeedObjectService $objects;
 

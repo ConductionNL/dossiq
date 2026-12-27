@@ -31,6 +31,7 @@ use OCA\Dossiq\Service\Transfer\InternalHandover;
 use OCA\Dossiq\Service\Transfer\TeamDirectory;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,7 +39,6 @@ use Psr\Log\LoggerInterface;
 /**
  * Settling and listing handovers degrade the way each refusal says.
  *
- * @covers \OCA\Dossiq\Service\Transfer\InternalHandover
  * @uses   \OCA\Dossiq\Exception\RefusedException
  * @uses   \OCA\Dossiq\Service\Custody\DossierRegister
  * @uses   \OCA\Dossiq\Service\Transfer\HandoverSettlement
@@ -47,6 +47,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Transfer\TeamDirectory
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Transfer\InternalHandover::class)]
 class InternalHandoverFailuresTest extends TestCase {
 
 	/**

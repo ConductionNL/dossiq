@@ -63,14 +63,13 @@ use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversMethod;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * Intake refuses a budget that does not reconcile; a draft carries its ground.
  *
- * @covers \OCA\Dossiq\Service\Grant\GrantService::createAanvraag
- * @covers \OCA\Dossiq\Service\Grant\GrantDecisionService::createDraft
  * @uses \OCA\Dossiq\Service\Grant\CofinancieringValidator
  * @uses \OCA\Dossiq\Service\Grant\StaatssteunClassifier
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
@@ -85,6 +84,8 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator
  * @uses \OCA\Dossiq\Service\Grant\DecisionStatusMoves
  */
+#[CoversMethod(\OCA\Dossiq\Service\Grant\GrantService::class, 'createAanvraag')]
+#[CoversMethod(\OCA\Dossiq\Service\Grant\GrantDecisionService::class, 'createDraft')]
 class SubsidyGuardsAreConsultedTest extends TestCase {
 
 	/**

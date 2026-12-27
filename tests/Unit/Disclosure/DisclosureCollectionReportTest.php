@@ -44,11 +44,11 @@ use OCA\Dossiq\Disclosure\DisclosureCorpusRefused;
 use OCA\Dossiq\Disclosure\DisclosureSearchPlans;
 use OCP\Files\IRootFolder;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Disclosure\DisclosureCollection
  * @uses   \OCA\Dossiq\Disclosure\DisclosureCorpusRefused
  * @uses   \OCA\Dossiq\Disclosure\DisclosureSearchPlans
  * @uses   \OCA\Dossiq\Review\DocumentAssessments
@@ -71,6 +71,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Assessment\AssessmentRecords
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureCollection::class)]
 class DisclosureCollectionReportTest extends TestCase {
 
 	use MakesCaseReviewerAccess;

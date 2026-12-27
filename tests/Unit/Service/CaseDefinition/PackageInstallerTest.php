@@ -37,6 +37,8 @@ use OCA\Dossiq\Service\Starter\StarterStore;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\AbstractLogger;
@@ -327,16 +329,6 @@ final class PackageTestSchemaEntity {
 /**
  * Unit tests for the package installer, validator rules and writer.
  *
- * @covers \OCA\Dossiq\Service\CaseDefinition\PackageInstaller
- * @covers \OCA\Dossiq\Service\CaseDefinition\ShippedPackageRules
- * @covers \OCA\Dossiq\Service\CaseDefinition\PackageDirectory
- * @covers \OCA\Dossiq\Service\CaseDefinition\PackageCapabilities
- * @covers \OCA\Dossiq\Service\CaseDefinition\PackagePartRules
- * @covers \OCA\Dossiq\Service\CaseDefinition\ExistingRowMatcher
- * @covers \OCA\Dossiq\Service\CaseDefinition\PackageSchemaReferences
- * @covers \OCA\Dossiq\Service\CaseDefinition\PackageSettingRules
- * @covers \OCA\Dossiq\Service\CaseDefinition\AdoptedCaseTypeFill
- * @covers \OCA\Dossiq\Service\CaseDefinition\InstalledPackageExamples
  * @uses \OCA\Dossiq\Support\FleetAppId
  * @uses \OCA\Dossiq\Service\CaseDefinition\PackageValidator
  * @uses \OCA\Dossiq\Service\CaseDefinition\PackageWriter
@@ -363,6 +355,16 @@ final class PackageTestSchemaEntity {
  * @uses \OCA\Dossiq\Service\Starter\InstalledSetVersions
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\PackageInstaller::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\ShippedPackageRules::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\PackageDirectory::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\PackageCapabilities::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\PackagePartRules::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\ExistingRowMatcher::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\PackageSchemaReferences::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\PackageSettingRules::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\AdoptedCaseTypeFill::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\InstalledPackageExamples::class)]
 class PackageInstallerTest extends TestCase {
 
 	/** The fixture package's case type id. */
@@ -1472,9 +1474,8 @@ class PackageInstallerTest extends TestCase {
 	 * @param mixed $held How the existing row holds the flag.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider waysAStoreAnswersASetFlag
 	 */
+	#[DataProvider('waysAStoreAnswersASetFlag')]
 	public function testASeedRowIsAdoptedByAFlagWhateverTheExistingRowIsCalled(mixed $held = true): void {
 		$this->register->seed('60', 'made-here', ['key' => 'made.here', 'name' => 'Made here', 'active' => $held]);
 		$root = $this->sharedSeedMatching(
@@ -1568,9 +1569,8 @@ class PackageInstallerTest extends TestCase {
 	 * @param mixed $match The `match` value.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider matchesThatNameNoProperty
 	 */
+	#[DataProvider('matchesThatNameNoProperty')]
 	public function testASeedMatchThatNamesNoPropertyIsInvalid(mixed $match): void {
 		$root = $this->sharedSeedMatching(
 			match: $match,
@@ -1840,10 +1840,9 @@ class PackageInstallerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider decisionsThatAreNotAnOptIn
-	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 */
+	#[DataProvider('decisionsThatAreNotAnOptIn')]
 	public function testExampleRowsAreSkippedWithoutTheOptIn(?string $decided): void {
 		if ($decided !== null) {
 			$this->appConfigValues[DemoDataService::DECIDED_KEY] = $decided;

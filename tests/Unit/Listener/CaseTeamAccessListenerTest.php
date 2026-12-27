@@ -36,11 +36,11 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Listener\CaseTeamAccessListener
- * @covers \OCA\Dossiq\Listener\Registrar\CaseTypeListenerRegistrar
  *
  * @spec openspec/specs/case-access-control/spec.md
  * @uses \OCA\Dossiq\Listener\Registrar\CaseFactsListenerRegistrar
@@ -50,6 +50,8 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Service\CaseType\CaseTypeHandling
  * @uses \OCA\Dossiq\Listener\Registrar\PreSaveBlock
  */
+#[CoversClass(\OCA\Dossiq\Listener\CaseTeamAccessListener::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\CaseTypeListenerRegistrar::class)]
 class CaseTeamAccessListenerTest extends TestCase {
 
 	/**
@@ -229,9 +231,8 @@ class CaseTeamAccessListenerTest extends TestCase {
 	 * @param array<string, mixed> $after  The case type after the save.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider changedFacts
 	 */
+	#[DataProvider('changedFacts')]
 	public function testAnUpdateThatChangesTheFactsProjects(array $before, array $after): void {
 		$this->listener(runs: 1)->handle(new ObjectUpdatedEvent($this->caseType(object: $after), $this->caseType(object: $before)));
 	}//end testAnUpdateThatChangesTheFactsProjects()

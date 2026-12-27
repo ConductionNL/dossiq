@@ -31,6 +31,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\BurgerIdentificationService;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\Contacts\IManager as IContactsManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -40,9 +41,8 @@ use stdClass;
 
 /**
  * Edge cases of BurgerIdentificationService.
- *
- * @covers \OCA\Dossiq\Service\BurgerIdentificationService
  */
+#[CoversClass(\OCA\Dossiq\Service\BurgerIdentificationService::class)]
 class BurgerIdentificationServiceEdgesTest extends TestCase {
 
 	/**

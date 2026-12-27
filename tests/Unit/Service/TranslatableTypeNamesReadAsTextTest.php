@@ -36,6 +36,7 @@ use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\IL10N;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -44,14 +45,14 @@ use ReflectionMethod;
 /**
  * Tests for the type-name readers that cast a translatable field.
  *
- * @covers \OCA\Dossiq\Service\KpiAggregationService
  * @uses \OCA\Dossiq\Service\KpiOpenRegisterServices
- * @covers \OCA\Dossiq\Service\DemoCaseloadSeedDataService
- * @covers \OCA\Dossiq\Service\KpiSources
  * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  * @uses \OCA\Dossiq\Service\Dashboard\ClosedCaseMeasures
  * @uses \OCA\Dossiq\Service\Zgw\SchemaFilter
  */
+#[CoversClass(\OCA\Dossiq\Service\KpiAggregationService::class)]
+#[CoversClass(\OCA\Dossiq\Service\DemoCaseloadSeedDataService::class)]
+#[CoversClass(\OCA\Dossiq\Service\KpiSources::class)]
 class TranslatableTypeNamesReadAsTextTest extends TestCase {
 
 	/**

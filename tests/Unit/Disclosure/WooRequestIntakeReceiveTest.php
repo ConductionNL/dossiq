@@ -34,6 +34,7 @@ use OCA\Dossiq\Disclosure\DisclosureReceivedTerm;
 use OCA\Dossiq\Service\Intake\RequestCaseIntake;
 use OCA\Dossiq\Disclosure\DisclosureRequestRefused;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -44,12 +45,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * The intake on an in-memory register that plays OpenRegister's part: a case
  * write gets an identifier, and the deadline the term engine mirrors onto it.
- *
- * @covers \OCA\Dossiq\Service\Intake\RequestCaseIntake
- * @covers \OCA\Dossiq\Disclosure\DisclosureReceivedAnswers
- * @covers \OCA\Dossiq\Disclosure\DisclosureReceivedTerm
- * @covers \OCA\Dossiq\Disclosure\DisclosureRequestForm
- * @covers \OCA\Dossiq\Disclosure\DisclosureRequestRefused
  *
  * @uses \OCA\Dossiq\Disclosure\DisclosureRequesterProperties
  * @uses \OCA\Dossiq\Service\Intake\WrittenCase
@@ -67,6 +62,11 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\Dossiq\Service\Intake\CaseTypeProperties
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Intake\RequestCaseIntake::class)]
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureReceivedAnswers::class)]
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureReceivedTerm::class)]
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureRequestForm::class)]
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureRequestRefused::class)]
 class WooRequestIntakeReceiveTest extends TestCase {
 
 	use MakesCaseDateNormaliser;

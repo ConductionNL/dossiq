@@ -32,6 +32,8 @@ use OCA\Dossiq\Service\Actions\AutomaticActionFlowMigrator;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Workflow\WorkflowTemplateFlowMigrator;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use ReflectionClass;
@@ -42,12 +44,11 @@ use stdClass;
 /**
  * Both migrations answer the same empty summary for the same reason.
  *
- * @covers \OCA\Dossiq\Service\Actions\AutomaticActionFlowMigrator
- * @covers \OCA\Dossiq\Service\Workflow\WorkflowTemplateFlowMigrator
- *
  * @spec openspec/changes/archive/2026-12-05-page-topology-cleanup/tasks.md
  * @uses \OCA\Dossiq\Service\Flow\FlowMigrationSummary
  */
+#[CoversClass(\OCA\Dossiq\Service\Actions\AutomaticActionFlowMigrator::class)]
+#[CoversClass(\OCA\Dossiq\Service\Workflow\WorkflowTemplateFlowMigrator::class)]
 class FlowMigrationSummaryCopiesTest extends TestCase {
 	/**
 	 * Both migrations.
@@ -66,10 +67,9 @@ class FlowMigrationSummaryCopiesTest extends TestCase {
 	 *
 	 * @param class-string $class The migration.
 	 *
-	 * @dataProvider migrations
-	 *
 	 * @return void
 	 */
+	#[DataProvider('migrations')]
 	public function testWithoutOpenRegisterNothingStarts(string $class): void {
 		$container = $this->createMock(originalClassName: ContainerInterface::class);
 		$container->expects(self::never())->method('get');
@@ -85,10 +85,9 @@ class FlowMigrationSummaryCopiesTest extends TestCase {
 	 *
 	 * @param class-string $class The migration.
 	 *
-	 * @dataProvider migrations
-	 *
 	 * @return void
 	 */
+	#[DataProvider('migrations')]
 	public function testWithoutAFlowServiceNothingStarts(string $class): void {
 		$container = $this->createMock(originalClassName: ContainerInterface::class);
 		$container->method('get')->willThrowException(new RuntimeException('no such service'));

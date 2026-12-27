@@ -26,16 +26,17 @@ namespace OCA\Dossiq\Tests\Unit\Service\Intake;
 
 use OCA\Dossiq\Service\Intake\IntakeCaseTypes;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Without a store nothing is startable; a declaring case type without an id is never offered.
  *
- * @covers \OCA\Dossiq\Service\Intake\IntakeCaseTypes
  * @uses   \OCA\Dossiq\Service\Support\ObjectSearch
  * @uses   \OCA\Dossiq\Service\Support\LanguageMapText
  */
+#[CoversClass(\OCA\Dossiq\Service\Intake\IntakeCaseTypes::class)]
 class IntakeCaseTypesCoverageTest extends TestCase {
 
 	/**

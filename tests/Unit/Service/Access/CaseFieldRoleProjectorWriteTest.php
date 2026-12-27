@@ -30,6 +30,7 @@ use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
 use OCA\Dossiq\Service\Settings\SchemaSlugResolver;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -40,12 +41,12 @@ use RuntimeException;
  * blocks in one schema update; nothing changed, no schema or no OpenRegister
  * writes nothing; a failing write is logged and answered false.
  *
- * @covers \OCA\Dossiq\Service\Access\CaseFieldRoleProjector
  * @uses   \OCA\Dossiq\Service\Access\FieldRoleLedger
  * @uses   \OCA\Dossiq\Service\Access\FieldRoleLedgerStore
  * @uses   \OCA\Dossiq\Service\Access\FieldRoleRuleDeclaration
  * @uses   \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
  */
+#[CoversClass(\OCA\Dossiq\Service\Access\CaseFieldRoleProjector::class)]
 class CaseFieldRoleProjectorWriteTest extends TestCase {
 
 	/**

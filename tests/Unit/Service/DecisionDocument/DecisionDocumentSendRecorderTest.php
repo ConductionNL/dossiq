@@ -17,15 +17,16 @@ use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRecorder;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRun;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRecorder
  *
- * @covers \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRun
  * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRecorder::class)]
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRun::class)]
 class DecisionDocumentSendRecorderTest extends TestCase {
 
 	private CaseTimeline&MockObject $timeline;

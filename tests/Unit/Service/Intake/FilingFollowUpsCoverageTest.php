@@ -29,15 +29,16 @@ use OCA\Dossiq\Service\SettingsService;
 use OCP\IUserManager;
 use OCP\L10N\IFactory;
 use OCP\Notification\IManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A sender becomes a party only when the register, the case and a sender role type allow it.
  *
- * @covers \OCA\Dossiq\Service\Intake\FilingFollowUps
  * @uses   \OCA\Dossiq\Service\Support\ReferenceId
  * @uses   \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Intake\FilingFollowUps::class)]
 class FilingFollowUpsCoverageTest extends TestCase {
 
 	/**

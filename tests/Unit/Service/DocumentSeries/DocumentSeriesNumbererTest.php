@@ -29,6 +29,7 @@ use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\DocumentSeries\DocumentSeriesNumberer;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -71,10 +72,9 @@ class InMemorySequences {
 /**
  * Unit tests for DocumentSeriesNumberer.
  *
- * @covers \OCA\Dossiq\Service\DocumentSeries\DocumentSeriesNumberer
- *
  * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Service\DocumentSeries\DocumentSeriesNumberer::class)]
 class DocumentSeriesNumbererTest extends TestCase {
 
 	/**

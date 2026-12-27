@@ -25,6 +25,7 @@ use OCA\Dossiq\Service\Access\CaseFieldRoleProjector;
 use OCA\Dossiq\Service\Access\CaseTeamAccessProjector;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -32,9 +33,8 @@ use RuntimeException;
 /**
  * The order of the import and reconciliation calls, what each reports, and
  * how an absent OpenRegister or a failing step is handled.
- *
- * @covers \OCA\Dossiq\Repair\InitializeSettings
  */
+#[CoversClass(\OCA\Dossiq\Repair\InitializeSettings::class)]
 final class InitializeSettingsStepTest extends TestCase {
 	/** @var array<int, array{0: string, 1: string}> */
 	private array $out = [];

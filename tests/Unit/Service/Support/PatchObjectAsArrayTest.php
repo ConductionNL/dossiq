@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Support;
 
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
@@ -77,9 +78,8 @@ class PatchingHost {
 
 /**
  * The PATCH seam behind every partial write in lib/.
- *
- * @covers \OCA\Dossiq\Service\Support\SearchesObjects
  */
+#[CoversClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 class PatchObjectAsArrayTest extends TestCase {
 
 	/**

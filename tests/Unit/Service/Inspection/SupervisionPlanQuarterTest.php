@@ -24,14 +24,15 @@ namespace OCA\Dossiq\Tests\Unit\Service\Inspection;
 
 use OCA\Dossiq\Service\Inspection\SupervisionPlanProgress;
 use OCA\Dossiq\Service\Inspection\SupervisionPlanQuarter;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The year unchanged, or one quarter's inspections with each category's planned count.
  *
- * @covers \OCA\Dossiq\Service\Inspection\SupervisionPlanQuarter
  * @uses   \OCA\Dossiq\Service\Inspection\SupervisionPlanProgress
  */
+#[CoversClass(\OCA\Dossiq\Service\Inspection\SupervisionPlanQuarter::class)]
 class SupervisionPlanQuarterTest extends TestCase {
 
 	/**

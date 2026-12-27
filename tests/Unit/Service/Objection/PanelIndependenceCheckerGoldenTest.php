@@ -26,6 +26,7 @@ use OCA\Dossiq\Service\Objection\PanelIndependenceChecker;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
@@ -34,9 +35,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 /**
  * Golden test for PanelIndependenceChecker::check(): the verdict, every store and settings call, and the logs.
  *
- * @covers \OCA\Dossiq\Service\Objection\PanelIndependenceChecker
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Objection\PanelIndependenceChecker::class)]
 class PanelIndependenceCheckerGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

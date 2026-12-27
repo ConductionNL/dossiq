@@ -16,12 +16,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Cases;
 use OCA\Dossiq\Service\Cases\CaseNextStatus;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Service\Cases\CaseNextStatus
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Cases\CaseNextStatus::class)]
 class CaseNextStatusTest extends TestCase {
 
 	/**

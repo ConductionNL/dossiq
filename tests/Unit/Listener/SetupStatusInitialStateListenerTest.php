@@ -32,16 +32,16 @@ use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A user's dossiq page says setup is not theirs to read; an admin's page asks.
  *
- * @covers \OCA\Dossiq\Listener\SetupStatusInitialStateListener
- *
  * @spec openspec/specs/first-time-setup/spec.md#requirement-a-users-page-does-not-ask-for-the-admin-only-setup-status
  * @uses \OCA\Dossiq\Listener\Support\OwnPageRender
  */
+#[CoversClass(\OCA\Dossiq\Listener\SetupStatusInitialStateListener::class)]
 final class SetupStatusInitialStateListenerTest extends TestCase {
 
 	/**

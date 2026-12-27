@@ -19,15 +19,16 @@ use OCA\Dossiq\Listener\CaseGovernanceBodyListener;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Listener\CaseGovernanceBodyListener
  * @uses   \OCA\Dossiq\Listener\Support\PreSaveCheck
  * @uses   \OCA\Dossiq\Listener\Support\SchemaMembership
  */
+#[CoversClass(\OCA\Dossiq\Listener\CaseGovernanceBodyListener::class)]
 class CaseGovernanceBodyListenerTest extends TestCase {
 
 	/**

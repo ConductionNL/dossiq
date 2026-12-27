@@ -16,12 +16,11 @@ namespace OCA\Dossiq\Tests\Unit\Service\Flow;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Service\Flow\PlannedSeriesCalendar;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Service\Flow\PlannedSeriesCalendar
- */
+#[CoversClass(\OCA\Dossiq\Service\Flow\PlannedSeriesCalendar::class)]
 class PlannedSeriesCalendarTest extends TestCase {
 
 	private PlannedSeriesCalendar $calendar;

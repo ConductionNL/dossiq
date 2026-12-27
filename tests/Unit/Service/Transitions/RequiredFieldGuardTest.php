@@ -29,16 +29,17 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Transitions\RequiredFieldGuard;
 use OCA\Dossiq\Service\Transitions\SensitiveAnswerCheck;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Service\Transitions\RequiredFieldGuard
  *
  * @uses \OCA\Dossiq\Service\Transitions\GuardResult
  * @uses \OCA\Dossiq\Service\Archival\ArchivalNominationDeriver
  * @uses \OCA\Dossiq\Service\Support\UnscopedObjectReader
  * @uses \OCA\Dossiq\Service\Transitions\SensitiveAnswerCheck
  */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\RequiredFieldGuard::class)]
 class RequiredFieldGuardTest extends TestCase {
 	/**
 	 * @return void

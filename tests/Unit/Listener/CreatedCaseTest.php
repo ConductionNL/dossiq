@@ -15,12 +15,13 @@ namespace OCA\Dossiq\Tests\Unit\Listener;
 
 use OCA\Dossiq\Listener\CreatedCase;
 use OCA\Dossiq\Listener\NewCaseIdentity;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Listener\CreatedCase
  * @uses \OCA\Dossiq\Listener\NewCaseIdentity
  */
+#[CoversClass(\OCA\Dossiq\Listener\CreatedCase::class)]
 class CreatedCaseTest extends TestCase {
 
 	/**

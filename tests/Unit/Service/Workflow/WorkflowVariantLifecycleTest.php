@@ -28,6 +28,7 @@ use OCA\Dossiq\Service\Workflow\WorkflowDefinitionRepository;
 use OCA\Dossiq\Service\Workflow\WorkflowJsonProperty;
 use OCA\Dossiq\Service\Workflow\WorkflowLifecycleGuard;
 use OCA\Dossiq\Service\WorkflowDefinitionService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -35,14 +36,14 @@ use Psr\Log\LoggerInterface;
 /**
  * What a publish retires, and which route it takes.
  *
- * @covers \OCA\Dossiq\Service\WorkflowDefinitionService
  * @uses \OCA\Dossiq\Service\Workflow\DefinitionLifecycleRows
- * @covers \OCA\Dossiq\Service\Workflow\WorkflowLifecycleGuard
  * @uses \OCA\Dossiq\Service\Workflow\WorkflowJsonProperty
  * @uses \OCA\Dossiq\Service\Workflow\StepConfigCheck
  * @uses \OCA\Dossiq\Service\Workflow\PublishCandidate
  * @uses \OCA\Dossiq\Service\Workflow\DefaultRoute
  */
+#[CoversClass(\OCA\Dossiq\Service\WorkflowDefinitionService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Workflow\WorkflowLifecycleGuard::class)]
 class WorkflowVariantLifecycleTest extends TestCase {
 
 	/**

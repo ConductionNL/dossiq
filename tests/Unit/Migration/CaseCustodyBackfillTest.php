@@ -38,6 +38,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
@@ -75,7 +76,6 @@ final class CcbCaseStore extends InMemoryRegister {
 /**
  * The first holding of every existing case.
  *
- * @covers \OCA\Dossiq\Repair\BackfillCaseCustody
  * @uses \OCA\Dossiq\Service\Custody\CaseCustodyChain
  * @uses \OCA\Dossiq\Service\SettingsService
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
@@ -86,6 +86,7 @@ final class CcbCaseStore extends InMemoryRegister {
  * @spec openspec/specs/case-management/spec.md
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Repair\BackfillCaseCustody::class)]
 class CaseCustodyBackfillTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

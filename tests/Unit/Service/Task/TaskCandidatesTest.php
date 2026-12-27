@@ -37,15 +37,16 @@ namespace OCA\Dossiq\Tests\Unit\Service\Task;
 
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Task\EngineTaskGateway;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 
 /**
- * @covers \OCA\Dossiq\Service\Task\EngineTaskGateway
  * @uses \OCA\Dossiq\Service\Task\EngineTaskPayload
  * @uses \OCA\Dossiq\Service\Task\EngineTaskRow
  */
+#[CoversClass(\OCA\Dossiq\Service\Task\EngineTaskGateway::class)]
 class TaskCandidatesTest extends TestCase {
 
 	/**

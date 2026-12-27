@@ -25,13 +25,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Email\Filters;
 
 use OCA\Dossiq\Service\Email\Filters\FilterOutcome;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Which outcomes end the pipeline.
- *
- * @covers \OCA\Dossiq\Service\Email\Filters\FilterOutcome
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\Filters\FilterOutcome::class)]
 class FilterOutcomeTest extends TestCase {
 
 	/**

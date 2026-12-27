@@ -19,16 +19,17 @@ use OCA\Dossiq\Service\Queue\Source\ApprovalSource;
 use OCA\Dossiq\Service\Queue\Source\ConsultationSource;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Service\Queue\Source\ApprovalSource
- * @covers \OCA\Dossiq\Service\Queue\Source\ConsultationSource
  * @uses \OCA\Dossiq\Service\Queue\Source\RegisterBackedSource
  * @uses \OCA\Dossiq\Service\Queue\QueueItem
  * @uses \OCA\Dossiq\Service\Queue\Source\WaitingRequestRows
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Queue\Source\ApprovalSource::class)]
+#[CoversClass(\OCA\Dossiq\Service\Queue\Source\ConsultationSource::class)]
 class AdviceQueueRowsTest extends TestCase {
 
 	/**

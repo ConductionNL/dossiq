@@ -30,17 +30,17 @@ use OCA\Dossiq\Service\CaseDocuments\DocumentAccessExceptionRule;
 use OCA\Dossiq\Service\ZgwDocumentService;
 use OCA\Dossiq\Service\ZipManifestBuilder;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Unit tests for ZipManifestBuilder.
  *
- * @covers \OCA\Dossiq\Service\ZipManifestBuilder
- *
- * @covers \OCA\Dossiq\Service\DossierZipRun
  * @uses \OCA\Dossiq\Service\Support\OwnedFileFinder
  */
+#[CoversClass(\OCA\Dossiq\Service\ZipManifestBuilder::class)]
+#[CoversClass(\OCA\Dossiq\Service\DossierZipRun::class)]
 class ZipManifestBuilderTest extends TestCase {
 
 	/**

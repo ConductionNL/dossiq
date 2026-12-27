@@ -29,18 +29,20 @@ use OCA\Dossiq\Service\Lifecycle\DraftCaseActs;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Begin a draft, and promote it.
  *
- * @covers \OCA\Dossiq\Service\Lifecycle\DraftCaseActs
  * @uses \OCA\Dossiq\Service\Lifecycle\CaseJournal
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Service\Support\RowList
  * @uses \OCA\Dossiq\Service\Support\SessionUid
  */
+#[CoversClass(\OCA\Dossiq\Service\Lifecycle\DraftCaseActs::class)]
 class DraftCaseTest extends TestCase {
 
 	/**
@@ -235,10 +237,9 @@ class DraftCaseTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider flags
-	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[DataProvider('flags')]
 	public function testTheDraftFlagIsCoerced(mixed $value, bool $expected): void {
 		$this->assertSame(expected: $expected, actual: $this->drafts->isDraft(case: ['isDraft' => $value]));
 	}//end testTheDraftFlagIsCoerced()

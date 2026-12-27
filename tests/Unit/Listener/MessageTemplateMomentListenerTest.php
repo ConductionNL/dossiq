@@ -37,6 +37,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\BackgroundJob\IJobList;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -45,10 +46,10 @@ use RuntimeException;
 /**
  * Which jobs a case save queues.
  *
- * @covers \OCA\Dossiq\Listener\MessageTemplateMomentListener
  * @uses   \OCA\Dossiq\Service\Notification\MessageMoments
  * @uses   \OCA\Dossiq\Service\Support\ReferenceId
  */
+#[CoversClass(\OCA\Dossiq\Listener\MessageTemplateMomentListener::class)]
 class MessageTemplateMomentListenerTest extends TestCase {
 
 	/**

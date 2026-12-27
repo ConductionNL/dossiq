@@ -31,14 +31,14 @@ use OCA\Dossiq\Service\DecisionDocument\RemedyClauseDeclaration;
 use OCA\Dossiq\Service\Term\RunningTermCompletion;
 use OCA\Dossiq\Service\TermKind;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * An objection in time completes the decision's remedy term.
- *
- * @covers \OCA\Dossiq\Service\DecisionDocument\CaseRemedy
  */
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\CaseRemedy::class)]
 class CaseRemedyCoverageTest extends TestCase {
 
 	/**

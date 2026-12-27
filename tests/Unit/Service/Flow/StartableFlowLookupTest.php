@@ -22,6 +22,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Flow;
 
 use OCA\Dossiq\Service\Flow\StartableFlowLookup;
 use JsonSerializable;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
@@ -29,9 +30,8 @@ use stdClass;
  * Tests for StartableFlowLookup.
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
- *
- * @covers \OCA\Dossiq\Service\Flow\StartableFlowLookup
  */
+#[CoversClass(\OCA\Dossiq\Service\Flow\StartableFlowLookup::class)]
 class StartableFlowLookupTest extends TestCase {
 
 	/**

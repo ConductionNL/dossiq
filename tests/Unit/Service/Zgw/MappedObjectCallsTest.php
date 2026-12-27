@@ -27,6 +27,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\UnlockRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -110,9 +111,7 @@ final class RecordingMappedObjectService {
 	}
 }//end class
 
-/**
- * @covers \OCA\Dossiq\Service\Zgw\MappedObjectCalls
- */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\MappedObjectCalls::class)]
 final class MappedObjectCallsTest extends TestCase {
 	private const MAPPING = ['sourceRegister' => 'documenten', 'sourceSchema' => 'eio'];
 

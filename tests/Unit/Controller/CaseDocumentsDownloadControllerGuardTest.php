@@ -40,15 +40,15 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Tests that a caller unrelated to the case cannot download its dossier.
- *
- * @covers \OCA\Dossiq\Controller\CaseDocumentsDownloadController
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseDocumentsDownloadController::class)]
 class CaseDocumentsDownloadControllerGuardTest extends TestCase {
 	/**
 	 * @var DossierZipExporter|MockObject

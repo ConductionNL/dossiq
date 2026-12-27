@@ -39,6 +39,7 @@ use OCA\Dossiq\Service\Sharing\OpenRegisterSharingGateway;
 use OCA\Dossiq\Service\TenantAuditTrailService;
 use OCP\App\IAppManager;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -151,7 +152,6 @@ final class CsfFakeFederatedShare {
 }//end class
 
 /**
- * @covers \OCA\Dossiq\Service\CaseSharingService
  *
  * @uses \OCA\Dossiq\Service\Access\CaseAccessQuestion
  * @uses \OCA\Dossiq\Service\Sharing\AccessLinkProjection
@@ -164,6 +164,7 @@ final class CsfFakeFederatedShare {
  * @uses \OCA\Dossiq\Service\Sharing\FederatedShareRequest
  * @uses \OCA\Dossiq\Service\Sharing\FederatedShareStore
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseSharingService::class)]
 class CaseSharingServiceFederationTest extends TestCase {
 	private CsfFakeObjectService $objects;
 

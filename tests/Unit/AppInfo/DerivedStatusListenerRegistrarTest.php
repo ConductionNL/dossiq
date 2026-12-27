@@ -16,6 +16,7 @@ use OCA\Dossiq\Listener\Registrar\PrioritisedSubscription;
 use OCA\Dossiq\Service\Status\DerivedStatusJournal;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -25,10 +26,10 @@ use PHPUnit\Framework\TestCase;
  * @category Test
  * @package  OCA\Dossiq\Tests\Unit\AppInfo
  *
- * @covers \OCA\Dossiq\Listener\Registrar\DerivedStatusListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\PrioritisedSubscription
  * @uses \OCA\Dossiq\Service\Status\DerivedStatusJournal
  */
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\DerivedStatusListenerRegistrar::class)]
 class DerivedStatusListenerRegistrarTest extends TestCase {
 	use RecordsRegistrations;
 

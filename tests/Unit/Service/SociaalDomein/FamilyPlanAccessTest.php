@@ -16,12 +16,11 @@ use OCA\Dossiq\Service\SociaalDomein\FamilyPlanAccess;
 use OCA\Dossiq\Service\SociaalDomein\SociaalDomeinStore;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Service\SociaalDomein\FamilyPlanAccess
- */
+#[CoversClass(\OCA\Dossiq\Service\SociaalDomein\FamilyPlanAccess::class)]
 class FamilyPlanAccessTest extends TestCase {
 
 	/**

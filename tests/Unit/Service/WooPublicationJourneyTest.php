@@ -30,6 +30,7 @@ use OCA\Dossiq\Service\Publication\CasePublicationState;
 use OCA\Dossiq\Service\Publication\SourceCollectionReturn;
 use OCP\App\IAppManager;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,8 +38,6 @@ use Psr\Log\LoggerInterface;
 /**
  * Runs publish and withdraw against an in-memory dossiq register and a recording OpenCatalogi client.
  *
- * @covers \OCA\Dossiq\Service\Publication\OutcomePublisher
- * @covers \OCA\Dossiq\Service\Publication\CasePublicationState
  * @uses   \OCA\Dossiq\Service\Publication\PublicationCategory
  * @uses \OCA\Dossiq\Service\Publication\PublicationResultLink
  * @uses \OCA\Dossiq\Service\Publication\PublicationSources
@@ -50,6 +49,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Publication\DisclosableDocumentCheck
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Publication\OutcomePublisher::class)]
+#[CoversClass(\OCA\Dossiq\Service\Publication\CasePublicationState::class)]
 class WooPublicationJourneyTest extends TestCase {
 
 	private const CASE = 'case-1';

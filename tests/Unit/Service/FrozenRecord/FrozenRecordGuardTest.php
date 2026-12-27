@@ -28,16 +28,17 @@ use InvalidArgumentException;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\FrozenRecord\FreezeDefinition;
 use OCA\Dossiq\Service\FrozenRecord\FrozenRecordGuard;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The freeze rule on the neutral fixture record kind.
  *
- * @covers \OCA\Dossiq\Service\FrozenRecord\FrozenRecordGuard
- * @covers \OCA\Dossiq\Service\FrozenRecord\FreezeDefinition
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Service\FrozenRecord\CanonicalValue
  */
+#[CoversClass(\OCA\Dossiq\Service\FrozenRecord\FrozenRecordGuard::class)]
+#[CoversClass(\OCA\Dossiq\Service\FrozenRecord\FreezeDefinition::class)]
 class FrozenRecordGuardTest extends TestCase {
 
 	/**

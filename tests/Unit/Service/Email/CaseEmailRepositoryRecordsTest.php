@@ -27,15 +27,16 @@ require_once __DIR__ . '/RecordingObjectService.php';
 use JsonSerializable;
 use OCA\Dossiq\Service\Email\CaseEmailRepository;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Case records, template variables, message records and identifier lookup.
  *
- * @covers \OCA\Dossiq\Service\Email\CaseEmailRepository
  * @uses   \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\CaseEmailRepository::class)]
 class CaseEmailRepositoryRecordsTest extends TestCase {
 
 	/**

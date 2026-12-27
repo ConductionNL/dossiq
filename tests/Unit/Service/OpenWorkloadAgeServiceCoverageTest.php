@@ -27,6 +27,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use DateTimeImmutable;
 use OCA\Dossiq\Service\OpenWorkloadAgeService;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -34,10 +35,10 @@ use Psr\Log\LoggerInterface;
 /**
  * Covers the rows OpenWorkloadAgeTest does not seed.
  *
- * @covers \OCA\Dossiq\Service\OpenWorkloadAgeService
  * @uses \OCA\Dossiq\Service\Term\DayCount
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\OpenWorkloadAgeService::class)]
 class OpenWorkloadAgeServiceCoverageTest extends TestCase {
 
 	/**

@@ -23,6 +23,7 @@ use OCA\Dossiq\Service\Intake\IntakeSourceRecords;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -30,11 +31,11 @@ use RuntimeException;
 /**
  * The case and source record reads of a status act, and the record's status sync.
  *
- * @covers \OCA\Dossiq\Service\Intake\IntakeSourceRecords
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Intake\IntakeSourceRecords::class)]
 class IntakeSourceRecordsTest extends TestCase {
 
 	/**

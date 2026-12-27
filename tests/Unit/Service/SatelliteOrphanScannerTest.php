@@ -23,16 +23,17 @@ use OCA\Dossiq\Service\SatelliteOrphanScanner;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Db\Organisation;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Service\SatelliteOrphanScanner
  * @uses \OCA\Dossiq\Service\OrganisationLookup
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\SatelliteOrphanScanner::class)]
 class SatelliteOrphanScannerTest extends TestCase {
 	/**
 	 * A fake ObjectService answering per satellite schema.

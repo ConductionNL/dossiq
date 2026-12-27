@@ -35,6 +35,7 @@ use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSteps;
 use OCA\Dossiq\Service\DecisionDocument\TemplateEngineAdapterInterface;
 use OCA\Dossiq\Service\DecisionMoves;
 use OCA\Dossiq\Service\DocumentSeries\DocumentSeriesNumberer;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -42,11 +43,11 @@ use RuntimeException;
 /**
  * The guards of the beschikking lifecycle, with every collaborator doubled.
  *
- * @covers \OCA\Dossiq\Service\BeschikkingService
  * @uses   \OCA\Dossiq\Service\DecisionDocument\SuccessorRequest
  * @uses   \OCA\Dossiq\Exception\RefusedException
  * @uses   \OCA\Dossiq\Exception\InvalidTransitionException
  */
+#[CoversClass(\OCA\Dossiq\Service\BeschikkingService::class)]
 class BeschikkingServiceCoverageTest extends TestCase {
 
 	/**

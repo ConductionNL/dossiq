@@ -28,14 +28,14 @@ namespace OCA\Dossiq\Tests\Unit\Service\Recycle;
 use OCA\Dossiq\Service\Recycle\CasePurge;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Unit tests for CasePurge.
- *
- * @covers \OCA\Dossiq\Service\Recycle\CasePurge
  */
+#[CoversClass(\OCA\Dossiq\Service\Recycle\CasePurge::class)]
 final class CasePurgeTest extends TestCase {
 
 	/**

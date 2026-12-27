@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Publication;
 
 use OCA\Dossiq\Service\Publication\FileAttachment;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for FileAttachment.
- *
- * @covers \OCA\Dossiq\Service\Publication\FileAttachment
  */
+#[CoversClass(\OCA\Dossiq\Service\Publication\FileAttachment::class)]
 class FileAttachmentTest extends TestCase {
 
 	/**

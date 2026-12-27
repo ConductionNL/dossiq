@@ -18,12 +18,13 @@ use OCA\Dossiq\Service\People\CompanyNumberLookup;
 use OCA\Dossiq\Service\People\RegistryPropertySource;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Service\People\CompanyNumberLookup
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\People\CompanyNumberLookup::class)]
 class CompanyNumberLookupTest extends TestCase {
 
 	/**

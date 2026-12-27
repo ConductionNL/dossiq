@@ -23,11 +23,11 @@ use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRun;
 use OCA\Dossiq\Service\DecisionDocument\MandaatVerifier;
 use OCA\Dossiq\Service\DecisionMoves;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSteps
  *
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentStatuses
@@ -35,6 +35,7 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Exception\InvalidTransitionException
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRun
  */
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSteps::class)]
 class DecisionDocumentStepsTest extends TestCase {
 
 	/**

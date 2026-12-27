@@ -13,14 +13,15 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Flow;
 
 use OCA\Dossiq\Service\Flow\PlannedFollowUpDocument;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Service\Flow\PlannedFollowUpDocument
  * @uses \OCA\Dossiq\Service\Flow\PlannedCaseTypeCheck
  */
+#[CoversClass(\OCA\Dossiq\Service\Flow\PlannedFollowUpDocument::class)]
 class PlannedFollowUpDueDateTest extends TestCase {
 
 	public function testARealDateIsReadTrimmed(): void {

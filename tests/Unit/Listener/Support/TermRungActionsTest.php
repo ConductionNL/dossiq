@@ -32,6 +32,7 @@ use OCA\Dossiq\Listener\Support\TermPauseFollowUp;
 use OCA\Dossiq\Listener\Support\TermRungActions;
 use OCA\OpenRegister\Db\FlowTimer;
 use OCA\OpenRegister\Event\FlowTimerFiredEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -42,10 +43,10 @@ use RuntimeException;
 /**
  * TermRungActions: the breach, the threshold, the reminder and the expired pause.
  *
- * @covers \OCA\Dossiq\Listener\Support\TermRungActions
  * @uses   \OCA\Dossiq\Listener\TermRungFire
  * @uses   \OCA\Dossiq\Listener\Support\TermPauseFollowUp
  */
+#[CoversClass(\OCA\Dossiq\Listener\Support\TermRungActions::class)]
 class TermRungActionsTest extends TestCase {
 
 	/**

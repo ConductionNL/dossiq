@@ -29,6 +29,7 @@ use OCA\Dossiq\Service\TermDeclarationReader;
 use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Service\TermKind;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -36,16 +37,16 @@ use Psr\Log\NullLogger;
 /**
  * REQ-TERM-061 and REQ-TERM-065: a phase clock, and the chain split behind it.
  *
- * @covers \OCA\Dossiq\Service\PhaseTermService
- * @covers \OCA\Dossiq\Service\CaseTermsService
  * @uses \OCA\Dossiq\Service\Term\TermDefinitionReadings
  * @uses \OCA\Dossiq\Service\Term\TermsByKind
- * @covers \OCA\Dossiq\Service\Term\CaseTermSources
  * @uses \OCA\Dossiq\Service\ChainTermSplitter
  * @uses \OCA\Dossiq\Service\TermKind
  * @uses \OCA\Dossiq\Service\Term\DayCount
  * @uses \OCA\Dossiq\Service\Term\TermCaseCondition
  */
+#[CoversClass(\OCA\Dossiq\Service\PhaseTermService::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseTermsService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Term\CaseTermSources::class)]
 class PhaseTermTest extends TestCase {
 	use BindsTermFixtures;
 

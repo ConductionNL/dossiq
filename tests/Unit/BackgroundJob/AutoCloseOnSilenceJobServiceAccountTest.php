@@ -49,6 +49,7 @@ use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IGroupManager;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -57,10 +58,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * Only an opted-in case type's silent case closes, and it closes as the account.
  *
- * @covers \OCA\Dossiq\BackgroundJob\AutoCloseOnSilenceJob
- * @covers \OCA\Dossiq\Service\Lifecycle\LifecycleActorGate
- * @covers \OCA\Dossiq\Service\Lifecycle\LifecycleCaseTypeRules
- * @covers \OCA\Dossiq\Service\Lifecycle\SilenceCloseSteps
  * @uses \OCA\Dossiq\Service\Lifecycle\SilenceCloseService
  * @uses \OCA\Dossiq\Service\Lifecycle\CaseJournal
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
@@ -76,6 +73,10 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\Dossiq\Service\Support\SessionUid
  * @uses \OCA\Dossiq\BackgroundJob\SilenceSweepCursor
  */
+#[CoversClass(\OCA\Dossiq\BackgroundJob\AutoCloseOnSilenceJob::class)]
+#[CoversClass(\OCA\Dossiq\Service\Lifecycle\LifecycleActorGate::class)]
+#[CoversClass(\OCA\Dossiq\Service\Lifecycle\LifecycleCaseTypeRules::class)]
+#[CoversClass(\OCA\Dossiq\Service\Lifecycle\SilenceCloseSteps::class)]
 class AutoCloseOnSilenceJobServiceAccountTest extends TestCase {
 	use MakesBackgroundServiceAccount;
 	use MakesCaseDateNormaliser;

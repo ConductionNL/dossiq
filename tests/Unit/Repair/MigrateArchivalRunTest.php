@@ -26,6 +26,7 @@ use OCA\Dossiq\Repair\MigrateArchivalToOpenRegister;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -33,13 +34,13 @@ use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
- * @covers \OCA\Dossiq\Repair\MigrateArchivalToOpenRegister
  * @uses   \OCA\Dossiq\Repair\ProofOfTransferExport
  * @uses   \OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Repair\ProofDocumentTarget
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Repair\MigrateArchivalToOpenRegister::class)]
 class MigrateArchivalRunTest extends TestCase {
 
 	/**

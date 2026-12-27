@@ -51,6 +51,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -58,7 +59,6 @@ use RuntimeException;
 /**
  * The bounce, the move and the edges of the intake surface.
  *
- * @covers \OCA\Dossiq\Controller\MailIntakeController
  * @uses \OCA\Dossiq\Controller\ManualFiling
  * @uses \OCA\Dossiq\Controller\Support\FilingChoices
  * @uses \OCA\Dossiq\Controller\Support\ForwardActs
@@ -74,6 +74,7 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Service\Email\InboundMessageRow
  * @uses \OCA\Dossiq\Service\Email\MailAddress
  */
+#[CoversClass(\OCA\Dossiq\Controller\MailIntakeController::class)]
 final class MailIntakeControllerCoverageTest extends TestCase {
 
 	/**

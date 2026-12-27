@@ -31,6 +31,7 @@ use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Tests\Unit\Service\FakeTermijnStore;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -51,8 +52,6 @@ use Psr\Log\LoggerInterface;
  * hands the listener the uuid the way OpenRegister hands it over, and asserts
  * a term is bound and a timer armed.
  *
- * @covers \OCA\Dossiq\Listener\DeadlineCaseCreatedListener
- * @covers \OCA\Dossiq\Service\CaseTypeSlugResolver
  * @uses \OCA\Dossiq\Service\TermService
  * @uses \OCA\Dossiq\Service\Intake\ReceiptMoment
  * @uses \OCA\Dossiq\Service\Term\TermDefinitions
@@ -69,6 +68,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Support\AfterCommit
  * @uses \OCA\Dossiq\Service\Term\NewCaseTermContext
  */
+#[CoversClass(\OCA\Dossiq\Listener\DeadlineCaseCreatedListener::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseTypeSlugResolver::class)]
 class DeadlineCaseCreatedShippedDataTest extends TestCase {
 
 	/**

@@ -49,6 +49,7 @@ use OCA\OpenRegister\Service\LinkTarget;
 use OCP\Config\IUserConfig;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -60,11 +61,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 /**
  * Unit tests for CaseEmailMatchService.
  *
- * @covers \OCA\Dossiq\Service\CaseEmailMatchService
- * @covers \OCA\Dossiq\Service\Email\CaseNumberRecognizer
- * @covers \OCA\Dossiq\Service\Email\CaseEmailMatchPreferences
- * @covers \OCA\Dossiq\Service\Email\MailMatchSources
- * @covers \OCA\Dossiq\Service\Email\CaseMailLeaf
  * @uses \OCA\Dossiq\Service\CaseMergeService
  * @uses \OCA\Dossiq\Service\Cases\CaseMergeRelink
  * @uses \OCA\Dossiq\Service\Cases\CaseMergeRule
@@ -75,6 +71,11 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * @uses \OCA\Dossiq\Service\Email\CaseSearchScope
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseEmailMatchService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Email\CaseNumberRecognizer::class)]
+#[CoversClass(\OCA\Dossiq\Service\Email\CaseEmailMatchPreferences::class)]
+#[CoversClass(\OCA\Dossiq\Service\Email\MailMatchSources::class)]
+#[CoversClass(\OCA\Dossiq\Service\Email\CaseMailLeaf::class)]
 class CaseEmailMatchServiceTest extends TestCase {
 
 	/**

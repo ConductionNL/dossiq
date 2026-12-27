@@ -43,17 +43,18 @@ use DateTimeImmutable;
 use OCA\Dossiq\Service\Milestone\MilestoneSchedule;
 use OCA\Dossiq\Service\WorkingDayCalculator;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for the milestone timeline.
  *
- * @covers \OCA\Dossiq\Service\Milestone\MilestoneSchedule
- * @covers \OCA\Dossiq\Service\Milestone\MilestoneProjection
- * @covers \OCA\Dossiq\Service\Milestone\ChainStep
- * @covers \OCA\Dossiq\Service\Milestone\CycleSearch
  * @uses \OCA\Dossiq\Service\WorkingDayCalculator
  */
+#[CoversClass(\OCA\Dossiq\Service\Milestone\MilestoneSchedule::class)]
+#[CoversClass(\OCA\Dossiq\Service\Milestone\MilestoneProjection::class)]
+#[CoversClass(\OCA\Dossiq\Service\Milestone\ChainStep::class)]
+#[CoversClass(\OCA\Dossiq\Service\Milestone\CycleSearch::class)]
 class MilestoneScheduleTest extends TestCase {
 	use MatchesGoldenFiles;
 

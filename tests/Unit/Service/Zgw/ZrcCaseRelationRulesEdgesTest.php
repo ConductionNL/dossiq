@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 
 use OCA\Dossiq\Service\Zgw\ZrcCaseRelationRules;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -30,7 +31,6 @@ use PHPUnit\Framework\TestCase;
  *
  * The requested product is not even a URL, so any check that did run would refuse it.
  *
- * @covers \OCA\Dossiq\Service\Zgw\ZrcCaseRelationRules
  * @uses \OCA\Dossiq\Service\ZgwRulesBase
  * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleLookups
  * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleResults
@@ -39,6 +39,7 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/specs/status-transition-engine/spec.md
  * @uses \OCA\Dossiq\Service\Zgw\ZgwReferenceResolver
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZrcCaseRelationRules::class)]
 class ZrcCaseRelationRulesEdgesTest extends TestCase {
 	use MakesZrcRuleGroup;
 

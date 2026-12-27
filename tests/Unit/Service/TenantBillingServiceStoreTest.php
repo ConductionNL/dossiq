@@ -33,6 +33,7 @@ use OCA\Dossiq\Service\ShillinqIntegrationService;
 use OCA\Dossiq\Service\TenantBillingService;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -42,9 +43,9 @@ use RuntimeException;
 /**
  * The store paths of tenant billing.
  *
- * @covers \OCA\Dossiq\Service\TenantBillingService
  * @uses   \OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser
  */
+#[CoversClass(\OCA\Dossiq\Service\TenantBillingService::class)]
 class TenantBillingServiceStoreTest extends TestCase {
 
 	/**

@@ -33,6 +33,7 @@ use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Share\IManager as IShareManager;
 use OCP\Share\IShare;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -41,11 +42,11 @@ use RuntimeException;
 /**
  * Tests for FileRequestService with a PartyRefusalReader wired.
  *
- * @covers \OCA\Dossiq\Service\People\FileRequestService
  * @uses \OCA\Dossiq\Service\People\PartyIndicatorReader
  * @uses \OCA\Dossiq\Service\People\UploadRequest
  * @uses \OCA\Dossiq\Service\People\UploadShareWrite
  */
+#[CoversClass(\OCA\Dossiq\Service\People\FileRequestService::class)]
 class FileRequestServiceRefusalsTest extends TestCase {
 
 	/**

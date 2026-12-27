@@ -38,11 +38,11 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Controller\TriageRuleController
  * @uses   \OCA\Dossiq\Review\TriageRules
  * @uses   \OCA\Dossiq\Review\TriageConditions
  * @uses   \OCA\Dossiq\Review\TriageFacts
@@ -57,6 +57,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Review\RuleMarkings
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Controller\TriageRuleController::class)]
 class TriageRuleControllerTest extends TestCase {
 
 	/**

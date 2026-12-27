@@ -30,6 +30,7 @@ use OCA\Dossiq\Portal\PortalCaseDocuments;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -38,14 +39,14 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 /**
  * The resident's documents of a case, allowed and refused, as exact entries.
  *
- * @covers \OCA\Dossiq\Portal\PortalCaseDocuments
- * @covers \OCA\Dossiq\Portal\PortalCaseReads
- * @covers \OCA\Dossiq\Portal\PortalCaseRead
- * @covers \OCA\Dossiq\Portal\PortalDocumentsRun
  * @uses \OCA\Dossiq\Service\Support\UnscopedObjectReader
  * @uses \OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Portal\PortalCaseDocuments::class)]
+#[CoversClass(\OCA\Dossiq\Portal\PortalCaseReads::class)]
+#[CoversClass(\OCA\Dossiq\Portal\PortalCaseRead::class)]
+#[CoversClass(\OCA\Dossiq\Portal\PortalDocumentsRun::class)]
 class PortalCaseDocumentsGoldenTest extends TestCase {
 	private const CASE_ID = 'case-1';
 

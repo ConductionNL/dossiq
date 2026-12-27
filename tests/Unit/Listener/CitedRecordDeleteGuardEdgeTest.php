@@ -16,6 +16,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectDeletingEvent;
 use OCP\EventDispatcher\Event;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
@@ -24,11 +25,11 @@ use RuntimeException;
  * The Woo refusal-ground delete guard on objects it cannot read or place, and
  * with a citing schema left unconfigured.
  *
- * @covers \OCA\Dossiq\Listener\CitedRecordDeleteGuard
  * @uses   \OCA\Dossiq\Listener\CitationCount
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Listener\CitedRecordDeleteGuard::class)]
 class CitedRecordDeleteGuardEdgeTest extends TestCase {
 
 	/**

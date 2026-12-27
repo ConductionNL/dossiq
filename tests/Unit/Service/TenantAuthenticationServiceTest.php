@@ -21,14 +21,15 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\TenantAuthenticationService;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Service\TenantAuthenticationService
  * @uses \OCA\Dossiq\Service\Tenant\MandateMatrix
  */
+#[CoversClass(\OCA\Dossiq\Service\TenantAuthenticationService::class)]
 class TenantAuthenticationServiceTest extends TestCase {
 	private TenantAuthenticationService $svc;
 

@@ -34,6 +34,7 @@ use OCA\Dossiq\Service\TenantQuotaService;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -71,11 +72,11 @@ interface ResetMonthlyQuotasObjectServiceStub {
 }
 
 /**
- * @covers \OCA\Dossiq\BackgroundJob\ResetMonthlyQuotasJob
  *
  * @uses \OCA\Dossiq\Service\TenantQuotaService
  * @uses \OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser
  */
+#[CoversClass(\OCA\Dossiq\BackgroundJob\ResetMonthlyQuotasJob::class)]
 class ResetMonthlyQuotasJobTest extends TestCase {
 
 	/**

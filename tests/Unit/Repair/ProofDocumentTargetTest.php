@@ -21,14 +21,14 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Repair;
 
 use OCA\Dossiq\Repair\ProofDocumentTarget;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
 /**
  * Tests for ProofDocumentTarget.
- *
- * @covers \OCA\Dossiq\Repair\ProofDocumentTarget
  */
+#[CoversClass(\OCA\Dossiq\Repair\ProofDocumentTarget::class)]
 class ProofDocumentTargetTest extends TestCase {
 
 	/**

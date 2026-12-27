@@ -23,6 +23,7 @@ use OCA\Dossiq\Service\TenantQuotaService;
 use OCP\IL10N;
 use OCP\Notification\IManager as INotificationManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -30,10 +31,10 @@ use RuntimeException;
 /**
  * REQ-TQ-ENF-01 edges.
  *
- * @covers \OCA\Dossiq\Service\QuotaGate
  * @uses   \OCA\Dossiq\Service\QuotaLimitLabel
  * @uses   \OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser
  */
+#[CoversClass(\OCA\Dossiq\Service\QuotaGate::class)]
 class QuotaGateCoverageTest extends TestCase {
 
 	private const TENANT = 'tenant-1';

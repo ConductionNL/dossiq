@@ -29,6 +29,7 @@ use OCA\Dossiq\Service\TenantService;
 use OCA\Dossiq\Tests\Support\MakesTenantAnchors;
 use OCP\App\IAppManager;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -37,10 +38,10 @@ use RuntimeException;
 /**
  * Covers what TenantServiceTest leaves out.
  *
- * @covers \OCA\Dossiq\Service\TenantService
  * @uses \OCA\Dossiq\Service\TenantOrganisationResolver
  * @uses \OCA\Dossiq\Service\OrganisationLookup
  */
+#[CoversClass(\OCA\Dossiq\Service\TenantService::class)]
 class TenantServiceCoverageTest extends TestCase {
 	use MakesTenantAnchors;
 

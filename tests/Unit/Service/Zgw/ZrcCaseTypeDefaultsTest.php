@@ -24,12 +24,12 @@ namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 
 use OCA\Dossiq\Service\CaseType\CaseTypeHandling;
 use OCA\Dossiq\Service\Zgw\ZrcCaseTypeDefaults;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * What a zaak takes from its zaaktype, on the class that now owns it.
  *
- * @covers \OCA\Dossiq\Service\Zgw\ZrcCaseTypeDefaults
  * @uses \OCA\Dossiq\Service\ZgwRulesBase
  * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleLookups
  * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleResults
@@ -39,6 +39,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Service\FieldValidator
  * @uses \OCA\Dossiq\Service\Zgw\ZgwReferenceResolver
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZrcCaseTypeDefaults::class)]
 class ZrcCaseTypeDefaultsTest extends TestCase {
 	use MakesZrcRuleGroup;
 

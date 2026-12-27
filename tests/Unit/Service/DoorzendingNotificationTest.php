@@ -32,14 +32,13 @@ use OCA\Dossiq\Service\Email\CaseContactDirectory;
 use OCA\Dossiq\Service\TermNotificationService;
 use OCA\Dossiq\Service\Transfer\DoorzendingNotifier;
 use OCA\Dossiq\Exception\NoticeNotSentException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Who is told a case moved, and who is deliberately not.
  *
- * @covers \OCA\Dossiq\Service\Transfer\DoorzendingNotifier
- * @covers \OCA\Dossiq\Service\Term\TermNoticeSources
  * @uses \OCA\Dossiq\Service\Support\LetterDays
  * @uses \OCA\Dossiq\Service\TermNotificationService
  * @uses \OCA\Dossiq\Service\Term\TermLetters
@@ -51,6 +50,8 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Dossiq\Service\Support\ReadableDay
  * @uses \OCA\Dossiq\Service\Term\NoticeTemplates
  */
+#[CoversClass(\OCA\Dossiq\Service\Transfer\DoorzendingNotifier::class)]
+#[CoversClass(\OCA\Dossiq\Service\Term\TermNoticeSources::class)]
 class DoorzendingNotificationTest extends TestCase {
 
 	/**

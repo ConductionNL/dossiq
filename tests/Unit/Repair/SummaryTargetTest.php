@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Repair;
 
 use OCA\Dossiq\Repair\SummaryTarget;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every property reads back what the constructor was given.
- *
- * @covers \OCA\Dossiq\Repair\SummaryTarget
  */
+#[CoversClass(\OCA\Dossiq\Repair\SummaryTarget::class)]
 class SummaryTargetTest extends TestCase {
 	/**
 	 * Each property reads back unchanged.

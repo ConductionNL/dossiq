@@ -42,16 +42,14 @@ use OCA\Dossiq\Service\Workflow\WorkflowJsonProperty;
 use OCA\Dossiq\Service\Workflow\WorkflowLifecycleGuard;
 use OCA\Dossiq\Service\WorkflowDefinitionService;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Publishing refuses a step whose config breaks the validator's rules.
  *
- * @covers \OCA\Dossiq\Service\WorkflowDefinitionService
  * @uses \OCA\Dossiq\Service\Workflow\DefinitionLifecycleRows
- * @covers \OCA\Dossiq\Service\Workflow\WorkflowLifecycleGuard
- * @covers \OCA\Dossiq\Controller\WorkflowDefinitionController
  * @uses \OCA\Dossiq\Service\StepConfigValidator
  * @uses \OCA\Dossiq\Service\StepConfig\EscalationRuleValidator
  * @uses \OCA\Dossiq\Service\Workflow\WorkflowJsonProperty
@@ -59,6 +57,9 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Workflow\PublishCandidate
  * @uses \OCA\Dossiq\Service\Workflow\DefaultRoute
  */
+#[CoversClass(\OCA\Dossiq\Service\WorkflowDefinitionService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Workflow\WorkflowLifecycleGuard::class)]
+#[CoversClass(\OCA\Dossiq\Controller\WorkflowDefinitionController::class)]
 class StepConfigPublishTest extends TestCase {
 
 	/**

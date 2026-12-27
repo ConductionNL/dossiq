@@ -32,15 +32,16 @@ use OCA\Dossiq\Service\Scoring\ScoringRecords;
 use OCA\Dossiq\Service\Scoring\ScoringSheet;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Criteria replace the formula on the sheet and in scoring; a failing formula or an unreachable register refuses.
  *
- * @covers \OCA\Dossiq\Service\Scoring\ScoringSheet
  * @uses   \OCA\Dossiq\Service\Scoring\ScoringValue
  */
+#[CoversClass(\OCA\Dossiq\Service\Scoring\ScoringSheet::class)]
 class ScoringSheetCoverageTest extends TestCase {
 
 	/**

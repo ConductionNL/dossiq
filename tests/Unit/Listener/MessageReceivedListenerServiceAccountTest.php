@@ -40,13 +40,14 @@ use OCA\Dossiq\Tests\Support\MakesBackgroundServiceAccount;
 use OCA\Integriq\Event\MessageReceivedEvent;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * An offered message is answered as the configured account, or not at all.
  *
- * @covers \OCA\Dossiq\Listener\MessageReceivedListener
  * @uses \OCA\Dossiq\Service\Email\CaseEmailRepository
  * @uses \OCA\Dossiq\Service\Email\UnmatchedMailIntake
  * @uses \OCA\Dossiq\Service\Email\IntakeLog
@@ -58,6 +59,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Listener\MessageReceivedListener::class)]
 class MessageReceivedListenerServiceAccountTest extends TestCase {
 	use MakesBackgroundServiceAccount;
 
@@ -99,9 +101,8 @@ class MessageReceivedListenerServiceAccountTest extends TestCase {
 	 * @param string|null        $objectRef The case answered back.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider paths
 	 */
+	#[DataProvider('paths')]
 	public function testTheEventWritesAsTheServiceAccount(
 		?string $reference,
 		array $schemas,

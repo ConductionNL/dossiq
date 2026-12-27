@@ -39,6 +39,7 @@ use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\Dossiq\Service\Transitions\StatusTypeLookup;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -46,8 +47,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
  * Unit tests for the post-persist derived-status timeline writer.
- *
- * @covers \OCA\Dossiq\Listener\DerivedStatusTimelineListener
  *
  * @uses \OCA\Dossiq\Service\Status\DerivedStatusJournal
  * @uses \OCA\Dossiq\Service\Timeline\TimelineKinds
@@ -58,6 +57,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * @uses \OCA\Dossiq\Service\Timeline\StatusDisplayName
  * @uses \OCA\Dossiq\Service\Support\TranslatedText
  */
+#[CoversClass(\OCA\Dossiq\Listener\DerivedStatusTimelineListener::class)]
 class DerivedStatusTimelineListenerTest extends TestCase {
 
 	/**

@@ -30,15 +30,15 @@ use OCA\Dossiq\Controller\SavedMailFiles;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Unit tests for SavedMailFiles.
- *
- * @covers \OCA\Dossiq\Controller\SavedMailFiles
  */
+#[CoversClass(\OCA\Dossiq\Controller\SavedMailFiles::class)]
 final class SavedMailFilesTest extends TestCase {
 
 	/**

@@ -23,6 +23,7 @@ use OCA\Dossiq\Repair\RenameDutchSchemaSlugs;
 use OCP\DB\IResult;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -34,14 +35,14 @@ use Psr\Log\LoggerInterface;
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  *
- * @covers \OCA\Dossiq\Repair\RenameDutchSchemaSlugDecisions
- * @covers \OCA\Dossiq\Repair\RenameDutchSchemaSlugs
  * @uses \OCA\Dossiq\Repair\SlugRenamePlan
  *
  * @spec exclude No canonical spec covers the Dutch-to-English vocabulary
  *  migration. Pointing this at an existing spec would report conformance to a
  *  requirement that says nothing about it.
  */
+#[CoversClass(\OCA\Dossiq\Repair\RenameDutchSchemaSlugDecisions::class)]
+#[CoversClass(\OCA\Dossiq\Repair\RenameDutchSchemaSlugs::class)]
 final class RenameDutchSchemaSlugDecisionsTest extends TestCase {
 
 	/**

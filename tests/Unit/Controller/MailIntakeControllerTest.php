@@ -57,14 +57,13 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Covers the role guard, the log read, the release and the junk correction.
  *
- * @covers \OCA\Dossiq\Controller\MailIntakeController
- * @covers \OCA\Dossiq\Controller\ManualFiling
  * @uses \OCA\Dossiq\Controller\Support\FilingChoices
  * @uses \OCA\Dossiq\Controller\Support\ForwardActs
  * @uses \OCA\Dossiq\Controller\Support\IntakeEntries
@@ -80,6 +79,8 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Service\Intake\MessagePreview
  * @uses \OCA\Dossiq\Service\Support\SessionUid
  */
+#[CoversClass(\OCA\Dossiq\Controller\MailIntakeController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\ManualFiling::class)]
 final class MailIntakeControllerTest extends TestCase {
 
 	/**

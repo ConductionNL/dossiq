@@ -24,14 +24,14 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\DossierExportPlan;
 use OCA\Dossiq\Service\DossierCompiler;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Unit tests for DossierExportPlan.
- *
- * @covers \OCA\Dossiq\Service\DossierExportPlan
  */
+#[CoversClass(\OCA\Dossiq\Service\DossierExportPlan::class)]
 class DossierExportPlanTest extends TestCase {
 
 	/**

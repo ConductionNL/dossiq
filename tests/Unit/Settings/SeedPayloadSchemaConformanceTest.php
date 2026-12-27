@@ -33,12 +33,11 @@ namespace OCA\Dossiq\Tests\Unit\Settings;
 
 use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
 use OCA\Dossiq\Service\Settings\SchemaSlugMap;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Asserts every shipped seed payload only writes properties its schema declares.
- *
- * @covers \OCA\Dossiq\Service\CaseDefinition\PackageInstaller
  *
  * `RegisterFragmentMerger` is declared as USED, not covered: the test reads a
  * merged register to know which properties a schema declares, so it executes
@@ -48,6 +47,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\PackageInstaller::class)]
 class SeedPayloadSchemaConformanceTest extends TestCase {
 
 	/**

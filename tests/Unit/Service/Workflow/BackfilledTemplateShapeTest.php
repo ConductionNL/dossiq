@@ -21,12 +21,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Workflow;
 
 use OCA\Dossiq\Service\Workflow\BackfilledTemplateShape;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Service\Workflow\BackfilledTemplateShape
  * @uses   \OCA\Dossiq\Service\Support\LanguageMapText
  */
+#[CoversClass(\OCA\Dossiq\Service\Workflow\BackfilledTemplateShape::class)]
 class BackfilledTemplateShapeTest extends TestCase {
 
 	private const STATUSES = [

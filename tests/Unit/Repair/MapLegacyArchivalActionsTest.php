@@ -25,19 +25,20 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\RealSchemaValidator;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 
 /**
- * @covers \OCA\Dossiq\Repair\MapLegacyArchivalActions
  * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
  * @uses \OCA\Dossiq\Repair\LinkInFlightRemainingDecisionsRepair
  * @uses \OCA\Dossiq\Repair\Support\RepairSchema
  * @uses \OCA\Dossiq\Repair\Support\RepairSchemas
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Repair\MapLegacyArchivalActions::class)]
 class MapLegacyArchivalActionsTest extends TestCase {
 
 	/**

@@ -25,6 +25,8 @@ declare(strict_types=1);
 
 namespace OCA\Viewer\Event {
 
+use PHPUnit\Framework\Attributes\CoversClass;
+
 	use OCP\EventDispatcher\Event;
 
 	if (class_exists('OCA\\Viewer\\Event\\LoadViewer', false) === false) {
@@ -45,9 +47,8 @@ namespace OCA\Dossiq\Tests\Unit\Controller\Support {
 
 	/**
 	 * With the Viewer installed the files page dispatches its load event, and only installed ones.
-	 *
-	 * @covers \OCA\Dossiq\Controller\Support\SurfaceLoadEvents
 	 */
+	#[CoversClass(\OCA\Dossiq\Controller\Support\SurfaceLoadEvents::class)]
 	final class SurfaceLoadEventsCoverageTest extends TestCase {
 
 		/**

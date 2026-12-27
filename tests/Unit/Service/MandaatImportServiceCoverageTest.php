@@ -27,15 +27,16 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\Mandaat\MandaatCsvParser;
 use OCA\Dossiq\Service\Mandaat\MandaatRepository;
 use OCA\Dossiq\Service\MandaatImportService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * A row without a role name and a decision the register cannot read are refused by name.
  *
- * @covers \OCA\Dossiq\Service\MandaatImportService
  * @uses   \OCA\Dossiq\Service\MandateApproval
  */
+#[CoversClass(\OCA\Dossiq\Service\MandaatImportService::class)]
 class MandaatImportServiceCoverageTest extends TestCase {
 
 	/**

@@ -29,6 +29,7 @@ use OCA\Dossiq\Service\Dmn\StoredDecisionTables;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Enforcement\LhsMatrixDecisionTableMigrator;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\AbstractLogger;
@@ -38,11 +39,11 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * Every failure is a summary or a failed row, never an exception.
  *
- * @covers \OCA\Dossiq\Service\Enforcement\LhsMatrixDecisionTableMigrator
  * @uses   \OCA\Dossiq\Service\Dmn\StoredDecisionTables
  * @uses   \OCA\Dossiq\Service\Enforcement\LhsMatrixCells
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Enforcement\LhsMatrixDecisionTableMigrator::class)]
 class LhsMatrixDecisionTableMigratorFailuresTest extends TestCase {
 
 	/**

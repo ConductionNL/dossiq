@@ -26,15 +26,16 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\TenantSessionService;
 use OCA\Dossiq\Tests\Support\MakesActiveOrganisationContext;
 use OCP\ISession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
- * @covers \OCA\Dossiq\Service\TenantSessionService
  *
  * @uses \OCA\Dossiq\Service\TenantOrganisationResolver
  * @uses \OCA\Dossiq\Service\OrganisationLookup
  */
+#[CoversClass(\OCA\Dossiq\Service\TenantSessionService::class)]
 class TenantSessionServiceTest extends TestCase {
 	use MakesActiveOrganisationContext;
 

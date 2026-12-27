@@ -29,6 +29,7 @@ use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Service\Zgw\ZtcCrossReferenceEnricher;
 use OCA\Dossiq\Service\Zgw\ZtcUrlValidityFilter;
 use OCA\Dossiq\Service\ZgwService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use Psr\Log\LoggerInterface;
@@ -47,14 +48,14 @@ interface ZtcCrossRefObjectServiceStub {
 /**
  * Tests for building and filtering ZTC cross-reference lists.
  *
- * @covers \OCA\Dossiq\Service\Zgw\ZtcCrossReferenceEnricher
- * @covers \OCA\Dossiq\Service\Zgw\ZtcRelatedTypeLookup
- * @covers \OCA\Dossiq\Service\Zgw\ZtcUrlValidityFilter
- * @covers \OCA\Dossiq\Service\Zgw\ZtcStoredUuidUrls
  * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  * @uses \OCA\Dossiq\Service\Zgw\MappedObjects
  * @uses \OCA\Dossiq\Service\Zgw\ZtcEnrichmentTarget
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZtcCrossReferenceEnricher::class)]
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZtcRelatedTypeLookup::class)]
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZtcUrlValidityFilter::class)]
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZtcStoredUuidUrls::class)]
 class ZtcCrossReferenceTest extends TestCase {
 
 	private const BASE = 'https://nc/zgw/catalogi/v1';

@@ -26,17 +26,18 @@ use OCA\Dossiq\Service\SettingsService;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IL10N;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use stdClass;
 
 /**
- * @covers \OCA\Dossiq\Service\Flow\RetiredNodeTranslator
  * @uses \OCA\Dossiq\Service\Flow\RetiredTemplateSyntax
  * @uses \OCA\Dossiq\Service\Flow\RetiredDocumentSteps
  * @uses \OCA\Dossiq\Service\Flow\RetiredWebhookSteps
  * @uses \OCA\Dossiq\Service\Flow\UnmappableStep
  */
+#[CoversClass(\OCA\Dossiq\Service\Flow\RetiredNodeTranslator::class)]
 class RetiredNodeTranslatorRefusalsTest extends TestCase {
 
 	/**

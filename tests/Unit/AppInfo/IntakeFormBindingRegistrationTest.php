@@ -35,6 +35,7 @@ use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Service\Form\FormDestination;
@@ -44,9 +45,6 @@ use OCA\Dossiq\Tests\Support\PreSaveBlockRows;
 /**
  * The registered listener refuses a case type whose intake form the case schema refuses.
  *
- * @covers \OCA\Dossiq\Listener\Registrar\IntakeListenerRegistrar
- * @covers \OCA\Dossiq\Listener\Registrar\IntakeFormListenerRegistrar
- * @covers \OCA\Dossiq\Listener\IntakeFormBindingListener
  * @uses   \OCA\Dossiq\Service\Intake\IntakeFormBindingCheck
  * @uses   \OCA\Dossiq\Service\Intake\IntakeFormBinding
  * @uses   \OCA\Dossiq\Service\Intake\IntakeRequirements
@@ -54,6 +52,9 @@ use OCA\Dossiq\Tests\Support\PreSaveBlockRows;
  * @uses \OCA\Dossiq\Listener\Registrar\IntakeValidationListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\PreSaveBlock
  */
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\IntakeListenerRegistrar::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\IntakeFormListenerRegistrar::class)]
+#[CoversClass(\OCA\Dossiq\Listener\IntakeFormBindingListener::class)]
 class IntakeFormBindingRegistrationTest extends TestCase {
 
 	private const CASE_TYPE_SCHEMA = '7';

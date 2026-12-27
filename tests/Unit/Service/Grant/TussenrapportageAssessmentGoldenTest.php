@@ -26,6 +26,7 @@ use OCA\Dossiq\Service\Grant\TussenrapportageService;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
@@ -188,9 +189,8 @@ class TussenrapportageAssessmentGoldenTest extends TestCase {
 	 * @param string $name The assessment.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider assessments
 	 */
+	#[DataProvider('assessments')]
 	public function testWithoutAnAssessorNothingIsAssessed(string $name): void {
 		self::assertSame(
 			'refused:Authenticatie vereist om te beoordelen',
@@ -206,9 +206,8 @@ class TussenrapportageAssessmentGoldenTest extends TestCase {
 	 * @param string $name The assessment.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider assessments
 	 */
+	#[DataProvider('assessments')]
 	public function testAnUnreadyStoreRefuses(string $name): void {
 		self::assertSame('refused:OpenRegister is niet beschikbaar', $this->assess(service: $this->service(store: 'absent'), name: $name));
 		self::assertSame(
@@ -226,9 +225,8 @@ class TussenrapportageAssessmentGoldenTest extends TestCase {
 	 * @param string $sentence The failure sentence.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider assessments
 	 */
+	#[DataProvider('assessments')]
 	public function testAFailedWriteRefusesInItsOwnWords(string $name, string $sentence): void {
 		self::assertSame('refused:' . $sentence, $this->assess(service: $this->service(store: 'boom'), name: $name));
 		self::assertSame(['error Dossiq subsidie: ' . $name . ' failed: store down'], $this->errors);

@@ -33,6 +33,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -41,9 +42,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 /**
  * Unit tests for reading the intake policy off a case type.
  *
- * @covers \OCA\Dossiq\Service\Email\IntakePolicy
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\IntakePolicy::class)]
 class IntakePolicyCaseTypeTest extends TestCase {
 
 	public function testTheCaseTypesDeclaredPolicyIsUsed(): void {

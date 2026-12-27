@@ -36,6 +36,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -44,7 +45,6 @@ use RuntimeException;
 /**
  * A resource without a mapping, a failing update, and an update that carries content.
  *
- * @covers \OCA\Dossiq\Controller\Support\DrcDocumentUpdate
  * @uses   \OCA\Dossiq\Controller\Support\DrcLockCheck
  * @uses   \OCA\Dossiq\Service\Zgw\MappedObjectCalls
  * @uses   \OCA\Dossiq\Controller\EioDocument
@@ -54,6 +54,7 @@ use RuntimeException;
  * @uses   \OCA\Dossiq\Service\Zgw\ZgwInboundMapping
  * @uses   \OCA\Dossiq\Service\Zgw\ZgwOutboundMapping
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\DrcDocumentUpdate::class)]
 class DrcDocumentUpdateCoverageTest extends TestCase {
 
 	use StubsObjectStoreBridge;

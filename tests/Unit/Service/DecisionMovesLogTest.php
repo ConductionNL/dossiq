@@ -23,6 +23,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\DecisionMoves;
 use OCA\Dossiq\Service\Support\DeclaredLifecycleMoves;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -31,9 +32,9 @@ use RuntimeException;
 /**
  * Persisting a beschikking's transition log, and refusing edits and deletes once it is frozen.
  *
- * @covers \OCA\Dossiq\Service\DecisionMoves
  * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */
+#[CoversClass(\OCA\Dossiq\Service\DecisionMoves::class)]
 class DecisionMovesLogTest extends TestCase {
 
 	/**

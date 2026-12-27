@@ -42,13 +42,13 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The stopping rule and recall samples through the routes, on the real services.
  *
- * @covers \OCA\Dossiq\Controller\RecallController
  * @uses \OCA\Dossiq\Review\RecallSamples
  * @uses \OCA\Dossiq\Review\RecallSampleStore
  * @uses \OCA\Dossiq\Review\StoppingRules
@@ -66,6 +66,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Controller\RecallController::class)]
 class RecallControllerTest extends TestCase {
 
 	/**

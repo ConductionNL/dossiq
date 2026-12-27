@@ -23,15 +23,12 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\FieldValidator;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\ZgwZtcRulesService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
- * @covers \OCA\Dossiq\Service\ZgwZtcRulesService
- * @covers \OCA\Dossiq\Service\Zgw\ZtcConceptRules
- * @covers \OCA\Dossiq\Service\Zgw\ZtcTypeReferences
- * @covers \OCA\Dossiq\Service\Zgw\ZtcPublishAndDeleteChecks
  *
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\DeadlineMonitoringSeedDataService
@@ -43,6 +40,10 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  * @uses \OCA\Dossiq\Service\Zgw\ZgwReferenceResolver
  */
+#[CoversClass(\OCA\Dossiq\Service\ZgwZtcRulesService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZtcConceptRules::class)]
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZtcTypeReferences::class)]
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZtcPublishAndDeleteChecks::class)]
 class ZgwZtcRulesServiceTest extends TestCase {
 	private ZgwZtcRulesService $svc;
 	private SettingsService $settings;

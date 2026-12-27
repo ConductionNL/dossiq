@@ -27,14 +27,14 @@ namespace OCA\Dossiq\Tests\Unit\Service\Tenant;
 use OCA\Dossiq\Service\Tenant\TenantMembershipCache;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A user's tenant ids, kept for a minute in the distributed cache.
- *
- * @covers \OCA\Dossiq\Service\Tenant\TenantMembershipCache
  */
+#[CoversClass(\OCA\Dossiq\Service\Tenant\TenantMembershipCache::class)]
 class TenantMembershipCacheCoverageTest extends TestCase {
 
 	/**

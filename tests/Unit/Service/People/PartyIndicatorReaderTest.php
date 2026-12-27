@@ -28,13 +28,12 @@ namespace OCA\Dossiq\Tests\Unit\Service\People;
 
 use OCA\Dossiq\Service\People\PartyIndicatorReader;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Service\People\PartyIndicatorReader
- */
+#[CoversClass(\OCA\Dossiq\Service\People\PartyIndicatorReader::class)]
 class PartyIndicatorReaderTest extends TestCase {
 
 	/**

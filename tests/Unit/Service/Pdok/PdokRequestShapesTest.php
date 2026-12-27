@@ -32,16 +32,17 @@ use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Service\Pdok\PdokLocatieserverService
  * @uses   \OCA\Dossiq\Service\Pdok\LocatieserverCall
  * @uses   \OCA\Dossiq\Service\Pdok\OutageBreaker
  */
+#[CoversClass(\OCA\Dossiq\Service\Pdok\PdokLocatieserverService::class)]
 final class PdokRequestShapesTest extends TestCase {
 
 	private const ENDPOINT = 'https://api.pdok.nl/bzk/locatieserver/search/v3_1';

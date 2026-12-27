@@ -16,12 +16,11 @@ namespace OCA\Dossiq\Tests\Unit\Service\Routing;
 use OCA\Dossiq\Service\Routing\RoleResolutionCache;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Service\Routing\RoleResolutionCache
- */
+#[CoversClass(\OCA\Dossiq\Service\Routing\RoleResolutionCache::class)]
 class RoleResolutionCacheTest extends TestCase {
 
 	private ICache&MockObject $cache;

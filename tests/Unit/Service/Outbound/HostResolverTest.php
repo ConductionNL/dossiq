@@ -24,6 +24,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Outbound;
 
 use OCA\Dossiq\Service\Outbound\HostResolver;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 require_once __DIR__ . '/../../../Support/function-shadows.php';
@@ -31,10 +32,9 @@ require_once __DIR__ . '/../../../Support/function-shadows.php';
 /**
  * The real name lookup, on the two names that answer the same everywhere.
  *
- * @covers \OCA\Dossiq\Service\Outbound\HostResolver
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Outbound\HostResolver::class)]
 class HostResolverTest extends TestCase {
 	/**
 	 * `localhost` is answered by the system resolver, with loopback and without duplicates.

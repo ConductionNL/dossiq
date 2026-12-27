@@ -9,14 +9,14 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The case type schema carries the fields the retired admin editor wrote,
  * and a sub-case type points at a case type.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class CaseTypeAuthoringFieldsTest extends TestCase {
 
 	/**

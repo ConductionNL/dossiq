@@ -39,6 +39,7 @@ use OCA\Dossiq\Service\CaseDocuments\DocumentListingLabels;
 use OCA\Dossiq\Service\CaseDocuments\InformatieobjectStatusLifecycle;
 use OCA\Dossiq\Service\CaseDocumentsService;
 use OCA\Dossiq\Service\ZgwDocumentService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
@@ -121,7 +122,6 @@ interface DossierObjectServiceStub {
 /**
  * Unit tests for CaseDocumentsService.
  *
- * @covers \OCA\Dossiq\Service\CaseDocumentsService
  * @uses \OCA\Dossiq\Service\DocumentUpload
  *
  * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore
@@ -141,6 +141,7 @@ interface DossierObjectServiceStub {
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  * @uses \OCA\Dossiq\Service\UploadedDocumentProfile
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDocumentsService::class)]
 class CaseDocumentsServiceTest extends TestCase {
 
 	/**

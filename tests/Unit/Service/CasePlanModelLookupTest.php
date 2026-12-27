@@ -24,11 +24,11 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\CasePlanProjectionService;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Service\CasePlanProjectionService
  * @uses \OCA\Dossiq\Service\SettingsService
  * @uses \OCA\Dossiq\Service\CaseModelConverter
  * @uses \OCA\Dossiq\Service\SentryConverter
@@ -36,6 +36,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\PlanItemIndex
  * @uses \OCA\Dossiq\Service\StoredCaseTypeReader
  */
+#[CoversClass(\OCA\Dossiq\Service\CasePlanProjectionService::class)]
 final class CasePlanModelLookupTest extends TestCase {
 
 	/**

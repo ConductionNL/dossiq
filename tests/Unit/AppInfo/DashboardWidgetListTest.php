@@ -26,15 +26,16 @@ use OCA\Dossiq\Service\Dashboard\WidgetAudience;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Dashboard\DashboardWidgetList
  * @uses \OCA\Dossiq\Dashboard\DashboardPageWidget
  * @uses \OCA\Dossiq\Dashboard\DeadlineAlertsWidget
  * @uses \OCA\Dossiq\Dashboard\StalledCasesWidget
  * @uses \OCA\Dossiq\Dashboard\TaskRemindersWidget
  */
+#[CoversClass(\OCA\Dossiq\Dashboard\DashboardWidgetList::class)]
 class DashboardWidgetListTest extends TestCase {
 	public function testEveryListedWidgetClassExistsOnce(): void {
 		$classes = (new DashboardWidgetList())->classes();

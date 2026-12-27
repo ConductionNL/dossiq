@@ -31,6 +31,7 @@ use OCP\IConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -114,7 +115,6 @@ class FakeMenuCaseTypeObjectService {
 /**
  * Unit tests for MenuCaseTypesService.
  *
- * @covers \OCA\Dossiq\Service\MenuCaseTypesService
  * @uses \OCA\Dossiq\Service\CaseType\CaseTypeHandling
  * @uses \OCA\Dossiq\Service\CaseType\CaseTypeMenuEntry
  * @uses \OCA\Dossiq\Service\CaseType\SupersededCaseTypes
@@ -122,6 +122,7 @@ class FakeMenuCaseTypeObjectService {
  * @uses \OCA\Dossiq\Service\Support\TranslatedText
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\MenuCaseTypesService::class)]
 class MenuCaseTypesServiceTest extends TestCase {
 
 	private const WOO = MenuCaseTypesService::DEFAULT_CASE_TYPE;

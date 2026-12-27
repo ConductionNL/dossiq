@@ -42,11 +42,11 @@ use OCA\Dossiq\Service\Status\StatusDwellTimer;
 use OCA\Dossiq\Service\Transitions\StatusTypeLookup;
 use OCA\Dossiq\Service\WorkingDayCalculator;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Service\Status\StatusDeclarations
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  * @uses \OCA\Dossiq\Service\Status\DerivedStatusEvaluator
  * @uses \OCA\Dossiq\Service\Status\DerivedStatusService
@@ -59,6 +59,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/status-transition-engine/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Status\StatusDeclarations::class)]
 class StatusDeclarationsTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

@@ -41,6 +41,7 @@ use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\Routing\RefusalOutcome;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -137,13 +138,12 @@ class RefusalCaseStore {
 /**
  * Refusing a case to a declared department and role, and keeping it findable.
  *
- * @covers \OCA\Dossiq\Service\Routing\RefusalOutcome
- *
  * @uses \OCA\Dossiq\Service\CaseFieldWriter
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Routing\RefusalOutcome::class)]
 class RefusalOutcomeTest extends TestCase {
 
 	/**

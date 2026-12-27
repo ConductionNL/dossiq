@@ -27,15 +27,16 @@ use OCA\Decidiq\Event\DecisionRequestedEvent;
 use OCA\Dossiq\Service\ContractDecisionDelegationService;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Service\ContractDecisionDelegationService
  * @uses \OCA\Dossiq\Service\DelegatedDecisionRequest
  * @uses \OCA\Dossiq\Service\DecisionStateRead
  */
+#[CoversClass(\OCA\Dossiq\Service\ContractDecisionDelegationService::class)]
 class DecisionDelegationGoldenTest extends TestCase {
 
 	/**

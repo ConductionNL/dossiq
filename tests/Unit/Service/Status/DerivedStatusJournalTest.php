@@ -29,13 +29,14 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Status;
 
 use OCA\Dossiq\Service\Status\DerivedStatusJournal;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Service\Status\DerivedStatusJournal
  *
  * @spec openspec/specs/case-history-surface/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Status\DerivedStatusJournal::class)]
 class DerivedStatusJournalTest extends TestCase {
 
 	/**

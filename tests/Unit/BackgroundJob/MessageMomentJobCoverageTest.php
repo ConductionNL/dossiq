@@ -32,6 +32,7 @@ use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -40,11 +41,11 @@ use RuntimeException;
 /**
  * The run clears the session for the system scope and restores it; a send that throws is logged.
  *
- * @covers \OCA\Dossiq\BackgroundJob\MessageMomentJob
  * @uses \OCA\Dossiq\Service\Support\ReferenceId
  * @uses \OCA\Dossiq\Service\Transitions\ActionResult
  * @uses \OCA\Dossiq\Service\Notification\MomentTemplates
  */
+#[CoversClass(\OCA\Dossiq\BackgroundJob\MessageMomentJob::class)]
 class MessageMomentJobCoverageTest extends TestCase {
 
 	/**

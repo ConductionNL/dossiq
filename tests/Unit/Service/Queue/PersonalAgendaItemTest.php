@@ -38,15 +38,14 @@ use OCP\Calendar\IManager as ICalendarManager;
 use OCP\IL10N;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Service\Queue\PersonalAgendaItemService
- * @covers \OCA\Dossiq\Service\Queue\Source\PlannedItemSource
- */
+#[CoversClass(\OCA\Dossiq\Service\Queue\PersonalAgendaItemService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Queue\Source\PlannedItemSource::class)]
 class PersonalAgendaItemTest extends TestCase {
 	/**
 	 * A translator that answers the source string.

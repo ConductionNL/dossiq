@@ -34,6 +34,7 @@ use OCA\Dossiq\Tests\Support\AnonymousRefusingRegister;
 use OCA\Dossiq\Tests\Support\MakesBackgroundServiceAccount;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -42,15 +43,15 @@ use RuntimeException;
 /**
  * One run of the sentiment job.
  *
- * @covers \OCA\Dossiq\BackgroundJob\SentimentAnalysisJob
- * @covers \OCA\Dossiq\BackgroundJob\SentimentRun
- * @covers \OCA\Dossiq\BackgroundJob\OpenRegisterObjects
  * @uses \OCA\Dossiq\Service\SentimentService
  * @uses \OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount
  * @uses \OCA\Dossiq\Service\ServiceAccount\ServiceAccount
  * @uses \OCA\Dossiq\Service\Support\CastArray
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\BackgroundJob\SentimentAnalysisJob::class)]
+#[CoversClass(\OCA\Dossiq\BackgroundJob\SentimentRun::class)]
+#[CoversClass(\OCA\Dossiq\BackgroundJob\OpenRegisterObjects::class)]
 class SentimentAnalysisJobWorkTest extends TestCase {
 	use MakesBackgroundServiceAccount;
 

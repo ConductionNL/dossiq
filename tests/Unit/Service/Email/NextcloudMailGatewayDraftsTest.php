@@ -35,6 +35,7 @@ use OCA\Dossiq\Service\Email\NextcloudMailGateway;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
 use OCA\Mail\Db\LocalMessage;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -46,16 +47,16 @@ require_once __DIR__ . '/../../../Support/Mail/LocalMessage.php';
 /**
  * Drafts and connected messages through the Mail gateway.
  *
- * @covers \OCA\Dossiq\Service\Email\NextcloudMailGateway
  * @uses \OCA\Dossiq\Service\Email\MailServices
  * @uses \OCA\Dossiq\Service\Email\MailEntityValues
- * @covers \OCA\Dossiq\Service\Email\MailMessageCalls
  * @uses \OCA\Dossiq\Service\Email\MailSenderChecks
  * @uses \OCA\Dossiq\Service\Email\MailOutboxDelivery
  * @uses \OCA\Dossiq\Service\Email\ThreadingLookup
- * @covers \OCA\Dossiq\Service\Email\MailDraftHandoff
  * @uses \OCA\Dossiq\Service\Email\ConnectedMessageReader
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\NextcloudMailGateway::class)]
+#[CoversClass(\OCA\Dossiq\Service\Email\MailMessageCalls::class)]
+#[CoversClass(\OCA\Dossiq\Service\Email\MailDraftHandoff::class)]
 class NextcloudMailGatewayDraftsTest extends TestCase {
 
 	/**

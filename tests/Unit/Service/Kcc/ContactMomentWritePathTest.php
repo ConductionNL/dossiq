@@ -29,6 +29,7 @@ use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\OCS\OCSBadRequestException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -39,7 +40,6 @@ use Psr\Log\LoggerInterface;
  * ContactMomentPayload, and unchanged since: same stored object, same refusal
  * text, same scoping query.
  *
- * @covers \OCA\Dossiq\Service\Kcc\ContactMomentService
  * @uses \OCA\Dossiq\Service\Kcc\ContactMomentPayload
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  *
@@ -48,6 +48,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentListingLabels
  * @uses \OCA\Dossiq\Service\Kcc\KccCaller
  */
+#[CoversClass(\OCA\Dossiq\Service\Kcc\ContactMomentService::class)]
 class ContactMomentWritePathTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

@@ -24,13 +24,14 @@ namespace OCA\Dossiq\Tests\Unit\Service\Term;
 use OCA\Dossiq\Service\Term\TermDefinitionReadings;
 use OCA\Dossiq\Service\Term\TermDefinitions;
 use OCA\Dossiq\Service\TermKind;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Service\Term\TermDefinitions
- * @covers \OCA\Dossiq\Service\Term\TermDefinitionReadings
  * @uses \OCA\Dossiq\Service\TermKind
  */
+#[CoversClass(\OCA\Dossiq\Service\Term\TermDefinitions::class)]
+#[CoversClass(\OCA\Dossiq\Service\Term\TermDefinitionReadings::class)]
 class TermDefinitionsKindTest extends TestCase {
 
 	/**

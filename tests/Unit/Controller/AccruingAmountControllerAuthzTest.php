@@ -55,6 +55,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
@@ -117,9 +118,8 @@ interface AccruingAmountObjectServiceStub {
 
 /**
  * Unit tests for AccruingAmountController per-object authorization and the repair.
- *
- * @covers \OCA\Dossiq\Controller\AccruingAmountController
  */
+#[CoversClass(\OCA\Dossiq\Controller\AccruingAmountController::class)]
 class AccruingAmountControllerAuthzTest extends TestCase {
 
 	private const BEREKENING_ID = 'af19757a-ca9b-457c-8839-98e5ef00478a';

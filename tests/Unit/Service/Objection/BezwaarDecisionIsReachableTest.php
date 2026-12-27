@@ -53,18 +53,19 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
  * The link the draft writes, and the guard the endpoint applies.
  *
- * @covers \OCA\Dossiq\Controller\BezwaarDecisionController
  * @uses \OCA\Dossiq\Service\Objection\DecisionService
  * @uses \OCA\Dossiq\Service\Access\CaseAccessQuestion
  *
  * @spec openspec/specs/bezwaar-decision/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Controller\BezwaarDecisionController::class)]
 class BezwaarDecisionIsReachableTest extends TestCase {
 
 	/**

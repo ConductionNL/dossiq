@@ -21,15 +21,15 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Sync;
 
 use OCA\Dossiq\Service\Sync\DottedPath;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A value read or set at a dot path.
  *
- * @covers \OCA\Dossiq\Service\Sync\DottedPath
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Sync\DottedPath::class)]
 class DottedPathTest extends TestCase {
 
 	/**

@@ -34,6 +34,8 @@ use OCA\Dossiq\Listener\DerivedStatusListener;
 use OCA\Dossiq\Listener\IntakeFormBindingListener;
 use OCA\Dossiq\Listener\Support\SchemaMembership;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -41,7 +43,6 @@ use ReflectionMethod;
 /**
  * Every listener's schema check answers the same table for the schema its setting names.
  *
- * @covers \OCA\Dossiq\Listener\Support\SchemaMembership
  * @uses \OCA\Dossiq\Listener\BewijsstukImmutabilityListener
  * @uses \OCA\Dossiq\Listener\CaseMarkerDerivationListener
  * @uses \OCA\Dossiq\Listener\CaseRequesterProjectionListener
@@ -56,6 +57,7 @@ use ReflectionMethod;
  *
  * @spec openspec/specs/case-management/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Listener\Support\SchemaMembership::class)]
 class SchemaMembershipTest extends TestCase {
 
 	/**
@@ -104,10 +106,9 @@ class SchemaMembershipTest extends TestCase {
 	 * @param string       $method Its private schema check.
 	 * @param string       $key    The setting that names its schema.
 	 *
-	 * @dataProvider listeners
-	 *
 	 * @return void
 	 */
+	#[DataProvider('listeners')]
 	public function testTheListenerAnswersTheTable(string $class, string $method, string $key): void {
 		foreach (self::payloads() as $name => [$payload, $expected]) {
 			$this->assertSame($expected, $this->ask(class: $class, method: $method, settings: [$key => 'target'], payload: $payload), $name);

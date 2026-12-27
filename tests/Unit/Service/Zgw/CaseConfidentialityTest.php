@@ -25,11 +25,10 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 
 use OCA\Dossiq\Service\Zgw\CaseConfidentiality;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Service\Zgw\CaseConfidentiality
- */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\CaseConfidentiality::class)]
 class CaseConfidentialityTest extends TestCase {
 
 	/**

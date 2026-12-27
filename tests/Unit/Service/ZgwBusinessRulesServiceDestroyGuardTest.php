@@ -30,18 +30,19 @@ use OCA\Dossiq\Service\Zgw\ZgwRulesDispatcher;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwZtcRulesService;
 use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * What the delete of a case type answers per verdict of the delete check.
  *
- * @covers \OCA\Dossiq\Service\ZgwBusinessRulesService
  * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleResults
  *
  * @spec openspec/specs/zgw-business-rules-compliance/spec.md
  * @uses \OCA\Dossiq\Service\ZgwWriteCheck
  */
+#[CoversClass(\OCA\Dossiq\Service\ZgwBusinessRulesService::class)]
 class ZgwBusinessRulesServiceDestroyGuardTest extends TestCase {
 	/**
 	 * How often the delete went on to the per-register rules.

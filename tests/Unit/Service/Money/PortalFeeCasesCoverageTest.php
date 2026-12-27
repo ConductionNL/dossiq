@@ -26,14 +26,15 @@ namespace OCA\Dossiq\Tests\Unit\Service\Money;
 
 use OCA\Dossiq\Service\Money\PortalFeeCases;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The resident's own case read from the real store seam, unscoped.
  *
- * @covers \OCA\Dossiq\Service\Money\PortalFeeCases
  * @uses   \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Money\PortalFeeCases::class)]
 class PortalFeeCasesCoverageTest extends TestCase {
 
 	/**

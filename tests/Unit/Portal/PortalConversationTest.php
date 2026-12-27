@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Portal;
 
 use OCA\Dossiq\Portal\PortalContributionProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -29,8 +30,6 @@ use PHPUnit\Framework\TestCase;
  * FileFieldConfigNormaliser), because portaliq drops a malformed one in
  * silence and the page then simply lacks the control.
  *
- * @covers \OCA\Dossiq\Portal\PortalConversation
- * @covers \OCA\Dossiq\Portal\CitizenManifest
  * @uses \OCA\Dossiq\Portal\CitizenCaseCollection
  * @uses   \OCA\Dossiq\Portal\PortalContributionProvider
  * @uses   \OCA\Dossiq\Portal\PortalPages
@@ -43,6 +42,8 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Portal\SharedCaseCollection
  * @uses \OCA\Dossiq\Portal\PageStartAction
  */
+#[CoversClass(\OCA\Dossiq\Portal\PortalConversation::class)]
+#[CoversClass(\OCA\Dossiq\Portal\CitizenManifest::class)]
 class PortalConversationTest extends TestCase {
 
 	/**

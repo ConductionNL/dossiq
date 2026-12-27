@@ -26,15 +26,15 @@ namespace OCA\Dossiq\Tests\Unit\Service\Workflow;
 
 use JsonSerializable;
 use OCA\Dossiq\Service\Workflow\DefinitionRows;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Rows are sorted newest first, read for their ids and encoded for a write, without a store.
  *
- * @covers \OCA\Dossiq\Service\Workflow\DefinitionRows
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Workflow\DefinitionRows::class)]
 final class DefinitionRowsTest extends TestCase {
 
 	/**

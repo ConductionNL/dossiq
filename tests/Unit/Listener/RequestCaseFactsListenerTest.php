@@ -19,14 +19,15 @@ use OCA\Dossiq\Service\ObjectSchemaSlugResolver;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Listener\RequestCaseFactsListener
  * @uses   \OCA\Dossiq\Listener\Support\PreSaveCheck
  */
+#[CoversClass(\OCA\Dossiq\Listener\RequestCaseFactsListener::class)]
 class RequestCaseFactsListenerTest extends TestCase {
 
 	/**

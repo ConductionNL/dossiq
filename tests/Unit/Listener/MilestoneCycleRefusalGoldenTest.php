@@ -35,6 +35,7 @@ use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -43,11 +44,11 @@ use RuntimeException;
 /**
  * Golden test for MilestoneDependencyCycleListener::refuseCycle.
  *
- * @covers \OCA\Dossiq\Listener\MilestoneDependencyCycleListener
  * @uses \OCA\Dossiq\Service\Milestone\CycleSearch
  * @uses \OCA\Dossiq\Service\Milestone\MilestoneSchedule
  * @uses \OCA\Dossiq\Service\WorkingDayCalculator
  */
+#[CoversClass(\OCA\Dossiq\Listener\MilestoneDependencyCycleListener::class)]
 class MilestoneCycleRefusalGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

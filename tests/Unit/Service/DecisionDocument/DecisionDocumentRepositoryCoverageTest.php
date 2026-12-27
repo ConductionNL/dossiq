@@ -28,15 +28,16 @@ use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Exception\HookStoppedException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
 
 /**
- * @covers \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository
  * @uses   \OCA\Dossiq\Service\DecisionDocument\FrozenDecisionRefusal
  */
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository::class)]
 class DecisionDocumentRepositoryCoverageTest extends TestCase {
 
 	/**

@@ -28,15 +28,16 @@ use OCA\Dossiq\Service\CaseType\CaseTypeRuleSentences;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\Support\TranslatedText;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for the rows the Rules tab of a case type shows.
  *
- * @covers \OCA\Dossiq\Service\CaseType\CaseTypeRuleSentences
  * @uses   \OCA\Dossiq\Service\Support\TranslatedText
  * @uses   \OCA\Dossiq\Service\Support\LanguageMapText
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseType\CaseTypeRuleSentences::class)]
 class CaseTypeRuleSentencesTest extends TestCase {
 
 	/**

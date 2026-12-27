@@ -25,16 +25,17 @@ use OCA\Dossiq\Service\CaseTypeAcknowledgement;
 use OCA\Dossiq\Service\Notification\AcknowledgementTimelineLines;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use OCA\Dossiq\Service\Timeline\TimelineKinds;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The acknowledgement's sent line is public; its not-sent line is internal.
  *
- * @covers \OCA\Dossiq\Service\Notification\AcknowledgementTimelineLines
  * @uses   \OCA\Dossiq\Exception\NoticeNotSentException
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Notification\AcknowledgementTimelineLines::class)]
 class AcknowledgementTimelineLinesTest extends TestCase {
 
 	/**

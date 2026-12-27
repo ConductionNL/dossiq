@@ -29,15 +29,16 @@ namespace OCA\Dossiq\Tests\Unit\Service\Workflow;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Service\Workflow\BackfillTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Unit tests for BackfillTarget.
  *
- * @covers \OCA\Dossiq\Service\Workflow\BackfillTarget
  * @uses   \OCA\Dossiq\Service\Workflow\BackfillSchemas
  */
+#[CoversClass(\OCA\Dossiq\Service\Workflow\BackfillTarget::class)]
 final class BackfillTargetTest extends TestCase {
 
 	/**

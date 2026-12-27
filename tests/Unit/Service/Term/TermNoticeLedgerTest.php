@@ -22,12 +22,11 @@ use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Service\Term\TermNoticeLedger
- */
+#[CoversClass(\OCA\Dossiq\Service\Term\TermNoticeLedger::class)]
 class TermNoticeLedgerTest extends TestCase {
 
 	/**

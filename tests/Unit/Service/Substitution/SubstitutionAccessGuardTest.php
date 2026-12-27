@@ -29,6 +29,7 @@ use OCP\AppFramework\Http;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -36,12 +37,11 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 /**
  * Ownership, involvement and coordinator rights, and the visible listing.
  *
- * @covers \OCA\Dossiq\Service\Substitution\SubstitutionAccessGuard
- *
  * @spec openspec/specs/handler-vervanging-waarneming/spec.md
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  * @uses \OCA\Dossiq\Service\Support\SessionUid
  */
+#[CoversClass(\OCA\Dossiq\Service\Substitution\SubstitutionAccessGuard::class)]
 final class SubstitutionAccessGuardTest extends TestCase {
 	/**
 	 * The store calls made, as [method, arguments].

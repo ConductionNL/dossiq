@@ -25,6 +25,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Workflow;
 
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Workflow\WorkflowDefinitionRepository;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -34,9 +35,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * Covers the read-modify-write an update has to be.
  *
- * @covers \OCA\Dossiq\Service\Workflow\WorkflowDefinitionRepository
  * @uses \OCA\Dossiq\Service\Workflow\DefinitionRows
  */
+#[CoversClass(\OCA\Dossiq\Service\Workflow\WorkflowDefinitionRepository::class)]
 class WorkflowDefinitionRepositoryUpdateTest extends TestCase {
 
 	private SettingsService&MockObject $settings;

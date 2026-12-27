@@ -23,10 +23,10 @@ use OCA\Dossiq\Service\Routing\Strategy\RoundRobinStrategy;
 use OCA\Dossiq\Service\Routing\Strategy\SingleRoleStrategy;
 use OCA\Dossiq\Service\Routing\StrategyRegistry;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Service\Routing\StrategyRegistry
  *
  * @uses \OCA\Dossiq\Service\Routing\Strategy\SingleRoleStrategy
  * @uses \OCA\Dossiq\Service\Routing\Strategy\OrSetStrategy
@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Service\Routing\Strategy\RoundRobinStrategy
  * @uses \OCA\Dossiq\Service\Routing\Strategy\LeastLoadedStrategy
  */
+#[CoversClass(\OCA\Dossiq\Service\Routing\StrategyRegistry::class)]
 class StrategyRegistryTest extends TestCase {
 
 	private function registry(): StrategyRegistry {

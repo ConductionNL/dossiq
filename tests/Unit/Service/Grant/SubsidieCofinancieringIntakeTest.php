@@ -26,18 +26,19 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Grant\GrantService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCP\AppFramework\OCS\OCSBadRequestException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * createAanvraag() consults the co-financing validator only when both halves are declared.
  *
- * @covers \OCA\Dossiq\Service\Grant\GrantService
  * @uses   \OCA\Dossiq\Service\Grant\GrantSchemaLookup
  * @uses   \OCA\Dossiq\Service\Grant\CofinancieringValidator
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses   \OCA\Dossiq\Service\Support\RowList
  */
+#[CoversClass(\OCA\Dossiq\Service\Grant\GrantService::class)]
 class SubsidieCofinancieringIntakeTest extends TestCase {
 
 	/**

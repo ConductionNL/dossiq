@@ -53,6 +53,7 @@ use OCA\Dossiq\Service\Email\MailGatewayInterface;
 use OCA\Dossiq\Service\Email\ThreadingCheck;
 use OCA\Dossiq\Service\Email\UnmatchedMailIntake;
 use OCA\Dossiq\Service\EmailArchivalService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -60,9 +61,6 @@ use Psr\Log\LoggerInterface;
 /**
  * Covers the six outcomes, the policy branches and the threading guard.
  *
- * @covers \OCA\Dossiq\Service\Email\InboundMailIntake
- * @covers \OCA\Dossiq\Service\Email\InboundMailChecks
- * @covers \OCA\Dossiq\Service\Email\InboundMailFiling
  * @uses \OCA\Dossiq\Service\Email\Filters\FilterVerdict
  * @uses \OCA\Dossiq\Service\Email\InboundMessage
  * @uses \OCA\Dossiq\Service\Email\AuthenticationVerdict
@@ -72,6 +70,9 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Email\MailAddress
  * @uses \OCA\Dossiq\Service\Email\ScreenedMessage
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\InboundMailIntake::class)]
+#[CoversClass(\OCA\Dossiq\Service\Email\InboundMailChecks::class)]
+#[CoversClass(\OCA\Dossiq\Service\Email\InboundMailFiling::class)]
 final class InboundMailIntakeTest extends TestCase {
 
 	/**

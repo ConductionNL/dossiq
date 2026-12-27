@@ -35,6 +35,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectDeletingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Listener\Registrar\PreSaveBlock;
@@ -42,7 +43,6 @@ use OCA\Dossiq\Listener\Registrar\PreSaveBlock;
 /**
  * The listener on OpenRegister's pre-persist events, on the neutral fixture record kind.
  *
- * @covers \OCA\Dossiq\Listener\FrozenRecordListener
  * @uses   \OCA\Dossiq\Service\FrozenRecord\FreezeRegistry
  * @uses   \OCA\Dossiq\Service\FrozenRecord\FreezeDefinition
  * @uses   \OCA\Dossiq\Service\FrozenRecord\FrozenRecordGuard
@@ -52,6 +52,7 @@ use OCA\Dossiq\Listener\Registrar\PreSaveBlock;
  * @uses \OCA\Dossiq\Service\FrozenRecord\CanonicalValue
  * @uses \OCA\Dossiq\Listener\Registrar\PreSaveBlock
  */
+#[CoversClass(\OCA\Dossiq\Listener\FrozenRecordListener::class)]
 class FrozenRecordListenerTest extends TestCase {
 
 	/**

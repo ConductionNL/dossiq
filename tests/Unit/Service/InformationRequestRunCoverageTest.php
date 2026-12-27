@@ -25,13 +25,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\InformationRequestRun;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A request starts on the case's running term, named by the term's id.
- *
- * @covers \OCA\Dossiq\Service\InformationRequestRun
  */
+#[CoversClass(\OCA\Dossiq\Service\InformationRequestRun::class)]
 class InformationRequestRunCoverageTest extends TestCase {
 
 	/**

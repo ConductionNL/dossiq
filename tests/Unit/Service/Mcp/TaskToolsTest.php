@@ -30,15 +30,16 @@ use OCA\Dossiq\Service\Transitions\CreateTaskHandler;
 use OCA\OpenRegister\Mcp\Attribute\McpTool;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
  * Refused without the right to change the case, never acting as anyone else, and only on a case the caller reads.
  *
- * @covers \OCA\Dossiq\Service\Mcp\TaskTools
  * @uses   \OCA\Dossiq\Service\Transitions\ActionResult
  */
+#[CoversClass(\OCA\Dossiq\Service\Mcp\TaskTools::class)]
 final class TaskToolsTest extends TestCase {
 
 	/**

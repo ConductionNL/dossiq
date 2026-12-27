@@ -31,6 +31,7 @@ use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -38,12 +39,12 @@ use RuntimeException;
 /**
  * Golden test for CustodyCaseCreatedListener::handle.
  *
- * @covers \OCA\Dossiq\Listener\CustodyCaseCreatedListener
  * @uses \OCA\Dossiq\Listener\Support\EventObjectPayload
  * @uses \OCA\Dossiq\Listener\ObjectionDecisionListener
  * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  * @uses \OCA\Dossiq\Service\Support\AfterCommit
  */
+#[CoversClass(\OCA\Dossiq\Listener\CustodyCaseCreatedListener::class)]
 class CustodyCaseCreatedListenerGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Support;
 
 use OCA\Dossiq\Service\Support\KeepsLookupsInSchema;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -40,9 +41,7 @@ class SchemaLookupHost {
 	}//end keeps()
 }//end class
 
-/**
- * @covers \OCA\Dossiq\Service\Support\KeepsLookupsInSchema
- */
+#[CoversClass(\OCA\Dossiq\Service\Support\KeepsLookupsInSchema::class)]
 class KeepsLookupsInSchemaTest extends TestCase {
 
 	/**

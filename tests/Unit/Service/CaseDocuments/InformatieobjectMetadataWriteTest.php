@@ -31,13 +31,14 @@ use OCA\Dossiq\Service\CaseDocumentsService;
 use OCA\Dossiq\Tests\Unit\Fixtures\PatchingObjectService;
 use OCA\Dossiq\Tests\Unit\Fixtures\ReplacingObjectService;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * A metadata edit keeps the rest of the document.
  *
- * @covers \OCA\Dossiq\Service\CaseDocumentsService
  * @uses \OCA\Dossiq\Service\DocumentUpload
  * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore
  * @uses \OCA\Dossiq\Service\CaseDocuments\InformatieobjectMetadataNormaliser
@@ -51,6 +52,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\CaseDocuments\DossierRecords
  * @uses \OCA\Dossiq\Service\CaseDocuments\UploadedDocumentWriter
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDocumentsService::class)]
 class InformatieobjectMetadataWriteTest extends TestCase {
 
 	/**
@@ -84,12 +86,11 @@ class InformatieobjectMetadataWriteTest extends TestCase {
 	/**
 	 * Editing the title changes the title and keeps everything else.
 	 *
-	 * @dataProvider objectServices
-	 *
 	 * @param class-string<ReplacingObjectService> $serviceClass The object-service shape.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('objectServices')]
 	public function testATitleEditKeepsTheRestOfTheDocument(string $serviceClass): void {
 		$objectService = $serviceClass::forShippedSchema('informatieobject');
 		$objectService->stored['inf-1'] = self::DOCUMENT;

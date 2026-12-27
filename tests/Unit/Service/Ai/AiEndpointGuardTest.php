@@ -46,17 +46,18 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Ai;
 
 use OCA\Dossiq\Service\Ai\AiEndpointGuard;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * "Local" is an allow-list, and the guard answers with an address.
  *
- * @covers \OCA\Dossiq\Service\Ai\AiEndpointGuard
  * @uses \OCA\Dossiq\Service\Outbound\HostResolver
  * @uses \OCA\Dossiq\Service\Outbound\OutboundUrlGuard
  * @uses \OCA\Dossiq\Support\SuppressesWarnings
  */
+#[CoversClass(\OCA\Dossiq\Service\Ai\AiEndpointGuard::class)]
 class AiEndpointGuardTest extends TestCase {
 
 	private AiEndpointGuard $guard;

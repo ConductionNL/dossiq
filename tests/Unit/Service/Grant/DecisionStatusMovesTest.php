@@ -20,15 +20,16 @@ namespace OCA\Dossiq\Tests\Unit\Service\Grant;
 
 use OCA\Dossiq\Service\Grant\DecisionStatusMoves;
 use OCA\Dossiq\Tests\Unit\Support\BareDecisionDocumentLifecycle;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The status a beschikking is stored in.
  *
- * @covers \OCA\Dossiq\Service\Grant\DecisionStatusMoves
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator
  */
+#[CoversClass(\OCA\Dossiq\Service\Grant\DecisionStatusMoves::class)]
 class DecisionStatusMovesTest extends TestCase {
 
 	/**

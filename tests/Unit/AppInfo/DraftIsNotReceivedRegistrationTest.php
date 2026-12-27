@@ -57,22 +57,13 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\BackgroundJob\IJobList;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The create listeners skip a draft and run when it is sent.
  *
- * @covers \OCA\Dossiq\Listener\Registrar\IntakeListenerRegistrar
- * @covers \OCA\Dossiq\Listener\Registrar\IntakeFormListenerRegistrar
- * @covers \OCA\Dossiq\Listener\Registrar\WorkflowListenerRegistrar
- * @covers \OCA\Dossiq\Listener\AcknowledgementOnCreateListener
- * @covers \OCA\Dossiq\Listener\MandatoryAdviceOnReceiptListener
- * @covers \OCA\Dossiq\Listener\CaseNumberListener
- * @covers \OCA\Dossiq\Listener\CasePlanProjectionListener
- * @covers \OCA\Dossiq\Listener\CaseTypeIntakeListener
- * @covers \OCA\Dossiq\Listener\DeadlineCaseCreatedListener
- * @covers \OCA\Dossiq\Listener\ReportGroupingOnCreateListener
  * @uses   \OCA\Dossiq\Service\Intake\ReceiptMoment
  * @uses   \OCA\Dossiq\Listener\Registrar\TaskListenerRegistrar
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
@@ -91,6 +82,16 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Listener\Registrar\DecisionListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\PreSaveBlock
  */
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\IntakeListenerRegistrar::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\IntakeFormListenerRegistrar::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\WorkflowListenerRegistrar::class)]
+#[CoversClass(\OCA\Dossiq\Listener\AcknowledgementOnCreateListener::class)]
+#[CoversClass(\OCA\Dossiq\Listener\MandatoryAdviceOnReceiptListener::class)]
+#[CoversClass(\OCA\Dossiq\Listener\CaseNumberListener::class)]
+#[CoversClass(\OCA\Dossiq\Listener\CasePlanProjectionListener::class)]
+#[CoversClass(\OCA\Dossiq\Listener\CaseTypeIntakeListener::class)]
+#[CoversClass(\OCA\Dossiq\Listener\DeadlineCaseCreatedListener::class)]
+#[CoversClass(\OCA\Dossiq\Listener\ReportGroupingOnCreateListener::class)]
 class DraftIsNotReceivedRegistrationTest extends TestCase {
 
 	private const CASE_ID = '6f1d0c7a-52a4-4b61-9d3e-0c2f8a7b1e10';

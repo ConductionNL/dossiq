@@ -28,15 +28,15 @@ use OCA\Dossiq\Service\Starter\ConnectionTestService;
 use OCA\Dossiq\Service\Stuf\StufRegisterAccess;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Golden test for ConnectionTestController::testStufEndpoint.
- *
- * @covers \OCA\Dossiq\Controller\ConnectionTestController
  */
+#[CoversClass(\OCA\Dossiq\Controller\ConnectionTestController::class)]
 class ConnectionTestGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

@@ -16,6 +16,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Mandaat;
 
 use OCA\Dossiq\Service\Mandaat\MandaatRepository;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -23,11 +24,11 @@ use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
- * @covers \OCA\Dossiq\Service\Mandaat\MandaatRepository
  *
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Mandaat\MandaatRepository::class)]
 class MandaatRepositoryLookupTest extends TestCase {
 
 	private const CONFIG = [

@@ -27,6 +27,7 @@ use OCA\Dossiq\Service\Transitions\StatusTypeLookup;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -35,10 +36,10 @@ use RuntimeException;
 /**
  * Edge paths of DerivedStatusTimelineListener.
  *
- * @covers \OCA\Dossiq\Listener\DerivedStatusTimelineListener
  * @uses   \OCA\Dossiq\Service\Status\DerivedStatusJournal
  * @uses   \OCA\Dossiq\Service\Timeline\StatusDisplayName
  */
+#[CoversClass(\OCA\Dossiq\Listener\DerivedStatusTimelineListener::class)]
 class DerivedStatusTimelineListenerEdgesTest extends TestCase {
 
 	/**

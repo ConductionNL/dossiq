@@ -14,13 +14,14 @@ namespace OCA\Dossiq\Tests\Unit\Service\Queue\Source;
 
 use OCA\Dossiq\Service\Queue\MentionQueueRecords;
 use OCA\Dossiq\Service\Queue\Source\MentionSource;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Service\Queue\Source\MentionSource
  *
  * @uses \OCA\Dossiq\Service\Queue\QueueItem
  */
+#[CoversClass(\OCA\Dossiq\Service\Queue\Source\MentionSource::class)]
 class MentionSourceTest extends TestCase {
 	use PersonalSourcesL10n;
 

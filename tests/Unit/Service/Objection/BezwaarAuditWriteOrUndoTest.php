@@ -21,16 +21,17 @@ use OCA\Dossiq\Service\Audit\RecordEntryTrail;
 use OCA\Dossiq\Service\Audit\StatutoryEntryTags;
 use OCA\Dossiq\Service\Audit\EntryNotWrittenException;
 use OCA\Dossiq\Tests\Support\MakesBezwaarAuditTrail;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 
 /**
- * @covers \OCA\Dossiq\Service\Audit\RecordEntryTrail
  * @uses   \OCA\Dossiq\Service\Audit\EntryNotWrittenException
  * @uses   \OCA\Dossiq\Service\Support\ObjectAuditEvents
  * @uses \OCA\Dossiq\Service\Audit\RecordEntryCommand
  */
+#[CoversClass(\OCA\Dossiq\Service\Audit\RecordEntryTrail::class)]
 class BezwaarAuditWriteOrUndoTest extends TestCase {
 	use MakesBezwaarAuditTrail;
 

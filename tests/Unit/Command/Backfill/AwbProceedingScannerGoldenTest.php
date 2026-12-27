@@ -29,6 +29,7 @@ namespace OCA\Dossiq\Tests\Unit\Command\Backfill;
 use OCA\Dossiq\Command\Backfill\AwbProceedingScanner;
 use OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Symfony\Component\Console\Output\BufferedOutput;
@@ -106,9 +107,9 @@ class AwbScanObjectService {
 /**
  * Golden test for AwbProceedingScanner::scan.
  *
- * @covers \OCA\Dossiq\Command\Backfill\AwbProceedingScanner
  * @uses \OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser
  */
+#[CoversClass(\OCA\Dossiq\Command\Backfill\AwbProceedingScanner::class)]
 class AwbProceedingScannerGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

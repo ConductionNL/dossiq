@@ -39,6 +39,7 @@ use OCA\Dossiq\Service\Custody\TakeoverStore;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Task\EngineTaskGateway;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
@@ -46,7 +47,6 @@ use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 /**
  * The pull: who is asked, what is recorded, and what is refused.
  *
- * @covers \OCA\Dossiq\Service\Custody\CaseTakeoverRequest
  * @uses \OCA\Dossiq\Service\Custody\CaseCustodyChain
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
@@ -64,6 +64,7 @@ use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
  * @uses \OCA\Dossiq\Service\Custody\TakeoverAsk
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Custody\CaseTakeoverRequest::class)]
 class CaseTakeoverRequestTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

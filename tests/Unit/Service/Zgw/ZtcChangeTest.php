@@ -24,6 +24,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 
 use OCA\Dossiq\Service\Zgw\ZgwRuleResults;
 use OCA\Dossiq\Service\Zgw\ZtcConceptRules;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -33,12 +34,12 @@ use Psr\Log\LoggerInterface;
  * Every pair below differs in exactly one of the three, and the answer differs with it:
  * a ZtcChange that dropped or swapped a field would answer both alike.
  *
- * @covers \OCA\Dossiq\Service\Zgw\ZtcChange
- * @covers \OCA\Dossiq\Service\Zgw\ZtcConceptRules
  * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleResults
  *
  * @spec openspec/specs/zgw-business-rules-compliance/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZtcChange::class)]
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZtcConceptRules::class)]
 final class ZtcChangeTest extends TestCase {
 	/**
 	 * The detail of the refusal for this change to a published type or a published zaaktype's sub-resource, or null.

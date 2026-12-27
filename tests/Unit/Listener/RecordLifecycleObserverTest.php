@@ -26,6 +26,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -35,12 +37,12 @@ use Psr\Log\LoggerInterface;
  * The bezwaar lifecycle listener observes only the bezwaar schemas, and only
  * logs what it saw.
  *
- * @covers \OCA\Dossiq\Listener\RecordLifecycleObserver
  * @uses \OCA\Dossiq\Service\ObjectSchemaSlugResolver
  * @uses \OCA\Dossiq\Listener\Support\EventObjectPayload
  * @uses \OCA\Dossiq\Service\Money\ForfeitInvoiceRaiser
  * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */
+#[CoversClass(\OCA\Dossiq\Listener\RecordLifecycleObserver::class)]
 class RecordLifecycleObserverTest extends TestCase {
 
 	/**
@@ -79,10 +81,9 @@ class RecordLifecycleObserverTest extends TestCase {
 	 *
 	 * @param string $schema The schema slug.
 	 *
-	 * @dataProvider observed
-	 *
 	 * @return void
 	 */
+	#[DataProvider('observed')]
 	public function testACreatedBezwaarObjectIsLogged(string $schema): void {
 		$this->logger->expects($this->once())->method('debug')->with(
 			'Dossiq record-lifecycle: observed ' . $schema . ' ' . ObjectCreatedEvent::class,

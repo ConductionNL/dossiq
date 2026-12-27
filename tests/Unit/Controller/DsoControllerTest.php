@@ -37,6 +37,7 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -343,7 +344,6 @@ class DsoControllerRequestStub implements IRequest {
 /**
  * Unit tests for DsoController.
  *
- * @covers \OCA\Dossiq\Controller\DsoController
  * @uses \OCA\Dossiq\Controller\Support\SignedInCaller
  * @uses \OCA\Dossiq\Controller\Support\KeepsReadableCaseRows
  *
@@ -355,6 +355,7 @@ class DsoControllerRequestStub implements IRequest {
  * @uses \OCA\Dossiq\Controller\Support\CooperationRequestActions
  * @uses \OCA\Dossiq\Controller\Support\GuardedCaseActions
  */
+#[CoversClass(\OCA\Dossiq\Controller\DsoController::class)]
 class DsoControllerTest extends TestCase {
 
 	/**

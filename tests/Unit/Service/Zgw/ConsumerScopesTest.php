@@ -28,13 +28,12 @@ namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 
 use OCA\Dossiq\Service\Zgw\ConsumerScopes;
 use OCA\Dossiq\Tests\Support\ConnectionRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Service\Zgw\ConsumerScopes
- */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ConsumerScopes::class)]
 class ConsumerScopesTest extends TestCase {
 
 	/**

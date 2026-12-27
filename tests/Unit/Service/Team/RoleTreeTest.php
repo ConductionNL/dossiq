@@ -15,14 +15,15 @@ namespace OCA\Dossiq\Tests\Unit\Service\Team;
 
 use OCA\Dossiq\Service\Team\PrimaryTeamService;
 use OCA\Dossiq\Service\Team\RoleTree;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
- * @covers \OCA\Dossiq\Service\Team\RoleTree
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Team\RoleTree::class)]
 final class RoleTreeTest extends TestCase {
 
 	/**

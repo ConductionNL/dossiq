@@ -29,15 +29,16 @@ namespace OCA\Dossiq\Tests\Unit\Service\Transitions;
 use InvalidArgumentException;
 use OCA\Dossiq\Service\PublicationService;
 use OCA\Dossiq\Service\Transitions\BesluitvormingPublishHandler;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Service\Transitions\BesluitvormingPublishHandler
  *
  * @uses \OCA\Dossiq\Service\Transitions\ActionResult
  */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\BesluitvormingPublishHandler::class)]
 class BesluitvormingPublishHandlerTest extends TestCase {
 	/**
 	 * The publication record publish() actually returns.

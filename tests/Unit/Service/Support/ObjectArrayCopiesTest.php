@@ -31,6 +31,8 @@ namespace OCA\Dossiq\Tests\Unit\Service\Support;
 use OCA\Dossiq\Controller\RoutingController;
 use OCA\Dossiq\Service\RoleResolverService;
 use OCA\Dossiq\Service\Enforcement\LhsRecommendationStore;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -39,13 +41,12 @@ use stdClass;
 /**
  * Every copy answers the same array for the same result.
  *
- * @covers \OCA\Dossiq\Controller\RoutingController
- * @covers \OCA\Dossiq\Service\RoleResolverService
- * @covers \OCA\Dossiq\Service\Enforcement\LhsRecommendationStore
- *
  * @spec openspec/specs/case-management/spec.md
  * @uses \OCA\Dossiq\Service\Support\ObjectArray
  */
+#[CoversClass(\OCA\Dossiq\Controller\RoutingController::class)]
+#[CoversClass(\OCA\Dossiq\Service\RoleResolverService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Enforcement\LhsRecommendationStore::class)]
 class ObjectArrayCopiesTest extends TestCase {
 	/**
 	 * Every class carrying a copy, crossed with every kind of result.
@@ -137,10 +138,9 @@ class ObjectArrayCopiesTest extends TestCase {
 	 * @param mixed        $value    The result.
 	 * @param array<mixed> $expected The array it becomes.
 	 *
-	 * @dataProvider cases
-	 *
 	 * @return void
 	 */
+	#[DataProvider('cases')]
 	public function testTheResultBecomesTheExpectedArray(string $class, mixed $value, array $expected): void {
 		$subject = (new ReflectionClass($class))->newInstanceWithoutConstructor();
 

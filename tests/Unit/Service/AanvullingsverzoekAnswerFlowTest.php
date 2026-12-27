@@ -24,6 +24,7 @@ use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\AanvullingsverzoekResolutionService;
 use OCA\Dossiq\Service\AanvullingsverzoekService;
 use OCA\Dossiq\Service\InformationRequestService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use Stringable;
@@ -31,11 +32,11 @@ use Stringable;
 /**
  * The calls one recorded answer makes.
  *
- * @covers \OCA\Dossiq\Service\AanvullingsverzoekResolutionService
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Service\AanvullingAnswerRun
  * @uses \OCA\Dossiq\Service\ItemArrivalMarker
  */
+#[CoversClass(\OCA\Dossiq\Service\AanvullingsverzoekResolutionService::class)]
 class AanvullingsverzoekAnswerFlowTest extends TestCase {
 
 	/**

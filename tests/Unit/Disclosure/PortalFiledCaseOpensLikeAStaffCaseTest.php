@@ -47,6 +47,7 @@ use OCP\BackgroundJob\IJobList;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -55,10 +56,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Files a Woo request through the intake and reads what the case became.
- *
- * @covers \OCA\Dossiq\Service\Intake\CaseCreationAnnouncer
- * @covers \OCA\Dossiq\Service\Intake\CaseOpeningDefaults
- * @covers \OCA\Dossiq\Service\Intake\SystemCaseStore
  *
  * @uses \OCA\Dossiq\Service\Intake\RequestCaseIntake
  * @uses \OCA\Dossiq\Disclosure\DisclosureRequestForm
@@ -75,6 +72,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\Dossiq\Disclosure\IntakeRegister
  * @uses \OCA\Dossiq\Service\Intake\CaseTypeProperties
  */
+#[CoversClass(\OCA\Dossiq\Service\Intake\CaseCreationAnnouncer::class)]
+#[CoversClass(\OCA\Dossiq\Service\Intake\CaseOpeningDefaults::class)]
+#[CoversClass(\OCA\Dossiq\Service\Intake\SystemCaseStore::class)]
 class PortalFiledCaseOpensLikeAStaffCaseTest extends TestCase {
 
 	private const RESIDENT = 'subject-ref-anna';

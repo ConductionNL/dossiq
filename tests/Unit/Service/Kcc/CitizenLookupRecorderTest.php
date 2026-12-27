@@ -25,6 +25,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Kcc;
 use OCA\Dossiq\Service\Kcc\CitizenLookupRecorder;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -33,12 +34,12 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * The audit sink for a citizen lookup.
  *
- * @covers \OCA\Dossiq\Service\Kcc\CitizenLookupRecorder
  * @uses \OCA\Dossiq\Service\SettingsService
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\Custody\DossierRegister
  * @uses \OCA\Dossiq\Service\Kcc\CitizenLookup
  */
+#[CoversClass(\OCA\Dossiq\Service\Kcc\CitizenLookupRecorder::class)]
 class CitizenLookupRecorderTest extends TestCase {
 
 	/**

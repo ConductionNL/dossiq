@@ -23,16 +23,16 @@ namespace OCA\Dossiq\Tests\Unit\Service\Intake;
 use OCA\Dossiq\Command\DrainIntakeObjectsCommand;
 use OCA\Dossiq\Service\Intake\IntakeCaseTypes;
 use OCA\Dossiq\Service\Intake\IntakeObjectDrain;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * The drain, driven with the shipped portal-request plan.
  *
- * @covers \OCA\Dossiq\Service\Intake\IntakeObjectDrain
- *
  * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-portal-filing-must-not-be-held-in-an-intermediate-object
  */
+#[CoversClass(\OCA\Dossiq\Service\Intake\IntakeObjectDrain::class)]
 class IntakeObjectDrainTest extends TestCase {
 
 	private const OBJECTION_TYPE = 'aaaaaaaa-1111-4111-a111-111111111111';

@@ -31,16 +31,13 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Listener\Registrar\PreSaveBlock;
 
 /**
  * Direct OpenRegister writes of a verdict, through the OpenRegister event classes.
- *
- * @covers \OCA\Dossiq\Listener\PagesSeenGuard
- * @covers \OCA\Dossiq\Listener\Registrar\ReviewListenerRegistrar
- * @covers \OCA\Dossiq\Review\PagesSeen
  *
  * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
  * @uses \OCA\Dossiq\Listener\LinkMarkerListener
@@ -49,6 +46,9 @@ use OCA\Dossiq\Listener\Registrar\PreSaveBlock;
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  * @uses \OCA\Dossiq\Listener\Registrar\PreSaveBlock
  */
+#[CoversClass(\OCA\Dossiq\Listener\PagesSeenGuard::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\ReviewListenerRegistrar::class)]
+#[CoversClass(\OCA\Dossiq\Review\PagesSeen::class)]
 class PagesSeenGuardTest extends TestCase {
 
 	/**

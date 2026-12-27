@@ -50,11 +50,11 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Controller\WooCollectionController
  * @uses   \OCA\Dossiq\Disclosure\DisclosureCollection
  * @uses   \OCA\Dossiq\Disclosure\DisclosureCollectionQueries
  * @uses   \OCA\Dossiq\Disclosure\DisclosureSearchPlans
@@ -79,6 +79,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Assessment\AssessmentRecords
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Controller\WooCollectionController::class)]
 class DisclosureCollectionControllerTest extends TestCase {
 
 	use MakesCaseReviewerAccess;

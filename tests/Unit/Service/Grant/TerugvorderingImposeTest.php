@@ -25,6 +25,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Grant\TerugvorderingService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCP\AppFramework\OCS\OCSBadRequestException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
@@ -32,13 +33,13 @@ use Psr\Log\NullLogger;
 /**
  * Imposing a draft recovery.
  *
- * @covers \OCA\Dossiq\Service\Grant\TerugvorderingService
  * @uses   \OCA\Dossiq\Service\Grant\GrantSchemaLookup
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses   \OCA\Dossiq\Service\Term\DayCount
  *
  * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
  */
+#[CoversClass(\OCA\Dossiq\Service\Grant\TerugvorderingService::class)]
 class TerugvorderingImposeTest extends TestCase {
 
 	/**

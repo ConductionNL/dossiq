@@ -38,6 +38,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -45,9 +46,9 @@ use Psr\Log\NullLogger;
 /**
  * Wire-contract tests for TemplateStartController.
  *
- * @covers \OCA\Dossiq\Controller\TemplateStartController
  * @uses \OCA\Dossiq\Service\Conversation\CaseRecordStore
  */
+#[CoversClass(\OCA\Dossiq\Controller\TemplateStartController::class)]
 class TemplateStartControllerTest extends TestCase {
 
 	/**

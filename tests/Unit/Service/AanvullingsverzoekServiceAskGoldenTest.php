@@ -29,6 +29,7 @@ use OCA\Dossiq\Service\InformationRequestService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCA\Dossiq\Service\Intake\RequestCaseIntake;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
@@ -37,11 +38,11 @@ use Throwable;
 /**
  * Golden test for AanvullingsverzoekService::ask(): the answer or refusal, every collaborator call and the logs.
  *
- * @covers \OCA\Dossiq\Service\AanvullingsverzoekService
  * @uses \OCA\Dossiq\Service\Support\AskedItems
  * @uses \OCA\Dossiq\Service\Support\PortalTaskOfRequest
  * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Service\AanvullingsverzoekService::class)]
 class AanvullingsverzoekServiceAskGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

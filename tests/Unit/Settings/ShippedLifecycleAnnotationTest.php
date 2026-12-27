@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -60,9 +61,8 @@ use PHPUnit\Framework\TestCase;
  * which is what actually writes the field.
  *
  * This file sweeps the shipped registers so the next block cannot ship dead.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class ShippedLifecycleAnnotationTest extends TestCase {
 
 	/**

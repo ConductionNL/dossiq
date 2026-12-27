@@ -50,6 +50,7 @@ use OCP\Files\IRootFolder;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -58,12 +59,12 @@ use RuntimeException;
 /**
  * Covers the authorization, the node lookup and the size cap on read.
  *
- * @covers \OCA\Dossiq\Controller\SavedMailController
  * @uses \OCA\Dossiq\Service\Email\SavedMailImport
  * @uses \OCA\Dossiq\Controller\SavedMailFiles
  *
  * @spec openspec/specs/case-email-integration/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Controller\SavedMailController::class)]
 final class SavedMailControllerTest extends TestCase {
 
 	/**

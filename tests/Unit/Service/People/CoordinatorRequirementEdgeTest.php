@@ -27,6 +27,7 @@ use OCA\Dossiq\Service\People\CaseSeats;
 use OCA\Dossiq\Service\People\CoordinatorRequirement;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -36,10 +37,10 @@ use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
 /**
  * Tests for CoordinatorRequirement at its edges.
  *
- * @covers \OCA\Dossiq\Service\People\CoordinatorRequirement
  * @uses \OCA\Dossiq\Service\People\CaseSeats
  * @uses \OCA\Dossiq\Service\Custody\DossierRegister
  */
+#[CoversClass(\OCA\Dossiq\Service\People\CoordinatorRequirement::class)]
 class CoordinatorRequirementEdgeTest extends TestCase {
 
 	/**

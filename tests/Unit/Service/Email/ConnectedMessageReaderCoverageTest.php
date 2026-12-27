@@ -25,13 +25,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Email;
 
 use OCA\Dossiq\Service\Email\ConnectedMessageReader;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Headers read from a mail's source, the first of a repeated one; attachments only from objects with content.
- *
- * @covers \OCA\Dossiq\Service\Email\ConnectedMessageReader
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\ConnectedMessageReader::class)]
 class ConnectedMessageReaderCoverageTest extends TestCase {
 
 	/**

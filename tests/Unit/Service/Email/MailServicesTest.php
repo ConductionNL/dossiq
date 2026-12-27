@@ -24,6 +24,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Email;
 
 use OCA\Dossiq\Service\Email\MailServices;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -33,9 +34,9 @@ require_once __DIR__ . '/MailCollaboratorLog.php';
 /**
  * Every answer MailServices gives when Mail is absent, refuses or answers.
  *
- * @covers \OCA\Dossiq\Service\Email\MailServices
  * @uses \OCA\Dossiq\Service\Email\ThreadingLookup
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\MailServices::class)]
 class MailServicesTest extends TestCase {
 
 	/**

@@ -29,6 +29,7 @@ use OCA\Dossiq\Service\BesluitMaterialisationService;
 use OCA\Dossiq\Service\Objection\AdvisoryCommitteeService;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -49,12 +50,12 @@ interface SignersObjectServiceStub {
 /**
  * An outcome event that carries no usable signers still materialises, with an empty signer list.
  *
- * @covers \OCA\Dossiq\Listener\DecisionConcludedListener
  * @uses   \OCA\Dossiq\Service\DecisionDocument\ConcludedDecisionRecord
  * @uses   \OCA\Dossiq\Service\Flow\WaitingRunResumer
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses   \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Listener\DecisionConcludedListener::class)]
 class DecisionConcludedListenerSignersTest extends TestCase {
 
 	/**

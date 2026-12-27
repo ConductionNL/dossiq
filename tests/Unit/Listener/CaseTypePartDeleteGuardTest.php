@@ -16,6 +16,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectDeletingEvent;
 use OCA\OpenRegister\Event\ObjectLeavingEvent;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -23,12 +24,12 @@ use Psr\Log\NullLogger;
  * A status type, result type or role type that cases use is not deleted
  * (Ruben's decision of 8 Dec 2026 on dossiq#6410; CT-04e, CT-07d).
  *
- * @covers \OCA\Dossiq\Listener\CaseTypePartDeleteGuard
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  *
  * @spec openspec/specs/case-types/spec.md
  * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  */
+#[CoversClass(\OCA\Dossiq\Listener\CaseTypePartDeleteGuard::class)]
 class CaseTypePartDeleteGuardTest extends TestCase {
 
 	/**

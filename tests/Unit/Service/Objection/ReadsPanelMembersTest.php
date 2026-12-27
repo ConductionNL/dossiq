@@ -17,12 +17,11 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Objection;
 
 use OCA\Dossiq\Service\Objection\ReadsPanelMembers;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Service\Objection\ReadsPanelMembers
- */
+#[CoversClass(\OCA\Dossiq\Service\Objection\ReadsPanelMembers::class)]
 class ReadsPanelMembersTest extends TestCase {
 
 	/**

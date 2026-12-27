@@ -43,12 +43,11 @@ use OCA\Dossiq\Service\Transitions\StatusTypeLookup;
 use OCA\Dossiq\Service\WorkingDayCalculator;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCA\Dossiq\Tests\Unit\Service\FlowTimerEngineFake;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Service\Status\StatusDwellTimer
- * @covers \OCA\Dossiq\Service\Status\StatusDeclarations
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  * @uses \OCA\Dossiq\Service\Status\DerivedStatusEvaluator
  * @uses \OCA\Dossiq\Service\Status\DerivedStatusService
@@ -60,6 +59,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  * @uses \OCA\Dossiq\Service\Status\StatusDwell
  */
+#[CoversClass(\OCA\Dossiq\Service\Status\StatusDwellTimer::class)]
+#[CoversClass(\OCA\Dossiq\Service\Status\StatusDeclarations::class)]
 class StatusDwellTimerTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

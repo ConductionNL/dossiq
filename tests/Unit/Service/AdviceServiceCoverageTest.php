@@ -31,6 +31,7 @@ use OCA\Dossiq\Service\AdviceService;
 use OCA\Dossiq\Service\CaseDateNormaliser;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,11 +40,11 @@ use RuntimeException;
 /**
  * An advice that cannot be found is "not accessible" to the caller, nothing to the system seams.
  *
- * @covers \OCA\Dossiq\Service\AdviceService
  * @uses   \OCA\Dossiq\Service\Advice\AdviceRequestFiling
  *
  * @spec openspec/specs/authz-bypass-fixes/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\AdviceService::class)]
 final class AdviceServiceCoverageTest extends TestCase {
 
 	/**

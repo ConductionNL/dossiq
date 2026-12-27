@@ -29,13 +29,12 @@ use OCA\Dossiq\Tests\Support\RealSchemaValidator;
 use OCA\Dossiq\Tests\Support\RefusalGroundStore;
 use OCA\Dossiq\Disclosure\DisclosureRefusalGrounds;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * REQ-WRG-006 through the repair step's run().
- *
- * @covers \OCA\Dossiq\Repair\MapDisclosureRefusalGroundCodes
  *
  * @uses \OCA\Dossiq\Disclosure\DisclosureRefusalGrounds
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
@@ -43,6 +42,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Repair\RefusalGroundMapping
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Repair\MapDisclosureRefusalGroundCodes::class)]
 class MapDisclosureRefusalGroundCodesTest extends TestCase {
 
 	/**

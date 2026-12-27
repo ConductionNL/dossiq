@@ -39,18 +39,19 @@ use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Controller\PayoutCallbackController
- * @covers \OCA\Dossiq\Controller\PayoutCallbackFields
- * @covers \OCA\Dossiq\Service\Money\SignedPayoutCallback
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  * @uses \OCA\Dossiq\Service\Money\PayoutReader
  */
+#[CoversClass(\OCA\Dossiq\Controller\PayoutCallbackController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\PayoutCallbackFields::class)]
+#[CoversClass(\OCA\Dossiq\Service\Money\SignedPayoutCallback::class)]
 class PayoutCallbackControllerTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

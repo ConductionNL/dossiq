@@ -27,6 +27,8 @@ use OCA\Dossiq\Service\TermService;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -36,12 +38,12 @@ use RuntimeException;
 /**
  * A case that moves into a status starts that phase's clock, once.
  *
- * @covers \OCA\Dossiq\Listener\CasePhaseTermListener
  * @uses \OCA\Dossiq\Listener\Support\EventObjectPayload
  * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  * @uses \OCA\Dossiq\Service\ObjectSchemaSlugResolver
  * @uses \OCA\Dossiq\Service\TermKind
  */
+#[CoversClass(\OCA\Dossiq\Listener\CasePhaseTermListener::class)]
 class CasePhaseTermListenerTest extends TestCase {
 
 	/**
@@ -163,10 +165,9 @@ class CasePhaseTermListenerTest extends TestCase {
 	 * @param array<string, mixed> $payload The object.
 	 * @param string               $schema  Its schema slug.
 	 *
-	 * @dataProvider ignored
-	 *
 	 * @return void
 	 */
+	#[DataProvider('ignored')]
 	public function testNothingStarts(array $payload, string $schema): void {
 		$this->terms->expects($this->never())->method('instancesForCase');
 		$this->phases->expects($this->never())->method('enterPhase');

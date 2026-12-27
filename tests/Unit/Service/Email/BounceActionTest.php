@@ -41,14 +41,13 @@ use OCP\IAppConfig;
 use OCP\Mail\IAttachment;
 use OCP\Mail\IMailer;
 use OCP\Mail\IMessage;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * Unit tests for the bounce and move acts.
  *
- * @covers \OCA\Dossiq\Service\Email\BounceAction
- * @covers \OCA\Dossiq\Service\Email\MoveAction
  * @uses \OCA\Dossiq\Service\Email\AuthenticationVerdict
  * @uses \OCA\Dossiq\Service\Email\Filters\FilterVerdict
  * @uses \OCA\Dossiq\Service\Email\InboundMessage
@@ -57,6 +56,8 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Email\MailAddress
  * @uses \OCA\Dossiq\Service\Email\MailMove
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\BounceAction::class)]
+#[CoversClass(\OCA\Dossiq\Service\Email\MoveAction::class)]
 class BounceActionTest extends TestCase {
 
 	/**

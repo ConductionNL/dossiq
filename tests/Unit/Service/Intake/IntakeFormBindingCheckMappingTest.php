@@ -35,6 +35,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Intake;
 use OCA\Dossiq\Service\Intake\IntakeFormBinding;
 use OCA\Dossiq\Service\Intake\IntakeFormBindingCheck;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -44,10 +45,10 @@ use OCA\Dossiq\Tests\Support\SchemaRow;
 /**
  * Unbound mappings and unreadable schemas.
  *
- * @covers \OCA\Dossiq\Service\Intake\IntakeFormBindingCheck
  * @uses   \OCA\Dossiq\Service\Intake\IntakeFormBinding
  * @uses   \OCA\Dossiq\Service\Intake\IntakeRequirements
  */
+#[CoversClass(\OCA\Dossiq\Service\Intake\IntakeFormBindingCheck::class)]
 class IntakeFormBindingCheckMappingTest extends TestCase {
 
 	/**

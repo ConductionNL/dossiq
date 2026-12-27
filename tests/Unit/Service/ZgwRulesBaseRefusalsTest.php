@@ -23,13 +23,13 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\FieldValidator;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\ZgwRulesBase;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Every refusal the base builds, pinned word for word.
  *
- * @covers \OCA\Dossiq\Service\ZgwRulesBase
  * @uses   \OCA\Dossiq\Service\FieldValidator
  * @uses   \OCA\Dossiq\Service\Support\LanguageMapText
  * @uses   \OCA\Dossiq\Service\Zgw\ZgwRuleLookups
@@ -38,6 +38,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  * @uses \OCA\Dossiq\Service\Zgw\ZgwReferenceResolver
  */
+#[CoversClass(\OCA\Dossiq\Service\ZgwRulesBase::class)]
 class ZgwRulesBaseRefusalsTest extends TestCase {
 
 	/**

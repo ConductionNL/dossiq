@@ -31,6 +31,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Task;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Task\TaskAttachmentService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
@@ -39,9 +40,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
- * @covers \OCA\Dossiq\Service\Task\TaskAttachmentService
  * @uses \OCA\Dossiq\Service\Task\CaseTask
  */
+#[CoversClass(\OCA\Dossiq\Service\Task\TaskAttachmentService::class)]
 class TaskAttachmentTest extends TestCase {
 
 	/**

@@ -38,6 +38,7 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\AbstractLogger;
@@ -48,16 +49,16 @@ use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
 /**
  * Golden test for DsoCaseService.
  *
- * @covers \OCA\Dossiq\Service\DsoCaseService
- * @covers \OCA\Dossiq\Service\Dso\DsoCaseSteps
- * @covers \OCA\Dossiq\Service\Intake\IntakeSourceRecords
- * @covers \OCA\Dossiq\Service\Support\AssigneeOrAdminGuard
  * @uses \OCA\Dossiq\Service\Lifecycle\CaseJournal
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\Support\RowList
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  * @uses \OCA\Dossiq\Service\Support\SessionUid
  */
+#[CoversClass(\OCA\Dossiq\Service\DsoCaseService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Dso\DsoCaseSteps::class)]
+#[CoversClass(\OCA\Dossiq\Service\Intake\IntakeSourceRecords::class)]
+#[CoversClass(\OCA\Dossiq\Service\Support\AssigneeOrAdminGuard::class)]
 class DsoCaseServiceGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

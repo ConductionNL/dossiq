@@ -38,22 +38,23 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Term\TermCarryOver;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Golden test for CaseRecordImport.
  *
- * @covers \OCA\Dossiq\Service\Import\CaseRecordImport
  * @uses \OCA\Dossiq\Service\Import\RecordImportAnswer
  * @uses \OCA\Dossiq\Service\Term\PeriodDays
- * @covers \OCA\Dossiq\Service\Import\RecordImportSteps
  * @uses \OCA\Dossiq\Service\Import\RecordImportReferences
  * @uses \OCA\Dossiq\Service\Term\DayCount
  * @uses \OCA\Dossiq\Service\Import\RecordImportStore
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\Import\RecordImportRequest
  */
+#[CoversClass(\OCA\Dossiq\Service\Import\CaseRecordImport::class)]
+#[CoversClass(\OCA\Dossiq\Service\Import\RecordImportSteps::class)]
 class CaseRecordImportGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

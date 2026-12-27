@@ -27,14 +27,15 @@ namespace OCA\Dossiq\Tests\Unit\Service\DecisionAdvice;
 use OCA\Dossiq\Service\DecisionAdvice\AdviceTable;
 use OCA\Dossiq\Service\DecisionAdvice\DecisionAdviceRefusal;
 use OCP\AppFramework\Http;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Stray inputs and rules are skipped; a table without inputs or advice refuses.
  *
- * @covers \OCA\Dossiq\Service\DecisionAdvice\AdviceTable
  * @uses   \OCA\Dossiq\Service\DecisionAdvice\DecisionAdviceRefusal
  */
+#[CoversClass(\OCA\Dossiq\Service\DecisionAdvice\AdviceTable::class)]
 class AdviceTableCoverageTest extends TestCase {
 
 	/**

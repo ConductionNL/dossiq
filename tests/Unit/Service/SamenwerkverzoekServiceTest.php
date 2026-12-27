@@ -29,6 +29,7 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -70,9 +71,9 @@ interface SamenwerkObjectServiceStub {
 /**
  * Unit tests for SamenwerkverzoekService.
  *
- * @covers \OCA\Dossiq\Service\SamenwerkverzoekService
  * @uses \OCA\Dossiq\Service\Support\SavedObjectArray
  */
+#[CoversClass(\OCA\Dossiq\Service\SamenwerkverzoekService::class)]
 class SamenwerkverzoekServiceTest extends TestCase {
 
 	/**

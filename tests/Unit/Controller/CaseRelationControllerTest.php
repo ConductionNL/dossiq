@@ -37,15 +37,16 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for CaseRelationController.
  *
- * @covers \OCA\Dossiq\Controller\CaseRelationController
  * @uses \OCA\Dossiq\Service\Relation\CaseRelationDetails
  * @uses \OCA\Dossiq\Service\Relation\RelationDetailsRun
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseRelationController::class)]
 class CaseRelationControllerTest extends TestCase {
 
 	/**

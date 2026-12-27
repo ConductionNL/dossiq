@@ -43,6 +43,7 @@ use OCA\Dossiq\Service\TenantAuthenticationService;
 use OCP\App\IAppManager;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -51,12 +52,8 @@ use RuntimeException;
 /**
  * A store that could not be read is a refusal, not an empty result.
  *
- * @covers \OCA\Dossiq\Service\MandaatCheckService
  * @uses \OCA\Dossiq\Service\Mandate\MandateConditions
  * @uses \OCA\Dossiq\Service\Mandate\MandateRows
- * @covers \OCA\Dossiq\Service\RoleResolverService
- * @covers \OCA\Dossiq\Service\Support\RefusesWhenIndeterminate
- * @covers \OCA\Dossiq\Service\TenantAuthenticationService
  * @uses \OCA\Dossiq\Service\Tenant\MandateMatrix
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Service\Routing\AreaRouting
@@ -64,6 +61,10 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  * @uses \OCA\Dossiq\Service\Routing\CaseRoleSource
  */
+#[CoversClass(\OCA\Dossiq\Service\MandaatCheckService::class)]
+#[CoversClass(\OCA\Dossiq\Service\RoleResolverService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Support\RefusesWhenIndeterminate::class)]
+#[CoversClass(\OCA\Dossiq\Service\TenantAuthenticationService::class)]
 class RefusalReplacesTheEmptyAnswerTest extends TestCase {
 	/**
 	 * A settings service whose object service throws on every search.

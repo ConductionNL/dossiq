@@ -17,11 +17,10 @@ namespace OCA\Dossiq\Tests\Unit\Service\Substitution;
 use OCA\Dossiq\Service\Substitution\RegisteredOnBehalfRecipients;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Notifications\Service\Notification\RecipientResolverInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Service\Substitution\RegisteredOnBehalfRecipients
- */
+#[CoversClass(\OCA\Dossiq\Service\Substitution\RegisteredOnBehalfRecipients::class)]
 final class RegisteredOnBehalfRecipientsTest extends TestCase {
 	/**
 	 * A substitution object with the given data.

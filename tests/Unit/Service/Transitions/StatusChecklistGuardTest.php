@@ -33,11 +33,11 @@ use OCA\Dossiq\Service\Transitions\StatusChecklist;
 use OCA\Dossiq\Service\Transitions\StatusChecklistGuard;
 use OCA\Dossiq\Service\Transitions\StatusTypeLookup;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
- * @covers \OCA\Dossiq\Service\Transitions\StatusChecklistGuard
  *
  * @uses \OCA\Dossiq\Service\Transitions\GuardResult
  *
@@ -51,6 +51,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Transitions\StatusChecklist
  * @uses \OCA\Dossiq\Service\Support\StoredArray
  */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\StatusChecklistGuard::class)]
 class StatusChecklistGuardTest extends TestCase {
 	/**
 	 * The required item with an open task fails, and the message names it.

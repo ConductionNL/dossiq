@@ -26,13 +26,13 @@ namespace OCA\Dossiq\Tests\Unit\Listener\Support;
 
 use OCA\Dossiq\Listener\Support\EventGetters;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for EventGetters.
- *
- * @covers \OCA\Dossiq\Listener\Support\EventGetters
  */
+#[CoversClass(\OCA\Dossiq\Listener\Support\EventGetters::class)]
 class EventGettersTest extends TestCase {
 
 	/**

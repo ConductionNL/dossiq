@@ -39,13 +39,13 @@ use OCA\Dossiq\Tests\Support\AnonymousRefusingRegister;
 use OCA\Dossiq\Tests\Support\MakesBackgroundServiceAccount;
 use OCA\Integriq\Event\IntakeMessageRoutedEvent;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * A routed message opens its case as the configured account, or not at all.
  *
- * @covers \OCA\Dossiq\Listener\IntakeMessageRoutedListener
  * @uses \OCA\Dossiq\Service\Intake\ChannelIntake
  * @uses \OCA\Dossiq\Service\Intake\MessageFacts
  * @uses \OCA\Dossiq\Service\Email\IntakeLog
@@ -58,6 +58,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  * @uses \OCA\Dossiq\Service\Intake\RoutedCaseFields
  */
+#[CoversClass(\OCA\Dossiq\Listener\IntakeMessageRoutedListener::class)]
 class IntakeMessageRoutedListenerServiceAccountTest extends TestCase {
 	use MakesBackgroundServiceAccount;
 

@@ -32,13 +32,13 @@ use OCA\Dossiq\Service\Zgw\ZgwFieldMapping;
 use OCA\Dossiq\Service\Zgw\ZgwRequestParts;
 use OCA\Dossiq\Service\Zgw\ZgwWriteMapping;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A saved entity is serialised before it is mapped out; a patch keeps what it does not name.
  *
- * @covers \OCA\Dossiq\Service\Zgw\ZgwWriteMapping
  * @uses   \OCA\Dossiq\Service\Zgw\ResourceRoute
  * @uses   \OCA\Dossiq\Service\Zgw\ResourceWrite
  * @uses   \OCA\Dossiq\Service\Zgw\ZgwPatchMerger
@@ -46,6 +46,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Dossiq\Service\Zgw\ZgwStoredStringFields
  * @uses   \OCA\Dossiq\Repair\Support\ZgwMappingFiles
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwWriteMapping::class)]
 class ZgwWriteMappingCoverageTest extends TestCase {
 
 	/**

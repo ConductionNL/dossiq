@@ -34,16 +34,18 @@ use OCA\Dossiq\Service\Assistant\HermiqAnonymisationClient;
 use OCA\Dossiq\Service\Assistant\HermiqAssistantException;
 use OCA\Dossiq\Service\Redaction\AnonymisationAssist;
 use OCA\Dossiq\Review\DocumentAssessments;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Service\Redaction\AnonymisationAssist
  * @uses \OCA\Dossiq\Service\Redaction\RulesFloorProposal
  *
  * @uses \OCA\Dossiq\Service\Assistant\HermiqAssistantException
  * @uses \OCA\Dossiq\Service\OversightDecision
  */
+#[CoversClass(\OCA\Dossiq\Service\Redaction\AnonymisationAssist::class)]
 class AnonymisationAssistTest extends TestCase {
 	/**
 	 * @var AiService|\PHPUnit\Framework\MockObject\MockObject
@@ -525,9 +527,8 @@ class AnonymisationAssistTest extends TestCase {
 	 * @param string     $expected The reported user action.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider reviewReportProvider
 	 */
+	#[DataProvider('reviewReportProvider')]
 	public function testReviewReportsTheDecisionToOversight(string $decision, ?array $edited, string $expected): void {
 		$spans = [['start' => 0, 'end' => 9, 'category' => 'bsn', 'source' => 'rule']];
 		$this->withPendingProposal(spans: $spans);

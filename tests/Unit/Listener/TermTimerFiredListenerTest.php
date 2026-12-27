@@ -46,11 +46,11 @@ use OCA\OpenRegister\Event\FlowTimerFiredEvent;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCA\OpenRegister\Service\Flow\Timer\EscalationNotice;
 use OCA\OpenRegister\Service\Flow\Timer\TimerFiring;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Listener\TermTimerFiredListener
  *
  * @uses \OCA\Dossiq\Service\DeadlineEscalationService
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
@@ -67,6 +67,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Listener\TermRungFire
  * @uses \OCA\Dossiq\Service\Term\TermStarts
  */
+#[CoversClass(\OCA\Dossiq\Listener\TermTimerFiredListener::class)]
 class TermTimerFiredListenerTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

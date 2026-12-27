@@ -23,6 +23,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use DateTimeImmutable;
 use OCA\Dossiq\Service\MandaatGebruikService;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -34,10 +35,10 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * are read back, a mandate's rows can be narrowed to a date range, and an
  * unconfigured or failing store never breaks the decision.
  *
- * @covers \OCA\Dossiq\Service\MandaatGebruikService
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\MandaatGebruikService::class)]
 class MandaatGebruikServiceTest extends TestCase {
 
 	/**

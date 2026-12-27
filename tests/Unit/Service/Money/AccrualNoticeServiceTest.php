@@ -37,11 +37,11 @@ use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Service\WorkingDayCalculator;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Service\Money\AccrualNoticeService
  *
  * @uses \OCA\Dossiq\Service\TermService
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
@@ -61,6 +61,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Term\TermTimerConfigs
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Money\AccrualNoticeService::class)]
 class AccrualNoticeServiceTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

@@ -24,15 +24,16 @@ namespace OCA\Dossiq\Tests\Unit\Service\Recycle;
 
 use OCA\Dossiq\Service\Recycle\LiveCaseReader;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Service\Recycle\LiveCaseReader
  * @uses   \OCA\Dossiq\Service\Recycle\CaseStoreLocation
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  */
+#[CoversClass(\OCA\Dossiq\Service\Recycle\LiveCaseReader::class)]
 class LiveCaseReaderTest extends TestCase {
 
 	/**

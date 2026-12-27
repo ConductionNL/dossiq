@@ -27,15 +27,15 @@ namespace OCA\Dossiq\Tests\Unit\Service\Cases;
 use OCA\Dossiq\Service\Cases\CaseMergeStore;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * The merge store's answers without a store, and when a case cannot be read.
- *
- * @covers \OCA\Dossiq\Service\Cases\CaseMergeStore
  */
+#[CoversClass(\OCA\Dossiq\Service\Cases\CaseMergeStore::class)]
 class CaseMergeStoreCoverageTest extends TestCase {
 
 	/**

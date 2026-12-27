@@ -29,6 +29,7 @@ use OCA\Dossiq\Service\ZgwService;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
@@ -36,7 +37,6 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 use OCA\Dossiq\Tests\Support\ZrcControllerOver;
 
 /**
- * @covers \OCA\Dossiq\Controller\ZrcController
  * @uses \OCA\Dossiq\Controller\Support\ZrcCaseBodyChecks
  * @uses \OCA\Dossiq\Controller\Support\ZrcCaseParts
  * @uses \OCA\Dossiq\Controller\Support\ZrcCreateChecks
@@ -44,6 +44,7 @@ use OCA\Dossiq\Tests\Support\ZrcControllerOver;
  * @uses \OCA\Dossiq\Controller\Support\ZrcWriteParts
  * @uses \OCA\Dossiq\Service\Zgw\ZgwParentStateResolver
  */
+#[CoversClass(\OCA\Dossiq\Controller\ZrcController::class)]
 class ZrcCreateGuardsTest extends TestCase {
 
 	use StubsObjectStoreBridge;

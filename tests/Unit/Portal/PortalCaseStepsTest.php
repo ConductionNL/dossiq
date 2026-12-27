@@ -28,12 +28,12 @@ use OCA\Dossiq\Portal\PortalCaseSteps;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
- * @covers \OCA\Dossiq\Portal\PortalCaseSteps
  * @uses   \OCA\Dossiq\Portal\CaseSteps
  * @uses   \OCA\Dossiq\Service\Support\UnscopedObjectReader
  * @uses   \OCA\Dossiq\Service\Transitions\StatusPublicLabels
@@ -41,6 +41,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * @uses \OCA\Dossiq\Portal\PortalCaseReads
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Portal\PortalCaseSteps::class)]
 class PortalCaseStepsTest extends TestCase {
 	private const CASE_ID = '22222222-2222-4222-8222-222222222222';
 

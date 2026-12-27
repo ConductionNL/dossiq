@@ -36,6 +36,7 @@ use OCA\Dossiq\Service\Email\UnmatchedMailIntake;
 use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
 use OCA\Integriq\Event\MessageReceivedEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -43,13 +44,13 @@ use Psr\Log\LoggerInterface;
 /**
  * Tests the three answers and the duplicate guard.
  *
- * @covers \OCA\Dossiq\Listener\MessageReceivedListener
- * @covers \OCA\Dossiq\Listener\MessageFiling
- * @covers \OCA\Dossiq\Listener\Support\EventGetters
  * @uses \OCA\Dossiq\Service\Email\CaseEmailRepository
  * @uses \OCA\Dossiq\Service\Email\IntakeLog
  * @uses \OCA\Dossiq\Service\Email\UnmatchedMailIntake
  */
+#[CoversClass(\OCA\Dossiq\Listener\MessageReceivedListener::class)]
+#[CoversClass(\OCA\Dossiq\Listener\MessageFiling::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Support\EventGetters::class)]
 class MessageReceivedListenerTest extends TestCase {
 	/**
 	 * @var CaseEmailRepository|MockObject

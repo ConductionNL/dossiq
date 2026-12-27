@@ -32,18 +32,19 @@ use OCA\Dossiq\Service\Support\TranslatedText;
 use OCA\Dossiq\Service\Task\TaskDeclaration;
 use OCA\Dossiq\Service\WorkflowTemplateLoader;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for the phases a case type page shows.
  *
- * @covers \OCA\Dossiq\Service\CaseType\CaseTypePhases
  * @uses \OCA\Dossiq\Service\CaseType\AlwaysAvailableActDeclaration
  * @uses \OCA\Dossiq\Service\Workflow\WorkflowJsonProperty
  * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  * @uses \OCA\Dossiq\Service\Support\TranslatedText
  * @uses \OCA\Dossiq\Service\Task\TaskDeclaration
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseType\CaseTypePhases::class)]
 class CaseTypePhasesTest extends TestCase {
 
 	/**

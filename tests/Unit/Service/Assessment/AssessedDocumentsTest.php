@@ -31,14 +31,13 @@ use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Disclosure\DisclosureCaseDocuments;
 use OCP\Files\IRootFolder;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * REQ-DAS-004 over the real assessment service, record store and a register
  * that hides what the caller may not read.
- *
- * @covers \OCA\Dossiq\Service\Assessment\AssessedDocuments
  *
  * @uses \OCA\Dossiq\Service\Assessment\OutstandingDocuments
  * @uses \OCA\Dossiq\Review\DocumentAssessments
@@ -56,6 +55,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Assessment\AssessmentRecords
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Assessment\AssessedDocuments::class)]
 class AssessedDocumentsTest extends TestCase {
 
 	/**

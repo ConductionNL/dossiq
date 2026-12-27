@@ -21,14 +21,14 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\SentryConverter;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use UnexpectedValueException;
 
 /**
  * One sentry through the closed conversion tables, built on its own.
- *
- * @covers \OCA\Dossiq\Service\SentryConverter
  */
+#[CoversClass(\OCA\Dossiq\Service\SentryConverter::class)]
 class SentryConverterTest extends TestCase {
 
 	/**

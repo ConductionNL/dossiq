@@ -34,11 +34,11 @@ use OCA\Dossiq\Service\Grant\GrantDecisionService;
 use OCA\Dossiq\Service\Grant\GrantService;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Service\Grant\GrantDecisionService
  *
  * @uses \OCA\Dossiq\Service\Grant\GrantService
  *
@@ -47,6 +47,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator
  * @uses \OCA\Dossiq\Service\Grant\DecisionStatusMoves
  */
+#[CoversClass(\OCA\Dossiq\Service\Grant\GrantDecisionService::class)]
 class GrantDecisionServiceTest extends TestCase {
 
 	/**

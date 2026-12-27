@@ -30,14 +30,15 @@ use OCA\Dossiq\Service\Lifecycle\LifecycleActorGate;
 use OCP\IL10N;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The permission half of the act menu.
  *
- * @covers \OCA\Dossiq\Service\Lifecycle\CaseActsMenu
  * @uses \OCA\Dossiq\Service\Cases\ExternalHome
  */
+#[CoversClass(\OCA\Dossiq\Service\Lifecycle\CaseActsMenu::class)]
 class CaseActsMenuTest extends TestCase {
 
 	/**

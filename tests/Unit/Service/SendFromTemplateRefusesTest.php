@@ -44,17 +44,18 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\Email\CaseEmailRepository;
 use OCA\Dossiq\Service\EmailTemplateService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The two vocabularies, and the refusal.
  *
- * @covers \OCA\Dossiq\Service\Email\CaseEmailRepository
  * @uses \OCA\Dossiq\Service\EmailTemplateService
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\CaseEmailService
  * @uses \OCA\Dossiq\Service\Email\OutboundMailRules
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\CaseEmailRepository::class)]
 class SendFromTemplateRefusesTest extends TestCase {
 
 	/**
