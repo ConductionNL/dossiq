@@ -26,7 +26,7 @@ bounded only by the term's own rule. An empty, zero or unreadable value is no li
 Nothing in this capability names a procedure. The limit is configuration on the case type.
 
 #### Scenario: One extension allowed, one used
-@e2e exclude covered by tests/vitest/caseLifecycleMenu.spec.js ("refuses a second extension with its own sentence when the case type allows one") (vitest), tests/Unit/Service/CaseLifecycleServiceTest.php::testExtendIsRefusedOnceTheCaseTypesLimitIsReached (phpunit) and tests/Unit/Controller/CaseLifecycleControllerTest.php (409 `extension_limit_reached`) (phpunit)
+@e2e exclude covered by tests/Unit/Service/CaseLifecycleServiceTest.php::testExtendIsRefusedOnceTheCaseTypesLimitIsReached and tests/Unit/Controller/CaseLifecycleControllerTest.php::testAnExtensionPastTheLimitAnswers409 (phpunit: the one extension is used up, the next is refused as extension_limit_reached and answers 409), and tests/vitest/caseLifecycleMenu.spec.js ("refuses a second extension with its own sentence when the case type allows one") (vitest: Extend term is greyed out with the limit sentence)
 - **GIVEN** a case type with `extensionAllowed` true and `maxExtensions` 1, and a case of it with `extensionCount` 1
 - **WHEN** the handler opens the Next step dialog
 - **THEN** Extend term SHALL be greyed out with the limit sentence
