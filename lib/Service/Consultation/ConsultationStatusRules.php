@@ -193,7 +193,8 @@ final class ConsultationStatusRules {
 
 	/**
 	 * Whether one consultation is holding its case: a mandatory request that
-	 * has not been answered, closed or withdrawn.
+	 * has not been answered, closed or withdrawn, or one answered with a negative
+	 * advice that no case worker has acknowledged yet.
 	 *
 	 * @param array<string, mixed> $consultation The consultation row.
 	 *
@@ -207,9 +208,31 @@ final class ConsultationStatusRules {
 		}
 
 		$status = (string)($consultation['status'] ?? '');
+		if ($status === 'withdrawn') {
+			return false;
+		}
+
+		if ($this->negativeAdviceAwaitsAcknowledgement(consultation: $consultation) === true) {
+			return true;
+		}
 
 		return in_array($status, self::RELEASED_STATUSES, true) === false;
 	}//end blocks()
+
+	/**
+	 * Whether the request holds a negative advice that no case worker has acknowledged yet.
+	 *
+	 * @param array<string, mixed> $consultation The consultation row.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/consultation-management/spec.md#scenario-negative-advice-blocks-case-progression
+	 */
+	public function negativeAdviceAwaitsAcknowledgement(array $consultation): bool {
+		return ($consultation['advice'] ?? '') === 'negative'
+			&& (string)($consultation['status'] ?? '') !== 'withdrawn'
+			&& trim((string)($consultation['negativeAdviceAcknowledgedAt'] ?? '')) === '';
+	}//end negativeAdviceAwaitsAcknowledgement()
 
 	/**
 	 * The obligation that mirrors a mandatory advice request, or null for one

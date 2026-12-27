@@ -117,6 +117,30 @@ class ConsultationStatusRulesTest extends TestCase {
 	}//end testOnlyAnUnreleasedMandatoryRequestBlocks()
 
 	/**
+	 * A negative advice holds its case until a case worker acknowledges it, answered or closed alike.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/consultation-management/spec.md#scenario-negative-advice-blocks-case-progression
+	 */
+	public function testAnUnacknowledgedNegativeAdviceStillBlocks(): void {
+		$rules    = new ConsultationStatusRules();
+		$negative = ['mandatory' => true, 'advice' => 'negative'];
+
+		$this->assertTrue(condition: $rules->blocks(consultation: $negative + ['status' => 'advice_uitgebracht']));
+		$this->assertTrue(condition: $rules->blocks(consultation: $negative + ['status' => 'closed']));
+		$this->assertTrue(condition: $rules->negativeAdviceAwaitsAcknowledgement(consultation: $negative + ['status' => 'advice_uitgebracht']));
+
+		$acknowledged = $negative + ['status' => 'advice_uitgebracht', 'negativeAdviceAcknowledgedAt' => '2026-12-27T23:00:00+00:00'];
+		$this->assertFalse(condition: $rules->blocks(consultation: $acknowledged));
+		$this->assertFalse(condition: $rules->negativeAdviceAwaitsAcknowledgement(consultation: $acknowledged));
+
+		$this->assertFalse(condition: $rules->blocks(consultation: $negative + ['status' => 'withdrawn']));
+		$this->assertFalse(condition: $rules->blocks(consultation: ['advice' => 'negative', 'status' => 'advice_uitgebracht']));
+		$this->assertFalse(condition: $rules->blocks(consultation: ['mandatory' => true, 'advice' => 'positive', 'status' => 'advice_uitgebracht']));
+	}//end testAnUnacknowledgedNegativeAdviceStillBlocks()
+
+	/**
 	 * A mandatory request places an advice obligation with its due date; an optional one places none.
 	 *
 	 * @return void

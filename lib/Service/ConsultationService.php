@@ -321,7 +321,11 @@ class ConsultationService implements ConsultationServiceInterface {
 		// the same act that answers the advice request rather than on a sweep
 		// that would notice later. A status this service treats as still
 		// blocking leaves the obligation exactly as it is.
-		$this->settleAdviceObligation(consultationId: (string)$consultationId, newStatus: $newStatus);
+		$this->settleAdviceObligation(
+			consultationId: (string)$consultationId,
+			newStatus: $newStatus,
+			stored: ($this->getConsultation(consultationId: $consultationId) ?? [])
+		);
 
 		$this->logger->info(
 			'Consultation ' . $consultationId . ' status updated to ' . $newStatus,
@@ -412,7 +416,11 @@ class ConsultationService implements ConsultationServiceInterface {
 		// The answer is what the obligation waits on, as for a status move: an
 		// answered mandatory advice that left its obligation open withheld the
 		// step to the decision for ever (case-type-advice-types 4.1, live).
-		$this->settleAdviceObligation(consultationId: (string)$consultationId, newStatus: (string)$updateData['status']);
+		$this->settleAdviceObligation(
+			consultationId: (string)$consultationId,
+			newStatus: (string)$updateData['status'],
+			stored: ['advice' => $advies]
+		);
 		// Advice-onto-task 4.3: the answer completes the consultation's task while both stores are written;
 		// 4.5: an answer collected from the case link is completed by dossiq.
 		$this->records->taskStore?->consultationFollower()->follow(
@@ -453,6 +461,54 @@ class ConsultationService implements ConsultationServiceInterface {
 
 		return $updateData;
 	}//end adviceChanges()
+
+	/**
+	 * A case worker takes note of a negative advice, which releases the case it held.
+	 *
+	 * Records who and when on the request, then settles the obligation the
+	 * unacknowledged advice kept open.
+	 *
+	 * @param string $consultationId The consultation UUID.
+	 * @param string $userId         The case worker taking note.
+	 *
+	 * @return array<string, mixed> The acknowledgement: id, who and when.
+	 *
+	 * @throws \RuntimeException If the request holds no unacknowledged negative advice.
+	 *
+	 * @spec openspec/specs/consultation-management/spec.md#scenario-negative-advice-blocks-case-progression
+	 */
+	public function acknowledgeNegativeAdvice(string $consultationId, string $userId): array {
+		$stored = $this->getConsultation(consultationId: $consultationId);
+		if ($stored === null) {
+			throw new RuntimeException('Consultation not found');
+		}
+
+		if ($this->rules->negativeAdviceAwaitsAcknowledgement(consultation: $stored) === false) {
+			throw new RuntimeException('No negative advice awaits acknowledgement');
+		}
+
+		$objectService = $this->requireObjectService();
+		$register      = $this->settingsService->getConfigValue('register');
+		$schema        = $this->settingsService->getConfigValue('consultation_schema');
+		$changes       = [
+			'negativeAdviceAcknowledgedBy' => $userId,
+			'negativeAdviceAcknowledgedAt' => $this->dates->nowAsMoment(),
+		];
+
+		$this->patchObjectAsArrayUnscoped(objectService: $objectService, target: [$register, $schema], id: $consultationId, changes: $changes);
+		$this->settleAdviceObligation(
+			consultationId: $consultationId,
+			newStatus: (string)($stored['status'] ?? ''),
+			stored: array_merge($stored, $changes)
+		);
+
+		$this->logger->info(
+			'Consultation ' . $consultationId . ' negative advice acknowledged by ' . $userId,
+			['app' => AppIdentity::APP_ID],
+		);
+
+		return ['id' => $consultationId] + $changes;
+	}//end acknowledgeNegativeAdvice()
 
 	/**
 	 * Delete a consultation by ID.
@@ -541,15 +597,20 @@ class ConsultationService implements ConsultationServiceInterface {
 	 * request nobody answered is not advice that was given. Six months later
 	 * that difference is the whole record.
 	 *
-	 * @param string $consultationId The consultation.
-	 * @param string $newStatus      The status it just moved to.
+	 * A negative advice nobody has acknowledged keeps the obligation open, so the
+	 * case stays held until a case worker acknowledges it.
+	 *
+	 * @param string               $consultationId The consultation.
+	 * @param string               $newStatus      The status it just moved to.
+	 * @param array<string, mixed> $stored         What the row already holds (advice, acknowledgement).
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/consultation-management/spec.md
 	 */
-	private function settleAdviceObligation(string $consultationId, string $newStatus): void {
-		if ($this->consultationBlocks(consultation: ['mandatory' => true, 'status' => $newStatus]) === true) {
+	private function settleAdviceObligation(string $consultationId, string $newStatus, array $stored = []): void {
+		$row = array_merge($stored, ['mandatory' => true, 'status' => $newStatus]);
+		if ($this->consultationBlocks(consultation: $row) === true) {
 			return;
 		}
 

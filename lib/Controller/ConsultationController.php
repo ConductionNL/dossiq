@@ -192,6 +192,30 @@ class ConsultationController extends Controller {
 	}//end submitResponse()
 
 	/**
+	 * A case worker takes note of a negative advice ("Kennis genomen").
+	 *
+	 * @param string $id The consultation UUID
+	 *
+	 * @return JSONResponse Who and when, or the refusal
+	 *
+	 * @NoAdminRequired
+	 *
+	 * @spec openspec/specs/consultation-management/spec.md#scenario-negative-advice-blocks-case-progression
+	 */
+	public function acknowledgeNegativeAdvice(string $id): JSONResponse {
+		$access = $this->accessGuard->authorize(consultationId: $id);
+		if ($access->error !== null) {
+			return $access->error;
+		}
+
+		try {
+			return new JSONResponse($this->consultationService->acknowledgeNegativeAdvice(consultationId: $id, userId: $access->uid));
+		} catch (\RuntimeException $e) {
+			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+		}
+	}//end acknowledgeNegativeAdvice()
+
+	/**
 	 * Delete a consultation.
 	 *
 	 * @param string $id The consultation UUID

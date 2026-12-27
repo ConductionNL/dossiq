@@ -8417,6 +8417,17 @@
                         "type": "boolean",
                         "title": "Extension Approved",
                         "description": "Whether the deadline extension was approved"
+                    },
+                    "negativeAdviceAcknowledgedBy": {
+                        "type": "string",
+                        "title": "Negative advice acknowledged by",
+                        "description": "UID of the case worker who took note of a negative advice"
+                    },
+                    "negativeAdviceAcknowledgedAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "title": "Negative advice acknowledged at",
+                        "description": "When the case worker took note of the negative advice; until then a mandatory request with a negative advice holds its case"
                     }
                 },
                 "configuration": {

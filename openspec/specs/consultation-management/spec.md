@@ -256,10 +256,12 @@ The system SHALL support structured consultation responses with a formal conclus
 - **AND** the requesting case worker MUST receive a notification with the advice summary
 
 #### Scenario: Negative advice blocks case progression
-- **GIVEN** consultation `ADV-2026-0015` receives advice `negatief` with toelichting "Brandtrap ontbreekt"
+- **GIVEN** consultation `ADV-2026-0015` is mandatory and receives advice `negative` with the explanation "Brandtrap ontbreekt"
 - **WHEN** the case worker views the parent case
 - **THEN** the case MUST display a warning: "Negatief advies ontvangen van Brandweer"
-- **AND** if the case type is configured to require positive advice for this consultation type, the case MUST NOT be progressable to the decision milestone until the negative advice is addressed
+- **AND** the case MUST NOT be progressable to the decision milestone until a case worker acknowledges the advice
+- **AND** acknowledging it ("Kennis genomen", `POST /api/consultations/{id}/acknowledge-negative-advice`) MUST record who and when (`negativeAdviceAcknowledgedBy`, `negativeAdviceAcknowledgedAt`) and release the case
+- **AND** an acknowledgement of a request that holds no unacknowledged negative advice MUST be refused
 
 #### Scenario: Conditions from advice flow back as tasks on parent case
 - **GIVEN** consultation `ADV-2026-0015` has advice `positief_met_voorwaarden` with 3 conditions

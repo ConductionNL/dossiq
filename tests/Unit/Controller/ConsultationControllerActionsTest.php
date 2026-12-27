@@ -356,4 +356,41 @@ final class ConsultationControllerActionsTest extends TestCase {
 
 		self::assertSame(Http::STATUS_OK, $this->controller()->submitResponse(id: 'c-1')->getStatus());
 	}//end testSubmitResponseDropsAnsweredOutside()
+
+	/**
+	 * The caller who takes note of a negative advice is the one recorded; a refusal answers 400.
+	 *
+	 * @return void
+	 */
+	public function testAcknowledgeNegativeAdviceRecordsTheCaller(): void {
+		$this->signIn('anna');
+		$this->consultationService->expects(self::once())->method('acknowledgeNegativeAdvice')
+			->with(consultationId: 'c-1', userId: 'anna')
+			->willReturn(['id' => 'c-1', 'negativeAdviceAcknowledgedBy' => 'anna']);
+
+		$response = $this->controller()->acknowledgeNegativeAdvice(id: 'c-1');
+
+		self::assertSame(Http::STATUS_OK, $response->getStatus());
+		self::assertSame('anna', $response->getData()['negativeAdviceAcknowledgedBy']);
+	}//end testAcknowledgeNegativeAdviceRecordsTheCaller()
+
+	/**
+	 * A request with nothing to acknowledge is refused, and a stranger never reaches the service.
+	 *
+	 * @return void
+	 */
+	public function testAcknowledgeNegativeAdviceRefusals(): void {
+		$this->signIn('carla');
+		$this->consultationService->expects(self::never())->method('acknowledgeNegativeAdvice');
+		self::assertSame(Http::STATUS_FORBIDDEN, $this->controller()->acknowledgeNegativeAdvice(id: 'c-1')->getStatus());
+
+		$this->setUp();
+		$this->signIn('anna');
+		$this->consultationService->method('acknowledgeNegativeAdvice')
+			->willThrowException(new RuntimeException('No negative advice awaits acknowledgement'));
+		$response = $this->controller()->acknowledgeNegativeAdvice(id: 'c-1');
+
+		self::assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		self::assertSame(['error' => 'No negative advice awaits acknowledgement'], $response->getData());
+	}//end testAcknowledgeNegativeAdviceRefusals()
 }//end class

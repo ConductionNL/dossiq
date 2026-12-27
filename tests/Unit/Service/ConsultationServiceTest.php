@@ -757,4 +757,19 @@ class ConsultationServiceTest extends TestCase {
 
 	}//end testOnlyAnUnansweredMandatoryRequestBlocks()
 
+	/**
+	 * Acknowledging a negative advice of a request that does not exist is refused.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/consultation-management/spec.md#scenario-negative-advice-blocks-case-progression
+	 */
+	public function testAcknowledgingAnUnknownRequestIsRefused(): void {
+		$this->settings->method('getObjectService')->willReturn(null);
+
+		$this->expectException(\RuntimeException::class);
+
+		$this->service->acknowledgeNegativeAdvice(consultationId: 'gone', userId: 'anna');
+	}//end testAcknowledgingAnUnknownRequestIsRefused()
+
 }//end class
