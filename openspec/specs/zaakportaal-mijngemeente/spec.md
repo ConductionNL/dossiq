@@ -111,17 +111,20 @@ REQ-POR-003: The system SHALL allow a gemachtigde (wettelijk vertegenwoordiger, 
 REQ-POR-004: Dossiq SHALL contribute the resident's case list to the portal as one collection, `CitizenCaseCollection`, scoped to the subject reference of the signed-in resident (or their mandate). The collection never carries a raw BSN or KvK, and it never carries a uuid. Portaliq draws the list; Dossiq decides what is in it.
 
 #### Scenario: Burger sees her cases
+@e2e exclude covered by tests/Unit/Portal/PortalCaseDeclarationsTest.php::testAResidentSignedInWithDigidReadsTheirCases and tests/Unit/Portal/PortalContributionProviderTest.php::testTheCaseListDeclaresLabelledColumnsWithoutUuids (phpunit: the case collection is scoped by `portalSubject` and declares its labelled columns without uuids). Returning only the subject's own cases is Portaliq's read of the register with that scope, so it is not asserted here.
 - **GIVEN** a burger has two cases in Dossiq, one as aanvrager and one as belanghebbende
 - **WHEN** the portal asks the `citizen` contribution for the case collection with her subject reference
 - **THEN** both cases are returned, and no case of another subject
 - **AND** each row carries exactly the columns of `PortalContributionProvider::CITIZEN_CASE_COLUMNS`: zaaknummer, onderwerp, status, uitkomst, gestart op, uiterlijk klaar op, termijn loopt vanaf and ontvangen buiten kantoortijd
 
 #### Scenario: Ondernemer sees business cases
+@e2e exclude covered by tests/Unit/Portal/PortalCaseDeclarationsTest.php::testACompanyOnEherkenningReadsItsCasesBesideProcurement (phpunit: a company reads only the cases filed under its own subject). The register read itself is Portaliq's.
 - **GIVEN** an ondernemer signs in for a KvK number and has two cases in Dossiq
 - **WHEN** the portal asks for the case collection with the organisation's subject reference
 - **THEN** both cases are returned and no case of another organisation
 
 #### Scenario: No cases for a citizen
+@e2e exclude no dossiq behaviour to test: an empty list is what the scoped register read answers, and the text for it is Portaliq's (ConductionNL/portaliq#5677).
 - **GIVEN** a burger has no cases in Dossiq
 - **WHEN** the portal asks for the case collection with her subject reference
 - **THEN** the collection is empty
@@ -132,17 +135,20 @@ REQ-POR-004: Dossiq SHALL contribute the resident's case list to the portal as o
 REQ-POR-005: Dossiq SHALL decide which documents of a case a resident may see, in `PortalCaseDocuments`: a document reaches the resident only when its status is `final` or `archived`, its confidentiality is one the parties to a case may read, and it is the decision or was sent by the organisation. Internal documents are left out entirely, not even as titles.
 
 #### Scenario: Citizen downloads only her documents
+@e2e exclude covered by tests/Unit/Portal/PortalCaseDocumentsTest.php::testTheResidentSeesTheDecisionAndWhatWasSentToThem (phpunit: only the final, readable, outgoing documents and the decision are returned).
 - **GIVEN** a case has documents that are final and sent by the organisation, and documents that are drafts, `intern` or incoming
 - **WHEN** the portal asks for the documents of the case after it proved the case is the resident's
 - **THEN** only the final, readable, outgoing documents (and the decision) are returned
 - **AND** a draft, an `intern` document and an incoming letter are not returned
 
 #### Scenario: Geadresseerde in bezwaar sees the decision document
+@e2e exclude covered by tests/Unit/Portal/PortalCaseDocumentsTest.php::testTheResidentSeesTheDecisionAndWhatWasSentToThem (phpunit: the linked document comes back with `kind: decision` and the decision's date).
 - **GIVEN** a resident is the geadresseerde of a decision on a bezwaar case, and a `decisionDocument` links the besluit document to that decision
 - **WHEN** the portal asks for the documents of the case
 - **THEN** the besluit document is returned with `kind: decision` and the decision's date
 
 #### Scenario: Audit logging of document access
+@e2e exclude no dossiq behaviour to test: the download record belongs to Portaliq (ConductionNL/portaliq#5677), and dossiq writes none.
 - **GIVEN** a resident downloads a document of her case
 - **WHEN** the download is served
 - **THEN** the record of that download belongs to the portal that serves the file, specified in ConductionNL/portaliq#5677
@@ -153,18 +159,21 @@ REQ-POR-005: Dossiq SHALL decide which documents of a case a resident may see, i
 REQ-POR-006: Dossiq SHALL contribute the public entries of a case as the portal's case timeline (`PortalContributionProvider::caseTimeline`, read through `CaseTimelineInterface`) and the case's deadline fields (`startDate`, `deadline`, `termStartsAt`) in the case collection. Drawing the timeline, the remaining-time bar and the warning colours is the portal's, specified in ConductionNL/portaliq#5677.
 
 #### Scenario: Timeline for active omgevingsvergunning case
+@e2e exclude covered by tests/Unit/Portal/PortalContributionProviderTest.php::testTheCitizenCaseDeclaresATimeline and ::testTheTimelineIsWhatPublicEntriesAnswers (phpunit: the timeline is exactly the public status entries), and ::testTheCaseListDeclaresLabelledColumnsWithoutUuids for the `deadline` column.
 - **GIVEN** a case has public status entries and a `deadline`
 - **WHEN** the portal asks for the timeline of the case
 - **THEN** the public entries are returned in order, each with its date and public label
 - **AND** the case collection carries the case's `deadline`
 
 #### Scenario: Warning when deadline approaches
+@e2e exclude covered by tests/Unit/Portal/PortalContributionProviderTest.php::testTheCaseListDeclaresLabelledColumnsWithoutUuids (phpunit: the case collection carries `deadline` and the status). The warning is Portaliq's (ConductionNL/portaliq#5677).
 - **GIVEN** a case has a `deadline` five days from today and is not completed
 - **WHEN** the portal asks for the case
 - **THEN** the case collection carries that `deadline` and the case status
 - **AND** the warning colour and its text are the portal's, specified in ConductionNL/portaliq#5677
 
 #### Scenario: Deadline exceeded
+@e2e exclude covered by tests/Unit/Portal/PortalContributionProviderTest.php::testTheCaseListDeclaresLabelledColumnsWithoutUuids (phpunit: the case collection carries `deadline` and the status). The overdue indicator and its action are Portaliq's (ConductionNL/portaliq#5677).
 - **GIVEN** a case has a `deadline` in the past and is not completed
 - **WHEN** the portal asks for the case
 - **THEN** the case collection carries that `deadline` and the case status
