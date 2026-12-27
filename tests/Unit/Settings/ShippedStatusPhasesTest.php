@@ -115,4 +115,47 @@ class ShippedStatusPhasesTest extends TestCase
 			self::assertNull($phases[$final]['phase'], $final);
 		}
 	}//end testBijstandsaanvraagRunningStatusesAreUitvoering()
+
+	/**
+	 * Find the first `reviewerAccess` declaration in a decoded JSON document.
+	 *
+	 * @param mixed $node The decoded node.
+	 *
+	 * @return array<string, mixed>|null The declaration, or null.
+	 */
+	private function reviewerAccess(mixed $node): ?array {
+		if (is_array($node) === false) {
+			return null;
+		}
+
+		if (isset($node['reviewerAccess']) === true && is_array($node['reviewerAccess']) === true) {
+			return $node['reviewerAccess'];
+		}
+
+		foreach ($node as $child) {
+			$found = $this->reviewerAccess($child);
+			if ($found !== null) {
+				return $found;
+			}
+		}
+
+		return null;
+	}//end reviewerAccess()
+
+	/**
+	 * The Woo case type names the assessment schema and its case field as reviewer-access records.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/woo-request-scoped-access/spec.md#requirement-the-woo-case-type-keeps-its-assessments-private-to-the-request-req-wsa-002
+	 */
+	public function testTheWooCaseTypeDeclaresReviewerAccessOverTheAssessments(): void {
+		$data   = json_decode(file_get_contents(__DIR__ . '/../../../lib/Settings/register.d/81-woo-verzoek.json'), true, 512, JSON_THROW_ON_ERROR);
+		$access = $this->reviewerAccess($data);
+
+		self::assertNotNull($access);
+		self::assertContains(['schemaKey' => 'woo_assessment_schema', 'caseField' => 'caseRef'], $access['records']);
+		self::assertSame('dossiq-coordinators', $access['supervisorGroup'] ?? null);
+		self::assertFalse($access['hideOthers'] ?? null);
+	}//end testTheWooCaseTypeDeclaresReviewerAccessOverTheAssessments()
 }//end class
