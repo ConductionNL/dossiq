@@ -100,6 +100,7 @@ acting identity is therefore the session user under OpenRegister's default
 - **AND** return the publication id and url in the response
 
 #### Scenario: Publish is idempotent per decision
+@e2e exclude a service flow with nothing to click; covered by tests/Unit/Service/Publication/CatalogTransportTest.php::testARepublishUpdatesTheExistingPublication (phpunit: a known publication id updates it and never creates a second) and tests/Unit/Service/Publication/OpenCatalogiApiClientTest.php::testUpdatePublicationMergesOverTheStoredObject (phpunit: the update keeps every stored field the payload does not name)
 
 - **GIVEN** a WOO decision that was already published (has
   `wooPublication.publicationId` set)
