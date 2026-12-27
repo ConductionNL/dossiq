@@ -331,6 +331,7 @@ deleting a case stays with administrators.
 - **AND** a delete by that member SHALL be refused
 
 #### Scenario: A team member acts only after claiming
+@e2e exclude covered in part by tests/Unit/Controller/CaseActsControllerContractTest.php::testAReaderWhoIsNotTheHandlerSeesEveryActRefused (every act is refused to a non-handler with a "Claim this case first" reason, the handler keeps the act) and tests/Unit/Controller/Support/PublicationActsEdgesTest.php::testNotTheHandlerIsToldToClaimTheCase (publish answers 403 with the claim-first message); the same acts being allowed once jan has claimed the case is not asserted here (phpunit)
 - **GIVEN** a case of a type handled by `vergunningen`, assigned to `bea`
 - **WHEN** `jan`, a member of `vergunningen`, tries to move, end or publish it
 - **THEN** each act SHALL be refused with 403 and "Claim this case first: only its handler acts on it."
