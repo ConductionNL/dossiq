@@ -194,6 +194,7 @@ The system SHALL support reaching milestones automatically or manually with audi
 - **AND** reversing a milestone that was never reached MUST answer `success: false` and delete nothing
 
 #### Scenario: Non-coordinator cannot reverse milestones
+@e2e exclude spec drift, no test can hold: neither MilestoneController nor MilestoneService checks a coordinator role or has the message "Alleen een coordinator kan mijlpalen terugdraaien"; a reversal is refused on case access instead (tests/Unit/Controller/MilestoneControllerContractTest.php::testAnOutsiderIsRefusedWith403, phpunit). The spec needs a decision: add the role rule or drop the scenario
 - **GIVEN** a case worker with behandelaar role
 - **WHEN** they attempt to reverse a reached milestone
 - **THEN** the system MUST deny the action with message "Alleen een coordinator kan mijlpalen terugdraaien"
@@ -314,6 +315,7 @@ The system SHALL read a milestone's `dependsOn` as a scheduling input: a milesto
 The system SHALL make milestone progress available in the API, as external systems (citizen portal, dashboards, ketenpartners) need milestone data via the API.
 
 #### Scenario: API returns full milestone progress for authenticated users
+@e2e exclude no screen, a controller contract; covered in part by tests/Unit/Service/MilestoneServiceProgressTest.php::testCaseProgressJoinsDefinitionsAndRecords (the milestones with their reached state, and reached, total and percentage) and tests/Unit/Controller/MilestoneControllerContractTest.php (authentication and case access) (phpunit). The progress answer carries no `durations` array, so that clause has no test and does not hold yet
 - **GIVEN** case `zaak-1` has milestones configured
 - **WHEN** `GET /api/cases/{zaak-1}/milestones` is called by an authenticated case worker
 - **THEN** the response MUST include:
