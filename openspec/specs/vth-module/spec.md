@@ -14,6 +14,7 @@ The system MUST support receiving vergunningaanvragen from the Digitaal Stelsel 
 **Feature tier**: V1
 
 #### Scenario: DSO application creates permit case
+@e2e exclude not covered, spec drift: the DSO verzoek is received by Integriq, not by dossiq. tests/Unit/AppInfo/DsoIntakeHasOnePathTest.php::testNoRouteReceivesADsoVerzoek and ::testTheSecondIntakePathIsGone (phpunit) assert that no dossiq route receives one and that the intake service and controller are gone, and tests/Unit/SetupCheck/DsoIntakeCheckTest.php only checks the intake setting. So no dossiq code builds the case from the verzoek.
 
 - **GIVEN** DSO integration is configured via OpenConnector
 - **WHEN** a citizen submits an omgevingsvergunning aanvraag via the Omgevingsloket
@@ -25,6 +26,7 @@ The system MUST support receiving vergunningaanvragen from the Digitaal Stelsel 
 - **AND** the case MUST be automatically assigned to the configured team for this case type
 
 #### Scenario: Multiple activities in single application
+@e2e exclude not covered, spec drift: the DSO verzoek is received by Integriq, not by dossiq. tests/Unit/AppInfo/DsoIntakeHasOnePathTest.php::testNoRouteReceivesADsoVerzoek and ::testTheSecondIntakePathIsGone (phpunit) assert that no dossiq route receives one and that the intake service and controller are gone, and tests/Unit/SetupCheck/DsoIntakeCheckTest.php only checks the intake setting. So no dossiq code registers the activities on a case.
 
 - **GIVEN** a DSO verzoek with 3 activities: "Bouwen", "Kappen", "Uitrit aanleggen"
 - **WHEN** the case is created
@@ -48,6 +50,7 @@ The system MUST support receiving vergunningaanvragen from the Digitaal Stelsel 
 - **AND** the suspension MUST be recorded in the case timeline
 
 #### Scenario: DSO intake validation
+@e2e exclude not covered, spec drift: the DSO verzoek is received by Integriq, not by dossiq. tests/Unit/AppInfo/DsoIntakeHasOnePathTest.php::testNoRouteReceivesADsoVerzoek and ::testTheSecondIntakePathIsGone (phpunit) assert that no dossiq route receives one and that the intake service and controller are gone, and tests/Unit/SetupCheck/DsoIntakeCheckTest.php only checks the intake setting. The log line, the case with incomplete data and the validation task named here appear nowhere in lib, src or tests.
 
 - **GIVEN** a DSO verzoek arrives with invalid or incomplete data
 - **WHEN** the system attempts to create a case
@@ -446,6 +449,7 @@ The system MUST map DSO verzoek data fields to Dossiq case properties.
 **Feature tier**: V1
 
 #### Scenario: Field mapping configuration
+@e2e exclude not covered, spec drift: the DSO verzoek is received by Integriq, not by dossiq. tests/Unit/AppInfo/DsoIntakeHasOnePathTest.php::testNoRouteReceivesADsoVerzoek and ::testTheSecondIntakePathIsGone (phpunit) assert that no dossiq route receives one and that the intake service and controller are gone, and tests/Unit/SetupCheck/DsoIntakeCheckTest.php only checks the intake setting. There is no DSO field mapping stored in the admin settings.
 
 - **GIVEN** the beheerder configures DSO field mapping
 - **WHEN** setting up mappings:
@@ -457,6 +461,7 @@ The system MUST map DSO verzoek data fields to Dossiq case properties.
 - **AND** new DSO intakes MUST apply these mappings automatically
 
 #### Scenario: Unmapped fields
+@e2e exclude not covered, spec drift: the DSO verzoek is received by Integriq, not by dossiq. tests/Unit/AppInfo/DsoIntakeHasOnePathTest.php::testNoRouteReceivesADsoVerzoek and ::testTheSecondIntakePathIsGone (phpunit) assert that no dossiq route receives one and that the intake service and controller are gone, and tests/Unit/SetupCheck/DsoIntakeCheckTest.php only checks the intake setting. The custom property `dso_raw` and the notice "velden niet gemapped" appear nowhere in lib, src or tests.
 
 - **GIVEN** a DSO verzoek with fields not in the mapping configuration
 - **WHEN** the case is created
@@ -464,6 +469,7 @@ The system MUST map DSO verzoek data fields to Dossiq case properties.
 - **AND** a notification MUST be logged: "DSO intake: [n] velden niet gemapped"
 
 #### Scenario: Mapping validation
+@e2e exclude not covered, spec drift: the DSO verzoek is received by Integriq, not by dossiq. tests/Unit/AppInfo/DsoIntakeHasOnePathTest.php::testNoRouteReceivesADsoVerzoek and ::testTheSecondIntakePathIsGone (phpunit) assert that no dossiq route receives one and that the intake service and controller are gone, and tests/Unit/SetupCheck/DsoIntakeCheckTest.php only checks the intake setting. The task "DSO intake validatie" appears nowhere in lib, src or tests.
 
 - **GIVEN** a DSO verzoek where mapped fields have unexpected formats
 - **WHEN** validation fails (e.g., bouwkosten is not a number)
