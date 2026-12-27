@@ -406,6 +406,8 @@ The Roles tab SHALL allow managing role types with generic role mapping per case
 - THEN the system MUST display the refusal "Verwijderen van Technisch adviseur: dit roltype is in gebruik bij 2 betrokkenen op zaken."
 - AND the system SHOULD either block deletion or offer to remove the assignments first
 
+@e2e exclude The refusal is a server-side delete guard on the roleType schema. `tests/Unit/Listener/CaseTypePartDeleteGuardTest.php::testARoleTypeAssignedOnACaseIsNotDeleted` (phpunit) asserts the delete is stopped with `role-type-in-use` and a message that counts the people holding the role (seen failing when the guard stops nothing); unused role types still delete (`testUnusedPartsAreDeleted`). The guard blocks the delete; it does not offer to remove the assignments first.
+
 #### Scenario: Multiple role types with the same generic role
 - GIVEN the admin creates role type "Externe adviseur" with genericRole "advisor"
 - AND role type "Interne adviseur" already exists with genericRole "advisor"
