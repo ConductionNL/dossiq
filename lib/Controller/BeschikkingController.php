@@ -38,6 +38,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller;
 
+use OCA\Dossiq\Controller\Support\AnswersDecisionRefusals;
 use OCA\Dossiq\Controller\Support\AnswersUnexpectedFailures;
 use OCA\Dossiq\Controller\Support\ComposeRequestBody;
 use OCA\Dossiq\Controller\Support\JsonRequestBody;
@@ -62,6 +63,7 @@ use Throwable;
  * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T05
  */
 class BeschikkingController extends Controller {
+	use AnswersDecisionRefusals;
 	use AnswersUnexpectedFailures;
 	use RequiresSignedInUid;
 	use TranslatesRefusals;
@@ -457,52 +459,11 @@ class BeschikkingController extends Controller {
 		$code = $e->getMessage();
 		$status = $this->runtimeStatus(code: $code);
 
-		$message = $this->runtimeMessage(code: $code);
+		$message = $this->refusalMessage(refusal: $e);
 
 		$this->logger->info('BeschikkingController: ' . $op . ' rejected', ['code' => $code]);
 		return new JSONResponse(['error' => $message], $status);
 	}//end mapRuntime()
-
-	/**
-	 * The HTTP status a domain refusal code answers with.
-	 *
-	 * @param string $code The refusal code.
-	 *
-	 * @return int The status.
-	 */
-	private function runtimeStatus(string $code): int {
-		return match ($code) {
-			'not_found' => Http::STATUS_NOT_FOUND,
-			'mandaat_insufficient' => Http::STATUS_FORBIDDEN,
-			'immutable' => Http::STATUS_CONFLICT,
-			'invalid_transition' => Http::STATUS_CONFLICT,
-			'zaakId_required' => Http::STATUS_BAD_REQUEST,
-			// Signing through filinq (signing-through-filinq).
-			'signing_unavailable' => Http::STATUS_SERVICE_UNAVAILABLE,
-			'signing_in_progress' => Http::STATUS_CONFLICT,
-			default => Http::STATUS_INTERNAL_SERVER_ERROR,
-		};
-	}//end runtimeStatus()
-
-	/**
-	 * The message a domain refusal code answers with.
-	 *
-	 * @param string $code The refusal code.
-	 *
-	 * @return string The message.
-	 */
-	private function runtimeMessage(string $code): string {
-		return match ($code) {
-			'not_found' => 'Beschikking not found',
-			'mandaat_insufficient' => 'Insufficient mandaat for this decision',
-			'immutable' => 'Beschikking is immutable in its current status',
-			'invalid_transition' => 'Transition not allowed from the current status',
-			'zaakId_required' => 'zaakId is required',
-			'signing_unavailable' => 'Signing is not available: filinq must be installed, and its signing provider must offer the configured signature level',
-			'signing_in_progress' => 'A signing request for this beschikking is open; wait until filinq concludes it',
-			default => 'Could not complete the request',
-		};
-	}//end runtimeMessage()
 
 	/**
 	 * Answer an OpenRegister refusal as such; log any other failure and return a generic 500.

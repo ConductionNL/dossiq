@@ -170,6 +170,7 @@ abort the run; the cursor SHALL advance only over processed messages. Last-run s
 scanned, linked, last error) SHALL be recorded per user for the settings surface.
 
 #### Scenario: New mail is linked within the job interval
+@e2e exclude covered by tests/Unit/Service/CaseEmailMatchServiceTest.php::testANewMailIsLinkedAndTheCursorAdvancesPastIt (phpunit)
 
 - **GIVEN** an enabled user whose account receives an email containing `2026-0042` in the subject
 - **WHEN** the next `CaseEmailMatchJob` run completes
@@ -253,7 +254,7 @@ one. A task that ends up naming nobody SHALL be logged.
 - **AND** the assignee field SHALL stay empty rather than holding the team's id
 
 #### Scenario: A flow step still refuses when nobody resolves
-@e2e exclude covered by tests/Unit/Flow/DossiqAskPersonNodeTest.php::testAFallbackThatResolvesToNothingStillRefuses (phpunit)
+@e2e exclude a flow step that asks a person is OpenRegister's `openregister.user-task` since `dossiq.askPerson` retired; covered by openregister tests/Unit/Service/Flow/Nodes/UserTaskNodeTest.php::testAConfigWithNoPossiblePerformerIsRefused and tests/Unit/Service/Flow/Nodes/UserTaskItemPerformersTest.php::testAnEmptyItemAssigneeFallsBackToTheDeclaredFallback, and on dossiq's side by tests/Unit/Flow/CaseFlowDeclarationTest.php::testEveryTemplatedAssigneeDeclaresALiteralFallback (phpunit)
 
 - **GIVEN** a flow step whose assignee and fallback both name nobody
 - **WHEN** the step runs

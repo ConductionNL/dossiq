@@ -286,6 +286,41 @@ class AdapterHonestyTest extends TestCase {
 	}//end testTheMockShorthandBindsTheMockAdapter()
 
 	/**
+	 * Naming the Berichtenbox mock binds it and logs that messages are simulated.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/berichtenbox-integration/spec.md#scenario-the-mock-is-selectable-and-says-so-when-it-answers
+	 */
+	public function testANamedBerichtenboxMockLogsThatMessagesAreSimulated(): void {
+		$factory = $this->registeredFactories()[BerichtenboxAdapterInterface::class];
+
+		$adapter = $factory($this->container(named: 'mock'));
+
+		$this->assertInstanceOf(expected: MockAdapter::class, actual: $adapter);
+		$this->assertCount(expectedCount: 1, haystack: $this->logged);
+		$this->assertSame(expected: 'warning', actual: $this->logged[0][0]);
+		$this->assertStringContainsString(needle: 'simulated', haystack: $this->logged[0][1]);
+		$this->assertStringContainsString(needle: 'Mijn Overheid', haystack: $this->logged[0][1]);
+	}//end testANamedBerichtenboxMockLogsThatMessagesAreSimulated()
+
+	/**
+	 * The default integriq adapter binds without any simulation warning.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/berichtenbox-integration/spec.md
+	 */
+	public function testTheDefaultBerichtenboxAdapterIsNotCalledSimulated(): void {
+		$factory = $this->registeredFactories()[BerichtenboxAdapterInterface::class];
+
+		$adapter = $factory($this->container(named: IntegriqAdapter::class));
+
+		$this->assertNotInstanceOf(expected: MockAdapter::class, actual: $adapter);
+		$this->assertSame(expected: [], actual: $this->logged);
+	}//end testTheDefaultBerichtenboxAdapterIsNotCalledSimulated()
+
+	/**
 	 * Filinq absent: the mock, and the warning says to install filinq.
 	 *
 	 * @return void

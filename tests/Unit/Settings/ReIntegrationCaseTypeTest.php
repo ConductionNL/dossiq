@@ -244,11 +244,18 @@ class ReIntegrationCaseTypeTest extends TestCase {
 		);
 		self::assertContains(needle: $benefitCase, haystack: $shipped);
 
+		$instruments = (string)(array_column($case['properties'], 'value', 'name')['instrumenten'] ?? '');
+		self::assertNotSame(expected: '', actual: $instruments, message: 'the example names its instruments');
+
 		$roleTypes = array_column($type['roleTypes'], 'id');
-		foreach ($this->json(path: self::PACKAGE . '/examples/40-people.json')['rows'] as $role) {
+		$people = $this->json(path: self::PACKAGE . '/examples/40-people.json')['rows'];
+		foreach ($people as $role) {
 			self::assertSame(expected: $case['id'], actual: $role['case']);
 			self::assertContains(needle: $role['roleType'], haystack: $roleTypes);
 		}
+
+		$descriptions = array_column($people, 'description');
+		self::assertContains(needle: 'klantmanager werk en inkomen', haystack: $descriptions, message: 'the example has its klantmanager');
 
 		$mock = $this->json(path: __DIR__ . '/../../../lib/Settings/dossiq_mock_register.json')['components']['objects'];
 		self::assertSame(

@@ -180,35 +180,38 @@ The existing dashboard layout SHALL be extended to include the signalering widge
 Each signalering widget SHALL implement Nextcloud IWidget with id/title/order/icon/url metadata.
 
 
-Each of `DeadlineAlertsWidget`, `OverdueCasesWidget`, `StalledCasesWidget`, and `TaskRemindersWidget` SHALL implement `OCP\Dashboard\IWidget` and expose the canonical metadata via `getId()`, `getTitle()`, `getOrder()`, `getIconClass()`, and `getUrl()`. The widget id SHALL be a stable kebab-case identifier (`dossiq-deadline-alerts`, `dossiq-overdue-cases`, `dossiq-stalled-cases`, `dossiq-task-reminders`) used by both the Nextcloud dashboard registry and the in-app `widgetDefs` map. The title SHALL be returned through `IL10N::t()` so it follows the user locale.
+Each of `DeadlineAlertsWidget`, `TaskRemindersWidget` and `StalledCasesWidget` SHALL implement `OCP\Dashboard\IWidget` (through `DashboardPageWidget`) and expose the canonical metadata via `getId()`, `getTitle()`, `getOrder()`, `getIconClass()` and `getUrl()`. The overdue cases tile is no separate widget any more: it merged into the deadlines table (REQ-SIG-004) and into Mijn werk. The widget id SHALL be stable and FROZEN at the app's former prefix (`procest_deadline_alerts_widget`, `procest_task_reminders_widget`, `procest_stalled_cases_widget`): Nextcloud's Dashboard app stores each user's chosen widgets by id in its own preference namespace, which this app's `MigrateUserPreferences` cannot reach, so a renamed id would silently drop the widget from every dashboard that had it. The title SHALL be returned through `IL10N::t()` so it follows the user locale, and the url SHALL open the Dossiq dashboard.
 
 #### Scenario: Widget id is stable for layout persistence
+@e2e exclude covered by tests/Unit/Dashboard/DashboardPageWidgetsGoldenTest.php::testTheWidgetAnswersTheDashboard (phpunit)
 - **WHEN** `DeadlineAlertsWidget::getId()` is called
-- **THEN** it SHALL return `'dossiq-deadline-alerts'` (verbatim, not derived from class name)
-- **AND** the same id SHALL be used in `DEFAULT_LAYOUT` row 3 so saved user layouts stay valid across deployments
+- **THEN** it SHALL return `'procest_deadline_alerts_widget'` (verbatim, not derived from class name or the current app id)
+- **AND** its title, order, icon class and url SHALL be the fixed values the Nextcloud dashboard shows
 
-### REQ-002: Each signalering widget SHALL register its frontend bundle via load()
+### REQ-002: Each signalering widget SHALL register the shared widget bundle via load()
 
-Each signalering widget SHALL register its frontend bundle via `load()`.
+Each signalering widget SHALL register the shared widget bundle via `load()`.
 
 
-`IWidget::load()` SHALL call `Util::addScript('dossiq', '<widget>-main')` and `Util::addStyle('dossiq', '<widget>-main')` for the widget's compiled Vue bundle. The widget SHALL NOT compute its data payload server-side in PHP — the Vue component fetches data via the Dossiq API after mounting. The PHP class exists solely to register the widget with Nextcloud's dashboard system and load the frontend bundle.
+`IWidget::load()` SHALL queue only the shared registrar script `dossiq-dashboardWidgets-l10nOnDemand` and the `dashboardWidgets` stylesheet, the same for every Dossiq widget: Nextcloud runs `load()` for every enabled widget on every Dashboard, shown or not, so the widget components, the shared nextcloud-vue chunk and the app catalogue load on demand when the first Dossiq widget is drawn (`src/dashboardWidgets.js`). The widget SHALL NOT compute its data payload server-side in `load()`; the Vue component fetches its data after mounting.
 
 #### Scenario: Widget bundle is loaded when dashboard is opened
+@e2e exclude covered by tests/Unit/Service/Support/PageAssetsScriptTest.php::testASignaleringWidgetLoadsOnlyTheSharedRegistrar (phpunit)
 - **WHEN** a user opens the Nextcloud Dashboard with the Deadline Alerts widget in their layout
-- **THEN** `DeadlineAlertsWidget::load()` SHALL run and the `deadlineAlertsWidget-main.js` + `.css` bundles SHALL be added to the page
+- **THEN** `DeadlineAlertsWidget::load()` SHALL queue `dossiq-dashboardWidgets-l10nOnDemand` and the `dashboardWidgets` stylesheet, and nothing else
 
-### REQ-003: All four signalering widgets SHALL be registered at app boot via Application
+### REQ-003: All three signalering widgets SHALL be registered at app boot
 
-All four signalering widgets SHALL be registered at app boot via `Application`.
+All three signalering widgets SHALL be registered at app boot.
 
 
-`OCA\Dossiq\AppInfo\Application::register()` SHALL register all four signalering widgets with the Nextcloud dashboard container so they appear in the dashboard widget picker. Registration order in `Application` SHALL match the canonical `getOrder()` return values to avoid layout drift between dashboard picker and saved user layouts.
+`OCA\Dossiq\AppInfo\Application::register()` SHALL register the signalering widgets with the Nextcloud dashboard container (through `AppHostRegistrar`, which reads `DashboardWidgetList`) so they appear in the dashboard widget picker. The list order SHALL follow the canonical `getOrder()` return values to avoid layout drift between dashboard picker and saved user layouts.
 
 #### Scenario: Widgets appear in the dashboard picker
+@e2e exclude covered by tests/Unit/AppInfo/DashboardWidgetListTest.php::testTheSignaleringWidgetsAreListedInTheirOrder (phpunit)
 - **WHEN** an authenticated user opens the dashboard widget picker
-- **THEN** all four signalering widgets SHALL be listed and clickable
-- **AND** each widget's icon + title SHALL match its `getIconClass()` + `getTitle()` return values
+- **THEN** all three signalering widgets SHALL be registered, each once
+- **AND** they SHALL be listed in the order their `getOrder()` gives (deadline signals, task reminders, stalled cases)
 
 <!-- END retrofit-2026-05-24-signalering-widgets -->
 

@@ -20,7 +20,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/ui-facing-names-are-generic/specs/ui-facing-names/spec.md
+ * @spec openspec/specs/ui-facing-names/spec.md
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ namespace OCA\Dossiq\Service\Settings;
 /**
  * Maps posted settings from earlier keys onto current keys.
  *
- * @spec openspec/changes/ui-facing-names-are-generic/specs/ui-facing-names/spec.md
+ * @spec openspec/specs/ui-facing-names/spec.md
  */
 final class RenamedSettingKeys {
 	/**
@@ -52,7 +52,7 @@ final class RenamedSettingKeys {
 	 *
 	 * @return array<string, mixed> The settings, current keys filled in.
 	 *
-	 * @spec openspec/changes/ui-facing-names-are-generic/specs/ui-facing-names/spec.md
+	 * @spec openspec/specs/ui-facing-names/spec.md
 	 */
 	public function carry(array $data): array {
 		foreach ($this->earlierKeys as $current => $earlier) {

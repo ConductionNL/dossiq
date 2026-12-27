@@ -29,7 +29,7 @@ synthesised in `ZrcController` rather than via the declarative mapping config.
 
 ### Requirement: Case peer relations MUST be typed per RGBZ
 
-The system SHALL store peer relations in the existing `case.relatedCases` array as `{caseId, aardRelatie, toelichting}` entries, where `aardRelatie` is one of `vervolg`, `onderwerp`, `bijdrage` per ZRC, and `toelichting` is an optional free-text clarification.
+The system SHALL store peer relations in the existing `case.relatedCases` array as `{caseId, aardRelatie, toelichting}` entries, where `aardRelatie` is one of the shipped relation types `vervolg`, `subject`, `bijdrage`, `samenhang` and `waitsOn` (`subject` is ZRC's `onderwerp`), and `toelichting` is an optional free-text clarification.
 
 @e2e exclude Backend storage/typing contract — proven by CaseRelationService PHPUnit (typed entries, enum constraint) and the controller validation tests; no dedicated UI surface beyond the add-relation flow covered under the render requirement.
 
@@ -40,9 +40,10 @@ The system SHALL store peer relations in the existing `case.relatedCases` array 
 - **THEN** the bezwaar's `relatedCases` MUST contain `{caseId: <besluit-zaak>, aardRelatie: onderwerp, toelichting}`
 
 #### Scenario: Relation type is mandatory and constrained
+@e2e exclude covered by tests/Unit/Service/CaseRelationServiceTest.php::testInvalidAardRelatieRejected and tests/Unit/Service/CaseRelationServiceTest.php::testAMissingAardRelatieIsRejected (phpunit)
 
-- **WHEN** a relation is submitted without an `aardRelatie`, or with a value outside `vervolg`/`onderwerp`/`bijdrage`
-- **THEN** the request MUST be rejected with a validation error
+- **WHEN** a relation is submitted without an `aardRelatie`, or with a value outside the shipped relation types `vervolg`/`subject`/`bijdrage`/`samenhang`/`waitsOn`
+- **THEN** the request MUST be rejected with the reason `invalid_aard_relatie`
 
 ### Requirement: Peer relations MUST be bidirectionally consistent
 
@@ -63,6 +64,7 @@ Adding a relation SHALL make it visible from both cases; removing it from either
 - **THEN** the entry MUST disappear from the `relatedCases` of both cases
 
 #### Scenario: Case deletion cleans up counterpart entries
+@e2e exclude covered by tests/Unit/Service/CaseRelationServiceTest.php::testCleanupForDeletedCaseRemovesCounterparts (phpunit)
 
 - **GIVEN** a case linked as `bijdrage` to three other cases
 - **WHEN** that case is deleted
@@ -263,6 +265,8 @@ on a related or parent case row SHALL open that case.
 - **THEN** the Related cases card lists none of those objects and no uuid
 
 #### Scenario: A legacy relation
+@e2e exclude covered by tests/Unit/Service/CaseRelationServiceTest.php::testALegacyRelationCarriesTheFarCaseTitle (phpunit)
+
 - **GIVEN** a case whose stored relation names only the far case's uuid
 - **WHEN** the card reads `/api/cases/{id}/relations`
 - **THEN** the row carries the far case's title, and is left out when that case cannot be read
@@ -277,6 +281,7 @@ on a related or parent case row SHALL open that case.
 Reading a case's typed relations SHALL ask OpenRegister under the configured register and case schema, whatever register or schema an earlier call in the same request set.
 
 #### Scenario: A case that waits on another
+@e2e exclude covered by tests/Unit/Service/CaseRelationServiceTest.php::testACaseWaitsOnAnotherAndThatOtherBlocksIt and tests/Unit/Service/Relation/CaseRelationStoreTest.php::testAsksUnderTheCaseSchemaWhateverWasSetBefore and tests/Unit/Service/Relation/CaseRelationDetailsTest.php::testGroupsByTheLabelElseTheType (phpunit)
 - GIVEN case 2026-0110 waits on "Advies verlichting fietspad"
 - AND an earlier call in the request left another schema set on the object service
 - WHEN the related cases card reads the case's relations

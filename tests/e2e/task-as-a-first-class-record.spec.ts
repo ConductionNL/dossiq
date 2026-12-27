@@ -240,6 +240,7 @@ test.describe('The task as a first-class record', () => {
 		expect(days).toBeLessThanOrEqual(14)
 	})
 
+	// @e2e process-step-configuration::a-task-is-switched-off-for-one-case-type
 	test('a task switched off for this case type is not created', async ({
 		playwright,
 		baseURL,
@@ -555,6 +556,7 @@ test.describe('The task as a first-class record', () => {
 		)
 	})
 
+	// @e2e task-management::the-upload-waits-with-the-task
 	test('a file uploaded in a task form waits with the task', async ({
 		playwright,
 		baseURL,

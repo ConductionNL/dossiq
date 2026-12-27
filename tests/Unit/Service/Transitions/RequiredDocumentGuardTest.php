@@ -157,4 +157,24 @@ class RequiredDocumentGuardTest extends TestCase {
 
 		self::assertFalse($result->passed);
 	}//end testHandlesMissingAttachmentFieldsGracefully()
+
+	/**
+	 * The refusal names the missing document type, and the guard opens once one is attached.
+	 *
+	 * @return void
+	 */
+	public function testTheRefusalNamesTheDocumentAndOpensOnceItIsAttached(): void {
+		$guard = new RequiredDocumentGuard(l10n: new SourceL10n());
+
+		$blocked = $guard->evaluate(guardConfig: ['documentType' => 'Situatietekening'], case: ['documents' => []], userId: 'u');
+		self::assertFalse(condition: $blocked->passed);
+		self::assertSame(expected: 'Required document missing: Situatietekening', actual: $blocked->failureMessage);
+
+		$open = $guard->evaluate(
+			guardConfig: ['documentType' => 'Situatietekening'],
+			case: ['documents' => [['documentType' => 'Situatietekening']]],
+			userId: 'u',
+		);
+		self::assertTrue(condition: $open->passed);
+	}//end testTheRefusalNamesTheDocumentAndOpensOnceItIsAttached()
 }//end class

@@ -13,11 +13,15 @@ advisor and answer date, and say that closing waits until then. Without an open 
 
 #### Scenario: DqCase "Advies gevraagd"
 
+@e2e exclude covered by tests/vitest/adviceRequestedNotice.spec.js (vitest)
+
 - **GIVEN** a case with an open advice request to Mobiliteit en verkeer, due 10 October
 - **THEN** the side column opens with "Advies gevraagd aan Mobiliteit en verkeer. Antwoord uiterlijk 10 oktober.
   Afronden kan pas daarna."
 
 #### Scenario: no open advice
+
+@e2e exclude covered by tests/vitest/adviceRequestedNotice.spec.js (vitest)
 
 - **GIVEN** a case whose advice requests are all received
 - **THEN** the side column opens with the deadline card and shows no advice notice

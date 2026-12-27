@@ -82,6 +82,8 @@ The system SHALL allow inspectors to answer checklist questions completely offli
 
 #### Scenario: Required field validation blocks save
 
+@e2e exclude covered by tests/Unit/Service/Inspection/InspectionRunServiceTest.php::testARefusedRunWritesNothing (phpunit)
+
 - **GIVEN** question "q002 - Foto funderingskuil" is marked as `required: true` with `type: photo_required`
 - **WHEN** the inspector attempts to mark the question answered without uploading a photo
 - **THEN** the system SHALL display validation error: "Foto verplicht voor deze vraag"
@@ -100,6 +102,7 @@ The system SHALL allow inspectors to answer checklist questions completely offli
 The system SHALL automatically capture GPS coordinates (latitude, longitude, accuracy in meters) and timestamp with every field action (photo, checklist answer, voice memo), enabling location-based evidence trails and validation of work location.
 
 #### Scenario: GPS coordinates captured with checklist answer
+@e2e exclude Geolocation API requires a device sensor / fake-geo permission grant; not headless-deterministic. GPS classification logic is unit-tested (classifyGps).
 
 - **GIVEN** an inspector is at case address (52.1601°N, 5.3878°E, estimated ±8 meters accuracy)
 - **WHEN** they answer a checklist question offline
@@ -107,6 +110,7 @@ The system SHALL automatically capture GPS coordinates (latitude, longitude, acc
 - **AND** the GPS metadata SHALL be stored in a `gpsAtAnswer` field
 
 #### Scenario: GPS accuracy warning when poor signal
+@e2e exclude Requires a controllable Geolocation sensor reading; not headless-deterministic. Poor-accuracy (>50m) warning copy is unit-tested (classifyGps).
 
 - **GIVEN** GPS signal provides coordinates with accuracy worse than 50 meters (e.g., ±200 meters in a shielded basement)
 - **WHEN** an inspector attempts to answer a checklist question or take a photo
@@ -115,6 +119,7 @@ The system SHALL automatically capture GPS coordinates (latitude, longitude, acc
 - **AND** enable an optional manual address/location correction field
 
 #### Scenario: GPS fallback to case address when signal is lost
+@e2e exclude Sensor-failure fallback requires simulating Geolocation API denial; not headless-deterministic. Sensorless fallback is unit-tested (classifyGps) + server-side (EvidenceMetadataService).
 
 - **GIVEN** GPS fails entirely (e.g., indoor in metal-framed building with no Geolocation API signal)
 - **WHEN** an inspector captures evidence

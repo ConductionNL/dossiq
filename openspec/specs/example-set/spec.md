@@ -59,6 +59,7 @@ The kvk example set SHALL declare, for each case that waits on the entrepreneur 
 start date plus its case type's processing period.
 
 #### Scenario: the team lead counts the stopped clocks
+@e2e exclude covered by tests/Unit/Settings/KvkTeamLeadReadsAppealsTest.php::testTheTeamLeadCountsFiveStoppedClocks (phpunit)
 - **GIVEN** the kvk set is installed
 - **WHEN** Ruud's team page counts `deadlineInstance` objects with status `paused`
 - **THEN** the figure "wacht op ondernemer" reads 5
@@ -69,6 +70,7 @@ The `kvk` example set SHALL append team registratie's group to `handling.teams` 
 and its lead read the open appeals of its sub-team Juridische zaken, and removing the set SHALL take it off again.
 
 #### Scenario: The team lead counts the appeals in his team's open cases
+@e2e exclude covered by tests/Unit/Settings/KvkTeamLeadReadsAppealsTest.php::testTheWerkvoorraadHoldsFortyTwoOpenCasesWithBothAppeals and ::testEveryOpenCaseIsHandledByTeamRegistratie (phpunit)
 - GIVEN the `kvk` example set is installed
 - WHEN Ruud Hofstede opens the werkvoorraad of team registratie
 - THEN it holds 42 open cases, BR-2026-0031 and BR-2026-0034 among them
@@ -121,6 +123,7 @@ for 12 days), and the number of such cases stays six.
 - AND Iris Brouwer's bar reads one case over time of her six
 
 #### Scenario: The paused UBO-opgave has waited twelve days
+@e2e exclude covered by tests/Unit/Settings/KvkTeamLeadReadsAppealsTest.php::testThePausedUboOpgaveHasWaitedTwelveDays (phpunit)
 - GIVEN the `kvk` example set is installed
 - WHEN HR-2026-0410 is opened
 - THEN it has waited on the entrepreneur since twelve days ago and its paused term ended two days ago

@@ -301,6 +301,21 @@ class WorkQueueServiceTest extends TestCase {
 	}//end testInSightTierAtEightBusinessDaysBoundary()
 
 	/**
+	 * Past the default in-sight window of 10 working days the tier is normal again.
+	 *
+	 * @spec openspec/specs/werkvoorraad-intelligent-queue/spec.md#requirement-deterministic-urgency-scoring-mvp
+	 *
+	 * @return void
+	 */
+	public function testNormalTierPastTheDefaultInSightWindow(): void {
+		// 2026-07-13 (Mon) + 11 business days = 2026-07-28 (Tue).
+		$result = $this->service->scoreItem('2026-07-28', 'normal', null, new DateTimeImmutable('2026-07-13'));
+
+		self::assertSame(11, $result['daysUntilDeadline']);
+		self::assertSame(expected: 'normal', actual: $result['deadlineTier']);
+	}//end testNormalTierPastTheDefaultInSightWindow()
+
+	/**
 	 * @return void
 	 */
 	public function testHigherPriorityScoresHigherWithinSameTier(): void {

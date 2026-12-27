@@ -565,6 +565,43 @@ class CaseEndingActsTest extends TestCase {
 	}//end testAnUnderivableRetentionDateIsSaidOutLoud()
 
 	/**
+	 * A case closed as inadmissible takes its retention rule from that result type.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/besluitvorming-leaf/spec.md
+	 */
+	public function testACaseClosedAsInadmissibleTakesItsRetentionFromThatResultType(): void {
+		$asked = [];
+		$results = $this->createMock(originalClassName: CaseResultWriter::class);
+		$results->method('resolveClosingResult')->willReturn('result-1');
+		$results->method('archivalFuture')->willReturnCallback(
+			static function (array $case, string $resultTypeId, string $endDate) use (&$asked): array {
+				$asked[] = $resultTypeId;
+				return ['rt-inadmissible' => ['archiveNomination' => 'vernietigen', 'archiveActionDate' => '2028-01-01']][$resultTypeId]
+					?? ['archiveNomination' => 'blijvend_bewaren', 'archiveActionDate' => '2099-01-01'];
+			}
+		);
+
+		$acts = new CaseEndingActs(
+			store: $this->store,
+			results: $results,
+			statuses: $this->statuses,
+			gate: $this->gate,
+			incompleteness: $this->incompleteness(),
+			journal: new CaseJournal(userSession: $this->session(uid: 'ahmed')),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			archiveState: $this->archiveState(),
+		);
+
+		$acts->finish(caseId: 'case-1', reason: 'Niet-ontvankelijk', resultTypeId: 'rt-inadmissible');
+
+		$this->assertSame(expected: ['rt-inadmissible'], actual: $asked);
+		$this->assertSame(expected: 'vernietigen', actual: $this->case['archiveNomination']);
+		$this->assertSame(expected: '2028-01-01', actual: $this->case['archiveActionDate']);
+	}//end testACaseClosedAsInadmissibleTakesItsRetentionFromThatResultType()
+
+	/**
 	 * The ending a reopen has to keep names the act, the actor and the moment.
 	 *
 	 * @return void

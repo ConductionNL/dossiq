@@ -89,18 +89,15 @@ class ZuiddrechtObjectsCarryRequiredPropertiesTest extends TestCase {
 	}//end testEveryDossiqObjectCarriesItsRequiredProperties()
 
 	/**
-	 * The checklist run in progress belongs to the terrace roofing case Esra handles.
+	 * Esra's half-answered run is held by her device, so the set seeds no checklist run for the terrace case.
 	 *
 	 * @return void
 	 */
-	public function testTheChecklistRunNamesItsCase(): void {
+	public function testNoChecklistRunIsSeeded(): void {
 		$set = (array)json_decode((string)file_get_contents(self::SETTINGS . '/example-sets/zuiddrecht.json'), true);
-		$runs = array_values(array_filter(
-			(array)($set['objects'] ?? []),
-			static fn (array $object): bool => ($object['key'] ?? '') === 'inspectie-oplevering-esra'
-		));
+		$keys = array_column((array)($set['objects'] ?? []), 'key');
 
-		$this->assertCount(expectedCount: 1, haystack: $runs);
-		$this->assertSame(expected: '{{object:terras-slagerij.id}}', actual: $runs[0]['data']['case'] ?? null);
-	}//end testTheChecklistRunNamesItsCase()
+		$this->assertNotContains(needle: 'inspectie-oplevering-esra', haystack: $keys);
+		$this->assertNotContains(needle: 'inspectionChecklistRun', haystack: array_column((array)($set['objects'] ?? []), 'schema'));
+	}//end testNoChecklistRunIsSeeded()
 }//end class

@@ -20,7 +20,7 @@ The declaration SHALL name features by the slug hermiq registers them under, so
 one feature is one thing across the two apps.
 
 #### Scenario: A feature switched on for one case type is off for another
-@e2e tests/e2e/ai-features-on-the-case.spec.ts
+@e2e exclude covered by tests/vitest/caseAiFeaturesApi.spec.js (vitest): a declaration on the case surface is offered, a case type declaring none asks nobody
 
 - **GIVEN** a case type declaring summarising on the case surface and a second case
   type declaring nothing
@@ -28,13 +28,14 @@ one feature is one thing across the two apps.
 - **THEN** the first SHALL offer summarising and the second SHALL offer nothing
 
 #### Scenario: An undeclared feature makes no call
+@e2e exclude covered by tests/vitest/caseAiFeaturesApi.spec.js (vitest): asks nobody about features when the case type declares none on the case
 
 - **GIVEN** a case type declaring no AI features
 - **WHEN** a case of that type is opened
 - **THEN** no request SHALL be made to hermiq for that case
 
 #### Scenario: A feature declared for intake does not appear on the case
-@e2e tests/e2e/ai-features-on-the-case.spec.ts
+@e2e exclude covered by tests/vitest/caseAiFeaturesApi.spec.js (vitest): keeps only the features placed on the case surface
 
 - **GIVEN** a case type declaring a feature on the intake surface only
 - **WHEN** a handler opens a case of that type
@@ -162,12 +163,14 @@ dossiq SHALL declare its request catalogue, so hermiq's classification proposes
 from the municipality's own list.
 
 #### Scenario: The intake tool creates through the existing path
+@e2e exclude covered by tests/Unit/Service/Intake/CaseIntakeFilingTest.php::testTheCaseIsWrittenOnceToTheCaseSchemaAsTheCreateFormWritesIt (phpunit)
 
 - **WHEN** the declared intake tool is invoked
 - **THEN** the case SHALL be created through dossiq's existing creation path, with
   its own validation
 
 #### Scenario: A conversation missing a required field is refused, not half-filed
+@e2e exclude covered by tests/Unit/Service/Intake/CaseIntakeFilingTest.php::testAMissingSubjectIsRefusedAndNothingIsWritten (phpunit)
 
 - **GIVEN** an intake call missing a field the case type requires
 - **WHEN** it is invoked

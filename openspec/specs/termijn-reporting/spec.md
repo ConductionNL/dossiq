@@ -14,7 +14,7 @@ Produces termijn and dwangsom reporting for management and audit, including a qu
 The system SHALL produce a quarterly termijn-KPI report per zaaktype and an annual dwangsom audit report for the jaarrekening, and SHALL expose an aggregated dashboard KPI endpoint.
 
 #### Scenario: Quarterly KPI report per zaaktype
-@e2e exclude covered by tests/Unit/Service/DeadlineReportingServiceTest.php::testQuarterlyReportAggregatesPerType and tests/Unit/Service/DeadlineReportingServiceTest.php::testQuarterlyReportCountsNoticesAndPenaltiesFromAccruals and tests/Unit/Service/DeadlineReportingServiceTest.php::testCsvExportShape (phpunit)
+@e2e exclude covered by tests/Unit/Service/DeadlineReportingServiceTest.php::testQuarterlyReportAggregatesPerType and ::testQuarterlyReportCountsNoticesAndPenaltiesFromAccruals and ::testCsvExportShape (phpunit)
 
 - **GIVEN** an afdelingshoofd requests the kwartaalrapport for a period
 - **WHEN** the report is generated
@@ -32,7 +32,7 @@ The system SHALL produce a quarterly termijn-KPI report per zaaktype and an annu
 
 - **GIVEN** the dashboard requests the termijn KPI widget
 - **WHEN** `GET /api/dossiq/dashboard/termijn-kpi` is called
-- **THEN** the response SHALL return totalZaken, withinTermijnPercent, avgDurationDays, overrunCount, dwangsomTotal, and lastUpdated
+- **THEN** the response SHALL return totalCases, withinTermPercent, avgDurationDays, overrunCount, dwangsomTotal, and lastUpdated
 - **AND** the aggregate SHALL be cached and refreshed at least hourly
 - **AND** the penalty total SHALL add up the accruing amounts of the counted terms: each one's definitive amount, else what it accrued so far
 

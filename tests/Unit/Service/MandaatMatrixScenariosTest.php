@@ -126,36 +126,6 @@ class MandaatMatrixScenariosTest extends TestCase {
 	}//end testAWaarnemerIsAuthorizedOnlyInsideTheCoveragePeriod()
 
 	/**
-	 * Approval by someone other than the routed mandaathouder is refused and leaves the escalation open.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/mandaat-matrix/spec.md#requirement-escalation-approval-and-rejection
-	 */
-	public function testAnApproverOtherThanTheRoutedHolderChangesNothing(): void {
-		$open = [
-			'caseId' => 'Z/2026/E9',
-			'decisionType' => 'vergunning_verlenen',
-			'initiatorId' => 'alice',
-			'escalationReason' => 'ceiling_exceeded',
-			'targetMandateId' => 'm-high',
-			'targetUserId' => 'carol',
-			'status' => 'open',
-		];
-		$created = $this->objects->seed('mandaatEscalatie', $open);
-		$service = new MandaatEscalatieService($this->settings, $this->createMock(LoggerInterface::class));
-
-		try {
-			$service->approveEscalatie((string)$created['id'], 'mallory');
-			self::fail('An approver who is not the routed mandaathouder must be refused');
-		} catch (RuntimeException $e) {
-			self::assertSame('Caller is not the resolved mandate holder', $e->getMessage());
-		}
-
-		self::assertSame($created, $this->objects->store['mandaatEscalatie'][$created['id']]);
-	}//end testAnApproverOtherThanTheRoutedHolderChangesNothing()
-
-	/**
 	 * An import creates one concept besluit and one concept mandate per row, each pointing at the besluit.
 	 *
 	 * @return void

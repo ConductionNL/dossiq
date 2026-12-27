@@ -95,12 +95,12 @@ function graphFor(assignee: string) {
 			},
 			{
 				id: ASK_NODE,
-				type: 'dossiq.askPerson',
+				type: 'openregister.user-task',
 				config: {
-					question: QUESTION,
-					details: 'Seeded by task-completed-with-a-form.spec.ts.',
-					assignee,
-					signalKey: 'answer',
+					title: QUESTION,
+					description: 'Seeded by task-completed-with-a-form.spec.ts.',
+					assignee: { type: 'user', id: assignee },
+					outcomeKey: 'answer',
 					formKind: 'fields',
 					formSchema: 'case',
 					formFields: [{ field: 'description', required: true }],

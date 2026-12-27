@@ -102,4 +102,23 @@ class KvkTeamCaseloadTest extends TestCase {
 			actual: array_map(static fn (array $row): string => substr($row['data']['start'], -7, 5), $ruud)
 		);
 	}//end testRuudsDayHasTheFiveMeetingsOfTheBoard()
+
+	/**
+	 * Sanne's seven open cases include the uitschrijving of Groenwerk Van
+	 * Dijk & Zn. VOF and the inschrijving of Sem de Bruijn.
+	 *
+	 * @return void
+	 */
+	public function testSannesQueueHoldsTheGroenwerkDeregistrationAndSemsRegistration(): void {
+		$sannes = [];
+		foreach ($this->openCases() as $row) {
+			if (($row['data']['assignee'] ?? '') === '{{cast:sanneverhoeven.uid}}') {
+				$sannes[$row['key']] = $row['lookups']['caseType']['where']['identifier'];
+			}
+		}
+
+		$this->assertCount(expectedCount: 7, haystack: $sannes);
+		$this->assertSame(expected: 'kvk-uitschrijving-onderneming', actual: ($sannes['kvk-groenwerk-vof-uitschrijving'] ?? null));
+		$this->assertSame(expected: 'kvk-inschrijving-eenmanszaak', actual: ($sannes['kvk-sem-inschrijving'] ?? null));
+	}//end testSannesQueueHoldsTheGroenwerkDeregistrationAndSemsRegistration()
 }//end class

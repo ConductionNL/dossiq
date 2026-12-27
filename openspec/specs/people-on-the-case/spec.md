@@ -18,7 +18,6 @@ When OpenRegister announces a person link on a case object, dossiq SHALL keep on
 - **AND** the Parties section of the People tab MUST show the person
 
 #### Scenario: REQ-POC-001b Unlinking removes the record it wrote
-@e2e exclude covered by tests/Unit/Service/People/CaseRoleProjectionTest.php::testUnlinkingRemovesTheRecordAndClearsTheInitiator and tests/Unit/Service/People/CaseRoleProjectionTest.php::testUnlinkingSomebodyElseLeavesTheInitiatorAlone (phpunit)
 - **GIVEN** the link above
 - **WHEN** the link is removed
 - **THEN** the `role` record MUST be gone

@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/dossiq-delivers-nothing/tasks.md
+ * @spec openspec/changes/archive/2026-12-24-dossiq-delivers-nothing/tasks.md
  */
 
 declare(strict_types=1);

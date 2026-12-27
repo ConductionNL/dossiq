@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\BeschikkingController;
+use OCA\Dossiq\Exception\InvalidTransitionException;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\BeschikkingService;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
@@ -43,6 +44,7 @@ use RuntimeException;
  *
  * @covers \OCA\Dossiq\Controller\BeschikkingController
  * @uses \OCA\Dossiq\Exception\RefusedException
+ * @uses \OCA\Dossiq\Exception\InvalidTransitionException
  * @uses \OCA\Dossiq\Controller\Support\JsonRequestBody
  * @uses \OCA\Dossiq\Controller\Support\ComposeRequestBody
  * @uses \OCA\Dossiq\Controller\Support\AnswersOpenRegisterRefusals
@@ -378,6 +380,24 @@ class BeschikkingControllerTest extends TestCase {
 	}//end testUpdateImmutableConflict()
 
 	/**
+	 * An edit of a signed beschikking answers 409 with the immutable sentence.
+	 *
+	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAnEditAfterSigningIsRefusedWith409AndTheImmutableSentence(): void {
+		$this->authenticate();
+		$this->request->method('getContent')->willReturn('{"rationale":"x"}');
+		$this->service->method('updateFields')->willThrowException(new RuntimeException('immutable'));
+
+		$response = $this->controller->update('besch-1');
+
+		$this->assertSame(Http::STATUS_CONFLICT, $response->getStatus());
+		$this->assertSame('Beschikking is immutable in its current status', $response->getData()['error']);
+	}//end testAnEditAfterSigningIsRefusedWith409AndTheImmutableSentence()
+
+	/**
 	 * Signing without a tspProvider returns 400.
 	 *
 	 * @return void
@@ -425,6 +445,43 @@ class BeschikkingControllerTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_CONFLICT, $response->getStatus());
 	}//end testVerzendInvalidTransitionConflict()
+
+	/**
+	 * A refused transition answers 409 with the states the lifecycle allows instead.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/beschikking-generatie/spec.md#scenario-invalid-state-transition-is-rejected
+	 */
+	public function testARefusedTransitionListsTheAllowedNextStates(): void {
+		$this->authenticate();
+		$this->service->method('verzend')->willThrowException(new InvalidTransitionException(allowedNext: ['sent', 'withdrawn']));
+
+		$response = $this->controller->verzend('besch-1');
+
+		$this->assertSame(Http::STATUS_CONFLICT, $response->getStatus());
+		$this->assertSame(
+			['error' => 'Transition not allowed from the current status. Allowed next states: sent, withdrawn.'],
+			$response->getData()
+		);
+	}//end testARefusedTransitionListsTheAllowedNextStates()
+
+	/**
+	 * A refused transition from a state with no way out says so.
+	 *
+	 * @return void
+	 */
+	public function testARefusedTransitionWithNoWayOutSaysSo(): void {
+		$this->authenticate();
+		$this->service->method('verzend')->willThrowException(new InvalidTransitionException());
+
+		$response = $this->controller->verzend('besch-1');
+
+		$this->assertSame(
+			['error' => 'Transition not allowed from the current status. No next state is allowed now.'],
+			$response->getData()
+		);
+	}//end testARefusedTransitionWithNoWayOutSaysSo()
 
 	/**
 	 * A beschikking no transport took answers the refusal, not a 500 (decision 148).

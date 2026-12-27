@@ -908,12 +908,14 @@ placement (`widgetKey` with grid coordinates) SHALL NOT count as a
 definition.
 
 #### Scenario: a widget without a declaration fails the build
+@e2e exclude covered by tests/Unit/Architecture/WidgetDeclaresRolesTest.php::testEveryDashboardWidgetDeclaresRolesOrSaysWhyNot (phpunit)
 
 - **GIVEN** a new widget declared with no roles
 - **WHEN** the structural test runs
-- **THEN** it SHALL fail, naming the widget and its page
+- **THEN** it SHALL fail, naming the widget (by its id; the page is not named, amended 22 Dec 2026 to the shipped test)
 
 #### Scenario: a widget for everyone says so
+@e2e exclude covered by tests/Unit/Architecture/WidgetDeclaresRolesTest.php::testEveryDashboardWidgetDeclaresRolesOrSaysWhyNot (phpunit)
 
 - **GIVEN** a widget every reader may see
 - **WHEN** it is allowlisted with that reason
@@ -964,6 +966,7 @@ and SHALL NOT render it as an empty box.
 - **THEN** no placeholder SHALL be shown where it would have been
 
 #### Scenario: asking for it directly still refuses
+@e2e exclude covered by tests/Unit/Controller/DashboardEndpointsControllerTest.php::testEndingFirstRefusesOutsideTheAudience (phpunit)
 
 - **GIVEN** a reader holding none of a widget's roles
 - **WHEN** they call the widget's data endpoint directly
@@ -998,6 +1001,7 @@ MUST show the columns Zaak (the title with the case number under it), Type,
 Status, Behandelaar, Team and Termijn.
 
 #### Scenario: Three views and the rest behind the chip
+@e2e exclude covered by tests/vitest/simpleListAndDashboard.spec.js ('leads with six views that each show a count, three on the row and the rest behind More (Ruben, 23 Oct)') (vitest)
 - **GIVEN** the simple structure
 - **WHEN** a handler opens the cases list
 - **THEN** the strip MUST show Alles, Mijn zaken and Termijn deze week with a count each
@@ -1117,6 +1121,8 @@ This narrows REQ-DASH-031 (archived as REQ-DASH-024), whose second list was the 
 token could name the reader's groups.
 
 #### Scenario: A handler sees only their own teams' unclaimed cases
+
+@e2e exclude covered by tests/vitest/yourTeamsQueuePreset.spec.js ('filters the unclaimed open cases on the groups the reader is in') (vitest)
 
 - **GIVEN** a handler in the group `behandelaars` and not in `toezicht`
 - **AND** an unclaimed open case with `assignedGroup: behandelaars` and one with `assignedGroup: toezicht`

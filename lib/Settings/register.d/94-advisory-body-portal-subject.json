@@ -1,0 +1,18 @@
+{
+  "_note": "advice-onto-task 4.5b (REQ-ADV-TASK-08): an advisory body can hold the portal account that answers for it. An admin fills `portalSubject` with the subjectRef portaliq's POST /api/accounts/for-object answers for this advisory body and its e-mail address. An external advice asked of a body that holds it becomes a portal task for that party; a body without it keeps the case link.",
+  "components": {
+    "schemas": {
+      "advisoryBody": {
+        "version": "1.2.0",
+        "properties": {
+          "portalSubject": {
+            "type": "string",
+            "maxLength": 255,
+            "title": "Portal account",
+            "description": "The subject reference of the portal account that answers advice for this body, as portaliq's account-for-object endpoint returns it. Empty: the body answers through the case link."
+          }
+        }
+      }
+    }
+  }
+}

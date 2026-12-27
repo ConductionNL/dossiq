@@ -39,6 +39,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service;
 
 use DateTimeImmutable;
+use OCA\Dossiq\Exception\InvalidTransitionException;
 use OCA\Dossiq\Kernel\Contracts\DecisionMovesInterface;
 use OCA\Dossiq\Service\Support\DeclaredLifecycleMoves;
 use OCA\Dossiq\Service\Support\SerialisedResult;
@@ -120,6 +121,39 @@ class DecisionMoves implements DecisionMovesInterface {
 	public function allowsMove(string $decisionId, string $nextStatus): bool {
 		return $this->moves->allows(objectId: $decisionId, to: $nextStatus);
 	}//end allowsMove()
+
+	/**
+	 * Refuse a move the declared lifecycle does not allow, naming the states that are allowed.
+	 *
+	 * @param string $decisionId The beschikking UUID.
+	 * @param string $nextStatus The target status.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidTransitionException When the declared lifecycle does not permit the move.
+	 *
+	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 */
+	public function requireMove(string $decisionId, string $nextStatus): void {
+		if ($this->allowsMove(decisionId: $decisionId, nextStatus: $nextStatus) === false) {
+			throw new InvalidTransitionException(allowedNext: $this->allowedNext(decisionId: $decisionId));
+		}
+	}//end requireMove()
+
+	/**
+	 * The statuses the beschikking may move to now, as its declared lifecycle lists them.
+	 *
+	 * Asked only to word a refusal; empty when OpenRegister cannot list them.
+	 *
+	 * @param string $decisionId The beschikking UUID.
+	 *
+	 * @return array<int, string>
+	 *
+	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 */
+	public function allowedNext(string $decisionId): array {
+		return $this->moves->allowedTargets(objectId: $decisionId);
+	}//end allowedNext()
 
 	/**
 	 * Persist an immutable stateMachineLog record for a transition.

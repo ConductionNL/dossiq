@@ -270,38 +270,6 @@ class MandaatEscalatieService implements MandaatEscalatieServiceInterface {
 	}//end rankMandatenForDecisionType()
 
 	/**
-	 * Approve an open escalation.
-	 *
-	 * @param string $escalationId Escalation id.
-	 * @param string $mandaathouderUserId Approving user id (must match targetUserId).
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @throws RuntimeException When unauthorized or escalation missing.
-	 *
-	 * @spec openspec/changes/archive/2026-06-13-mandaat-matrix-03-escalation-engine/tasks.md
-	 */
-	#[Override]
-	public function approveEscalatie(string $escalationId, string $mandaathouderUserId): array {
-		$escalation = $this->findEscalation(escalationId: $escalationId);
-		if ($escalation === null) {
-			throw new RuntimeException('Escalation not found: ' . $escalationId);
-		}
-
-		if ((string)($escalation['targetUserId'] ?? '') !== $mandaathouderUserId) {
-			throw new RuntimeException('Caller is not the resolved mandate holder');
-		}
-
-		if (($escalation['status'] ?? '') !== 'open') {
-			throw new RuntimeException('Escalation not in open status');
-		}
-
-		$escalation['status'] = 'approved';
-		$escalation['resolvedAt'] = (new DateTimeImmutable())->format('Y-m-d\TH:i:sP');
-		return $this->save(schemaConfigKey: 'mandaat_escalatie_schema', object: $escalation);
-	}//end approveEscalatie()
-
-	/**
 	 * Reject an open escalation.
 	 *
 	 * @param string $escalationId Escalation id.

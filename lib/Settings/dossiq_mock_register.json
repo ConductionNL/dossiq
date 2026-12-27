@@ -26539,6 +26539,618 @@
           "country": "België"
         },
         "description": "Fictieve demo-organisatie: een Europees agentschap zonder KVK-inschrijving."
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "awardCriterion",
+          "slug": "awardcriterion-awardcriterion-1-1"
+        },
+        "tender": "00000000-0000-4000-8000-000000000000",
+        "key": "A",
+        "label": "Voorbeeld Label 1",
+        "weight": 0.0,
+        "order": 0,
+        "description": "Voorbeeld Description 1"
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "awardCriterion",
+          "slug": "awardcriterion-awardcriterion-2-2"
+        },
+        "tender": "00000000-0000-4000-8000-000000000001",
+        "key": "B",
+        "label": "Voorbeeld Label 2",
+        "weight": 1.0,
+        "order": 0,
+        "description": "Voorbeeld Description 2"
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "awardCriterion",
+          "slug": "awardcriterion-awardcriterion-3-3"
+        },
+        "tender": "00000000-0000-4000-8000-000000000002",
+        "key": "C",
+        "label": "Voorbeeld Label 3",
+        "weight": 1.0,
+        "order": 0,
+        "description": "Voorbeeld Description 3"
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "bid",
+          "slug": "bid-bid-1-1"
+        },
+        "tender": "00000000-0000-4000-8000-000000000000",
+        "case": "00000000-0000-4000-8000-000000000000",
+        "supplier": "00000000-0000-4000-8000-000000000000",
+        "submittedAt": "2026-03-01T09:00:00+00:00",
+        "state": "received",
+        "lot": "00000000-0000-4000-8000-000000000000",
+        "submissionRef": "Voorbeeld Submissionref 1",
+        "priceAmount": 0.0,
+        "responses": {},
+        "documents": [
+          "Voorbeeld Documents 1"
+        ],
+        "admissibilityNotes": "Voorbeeld Admissibilitynotes 1",
+        "evaluationScore": {},
+        "selfDeclaration": "missing",
+        "timeliness": "on-time",
+        "closedOn": "2026-03-01"
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "bid",
+          "slug": "bid-bid-2-2"
+        },
+        "tender": "00000000-0000-4000-8000-000000000001",
+        "case": "00000000-0000-4000-8000-000000000001",
+        "supplier": "00000000-0000-4000-8000-000000000001",
+        "submittedAt": "2026-03-02T09:00:00+00:00",
+        "state": "admissible",
+        "lot": "00000000-0000-4000-8000-000000000001",
+        "submissionRef": "Voorbeeld Submissionref 2",
+        "priceAmount": 1.0,
+        "responses": {},
+        "documents": [
+          "Voorbeeld Documents 2"
+        ],
+        "admissibilityNotes": "Voorbeeld Admissibilitynotes 2",
+        "evaluationScore": {},
+        "selfDeclaration": "received",
+        "timeliness": "late",
+        "closedOn": "2026-03-02"
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "bid",
+          "slug": "bid-bid-3-3"
+        },
+        "tender": "00000000-0000-4000-8000-000000000002",
+        "case": "00000000-0000-4000-8000-000000000002",
+        "supplier": "00000000-0000-4000-8000-000000000002",
+        "submittedAt": "2026-03-03T09:00:00+00:00",
+        "state": "inadmissible",
+        "lot": "00000000-0000-4000-8000-000000000002",
+        "submissionRef": "Voorbeeld Submissionref 3",
+        "priceAmount": 2.0,
+        "responses": {},
+        "documents": [
+          "Voorbeeld Documents 3"
+        ],
+        "admissibilityNotes": "Voorbeeld Admissibilitynotes 3",
+        "evaluationScore": {},
+        "selfDeclaration": "signed",
+        "timeliness": "on-time",
+        "closedOn": "2026-03-03"
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "decisionAdvice",
+          "slug": "decisionadvice-decisionadvice-1-1"
+        },
+        "case": "00000000-0000-4000-8000-000000000000",
+        "decisionTable": "Voorbeeld Decisiontable 1",
+        "recommendation": "Voorbeeld Recommendation 1",
+        "recommendedBy": "Voorbeeld Recommendedby 1",
+        "inputs": {},
+        "outputs": {},
+        "recommendedAt": "2026-03-01T09:00:00+00:00",
+        "outcome": "Voorbeeld Outcome 1",
+        "accepted": true,
+        "reason": "Voorbeeld Reason 1",
+        "decidedBy": "Voorbeeld Decidedby 1",
+        "decidedAt": "2026-03-01T09:00:00+00:00"
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "decisionAdvice",
+          "slug": "decisionadvice-decisionadvice-2-2"
+        },
+        "case": "00000000-0000-4000-8000-000000000001",
+        "decisionTable": "Voorbeeld Decisiontable 2",
+        "recommendation": "Voorbeeld Recommendation 2",
+        "recommendedBy": "Voorbeeld Recommendedby 2",
+        "inputs": {},
+        "outputs": {},
+        "recommendedAt": "2026-03-02T09:00:00+00:00",
+        "outcome": "Voorbeeld Outcome 2",
+        "accepted": false,
+        "reason": "Voorbeeld Reason 2",
+        "decidedBy": "Voorbeeld Decidedby 2",
+        "decidedAt": "2026-03-02T09:00:00+00:00"
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "decisionAdvice",
+          "slug": "decisionadvice-decisionadvice-3-3"
+        },
+        "case": "00000000-0000-4000-8000-000000000002",
+        "decisionTable": "Voorbeeld Decisiontable 3",
+        "recommendation": "Voorbeeld Recommendation 3",
+        "recommendedBy": "Voorbeeld Recommendedby 3",
+        "inputs": {},
+        "outputs": {},
+        "recommendedAt": "2026-03-03T09:00:00+00:00",
+        "outcome": "Voorbeeld Outcome 3",
+        "accepted": true,
+        "reason": "Voorbeeld Reason 3",
+        "decidedBy": "Voorbeeld Decidedby 3",
+        "decidedAt": "2026-03-03T09:00:00+00:00"
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "evaluation",
+          "slug": "evaluation-evaluation-1-1"
+        },
+        "bid": "00000000-0000-4000-8000-000000000000",
+        "tender": "00000000-0000-4000-8000-000000000000",
+        "evaluator": "Voorbeeld Evaluator 1",
+        "criterionScores": {},
+        "state": "draft",
+        "weightedTotal": 1.0,
+        "calibrationNotes": "Voorbeeld Calibrationnotes 1",
+        "attachments": [
+          "Voorbeeld Attachments 1"
+        ]
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "evaluation",
+          "slug": "evaluation-evaluation-2-2"
+        },
+        "bid": "00000000-0000-4000-8000-000000000001",
+        "tender": "00000000-0000-4000-8000-000000000001",
+        "evaluator": "Voorbeeld Evaluator 2",
+        "criterionScores": {},
+        "state": "submitted",
+        "weightedTotal": 2.0,
+        "calibrationNotes": "Voorbeeld Calibrationnotes 2",
+        "attachments": [
+          "Voorbeeld Attachments 2"
+        ]
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "evaluation",
+          "slug": "evaluation-evaluation-3-3"
+        },
+        "bid": "00000000-0000-4000-8000-000000000002",
+        "tender": "00000000-0000-4000-8000-000000000002",
+        "evaluator": "Voorbeeld Evaluator 3",
+        "criterionScores": {},
+        "state": "calibrated",
+        "weightedTotal": 3.0,
+        "calibrationNotes": "Voorbeeld Calibrationnotes 3",
+        "attachments": [
+          "Voorbeeld Attachments 3"
+        ]
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "materialChangeRule",
+          "slug": "materialchangerule-materialchangerule-1-1"
+        },
+        "field": "Voorbeeld Field 1",
+        "label": "Voorbeeld Label 1",
+        "description": "Voorbeeld Description 1",
+        "statute": "Voorbeeld Statute 1",
+        "active": true
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "materialChangeRule",
+          "slug": "materialchangerule-materialchangerule-2-2"
+        },
+        "field": "Voorbeeld Field 2",
+        "label": "Voorbeeld Label 2",
+        "description": "Voorbeeld Description 2",
+        "statute": "Voorbeeld Statute 2",
+        "active": true
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "materialChangeRule",
+          "slug": "materialchangerule-materialchangerule-3-3"
+        },
+        "field": "Voorbeeld Field 3",
+        "label": "Voorbeeld Label 3",
+        "description": "Voorbeeld Description 3",
+        "statute": "Voorbeeld Statute 3",
+        "active": true
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "noticeTemplate",
+          "slug": "noticetemplate-noticetemplate-1-1"
+        },
+        "key": "Voorbeeld Key 1",
+        "language": "Voorbeeld Language 1",
+        "body": "Voorbeeld Body 1",
+        "subject": "Voorbeeld Subject 1",
+        "placeholders": [
+          "Voorbeeld Placeholders 1"
+        ]
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "noticeTemplate",
+          "slug": "noticetemplate-noticetemplate-2-2"
+        },
+        "key": "Voorbeeld Key 2",
+        "language": "Voorbeeld Language 2",
+        "body": "Voorbeeld Body 2",
+        "subject": "Voorbeeld Subject 2",
+        "placeholders": [
+          "Voorbeeld Placeholders 2"
+        ]
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "noticeTemplate",
+          "slug": "noticetemplate-noticetemplate-3-3"
+        },
+        "key": "Voorbeeld Key 3",
+        "language": "Voorbeeld Language 3",
+        "body": "Voorbeeld Body 3",
+        "subject": "Voorbeeld Subject 3",
+        "placeholders": [
+          "Voorbeeld Placeholders 3"
+        ]
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "procurementSupplierQualification",
+          "slug": "procurementsupplierqualification-voorbeeld-title-1-1"
+        },
+        "supplier": "00000000-0000-4000-8000-000000000000",
+        "questionnaire": "Voorbeeld Questionnaire 1",
+        "outcome": "pending",
+        "title": "Voorbeeld Title 1",
+        "summary": "Voorbeeld Summary 1",
+        "responses": {},
+        "supportingDocuments": [
+          "Voorbeeld Supportingdocuments 1"
+        ],
+        "validUntil": "2026-03-01",
+        "reviewedBy": "Voorbeeld Reviewedby 1",
+        "reviewedAt": "2026-03-01T09:00:00+00:00",
+        "validityStanding": "valid"
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "procurementSupplierQualification",
+          "slug": "procurementsupplierqualification-voorbeeld-title-2-2"
+        },
+        "supplier": "00000000-0000-4000-8000-000000000001",
+        "questionnaire": "Voorbeeld Questionnaire 2",
+        "outcome": "passed",
+        "title": "Voorbeeld Title 2",
+        "summary": "Voorbeeld Summary 2",
+        "responses": {},
+        "supportingDocuments": [
+          "Voorbeeld Supportingdocuments 2"
+        ],
+        "validUntil": "2026-03-02",
+        "reviewedBy": "Voorbeeld Reviewedby 2",
+        "reviewedAt": "2026-03-02T09:00:00+00:00",
+        "validityStanding": "expiring"
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "procurementSupplierQualification",
+          "slug": "procurementsupplierqualification-voorbeeld-title-3-3"
+        },
+        "supplier": "00000000-0000-4000-8000-000000000002",
+        "questionnaire": "Voorbeeld Questionnaire 3",
+        "outcome": "failed",
+        "title": "Voorbeeld Title 3",
+        "summary": "Voorbeeld Summary 3",
+        "responses": {},
+        "supportingDocuments": [
+          "Voorbeeld Supportingdocuments 3"
+        ],
+        "validUntil": "2026-03-03",
+        "reviewedBy": "Voorbeeld Reviewedby 3",
+        "reviewedAt": "2026-03-03T09:00:00+00:00",
+        "validityStanding": "expired"
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "publicationNotice",
+          "slug": "publicationnotice-publicationnotice-1-1"
+        },
+        "tender": "00000000-0000-4000-8000-000000000000",
+        "noticeType": "vooraankondiging",
+        "targetPlatform": "ted-ojeu",
+        "state": "draft",
+        "publishedValues": {},
+        "isMaterialChange": true,
+        "materialChangeSummary": "Voorbeeld Materialchangesummary 1",
+        "materialChangeWaiverReason": "Voorbeeld Materialchangewaiverreason 1",
+        "materialChangeWaivedSummary": "Voorbeeld Materialchangewaivedsummary 1",
+        "materialChangeOpen": true,
+        "award": "Voorbeeld Award 1",
+        "eformsCode": "Voorbeeld Eformscode 1",
+        "externalRef": "Voorbeeld Externalref 1",
+        "publishedAt": "2026-03-01T09:00:00+00:00",
+        "publishBy": "2026-03-01",
+        "supersededBy": "Voorbeeld Supersededby 1"
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "publicationNotice",
+          "slug": "publicationnotice-publicationnotice-2-2"
+        },
+        "tender": "00000000-0000-4000-8000-000000000001",
+        "noticeType": "aankondiging",
+        "targetPlatform": "tenderned",
+        "state": "submitted",
+        "publishedValues": {},
+        "isMaterialChange": false,
+        "materialChangeSummary": "Voorbeeld Materialchangesummary 2",
+        "materialChangeWaiverReason": "Voorbeeld Materialchangewaiverreason 2",
+        "materialChangeWaivedSummary": "Voorbeeld Materialchangewaivedsummary 2",
+        "materialChangeOpen": false,
+        "award": "Voorbeeld Award 2",
+        "eformsCode": "Voorbeeld Eformscode 2",
+        "externalRef": "Voorbeeld Externalref 2",
+        "publishedAt": "2026-03-02T09:00:00+00:00",
+        "publishBy": "2026-03-02",
+        "supersededBy": "Voorbeeld Supersededby 2"
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "publicationNotice",
+          "slug": "publicationnotice-publicationnotice-3-3"
+        },
+        "tender": "00000000-0000-4000-8000-000000000002",
+        "noticeType": "rectificatie",
+        "targetPlatform": "mercell",
+        "state": "confirmed",
+        "publishedValues": {},
+        "isMaterialChange": true,
+        "materialChangeSummary": "Voorbeeld Materialchangesummary 3",
+        "materialChangeWaiverReason": "Voorbeeld Materialchangewaiverreason 3",
+        "materialChangeWaivedSummary": "Voorbeeld Materialchangewaivedsummary 3",
+        "materialChangeOpen": true,
+        "award": "Voorbeeld Award 3",
+        "eformsCode": "Voorbeeld Eformscode 3",
+        "externalRef": "Voorbeeld Externalref 3",
+        "publishedAt": "2026-03-03T09:00:00+00:00",
+        "publishBy": "2026-03-03",
+        "supersededBy": "Voorbeeld Supersededby 3"
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "qualificationQuestionnaire",
+          "slug": "qualificationquestionnaire-voorbeeld-title-1-1"
+        },
+        "key": "Voorbeeld Key 1",
+        "title": "Voorbeeld Title 1",
+        "edition": "Voorbeeld Edition 1",
+        "questions": [
+          {}
+        ],
+        "active": true
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "qualificationQuestionnaire",
+          "slug": "qualificationquestionnaire-voorbeeld-title-2-2"
+        },
+        "key": "Voorbeeld Key 2",
+        "title": "Voorbeeld Title 2",
+        "edition": "Voorbeeld Edition 2",
+        "questions": [
+          {}
+        ],
+        "active": false
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "qualificationQuestionnaire",
+          "slug": "qualificationquestionnaire-voorbeeld-title-3-3"
+        },
+        "key": "Voorbeeld Key 3",
+        "title": "Voorbeeld Title 3",
+        "edition": "Voorbeeld Edition 3",
+        "questions": [
+          {}
+        ],
+        "active": true
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "scoringFormula",
+          "slug": "scoringformula-voorbeeld-title-1-1"
+        },
+        "key": "a",
+        "title": "Voorbeeld Title 1",
+        "expression": "Voorbeeld Expression 1",
+        "variables": [
+          "Voorbeeld Variables 1"
+        ],
+        "description": "Voorbeeld Description 1",
+        "active": true
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "scoringFormula",
+          "slug": "scoringformula-voorbeeld-title-2-2"
+        },
+        "key": "b",
+        "title": "Voorbeeld Title 2",
+        "expression": "Voorbeeld Expression 2",
+        "variables": [
+          "Voorbeeld Variables 2"
+        ],
+        "description": "Voorbeeld Description 2",
+        "active": true
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "scoringFormula",
+          "slug": "scoringformula-voorbeeld-title-3-3"
+        },
+        "key": "c",
+        "title": "Voorbeeld Title 3",
+        "expression": "Voorbeeld Expression 3",
+        "variables": [
+          "Voorbeeld Variables 3"
+        ],
+        "description": "Voorbeeld Description 3",
+        "active": true
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "supplierDelivery",
+          "slug": "supplierdelivery-supplierdelivery-1-1"
+        },
+        "supplier": "00000000-0000-4000-8000-000000000000",
+        "deliveredAt": "2026-03-01",
+        "contract": "00000000-0000-4000-8000-000000000000",
+        "reference": "Voorbeeld Reference 1",
+        "dueAt": "2026-03-01",
+        "deviation": true,
+        "slaBreached": true,
+        "onTimePoints": 1,
+        "deviationPoints": 1,
+        "slaPoints": 1
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "supplierDelivery",
+          "slug": "supplierdelivery-supplierdelivery-2-2"
+        },
+        "supplier": "00000000-0000-4000-8000-000000000001",
+        "deliveredAt": "2026-03-02",
+        "contract": "00000000-0000-4000-8000-000000000001",
+        "reference": "Voorbeeld Reference 2",
+        "dueAt": "2026-03-02",
+        "deviation": false,
+        "slaBreached": false,
+        "onTimePoints": 2,
+        "deviationPoints": 2,
+        "slaPoints": 2
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "supplierDelivery",
+          "slug": "supplierdelivery-supplierdelivery-3-3"
+        },
+        "supplier": "00000000-0000-4000-8000-000000000002",
+        "deliveredAt": "2026-03-03",
+        "contract": "00000000-0000-4000-8000-000000000002",
+        "reference": "Voorbeeld Reference 3",
+        "dueAt": "2026-03-03",
+        "deviation": true,
+        "slaBreached": true,
+        "onTimePoints": 3,
+        "deviationPoints": 3,
+        "slaPoints": 3
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "tenderQuestion",
+          "slug": "tenderquestion-tenderquestion-1-1"
+        },
+        "tender": "00000000-0000-4000-8000-000000000000",
+        "submittedBy": "Voorbeeld Submittedby 1",
+        "submittedAt": "2026-03-01T09:00:00+00:00",
+        "question": "Voorbeeld Question 1",
+        "state": "received",
+        "lot": "00000000-0000-4000-8000-000000000000",
+        "answer": "Voorbeeld Answer 1",
+        "publishedAt": "2026-03-01T09:00:00+00:00",
+        "noi": "Voorbeeld Noi 1"
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "tenderQuestion",
+          "slug": "tenderquestion-tenderquestion-2-2"
+        },
+        "tender": "00000000-0000-4000-8000-000000000001",
+        "submittedBy": "Voorbeeld Submittedby 2",
+        "submittedAt": "2026-03-02T09:00:00+00:00",
+        "question": "Voorbeeld Question 2",
+        "state": "under-review",
+        "lot": "00000000-0000-4000-8000-000000000001",
+        "answer": "Voorbeeld Answer 2",
+        "publishedAt": "2026-03-02T09:00:00+00:00",
+        "noi": "Voorbeeld Noi 2"
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "tenderQuestion",
+          "slug": "tenderquestion-tenderquestion-3-3"
+        },
+        "tender": "00000000-0000-4000-8000-000000000002",
+        "submittedBy": "Voorbeeld Submittedby 3",
+        "submittedAt": "2026-03-03T09:00:00+00:00",
+        "question": "Voorbeeld Question 3",
+        "state": "answered",
+        "lot": "00000000-0000-4000-8000-000000000002",
+        "answer": "Voorbeeld Answer 3",
+        "publishedAt": "2026-03-03T09:00:00+00:00",
+        "noi": "Voorbeeld Noi 3"
       }
     ]
   }

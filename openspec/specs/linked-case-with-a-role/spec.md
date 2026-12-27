@@ -15,11 +15,13 @@ an optional actor field). A role that is not well formed MUST be refused with a
 sentence that names the role and the field.
 
 #### Scenario: A well-formed role is read
+@e2e exclude covered by tests/Unit/Service/Relation/RoleLinkDefinitionTest.php::testAWellFormedRoleAnswersItsTargetRelationAndRecord (phpunit)
 - **GIVEN** a case type with a role `reviews` pointing at an `object` in `decision_schema`
 - **WHEN** the role is read
 - **THEN** it MUST answer the target, the relation type and the record it opens
 
 #### Scenario: A role without a target schema is refused
+@e2e exclude covered by tests/Unit/Service/Relation/RoleLinkDefinitionTest.php::testAMalformedRoleIsRefused (phpunit)
 - **GIVEN** a role pointing at an `object` with no `targetSchema`
 - **WHEN** the role is read
 - **THEN** it MUST be refused naming `targetSchema`

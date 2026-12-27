@@ -203,6 +203,7 @@ test.describe('REQ-PC-10 an outsider sees the public entries and no others', () 
 		expect(messages.join(' | ')).not.toContain('interne notitie')
 	})
 
+	// @e2e portal-contribution::a-delivered-letter-is-on-the-timeline
 	test('a delivered beschikking is listed with its date', async () => {
 		const served = await servedToTheOutsider()
 		const delivered = (served.timeline as any[]).filter(

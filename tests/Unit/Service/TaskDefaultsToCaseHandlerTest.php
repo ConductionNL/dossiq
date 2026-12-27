@@ -1,19 +1,14 @@
 <?php
 
 /**
- * One case, two paths, one principal.
+ * A task a status transition creates lands on the case handler when nothing names anyone.
  *
- * 🔴 THE TWO PATHS DRIFTED, AND ONLY ONE OF THEM WAS FIXED. `CreateTaskHandler`
- * read `case.assignee` for itself when nothing was authored, so a task created
- * by a status transition reached the case handler; `DossiqAskPersonNode` called
- * the same resolver, got '', and REFUSED. So the same case, the same silence in
- * the declaration, and two different outcomes: a task for the handler on one
- * path and a failed run on the other. A per-path test cannot see that, because
- * each one passes about its own half.
- *
- * This fixture pair is the control. It runs the two callers over ONE case and
- * asserts they land on the same person, which is the only assertion that fails
- * when the default moves back out of the resolver into one caller.
+ * This file used to run two paths over one case: the transition's
+ * `CreateTaskHandler` and the flow step `dossiq.askPerson`, which drifted apart
+ * once. The flow step is retired (ask-person-onto-the-user-task-node, task 4.2):
+ * a flow asks a person through OpenRegister's `openregister.user-task` node,
+ * whose assignee is declared with a `routingFallback`. What stays here is the
+ * transition half: the default lives in `AssigneeResolver`, not in the caller.
  *
  * @category Tests
  * @package  OCA\Dossiq\Tests\Unit\Service
@@ -36,34 +31,22 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service;
 
-use OCA\Dossiq\Flow\DossiqAskPersonNode;
 use OCA\Dossiq\Service\AssigneeResolver;
 use OCA\Dossiq\Service\Task\EngineTaskGateway;
 use OCA\Dossiq\Service\Transitions\CreateTaskHandler;
-use OCA\OpenRegister\Service\Flow\FlowNodeCall;
-use OCA\OpenRegister\Service\Flow\FlowNodeResumeState;
-use OCA\OpenRegister\Service\Flow\FlowResumeState;
-use OCA\OpenRegister\Service\Flow\FlowRunContext;
-use OCA\OpenRegister\Service\Flow\FlowSuspension;
-use OCP\IL10N;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
- * The transition handler and the flow node agree about who work goes to.
+ * The transition handler sends unassigned work to the case handler.
  *
  * @covers \OCA\Dossiq\Service\AssigneeResolver
  *
- * @uses \OCA\Dossiq\Flow\DossiqAskPersonNode
  * @uses \OCA\Dossiq\Service\Transitions\CreateTaskHandler
- * @uses \OCA\Dossiq\Flow\AskPersonTaskStore
  * @uses \OCA\Dossiq\Service\Transitions\ActionResult
  * @uses \OCA\Dossiq\Service\Transitions\TaskAction
- * @uses \OCA\Dossiq\Flow\AskPersonConfigCheck
- * @uses \OCA\Dossiq\Flow\AskPersonExchange
- * @uses \OCA\Dossiq\Flow\AskPersonRun
  */
 class TaskDefaultsToCaseHandlerTest extends TestCase {
 
@@ -185,85 +168,24 @@ class TaskDefaultsToCaseHandlerTest extends TestCase {
 	}//end taskFromTransition()
 
 	/**
-	 * The assignee a `dossiq.askPerson` flow step lands on.
+	 * An authored template that renders nothing lands on the case handler.
 	 *
-	 * @param array<string, mixed> $config The step configuration.
-	 * @param array<string, mixed> $case   The case.
-	 *
-	 * @return array<string, mixed> The task the engine was handed.
-	 */
-	private function taskFromFlowStep(array $config, array $case): array {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
-		$l10n->method('t')->willReturnArgument(0);
-
-		$node = new DossiqAskPersonNode(
-			assignees: new AssigneeResolver(logger: new NullLogger()),
-			l10n: $l10n,
-			logger: new NullLogger(),
-			engineTasks: $this->engine(),
-			userSession: $this->session()
-		);
-
-		$resume = (new FlowResumeState([]))->forNode('ask-behandelaar');
-
-		try {
-			$node->execute(
-				call: new FlowNodeCall(
-					items: [['json' => $case]],
-					config: $config,
-					context: [
-					FlowNodeResumeState::CONTEXT_KEY => $resume,
-					FlowRunContext::CONTEXT_RUN => 'run-abc',
-				]
-				)
-			);
-		} catch (FlowSuspension $suspension) {
-			// Expected: the step waits while the task is outstanding.
-		}
-
-		return end($this->written);
-	}//end taskFromFlowStep()
-
-	/**
-	 * What neither path resolves lands on the case handler on both.
-	 *
-	 * 🔴 THIS IS THE PAIR THAT USED TO DISAGREE, AND THE FLOW SIDE IS THE ONE
-	 * THAT CHANGED. `{{ case.responsible }}` is authored, so the flow step is a
-	 * valid declaration, and it renders to nothing on a case that fills no
-	 * `responsible`. The transition wrote the task to the case handler; the
-	 * flow step threw and the run FAILED. Same case, same silence, two
-	 * outcomes.
-	 *
-	 * The step is authored rather than blank because `validateConfig()` refuses
-	 * a blank `assignee` outright, and that is a separate rule about what a
-	 * declaration may say, not about what it resolves to.
+	 * `{{ case.responsible }}` is authored and renders to nothing on a case that
+	 * fills no `responsible`; the task goes to the case handler, not nowhere.
 	 *
 	 * @return void
 	 */
-	public function testBothPathsLandOnTheCaseHandler(): void {
-		$fromTransition = $this->taskFromTransition(
+	public function testATemplateThatRendersNothingReachesTheHandler(): void {
+		$task = $this->taskFromTransition(
 			actionConfig: ['type' => 'createTask', 'title' => 'Beoordeel', 'assignee' => '{{ case.responsible }}'],
 			case: self::theCase()
 		);
-		$fromFlow = $this->taskFromFlowStep(
-			config: ['question' => 'Beoordeel', 'assignee' => '{{ case.responsible }}'],
-			case: self::theCase()
-		);
 
-		self::assertSame(expected: 'alice', actual: $fromTransition['assignee']);
-		self::assertSame(expected: 'alice', actual: $fromFlow['assignee']);
-		self::assertSame(
-			expected: $fromTransition['assignee'],
-			actual: $fromFlow['assignee'],
-			message: 'A transition and a flow step must send the same case\'s work to the same person.'
-		);
-	}//end testBothPathsLandOnTheCaseHandler()
+		self::assertSame(expected: 'alice', actual: $task['assignee']);
+	}//end testATemplateThatRendersNothingReachesTheHandler()
 
 	/**
 	 * An action with no assignee at all reaches the handler too.
-	 *
-	 * The transition side only: a flow step must name somebody to be a valid
-	 * declaration at all, which `validateConfig()` enforces.
 	 *
 	 * @return void
 	 */
@@ -277,38 +199,28 @@ class TaskDefaultsToCaseHandlerTest extends TestCase {
 	}//end testAnUnauthoredTransitionReachesTheHandler()
 
 	/**
-	 * The shipped template spelling lands on the same person on both paths.
-	 *
-	 * `{{ case.assignee }}` is what every declaration writes, and it resolving
-	 * on one path and not the other is the drift this pair exists to catch.
+	 * The shipped template spelling `{{ case.assignee }}` lands on the case handler.
 	 *
 	 * @return void
 	 */
-	public function testBothPathsRenderTheShippedSpellingTheSameWay(): void {
-		$fromTransition = $this->taskFromTransition(
+	public function testTheShippedSpellingReachesTheHandler(): void {
+		$task = $this->taskFromTransition(
 			actionConfig: ['type' => 'createTask', 'title' => 'Beoordeel', 'assignee' => '{{ case.assignee }}'],
 			case: self::theCase()
 		);
-		$fromFlow = $this->taskFromFlowStep(
-			config: ['question' => 'Beoordeel', 'assignee' => '{{ case.assignee }}'],
-			case: self::theCase()
-		);
 
-		self::assertSame(expected: 'alice', actual: $fromTransition['assignee']);
-		self::assertSame(expected: $fromTransition['assignee'], actual: $fromFlow['assignee']);
-	}//end testBothPathsRenderTheShippedSpellingTheSameWay()
+		self::assertSame(expected: 'alice', actual: $task['assignee']);
+	}//end testTheShippedSpellingReachesTheHandler()
 
 	/**
-	 * Neither path falls back to whoever triggered the work.
+	 * A transition does not fall back to whoever triggered the work.
 	 *
-	 * The actor is "sander" on both, and a case with no handler must leave the
-	 * task unassigned rather than put a passer-by's name on it. The transition
-	 * creates the task and says so; the flow step refuses, which is its own
-	 * long-standing rule and not the default's business.
+	 * The actor is "sander", and a case with no handler must leave the task
+	 * unassigned rather than put a passer-by's name on it.
 	 *
 	 * @return void
 	 */
-	public function testNeitherPathFallsBackToTheActor(): void {
+	public function testATransitionDoesNotFallBackToTheActor(): void {
 		$case = ['id' => 'case-2', 'title' => 'Dakkapel'];
 
 		$fromTransition = $this->taskFromTransition(
@@ -318,11 +230,5 @@ class TaskDefaultsToCaseHandlerTest extends TestCase {
 
 		self::assertSame(expected: '', actual: $fromTransition['assignee']);
 		self::assertNotSame(expected: 'sander', actual: $fromTransition['assignee']);
-
-		$this->expectException(exception: \RuntimeException::class);
-		$this->taskFromFlowStep(
-			config: ['question' => 'Beoordeel', 'assignee' => '{{ case.responsible }}'],
-			case: $case
-		);
-	}//end testNeitherPathFallsBackToTheActor()
+	}//end testATransitionDoesNotFallBackToTheActor()
 }//end class

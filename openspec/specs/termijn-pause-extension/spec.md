@@ -349,6 +349,7 @@ is given" with it when the handler picks that reason; a reason without it, and O
 were. Zero, a negative or a non-number SHALL read as no default.
 
 #### Scenario: A reason with 28 days
+@e2e exclude covered by tests/Unit/Service/Pause/PauseReasonDefaultDaysTest.php::testThePickerIsOfferedTheDefault and tests/vitest/suspendPicksAPauseReason.spec.js ("fills the days with the picked reason's default (4.1)") (phpunit, vitest)
 
 - **GIVEN** the case type's reason "Wacht op machtiging" declares 28 default days
 - **WHEN** the handler picks it in Opschorten

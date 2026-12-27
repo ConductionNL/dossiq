@@ -18,6 +18,7 @@ The template library SHALL list each template's `fills`, an empty list when it n
 The generate dialog SHALL list, under the addressee and the case, each fill of the chosen template whose field the case has.
 
 #### Scenario: Verdagingsbrief on a Woo case
+@e2e exclude covered by tests/vitest/templateFills.spec.js ('reads each fill off the case: a date in full, an extension in weeks with the day it ends') (vitest)
 - GIVEN a case with decision deadline 1 November 2026 and a statutory extension of P14D
 - THEN the dialog lists "Beslistermijn 1 november 2026" and "Verdaging 2 weken, tot 15 november 2026"
 

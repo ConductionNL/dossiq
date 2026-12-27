@@ -43,6 +43,7 @@ SHALL describe the list it points at as that list describes itself.
 - **THEN** its text names no number of case types
 
 #### Scenario: The last step
+@e2e exclude covered by tests/vitest/tourTellsTheTruth.spec.js::names the dashboard the same way in the last step title and text (vitest)
 - **WHEN** the tour reaches its last step
 - **THEN** title and text both say dashboard, the label of the Dashboard menu item
 
@@ -56,17 +57,25 @@ SHALL describe the list it points at as that list describes itself.
 The `dossiq:getting-started` tour SHALL have six steps in this order: Welkom bij
 Dossiq, Dashboard, Alle zaken, Taken, Zaaktypen and Dashboard. Steps 2 to 6 SHALL
 be tasks that name a menu item and move on only when the person opens it; they
-SHALL offer no Next button.
+SHALL offer no Next button. Before the last step the tour SHALL have one optional
+stop, Flows, that names the Flows menu item under Advanced, moves on when the person
+opens it, and offers a Next button, because the administrator may hide Flows from a
+person.
 
 #### Scenario: Step 3 of the tour
 - **GIVEN** the tour at step 3
 - **WHEN** the popover opens
-- **THEN** it reads "Stap 3 van 6", title "Alle zaken", text "Open Alle zaken: de open zaken in uw teams, op termijn gesorteerd." and task "Klik op Alle zaken in het menu"
+- **THEN** its title is "Alle zaken", its text "Open Alle zaken: de open zaken in uw teams, op termijn gesorteerd." and its task "Klik op Alle zaken in het menu"
 
 #### Scenario: The person is on the dashboard at step 2
 - **GIVEN** the tour starts on the dashboard
 - **WHEN** the person clicks Dashboard in the menu at step 2
 - **THEN** the tour moves to step 3, although the page does not change
+
+#### Scenario: A person who cannot see Flows
+- **GIVEN** the tour at the Flows stop
+- **WHEN** the person has no Flows item in the menu
+- **THEN** the stop offers Next, and Next goes on to the last step
 
 ### Requirement: The getting-started tour MUST start only from the dashboard
 

@@ -48,6 +48,7 @@ administration surface. It SHALL NOT be declared as a top-level manifest page or
 carry its own navigation entry.
 
 #### Scenario: Onboarding is reached from administration
+@e2e exclude covered by tests/vitest/adminOnboardingSection.spec.js (vitest)
 
 - **GIVEN** an administrator opens `/settings/admin/procest`
 - **THEN** a tenant-onboarding section is available there

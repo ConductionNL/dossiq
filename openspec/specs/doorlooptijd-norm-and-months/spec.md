@@ -13,6 +13,7 @@ at that value labelled "norm {value} days" (nl "norm {value} dagen") and write i
 names. The page description SHALL name the twelve-month period it reports on, without a control to change it.
 
 #### Scenario: Woo cases with a 28-day term
+@e2e exclude covered by tests/Unit/Service/Doorlooptijd/NormAverageTest.php::testAveragesTheTermOfTheRecentlyClosedCases and tests/vitest/reportDashboardsDeclaration.spec.js::names its period, draws the norm and writes the months, as DqLeadTime does (phpunit, vitest)
 
 - **GIVEN** the cases closed in the last twelve months all had a 28-day term
 - **THEN** the chart draws "norm 28 dagen" and the axis reads "nov", "dec", "jan", …

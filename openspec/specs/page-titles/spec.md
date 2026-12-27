@@ -33,6 +33,7 @@ that case type the title SHALL read "Cases of one case type" (nl "Zaken van
 changes, the title of the open route SHALL be set again.
 
 #### Scenario: Opening a case type from My case types
+@e2e exclude covered by tests/vitest/pageTitle.spec.js::names the case type the menu entry names, not the whole list (vitest)
 - **GIVEN** the menu holds the entry "Woo-verzoek" opening the case list with `caseType=<id>`
 - **WHEN** a user opens that entry
 - **THEN** the tab reads "Woo-verzoek - Dossiq - Conduction Nextcloud", not "All cases - Dossiq - Conduction Nextcloud"
@@ -43,6 +44,7 @@ changes, the title of the open route SHALL be set again.
 - **THEN** the tab reads "Cases of one case type - Dossiq - Conduction Nextcloud"
 
 #### Scenario: The menu arrives after the page
+@e2e exclude covered by tests/vitest/pageTitle.spec.js::re-titles the open list when the case type menu arrives (vitest)
 - **GIVEN** a user hard-loads `/cases?caseType=<id>` before the backend menu delta has merged
 - **WHEN** the delta adds the entry for that case type
 - **THEN** the tab changes to the entry's label

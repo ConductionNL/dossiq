@@ -200,4 +200,29 @@ class ConsultationTaskReaderTest extends TestCase {
 		$this->assertNull(actual: $this->reader(tasks: null)->consultationsOn(caseId: 'case-1'));
 		$this->assertSame(expected: [], actual: $this->reader()->consultationsOn(caseId: 'case-1'));
 	}//end testNoConsultationsReadWhenNotAsked()
+
+	/**
+	 * A consultation's task completed by its portal party is answered in the portal; an expired one, a
+	 * completed task of a user, another consultation's task or the schema store are not (REQ-ADV-TASK-08).
+	 *
+	 * @return void
+	 */
+	public function testAnsweredInPortalOnlyForACompletedPortalTask(): void {
+		$portal = function (string $state, bool $terminal, string $assignee = 'party:welstand@example.org'): array {
+			$row = $this->task(state: $state, terminal: $terminal);
+			$row['assignee'] = $assignee;
+			return $row;
+		};
+
+		$this->assertTrue(condition: $this->reader(tasks: [$portal('completed', true)])->answeredInPortal(caseId: 'case-1', consultationId: 'row-1'));
+		$this->assertFalse(condition: $this->reader(tasks: [$portal('completed', true)])->answeredInPortal(caseId: 'case-1', consultationId: 'row-2'));
+		$this->assertFalse(condition: $this->reader(tasks: [$portal('expired', true)])->answeredInPortal(caseId: 'case-1', consultationId: 'row-1'));
+		$expiredByTimer            = $portal('completed', true);
+		$expiredByTimer['outcome'] = 'expired';
+		$this->assertFalse(condition: $this->reader(tasks: [$expiredByTimer])->answeredInPortal(caseId: 'case-1', consultationId: 'row-1'));
+		$this->assertFalse(condition: $this->reader(tasks: [$portal('available', false)])->answeredInPortal(caseId: 'case-1', consultationId: 'row-1'));
+		$this->assertFalse(condition: $this->reader(tasks: [$portal('completed', true, 'karin')])->answeredInPortal(caseId: 'case-1', consultationId: 'row-1'));
+		$this->assertFalse(condition: $this->reader(writesTasks: false, tasks: [$portal('completed', true)])->answeredInPortal(caseId: 'case-1', consultationId: 'row-1'));
+		$this->assertFalse(condition: $this->reader(tasks: null)->answeredInPortal(caseId: 'case-1', consultationId: 'row-1'));
+	}//end testAnsweredInPortalOnlyForACompletedPortalTask()
 }//end class

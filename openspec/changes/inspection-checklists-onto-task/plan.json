@@ -1,0 +1,61 @@
+{
+  "change": "inspection-checklists-onto-task",
+  "project": "dossiq",
+  "repo": "ConductionNL/dossiq",
+  "base_branch": "main",
+  "tracking_issue": 10366,
+  "feature_branch": "feature/10366/inspection-checklists-onto-task",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "1 **Pin.** Every reader and writer of the seven schemas has a test that",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "2 **Map.** Done 10 Oct 2026, written up in the proposal under \"What the",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "3 **Decide.** Decision 175 (Q-dossiq-L5-3, option 1). Written into the",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "4 **Move.** Three pull requests, in this order (design D7). All four sub-tasks merged; 4.4 live 7/7 on 3 Dec 2026.",
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "title": "4.1 Template fold. Item `id`, `weight`, `parent` and template",
+      "status": "done"
+    },
+    {
+      "id": 6,
+      "title": "4.2 Runs onto Task. `lib/Service/Inspection/InspectionRunService.php`",
+      "status": "done"
+    },
+    {
+      "id": 7,
+      "title": "4.2b The offline field-inspection leaf (nextcloud-vue builtin,",
+      "status": "done"
+    },
+    {
+      "id": 8,
+      "title": "4.3 Portal inspector on OpenRegister's portal task seam: external",
+      "status": "done"
+    },
+    {
+      "id": 9,
+      "title": "4.4 Live pass (decision 139).",
+      "status": "done"
+    },
+    {
+      "id": 10,
+      "title": "5 **Remove.** One release after step 4. Retire the six schemas and `checklistResult`, the",
+      "status": "pending"
+    }
+  ]
+}

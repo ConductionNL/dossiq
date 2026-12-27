@@ -492,6 +492,7 @@ async function openTimelineTab(page: Page, id: string): Promise<Locator> {
 }
 
 test.describe('REQ-TL-15 every status move records itself on the timeline', () => {
+	// @e2e case-history-surface::a-handler-reads-why-the-case-moved-and-who-moved-it
 	test('a guarded transition writes the two statuses, the mover and the comment', async ({
 		request,
 	}) => {

@@ -53,6 +53,20 @@ class CaseVoorbladServiceTest extends TestCase {
 	private array $errors = [];
 
 	/**
+	 * The contactmomenten the contactmoment service answers.
+	 *
+	 * @var array<int, array<string, mixed>>
+	 */
+	private array $contactRows = [];
+
+	/**
+	 * The burger and limit each contactmoment read asked for.
+	 *
+	 * @var array<int, array<int, mixed>>
+	 */
+	private array $contactCalls = [];
+
+	/**
 	 * Open cases are summarised, the closed ones dropped, newest action first,
 	 * capped, and the topic follows the newest one.
 	 *
@@ -80,6 +94,29 @@ class CaseVoorbladServiceTest extends TestCase {
 		self::assertSame('Waarschijnlijk statusvraag over Kapvergunning', $sheet['suggestedTopic']);
 		self::assertSame('b-1', $sheet['burgerId']);
 	}//end testOpenCasesAreSummarisedSortedCappedAndTopical()
+
+	/**
+	 * A known burger's sheet carries the capped open cases, the capped recent contactmomenten and a topic.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/kcc-werkplek-zaaksysteem-bridge/spec.md#scenario-known-burger-returns-a-case-voorblad
+	 */
+	public function testAKnownBurgerGetsCappedCasesAndCappedContactmomenten(): void {
+		$this->contactRows = [['id' => 'cm-1'], ['id' => 'cm-2'], ['id' => 'cm-3']];
+		$rows = [
+			['id' => 'c1', 'title' => 'Dakkapel', 'status' => 'open', 'lastActionDate' => '2026-09-01'],
+			['id' => 'c2', 'title' => 'Kapvergunning', 'status' => 'open', 'lastActionDate' => '2026-09-09'],
+		];
+
+		$settings = ['max_zaken_voorblad' => '1', 'max_contactmomenten_history' => '2'];
+		$sheet    = $this->service(rows: $rows, settings: $settings)->getCaseVoorblad(burgerId: 'b-1');
+
+		self::assertSame(expected: ['c2'], actual: array_column(array: $sheet['openZaken'], column_key: 'id'));
+		self::assertSame(expected: [['b-1', 2]], actual: $this->contactCalls);
+		self::assertSame(expected: [['id' => 'cm-1'], ['id' => 'cm-2']], actual: $sheet['recenteContactmomenten']);
+		self::assertSame(expected: 'Waarschijnlijk statusvraag over Kapvergunning', actual: $sheet['suggestedTopic']);
+	}//end testAKnownBurgerGetsCappedCasesAndCappedContactmomenten()
 
 	/**
 	 * A newest case without a title names its case type in the topic.
@@ -156,7 +193,12 @@ class CaseVoorbladServiceTest extends TestCase {
 		$settingsService->method('getKccConfigValue')->willReturnCallback(static fn (string $key): string => ($values[$key] ?? ''));
 
 		$contacts = $this->createMock(ContactMomentService::class);
-		$contacts->method('listForBurger')->willReturn([]);
+		$contacts->method('listForBurger')->willReturnCallback(
+			function (string $burgerId, int $limit): array {
+				$this->contactCalls[] = [$burgerId, $limit];
+				return $this->contactRows;
+			}
+		);
 
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('error')->willReturnCallback(

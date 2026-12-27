@@ -13,7 +13,10 @@ tier, a numeric score and a score breakdown. The deadline tier (termijnstatus)
 is decided by working days until the resolved deadline against the effective
 thresholds: `overdue` below 0, `critical` from 0 up to and including the
 critical threshold, `warning` above that up to and including the warning
-threshold, `normal` above that or when there is no deadline. The score is
+threshold, `inSight` above that up to and including the in-sight window (10
+working days by default, never below the warning threshold), `normal` above
+that or when there is no deadline. `inSight` scores on the same tier base as
+`normal`; it only tells the queue that the deadline is coming. The score is
 `tierBase - workingDaysLeft + priorityWeight * priorityPoints + idleWeight *
 min(idleDays, 60)`, with tier bases 1000, 750, 500 and 250 and priority points
 urgent 3, high 2, normal 1, low 0 (anything else 1). The weights are bounded so
@@ -45,11 +48,13 @@ ITIL `urgency` field of a case.
 - AND an item whose deadline is exactly 4 working days away MUST be `warning`
 
 #### Scenario: Warning tier boundary
+@e2e exclude covered by tests/Unit/Service/WorkQueueServiceTest.php::testWarningTierAtSevenBusinessDaysBoundary, tests/Unit/Service/WorkQueueServiceTest.php::testInSightTierAtEightBusinessDaysBoundary and tests/Unit/Service/WorkQueueServiceTest.php::testNormalTierPastTheDefaultInSightWindow (phpunit)
 - GIVEN no threshold is configured anywhere
 - AND an item whose deadline is exactly 7 working days away
 - WHEN it is scored
 - THEN its deadline tier MUST be `warning`
-- AND an item whose deadline is exactly 8 working days away MUST be `normal`
+- AND an item whose deadline is exactly 8 working days away MUST be `inSight`, because the default in-sight window is 10 working days
+- AND an item whose deadline is exactly 11 working days away MUST be `normal`
 
 #### Scenario: Configured thresholds move the boundaries
 @e2e exclude covered by tests/Unit/Service/WorkQueueServiceTest.php::testConfiguredThresholdsMoveTheBoundaries (phpunit)
@@ -118,6 +123,7 @@ can render it from the ranked answer. Unauthenticated callers MUST receive 401.
 - AND MUST carry `deadlineTier` and `idleDays`, and MUST NOT carry `tier`
 
 #### Scenario: Unauthenticated call is rejected
+@e2e exclude covered by tests/Unit/Controller/WorkQueueControllerTest.php::testIndexReturns401WhenNotAuthenticated (phpunit)
 - GIVEN no authenticated session
 - WHEN `GET /api/work-queue` is called
 - THEN the system MUST respond 401
@@ -325,6 +331,7 @@ oudste zaak in de wachtrij" when that case has no type or no deadline. The team 
 show it as its caption in the error tone.
 
 #### Scenario: DqTeamQueue oldest unassigned tile
+@e2e exclude covered by tests/Unit/Service/Queue/QueueFiguresTest.php::testTheOldestWaitingCaseNamesItsTypeAndDeadline (phpunit)
 
 - GIVEN the oldest unassigned case is a Woo-verzoek waiting 6 days with its deadline in 4 days
 - THEN the tile reads "6 dagen" over "Woo-verzoek, termijn over 4 dagen" in red

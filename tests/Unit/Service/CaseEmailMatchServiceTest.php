@@ -1077,6 +1077,21 @@ class CaseEmailMatchServiceTest extends TestCase {
 	}//end testTheCursorAdvancesPastTheProcessedMail()
 
 	/**
+	 * A new mail naming a case number is linked to that case and the cursor moves past it.
+	 *
+	 * @return void
+	 */
+	public function testANewMailIsLinkedAndTheCursorAdvancesPastIt(): void {
+		$this->receive(id: 101, subject: 'Betreft 2026-0042');
+
+		$result = $this->service()->runForUser(userId: self::OWNER);
+
+		$this->assertSame(['case-42'], $this->linkedCases());
+		$this->assertSame(['linked' => 1, 'scanned' => 1], $result);
+		$this->assertSame(101, $this->prefs[self::OWNER][CaseEmailMatchPreferences::PREF_CURSOR]);
+	}//end testANewMailIsLinkedAndTheCursorAdvancesPastIt()
+
+	/**
 	 * A first run starts at the account's newest message and links nothing old.
 	 *
 	 * @return void

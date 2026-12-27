@@ -54,10 +54,15 @@ class TermZoneIsTheCalendarsTest extends TestCase {
 	 *
 	 * @param string      $tenantZone   The zone the tenant administers.
 	 * @param string|null $calendarZone The zone the engine calendar answers, or null for none.
+	 * @param string      $instant      The moment the clock reports.
 	 *
 	 * @return CaseDateNormaliser The subject.
 	 */
-	private function normaliser(string $tenantZone, ?string $calendarZone): CaseDateNormaliser {
+	private function normaliser(
+		string $tenantZone,
+		?string $calendarZone,
+		string $instant = self::CLOCK_AT_THE_DAY_BOUNDARY,
+	): CaseDateNormaliser {
 		$context = $this->createMock(TenantContext::class);
 		$context->method('isBound')->willReturn(true);
 		$context->method('getTenantId')->willReturn('tenant-1');
@@ -75,7 +80,7 @@ class TermZoneIsTheCalendarsTest extends TestCase {
 			tenantConfiguration: $config,
 			settingsService: $settings,
 			logger: $this->createMock(LoggerInterface::class),
-			time: $this->clockFixedAt(instant: self::CLOCK_AT_THE_DAY_BOUNDARY),
+			time: $this->clockFixedAt(instant: $instant),
 		);
 	}
 
@@ -109,6 +114,34 @@ class TermZoneIsTheCalendarsTest extends TestCase {
 			$this->normaliser(tenantZone: 'Europe/Berlin', calendarZone: 'Europe/Amsterdam')
 				->timeZone()->getName()
 		);
+	}
+
+	/**
+	 * An instance created at 23:30 UTC on 1 June starts on 2 June.
+	 *
+	 * The organisation calendar answers Europe/Amsterdam, where that moment is
+	 * already the next day, and the tenant administers another zone to show the
+	 * calendar's zone decides the start date.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/termijnbewaking-schemas/spec.md#requirement-term-dates-count-in-the-organisation-calendars-zone-req-term-016
+	 */
+	public function testTheStartDateIsTheDayInTheCalendarsZone(): void {
+		if (class_exists(CaseDateNormaliser::ENGINE_CALENDAR_CLASS) === false) {
+			class_alias(FakeZoneCalendars::class, CaseDateNormaliser::ENGINE_CALENDAR_CLASS);
+		}
+
+		$normaliser = $this->normaliser(
+			tenantZone: 'UTC',
+			calendarZone: 'Europe/Amsterdam',
+			instant: '2026-06-01T23:30:00+00:00'
+		);
+
+		$this->assertSame('2026-06-02', $normaliser->todayAsCalendarDate());
 	}
 
 	/**

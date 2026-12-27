@@ -29,7 +29,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/specs/zgw-api-mapping/spec.md
- * @spec openspec/changes/dossiq-delivers-nothing/tasks.md
+ * @spec openspec/changes/archive/2026-12-24-dossiq-delivers-nothing/tasks.md
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use Throwable;
  * Service for publishing ZGW notifications to subscribers, through Integriq.
  *
  * @spec openspec/specs/zgw-api-mapping/spec.md
- * @spec openspec/changes/dossiq-delivers-nothing/tasks.md
+ * @spec openspec/changes/archive/2026-12-24-dossiq-delivers-nothing/tasks.md
  */
 class NotificatieService {
 
@@ -101,7 +101,7 @@ class NotificatieService {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dossiq-delivers-nothing/tasks.md
+	 * @spec openspec/changes/archive/2026-12-24-dossiq-delivers-nothing/tasks.md
 	 */
 	public function __construct(
 		private readonly ZgwMappingService $zgwMappingService,
@@ -262,7 +262,7 @@ class NotificatieService {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dossiq-delivers-nothing/tasks.md
+	 * @spec openspec/changes/archive/2026-12-24-dossiq-delivers-nothing/tasks.md
 	 */
 	private function deliverToSubscription(array $subscription, array $notification): void {
 		if ($this->listensTo(subscription: $subscription, notification: $notification) === false) {
@@ -300,7 +300,7 @@ class NotificatieService {
 	 *
 	 * @return string|null The Source uuid, or null after logging why there is none.
 	 *
-	 * @spec openspec/changes/dossiq-delivers-nothing/tasks.md
+	 * @spec openspec/changes/archive/2026-12-24-dossiq-delivers-nothing/tasks.md
 	 */
 	private function sourceFor(string $abonnementId, string $callbackUrl, string $auth): ?string {
 		// Integriq with integriq#4150 or later: forRecord() asks for the abonnement's own Source.
@@ -340,7 +340,7 @@ class NotificatieService {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dossiq-delivers-nothing/tasks.md
+	 * @spec openspec/changes/archive/2026-12-24-dossiq-delivers-nothing/tasks.md
 	 */
 	private function requestDelivery(string $abonnementId, string $sourceId, array $notification): void {
 		$event = $this->deliveryEvent(abonnementId: $abonnementId, sourceId: $sourceId, notification: $notification);
@@ -413,7 +413,7 @@ class NotificatieService {
 	 *
 	 * @return string The discriminator.
 	 *
-	 * @spec openspec/changes/dossiq-delivers-nothing/tasks.md
+	 * @spec openspec/changes/archive/2026-12-24-dossiq-delivers-nothing/tasks.md
 	 */
 	public static function discriminator(string $abonnementId): string {
 		$safe = trim((string)preg_replace('/[^A-Za-z0-9-]+/', '-', $abonnementId), '-');

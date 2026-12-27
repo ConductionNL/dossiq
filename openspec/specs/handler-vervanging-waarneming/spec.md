@@ -37,6 +37,7 @@ The system SHALL store vervanging/waarneming registrations as objects of a dedic
 - **AND** Marieke MUST receive a notification that she has been registered as waarnemer for Jan for that period
 
 #### Scenario: Coordinator registers a substitution on behalf of an absent handler
+@e2e exclude covered by tests/Unit/Controller/SubstitutionControllerWriteTest.php::testOnlyACoordinatorRegistersAnotherUsersAbsence, tests/Unit/Service/Substitution/RegisteredOnBehalfRecipientsTest.php::testACoordinatorsRegistrationReachesTheAbsentee and ::testACreatedRegistrationNotifiesTheSubstituteAndTheAbsentee (phpunit)
 
 - **GIVEN** handler Jan is unexpectedly ill and a user with the dossiq coordinator role opens the substitution admin view
 - **WHEN** the coordinator registers Marieke as Jan's waarnemer starting today with reason `ziekte`
@@ -44,7 +45,6 @@ The system SHALL store vervanging/waarneming registrations as objects of a dedic
 - **AND** both Jan and Marieke MUST be notified of the registration
 
 #### Scenario: Self-substitution is rejected
-@e2e exclude covered by tests/Unit/Service/SubstitutionServiceTest.php::testSelfSubstitutionRejected (phpunit)
 
 - **WHEN** a substitution is submitted with the same user as absentee and substitute
 - **THEN** the request MUST be rejected with a validation error and no object created
@@ -128,7 +128,6 @@ Every mutation a substitute performs on a case or task that is in their werkvoor
 - **THEN** the audit entry MUST NOT contain `actedOnBehalfOf`
 
 #### Scenario: All actions under a substitution are queryable
-@e2e exclude covered by tests/Unit/Service/SubstitutionAuditServiceTest.php::testGetActionsForSubstitution (phpunit)
 
 - **GIVEN** a substitution that was active during July
 - **WHEN** a coordinator opens that substitution's detail view

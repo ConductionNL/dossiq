@@ -54,6 +54,7 @@ If the applicant qualifies for bijstand they are by law required to participate 
 Every Participatiewet case contains sensitive financial data; the `avgClassificatie` MUST be present and declare the financial category, driving the tightest access controls.
 
 #### Scenario: Save is rejected without classification
+@e2e exclude covered by tests/Unit/Settings/SociaalDomeinFragmentTest.php::testZaaktypesRequireAvgClassificatie (phpunit; the schema requires gdprClassification, so OpenRegister's validator refuses the save)
 - **GIVEN** a klantmanager saves a bijstandsaanvraag without `avgClassificatie`
 - **WHEN** the save is triggered
 - **THEN** the system rejects the save and requires the classification block
@@ -68,6 +69,7 @@ Every Participatiewet case contains sensitive financial data; the `avgClassifica
 Only the assigned klantmanager and their werk-en-inkomentteam MAY read zaak content; others MUST be blocked, with an FG-audit metadata-only mode.
 
 #### Scenario: Out-of-team staff see only that the case exists
+@e2e exclude covered by tests/Unit/Service/SociaalDomein/CrossDomainExistenceTest.php::testAnOpenCaseOfTheDomainAnswersReadAsTheSystem + ::testNothingLeaksThroughTheProjection (phpunit)
 - **GIVEN** a bijstandsaanvraag is assigned to klantmanager-477 (werk-en-inkomentteam)
 - **WHEN** a staff member from a different wijkteam queries the zaak
 - **THEN** only that a case exists in Werk en inkomen is returned, with the contact person to ask, as board DqSocialDomain shows it ("Alleen dat hij bestaat")
@@ -188,6 +190,7 @@ The Cases list SHALL offer the default view `re-integration-pathways`, the cases
 `re-integratietraject`.
 
 #### Scenario: The view lists the trajectories
+@e2e exclude covered by tests/Unit/Settings/ReIntegrationCaseTypeTest.php::testTheTrajectoriesAreAViewOfTheCaseList (phpunit)
 - **WHEN** a user opens `/cases?savedView=default:re-integration-pathways`
 - **THEN** the list SHALL show the cases of the type, newest start first
 
@@ -198,6 +201,7 @@ a case of the type, answering only the type's fields and tied to the shipped Par
 `zaak-2026-pw-01278`. The demo data SHALL NOT carry placeholder `reIntegratieTraject` rows.
 
 #### Scenario: The example reads as a real trajectory
+@e2e exclude covered by tests/Unit/Settings/ReIntegrationCaseTypeTest.php::testTheExampleIsACaseOfTheType (phpunit)
 - **GIVEN** an instance with example data
 - **WHEN** the package installs
 - **THEN** one case of the type SHALL be In uitvoering with its klantmanager, instruments and benefit case
@@ -210,6 +214,7 @@ The re-integration menu entry SHALL open the Cases view `re-integration-pathways
 or the view when no case carries it or the lookup fails.
 
 #### Scenario: An old trajectory link opens its case
+@e2e exclude covered by tests/vitest/reIntegrationAddresses.spec.js ('opens the case a trajectory moved to, found by its earlier reference') (vitest)
 - **GIVEN** a trajectory `traj-1` moved onto case `case-9`
 - **WHEN** a user opens `/settings/re-integratietrajecten/traj-1`
 - **THEN** the case page of `case-9` SHALL open
@@ -227,6 +232,7 @@ a description, the mechanism the Woo requests view uses. Who sees re-integration
 access; the view carries no gate of its own. The old addresses keep redirecting (REQ-PW-RI-005).
 
 #### Scenario: The view sits beside Woo's
+@e2e exclude covered by tests/vitest/reIntegrationAddresses.spec.js ('is a secondary default view with an icon and a description, as the Woo requests view') (vitest)
 - **WHEN** a user opens the more default views on Cases
 - **THEN** "Re-integratietrajecten" SHALL be listed there with its icon and description, as "Woo-verzoeken" is
 
@@ -268,6 +274,7 @@ past its decision SHALL have its term completed. The term definitions SHALL be s
 import runs.
 
 #### Scenario: A migrated application before its decision is tracked
+@e2e exclude covered by tests/Unit/Settings/SocialDomainCaseTypesTest.php::testABenefitApplicationRunsOnItsDecisionTerm + tests/Unit/Service/Import/CaseRecordImportTest.php::testARunningRequestMovesWithItsRemainingTime (phpunit)
 - **GIVEN** a stored application in decision preparation, requested on 2 February
 - **WHEN** it moves onto a case
 - **THEN** the case SHALL carry a running statutory term ending eight weeks after 2 February

@@ -100,6 +100,8 @@ Every dossiq route on these records SHALL also check access through `CaseAccessG
 - **THEN** both paths SHALL refuse or list nothing
 
 #### Scenario: No Woo record declares a hierarchy, so every one imports
+@e2e exclude covered by tests/Unit/Settings/CaseTypePrivateRecordsTest.php::testNoWooSchemaDeclaresAHierarchyAndTheSevenArePrivate (phpunit)
+
 - **GIVEN** dossiq's register as the importer reads it
 - **WHEN** an instance imports it
 - **THEN** none of the eight Woo schemas SHALL carry `x-openregister-hierarchy`, each of the seven SHALL read back with `authorization.scope` `private`, and the import SHALL report no failed schema

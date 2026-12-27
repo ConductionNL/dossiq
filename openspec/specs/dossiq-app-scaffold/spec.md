@@ -21,11 +21,12 @@ Dossiq is a case management (zaakgericht werken) app for Nextcloud built by Cond
 The Dossiq app MUST be installable as a standard Nextcloud app with proper `info.xml` metadata, PHP namespace, and dependency declarations.
 
 #### Scenario 1.1: App registration in Nextcloud app list
+@e2e exclude code-shape rule: asserted by reading info.xml; covered by tests/Unit/AppInfo/AppInfoRegistrationTest.php::testTheAppListsAsDossiqInBothLanguagesInItsNamespace and ::testTheAppDeclaresItsNextcloudRangeAndPhpFloor (phpunit)
 - GIVEN the Dossiq app directory exists in `apps-extra/dossiq/`
 - WHEN Nextcloud scans for available apps
 - THEN the app MUST appear in the apps list with id `dossiq`, name "Dossiq" (with translations for en/nl), and namespace `OCA\Dossiq`
-- AND `info.xml` MUST declare compatibility with Nextcloud versions 28 through 33
-- AND `info.xml` MUST declare PHP 8.1+ as minimum requirement
+- AND `info.xml` MUST declare compatibility with Nextcloud versions 32 through 35
+- AND `info.xml` MUST declare PHP 8.4+ as minimum requirement
 
 #### Scenario 1.2: App enable with OpenRegister dependency
 @e2e exclude repair step: runs during occ app:enable, not from a page; asserted in PHPUnit
@@ -63,11 +64,12 @@ The Dossiq app MUST be installable as a standard Nextcloud app with proper `info
 The app MUST serve a Vue 2 SPA from a DashboardController that mounts to the `#content` element.
 
 #### Scenario 2.1: DashboardController serves HTML
+@e2e exclude covered by tests/Unit/Controller/DashboardControllerContractTest.php::testPageRendersTheDossiqIndexTemplateAsAUser and tests/Unit/AppInfo/AppInfoRegistrationTest.php::testTheShellTemplateLoadsTheMainBundleAndItsStyles (phpunit)
 - GIVEN the app is enabled and a user is logged in
 - WHEN the user navigates to `/apps/dossiq/`
-- THEN `DashboardController::page()` MUST return a `TemplateResponse` with the `main` template
-- AND it MUST call `Util::addScript('dossiq', 'dossiq-main')` to load the SPA bundle
-- AND it MUST call `Util::addStyle('dossiq', 'dossiq-main')` if a separate CSS bundle exists
+- THEN `DashboardController::page()` MUST return a `TemplateResponse` with the `index` template
+- AND that template MUST call `Util::addScript('dossiq', 'dossiq-main')` to load the SPA bundle
+- AND that template MUST call `Util::addStyle('dossiq', 'dossiq-main')` for the bundle's stylesheet
 
 #### Scenario 2.2: Vue app initialization sequence in main.js
 @e2e exclude code-shape rule: asserted by reading source, manifest or build config (info.xml, main.js, webpack.config.js, Application.php), not by any page
@@ -155,16 +157,18 @@ The build system MUST extend `@nextcloud/webpack-vue-config` with multiple entry
 All user-facing strings MUST be wrapped in translation functions with English as the primary language and Dutch as a required secondary language.
 
 #### Scenario 5.1: English translation rendering
+@e2e exclude the catalogue the shell reads, with no user action of its own; covered by tests/vitest/scaffoldTranslations.spec.js::names the navigation entry %s as %s in Dutch and ::names the label or button %s as %s in Dutch (vitest)
 - GIVEN a user with English (`en`) locale
 - WHEN viewing the Dossiq app
 - THEN all UI text MUST be displayed in English including navigation ("Dashboard", "Cases", "Tasks", "My Work"), form labels ("Title", "Description", "Status"), buttons ("Save", "Delete", "New case"), and error messages
 
 #### Scenario 5.2: Dutch translation rendering
+@e2e exclude the catalogue the shell reads, with no user action of its own; covered by tests/vitest/scaffoldTranslations.spec.js::names the navigation entry %s as %s in Dutch and ::names the label or button %s as %s in Dutch (vitest)
 - GIVEN a user with Dutch (`nl`) locale
 - WHEN viewing the Dossiq app
 - THEN all UI text MUST be displayed in Dutch
 - AND navigation MUST show "Dashboard", "Zaken", "Taken", "Mijn werk"
-- AND form labels MUST show "Titel", "Beschrijving", "Status"
+- AND form labels MUST show "Titel", "Omschrijving", "Status"
 
 #### Scenario 5.3: Translation function usage in Vue templates
 @e2e exclude code-shape rule: asserted by reading source, manifest or build config (info.xml, main.js, webpack.config.js, Application.php), not by any page
@@ -191,6 +195,7 @@ All user-facing strings MUST be wrapped in translation functions with English as
 The app MUST register an admin settings section for register/schema configuration, case type administration, and ZGW mapping management.
 
 #### Scenario 6.1: Admin settings section registration in info.xml
+@e2e exclude covered by tests/Unit/Settings/AdminSettingsRegistrationTest.php::testTheAdminPageIsRegisteredInItsOwnAdminSection and tests/Unit/Sections/SettingsSectionTest.php (phpunit)
 - GIVEN the `info.xml` file
 - WHEN Nextcloud loads admin settings
 - THEN `<admin>OCA\Dossiq\Settings\AdminSettings</admin>` MUST be registered

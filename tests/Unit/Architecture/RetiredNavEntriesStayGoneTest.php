@@ -194,6 +194,23 @@ class RetiredNavEntriesStayGoneTest extends TestCase {
 	}//end testTheTasksDeepLinkStillResolves()
 
 	/**
+	 * Retiring the Advice nav entry kept `/advice/{id}`, the detail page links and notifications open.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/besluitvorming-leaf/spec.md
+	 */
+	public function testTheAdviceDeepLinkStillOpensTheAdviceRequestDetail(): void {
+		$manifest = json_decode((string)file_get_contents(self::root() . '/src/manifest.json'), true);
+		$advice   = array_values(array_filter((array)($manifest['pages'] ?? []), static fn (mixed $page): bool => is_array($page) === true && ($page['route'] ?? '') === '/advice/:id'));
+
+		$this->assertCount(1, $advice);
+		$this->assertSame('detail', $advice[0]['type']);
+		$this->assertSame('adviesAanvraag', $advice[0]['config']['schema']);
+		$this->assertArrayNotHasKey('redirect', $advice[0]);
+	}//end testTheAdviceDeepLinkStillOpensTheAdviceRequestDetail()
+
+	/**
 	 * The routes file registers no ORI feed.
 	 *
 	 * @return void

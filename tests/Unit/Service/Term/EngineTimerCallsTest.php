@@ -125,6 +125,28 @@ class EngineTimerCallsTest extends TestCase {
 	}//end testNothingIsCalledWithoutATimerOrAnEngine()
 
 	/**
+	 * An absent engine is logged once, naming the engine, and every call
+	 * answers as nothing done so the domain flow continues on case data.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/quality-gates/spec.md
+	 */
+	public function testAnAbsentEngineIsLoggedOnceNamingIt(): void {
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			$this->stringContains('timer engine unavailable'),
+			['engine' => TermTimerServiceInterface::ENGINE_CLASS]
+		);
+		$calls = $this->calls(withEngine: false, logger: $logger);
+
+		$this->assertNull(actual: $calls->arm(config: [], term: ['kind' => 'beslistermijn', 'instance' => 'ti-1']));
+		$this->assertFalse(condition: $calls->suspend(timerId: 'timer-1', reason: 'x', until: null));
+		$this->assertFalse(condition: $calls->resume(timerId: 'timer-1', reason: 'x'));
+		$this->assertSame(expected: 0, actual: $calls->cancel(instanceId: 'ti-1', reason: 'x'));
+	}//end testAnAbsentEngineIsLoggedOnceNamingIt()
+
+	/**
 	 * A refusing engine is logged and answered as nothing done.
 	 *
 	 * @return void

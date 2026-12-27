@@ -78,6 +78,8 @@ with that address through the generic `writeObject` action.
 
 #### Scenario: the address must be complete
 
+@e2e exclude covered by tests/Unit/Service/Transitions/RegisterAMoveGuardsTheAddressTest.php (phpunit)
+
 - GIVEN a `kvk-verhuizing` case without `nieuwePostcode`
 - WHEN the clerk runs "Verhuizing inschrijven"
 - THEN the move is refused by the requiredField guard on `nieuwePostcode`
@@ -93,6 +95,7 @@ Dossiq MUST ship an on-request package `beleidsdossier` with one case type for t
 policy or legislative trajectory, its phases as statuses with step progress.
 
 #### Scenario: Six phases on the bar
+@e2e exclude covered by tests/Unit/Settings/PackageStatusBarAndPublicWordsTest.php::testSixPhasesOnTheBarAndTheClosingsOffIt (phpunit)
 - GIVEN the package is installed
 - WHEN a user opens a case of type Beleidsdossier
 - THEN the step bar MUST show Verkenning, Hoofdlijnen, Internetconsultatie, Advies Raad van State, Tweede Kamer and Eerste Kamer
@@ -123,6 +126,7 @@ English, written for the applicant, so a portal can say what the status means wi
 `description`.
 
 #### Scenario: The applicant opens a registration under assessment
+@e2e exclude covered by tests/Unit/Settings/PackageStatusBarAndPublicWordsTest.php::testAssessmentTellsTheApplicantADecisionFollows + tests/Unit/Service/Transitions/StatusPublicLabelsTest.php::testDeclaredDescriptionIsShown (phpunit)
 - **GIVEN** the `handelsregister-inschrijving` package is installed
 - **AND** a registration case is in status Beoordeling
 - **WHEN** the applicant's portal reads the case
@@ -130,9 +134,20 @@ English, written for the applicant, so a portal can say what the status means wi
 - **AND** the case's steps carry that description on the Beoordeling step
 
 #### Scenario: The handler's description stays inside
+@e2e exclude covered by tests/Unit/Settings/PackageStatusBarAndPublicWordsTest.php::testEveryStatusHasPublicWordsApartFromTheHandlers + tests/Unit/Service/Transitions/StatusPublicLabelsTest.php::testDescriptionNeverFallsBackToTheInternalOne (phpunit)
 - **GIVEN** a status type of the package
 - **WHEN** a portal reads its public description
 - **THEN** it reads the `publicDescription`, never the internal `description`
+
+### Requirement: The Issue case type carries the issue-tracker fields (REQ-CTP-ISSUE-02)
+
+The package `conduction-issues` SHALL declare on case type `conduction-issue` the fields repository, issueNummer, issueUrl, trackerStatus (open or gesloten), labels, toegewezen and mijlpaal, so an issue-tracker sync can keep a case and its issue together. It SHALL contain no sync-specific code.
+
+#### Scenario: A synced issue's details are on the case
+@e2e exclude package configuration with no screen of its own; covered by PHPUnit ConductionIssuesPackageTest, and the case page by the Playwright run of integriq's issue-tracker-sync
+- **GIVEN** the package installed and an issue-tracker sync that links issue 42 of `example-org/example-repo`
+- **WHEN** the sync creates the case
+- **THEN** the case SHALL carry repository `example-org/example-repo`, issueNummer 42, the issue URL and trackerStatus open
 
 ### Requirement: The Issue case type carries the publish fields (REQ-CTP-ISSUE-03)
 
@@ -159,3 +174,53 @@ The Cases index SHALL offer a bulk action "Publish to GitHub" (under More) that 
 - **GIVEN** a case worker who is not an administrator
 - **WHEN** they choose Publish to GitHub
 - **THEN** integriq SHALL answer 403 and the notice SHALL say only an administrator can publish cases to GitHub, and nothing SHALL be published
+
+### Requirement: Conduction's issues run as a case type (REQ-CTP-ISSUE-01)
+
+The package `conduction-issues` SHALL ship one case type `conduction-issue` with the statuses Nieuw, Refinement, Opgepakt, In behandeling, In review, Te deployen, Opgelost and Gesloten, and the fields type, prioriteit, component, klant, melder, behandelaar, sprint and externeSleutel. It SHALL contain no issue-specific code.
+
+#### Scenario: An issue follows the Jira-like flow
+
+@e2e exclude covered by tests/Unit/Settings/ConductionIssuesPackageTest.php::testAnApprovedReviewResolvesAndAResolvedIssueClosesOrReopens (phpunit)
+
+- **GIVEN** an issue in status In review
+- **WHEN** the reviewer approves it
+- **THEN** the case SHALL move to Opgelost, and from there to Gesloten or back to In behandeling
+
+#### Scenario: A refined issue and a fix waiting for deployment
+
+@e2e exclude covered by tests/Unit/Settings/ConductionIssuesPackageTest.php::testARefinedIssueAndAFixWaitingForDeployment (phpunit)
+
+- **GIVEN** an issue in Nieuw that needs working out before anyone can pick it up
+- **WHEN** a handler refines it
+- **THEN** the case SHALL move to Refinement, and from there to Opgepakt, In behandeling or Gesloten
+- **AND** a fix approved in In review MAY move to Te deployen first, and from there to Opgelost, or back to In behandeling
+
+#### Scenario: A former Jira key is searchable
+
+@e2e exclude checked by hand on a dev instance with the package and the example set installed (dossiq#10358, 25 Dec 2026: `_search=WOO-589` finds the issue); that the example set writes `externeSleutel` is asserted by tests/Unit/Settings/ConductionIssuesPackageTest.php::testExampleSetUsesDeclaredFields (phpunit)
+
+- **GIVEN** an issue with externeSleutel WOO-589
+- **WHEN** a user searches for WOO-589
+- **THEN** the issue SHALL be found
+
+### Requirement: Jira issue types with their own workflow get their own case type (REQ-CTP-ISSUE-05)
+
+The package `conduction-issues` SHALL also ship the case types `conduction-epic` (Epic), `conduction-beheermelding` (Beheermelding), `conduction-partnerbesluit` (Partnerbesluit) and `conduction-iso-registratie` (ISO-registratie), each with its own statuses, exactly one final status, its own flow and an `externeSleutel` field, because the Jira issue types they replace run a workflow of their own. The Issue case type SHALL declare `acceptatiecriteria`, `schatting` and `tshirt`. A Jira global transition (from any status) SHALL be written as one explicit move per source status, never as a wildcard. It SHALL contain no case-type-specific code.
+
+#### Scenario: A service request waits on the client
+
+@e2e exclude covered by tests/Unit/Settings/ConductionIssuesPackageTest.php::testAServiceRequestWaitsOnTheClientAndTheClientApproves (phpunit)
+
+- GIVEN the package is installed
+- WHEN a Beheermelding moves from Te deployen with "Naar klant"
+- THEN its status is Wacht op klant
+- AND "Klant akkoord" moves it to Opgelost
+
+#### Scenario: A partner decision is recorded
+
+@e2e exclude covered by tests/Unit/Settings/ConductionIssuesPackageTest.php::testARejectedPartnerDecisionIsAfgewezenAndClosesAsGesloten (phpunit)
+
+- GIVEN a Partnerbesluit in Besluit
+- WHEN the partners reject it
+- THEN its status is Afgewezen and "Sluiten" moves it to the final status Gesloten

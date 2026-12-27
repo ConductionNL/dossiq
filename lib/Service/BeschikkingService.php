@@ -327,7 +327,7 @@ class BeschikkingService implements BeschikkingServiceInterface {
 		$decision = $this->repository->requireBeschikking(decisionId: $decisionId);
 		$current = (string)($decision['currentStatus'] ?? '');
 
-		$this->requireTransition(decisionId: $decisionId, target: 'approved-mandate');
+		$this->stateMachine->requireMove(decisionId: $decisionId, nextStatus: 'approved-mandate');
 
 		$decision = $this->approval->approve(decision: $decision, approvedBy: $approvedBy);
 
@@ -341,24 +341,6 @@ class BeschikkingService implements BeschikkingServiceInterface {
 
 		return $saved;
 	}//end akkoord()
-
-	/**
-	 * Refuse a move the beschikking's declared lifecycle does not allow.
-	 *
-	 * @param string $decisionId The beschikking UUID.
-	 * @param string $target     The status to move to.
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException On an invalid transition.
-	 *
-	 * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T07
-	 */
-	private function requireTransition(string $decisionId, string $target): void {
-		if ($this->stateMachine->allowsMove(decisionId: $decisionId, nextStatus: $target) === false) {
-			throw new RuntimeException('invalid_transition');
-		}
-	}//end requireTransition()
 
 	/**
 	 * Ask filinq to have the beschikking signed. [T08]

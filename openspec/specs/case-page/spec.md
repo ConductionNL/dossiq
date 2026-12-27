@@ -336,6 +336,7 @@ those steps from the case as the reader received it, and counts them; a reader
 who does not receive sensitive answers SHALL see no steps.
 
 #### Scenario: The Oosthaven case investigation steps
+@e2e exclude covered by tests/vitest/investigationStepsTab.spec.js ('lists and counts the steps from the case, as Onderzoek' and 'gives the Oosthaven case two steps, "Onderzoek 2"') (vitest)
 - GIVEN the Oosthaven example case with two investigation steps
 - WHEN a dossiq-sensitive reader opens it
 - THEN the tab reads "Onderzoek 2" and lists "Gesprek met de ouders..." and "Informatie opgevraagd bij school..."
