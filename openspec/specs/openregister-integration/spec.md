@@ -78,7 +78,7 @@ The register MUST define schemas organized into two groups:
 | # | Schema | Purpose | CMMN/Schema.org | ZGW Equivalent |
 |---|--------|---------|-----------------|----------------|
 | 8 | `case` | Case instance | CasePlanModel / schema:Project | Zaak |
-| 9 | `task` | Task within a case | HumanTask / schema:Action | (Taak) |
+| 9 | (none) | A task within a case is an OpenRegister `Task` object, not a dossiq schema | | |
 | 10 | `role` | Role assignment on a case | schema:Role instance | Rol |
 | 11 | `result` | Case outcome record | Case result | Resultaat |
 | 12 | `decision` | Formal decision on a case | schema:ChooseAction instance | Besluit |
@@ -125,26 +125,22 @@ The system MUST define its register and all schemas in a JSON configuration file
 - AND it MUST define all schemas as listed in the schema inventory
 
 #### Scenario: Schema defines required properties for case
-@e2e exclude a pure data rule (the case schema in dossiq_register.json declares title, caseType, status and startDate as required) with no screen of its own; asserted by PHPUnit
+@e2e exclude a pure data rule (the case schema in dossiq_register.json declares title and caseType as required) with no screen of its own; asserted by PHPUnit
 
 - GIVEN the `case` schema definition in `dossiq_register.json`
 - THEN it MUST define the following required properties:
   - `title` (string, max 255)
   - `caseType` (string, format: uuid, reference to caseType)
-  - `status` (string, format: uuid, reference to statusType)
-  - `startDate` (string, format: date)
 - AND it MUST define optional properties including:
-  - `description`, `identifier`, `result`, `endDate`, `plannedEndDate`, `deadline`, `confidentiality`, `assignee`, `priority`, `parentCase`, `relatedCases`, `geometry`
+  - `status` (reference to statusType), `startDate` (string, format: date), `description`, `identifier`, `result`, `endDate`, `plannedEndDate`, `deadline`, `confidentiality`, `assignee`, `priority`, `parentCase`, `relatedCases`, `geometry`
+- AND `status` and `startDate` MUST NOT be required, because creates that work today would be refused
 
-#### Scenario: Schema defines required properties for task
-@e2e exclude a pure data rule (the task schema in dossiq_register.json declares its properties and the status enum) with no screen of its own; asserted by PHPUnit
+#### Scenario: Tasks are OpenRegister Task objects
+@e2e exclude a pure data rule (dossiq_register.json declares no task schema) with no screen of its own; asserted by PHPUnit
 
-- GIVEN the `task` schema definition in `dossiq_register.json`
-- THEN it MUST define:
-  - `title` (string, required)
-  - `status` (string, enum: available, active, completed, terminated, disabled, required, default: "available")
-  - `case` (string, format: uuid, required)
-  - `description` (string, optional), `assignee` (string, optional), `dueDate` (string, format: date-time, optional), `priority` (string, enum, optional), `completedDate` (string, format: date-time, optional)
+- GIVEN the register in `dossiq_register.json`
+- THEN it MUST NOT define a `task` schema
+- AND a case task MUST be an OpenRegister `Task` object linked to its case
 
 #### Scenario: All schemas include type annotations
 @e2e exclude a pure data rule (every schema in dossiq_register.json carries x-schema-org and x-zgw-equivalent annotations) with no screen of its own; asserted by PHPUnit
