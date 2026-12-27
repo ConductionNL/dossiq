@@ -61,6 +61,7 @@ config overrides, so nothing a user had on the page is lost.
 - THEN the Cases page opens with the `team-queue` view, every open case nobody picked up
 
 #### Scenario: Complaints on an instance with the complaint case type
+@e2e exclude covered by tests/Unit/Controller/ManifestControllerTest.php::testManifestAddsTheComplaintsViewWhenTheInstanceHasThatCaseType (an instance with the case type identified klacht-behandeling gets the complaints view ahead of the pinned ones) (phpunit)
 - GIVEN an instance with a case type identified `klacht-behandeling`
 - WHEN the app loads its manifest
 - THEN the Cases page has a Complaints view filtering on that case type
