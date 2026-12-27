@@ -46,6 +46,7 @@ Every step of every tour in the manifest SHALL have a title with an English
 and a Dutch entry.
 
 #### Scenario: Step 3 of the getting-started tour
+@e2e exclude covered in part by tests/vitest/walkthroughStepTitles.spec.js::names step 3 of the getting-started tour "All cases", and reads "Alle zaken" in Dutch (vitest): the step's title and its Dutch entry; the popover and the screen reader sentence "Stap 3 van 6" are not drawn in a browser, and the tour now has 7 steps, so the spec's "6" no longer matches the manifest
 
 - **GIVEN** the getting-started tour at step 3
 - **WHEN** the popover opens

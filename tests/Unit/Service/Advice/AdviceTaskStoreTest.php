@@ -112,18 +112,39 @@ class AdviceTaskStoreTest extends TestCase {
 	}//end request()
 
 	/**
-	 * Only `task` selects the task store; empty, `schema` and a typo keep the schemas.
+	 * `task` and an unset setting select the task store; `schema` and a typo keep the schemas.
 	 *
 	 * @return void
 	 */
 	public function testOnlyTaskSelectsTheTaskStore(): void {
 		$this->assertSame(expected: 'task', actual: $this->store(setting: ' Task ')->store());
 		$this->assertTrue(condition: $this->store(setting: 'task')->writesTasks());
-		foreach (['', 'schema', 'tasks'] as $value) {
+		foreach (['schema', ' Schema ', 'tasks'] as $value) {
 			$this->assertSame(expected: 'schema', actual: $this->store(setting: $value)->store(), message: $value);
 			$this->assertFalse(condition: $this->store(setting: $value)->writesTasks(), message: $value);
 		}
 	}//end testOnlyTaskSelectsTheTaskStore()
+
+	/**
+	 * An instance that never set `advice_store` stores advice as tasks (the default since design decision 7).
+	 *
+	 * @return void
+	 */
+	public function testAnUnsetSettingSelectsTheTaskStore(): void {
+		// SettingsService&MockObject $settings: the app config answers the default it is given.
+		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings->method('getConfigValue')->willReturnCallback(
+			static fn (string $key, string $default = ''): string => $default
+		);
+		$store = new AdviceTaskStore(
+			settings: $settings,
+			tasks: $this->createMock(originalClassName: EngineTaskKeyedGateway::class)
+		);
+
+		$this->assertSame(expected: 'task', actual: $store->store());
+		$this->assertTrue(condition: $store->writesTasks());
+		$this->assertSame(expected: 'task', actual: $this->store(setting: '')->store());
+	}//end testAnUnsetSettingSelectsTheTaskStore()
 
 	/**
 	 * With the schema store nothing reaches the engine.
@@ -408,7 +429,13 @@ class AdviceTaskStoreTest extends TestCase {
 	public function testAReceivedExternalAdviceIsClosedByDossiq(): void {
 		[$store, $verbs] = $this->following(setting: 'task', keys: ['dossiq:adviesAanvraag/row-1' => 'task-1']);
 
-		$this->assertTrue(condition: $store->followAdviceRequest(rowId: 'row-1', update: ['status' => 'received', 'adviceText' => 'Akkoord'], row: ['type' => 'extern']));
+		$this->assertTrue(
+			condition: $store->followAdviceRequest(
+				rowId: 'row-1',
+				update: ['status' => 'received', 'adviceText' => 'Akkoord'],
+				row: ['type' => 'extern']
+			)
+		);
 		$this->assertSame(expected: [['closeBySystem' => ['taskId' => 'task-1', 'outcome' => 'received']]], actual: $verbs->getArrayCopy());
 
 		// Its deadline still closes it through the timer path.

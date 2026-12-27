@@ -16,6 +16,10 @@ import { describe, expect, it } from 'vitest'
 
 const require = createRequire(import.meta.url)
 const {
+	LIBRARY_MARKER,
+	libraryEntries,
+} = require('@conduction/nextcloud-vue/scripts/library-l10n-entries.js')
+const {
 	browserEntries,
 	renderJs,
 	SOURCE_LOCALE,
@@ -55,7 +59,7 @@ describe('browserEntries', () => {
 })
 
 describe('committed catalogues', () => {
-	it('l10n/en.js holds exactly the non-identity entries of l10n/source/en.json', () => {
+	it('l10n/en.js holds the non-identity entries of l10n/source/en.json plus the library entries', () => {
 		const json = JSON.parse(
 			fs.readFileSync(path.join(ROOT, 'l10n', 'source', 'en.json'), 'utf8'),
 		)
@@ -70,7 +74,14 @@ describe('committed catalogues', () => {
 				([key, value]) => key !== value,
 			),
 		)
-		expect(served).toEqual(expected)
+		// The app wins on every key it defines, identity entries included.
+		const library = libraryEntries('en')
+		for (const key of Object.keys(json.translations)) {
+			delete library[key]
+		}
+		expect(served).toEqual({ ...library, ...expected })
+		expect(served['Task deadline']).toBeUndefined()
+		expect(served[LIBRARY_MARKER]).toBe('1')
 		expect(Object.keys(json.translations).length).toBeGreaterThan(
 			Object.keys(served).length,
 		)

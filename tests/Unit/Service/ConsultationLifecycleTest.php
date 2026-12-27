@@ -423,8 +423,8 @@ class ConsultationLifecycleTest extends TestCase {
 	 */
 	public static function requiredFields(): array {
 		return [
-			'authority' => ['adviceAuthority', 'adviesInstantie is required'],
-			'question' => ['questionFormulation', 'vraagstelling is required'],
+			'authority' => ['adviceAuthority', 'adviceAuthority is required'],
+			'question' => ['questionFormulation', 'questionFormulation is required'],
 		];
 	}//end requiredFields()
 

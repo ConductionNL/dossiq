@@ -2,9 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The clerk creates a portal account from the organisation page: the action is
- * drawn only where portaliq answers `available`, and posts the organisation,
- * the typed address and the claim fields, showing portaliq's message.
+ * The clerk creates a portal account from the organisation page, and only where a portal offers one.
  *
  * @spec openspec/specs/organisation-header-actions/spec.md#requirement-the-clerk-creates-a-portal-account-from-the-organisation-page-req-org-acc-001
  */
@@ -17,35 +15,28 @@ const manifest = JSON.parse(
 	fs.readFileSync(path.resolve(__dirname, '../../src/manifest.json'), 'utf8'),
 )
 
-/**
- * @param {*} node A manifest node.
- * @param {string} id The action id to find.
- * @return {object|null} The first object with that id and an open-modal type.
- */
-function findAction(node, id) {
+/** Collect every object in the manifest whose id is `create-portal-account`. */
+function findActions(node, found = []) {
 	if (Array.isArray(node)) {
-		for (const entry of node) {
-			const found = findAction(entry, id)
-			if (found) return found
+		node.forEach((entry) => findActions(entry, found))
+	} else if (node && typeof node === 'object') {
+		if (node.id === 'create-portal-account') {
+			found.push(node)
 		}
-		return null
+		Object.values(node).forEach((value) => findActions(value, found))
 	}
-	if (node && typeof node === 'object') {
-		if (node.id === id && node.type === 'open-modal') return node
-		for (const value of Object.values(node)) {
-			const found = findAction(value, id)
-			if (found) return found
-		}
-	}
-	return null
+	return found
 }
 
-const action = findAction(manifest, 'create-portal-account')
-const request = action.props.config.confirm.request
+const actions = findActions(manifest)
 
-describe('Create account on the organisation page', () => {
-	it('is drawn only where portaliq answers available, so a deployment naming no portal draws nothing', () => {
-		expect(action.visibleWhen).toEqual({
+describe('create-portal-account', () => {
+	it('is drawn once, on the organisation page', () => {
+		expect(actions).toHaveLength(1)
+	})
+
+	it('is drawn only where portaliq is installed and answers available', () => {
+		expect(actions[0].visibleWhen).toEqual({
 			appInstalled: 'portaliq',
 			endpoint: '/apps/portaliq/api/accounts/for-object',
 			field: 'available',
@@ -54,23 +45,25 @@ describe('Create account on the organisation page', () => {
 		})
 	})
 
-	it('posts the organisation, the typed address and name, and the kvkNumber claim, naming no audience', () => {
+	it("posts the organisation and the typed contact to portaliq's for-object endpoint and shows its message", () => {
+		const { config } = actions[0].props
+		const request = config.confirm.request
 		expect(request.method).toBe('POST')
 		expect(request.url).toBe('/apps/portaliq/api/accounts/for-object')
-		expect(request.body).toMatchObject({
-			register: 'dossiq',
-			schema: 'kvkCompany',
-			objectId: '{objectId}',
-		})
+		expect(request.answerPath).toBe('message')
+		expect(request.body.register).toBe('dossiq')
+		expect(request.body.schema).toBe('kvkCompany')
+		expect(request.body.objectId).toBe('{objectId}')
 		expect(request.body.claimFields.kvkNumber).toBe('kvkNumber')
-		expect(request.body).not.toHaveProperty('audience')
-		expect(action.props.config.fields.map((field) => field.field)).toEqual([
+		expect(config.fields.map((field) => field.field)).toEqual([
 			'displayName',
 			'email',
 		])
+		expect(config.requireOneOf).toEqual(['email'])
 	})
 
-	it("shows portaliq's message", () => {
-		expect(request.answerPath).toBe('message')
+	it('names no audience, so the portal decides', () => {
+		const body = actions[0].props.config.confirm.request.body
+		expect(body).not.toHaveProperty('audience')
 	})
 })

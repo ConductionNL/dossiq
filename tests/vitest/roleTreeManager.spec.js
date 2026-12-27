@@ -7,7 +7,7 @@
  * each role under its parent, every level open, with its kind, mandate level
  * and unit beside its name and Edit and Delete on its row.
  *
- * @spec openspec/changes/ui-facing-names-are-generic/specs/ui-facing-names/spec.md
+ * @spec openspec/specs/ui-facing-names/spec.md
  */
 
 import { mount } from '@vue/test-utils'

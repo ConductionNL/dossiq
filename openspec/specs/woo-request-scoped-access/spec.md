@@ -43,6 +43,7 @@ second review sets `hideOthers` on its Woo case type. The assessment writer
 An administrator runs `POST /api/cases/reviewer-access/reconcile` once after upgrading.
 
 #### Scenario: The Woo case type declares it
+@e2e exclude covered by tests/Unit/Settings/ShippedStatusPhasesTest.php::testTheWooCaseTypeDeclaresReviewerAccessOverTheAssessments (phpunit)
 - **GIVEN** an instance upgraded to this change
 - **WHEN** the Woo case type is read
 - **THEN** its `reviewerAccess.records` SHALL name `woo_assessment_schema` with case field `caseRef`
