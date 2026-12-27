@@ -10,6 +10,7 @@ What dossiq does for document assessment. The requirements were first written by
 When the server answers that a document's assessment is saved, the assessment dialog MUST stop listing that document as outstanding at once, also when the next read of the outstanding list does not see the save yet. A document the server did not save MUST stay listed. A label in the dialog MUST break between words, never inside one, unless a single word does not fit the line.
 
 #### Scenario: The saved document leaves the list
+@e2e exclude covered by tests/vitest/documentAssessDialog.spec.js ('drops a saved document at once, even when the next read still lists it') (vitest)
 
 - **GIVEN** the dialog lists two documents without an assessment
 - **WHEN** the handler saves the first as Openbaar and the server answers it saved
@@ -110,12 +111,14 @@ server's sentence, beside the document when the answer names one, and the refuse
 stay in the list. Nothing SHALL read as saved unless the server stored it.
 
 #### Scenario: Two documents, one request
+@e2e exclude covered by tests/vitest/documentAssessDialog.spec.js ('testItPostsOneRequestForTheSelection') (vitest)
 - **GIVEN** three outstanding documents
 - **WHEN** the handler selects two, picks a classification that needs a ground, picks a ground and saves
 - **THEN** the configured assess route SHALL be called once with both documents
 - **AND** the list SHALL show the one document that is still outstanding
 
 #### Scenario: A refused ground is shown, not swallowed
+@e2e exclude covered by tests/vitest/documentAssessDialog.spec.js ('testARefusalKeepsTheDocumentsOutstanding') and tests/vitest/documentAssessSaveGolden.spec.js ('shows each refusal of a partly refused answer and keeps what was stored') (vitest)
 - **GIVEN** the assess route refuses a ground for a document
 - **WHEN** the handler saves
 - **THEN** the dialog SHALL show the server's sentence beside that document
@@ -140,6 +143,7 @@ one. On success it SHALL ask the page to read the case again. A refusal SHALL be
 server's sentence, SHALL NOT read as decided, and the outstanding list SHALL be read again.
 
 #### Scenario: One document still waits
+@e2e exclude covered by tests/vitest/assessmentDecisionDialog.spec.js ('testOutstandingDocumentsBlockSubmit', 'names the outstanding documents in a warning note card, readable on every theme') (vitest)
 - **GIVEN** a case with one outstanding document
 - **WHEN** the handler opens the dialog
 - **THEN** the dialog SHALL name that document and SHALL offer nothing to save
@@ -159,12 +163,14 @@ server's sentence, SHALL NOT read as decided, and the outstanding list SHALL be 
 - **THEN** the decision route SHALL accept it
 
 #### Scenario: Everything is assessed
+@e2e exclude covered by tests/vitest/assessmentDecisionDialog.spec.js ('testItPostsTheDecision': one post to the decision route, then the page reads the case again) (vitest)
 - **GIVEN** a case whose documents are all assessed
 - **WHEN** the handler records the decision
 - **THEN** the configured decision route SHALL be called once
 - **AND** the page SHALL read the case again
 
 #### Scenario: The next step is named in the reader's language
+@e2e exclude covered by tests/vitest/caseNextStep.spec.js ("reads a language-tagged status name in the reader's language, never as [object Object]") and tests/vitest/assessmentDecisionDialog.spec.js ('says which step the case moves to, from the case type's statuses') (vitest)
 - **GIVEN** a case type whose statuses carry language-tagged names (`{ nl, en }`)
 - **WHEN** the handler opens the dialog
 - **THEN** the subtitle SHALL name the next step in the reader's language
