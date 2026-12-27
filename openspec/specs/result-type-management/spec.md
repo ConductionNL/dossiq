@@ -87,6 +87,7 @@ The system SHALL register the Result and Role tabs in `CaseTypeDetail.vue` and
 establish the tab-integration framework consumed by member 04.
 
 #### Scenario: Tabs render in the case type detail view
+@e2e exclude covered by tests/vitest/caseTypeDetailParts.spec.js::places every widget it declares in its layout, and nothing else and tests/vitest/caseTypeDetailParts.spec.js::scopes the status and field lists to the case type that is open (vitest); the page now draws the parts as widgets, not tabs, and the results and roles come with the blueprint widget
 - GIVEN an admin editing a case type
 - WHEN the detail view loads
 - THEN the General, Statuses, Results, and Roles tabs MUST render without console errors
