@@ -155,6 +155,7 @@ settings, in the footer or integrations, or be linked from a page the simple
 menu opens.
 
 #### Scenario: A page that left the menu is one link away
+@e2e exclude the menu and page links are built from the manifest and the layout files, with nothing to click; covered by tests/vitest/structureProfile.spec.js ('adds the links to My work and the dashboard without changing the manifest or the full profile') (vitest: My work offers Your queue, Assigned to me and Close out your day as links)
 - **GIVEN** the simple structure
 - **WHEN** a case handler opens My work
 - **THEN** the page MUST offer links to Your queue, Assigned to me and Close out
@@ -162,9 +163,10 @@ menu opens.
 - **AND** each of those pages MUST still open by its own address
 
 #### Scenario: Set-up entries move to settings
+@e2e exclude the menu is built from the layout files, with nothing to click; covered by tests/vitest/structureProfile.spec.js ('moves the mail intake log to settings, and has no recycle bin') (vitest)
 - **GIVEN** the simple structure
 - **WHEN** the menu is built
-- **THEN** Deleted cases, Objects and Mail intake log MUST be in settings
+- **THEN** Mail intake log MUST be in settings, and there MUST be no Deleted cases entry because a case is never deleted (cases-are-archival-no-delete)
 - **AND** every entry the full structure has in settings MUST still be there
 
 #### Scenario: Woo requests open the cases list narrowed to Woo
