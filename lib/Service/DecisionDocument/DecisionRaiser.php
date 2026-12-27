@@ -36,7 +36,7 @@ use RuntimeException;
 /**
  * Raises the decision on a case in the decision app.
  *
- * @spec openspec/changes/dossiq-decisions-to-decidiq/specs/dossiq-decisions-to-decidiq/spec.md#requirement-req-ddtd-001-no-local-decision-authoring
+ * @spec openspec/specs/dossiq-decisions-to-decidiq/spec.md#requirement-req-ddtd-001-no-local-decision-authoring
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class DecisionRaiser {
@@ -71,7 +71,7 @@ final class DecisionRaiser {
 	 *
 	 * @throws RuntimeException When the decision cannot be raised.
 	 *
-	 * @spec openspec/changes/dossiq-decisions-to-decidiq/specs/dossiq-decisions-to-decidiq/spec.md#requirement-req-ddtd-001-no-local-decision-authoring
+	 * @spec openspec/specs/dossiq-decisions-to-decidiq/spec.md#requirement-req-ddtd-001-no-local-decision-authoring
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function raise(DisclosureDecisionSubject $subject, string $actorId): string {
@@ -99,7 +99,7 @@ final class DecisionRaiser {
 	 *
 	 * @return array<string, mixed> The subject.
 	 *
-	 * @spec openspec/changes/dossiq-decisions-to-decidiq/specs/dossiq-decisions-to-decidiq/spec.md#requirement-req-ddtd-001-no-local-decision-authoring
+	 * @spec openspec/specs/dossiq-decisions-to-decidiq/spec.md#requirement-req-ddtd-001-no-local-decision-authoring
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function decisionSubject(DisclosureDecisionSubject $subject): array {
@@ -119,7 +119,7 @@ final class DecisionRaiser {
 	 *
 	 * @return array<string, mixed> The context.
 	 *
-	 * @spec openspec/changes/dossiq-decisions-to-decidiq/specs/dossiq-decisions-to-decidiq/spec.md#requirement-req-ddtd-001-no-local-decision-authoring
+	 * @spec openspec/specs/dossiq-decisions-to-decidiq/spec.md#requirement-req-ddtd-001-no-local-decision-authoring
 	 */
 	private static function decisionContext(string $actorId, array $record): array {
 		return [
@@ -139,7 +139,7 @@ final class DecisionRaiser {
 	 *
 	 * @return RuntimeException The error to throw.
 	 *
-	 * @spec openspec/changes/dossiq-decisions-to-decidiq/specs/dossiq-decisions-to-decidiq/spec.md#requirement-req-ddtd-001-no-local-decision-authoring
+	 * @spec openspec/specs/dossiq-decisions-to-decidiq/spec.md#requirement-req-ddtd-001-no-local-decision-authoring
 	 */
 	private function notRaised(string $caseId, RuntimeException $exception): RuntimeException {
 		$this->logger->error(

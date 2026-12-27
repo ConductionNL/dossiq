@@ -137,7 +137,7 @@ class ZrcRelatedCasesTest extends TestCase {
 	 * @return mixed
 	 */
 	private function call(ZrcController $controller, string $method, array $args): mixed {
-		if (in_array($method, ['enrichCasesListRelevanteAndereCases', 'applyInboundRelevanteAndereCases'], true) === true) {
+		if (in_array($method, ['enrichCaseRelevanteAndereCases', 'enrichCasesListRelevanteAndereCases', 'applyInboundRelevanteAndereCases'], true) === true) {
 			// The controller now calls these on its related-cases helper straight away (method-decomposition 8gt).
 			return $this->call(controller: $controller, method: 'caseParts', args: [])->relatedCases()->$method(...$args);
 		}
@@ -186,6 +186,25 @@ class ZrcRelatedCasesTest extends TestCase {
 		$this->assertSame([strtoupper(self::UUID_A), 'plain-id', self::UUID_B], $this->listed);
 		$this->assertSame(2, $this->baseUrls);
 	}//end testOutboundRelationsNameTheirTargetsByUrl()
+
+	/**
+	 * A case without peer relations answers `relevanteAndereZaken` as an empty list, neither omitted nor null.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/zgw-api-mapping/spec.md#scenario-empty-relations-map-to-an-empty-array
+	 */
+	public function testACaseWithoutRelationsAnswersAnEmptyList(): void {
+		$controller = $this->controller(relations: [self::UUID_A => [['caseId' => 't', 'aardRelatie' => 'vervolg']]]);
+
+		$response = new JSONResponse(['uuid' => self::UUID_B, 'identificatie' => 'ZAAK-1']);
+		$this->call($controller, 'enrichCaseRelevanteAndereCases', ['response' => $response]);
+
+		$data = $response->getData();
+		$this->assertArrayHasKey('relevanteAndereZaken', $data);
+		$this->assertSame([], $data['relevanteAndereZaken']);
+		$this->assertSame('ZAAK-1', $data['identificatie']);
+	}//end testACaseWithoutRelationsAnswersAnEmptyList()
 
 	/**
 	 * A list response gets the relations on every result that is an object, and anything else is left alone.

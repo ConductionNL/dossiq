@@ -14,6 +14,7 @@ Initialises per-tenant quotas from tier templates and applies tier changes withi
 The system SHALL initialise per-tenant quotas from tier templates and apply tier changes within one minute.
 
 #### Scenario: Quotas initialised by tier
+@e2e exclude partly covered by tests/Unit/Service/TenantQuotaServiceTest.php::testEveryTierCarriesItsLimitsAndEnforcementModes (phpunit): it pins the shipped tier table, which counts storage in megabytes (10240 and 102400) and blocks active users on basic and standard, so the storage_gb and warn wording below is out of date; the rows written by initialize() and the first day of next month for resetAt are not driven
 
 - **GIVEN** a tenant with tier="basic" is activated
 - **WHEN** `TenantQuotaService.initialize(tenantId)` runs
@@ -74,7 +75,7 @@ Creating a case, uploading a document and adding a user SHALL consume the tenant
 - **GIVEN** a soft limit of 400 cases
 - **WHEN** the 400th and 401st cases are created
 - **THEN** the tenant administrators SHALL get one notification
-- @e2e exclude notification delivery is asserted on the listener in PHPUnit
+- @e2e exclude covered by tests/Unit/Listener/QuotaConsumptionListenerTest.php::testCrossingTheSoftLimitNotifiesTheAdministratorsOnce (the 400th create notifies the tenant administrator once, the 401st and 402nd add nothing) (phpunit); notification delivery has no screen of its own
 
 ### Requirement: The quota card and the refusal read the same limits (REQ-TQ-ENF-02)
 
@@ -98,7 +99,7 @@ The user limit SHALL be OpenRegister's organisation `userQuota` and the storage 
 - **GIVEN** a `storage_mb` row at 900 and a `cases_per_month` row at 40, both past their reset date
 - **WHEN** the monthly reset runs
 - **THEN** the cases row SHALL read 0 and the storage row SHALL still read 900
-- @e2e exclude a background job, asserted in PHPUnit
+- @e2e exclude covered by tests/Unit/Service/TenantQuotaServiceTest.php::testResetIfDueResetsExpiredWindow (a due cases_per_month row reads 0) and tests/Unit/Service/TenantQuotaServiceTest.php::testResetIfDueLeavesStandingTotalsAlone (a due storage_mb or active_users row keeps 900) (phpunit); a background job
 
 #### Scenario: The quota card shows this month's cases on its own row
 

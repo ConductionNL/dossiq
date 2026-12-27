@@ -148,16 +148,18 @@ class AdviceTaskStore {
 	/**
 	 * Which store advice requests are written to: `schema` or `task`.
 	 *
-	 * Anything other than `task` reads as `schema`, so a typo keeps the store
-	 * every reader still reads.
+	 * An unset or empty setting reads as `task`, the default since
+	 * advice-onto-task design decision 7 flipped it. An explicit `schema` keeps
+	 * the schemas, and so does any other value: a typo keeps the store every
+	 * reader still reads.
 	 *
 	 * @return string The store.
 	 *
 	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-an-advice-request-runs-as-an-openregister-task-req-adv-task-01
 	 */
 	public function store(): string {
-		$value = strtolower(trim($this->settings->getConfigValue(self::SETTING, self::STORE_SCHEMA)));
-		if ($value === self::STORE_TASK) {
+		$value = strtolower(trim($this->settings->getConfigValue(self::SETTING, self::STORE_TASK)));
+		if ($value === self::STORE_TASK || $value === '') {
 			return self::STORE_TASK;
 		}
 

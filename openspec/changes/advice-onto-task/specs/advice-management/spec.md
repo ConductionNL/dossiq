@@ -29,6 +29,27 @@ When the `advice_store` setting is `task`, asking for advice, opening a consulta
 - **WHEN** the setting is changed back to `schema`
 - **THEN** the case's advice card SHALL show the requests from the schema rows written alongside
 
+#### Scenario: A new instance stores advice as tasks
+
+- **GIVEN** an instance where `advice_store` was never set
+- **WHEN** a handler asks "Welstand" for advice on a case with deadline 20 November
+- **THEN** one task of kind `advice` SHALL exist on the case, assigned to Welstand, due 20 November, and the case's advice card SHALL show it as Open
+- @e2e exclude {the default is a setting fallback; covered by AdviceTaskStoreTest::testAnUnsetSettingSelectsTheTaskStore, and the card under the task store by advice-on-the-case.spec.ts}
+
+#### Scenario: An explicit choice of the schemas is kept
+
+- **GIVEN** an instance where an administrator set `advice_store` to `schema`
+- **WHEN** dossiq is upgraded to the release with the new default
+- **THEN** advice requests SHALL still be stored in the schema rows, and the advice card SHALL read them as before
+- @e2e exclude {setting fallback only; covered by AdviceTaskStoreTest::testOnlyTaskSelectsTheTaskStore}
+
+#### Scenario: The repair step runs on upgrade
+
+- **GIVEN** an upgraded instance with open `adviesAanvraag` and `consultation` rows and no explicit `advice_store`
+- **WHEN** the repair step `MoveAdviceRequestsOntoTasks` runs
+- **THEN** every row SHALL have one task with `metadata.legacyRef` `<slug>/<uuid>`, and running it again SHALL create none
+- @e2e exclude {repair step; covered by AdviceTaskStoreTest::testARowIsMovedOnce, the step follows AdviceTaskStore::writesTasks()}
+
 ### Requirement: The objection's Awb record stays on dossiq (REQ-ADV-TASK-02)
 
 A committee referral SHALL keep its bezwaar, committee, panel, signature evidence, hearing report, conclusion, recommendation and dissenting opinions on the dossiq `bacAdviceRequest` record, which SHALL reference the advice task that carries its deadline, advice text and documents.

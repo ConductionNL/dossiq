@@ -26,6 +26,7 @@ The system SHALL run a daily termijn-scan that issues escalating alerts at 14-da
 - **AND** at the 2-day threshold the handler, teamleader, AND afdelingsmanager SHALL receive a RED-FLAG notification
 
 #### Scenario: Overschrijding detection and status update
+@e2e exclude covered in part by tests/Unit/Service/DeadlineMonitoringEndToEndTest.php::testScenario4OverschrijdingAndDwangsom (phpunit): an instance past its end date is flipped to the exceeded status (the value the spec calls overschreden); the recorded event of that type and the notification to the users with access to the case are not asserted here
 
 - **GIVEN** a `TermijnInstance`'s `einddatumActueel` has passed
 - **WHEN** the scan runs on the next day

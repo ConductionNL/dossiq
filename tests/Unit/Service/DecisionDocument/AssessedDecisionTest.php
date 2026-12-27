@@ -625,7 +625,7 @@ class AssessedDecisionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dossiq-decisions-to-decidiq/specs/dossiq-decisions-to-decidiq/spec.md#requirement-req-ddtd-001-no-local-decision-authoring
+	 * @spec openspec/specs/dossiq-decisions-to-decidiq/spec.md#requirement-req-ddtd-001-no-local-decision-authoring
 	 */
 	public function testTheDecisionIsRaisedInDecidiq(): void {
 		$objectServiceMock = $this->assessedCase();
@@ -674,7 +674,7 @@ class AssessedDecisionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dossiq-decisions-to-decidiq/specs/dossiq-decisions-to-decidiq/spec.md#requirement-req-ddtd-001-no-local-decision-authoring
+	 * @spec openspec/specs/dossiq-decisions-to-decidiq/spec.md#requirement-req-ddtd-001-no-local-decision-authoring
 	 */
 	public function testARefusedRaiseRecordsNothing(): void {
 		$objectServiceMock = $this->assessedCase();
@@ -701,7 +701,7 @@ class AssessedDecisionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dossiq-decisions-to-decidiq/specs/dossiq-decisions-to-decidiq/spec.md#requirement-req-ddtd-001-no-local-decision-authoring
+	 * @spec openspec/specs/dossiq-decisions-to-decidiq/spec.md#requirement-req-ddtd-001-no-local-decision-authoring
 	 */
 	public function testWithoutTheSeamNothingIsRecorded(): void {
 		$objectServiceMock = $this->assessedCase();

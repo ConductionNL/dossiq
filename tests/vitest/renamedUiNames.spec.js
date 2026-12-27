@@ -7,7 +7,7 @@
  * redirects, and no frontend file calls a procedure-named URL any more (the
  * server keeps those routed for whoever else calls them).
  *
- * @spec openspec/changes/ui-facing-names-are-generic/specs/ui-facing-names/spec.md
+ * @spec openspec/specs/ui-facing-names/spec.md
  */
 
 import fs from 'fs'

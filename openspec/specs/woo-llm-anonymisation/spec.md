@@ -24,12 +24,14 @@ regardless of what an LLM-assisted layer returns, fails to return, or
 appears to contradict.
 
 #### Scenario: The LLM-assisted layer returns no spans at all
+@e2e exclude covered by tests/Unit/Service/Redaction/AnonymisationAssistTest.php::testAnEmptyLlmAnswerKeepsBothRuleSpans (phpunit; no UI)
 - **GIVEN** the deterministic rules floor detected 2 spans for a document
 - **WHEN** Hermiq's detection call returns an empty spans array
 - **THEN** the merged proposal MUST still contain both original rule spans,
   unchanged
 
 #### Scenario: The LLM-assisted layer returns a span overlapping a rule span
+@e2e exclude covered by tests/Unit/Service/Redaction/AnonymisationAssistTest.php::testAnOverlappingLlmSpanLeavesTheRuleSpanUnchanged (phpunit; no UI)
 - **GIVEN** the deterministic rules floor detected a `bsn` span at `[0,9)`
 - **WHEN** Hermiq's detection call returns a different, overlapping span at
   the same general location
@@ -75,6 +77,7 @@ The system MUST NOT treat a redaction proposal's spans as approved without an ex
 - **AND** no redacted copy MUST be written for that document as a result of this feature
 
 #### Scenario: A reviewer approves a proposal
+@e2e exclude covered by tests/Unit/Service/Redaction/AnonymisationAssistTest.php::testApproveRecordsTheReviewedSpans (phpunit: the proposal is marked approved with its spans, the reviewer and the time; the assist writes no redacted copy)
 
 - **GIVEN** a `pending_review` redaction proposal
 - **WHEN** an authorized reviewer calls the review endpoint with `decision: 'approve'`
