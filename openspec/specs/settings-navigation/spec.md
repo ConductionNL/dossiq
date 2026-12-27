@@ -23,6 +23,7 @@ dossiq SHALL NOT offer a Catalogue menu entry or page. In both menu structures t
 - **AND** there is no Catalogue entry
 
 #### Scenario: A user who is not an administrator opens Advanced
+@e2e exclude covered by tests/vitest/advancedHoldsCatalogueFolders.spec.js::🔴 a user who is not an administrator keeps Case types, Attributes and Templates (vitest): the menu is built with the library's own builder and filtered by permission as the app navigation does, and it lists the three entries without Object types
 
 - **GIVEN** a user who is not an administrator
 - **WHEN** they open the Advanced foldout
