@@ -496,12 +496,14 @@ The count the board shows is of what the board loaded, so the engine remains the
 authority; the column number is the affordance and the refusal is the control.
 
 #### Scenario: the column header carries the number
+@e2e tests/e2e/board-column-capacity.spec.ts
 
 - **GIVEN** a status with `capacity: 12` holding nine cases
 - **WHEN** a handler opens the board
 - **THEN** that column SHALL show nine of twelve
 
 #### Scenario: the card does not land in a full column
+@e2e tests/e2e/board-column-capacity.spec.ts
 
 - **GIVEN** a full column
 - **WHEN** a handler drags a card onto it
@@ -548,6 +550,7 @@ the move itself happened.
 - **AND** a warning SHALL be logged naming the case
 
 #### Scenario: The handler is told how many actions did not run
+@e2e exclude covered by tests/vitest/caseTransitionOutcome.spec.js ("the case-page lifecycle menu" > "warns with the failed-action count, and still closes and refreshes") and tests/vitest/caseStatusBoardMoves.spec.js ("tells the handler when automatic actions did not run") (vitest); the dialog is mounted shallow, not drawn in a browser
 
 - **GIVEN** a handler confirms a transition in the case-page dialog
 - **AND** the answer lists two failed actions
