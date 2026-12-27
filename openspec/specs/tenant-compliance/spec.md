@@ -60,6 +60,7 @@ to a compliance control it cannot demonstrate at runtime.
 - **AND** the emitted entry MUST report whether the durable row was written
 
 #### Scenario: A tenant whose records arrive without onboarding still has its anchor
+@e2e exclude covered by tests/Unit/Listener/ExampleSetInstalledListenerTest.php::testASetWithADossiqFragmentReconcilesAndAnchorsEachTenantOnce (after a set with a dossiq fragment, every tenant a tenant record names in `tenantRef` gets its audit anchor, each once) and tests/Unit/Service/TenantAuditTrailServiceTest.php::testEmitWritesADurableAuditRow (a later entry for an anchored tenant is persisted on it) (phpunit)
 
 - **GIVEN** a tenant whose mandates, billing events or other tenant records are written by an example set, not by onboarding
 - **WHEN** the set that wrote them has been installed
