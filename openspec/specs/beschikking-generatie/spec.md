@@ -264,6 +264,7 @@ The system SHALL provide an exportable audit-proof package containing all state 
 **Feature tier**: V1
 
 #### Scenario: Audit-pakket is exported with all evidence
+@e2e exclude covered in part by tests/Unit/Service/DecisionDocument/AuditPacketBuilderTest.php::testThePacketCarriesFiveEntriesWithTheReportLogsAndManifest and tests/Unit/Controller/BeschikkingControllerContractTest.php::testAuditPakketExportsThePacketForTheIdInThePath (phpunit): the ZIP holds the decision, the state-machine log, the validation report, a manifest and a SHA-256 signature entry, and the route exports the id from the path; the archived PDF, the mandaat regeling, delivery proofs and a real PKCS#7 signature are not in the packet, and the zip content-type and download headers are not testable because symfony/http-foundation is absent from the unit-test vendor tree
 
 - **GIVEN** a request to export an audit-pakket for a beschikking
 - **WHEN** the handler calls `GET /api/beschikkingen/{id}/audit-pakket` (download-endpoint)
@@ -279,6 +280,7 @@ The system SHALL provide an exportable audit-proof package containing all state 
 - **AND** the response SHALL include `Content-Type: application/zip` with appropriate download headers
 
 #### Scenario: eIDAS-signature is verifiable in audit-pakket
+@e2e exclude covered in part by tests/Unit/Service/DecisionDocument/AuditPacketBuilderTest.php::testWithoutASignatureTheReportIsEmpty (phpunit): the packet carries the validation report id and says no report is available; verifying the certificate chain against the Trust List needs a TSP and is not tested here
 
 - **GIVEN** an audit-pakket for a beschikking
 - **WHEN** the TSP validatierapport and the signed PDF are verified
