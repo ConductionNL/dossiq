@@ -220,7 +220,7 @@ class TaskAttachmentService implements TaskAttachmentServiceInterface {
 	#[Override]
 	public function publish(string $caseId, string $taskId): int {
 		try {
-			$case = $this->readCase(caseId: $caseId);
+			$case = $this->readCase(caseId: $caseId, pastRules: true);
 		} catch (RuntimeException $e) {
 			$this->logger->error(
 				'Dossiq: the case of a completed task could not be read, so its files stay held',
@@ -253,7 +253,11 @@ class TaskAttachmentService implements TaskAttachmentServiceInterface {
 		// document write failed stays held rather than disappearing from both
 		// places, which is the one outcome a person cannot recover from.
 		$released = ['task' => trim($at->taskId), 'files' => self::fileIds(files: array_slice($publishing, 0, $published))];
-		$this->writeHold(caseId: $at->caseId, held: self::withoutReleased(held: self::allHeld(case: $case), released: $released));
+		$this->writeHold(
+			caseId: $at->caseId,
+			held: self::withoutReleased(held: self::allHeld(case: $case), released: $released),
+			pastRules: true
+		);
 
 		return $published;
 	}//end publishHeld()
@@ -361,7 +365,8 @@ class TaskAttachmentService implements TaskAttachmentServiceInterface {
 	 * @return void
 	 */
 	private function saveDocument(array $store, array $object): void {
-		$this->saveObjectAsArray(
+		// Publishing runs on completion, which a portal answer makes without a signed-in user.
+		$this->saveObjectAsArrayUnscoped(
 			objectService: $store['objectService'],
 			register: $store['register'],
 			schema: $store['schema'],
@@ -480,15 +485,17 @@ class TaskAttachmentService implements TaskAttachmentServiceInterface {
 	/**
 	 * Read the case, or refuse by name.
 	 *
-	 * @param string $caseId The case.
+	 * @param string  $caseId    The case.
+	 * @param boolean $pastRules Read it past the caller's read rules, for a completion that has no signed-in user.
 	 *
 	 * @return array<string, mixed> The case.
 	 *
 	 * @throws RuntimeException When it cannot be read.
 	 */
-	private function readCase(string $caseId): array {
+	private function readCase(string $caseId, bool $pastRules=false): array {
 		$store = $this->caseStore();
-		$case  = $this->findObjectAsArray(
+		$read  = ($pastRules === true) ? $this->findObjectAsArrayUnscoped(...) : $this->findObjectAsArray(...);
+		$case  = $read(
 			objectService: $store['objectService'],
 			register: $store['register'],
 			schema: $store['schema'],
@@ -504,15 +511,27 @@ class TaskAttachmentService implements TaskAttachmentServiceInterface {
 	/**
 	 * Write the hold back onto the case, and nothing else.
 	 *
-	 * @param string                           $caseId The case.
-	 * @param array<int, array<string, mixed>> $held   The whole hold.
+	 * @param string                           $caseId    The case.
+	 * @param array<int, array<string, mixed>> $held      The whole hold.
+	 * @param boolean                          $pastRules Write it past the caller's rules, for a completion that has no signed-in user.
 	 *
 	 * @return void
 	 *
 	 * @throws RuntimeException When the case cannot be written.
 	 */
-	private function writeHold(string $caseId, array $held): void {
+	private function writeHold(string $caseId, array $held, bool $pastRules=false): void {
 		$store = $this->caseStore();
+		if ($pastRules === true) {
+			$this->patchObjectAsArrayUnscoped(
+				objectService: $store['objectService'],
+				target: [$store['register'], $store['schema']],
+				id: trim($caseId),
+				changes: [self::HOLD => array_values($held)],
+			);
+
+			return;
+		}
+
 		$this->patchObjectAsArray(
 			objectService: $store['objectService'],
 			register: $store['register'],
