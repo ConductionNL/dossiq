@@ -141,6 +141,7 @@ The system MUST support creating, reading, updating, and deleting case types. Ca
 **Feature tier**: MVP
 
 #### Scenario CT-01a: Create a case type
+<!-- @e2e tests/e2e/case-type-create-as-draft.spec.ts 'the New case type form stores a draft with an identifier made from the title, and the list marks it Draft' -->
 
 - GIVEN an admin on the Dossiq settings page
 - WHEN they click "Add Case Type" and fill in:
@@ -159,6 +160,7 @@ The system MUST support creating, reading, updating, and deleting case types. Ca
 - AND a unique `identifier` MUST be auto-generated
 
 #### Scenario CT-01b: Update a case type
+<!-- @e2e tests/e2e/case-type-edit-deadline.spec.ts 'P56D reads as 56 days; changing it to 42 stores P42D and a running case keeps its deadline' -->
 
 - GIVEN an existing case type "Omgevingsvergunning"
 - WHEN the admin changes the `processingDeadline` from "P56D" to "P42D"
@@ -166,6 +168,7 @@ The system MUST support creating, reading, updating, and deleting case types. Ca
 - AND the change MUST NOT affect existing cases (only new cases use the updated deadline)
 
 #### Scenario CT-01c: Delete a case type with no active cases
+<!-- @e2e tests/e2e/case-type-delete-from-the-list.spec.ts 'an unused draft is deleted after a confirmation, and its two status types go with it' -->
 
 - GIVEN a case type "Testtype" that has no cases associated with it
 - WHEN the admin deletes the case type
@@ -173,6 +176,7 @@ The system MUST support creating, reading, updating, and deleting case types. Ca
 - AND a confirmation dialog MUST be shown before deletion
 
 #### Scenario CT-01d: Delete a case type with active cases -- blocked
+<!-- @e2e tests/e2e/case-type-delete-from-the-list.spec.ts 'a draft that a case uses is not deleted: the page says cases use it, and the type stays' -->
 
 - GIVEN a case type "Omgevingsvergunning" with 10 active cases
 - WHEN the admin attempts to delete the case type
@@ -180,6 +184,7 @@ The system MUST support creating, reading, updating, and deleting case types. Ca
 - AND display: "Cannot delete case type 'Omgevingsvergunning': 10 active cases are using this type. Close or reassign all cases first."
 
 #### Scenario CT-01e: Case type list display
+<!-- @e2e tests/e2e/case-type-list-display.spec.ts 'each row reads title, status, deadline, steps and validity; the default has a star and the draft a Draft pill' -->
 
 - GIVEN case types: "Omgevingsvergunning" (published, default), "Subsidieaanvraag" (published), "Klacht behandeling" (published), "Bezwaarschrift" (draft)
 - WHEN the admin views the case type list
@@ -196,6 +201,7 @@ The system MUST support a draft/published lifecycle for case types. Draft case t
 **Feature tier**: MVP
 
 #### Scenario CT-02a: New case type defaults to draft
+<!-- @e2e tests/e2e/case-type-create-as-draft.spec.ts 'the New case type form stores a draft with an identifier made from the title, and the list marks it Draft' -->
 
 - GIVEN an admin creating a new case type
 - WHEN the case type is created
@@ -298,6 +304,7 @@ The system MUST support validity windows on case types. Cases can only be create
 - THEN the case type MUST be available (no expiry)
 
 #### Scenario CT-03e: Validity displayed in admin list
+<!-- @e2e tests/e2e/case-type-list-validity.spec.ts 'each row shows its validity window: a closed one with both dates, an open one with no end' -->
 
 - GIVEN case types with varying validity periods
 - WHEN the admin views the case type list
@@ -312,6 +319,7 @@ The system MUST support defining ordered status types for each case type. Status
 **Feature tier**: MVP
 
 #### Scenario CT-04a: Add status types to a case type
+<!-- @e2e tests/e2e/case-type-statuses-editor.spec.ts 'statuses added through Add status are stored on the case type and listed in order' -->
 
 - GIVEN a case type "Omgevingsvergunning" in edit mode
 - WHEN the admin adds the following status types:
@@ -324,6 +332,7 @@ The system MUST support defining ordered status types for each case type. Status
 - AND the admin MUST see the ordered list with drag handles for reordering
 
 #### Scenario CT-04b: Reorder status types via drag
+<!-- @e2e tests/e2e/case-type-statuses-editor.spec.ts 'dragging a status before another renumbers the statuses and keeps the new order' -->
 
 - GIVEN a case type with status types in order: [Ontvangen(1), In behandeling(2), Besluitvorming(3), Afgehandeld(4)]
 - WHEN the admin drags "Besluitvorming" before "In behandeling"
@@ -331,6 +340,7 @@ The system MUST support defining ordered status types for each case type. Status
 - AND the change MUST be persisted
 
 #### Scenario CT-04c: Edit a status type
+<!-- @e2e tests/e2e/case-type-status-edit-dialog.spec.ts 'the public label is edited in the dialog and the stored status reads it after a reload' -->
 
 A status type carries no notification switch of its own (amended 12 Dec 2026 to
 the shipped product): what the applicant reads about a status is its public
@@ -342,6 +352,7 @@ label and description.
 - AND the change MUST apply to future status transitions (not retroactive)
 
 #### Scenario CT-04d: Delete a status type
+<!-- @e2e tests/e2e/case-type-statuses-editor.spec.ts 'deleting a status nobody stands on removes it and keeps the others in their order' -->
 
 - GIVEN a case type "Omgevingsvergunning" with 4 status types
 - AND no active cases are currently at the status "Besluitvorming"
@@ -350,6 +361,7 @@ label and description.
 - AND the remaining status types MUST retain their relative order
 
 #### Scenario CT-04e: Cannot delete status type in use
+<!-- @e2e tests/e2e/case-type-statuses-editor.spec.ts 'deleting a status three open cases stand on is refused with the count' -->
 
 - GIVEN a case type "Omgevingsvergunning"
 - AND 3 active cases are currently at status "In behandeling"
@@ -358,6 +370,7 @@ label and description.
 - AND display: "Cannot delete status type 'In behandeling': 3 active cases are currently at this status"
 
 #### Scenario CT-04f: At least one final status required
+<!-- @e2e tests/e2e/case-type-statuses-editor.spec.ts 'unmarking the only final status is refused' -->
 
 - GIVEN a case type with 3 status types, one marked `isFinal = true`
 - WHEN the admin attempts to unmark the final status (set `isFinal = false`)
@@ -366,6 +379,7 @@ label and description.
 - AND display: "At least one status type must be marked as final"
 
 #### Scenario CT-04g: Status type order is required
+<!-- @e2e tests/e2e/case-type-statuses-editor.spec.ts 'a status without an order is not saved; the form offers the next place' -->
 
 - GIVEN an admin adding a new status type
 - WHEN they submit without setting the `order` field
@@ -373,6 +387,7 @@ label and description.
 - AND display: "Order is required for status types"
 
 #### Scenario CT-04h: Status type name is required
+<!-- @e2e tests/e2e/case-type-statuses-editor.spec.ts 'a status without a name is not saved' -->
 
 - GIVEN an admin adding a new status type
 - WHEN they submit with an empty `name`
@@ -380,6 +395,7 @@ label and description.
 - AND display: "Status type name is required"
 
 #### Scenario CT-04i: Status type fields for the applicant
+<!-- @e2e tests/e2e/case-type-status-edit-dialog.spec.ts 'the dialog has a For the applicant section whose empty public label shows the status name' -->
 
 Amended 12 Dec 2026 to the shipped product: the status type has no
 `notifyInitiator` or `notificationText`; the words the applicant sees are
@@ -400,6 +416,7 @@ The system MUST support configuring a processing deadline on each case type. The
 **Feature tier**: MVP
 
 #### Scenario CT-05a: Set processing deadline
+<!-- @e2e tests/e2e/case-type-edit-deadline.spec.ts 'P56D reads as 56 days; changing it to 42 stores P42D and a running case keeps its deadline' -->
 
 - GIVEN a case type "Omgevingsvergunning" in edit mode
 - WHEN the admin sets `processingDeadline = "P56D"` (56 days)
@@ -407,6 +424,7 @@ The system MUST support configuring a processing deadline on each case type. The
 - AND the admin UI MUST display this as "56 days"
 
 #### Scenario CT-05b: Invalid processing deadline format
+<!-- @e2e tests/e2e/case-type-form-validation.spec.ts '8 weeks, 2 months and 1 year are stored as P8W, P2M and P1Y and read back the same; free text cannot be typed' -->
 
 - GIVEN a case type in edit mode
 - WHEN the admin enters "56 days" (not ISO 8601) as the processing deadline
@@ -414,6 +432,7 @@ The system MUST support configuring a processing deadline on each case type. The
 - AND display: "Processing deadline must be a valid ISO 8601 duration (e.g., P56D for 56 days, P8W for 8 weeks)"
 
 #### Scenario CT-05c: Service target (optional)
+<!-- @e2e tests/e2e/case-type-edit-deadline.spec.ts 'a service target is stored apart from the processing deadline' -->
 
 - GIVEN a case type "Omgevingsvergunning" with `processingDeadline = "P56D"`
 - WHEN the admin also sets `serviceTarget = "P42D"` (42 days)
@@ -421,6 +440,7 @@ The system MUST support configuring a processing deadline on each case type. The
 - AND cases SHOULD display both the service target and the hard deadline
 
 #### Scenario CT-05d: Deadline calculation on case creation
+<!-- @e2e tests/e2e/case-type-deadline-on-case-creation.spec.ts 'P56D from 2026-03-01 is 2026-04-26, stored on the case and shown on its page; another start date moves it' -->
 
 - GIVEN a case type with `processingDeadline = "P56D"`
 - WHEN a case is created with `startDate = "2026-03-01"`
@@ -435,6 +455,7 @@ The system MUST support configuring extension and suspension rules on case types
 **Feature tier**: MVP (extension), V1 (suspension)
 
 #### Scenario CT-06a: Enable extension with period
+<!-- @e2e tests/e2e/case-type-extension-and-suspension-switches.spec.ts 'switching extension on with a 28-day period lets a case be extended by 28 days, once' -->
 
 - GIVEN a case type "Omgevingsvergunning" in edit mode
 - WHEN the admin sets `extensionAllowed = true` and `extensionPeriod = "P28D"`
@@ -454,6 +475,7 @@ period, each saved inline. The period is required where it is used instead.
 - AND extending it with a named new end date after the current one MUST still be accepted
 
 #### Scenario CT-06c: Disable extension
+<!-- @e2e tests/e2e/case-type-extension-and-suspension-switches.spec.ts 'switching extension off greys out Extend on a case of that type and leaves its end date' -->
 
 - GIVEN a case type "Klacht behandeling" in edit mode
 - WHEN the admin sets `extensionAllowed = false`
@@ -461,12 +483,14 @@ period, each saved inline. The period is required where it is used instead.
 - AND cases of this type MUST NOT allow deadline extensions
 
 #### Scenario CT-06d: Enable suspension (V1)
+<!-- @e2e tests/e2e/case-type-extension-and-suspension-switches.spec.ts 'switching suspension on lets a handler suspend a case of that type' -->
 
 - GIVEN a case type "Omgevingsvergunning" in edit mode
 - WHEN the admin sets `suspensionAllowed = true`
 - THEN cases of this type MUST allow suspension (pausing the deadline countdown)
 
 #### Scenario CT-06e: Disable suspension (V1)
+<!-- @e2e tests/e2e/case-type-extension-and-suspension-switches.spec.ts 'switching suspension off greys out Suspend on a case of that type' -->
 
 - GIVEN a case type "Melding" with `suspensionAllowed = false`
 - WHEN a handler attempts to suspend a case of this type
@@ -481,6 +505,7 @@ The system SHALL support defining result types with archival rules for each case
 **Feature tier**: V1
 
 #### Scenario CT-07a: Add result types to a case type
+<!-- @e2e tests/e2e/case-type-results-and-role-types-lists.spec.ts 'three results added with their archival rules are listed, and one deleted from its row is gone' -->
 
 - GIVEN a case type "Omgevingsvergunning" in edit mode
 - WHEN the admin adds result types:
@@ -491,6 +516,7 @@ The system SHALL support defining result types with archival rules for each case
 - AND the admin list MUST display: name, archive action, retention period
 
 #### Scenario CT-07b: Edit a result type
+<!-- @e2e tests/e2e/case-type-parts-edit.spec.ts 'a result type kept for P20Y is changed to P25Y in its Edit dialog' -->
 
 - GIVEN a result type "Vergunning verleend" with `retentionPeriod = "P20Y"`
 - WHEN the admin changes `retentionPeriod` to "P25Y"
@@ -498,12 +524,14 @@ The system SHALL support defining result types with archival rules for each case
 - AND the change MUST apply to future case closures only
 
 #### Scenario CT-07c: Delete a result type
+<!-- @e2e tests/e2e/case-type-results-and-role-types-lists.spec.ts 'three results added with their archival rules are listed, and one deleted from its row is gone' -->
 
 - GIVEN a result type "Ingetrokken" not referenced by any closed cases
 - WHEN the admin deletes it
 - THEN the result type MUST be removed from the case type
 
 #### Scenario CT-07d: Delete result type in use -- blocked
+<!-- @e2e tests/e2e/case-type-results-and-role-types-lists.spec.ts 'deleting a result five closed cases carry is refused with the count, and the result stays' -->
 
 - GIVEN a result type "Vergunning verleend" referenced by 5 closed cases
 - WHEN the admin attempts to delete it
@@ -525,6 +553,7 @@ The system SHALL support defining allowed role types for each case type. See wir
 **Feature tier**: V1
 
 #### Scenario CT-08a: Add role types to a case type
+<!-- @e2e tests/e2e/case-type-results-and-role-types-lists.spec.ts 'four role types added with their generic roles are listed, and an unused one deleted from its row is gone' -->
 
 - GIVEN a case type "Omgevingsvergunning" in edit mode
 - WHEN the admin adds role types:
@@ -536,6 +565,7 @@ The system SHALL support defining allowed role types for each case type. See wir
 - AND the admin list MUST display: name, generic role
 
 #### Scenario CT-08b: Generic role options
+<!-- @e2e tests/e2e/case-type-confidentiality-and-generic-roles.spec.ts 'a role type offers the generic roles and stores the one picked' -->
 
 - GIVEN the role type creation form
 - WHEN the admin selects the `genericRole` dropdown
@@ -549,6 +579,7 @@ The system SHALL support defining allowed role types for each case type. See wir
 - AND the user MUST NOT be able to assign "Zaakcoordinator" if it is not defined
 
 #### Scenario CT-08d: Edit a role type
+<!-- @e2e tests/e2e/case-type-parts-edit.spec.ts 'the role type "Technisch adviseur" is renamed to "Externe adviseur" and keeps its generic role' -->
 
 - GIVEN a role type "Technisch adviseur" with genericRole "advisor"
 - WHEN the admin renames it to "Externe adviseur"
@@ -556,6 +587,7 @@ The system SHALL support defining allowed role types for each case type. See wir
 - AND existing role assignments on cases MUST reflect the new name
 
 #### Scenario CT-08e: Delete a role type not in use
+<!-- @e2e tests/e2e/case-type-results-and-role-types-lists.spec.ts 'four role types added with their generic roles are listed, and an unused one deleted from its row is gone' -->
 
 - GIVEN a role type "Beslisser" not assigned on any active cases
 - WHEN the admin deletes it
@@ -570,6 +602,7 @@ The system SHALL support defining custom field requirements for each case type. 
 **Feature tier**: V1
 
 #### Scenario CT-09a: Add property definitions
+<!-- @e2e tests/e2e/case-type-property-definitions.spec.ts '"Kadastraal nummer" and "Bouwkosten" are added and stored on the case type' -->
 
 - GIVEN a case type "Omgevingsvergunning" in edit mode
 - WHEN the admin adds property definitions:
@@ -581,18 +614,21 @@ The system SHALL support defining custom field requirements for each case type. 
 - AND the admin list MUST display: name, format, max length (if set), required at status (if set)
 
 #### Scenario CT-09b: Property format options
+<!-- @e2e tests/e2e/case-type-property-definitions.spec.ts 'the Kind picker offers string and number; a string offers the text, date and date-time formats' -->
 
 - GIVEN the property definition creation form
 - WHEN the admin selects the `format` dropdown
 - THEN the options MUST include: text, number, date, datetime
 
 #### Scenario CT-09c: Property with allowed values (enum)
+<!-- @e2e tests/e2e/case-type-choice-list-in-new-case.spec.ts 'a case of the type offers only the four choices for Bouwtype' -->
 
 - GIVEN the admin creating a property definition "Bouwtype"
 - WHEN they set `allowedValues = ["Nieuwbouw", "Verbouw", "Uitbreiding", "Renovatie"]`
 - THEN cases of this type MUST only accept values from this list for the "Bouwtype" field
 
 #### Scenario CT-09d: Property required at status blocks status change
+<!-- @e2e tests/e2e/case-type-property-required-at-status.spec.ts 'the stage that requires an unfilled property is refused and names it; clicking it leaves the case where it is' -->
 
 - GIVEN a property "Kadastraal nummer" with `requiredAtStatus` referencing "In behandeling"
 - AND a case that has not filled this property
@@ -601,6 +637,7 @@ The system SHALL support defining custom field requirements for each case type. 
 - AND display: "Cannot advance to 'In behandeling': required property 'Kadastraal nummer' is missing"
 
 #### Scenario CT-09e: Property with maxLength validation
+<!-- @e2e tests/e2e/case-type-property-max-length.spec.ts 'a 25-character value for a field capped at 20 is refused and the dialog stays open' -->
 
 - GIVEN a property "Kadastraal nummer" with `maxLength = 20`
 - WHEN a user enters a value with 25 characters
@@ -608,6 +645,7 @@ The system SHALL support defining custom field requirements for each case type. 
 - AND display: "Value exceeds maximum length of 20 characters"
 
 #### Scenario CT-09f: Delete a property definition
+<!-- @e2e tests/e2e/case-type-property-definitions.spec.ts '"Oppervlakte" is deleted from the list and the store, the others stay' -->
 
 - GIVEN a property definition "Oppervlakte" on case type "Omgevingsvergunning"
 - WHEN the admin deletes it
