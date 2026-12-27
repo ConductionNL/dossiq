@@ -13,6 +13,7 @@ Provides a pre-configured WOO-verzoek zaaktype template that municipalities acti
 The system MUST provide a pre-configured zaaktype template for WOO verzoeken that can be activated from a template library and customized per municipality.
 
 #### Scenario: Activate WOO zaaktype from template library
+@e2e exclude covered in part by tests/Unit/Service/TemplateLibrary/WooVerzoekTemplateTest.php::testTheEightStagesComeInTheStatutoryOrder, ::testTheIntakeRequiresTheRequesterAndTheSubjectAndHidesTheReceiptDate and ::testEachActivationCreatesItsOwnIndependentSet (the library loads the WOO Verzoek template with its eight statuses and intake properties, and each activation saves its own case type and statuses) (phpunit); the document, role, result and decision types and the redirect to the new case type have no test
 - **GIVEN** a Dossiq admin navigating to the case type settings at `CaseTypeAdmin.vue`
 - **WHEN** they open the template library and select "WOO Verzoek"
 - **THEN** the system MUST create a new zaaktype object in OpenRegister using the `caseType` schema
@@ -20,6 +21,7 @@ The system MUST provide a pre-configured zaaktype template for WOO verzoeken tha
 - **AND** redirect the admin to `CaseTypeDetail.vue` for the new zaaktype
 
 #### Scenario: Customize template before activation
+@e2e exclude covered in part by tests/Unit/Service/TemplateLibrary/WooVerzoekTemplateTest.php::testEachActivationCreatesItsOwnIndependentSet (activating the template leaves the template itself unchanged, so later activations start from the original) (phpunit); that a changed stage name or added property reaches the created case type has no test
 - **GIVEN** an admin previewing the "WOO Verzoek" template
 - **WHEN** they modify the template configuration (e.g., change a stage name, add a property)
 - **THEN** the customizations MUST be applied to the created zaaktype
