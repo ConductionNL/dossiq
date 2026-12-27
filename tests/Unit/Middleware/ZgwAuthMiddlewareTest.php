@@ -119,6 +119,20 @@ class ZgwAuthMiddlewareTest extends TestCase {
 	}//end testConfidentialityAboveMaxDenied()
 
 	/**
+	 * A client allowed up to intern is refused a vertrouwelijk resource, and still gets an intern one.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/zgw-api-mapping/spec.md
+	 */
+	public function testAVertrouwelijkResourceIsRefusedToAClientAllowedUpToIntern(): void {
+		$this->assertFalse($this->middleware->isConfidentialityAllowed('vertrouwelijk', 'intern'));
+		$this->assertTrue($this->middleware->isConfidentialityAllowed('intern', 'intern'));
+		$this->assertTrue($this->middleware->isConfidentialityAllowed('beperkt_openbaar', 'intern'));
+
+	}//end testAVertrouwelijkResourceIsRefusedToAClientAllowedUpToIntern()
+
+	/**
 	 * Test that isConfidentialityAllowed returns false for unknown levels.
 	 *
 	 * @return void
