@@ -294,6 +294,7 @@ When a case transitions between statuses, the system MUST:
 Workflow definitions SHALL be exportable to a portable JSON format and importable to the same or different environment. Export/import MUST preserve all workflow semantics (steps, transitions, guards, actions, versioning metadata).
 
 #### Scenario: Workflow exports to JSON; imports with full fidelity
+@e2e exclude covered in part by tests/vitest/workflowStoreTransitionsAndEditing.spec.js::'exports the template with type ids replaced by names' and ::'imports as a new draft with fresh ids and type names mapped back to ids' (the export carries title, version, steps, transitions with roles and positions and a manifest of the types it names; the import creates a new draft with fresh ids and the names mapped back to the target's ids) (vitest); the guards, automatic actions, validFrom/validUntil and parentWorkflow are not asserted in the export
 
 - GIVEN a workflow "Omgevingsvergunning - Versie 2" with 4 statuses, 12 steps, 8 transitions
 - WHEN an admin exports the workflow as JSON
@@ -309,6 +310,7 @@ Workflow definitions SHALL be exportable to a portable JSON format and importabl
 - AND the imported workflow SHALL be functional immediately (no additional setup required)
 
 #### Scenario: Workflow import handles missing references gracefully
+@e2e exclude covered in part by tests/vitest/workflowStoreTransitionsAndEditing.spec.js::'refuses an import that names types this case type does not have', ::'reports a missing document type too (dossiq#5835)' and ::'creates the missing types on the case type, statuses after the existing ones (dossiq#5835)' (a missing type is reported by name and nothing is saved until the missing types are created; it is never ignored silently) (vitest); suggesting similar role types and the pending-review marker are not built
 
 - GIVEN an export file referencing roleType UUID "abc-123" (which does not exist in target environment)
 - WHEN the import is attempted
