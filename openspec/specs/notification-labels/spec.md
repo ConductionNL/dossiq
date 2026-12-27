@@ -26,6 +26,7 @@ the library's `appVersionDefine()`. A build against a library without that
 helper SHALL fail.
 
 #### Scenario: A release installed over an older build
+@e2e exclude covered by tests/Unit/Controller/DashboardControllerInstalledVersionTest.php::testTheVersionFollowsTheInstall (phpunit: the page hands over the installed version) and tests/vitest/appVersion.spec.js::reads the installed version in the browser when the library can (vitest: the bundle reads that state instead of a build-time literal)
 
 - **GIVEN** dossiq 0.4.48-beta installed from a bundle built while info.xml said 0.4.47-unstable
 - **WHEN** the person opens the settings modal
@@ -45,6 +46,7 @@ Every step of every tour in the manifest SHALL have a title with an English
 and a Dutch entry.
 
 #### Scenario: Step 3 of the getting-started tour
+@e2e exclude covered in part by tests/vitest/walkthroughStepTitles.spec.js::names step 3 of the getting-started tour "All cases", and reads "Alle zaken" in Dutch (vitest): the step's title and its Dutch entry; the popover and the screen reader sentence "Stap 3 van 6" are not drawn in a browser, and the tour now has 7 steps, so the spec's "6" no longer matches the manifest
 
 - **GIVEN** the getting-started tour at step 3
 - **WHEN** the popover opens

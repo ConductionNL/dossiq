@@ -173,8 +173,10 @@ and written to COORDINATOR-QUEUE.md as a DECISION:
 4. `bacAdviceRequest` stays with a `task` reference (D5).
 5. `advisoryReport` stays whole (D6).
 6. External answers go through the portal task (D7).
-7. Dual-run behind `advice_store` = `schema` (default) or `task`; the default
-   flips only after the pin tests are green against both stores.
+7. Dual-run behind `advice_store` = `schema` or `task`; the default
+   flips only after the pin tests are green against both stores. They were
+   (task 4.7, 6 Dec 2026), so since task 4.8 an unset setting reads as `task`;
+   an explicit `schema`, or any other value, keeps the schemas.
 
 ## Risks
 

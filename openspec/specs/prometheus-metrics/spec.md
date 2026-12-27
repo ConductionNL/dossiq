@@ -150,6 +150,7 @@ The system MUST expose case management specific metrics reflecting the current s
 
 
 #### Scenario PROM-003a: Cases total by status and case type
+@e2e exclude the manifest declares the cases_total gauge with its help text, source and status and case type grouping, which the engine turns into the scraped lines; covered by tests/Unit/Controller/ObservabilityManifestTest.php::testCasesAreCountedByStatusAndCaseType (phpunit: the engine serves exactly what the manifest declares; the engine's own output is tested in OpenRegister)
 
 - GIVEN the system contains:
   - 45 "Omgevingsvergunning" cases with status "In behandeling"
@@ -201,6 +202,7 @@ The system MUST expose case management specific metrics reflecting the current s
   ```
 
 #### Scenario PROM-003e: Cases created today counter
+@e2e exclude the manifest declares the cases_created_today gauge counting cases from the start of today; covered by tests/Unit/Controller/ObservabilityManifestTest.php::testCasesCreatedTodayCountsFromTheStartOfToday (phpunit: the engine serves exactly what the manifest declares; the engine's own output is tested in OpenRegister)
 
 - GIVEN 12 new cases were created today
 - WHEN the metrics endpoint is scraped
@@ -238,6 +240,7 @@ The system MUST expose a health check endpoint for container orchestration (Kube
   ```
 
 #### Scenario PROM-004b: Degraded system response
+@e2e exclude the filesystem check is declared with degraded severity, so its failure degrades the health instead of failing it; covered by tests/Unit/Controller/ObservabilityManifestTest.php::testAnUnwritableFilesystemOnlyDegradesTheHealth (phpunit: the engine serves exactly what the manifest declares; the engine's own output is tested in OpenRegister)
 
 - GIVEN the database is reachable but the filesystem temp directory is not writable
 - WHEN a probe sends `GET /index.php/apps/dossiq/api/health`
@@ -255,6 +258,7 @@ The system MUST expose a health check endpoint for container orchestration (Kube
   ```
 
 #### Scenario PROM-004c: Error system response
+@e2e exclude the database check is declared with critical severity, so its failure is the error status; covered by tests/Unit/Controller/ObservabilityManifestTest.php::testAnUnreachableDatabaseIsACriticalFailure (phpunit: the engine serves exactly what the manifest declares; the engine's own output is tested in OpenRegister)
 
 - GIVEN the database is unreachable
 - WHEN a probe sends `GET /index.php/apps/dossiq/api/health`
@@ -263,6 +267,7 @@ The system MUST expose a health check endpoint for container orchestration (Kube
 - AND `checks.database` MUST contain the error message
 
 #### Scenario PROM-004d: OpenRegister dependency check
+@e2e exclude the openregister appEnabled check is declared with critical severity, so a disabled OpenRegister is the error status; covered by tests/Unit/Controller/ObservabilityManifestTest.php::testADisabledOpenRegisterIsACriticalFailure (phpunit: the engine serves exactly what the manifest declares; the engine's own output is tested in OpenRegister)
 
 - GIVEN the OpenRegister app is disabled or not installed
 - WHEN a probe sends `GET /index.php/apps/dossiq/api/health`

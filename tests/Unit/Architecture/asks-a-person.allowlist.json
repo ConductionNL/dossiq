@@ -84,6 +84,14 @@
 		{
 			"mechanism": "flow:DossiqCasePublicationNode",
 			"reason": "The body of the case's declared actions publish and withdraw-publication: it runs PublicationActs, which writes the Woo decision into OpenCatalogi as the system and records wooPublicationStatus on the case. It publishes data and addresses nobody."
+		},
+		{
+			"mechanism": "notification:mandateEscalationApproved",
+			"reason": "Tells the employee who escalated a decision that the mandate holder approved it. It asks them for nothing: the decision is taken, and the escalation left the holder's hands when it was approved."
+		},
+		{
+			"mechanism": "notification:mandateEscalationRejected",
+			"reason": "Tells the employee who escalated a decision that the mandate holder rejected it, with the reason. It asks them for nothing: the case stays in its prior status and any next step is the handler's own case work, which reaches their queue through the case."
 		}
 	]
 }

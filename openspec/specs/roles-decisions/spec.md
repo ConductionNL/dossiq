@@ -309,6 +309,7 @@ The system MUST support recording a result when a case is being completed. Each 
 - AND the audit trail MUST record the result and case closure
 
 #### Scenario: Result type determines archival rules
+@e2e exclude covered by tests/Unit/Service/Archival/ArchivalNominationDeriverTest.php::testBewarenIsMappedOntoTheCaseSchemaEnum (a `bewaren` result type with a P20Y term gives the nomination and an action date 20 years after the end date) (phpunit)
 
 - GIVEN the result type "Vergunning verleend" has:
   - archiveAction: `retain`
@@ -486,6 +487,7 @@ The system SHALL track decision validity periods.
 The system SHOULD support tracking the validity period of decisions (effectiveDate to expiryDate) and provide indicators when decisions are nearing expiry or have expired.
 
 #### Scenario: Decision with validity period display
+@e2e exclude a pure date calculation with the clock frozen; covered by tests/vitest/decisionValidityGolden.spec.js ('shows a future decision as not yet effective with its window') (vitest)
 
 - GIVEN a decision "Omgevingsvergunning verleend" with effectiveDate "2026-03-01" and expiryDate "2031-03-01"
 - AND today is 2026-02-25
@@ -494,6 +496,7 @@ The system SHOULD support tracking the validity period of decisions (effectiveDa
 - AND the status MUST show "Not yet effective" (effective date is in the future)
 
 #### Scenario: Active decision
+@e2e exclude a pure date calculation with the clock frozen; covered by tests/vitest/decisionValidityGolden.spec.js ('shows a decision inside its window as active') (vitest)
 
 - GIVEN a decision with effectiveDate "2026-01-01" and expiryDate "2031-01-01"
 - AND today is 2026-06-15
@@ -501,6 +504,7 @@ The system SHOULD support tracking the validity period of decisions (effectiveDa
 - AND the remaining validity SHOULD be displayed (e.g., "4 years, 6 months remaining")
 
 #### Scenario: Decision nearing expiry
+@e2e exclude a pure date calculation with the clock frozen; covered by tests/vitest/decisionValidityGolden.spec.js ('warns in amber 18 days before the expiry') (vitest)
 
 - GIVEN a decision with expiryDate "2026-03-15"
 - AND today is 2026-02-25 (18 days before expiry)
@@ -508,6 +512,7 @@ The system SHOULD support tracking the validity period of decisions (effectiveDa
 - AND the warning SHOULD indicate "Expires in 18 days"
 
 #### Scenario: Expired decision
+@e2e exclude a pure date calculation with the clock frozen; covered by tests/vitest/decisionValidityGolden.spec.js ('shows a decision past its expiry as expired in red') (vitest)
 
 - GIVEN a decision with expiryDate "2025-12-31"
 - AND today is 2026-02-25
@@ -515,12 +520,14 @@ The system SHOULD support tracking the validity period of decisions (effectiveDa
 - AND an expired indicator MUST be shown in red
 
 #### Scenario: Decision without expiry date
+@e2e exclude a pure date calculation with the clock frozen; covered by tests/vitest/decisionValidityGolden.spec.js ('treats a decision with no expiry as valid from its effective date, with no end') (vitest)
 
 - GIVEN a decision with effectiveDate "2026-03-01" and no expiryDate
 - THEN the validity MUST be displayed as "From Mar 1, 2026" (no end date)
 - AND the decision MUST be treated as indefinitely valid once effective
 
 #### Scenario: Decision without any dates
+@e2e exclude a pure date calculation with the clock frozen; covered by tests/vitest/decisionValidityGolden.spec.js ('shows no validity for a decision without dates') (vitest)
 
 - GIVEN a decision with no effectiveDate and no expiryDate
 - THEN no validity period MUST be displayed

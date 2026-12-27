@@ -47,6 +47,7 @@ Record what the AI assistance did on a case, so an overseer can query the entrie
 The manifest SHALL declare an "AI oversight" `index` page at `/settings/ai-oversight` over `(dossiq, aiAuditEntry)` with a detail page showing the full entry (prompt, suggestion, human decision), following the existing settings index-page pattern.
 
 #### Scenario: Oversight page lists AI activity
+@e2e exclude the list and its detail page moved to hermiq; dossiq keeps only the Settings entry, covered by tests/vitest/aiOversightSettingsLink.spec.js ('opens hermiq\'s AI oversight page', 'is offered only while hermiq is installed') (vitest)
 
 - **GIVEN** an authorized user opens Settings → AI oversight
 - **THEN** a list of AI audit entries renders with type, action, model, userAction and user columns

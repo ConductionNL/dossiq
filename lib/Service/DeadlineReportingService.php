@@ -573,7 +573,7 @@ class DeadlineReportingService implements DeadlineReportingServiceInterface {
 	 *
 	 * @return array<string, mixed> The row under its generic keys.
 	 *
-	 * @spec openspec/changes/ui-facing-names-are-generic/specs/ui-facing-names/spec.md
+	 * @spec openspec/specs/ui-facing-names/spec.md
 	 */
 	public static function genericKeys(array $row): array {
 		$generic = [];

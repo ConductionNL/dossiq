@@ -98,7 +98,7 @@ change was the risk; a default somebody administers is a decision.
 - **AND** the armed timer SHALL carry the roll rule
 
 #### Scenario: A term without the roll does not move
-@e2e exclude same fixture pair
+@e2e exclude covered by tests/Unit/Service/DecisionDocument/ObjectionTermDatesTest.php::testTheSameTermWithoutTheRollEndsOnKoningsdag (the Koningsdag fixture of the scenario above, with the roll off) (phpunit)
 
 - **GIVEN** the same term with `rollToWorkingDay` false
 - **WHEN** the instance is created
@@ -205,6 +205,7 @@ only the day it lands on SHALL be rolled.
 - **AND** the reminder a week earlier SHALL also land on an ordinary day
 
 #### Scenario: The ingebrekestelling grace ends on a Sunday
+@e2e exclude a date calculation with nothing to click; covered by tests/Unit/Service/Money/AccrualNoticeServiceTest.php::testTheGracePeriodEndingOnASundayMovesToTheMonday and ::testTheSameGracePeriodWithoutTheCalendarKeepsTheSunday (phpunit: a receipt on 7 June 2026 gives a window start of Monday 22 June on the calendar and the raw Sunday 21 June without it)
 
 - **GIVEN** a receipt date whose grace period of the regime ends on a Sunday
 - **WHEN** `AccrualNoticeService` computes the start of the dwangsom window
@@ -212,6 +213,7 @@ only the day it lands on SHALL be rolled.
 - **AND** the regime's validity rules SHALL be unchanged
 
 #### Scenario: A pause credit lands on a holiday
+@e2e exclude a date calculation with nothing to click; covered by tests/Unit/Service/DeadlinePauseExtensionServiceTest.php::testAPauseCreditLandingOnTweedeKerstdagRollsToTheNextOrdinaryDay and ::testAnUnusedRemainderAlsoLandsOnAWorkingDay (phpunit)
 
 - **GIVEN** a suspension whose credited days put `endDateCurrent` on Second Christmas Day
 - **WHEN** the pause is resolved

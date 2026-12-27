@@ -33,7 +33,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/ui-facing-names-are-generic/specs/ui-facing-names/spec.md
+ * @spec openspec/specs/ui-facing-names/spec.md
  */
 
 declare(strict_types=1);
@@ -52,7 +52,7 @@ use Override;
 /**
  * Rewrites renamed ids in dossiq's stored buildiq arrangements.
  *
- * @spec openspec/changes/ui-facing-names-are-generic/specs/ui-facing-names/spec.md
+ * @spec openspec/specs/ui-facing-names/spec.md
  */
 class RewriteRenamedLayoutIds implements IRepairStep {
 	use SearchesObjects;
@@ -96,7 +96,7 @@ class RewriteRenamedLayoutIds implements IRepairStep {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/ui-facing-names-are-generic/specs/ui-facing-names/spec.md
+	 * @spec openspec/specs/ui-facing-names/spec.md
 	 */
 	#[Override]
 	public function getName(): string {
@@ -110,7 +110,7 @@ class RewriteRenamedLayoutIds implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/ui-facing-names-are-generic/specs/ui-facing-names/spec.md
+	 * @spec openspec/specs/ui-facing-names/spec.md
 	 */
 	#[Override]
 	public function run(IOutput $output): void {

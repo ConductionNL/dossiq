@@ -342,8 +342,8 @@ suspension and the report are the generic term engine, for every case type; what
 term definition (28 days, one extension of 14) and the case type the report groups by. The report
 SHALL classify every term instance as `met` (decided on or before its end), `missed` (ran out, or
 decided after its end), `suspended` (paused) or `running`, and SHALL answer `metShare` (also
-published as `binnenTermijnPct`) as met / (met + missed) with one decimal, or null when that sum is
-0. The dashboard snapshot's `withinTermijnPercent` SHALL follow the same rule, and the dashboard
+published as `withinTermPct`) as met / (met + missed) with one decimal, or null when that sum is
+0. The dashboard snapshot's `withinTermPercent` SHALL follow the same rule, and the dashboard
 SHALL show no figure for null.
 
 #### Scenario: One extension, a second refused
