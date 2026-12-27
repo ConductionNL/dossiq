@@ -1248,8 +1248,8 @@
         "digest": "c5b76890aa9481208067c7b5d36e7e702bfea7bd81aace56369cf01ae96608aa"
     },
     "lib/Settings/register.d/61-mandaat-matrix.json::mandateEscalation": {
-        "version": "1.0.1",
-        "digest": "9530e704b48c14b4ee57ba3d2a9403e70b5f68f2f9125298eb7bac9b1d42966a"
+        "version": "1.1.0",
+        "digest": "1dc515c2c7a053725fe2326bd3fd2cc6492123390e1098ef5aec70981ad01743"
     },
     "lib/Settings/register.d/61-mandaat-matrix.json::mandateUsage": {
         "version": "1.0.1",
@@ -2360,6 +2360,10 @@
         "digest": "affa6923df5d8526c0d13c5902b05769174271d3e369225d772f175fa40b458a"
     },
     "lib/Settings/register.d/99-property-definition-choice-labels.json::propertyDefinition": {
+        "version": "",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-property-definition-read-only-when.json::propertyDefinition": {
         "version": "",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
