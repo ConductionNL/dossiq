@@ -255,6 +255,7 @@ The system MUST support requesting and tracking internal and external advice on 
 **Feature tier**: V1
 
 #### Scenario: Request internal advice from specialist
+@e2e exclude partly covered by tests/Unit/Service/Advice/AdviceNotifierTest.php::testANewRequestNotifiesTheAdvisor and tests/Unit/Service/Advice/AdviceTaskRowTest.php::testAnOpenTaskIsRequested (phpunit: a new request notifies the advisor, and an open advice task reads as a requested advice). Not covered: the `intern` type, the task text with its documents and questions, and the timeline line.
 
 - **GIVEN** a case "Omgevingsvergunning Bouw" requiring welstandsadvies
 - **WHEN** the behandelaar clicks "Advies aanvragen" and selects the welstandscommissie (internal)
@@ -264,6 +265,7 @@ The system MUST support requesting and tracking internal and external advice on 
 - **AND** the case timeline MUST show: "Advies aangevraagd bij Welstandscommissie"
 
 #### Scenario: External advice via ketenpartner
+@e2e exclude partly covered by tests/Unit/Service/Advice/AdviceTimerTest.php::testAnOpenRequestIsArmedOnTheJobsDays, ::testAnUnusableReminderSettingReadsAsThree and ::testAPastDeadlineIsOverdue (phpunit: an open request is armed with a reminder rung before its deadline, three days by default, and a past deadline is overdue). Not covered: sending the request by email or the ZGW API, and the escalation to the behandelaar and teamleider.
 
 - **GIVEN** a case requiring advice from the brandweer (Veiligheidsregio)
 - **WHEN** the behandelaar requests external advice
@@ -273,6 +275,7 @@ The system MUST support requesting and tracking internal and external advice on 
 - **AND** late advice MUST trigger an escalation notification to the behandelaar and teamleider
 
 #### Scenario: Receive and process advice
+@e2e exclude partly covered by tests/Unit/Service/Advice/AdviceAuthorizationGuardTest.php::testOnlyTheAdvisorMarksAdviceReceived, tests/Unit/Service/Advice/ExternalAdviceCompletionTest.php::testTheAdviceDocumentIsTheCompletionsUpload and tests/Unit/Service/Advice/AdviceNotifierTest.php::testTransitionsNotifyTheRightPerson (phpunit: only the advisor marks it received, the upload is the advice document, and the transition notifies the right person). Not covered: the timeline entry with its document link.
 
 - **GIVEN** an adviesAanvraag is pending for the welstandscommissie
 - **WHEN** the adviseur uploads the advies document and marks the request as "Ontvangen"
@@ -282,6 +285,7 @@ The system MUST support requesting and tracking internal and external advice on 
 - **AND** the case timeline MUST show: "Welstandsadvies ontvangen" with a link to the document
 
 #### Scenario: Advice overview on case dashboard
+@e2e exclude partly covered by tests/Unit/Service/Advice/AdviceRequestFilingTest.php::testTheCasesAdviceRequestsComeNewestFirst (phpunit: the case's advice requests are read, newest first). Not covered: the panel's status badge colours and the days overdue in red.
 
 - **GIVEN** a case with 3 adviesAanvragen: welstandscommissie (ontvangen), brandweer (aangevraagd, deadline in 5 days), milieuadvies (verlopen, 2 days overdue)
 - **WHEN** viewing the case dashboard
@@ -289,6 +293,7 @@ The system MUST support requesting and tracking internal and external advice on 
 - **AND** overdue advice MUST be highlighted in red with days overdue
 
 #### Scenario: Advice deadline tracking
+@e2e exclude partly covered by tests/Unit/Service/Advice/ConsultationTaskListingTest.php::testWaitingReadsTheOpenAdviceTasksOfEveryCase (phpunit: the open advice tasks of every case are read) and tests/Unit/Service/Advice/AdviceTimerTest.php::testAPastDeadlineIsOverdue. Not covered: the "Verlopen adviezen (2)" filter and its rows with case reference, advisor and days overdue.
 
 - **GIVEN** 5 open adviesAanvragen across multiple cases
 - **AND** 2 are overdue
