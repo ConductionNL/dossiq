@@ -491,6 +491,13 @@ class BeschikkingServiceTest extends TestCase {
 				public bool $knowsNone = false;
 
 				/**
+				 * The effective dates this renderer was asked a version for.
+				 *
+				 * @var array<int, string>
+				 */
+				public array $askedDates = [];
+
+				/**
 				 * The mock's version, or filinq's refusal of a template it does not hold.
 				 *
 				 * @param string $templateId    The template.
@@ -499,6 +506,7 @@ class BeschikkingServiceTest extends TestCase {
 				 * @return array<string, mixed> The version.
 				 */
 				public function resolveVersion(string $templateId, string $effectiveDate): array {
+					$this->askedDates[] = $effectiveDate;
 					if ($this->knowsNone === true) {
 						throw new RuntimeException('filinq_template_unknown: ' . $templateId);
 					}
@@ -828,6 +836,25 @@ class BeschikkingServiceTest extends TestCase {
 		$stored = $this->service->find($decision['id']);
 		$this->assertSame('v1', ($stored['templateVersion'] ?? null), 'and must survive the round trip');
 	}//end testComposeStoresTheResolvedTemplateVersion()
+
+	/**
+	 * A beschikking composed on a day asks for the template version in force on that day.
+	 *
+	 * The date is the day of composing, not a fixed one, so a template revised
+	 * tomorrow does not change a decision issued today.
+	 *
+	 * @spec openspec/specs/beschikking-generatie/spec.md#scenario-correct-template-version-is-selected-based-on-known-date
+	 *
+	 * @return void
+	 */
+	public function testComposeAsksForTheTemplateVersionInForceOnTheDayOfComposing(): void {
+		$this->composeWmo();
+
+		$this->assertSame(
+			expected: [(new \DateTimeImmutable())->format('Y-m-d')],
+			actual: $this->templates->askedDates
+		);
+	}//end testComposeAsksForTheTemplateVersionInForceOnTheDayOfComposing()
 
 	/**
 	 * A besluit prints the clause its case type declares (REQ-DEC-03).
