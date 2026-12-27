@@ -108,28 +108,40 @@ final class AcknowledgementTimelineLines {
 			return;
 		}
 
-		$channel = 'webformulier';
-		if ((string)$met['channel'] === RequesterNoticeSender::CHANNEL_EMAIL) {
-			$channel = 'email';
-		}
-
 		try {
-			$this->contactMoments->createContactMoment(
-				[
-					'case' => $caseId,
-					'notificationChannel' => $channel,
-					'direction' => 'outbound',
-					'kccEmployeeId' => 'system',
-					'nature' => 'informatieverzoek',
-					'summary' => 'Ontvangstbevestiging verzonden',
-					'automatic' => true,
-				]
-			);
+			$this->contactMoments->createContactMoment($this->receiptMoment(caseId: $caseId, met: $met));
 		} catch (Throwable) {
 			// The receipt is sent and on the timeline; a missing contact moment must not fail it.
 			return;
 		}
 	}//end recordContactMoment()
+
+	/**
+	 * The receipt's contact moment, flagged as sent by the system.
+	 *
+	 * @param string               $caseId The case UUID.
+	 * @param array<string, mixed> $met    The met duty.
+	 *
+	 * @return array<string, mixed> The contact moment fields.
+	 *
+	 * @spec openspec/specs/contact-log-skips-automatic/spec.md
+	 */
+	private function receiptMoment(string $caseId, array $met): array {
+		$channel = 'webformulier';
+		if ((string)$met['channel'] === RequesterNoticeSender::CHANNEL_EMAIL) {
+			$channel = 'email';
+		}
+
+		return [
+			'case' => $caseId,
+			'notificationChannel' => $channel,
+			'direction' => 'outbound',
+			'kccEmployeeId' => 'system',
+			'nature' => 'informatieverzoek',
+			'summary' => 'Ontvangstbevestiging verzonden',
+			'automatic' => true,
+		];
+	}//end receiptMoment()
 
 	/**
 	 * The internal line: the acknowledgement went out through no transport.
