@@ -61,7 +61,7 @@ class EmployeeComplaintCountsTest extends TestCase {
 	 * @return void
 	 */
 	public function testThreeComplaintsInSixMonthsRaiseASignal(): void {
-		$signals = (new EmployeeComplaintCounts())->signals(
+		$signals = (new EmployeeComplaintCounts(secret: self::SECRET))->signals(
 			cases: [
 				self::complaint(start: '2026-03-01', employee: 'j.jansen', category: 'Doorlooptijd'),
 				self::complaint(start: '2026-05-10', employee: 'J.Jansen'),
@@ -69,8 +69,7 @@ class EmployeeComplaintCountsTest extends TestCase {
 				self::complaint(start: '2026-06-01', employee: 'p.pietersen'),
 				self::complaint(start: '2026-06-02', employee: ''),
 			],
-			today: '2026-08-31',
-			secret: self::SECRET
+			today: '2026-08-31'
 		);
 
 		$this->assertCount(expectedCount: 1, haystack: $signals);
@@ -89,15 +88,14 @@ class EmployeeComplaintCountsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAComplaintBeforeTheWindowDoesNotCount(): void {
-		$signals = (new EmployeeComplaintCounts())->signals(
+		$signals = (new EmployeeComplaintCounts(secret: self::SECRET))->signals(
 			cases: [
 				self::complaint(start: '2026-02-27', employee: 'j.jansen'),
 				self::complaint(start: '2026-05-10', employee: 'j.jansen'),
 				self::complaint(start: '2026-08-01', employee: 'j.jansen'),
 				self::complaint(start: '2026-09-01', employee: 'j.jansen'),
 			],
-			today: '2026-08-31',
-			secret: self::SECRET
+			today: '2026-08-31'
 		);
 
 		$this->assertSame(expected: [], actual: $signals);
@@ -117,7 +115,7 @@ class EmployeeComplaintCountsTest extends TestCase {
 			$cases[] = self::complaint(start: '2026-08-0'.($i + 1), employee: $employee);
 		}
 
-		$signals = (new EmployeeComplaintCounts())->signals(cases: $cases, today: '2026-08-31', secret: self::SECRET);
+		$signals = (new EmployeeComplaintCounts(secret: self::SECRET))->signals(cases: $cases, today: '2026-08-31');
 
 		$this->assertSame(expected: [4, 3], actual: array_column($signals, 'count'));
 		$this->assertSame(expected: EmployeeComplaintCounts::pseudonymOf(employee: 'b', secret: self::SECRET), actual: $signals[0]['pseudonym']);
@@ -135,7 +133,7 @@ class EmployeeComplaintCountsTest extends TestCase {
 			['receivedAt' => '2026-07-20T10:00:00+02:00', 'properties' => [['name' => 'betrokkenMedewerker', 'value' => 'j.jansen']]],
 		];
 
-		$signals = (new EmployeeComplaintCounts())->signals(cases: $cases, today: '2026-08-31', secret: self::SECRET);
+		$signals = (new EmployeeComplaintCounts(secret: self::SECRET))->signals(cases: $cases, today: '2026-08-31');
 
 		$this->assertSame(expected: 3, actual: $signals[0]['count']);
 		$this->assertSame(expected: '2026-07-20', actual: $signals[0]['last']);
@@ -174,10 +172,10 @@ class EmployeeComplaintCountsTest extends TestCase {
 			self::complaint(start: '2026-07-02', employee: 'j.jansen'),
 			self::complaint(start: '2026-07-03', employee: 'j.jansen'),
 		];
-		$counts = new EmployeeComplaintCounts();
+		$counts = (new EmployeeComplaintCounts())->keyedWith(secret: self::SECRET);
 
-		$first = $counts->signals(cases: $cases, today: '2026-08-30', secret: self::SECRET);
-		$second = $counts->signals(cases: $cases, today: '2026-08-31', secret: self::SECRET);
+		$first = $counts->signals(cases: $cases, today: '2026-08-30');
+		$second = $counts->signals(cases: $cases, today: '2026-08-31');
 
 		$this->assertSame(expected: $first[0]['pseudonym'], actual: $second[0]['pseudonym']);
 		$this->assertSame(expected: hash_hmac('sha256', 'j.jansen', self::SECRET), actual: $second[0]['key']);

@@ -93,7 +93,7 @@ class EmployeeComplaintAlert {
 	 */
 	public function run(string $secret, ?string $today = null): int {
 		$today = ($today ?? (new DateTimeImmutable('today'))->format('Y-m-d'));
-		$signals = $this->counts->signals(cases: $this->complaintCases(today: $today), today: $today, secret: $secret);
+		$signals = $this->counts->keyedWith(secret: $secret)->signals(cases: $this->complaintCases(today: $today), today: $today);
 		$fresh = $this->fresh(signals: $signals);
 		$this->tell(signals: $fresh);
 		$this->appConfig->setValueString(AppIdentity::APP_ID, self::ALERTED_KEY, (string)json_encode(array_column($signals, 'count', 'key')));

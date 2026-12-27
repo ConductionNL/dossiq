@@ -55,6 +55,29 @@ class EmployeeComplaintCounts {
 	public const WINDOW_MONTHS = 6;
 
 	/**
+	 * Constructor.
+	 *
+	 * @param string $secret The instance secret the employee keys and pseudonyms are keyed with.
+	 */
+	public function __construct(
+		private readonly string $secret = '',
+	) {
+	}//end __construct()
+
+	/**
+	 * The same counts, keyed with an instance secret.
+	 *
+	 * @param string $secret The instance secret.
+	 *
+	 * @return self The counts keyed with that secret.
+	 *
+	 * @spec openspec/specs/complaint-management/spec.md#scenario-employee-complaint-threshold-alert
+	 */
+	public function keyedWith(string $secret): self {
+		return new self(secret: $secret);
+	}//end keyedWith()
+
+	/**
 	 * The first day of the window that ends today.
 	 *
 	 * @param string $today The day, Y-m-d.
@@ -75,20 +98,19 @@ class EmployeeComplaintCounts {
 	/**
 	 * Every employee at or past the threshold within the window that ends today.
 	 *
-	 * @param list<array<string, mixed>> $cases  The complaint cases.
-	 * @param string                     $today  The day, Y-m-d.
-	 * @param string                     $secret The instance secret the employee's key is keyed with.
+	 * @param list<array<string, mixed>> $cases The complaint cases.
+	 * @param string                     $today The day, Y-m-d.
 	 *
 	 * @return list<array{key: string, legacyKey: string, pseudonym: string, count: int, categories: list<string>, first: string, last: string}>
 	 *                                   One signal per employee, the highest count first.
 	 *
 	 * @spec openspec/specs/complaint-management/spec.md#scenario-employee-complaint-threshold-alert
 	 */
-	public function signals(array $cases, string $today, string $secret): array {
+	public function signals(array $cases, string $today): array {
 		$signals = [];
 		foreach ($this->groupedByEmployee(cases: $cases, window: [$this->windowStart(today: $today), $today]) as $employee => $rows) {
 			if (count($rows) >= self::THRESHOLD) {
-				$signals[] = self::signalOf(employee: (string)$employee, rows: $rows, secret: $secret);
+				$signals[] = $this->signalOf(employee: (string)$employee, rows: $rows);
 			}
 		}
 
@@ -165,19 +187,18 @@ class EmployeeComplaintCounts {
 	 *
 	 * @param string                                     $employee The employee reference.
 	 * @param list<array{day: string, category: string}> $rows     The complaints.
-	 * @param string                                     $secret   The instance secret.
 	 *
 	 * @return array{key: string, legacyKey: string, pseudonym: string, count: int, categories: list<string>, first: string, last: string} The signal.
 	 */
-	private static function signalOf(string $employee, array $rows, string $secret): array {
+	private function signalOf(string $employee, array $rows): array {
 		$days = array_column($rows, 'day');
 		$categories = array_values(array_unique(array_filter(array_column($rows, 'category'), static fn (string $c): bool => $c !== '')));
 		sort($categories);
 
 		return [
-			'key' => self::keyOf(employee: $employee, secret: $secret),
+			'key' => self::keyOf(employee: $employee, secret: $this->secret),
 			'legacyKey' => self::legacyKeyOf(employee: $employee),
-			'pseudonym' => self::pseudonymOf(employee: $employee, secret: $secret),
+			'pseudonym' => self::pseudonymOf(employee: $employee, secret: $this->secret),
 			'count' => count($rows),
 			'categories' => $categories,
 			'first' => min($days),
