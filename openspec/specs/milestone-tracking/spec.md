@@ -318,8 +318,10 @@ The system SHALL make milestone progress available in the API, as external syste
 - **WHEN** `GET /api/cases/{zaak-1}/milestones` is called by an authenticated case worker
 - **THEN** the response MUST include:
   - Array of milestones with `identifier`, `label`, `order`, `reached` (boolean), `reachedAt` (ISO timestamp or null), `triggerSource`, `triggeredBy`
-  - `progress`: `{"reached": 3, "total": 6, "percentage": 50}`
-  - `durations`: array of phase durations between consecutive reached milestones
+  - `reached`, `total` and `percentage` at the top of the answer, for example `3`, `6` and `50`
+  - `durations`: one entry per pair of consecutive reached milestones, in the order they were reached, each with `from`, `to` (milestone identifiers), `seconds` and whole `days`
+
+@e2e exclude no screen, service answer; MilestoneServiceProgressTest::testProgressCarriesTheTriggerAndTheDurationsBetweenReachedMilestones and ::testAMilestoneWithoutAReadableTimeAddsNoDuration (phpunit)
 
 #### Scenario: Citizen-friendly progress for portal strips internal details
 - **GIVEN** the citizen portal queries milestone data for a citizen's case via a public share token

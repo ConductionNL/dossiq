@@ -64,6 +64,7 @@ class MilestoneService implements MilestoneServiceInterface {
 		'reached' => 0,
 		'total' => 0,
 		'percentage' => 0,
+		'durations' => [],
 	];
 
 	/**
@@ -232,8 +233,43 @@ class MilestoneService implements MilestoneServiceInterface {
 			'reached' => $reached,
 			'total' => $total,
 			'percentage' => $percentage,
+			'durations' => $this->durationsOf(milestones: $milestones),
 		];
 	}//end progressOf()
+
+	/**
+	 * The time between each pair of consecutive reached milestones, in the order they were reached.
+	 *
+	 * @param array<int, array<string, mixed>> $milestones The milestone rows
+	 *
+	 * @return array<int, array{from: string, to: string, seconds: int, days: int}> The phase durations
+	 *
+	 * @spec openspec/specs/milestone-tracking/spec.md
+	 */
+	private function durationsOf(array $milestones): array {
+		$stamped = [];
+		foreach ($milestones as $milestone) {
+			$time = strtotime((string)($milestone['reachedAt'] ?? ''));
+			if ($milestone['reached'] === true && $time !== false) {
+				$stamped[] = ['identifier' => (string)$milestone['identifier'], 'time' => $time];
+			}
+		}
+
+		usort($stamped, static fn (array $a, array $b): int => $a['time'] <=> $b['time']);
+
+		$durations = [];
+		for ($i = 1; $i < count($stamped); $i++) {
+			$seconds = ($stamped[$i]['time'] - $stamped[($i - 1)]['time']);
+			$durations[] = [
+				'from' => $stamped[($i - 1)]['identifier'],
+				'to' => $stamped[$i]['identifier'],
+				'seconds' => $seconds,
+				'days' => intdiv($seconds, 86400),
+			];
+		}
+
+		return $durations;
+	}//end durationsOf()
 
 	/**
 	 * The milestone records of a case, by the definition they reach.
@@ -269,9 +305,11 @@ class MilestoneService implements MilestoneServiceInterface {
 
 		$reachedAt = null;
 		$reachedBy = null;
+		$triggerSource = null;
 		if ($isReached === true) {
 			$reachedAt = $record['reachedAt'] ?? null;
 			$reachedBy = $record['reachedBy'] ?? null;
+			$triggerSource = $record['trigger'] ?? null;
 		}
 
 		return [
@@ -282,6 +320,8 @@ class MilestoneService implements MilestoneServiceInterface {
 			'reached' => $isReached,
 			'reachedAt' => $reachedAt,
 			'reachedBy' => $reachedBy,
+			'triggerSource' => $triggerSource,
+			'triggeredBy' => $reachedBy,
 		];
 	}//end milestoneRow()
 
