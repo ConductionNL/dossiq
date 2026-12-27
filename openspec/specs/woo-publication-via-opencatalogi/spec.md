@@ -85,6 +85,7 @@ acting identity is therefore the session user under OpenRegister's default
 `_rbac` / `_multitenancy` scoping, not a stored service account.
 
 #### Scenario: Successful publish creates the publication and records the result
+@e2e exclude a service flow with nothing to click; covered by tests/Unit/Service/WooPublicationServiceTest.php::testPublishSucceedsWithSingleSaveWriteBack (phpunit: the publication id, status and document attachment are written to the decision and the case, and returned)
 
 - **GIVEN** an assembled WOO decision with at least one disclosable document,
   and OpenCatalogi installed and enabled
@@ -109,6 +110,7 @@ acting identity is therefore the session user under OpenRegister's default
   payload does not name
 
 #### Scenario: No disclosable documents blocks publish with a clear reason
+@e2e exclude a service refusal with nothing to click; covered by tests/Unit/Service/WooPublicationServiceTest.php::testPublishReportsNoPublishableDocuments (phpunit: available false with no_publishable_documents, and no publication is created)
 
 - **GIVEN** a WOO decision where every document is `niet_openbaar` or
   `deels_openbaar`-pending-redaction
@@ -151,6 +153,7 @@ MUST be performed as a read-merge-write; a bare save of the partial payload
 would null every other property of the publication while reporting success.
 
 #### Scenario: Withdraw a published decision
+@e2e exclude a service flow with nothing to click; covered by tests/Unit/Service/WooPublicationServiceTest.php::testWithdrawSucceedsWithSingleSaveWriteBack (phpunit: the publication is depublished and the decision is saved once as withdrawn, with withdrawnAt set and the publication id kept)
 
 - **GIVEN** a WOO decision with `wooPublication.status` "published" and a
   known `publicationId`
