@@ -203,6 +203,7 @@ The system SHALL support reaching milestones automatically or manually with audi
 The system SHALL display visual milestone progress indicators, showing milestone progress as a step indicator in both list and detail views.
 
 #### Scenario: Progress indicator in case list view
+@e2e exclude covered in part by tests/Unit/Service/Milestone/MilestoneProgressLineTest.php::testItNamesTheLastMilestoneReached and ::testAllReachedShowsOnlyTheCheckMark (phpunit): the line reads reached over total with the last milestone reached, and only a check mark when all are reached; the column in the cases list is a screen and is not tested here
 - **GIVEN** 3 cases exist: one at milestone 2/6, one at 4/6, one at 6/6
 - **WHEN** viewing All cases (the Cases index page, column "Milestones")
 - **THEN** each case row MUST show a compact progress indicator: reached/total and the last milestone reached (e.g., "2/6 Documenten compleet")
@@ -360,11 +361,13 @@ Milestone instances (reached milestones on a case) MUST be stored as structured 
 The Dossiq dashboard MUST include milestone-based performance indicators.
 
 #### Scenario: Milestone completion rate KPI card
+@e2e exclude covered in part by tests/Unit/Service/Milestone/MilestoneBoardTest.php::testFiguresCountCasesPerMilestoneAndMarkThePileUp (phpunit): the figures give the cases on schedule, the late cases and the on-time percentage; the card on the dashboard is a screen and is not tested here
 - **GIVEN** the Dashboard.vue already shows KPI cards
 - **WHEN** a coordinator views the dashboard
 - **THEN** a "Mijlpaalvoortgang" KPI card MUST show: number of cases on track (milestone deadlines met), number of cases with overdue milestones, and overall on-time percentage
 
 #### Scenario: Milestone funnel visualization
+@e2e exclude covered in part by tests/Unit/Service/Milestone/MilestoneBoardTest.php::testFiguresCountCasesPerMilestoneAndMarkThePileUp (phpunit): the board counts cases per milestone and marks the milestone where cases pile up; the funnel chart itself is a screen and is not tested here
 - **GIVEN** 100 active `omgevingsvergunning` cases
 - **WHEN** a manager views the milestone analytics panel
 - **THEN** a funnel chart MUST show how many cases are at each milestone stage (e.g., 30 at milestone 1, 25 at milestone 2, etc.)
@@ -400,6 +403,7 @@ move every item downstream of it.
 - **THEN** its date SHALL be the cumulative offset from the case start, as it is today
 
 #### Scenario: A cycle is refused when the case type is saved
+@e2e exclude covered by tests/Unit/Listener/MilestoneDependencyCycleListenerTest.php::testAThreeItemCircleIsRefusedAndNamed and ::testALoopThroughTheStoredDefinitionsIsRefused (phpunit): a save that closes a loop of milestone dependencies is refused and the refusal names the items in the cycle
 
 - **GIVEN** three milestone definitions that depend on each other in a circle
 - **WHEN** the case type is saved
