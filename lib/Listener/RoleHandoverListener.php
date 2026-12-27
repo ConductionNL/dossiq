@@ -27,13 +27,15 @@ namespace OCA\Dossiq\Listener;
 use OCA\Dossiq\BackgroundJob\RoleHandoverJob;
 use OCA\Dossiq\Kernel\Contracts\ObjectSchemaSlugResolverInterface;
 use OCA\Dossiq\Listener\Support\EventObjectPayload;
+use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCP\BackgroundJob\IJobList;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Override;
 
 /**
- * A created or changed role assignment queues a handover of that role's open escalations.
+ * A created, changed or deleted role assignment queues a handover of the open escalations of every role it names:
+ * the new role, and on a change or a delete also the role the assignment held before.
  *
  * @template-implements IEventListener<Event>
  *
@@ -59,7 +61,7 @@ class RoleHandoverListener implements IEventListener {
 	}//end __construct()
 
 	/**
-	 * Queue the handover for the role the assignment names.
+	 * Queue the handover for every role the assignment names, before and after the event.
 	 *
 	 * @param Event $event The event.
 	 *
@@ -69,19 +71,43 @@ class RoleHandoverListener implements IEventListener {
 	 */
 	#[Override]
 	public function handle(Event $event): void {
-		$reader = new EventObjectPayload();
-		if ($reader->createdOrUpdated(event: $event) === null) {
-			return;
-		}
-
-		$assignment = $reader->firstOf(event: $event, methods: ['getNewObject', 'getObject']);
-		if ($assignment === null || $this->slugResolver->resolveFromPayload(payload: $assignment) !== self::SCHEMA) {
-			return;
-		}
-
-		$roleId = trim((string)($assignment['roleId'] ?? ''));
-		if ($roleId !== '') {
+		foreach ($this->rolesOf(event: $event) as $roleId) {
 			$this->jobList->add(RoleHandoverJob::class, ['roleId' => $roleId]);
 		}
 	}//end handle()
+
+	/**
+	 * The roles an assignment event touches: the role a created or changed assignment names, the role a changed
+	 * assignment named before, and the role a deleted assignment held. Each once, none for another object.
+	 *
+	 * @param Event $event The event.
+	 *
+	 * @return list<string> The role ids.
+	 *
+	 * @spec openspec/specs/mandaat-matrix/spec.md#requirement-escalation-rerouting-on-personnel-change
+	 */
+	private function rolesOf(Event $event): array {
+		$reader = new EventObjectPayload();
+		$payloads = [];
+		if ($event instanceof ObjectDeletedEvent) {
+			$payloads[] = $reader->firstOf(event: $event, methods: ['getObject']);
+		} else if ($reader->createdOrUpdated(event: $event) !== null) {
+			$payloads[] = $reader->firstOf(event: $event, methods: ['getNewObject', 'getObject']);
+			$payloads[] = $reader->firstOf(event: $event, methods: ['getOldObject']);
+		}
+
+		$roles = [];
+		foreach ($payloads as $assignment) {
+			if ($assignment === null || $this->slugResolver->resolveFromPayload(payload: $assignment) !== self::SCHEMA) {
+				continue;
+			}
+
+			$roleId = trim((string)($assignment['roleId'] ?? ''));
+			if ($roleId !== '') {
+				$roles[$roleId] = true;
+			}
+		}
+
+		return array_keys($roles);
+	}//end rolesOf()
 }//end class
