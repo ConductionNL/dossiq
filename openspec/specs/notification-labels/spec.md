@@ -26,6 +26,7 @@ the library's `appVersionDefine()`. A build against a library without that
 helper SHALL fail.
 
 #### Scenario: A release installed over an older build
+@e2e exclude covered by tests/Unit/Controller/DashboardControllerInstalledVersionTest.php::testTheVersionFollowsTheInstall (phpunit: the page hands over the installed version) and tests/vitest/appVersion.spec.js::reads the installed version in the browser when the library can (vitest: the bundle reads that state instead of a build-time literal)
 
 - **GIVEN** dossiq 0.4.48-beta installed from a bundle built while info.xml said 0.4.47-unstable
 - **WHEN** the person opens the settings modal
