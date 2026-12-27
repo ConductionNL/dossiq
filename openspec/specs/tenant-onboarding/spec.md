@@ -12,6 +12,7 @@ Initialises a 7-step onboarding checklist for each new tenant and renders a prog
 The system SHALL initialise a 7-step onboarding checklist per new tenant and render a progress dashboard.
 
 #### Scenario: Checklist initialised
+@e2e exclude covered in part by tests/Unit/Service/TenantOnboardingServiceTest.php::testStepsConstantDeclaresSevenCanonicalSteps (the checklist declares exactly the seven steps contract, mandate_import, sso_setup, branding, zaaktype_selection, first_user and go_live, in that order) (phpunit); no test creates the checklist and reads every step back as pending, because that needs OpenRegister
 
 - **GIVEN** a new tenant is created with status="onboarding"
 - **WHEN** `createOnboarding(tenantId)` runs
