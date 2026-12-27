@@ -107,6 +107,7 @@ interface ConsultationObjectServiceStub {
  *
  * @covers \OCA\Dossiq\Service\ConsultationService
  * @covers \OCA\Dossiq\Service\Consultation\ConsultationRecords
+ * @covers \OCA\Dossiq\Service\Consultation\AdviceObligations
  * @uses \OCA\Dossiq\Service\Consultation\ConsultationDependencyGraph
  * @uses \OCA\Dossiq\Service\Consultation\ConsultationRepository
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
@@ -517,7 +518,7 @@ class ConsultationServiceTest extends TestCase {
 	 */
 	public function testARefusedConsultationLeavesNoRowObligationOrTask(): void {
 		$repository = $this->createMock(originalClassName: ConsultationRepository::class);
-		$repository->expects($this->once())->method('deleteConsultation')->with('con-9')->willReturn(true);
+		$repository->expects($this->once())->method('withdrawRefused')->with('con-9')->willReturn(true);
 		$obligations = $this->createMock(originalClassName: ObligationService::class);
 		$obligations->expects($this->never())->method('place');
 		$taskStore = $this->createMock(originalClassName: AdviceTaskStore::class);
@@ -539,7 +540,7 @@ class ConsultationServiceTest extends TestCase {
 	 */
 	public function testARowThatCannotBeTakenBackStillHoldsTheCase(): void {
 		$repository = $this->createMock(originalClassName: ConsultationRepository::class);
-		$repository->method('deleteConsultation')->willThrowException(new \RuntimeException('OpenRegister is not available'));
+		$repository->expects($this->once())->method('withdrawRefused')->with('con-9')->willReturn(false);
 		$obligations = $this->createMock(originalClassName: ObligationService::class);
 		$obligations->expects($this->once())->method('place')
 			->with($this->callback(static fn (array $o): bool => $o['source'] === 'con-9' && $o['case'] === 'case-1'));
