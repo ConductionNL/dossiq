@@ -125,7 +125,7 @@ REQ-POR-004: Dossiq SHALL contribute the resident's case list to the portal as o
 - **GIVEN** a burger has no cases in Dossiq
 - **WHEN** the portal asks for the case collection with her subject reference
 - **THEN** the collection is empty
-- **AND** the text the resident reads for an empty list belongs to the portal's case-list page, specified in ConductionNL/portaliq, not here
+- **AND** the text the resident reads for an empty list belongs to the portal's case-list page, specified in ConductionNL/portaliq#5677, not here
 
 ### Requirement: Document access control — only citizen-addressable documents
 
@@ -145,12 +145,12 @@ REQ-POR-005: Dossiq SHALL decide which documents of a case a resident may see, i
 #### Scenario: Audit logging of document access
 - **GIVEN** a resident downloads a document of her case
 - **WHEN** the download is served
-- **THEN** the record of that download belongs to the portal that serves the file, specified in ConductionNL/portaliq (the story "The portal records a resident's document download")
+- **THEN** the record of that download belongs to the portal that serves the file, specified in ConductionNL/portaliq#5677
 - **AND** Dossiq writes no `document-download` record itself
 
 ### Requirement: Status timeline visualization with deadline tracking
 
-REQ-POR-006: Dossiq SHALL contribute the public entries of a case as the portal's case timeline (`PortalContributionProvider::caseTimeline`, read through `CaseTimelineInterface`) and the case's deadline fields (`startDate`, `deadline`, `termStartsAt`) in the case collection. Drawing the timeline, the remaining-time bar and the warning colours is the portal's, specified in ConductionNL/portaliq.
+REQ-POR-006: Dossiq SHALL contribute the public entries of a case as the portal's case timeline (`PortalContributionProvider::caseTimeline`, read through `CaseTimelineInterface`) and the case's deadline fields (`startDate`, `deadline`, `termStartsAt`) in the case collection. Drawing the timeline, the remaining-time bar and the warning colours is the portal's, specified in ConductionNL/portaliq#5677.
 
 #### Scenario: Timeline for active omgevingsvergunning case
 - **GIVEN** a case has public status entries and a `deadline`
@@ -162,13 +162,13 @@ REQ-POR-006: Dossiq SHALL contribute the public entries of a case as the portal'
 - **GIVEN** a case has a `deadline` five days from today and is not completed
 - **WHEN** the portal asks for the case
 - **THEN** the case collection carries that `deadline` and the case status
-- **AND** the warning colour and its text are the portal's, specified in ConductionNL/portaliq
+- **AND** the warning colour and its text are the portal's, specified in ConductionNL/portaliq#5677
 
 #### Scenario: Deadline exceeded
 - **GIVEN** a case has a `deadline` in the past and is not completed
 - **WHEN** the portal asks for the case
 - **THEN** the case collection carries that `deadline` and the case status
-- **AND** the overdue indicator and the "Vraag om uitleg" action are the portal's, specified in ConductionNL/portaliq
+- **AND** the overdue indicator and the "Vraag om uitleg" action are the portal's, specified in ConductionNL/portaliq#5677
 
 ### Requirement: Messaging between citizen and case handler
 
