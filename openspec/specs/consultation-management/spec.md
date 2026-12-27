@@ -187,6 +187,7 @@ The system SHALL support an independent consultation lifecycle with status progr
 - **AND** any other non-admin user MUST still be refused with 403
 
 #### Scenario: Deadline warning at 5 days before due
+@e2e exclude covered in part by tests/Unit/Service/Consultation/ConsultationReportsTest.php::testDueSoonListsWaitingRequestsDueWithinTheWarningOffset and ::testDueSoonKeepsOnlyWhatTheReaderMayRead (phpunit): a waiting request due within the 5 day warning offset is listed, one due later or already closed is not, and a reader sees only what they may read. Not tested: the warning notification to the department and the case worker, or the amber highlight
 - **GIVEN** consultation `ADV-2026-0015` has `uiterlijkeReactiedatum` of 2026-04-15
 - **AND** the current date is 2026-04-10
 - **AND** the status is `in_behandeling`
@@ -194,6 +195,7 @@ The system SHALL support an independent consultation lifecycle with status progr
 - **AND** the consultation MUST appear highlighted in amber in all views
 
 #### Scenario: Overdue consultation escalation
+@e2e exclude covered in part by tests/Unit/Service/Consultation/ConsultationRepositoryTest.php::testOverdueIsAWaitingRequestPastItsDeadline and tests/Unit/Service/ConsultationServiceTest.php::testTheOverdueReadKeepsOnlyWhatTheReaderMayRead (phpunit): a waiting request past its deadline is overdue, one due today, without a deadline or closed is not, and a reader sees only what they may read. Not tested: the red highlight, the three notifications and the dashboard section
 - **GIVEN** consultation `ADV-2026-0015` has `uiterlijkeReactiedatum` of 2026-04-15
 - **AND** the current date is 2026-04-16
 - **AND** the status is still `in_behandeling`
@@ -244,6 +246,7 @@ The system SHALL support structured document exchange, allowing both the request
 The system SHALL support structured consultation responses with a formal conclusion enum and optional conditions that flow back to the parent case.
 
 #### Scenario: Submit positive advice with conditions
+@e2e exclude covered in part by tests/Unit/Service/ConsultationServiceTest.php::testAnAnswerOnAnOpenRequestWalksTheDeclaredSteps and tests/Unit/Service/ConsultationLifecycleTest.php::testAnAnswerKeepsItsTerms (phpunit): answering walks the request to the answered status and keeps the advice and its notes. Not tested: the conditions list, the response form and the notification with the advice summary. The tests use the stored status `advice_uitgebracht`, not the spec's `advies_uitgebracht`
 - **GIVEN** consultation `ADV-2026-0015` asks "Is the building fire-safe?"
 - **WHEN** the Brandweer user submits their response
 - **THEN** the response form MUST include:
@@ -256,6 +259,7 @@ The system SHALL support structured consultation responses with a formal conclus
 - **AND** the requesting case worker MUST receive a notification with the advice summary
 
 #### Scenario: Negative advice blocks case progression
+@e2e exclude covered in part by tests/Unit/Service/ConsultationServiceTest.php::testOnlyAnUnansweredMandatoryRequestBlocks (phpunit). Spec drift: what blocks is a mandatory request that is not yet answered, closed or withdrawn, whatever the advice says; a negative advice does not itself hold the case, and the warning text "Negatief advies ontvangen van Brandweer" has no test. The spec needs a decision: block on the advice value too, or reword the scenario
 - **GIVEN** consultation `ADV-2026-0015` receives advice `negatief` with toelichting "Brandtrap ontbreekt"
 - **WHEN** the case worker views the parent case
 - **THEN** the case MUST display a warning: "Negatief advies ontvangen van Brandweer"
