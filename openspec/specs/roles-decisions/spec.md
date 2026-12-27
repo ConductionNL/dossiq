@@ -309,6 +309,7 @@ The system MUST support recording a result when a case is being completed. Each 
 - AND the audit trail MUST record the result and case closure
 
 #### Scenario: Result type determines archival rules
+@e2e exclude covered by tests/Unit/Service/Archival/ArchivalNominationDeriverTest.php::testBewarenIsMappedOntoTheCaseSchemaEnum (a `bewaren` result type with a P20Y term gives the nomination and an action date 20 years after the end date) (phpunit)
 
 - GIVEN the result type "Vergunning verleend" has:
   - archiveAction: `retain`
