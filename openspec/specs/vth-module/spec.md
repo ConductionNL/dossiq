@@ -305,6 +305,7 @@ The system MUST enforce Omgevingswet procedure deadlines per permit type and sup
 **Feature tier**: V1
 
 #### Scenario: Reguliere procedure deadline
+@e2e exclude not covered: the vth package seeds its term definitions in `lib/Settings/packages/vth/seed/term-definitions.json`, with a standard duration of 56 days (8 weeks, which puts a start on 2026-03-01 at 2026-04-26) for the regular term and 182 days (26 weeks) for the extended one, but no test reads that seed, and none asserts the deadline panel.
 
 - **GIVEN** a case type "Omgevingsvergunning Bouwactiviteit" with procedure "regulier"
 - **AND** the Omgevingswet reguliere beslistermijn is 8 weeks
@@ -313,6 +314,7 @@ The system MUST enforce Omgevingswet procedure deadlines per permit type and sup
 - **AND** the deadline MUST be displayed in the case dashboard's deadline panel
 
 #### Scenario: Uitgebreide procedure deadline
+@e2e exclude not covered: the vth package seeds its term definitions in `lib/Settings/packages/vth/seed/term-definitions.json`, with a standard duration of 56 days (8 weeks, which puts a start on 2026-03-01 at 2026-04-26) for the regular term and 182 days (26 weeks) for the extended one, but no test reads that seed.
 
 - **GIVEN** a case requiring "uitgebreide procedure" (e.g., milieu-impact)
 - **AND** the Omgevingswet uitgebreide beslistermijn is 26 weeks
@@ -320,6 +322,7 @@ The system MUST enforce Omgevingswet procedure deadlines per permit type and sup
 - **THEN** the case deadline MUST be set to startdatum + 26 weeks
 
 #### Scenario: Extension (verlenging)
+@e2e exclude partly covered by tests/Unit/Service/DeadlinePauseExtensionServiceTest.php::testFirstExtensionSucceeds, ::testSecondExtensionBlockedByCeiling, ::testSupervisorOverrideAllowsSecondExtension and ::testExtensionRejectsEmptyMotivering (phpunit: a first extension gives status `verlengd` with the new end date and a count of one, a second one is blocked unless a supervisor overrides, and a reason is required). Not covered: the six weeks of this scenario, the DSO status update and the timeline line.
 
 - **GIVEN** a case with reguliere procedure deadline approaching
 - **AND** the case type allows one extension of 6 weeks
@@ -329,6 +332,7 @@ The system MUST enforce Omgevingswet procedure deadlines per permit type and sup
 - **AND** the case timeline MUST record: "Beslistermijn verlengd met 6 weken. Reden: [reden]"
 
 #### Scenario: Lex silencio positivo (van rechtswege)
+@e2e exclude not covered, spec drift: "rechtswege" and "lex silencio" appear nowhere in lib or tests, so no alert "Vergunning van rechtswege verleend" and no task for the teamleider exists.
 
 - **GIVEN** a case where the deadline has passed without a decision
 - **AND** the case type is subject to lex silencio positivo
@@ -391,6 +395,7 @@ The system MUST support publishing permit decisions in accordance with the Omgev
 - **AND** the bekendmaking data MUST be exportable to the Gemeentelijk Publicatieplatform or DROP (Decentrale Regelgeving en Officiële Publicaties)
 
 #### Scenario: Bezwaartermijn tracking
+@e2e exclude partly covered by tests/Unit/Service/DecisionDocument/ObjectionTermDatesTest.php::testWithoutACalendarTheTermIsSixWeeksAndTheReminderOneWeekEarlier and ::testACaseTypesOwnTermLengthReplacesTheSixWeeks (phpunit: the objection term is six weeks unless the case type sets its own, and the reminder comes a week earlier). Not covered, spec drift: the task "Bezwaartermijn verlopen" and the timeline entry "Besluit onherroepelijk geworden" appear nowhere in lib or src.
 
 - **GIVEN** a published besluit with a bezwaartermijn of 6 weeks starting from publicatiedatum
 - **WHEN** the bezwaartermijn expires
