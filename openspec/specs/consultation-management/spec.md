@@ -38,7 +38,7 @@ The system SHALL require both `parentZaak` (the case the consultation belongs to
 @e2e exclude a server-side validation rule (ConsultationService::createConsultation throws on empty parentZaak or adviesInstantie before OpenRegister) with no screen of its own; asserted by PHPUnit
 
 - WHEN `createConsultation` is called with empty `parentZaak` or empty `adviesInstantie`
-- THEN the service SHALL throw `\RuntimeException('parentZaak is required')` or `\RuntimeException('adviesInstantie is required')` before invoking OpenRegister
+- THEN the service SHALL throw `\RuntimeException('parentCase is required')` or `\RuntimeException('adviceAuthority is required')` before invoking OpenRegister
 
 #### Scenario: OpenRegister unavailable on creation
 @e2e exclude a fault-injection path (failed lookup, unreadable audit trail, unknown caller, unavailable service) a browser cannot provoke

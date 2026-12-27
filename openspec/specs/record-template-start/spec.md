@@ -54,12 +54,14 @@ SHALL be passed as the register configuration holds it, because OpenRegister com
 with what the template was saved under.
 
 #### Scenario: The form shows the templates the user may use
+@e2e exclude covered by ConductionNL/nextcloud-vue tests/components/CnTemplateSelect.spec.js::lists the named templates of the schema it is given and ::hands the chosen template to the form, and null when cleared (jest: the library's CnTemplateSelect, which replaced RecordTemplateSelect) and tests/vitest/searchPlanDialog.spec.js::testANewRequestStartsFromANamedTemplate (vitest: the search plan form takes the chosen template's values)
 - **GIVEN** OpenRegister answers one template for schema 42
 - **WHEN** a form for schema 42 opens
 - **THEN** the form SHALL offer that template under "Start from a template"
 - **AND** choosing it SHALL hand its values to the form
 
 #### Scenario: No template, no control
+@e2e exclude covered by ConductionNL/nextcloud-vue tests/components/CnTemplateSelect.spec.js::draws nothing while there is no template, and asks nothing without a source and ::hides itself on a failed read and says so in a toast, never a stale list (jest)
 - **GIVEN** OpenRegister answers no template, or an error
 - **WHEN** the form opens
 - **THEN** the form SHALL show no template control and SHALL work as before
