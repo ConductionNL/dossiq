@@ -396,6 +396,7 @@ ZGW requires that related resources are referenced by full URLs, not UUIDs. The 
 ZGW APIs use a specific pagination format that differs from OpenRegister's default pagination. The mapping engine MUST transform OpenRegister's pagination response into the ZGW HAL-style format.
 
 #### Scenario: Paginated zaak list response
+@e2e exclude covered by ZgwPaginationHelperTest::testTheSpecExampleOfFiftyCasesOnPageTwo, testFirstPageHasNextButNoPrevious and testLastPageHasPreviousButNoNext (phpunit): 50 cases on page 2 of 20 give count 50, next page=3, previous page=1 on the ZGW base URL, next is null on the last page and previous is null on the first (mutation-checked on the next-page comparison)
 - **GIVEN** 50 cases in the register and default page size of 20
 - **WHEN** `GET /api/zgw/zaken/v1/zaken/?page=2` is called
 - **THEN** the response MUST follow ZGW pagination format:
@@ -411,12 +412,14 @@ ZGW APIs use a specific pagination format that differs from OpenRegister's defau
 - **AND** `next` MUST be `null` on the last page, `previous` MUST be `null` on the first page
 
 #### Scenario: Custom page size via query parameter
+@e2e exclude covered by ZgwPaginationHelperTest::testCustomPageSizeStaysInTheLinks and ZgwServiceIndexPagingTest::testALaterPageOffsetsTheSearch (phpunit): pageSize=50 stays in the next and previous links, and the search window takes its limit and offset from the requested pageSize
 - **GIVEN** the ZGW API supports `pageSize` query parameter
 - **WHEN** `GET /api/zgw/zaken/v1/zaken/?page=1&pageSize=50` is called
 - **THEN** the response MUST return up to 50 results per page
 - **AND** the `next`/`previous` URLs MUST include the `pageSize` parameter
 
 #### Scenario: Empty result set
+@e2e exclude covered by ZgwPaginationHelperTest::testEmptyResults (phpunit): no objects give count 0, results [], next null and previous null
 - **GIVEN** no objects match the query filters
 - **WHEN** the paginated response is built
 - **THEN** `count` MUST be `0`, `results` MUST be `[]`, `next` MUST be `null`, `previous` MUST be `null`
