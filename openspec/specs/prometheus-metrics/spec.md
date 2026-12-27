@@ -584,6 +584,7 @@ The spec defines 10 requirements with 3-5 scenarios each, covering the full moni
 - Delegate metric collection to a private `collectMetrics(): string` helper that concatenates app-info / case-management / ZGW / SLA / StUF sections into the canonical exposition format.
 
 #### Scenario: Response Content-Type carries the 0.0.4 version
+@e2e exclude the header is set by OpenRegister's GenericMetricsController, which dossiq holds and does not change, and it is asserted there by ConductionNL/openregister tests/Service/ProductionObservabilityIntegrationTest.php (Content-Type contains text/plain and version=0.0.4); dossiq's own unit tests run against a stub engine that sets no header, so a test here would assert the stub
 - **WHEN** a Prometheus scraper hits `/apps/dossiq/metrics`
 - **THEN** the response SHALL have status 200
 - **AND** the `Content-Type` header SHALL be `text/plain; version=0.0.4; charset=utf-8`
