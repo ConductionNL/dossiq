@@ -41,6 +41,7 @@ and SHALL NOT hold out-of-scope ones. GET `/api/cases/{id}/review/summary` SHALL
 behind the case mutation guard.
 
 #### Scenario: Out of scope needs no verdict, and both counts are reported
+@e2e exclude covered in part by tests/Unit/Review/ReviewSummaryTest.php::testCountsKnownVerdictsOnTheCasesDocumentsOnly and tests/Unit/Review/DocumentRelevanceTest.php::testOutstandingCountsReviewsTheCallerCannotRead (phpunit): the summary counts the verdicts of the case's own documents, and the outstanding count covers reviews the caller cannot read. Not asserted: the scenario's own ten-document example
 - **GIVEN** a case with document review enabled and 10 documents: 6 marked in scope, 3 out of scope, 1 unmarked, and 4 in-scope ones with a verdict
 - **WHEN** the case summary is read
 - **THEN** it SHALL report `inScope` 6, `outOfScope` 3, `unmarked` 1 and verdicts for 4
@@ -65,11 +66,13 @@ saved, not silently ignored. Creating a rule SHALL reconcile the case's reviewer
 request (`case-reviewer-access`, REQ-CRA-002).
 
 #### Scenario: A rule sets aside newsletters
+@e2e exclude covered in part by tests/Unit/Review/RuleMarkingsTest.php::testARuleMarksAReviewWithItsEffectAndName and ::testEachRuleIsListedWithWhatItDecidedAndWhatWasOverturned (phpunit): a rule marks a review with its effect and its name. Not asserted: the sender-domain match over five mails or that none was opened
 - **GIVEN** a rule "Nieuwsbrieven" with `senderDomain` "nieuwsbrief.example.nl" and effect `out-of-scope`, and 5 unmarked mails from that domain
 - **WHEN** the handler applies the rules
 - **THEN** the 5 mails SHALL be `out-of-scope` with `rule` naming "Nieuwsbrieven", and none was opened
 
 #### Scenario: A reviewer overturns a rule
+@e2e exclude covered in part by tests/Unit/Review/RuleMarkingsTest.php::testEachRuleIsListedWithWhatItDecidedAndWhatWasOverturned (phpunit): a rule is listed with what it decided and what a reviewer overturned. Not asserted: that applying the rules again leaves the overturned mail in scope
 - **GIVEN** a mail marked out of scope by "Nieuwsbrieven"
 - **WHEN** a reviewer marks it in scope
 - **THEN** it SHALL be `in-scope` with `relevanceSource` `reviewer` and `overturnedRule` "Nieuwsbrieven"
@@ -104,11 +107,13 @@ and for a recall sample no sample.
 - **THEN** the create SHALL be refused with `review-batch-assignee-no-access`, and no batch and no task SHALL exist
 
 #### Scenario: Two batches for two reviewers
+@e2e exclude covered in part by tests/Unit/Review/ReviewBatchesTest.php::testEachBatchGetsATaskForItsReviewer and ::testTheBatchesListShowsProgress (phpunit): each batch gets a task for its own reviewer and the list shows each batch's progress. Not asserted: the 25 and 15 document example
 - **GIVEN** 40 in-scope documents
 - **WHEN** the handler creates batch "Mail 2025" with 25 documents for reviewer A and batch "Notities" with 15 for reviewer B
 - **THEN** A and B SHALL each have a task naming their batch, and the case SHALL show both batches at 0 of 25 and 0 of 15
 
 #### Scenario: A document cannot be in two open batches
+@e2e exclude covered by tests/Unit/Review/ReviewBatchesTest.php::testADocumentCannotBeInTwoOpenBatches and ::testAClosedBatchReleasesItsDocuments (phpunit)
 - **GIVEN** a document in batch "Mail 2025"
 - **WHEN** the handler adds it to another batch
 - **THEN** the add SHALL be refused, naming the batch it is in
@@ -130,6 +135,7 @@ SHALL get `depth` (the mode and size that applied) and `pagesRequired`: every pa
 the depth is case-type configuration, it is versioned and copied with the case type.
 
 #### Scenario: Sampling large spreadsheet exports
+@e2e exclude covered in part by tests/Unit/Review/ReviewDepthTest.php::testASampleDrawsItsSizeWithARecordedSeed, ::testTheSameSeedDrawsTheSamePages and ::testShortAndUnknownDocuments (phpunit) and tests/Unit/Review/ReviewBatchesTest.php::testTheBatchRecordsTheDepthPerReview: a sample draws its size with a recorded seed, and a short or unknown document takes every page. Not asserted: the 200-page export and 3-page letter of the scenario
 - **GIVEN** a case type whose review depth is `sample` with size 5 for type "export", and a 200-page export in a new batch
 - **WHEN** the batch is created
 - **THEN** that review SHALL record depth `sample` 5 and five `pagesRequired` with the seed
@@ -146,16 +152,19 @@ its `pagesRequired` is not in `pagesSeen`. Every closing step of the case type S
 while any in-scope document has unseen required pages, naming the documents and pages.
 
 #### Scenario: A verdict set without opening is refused
+@e2e exclude covered in part by tests/Unit/Review/PagesSeenTest.php::testAVerdictIsRefusedNamingTheUnseenPages (phpunit): a verdict on a document with unseen required pages is refused naming them ("Open these pages before giving a verdict: 7."). Not asserted: that the refusal reaches a direct OpenRegister write
 - **GIVEN** an in-scope 3-page document with no pages seen
 - **WHEN** a handler writes its verdict through the OpenRegister API
 - **THEN** the write SHALL be refused, naming the unseen pages 1 to 3
 
 #### Scenario: The closing step waits for the last page
+@e2e exclude covered by tests/Unit/Review/PagesSeenTest.php::testTheDecisionWaitsForTheLastPage and ::testTheDecisionWaitsForPagesOnReviewsTheCallerCannotRead (phpunit): the closing step is refused with 409 and the rule `review-pages-unseen` until the last page is seen
 - **GIVEN** every in-scope document with a verdict, but page 7 of one document unseen
 - **WHEN** the handler runs a closing step
 - **THEN** it SHALL answer 409 naming that document and page 7
 
 #### Scenario: The viewer reports each displayed page once
+@e2e exclude covered by tests/vitest/pagedDocumentViewer.spec.js::testEachDisplayedPageIsReportedOnce (vitest) and tests/Unit/Review/PagesSeenTest.php::testRecordingAppendsOncePerReviewerAndPage (phpunit)
 - **GIVEN** a reviewer who opens a 3-page document in the review viewer and pages through it twice
 - **WHEN** the pages are displayed
 - **THEN** the viewer SHALL report pages 1, 2 and 3 once each, with the page count
@@ -171,11 +180,13 @@ that a stopping rule is declared before review. A case without a declared rule S
 stopping rule was declared, and SHALL never record one as met.
 
 #### Scenario: Declared in advance
+@e2e exclude covered by tests/Unit/Review/StoppingRulesTest.php::testARuleIsDeclaredBeforeReview (phpunit)
 - **GIVEN** a case with no document marked yet
 - **WHEN** the handler declares target recall 0.80 at confidence 0.95
 - **THEN** the rule SHALL be stored with the handler and the time
 
 #### Scenario: Not changeable once review started
+@e2e exclude covered by tests/Unit/Review/StoppingRulesTest.php::testARuleCannotChangeOnceReviewStarted and tests/Unit/Listener/StoppingRuleGuardTest.php::testARuleCannotChangeOnceReviewStarted (phpunit)
 - **GIVEN** a declared rule and one document marked in scope
 - **WHEN** the handler tries to lower the target to 0.70
 - **THEN** the change SHALL be refused and the rule SHALL stay 0.80
@@ -196,16 +207,19 @@ the rule and every sample, each estimate with n, k, N, found, the confidence and
 with judgements outstanding SHALL show its progress and no estimate.
 
 #### Scenario: Few relevant documents in the null set
+@e2e exclude covered by tests/Unit/Review/RecallEstimatorTest.php::testTheFixtureWithTwoInScope and tests/Unit/Review/RecallSamplesTest.php::testTheLastJudgementEstimatesAtTheRulesConfidence (phpunit): found 400, null set 1600, sample 200 with 2 in scope gives 0.9615 and a lower bound of 0.8892, and the last judgement stores them
 - **GIVEN** found 400 and a null set of 1600, and a sample of 200 with 2 judged in scope
 - **WHEN** the last sampled document is judged
 - **THEN** `recallEstimate` SHALL be 0.9615 and `recallLowerBound` at 0.95 SHALL be 0.8892
 
 #### Scenario: More relevant documents in the null set
+@e2e exclude covered in part by tests/Unit/Review/RecallEstimatorTest.php::testTheFixtureWithTenInScope (phpunit): the same counts with 10 in scope give 0.8333 and a lower bound of 0.75. Not tested: that the last judgement of such a sample stores them, which the 2-in-scope scenario's test does
 - **GIVEN** the same counts and 10 judged in scope
 - **WHEN** the estimate is computed
 - **THEN** `recallEstimate` SHALL be 0.8333 and `recallLowerBound` SHALL be 0.7500
 
 #### Scenario: No estimate before the sample is judged
+@e2e exclude covered by tests/Unit/Review/RecallSamplesTest.php::testNoEstimateUntilEveryDocumentIsJudged (phpunit)
 - **GIVEN** a sample of 200 with 150 judged
 - **WHEN** the case is read
 - **THEN** it SHALL show the sample as in progress, 150 of 200, and no estimate
@@ -220,11 +234,13 @@ saying the stopping rule was met with those numbers. An estimate below the targe
 nothing and the case SHALL show the gap. A rule SHALL be recorded as met at most once per sample.
 
 #### Scenario: Met
+@e2e exclude covered by tests/Unit/Review/StoppingRuleMetTest.php::testMeetingTheRuleIsRecorded (phpunit): a lower bound of 0.8892 against 0.80 writes the audit entry with the rule, the sample and the bound, and the internal timeline entry
 - **GIVEN** a rule of 0.80 at 0.95 and the first scenario's sample
 - **WHEN** the estimate is computed
 - **THEN** a `dossiq.review.stopping-rule-met` entry SHALL exist with lower bound 0.8892 and target 0.80, and the timeline SHALL say the stopping rule was met
 
 #### Scenario: Not met
+@e2e exclude covered by tests/Unit/Review/StoppingRuleMetTest.php::testBelowTheTargetOrWithoutARuleNothingIsRecorded (phpunit): a lower bound of 0.75 against 0.80 records nothing, and neither does a case without a rule
 - **GIVEN** the same rule and the second scenario's sample
 - **WHEN** the estimate is computed
 - **THEN** no `dossiq.review.stopping-rule-met` entry SHALL exist and the case SHALL show 0.7500 against 0.80
