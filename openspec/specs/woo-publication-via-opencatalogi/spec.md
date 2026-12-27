@@ -648,6 +648,7 @@ dialog's confirm (board opencatalogi/OcPublish).
 - **AND** that link opens opencatalogi's publication page with the published decision
 
 #### Scenario: The link names opencatalogi's page route
+@e2e exclude covered by tests/Unit/Service/Intake/CollectionCaseLinksTest.php::testThePublicationPath and tests/Unit/Service/WooPublicationJourneyTest.php::testPublishingUpdatesTheCaseAndReturnsToTheDossier (phpunit: the path is /index.php/apps/opencatalogi/publications/<slug>/<id> and the case's wooPublicationUrl carries it)
 
 - **GIVEN** the publication catalogue slug `publication` and a publication `pub-1`
 - **WHEN** dossiq writes the publication link on the case
@@ -659,6 +660,7 @@ The publication dossiq writes for a Woo decision SHALL carry `organization`, the
 the case, so opencatalogi accepts it as published and derives its DiWoo publisher from it.
 
 #### Scenario: A Zuiddrecht case publishes as Gemeente Zuiddrecht
+@e2e exclude the payload half is covered by tests/Unit/Service/Publication/OutcomePublisherTest.php::testThePayloadNamesTheCasesOrganisation (phpunit: the publication payload carries the case's organisation as `organization`); opencatalogi accepting it is a live check on an instance with opencatalogi
 
 - **GIVEN** a Woo request owned by the organisation Gemeente Zuiddrecht
 - **WHEN** its decision is published from the case
