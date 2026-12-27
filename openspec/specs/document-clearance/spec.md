@@ -18,6 +18,7 @@ and default (from `dossier_clearance_group_map` and `dossier_default_clearance`,
 ceiling at `vertrouwelijk` and a floor read from the document type. The tenant's clearances SHALL survive an upgrade.
 
 #### Scenario: a cleared lawyer still reads a secret document after an upgrade
+@e2e exclude covered in part by tests/Unit/Service/CaseDocuments/DocumentClearanceProjectorTest.php::testTheTenantsClearanceIsWrittenOnceBesideTheOtherKeys (phpunit): the tenant's juristen to geheim mapping is written into the informatieobject schema's clearance block on every reapply, once and beside the other keys; listing the documents through dossiq and through OpenRegister's object API after an upgrade is not run here
 
 - **GIVEN** a tenant mapping `juristen` to `geheim` and a document labelled `geheim`
 - **WHEN** dossiq is upgraded and a member of `juristen` opens the case's documents
@@ -30,6 +31,7 @@ ceiling at `vertrouwelijk` and a floor read from the document type. The tenant's
 - **THEN** the page holds twenty documents and the total is twenty-eight
 
 #### Scenario: a classified document cannot be shared publicly
+@e2e exclude covered in part by tests/Unit/Settings/DocumentClearanceDeclarationTest.php::testTheBlockSaysWhatTheGuardDoes (phpunit): the schema's clearance block declares no public share from vertrouwelijk; the refusal of an actual share link is OpenRegister's enforcement and is not run here
 
 - **GIVEN** a document labelled `vertrouwelijk`
 - **WHEN** someone opens a public share link to it
