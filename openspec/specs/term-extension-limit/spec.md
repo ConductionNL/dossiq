@@ -51,6 +51,7 @@ A notice that did not go out SHALL be shown as a warning with its reason, so the
 the requester another way before the first term ends.
 
 #### Scenario: Extended, and the requester was not told
+@e2e exclude covered by tests/vitest/caseLifecycleHelpers.spec.js ("says the requester was not told, with the reason the server gave") (vitest)
 - **GIVEN** a case with a running statutory term and a requester with no reachable channel
 - **WHEN** the handler extends the term with a reason
 - **THEN** the answer SHALL carry `notice.noticeStatus` `not-sent` with the reason
