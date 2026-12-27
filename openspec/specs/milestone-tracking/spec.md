@@ -194,9 +194,13 @@ The system SHALL support reaching milestones automatically or manually with audi
 - **AND** reversing a milestone that was never reached MUST answer `success: false` and delete nothing
 
 #### Scenario: Non-coordinator cannot reverse milestones
-- **GIVEN** a case worker with behandelaar role
+- **GIVEN** a case type whose `milestoneReversalGroup` names a group, and a case worker who is not in it
 - **WHEN** they attempt to reverse a reached milestone
-- **THEN** the system MUST deny the action with message "Alleen een coordinator kan mijlpalen terugdraaien"
+- **THEN** the system MUST deny the action with a 403 and the message "Alleen een coordinator kan mijlpalen terugdraaien"
+- **AND** a case type that names no group MUST let anyone with write access to the case reverse
+- **AND** a case type that cannot be read MUST refuse with a 503, never allow
+
+@e2e exclude no screen offers reversal; MilestoneControllerContractTest (testReverseRefusesACallerOutsideTheCaseTypesGroupWith403, testReverseLetsAMemberOfTheCaseTypesGroupThrough, testReverseWithoutAGroupSettingNeedsNoMembership, testReverseRefusesWith503WhenTheCaseTypeCannotBeRead) and MilestoneRepositoryTest::testReversalGroupIsReadFromTheCaseType (phpunit)
 
 ### Requirement: Cases MUST display visual milestone progress indicators
 The system SHALL display visual milestone progress indicators, showing milestone progress as a step indicator in both list and detail views.

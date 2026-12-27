@@ -55,6 +55,17 @@ interface MilestoneRepositoryInterface {
 	public function findCaseTypeId(string $caseId): ?string;
 
 	/**
+	 * The group a case's type names as allowed to reverse milestones.
+	 *
+	 * @param string $caseId The case UUID.
+	 *
+	 * @return string|null The group, an empty string when the type names none, or null when the type cannot be read.
+	 *
+	 * @spec openspec/specs/milestone-tracking/spec.md
+	 */
+	public function findReversalGroup(string $caseId): ?string;
+
+	/**
 	 * Get the milestone definitions declared for a case type.
 	 *
 	 * @param string $caseTypeId The case type UUID.

@@ -257,6 +257,17 @@ class MilestoneServiceProgressTest extends TestCase {
 	}//end testAMilestoneWithoutAReadableTimeAddsNoDuration()
 
 	/**
+	 * The reversal group of a case is whatever the repository reads from its case type.
+	 *
+	 * @return void
+	 */
+	public function testReversalGroupIsTheRepositorysAnswer(): void {
+		$this->repository->method('findReversalGroup')->with('case-1')->willReturn('dossiq-coordinatoren');
+
+		$this->assertSame(expected: 'dossiq-coordinatoren', actual: $this->service()->reversalGroupOnCase(caseId: 'case-1'));
+	}//end testReversalGroupIsTheRepositorysAnswer()
+
+	/**
 	 * A case whose type does not resolve has no progress.
 	 *
 	 * @return void

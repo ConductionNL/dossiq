@@ -99,6 +99,20 @@ class MilestoneService implements MilestoneServiceInterface {
 	}//end getMilestones()
 
 	/**
+	 * The group allowed to reverse milestones on a case, as its type names it.
+	 *
+	 * @param string $caseId The case UUID
+	 *
+	 * @return string|null The group, an empty string when anyone with write access may reverse, or null when the case type cannot be read
+	 *
+	 * @spec openspec/specs/milestone-tracking/spec.md
+	 */
+	#[Override]
+	public function reversalGroupOnCase(string $caseId): ?string {
+		return $this->repository->findReversalGroup(caseId: $caseId);
+	}//end reversalGroupOnCase()
+
+	/**
 	 * Get milestone progress for a specific case.
 	 *
 	 * @param string $caseId The case UUID
@@ -258,7 +272,8 @@ class MilestoneService implements MilestoneServiceInterface {
 		usort($stamped, static fn (array $a, array $b): int => $a['time'] <=> $b['time']);
 
 		$durations = [];
-		for ($i = 1; $i < count($stamped); $i++) {
+		$count = count($stamped);
+		for ($i = 1; $i < $count; $i++) {
 			$seconds = ($stamped[$i]['time'] - $stamped[($i - 1)]['time']);
 			$durations[] = [
 				'from' => $stamped[($i - 1)]['identifier'],
