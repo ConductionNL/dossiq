@@ -208,6 +208,7 @@ The system SHALL support creating and managing annual supervision plans.
 **Feature tier**: V2
 
 #### Scenario: Annual inspection planning
+@e2e exclude partly covered by tests/Unit/Service/Inspection/SupervisionPlanProgressTest.php::testThePlanShowsItsProgressPerCategory (phpunit: Scheduled 150, Completed 55, completion 37 and the per-category figures), ::testACancelledInspectionIsNotRemaining and ::testDemandComesFromTheRiskFrequency (a cancelled inspection is not remaining; demand comes from the risk frequency). Not covered: the exact 8 cancelled and 87 still to do of this scenario and the capacity against demand display.
 
 - **GIVEN** a toezichtplan for 2026 with 150 planned inspections across categories:
   - Horeca: 40 inspections
@@ -221,6 +222,7 @@ The system SHALL support creating and managing annual supervision plans.
 - **AND** a progress bar per category MUST indicate completion: Horeca (15/40 = 38%), Bouw (22/60 = 37%), Milieu (18/50 = 36%)
 
 #### Scenario: Risk-based inspection scheduling
+@e2e exclude partly covered by tests/Unit/Service/Inspection/SupervisionPlanProgressTest.php::testTheFrequencyPerRiskProfile (the visits per year of each risk profile) and tests/Unit/Service/Inspection/SupervisionCapacitySuggestionTest.php::testAShortPlanMovesTheFewestLowRiskInspections (a plan that is short of capacity moves the fewest low-risk inspections, longest first). Not covered: this scenario's 1,620 hours and its 12 inspections moved to the first quarter of 2027.
 
 - **GIVEN** objects with risk profiles (high/medium/low) based on previous inspection results
 - **WHEN** generating the toezichtplan
@@ -231,6 +233,7 @@ The system SHALL support creating and managing annual supervision plans.
 - **AND** with 1,620 hours available the suggestion reads: move 12 low-risk inspections to the first quarter of 2027, so every high-risk object stays on six months
 
 #### Scenario: Geographic clustering
+@e2e exclude partly covered by tests/Unit/Service/Inspection/SupervisionPlannedMapTest.php::testTheMonthsPlannedInspectionsArePlacedAndNumbered, ::testTheAddressPointPrefersTheBagLocation (a point without coordinates is not placed) and ::testThePlacedInspectionsAreClusteredForARoute, and tests/Unit/Service/Inspection/SupervisionClusterWordsTest.php (the words of a cluster's streets). Not covered: the three clusters of 8, 6 and 6, the days, inspectors and route length, and the list that heads with a request to complete an address.
 
 - **GIVEN** 20 planned inspections across the municipality
 - **WHEN** the planner views the inspection map
@@ -240,6 +243,7 @@ The system SHALL support creating and managing annual supervision plans.
 - **AND** an object without BAG coordinates MUST NOT be plotted and MUST head the list with a request to complete its address
 
 #### Scenario: Actual vs. planned tracking
+@e2e exclude partly covered by tests/Unit/Service/Inspection/SupervisionPlanProgressTest.php::testTheForecastSaysWhereThePaceEnds (phpunit: after ten months 55 done is 5.5 a month, the plan ends at 66 of 150 and 48 a month is needed) and tests/Unit/Service/Inspection/SupervisionPlanQuarterTest.php (a quarter keeps only its dated inspections). Not covered: the planned 12, completed 4, cancelled 1 and remaining 7 of this scenario's Q4 view.
 
 - **GIVEN** a toezichtplan with 12 planned horeca inspections for Q4 2026
 - **AND** 4 have been completed, 1 has been cancelled
@@ -480,6 +484,7 @@ The system MUST map DSO verzoek data fields to Dossiq case properties.
 The system SHALL offer a Supervision plan page that shows a year's plan as board DqSupervisionPlan draws it: the planned, completed and cancelled inspections in total and per category, the completion share, the capacity against the demand, a quarterly overview and the planned inspections on a map. Completed and cancelled SHALL be counted from the inspection records, not stored on the plan.
 
 #### Scenario: The plan shows its progress per category
+@e2e exclude covered by tests/Unit/Service/Inspection/SupervisionPlanProgressTest.php::testThePlanShowsItsProgressPerCategory (phpunit) — Scheduled 150, Completed 55 and the bars "15 of 40", "22 of 60" and "18 of 50".
 
 - **GIVEN** the 2026 plan with 40 hospitality, 60 construction and 50 environment inspections planned
 - **AND** 15 hospitality, 22 construction and 18 environment inspections completed
@@ -488,6 +493,7 @@ The system SHALL offer a Supervision plan page that shows a year's plan as board
 - **AND** a bar per category reading "15 of 40", "22 of 60" and "18 of 50"
 
 #### Scenario: A completed inspection counts at once
+@e2e exclude covered by tests/Unit/Service/Inspection/SupervisionPlanProgressTest.php::testACompletedInspectionCountsAtOnce (phpunit).
 
 - **GIVEN** the 2026 plan and a construction inspection that is still planned
 - **WHEN** the inspector completes that inspection
@@ -498,6 +504,7 @@ The system SHALL offer a Supervision plan page that shows a year's plan as board
 "Suggest a schedule" SHALL propose inspection dates from the frequency per risk profile and the available capacity, and SHALL show the proposal for approval before any inspection is planned.
 
 #### Scenario: The proposal waits for approval
+@e2e exclude covered by tests/Unit/Service/Inspection/SupervisionScheduleProposalTest.php::testTheProposalShowsDatesPerCategoryAndWritesNothing (phpunit) — the proposal shows dates per category, is not written, and its demand and proposed hours are the same when capacity suffices. Not covered: this scenario's 1,600 hours and the accept step.
 
 - **GIVEN** the 2026 plan with capacity 1,600 hours
 - **WHEN** the supervisor chooses Suggest a schedule
