@@ -234,6 +234,7 @@ final class LocalDecisionRecord {
 
 		return array_merge(
 			[
+				'title' => $subject->label,
 				'case' => $subject->caseId,
 				'decisionType' => self::DECISION_TYPE_ID,
 				'decisionDate' => date('Y-m-d'),
