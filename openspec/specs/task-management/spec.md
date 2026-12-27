@@ -334,12 +334,14 @@ The system MUST support due dates and priority levels on tasks. Overdue tasks MU
 - AND the card MUST show the completion date with a green checkmark
 
 #### Scenario: Task due today indicator
+@e2e exclude a due-today rule in a helper, with the clock frozen; covered by tests/vitest/taskDueScenarios.spec.js ('flags an active task due today, and no other day or finished task') (vitest: the helper flags the task the card shows in amber)
 
 - GIVEN a task "Beoordeel constructie" with dueDate set to today
 - AND the task status is `active`
 - THEN the task MUST be highlighted with an amber/yellow "Due today" indicator
 
 #### Scenario: Priority affects sort order
+@e2e exclude a sort rule in a helper; covered by tests/vitest/taskDueScenarios.spec.js ('orders active tasks by priority before due date') (vitest)
 
 - GIVEN the following active tasks:
   - "Draft besluit" with priority `urgent`, dueDate Mar 5
