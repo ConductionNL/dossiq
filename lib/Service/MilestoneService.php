@@ -57,7 +57,7 @@ class MilestoneService implements MilestoneServiceInterface {
 	/**
 	 * The progress of a case without milestones, or without a resolvable type.
 	 *
-	 * @var array{milestones: array<int, mixed>, reached: int, total: int, percentage: int}
+	 * @var array{milestones: array<int, mixed>, reached: int, total: int, percentage: int, durations: array<int, mixed>}
 	 */
 	private const NO_PROGRESS = [
 		'milestones' => [],
