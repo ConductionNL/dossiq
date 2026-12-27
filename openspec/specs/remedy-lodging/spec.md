@@ -118,11 +118,13 @@ and whether the lodging is on time are the route's answers (REQ-RML-001, REQ-RML
 - **AND** the page of the new case SHALL open
 
 #### Scenario: A late objection is registered and the handler is told
+@e2e exclude covered by tests/vitest/remedyLodgeDialog.spec.js::says a late lodging is registered and marked, before moving on (vitest) and the server half by tests/Unit/Service/Remedy/RemedyLodgingTest.php::testALateObjectionIsRegisteredAndMarked (phpunit)
 - **GIVEN** the route answers `isTimely: false`
 - **WHEN** the handler saves
 - **THEN** the dialog SHALL say the remedy was received after the term and is registered anyway
 
 #### Scenario: No decision yet
+@e2e exclude covered by tests/vitest/remedyLodgeDialog.spec.js::shows the sentence of a refusal and stays open (vitest) and the server half by tests/Unit/Service/Remedy/RemedyLodgingTest.php::testNoDecisionAnswers409AndCreatesNothing (phpunit)
 - **GIVEN** a case without a decision
 - **WHEN** the handler saves
 - **THEN** the dialog SHALL show the server's sentence and SHALL NOT read as registered
