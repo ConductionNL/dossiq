@@ -36,6 +36,7 @@ and decision kind; fields the drafter supplies SHALL win over those defaults, ex
 case and the status.
 
 #### Scenario: The drafter's field wins, the kind does not move
+@e2e exclude covered by tests/Unit/Service/DecisionDocument/DecisionDocumentTest.php::testTheDraftersFieldWinsAndTheKindDoesNotMove (phpunit); the draft is composed in the service, the screen only posts the drafter's fields
 
 - **GIVEN** a kind whose configuration names a template and a remedy clause
 - **WHEN** a drafter starts a draft of that kind with their own remedy clause and another kind
@@ -71,6 +72,7 @@ neither one of the five statuses nor a stored name.
 - **THEN** the delegated-authority check SHALL be asked for that act, not the kind's authority act
 
 #### Scenario: A beschikking is approved under mandate or not at all
+@e2e exclude covered by tests/Unit/Service/DecisionDocument/DecisionDocumentTest.php::testABeschikkingIsApprovedUnderMandateOrNotAtAll (phpunit); the approval rule lives in the lifecycle service, and decidiq is a mocked authority in a unit run
 
 - **GIVEN** the beschikking kind (`authorityRequired`, `approved` stored as `approved-mandate`) and a
   case type that names an act for `toekenning` only
