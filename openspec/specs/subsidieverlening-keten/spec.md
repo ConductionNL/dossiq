@@ -309,4 +309,4 @@ A decision SHALL be able to carry a payment schedule (date and amount per instal
 - **GIVEN** a decision with instalments on 1 January and 1 July
 - **WHEN** the schedule job runs on 1 January twice
 - **THEN** one payable for the January instalment SHALL be raised
-- @e2e exclude a scheduled job has no browser surface; asserted in PHPUnit
+- @e2e exclude covered by tests/Unit/BackgroundJob/RaiseDuePaymentsTest.php::testAnInstalmentIsRaisedOnceOnItsDate (two runs on 1 January raise one payable for January and leave July open) (phpunit); a scheduled job has no browser surface
