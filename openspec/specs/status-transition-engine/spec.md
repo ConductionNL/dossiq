@@ -53,6 +53,7 @@ The system SHALL evaluate all guards on a status transition before allowing the 
 - **THEN** the transition button SHALL NOT be visible to this user
 
 #### Scenario: All guards pass
+@e2e exclude covered in part by tests/Unit/Service/StatusTransitionServiceEnforcementTest.php::testMemberMovesTheCaseAndItsActionsAreDispatched (a move with its guards satisfied saves the target status and dispatches the transition's actions) (phpunit); no browser test shows the enabled button
 
 - **WHEN** all guards on a transition are satisfied
 - **THEN** the transition button SHALL be enabled
