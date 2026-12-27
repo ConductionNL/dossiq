@@ -679,6 +679,7 @@ Notes
 - **THEN** `ZgwAuthMiddleware::beforeController()` SHALL throw a `ZgwAuthException` and `afterException()` SHALL render the ZGW-shaped 401 JSON response
 
 #### Scenario: Client requests vertrouwelijker resource than allowed
+@e2e exclude a middleware comparison with nothing to click; covered by tests/Unit/Middleware/ZgwAuthMiddlewareTest.php::testAVertrouwelijkResourceIsRefusedToAClientAllowedUpToIntern (phpunit: vertrouwelijk against a maximum of intern is refused, intern and below are allowed)
 - **WHEN** `ZgwAuthMiddleware::isConfidentialityAllowed('vertrouwelijk', 'intern')` is evaluated
 - **THEN** it SHALL return `false` and the surrounding filter SHALL exclude the record from the response
 
