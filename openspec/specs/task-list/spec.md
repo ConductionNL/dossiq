@@ -46,7 +46,7 @@ The Tasks list SHALL open sorted on the deadline, soonest first, and SHALL let t
 priority from the column headers, over the whole inbox rather than the page on screen.
 
 #### Scenario: DqTasks overdue first by deadline
-@e2e exclude covered by tests/vitest/simpleTaskListSort.spec.js ('opens on the deadline, soonest first', 'lets the Priority and Deadline headers sort') (vitest)
+@e2e exclude covered in part by tests/vitest/simpleTaskListSort.spec.js ('opens on the deadline, soonest first', 'lets the Priority and Deadline headers sort') (vitest): the list is configured to open on Deadline ascending and the Deadline header sorts; the rendered order of an overdue task is not drawn in a browser
 
 - **GIVEN** the Tasks list
 - **THEN** the overdue task comes first and the Deadline header shows an ascending sort
@@ -68,7 +68,7 @@ The Tasks list SHALL show the subject of a dossiq task as a link to that case's 
 muted line under it. A task of another app SHALL show its subject as text.
 
 #### Scenario: DqTasks Subject links the case
-@e2e exclude covered by tests/vitest/simpleTaskListSubjectLink.spec.js ("links a dossiq task's subject to its case page", 'shows the case number under the subject') (vitest)
+@e2e exclude covered by tests/vitest/simpleTaskListSubjectLink.spec.js ("links a dossiq task's subject to its case page", 'shows the case number under the subject') (vitest): the Subject column is a link to the case detail route with the case number as its secondary line
 
 - **GIVEN** the task "Hoorzitting inplannen" on case 2026-0074 "Bezwaar parkeerboete Havenstraat"
 - **THEN** its Subject cell links "Bezwaar parkeerboete Havenstraat" to the case page, with "2026-0074" under it
@@ -91,7 +91,7 @@ orange when it is tomorrow or the day after; by weekday and date within the comi
 that. A finished task's deadline SHALL read "Klaar op <date>" in grey, without the edge.
 
 #### Scenario: DqTasks deadline in words
-@e2e exclude covered by tests/vitest/simpleTaskListDeadlineTones.spec.js ('draws today red, the next two days orange, the coming week by name', "reads a finished task's deadline as \"Klaar op ...\"") (vitest)
+@e2e exclude covered in part by tests/vitest/simpleTaskListDeadlineTones.spec.js ('draws today red, the next two days orange, the coming week by name', 'reads a finished task\'s deadline as "Klaar op ..."') (vitest): the deadline tones, the windows and the "Klaar op {date}" label are pinned in the page configuration; the rendered text "Vrijdag 9 okt" is not drawn in a browser
 
 - **GIVEN** today is Wednesday 7 October
 - **THEN** an open task due on the 9th reads "Vrijdag 9 okt" in orange, and a task finished with deadline the 6th
@@ -103,7 +103,7 @@ The task list's Subject, Status, Priority and Deadline columns SHALL filter on t
 (`objectUuid`, `state`, `priority`, `dueAt`), so their headers carry a funnel that writes the sidebar's filter.
 
 #### Scenario: DqTasks column filters
-@e2e exclude covered by tests/vitest/simpleTaskListHeaderFunnels.spec.js ('filters Subject, Status, Priority and Deadline through the search fields') (vitest)
+@e2e exclude covered in part by tests/vitest/simpleTaskListHeaderFunnels.spec.js ('filters Subject, Status, Priority and Deadline through the search fields') (vitest): exactly those four columns filter on the inbox search fields and Taak and Behandelaar do not; the active funnel on Deadline is not drawn in a browser
 
 - **GIVEN** the task list with the month's deadline filter
 - **THEN** Onderwerp, Status, Prioriteit and Deadline carry a funnel, the Deadline one active
