@@ -125,6 +125,7 @@ The system SHALL expose a `getDurationAnalytics(caseTypeId)` method that, in the
 The system SHALL support configurable milestone sets per zaaktype, where each case type defines its own ordered set of milestones with labels, descriptions, and optional automatic triggers.
 
 #### Scenario: Define milestones for a zaaktype
+@e2e exclude covered in part by tests/vitest/caseTypeMilestonesCard.spec.js ("reads the case type's own milestones in order", "adds a milestone to this case type") (vitest): the Phases tab lists the case type's own `milestoneDefinition` objects sorted by `order` and offers a form to add one scoped to the case type; the six named milestones and the optional `description` and `triggerEvent` fields are not asserted
 - **GIVEN** zaaktype `omgevingsvergunning` is being configured in Settings > Case Types
 - **WHEN** an admin defines milestones
 - **THEN** the following milestone set MUST be storable as an ordered array on the caseType object:
