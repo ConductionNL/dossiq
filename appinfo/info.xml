@@ -616,6 +616,8 @@ Vrij en open source onder de EUPL-1.2-licentie.
                 Idempotent: a repaired row no longer matches the filter.
             -->
             <step>OCA\Dossiq\Repair\RealignStatutoryVocabulary</step>
+            <!-- An answered advice request is `advice_given` now, not `advice_uitgebracht` (dossiq#10667). -->
+            <step>OCA\Dossiq\Repair\RenameAnsweredConsultationStatus</step>
             <!--
                 Hermiq owns the EU AI Act Art. 14 oversight record now, and
                 dossiq's own oversight page is retired. This replays the

@@ -434,7 +434,7 @@ class ConsultationService implements ConsultationServiceInterface {
 			['app' => AppIdentity::APP_ID],
 		);
 
-		return ['id' => $consultationId, 'advice' => $advies, 'status' => 'advice_uitgebracht'];
+		return ['id' => $consultationId, 'advice' => $advies, 'status' => 'advice_given'];
 	}//end submitResponse()
 
 	/**
@@ -452,7 +452,7 @@ class ConsultationService implements ConsultationServiceInterface {
 			'advice' => $advies,
 			'notes' => $response['notes'] ?? '',
 			'adviesDatum' => $this->dates->todayAsCalendarDate(),
-			'status' => 'advice_uitgebracht',
+			'status' => 'advice_given',
 		];
 
 		if (isset($response['terms']) === true) {
@@ -547,7 +547,7 @@ class ConsultationService implements ConsultationServiceInterface {
 	 * Get mandatory consultations that are blocking case progression.
 	 *
 	 * Returns consultations where mandatory=true and status is neither
-	 * advies_uitgebracht nor afgesloten.
+	 * advice_given nor afgesloten.
 	 *
 	 * @param string $caseId The parent case UUID
 	 *

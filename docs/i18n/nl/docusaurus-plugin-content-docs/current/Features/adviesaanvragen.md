@@ -17,7 +17,7 @@ Gestructureerde adviesaanvragen tussen afdelingen en aan externe adviseurs, als 
 - Navigatie in twee richtingen tussen adviesaanvraag en zaak.
 
 ### Levensloop met bewaking van termijnen (V1)
-- Statusovergangen: `open` → `ontvangen` → `in_behandeling` → `advies_uitgebracht` → `afgesloten` (plus `ingetrokken`).
+- Statusovergangen: `open` → `ontvangen` → `in_behandeling` → `advice_given` → `afgesloten` (plus `ingetrokken`).
 - Termijnwaarschuwing op T-5 (instelbare marge) en escalatie bij overschrijding, aangestuurd door n8n.
 - Verzoeken om verlenging met een goedkeuringsstap.
 

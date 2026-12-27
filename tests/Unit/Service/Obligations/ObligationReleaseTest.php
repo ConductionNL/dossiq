@@ -120,7 +120,7 @@ class ObligationReleaseTest extends TestCase {
 		);
 		self::assertFalse(
 			condition: $this->consultations->consultationBlocks(
-				consultation: ['mandatory' => true, 'status' => 'advice_uitgebracht'],
+				consultation: ['mandatory' => true, 'status' => 'advice_given'],
 			),
 		);
 		self::assertFalse(

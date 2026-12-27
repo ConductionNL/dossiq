@@ -46,7 +46,7 @@ final class ConsultationStatusRules {
 		'open',
 		'received',
 		'in_handling',
-		'advice_uitgebracht',
+		'advice_given',
 		'closed',
 		'withdrawn',
 	];
@@ -67,8 +67,8 @@ final class ConsultationStatusRules {
 	private const STATUS_TRANSITIONS = [
 		'open' => ['received', 'withdrawn'],
 		'received' => ['in_handling', 'withdrawn'],
-		'in_handling' => ['advice_uitgebracht', 'withdrawn'],
-		'advice_uitgebracht' => ['closed'],
+		'in_handling' => ['advice_given', 'withdrawn'],
+		'advice_given' => ['closed'],
 		'closed' => [],
 		'withdrawn' => [],
 	];
@@ -76,7 +76,7 @@ final class ConsultationStatusRules {
 	/**
 	 * The status an answer writes.
 	 */
-	private const ANSWERED = 'advice_uitgebracht';
+	private const ANSWERED = 'advice_given';
 
 	/**
 	 * The forward step out of each status that comes before the answer.
@@ -89,7 +89,7 @@ final class ConsultationStatusRules {
 	/**
 	 * The statuses in which a request no longer holds its case.
 	 */
-	private const RELEASED_STATUSES = ['advice_uitgebracht', 'closed', 'withdrawn'];
+	private const RELEASED_STATUSES = ['advice_given', 'closed', 'withdrawn'];
 
 	/**
 	 * Refuse a status that is not one of the declared statuses.

@@ -16104,6 +16104,48 @@
                 }
             }
         },
+        "/consultations/{id}/acknowledge-negative-advice": {
+            "post": {
+                "operationId": "consultation-acknowledge-negative-advice",
+                "summary": "Acknowledge a negative advice",
+                "description": "A case worker takes note of a negative advice, which releases the case it held. Records who and when. Refused when the request holds no unacknowledged negative advice. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "consultation"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The consultation UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            }
+        },
         "/consultations/{id}/advice": {
             "post": {
                 "operationId": "consultation-link-collect-advice",

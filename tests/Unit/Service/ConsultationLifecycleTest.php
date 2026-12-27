@@ -498,8 +498,8 @@ class ConsultationLifecycleTest extends TestCase {
 		$last = end($store->patches)[1];
 		self::assertSame('Rookmelders plaatsen', $last['terms']);
 		self::assertSame('positief_with_terms', $last['advice']);
-		self::assertSame('advice_uitgebracht', $last['status']);
-		self::assertSame(['id' => 'con-1', 'advice' => 'positief_with_terms', 'status' => 'advice_uitgebracht'], $result);
+		self::assertSame('advice_given', $last['status']);
+		self::assertSame(['id' => 'con-1', 'advice' => 'positief_with_terms', 'status' => 'advice_given'], $result);
 	}//end testAnAnswerKeepsItsTerms()
 
 	/**

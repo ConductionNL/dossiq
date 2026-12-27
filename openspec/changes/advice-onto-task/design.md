@@ -49,7 +49,7 @@ the pin step and the schema is removed with the others.
 | `priority` normal, spoed | `priority` normal, high | |
 | `status` open | `state` open | |
 | `status` received, in_handling | `state` claimed | received and in_handling were never distinguished by a reader (D4) |
-| `status` advice_uitgebracht | `state` completed | |
+| `status` advice_given | `state` completed | |
 | `status` closed | `state` completed, `metadata.processedAt` | (D4) |
 | `status` withdrawn | `state` cancelled | |
 | `assignee` | `assignee` | |
@@ -107,7 +107,7 @@ for `migrate-committees-to-decidiq` to propose, not this change.
 
 `received` and `in_handling` both become `claimed`: no reader branches on the
 difference (`ConsultationStatusRules` only orders them). `closed` after
-`advice_uitgebracht` becomes `metadata.processedAt` on the completed task, so
+`advice_given` becomes `metadata.processedAt` on the completed task, so
 "processed by the case worker" is kept without a state Task does not have.
 `mandatory` becomes a blocker on the case transition that
 `ConsultationStatusRules::blocks` guards today. The extension request is
