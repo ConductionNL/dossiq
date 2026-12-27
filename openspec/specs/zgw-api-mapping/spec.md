@@ -688,6 +688,7 @@ Notes
 `OCA\Dossiq\Repair\LoadDefaultZgwMappings` SHALL run as a Nextcloud repair step on app install/upgrade and create one default Mapping record per ZGW resource (ZRC zaak, status, resultaat, rol, zaakeigenschap, zaakinformatieobject, zaakobject, klantcontact; ZTC catalogus, zaaktype, statustype, resultaattype, roltype, eigenschap, besluittype, informatieobjecttype; DRC enkelvoudiginformatieobject, gebruiksrechten, objectinformatieobject; BRC besluit, besluitinformatieobject; NRC kanaal, abonnement) using `LoadDefaultZgwMappings::create…Mapping()` private methods. Existing mappings (matched by slug/reference) SHALL be left untouched — the repair step SHALL be idempotent.
 
 #### Scenario: Fresh install seeds the default mapping set
+@e2e exclude a repair step with nothing to click; covered by tests/Unit/Repair/LoadDefaultZgwMappingsRunTest.php::testAFreshInstanceGetsEverything and ::testAnOlderInstanceIsHealedAndPatched (phpunit: a fresh run loads every default mapping, and a re-run keeps a mapping chosen on purpose)
 - **WHEN** dossiq is installed for the first time and `LoadDefaultZgwMappings::run()` executes
 - **THEN** the ZGW Mapping entities for every default resource SHALL exist in the configured register
 - **AND** the seeder SHALL be safe to re-run after upgrade — pre-existing custom mappings with the same slug SHALL NOT be overwritten
