@@ -642,6 +642,7 @@ The system MUST provide clear visual indicators for overdue tasks and support fi
 - AND the resulting order MUST be: "Controleer bijlagen", "Review documenten", "Verzamel informatie"
 
 #### Scenario: Terminated or disabled tasks are not shown as overdue
+@e2e exclude an overdue rule in a helper, with the clock frozen; covered by tests/vitest/taskOverdueScenarios.spec.js ('does not mark a terminated task overdue although its due date is past' and the disabled one) (vitest)
 
 - GIVEN a task "Verouderde controle" with dueDate in the past and status `terminated`
 - THEN the task MUST NOT be marked as overdue
