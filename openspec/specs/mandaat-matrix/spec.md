@@ -140,6 +140,7 @@ The `MandaatEscalatieService` SHALL create a `MandaatEscalatie` record routed to
 mandaathouder when authority is insufficient, and SHALL notify that recipient.
 
 #### Scenario: Plafond overschrijding escalates to the next-higher mandaathouder
+@e2e exclude covered in part by tests/Unit/Service/MandaatEscalatieServiceTest.php::testResolveEscalatiePathFindsNextHigherHolder and ::testTheEscalationPathAndItsDeadEnds (phpunit): the escalation path resolves to the holder of the next-higher mandate, and a decision type with no holder gives an empty path and a logged warning; createEscalatie no longer exists (CaseMandates::escalate writes the record), so the record fields and the notification are not tested here
 
 - GIVEN a zaak with bouwsom €250.000 and a user holding M.3.1.1 (plafond €50.000)
 - WHEN `createEscalatie(zaakId, "vergunning_verlenen", userId, "plafond_overschreden")` is called
@@ -149,6 +150,7 @@ mandaathouder when authority is insufficient, and SHALL notify that recipient.
 - AND SHALL send a notification to that recipient
 
 #### Scenario: Escalation routed when role does not hold the mandate
+@e2e exclude covered in part by tests/Unit/Service/MandaatEscalatieServiceTest.php::testResolveEscalatiePathFindsNextHigherHolder (phpunit): the path for a non-competent request resolves to the holder one level higher; the escalation record itself is written by CaseMandates::escalate and is not tested here
 
 - GIVEN a user whose role does not hold the required mandate
 - WHEN an escalation is created with reden "niet_bevoegd"
@@ -195,6 +197,7 @@ The `MandaatEscalatieService` SHALL reroute open escalaties to the new role hold
 is replaced in a role.
 
 #### Scenario: Open escalaties reroute to the new role holder
+@e2e exclude covered in part by tests/Unit/Service/MandaatEscalatieServiceTest.php::testAutoRerouteOnPersonnelChange and ::testRerouteForRoleHandsTheOpenEscalationsToTheCurrentHolder (phpunit): open escalations move to the new holder, decided ones and ones under another role stay put, and a second run moves nothing; the notifications to Frank and Carol are not sent by the code, so that line is spec drift
 
 - GIVEN open escalaties with `escalatiePadEindigtBij` = "carol.dewit" in role "Hoofd VV"
 - WHEN Carol's assignment ends and "frank.kerkhof" is assigned to "Hoofd VV"
@@ -262,6 +265,7 @@ mandate requirement executes, blocking and escalating on denial and proceeding o
 - AND a MandaatGebruik log entry SHALL be created after the decision completes
 
 #### Scenario: Unauthorized decision is blocked and escalated
+@e2e exclude covered in part by tests/Unit/Service/MandaatCheckServiceTest.php::testNotAuthorizedWhenRoleDoesNotHold and ::testPlafondOverschreden (phpunit): a mandate the role does not hold, or a ceiling exceeded, gives an unauthorized verdict; no CaseDecisionActionListener exists at HEAD, so the blocking of the decision and the dispatch of the escalation are spec drift
 
 - GIVEN a case decision requiring a mandate the user does not hold
 - WHEN the decision action is triggered
