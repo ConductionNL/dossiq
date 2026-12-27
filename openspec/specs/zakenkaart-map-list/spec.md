@@ -13,11 +13,13 @@ the status by their display names, the status pill in its status type's colour. 
 per case per page load.
 
 #### Scenario: a located case with a case location
+@e2e exclude covered by tests/vitest/caseAddress.spec.js::reads the label of the case's first location, once, ::reads address and number, else the number and ::names the case type and the status in pills, each in its own colour (vitest)
 
 - **GIVEN** the case index in map view and a located Woo-verzoek case "In behandeling" with a case location "Lindelaan 40"
 - **THEN** its row reads "Lindelaan 40 · 2026-0082" with the pills "Woo-verzoek" and "In behandeling"
 
 #### Scenario: a located case without a case location
+@e2e exclude covered by tests/vitest/caseAddress.spec.js::is empty for a case without a location and for no id and ::reads address and number, else the number (vitest)
 
 - **GIVEN** a located case with no `case-location`
 - **THEN** its row reads the case number alone, with the same pills
