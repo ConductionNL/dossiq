@@ -182,11 +182,13 @@ menu opens.
 The app config key `menu_overlay` SHALL hold a JSON object shaped like a structure profile file, and the frontend SHALL apply it over the profile the instance picked before it builds a route. A value that is not a JSON object SHALL read as no overlay.
 
 #### Scenario: No overlay keeps the profile navigation
+@e2e exclude covered by tests/vitest/menuOverlay.spec.js::'leaves the profile as it is without an overlay or with a malformed one' (an unset, empty or non-object overlay returns the profile unchanged) (vitest)
 - GIVEN `menu_overlay` is unset, empty or not a JSON object
 - WHEN a user opens dossiq
 - THEN the navigation is exactly the profile's
 
 #### Scenario: an overlay renames a caption and lifts an entry into the main list
+@e2e exclude covered in part by tests/vitest/menuOverlay.spec.js::'renames, moves, brings in and removes entries the way the overlay says' and ::'keeps what the overlay does not name' (the caption is renamed, case types move under it, route and untouched entries stay; the test uses its own caption text) (vitest)
 - GIVEN `menu_overlay` holds `{"menu":[{"id":"CasesCaption","label":"Handelsregister"},{"id":"CaseTypesMenu","section":"main","order":29}]}`
 - WHEN a user opens dossiq on the simple profile
 - THEN the cases caption reads "Handelsregister"
@@ -194,12 +196,14 @@ The app config key `menu_overlay` SHALL hold a JSON object shaped like a structu
 - AND its route, icon and every entry the overlay does not name are unchanged
 
 #### Scenario: an overlay removes an entry and narrows a page
+@e2e exclude covered in part by tests/vitest/menuOverlay.spec.js::'renames, moves, brings in and removes entries the way the overlay says' (a removed entry leaves the menu) and ::"applies its page overlays after the profile's" (the page title follows the overlay); that the removed page stays routable has no test (vitest)
 - GIVEN `menu_overlay` holds `{"removals":["CaseObjectsMenu"],"pages":[{"id":"CaseTypes","title":"Zaaktypen Handelsregister"}]}`
 - WHEN a user opens dossiq
 - THEN Objects is not in the navigation and its page stays routable
 - AND the case types page is titled "Zaaktypen Handelsregister", after the profile's own overlay on that page
 
 #### Scenario: an example set configures it
+@e2e exclude covered by tests/vitest/menuOverlay.spec.js::'draws the main navigation of the boards: three groups, case types under the register caption' (the kvk example set's menu overlay gives the listed main navigation) (vitest)
 - GIVEN the `kvk` example set is installed
 - THEN the main navigation reads Dashboard, Mijn werk, Werkvoorraad; Handelsregister with Alle zaken, Werkbord, Taken, Zaaktypen; Relaties with Ondernemingen, Personen
 
@@ -245,6 +249,7 @@ The voorbeeldzaken example set MUST carry a `menu_overlay` that draws the naviga
 `rijkshuisstijl/Sidebar` over the simple structure profile, with configuration only.
 
 #### Scenario: The ministry's groups
+@e2e exclude covered by tests/vitest/menuOverlay.spec.js::"draws the board's groups: Beleid en wetgeving over Dossiers, Nota's, Kamervragen and Taken, then Relaties" (the voorbeeldzaken example set's main list and captions) (vitest)
 - GIVEN an instance with the voorbeeldzaken example set installed
 - WHEN Dossiq builds its navigation
 - THEN the main list MUST read Dashboard, Mijn werk, the caption Beleid en wetgeving, Dossiers,
