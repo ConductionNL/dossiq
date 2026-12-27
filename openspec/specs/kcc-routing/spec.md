@@ -119,6 +119,7 @@ in the picker.
 - **AND** the refusal SHALL name the case type declaration
 
 #### Scenario: a case type with no narrowing keeps every choice
+@e2e exclude covered by tests/Unit/Service/AssigneeNarrowingTest.php::testACaseTypeWithNoNarrowingKeepsEveryChoice (every group stays offered and a write is accepted) (phpunit)
 
 - **GIVEN** a case type declaring no narrowing
 - **WHEN** a handler creates a case
@@ -150,6 +151,7 @@ and SHALL NOT be deleted or hidden.
 - **THEN** it SHALL be found
 
 #### Scenario: refusal with no declared destination is refused
+@e2e exclude covered by tests/Unit/Service/Routing/RefusalOutcomeTest.php::testRefusalWithNoDestinationIsItselfRefused (the refusal is refused with the no-destination rule and a sentence saying where a refused case goes, and nothing is stored) (phpunit)
 
 - **GIVEN** a case type declaring no refusal destination
 - **WHEN** an intake worker refuses a case
