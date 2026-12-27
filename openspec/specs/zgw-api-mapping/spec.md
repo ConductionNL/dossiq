@@ -44,6 +44,7 @@ All API endpoints are served by OpenRegister. Dossiq stores the mapping configur
 The existing `MappingExtension` and `MappingRuntime` classes MUST provide all Twig filters and functions needed for ZGW field transformation, including enum translation (outbound and inbound), URL-to-UUID extraction, and URL construction.
 
 #### Scenario: Outbound enum translation with zgw_enum filter
+@e2e exclude covered by ConductionNL/openregister tests/Unit/Twig/MappingRuntimeTest.php::testZgwEnumMapsValue and testZgwEnumReturnsOriginalWhenNoMapping (phpunit in openregister: the engine class lives there, not in dossiq)
 - **GIVEN** a Mapping template contains `{{ confidentiality | zgw_enum('confidentiality', valueMappings) }}`
 - **AND** the value mappings include `{"confidentiality": {"public": "openbaar", "restricted": "beperkt_openbaar", "confidential": "vertrouwelijk"}}`
 - **WHEN** `MappingRuntime::zgwEnum()` is called with value `"public"`, fieldName `"confidentiality"`, and the value mappings array
@@ -51,12 +52,14 @@ The existing `MappingExtension` and `MappingRuntime` classes MUST provide all Tw
 - **AND** if the value has no mapping entry, it MUST return the original value unchanged
 
 #### Scenario: Inbound reverse enum translation with zgw_enum_reverse filter
+@e2e exclude covered by ConductionNL/openregister tests/Unit/Twig/MappingRuntimeTest.php::testZgwEnumReverseMapsDutchToEnglish and testZgwEnumReverseReturnsOriginalWhenNoMapping (phpunit in openregister: the engine class lives there, not in dossiq)
 - **GIVEN** a reverse Mapping template contains `{{ vertrouwelijkheidaanduiding | zgw_enum_reverse('confidentiality', valueMappings) }}`
 - **WHEN** `MappingRuntime::zgwEnumReverse()` is called with value `"openbaar"`
 - **THEN** the filter MUST flip the mapping array via `array_flip()` and return `"public"`
 - **AND** if the Dutch value has no reverse mapping, it MUST return the original value unchanged
 
 #### Scenario: UUID extraction from ZGW URL reference
+@e2e exclude covered by ConductionNL/openregister tests/Unit/Twig/MappingRuntimeTest.php::testZgwExtractUuidFromUrl, testZgwExtractUuidStripsTrailingSlash, testZgwExtractUuidNull and testZgwExtractUuidEmptyString (phpunit in openregister: the engine class lives there, not in dossiq)
 - **GIVEN** a Mapping template contains `{{ zaaktype | zgw_extract_uuid }}`
 - **AND** the input value is `"https://example.com/api/zgw/catalogi/v1/zaaktypen/abc-def-123"`
 - **WHEN** `MappingRuntime::zgwExtractUuid()` is called
@@ -70,6 +73,7 @@ The existing `MappingExtension` and `MappingRuntime` classes MUST provide all Tw
 - **AND** the sub-mapping result MUST be embedded in the parent output
 
 #### Scenario: UUID generation for ZGW-required fields
+@e2e exclude covered by ConductionNL/openregister tests/Unit/Twig/MappingRuntimeTest.php::testGenerateUuidReturnsUuidV4 (phpunit in openregister: the engine class lives there, not in dossiq)
 - **GIVEN** a ZGW mapping template needs to generate a new UUID (e.g., for a `url` field on creation)
 - **WHEN** the template calls `{{ generateUuid() }}`
 - **THEN** `MappingRuntime::generateUuid()` MUST return a `Symfony\Component\Uid\UuidV4` instance
