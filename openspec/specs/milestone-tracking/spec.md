@@ -256,6 +256,7 @@ The system SHALL track milestone timestamps to enable duration analysis, as time
 - **AND** a trend indicator (arrow up/down) MUST show whether performance is improving or degrading compared to the previous period
 
 #### Scenario: Bottleneck detection alert
+@e2e exclude covered in part by tests/Unit/Service/Milestone/StalledCaseDetectorWaitingOnTest.php::testACaseWithNothingReachedWaitsOnTheFirstMilestoneAndIsLate and ::testAReachedMilestoneMovesTheWaitToTheNextOne (phpunit): an open case is flagged against the first milestone it has not reached, with its deadline and days overdue; the average-based threshold, the daily job and the coordinator notification are not tested here
 - **GIVEN** the average time between milestones 2 and 3 for `omgevingsvergunning` is 8 days
 - **AND** 5 active cases have been stuck between milestones 2 and 3 for more than 15 days
 - **WHEN** the daily analytics job runs
