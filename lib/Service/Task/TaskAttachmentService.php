@@ -494,8 +494,12 @@ class TaskAttachmentService implements TaskAttachmentServiceInterface {
 	 */
 	private function readCase(string $caseId, bool $pastRules=false): array {
 		$store = $this->caseStore();
-		$read  = ($pastRules === true) ? $this->findObjectAsArrayUnscoped(...) : $this->findObjectAsArray(...);
-		$case  = $read(
+		$read  = $this->findObjectAsArray(...);
+		if ($pastRules === true) {
+			$read = $this->findObjectAsArrayUnscoped(...);
+		}
+
+		$case = $read(
 			objectService: $store['objectService'],
 			register: $store['register'],
 			schema: $store['schema'],
