@@ -491,18 +491,7 @@ class TaskAttachmentService implements TaskAttachmentServiceInterface {
 	 * @throws RuntimeException When it cannot be read.
 	 */
 	private function readCase(string $caseId): array {
-		$store = $this->caseStore();
-		$case  = $this->findObjectAsArray(
-			objectService: $store['objectService'],
-			register: $store['register'],
-			schema: $store['schema'],
-			id: trim($caseId)
-		);
-		if ($case === null) {
-			throw new RuntimeException('case_not_found');
-		}
-
-		return $case;
+		return self::presentCase(case: $this->findObjectAsArray(...$this->caseLookup(caseId: $caseId)));
 	}//end readCase()
 
 	/**
@@ -515,19 +504,43 @@ class TaskAttachmentService implements TaskAttachmentServiceInterface {
 	 * @throws RuntimeException When it cannot be read.
 	 */
 	private function readCasePastRules(string $caseId): array {
+		return self::presentCase(case: $this->findObjectAsArrayUnscoped(...$this->caseLookup(caseId: $caseId)));
+	}//end readCasePastRules()
+
+	/**
+	 * The arguments of a read of one case.
+	 *
+	 * @param string $caseId The case.
+	 *
+	 * @return array{objectService: object, register: string, schema: string, id: string} The lookup.
+	 */
+	private function caseLookup(string $caseId): array {
 		$store = $this->caseStore();
-		$case  = $this->findObjectAsArrayUnscoped(
-			objectService: $store['objectService'],
-			register: $store['register'],
-			schema: $store['schema'],
-			id: trim($caseId)
-		);
+
+		return [
+			'objectService' => $store['objectService'],
+			'register'      => $store['register'],
+			'schema'        => $store['schema'],
+			'id'            => trim($caseId),
+		];
+	}//end caseLookup()
+
+	/**
+	 * The case that was read, or a refusal by name.
+	 *
+	 * @param array<string, mixed>|null $case The case as read.
+	 *
+	 * @return array<string, mixed> The case.
+	 *
+	 * @throws RuntimeException When there is none.
+	 */
+	private static function presentCase(?array $case): array {
 		if ($case === null) {
 			throw new RuntimeException('case_not_found');
 		}
 
 		return $case;
-	}//end readCasePastRules()
+	}//end presentCase()
 
 	/**
 	 * Write the hold back onto the case, and nothing else.
