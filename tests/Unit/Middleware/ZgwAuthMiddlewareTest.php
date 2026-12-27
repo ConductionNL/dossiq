@@ -294,6 +294,31 @@ class ZgwAuthMiddlewareTest extends TestCase {
 	}//end testAfterExceptionReturnsJsonForZgwAuthException()
 
 	/**
+	 * A request without a valid credential is refused with a 401 that is rendered as the ZGW-shaped JSON error.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/zgw-api-mapping/spec.md#scenario-bearer-token-missing-or-invalid
+	 */
+	public function testARequestWithoutACredentialGetsTheZgwShaped401(): void {
+		$this->credentials->method('resolve')->willReturn(null);
+		$controller = $this->createMock(\OCA\Dossiq\Controller\ZgwController::class);
+
+		try {
+			$this->middleware->beforeController($controller, 'index');
+			$this->fail('The request was not refused.');
+		} catch (\OCA\Dossiq\Middleware\ZgwAuthException $refusal) {
+			$this->assertSame(401, $refusal->getStatusCode());
+
+			$response = $this->middleware->afterException($controller, 'index', $refusal);
+			$this->assertSame(401, $response->getStatus());
+			$this->assertSame('not_authenticated', $response->getData()['code']);
+			$this->assertSame(401, $response->getData()['status']);
+			$this->assertSame($refusal->getMessage(), $response->getData()['detail']);
+		}
+	}//end testARequestWithoutACredentialGetsTheZgwShaped401()
+
+	/**
 	 * Test confidentiality ordering is correct across all levels.
 	 *
 	 * @return void
