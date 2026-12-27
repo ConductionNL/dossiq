@@ -1,6 +1,6 @@
 ## MODIFIED Requirements
 
-### Requirement: REQ-001: Appointment backends SHALL implement one interface
+### Requirement: REQ-001: AppointmentBackendInterface SHALL define a 4-method contract for pluggable appointment-scheduling backends
 
 Two implementations SHALL ship with Dossiq: `JccBackend` (JCC Afspraken) and `QmaticBackend` (Qmatic Orchestra). The local backend was retired.
 
