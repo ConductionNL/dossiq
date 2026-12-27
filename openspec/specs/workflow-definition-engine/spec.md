@@ -193,6 +193,7 @@ A status transition MAY trigger automatic actions. The system MUST execute confi
   2. Link it as a deelzaak to the parent case through `hoofdzaak`
 
 #### Scenario: Webhook action posts transition event to external system
+@e2e exclude covered in part by tests/Unit/Service/Transitions/SideEffectDispatcherTest.php::testARetiredWebhookRunsAsASourceCall (the declared webhook POSTs the case and the transition to the URL's endpoint with the declared headers, as integriq's source call) and ::testAFailedActionDoesNotAbortTheRest (a failing action does not stop the others) (phpunit); the payloadTemplate, the Bearer authentication and the call log have no test, and the declaration the scenario names is a retired one (see webhook-steps-through-integriq)
 
 - GIVEN a transition "Final Decision → Notify Registry" with automaticAction: webhook
 - WHEN the action specifies:
