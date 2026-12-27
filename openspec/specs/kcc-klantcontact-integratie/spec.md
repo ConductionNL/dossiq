@@ -13,6 +13,7 @@ Provides a customer-contact-centre (KCC) integration that surfaces caller contex
 Inbound phone calls MUST trigger immediate agent display of caller identity, open cases, and contact history without blocking the call.
 
 #### Scenario: Caller matches in BRP
+@e2e exclude spec drift, no test can hold: there is no `CtiIntegrationBridge`, CTI webhook route or caller popup in lib/, src/ or appinfo/routes.php, so nothing receives a call, looks the caller up or shows a popup. The pieces around it exist and are tested: `ContactMomentService` creates the contact moment (tests/Unit/Service/Kcc/ContactMomentWritePathTest.php) and `CitizenLookup` is recorded behind the guard (GuardedCitizenLookupTest). The spec needs a decision: build the call-in bridge and popup, or reword the scenario
 - **GIVEN** a phone call arrives from +31612345678
 - **WHEN** the CTI webhook triggers at OpenConnector bridge
 - **THEN** ContactMomentService creates a draft ContactMoment (`channel=phone, direction=inbound, status=new`)
@@ -25,6 +26,7 @@ Inbound phone calls MUST trigger immediate agent display of caller identity, ope
 - **AND** if no BRP match, popup shows "Unknown caller" + manual lookup button
 
 #### Scenario: Caller not in BRP (anonymous or unknown number)
+@e2e exclude spec drift, no test can hold: there is no `CtiIntegrationBridge`, CTI webhook route or caller popup in lib/, src/ or appinfo/routes.php, so nothing receives a call, looks the caller up or shows a popup. The spec needs a decision: build the call-in bridge and popup, or reword the scenario
 - **GIVEN** a phone call from +31699999999 not matching BRP
 - **WHEN** CTI triggers
 - **THEN** popup shows "Unknown" with empty case/contact lists
@@ -32,6 +34,7 @@ Inbound phone calls MUST trigger immediate agent display of caller identity, ope
 - **AND** ContactMoment is created with `customerRef=null`
 
 #### Scenario: Multiple open cases on same caller
+@e2e exclude spec drift, no test can hold: there is no `CtiIntegrationBridge`, CTI webhook route or caller popup in lib/, src/ or appinfo/routes.php, so nothing receives a call, looks the caller up or shows a popup. The limit of five cases and the "View all cases" link are not implemented either. The spec needs a decision: build the call-in bridge and popup, or reword the scenario
 - **GIVEN** caller has 7 open cases in Dossiq
 - **WHEN** CTI popup displays
 - **THEN** only 5 most-recent cases are shown
@@ -114,6 +117,7 @@ Once team is assigned, the system MUST propose the best available agent.
 Each contact MUST be permanently and structurally recorded.
 
 #### Scenario: ContactMoment CRUD on phone intake
+@e2e exclude covered in part by tests/Unit/Service/Kcc/ContactMomentPayloadDurationTest.php::testACreateWithAnEndMeasuresTheDuration, tests/Unit/Service/Kcc/ContactMomentWritePathTest.php::testCreateStoresTheWholePayload and ::testUpdateRefusesAnUnknownOutcome (phpunit): a contact moment is stored with its channel, start, agent and team, an end time measures the duration in seconds (an end 7 minutes 30 seconds after the start gives 450), and an outcome outside the list is refused. Not tested: the stored status `open`, or that the moment is created automatically when the agent answers, which depends on the missing call-in bridge
 - **GIVEN** agent answers call from +31612345678 about "Paspoort verlenging"
 - **WHEN** ContactMoment is auto-created with:
   ```
