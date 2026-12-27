@@ -39,6 +39,7 @@ validation.
 - THEN the property definition MUST be updated
 
 #### Scenario: Delete a property definition
+@e2e tests/e2e/case-type-fields-delete-undo-and-choices.spec.ts
 - GIVEN a property definition "Bouwlagen" not used on any active cases
 - WHEN the admin deletes it
 - THEN the property definition MUST be removed

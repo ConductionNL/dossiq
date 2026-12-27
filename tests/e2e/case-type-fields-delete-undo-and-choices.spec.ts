@@ -107,6 +107,7 @@ test.describe("A case type's fields on its Fields tab", () => {
 	})
 
 	// @e2e case-types::delete-a-field
+	// @e2e property-definition-management::delete-a-property-definition
 	test("Delete on a field's row removes it through the object API and offers Undo, which brings it back", async ({
 		page,
 	}) => {
