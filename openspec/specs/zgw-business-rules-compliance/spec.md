@@ -129,11 +129,12 @@ Notes
 
 ### REQ-003: ZgwBrcRulesService SHALL enforce BRC besluit validation rules
 
-`OCA\Dossiq\Service\ZgwBrcRulesService` SHALL validate BRC writes for `besluiten` (Create/Update/Patch) and `besluitinformatieobjecten` (Create) against the BRC v1.1.0 standard. Rules SHALL include: required-field presence, value-set conformance (vervalreden, beslissingstype), cross-reference integrity to ZTC besluittype, immutability of identifying fields on Update/Patch, and zaak-state preconditions.
+`OCA\Dossiq\Service\ZgwBrcRulesService` SHALL validate BRC writes for `besluiten` (Create/Update/Patch) and `besluitinformatieobjecten` (Create) against the BRC v1.1.0 standard. Rules SHALL include: required-field presence, value-set conformance (vervalreden, besluittype), cross-reference integrity to ZTC besluittype, immutability of identifying fields on Update/Patch, and zaak-state preconditions.
 
-#### Scenario: Reject besluit Create without required beslissingstype
-- **WHEN** `rulesBesluitenCreate()` receives a body missing `beslissingstype`
-- **THEN** it SHALL return an `invalidParams` entry with `code: required` and `name: beslissingstype`
+#### Scenario: Reject besluit Create without required besluittype
+@e2e exclude a backend rule answered before any screen; covered by tests/Unit/Service/ZgwBrcRulesServiceTest.php::testACreateWithoutBesluittypeIsRefusedAsRequired (phpunit)
+- **WHEN** `rulesBesluitenCreate()` receives a body whose `besluittype` is missing or empty
+- **THEN** it SHALL return an `invalidParams` entry with `code: required` and `name: besluittype`, and the API SHALL answer 400
 
 ### REQ-004: ZgwDrcRulesService SHALL enforce DRC document validation rules
 
