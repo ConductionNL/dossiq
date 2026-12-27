@@ -36,6 +36,7 @@ dossiq SHALL read the app config `show_support_note`. When it is `false`, `0`, `
 - **THEN** the support note does not open
 
 #### Scenario: Unset, nothing changes
+@e2e exclude covered by tests/Unit/Listener/SupportNoteInitialStateListenerTest.php::testTheNoteShowsByDefault (phpunit) and tests/vitest/casePageLabelsHistoryAndTourFirst.spec.js 'holds the note back on every load when an administrator switched it off' (vitest); with no setting the page is told to show the note, and after the tour supportDialogForThisLoad(true, null) shows it
 - **GIVEN** no `show_support_note`
 - **WHEN** a user who finished the tour loads dossiq for the first time after it
 - **THEN** the support note opens once, as before
