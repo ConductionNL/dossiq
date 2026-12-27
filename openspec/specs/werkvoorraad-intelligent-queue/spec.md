@@ -274,9 +274,10 @@ queue MUST NOT fail on a stored setting.
 - THEN the critical threshold MUST read 3
 
 #### Scenario: Warning below critical closes the Bijna band
+@e2e exclude covered by tests/Unit/Service/Queue/UrgencyScorerTest.php::testAWarningThresholdBelowTheCriticalOneClosesTheWarningBand (phpunit)
 - GIVEN the critical threshold is 5 and the warning threshold is 2
 - WHEN an item 5 working days from its deadline and one 6 days from it are scored
-- THEN they MUST be `critical` and `normal`
+- THEN they MUST be `critical` and `inSight` (the warning threshold is lifted to 5, so no item is `warning`, and the in-sight tier of 10 days now sits after it)
 
 ### Requirement: A case type overrides the thresholds
 
