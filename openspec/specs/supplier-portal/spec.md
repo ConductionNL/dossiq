@@ -189,6 +189,7 @@ The system SHALL restrict every supplier-facing data query to the logged-in supp
 records and SHALL deny cross-supplier access.
 
 #### Scenario: A supplier sees only its own cases
+@e2e exclude covered in part by tests/Unit/Portal/PortalContributionProviderTest.php::testSupplierContributionShape (the cases collection `mijnZaken` is scoped by the signed-in `portalSubject` and the other collections by `supplierRef`) (phpunit); the filtering itself is portaliq's, so no test here shows a supplier with no cases an empty result
 
 - GIVEN supplier A is logged in
 - WHEN supplier A requests its cases
@@ -609,6 +610,7 @@ either path.
 A signed-in supplier SHALL see on the portal the tenders, contracts, invoices and messages whose `supplierRef` is their own, read through dossiq's portal collections, and SHALL be able to reply to a message. Dossiq SHALL NOT need a contract controller for this; another supplier's rows SHALL never be returned.
 
 #### Scenario: A supplier sees only its own contracts
+@e2e exclude covered in part by tests/Unit/Portal/PortalContributionProviderTest.php::testSupplierContributionShape (every collection of the supplier audience, contracts included, declares the signed-in supplier's `supplierRef` as its scope field) (phpunit); the filtering itself is portaliq's, so no test here signs in as two suppliers
 
 - **GIVEN** suppliers "Bouwbedrijf Jansen" and "Groenwerk BV" each with one contract
 - **WHEN** Bouwbedrijf Jansen signs in on the portal and opens contracts
