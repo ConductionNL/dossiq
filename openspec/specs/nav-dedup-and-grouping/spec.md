@@ -108,13 +108,14 @@ Full. The page controller MUST provide the setting as initial state, so the menu
 is right on the first render.
 
 #### Scenario: A case handler opens dossiq on a new instance
+@e2e exclude the menu is built from the layout files, with nothing to click; covered by tests/vitest/structureProfile.spec.js ('shows nine fixed entries, the first group without a caption as on DqSidebar, in the order of the design') (vitest)
 - **GIVEN** an instance where `menu_structure` was never set
 - **WHEN** a case handler opens dossiq
-- **THEN** the main menu MUST show eight entries, the first group without a
+- **THEN** the main menu MUST show nine entries, the first group without a
   caption and the others under the captions Cases and Relations, with the
   caption My case types between them (amended by case-types-in-my-menu)
 - **AND** the entries MUST be Dashboard, My work, Team queue, All cases, Board,
-  Tasks, Contacts and Organisations, in that order
+  Tasks, Objects, Contacts and Organisations, in that order
 - **AND** the case types the user chose MUST stand under My case types
 
 #### Scenario: An administrator brings the full menu back
