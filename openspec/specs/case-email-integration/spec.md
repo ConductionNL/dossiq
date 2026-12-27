@@ -218,12 +218,14 @@ All routes MUST be registered in `appinfo/routes.php` BEFORE the Vue SPA catch-a
 @e2e exclude Controller endpoint routing + the absence of send/link routes are API/route-registration concerns covered by Newman + the route-reachability gate, not a dossiq UI surface.
 
 #### Scenario: API routes resolve before SPA catch-all
+@e2e exclude covered in part by tests/Unit/Architecture/CaseEmailRoutesStayInTheLeafTest.php::testTheTemplateListRouteResolvesToTheTemplateController (phpunit): the template list route is registered and names `emailTemplate#listTemplates`. Not tested: the dispatch order against the SPA fallback, which is a Newman concern
 
 - **GIVEN** `GET /index.php/apps/dossiq/api/casetypes/{caseTypeId}/email-templates` is requested
 - **WHEN** Nextcloud dispatches the request
 - **THEN** it MUST be handled by `EmailTemplateController::listTemplates()`, not the Vue SPA fallback
 
 #### Scenario: No bespoke email send/link endpoints are registered
+@e2e exclude covered in part by tests/Unit/Architecture/CaseEmailRoutesStayInTheLeafTest.php::testNoBespokeEmailListLinkOrSmtpTestRouteIsRegistered (phpunit): no route of appinfo/routes.php lists, links, discards or tests mail under the paths the scenario names (mutation-checked: adding `POST /api/cases/{caseId}/emails` fails it). The outbound `/api/email/{caseId}/send` routes are a different path and are not covered by this scenario
 
 - **GIVEN** `appinfo/routes.php` after this change
 - **WHEN** its routes are enumerated
@@ -399,6 +401,7 @@ to our own server; the parser class is resolved through the fleet app id
 instead, under whichever namespace this instance's integriq has.
 
 #### Scenario: An Outlook message dropped on a case becomes readable
+@e2e exclude covered in part by tests/Unit/Service/Email/SavedMailImportTest.php::testAParsedMessageIsFiledWithItsSubjectSenderAndDate (phpunit): a parsed message is filed on the case with its subject, sender and date. Not tested: the Read as a message action on the row, or that the original `.msg` stays in the case folder unmoved
 
 - **GIVEN** a case and a saved `.msg` file
 - **WHEN** a handler picks Read as a message on that row
@@ -406,6 +409,7 @@ instead, under whichever namespace this instance's integriq has.
 - **AND** the original `.msg` SHALL still be in the case folder, unmoved
 
 #### Scenario: A file that is not a message is refused rather than filed
+@e2e exclude covered in part by tests/Unit/Service/Email/SavedMailImportTest.php::testAParserThatThrowsKeepsTheFile and ::testAnEmptyFileIsRefusedBeforeIntegriqIsAsked (phpunit): a file the parser cannot read, or an empty one, files nothing on the case and the answer says it could not be read as a message. Not tested: the notice shown to the handler
 
 - **GIVEN** a row that is not a saved mail file
 - **WHEN** a handler picks Read as a message on it
@@ -442,6 +446,7 @@ wave the original defect straight through: measured, reintroducing it reddens
 nothing until the aliases are removed from the comparison.
 
 #### Scenario: A shipped template names only answerable keys
+@e2e exclude covered by tests/Unit/Service/TemplatePlaceholdersTest.php::testEveryShippedPlaceholderIsAnswerable, ::testTheGateCanFail and ::testBothSetsWereActuallyRead (phpunit)
 
 - **GIVEN** every template dossiq ships
 - **WHEN** its placeholders are compared with the keys the variable map answers
