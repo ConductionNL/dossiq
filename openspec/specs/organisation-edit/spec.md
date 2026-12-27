@@ -11,6 +11,7 @@ An organisation's name and description can be edited from its page.
 `/apps/openregister/api/organisations/{uuid}` and saves its name and description there with PATCH.
 
 #### Scenario: Rename an organisation
+@e2e exclude covered by tests/vitest/organisationHeaderActions.spec.js ("edits the name and description through OpenRegister's organisation endpoint") (vitest)
 
 - **GIVEN** an organisation's page
 - **WHEN** the administrator picks "Bewerken", changes the name and saves
