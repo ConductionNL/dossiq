@@ -185,6 +185,8 @@ The system MUST enforce the CMMN PlanItem lifecycle for task status transitions,
 - AND the error message MUST indicate that a task must be `active` before it can be `completed`
 - AND the task status MUST remain `available`
 
+@e2e exclude The transition rule is a pure function. `tests/vitest/taskLifecycle.spec.js` (`validateTransition` refuses `available` to `completed`; `getAllowedTransitions` lists only active, terminated and disabled from `available`) fails when the map allows it (seen failing). The wording of the error message is not asserted by any test yet.
+
 #### Scenario: Reject invalid transition - reactivate a completed task
 
 - GIVEN a task "Intake controle" with status `completed` and `completedDate` "2026-01-20T14:30:00Z"
@@ -192,6 +194,8 @@ The system MUST enforce the CMMN PlanItem lifecycle for task status transitions,
 - THEN the system MUST reject the transition
 - AND the `completedDate` MUST remain unchanged
 - AND similarly, disabled tasks MUST NOT be reactivatable (disabled is a terminal state)
+
+@e2e exclude The transition rule is a pure function. `tests/vitest/taskLifecycle.spec.js` (`validateTransition` refuses `completed` to `active`; `completed`, `terminated` and `disabled` have no outgoing transitions) fails when the map lets a completed task reactivate (seen failing). That `completedDate` stays unchanged is not asserted by any test yet.
 
 ---
 
