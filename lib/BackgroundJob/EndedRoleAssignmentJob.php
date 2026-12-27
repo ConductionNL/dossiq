@@ -47,25 +47,30 @@ use Throwable;
 class EndedRoleAssignmentJob extends TimedJob {
 
 	/**
+	 * Seconds between two sweeps: one day, so each sweep looks at the one day before it.
+	 */
+	private const SWEEP_INTERVAL = 86400;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ITimeFactory             $time           The clock.
+	 * @param IJobList                 $jobList        Queues the handover per role.
 	 * @param BackgroundServiceAccount $serviceAccount Reads the assignments with no one signed in.
 	 * @param SettingsService          $settings       The object service and the register.
-	 * @param IJobList                 $jobList        Queues the handover per role.
 	 * @param LoggerInterface          $logger         Logs a sweep that could not run.
 	 * @param EndedRoleAssignments     $ended          Picks the roles that ended on a day.
 	 */
 	public function __construct(
 		ITimeFactory $time,
+		private readonly IJobList $jobList,
 		private readonly BackgroundServiceAccount $serviceAccount,
 		private readonly SettingsService $settings,
-		private readonly IJobList $jobList,
 		private readonly LoggerInterface $logger,
 		private readonly EndedRoleAssignments $ended = new EndedRoleAssignments(),
 	) {
 		parent::__construct(time: $time);
-		$this->setInterval(seconds: 86400);
+		$this->setInterval(seconds: self::SWEEP_INTERVAL);
 	}//end __construct()
 
 	/**

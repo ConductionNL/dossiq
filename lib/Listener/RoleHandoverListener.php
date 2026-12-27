@@ -87,22 +87,9 @@ class RoleHandoverListener implements IEventListener {
 	 * @spec openspec/specs/mandaat-matrix/spec.md#requirement-escalation-rerouting-on-personnel-change
 	 */
 	private function rolesOf(Event $event): array {
-		$reader = new EventObjectPayload();
-		$payloads = [];
-		if ($event instanceof ObjectDeletedEvent) {
-			$payloads[] = $reader->firstOf(event: $event, methods: ['getObject']);
-		} else if ($reader->createdOrUpdated(event: $event) !== null) {
-			$payloads[] = $reader->firstOf(event: $event, methods: ['getNewObject', 'getObject']);
-			$payloads[] = $reader->firstOf(event: $event, methods: ['getOldObject']);
-		}
-
 		$roles = [];
-		foreach ($payloads as $assignment) {
-			if ($assignment === null || $this->slugResolver->resolveFromPayload(payload: $assignment) !== self::SCHEMA) {
-				continue;
-			}
-
-			$roleId = trim((string)($assignment['roleId'] ?? ''));
+		foreach ($this->payloadsOf(event: $event) as $assignment) {
+			$roleId = $this->roleOf(assignment: $assignment);
 			if ($roleId !== '') {
 				$roles[$roleId] = true;
 			}
@@ -110,4 +97,42 @@ class RoleHandoverListener implements IEventListener {
 
 		return array_keys($roles);
 	}//end rolesOf()
+
+	/**
+	 * The assignment payloads of an event: the deleted one, or the new and the old one of a create or update.
+	 *
+	 * @param Event $event The event.
+	 *
+	 * @return list<array<string, mixed>|null> The payloads; null where the event carries none.
+	 */
+	private function payloadsOf(Event $event): array {
+		$reader = new EventObjectPayload();
+		if ($event instanceof ObjectDeletedEvent) {
+			return [$reader->firstOf(event: $event, methods: ['getObject'])];
+		}
+
+		if ($reader->createdOrUpdated(event: $event) === null) {
+			return [];
+		}
+
+		return [
+			$reader->firstOf(event: $event, methods: ['getNewObject', 'getObject']),
+			$reader->firstOf(event: $event, methods: ['getOldObject']),
+		];
+	}//end payloadsOf()
+
+	/**
+	 * The role an assignment payload names; '' for another object or no role.
+	 *
+	 * @param array<string, mixed>|null $assignment The payload.
+	 *
+	 * @return string The role id.
+	 */
+	private function roleOf(?array $assignment): string {
+		if ($assignment === null || $this->slugResolver->resolveFromPayload(payload: $assignment) !== self::SCHEMA) {
+			return '';
+		}
+
+		return trim((string)($assignment['roleId'] ?? ''));
+	}//end roleOf()
 }//end class
