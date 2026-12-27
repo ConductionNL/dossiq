@@ -13,15 +13,18 @@ to Behandelaar (dossiq#5395). Deadline is 20px wider than the board's 133px so t
 reads whole.
 
 #### Scenario: DqTasks Prioriteit column position
+@e2e exclude covered by tests/vitest/simpleTaskListBoardWidths.spec.js ("gives each column the board's width") (vitest)
 
 - **THEN** "Prioriteit" starts 563px after the title column, as on the board
 
 #### Scenario: A wide screen gives the room to the task titles
+@e2e exclude covered by tests/vitest/simpleTaskListBoardWidths.spec.js ('leaves the task title as the one column that takes the rest') (vitest)
 
 - **GIVEN** the task list at 1920px
 - **THEN** Behandelaar stays 191px wide and Taak is wider than 150px, so a title breaks between words
 
 #### Scenario: A weekday deadline reads whole
+@e2e exclude covered by tests/vitest/simpleTaskListBoardWidths.spec.js ("gives each column the board's width") (vitest)
 
 - **GIVEN** a task due this Thursday, in Dutch, at 1440px
 - **THEN** its Deadline cell reads "Donderdag" with the day and month, not cut with an ellipsis
@@ -32,6 +35,7 @@ The Tasks list SHALL show a task's state in the words the task page's state pill
 state, not by the shown words: ready to claim blue, in execution purple, completed green, terminated red.
 
 #### Scenario: DqTasks active status pill
+@e2e exclude covered by tests/vitest/boardPillTones.spec.js ('draws a task in progress purple, keyed on the state itself', 'names a task state in the words of the task page (DqTasks "In uitvoering")') (vitest)
 
 - **GIVEN** an active task in the Tasks list, in Dutch
 - **THEN** its Status pill reads "In uitvoering" in purple, as the pill on its task page
@@ -53,6 +57,7 @@ The Tasks list SHALL show, for a task nobody holds, the team it is offered to in
 "<team>, niet geclaimd" with the team's initials.
 
 #### Scenario: DqTasks unclaimed group task
+@e2e exclude covered by tests/vitest/simpleTaskListPooledHandler.spec.js ('names the candidate team of a task nobody holds') (vitest)
 
 - **GIVEN** an unclaimed task offered to the group "Team Woo"
 - **THEN** its Behandelaar cell reads "TW  Team Woo, niet geclaimd"
@@ -74,6 +79,7 @@ The Tasks list SHALL show a task's title and its subject in full, wrapping over 
 than cutting them with an ellipsis.
 
 #### Scenario: DqTasks long title wraps
+@e2e exclude covered by tests/vitest/simpleTaskListWraps.spec.js ('lets the %s column wrap') (vitest)
 
 - **GIVEN** a task "Bezwaarschrift aanvullen bij de indiener" in the Tasks list
 - **THEN** its title reads in full over three lines
