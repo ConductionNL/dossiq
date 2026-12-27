@@ -108,6 +108,7 @@ The dashboard SHALL display a Stalled Cases widget identifying cases that have h
 - **WHEN** a case object has a `dateModified` field with value 10 days ago
 - **THEN** the case MUST be identified as stalled (10 days > 7 day threshold)
 - **THEN** the widget MUST show "10 days inactive" for that case
+- @e2e exclude covered by tests/vitest/caseLastActivityAt.spec.js::"lists only cases idle for more than a week, and View all opens the same cases" (vitest). The lists read `lastActivityAt`, not `dateModified` (case-last-activity-at); the browser walk is tests/e2e/dashboard-stalled-cases.spec.ts
 
 #### Scenario: No stalled cases
 @e2e tests/e2e/dashboard-stalled-cases.spec.ts
@@ -122,6 +123,7 @@ The dashboard SHALL display a Stalled Cases widget identifying cases that have h
 #### Scenario: Final-status cases excluded from stalled detection
 - **WHEN** a case has a final status and no activity in 30 days
 - **THEN** the case MUST NOT appear in the Stalled Cases widget (completed cases are not stalled)
+- @e2e exclude covered by tests/vitest/caseLastActivityAt.spec.js::"never lists a case with a final status as stalled" (vitest)
 
 ### Requirement: Nextcloud Dashboard Signalering Widgets [V1]
 
@@ -144,6 +146,7 @@ The system SHALL register Nextcloud-native dashboard widgets (IWidget) for the s
 - **WHEN** the user views the main Nextcloud dashboard widget picker
 - **THEN** a "Stilstaande zaken" (en "Stalled Cases") widget MUST be available for selection
 - **THEN** the widget MUST show the top 5 most stalled cases with title, days inactive, and handler
+- @e2e exclude covered by tests/vitest/dashboardWidgetsAppMount.spec.js::"lists the five most stalled open cases on the Stalled Cases widget" (vitest)
 
 ### Requirement: Signalering Helper Functions [V1]
 
