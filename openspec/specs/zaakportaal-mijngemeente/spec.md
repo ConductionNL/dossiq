@@ -38,6 +38,7 @@ accepts or returns a raw BSN/KvK.
 REQ-POR-001: The system SHALL authenticate citizens via DigiD and businesses via eHerkenning, enforcing minimum trust level "substantieel", and SHALL reject lower trust levels and non-supported authentication methods.
 
 #### Scenario: Burger logs in via DigiD
+@e2e exclude not covered, spec drift: sign-in, trust levels, sessions and mandates moved to the shared Portaliq portal (see the status note). Dossiq has no session or login code: `ingelogdAls`, `sessieVerloopt`, `betrouwbaarheidsniveau`, `zaaktypeBeperking` and `namensPersoon` appear nowhere in lib, src or tests. It only receives a signed `X-Portal-Subject` assertion from Portaliq on its `/api/portal/*` routes, so no dossiq test can hold this scenario.
 - **GIVEN** a burger navigates to mijn.gemeente.nl
 - **WHEN** she clicks "Inloggen" and selects "Persoonlijk account (DigiD)"
 - **THEN** she is redirected to DigiD login (via OpenConnector)
@@ -46,6 +47,7 @@ REQ-POR-001: The system SHALL authenticate citizens via DigiD and businesses via
 - **AND** she is redirected to "Mijn zaken" overview page
 
 #### Scenario: Low-trust DigiD attempt is rejected
+@e2e exclude not covered, spec drift: sign-in, trust levels, sessions and mandates moved to the shared Portaliq portal (see the status note). Dossiq has no session or login code: `ingelogdAls`, `sessieVerloopt`, `betrouwbaarheidsniveau`, `zaaktypeBeperking` and `namensPersoon` appear nowhere in lib, src or tests. It only receives a signed `X-Portal-Subject` assertion from Portaliq on its `/api/portal/*` routes, so no dossiq test can hold this scenario.
 - **GIVEN** a user has a DigiD account with `betrouwbaarheidsniveau = "laag"`
 - **WHEN** she logs in via DigiD
 - **THEN** OpenConnector returns her BSN and trust level to the portal
@@ -54,6 +56,7 @@ REQ-POR-001: The system SHALL authenticate citizens via DigiD and businesses via
 - **AND** the attempt is logged to OpenRegister audit trail
 
 #### Scenario: Ondernemer logs in via eHerkenning
+@e2e exclude not covered, spec drift: sign-in, trust levels, sessions and mandates moved to the shared Portaliq portal (see the status note). Dossiq has no session or login code: `ingelogdAls`, `sessieVerloopt`, `betrouwbaarheidsniveau`, `zaaktypeBeperking` and `namensPersoon` appear nowhere in lib, src or tests. It only receives a signed `X-Portal-Subject` assertion from Portaliq on its `/api/portal/*` routes, so no dossiq test can hold this scenario.
 - **GIVEN** an ondernemer for "Janssen & Partners B.V." navigates to mijn.gemeente.nl
 - **WHEN** he clicks "Inloggen" and selects "Bedrijfsaccount (eHerkenning)"
 - **THEN** he is redirected to eHerkenning login
@@ -66,12 +69,14 @@ REQ-POR-001: The system SHALL authenticate citizens via DigiD and businesses via
 REQ-POR-002: The system SHALL bind each session token to the client's IP address and user-agent string, and SHALL invalidate the session if either changes.
 
 #### Scenario: Session is bound on creation
+@e2e exclude not covered, spec drift: sign-in, trust levels, sessions and mandates moved to the shared Portaliq portal (see the status note). Dossiq has no session or login code: `ingelogdAls`, `sessieVerloopt`, `betrouwbaarheidsniveau`, `zaaktypeBeperking` and `namensPersoon` appear nowhere in lib, src or tests. It only receives a signed `X-Portal-Subject` assertion from Portaliq on its `/api/portal/*` routes, so no dossiq test can hold this scenario.
 - **GIVEN** a burger logs in from IP 203.0.113.42 using Safari/Chrome browser
 - **WHEN** the session is created
 - **THEN** the session JWT includes claims: `ip = "203.0.113.42"`, `userAgent = "Mozilla/5.0 ... Safari/..."`
 - **AND** subsequent requests must include the same IP and user-agent in headers
 
 #### Scenario: Request from different IP is rejected
+@e2e exclude not covered, spec drift: sign-in, trust levels, sessions and mandates moved to the shared Portaliq portal (see the status note). Dossiq has no session or login code: `ingelogdAls`, `sessieVerloopt`, `betrouwbaarheidsniveau`, `zaaktypeBeperking` and `namensPersoon` appear nowhere in lib, src or tests. It only receives a signed `X-Portal-Subject` assertion from Portaliq on its `/api/portal/*` routes, so no dossiq test can hold this scenario.
 - **GIVEN** a burger has an active session from IP 203.0.113.42
 - **WHEN** she makes a request from IP 203.0.113.99 (e.g., mobile network changed)
 - **THEN** the portal validates the incoming request IP against the session's stored IP
@@ -85,6 +90,7 @@ REQ-POR-002: The system SHALL bind each session token to the client's IP address
 REQ-POR-003: The system SHALL allow a gemachtigde (wettelijk vertegenwoordiger, bewindvoerder, mantelzorger) to log in on behalf of another person using DigiD Machtigen, and SHALL similarly allow professional advisors to act via eHerkenning Ketenmachtiging.
 
 #### Scenario: Mantelzorger logs in via DigiD Machtigen for a dependent
+@e2e exclude not covered, spec drift: sign-in, trust levels, sessions and mandates moved to the shared Portaliq portal (see the status note). Dossiq has no session or login code: `ingelogdAls`, `sessieVerloopt`, `betrouwbaarheidsniveau`, `zaaktypeBeperking` and `namensPersoon` appear nowhere in lib, src or tests. It only receives a signed `X-Portal-Subject` assertion from Portaliq on its `/api/portal/*` routes, so no dossiq test can hold this scenario.
 - **GIVEN** a mantelzorger has been granted a DigiD Machtigen delegation for burgerBS = 123456789
 - **WHEN** she logs in and authorizes the delegation at the DigiD Machtigen challenge
 - **THEN** OpenConnector returns: her own BSN (555666777), the dependent's BSN (123456789), `machtigingsType = "mantelzorger"`, `geldig_tot = "2027-04-15"`
@@ -93,6 +99,7 @@ REQ-POR-003: The system SHALL allow a gemachtigde (wettelijk vertegenwoordiger, 
 - **AND** in the UI, she sees a banner: "Ingelogd als [Gemachtigde] namens [Dependent naam] tot [datum]"
 
 #### Scenario: Machtiging restriction by zaaktype
+@e2e exclude not covered, spec drift: sign-in, trust levels, sessions and mandates moved to the shared Portaliq portal (see the status note). Dossiq has no session or login code: `ingelogdAls`, `sessieVerloopt`, `betrouwbaarheidsniveau`, `zaaktypeBeperking` and `namensPersoon` appear nowhere in lib, src or tests. It only receives a signed `X-Portal-Subject` assertion from Portaliq on its `/api/portal/*` routes, so no dossiq test can hold this scenario.
 - **GIVEN** a gemachtigde's DigiD Machtigen delegation is limited to WMO (social care) cases only
 - **WHEN** she logs in and fetches the case list
 - **THEN** OpenConnector includes `machtiging.zaaktypeBeperking = ["WMO-aanvraag"]`
@@ -100,6 +107,7 @@ REQ-POR-003: The system SHALL allow a gemachtigde (wettelijk vertegenwoordiger, 
 - **AND** if she tries to access a non-WMO case via direct URL (e.g., /cases/zaak-omgeving-123), the portal returns a 403 and logs the unauthorized attempt
 
 #### Scenario: Professional advisor via eHerkenning Ketenmachtiging
+@e2e exclude not covered, spec drift: sign-in, trust levels, sessions and mandates moved to the shared Portaliq portal (see the status note). Dossiq has no session or login code: `ingelogdAls`, `sessieVerloopt`, `betrouwbaarheidsniveau`, `zaaktypeBeperking` and `namensPersoon` appear nowhere in lib, src or tests. It only receives a signed `X-Portal-Subject` assertion from Portaliq on its `/api/portal/*` routes, so no dossiq test can hold this scenario.
 - **GIVEN** an accountant acting on behalf of "Janssen & Partners B.V." logs in via eHerkenning Ketenmachtiging
 - **WHEN** OpenConnector returns his personal BSN and the company's KvK, plus `machtiging.type = "professionele-bewindvoerder"`
 - **THEN** a session is created with both the company KvK and his personal identity
@@ -379,6 +387,7 @@ The portal SHALL offer login with eIDAS next to DigiD and eHerkenning when a bro
 Rows: `12.8` (dossiq matrix).
 
 #### Scenario: A low assurance login
+@e2e exclude not covered, spec drift: sign-in, trust levels, sessions and mandates moved to the shared Portaliq portal (see the status note). Dossiq has no session or login code: `ingelogdAls`, `sessieVerloopt`, `betrouwbaarheidsniveau`, `zaaktypeBeperking` and `namensPersoon` appear nowhere in lib, src or tests. It only receives a signed `X-Portal-Subject` assertion from Portaliq on its `/api/portal/*` routes, so no dossiq test can hold this scenario.
 - **GIVEN** a resident logging in with an eIDAS means at assurance level low
 - **WHEN** the broker returns the login
 - **THEN** the portal refuses it and says a higher level is needed
