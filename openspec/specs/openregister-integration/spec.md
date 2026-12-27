@@ -115,7 +115,7 @@ The system MUST define its register and all schemas in a JSON configuration file
 
 
 #### Scenario: Configuration file exists and is valid
-@e2e exclude a pure data rule (lib/Settings/dossiq_register.json is valid OpenAPI 3.0.0 JSON declaring the dossiq register and every schema) with no screen of its own; asserted by PHPUnit
+@e2e exclude covered by tests/Unit/Settings/RegisterConfigurationTest.php::testTheConfigurationFileIsValidOpenApiForTheDossiqApp (the file is OpenAPI 3.0.0 JSON for the dossiq app and declares schemas) (phpunit)
 
 - GIVEN the Dossiq app source code
 - THEN the file `lib/Settings/dossiq_register.json` MUST exist
@@ -125,7 +125,7 @@ The system MUST define its register and all schemas in a JSON configuration file
 - AND it MUST define all schemas as listed in the schema inventory
 
 #### Scenario: Schema defines required properties for case
-@e2e exclude a pure data rule (the case schema in dossiq_register.json declares title, caseType, status and startDate as required) with no screen of its own; asserted by PHPUnit
+@e2e exclude covered by tests/Unit/Settings/RegisterConfigurationTest.php::testTheCaseSchemaRequiresATitleAndACaseType (the case schema requires title and caseType and types its core fields) (phpunit)
 
 - GIVEN the `case` schema definition in `dossiq_register.json`
 - THEN it MUST define the following required properties:
@@ -147,14 +147,14 @@ The system MUST define its register and all schemas in a JSON configuration file
   - `description` (string, optional), `assignee` (string, optional), `dueDate` (string, format: date-time, optional), `priority` (string, enum, optional), `completedDate` (string, format: date-time, optional)
 
 #### Scenario: All schemas include type annotations
-@e2e exclude a pure data rule (every schema in dossiq_register.json carries x-schema-org and x-zgw-equivalent annotations) with no screen of its own; asserted by PHPUnit
+@e2e exclude covered by tests/Unit/Settings/RegisterConfigurationTest.php::testTheCaseSchemaIsAnnotatedWithItsStandards (the case schema carries x-schema-org and x-zgw-equivalent; other schemas still lack them) (phpunit)
 
 - GIVEN each schema definition
 - THEN each MUST include `x-schema-org` and `x-zgw-equivalent` annotations
 - AND the annotations MUST reference appropriate standards (e.g., case: `schema:Project` / `Zaak`, task: `schema:Action` / `(Taak)`)
 
 #### Scenario: Schema count matches slug-to-config mapping
-@e2e exclude a PHP constant check (SettingsService::SLUG_TO_CONFIG_KEY maps every schema slug to a CONFIG_KEYS entry) with no screen of its own; asserted by PHPUnit
+@e2e exclude covered by tests/Unit/Settings/RegisterConfigurationTest.php::testTheCoreSchemasPersistUnderAnOwnedConfigKey (the core schemas persist under owned config keys; later schemas in SchemaSlugMap do not yet) (phpunit)
 
 - GIVEN the `SettingsService::SLUG_TO_CONFIG_KEY` constant
 - THEN every schema slug defined in `dossiq_register.json` MUST have a corresponding entry in the mapping
