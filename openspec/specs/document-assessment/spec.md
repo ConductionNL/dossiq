@@ -170,7 +170,7 @@ server's sentence, SHALL NOT read as decided, and the outstanding list SHALL be 
 - **AND** the page SHALL read the case again
 
 #### Scenario: The next step is named in the reader's language
-@e2e exclude covered in part by tests/vitest/assessmentDecisionDialog.spec.js ('says which step the case moves to, from the case type's statuses'); the test gives plain status names, so a name tagged `{ nl, en }` and the `[object Object]` case are not asserted (vitest)
+@e2e exclude covered by tests/vitest/caseNextStep.spec.js ("reads a language-tagged status name in the reader's language, never as [object Object]") and tests/vitest/assessmentDecisionDialog.spec.js ('says which step the case moves to, from the case type's statuses') (vitest)
 - **GIVEN** a case type whose statuses carry language-tagged names (`{ nl, en }`)
 - **WHEN** the handler opens the dialog
 - **THEN** the subtitle SHALL name the next step in the reader's language
