@@ -11,10 +11,23 @@ import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
 
-const manifest = JSON.parse(
-	fs.readFileSync(path.resolve(__dirname, '../../src/manifest.json'), 'utf8'),
-)
-const settings = manifest.menu.filter((entry) => entry.section === 'settings')
+const ROOT = path.resolve(__dirname, '../..')
+const readJson = (...parts) =>
+	JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+
+// The menu and pages the app actually builds: the manifest plus every
+// fragment in src/manifest.d, which src/main.js merges on at boot.
+const sources = [
+	readJson('src', 'manifest.json'),
+	...fs
+		.readdirSync(path.join(ROOT, 'src', 'manifest.d'))
+		.filter((name) => name.endsWith('.json'))
+		.sort()
+		.map((name) => readJson('src', 'manifest.d', name)),
+]
+const menu = sources.flatMap((source) => source.menu ?? [])
+const pages = sources.flatMap((source) => source.pages ?? [])
+const settings = menu.filter((entry) => entry.section === 'settings')
 
 describe('settings menu', () => {
 	it('offers Flows exactly once and no Workflow definitions entry', () => {
@@ -24,25 +37,19 @@ describe('settings menu', () => {
 	})
 
 	it('keeps the definitions page on its route, so a direct visit renders it', () => {
-		const pages = manifest.pages.filter(
+		const found = pages.filter(
 			(page) => page.route === '/settings/workflow-definitions',
 		)
-		expect(pages).toHaveLength(1)
-		expect(pages[0].id).toBe('WorkflowDefinitions')
-		expect(pages[0].type).toBe('index')
-		expect(settings.map((entry) => entry.route)).not.toContain(
-			'WorkflowDefinitions',
-		)
+		expect(found).toHaveLength(1)
+		expect(found[0].id).toBe('WorkflowDefinitions')
+		expect(found[0].type).toBe('index')
 	})
 })
 
 describe('tenant runbook', () => {
 	it('names no retired signal', () => {
 		const runbook = fs.readFileSync(
-			path.resolve(
-				__dirname,
-				'../../docs/leverancier-zaakportaal/deployment.md',
-			),
+			path.join(ROOT, 'docs', 'leverancier-zaakportaal', 'deployment.md'),
 			'utf8',
 		)
 		expect(runbook).not.toContain('TENANT_SCHEMA_DELETED')
