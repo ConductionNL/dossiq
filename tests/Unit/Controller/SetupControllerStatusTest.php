@@ -807,6 +807,28 @@ class SetupControllerStatusTest extends TestCase {
 	}//end testChoosingNoneAndThenRunningImportsNothing()
 
 	/**
+	 * The legacy action still imports the shipped dataset.
+	 *
+	 * `install-demo-data` was the id before the step asked WHICH dataset. A
+	 * runbook or script that still posts it must keep working, and it names the
+	 * shipped set by naming itself.
+	 *
+	 * @return void
+	 */
+	public function testTheLegacyActionStillImportsTheShippedDataset(): void {
+		$built = $this->build(
+			config: $this->provisioned(),
+			demoResult: ['objects' => 4, 'requested' => 4, 'refused' => 0, 'unchanged' => 0]
+		);
+
+		$data = $built['controller']->runAction(actionId: 'install-demo-data')->getData();
+
+		$this->assertTrue($data['success']);
+		$this->assertStringContainsString('4', $data['message']);
+
+	}//end testTheLegacyActionStillImportsTheShippedDataset()
+
+	/**
 	 * A config-fields step stores its values, encoding what is not a scalar.
 	 *
 	 * `_route` is the router's own parameter rather than a field someone
