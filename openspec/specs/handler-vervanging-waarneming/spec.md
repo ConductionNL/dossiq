@@ -156,6 +156,7 @@ Substitution SHALL grant no permissions. Resolved substituted work items SHALL b
 A user with the dossiq coordinator role SHALL be able to permanently transfer all open cases and tasks of one handler to another in a single operation, with a mandatory preview, optional case-type filter, per-item audit entries sharing a batch id, and a single digest notification to the receiving handler.
 
 #### Scenario: Preview before execution
+@e2e exclude covered in part by tests/Unit/Service/CaseReassignmentServiceTest.php::testPreviewOpenOnlyNonMutating (phpunit): the preview lists the handler's open cases and tasks, leaves out closed ones and never calls updateObject; it fails when a closed case is listed. That each row carries its next deadline is not asserted
 
 - **GIVEN** handler Jan is leaving the organisation with 34 open cases and 12 open tasks
 - **WHEN** a coordinator starts a bulk reassignment from Jan and requests the preview
@@ -179,6 +180,7 @@ A user with the dossiq coordinator role SHALL be able to permanently transfer al
 - **AND** Jan's other open work is unchanged
 
 #### Scenario: Bulk reassignment is coordinator-only
+@e2e exclude covered by tests/Unit/Controller/CaseReassignmentControllerContractTest.php::testANonCoordinatorIsRefusedAndTheGroupCheckNamesTheCaller and ::testTheEndpointRefusesAnAnonymousCallerWithoutTouchingTheService (phpunit); both fail when the guard is inverted. The code reads the coordinator role as membership of the admin group (`IGroupManager::isAdmin`), not a dossiq coordinator role
 
 - **GIVEN** a user without the dossiq coordinator role
 - **WHEN** they attempt to invoke the reassignment preview or execute endpoint
@@ -186,7 +188,7 @@ A user with the dossiq coordinator role SHALL be able to permanently transfer al
 
 #### Scenario: Partial failure is reported per item
 
-@e2e exclude error-path outcome — covered by CaseReassignmentServiceTest::testPartialFailureReported (unit); a concurrent-modification failure is not deterministically reproducible from a Playwright UI run
+@e2e exclude error-path outcome — CaseReassignmentServiceTest::testPartialFailureReported does not exist (checked 28 Dec 2026), and the release now runs as a job, so no test asserts the per-item report yet; a concurrent-modification failure is not deterministically reproducible from a Playwright UI run
 - **GIVEN** a bulk reassignment where one case update fails (e.g. concurrent modification)
 - **WHEN** the batch completes
 - **THEN** the response MUST report per-item success/failure
