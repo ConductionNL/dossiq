@@ -11,7 +11,7 @@ The `subsidie` case definition package ships (procedures-are-configuration-dossi
 - Settlement (vaststelling) and recovery (terugvordering) move onto the money calculation and decision tables.
 - The public grant register is published through the generic publication of an outcome.
 - `SubsidieController`, `SubsidieRegisterController`, `GrantRecoveryController` and `lib/Service/Grant/` are removed. Their routes stay as aliases onto the generic endpoints until 1.0 (dossiq#10453).
-- The procedure-name baseline `.hydra/procedure-names.json` shrinks by the number of files removed.
+- The procedure-name baseline `.procedure-code-baseline.json` shrinks by the number of files removed.
 
 ## Out of scope
 

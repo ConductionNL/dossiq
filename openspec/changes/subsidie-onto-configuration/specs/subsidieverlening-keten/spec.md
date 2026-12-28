@@ -16,7 +16,7 @@ The subsidie procedure SHALL be a case definition package: its case type, flow, 
 - **WHEN** the tree is searched
 - **THEN** `lib/Service/Grant/`, `SubsidieController`, `SubsidieRegisterController` and `GrantRecoveryController` SHALL be gone
 - **AND** their routes SHALL still answer as aliases until 1.0
-- **AND** the procedure-name baseline `.hydra/procedure-names.json` SHALL have shrunk by their count
+- **AND** the procedure-name baseline `.procedure-code-baseline.json` SHALL have shrunk by their count
 
 #### Scenario: The public grant register still publishes
 
