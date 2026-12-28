@@ -290,11 +290,13 @@ The system SHALL support structured consultation responses with a formal conclus
 The system SHALL ensure all consultation lifecycle events are visible in the parent case's activity feed for full traceability.
 
 #### Scenario: Consultation creation event in case timeline
+@e2e exclude not built: CaseTimeline and its entries (lib/Service/Timeline/) carry status moves, term events and contact moments, and none for a consultation, so "Adviesaanvraag aangemaakt voor ..." never appears and there is no test to link. The case's advice rows are a separate list, not the activity timeline
 - **GIVEN** case `ZAAK-2026-000123` has consultation `ADV-2026-0015` created
 - **WHEN** viewing the case's ActivityTimeline component
 - **THEN** the following event MUST appear: "Adviesaanvraag aangemaakt voor Brandweer (ADV-2026-0015)" with date and requester name
 
 #### Scenario: Full consultation lifecycle in case timeline
+@e2e exclude not built: no timeline entry exists for a consultation's receipt, start, document, advice or closing (lib/Service/Timeline/ has none), so the chronological list cannot appear and there is no test to link
 - **GIVEN** consultation `ADV-2026-0015` progresses through its full lifecycle
 - **WHEN** viewing the case timeline
 - **THEN** the following events MUST appear chronologically:
@@ -306,6 +308,7 @@ The system SHALL ensure all consultation lifecycle events are visible in the par
   - "Adviesaanvraag afgesloten" (with date and closer)
 
 #### Scenario: Overdue consultation warning in case timeline
+@e2e exclude not built: no timeline entry warns that a consultation is overdue (lib/Service/Timeline/ has none), so there is no test to link. Overdue consultations are read for the queue and reports, not shown on the case timeline
 - **GIVEN** consultation `ADV-2026-0015` is 3 days overdue
 - **WHEN** viewing the case timeline
 - **THEN** a warning event MUST appear: "Adviesaanvraag ADV-2026-0015 is verlopen (3 dagen over deadline)"
