@@ -18748,7 +18748,11 @@ OC.L10N.register(
         "{who} changed them afterwards, on {date}.": "{who} heeft ze daarna gewijzigd, op {date}.",
         "{who} set these rights.": "{who} heeft deze rechten ingesteld.",
         "{years} years": "{years} jaar",
-        "{year}": "{year}"
+        "{year}": "{year}",
+        "Cases linked to {key}": "Zaken gekoppeld aan {key}",
+        "Open in {system}": "Openen in {system}",
+        "Open in {system} ({key})": "Openen in {system} ({key})",
+        "Outside links": "Koppelingen buiten"
     },
     "nplurals=2; plural=(n != 1);"
 )
