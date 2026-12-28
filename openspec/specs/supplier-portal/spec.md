@@ -108,6 +108,7 @@ KvK claim against the `Supplier` register, and reject login when the supplier is
 inactive.
 
 #### Scenario: Login redirect carries the required scopes
+@e2e exclude superseded, the in-app supplier portal backend and views no longer exist (see the status note: the supplier audience is rendered by Portaliq); pinned by tests/Unit/Architecture/SupplierPortalBackendRetiredTest.php (phpunit: none of the retired controllers, services, middleware or job exists under lib/ and no route serves /api/leverancier-portaal)
 
 - GIVEN a supplier visits the portal login page
 - WHEN they click "Inloggen met eHerkenning"
@@ -116,6 +117,7 @@ inactive.
 - AND a temporary state token SHALL be set to prevent CSRF
 
 #### Scenario: Valid KvK claim resolves to an active supplier
+@e2e exclude superseded, the in-app supplier portal backend and views no longer exist (see the status note: the supplier audience is rendered by Portaliq); pinned by tests/Unit/Architecture/SupplierPortalBackendRetiredTest.php (phpunit: none of the retired controllers, services, middleware or job exists under lib/ and no route serves /api/leverancier-portaal)
 
 - GIVEN eHerkenning returns an authorization code
 - WHEN the system exchanges it and extracts the `kvkNumber` claim
@@ -130,6 +132,7 @@ The system SHALL create or link a `SupplierUser` for the authenticated individua
 session token with a 2-hour TTL and a financial re-authentication flag.
 
 #### Scenario: First login auto-creates a read_only SupplierUser
+@e2e exclude superseded, the in-app supplier portal backend and views no longer exist (see the status note: the supplier audience is rendered by Portaliq); pinned by tests/Unit/Architecture/SupplierPortalBackendRetiredTest.php (phpunit: none of the retired controllers, services, middleware or job exists under lib/ and no route serves /api/leverancier-portaal)
 
 - GIVEN a valid KvK claim for an active Supplier with no matching SupplierUser
 - WHEN the session is established
@@ -138,6 +141,7 @@ session token with a 2-hour TTL and a financial re-authentication flag.
 - AND a session token SHALL be issued with TTL = 2 hours and `requiresReAuthForFinancial` = true
 
 #### Scenario: Session refreshes before expiry and rejects after expiry
+@e2e exclude superseded, the in-app supplier portal backend and views no longer exist (see the status note: the supplier audience is rendered by Portaliq); pinned by tests/Unit/Architecture/SupplierPortalBackendRetiredTest.php (phpunit: none of the retired controllers, services, middleware or job exists under lib/ and no route serves /api/leverancier-portaal)
 
 - GIVEN an active session within 15 minutes of its 2-hour expiry
 - WHEN the user performs an action
@@ -151,6 +155,7 @@ The system SHALL let a supplier admin invite a colleague by email and role, and 
 invitation only when the invitee authenticates via eHerkenning with a matching KvK claim.
 
 #### Scenario: Admin invites a colleague
+@e2e exclude superseded, the in-app supplier portal backend and views no longer exist (see the status note: the supplier audience is rendered by Portaliq); pinned by tests/Unit/Architecture/SupplierPortalBackendRetiredTest.php (phpunit: none of the retired controllers, services, middleware or job exists under lib/ and no route serves /api/leverancier-portaal)
 
 - GIVEN a SupplierUser with `role` = admin
 - WHEN they submit an invitation with an email and a role
@@ -159,6 +164,7 @@ invitation only when the invitee authenticates via eHerkenning with a matching K
 - AND an invitation email containing the activation link SHALL be sent
 
 #### Scenario: Activation rejects a mismatched organisation
+@e2e exclude superseded, the in-app supplier portal backend and views no longer exist (see the status note: the supplier audience is rendered by Portaliq); pinned by tests/Unit/Architecture/SupplierPortalBackendRetiredTest.php (phpunit: none of the retired controllers, services, middleware or job exists under lib/ and no route serves /api/leverancier-portaal)
 
 - GIVEN a valid, unexpired activation token
 - WHEN the invitee authenticates via eHerkenning
@@ -173,6 +179,7 @@ The system SHALL restrict role changes and access revocation to admins, log ever
 render dashboard tabs according to the role→tab matrix.
 
 #### Scenario: Admin changes a member role
+@e2e exclude superseded, the in-app supplier portal backend and views no longer exist (see the status note: the supplier audience is rendered by Portaliq); pinned by tests/Unit/Architecture/SupplierPortalBackendRetiredTest.php (phpunit: none of the retired controllers, services, middleware or job exists under lib/ and no route serves /api/leverancier-portaal)
 
 - GIVEN a SupplierUser with `role` = admin viewing a team member
 - WHEN they change the member's role and confirm
@@ -180,6 +187,7 @@ render dashboard tabs according to the role→tab matrix.
 - AND a non-admin caller SHALL be denied the role-change endpoint
 
 #### Scenario: Revocation invalidates access and tabs follow role
+@e2e exclude superseded, the in-app supplier portal backend and views no longer exist (see the status note: the supplier audience is rendered by Portaliq); pinned by tests/Unit/Architecture/SupplierPortalBackendRetiredTest.php (phpunit: none of the retired controllers, services, middleware or job exists under lib/ and no route serves /api/leverancier-portaal)
 
 - GIVEN an admin revokes a member's access
 - WHEN the member's sessions next refresh
@@ -200,6 +208,7 @@ records and SHALL deny cross-supplier access.
 - AND a supplier with no cases SHALL receive an empty result set
 
 #### Scenario: Cross-supplier access is forbidden
+@e2e exclude superseded, the in-app supplier portal backend and views no longer exist (see the status note: the supplier audience is rendered by Portaliq); pinned by tests/Unit/Architecture/SupplierPortalBackendRetiredTest.php (phpunit: none of the retired controllers, services, middleware or job exists under lib/ and no route serves /api/leverancier-portaal)
 
 - GIVEN supplier B is logged in
 - WHEN supplier B requests a case belonging to supplier A
@@ -211,6 +220,7 @@ The system SHALL reject unauthenticated requests, rate-limit by IP, and audit-lo
 masked PII.
 
 #### Scenario: Unauthenticated and over-limit requests are rejected
+@e2e exclude superseded, the in-app supplier portal backend and views no longer exist (see the status note: the supplier audience is rendered by Portaliq); pinned by tests/Unit/Architecture/SupplierPortalBackendRetiredTest.php (phpunit: none of the retired controllers, services, middleware or job exists under lib/ and no route serves /api/leverancier-portaal)
 
 - GIVEN a request with no valid session
 - WHEN it reaches a protected endpoint
@@ -218,6 +228,7 @@ masked PII.
 - AND GIVEN more than 100 requests in one minute from a single IP THEN the system SHALL return 429
 
 #### Scenario: Mutations are audit-logged with masked sensitive fields
+@e2e exclude superseded, the in-app supplier portal backend and views no longer exist (see the status note: the supplier audience is rendered by Portaliq); pinned by tests/Unit/Architecture/SupplierPortalBackendRetiredTest.php (phpunit: none of the retired controllers, services, middleware or job exists under lib/ and no route serves /api/leverancier-portaal)
 
 - GIVEN a POST/PUT/DELETE on a sensitive resource (e.g. IBAN change)
 - WHEN it is processed
@@ -230,12 +241,14 @@ The system SHALL expose a supplier-scoped API returning tender status, dates, va
 status-specific fields including the legally mandated rejection motivation.
 
 #### Scenario: Awarded tender exposes award detail
+@e2e exclude superseded, the in-app supplier portal backend and views no longer exist (see the status note: the supplier audience is rendered by Portaliq); pinned by tests/Unit/Architecture/SupplierPortalBackendRetiredTest.php (phpunit: none of the retired controllers, services, middleware or job exists under lib/ and no route serves /api/leverancier-portaal)
 
 - GIVEN a scoped request for an awarded tender
 - WHEN the detail endpoint responds
 - THEN it SHALL include the status, award date, contract value, and an award-letter download link
 
 #### Scenario: Rejected tender exposes motivation and appeal deadline
+@e2e exclude superseded, the in-app supplier portal backend and views no longer exist (see the status note: the supplier audience is rendered by Portaliq); pinned by tests/Unit/Architecture/SupplierPortalBackendRetiredTest.php (phpunit: none of the retired controllers, services, middleware or job exists under lib/ and no route serves /api/leverancier-portaal)
 
 - GIVEN a scoped request for a rejected tender
 - WHEN the detail endpoint responds
@@ -251,6 +264,7 @@ The system SHALL serve the evaluation report only when it is marked anonymized a
 download.
 
 #### Scenario: Evaluation report download is gated on anonymization
+@e2e exclude superseded, the in-app supplier portal backend and views no longer exist (see the status note: the supplier audience is rendered by Portaliq); pinned by tests/Unit/Architecture/SupplierPortalBackendRetiredTest.php (phpunit: none of the retired controllers, services, middleware or job exists under lib/ and no route serves /api/leverancier-portaal)
 
 - GIVEN an awarded or rejected tender with an evaluation report
 - WHEN the user requests the report
@@ -264,6 +278,7 @@ The system SHALL calculate an invoice's expected payment date from its date, the
 routing delay, and the payment-term days, with a safe fallback when Decidesk is unavailable.
 
 #### Scenario: Approved invoice exposes a forecast date
+@e2e exclude superseded, the in-app supplier portal backend and views no longer exist (see the status note: the supplier audience is rendered by Portaliq); pinned by tests/Unit/Architecture/SupplierPortalBackendRetiredTest.php (phpunit: none of the retired controllers, services, middleware or job exists under lib/ and no route serves /api/leverancier-portaal)
 
 - GIVEN an approved invoice with a 30-day payment term and a 5-day mandate routing delay
 - WHEN the detail endpoint responds
@@ -277,12 +292,14 @@ The system SHALL bucket overdue invoices and email the supplier when an invoice 
 overdue.
 
 #### Scenario: Age analysis returns correct buckets
+@e2e exclude superseded, the in-app supplier portal backend and views no longer exist (see the status note: the supplier audience is rendered by Portaliq); pinned by tests/Unit/Architecture/SupplierPortalBackendRetiredTest.php (phpunit: none of the retired controllers, services, middleware or job exists under lib/ and no route serves /api/leverancier-portaal)
 
 - GIVEN a scoped age-analysis request
 - WHEN it responds
 - THEN it SHALL return counts and totals for the 0–30, 30–60, 60–90, and 90+ day buckets
 
 #### Scenario: 90+ overdue triggers an alert email
+@e2e exclude superseded, the in-app supplier portal backend and views no longer exist (see the status note: the supplier audience is rendered by Portaliq); pinned by tests/Unit/Architecture/SupplierPortalBackendRetiredTest.php (phpunit: none of the retired controllers, services, middleware or job exists under lib/ and no route serves /api/leverancier-portaal)
 
 - GIVEN an invoice crosses 90 days overdue
 - WHEN the nightly overdue job runs
@@ -295,6 +312,7 @@ The system SHALL display invoices in a filterable list and render the expected p
 detail view.
 
 #### Scenario: Approved invoice shows the forecast prominently
+@e2e exclude superseded, the in-app supplier portal backend and views no longer exist (see the status note: the supplier audience is rendered by Portaliq); pinned by tests/Unit/Architecture/SupplierPortalBackendRetiredTest.php (phpunit: none of the retired controllers, services, middleware or job exists under lib/ and no route serves /api/leverancier-portaal)
 
 - GIVEN a user with finance or admin role opens an approved invoice
 - WHEN the detail renders
@@ -307,6 +325,7 @@ The system SHALL render a stacked age-analysis bar with clickable buckets that f
 list.
 
 #### Scenario: Clicking a bucket filters the list
+@e2e exclude superseded, the in-app supplier portal backend and views no longer exist (see the status note: the supplier audience is rendered by Portaliq); pinned by tests/Unit/Architecture/SupplierPortalBackendRetiredTest.php (phpunit: none of the retired controllers, services, middleware or job exists under lib/ and no route serves /api/leverancier-portaal)
 
 - GIVEN the age-analysis bar is displayed with 0–30, 30–60, 60–90, and 90+ buckets
 - WHEN the user clicks the 90+ bucket
@@ -318,6 +337,7 @@ list.
 The system SHALL display contracts sorted by nearest expiry and badge those within 90 days.
 
 #### Scenario: Expiring contract shows a warning badge
+@e2e exclude superseded, the in-app supplier portal backend and views no longer exist (see the status note: the supplier audience is rendered by Portaliq); pinned by tests/Unit/Architecture/SupplierPortalBackendRetiredTest.php (phpunit: none of the retired controllers, services, middleware or job exists under lib/ and no route serves /api/leverancier-portaal)
 
 - GIVEN a user with contracts or admin role opens the Contracts tab
 - WHEN a contract has `renewalWarning` = true
@@ -329,6 +349,7 @@ The system SHALL display contracts sorted by nearest expiry and badge those with
 The system SHALL offer a renewal-request action for eligible contracts and confirm submission.
 
 #### Scenario: Requesting renewal confirms and disables the button
+@e2e exclude superseded, the in-app supplier portal backend and views no longer exist (see the status note: the supplier audience is rendered by Portaliq); pinned by tests/Unit/Architecture/SupplierPortalBackendRetiredTest.php (phpunit: none of the retired controllers, services, middleware or job exists under lib/ and no route serves /api/leverancier-portaal)
 
 - GIVEN a manual-renewal contract within 90 days of expiry
 - WHEN the user clicks "Verlenging aanvragen" and confirms in the modal
@@ -340,6 +361,7 @@ The system SHALL offer a renewal-request action for eligible contracts and confi
 The system SHALL create an immutable inbound message and notify the case handler.
 
 #### Scenario: Sending a message notifies the handler
+@e2e exclude superseded, the in-app supplier portal backend and views no longer exist (see the status note: the supplier audience is rendered by Portaliq); pinned by tests/Unit/Architecture/SupplierPortalBackendRetiredTest.php (phpunit: none of the retired controllers, services, middleware or job exists under lib/ and no route serves /api/leverancier-portaal)
 
 - GIVEN a supplier viewing one of its own cases
 - WHEN it submits a message with optional attachments (≤5 files, ≤10 MB each)
@@ -354,6 +376,7 @@ The system SHALL record handler responses as outbound messages, notify the suppl
 thread immutable.
 
 #### Scenario: Handler response appears in the supplier thread
+@e2e exclude superseded, the in-app supplier portal backend and views no longer exist (see the status note: the supplier audience is rendered by Portaliq); pinned by tests/Unit/Architecture/SupplierPortalBackendRetiredTest.php (phpunit: none of the retired controllers, services, middleware or job exists under lib/ and no route serves /api/leverancier-portaal)
 
 - GIVEN a handler responds to a supplier message in Dossiq
 - WHEN the response is recorded
@@ -366,6 +389,7 @@ thread immutable.
 The system SHALL apply address and contact-person changes immediately and audit them.
 
 #### Scenario: Address change applies immediately
+@e2e exclude superseded, the in-app supplier portal backend and views no longer exist (see the status note: the supplier audience is rendered by Portaliq); pinned by tests/Unit/Architecture/SupplierPortalBackendRetiredTest.php (phpunit: none of the retired controllers, services, middleware or job exists under lib/ and no route serves /api/leverancier-portaal)
 
 - GIVEN an admin submits a valid address change
 - WHEN the change is saved
@@ -378,6 +402,7 @@ The system SHALL hold an IBAN change behind re-authentication and a 4-eyes Dossi
 it takes effect.
 
 #### Scenario: IBAN change opens a 4-eyes case and is not applied yet
+@e2e exclude superseded, the in-app supplier portal backend and views no longer exist (see the status note: the supplier audience is rendered by Portaliq); pinned by tests/Unit/Architecture/SupplierPortalBackendRetiredTest.php (phpunit: none of the retired controllers, services, middleware or job exists under lib/ and no route serves /api/leverancier-portaal)
 
 - GIVEN a user submits an IBAN change after re-authenticating
 - WHEN the request is submitted
@@ -391,6 +416,7 @@ it takes effect.
 The system SHALL submit SBI/accreditation changes for verification without auto-applying them.
 
 #### Scenario: Accreditation change is queued for verification
+@e2e exclude superseded, the in-app supplier portal backend and views no longer exist (see the status note: the supplier audience is rendered by Portaliq); pinned by tests/Unit/Architecture/SupplierPortalBackendRetiredTest.php (phpunit: none of the retired controllers, services, middleware or job exists under lib/ and no route serves /api/leverancier-portaal)
 
 - GIVEN a user submits an accreditation change with proof attachments
 - WHEN the request is submitted
@@ -403,6 +429,7 @@ The system SHALL compute four KPI metrics per supplier per month with a municipa
 mark months with insufficient data.
 
 #### Scenario: Metrics and benchmark are computed for a month
+@e2e exclude superseded, the in-app supplier portal backend and views no longer exist (see the status note: the supplier audience is rendered by Portaliq); pinned by tests/Unit/Architecture/SupplierPortalBackendRetiredTest.php (phpunit: none of the retired controllers, services, middleware or job exists under lib/ and no route serves /api/leverancier-portaal)
 
 - GIVEN the KPI aggregation job runs nightly at 02:00 UTC
 - WHEN it processes a supplier's prior month
@@ -410,6 +437,7 @@ mark months with insufficient data.
   compliance score, plus the municipal benchmark for the same period
 
 #### Scenario: Insufficient data is flagged
+@e2e exclude superseded, the in-app supplier portal backend and views no longer exist (see the status note: the supplier audience is rendered by Portaliq); pinned by tests/Unit/Architecture/SupplierPortalBackendRetiredTest.php (phpunit: none of the retired controllers, services, middleware or job exists under lib/ and no route serves /api/leverancier-portaal)
 
 - GIVEN a supplier has fewer than 3 invoices in a month
 - WHEN the aggregation runs
@@ -420,6 +448,7 @@ mark months with insufficient data.
 The system SHALL serve the current snapshot, 12-month trends, and a CSV export over a scoped API.
 
 #### Scenario: CSV export contains 12 months per metric
+@e2e exclude superseded, the in-app supplier portal backend and views no longer exist (see the status note: the supplier audience is rendered by Portaliq); pinned by tests/Unit/Architecture/SupplierPortalBackendRetiredTest.php (phpunit: none of the retired controllers, services, middleware or job exists under lib/ and no route serves /api/leverancier-portaal)
 
 - GIVEN a supplier with 12 months of data requests an export
 - WHEN the export endpoint responds
@@ -432,6 +461,7 @@ The system SHALL serve the current snapshot, 12-month trends, and a CSV export o
 The system SHALL display four metric cards with benchmark comparison and 12-month trend charts.
 
 #### Scenario: Cards render with benchmark and trends
+@e2e exclude superseded, the in-app supplier portal backend and views no longer exist (see the status note: the supplier audience is rendered by Portaliq); pinned by tests/Unit/Architecture/SupplierPortalBackendRetiredTest.php (phpunit: none of the retired controllers, services, middleware or job exists under lib/ and no route serves /api/leverancier-portaal)
 
 - GIVEN a user with admin or finance role opens the KPI Dashboard
 - WHEN it loads from the KPI API
@@ -440,6 +470,7 @@ The system SHALL display four metric cards with benchmark comparison and 12-mont
   labels and hover tooltips
 
 #### Scenario: Insufficient-data months are skipped from the chart
+@e2e exclude superseded, the in-app supplier portal backend and views no longer exist (see the status note: the supplier audience is rendered by Portaliq); pinned by tests/Unit/Architecture/SupplierPortalBackendRetiredTest.php (phpunit: none of the retired controllers, services, middleware or job exists under lib/ and no route serves /api/leverancier-portaal)
 
 - GIVEN a month is flagged `sufficientData` = false
 - WHEN the trend chart renders
@@ -450,6 +481,7 @@ The system SHALL display four metric cards with benchmark comparison and 12-mont
 The system SHALL provide a CSV export action on the KPI dashboard.
 
 #### Scenario: Export downloads the CSV
+@e2e exclude superseded, the in-app supplier portal backend and views no longer exist (see the status note: the supplier audience is rendered by Portaliq); pinned by tests/Unit/Architecture/SupplierPortalBackendRetiredTest.php (phpunit: none of the retired controllers, services, middleware or job exists under lib/ and no route serves /api/leverancier-portaal)
 
 - GIVEN the KPI dashboard is displayed
 - WHEN the user clicks "Export to CSV"
@@ -461,6 +493,7 @@ The system SHALL render a consistent portal layout whose navigation shows only t
 the user's role.
 
 #### Scenario: Navigation follows the user role
+@e2e exclude superseded, the in-app supplier portal backend and views no longer exist (see the status note: the supplier audience is rendered by Portaliq); pinned by tests/Unit/Architecture/SupplierPortalBackendRetiredTest.php (phpunit: none of the retired controllers, services, middleware or job exists under lib/ and no route serves /api/leverancier-portaal)
 
 - GIVEN an authenticated user opens the portal
 - WHEN the shell renders
@@ -473,6 +506,7 @@ the user's role.
 The system SHALL render at-a-glance summary cards aggregating the supplier's key figures.
 
 #### Scenario: Summary cards show counts and link to features
+@e2e exclude superseded, the in-app supplier portal backend and views no longer exist (see the status note: the supplier audience is rendered by Portaliq); pinned by tests/Unit/Architecture/SupplierPortalBackendRetiredTest.php (phpunit: none of the retired controllers, services, middleware or job exists under lib/ and no route serves /api/leverancier-portaal)
 
 - GIVEN the dashboard loads for an authenticated supplier
 - WHEN the summary renders
@@ -486,6 +520,7 @@ The system SHALL render at-a-glance summary cards aggregating the supplier's key
 The system SHALL pass automated end-to-end tests covering the principal supplier journeys.
 
 #### Scenario: Core journeys pass end-to-end
+@e2e exclude superseded, the in-app supplier portal backend and views no longer exist (see the status note: the supplier audience is rendered by Portaliq); pinned by tests/Unit/Architecture/SupplierPortalBackendRetiredTest.php (phpunit: none of the retired controllers, services, middleware or job exists under lib/ and no route serves /api/leverancier-portaal)
 
 - GIVEN the full portal is deployed to a test environment
 - WHEN the E2E suite runs
@@ -498,6 +533,7 @@ The system SHALL pass automated end-to-end tests covering the principal supplier
 The system SHALL pass a WCAG 2.1 AA audit and a security audit before release.
 
 #### Scenario: Audits gate the release
+@e2e exclude superseded, the in-app supplier portal backend and views no longer exist (see the status note: the supplier audience is rendered by Portaliq); pinned by tests/Unit/Architecture/SupplierPortalBackendRetiredTest.php (phpunit: none of the retired controllers, services, middleware or job exists under lib/ and no route serves /api/leverancier-portaal)
 
 - GIVEN the portal is feature-complete
 - WHEN the accessibility audit runs
@@ -510,6 +546,7 @@ The system SHALL pass a WCAG 2.1 AA audit and a security audit before release.
 The system SHALL ship API, deployment, and user documentation plus a release/rollback plan.
 
 #### Scenario: Documentation set is complete
+@e2e exclude superseded, the in-app supplier portal backend and views no longer exist (see the status note: the supplier audience is rendered by Portaliq); pinned by tests/Unit/Architecture/SupplierPortalBackendRetiredTest.php (phpunit: none of the retired controllers, services, middleware or job exists under lib/ and no route serves /api/leverancier-portaal)
 
 - GIVEN the portal is ready for release
 - WHEN the documentation is reviewed
@@ -520,6 +557,7 @@ The system SHALL ship API, deployment, and user documentation plus a release/rol
 The system SHALL display the supplier's tenders in a sortable, filterable list with status badges.
 
 #### Scenario: List renders with badges and supports filtering
+@e2e exclude superseded, the in-app supplier portal backend and views no longer exist (see the status note: the supplier audience is rendered by Portaliq); pinned by tests/Unit/Architecture/SupplierPortalBackendRetiredTest.php (phpunit: none of the retired controllers, services, middleware or job exists under lib/ and no route serves /api/leverancier-portaal)
 
 - GIVEN a user with finance, sales, or admin role opens the Tenders tab
 - WHEN the list loads from the tender API
@@ -532,6 +570,7 @@ The system SHALL display the supplier's tenders in a sortable, filterable list w
 The system SHALL render status-specific tender detail and document download controls.
 
 #### Scenario: Detail renders conditional award/rejection sections
+@e2e exclude superseded, the in-app supplier portal backend and views no longer exist (see the status note: the supplier audience is rendered by Portaliq); pinned by tests/Unit/Architecture/SupplierPortalBackendRetiredTest.php (phpunit: none of the retired controllers, services, middleware or job exists under lib/ and no route serves /api/leverancier-portaal)
 
 - GIVEN a user opens a tender detail
 - WHEN the tender is awarded

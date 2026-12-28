@@ -44,14 +44,12 @@ Nothing in this capability names a procedure. Which remedy a case type offers, i
 case type it opens are configuration on the case type.
 
 #### Scenario: A lodged remedy opens its own case
-@e2e exclude covered by tests/Unit/Service/Remedy/RemedyLodgingTest.php::testAnObjectionOpensItsOwnCase and tests/Unit/Controller/RemedyControllerTest.php::testAnObjectionOpensItsOwnCase (a remedy received on 2026-12-01 with grounds and channel `brief` saves a case of the remedy case type started on 2026-12-01, links it to the decision with `contests`, and the controller answers 201 with the case id) (phpunit)
 - **GIVEN** a decided case whose case type names a remedy case type
 - **WHEN** a remedy received on 2026-12-01 is lodged with grounds and channel `brief`
 - **THEN** a case of the remedy case type SHALL exist, started on 2026-12-01
 - **AND** an objection record SHALL link that case and the decision
 
 #### Scenario: No decision, nothing to lodge against
-@e2e exclude covered by tests/Unit/Service/Remedy/RemedyLodgingTest.php::testNoDecisionAnswers409AndCreatesNothing and tests/Unit/Controller/RemedyControllerTest.php::testNoDecisionAnswers409AndCreatesNothing (a case without a decision is refused with 409 and the rule `remedy-no-decision`, nothing is linked and nothing is saved) (phpunit)
 - **GIVEN** a case without a decision
 - **WHEN** POST `/api/cases/{id}/remedy` is called
 - **THEN** it SHALL answer 409 and no case SHALL be opened
@@ -114,7 +112,6 @@ The dialog decides nothing. Whether the case has a decision, whether its case ty
 and whether the lodging is on time are the route's answers (REQ-RML-001, REQ-RML-002).
 
 #### Scenario: A handler registers an objection and opens its case
-@e2e exclude covered by tests/vitest/remedyLodgeDialog.spec.js::posts the lodging once, with the local calendar day (one POST to /api/cases/{id}/remedy) and tests/vitest/remedyLodgeDialog.spec.js::testItNavigatesToTheNewBezwaarCase (opening the new case routes to its CaseDetail page) (vitest)
 - **GIVEN** a decided case whose case type names a remedy case type
 - **WHEN** the handler fills the dialog and saves, then chooses to open the new case
 - **THEN** POST `/api/cases/{id}/remedy` SHALL be called once

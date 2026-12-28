@@ -108,7 +108,6 @@ Full. The page controller MUST provide the setting as initial state, so the menu
 is right on the first render.
 
 #### Scenario: A case handler opens dossiq on a new instance
-@e2e exclude the menu is built from the layout files, with nothing to click; covered by tests/vitest/structureProfile.spec.js ('shows nine fixed entries, the first group without a caption as on DqSidebar, in the order of the design') (vitest)
 - **GIVEN** an instance where `menu_structure` was never set
 - **WHEN** a case handler opens dossiq
 - **THEN** the main menu MUST show nine entries, the first group without a
@@ -156,7 +155,6 @@ settings, in the footer or integrations, or be linked from a page the simple
 menu opens.
 
 #### Scenario: A page that left the menu is one link away
-@e2e exclude the menu and page links are built from the manifest and the layout files, with nothing to click; covered by tests/vitest/structureProfile.spec.js ('adds the links to My work and the dashboard without changing the manifest or the full profile') (vitest: My work offers Your queue, Assigned to me and Close out your day as links)
 - **GIVEN** the simple structure
 - **WHEN** a case handler opens My work
 - **THEN** the page MUST offer links to Your queue, Assigned to me and Close out

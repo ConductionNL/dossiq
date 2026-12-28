@@ -225,7 +225,6 @@ draws them. Colours MUST come from Nextcloud CSS variables only.
 - THEN its card MUST show the pill "Kritiek" in the error tint, as the board draws it
 
 #### Scenario: Normal tier shows no chip
-@e2e exclude covered in part by tests/vitest/deadlineTierLabel.spec.js::'reads normal as Normal (Normaal)' (the neutral pill reads "Normaal" in Dutch) (vitest); that a case with no deadline shows no coloured chip has no test
 - GIVEN a case with no deadline
 - THEN its card MUST NOT show a coloured chip
 - AND its card MUST show the neutral pill "Normaal"
@@ -242,10 +241,12 @@ MUST NOT show an error.
 data; not assertable without seeded fixtures.
 
 #### Scenario: Coordinator sees the summary
+@e2e exclude covered in part by tests/vitest/workloadSummaryBar.spec.js (vitest: the bar reads GET /api/work-queue/workload itself, renders the summary and shows a chip per handler with the open-case count, the reader first and active). Not asserted: the admin-group session on the real page
 - GIVEN an admin-group user opens My Work
 - THEN a workload summary bar MUST render showing per-handler counts
 
 #### Scenario: Non-coordinator sees no summary and no error
+@e2e exclude covered in part by tests/vitest/workloadSummaryBar.spec.js::renders nothing for a reader the endpoint refuses (vitest: a refused workload request, 403, leaves no summary bar). Not asserted: that no error text appears anywhere on the page
 - GIVEN a non-admin user opens My Work
 - THEN no workload summary bar MUST render
 - AND no error MUST be shown for the failed workload request
@@ -348,6 +349,7 @@ view switch. The covering filter SHALL show only as a chip on the Active line, n
 once for both parts. A reader the workload endpoint refuses SHALL see neither part.
 
 #### Scenario: DqAssignedToMe
+@e2e exclude covered in part by tests/vitest/workloadSummaryBar.spec.js (vitest: the chips read the reader first and active with a count per name, 7, 9 and 6). Not asserted: the Dutch "(u)" wording, the filter and view switch, and the Active line
 
 - GIVEN Pieter, a coordinator with 7 open cases, opens Assigned to me
 - THEN the toolbar row reads "Pieter Jansen (u) 7, Anouk Bakker 9, ..., Filter, view switch"

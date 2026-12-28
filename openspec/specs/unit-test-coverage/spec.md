@@ -70,6 +70,7 @@ Every PHP controller class in lib/Controller/ SHALL have a corresponding PHPUnit
 
 #### Scenario: MetricsController tests
 @e2e exclude covered by tests/Unit/Controller/MetricsControllerTest.php::testAnAllowedRequestGetsTheMetrics (phpunit): index() answers a text/plain TextPlainResponse whose body is the Prometheus exposition
+@e2e exclude covered by tests/Unit/Controller/MetricsControllerTest.php::testAnAllowedRequestGetsTheMetrics (index() answers a TextPlainResponse with the Prometheus text) (phpunit); the Prometheus Content-Type header is set by OpenRegister's GenericMetricsController and asserted there, in ConductionNL/openregister tests/Unit/AppHost/Controller/GenericMetricsControllerTest.php::testRendersCallingAppManifestAsPrometheusText (phpunit)
 - **WHEN** MetricsControllerTest is executed
 - **THEN** it SHALL verify index() returns TextPlainResponse with Prometheus content type header
 

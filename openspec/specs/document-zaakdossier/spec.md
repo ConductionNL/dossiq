@@ -195,7 +195,6 @@ metadata payload.
 - **THEN** each shows its own progress and each record carries the same defaults
 
 #### Scenario: REQ-ZAK-005c File validation blocks executable uploads
-@e2e exclude covered in part by tests/Unit/Service/CaseDocuments/DossierUploadHandlerTest.php::testAnExecutableIsRefusedWithoutStoringIt, ::testBlockedExtensionsAreExecutable and ::testExecutableMagicBytesAreDetected (phpunit): an executable sent through the upload handler is refused by name, by extension or by magic bytes, and is never stored. Spec drift: the scenario describes a file dropped into the case folder and the projection removing it with a notice, and `DocumentProjectionService` has no executable check, so that path is not guarded or tested
 - **GIVEN** a handler drops `setup.exe` into the case folder
 - **WHEN** the projection runs
 - **THEN** no `informatieobject` MUST be created for it and the file MUST be removed with a notice naming the reason
@@ -262,7 +261,6 @@ informatieobjecttype sub-folders plus a `manifest.csv` with columns:
 `creatiedatum`, `auteur`. Documents above the caller's clearance MUST be excluded from the ZIP.
 
 #### Scenario: REQ-ZAK-008a ZIP export includes manifest.csv and type sub-folders
-@e2e exclude covered in part by tests/Unit/Service/ZipManifestBuilderTest.php::testBuildManifestColumnsAndRows and ::testBuildZipHasManifestAndTypeFolders and tests/Unit/Service/CaseDocuments/DossierZipExporterTest.php::testASelectionNarrowsToAListOfThoseDocuments and ::testTheArchiveBytesAreReturnedForEitherLayout (phpunit): the archive holds `manifest.csv` with a row per document and a sub-folder per type, and a selection narrows the documents. Not tested: the memory behaviour of the streaming, the button and the eight-document example
 
 - **GIVEN** a dossier with 8 documents across 3 informatieobjecttype values
 - **WHEN** the user selects all 8 and clicks "Download selectie als ZIP"
@@ -282,7 +280,6 @@ informatieobjecttype sub-folders plus a `manifest.csv` with columns:
 
 
 #### Scenario: REQ-ZAK-008c Bulk status transition returns per-document result
-@e2e exclude covered in part by tests/Unit/Service/CaseDocuments/InformatieobjectStatusLifecycleTest.php::testABulkRunMovesEveryDocumentThatMayMove and tests/Unit/Service/CaseDocuments/BulkDocumentActionsTest.php::testUpdateAllReportsEachDocumentAndSkipsTheUncleared (phpunit): a bulk run answers one success or failure entry per document, a document that may not move fails with its reason and an uncleared one is skipped. Not tested: the route `POST /api/informatieobjecten/bulk/status` and the list the UI shows
 
 - **GIVEN** the user selects 5 concept documents and clicks "Markeer als definitief"
 - **WHEN** `POST /api/informatieobjecten/bulk/status` is called with all 5 IDs and `definitief`
