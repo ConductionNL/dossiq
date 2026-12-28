@@ -90,13 +90,10 @@ final class NegativeAdviceAcknowledgementTest extends TestCase {
 		$this->obligations   = $this->createMock(ObligationService::class);
 		$dates               = $this->createMock(CaseDateNormaliser::class);
 		$dates->method('nowAsMoment')->willReturn('2026-12-28T09:00:00+00:00');
-		$rules = new ConsultationStatusRules();
 
 		$this->acknowledgement = new NegativeAdviceAcknowledgement(
 			settingsService: $this->settings,
-			logger: $this->createMock(LoggerInterface::class),
 			consultations: $this->consultations,
-			rules: $rules,
 			records: new ConsultationRecords(
                 repository: $this->createMock(ConsultationRepository::class),
                 dependencyGraph: $this->createMock(ConsultationDependencyGraph::class),

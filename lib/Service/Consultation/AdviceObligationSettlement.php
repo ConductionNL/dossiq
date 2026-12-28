@@ -58,6 +58,8 @@ final class AdviceObligationSettlement {
 	 * @param array<string, mixed> $stored         What the row already holds (advice, acknowledgement).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/consultation-management/spec.md#scenario-negative-advice-blocks-case-progression
 	 */
 	public function settle(string $consultationId, string $newStatus, array $stored = []): void {
 		$row = array_merge($stored, ['mandatory' => true, 'status' => $newStatus]);

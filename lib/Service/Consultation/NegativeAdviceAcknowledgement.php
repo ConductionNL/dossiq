@@ -30,7 +30,6 @@ use OCA\Dossiq\Service\CaseDateNormaliser;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\RequiresObjectService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
-use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
@@ -44,23 +43,27 @@ class NegativeAdviceAcknowledgement {
 	use RequiresObjectService;
 
 	/**
+	 * The blocking rule.
+	 *
+	 * @var ConsultationStatusRules
+	 */
+	private readonly ConsultationStatusRules $rules;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SettingsService              $settingsService Settings service.
-	 * @param LoggerInterface              $logger          Logger.
 	 * @param ConsultationService $consultations   Reads a consultation and the ones on a case.
-	 * @param ConsultationStatusRules      $rules           The blocking rule.
 	 * @param ConsultationRecords          $records         Holds the settlement of the obligation the advice kept open.
 	 * @param CaseDateNormaliser           $dates           The one date write path.
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
-		private readonly LoggerInterface $logger,
 		private readonly ConsultationService $consultations,
-		private readonly ConsultationStatusRules $rules,
 		private readonly ConsultationRecords $records,
 		private readonly CaseDateNormaliser $dates,
 	) {
+		$this->rules = new ConsultationStatusRules();
 	}//end __construct()
 
 	/**
@@ -101,11 +104,6 @@ class NegativeAdviceAcknowledgement {
 			consultationId: $consultationId,
 			newStatus: (string)($stored['status'] ?? ''),
 			stored: array_merge($stored, $changes)
-		);
-
-		$this->logger->info(
-			'Consultation ' . $consultationId . ' negative advice acknowledged by ' . $userId,
-			['app' => AppIdentity::APP_ID],
 		);
 
 		return ['id' => $consultationId] + $changes;

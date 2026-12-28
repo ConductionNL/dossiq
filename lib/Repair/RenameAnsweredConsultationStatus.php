@@ -49,17 +49,6 @@ class RenameAnsweredConsultationStatus implements IRepairStep {
 	use RunsUnderSystemIdentity;
 
 	/**
-	 * Schema slug => property => the old stored value => the English one.
-	 *
-	 * @var array<string, array<string, array<string, string>>>
-	 */
-	private const REALIGNMENTS = [
-		'consultation' => [
-			'status' => ['advice_uitgebracht' => 'advice_given'],
-		],
-	];
-
-	/**
 	 * Constructor.
 	 *
 	 * @param SettingsServiceInterface $settingsService Resolves OpenRegister's ObjectService.
@@ -89,7 +78,7 @@ class RenameAnsweredConsultationStatus implements IRepairStep {
 	 * Move every stored answered status over.
 	 *
 	 * NEVER throws: an upgrade that dies here leaves the instance worse off
-	 * than a value left in English does.
+	 * than a value left in the old name does.
 	 *
 	 * @param IOutput $output Output interface for progress reporting.
 	 *
@@ -105,73 +94,31 @@ class RenameAnsweredConsultationStatus implements IRepairStep {
 			return;
 		}
 
-		$repaired = 0;
+		$rewrite           = new ValueRewrite();
+		$rewrite->schema   = 'consultation';
+		$rewrite->property = 'status';
+		$rewrite->wrong    = 'advice_uitgebracht';
+		$rewrite->right    = 'advice_given';
+		$moved             = 0;
 
 		try {
 			$this->withSystemIdentity(
 				objectService: $objectService,
-				work: function () use ($objectService, &$repaired): void {
-					$repaired = $this->realignAll(objectService: $objectService);
+				work: static function () use ($objectService, $rewrite, &$moved): void {
+					$moved = (new StoredValueRewriter(objectService: $objectService))->rewrite(rewrite: $rewrite);
 				}
 			);
-		} catch (Throwable $e) {
-			$this->logger->error(
-				'Dossiq: answered consultation status rename failed',
-				['exception' => $e->getMessage()]
-			);
-			$output->warning('Dossiq: answered consultation status rename could not run: ' . $e->getMessage());
+		} catch (Throwable $failure) {
+			$this->logger->error('Dossiq: answered consultation status rename failed', ['exception' => $failure->getMessage()]);
+			$output->warning('Dossiq: answered consultation status rename could not run: ' . $failure->getMessage());
 			return;
 		}
 
-		if ($repaired === 0) {
+		if ($moved === 0) {
 			$output->info('Dossiq: no rows needed the answered consultation status rename.');
 			return;
 		}
 
-		$output->info(sprintf('Dossiq: realigned the answered consultation status on %d row(s).', $repaired));
+		$output->info(sprintf('Dossiq: realigned the answered consultation status on %d row(s).', $moved));
 	}//end run()
-
-	/**
-	 * Walk every schema, property and value pair.
-	 *
-	 * @param object $objectService OpenRegister's object service.
-	 *
-	 * @return integer The number of rows rewritten.
-	 */
-	private function realignAll(object $objectService): int {
-		$rewriter = new StoredValueRewriter(objectService: $objectService);
-		$repaired = 0;
-
-		foreach (self::REALIGNMENTS as $schema => $properties) {
-			foreach ($this->schemaRewrites(schema: (string)$schema, properties: $properties) as $rewrite) {
-				$repaired += $rewriter->rewrite(rewrite: $rewrite);
-			}
-		}
-
-		return $repaired;
-	}//end realignAll()
-
-	/**
-	 * The value rewrites one schema declares, property by property, in declaration order.
-	 *
-	 * @param string                               $schema     The schema slug.
-	 * @param array<string, array<string, string>> $properties Property => wrong value => right value.
-	 *
-	 * @return array<int, ValueRewrite> The rewrites.
-	 */
-	private function schemaRewrites(string $schema, array $properties): array {
-		$rewrites = [];
-		foreach ($properties as $property => $values) {
-			foreach ($values as $wrong => $right) {
-				$rewrite = new ValueRewrite();
-				$rewrite->schema = $schema;
-				$rewrite->property = (string)$property;
-				$rewrite->wrong = (string)$wrong;
-				$rewrite->right = $right;
-				$rewrites[] = $rewrite;
-			}
-		}
-
-		return $rewrites;
-	}//end schemaRewrites()
 }//end class
