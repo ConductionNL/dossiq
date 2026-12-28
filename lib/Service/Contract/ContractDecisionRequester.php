@@ -160,9 +160,11 @@ class ContractDecisionRequester {
 	private function raise(array $contract, string $contractId, array $plan, string $userId): string {
 		try {
 			return $this->delegation->raiseContractDecision(
-				caseRef: trim((string)($contract['caseRef'] ?? '')),
-				contractRef: $contractId,
-				decisionType: $plan['decisionType'],
+				refs: [
+					'caseRef' => trim((string)($contract['caseRef'] ?? '')),
+					'contractRef' => $contractId,
+					'decisionType' => $plan['decisionType'],
+				],
 				subject: [
 					'subjectRegister' => 'dossiq',
 					'subjectSchema' => self::SCHEMA,
