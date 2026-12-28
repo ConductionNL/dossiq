@@ -200,6 +200,7 @@ The system SHALL pin the walk with unit tests pairing every refusal with
 an acceptance, so a guard that refused every case type could not pass.
 
 #### Scenario: unit tests cover every refusal and its control
+@e2e exclude a statement about the unit suite, not a page; covered by tests/Unit/Service/CaseType/CaseTypeReachabilityTest.php, whose tests name the wildcard move, the empty and the foreign fromStatus, the foreign toStatus, the orphaned status, the de-duplication (testABrokenMoveIsNotAlsoReportedAsAnOrphan), the lifecycle that cannot close, the case type with no moves and the sound lifecycle (phpunit)
 
 - **GIVEN** the `CaseTypeReachabilityTest` suite
 - **WHEN** `composer test` runs

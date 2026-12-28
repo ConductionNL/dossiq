@@ -36,7 +36,6 @@ The system SHALL allow users to create a sub-case (deelzaak) from a parent case'
 **Feature tier**: V1 The sub-case MUST have its `parentCase` field set to the parent case's UUID. The case type selection MUST be restricted to types listed in the parent case type's `subCaseTypes` array. Maps to ZGW `hoofdzaak` field on the Zaak resource.
 
 #### Scenario: Create sub-case from parent case detail
-@e2e exclude covered in part by tests/vitest/subCaseCreateModalMounted.spec.js::'reads the parent, its type and the case types, and offers only the allowed ones' (vitest) and tests/Unit/Service/SubCaseCreateAndCountTest.php::testAllowedSubCaseIsDerivedWithItsCaseType (phpunit): the dialog offers only the case types the parent's type lists, and the server derives the child with the chosen case type, ignoring a spoofed one. Not tested: the dialog title, the button on the case detail page, or `parentCase` on the stored child
 
 - **WHEN** user views case "Omgevingsvergunning Keizersgracht 100" which has case type "Omgevingsvergunning" with `subCaseTypes` containing ["Bouwvergunning", "Milieuvergunning"]
 - **AND** user clicks "Create Sub-case"
@@ -45,19 +44,16 @@ The system SHALL allow users to create a sub-case (deelzaak) from a parent case'
 - **AND** on submit, the created case MUST have `parentCase` set to the parent case's UUID
 
 #### Scenario: Sub-case creation blocked when parent has no sub-case types
-@e2e exclude covered in part by tests/vitest/subCaseCreateModalMounted.spec.js::'shows the empty state when the parent type allows no sub-case types' (vitest) and tests/Unit/Service/SubCaseCreateAndCountTest.php::testRefusedSubCaseIsNotDerived ('empty allow-list', phpunit): the dialog shows its empty state and the server refuses with `case_type_not_allowed`. Not tested: that the Create Sub-case button is hidden on the case detail page
 
 - **WHEN** user views a case whose case type has an empty `subCaseTypes` array
 - **THEN** the "Create Sub-case" button MUST NOT be visible
 
 #### Scenario: Sub-case creation blocked when parent case is closed
-@e2e exclude covered in part by tests/vitest/subCaseCreateModalMounted.spec.js::'refuses a sub-case under a sub-case, and under a closed case, without a create button' (vitest) and tests/Unit/Service/SubCaseCreateAndCountTest.php::testRefusedSubCaseIsNotDerived ('parent closed', phpunit): a closed parent gets no create button in the dialog and the server refuses with `parent_closed`. Not tested: the button on the case detail page
 
 - **WHEN** user views a case that has an `endDate` set (case is closed)
 - **THEN** the "Create Sub-case" button MUST NOT be visible
 
 #### Scenario: Sub-case of sub-case is prohibited
-@e2e exclude covered in part by tests/vitest/subCaseCreateModalMounted.spec.js::'refuses a sub-case under a sub-case, and under a closed case, without a create button' (vitest) and tests/Unit/Service/SubCaseCreateAndCountTest.php::testRefusedSubCaseIsNotDerived ('parent is itself a sub-case', phpunit): a sub-case gets no create button in the dialog and the server refuses with `grandparenting_forbidden`. Not tested: the button on the case detail page
 
 - **WHEN** user views a case that has a non-null `parentCase` (it is itself a sub-case)
 - **THEN** the "Create Sub-case" button MUST NOT be visible
@@ -151,7 +147,6 @@ The case list view SHALL display a sub-case count badge for cases that have one 
 - **THEN** the case row MUST NOT display a sub-case badge
 
 #### Scenario: Sub-case counts batch-loaded per page
-@e2e exclude covered by tests/Unit/Service/SubCaseCreateAndCountTest.php::testCountsBucketOneSearchByParent (phpunit): one search for the page's parent ids, bucketed by parent, with an id that has no sub-cases counting zero
 
 - **WHEN** the case list renders a page of cases
 - **THEN** the sub-case counts MUST be fetched in a single `/api/deelzaken/counts` request, not one request per row
