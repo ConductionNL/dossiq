@@ -242,7 +242,11 @@ class CaseConversationControllerTest extends TestCase {
 	public function testTheCaptureCarriesTheSignedInCallerAsItsAuthor(): void {
 		$this->captures->expects(self::once())
 			->method('attachCapture')
-			->with(CaptureFiling::create('case-1', 'note.ogg', 'audio/ogg', 'AAAA', 'task-9', 'jan'))
+			->with(CaptureFiling::create(
+				caseId: 'case-1',
+				file: ['name' => 'note.ogg', 'mimeType' => 'audio/ogg', 'content' => 'AAAA'],
+				origin: ['taskId' => 'task-9', 'author' => 'jan'],
+			))
 			->willReturn(['ok' => true, 'id' => 'cap-1']);
 
 		$response = $this->controller()->capture(
