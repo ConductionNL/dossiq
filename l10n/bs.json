@@ -167,11 +167,6 @@
             "%n predmeta, najduži na dan %s",
             "%n predmeta, najduži na dan %s"
         ],
-        "_%n category rose by more than half in the %s_::_%n categories rose by more than half in the %s_": [
-            "%n kategorija porasla je za više od polovine u %s",
-            "%n kategorije porasle su za više od polovine u %s",
-            "%n kategorija poraslo je za više od polovine u %s"
-        ],
         "_%n day late_::_%n days late_": [
             "%n dan kašnjenja",
             "%n dana kašnjenja",

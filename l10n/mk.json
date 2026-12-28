@@ -159,10 +159,6 @@
             "%n предмет, ден %s",
             "%n предмети, најдолгиот на ден %s"
         ],
-        "_%n category rose by more than half in the %s_::_%n categories rose by more than half in the %s_": [
-            "%n категорија порасна за повеќе од половина во %s",
-            "%n категории пораснаа за повеќе од половина во %s"
-        ],
         "_%n day late_::_%n days late_": [
             "%n ден доцнење",
             "%n дена доцнење"

@@ -2018,10 +2018,6 @@
             "%n mál",
             "%n mál"
         ],
-        "_%n category rose by more than half in the %s_::_%n categories rose by more than half in the %s_": [
-            "%n flokkur jókst um meira en helming á %s",
-            "%n flokkar jukust um meira en helming á %s"
-        ],
         "_%n day late_::_%n days late_": [
             "%n degi of seint",
             "%n dögum of seint"

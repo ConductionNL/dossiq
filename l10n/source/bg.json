@@ -1995,10 +1995,6 @@
             "%n дело",
             "%n дела"
         ],
-        "_%n category rose by more than half in the %s_::_%n categories rose by more than half in the %s_": [
-            "%n категория нарасна с повече от половината през %s",
-            "%n категории нараснаха с повече от половината през %s"
-        ],
         "_%n day late_::_%n days late_": [
             "%n ден закъснение",
             "%n дни закъснение"

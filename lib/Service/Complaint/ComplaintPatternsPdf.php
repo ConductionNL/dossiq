@@ -73,7 +73,7 @@ class ComplaintPatternsPdf implements ComplaintPatternsPdfInterface {
 		];
 
 		foreach ($patterns['findings'] as $finding) {
-			array_push($lines, $finding['title'], $finding['text'], '');
+			array_push($lines, $finding['title'], $finding['text'], ($finding['action'] ?? ''), '');
 		}
 
 		$lines[] = $this->l10n->t('Complaints per category');

@@ -92,7 +92,7 @@ OC.L10N.register(
         "_%n case, day %1$s of %2$s_::_%n cases, the longest at day %1$s of %2$s_": ["%n case, day %1$s of %2$s","%n cases, the longest at day %1$s of %2$s"],
         "_%n case, day %s_::_%n cases, the longest at day %s_": ["%n case, day %s","%n cases, the longest at day %s"],
         "_%n case_::_%n cases_": ["%n case","%n cases"],
-        "_%n category rose by more than half in the %s_::_%n categories rose by more than half in the %s_": ["%n category rose by more than half in the %s","%n categories rose by more than half in the %s"],
+        "_%n category rose by more than %1$s percent in the %2$s_::_%n categories rose by more than %1$s percent in the %2$s_": ["%n category rose by more than %1$s percent in the %2$s","%n categories rose by more than %1$s percent in the %2$s"],
         "_%n day late_::_%n days late_": ["%n day late","%n days late"],
         "_%n day left_::_%n days left_": ["%n day left","%n days left"],
         "_%n day remaining_::_%n days remaining_": ["%n day remaining","%n days remaining"],

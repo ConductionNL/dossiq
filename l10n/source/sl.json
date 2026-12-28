@@ -2019,12 +2019,6 @@
             "%n zadeve",
             "%n zadev"
         ],
-        "_%n category rose by more than half in the %s_::_%n categories rose by more than half in the %s_": [
-            "%n kategorija je v %s narasla za več kot polovico",
-            "%n kategoriji sta v %s narasli za več kot polovico",
-            "%n kategorije so v %s narasle za več kot polovico",
-            "%n kategorij je v %s naraslo za več kot polovico"
-        ],
         "_%n day late_::_%n days late_": [
             "%n dan zamude",
             "%n dneva zamude",

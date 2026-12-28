@@ -12011,7 +12011,7 @@
 							},
 							"presentation": "rows",
 							"title": "{title}",
-							"meta": "{text}",
+							"meta": "{text} {action}",
 							"chevron": false,
 							"headerLink": {
 								"label": "To the complaints",

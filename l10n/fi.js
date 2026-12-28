@@ -1973,7 +1973,6 @@ OC.L10N.register(
         "_%n case, day %1$s of %2$s_::_%n cases, the longest at day %1$s of %2$s_": ["%n asia, päivä %1$s / %2$s","%n asiaa, pisin päivänä %1$s / %2$s"],
         "_%n case, day %s_::_%n cases, the longest at day %s_": ["%n asia, päivä %s","%n asiaa, pisin päivänä %s"],
         "_%n case_::_%n cases_": ["%n asia","%n asiaa"],
-        "_%n category rose by more than half in the %s_::_%n categories rose by more than half in the %s_": ["%n luokka kasvoi yli puolella jaksolla %s","%n luokkaa kasvoi yli puolella jaksolla %s"],
         "_%n day late_::_%n days late_": ["%n päivä myöhässä","%n päivää myöhässä"],
         "_%n day left_::_%n days left_": ["%n päivä jäljellä","%n päivää jäljellä"],
         "_%n day remaining_::_%n days remaining_": ["%n päivä jäljellä","%n päivää jäljellä"],

@@ -35,9 +35,10 @@ The system SHALL detect patterns in complaints, as recurring complaints about th
 - **AND** the alert MUST NOT be visible to the regular complaint handlers (privacy protection)
 
 #### Scenario: Systemic issue detection
-- **GIVEN** complaint categories `wachttijd_balie` and `telefonische_bereikbaarheid` both show >100% increase in Q1 2026
+@e2e exclude covered by tests/Unit/Service/Complaint/ComplaintPatternsTest.php::testTheRiseFlagIsTheShareTheCallerNames and tests/Unit/Service/Complaint/ComplaintPatternsTest.php (phpunit)
+- **GIVEN** complaint categories `wachttijd_balie` and `telefonische_bereikbaarheid` both rose by more than the agreed percentage (the `complaint_rise_flag_percent` setting, default 50) against the quarter before in Q1 2026
 - **WHEN** the quarterly analysis runs
-- **THEN** the system MUST generate a "Systeemmelding" with: affected categories, complaint counts, trend direction, and suggested action
+- **THEN** the system MUST generate a "Systeemmelding" with: affected categories, complaint counts before and now, trend direction, and suggested action
 - **AND** the systemic issue report MUST be exportable as PDF for management reporting
 
 #### Scenario: Benchmarking against targets

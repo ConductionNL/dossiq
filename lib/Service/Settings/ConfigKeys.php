@@ -120,6 +120,9 @@ class ConfigKeys {
 		'complaint_target_per_month',
 		'complaint_target_within_awb_percent',
 		'complaint_target_upheld_percent',
+		// The rise in percent against the quarter before that makes a category a
+		// systemic finding; empty reads ComplaintPatternFigures::RISE_FLAG_PERCENT.
+		'complaint_rise_flag_percent',
 		'tenant_schema',
 		'appointment_schema',
 		'appointment_product_schema',

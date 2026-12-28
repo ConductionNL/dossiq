@@ -170,10 +170,6 @@
             "%n juhtum, päev %s",
             "%n juhtumit, pikim päeval %s"
         ],
-        "_%n category rose by more than half in the %s_::_%n categories rose by more than half in the %s_": [
-            "%n kategooria kasvas perioodis %s üle poole",
-            "%n kategooriat kasvas perioodis %s üle poole"
-        ],
         "_%n day late_::_%n days late_": [
             "%n päev hilinenud",
             "%n päeva hilinenud"

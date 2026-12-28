@@ -176,11 +176,6 @@
             "%n případy, nejdelší v den %s",
             "%n případů, nejdelší v den %s"
         ],
-        "_%n category rose by more than half in the %s_::_%n categories rose by more than half in the %s_": [
-            "%n kategorie vzrostla o více než polovinu v %s",
-            "%n kategorie vzrostly o více než polovinu v %s",
-            "%n kategorií vzrostlo o více než polovinu v %s"
-        ],
         "_%n day late_::_%n days late_": [
             "%n den zpoždění",
             "%n dny zpoždění",

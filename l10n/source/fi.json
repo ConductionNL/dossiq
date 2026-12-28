@@ -1995,10 +1995,6 @@
             "%n asia",
             "%n asiaa"
         ],
-        "_%n category rose by more than half in the %s_::_%n categories rose by more than half in the %s_": [
-            "%n luokka kasvoi yli puolella jaksolla %s",
-            "%n luokkaa kasvoi yli puolella jaksolla %s"
-        ],
         "_%n day late_::_%n days late_": [
             "%n päivä myöhässä",
             "%n päivää myöhässä"

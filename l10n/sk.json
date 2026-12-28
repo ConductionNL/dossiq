@@ -179,11 +179,6 @@
             "%n prípady, najdlhší v deň %s",
             "%n prípadov, najdlhší v deň %s"
         ],
-        "_%n category rose by more than half in the %s_::_%n categories rose by more than half in the %s_": [
-            "%n kategória vzrástla o viac ako polovicu v %s",
-            "%n kategórie vzrástli o viac ako polovicu v %s",
-            "%n kategórií vzrástlo o viac ako polovicu v %s"
-        ],
         "_%n day late_::_%n days late_": [
             "%n deň omeškania",
             "%n dni omeškania",
