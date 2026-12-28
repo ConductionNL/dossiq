@@ -90,12 +90,10 @@ class CaseTypeIntake {
 		$changes = [];
 		$answers = $this->answersOf(case: $case, config: $config);
 
-		if ($config['answersAt'] !== '') {
-			$kept = $this->keptAnswers(case: $case, config: $config, answers: $answers);
-			if ($kept !== $answers) {
-				$answers = $kept;
-				$changes[$config['answersAt']] = $answers;
-			}
+		$kept = $this->answersToKeep(case: $case, config: $config, answers: $answers);
+		if ($kept !== $answers) {
+			$answers = $kept;
+			$changes[$config['answersAt']] = $answers;
 		}
 
 		$changes = array_merge($changes, $this->fieldChanges(case: $case, config: $config, answers: $answers));
@@ -104,15 +102,54 @@ class CaseTypeIntake {
 
 		$changes = array_merge($changes, $this->partyChange(case: $case, config: $config));
 
-		if ($config['properties'] === true) {
-			$entries = $this->newEntries(case: $case, entries: $propertiesOf($answers));
-			if ($entries !== []) {
-				$changes['properties'] = array_merge($this->entriesOf(case: $case), $entries);
-			}
+		return array_merge($changes, $this->propertiesChange(case: $case, config: $config, answers: $answers, propertiesOf: $propertiesOf));
+	}//end changesFor()
+
+	/**
+	 * The answers to keep on the case: keptAnswers() when the intake names where
+	 * answers are kept, else the answers as they are.
+	 *
+	 * @param array<string, mixed> $case    The case as received.
+	 * @param array<string, mixed> $config  The case type's intake (configOf()).
+	 * @param array<string, mixed> $answers The completed answers.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/case-intake-destination/spec.md#requirement-a-case-type-may-say-what-its-intake-does-to-a-received-case
+	 */
+	private function answersToKeep(array $case, array $config, array $answers): array {
+		if ($config['answersAt'] === '') {
+			return $answers;
 		}
 
-		return $changes;
-	}//end changesFor()
+		return $this->keptAnswers(case: $case, config: $config, answers: $answers);
+	}//end answersToKeep()
+
+	/**
+	 * The case's property entries with those the answers add, when the intake
+	 * writes properties and the answers bring new ones; else [].
+	 *
+	 * @param array<string, mixed>                                              $case         The case as received.
+	 * @param array<string, mixed>                                              $config       The case type's intake (configOf()).
+	 * @param array<string, mixed>                                              $answers      The completed answers.
+	 * @param callable(array<string, mixed>): array<int, array<string, string>> $propertiesOf Property entries for answers.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/case-intake-destination/spec.md#requirement-a-case-type-may-say-what-its-intake-does-to-a-received-case
+	 */
+	private function propertiesChange(array $case, array $config, array $answers, callable $propertiesOf): array {
+		if ($config['properties'] !== true) {
+			return [];
+		}
+
+		$entries = $this->newEntries(case: $case, entries: $propertiesOf($answers));
+		if ($entries === []) {
+			return [];
+		}
+
+		return ['properties' => array_merge($this->entriesOf(case: $case), $entries)];
+	}//end propertiesChange()
 
 	/**
 	 * The case fields `fieldsFrom` fills from a sent answer.
