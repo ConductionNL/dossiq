@@ -39,7 +39,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/dossiq-decisions-to-decidiq/specs/dossiq-decisions-to-decidiq/spec.md
+ * @spec openspec/specs/dossiq-decisions-to-decidiq/spec.md
  */
 
 declare(strict_types=1);

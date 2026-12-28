@@ -13,6 +13,7 @@ and a side column with the case and inspection, the behaviour, consequence and
 matrix version, and the history.
 
 #### Scenario: The advised intervention heads the page
+@e2e exclude a manifest declaration read; covered by tests/vitest/enforcementAdviceHeader.spec.js ('reads "Order subject to a penalty" in the pill for a penalty order', 'names the advice's case in the side column and links it to the case') (vitest)
 
 - **GIVEN** an advice whose final intervention is an order subject to a penalty
 - **WHEN** you open it

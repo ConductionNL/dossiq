@@ -102,13 +102,13 @@ class PlatformHookRegistrarTest extends TestCase {
 		$dispatcher  = $this->createMock(originalClassName: IEventDispatcher::class);
 		$takesPriority = $proxyLoaded === true
 			&& in_array('priority', array_map(static fn (\ReflectionParameter $p): string => $p->getName(), (new \ReflectionMethod('\\OCA\\OpenRegister\\Event\\ObjectEventSubscription', 'subscribe'))->getParameters()), true);
-		// Without OpenRegister: the 4 narrowed listeners fall back, and so do the
+		// Without OpenRegister: the 6 narrowed listeners fall back, and so do the
 		// 17 prioritised case listeners: the receipt dates on create and update,
 		// the deadline chain (inherited, anchored,
 		// term note and handler name on create and update, the term deadline on
 		// update, the planned end on create) and the derivations (priority and
 		// markers on create and update, the derived status on update).
-		$plain = ($proxyLoaded === true ? 0 : 4) + ($takesPriority === true ? 0 : 17);
+		$plain = ($proxyLoaded === true ? 0 : 6) + ($takesPriority === true ? 0 : 17);
 		// The pre-save block is plain unless the slot stops on propagation and takes a priority.
 		$slotStops = $takesPriority === true && defined('OCA\\OpenRegister\\Event\\ObjectEventSubscription::STOPS_ON_PROPAGATION') === true;
 		$plain    += ($slotStops === true ? 0 : array_sum(array_map(static fn (array $entry): int => count($entry[1]), PreSaveBlock::ENTRIES)));

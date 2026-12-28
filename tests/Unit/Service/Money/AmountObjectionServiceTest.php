@@ -105,6 +105,8 @@ class AmountObjectionServiceTest extends TestCase {
 	}
 
 	/**
+	 * @spec openspec/specs/bezwaar-rest-api/spec.md (REQ-TERM-010)
+	 *
 	 * @return void
 	 */
 	public function testRegisterBezwaarFreezesBerekeningAndHoldsUitbetaling(): void {
@@ -121,6 +123,8 @@ class AmountObjectionServiceTest extends TestCase {
 	}
 
 	/**
+	 * @spec openspec/specs/bezwaar-rest-api/spec.md (REQ-TERM-010)
+	 *
 	 * @return void
 	 */
 	public function testResolveBezwaarAdjustsAmountAndResumes(): void {

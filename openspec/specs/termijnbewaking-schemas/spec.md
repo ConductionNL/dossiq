@@ -98,7 +98,7 @@ change was the risk; a default somebody administers is a decision.
 - **AND** the armed timer SHALL carry the roll rule
 
 #### Scenario: A term without the roll does not move
-@e2e exclude same fixture pair
+@e2e exclude covered by tests/Unit/Service/DecisionDocument/ObjectionTermDatesTest.php::testTheSameTermWithoutTheRollEndsOnKoningsdag (the Koningsdag fixture of the scenario above, with the roll off) (phpunit)
 
 - **GIVEN** the same term with `rollToWorkingDay` false
 - **WHEN** the instance is created

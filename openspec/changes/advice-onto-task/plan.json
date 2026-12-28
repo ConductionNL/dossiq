@@ -78,6 +78,11 @@
       "status": "done"
     },
     {
+      "id": 18,
+      "title": "4.8 The default flips to `task` (D7): `AdviceTaskStore::store()` reads an",
+      "status": "done"
+    },
+    {
       "id": 15,
       "title": "5.1 After one release with `task` as default: `adviceRequest`,",
       "status": "pending"
