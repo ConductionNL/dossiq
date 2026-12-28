@@ -2,9 +2,9 @@
 
 ## Context
 
-Measured on main on 28 Dec 2026: 13 classes in `lib/Service/Grant/` and three controllers, 3,861 lines, carry the subsidie procedure as code. The `subsidie` package (`lib/Settings/packages/subsidie/`: case type, flow `subsidie.json`, examples) already ships. The capability numbers are those of `openspec/changes/procedures-are-configuration-dossiq/inventory.md`, which mapped eight of these classes; the other eight are mapped here.
+Measured on main on 28 Dec 2026: 13 classes in `lib/Service/Grant/` and three controllers, 3,861 lines, carry the subsidie procedure as code. The `subsidie` package (`lib/Settings/packages/subsidie/`: case type, flow `subsidie.json`, examples) already ships. The capability numbers are those of `openspec/changes/procedures-are-configuration-dossiq/inventory.md`, which mapped eleven of these classes; the other five are mapped here.
 
-Outside the grant tree, two files use these classes and change with them: `lib/Service/ContractBindings.php` (container bindings) and `lib/Repair/MoveDecisionStatusOntoCurrentStatus.php` (uses `DecisionStatusMoves::withLegacyStatus`).
+Outside the grant tree, two files use these classes and change with them: `lib/Service/ContractBindings.php` (container bindings) and `lib/Repair/MoveDecisionStatusOntoCurrentStatus.php` (uses `DecisionStatusMoves::storedStatusOf`).
 
 ## Decision 1: where each class goes
 
@@ -42,5 +42,5 @@ The steps change the same package files, so they run in sequence, one PR each, e
 
 ## Risks
 
-- The repair step `MoveDecisionStatusOntoCurrentStatus` reads `DecisionStatusMoves::withLegacyStatus`. That method moves to the generic status moves before step 5 deletes the class.
+- The repair step `MoveDecisionStatusOntoCurrentStatus` reads `DecisionStatusMoves::storedStatusOf`. That method moves to the generic status moves before step 5 deletes the class.
 - The public register is read by outside parties. Step 4 compares the generic feed with today's feed for the same granted subsidies before the exporter is removed.
