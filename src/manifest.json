@@ -8310,25 +8310,6 @@
 						}
 					},
 					{
-						"id": "case-negative-advice-acknowledge",
-						"type": "api-call",
-						"label": "Take note",
-						"icon": "CheckDecagram",
-						"url": "/apps/dossiq/api/cases/@objectId/negative-advice/acknowledge",
-						"method": "POST",
-						"confirm": true,
-						"confirmTitle": "Take note of the negative advice",
-						"confirmMessage": "You confirm that you have read the negative advice. Your name and the time are recorded, and the case can then continue.",
-						"confirmLabel": "Take note",
-						"successMessage": "Noted. The case is released.",
-						"errorMessage": "The negative advice could not be noted.",
-						"visibleWhen": {
-							"endpoint": "/apps/dossiq/api/cases/@objectId/negative-advice",
-							"field": "advisors",
-							"op": "notEmpty"
-						}
-					},
-					{
 						"id": "case-release",
 						"type": "api-call",
 						"label": "Release",
@@ -8735,6 +8716,25 @@
 							"field": "yourTurn",
 							"op": "eq",
 							"value": true
+						}
+					},
+					{
+						"id": "case-negative-advice-acknowledge",
+						"type": "api-call",
+						"label": "Take note",
+						"icon": "CheckDecagram",
+						"url": "/apps/dossiq/api/cases/@objectId/negative-advice/acknowledge",
+						"method": "POST",
+						"confirm": true,
+						"confirmTitle": "Take note of the negative advice",
+						"confirmMessage": "You confirm that you have read the negative advice. Your name and the time are recorded, and the case can then continue.",
+						"confirmLabel": "Take note",
+						"successMessage": "Noted. The case is released.",
+						"errorMessage": "The negative advice could not be noted.",
+						"visibleWhen": {
+							"endpoint": "/apps/dossiq/api/cases/@objectId/negative-advice",
+							"field": "advisors",
+							"op": "notEmpty"
 						}
 					},
 					{

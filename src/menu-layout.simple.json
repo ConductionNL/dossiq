@@ -2548,6 +2548,9 @@
 					"case-claim": {
 						"group": "Case"
 					},
+					"case-negative-advice-acknowledge": {
+						"group": "Case"
+					},
 					"case-release": {
 						"group": "Case",
 						"label": "Release"
@@ -8988,6 +8991,7 @@
 				"headerActions": [
 					"case-lifecycle-menu",
 					"case-claim",
+					"case-negative-advice-acknowledge",
 					"case-release",
 					"case-hand-over",
 					"share-with-organisation",

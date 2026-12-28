@@ -141,6 +141,7 @@ describe('following is declared on the case page', () => {
 			[
 				'case-archived',
 				'case-claim-banner',
+				'case-negative-advice',
 				'case-status-declaration',
 				'case-attention',
 				'case-special-categories',
