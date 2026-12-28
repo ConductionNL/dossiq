@@ -35,6 +35,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -45,12 +46,12 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * Golden test for IntakeLog.
  *
- * @covers \OCA\Dossiq\Service\Email\IntakeLog
  * @uses \OCA\Dossiq\Service\Email\Filters\FilterVerdict
  * @uses \OCA\Dossiq\Service\Email\InboundMessage
  * @uses \OCA\Dossiq\Service\Email\MailAddress
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\IntakeLog::class)]
 class IntakeLogGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

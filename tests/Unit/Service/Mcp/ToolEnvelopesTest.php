@@ -19,13 +19,14 @@ namespace OCA\Dossiq\Tests\Unit\Service\Mcp;
 use InvalidArgumentException;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\Mcp\ToolEnvelopes;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Throwable;
 
 /**
- * @covers \OCA\Dossiq\Service\Mcp\ToolEnvelopes
  * @uses   \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Service\Mcp\ToolEnvelopes::class)]
 class ToolEnvelopesTest extends TestCase {
 
 	/**

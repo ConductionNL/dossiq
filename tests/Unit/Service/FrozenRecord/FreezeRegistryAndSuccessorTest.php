@@ -30,18 +30,19 @@ use OCA\Dossiq\Service\FrozenRecord\FreezeRegistry;
 use OCA\Dossiq\Service\FrozenRecord\FrozenRecordGuard;
 use OCA\Dossiq\Service\FrozenRecord\FrozenRecordSuccessor;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Where the entries come from, and how a successor is prepared.
  *
- * @covers \OCA\Dossiq\Service\FrozenRecord\FreezeRegistry
- * @covers \OCA\Dossiq\Service\FrozenRecord\FrozenRecordSuccessor
  * @uses   \OCA\Dossiq\Service\FrozenRecord\FreezeDefinition
  * @uses   \OCA\Dossiq\Service\FrozenRecord\FrozenRecordGuard
  * @uses   \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Service\FrozenRecord\FreezeRegistry::class)]
+#[CoversClass(\OCA\Dossiq\Service\FrozenRecord\FrozenRecordSuccessor::class)]
 class FreezeRegistryAndSuccessorTest extends TestCase {
 
 	/**

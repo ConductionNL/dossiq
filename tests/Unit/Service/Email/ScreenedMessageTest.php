@@ -17,13 +17,14 @@ use OCA\Dossiq\Service\Email\Filters\FilterOutcome;
 use OCA\Dossiq\Service\Email\Filters\FilterVerdict;
 use OCA\Dossiq\Service\Email\InboundMessage;
 use OCA\Dossiq\Service\Email\ScreenedMessage;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Service\Email\ScreenedMessage
  * @uses \OCA\Dossiq\Service\Email\Filters\FilterVerdict
  * @uses \OCA\Dossiq\Service\Email\InboundMessage
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\ScreenedMessage::class)]
 class ScreenedMessageTest extends TestCase {
 
 	/**

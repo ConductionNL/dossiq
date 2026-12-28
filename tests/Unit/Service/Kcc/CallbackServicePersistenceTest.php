@@ -27,6 +27,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\OCS\OCSBadRequestException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -36,12 +37,12 @@ use RuntimeException;
  * lists their own callbacks unless privileged; a missing register or schema
  * refuses before anything is read.
  *
- * @covers \OCA\Dossiq\Service\Kcc\CallbackService
  * @uses   \OCA\Dossiq\Service\Support\SerialisedResult
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\Kcc\CallbackStore
  * @uses \OCA\Dossiq\Service\Kcc\KccCaller
  */
+#[CoversClass(\OCA\Dossiq\Service\Kcc\CallbackService::class)]
 class CallbackServicePersistenceTest extends TestCase {
 
 	/**

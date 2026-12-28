@@ -28,6 +28,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\KpiOpenRegisterServices;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -35,9 +36,8 @@ use RuntimeException;
 
 /**
  * Unit tests for KpiOpenRegisterServices.
- *
- * @covers \OCA\Dossiq\Service\KpiOpenRegisterServices
  */
+#[CoversClass(\OCA\Dossiq\Service\KpiOpenRegisterServices::class)]
 final class KpiOpenRegisterServicesTest extends TestCase {
 
 	/**

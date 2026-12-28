@@ -17,15 +17,16 @@ namespace OCA\Dossiq\Tests\Unit\Service\Import;
 use OCA\Dossiq\Service\Import\RecordImportReferences;
 use OCA\Dossiq\Service\Import\RecordImportStore;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 
 /**
- * @covers \OCA\Dossiq\Service\Import\RecordImportReferences
  *
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  */
+#[CoversClass(\OCA\Dossiq\Service\Import\RecordImportReferences::class)]
 class RecordImportReferencesLookupTest extends TestCase {
 
 	private SettingsService&MockObject $settings;

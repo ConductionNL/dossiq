@@ -29,6 +29,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Email;
 use OCA\Dossiq\Service\Email\CaseEmailRepository;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -36,12 +37,11 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * Unit tests for the case e-mail repository.
  *
- * @covers \OCA\Dossiq\Service\Email\CaseEmailRepository
- *
  * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\CaseEmailRepository::class)]
 class CaseEmailRepositoryTest extends TestCase {
 
 	/**

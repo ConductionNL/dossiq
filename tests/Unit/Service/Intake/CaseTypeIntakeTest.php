@@ -16,11 +16,10 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Intake;
 
 use OCA\Dossiq\Service\Intake\CaseTypeIntake;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Service\Intake\CaseTypeIntake
- */
+#[CoversClass(\OCA\Dossiq\Service\Intake\CaseTypeIntake::class)]
 class CaseTypeIntakeTest extends TestCase {
 
 	private const WOO_TYPE = [

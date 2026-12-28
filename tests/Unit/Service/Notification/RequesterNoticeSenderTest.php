@@ -30,10 +30,10 @@ use OCA\Dossiq\Tests\Support\MakesRealTermNoticeSender;
 use OCA\Dossiq\Tests\Support\RealSchemaValidator;
 use OCA\Dossiq\Tests\Unit\Service\FakeTermijnStore;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Service\Notification\RequesterNoticeSender
  * @uses \OCA\Dossiq\Service\Notification\CaseNoticeLog
  * @uses \OCA\Dossiq\Service\Notification\PortalInboxChannel
  * @uses \OCA\Dossiq\Service\Term\TermNoticeSender
@@ -56,6 +56,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Service\Notification\EmailNoticeChannel
  * @uses \OCA\Dossiq\Service\OptOutQuestion
  */
+#[CoversClass(\OCA\Dossiq\Service\Notification\RequesterNoticeSender::class)]
 class RequesterNoticeSenderTest extends TestCase {
 	use MakesRealTermNoticeSender;
 

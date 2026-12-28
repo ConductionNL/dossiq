@@ -42,15 +42,13 @@ use OCA\Dossiq\Service\Transfer\InternalHandover;
 use OCA\Dossiq\Service\Transfer\TeamDirectory;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Handing a case internally, accepting it, refusing it back, and what stays outstanding.
  *
- * @covers \OCA\Dossiq\Service\Transfer\InternalHandover
- * @covers \OCA\Dossiq\Service\Transfer\TeamDirectory
- * @covers \OCA\Dossiq\Service\Transfer\CaseSeatReconciler
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Service\Routing\RoutingNote
  * @uses \OCA\Dossiq\Service\People\CaseSeats
@@ -60,6 +58,9 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  * @uses \OCA\Dossiq\Service\Transfer\HandoverSettlement
  */
+#[CoversClass(\OCA\Dossiq\Service\Transfer\InternalHandover::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transfer\TeamDirectory::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transfer\CaseSeatReconciler::class)]
 class InternalCaseHandoverTest extends TestCase {
 
 	/**

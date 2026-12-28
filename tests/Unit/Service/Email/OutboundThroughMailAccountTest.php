@@ -48,6 +48,7 @@ use OCP\IAppConfig;
 use OCP\IL10N;
 use OCP\Mail\IMailer;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -56,16 +57,11 @@ use RuntimeException;
 require_once __DIR__ . '/../../../Support/Mail/LocalMessage.php';
 
 /**
- * @covers \OCA\Dossiq\Service\Email\NextcloudMailGateway
  * @uses \OCA\Dossiq\Service\Email\MailServices
  * @uses \OCA\Dossiq\Service\Email\MailEntityValues
  * @uses \OCA\Dossiq\Service\Email\MailMessageCalls
  * @uses \OCA\Dossiq\Service\Email\MailSenderChecks
  * @uses \OCA\Dossiq\Service\Email\MailOutboxDelivery
- * @covers \OCA\Dossiq\Service\Email\OutboundCaseMail
- * @covers \OCA\Dossiq\Service\Email\OutboundState
- * @covers \OCA\Dossiq\Repair\RetireImapCredentials
- * @covers \OCA\Dossiq\Service\Email\OutboundMailPolicy
  *
  * @uses \OCA\Dossiq\Service\Email\SenderIdentity
  * @uses \OCA\Dossiq\Service\Email\MailTransportPolicy
@@ -75,6 +71,11 @@ require_once __DIR__ . '/../../../Support/Mail/LocalMessage.php';
  * @uses \OCA\Dossiq\Service\Email\OutboxSend
  * @uses \OCA\Dossiq\Service\Email\MailDraftHandoff
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\NextcloudMailGateway::class)]
+#[CoversClass(\OCA\Dossiq\Service\Email\OutboundCaseMail::class)]
+#[CoversClass(\OCA\Dossiq\Service\Email\OutboundState::class)]
+#[CoversClass(\OCA\Dossiq\Repair\RetireImapCredentials::class)]
+#[CoversClass(\OCA\Dossiq\Service\Email\OutboundMailPolicy::class)]
 class OutboundThroughMailAccountTest extends TestCase {
 
 	/**

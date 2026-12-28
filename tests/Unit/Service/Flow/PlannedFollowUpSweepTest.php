@@ -35,6 +35,7 @@ use OCA\Dossiq\Service\Flow\PlannedFollowUpDocument;
 use OCA\Dossiq\Service\Flow\PlannedSeriesLedger;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -43,15 +44,15 @@ use OCP\AppFramework\Utility\ITimeFactory;
 /**
  * One planned flow, stubbed, swept.
  *
- * @covers \OCA\Dossiq\Service\Flow\CaseFlowActions
- * @covers \OCA\Dossiq\Service\Flow\PlannedSeriesLedger
  * @uses \OCA\Dossiq\Service\Flow\OccurrenceRows
  * @uses \OCA\Dossiq\Service\Flow\SeriesFiringCount
  * @uses \OCA\Dossiq\Service\Flow\PlannedFollowUpDocument
  * @uses \OCA\Dossiq\Service\Flow\PlannedSeriesCalendar
- * @covers \OCA\Dossiq\Service\Flow\RetirementSweep
  * @uses \OCA\Dossiq\Service\Flow\PlannedCaseTypeCheck
  */
+#[CoversClass(\OCA\Dossiq\Service\Flow\CaseFlowActions::class)]
+#[CoversClass(\OCA\Dossiq\Service\Flow\PlannedSeriesLedger::class)]
+#[CoversClass(\OCA\Dossiq\Service\Flow\RetirementSweep::class)]
 class PlannedFollowUpSweepTest extends TestCase {
 
 	/**

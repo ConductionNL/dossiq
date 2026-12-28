@@ -23,6 +23,7 @@ use OCA\Dossiq\Service\Notification\RequesterNoticeSender;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Term\TermNoticeSender;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -30,7 +31,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
- * @covers \OCA\Dossiq\Service\Notification\RequesterNoticeSender
  * @uses \OCA\Dossiq\Service\Notification\CaseNoticeLog
  * @uses \OCA\Dossiq\Service\Notification\PortalInboxChannel
  * @uses \OCA\Dossiq\Service\Notification\NoticeDelivery
@@ -38,6 +38,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\Dossiq\Exception\NoticeNotSentException
  * @uses \OCA\Dossiq\Service\Notification\EmailNoticeChannel
  */
+#[CoversClass(\OCA\Dossiq\Service\Notification\RequesterNoticeSender::class)]
 final class RequesterNoticeSenderChannelsTest extends TestCase {
 	/**
 	 * The store calls, as [method, arguments].

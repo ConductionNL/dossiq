@@ -29,13 +29,13 @@ use OCA\Decidiq\Event\GovernanceBodyStateRequestedEvent;
 use OCA\Dossiq\Service\Governance\GovernanceBodyReader;
 use OCA\Dossiq\Tests\Support\MakesBezwaarAuditTrail;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
 
 /**
- * @covers \OCA\Dossiq\Service\Governance\GovernanceBodyReader
  *
  * @uses \OCA\Dossiq\Service\Objection\AdvisoryCommitteeService
  * @uses \OCA\Dossiq\Service\Audit\RecordEntryTrail
@@ -44,6 +44,7 @@ use OCA\Dossiq\Tests\Support\FunctionShadow;
  * @uses \OCA\Dossiq\Service\Advice\AdviceTransitionWriter
  * @uses \OCA\Dossiq\Service\Audit\RecordEntryCommand
  */
+#[CoversClass(\OCA\Dossiq\Service\Governance\GovernanceBodyReader::class)]
 class GovernanceBodyReaderTest extends TestCase {
 	use MakesBezwaarAuditTrail;
 

@@ -26,15 +26,15 @@ use OCA\Dossiq\Service\DecisionDocument\TemplateAdapterChoice;
 use OCA\Dossiq\Service\IntegrationStatusService;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Covers what IntegrationStatusServiceTest leaves out.
- *
- * @covers \OCA\Dossiq\Service\IntegrationStatusService
  */
+#[CoversClass(\OCA\Dossiq\Service\IntegrationStatusService::class)]
 class IntegrationStatusServiceCoverageTest extends TestCase {
 
 	/**

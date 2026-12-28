@@ -27,15 +27,16 @@ use OCA\Dossiq\Service\Money\PaymentScheduleRaiser;
 use OCA\Dossiq\Service\Money\PayoutRequester;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Service\Money\PaymentScheduleRaiser
  * @uses \OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser
  */
+#[CoversClass(\OCA\Dossiq\Service\Money\PaymentScheduleRaiser::class)]
 class PaymentScheduleRaiserTest extends TestCase {
 
 	/**

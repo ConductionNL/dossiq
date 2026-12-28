@@ -25,6 +25,7 @@ use OCA\Dossiq\Service\Grant\GrantService;
 use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCP\AppFramework\OCS\OCSBadRequestException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
@@ -32,12 +33,12 @@ use Psr\Log\NullLogger;
 /**
  * Intake, status transitions and listing of subsidy applications.
  *
- * @covers \OCA\Dossiq\Service\Grant\GrantService
  * @uses   \OCA\Dossiq\Service\Grant\GrantSchemaLookup
  * @uses   \OCA\Dossiq\Service\Grant\CofinancieringValidator
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\Support\RowList
  */
+#[CoversClass(\OCA\Dossiq\Service\Grant\GrantService::class)]
 class SubsidieServicePersistenceTest extends TestCase {
 
 	private InMemoryRegister $store;

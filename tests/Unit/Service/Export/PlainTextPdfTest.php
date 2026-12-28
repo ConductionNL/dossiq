@@ -19,13 +19,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Export;
 
 use OCA\Dossiq\Service\Export\PlainTextPdf;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A rendered PDF is well-formed, wraps and pages its lines, and escapes its text.
- *
- * @covers \OCA\Dossiq\Service\Export\PlainTextPdf
  */
+#[CoversClass(\OCA\Dossiq\Service\Export\PlainTextPdf::class)]
 class PlainTextPdfTest extends TestCase {
 
 	/**

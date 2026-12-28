@@ -28,17 +28,18 @@ use OCA\Dossiq\Service\Email\Filters\FilterOutcome;
 use OCA\Dossiq\Service\Email\Filters\OwnNotificationLoopFilter;
 use OCA\Dossiq\Service\Email\InboundMessage;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Mail dossiq sent itself is refused before it can open a case.
  *
- * @covers \OCA\Dossiq\Service\Email\Filters\OwnNotificationLoopFilter
  * @uses \OCA\Dossiq\Service\Email\Filters\FilterOutcome
  * @uses \OCA\Dossiq\Service\Email\Filters\FilterVerdict
  * @uses \OCA\Dossiq\Service\Email\InboundMessage
  * @uses \OCA\Dossiq\Service\Email\MailAddress
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\Filters\OwnNotificationLoopFilter::class)]
 class OwnNotificationLoopFilterTest extends TestCase {
 
 	/**

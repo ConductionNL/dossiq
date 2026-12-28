@@ -27,6 +27,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Inspection;
 use OCA\Dossiq\Service\Inspection\InspectionRunService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Task\EngineInboxQuery;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -35,13 +36,13 @@ use OCA\OpenRegister\Service\Task\TaskAnswer;
 /**
  * Tests for {@see InspectionRunService}.
  *
- * @covers \OCA\Dossiq\Service\Inspection\InspectionRunService
  * @uses   \OCA\Dossiq\Service\Inspection\InspectionAnswers
  * @uses   \OCA\Dossiq\Service\ChecklistService
  * @uses   \OCA\Dossiq\Service\Support\ChecklistPayloadReader
  * @uses \OCA\Dossiq\Service\Inspection\InspectionRunStart
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Inspection\InspectionRunService::class)]
 final class InspectionRunServiceTest extends TestCase {
 
 	/**

@@ -35,12 +35,12 @@ use OCA\Shillinq\Event\PayableRaisedEvent;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\TermService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Service\Money\AmountObjectionService
  *
  * @uses \OCA\Dossiq\Service\TermService
  * @uses \OCA\Dossiq\Service\Money\PayoutService
@@ -56,6 +56,7 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Service\Term\TermStarts
  * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Service\Money\AmountObjectionService::class)]
 class AmountObjectionServiceTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

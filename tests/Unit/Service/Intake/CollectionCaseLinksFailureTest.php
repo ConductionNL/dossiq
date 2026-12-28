@@ -30,16 +30,17 @@ use OCA\Dossiq\Service\Intake\CollectionCaseLinks;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
- * @covers \OCA\Dossiq\Service\Intake\CollectionCaseLinks
  * @uses   \OCA\Dossiq\Service\Support\UnscopedObjectReader
  * @uses \OCA\Dossiq\Service\Intake\CollectionLink
  */
+#[CoversClass(\OCA\Dossiq\Service\Intake\CollectionCaseLinks::class)]
 class CollectionCaseLinksFailureTest extends TestCase {
 
 	private const OWNER = 'subject-ref-anna';

@@ -21,12 +21,12 @@ use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Service\External\Woz\WozApiAdapter
  *
  * @uses \OCA\Dossiq\Service\External\IntegrationMode
  * @uses \OCA\Dossiq\Service\External\Woz\WozResponseMapper
@@ -34,6 +34,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\External\RegisterValues
  * @uses \OCA\Dossiq\Service\External\HalResponseBody
  */
+#[CoversClass(\OCA\Dossiq\Service\External\Woz\WozApiAdapter::class)]
 class WozApiAdapterSearchTest extends TestCase {
 
 	private LoggerInterface&MockObject $logger;

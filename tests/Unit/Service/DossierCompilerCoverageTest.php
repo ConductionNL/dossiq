@@ -26,6 +26,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\DossierCompiler;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -33,10 +34,10 @@ use RuntimeException;
 /**
  * A missing case or configuration refuses; the listing's shapes and ties are handled.
  *
- * @covers \OCA\Dossiq\Service\DossierCompiler
  * @uses   \OCA\Dossiq\Service\Support\ReferencedUuid
  * @uses   \OCA\Dossiq\Service\CaseDocumentSource
  */
+#[CoversClass(\OCA\Dossiq\Service\DossierCompiler::class)]
 class DossierCompilerCoverageTest extends TestCase {
 
 	/**

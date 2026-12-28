@@ -35,6 +35,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -42,9 +43,6 @@ use Psr\Log\LoggerInterface;
 
 /**
  * Unit tests for DsoCaseService.
- *
- * @covers \OCA\Dossiq\Service\DsoCaseService
- * @covers \OCA\Dossiq\Service\Dso\DsoCaseSteps
  *
  * @uses \OCA\Dossiq\Service\Dso\DsoStatusChangeNotifier
  * @uses \OCA\Dossiq\Service\Dso\DsoIntakeCasePayload
@@ -56,6 +54,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Support\SessionUid
  * @uses \OCA\Dossiq\Service\Dso\DsoUnmappedActivities
  */
+#[CoversClass(\OCA\Dossiq\Service\DsoCaseService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Dso\DsoCaseSteps::class)]
 class DsoCaseServiceTest extends TestCase {
 
 	/**

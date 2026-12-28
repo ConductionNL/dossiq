@@ -21,15 +21,16 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Inspection;
 
 use OCA\Dossiq\Service\Inspection\InspectionAnswers;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The payload edges the request-shape test does not reach.
  *
- * @covers \OCA\Dossiq\Service\Inspection\InspectionAnswers
  * @uses   \OCA\Dossiq\Service\ChecklistService
  * @uses   \OCA\Dossiq\Service\Support\ChecklistPayloadReader
  */
+#[CoversClass(\OCA\Dossiq\Service\Inspection\InspectionAnswers::class)]
 final class InspectionAnswersPayloadTest extends TestCase {
 
 	private InspectionAnswers $answers;

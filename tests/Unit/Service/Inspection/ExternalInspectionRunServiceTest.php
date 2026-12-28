@@ -31,6 +31,7 @@ use OCA\Dossiq\Tests\Support\FunctionShadow;
 use OCA\OpenRegister\Exception\TaskConflictException;
 use OCA\OpenRegister\Service\Portal\PortalCompletion;
 use OCA\OpenRegister\Service\Portal\PortalSubject;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -40,7 +41,6 @@ require_once __DIR__ . '/../../../Support/function-shadows.php';
 /**
  * Tests for {@see ExternalInspectionRunService}.
  *
- * @covers \OCA\Dossiq\Service\Inspection\ExternalInspectionRunService
  * @uses   \OCA\Dossiq\Service\Inspection\InspectionAnswers
  * @uses   \OCA\Dossiq\Service\ChecklistService
  * @uses   \OCA\Dossiq\Service\Support\ChecklistPayloadReader
@@ -48,6 +48,7 @@ require_once __DIR__ . '/../../../Support/function-shadows.php';
  * @uses \OCA\Dossiq\Portal\ChecklistTaskItems
  * @uses \OCA\Dossiq\Portal\PortalTaskSeam
  */
+#[CoversClass(\OCA\Dossiq\Service\Inspection\ExternalInspectionRunService::class)]
 final class ExternalInspectionRunServiceTest extends TestCase {
 
 	/**

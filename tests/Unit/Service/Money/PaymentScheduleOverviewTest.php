@@ -21,17 +21,18 @@ use DateTimeImmutable;
 use OCA\Dossiq\Service\Money\PaymentScheduleOverview;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\AnonymousRefusingRegister;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * REQ-SUB-CASE-01, the advance schedule on the case page.
  *
- * @covers \OCA\Dossiq\Service\Money\PaymentScheduleOverview
  * @uses \OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser
  * @uses \OCA\Dossiq\Service\Money\SettlementOverview
  * @uses \OCA\Dossiq\Service\Money\GrantedAmounts
  * @uses \OCA\Dossiq\Service\Money\GrantingSummary
  */
+#[CoversClass(\OCA\Dossiq\Service\Money\PaymentScheduleOverview::class)]
 class PaymentScheduleOverviewTest extends TestCase {
 
 	private AnonymousRefusingRegister $register;

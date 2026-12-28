@@ -25,17 +25,18 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\ConflictOfInterestService;
 use OCA\Dossiq\Service\MandaatCheckService;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Service\MandaatCheckService
  * @uses \OCA\Dossiq\Service\Mandate\MandateConditions
  * @uses \OCA\Dossiq\Service\Mandate\MandateRows
  *
  * @uses \OCA\Dossiq\Service\ConflictOfInterestService
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\MandaatCheckService::class)]
 class MandaatCheckServiceTest extends TestCase {
 	private FakeTermijnStore $objects;
 	private MandaatCheckService $service;

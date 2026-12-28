@@ -25,6 +25,7 @@ use OCA\Dossiq\Service\MilestoneService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -33,9 +34,9 @@ use RuntimeException;
 /**
  * Per-case milestone progress, marking a milestone and reversing one.
  *
- * @covers \OCA\Dossiq\Service\MilestoneService
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\MilestoneService::class)]
 class MilestoneServiceProgressTest extends TestCase {
 
 	/**

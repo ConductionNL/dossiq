@@ -25,18 +25,19 @@ use OCA\Dossiq\Service\Dso\DsoStatusChangeNotifier;
 use OCA\Dossiq\Service\Lifecycle\CaseJournal;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The fields a DSO status change writes.
  *
- * @covers \OCA\Dossiq\Service\Dso\DsoCaseSteps
  * @uses \OCA\Dossiq\Service\Lifecycle\CaseJournal
  * @uses \OCA\Dossiq\Service\Support\RowList
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  * @uses \OCA\Dossiq\Service\Support\SessionUid
  */
+#[CoversClass(\OCA\Dossiq\Service\Dso\DsoCaseSteps::class)]
 class DsoCaseStepsTest extends TestCase {
 
 	/**

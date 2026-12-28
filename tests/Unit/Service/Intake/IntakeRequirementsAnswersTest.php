@@ -22,12 +22,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Intake;
 
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\Intake\IntakeRequirements;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Service\Intake\IntakeRequirements
  * @uses   \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Service\Intake\IntakeRequirements::class)]
 class IntakeRequirementsAnswersTest extends TestCase {
 
 	/**

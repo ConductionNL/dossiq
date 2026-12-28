@@ -22,6 +22,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Doorlooptijd;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Service\Doorlooptijd\DeadlineComplianceCalculator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -29,9 +30,8 @@ use PHPUnit\Framework\TestCase;
  *
  * Dates are relative to the first day of the current month, so no date is
  * pinned to the clock.
- *
- * @covers \OCA\Dossiq\Service\Doorlooptijd\DeadlineComplianceCalculator
  */
+#[CoversClass(\OCA\Dossiq\Service\Doorlooptijd\DeadlineComplianceCalculator::class)]
 class DeadlineComplianceTest extends TestCase {
 
 	/**

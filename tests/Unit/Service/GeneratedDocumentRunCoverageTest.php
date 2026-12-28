@@ -23,13 +23,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\GeneratedDocumentRun;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * One document generation run.
- *
- * @covers \OCA\Dossiq\Service\GeneratedDocumentRun
  */
+#[CoversClass(\OCA\Dossiq\Service\GeneratedDocumentRun::class)]
 class GeneratedDocumentRunCoverageTest extends TestCase {
 
 	/**

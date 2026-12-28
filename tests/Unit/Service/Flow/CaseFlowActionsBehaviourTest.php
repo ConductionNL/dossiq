@@ -31,6 +31,7 @@ use OCA\Dossiq\Service\Flow\PlannedFollowUpDocument;
 use OCA\Dossiq\Service\Flow\PlannedSeriesLedger;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -41,7 +42,6 @@ use OCP\AppFramework\Utility\ITimeFactory;
 /**
  * Behaviour of CaseFlowActions with OpenRegister's flow services present.
  *
- * @covers \OCA\Dossiq\Service\Flow\CaseFlowActions
  * @uses \OCA\Dossiq\Service\Flow\StartableFlowLookup
  * @uses \OCA\Dossiq\Service\Flow\PlannedFollowUpDocument
  * @uses \OCA\Dossiq\Service\Flow\PlannedSeriesCalendar
@@ -50,6 +50,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
  * @uses \OCA\Dossiq\Service\Flow\SeriesFiringCount
  * @uses \OCA\Dossiq\Service\Flow\PlannedCaseTypeCheck
  */
+#[CoversClass(\OCA\Dossiq\Service\Flow\CaseFlowActions::class)]
 class CaseFlowActionsBehaviourTest extends TestCase {
 
 	/**

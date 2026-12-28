@@ -26,16 +26,17 @@ use OCA\Dossiq\Service\Doorlooptijd\NormAverage;
 use OCA\Dossiq\Service\DoorlooptijdService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * How the throughput dashboard's metrics are loaded, parameterised and assembled.
  *
- * @covers \OCA\Dossiq\Service\DoorlooptijdService
  * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\DoorlooptijdService::class)]
 class DoorlooptijdServiceMetricsTest extends TestCase {
 
 	/**

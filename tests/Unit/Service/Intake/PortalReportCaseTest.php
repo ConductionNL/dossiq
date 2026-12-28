@@ -23,12 +23,12 @@ namespace OCA\Dossiq\Tests\Unit\Service\Intake;
 use OCA\Dossiq\Service\Intake\PortalReportCase;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Service\Intake\PortalReportCase
  * @uses   \OCA\Dossiq\Service\Intake\SystemCaseStore
  * @uses   \OCA\Dossiq\Service\Support\UnscopedObjectReader
  * @uses   \OCA\Dossiq\Service\Intake\WrittenCase
@@ -37,6 +37,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Dossiq\Service\Support\ObjectSearch
  * @uses \OCA\Dossiq\Service\CaseType\CaseTypeHandling
  */
+#[CoversClass(\OCA\Dossiq\Service\Intake\PortalReportCase::class)]
 class PortalReportCaseTest extends TestCase {
 
 	/**

@@ -25,16 +25,17 @@ use OCA\Dossiq\Kernel\Contracts\CaseTypeResolverInterface;
 use OCA\Dossiq\Service\Notification\ApplicantMessage;
 use OCA\Dossiq\Service\Notification\InstanceNoticeFallback;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * When the instance text goes out, and with what.
  *
- * @covers \OCA\Dossiq\Service\Notification\InstanceNoticeFallback
  * @uses \OCA\Dossiq\Service\Support\ReferenceId
  * @uses \OCA\Dossiq\Service\CaseType\CaseTypeHandling
  */
+#[CoversClass(\OCA\Dossiq\Service\Notification\InstanceNoticeFallback::class)]
 class InstanceNoticeFallbackTest extends TestCase {
 
 	/**

@@ -22,6 +22,7 @@ use JsonSerializable;
 use OCA\Dossiq\Service\Intake\IntakeFormBinding;
 use OCA\Dossiq\Service\Intake\IntakeFormBindings;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -29,10 +30,10 @@ use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 
 /**
- * @covers \OCA\Dossiq\Service\Intake\IntakeFormBindings
  * @uses   \OCA\Dossiq\Service\Intake\IntakeFormBinding
  * @uses   \OCA\Dossiq\Service\CaseFieldWriter
  */
+#[CoversClass(\OCA\Dossiq\Service\Intake\IntakeFormBindings::class)]
 class IntakeFormBindingsTest extends TestCase {
 
 	/**

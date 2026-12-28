@@ -33,6 +33,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\Shillinq\Integration\PaymentRequestLeafProvider;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -41,9 +42,9 @@ use stdClass;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
 
 /**
- * @covers \OCA\Dossiq\Service\Money\CasePaymentReader
  * @uses \OCA\Dossiq\Service\Money\CasePaymentState
  */
+#[CoversClass(\OCA\Dossiq\Service\Money\CasePaymentReader::class)]
 class CasePaymentReaderLeafTest extends TestCase {
 
 	/**

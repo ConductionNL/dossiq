@@ -31,14 +31,15 @@ use OCA\Dossiq\Service\Task\EngineTaskInbox;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Service\Lifecycle\CaseArchiveReadiness
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\Lifecycle\DossierDocumentStore
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Lifecycle\CaseArchiveReadiness::class)]
 class CaseArchiveReadinessTest extends TestCase {
 
 	/**

@@ -29,14 +29,14 @@ use OCA\Dossiq\Service\Notification\PaperLetter;
 use OCA\Dossiq\Service\Notification\PaperPostChannel;
 use OCA\Dossiq\Service\Task\EngineTaskGateway;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * An engine that cannot say whether a task exists still gets one; a letter without subject takes its template.
- *
- * @covers \OCA\Dossiq\Service\Notification\PaperPostChannel
  */
+#[CoversClass(\OCA\Dossiq\Service\Notification\PaperPostChannel::class)]
 class PaperPostChannelCoverageTest extends TestCase {
 
 	/**

@@ -30,16 +30,17 @@ namespace OCA\Dossiq\Tests\Unit\Service\Money;
 use OCA\Dossiq\Service\Money\PayoutStore;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Unit tests for PayoutStore.
  *
- * @covers \OCA\Dossiq\Service\Money\PayoutStore
  * @uses \OCA\Dossiq\Service\Money\MoneyStore
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Money\PayoutStore::class)]
 final class PayoutStoreTest extends TestCase {
 
 	/**

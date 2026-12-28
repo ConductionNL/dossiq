@@ -27,15 +27,16 @@ use OCP\IUserManager;
 use OCP\L10N\IFactory;
 use OCP\Notification\IManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for FilingFollowUps.
  *
- * @covers \OCA\Dossiq\Service\Intake\FilingFollowUps
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  * @uses \OCA\Dossiq\Service\Support\ReferenceId
  */
+#[CoversClass(\OCA\Dossiq\Service\Intake\FilingFollowUps::class)]
 class FilingFollowUpsTest extends TestCase {
 
 	/**

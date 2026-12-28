@@ -14,17 +14,18 @@ namespace OCA\Dossiq\Tests\Unit\Service\Intake;
 use OCA\Dossiq\Service\Ai\CaseTypeAiFeatures;
 use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\Dossiq\Service\Intake\RequestCatalogue;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The catalogue is the published case types declared for intake, one entry per
  * identifier, and names no request type of its own.
  *
- * @covers \OCA\Dossiq\Service\Intake\RequestCatalogue
  * @uses   \OCA\Dossiq\Service\Ai\CaseTypeAiFeatures
  * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  * @uses \OCA\Dossiq\Service\Support\TranslatedText
  */
+#[CoversClass(\OCA\Dossiq\Service\Intake\RequestCatalogue::class)]
 class RequestCatalogueTest extends TestCase {
 
 	/**

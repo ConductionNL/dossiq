@@ -29,15 +29,16 @@ use OCA\Dossiq\Service\Milestone\MilestoneSchedule;
 use OCA\Dossiq\Service\Milestone\StalledCaseDetector;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\WorkingDayCalculator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Without OpenRegister or a configured case schema no case is stalled, and nothing is read.
  *
- * @covers \OCA\Dossiq\Service\Milestone\StalledCaseDetector
  * @uses \OCA\Dossiq\Service\Milestone\MilestoneSchedule
  * @uses \OCA\Dossiq\Service\WorkingDayCalculator
  */
+#[CoversClass(\OCA\Dossiq\Service\Milestone\StalledCaseDetector::class)]
 final class StalledCaseDetectorTest extends TestCase {
 
 	/**

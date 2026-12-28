@@ -30,14 +30,13 @@ use OCA\Dossiq\Service\Starter\ShippedSets;
 use OCA\Dossiq\Tests\Support\StarterStoreHarness;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * Unit tests for MunicipalRoleSetService.
  *
- * @covers \OCA\Dossiq\Service\Starter\MunicipalRoleSetService
- * @covers \OCA\Dossiq\Service\Starter\ShippedRoleSources
  * @uses \OCA\Dossiq\Service\Starter\StarterStore
  * @uses \OCA\Dossiq\Service\Starter\ShippedConfigurationService
  * @uses \OCA\Dossiq\Service\Starter\ShippedFingerprint
@@ -51,6 +50,8 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Starter\RoleSetOfferFacts
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Starter\MunicipalRoleSetService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Starter\ShippedRoleSources::class)]
 class MunicipalRoleSetTest extends TestCase {
 
 	/**

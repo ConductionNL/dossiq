@@ -30,6 +30,7 @@ use OCA\Dossiq\Service\DecisionDocument\FilinqTemplateEngineAdapter;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -38,10 +39,10 @@ use RuntimeException;
 /**
  * Unit tests for the filinq-backed template adapter.
  *
- * @covers \OCA\Dossiq\Service\DecisionDocument\FilinqTemplateEngineAdapter
  * @uses \OCA\Dossiq\Support\FleetAppId
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionTemplateEngine
  */
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\FilinqTemplateEngineAdapter::class)]
 class FilinqTemplateEngineAdapterTest extends TestCase {
 
 	/**

@@ -31,6 +31,7 @@ use OCA\Dossiq\Service\Email\MailMessageSource;
 use OCA\Dossiq\Service\Email\NextcloudMailGateway;
 use OCA\Dossiq\Service\Email\OutboundState;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\AbstractLogger;
@@ -41,7 +42,6 @@ require_once __DIR__ . '/../../../Support/Mail/LocalMessage.php';
 /**
  * Characterisation tests for the threading lookup and the outbox.
  *
- * @covers \OCA\Dossiq\Service\Email\NextcloudMailGateway
  * @uses \OCA\Dossiq\Service\Email\MailServices
  * @uses \OCA\Dossiq\Service\Email\MailEntityValues
  * @uses \OCA\Dossiq\Service\Email\MailMessageCalls
@@ -50,6 +50,7 @@ require_once __DIR__ . '/../../../Support/Mail/LocalMessage.php';
  * @uses \OCA\Dossiq\Service\Email\ThreadingLookup
  * @uses \OCA\Dossiq\Service\Email\MailDraftHandoff
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\NextcloudMailGateway::class)]
 class NextcloudMailGatewayThreadingTest extends TestCase {
 
 	private const ACCOUNTS = 'OCA\\Mail\\Service\\AccountService';

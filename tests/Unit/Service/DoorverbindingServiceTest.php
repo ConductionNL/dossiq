@@ -22,6 +22,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\DoorverbindingService;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -34,10 +35,10 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * A warm transfer is created open, answered once, only by the employee it was
  * sent to, and every failure surfaces as a fixed message.
  *
- * @covers \OCA\Dossiq\Service\DoorverbindingService
  * @uses   \OCA\Dossiq\Service\Support\CastArray
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  */
+#[CoversClass(\OCA\Dossiq\Service\DoorverbindingService::class)]
 class DoorverbindingServiceTest extends TestCase {
 
 	/**

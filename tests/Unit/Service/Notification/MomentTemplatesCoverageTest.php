@@ -27,13 +27,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Notification;
 use OCA\Dossiq\Kernel\Contracts\EmailTemplateServiceInterface;
 use OCA\Dossiq\Service\Notification\InstanceNoticeFallback;
 use OCA\Dossiq\Service\Notification\MomentTemplates;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for MomentTemplates.
- *
- * @covers \OCA\Dossiq\Service\Notification\MomentTemplates
  */
+#[CoversClass(\OCA\Dossiq\Service\Notification\MomentTemplates::class)]
 class MomentTemplatesCoverageTest extends TestCase
 {
 

@@ -35,6 +35,7 @@ use OCA\Dossiq\Service\People\CaseSeats;
 use OCA\Dossiq\Service\People\LeaverHandoverService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -43,7 +44,6 @@ use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
 /**
  * What one act moves, what it only names, and what it records.
  *
- * @covers \OCA\Dossiq\Service\People\LeaverHandoverService
  * @uses \OCA\Dossiq\Service\People\CaseSeats
  * @uses \OCA\Dossiq\Service\Custody\DossierRegister
  * @uses \OCA\Dossiq\Service\Support\LanguageMapText
@@ -53,6 +53,7 @@ use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
  * @uses \OCA\Dossiq\Service\People\HandoverAct
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\People\LeaverHandoverService::class)]
 class LeaverHandoverTest extends TestCase {
 
 	/**

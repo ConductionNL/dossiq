@@ -14,11 +14,10 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Kcc;
 
 use OCA\Dossiq\Service\Kcc\CallbackStore;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Service\Kcc\CallbackStore
- */
+#[CoversClass(\OCA\Dossiq\Service\Kcc\CallbackStore::class)]
 class CallbackStoreTest extends TestCase {
 
 	/**

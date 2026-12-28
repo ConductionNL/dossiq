@@ -38,18 +38,19 @@ use OCA\Dossiq\Service\Email\MailGatewayInterface;
 use OCA\Dossiq\Service\Email\ThreadingCheck;
 use OCA\Dossiq\Service\Email\UnmatchedMailIntake;
 use OCA\Dossiq\Service\EmailArchivalService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Service\Email\InboundMailIntake
  * @uses   \OCA\Dossiq\Service\Email\InboundMailChecks
  * @uses   \OCA\Dossiq\Service\Email\InboundMailFiling
  * @uses   \OCA\Dossiq\Service\Email\InboundMessage
  * @uses   \OCA\Dossiq\Service\Email\Filters\FilterVerdict
  * @uses \OCA\Dossiq\Service\Email\ScreenedMessage
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\InboundMailIntake::class)]
 class InboundMailIntakeFilterQuarantineTest extends TestCase {
 
 	/**

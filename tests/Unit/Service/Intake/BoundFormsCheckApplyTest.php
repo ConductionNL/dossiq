@@ -23,13 +23,12 @@ use OCA\Dossiq\Service\Intake\IntakeFormBindingCheck;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Dossiq\Service\Intake\BoundFormsCheck
- */
+#[CoversClass(\OCA\Dossiq\Service\Intake\BoundFormsCheck::class)]
 class BoundFormsCheckApplyTest extends TestCase {
 
 	/**

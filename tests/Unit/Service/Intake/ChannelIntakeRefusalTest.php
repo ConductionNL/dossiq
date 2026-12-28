@@ -34,6 +34,7 @@ use OCA\Dossiq\Service\Email\IntakeLog;
 use OCA\Dossiq\Service\Intake\ChannelIntake;
 use OCA\Dossiq\Service\Intake\MessageFacts;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -44,13 +45,13 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * The refusal paths of ChannelIntake::caseFor().
  *
- * @covers \OCA\Dossiq\Service\Intake\ChannelIntake
  * @uses   \OCA\Dossiq\Service\CommunicationChannel
  *
  * @spec openspec/specs/intake-from-a-channel/spec.md
  * @uses \OCA\Dossiq\Service\Intake\RoutedMessage
  * @uses \OCA\Dossiq\Service\Intake\RoutedCaseFields
  */
+#[CoversClass(\OCA\Dossiq\Service\Intake\ChannelIntake::class)]
 class ChannelIntakeRefusalTest extends TestCase {
 
 	private const MESSAGE = ['channelId' => 'mail-1', 'externalId' => 'msg-9', 'text' => 'Hallo'];

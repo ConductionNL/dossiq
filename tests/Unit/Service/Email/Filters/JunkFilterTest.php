@@ -29,17 +29,18 @@ use OCA\Dossiq\Service\Email\Filters\JunkFilter;
 use OCA\Dossiq\Service\Email\InboundMessage;
 use OCA\Dossiq\Service\Email\JunkRules;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Junk is quarantined, naming the rule that matched; the rest passes.
  *
- * @covers \OCA\Dossiq\Service\Email\Filters\JunkFilter
  * @uses \OCA\Dossiq\Service\Email\Filters\FilterOutcome
  * @uses \OCA\Dossiq\Service\Email\Filters\FilterVerdict
  * @uses \OCA\Dossiq\Service\Email\InboundMessage
  * @uses \OCA\Dossiq\Service\Email\JunkRules
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\Filters\JunkFilter::class)]
 class JunkFilterTest extends TestCase {
 
 	/**

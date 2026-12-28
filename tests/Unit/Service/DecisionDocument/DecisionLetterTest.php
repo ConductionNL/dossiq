@@ -31,16 +31,17 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\TranslatedText;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Service\DecisionDocument\DecisionLetter
  * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentTypeResolver
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  * @uses \OCA\Dossiq\Service\Support\TranslatedText
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\DecisionLetter::class)]
 class DecisionLetterTest extends TestCase {
 
 	private const CASE_ID = 'case-a';

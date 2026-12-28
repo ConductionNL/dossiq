@@ -22,16 +22,17 @@ namespace OCA\Dossiq\Tests\Unit\Service\Lifecycle;
 
 use OCA\Dossiq\Service\Lifecycle\StatusRows;
 use OCA\Dossiq\Service\Support\LanguageMapText;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A case type's status rows, read for an ending act.
  *
- * @covers \OCA\Dossiq\Service\Lifecycle\StatusRows
  * @uses   \OCA\Dossiq\Service\Support\LanguageMapText
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Lifecycle\StatusRows::class)]
 class StatusRowsTest extends TestCase {
 
 	/**

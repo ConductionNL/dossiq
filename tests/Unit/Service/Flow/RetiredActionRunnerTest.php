@@ -29,6 +29,7 @@ use OCA\OpenRegister\Service\Flow\FlowNodeRegistry;
 use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -37,11 +38,11 @@ use RuntimeException;
 use OCA\OpenRegister\Service\Flow\ICallFlowNode;
 
 /**
- * @covers \OCA\Dossiq\Service\Flow\RetiredActionRunner
  * @uses   \OCA\Dossiq\Service\Flow\RetiredNodeMap
  * @uses   \OCA\Dossiq\Service\Flow\RetiredNodeTranslator
  * @uses   \OCA\Dossiq\Service\Flow\UnmappableStep
  */
+#[CoversClass(\OCA\Dossiq\Service\Flow\RetiredActionRunner::class)]
 class RetiredActionRunnerTest extends TestCase {
 
 	private const REGISTRY = 'OCA\\OpenRegister\\Service\\Flow\\FlowNodeRegistry';

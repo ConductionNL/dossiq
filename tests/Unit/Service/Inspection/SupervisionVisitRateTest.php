@@ -23,13 +23,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Inspection;
 
 use OCA\Dossiq\Service\Inspection\SupervisionVisitRate;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every N months, every N years, yearly, or nothing.
- *
- * @covers \OCA\Dossiq\Service\Inspection\SupervisionVisitRate
  */
+#[CoversClass(\OCA\Dossiq\Service\Inspection\SupervisionVisitRate::class)]
 class SupervisionVisitRateTest extends TestCase {
 
 	/**

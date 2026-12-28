@@ -27,17 +27,17 @@ use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Service\FileSet\FileSetItemFiles;
 use OCA\Dossiq\Disclosure\DisclosureCaseDocuments;
 use OCP\Files\IRootFolder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * REQ-WDS-004: what the compare dialog reads.
  *
- * @covers \OCA\Dossiq\Service\FileSet\FileSetItemFiles
- *
  * @uses \OCA\Dossiq\Disclosure\DisclosureCaseDocuments
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  */
+#[CoversClass(\OCA\Dossiq\Service\FileSet\FileSetItemFiles::class)]
 class FileSetItemFilesTest extends TestCase {
 
 	/**

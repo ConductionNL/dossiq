@@ -19,13 +19,14 @@ namespace OCA\Dossiq\Tests\Unit\Service\Email;
 use OCA\Dossiq\Service\Email\InboundMessage;
 use OCA\Dossiq\Service\Email\InboundMessageRow;
 use OCA\Dossiq\Service\Email\MailAddress;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Service\Email\InboundMessage
  * @uses \OCA\Dossiq\Service\Email\InboundMessageRow
  * @uses \OCA\Dossiq\Service\Email\MailAddress
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\InboundMessage::class)]
 class InboundMessageTest extends TestCase {
 
 	public function testFromRowReadsTheRowAndLowerCasesHeaderNames(): void {

@@ -27,16 +27,17 @@ namespace OCA\Dossiq\Tests\Unit\Service\Email\Filters;
 use OCA\Dossiq\Service\Email\Filters\AutoReplyFilter;
 use OCA\Dossiq\Service\Email\Filters\FilterOutcome;
 use OCA\Dossiq\Service\Email\InboundMessage;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Machine-generated answers are refused; mail a person wrote passes.
  *
- * @covers \OCA\Dossiq\Service\Email\Filters\AutoReplyFilter
  * @uses \OCA\Dossiq\Service\Email\Filters\FilterOutcome
  * @uses \OCA\Dossiq\Service\Email\Filters\FilterVerdict
  * @uses \OCA\Dossiq\Service\Email\InboundMessage
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\Filters\AutoReplyFilter::class)]
 class AutoReplyFilterTest extends TestCase {
 
 	/**

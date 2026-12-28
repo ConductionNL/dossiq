@@ -36,6 +36,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -43,7 +44,6 @@ use RuntimeException;
 /**
  * Signing derives the signer from the session; a draft keeps a declared state-aid category.
  *
- * @covers \OCA\Dossiq\Service\Grant\GrantDecisionService
  * @uses   \OCA\Dossiq\Service\Grant\GrantSchemaLookup
  * @uses   \OCA\Dossiq\Service\Grant\GrantService
  * @uses   \OCA\Dossiq\Service\Grant\StaatssteunClassifier
@@ -55,6 +55,7 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Service\Grant\DecisionStatusMoves
  * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Service\Grant\GrantDecisionService::class)]
 class BeschikkingSignAndDraftTest extends TestCase {
 
 	/**

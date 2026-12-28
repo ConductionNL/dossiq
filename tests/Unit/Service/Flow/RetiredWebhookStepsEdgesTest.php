@@ -23,16 +23,17 @@ use OCA\Integriq\Event\SourceRequestedEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 require_once __DIR__ . '/../../../Support/function-shadows.php';
 
 /**
- * @covers \OCA\Dossiq\Service\Flow\RetiredWebhookSteps
  * @uses \OCA\Dossiq\Service\Flow\RetiredTemplateSyntax
  * @uses \OCA\Dossiq\Service\Flow\UnmappableStep
  */
+#[CoversClass(\OCA\Dossiq\Service\Flow\RetiredWebhookSteps::class)]
 class RetiredWebhookStepsEdgesTest extends TestCase {
 
 	/**

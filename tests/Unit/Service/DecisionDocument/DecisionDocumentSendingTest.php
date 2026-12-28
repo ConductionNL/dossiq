@@ -35,16 +35,13 @@ use OCA\Dossiq\Service\DecisionDocument\CaseRemedy;
 use OCA\Dossiq\Service\Notification\RequesterNoticeSender;
 use OCA\Dossiq\Service\DecisionMoves;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Pins the order of a send: the status check, the transport, then the save, the term and the clock.
- *
- * @covers \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSending
- * @covers \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDispatch
- * @covers \OCA\Dossiq\Service\DecisionDocument\DecisionObjectionTerm
  *
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRecorder
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRun
@@ -54,6 +51,9 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentStatuses
  */
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSending::class)]
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDispatch::class)]
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\DecisionObjectionTerm::class)]
 class DecisionDocumentSendingTest extends TestCase {
 
 	/**

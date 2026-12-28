@@ -26,15 +26,15 @@ use OCA\Dossiq\Service\BeschikkingService;
 use OCA\Dossiq\Service\People\CoordinatorRequirement;
 use OCA\Dossiq\Service\Signing\DocumentSigningRequester;
 use OCA\Dossiq\Service\DecisionMoves;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Pins the refusals before filinq is asked, the seat check before the request, and the waiting record.
- *
- * @covers \OCA\Dossiq\Service\DecisionDocument\DecisionSignatureRequest
  */
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\DecisionSignatureRequest::class)]
 class DecisionSignatureRequestTest extends TestCase {
 
 	/**

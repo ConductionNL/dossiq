@@ -24,15 +24,16 @@ use OCA\Dossiq\Service\Intake\CaseCompleteness;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use OCA\Dossiq\Service\CaseDocumentsService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The counts and the verdict, and which documents count as readable.
  *
- * @covers \OCA\Dossiq\Service\Intake\CaseCompleteness
  * @uses \OCA\Dossiq\Service\Support\FilledValue
  * @uses \OCA\Dossiq\Service\Intake\CompletenessItems
  */
+#[CoversClass(\OCA\Dossiq\Service\Intake\CaseCompleteness::class)]
 class CaseCompletenessCountsTest extends TestCase {
 
 	/**

@@ -23,14 +23,15 @@ namespace OCA\Dossiq\Tests\Unit\Service\Finding;
 use InvalidArgumentException;
 use OCA\Dossiq\Service\Finding\FindingOnCase;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A finding is read only on its own case; the approving role comes from the case type.
  *
- * @covers \OCA\Dossiq\Service\Finding\FindingOnCase
  * @uses   \OCA\Dossiq\Service\Support\CaseRegisterReads
  */
+#[CoversClass(\OCA\Dossiq\Service\Finding\FindingOnCase::class)]
 class FindingOnCaseTest extends TestCase {
 
 	/**

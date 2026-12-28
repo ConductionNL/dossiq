@@ -32,6 +32,7 @@ use OCA\Dossiq\Service\Email\AuthenticationResult;
 use OCA\Dossiq\Service\Email\MailMessageSource;
 use OCA\Dossiq\Service\Email\NextcloudMailGateway;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\AbstractLogger;
@@ -40,7 +41,6 @@ use RuntimeException;
 /**
  * Characterisation tests for the gateway's lookups.
  *
- * @covers \OCA\Dossiq\Service\Email\NextcloudMailGateway
  * @uses \OCA\Dossiq\Service\Email\MailServices
  * @uses \OCA\Dossiq\Service\Email\MailEntityValues
  * @uses \OCA\Dossiq\Service\Email\MailMessageCalls
@@ -50,6 +50,7 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Service\Email\MailSourceReader
  * @uses \OCA\Dossiq\Service\Email\ThreadingLookup
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\NextcloudMailGateway::class)]
 class NextcloudMailGatewayLookupsTest extends TestCase {
 
 	private const DKIM = 'OCA\\Mail\\Service\\DkimService';

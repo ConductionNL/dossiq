@@ -42,12 +42,12 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Portal\PortalContributionProvider;
 use OCA\Dossiq\Service\Term\TermLetters;
+use PHPUnit\Framework\Attributes\CoversMethod;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The ontvangstbevestiging, and what the citizen may be told.
  *
- * @covers \OCA\Dossiq\Service\Term\TermLetters::render
  * @uses \OCA\Dossiq\Service\Support\LetterDays
  * @uses \OCA\Dossiq\Portal\PortalContributionProvider
  * @uses \OCA\Dossiq\Service\Term\TermLetters
@@ -58,6 +58,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Dossiq\Service\Support\ReadableDay
  * @uses \OCA\Dossiq\Service\Term\NoticeTemplates
  */
+#[CoversMethod(\OCA\Dossiq\Service\Term\TermLetters::class, 'render')]
 class IntakeConfirmationTextTest extends TestCase {
 
 	/**

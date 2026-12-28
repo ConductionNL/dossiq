@@ -17,13 +17,14 @@ use OCA\Dossiq\Service\DecisionDocument\FilinqTemplateEngineAdapter;
 use OCA\Dossiq\Service\DecisionDocument\MockTemplateEngineAdapter;
 use OCA\Dossiq\Service\DecisionDocument\TemplateAdapterChoice;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Service\DecisionDocument\TemplateAdapterChoice
  *
  * @uses \OCA\Dossiq\Support\FleetAppId
  */
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\TemplateAdapterChoice::class)]
 class TemplateAdapterChoiceTest extends TestCase {
 
 	private function choice(array $installed, array $enabled): TemplateAdapterChoice {

@@ -26,17 +26,18 @@ use OCA\Dossiq\Service\Mandaat\MandaatCsvParser;
 use OCA\Dossiq\Service\Mandaat\MandaatRepository;
 use OCA\Dossiq\Service\MandaatImportService;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Service\MandaatImportService
- * @covers \OCA\Dossiq\Service\Mandaat\MandaatRepository
- * @covers \OCA\Dossiq\Service\Mandaat\MandaatCsvParser
  * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaWriter
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\MandaatImportService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Mandaat\MandaatRepository::class)]
+#[CoversClass(\OCA\Dossiq\Service\Mandaat\MandaatCsvParser::class)]
 class MandaatImportServiceTest extends TestCase {
 	private FakeTermijnStore $objects;
 	private MandaatImportService $service;

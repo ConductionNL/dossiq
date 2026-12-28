@@ -23,15 +23,16 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\FilinqRedactionClient;
 use OCA\Dossiq\Tests\Support\FakeFilinq;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Service\FilinqRedactionClient
  * @uses \OCA\Dossiq\Support\FleetAppId
  */
+#[CoversClass(\OCA\Dossiq\Service\FilinqRedactionClient::class)]
 class FilinqRedactionClientTest extends TestCase {
 
 	/**

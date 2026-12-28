@@ -32,6 +32,7 @@ use OCA\Dossiq\Service\Email\Filters\FilterPipeline;
 use OCA\Dossiq\Service\Email\Filters\FilterVerdict;
 use OCA\Dossiq\Service\Email\Filters\InboundMailFilter;
 use OCA\Dossiq\Service\Email\InboundMessage;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
@@ -40,11 +41,11 @@ use RuntimeException;
 /**
  * Unit tests for FilterPipeline's ordering and walk.
  *
- * @covers \OCA\Dossiq\Service\Email\Filters\FilterPipeline
  * @uses \OCA\Dossiq\Service\Email\Filters\FilterOutcome
  * @uses \OCA\Dossiq\Service\Email\Filters\FilterVerdict
  * @uses \OCA\Dossiq\Service\Email\InboundMessage
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\Filters\FilterPipeline::class)]
 class FilterPipelineOrderTest extends TestCase {
 
 	/**
