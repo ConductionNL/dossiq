@@ -27,13 +27,15 @@ use OCA\Dossiq\Service\Zgw\DecidiqDecisionStore;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Entities, junk rows, a missing OpenRegister and a malformed `@self` filter.
  *
- * @covers \OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords
- * @uses   \OCA\Dossiq\Service\Zgw\DecidiqDecisionStore
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\DecidiqDecisionStore::class)]
 final class DecidiqBesluitRecordsCoverageTest extends TestCase {
 
 	/**

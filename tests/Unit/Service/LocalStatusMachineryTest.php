@@ -61,6 +61,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @coversNothing Structural assertion over source files, not behaviour.
  */
+
 class LocalStatusMachineryTest extends TestCase {
 
 	/**

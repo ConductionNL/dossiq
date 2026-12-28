@@ -33,14 +33,14 @@ use OCP\IUser;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Loading, guarding and reading the bytes of a document.
  *
- * @covers \OCA\Dossiq\Service\CaseDocuments\InformatieobjectReader
- *
  * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T05
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDocuments\InformatieobjectReader::class)]
 class InformatieobjectReaderLoadTest extends TestCase {
 
 	private CaseDocumentsService&MockObject $files;

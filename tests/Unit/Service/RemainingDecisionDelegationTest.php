@@ -35,13 +35,13 @@ use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\ContractDecisionDelegationService
- * @covers \OCA\Dossiq\Service\BezwaarDecisionDelegationService
- * @covers \OCA\Dossiq\Service\AdviceDelegationService
- * @uses \OCA\Dossiq\Service\DelegatedDecisionRequest
- */
+#[CoversClass(\OCA\Dossiq\Service\ContractDecisionDelegationService::class)]
+#[CoversClass(\OCA\Dossiq\Service\BezwaarDecisionDelegationService::class)]
+#[CoversClass(\OCA\Dossiq\Service\AdviceDelegationService::class)]
+#[UsesClass(\OCA\Dossiq\Service\DelegatedDecisionRequest::class)]
 class RemainingDecisionDelegationTest extends TestCase {
 	/**
 	 * raiseDecision fails CLOSED when the dispatched event is not handled.

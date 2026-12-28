@@ -24,12 +24,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Cases;
 
 use OCA\Dossiq\Service\Cases\CaseSignOffStep;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Who a stage belongs to, and the state, signature and times its row shows.
  *
- * @covers \OCA\Dossiq\Service\Cases\CaseSignOffStep
  */
+#[CoversClass(\OCA\Dossiq\Service\Cases\CaseSignOffStep::class)]
 class CaseApprovalStepTest extends TestCase {
 
 	/**

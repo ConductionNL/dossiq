@@ -40,15 +40,16 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The shared read of record() and check(), and its refusals.
  *
- * @covers \OCA\Dossiq\Service\CaseAccessPurposeService
- *
  * @spec openspec/specs/case-access-purpose/spec.md#requirement-opening-a-sensitive-case-records-its-purpose
- * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseAccessPurposeService::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class AccessPurposeReadGoldenTest extends TestCase {
 	/**
 	 * The audit events written.

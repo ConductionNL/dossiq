@@ -21,11 +21,11 @@ use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Recycle\DeletionWindowReader
- * @uses   \OCA\Dossiq\Service\Term\DayCount
- */
+#[CoversClass(\OCA\Dossiq\Service\Recycle\DeletionWindowReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
 class DeletionWindowEngineTest extends TestCase {
 
 	/**

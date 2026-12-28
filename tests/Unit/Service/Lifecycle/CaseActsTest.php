@@ -25,11 +25,11 @@ use OCA\Dossiq\Service\Lifecycle\CaseIncompleteness;
 use OCA\Dossiq\Service\Lifecycle\DraftCaseActs;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Lifecycle\CaseActs
- * @uses   \OCA\Dossiq\Exception\RefusedException
- */
+#[CoversClass(\OCA\Dossiq\Service\Lifecycle\CaseActs::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class CaseActsTest extends TestCase {
 
 	/**

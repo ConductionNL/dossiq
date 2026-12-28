@@ -26,14 +26,15 @@ use OCA\Dossiq\Service\Term\ApplicantTermNote;
 use OCA\Dossiq\Tests\Support\RealSchemaValidator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The sentence and the date an applicant reads about the term, for any case type.
  *
- * @covers \OCA\Dossiq\Service\Term\ApplicantTermNote
- *
- * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
  */
+#[CoversClass(\OCA\Dossiq\Service\Term\ApplicantTermNote::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 class ApplicantTermNoteTest extends TestCase {
 
 	/**

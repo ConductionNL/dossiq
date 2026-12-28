@@ -25,6 +25,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Mcp;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
+use PHPUnit\Framework\Attributes\CoversNothing;
 
 /**
  * OpenRegister shows a tool's `#[McpToolTitle]` through the declaring app's IL10N.
@@ -32,8 +33,8 @@ use RecursiveIteratorIterator;
  * Nextcloud's extraction only reads literal `t()` calls, so a title is in the
  * catalogue only when somebody put it there. This test is what puts it there.
  *
- * @coversNothing
  */
+#[CoversNothing]
 class McpToolTitlesAreTranslatedTest extends TestCase {
 
 	/**

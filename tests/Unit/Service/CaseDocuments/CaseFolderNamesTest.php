@@ -25,14 +25,14 @@ use OCA\Dossiq\Service\SettingsService;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The names a new file in a case's folder could land on.
  *
- * @covers \OCA\Dossiq\Service\CaseDocuments\CaseFolderNames
- *
  * @spec openspec/specs/case-management/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDocuments\CaseFolderNames::class)]
 class CaseFolderNamesTest extends TestCase {
 	/**
 	 * The names over a file service that answers this folder.

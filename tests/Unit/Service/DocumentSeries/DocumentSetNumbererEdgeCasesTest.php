@@ -27,16 +27,17 @@ namespace OCA\Dossiq\Tests\Unit\Service\DocumentSeries;
 use OCA\Dossiq\Service\DocumentSeries\DocumentSetNumberer;
 use OCA\Dossiq\Service\DocumentSeries\SeriesDefinition;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Edge cases of numbering a set: which stored numbers `keep` honours, the
  * secondary sort key, descending numeric order, keyed input, the prefix-less
  * format and the filename's extension handling.
  *
- * @covers \OCA\Dossiq\Service\DocumentSeries\DocumentSetNumberer
- *
- * @uses \OCA\Dossiq\Service\DocumentSeries\SeriesDefinition
  */
+#[CoversClass(\OCA\Dossiq\Service\DocumentSeries\DocumentSetNumberer::class)]
+#[UsesClass(\OCA\Dossiq\Service\DocumentSeries\SeriesDefinition::class)]
 class DocumentSetNumbererEdgeCasesTest extends TestCase {
 
 	/**

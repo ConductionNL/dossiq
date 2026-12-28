@@ -34,19 +34,21 @@ use OCP\IGroupManager;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Settling and listing handovers degrade the way each refusal says.
  *
- * @covers \OCA\Dossiq\Service\Transfer\InternalHandover
- * @uses   \OCA\Dossiq\Exception\RefusedException
- * @uses   \OCA\Dossiq\Service\Custody\DossierRegister
- * @uses   \OCA\Dossiq\Service\Transfer\HandoverSettlement
- * @uses   \OCA\Dossiq\Service\Routing\RoutingNote
- * @uses \OCA\Dossiq\Service\Transfer\CaseSeatReconciler
- * @uses \OCA\Dossiq\Service\Transfer\TeamDirectory
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Transfer\InternalHandover::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transfer\HandoverSettlement::class)]
+#[UsesClass(\OCA\Dossiq\Service\Routing\RoutingNote::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transfer\CaseSeatReconciler::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transfer\TeamDirectory::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class InternalHandoverFailuresTest extends TestCase {
 
 	/**

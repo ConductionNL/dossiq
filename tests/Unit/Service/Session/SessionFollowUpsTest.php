@@ -33,12 +33,12 @@ use OCA\Dossiq\Service\Session\SessionWrite;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Session\SessionFollowUps
- * @uses   \OCA\Dossiq\Service\Session\SessionDefinition
- * @uses   \OCA\Dossiq\Service\Session\SessionWrite
- */
+#[CoversClass(\OCA\Dossiq\Service\Session\SessionFollowUps::class)]
+#[UsesClass(\OCA\Dossiq\Service\Session\SessionDefinition::class)]
+#[UsesClass(\OCA\Dossiq\Service\Session\SessionWrite::class)]
 class SessionFollowUpsTest extends TestCase {
 
 	/**

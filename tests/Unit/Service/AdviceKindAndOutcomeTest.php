@@ -33,6 +33,8 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * An object store double for the advice writes.
@@ -51,11 +53,9 @@ interface AdviceKindObjectStoreStub {
 	public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): array;
 }//end interface
 
-/**
- * @covers \OCA\Dossiq\Service\AdviceService
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\Advice\AdviceRequestFiling
- */
+#[CoversClass(\OCA\Dossiq\Service\AdviceService::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Advice\AdviceRequestFiling::class)]
 class AdviceKindAndOutcomeTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

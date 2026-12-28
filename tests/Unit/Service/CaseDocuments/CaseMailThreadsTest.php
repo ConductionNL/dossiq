@@ -24,13 +24,13 @@ use OCA\Dossiq\Service\CaseDocuments\CaseMailThreads;
 use OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\CaseDocuments\CaseMailThreads
- * @uses   \OCA\Dossiq\Service\Email\MessageThreadHeaders
- * @uses   \OCA\Dossiq\Service\Email\MessageThreadReader
- * @uses   \OCA\Dossiq\Service\Email\CompoundFileStreams
- */
+#[CoversClass(\OCA\Dossiq\Service\CaseDocuments\CaseMailThreads::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\MessageThreadHeaders::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\MessageThreadReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\CompoundFileStreams::class)]
 class CaseMailThreadsTest extends TestCase {
 
 	private const CASE_ID = 'case-1';

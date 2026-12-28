@@ -36,17 +36,18 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * What the gate answers when decidiq does not say yes.
  *
- * @covers \OCA\Dossiq\Service\Cases\ApprovalGate
- * @uses   \OCA\Dossiq\Service\CaseType\ApprovalGateDeclaration
- *
  * @spec openspec/specs/besluitvorming-leaf/spec.md
- * @uses \OCA\Dossiq\Service\Cases\DecidiqAnswer
- * @uses \OCA\Dossiq\Service\Support\RowList
  */
+#[CoversClass(\OCA\Dossiq\Service\Cases\ApprovalGate::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\ApprovalGateDeclaration::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\DecidiqAnswer::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\RowList::class)]
 class ApprovalGateVerdictTest extends TestCase {
 
 	/**

@@ -40,16 +40,18 @@ use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 require_once __DIR__ . '/../../../Support/function-shadows.php';
 
 /**
  * Tests that the adapter reaches integriq and refuses rather than simulating.
  *
- * @covers \OCA\Dossiq\Service\BerichtenboxAdapter\IntegriqAdapter
- * @uses \OCA\Dossiq\Support\FleetAppId
- * @uses \OCA\Dossiq\Service\BerichtenboxAdapter\DigitalPostLetter
  */
+#[CoversClass(\OCA\Dossiq\Service\BerichtenboxAdapter\IntegriqAdapter::class)]
+#[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
+#[UsesClass(\OCA\Dossiq\Service\BerichtenboxAdapter\DigitalPostLetter::class)]
 class IntegriqAdapterTest extends TestCase {
 	/**
 	 * @var IEventDispatcher|MockObject

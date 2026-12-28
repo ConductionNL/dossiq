@@ -26,10 +26,9 @@ namespace OCA\Dossiq\Tests\Unit\Service\Kcc;
 
 use OCA\Dossiq\Service\Kcc\SentimentService;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Kcc\SentimentService
- */
+#[CoversClass(\OCA\Dossiq\Service\Kcc\SentimentService::class)]
 class SentimentServiceTest extends TestCase {
 	private SentimentService $service;
 

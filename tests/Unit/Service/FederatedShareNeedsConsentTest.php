@@ -43,14 +43,16 @@ use OCP\Security\Bruteforce\IThrottler;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The receiver is the party the consent must name; only an allowed share reaches the federation leaf.
  *
- * @covers \OCA\Dossiq\Service\CaseSharingService
- * @covers \OCA\Dossiq\Controller\CaseFederationController
- * @uses \OCA\Dossiq\Controller\Support\FederatedTokenCalls
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseSharingService::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseFederationController::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\FederatedTokenCalls::class)]
 class FederatedShareNeedsConsentTest extends TestCase {
 
 	/**

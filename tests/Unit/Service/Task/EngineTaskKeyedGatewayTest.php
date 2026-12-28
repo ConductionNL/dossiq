@@ -28,15 +28,16 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A task found by its key, and a task closed on its deadline.
  *
- * @covers \OCA\Dossiq\Service\Task\EngineTaskKeyedGateway
- * @uses   \OCA\Dossiq\Service\Task\EngineTaskGateway
- *
  * @spec openspec/changes/advice-onto-task/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Task\EngineTaskKeyedGateway::class)]
+#[UsesClass(\OCA\Dossiq\Service\Task\EngineTaskGateway::class)]
 class EngineTaskKeyedGatewayTest extends TestCase {
 
 	/**

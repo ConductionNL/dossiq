@@ -34,18 +34,20 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Publishing writes a case type's rules into the ledger and the property
  * blocks in one schema update; nothing changed, no schema or no OpenRegister
  * writes nothing; a failing write is logged and answered false.
  *
- * @covers \OCA\Dossiq\Service\Access\CaseFieldRoleProjector
- * @uses   \OCA\Dossiq\Service\Access\FieldRoleLedger
- * @uses   \OCA\Dossiq\Service\Access\FieldRoleLedgerStore
- * @uses   \OCA\Dossiq\Service\Access\FieldRoleRuleDeclaration
- * @uses   \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
  */
+#[CoversClass(\OCA\Dossiq\Service\Access\CaseFieldRoleProjector::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\FieldRoleLedger::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\FieldRoleLedgerStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\FieldRoleRuleDeclaration::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 class CaseFieldRoleProjectorWriteTest extends TestCase {
 
 	/**

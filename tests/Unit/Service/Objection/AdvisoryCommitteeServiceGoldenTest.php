@@ -41,18 +41,20 @@ use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Golden test for AdvisoryCommitteeService.
  *
- * @covers \OCA\Dossiq\Service\Objection\AdvisoryCommitteeService
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Transitions\GuardFailedException
- * @uses \OCA\Dossiq\Service\InternalWriteMarker
- * @uses \OCA\Dossiq\Service\Advice\AdviceTransitionGuards
- * @uses \OCA\Dossiq\Service\Advice\AdviceTransitionWriter
- * @uses \OCA\Dossiq\Service\Objection\ReadsPanelMembers
  */
+#[CoversClass(\OCA\Dossiq\Service\Objection\AdvisoryCommitteeService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\GuardFailedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\InternalWriteMarker::class)]
+#[UsesClass(\OCA\Dossiq\Service\Advice\AdviceTransitionGuards::class)]
+#[UsesClass(\OCA\Dossiq\Service\Advice\AdviceTransitionWriter::class)]
+#[UsesClass(\OCA\Dossiq\Service\Objection\ReadsPanelMembers::class)]
 class AdvisoryCommitteeServiceGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

@@ -28,10 +28,9 @@ use OCA\Dossiq\Service\CaseDocuments\FileRestrictionMirror;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\CaseDocuments\FileRestrictionMirror
- */
+#[CoversClass(\OCA\Dossiq\Service\CaseDocuments\FileRestrictionMirror::class)]
 class FileRestrictionMirrorTest extends TestCase {
 
 	/**

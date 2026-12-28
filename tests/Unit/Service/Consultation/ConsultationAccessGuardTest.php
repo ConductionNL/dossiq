@@ -34,12 +34,12 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Consultation\ConsultationAccessGuard
- * @uses   \OCA\Dossiq\Service\Consultation\ConsultationAccess
- * @uses \OCA\Dossiq\Service\Support\SessionUid
- */
+#[CoversClass(\OCA\Dossiq\Service\Consultation\ConsultationAccessGuard::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationAccess::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SessionUid::class)]
 class ConsultationAccessGuardTest extends TestCase {
 	/**
 	 * A guard for this caller.

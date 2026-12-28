@@ -34,16 +34,17 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use stdClass;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Both stores read the register and their schemas the same way.
  *
- * @covers \OCA\Dossiq\Service\Cases\CaseSplitStore
- * @covers \OCA\Dossiq\Service\Custody\TakeoverStore
- *
  * @spec openspec/specs/case-management/spec.md
- * @uses \OCA\Dossiq\Service\Custody\DossierRegister
  */
+#[CoversClass(\OCA\Dossiq\Service\Cases\CaseSplitStore::class)]
+#[CoversClass(\OCA\Dossiq\Service\Custody\TakeoverStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
 class StoreRegisterContextTest extends TestCase {
 	/**
 	 * Both stores, built over the given settings.

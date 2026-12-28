@@ -40,6 +40,8 @@ use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * ObjectService stub matching the named-arg signatures used in ConsultationService.
@@ -104,18 +106,18 @@ interface ConsultationObjectServiceStub {
 /**
  * Unit tests for ConsultationService.
  *
- * @covers \OCA\Dossiq\Service\ConsultationService
- * @covers \OCA\Dossiq\Service\Consultation\ConsultationRecords
- * @uses \OCA\Dossiq\Service\Consultation\ConsultationDependencyGraph
- * @uses \OCA\Dossiq\Service\Consultation\ConsultationRepository
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\Obligations\ObligationService
- * @uses   \OCA\Dossiq\Service\Obligations\ObligationDeclaration
- * @uses \OCA\Dossiq\Service\Consultation\ConsultationTerms
- * @uses \OCA\Dossiq\Service\Consultation\ConsultationStatusRules
- * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\ConsultationService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Consultation\ConsultationRecords::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationDependencyGraph::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationRepository::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Obligations\ObligationService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Obligations\ObligationDeclaration::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationTerms::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationStatusRules::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ConfiguredSchemaRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class ConsultationServiceTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

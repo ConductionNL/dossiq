@@ -29,12 +29,12 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Email\SavedMailImport
- * @uses   \OCA\Dossiq\Service\Email\SavedMailFile
- * @uses   \OCA\Dossiq\Support\FleetAppId
- */
+#[CoversClass(\OCA\Dossiq\Service\Email\SavedMailImport::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\SavedMailFile::class)]
+#[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
 class SavedMailImportOddPartsTest extends TestCase {
 
 	/**

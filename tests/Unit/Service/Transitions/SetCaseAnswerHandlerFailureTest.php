@@ -28,13 +28,12 @@ use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Transitions\SetCaseAnswerHandler
- *
- * @uses \OCA\Dossiq\Service\AssigneeResolver
- * @uses \OCA\Dossiq\Service\Transitions\ActionResult
- */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\SetCaseAnswerHandler::class)]
+#[UsesClass(\OCA\Dossiq\Service\AssigneeResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\ActionResult::class)]
 class SetCaseAnswerHandlerFailureTest extends TestCase {
 
 	/**

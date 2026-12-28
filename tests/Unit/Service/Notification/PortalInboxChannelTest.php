@@ -26,10 +26,9 @@ use OCA\Dossiq\Service\Notification\PortalInboxChannel;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Notification\PortalInboxChannel
- */
+#[CoversClass(\OCA\Dossiq\Service\Notification\PortalInboxChannel::class)]
 class PortalInboxChannelTest extends TestCase {
 
 	/**

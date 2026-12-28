@@ -33,14 +33,16 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The guards of an advice request's moves.
  *
- * @covers \OCA\Dossiq\Service\Advice\AdviceTransitionGuards
- * @uses   \OCA\Dossiq\Service\Objection\ReadsPanelMembers
- * @uses \OCA\Dossiq\Service\Transitions\GuardFailedException
  */
+#[CoversClass(\OCA\Dossiq\Service\Advice\AdviceTransitionGuards::class)]
+#[UsesClass(\OCA\Dossiq\Service\Objection\ReadsPanelMembers::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\GuardFailedException::class)]
 class AdviceTransitionGuardsTest extends TestCase {
 
 	/**

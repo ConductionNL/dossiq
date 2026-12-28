@@ -32,18 +32,18 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Flow\RetiredNodeTranslator
- * @covers \OCA\Dossiq\Service\Flow\RetiredDocumentSteps
- * @covers \OCA\Dossiq\Service\Flow\RetiredTemplateSyntax
- * @covers \OCA\Dossiq\Service\Flow\RetiredNodeMap
- * @covers \OCA\Dossiq\Service\Flow\RetiredNodeRewriter
- * @uses \OCA\Dossiq\Service\Flow\EdgeEndpoints
- * @uses \OCA\Dossiq\Service\External\RegisterValues
- * @covers \OCA\Dossiq\Service\Flow\RetiredWebhookSteps
- * @uses   \OCA\Dossiq\Service\Dmn\StoredDecisionTables
- */
+#[CoversClass(\OCA\Dossiq\Service\Flow\RetiredNodeTranslator::class)]
+#[CoversClass(\OCA\Dossiq\Service\Flow\RetiredDocumentSteps::class)]
+#[CoversClass(\OCA\Dossiq\Service\Flow\RetiredTemplateSyntax::class)]
+#[CoversClass(\OCA\Dossiq\Service\Flow\RetiredNodeMap::class)]
+#[CoversClass(\OCA\Dossiq\Service\Flow\RetiredNodeRewriter::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\EdgeEndpoints::class)]
+#[UsesClass(\OCA\Dossiq\Service\External\RegisterValues::class)]
+#[CoversClass(\OCA\Dossiq\Service\Flow\RetiredWebhookSteps::class)]
+#[UsesClass(\OCA\Dossiq\Service\Dmn\StoredDecisionTables::class)]
 class RetiredNodeTranslatorTest extends TestCase {
 
 	/**

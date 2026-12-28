@@ -34,18 +34,20 @@ use OCA\Dossiq\Service\Zgw\ZgwWriteMapping;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A saved entity is serialised before it is mapped out; a patch keeps what it does not name.
  *
- * @covers \OCA\Dossiq\Service\Zgw\ZgwWriteMapping
- * @uses   \OCA\Dossiq\Service\Zgw\ResourceRoute
- * @uses   \OCA\Dossiq\Service\Zgw\ResourceWrite
- * @uses   \OCA\Dossiq\Service\Zgw\ZgwPatchMerger
- * @uses   \OCA\Dossiq\Service\Zgw\ZgwReadOnlyEcho
- * @uses   \OCA\Dossiq\Service\Zgw\ZgwStoredStringFields
- * @uses   \OCA\Dossiq\Repair\Support\ZgwMappingFiles
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwWriteMapping::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ResourceRoute::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ResourceWrite::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwPatchMerger::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwReadOnlyEcho::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwStoredStringFields::class)]
+#[UsesClass(\OCA\Dossiq\Repair\Support\ZgwMappingFiles::class)]
 class ZgwWriteMappingCoverageTest extends TestCase {
 
 	/**

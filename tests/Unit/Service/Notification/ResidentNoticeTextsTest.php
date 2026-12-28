@@ -27,14 +27,16 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Term\NoticeTemplates;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * What the card reads and writes.
  *
- * @covers \OCA\Dossiq\Service\Notification\ResidentNoticeTexts
- * @uses   \OCA\Dossiq\Service\Term\NoticeTemplates
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Notification\ResidentNoticeTexts::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\NoticeTemplates::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class ResidentNoticeTextsTest extends TestCase {
 
 	/**

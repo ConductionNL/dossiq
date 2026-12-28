@@ -26,10 +26,9 @@ use OCA\Dossiq\Service\Pdok\OutageBreaker;
 use OCP\ICache;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Pdok\OutageBreaker
- */
+#[CoversClass(\OCA\Dossiq\Service\Pdok\OutageBreaker::class)]
 class OutageBreakerTest extends TestCase {
 
 	/**

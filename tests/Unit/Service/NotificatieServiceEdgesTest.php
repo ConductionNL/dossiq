@@ -30,12 +30,11 @@ use OCA\Integriq\Event\SourceRequestedEvent;
 use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 require_once __DIR__ . '/../../Support/function-shadows.php';
 
-/**
- * @covers \OCA\Dossiq\Service\NotificatieService
- */
+#[CoversClass(\OCA\Dossiq\Service\NotificatieService::class)]
 class NotificatieServiceEdgesTest extends TestCase {
 
 	/**

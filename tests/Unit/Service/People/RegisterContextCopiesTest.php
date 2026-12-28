@@ -38,19 +38,20 @@ use ReflectionMethod;
 use ReflectionNamedType;
 use RuntimeException;
 use stdClass;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Every one of these services reads the register and its schemas the same way.
  *
- * @covers \OCA\Dossiq\Service\People\CaseRoleProjection
- * @covers \OCA\Dossiq\Service\People\CaseSeats
- * @covers \OCA\Dossiq\Service\People\LeaverHandoverService
- * @covers \OCA\Dossiq\Service\Transfer\InternalHandover
- * @uses \OCA\Dossiq\Service\Custody\DossierRegister
- * @uses \OCA\Dossiq\Service\Support\TranslatedText
- *
  * @spec openspec/specs/case-management/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\People\CaseRoleProjection::class)]
+#[CoversClass(\OCA\Dossiq\Service\People\CaseSeats::class)]
+#[CoversClass(\OCA\Dossiq\Service\People\LeaverHandoverService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transfer\InternalHandover::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
 class RegisterContextCopiesTest extends TestCase {
 	/**
 	 * Each service with the name of its private register reading.

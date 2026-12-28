@@ -43,15 +43,17 @@ use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Each operation finds the mapping, refuses without one, and hands the right parts to the right helper.
  *
- * @covers \OCA\Dossiq\Service\Zgw\ZgwResourceOperations
- * @uses   \OCA\Dossiq\Service\Zgw\ResourceRoute
- * @uses   \OCA\Dossiq\Service\Zgw\ResourceWrite
- * @uses   \OCA\Dossiq\Service\Zgw\RuleFlags
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwResourceOperations::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ResourceRoute::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ResourceWrite::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\RuleFlags::class)]
 class ZgwResourceOperationsTest extends TestCase {
 
 	private const MAPPING = ['sourceSchema' => 'besluit', 'enabled' => true];

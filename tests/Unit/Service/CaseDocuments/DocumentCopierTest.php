@@ -31,11 +31,11 @@ use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\IUser;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\CaseDocuments\DocumentCopier
- * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentCopy
- */
+#[CoversClass(\OCA\Dossiq\Service\CaseDocuments\DocumentCopier::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DocumentCopy::class)]
 class DocumentCopierTest extends TestCase {
 
 	/**

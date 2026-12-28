@@ -39,11 +39,11 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use stdClass;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Money\CasePaymentReader
- * @uses \OCA\Dossiq\Service\Money\CasePaymentState
- */
+#[CoversClass(\OCA\Dossiq\Service\Money\CasePaymentReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Money\CasePaymentState::class)]
 class CasePaymentReaderLeafTest extends TestCase {
 
 	/**

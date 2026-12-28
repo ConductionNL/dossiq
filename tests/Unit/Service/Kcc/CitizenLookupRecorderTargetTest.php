@@ -35,15 +35,16 @@ use ReflectionMethod;
 use ReflectionNamedType;
 use RuntimeException;
 use stdClass;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The recorder reads the register the way DossierRegister does.
  *
- * @covers \OCA\Dossiq\Service\Kcc\CitizenLookupRecorder
- *
  * @spec openspec/specs/case-management/spec.md
- * @uses \OCA\Dossiq\Service\Custody\DossierRegister
  */
+#[CoversClass(\OCA\Dossiq\Service\Kcc\CitizenLookupRecorder::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
 class CitizenLookupRecorderTargetTest extends TestCase {
 	/**
 	 * Each service with the name of its private register reading.

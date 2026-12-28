@@ -26,14 +26,14 @@ use OCA\Dossiq\Service\Timeline\StatusDisplayName;
 use OCA\Dossiq\Service\Transitions\StatusTypeLookup;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * StatusDisplayName: the trimmed name, else the id, else nothing.
  *
- * @covers \OCA\Dossiq\Service\Timeline\StatusDisplayName
- *
  * @spec openspec/specs/case-management/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Timeline\StatusDisplayName::class)]
 class StatusDisplayNameTest extends TestCase {
 	/**
 	 * No id shows nothing and asks the lookup nothing.

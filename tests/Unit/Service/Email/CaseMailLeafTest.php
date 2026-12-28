@@ -20,10 +20,9 @@ use OCA\Dossiq\Service\Email\CaseMailLeaf;
 use OCA\OpenRegister\Service\EmailMessageRef;
 use OCA\OpenRegister\Service\LinkTarget;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Email\CaseMailLeaf
- */
+#[CoversClass(\OCA\Dossiq\Service\Email\CaseMailLeaf::class)]
 class CaseMailLeafTest extends TestCase {
 
 	/**

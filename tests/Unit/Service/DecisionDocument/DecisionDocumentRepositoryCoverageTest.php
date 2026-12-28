@@ -32,11 +32,11 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository
- * @uses   \OCA\Dossiq\Service\DecisionDocument\FrozenDecisionRefusal
- */
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\FrozenDecisionRefusal::class)]
 class DecisionDocumentRepositoryCoverageTest extends TestCase {
 
 	/**

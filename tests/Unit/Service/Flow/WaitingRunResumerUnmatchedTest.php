@@ -26,10 +26,9 @@ use OCA\OpenRegister\Db\FlowRunMapper;
 use OCA\OpenRegister\Service\Flow\FlowRunService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Flow\WaitingRunResumer
- */
+#[CoversClass(\OCA\Dossiq\Service\Flow\WaitingRunResumer::class)]
 class WaitingRunResumerUnmatchedTest extends TestCase {
 
 	/**

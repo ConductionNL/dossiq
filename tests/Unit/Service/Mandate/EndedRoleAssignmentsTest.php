@@ -21,12 +21,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Mandate;
 
 use OCA\Dossiq\Service\Mandate\EndedRoleAssignments;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for picking the roles whose assignment ended on a day.
  *
- * @covers \OCA\Dossiq\Service\Mandate\EndedRoleAssignments
  */
+#[CoversClass(\OCA\Dossiq\Service\Mandate\EndedRoleAssignments::class)]
 class EndedRoleAssignmentsTest extends TestCase {
 
 	/**

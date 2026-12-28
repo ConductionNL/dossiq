@@ -33,12 +33,13 @@ use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\IUser;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Unit tests for CallerReadable.
  *
- * @covers \OCA\Dossiq\Service\Documents\CallerReadable
  */
+#[CoversClass(\OCA\Dossiq\Service\Documents\CallerReadable::class)]
 final class CallerReadableTest extends TestCase {
 
 	/**

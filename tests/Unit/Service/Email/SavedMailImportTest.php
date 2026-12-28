@@ -35,15 +35,17 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests that the file is read by integriq or kept with a reason.
  *
- * @covers \OCA\Dossiq\Service\Email\SavedMailImport
- * @uses \OCA\Dossiq\Service\Email\CaseEmailRepository
- * @uses \OCA\Dossiq\Support\FleetAppId
- * @covers \OCA\Dossiq\Service\Email\SavedMailFile
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\SavedMailImport::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\CaseEmailRepository::class)]
+#[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
+#[CoversClass(\OCA\Dossiq\Service\Email\SavedMailFile::class)]
 class SavedMailImportTest extends TestCase {
 	/**
 	 * @var CaseEmailRepository|MockObject

@@ -18,13 +18,15 @@ use OCA\Dossiq\Service\CaseDocuments\FileRestrictionMirror;
 use OCA\Dossiq\Service\CaseDocuments\RestrictedDocumentReaders;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
- * @covers \OCA\Dossiq\Service\CaseDocuments\DeclaredAccessExceptions
- * @uses \OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue
  *
  * @spec openspec/specs/document-access-exception/spec.md#requirement-an-exception-written-straight-onto-a-document-is-applied-as-the-writer-applies-it
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDocuments\DeclaredAccessExceptions::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue::class)]
 class DeclaredAccessExceptionsTest extends TestCase {
 
 	/** @var RestrictedDocumentReaders&MockObject The readers double. */

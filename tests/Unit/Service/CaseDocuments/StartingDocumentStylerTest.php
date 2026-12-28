@@ -29,11 +29,11 @@ use OCA\Dossiq\Service\CaseDocuments\StartingDocumentStyler;
 use PHPUnit\Framework\TestCase;
 use ZipArchive;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\CaseDocuments\StartingDocumentStyler
- * @uses \OCA\Dossiq\Service\CaseDocuments\HouseStyleColours
- */
+#[CoversClass(\OCA\Dossiq\Service\CaseDocuments\StartingDocumentStyler::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\HouseStyleColours::class)]
 class StartingDocumentStylerTest extends TestCase {
 
 	private const SHIPPED = __DIR__ . '/../../../../lib/Settings/packages/besluitvorming/documents/Collegeadvies.docx';

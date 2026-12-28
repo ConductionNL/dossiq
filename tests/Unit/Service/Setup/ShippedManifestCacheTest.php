@@ -27,12 +27,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Setup;
 use OCA\Dossiq\Service\Setup\ShippedManifestCache;
 use OCP\ICache;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Read once per file version, every time without a cache, nothing from a missing file.
  *
- * @covers \OCA\Dossiq\Service\Setup\ShippedManifestCache
  */
+#[CoversClass(\OCA\Dossiq\Service\Setup\ShippedManifestCache::class)]
 class ShippedManifestCacheTest extends TestCase {
 
 	/**

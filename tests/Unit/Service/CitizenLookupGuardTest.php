@@ -33,12 +33,13 @@ use OCA\Dossiq\Service\CitizenLookupGuard;
 use OCP\IGroupManager;
 use OCP\IUser;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A lookup answers only the fields the caller may read.
  *
- * @covers \OCA\Dossiq\Service\CitizenLookupGuard
  */
+#[CoversClass(\OCA\Dossiq\Service\CitizenLookupGuard::class)]
 class CitizenLookupGuardTest extends TestCase {
 
 	/**

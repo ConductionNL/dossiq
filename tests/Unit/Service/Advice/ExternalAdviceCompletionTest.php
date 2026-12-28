@@ -31,14 +31,16 @@ use OCA\OpenRegister\Service\Portal\PortalSubject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for {@see ExternalAdviceCompletion}.
  *
- * @covers \OCA\Dossiq\Service\Advice\ExternalAdviceCompletion
- * @uses   \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Portal\PortalTaskSeam
  */
+#[CoversClass(\OCA\Dossiq\Service\Advice\ExternalAdviceCompletion::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Portal\PortalTaskSeam::class)]
 final class ExternalAdviceCompletionTest extends TestCase {
 
 	/**

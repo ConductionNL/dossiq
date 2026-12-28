@@ -28,10 +28,9 @@ use OCP\Files\NotPermittedException;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\CaseDocuments\DocumentDefaults
- */
+#[CoversClass(\OCA\Dossiq\Service\CaseDocuments\DocumentDefaults::class)]
 class DocumentDefaultsIntegrityTest extends TestCase {
 
 	/**

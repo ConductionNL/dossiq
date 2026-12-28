@@ -37,12 +37,13 @@ use OCA\Dossiq\Service\CaseType\CaseConditionEvaluator;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\ContainerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Unit tests for CaseConditionEvaluator.
  *
- * @covers \OCA\Dossiq\Service\CaseType\CaseConditionEvaluator
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseType\CaseConditionEvaluator::class)]
 class CaseConditionEvaluatorTest extends TestCase {
 
 	/**

@@ -56,22 +56,23 @@ use OCA\Dossiq\Service\EmailArchivalService;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Covers the six outcomes, the policy branches and the threading guard.
  *
- * @covers \OCA\Dossiq\Service\Email\InboundMailIntake
- * @covers \OCA\Dossiq\Service\Email\InboundMailChecks
- * @covers \OCA\Dossiq\Service\Email\InboundMailFiling
- * @uses \OCA\Dossiq\Service\Email\Filters\FilterVerdict
- * @uses \OCA\Dossiq\Service\Email\InboundMessage
- * @uses \OCA\Dossiq\Service\Email\AuthenticationVerdict
- *
  * @spec openspec/specs/inbound-mail-filters/spec.md
- * @uses \OCA\Dossiq\Service\Email\InboundMessageRow
- * @uses \OCA\Dossiq\Service\Email\MailAddress
- * @uses \OCA\Dossiq\Service\Email\ScreenedMessage
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\InboundMailIntake::class)]
+#[CoversClass(\OCA\Dossiq\Service\Email\InboundMailChecks::class)]
+#[CoversClass(\OCA\Dossiq\Service\Email\InboundMailFiling::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\Filters\FilterVerdict::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\InboundMessage::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\AuthenticationVerdict::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\InboundMessageRow::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\MailAddress::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\ScreenedMessage::class)]
 final class InboundMailIntakeTest extends TestCase {
 
 	/**

@@ -33,13 +33,15 @@ use OCA\Dossiq\Service\Onboarding\OnboardingRegisterReads;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for OnboardingRegisterReads.
  *
- * @covers \OCA\Dossiq\Service\Onboarding\OnboardingRegisterReads
- * @uses   \OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser
  */
+#[CoversClass(\OCA\Dossiq\Service\Onboarding\OnboardingRegisterReads::class)]
+#[UsesClass(\OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser::class)]
 final class OnboardingRegisterReadsTest extends TestCase {
 
 	/**

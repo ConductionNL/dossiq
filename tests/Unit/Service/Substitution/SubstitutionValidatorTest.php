@@ -28,16 +28,17 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Substitution\SubstitutionValidator;
 use OCA\Dossiq\Service\SubstitutionRequest;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Identity, enum, period and scope-ref validation, and the full-scope overlap invariant.
  *
- * @covers \OCA\Dossiq\Service\Substitution\SubstitutionValidator
- * @uses   \OCA\Dossiq\Service\SubstitutionRequest
- *
  * @spec openspec/specs/handler-vervanging-waarneming/spec.md
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Substitution\SubstitutionValidator::class)]
+#[UsesClass(\OCA\Dossiq\Service\SubstitutionRequest::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 final class SubstitutionValidatorTest extends TestCase {
 	/**
 	 * The searches made against the store, as [register, schema, filters].

@@ -26,12 +26,13 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\EvidenceMetadataService;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Unit tests for EvidenceMetadataService.
  *
- * @covers \OCA\Dossiq\Service\EvidenceMetadataService
  */
+#[CoversClass(\OCA\Dossiq\Service\EvidenceMetadataService::class)]
 class EvidenceMetadataServiceTest extends TestCase {
 
 	/**

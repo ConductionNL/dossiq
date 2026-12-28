@@ -44,15 +44,16 @@ use PDO;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversNothing;
 
 /**
  * OpenRegister's real classes replace the stubs for the whole process once
  * loaded, so each test runs in a process of its own.
  *
- * @coversNothing
  * @runTestsInSeparateProcesses
  * @preserveGlobalState disabled
  */
+#[CoversNothing]
 class CaseTypeRightsEnforcedAccessTest extends TestCase {
 
 	/**

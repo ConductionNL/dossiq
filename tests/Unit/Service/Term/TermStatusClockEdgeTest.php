@@ -26,12 +26,13 @@ use OCA\Dossiq\Service\TermTimerService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * What the clock does when the engine refuses, and how the declared statuses are read.
  *
- * @covers \OCA\Dossiq\Service\Term\TermStatusClock
  */
+#[CoversClass(\OCA\Dossiq\Service\Term\TermStatusClock::class)]
 final class TermStatusClockEdgeTest extends TestCase {
 	/**
 	 * The instance patches written.

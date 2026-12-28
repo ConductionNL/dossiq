@@ -34,18 +34,19 @@ use OCA\Dossiq\Service\SociaalDomein\InterventionProvider;
 use OCA\Dossiq\Service\SociaalDomein\SociaalDomeinStore;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for the provider and the interventions.
  *
- * @covers \OCA\Dossiq\Service\SociaalDomein\InterventionProvider
- * @covers \OCA\Dossiq\Service\SociaalDomein\CasePlanInterventions
- *
- * @uses \OCA\Dossiq\Service\SociaalDomein\SociaalDomeinStore
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\SettingsService
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\SociaalDomein\InterventionProvider::class)]
+#[CoversClass(\OCA\Dossiq\Service\SociaalDomein\CasePlanInterventions::class)]
+#[UsesClass(\OCA\Dossiq\Service\SociaalDomein\SociaalDomeinStore::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class InterventionProviderTest extends TestCase {
 
 	/**

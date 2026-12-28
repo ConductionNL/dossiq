@@ -31,15 +31,16 @@ use OCA\Dossiq\Service\Transitions\SideEffectDispatcher;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * What a move writes: the conflict check, the closing result, the one save, the record and its side effects.
  *
- * @covers \OCA\Dossiq\Service\Transitions\CaseMoveLedger
- * @uses \OCA\Dossiq\Exception\RefusedException
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\CaseMoveLedger::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class CaseMoveLedgerTest extends TestCase {
 	private const MOVE = [
 		'fromStatus'         => 'st-open',

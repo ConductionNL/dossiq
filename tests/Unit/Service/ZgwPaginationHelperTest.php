@@ -23,12 +23,13 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\ZgwPaginationHelper;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Unit tests for the ZgwPaginationHelper class.
  *
- * @covers \OCA\Dossiq\Service\ZgwPaginationHelper
  */
+#[CoversClass(\OCA\Dossiq\Service\ZgwPaginationHelper::class)]
 class ZgwPaginationHelperTest extends TestCase {
 
 	/**

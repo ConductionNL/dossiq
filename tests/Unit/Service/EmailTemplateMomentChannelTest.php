@@ -32,14 +32,14 @@ use OCA\Dossiq\Service\IntegrationStatusService;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Moment and channel through createTemplate() and updateTemplate().
  *
- * @covers \OCA\Dossiq\Service\EmailTemplateService
- *
  * @spec openspec/specs/case-types/spec.md#requirement-a-message-template-says-when-and-how-it-goes-out
  */
+#[CoversClass(\OCA\Dossiq\Service\EmailTemplateService::class)]
 class EmailTemplateMomentChannelTest extends TestCase {
 
 	/**

@@ -27,13 +27,15 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Persisting a beschikking's transition log, and refusing edits and deletes once it is frozen.
  *
- * @covers \OCA\Dossiq\Service\DecisionMoves
- * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */
+#[CoversClass(\OCA\Dossiq\Service\DecisionMoves::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 class DecisionMovesLogTest extends TestCase {
 
 	/**

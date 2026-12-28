@@ -28,15 +28,17 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Covers the unconfigured store, failing searches/finds/saves, the refusals of approve and reject,
  * and the holder ranking past primair.
  *
- * @covers \OCA\Dossiq\Service\MandaatEscalatieService
- * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaWriter
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\MandaatEscalatieService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ConfiguredSchemaWriter::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class MandaatEscalatieServiceCoverageTest extends TestCase {
 
 	/**

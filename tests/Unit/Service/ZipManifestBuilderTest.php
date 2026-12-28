@@ -32,15 +32,16 @@ use OCA\Dossiq\Service\ZipManifestBuilder;
 use OCP\IUser;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for ZipManifestBuilder.
  *
- * @covers \OCA\Dossiq\Service\ZipManifestBuilder
- *
- * @covers \OCA\Dossiq\Service\DossierZipRun
- * @uses \OCA\Dossiq\Service\Support\OwnedFileFinder
  */
+#[CoversClass(\OCA\Dossiq\Service\ZipManifestBuilder::class)]
+#[CoversClass(\OCA\Dossiq\Service\DossierZipRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\OwnedFileFinder::class)]
 class ZipManifestBuilderTest extends TestCase {
 
 	/**

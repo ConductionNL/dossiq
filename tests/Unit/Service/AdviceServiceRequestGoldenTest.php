@@ -38,6 +38,8 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The save half of the ObjectService, as requestAdvice() calls it.
@@ -68,12 +70,11 @@ interface AdviceGoldenSaveStub {
 /**
  * Every write, delegation and notification requestAdvice() makes, per case.
  *
- * @covers \OCA\Dossiq\Service\AdviceService
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- *
  * @spec openspec/specs/remaining-decision-delegation/spec.md
- * @uses \OCA\Dossiq\Service\Advice\AdviceRequestFiling
  */
+#[CoversClass(\OCA\Dossiq\Service\AdviceService::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Advice\AdviceRequestFiling::class)]
 class AdviceServiceRequestGoldenTest extends TestCase {
 	use MakesCaseDateNormaliser;
 	use MatchesGoldenFiles;

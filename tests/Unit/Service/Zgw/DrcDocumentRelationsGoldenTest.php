@@ -30,6 +30,8 @@ use OCA\Dossiq\Service\Zgw\ZgwRuleResults;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The search half of the ObjectService, as the uniqueness check calls it.
@@ -59,13 +61,12 @@ interface DrcGoldenSearchStub {
 /**
  * Every search the uniqueness check sends and every answer it gives, per case.
  *
- * @covers \OCA\Dossiq\Service\Zgw\DrcDocumentRelations
- * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleLookups
- * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleResults
- * @uses \OCA\Dossiq\Service\FieldValidator
- *
  * @spec openspec/specs/zgw-business-rules-compliance/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\DrcDocumentRelations::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRuleLookups::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRuleResults::class)]
+#[UsesClass(\OCA\Dossiq\Service\FieldValidator::class)]
 class DrcDocumentRelationsGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

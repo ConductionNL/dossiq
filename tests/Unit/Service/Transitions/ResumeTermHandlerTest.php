@@ -20,12 +20,11 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Transitions\ResumeTermHandler
- *
- * @uses \OCA\Dossiq\Service\Transitions\ActionResult
- */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\ResumeTermHandler::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\ActionResult::class)]
 class ResumeTermHandlerTest extends TestCase {
 
 	/**

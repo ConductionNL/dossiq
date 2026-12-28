@@ -43,20 +43,22 @@ use OCP\Mail\IMailer;
 use OCP\Mail\IMessage;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for the bounce and move acts.
  *
- * @covers \OCA\Dossiq\Service\Email\BounceAction
- * @covers \OCA\Dossiq\Service\Email\MoveAction
- * @uses \OCA\Dossiq\Service\Email\AuthenticationVerdict
- * @uses \OCA\Dossiq\Service\Email\Filters\FilterVerdict
- * @uses \OCA\Dossiq\Service\Email\InboundMessage
- * @uses \OCA\Dossiq\Service\Email\Bounce
- * @uses \OCA\Dossiq\Service\Email\BounceSender
- * @uses \OCA\Dossiq\Service\Email\MailAddress
- * @uses \OCA\Dossiq\Service\Email\MailMove
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\BounceAction::class)]
+#[CoversClass(\OCA\Dossiq\Service\Email\MoveAction::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\AuthenticationVerdict::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\Filters\FilterVerdict::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\InboundMessage::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\Bounce::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\BounceSender::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\MailAddress::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\MailMove::class)]
 class BounceActionTest extends TestCase {
 
 	/**

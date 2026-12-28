@@ -31,12 +31,13 @@ use OCA\Dossiq\Service\Grant\TussenrapportageService;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
- * @covers \OCA\Dossiq\Service\Grant\TussenrapportageService
  *
  * @spec openspec/changes/archive/2026-06-13-subsidieverlening-keten/tasks.md#TASK-SUB-13
  */
+#[CoversClass(\OCA\Dossiq\Service\Grant\TussenrapportageService::class)]
 class TussenrapportageServiceTest extends TestCase {
 
 	private TussenrapportageService $service;

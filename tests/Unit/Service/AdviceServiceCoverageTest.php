@@ -35,15 +35,16 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * An advice that cannot be found is "not accessible" to the caller, nothing to the system seams.
  *
- * @covers \OCA\Dossiq\Service\AdviceService
- * @uses   \OCA\Dossiq\Service\Advice\AdviceRequestFiling
- *
  * @spec openspec/specs/authz-bypass-fixes/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\AdviceService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Advice\AdviceRequestFiling::class)]
 final class AdviceServiceCoverageTest extends TestCase {
 
 	/**

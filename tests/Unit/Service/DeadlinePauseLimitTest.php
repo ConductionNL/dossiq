@@ -23,14 +23,16 @@ use OCA\Dossiq\Service\TermDeclarationReader;
 use OCA\Dossiq\Service\TermService;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * REQ-TERM-066: the declared suspension length is enforced.
  *
- * @covers \OCA\Dossiq\Service\DeadlinePauseService
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\PauseRegistrationRun
  */
+#[CoversClass(\OCA\Dossiq\Service\DeadlinePauseService::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\PauseRegistrationRun::class)]
 class DeadlinePauseLimitTest extends TestCase {
 	use BindsTermFixtures;
 

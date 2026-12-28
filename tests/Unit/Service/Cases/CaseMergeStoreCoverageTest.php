@@ -30,12 +30,13 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The merge store's answers without a store, and when a case cannot be read.
  *
- * @covers \OCA\Dossiq\Service\Cases\CaseMergeStore
  */
+#[CoversClass(\OCA\Dossiq\Service\Cases\CaseMergeStore::class)]
 class CaseMergeStoreCoverageTest extends TestCase {
 
 	/**

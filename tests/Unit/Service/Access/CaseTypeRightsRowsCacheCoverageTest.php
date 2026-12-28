@@ -27,12 +27,13 @@ use OCP\ICache;
 use OCP\ICacheFactory;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The shared cache of case type rights rows.
  *
- * @covers \OCA\Dossiq\Service\Access\CaseTypeRightsRowsCache
  */
+#[CoversClass(\OCA\Dossiq\Service\Access\CaseTypeRightsRowsCache::class)]
 class CaseTypeRightsRowsCacheCoverageTest extends TestCase {
 
 	/**

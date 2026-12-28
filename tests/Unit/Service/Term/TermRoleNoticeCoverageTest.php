@@ -32,12 +32,13 @@ use OCP\Notification\IManager as INotificationManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * An escalation that fails or finds nobody tells nobody and says why in the log.
  *
- * @covers \OCA\Dossiq\Service\Term\TermRoleNotice
  */
+#[CoversClass(\OCA\Dossiq\Service\Term\TermRoleNotice::class)]
 class TermRoleNoticeCoverageTest extends TestCase {
 
 	/**

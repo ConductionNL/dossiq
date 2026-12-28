@@ -19,10 +19,9 @@ namespace OCA\Dossiq\Tests\Unit\Service\Term;
 
 use OCA\Dossiq\Service\Term\TermOutcome;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Term\TermOutcome
- */
+#[CoversClass(\OCA\Dossiq\Service\Term\TermOutcome::class)]
 class TermOutcomeTest extends TestCase {
 	/**
 	 * @return array<string, array{0: array<string, string>, 1: string}>

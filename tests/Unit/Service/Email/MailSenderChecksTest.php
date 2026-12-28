@@ -27,14 +27,15 @@ use OCA\Dossiq\Service\Email\MailMessageSource;
 use OCA\Dossiq\Service\Email\MailSenderChecks;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 require_once __DIR__ . '/MailCollaboratorLog.php';
 
 /**
  * The DKIM verdict and the trusted-sender answer.
  *
- * @covers \OCA\Dossiq\Service\Email\MailSenderChecks
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\MailSenderChecks::class)]
 class MailSenderChecksTest extends TestCase {
 
 	/**

@@ -22,14 +22,14 @@ namespace OCA\Dossiq\Tests\Unit\Service\Complaint;
 
 use OCA\Dossiq\Service\Complaint\EmployeeComplaintCounts;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for the per-employee complaint counts.
  *
- * @covers \OCA\Dossiq\Service\Complaint\EmployeeComplaintCounts
- *
  * @spec openspec/specs/complaint-management/spec.md#scenario-employee-complaint-threshold-alert
  */
+#[CoversClass(\OCA\Dossiq\Service\Complaint\EmployeeComplaintCounts::class)]
 class EmployeeComplaintCountsTest extends TestCase {
 
 	/**

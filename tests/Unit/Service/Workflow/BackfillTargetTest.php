@@ -31,13 +31,15 @@ use OCA\Dossiq\Service\Workflow\BackfillTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for BackfillTarget.
  *
- * @covers \OCA\Dossiq\Service\Workflow\BackfillTarget
- * @uses   \OCA\Dossiq\Service\Workflow\BackfillSchemas
  */
+#[CoversClass(\OCA\Dossiq\Service\Workflow\BackfillTarget::class)]
+#[UsesClass(\OCA\Dossiq\Service\Workflow\BackfillSchemas::class)]
 final class BackfillTargetTest extends TestCase {
 
 	/**

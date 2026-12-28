@@ -22,12 +22,13 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\PriorityFloorRaise;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Every property reads back what the constructor was given.
  *
- * @covers \OCA\Dossiq\Service\PriorityFloorRaise
  */
+#[CoversClass(\OCA\Dossiq\Service\PriorityFloorRaise::class)]
 class PriorityFloorRaiseTest extends TestCase {
 	/**
 	 * Each property reads back unchanged.

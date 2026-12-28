@@ -31,10 +31,9 @@ use OCP\IUserManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use stdClass;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Documents\FileVersionReader
- */
+#[CoversClass(\OCA\Dossiq\Service\Documents\FileVersionReader::class)]
 class FileVersionReaderCoverageTest extends TestCase {
 
 	/**

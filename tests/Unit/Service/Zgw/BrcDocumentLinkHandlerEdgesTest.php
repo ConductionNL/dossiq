@@ -31,16 +31,17 @@ use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A delete whose read the store answers with no object, rather than an exception.
  *
- * @covers \OCA\Dossiq\Service\Zgw\BrcDocumentLinkHandler
- * @uses \OCA\Dossiq\Service\Zgw\BioRequest
- *
  * @spec openspec/specs/zgw-business-rules-compliance/spec.md
- * @uses \OCA\Dossiq\Service\Zgw\MappedObjectCalls
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\BrcDocumentLinkHandler::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\BioRequest::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\MappedObjectCalls::class)]
 final class BrcDocumentLinkHandlerEdgesTest extends TestCase {
 
 	use StubsObjectStoreBridge;

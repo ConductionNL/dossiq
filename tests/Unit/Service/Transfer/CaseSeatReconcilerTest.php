@@ -26,12 +26,13 @@ use OCA\Dossiq\Service\People\CaseSeats;
 use OCA\Dossiq\Service\Transfer\CaseSeatReconciler;
 use OCA\Dossiq\Service\Transfer\TeamDirectory;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Plan reports what comes off the case; apply clears only the coordinator.
  *
- * @covers \OCA\Dossiq\Service\Transfer\CaseSeatReconciler
  */
+#[CoversClass(\OCA\Dossiq\Service\Transfer\CaseSeatReconciler::class)]
 class CaseSeatReconcilerTest extends TestCase {
 
 	/**

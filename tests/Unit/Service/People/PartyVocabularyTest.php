@@ -29,10 +29,9 @@ namespace OCA\Dossiq\Tests\Unit\Service\People;
 use OCA\Dossiq\Service\People\PartyVocabulary;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\People\PartyVocabulary
- */
+#[CoversClass(\OCA\Dossiq\Service\People\PartyVocabulary::class)]
 class PartyVocabularyTest extends TestCase {
 
 	/**

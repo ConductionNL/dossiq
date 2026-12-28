@@ -30,12 +30,13 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Unit tests for CasePurge.
  *
- * @covers \OCA\Dossiq\Service\Recycle\CasePurge
  */
+#[CoversClass(\OCA\Dossiq\Service\Recycle\CasePurge::class)]
 final class CasePurgeTest extends TestCase {
 
 	/**

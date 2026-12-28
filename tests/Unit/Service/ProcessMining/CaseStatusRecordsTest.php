@@ -28,15 +28,16 @@ namespace OCA\Dossiq\Tests\Unit\Service\ProcessMining;
 use OCA\Dossiq\Service\ProcessMining\CaseStatusRecords;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Grouping, ordering and the history fallback.
  *
- * @covers \OCA\Dossiq\Service\ProcessMining\CaseStatusRecords
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\ProcessMining\CaseStatusRecords::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 class CaseStatusRecordsTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

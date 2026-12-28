@@ -37,18 +37,19 @@ use ReflectionMethod;
 use ReflectionNamedType;
 use RuntimeException;
 use stdClass;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Every one of these services reads the register the same way.
  *
- * @covers \OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore
- * @covers \OCA\Dossiq\Service\CaseDocuments\InformatieobjectStatusLifecycle
- * @covers \OCA\Dossiq\Service\CaseDocuments\DossierRecords
- * @uses \OCA\Dossiq\Service\DocumentUpload
- * @uses \OCA\Dossiq\Service\Custody\DossierRegister
- *
  * @spec openspec/specs/case-management/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseDocuments\InformatieobjectStatusLifecycle::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseDocuments\DossierRecords::class)]
+#[UsesClass(\OCA\Dossiq\Service\DocumentUpload::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
 class CaseDocumentsRegisterContextTest extends TestCase {
 	/**
 	 * Each service with the name of its private register reading.

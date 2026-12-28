@@ -41,12 +41,13 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Edge cases of CaseDateNormaliser.
  *
- * @covers \OCA\Dossiq\Service\CaseDateNormaliser
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 class CaseDateNormaliserEdgesTest extends TestCase {
 
 	/**

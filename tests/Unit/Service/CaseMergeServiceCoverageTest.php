@@ -35,14 +35,14 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The guards around a merge, over doubles of the store.
  *
- * @covers \OCA\Dossiq\Service\CaseMergeService
- *
  * @spec openspec/specs/case-management/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseMergeService::class)]
 class CaseMergeServiceCoverageTest extends TestCase {
 
 	/**

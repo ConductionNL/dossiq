@@ -24,14 +24,14 @@ use OCA\Dossiq\Service\Workflow\DefinitionLifecycleRows;
 use OCA\Dossiq\Service\Workflow\WorkflowJsonProperty;
 use OCA\Dossiq\Service\Workflow\WorkflowLifecycleGuard;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The rows a draft, a clone, a publish and a deprecation write.
  *
- * @covers \OCA\Dossiq\Service\Workflow\DefinitionLifecycleRows
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Workflow\DefinitionLifecycleRows::class)]
 class DefinitionLifecycleRowsTest extends TestCase {
 
 	/**

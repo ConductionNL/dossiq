@@ -31,17 +31,19 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The term rule lifts a case's priority floor to the declared minimum, only
  * upwards, writes it as the system, and falls back to the current priority
  * whenever it cannot read or write the case.
  *
- * @covers \OCA\Dossiq\Service\CasePriorityRaiseService
- * @uses   \OCA\Dossiq\Service\CasePriorityService
- * @uses   \OCA\Dossiq\Service\PriorityFloorRaise
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  */
+#[CoversClass(\OCA\Dossiq\Service\CasePriorityRaiseService::class)]
+#[UsesClass(\OCA\Dossiq\Service\CasePriorityService::class)]
+#[UsesClass(\OCA\Dossiq\Service\PriorityFloorRaise::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 class CasePriorityRaiseServiceTest extends TestCase {
 
 	/**
