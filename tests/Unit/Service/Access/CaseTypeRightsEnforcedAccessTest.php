@@ -41,7 +41,9 @@ use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
 use PDO;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -49,10 +51,9 @@ use Psr\Log\NullLogger;
 /**
  * OpenRegister's real classes replace the stubs for the whole process once
  * loaded, so each test runs in a process of its own.
- *
- * @coversNothing
- * @runTestsInSeparateProcesses
  */
+#[CoversNothing]
+#[RunTestsInSeparateProcesses]
 #[PreserveGlobalState(false)]
 class CaseTypeRightsEnforcedAccessTest extends TestCase {
 
