@@ -69,9 +69,9 @@ class CaseDeadlineMirror implements CaseDeadlineMirrorInterface {
 	 * deadlineFor()) or a term instance is followed before it is stored, so a
 	 * skipped follow never hides a change.
 	 *
-	 * @var array<string, string>
+	 * @var SettledTermMarks
 	 */
-	private array $settled = [];
+	private readonly SettledTermMarks $settled;
 
 	/**
 	 * Per case uuid, the two fields follow() compares, as the case was created in this request.
@@ -132,6 +132,7 @@ class CaseDeadlineMirror implements CaseDeadlineMirrorInterface {
 		private readonly TermInstanceStore $store,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->settled = new SettledTermMarks();
 		$this->terms = new StatutoryTermReading();
 		$this->cases = new MirroredCaseDeadline(settingsService: $settingsService, logger: $logger);
 	}//end __construct()
@@ -205,7 +206,8 @@ class CaseDeadlineMirror implements CaseDeadlineMirrorInterface {
 	 */
 	private function touch(string $caseId): void {
 		$caseId = trim($caseId);
-		unset($this->settled[$caseId], $this->created[$caseId]);
+		$this->settled->forget(caseId: $caseId);
+		unset($this->created[$caseId]);
 		$this->touched[$caseId] = true;
 	}//end touch()
 
@@ -229,14 +231,13 @@ class CaseDeadlineMirror implements CaseDeadlineMirrorInterface {
 
 		$caseId = trim((string)($instance['case'] ?? ''));
 		$mark = $this->terms->settledMark(instance: $instance);
-		if ($caseId !== '' && $mark !== null && ($this->settled[$caseId] ?? null) === $mark) {
-			// Followed for this very instance, and the case was not saved since.
+		if ($this->settled->has(caseId: $caseId, mark: $mark) === true) {
 			return false;
 		}
 
 		$written = $this->follow(caseId: $caseId);
-		if ($this->lastFollowSettled === true && $caseId !== '' && $mark !== null) {
-			$this->settled[$caseId] = $mark;
+		if ($this->lastFollowSettled === true) {
+			$this->settled->remember(caseId: $caseId, mark: $mark);
 		}
 
 		return $written;
