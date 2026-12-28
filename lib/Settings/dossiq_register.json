@@ -5296,7 +5296,10 @@
                 "title": "Decision",
                 "description": "A formal decision on a case",
                 "type": "object",
-                "required": [],
+                "required": [
+                    "title",
+                    "case"
+                ],
                 "properties": {
                     "title": {
                         "type": "string",
