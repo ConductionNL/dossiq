@@ -212,6 +212,7 @@ sender.
 - **AND** no case SHALL be created yet
 
 #### Scenario: a melding from an unauthenticated sender is normal
+@e2e exclude covered in part by tests/Unit/Service/Email/IntakePolicyTest.php::testAMeldingFromAnUnauthenticatedSenderIsNormal (a case type declaring `accept` answers accept for a failed DMARC result); the case being created from the message is not asserted here (phpunit)
 
 - **GIVEN** a melding case type declaring `accept`
 - **AND** a message whose DMARC result is `fail`

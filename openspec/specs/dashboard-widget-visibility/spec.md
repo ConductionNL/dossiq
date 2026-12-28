@@ -37,7 +37,6 @@ or render it for that user. Its item reads SHALL answer an empty list for that u
 An administrator SHALL be held to the same audience.
 
 #### Scenario: launchpad's widget picker
-@e2e exclude covered by tests/Unit/Service/Dashboard/WidgetAudienceTest.php::testTheWidgetBaseIsEnabledOnlyForItsAudience (phpunit)
 
 - **GIVEN** the stalled cases widget is declared for `["vergunningen"]`
 - **AND** user "an" is not in that group
@@ -54,7 +53,6 @@ An administrator SHALL be held to the same audience.
 - **AND** a member of `vergunningen` still sees it
 
 #### Scenario: A direct item read
-@e2e exclude covered by tests/Unit/Dashboard/MyOpenWorkWidgetTest.php::testAUserOutsideTheAudienceGetsNoItems (phpunit); the items endpoint answers from getItemsV2(), which returns an empty list before the queue is read
 
 - **GIVEN** user "an" is outside the widget's audience
 - **WHEN** "an" calls the widget's items endpoint of the Nextcloud dashboard API
@@ -79,7 +77,6 @@ The admin settings SHALL list every contributed dashboard widget with its title 
 administrator change the groups. Saving SHALL be refused for a non-administrator on the server.
 
 #### Scenario: Narrowing a widget
-@e2e exclude covered by tests/Unit/Service/Dashboard/WidgetAudienceTest.php::testSaveStoresTheShippedWidgetsOnly and ::testTheWidgetBaseIsEnabledOnlyForItsAudience (phpunit); the save stores the deadline alerts audience as the two groups, and the widget is enabled for a member and not for others
 
 - **GIVEN** an administrator on the dossiq admin settings
 - **WHEN** they set the deadline alerts widget to `["vergunningen", "toezicht"]` and save

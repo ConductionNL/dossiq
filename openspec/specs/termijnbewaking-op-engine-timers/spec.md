@@ -42,6 +42,7 @@ instance's `endDateCurrent` and the engine's re-projected fire moment equal the 
 deadline plus C days.
 
 #### Scenario: Pause and resume keep both clocks equal
+@e2e exclude covered by tests/Unit/Service/TermPauseResumeKeepsBothClocksEqualTest.php::testAnEarlyAnswerPullsTheEndBackAndResumesTheEngine (a 14-day pause answered after 7 days ends on 3 August and the engine resume is called once; no UI) (phpunit)
 
 - **GIVEN** a 56-day term started 1 June, paused for 14 days, resumed after 7
 - **WHEN** both the case data and the engine mapping are computed

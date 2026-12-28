@@ -23,6 +23,7 @@ The full profile SHALL place the same `linked` widget in the grid cell the Proje
 SHALL name the leaves shillinq registers for rendering, `shillinq-payment-requests-panel` and `shillinq-contracts-panel`.
 
 #### Scenario: an administrator on the full structure
+@e2e exclude a manifest profile read; covered by tests/vitest/caseLinkedCard.spec.js ('sits in the grid cell the Projects widget had, with the same leaves': the full profile places the Linked card in the grid; 'case-payment-requests places shillinq-financial-documents-panel' and 'case-contract places shillinq-contracts-panel': the fees and contract panels are placed) (vitest)
 
 - **GIVEN** `menu_structure` set to the full profile
 - **THEN** the case page shows the Linked card in its grid, and the fees and contract panels render

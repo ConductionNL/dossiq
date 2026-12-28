@@ -16,8 +16,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Flow;
 
-use OCA\Dossiq\Flow\Support\RunsInjectedHandler;
 use OCA\Dossiq\Kernel\Contracts\SetStatusHandlerInterface;
+use OCA\Dossiq\Service\Transitions\ActionHandlerInterface as TransitionActionHandler;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use UnexpectedValueException;
@@ -36,8 +36,6 @@ use UnexpectedValueException;
  */
 class DossiqTxSetStatusNode extends DossiqTransitionNode {
 
-    use RunsInjectedHandler;
-
     /**
      * Constructor.
      *
@@ -55,6 +53,21 @@ class DossiqTxSetStatusNode extends DossiqTransitionNode {
         parent::__construct(l10n: $l10n, urls: $urls);
 
     }//end __construct()
+
+
+    /**
+     * The handler this node runs.
+     *
+     * Declared here rather than through RunsInjectedHandler: the diff-scoped
+     * static analysis reads only changed files, and a trait's read of the
+     * promoted `$handler` is then invisible to it.
+     *
+     * @return TransitionActionHandler The action handler.
+     */
+    protected function handler(): TransitionActionHandler {
+        return $this->handler;
+
+    }//end handler()
 
 
     /**
@@ -91,6 +104,9 @@ class DossiqTxSetStatusNode extends DossiqTransitionNode {
      * `status` is the literal name, kept because a case type nobody has
      * annotated still has to work. Either alone is a complete instruction;
      * together, the role is tried first and the name is the fallback.
+     * `statusFrom` is a dot path into the item that holds the name, for a step
+     * whose status is only known at run time; a literal `status` or a `role`
+     * wins over it, and a path that reads nothing is refused when the step runs.
      *
      * Neither is the one thing this refuses, because a step that names no
      * status at all cannot move a case and would otherwise only reveal that at
@@ -107,8 +123,10 @@ class DossiqTxSetStatusNode extends DossiqTransitionNode {
     public function validateConfig(array $config): void {
         parent::validateConfig(config: $config);
 
-        if (trim((string) ($config['status'] ?? '')) !== '' || trim((string) ($config['role'] ?? '')) !== '') {
-            return;
+        foreach (['status', 'role', 'statusFrom'] as $key) {
+            if (trim((string) ($config[$key] ?? '')) !== '') {
+                return;
+            }
         }
 
         throw new UnexpectedValueException(

@@ -332,6 +332,31 @@ class TenantQuotaWritePathsTest extends TestCase {
 	}
 
 	/**
+	 * A tier upgrade raises the limit at once: the row is written with the new limit and the next decision uses it.
+	 *
+	 * Pins the scenario "Tier upgrade takes effect immediately" of tenant-quotas: a basic tenant
+	 * (100 cases a month) that upgrades to standard (1000) stops being blocked at 100.
+	 *
+	 * @return void
+	 */
+	public function testAnUpgradedTierLimitDecidesTheNextCaseAtOnce(): void {
+		$row = new ObjectEntity();
+		$row->setUuid('quota-5');
+		$row->setObject(['tenantRef' => 'tenant-a', 'quotaType' => 'cases_per_month', 'limit' => 100, 'currentUsage' => 100, 'enforcement' => 'block']);
+		$service = $this->quotaService(rows: [$row]);
+		$standard = TenantQuotaService::TIER_DEFAULTS['standard']['cases_per_month']['limit'];
+
+		$before = $service->decide(quota: ['limit' => 100, 'currentUsage' => 100, 'enforcement' => 'block']);
+		$upgraded = $service->setLimit(tenantId: 'tenant-a', quotaType: 'cases_per_month', limit: $standard);
+		$after = $service->decide(quota: $upgraded);
+
+		$this->assertSame(TenantQuotaService::DECISION_BLOCK, $before['decision']);
+		$this->assertSame(1000, $upgraded['limit']);
+		$this->assertSame(1000, $this->saves[0]['limit'], 'the new limit is stored, so enforcement reads it on its next request');
+		$this->assertSame(TenantQuotaService::DECISION_ALLOW, $after['decision']);
+	}
+
+	/**
 	 * Setting a limit on a tenant with no quota row changes nothing.
 	 *
 	 * There is no row to attach the policy to, and inventing one here would

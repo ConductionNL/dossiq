@@ -84,28 +84,18 @@ class ZuiddrechtFieldInspectionDayTest extends TestCase {
 	}//end testTheFireSafetyChecklistHas24Questions()
 
 	/**
-	 * Pieter's run on the Kerkplein case is in execution, on a snapshot of that
-	 * checklist, with questions 1 to 8 answered (7 "nee" with a note, 8 "ja"), so the
-	 * frame opens at the page of questions 7 and 8, as DqInspection draws it.
+	 * Pieter's half-answered run is held by his device (design D3), so the set seeds no run for it: neither
+	 * a retiring run row nor a task, while the checklist it would run stays seeded.
 	 *
 	 * @return void
 	 */
-	public function testPietersRunStopsAfterQuestionEight(): void {
-		$objects  = $this->objects();
-		$run      = $objects[self::RUN_KEY]['data'];
-		$template = $objects[self::TEMPLATE_KEY]['data'];
+	public function testPietersHalfAnsweredRunIsNotSeeded(): void {
+		$objects = $this->objects();
 
-		$this->assertSame(expected: '{{cast:pieter.uid}}', actual: $run['inspector']);
-		$this->assertSame(expected: 'in_execution', actual: $run['status']);
-		$this->assertSame(expected: '{{object:parkeren-henk.id}}', actual: $run['case']);
-		$this->assertSame(expected: '{{object:'.self::TEMPLATE_KEY.'.id}}', actual: $run['template']);
-		$this->assertSame(expected: $template['sections'], actual: $run['templateSnapshot']['sections']);
-
-		$ids = $this->itemIds(sections: $run['templateSnapshot']['sections']);
-		$this->assertSame(expected: array_slice($ids, 0, 8), actual: array_column($run['responses'], 'itemId'));
-		$this->assertSame(expected: 'nee', actual: $run['responses'][6]['value']);
-		$this->assertSame(expected: 'ja', actual: $run['responses'][7]['value']);
-	}//end testPietersRunStopsAfterQuestionEight()
+		$this->assertArrayNotHasKey(key: self::RUN_KEY, array: $objects);
+		$this->assertArrayHasKey(key: self::TEMPLATE_KEY, array: $objects);
+		$this->assertNotContains(needle: 'inspectionChecklistRun', haystack: array_column($objects, 'schema'));
+	}//end testPietersHalfAnsweredRunIsNotSeeded()
 
 	/**
 	 * Today's inspections name the checklist they run.

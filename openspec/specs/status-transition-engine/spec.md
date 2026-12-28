@@ -22,6 +22,7 @@ The system SHALL evaluate all guards on a status transition before allowing the 
 **Feature tier**: V1
 
 #### Scenario: Checklist guard evaluation
+@e2e exclude covered in part by tests/Unit/Service/Transitions/ChecklistGuardTest.php::testTheRefusalNamesTheUntickedItemAndOpensOnceItIsTicked (two of three items ticked refuse the move and name the unticked one) and ::testFailsAndListsMissingItems (phpunit); no browser test shows the disabled button or the tooltip
 
 - **WHEN** a transition has a checklist guard with 5 items
 - **AND** the case handler has checked 4 of 5 items
@@ -51,6 +52,7 @@ The system SHALL evaluate all guards on a status transition before allowing the 
 - **THEN** the transition button SHALL NOT be visible to this user
 
 #### Scenario: All guards pass
+@e2e exclude covered in part by tests/Unit/Service/StatusTransitionServiceEnforcementTest.php::testMemberMovesTheCaseAndItsActionsAreDispatched (a move with its guards satisfied saves the target status and dispatches the transition's actions) (phpunit); no browser test shows the enabled button
 
 - **WHEN** all guards on a transition are satisfied
 - **THEN** the transition button SHALL be enabled
@@ -199,7 +201,6 @@ reason beside the stage.
 - **THEN** the stage In behandeling SHALL be offered with no reason beside it
 
 #### Scenario: The guard fails server-side too
-@e2e exclude covered by tests/Unit/Service/StatusTransitionServiceEnforcementTest.php::testAnOpenRequiredChecklistItemRefusesThePostedTransition (phpunit)
 
 - **GIVEN** a case in Intake with a required item's task still open
 - **WHEN** the transition is posted to the API
@@ -493,12 +494,14 @@ The count the board shows is of what the board loaded, so the engine remains the
 authority; the column number is the affordance and the refusal is the control.
 
 #### Scenario: the column header carries the number
+@e2e tests/e2e/board-column-capacity.spec.ts
 
 - **GIVEN** a status with `capacity: 12` holding nine cases
 - **WHEN** a handler opens the board
 - **THEN** that column SHALL show nine of twelve
 
 #### Scenario: the card does not land in a full column
+@e2e tests/e2e/board-column-capacity.spec.ts
 
 - **GIVEN** a full column
 - **WHEN** a handler drags a card onto it
@@ -998,3 +1001,28 @@ Rows: `11.20` (dossiq matrix).
 - **GIVEN** an administrator on a case type's Rules tab
 - **WHEN** they add a rule that requires a document when the status is Decision
 - **THEN** the rule is listed and trying it on a case shows its verdict
+
+### Requirement: A setStatus step may take its status name from the item (REQ-STE-SFI-01)
+
+A `dossiq.setStatus` step with `statusFrom` set to a dot path SHALL read the status name from that path in the item it runs on, when the step names neither a literal `status` nor a `role`. The case SHALL then move through StatusTransitionService exactly as a literal `status` would. A literal `status` or a `role` SHALL win over `statusFrom`. A path that reads nothing, or a blank value, SHALL refuse the step with `set_status_missing_status` and the case SHALL keep its status.
+
+#### Scenario: The status name comes from the item
+
+- **GIVEN** a `dossiq.setStatus` step with `statusFrom: "labelStatus"` and no literal `status` or `role`
+- **WHEN** it runs on an item whose `labelStatus` is `Gereed`
+- **THEN** the case SHALL move to the status named `Gereed` through StatusTransitionService, exactly as a literal `status: "Gereed"` would
+@e2e exclude backend flow step, no browser surface; covered by PHPUnit tests/Unit/Service/Transitions/StatusMoveTest.php and tests/Unit/Flow/DossiqTransitionNodesTest.php
+
+#### Scenario: An empty path refuses as before
+
+- **GIVEN** a `dossiq.setStatus` step with `statusFrom` pointing at a missing or empty value
+- **WHEN** it runs
+- **THEN** it SHALL refuse with `set_status_missing_status` and the case SHALL keep its status
+@e2e exclude backend flow step, no browser surface; covered by PHPUnit tests/Unit/Service/Transitions/SetStatusHandlerTest.php
+
+#### Scenario: A literal status still wins
+
+- **GIVEN** a step with both `status` and `statusFrom`
+- **WHEN** it runs
+- **THEN** the literal `status` SHALL be used
+@e2e exclude backend flow step, no browser surface; covered by PHPUnit tests/Unit/Service/Transitions/StatusMoveTest.php

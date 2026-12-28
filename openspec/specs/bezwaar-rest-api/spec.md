@@ -12,6 +12,7 @@ Handles objections (bezwaar) against a dwangsom decision and exposes the authori
 The system SHALL freeze dwangsom accrual and payment when a bezwaar is filed (AWB 4:18) and SHALL adjust the amount and resume payment when the bezwaar is resolved.
 
 #### Scenario: Bezwaar registration freezes payment
+@e2e exclude covered in part by tests/Unit/Service/Money/AmountObjectionServiceTest.php::testRegisterBezwaarFreezesBerekeningAndHoldsUitbetaling (phpunit): the amount is frozen, the payout goes on hold and the objection-submitted event is recorded; the suspension confirmation to the burger is sent by the notification layer and is not run here
 
 - **GIVEN** a closed `DwangsomBerekening` and a prepared `DwangsomUitbetaling`
 - **WHEN** the handler registers a bezwaar against the dwangsom amount
@@ -20,6 +21,7 @@ The system SHALL freeze dwangsom accrual and payment when a bezwaar is filed (AW
 - **AND** a `bezwaar-ingediend` event SHALL be recorded and the burger SHALL receive a suspension confirmation
 
 #### Scenario: Bezwaar resolution adjusts the amount and resumes payment
+@e2e exclude covered in part by tests/Unit/Service/Money/AmountObjectionServiceTest.php::testResolveBezwaarAdjustsAmountAndResumes (phpunit): the revised amount lands on the calculation and the payout, which returns to voorbereid; the new payment signal and the burger's notice are sent by other layers and are not run here
 
 - **GIVEN** a bezwaar is upheld with a revised dwangsom-bedrag
 - **WHEN** the handler registers the beslissing-op-bezwaar with the new amount
