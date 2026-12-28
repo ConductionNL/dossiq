@@ -11013,7 +11013,7 @@
 				"doorlooptijd-dashboard",
 				"milestone-tracking",
 				"termijn-binding",
-				"termijn-escalation",
+				"termijnbewaking-op-engine-timers",
 				"termijn-pause-extension",
 				"termijn-verification-admin",
 				"termijnbewaking-schemas"
@@ -17868,12 +17868,12 @@
 				"evidence": "lib/BackgroundJob/DeadlineNotificationDispatchJob.php; lib/Service/TermNotificationService.php",
 				"readOn": "2026-09-27",
 				"owner": "ConductionNL/dossiq",
-				"spec": "openspec/specs/termijn-escalation",
+				"spec": "openspec/specs/termijnbewaking-op-engine-timers",
 				"screen": {
 					"board": null,
 					"reason": "backend: deadline e-mails"
 				},
-				"requirement": "openspec/specs/termijn-escalation :: Pro-actieve notificaties bij naderende deadlines (REQ-TERM-004)",
+				"requirement": "openspec/specs/termijnbewaking-op-engine-timers :: REQ-TOT-003 — Escalation is the engine ladder, bookkeeping stays case data",
 				"plan": [
 					"openspec/changes/case-mail-through-the-mail-account-with-rfc-8058",
 					"openspec/changes/archive/2026-11-28-termijn-notices-send"
@@ -18199,14 +18199,13 @@
 				"evidence": "lib/Service/DeadlineEscalationService.php:58 DEFAULT_MATRIX four rungs (14d handler, 7d plus teamleader, 2d plus manager, 0d overschreden critical), fired by lib/Listener/TermTimerFiredListener.php:204 notifyThreshold(); share based rungs in lib/Service/Term/ThresholdShares.php:73 rulesFor()",
 				"reachedOn": "background timer, delivered as Nextcloud notifications; terms overview on #TermijnDashboard (menu src/manifest.json:396)",
 				"owner": "ConductionNL/dossiq",
-				"spec": "openspec/specs/termijn-escalation",
+				"spec": "openspec/specs/termijnbewaking-op-engine-timers",
 				"screen": {
 					"board": null,
 					"reason": "backend: escalation notifications"
 				},
 				"requirement": [
-					"openspec/specs/termijnbewaking-op-engine-timers :: REQ-TOT-003 — Escalation is the engine ladder, bookkeeping stays case data",
-					"openspec/specs/termijn-escalation :: Pro-actieve notificaties bij naderende deadlines (REQ-TERM-004)"
+					"openspec/specs/termijnbewaking-op-engine-timers :: REQ-TOT-003 — Escalation is the engine ladder, bookkeeping stays case data"
 				]
 			},
 			"evidence": {

@@ -7,6 +7,7 @@ Several dossiq specs still describe services, properties or flows that are no lo
 Each listed spec is rewritten to the shipped design, or its requirements are removed with a pointer to the spec that replaced them. Every scenario that stays names its test or carries a reasoned `@e2e exclude`.
 
 - `tenant-schemas`: the `isolationMode` and `dataResidency` enums and the unique `slug` constraint are gone from the register; the five satellites reference OpenRegister's Organisation instead of the Tenant schema. REQ-009-SCHEMA (tenant-scoped queries at materialisation) is removed: the active tenant is OpenRegister's active organisation (tenant-organisation-boundary REQ-TAO-002).
-- Still to do in this change: `tenant-provisioning`, `tenant-crud-lifecycle`, `parafeerroute-engine`, `vth-beschikking-generation`, `termijn-escalation`, `vth-config-foundation`.
+- `termijn-escalation`: retired. The daily scan is gone and both requirements are described by termijnbewaking-op-engine-timers (REQ-TOT-002, REQ-TOT-003, REQ-TOT-004); its parity entries now point there.
+- Still to do in this change: `tenant-provisioning`, `tenant-crud-lifecycle`, `parafeerroute-engine`, `vth-beschikking-generation`, `vth-config-foundation`.
 
 No behaviour changes.

@@ -3,6 +3,6 @@
 - [ ] `tenant-provisioning`, `tenant-crud-lifecycle`: compare with lib/ and `lib/Settings/dossiq_register.json`; rewrite or retire
 - [ ] `parafeerroute-engine`, `vth-beschikking-generation`: same
 - [x] `tenant-schemas`: drop the `isolationMode`, `dataResidency` and unique `slug` parts
-- [ ] `termijn-escalation`: the daily scan job is retired, deadlines run on engine timers; rewrite to the timers
+- [x] `termijn-escalation`: the daily scan job is retired, deadlines run on engine timers; rewrite to the timers
 - [ ] `vth-config-foundation`: the LHSO grid is three axes now, not 16 cells; rewrite
 - [ ] Link the remaining scenarios to tests
