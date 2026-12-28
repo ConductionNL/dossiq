@@ -327,7 +327,6 @@ other residents. The BSN cell SHALL wrap, so where the board's 211px column is n
 pill together (228px in Dutch), the pill reads in full under the BSN instead of being cut off.
 
 #### Scenario: DqContacts protected resident
-@e2e exclude covered in part by tests/vitest/contactsSecrecyPill.spec.js (vitest: the BSN column carries a warning pill "Geheimhouding" for a resident whose indicatieGeheim is true, and the column is wide enough not to cut it). Not asserted: the rendered row for Bram Smit
 
 - **GIVEN** Bram Smit with data protection
 - **THEN** his row reads "*****4054 Geheimhouding" in the BSN column
