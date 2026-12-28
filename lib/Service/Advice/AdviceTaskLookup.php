@@ -71,7 +71,7 @@ final class AdviceTaskLookup {
 		$taskId = $this->tasks->keyedTaskId(key: self::KEY_PREFIX . $id);
 		$caseId = (string)($this->tasks->find(taskId: $taskId)['objectUuid'] ?? '');
 		$onCase = $this->taskOnCase(taskId: $taskId, caseId: $caseId);
-		if ($id === '' || $onCase === null) {
+		if ($onCase === null) {
 			return null;
 		}
 
