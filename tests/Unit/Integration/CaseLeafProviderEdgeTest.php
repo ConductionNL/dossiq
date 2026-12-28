@@ -18,15 +18,14 @@ use OCA\Dossiq\Service\SettingsService;
 use OCP\IURLGenerator;
 use OCP\IUserManager;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses \OCA\Dossiq\Integration\CaseLeafRegister
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Integration\CaseLeafRegister::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Integration\CaseLeafProvider::class)]
 #[CoversClass(\OCA\Dossiq\Integration\CaseLeafReader::class)]
 class CaseLeafProviderEdgeTest extends TestCase {

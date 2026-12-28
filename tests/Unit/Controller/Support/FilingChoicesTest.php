@@ -26,12 +26,11 @@ use OCA\Dossiq\Controller\ManualFiling;
 use OCA\Dossiq\Controller\Support\FilingChoices;
 use OCA\Dossiq\Kernel\Contracts\FilingFollowUpsInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @uses   \OCA\Dossiq\Controller\ManualFiling
- * @uses   \OCA\Dossiq\Service\Intake\MessagePreview
- */
+#[UsesClass(\OCA\Dossiq\Controller\ManualFiling::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\MessagePreview::class)]
 #[CoversClass(\OCA\Dossiq\Controller\Support\FilingChoices::class)]
 class FilingChoicesTest extends TestCase {
 

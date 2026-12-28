@@ -35,14 +35,14 @@ use OCP\AppFramework\Http;
 use OCP\ICacheFactory;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for SubmissionMadeOnce.
- *
- * @uses \OCA\Dossiq\Portal\PortalSubmissionLedger
- * @uses \OCA\Dossiq\Disclosure\DisclosureRequestRefused
  */
+#[UsesClass(\OCA\Dossiq\Portal\PortalSubmissionLedger::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosureRequestRefused::class)]
 #[CoversClass(\OCA\Dossiq\Controller\Support\SubmissionMadeOnce::class)]
 final class SubmissionMadeOnceTest extends TestCase {
 

@@ -28,6 +28,7 @@ use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use OCA\Dossiq\Service\Settings\SchemaSlugMap;
 use PHPUnit\Framework\TestCase;
@@ -36,19 +37,17 @@ use ReflectionClass;
 use ReflectionNamedType;
 use RuntimeException;
 
-/**
- * @uses   \OCA\Dossiq\Service\Access\CaseReviewerAccess
- * @uses   \OCA\Dossiq\Service\Access\CaseRecordReaders
- * @uses   \OCA\Dossiq\Service\Access\CaseRecordLookup
- * @uses   \OCA\Dossiq\Service\CaseTypeStore
- * @uses   \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
- * @uses   \OCA\Dossiq\Service\Settings\SchemaSlugMap
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses   \OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount
- * @uses   \OCA\Dossiq\Service\ServiceAccount\ServiceAccount
- * @uses   \OCA\Dossiq\Service\ServiceAccount\ServiceAccountUnavailableException
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseReviewerAccess::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseRecordReaders::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseRecordLookup::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseTypeStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\SchemaSlugMap::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount::class)]
+#[UsesClass(\OCA\Dossiq\Service\ServiceAccount\ServiceAccount::class)]
+#[UsesClass(\OCA\Dossiq\Service\ServiceAccount\ServiceAccountUnavailableException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Repair\ReconcileCaseRecordGrants::class)]
 #[CoversClass(\OCA\Dossiq\Service\Access\CaseRecordGrantsBackfill::class)]
 class ReconcileCaseRecordGrantsTest extends TestCase {

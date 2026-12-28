@@ -26,15 +26,14 @@ use OCA\Dossiq\Repair\RewriteRenamedLayoutIds;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 
-/**
- * @uses   \OCA\Dossiq\Service\Dashboard\RenamedLayoutIds
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[UsesClass(\OCA\Dossiq\Service\Dashboard\RenamedLayoutIds::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Repair\RewriteRenamedLayoutIds::class)]
 final class RewriteRenamedLayoutIdsTest extends TestCase {
 

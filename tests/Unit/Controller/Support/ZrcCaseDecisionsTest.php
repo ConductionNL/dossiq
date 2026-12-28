@@ -30,6 +30,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
@@ -39,8 +40,8 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
  * The besluiten of one zaak, read by its `case` and mapped with the besluiten URL.
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
- * @uses \OCA\Dossiq\Service\Zgw\ZgwOutboundMapping
  */
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwOutboundMapping::class)]
 #[CoversClass(\OCA\Dossiq\Controller\Support\ZrcCaseDecisions::class)]
 final class ZrcCaseDecisionsTest extends TestCase {
 

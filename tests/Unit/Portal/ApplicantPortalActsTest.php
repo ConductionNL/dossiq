@@ -37,6 +37,7 @@ use OCA\Dossiq\Service\Timeline\TimelineKinds;
 use OCP\Notification\IManager as INotificationManager;
 use OCP\Notification\INotification;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -112,9 +113,8 @@ class FakePortalCaseStore {
 
 /**
  * Tests that a resident's act in the portal reaches the handler.
- *
- * @uses \OCA\Dossiq\Portal\ApplicantWrite
  */
+#[UsesClass(\OCA\Dossiq\Portal\ApplicantWrite::class)]
 #[CoversClass(\OCA\Dossiq\Portal\ApplicantPortalActs::class)]
 class ApplicantPortalActsTest extends TestCase {
 

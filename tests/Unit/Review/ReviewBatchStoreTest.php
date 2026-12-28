@@ -32,14 +32,14 @@ use OCA\Dossiq\Review\ReviewBatchStore;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Unit tests for ReviewBatchStore.
- *
- * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[CoversClass(\OCA\Dossiq\Review\ReviewBatchStore::class)]
 final class ReviewBatchStoreTest extends TestCase {
 

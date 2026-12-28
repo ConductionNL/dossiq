@@ -33,13 +33,13 @@ use OCA\Dossiq\Kernel\Contracts\CaseDateNormaliserInterface;
 use OCA\Dossiq\Kernel\Contracts\DisclosureReportReadLogInterface;
 use OCA\Dossiq\Kernel\Contracts\DisclosureThroughputReportInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for RecordedReportRead.
- *
- * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[CoversClass(\OCA\Dossiq\Controller\Support\RecordedReportRead::class)]
 final class RecordedReportReadTest extends TestCase {
 

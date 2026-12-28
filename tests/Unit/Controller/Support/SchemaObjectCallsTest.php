@@ -25,6 +25,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Http\JSONResponse;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -32,11 +33,10 @@ use RuntimeException;
  * A create answers a schema refusal as 400 and a fault as 500; a patch answers
  * any failure as 500; a failed list is empty; a success goes through the answer.
  *
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses   \OCA\Dossiq\Service\Support\ObjectSearch
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Controller\Support\SchemaObjectCalls::class)]
 final class SchemaObjectCallsTest extends TestCase {
 

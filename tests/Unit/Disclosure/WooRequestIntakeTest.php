@@ -32,6 +32,7 @@ use OCP\BackgroundJob\IJobList;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -43,30 +44,28 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * Runs the intake against an in-memory register holding the seeded type and a C1-shaped dossier.
  *
- * @uses \OCA\Dossiq\BackgroundJob\LinkCollectionToCaseJob
- * @uses \OCA\Dossiq\Service\Intake\CollectionLinkQueue
- *
  * The two readers the intake builds for itself: what the case type asks about
  * the requester, and what the write answered. They are used here, not covered:
  * their own rules are asserted through this path because that is the only
  * caller either has.
- *
- * @uses   \OCA\Dossiq\Disclosure\DisclosureRequesterProperties
- * @uses   \OCA\Dossiq\Service\Intake\WrittenCase
- * @uses \OCA\Dossiq\Service\Intake\CollectionCaseLinks
- * @uses \OCA\Dossiq\Service\Intake\SystemCaseStore
- * @uses \OCA\Dossiq\Service\Support\UnscopedObjectReader
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses   \OCA\Dossiq\Service\CaseType\CaseTypeHandling
- * @uses   \OCA\Dossiq\Service\Intake\CaseOpeningDefaults
- * @uses   \OCA\Dossiq\Service\Support\ReadableDay
- * @uses   \OCA\Dossiq\BackgroundJob\LinkCollectionToCaseJob
- * @uses   \OCA\Dossiq\Service\Intake\CollectionLinkQueue
- * @uses \OCA\Dossiq\Disclosure\IntakeRegister
- * @uses \OCA\Dossiq\Service\Intake\CaseTypeProperties
- * @uses \OCA\Dossiq\Service\Intake\CollectionLink
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[UsesClass(\OCA\Dossiq\BackgroundJob\LinkCollectionToCaseJob::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\CollectionLinkQueue::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosureRequesterProperties::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\WrittenCase::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\CollectionCaseLinks::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\SystemCaseStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\UnscopedObjectReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeHandling::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\CaseOpeningDefaults::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReadableDay::class)]
+#[UsesClass(\OCA\Dossiq\BackgroundJob\LinkCollectionToCaseJob::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\CollectionLinkQueue::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\IntakeRegister::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\CaseTypeProperties::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\CollectionLink::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Service\Intake\RequestCaseIntake::class)]
 #[CoversClass(\OCA\Dossiq\Disclosure\DisclosureRequestRefused::class)]
 #[CoversClass(\OCA\Dossiq\Disclosure\DisclosureRequestForm::class)]

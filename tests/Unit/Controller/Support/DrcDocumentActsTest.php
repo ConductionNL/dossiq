@@ -35,6 +35,7 @@ use OCA\Dossiq\Service\ZgwDocumentService;
 use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 use Psr\Log\LoggerInterface;
@@ -43,15 +44,15 @@ use Psr\Log\LoggerInterface;
  * The holder builds each helper once, and the helpers share what they shared in the controller.
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
- * @uses \OCA\Dossiq\Controller\Support\DocumentReferenceRules
- * @uses \OCA\Dossiq\Controller\Support\DrcChunkedUpload
- * @uses \OCA\Dossiq\Controller\Support\DrcDocumentCreate
- * @uses \OCA\Dossiq\Controller\Support\DrcDocumentLocks
- * @uses \OCA\Dossiq\Controller\Support\DrcDocumentRemoval
- * @uses \OCA\Dossiq\Controller\Support\DrcDocumentUpdate
- * @uses \OCA\Dossiq\Controller\Support\DrcLockCheck
- * @uses \OCA\Dossiq\Service\Zgw\DocumentReferences
  */
+#[UsesClass(\OCA\Dossiq\Controller\Support\DocumentReferenceRules::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\DrcChunkedUpload::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\DrcDocumentCreate::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\DrcDocumentLocks::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\DrcDocumentRemoval::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\DrcDocumentUpdate::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\DrcLockCheck::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\DocumentReferences::class)]
 #[CoversClass(\OCA\Dossiq\Controller\Support\DrcDocumentActs::class)]
 final class DrcDocumentActsTest extends TestCase {
 

@@ -27,11 +27,10 @@ use OCA\Dossiq\Controller\Support\ReadsRequestDates;
 use OCA\Dossiq\Kernel\Contracts\CaseDateNormaliserInterface;
 use OCP\AppFramework\Http\JSONResponse;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @uses \OCA\Dossiq\Controller\Support\ReadsJsonRequests
- */
+#[UsesClass(\OCA\Dossiq\Controller\Support\ReadsJsonRequests::class)]
 #[CoversClass(\OCA\Dossiq\Controller\Support\ReadsRequestDates::class)]
 class ReadsRequestDatesTest extends TestCase {
 

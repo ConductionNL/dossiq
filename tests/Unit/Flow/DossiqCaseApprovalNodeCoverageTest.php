@@ -32,13 +32,12 @@ use OCP\IUser;
 use OCP\IUserSession;
 use OCP\WorkflowEngine\IManager;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use UnexpectedValueException;
 
-/**
- * @uses   \OCA\Dossiq\Exception\RefusedException
- */
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[CoversClass(\OCA\Dossiq\Flow\DossiqCaseApprovalNode::class)]
 class DossiqCaseApprovalNodeCoverageTest extends TestCase {
 

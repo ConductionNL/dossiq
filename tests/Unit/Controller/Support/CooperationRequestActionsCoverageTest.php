@@ -31,14 +31,14 @@ use OCA\Dossiq\Kernel\Contracts\DsoObjectRepositoryInterface;
 use OCA\Dossiq\Kernel\Contracts\SamenwerkverzoekServiceInterface;
 use OCP\IUser;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A missing samenwerkverzoek, and the initiating authority when the case names none.
- *
- * @uses   \OCA\Dossiq\Exception\RefusedException
  */
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[CoversClass(\OCA\Dossiq\Controller\Support\CooperationRequestActions::class)]
 class CooperationRequestActionsCoverageTest extends TestCase {
 

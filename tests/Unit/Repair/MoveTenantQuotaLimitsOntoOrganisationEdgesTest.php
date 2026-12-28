@@ -32,14 +32,12 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- *
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- */
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[CoversClass(\OCA\Dossiq\Repair\MoveTenantQuotaLimitsOntoOrganisation::class)]
 final class MoveTenantQuotaLimitsOntoOrganisationEdgesTest extends TestCase {
 

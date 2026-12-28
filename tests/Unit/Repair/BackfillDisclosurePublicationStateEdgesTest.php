@@ -30,17 +30,17 @@ use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Failure tallies and the completion key.
- *
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Publication\PublicationResultLink
- * @uses \OCA\Dossiq\Repair\DisclosureBackfillStore
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Publication\PublicationResultLink::class)]
+#[UsesClass(\OCA\Dossiq\Repair\DisclosureBackfillStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Repair\BackfillDisclosurePublicationState::class)]
 class BackfillDisclosurePublicationStateEdgesTest extends TestCase {
 

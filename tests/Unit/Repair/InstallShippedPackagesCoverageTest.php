@@ -31,11 +31,10 @@ use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Repair\InstallShippedPackages;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @uses   \OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity
- */
+#[UsesClass(\OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity::class)]
 #[CoversClass(\OCA\Dossiq\Repair\InstallShippedPackages::class)]
 class InstallShippedPackagesCoverageTest extends TestCase {
 

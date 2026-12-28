@@ -34,13 +34,12 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @uses   \OCA\Dossiq\Controller\Support\IntakeRoleGate
- * @uses   \OCA\Dossiq\Service\Email\InboundMessage
- * @uses   \OCA\Dossiq\Service\Email\InboundMessageRow
- */
+#[UsesClass(\OCA\Dossiq\Controller\Support\IntakeRoleGate::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\InboundMessage::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\InboundMessageRow::class)]
 #[CoversClass(\OCA\Dossiq\Controller\Support\IntakeEntries::class)]
 class IntakeEntriesCoverageTest extends TestCase {
 

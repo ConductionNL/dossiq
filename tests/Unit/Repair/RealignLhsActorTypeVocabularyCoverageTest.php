@@ -28,18 +28,18 @@ use OCA\Dossiq\Repair\RealignLhsActorTypeVocabulary;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * A realignment whose register read fails is logged and reported, not thrown.
- *
- * @uses \OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity
- * @uses \OCA\Dossiq\Repair\Support\StoredValueRewriter
- * @uses \OCA\Dossiq\Repair\Support\ValueRewrite
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[UsesClass(\OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity::class)]
+#[UsesClass(\OCA\Dossiq\Repair\Support\StoredValueRewriter::class)]
+#[UsesClass(\OCA\Dossiq\Repair\Support\ValueRewrite::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Repair\RealignLhsActorTypeVocabulary::class)]
 class RealignLhsActorTypeVocabularyCoverageTest extends TestCase {
 

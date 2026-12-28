@@ -38,6 +38,7 @@ use OCA\Dossiq\Service\WorkflowDefinitionService;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
@@ -47,13 +48,13 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * What the backfill writes, and what it heals.
  *
  * @spec openspec/changes/archive/2026-11-25-translatable-titles-read-as-text/specs/case-types/spec.md
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses \OCA\Dossiq\Service\Workflow\BackfilledTemplateShape
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Workflow\WorkflowLifecycleGuard
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- * @uses \OCA\Dossiq\Service\Workflow\DefaultRoute
  */
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Workflow\BackfilledTemplateShape::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Workflow\WorkflowLifecycleGuard::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\Workflow\DefaultRoute::class)]
 #[CoversClass(\OCA\Dossiq\Repair\MigrateWorkflowDefinitions::class)]
 #[CoversClass(\OCA\Dossiq\Service\Workflow\BackfillSchemas::class)]
 #[CoversClass(\OCA\Dossiq\Service\Workflow\BackfillTarget::class)]

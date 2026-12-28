@@ -28,15 +28,15 @@ use OCA\Dossiq\Repair\CopyShippedPublicationCategories;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * The repair step names itself, and a decision type that cannot be read is logged and skipped.
- *
- * @uses   \OCA\Dossiq\Service\Publication\PublicationCategory
  */
+#[UsesClass(\OCA\Dossiq\Service\Publication\PublicationCategory::class)]
 #[CoversClass(\OCA\Dossiq\Repair\CopyShippedPublicationCategories::class)]
 class CopyShippedPublicationCategoriesCoverageTest extends TestCase {
 

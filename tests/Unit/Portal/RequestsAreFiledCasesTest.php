@@ -30,19 +30,18 @@ use OCA\Dossiq\Portal\PortalPages;
 use OCA\Dossiq\Service\Settings\ConfigKeys;
 use OCA\Dossiq\Service\Settings\SchemaSlugMap;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @uses   \OCA\Dossiq\Portal\DeclaredRows
- * @uses   \OCA\Dossiq\Portal\PortalContributionProvider
- * @uses   \OCA\Dossiq\Portal\PortalConversation
- * @uses   \OCA\Dossiq\Portal\CitizenCaseCollection
- * @uses   \OCA\Dossiq\Portal\SharedCaseCollection
- * @uses   \OCA\Dossiq\Portal\PortalThemes
- * @uses \OCA\Dossiq\Portal\OverviewWords
- * @uses \OCA\Dossiq\Portal\ResidentDocumentsPage
- * @uses \OCA\Dossiq\Portal\ResidentPortal
- */
+#[UsesClass(\OCA\Dossiq\Portal\DeclaredRows::class)]
+#[UsesClass(\OCA\Dossiq\Portal\PortalContributionProvider::class)]
+#[UsesClass(\OCA\Dossiq\Portal\PortalConversation::class)]
+#[UsesClass(\OCA\Dossiq\Portal\CitizenCaseCollection::class)]
+#[UsesClass(\OCA\Dossiq\Portal\SharedCaseCollection::class)]
+#[UsesClass(\OCA\Dossiq\Portal\PortalThemes::class)]
+#[UsesClass(\OCA\Dossiq\Portal\OverviewWords::class)]
+#[UsesClass(\OCA\Dossiq\Portal\ResidentDocumentsPage::class)]
+#[UsesClass(\OCA\Dossiq\Portal\ResidentPortal::class)]
 #[CoversClass(\OCA\Dossiq\Portal\CitizenManifest::class)]
 #[CoversClass(\OCA\Dossiq\Portal\PortalPages::class)]
 #[CoversClass(\OCA\Dossiq\Portal\PageStartAction::class)]

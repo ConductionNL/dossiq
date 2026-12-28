@@ -27,6 +27,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\ZgwMappingService;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -35,17 +36,16 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * What the step writes into a fresh and into an older instance, and how it degrades.
  *
- * @uses \OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity
- * @uses \OCA\Dossiq\Repair\Support\DefaultTestConsumers
- * @uses \OCA\Dossiq\Repair\Support\DefaultNotificationChannels
- * @uses \OCA\Dossiq\Repair\Support\ZgwMappingFiles
- * @uses \OCA\Dossiq\Repair\Support\ZgwDefaultMappings
- * @uses \OCA\Dossiq\Repair\Support\DefaultMappingTables
- *
  * @spec openspec/specs/zgw-api-mapping/spec.md
- * @uses \OCA\Dossiq\Repair\Support\StoredZgwWireNames
- * @uses \OCA\Dossiq\Repair\Support\ZgwWireNames
  */
+#[UsesClass(\OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity::class)]
+#[UsesClass(\OCA\Dossiq\Repair\Support\DefaultTestConsumers::class)]
+#[UsesClass(\OCA\Dossiq\Repair\Support\DefaultNotificationChannels::class)]
+#[UsesClass(\OCA\Dossiq\Repair\Support\ZgwMappingFiles::class)]
+#[UsesClass(\OCA\Dossiq\Repair\Support\ZgwDefaultMappings::class)]
+#[UsesClass(\OCA\Dossiq\Repair\Support\DefaultMappingTables::class)]
+#[UsesClass(\OCA\Dossiq\Repair\Support\StoredZgwWireNames::class)]
+#[UsesClass(\OCA\Dossiq\Repair\Support\ZgwWireNames::class)]
 #[CoversClass(\OCA\Dossiq\Repair\LoadDefaultZgwMappings::class)]
 class LoadDefaultZgwMappingsRunTest extends TestCase {
 

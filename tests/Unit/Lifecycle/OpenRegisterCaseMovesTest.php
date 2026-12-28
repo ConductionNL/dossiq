@@ -28,6 +28,7 @@ use OCA\Dossiq\Lifecycle\OpenRegisterCaseMoves;
 use OCP\IUser;
 use OCP\IUserManager;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -35,9 +36,8 @@ use RuntimeException;
 
 /**
  * The move, the system move, the off-edge move and the offered moves.
- *
- * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[CoversClass(\OCA\Dossiq\Lifecycle\OpenRegisterCaseMoves::class)]
 class OpenRegisterCaseMovesTest extends TestCase {
 

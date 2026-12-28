@@ -29,6 +29,7 @@ use OCA\Dossiq\Kernel\Contracts\AnonymisationAssistServiceInterface;
 use OCP\AppFramework\Http;
 use OCP\IUser;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,8 +38,8 @@ use Psr\Log\LoggerInterface;
  * The review of a redaction proposal and the answers of the assist calls.
  *
  * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-5
- * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[CoversClass(\OCA\Dossiq\Controller\Support\RedactionAssistActs::class)]
 final class RedactionAssistActsCoverageTest extends TestCase {
 

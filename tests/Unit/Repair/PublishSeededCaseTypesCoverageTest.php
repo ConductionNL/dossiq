@@ -29,14 +29,14 @@ use OCA\Dossiq\Repair\PublishSeededCaseTypes;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Without OpenRegister the step says so and is not marked done.
- *
- * @uses   \OCA\Dossiq\Repair\Support\RepairSchemas
  */
+#[UsesClass(\OCA\Dossiq\Repair\Support\RepairSchemas::class)]
 #[CoversClass(\OCA\Dossiq\Repair\PublishSeededCaseTypes::class)]
 class PublishSeededCaseTypesCoverageTest extends TestCase {
 

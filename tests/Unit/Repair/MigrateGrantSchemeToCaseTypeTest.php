@@ -34,14 +34,13 @@ use OCA\Dossiq\Service\SettingsService;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
-/**
- * @uses   \OCA\Dossiq\Repair\Support\PropertyDefinitionRecord
- * @uses \OCA\Dossiq\Repair\MigratedScheme
- */
+#[UsesClass(\OCA\Dossiq\Repair\Support\PropertyDefinitionRecord::class)]
+#[UsesClass(\OCA\Dossiq\Repair\MigratedScheme::class)]
 #[CoversClass(\OCA\Dossiq\Repair\MigrateGrantSchemeToCaseType::class)]
 class MigrateGrantSchemeToCaseTypeTest extends TestCase {
 	/**

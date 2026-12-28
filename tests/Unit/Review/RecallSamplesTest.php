@@ -32,6 +32,7 @@ use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Review\RecallEstimator;
 use OCA\Dossiq\Disclosure\DisclosureCaseDocuments;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,15 +40,14 @@ use Psr\Log\LoggerInterface;
 /**
  * Drawing from the null set with a seed, judging apart from the marking, and estimating once complete.
  *
- * @uses \OCA\Dossiq\Review\DocumentRelevance
- * @uses \OCA\Dossiq\Review\StoppingRules
- * @uses \OCA\Dossiq\Review\RecallEstimator
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Exception\RefusedException
- *
  * @spec openspec/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[UsesClass(\OCA\Dossiq\Review\DocumentRelevance::class)]
+#[UsesClass(\OCA\Dossiq\Review\StoppingRules::class)]
+#[UsesClass(\OCA\Dossiq\Review\RecallEstimator::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Review\RecallSamples::class)]
 #[CoversClass(\OCA\Dossiq\Review\RecallSampleStore::class)]
 #[CoversClass(\OCA\Dossiq\Review\ReviewDepth::class)]

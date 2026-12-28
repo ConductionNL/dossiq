@@ -32,6 +32,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,10 +40,9 @@ use RuntimeException;
 
 /**
  * Adapter failures, the optional address parameters and the object lookup guard.
- *
- * @uses \OCA\Dossiq\Service\External\Woz\WozLookupResult
- * @uses \OCA\Dossiq\Controller\Support\SignedIn
  */
+#[UsesClass(\OCA\Dossiq\Service\External\Woz\WozLookupResult::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\SignedIn::class)]
 #[CoversClass(\OCA\Dossiq\Controller\WozController::class)]
 class WozControllerCoverageTest extends TestCase {
 

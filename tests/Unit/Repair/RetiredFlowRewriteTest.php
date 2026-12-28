@@ -21,6 +21,7 @@ use OCA\Dossiq\Service\Flow\RetiredNodeRewriter;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\AbstractLogger;
@@ -28,10 +29,9 @@ use RuntimeException;
 
 /**
  * Characterisation tests for the retired flow rewrite walk.
- *
- * @uses \OCA\Dossiq\Repair\FlowRewrite
- * @uses \OCA\Dossiq\Repair\FlowRewriteRun
  */
+#[UsesClass(\OCA\Dossiq\Repair\FlowRewrite::class)]
+#[UsesClass(\OCA\Dossiq\Repair\FlowRewriteRun::class)]
 #[CoversClass(\OCA\Dossiq\Repair\RewriteRetiredFlowNodes::class)]
 class RetiredFlowRewriteTest extends TestCase {
 

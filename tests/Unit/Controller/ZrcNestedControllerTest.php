@@ -40,6 +40,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -48,15 +49,13 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\ZrcControllerOver;
 
-/**
- * @uses   \OCA\Dossiq\Controller\ZrcController
- * @uses   \OCA\Dossiq\Controller\ZgwController
- * @uses \OCA\Dossiq\Controller\Support\ZrcCaseParts
- * @uses \OCA\Dossiq\Controller\Support\ZrcWriteParts
- * @uses \OCA\Dossiq\Middleware\Support\ApiPathAliases
- * @uses \OCA\Dossiq\Middleware\Support\StandardProtocolPaths
- * @uses \OCA\Dossiq\Middleware\Support\FoldedApiRoute
- */
+#[UsesClass(\OCA\Dossiq\Controller\ZrcController::class)]
+#[UsesClass(\OCA\Dossiq\Controller\ZgwController::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcCaseParts::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcWriteParts::class)]
+#[UsesClass(\OCA\Dossiq\Middleware\Support\ApiPathAliases::class)]
+#[UsesClass(\OCA\Dossiq\Middleware\Support\StandardProtocolPaths::class)]
+#[UsesClass(\OCA\Dossiq\Middleware\Support\FoldedApiRoute::class)]
 #[CoversClass(\OCA\Dossiq\Controller\ZrcNestedController::class)]
 class ZrcNestedControllerTest extends TestCase {
 

@@ -31,6 +31,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\FlowTimerEngine;
 use OCA\Dossiq\Service\TermKind;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,12 +39,11 @@ use Psr\Log\LoggerInterface;
 /**
  * One open case moved onto its statutory term.
  *
- * @uses   \OCA\Dossiq\Service\Support\FlowTimerEngine
- * @uses   \OCA\Dossiq\Service\Support\ReferencedUuid
- * @uses   \OCA\Dossiq\Service\TermKind
- *
  * @spec openspec/changes/archive/2026-12-07-one-term-capability/specs/termijn-binding/spec.md#requirement-every-clock-on-a-case-is-a-term-instance-req-term-one-01
  */
+#[UsesClass(\OCA\Dossiq\Service\Support\FlowTimerEngine::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReferencedUuid::class)]
+#[UsesClass(\OCA\Dossiq\Service\TermKind::class)]
 #[CoversClass(\OCA\Dossiq\Repair\Support\CaseClockRebind::class)]
 final class CaseClockRebindTest extends TestCase {
 	/**

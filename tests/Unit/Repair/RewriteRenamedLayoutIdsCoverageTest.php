@@ -29,16 +29,16 @@ use OCA\Dossiq\Repair\RewriteRenamedLayoutIds;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * The step's name, a system run that fails, and arrangements without a delta or id.
- *
- * @uses   \OCA\Dossiq\Service\Support\ObjectSearch
- * @uses   \OCA\Dossiq\Service\Dashboard\RenamedLayoutIds
  */
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\Dashboard\RenamedLayoutIds::class)]
 #[CoversClass(\OCA\Dossiq\Repair\RewriteRenamedLayoutIds::class)]
 class RewriteRenamedLayoutIdsCoverageTest extends TestCase {
 

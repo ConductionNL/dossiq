@@ -26,6 +26,7 @@ use OCP\IDBConnection;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
@@ -38,12 +39,11 @@ use ReflectionClass;
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  *
- * @uses \OCA\Dossiq\Repair\SlugRenamePlan
- *
  * @spec exclude No canonical spec covers the `procest` -> `dossiq` register-slug
  *  migration. Pointing this at an existing spec would report conformance to a
  *  requirement that says nothing about it.
  */
+#[UsesClass(\OCA\Dossiq\Repair\SlugRenamePlan::class)]
 #[CoversClass(\OCA\Dossiq\Repair\MigrateRegisterSlug::class)]
 #[CoversClass(\OCA\Dossiq\Repair\MigrateRegisterSlugDecisions::class)]
 final class MigrateRegisterSlugTest extends TestCase {

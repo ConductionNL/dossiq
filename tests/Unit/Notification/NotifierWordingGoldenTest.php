@@ -31,15 +31,15 @@ use OCP\IURLGenerator;
 use OCP\L10N\IFactory;
 use OCP\Notification\INotification;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
  * Every subject's wording, exactly.
- *
- * @uses \OCA\Dossiq\Service\QuotaLimitLabel
- * @uses \OCA\Dossiq\Notification\DeadlineNotificationWording
  */
+#[UsesClass(\OCA\Dossiq\Service\QuotaLimitLabel::class)]
+#[UsesClass(\OCA\Dossiq\Notification\DeadlineNotificationWording::class)]
 #[CoversClass(\OCA\Dossiq\Notification\Notifier::class)]
 #[CoversClass(\OCA\Dossiq\Notification\NotificationText::class)]
 class NotifierWordingGoldenTest extends TestCase {

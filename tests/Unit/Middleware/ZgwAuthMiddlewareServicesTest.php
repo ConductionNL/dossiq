@@ -32,15 +32,15 @@ use OCA\Dossiq\Service\Zgw\ApiCredentialResolver;
 use OCA\Dossiq\Service\ZgwAuthValidationException;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * OpenRegister at construction and when it cannot be read.
- *
- * @uses   \OCA\Dossiq\Service\Zgw\ApiCredentialResolver
- * @uses \OCA\Dossiq\Service\Zgw\CredentialRefusal
  */
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ApiCredentialResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\CredentialRefusal::class)]
 #[CoversClass(\OCA\Dossiq\Middleware\ZgwAuthMiddleware::class)]
 #[CoversClass(\OCA\Dossiq\Middleware\ZgwAuthException::class)]
 class ZgwAuthMiddlewareServicesTest extends TestCase {

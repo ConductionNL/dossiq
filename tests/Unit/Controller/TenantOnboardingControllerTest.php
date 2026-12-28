@@ -33,19 +33,18 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @uses \OCA\Dossiq\Service\TenantOrganisationResolver
- * @uses \OCA\Dossiq\Service\Task\EngineInboxQuery
- * @uses \OCA\Dossiq\Service\Task\InboxCriteria
- * @uses \OCA\Dossiq\Service\Task\OnboardingSteps
- * @uses \OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser
- * @uses \OCA\Dossiq\Service\Tenant\OnboardingStepGuide
- * @uses \OCA\Dossiq\Service\OrganisationLookup
- * @uses \OCA\Dossiq\Service\Onboarding\LegacyStepRows
- * @uses \OCA\Dossiq\Service\Onboarding\OnboardingRegisterReads
- */
+#[UsesClass(\OCA\Dossiq\Service\TenantOrganisationResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\Task\EngineInboxQuery::class)]
+#[UsesClass(\OCA\Dossiq\Service\Task\InboxCriteria::class)]
+#[UsesClass(\OCA\Dossiq\Service\Task\OnboardingSteps::class)]
+#[UsesClass(\OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Tenant\OnboardingStepGuide::class)]
+#[UsesClass(\OCA\Dossiq\Service\OrganisationLookup::class)]
+#[UsesClass(\OCA\Dossiq\Service\Onboarding\LegacyStepRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Onboarding\OnboardingRegisterReads::class)]
 #[CoversClass(\OCA\Dossiq\Controller\TenantOnboardingController::class)]
 #[CoversClass(\OCA\Dossiq\Service\TenantOnboardingService::class)]
 #[CoversClass(\OCA\Dossiq\Service\TenantService::class)]

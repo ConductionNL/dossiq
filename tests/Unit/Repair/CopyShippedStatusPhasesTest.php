@@ -28,16 +28,16 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * A stored status type from before phases gets the shipped phase, once; nothing else changes.
  *
- * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
- *
  * @spec openspec/specs/process-mining/spec.md#requirement-an-existing-install-gets-the-shipped-phases
  */
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 #[CoversClass(\OCA\Dossiq\Repair\CopyShippedStatusPhases::class)]
 #[CoversClass(\OCA\Dossiq\Repair\Support\ShippedStatusPhases::class)]
 class CopyShippedStatusPhasesTest extends TestCase {

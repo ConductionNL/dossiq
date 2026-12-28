@@ -29,15 +29,15 @@ use OCA\Dossiq\Kernel\Contracts\RefusalOutcomeInterface;
 use OCP\AppFramework\Http;
 use OCP\IUser;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Covers what CaseIntakeActsTest leaves out.
- *
- * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[CoversClass(\OCA\Dossiq\Controller\Support\CaseIntakeActs::class)]
 class CaseIntakeActsCoverageTest extends TestCase {
 

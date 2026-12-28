@@ -16,14 +16,13 @@ namespace OCA\Dossiq\Tests\Unit\Portal;
 use OCA\Dossiq\Portal\CitizenManifest;
 use OCA\Dossiq\Portal\PortalThemes;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @uses   \OCA\Dossiq\Portal\CitizenManifest
- * @uses   \OCA\Dossiq\Portal\CitizenCaseCollection
- * @uses   \OCA\Dossiq\Portal\PortalConversation
- * @uses   \OCA\Dossiq\Portal\SharedCaseCollection
- */
+#[UsesClass(\OCA\Dossiq\Portal\CitizenManifest::class)]
+#[UsesClass(\OCA\Dossiq\Portal\CitizenCaseCollection::class)]
+#[UsesClass(\OCA\Dossiq\Portal\PortalConversation::class)]
+#[UsesClass(\OCA\Dossiq\Portal\SharedCaseCollection::class)]
 #[CoversClass(\OCA\Dossiq\Portal\PortalThemes::class)]
 class PortalThemesTest extends TestCase {
 

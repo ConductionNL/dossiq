@@ -30,6 +30,7 @@ use OCA\Dossiq\Repair\ReconcileCaseDeadlinesWithTerms;
 use OCA\Dossiq\Tests\Unit\Service\SubstitutionObjectServiceStub;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,11 +38,10 @@ use RuntimeException;
 
 /**
  * Covers the branches ReconcileCaseDeadlinesWithTermsTest leaves out.
- *
- * @uses \OCA\Dossiq\Repair\Support\RepairSchema
- * @uses \OCA\Dossiq\Repair\Support\RepairSchemas
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[UsesClass(\OCA\Dossiq\Repair\Support\RepairSchema::class)]
+#[UsesClass(\OCA\Dossiq\Repair\Support\RepairSchemas::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Repair\ReconcileCaseDeadlinesWithTerms::class)]
 class ReconcileCaseDeadlinesWithTermsCoverageTest extends TestCase {
 

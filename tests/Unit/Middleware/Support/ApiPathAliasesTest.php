@@ -20,15 +20,15 @@ namespace OCA\Dossiq\Tests\Unit\Middleware\Support;
 use OCA\Dossiq\Middleware\Support\ApiPathAliases;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every unversioned API route is also served under `/api/v1/`, the old paths
  * keep working, and no alias takes a request meant for another route.
- *
- * @uses   \OCA\Dossiq\Middleware\Support\StandardProtocolPaths
- * @uses \OCA\Dossiq\Middleware\Support\FoldedApiRoute
  */
+#[UsesClass(\OCA\Dossiq\Middleware\Support\StandardProtocolPaths::class)]
+#[UsesClass(\OCA\Dossiq\Middleware\Support\FoldedApiRoute::class)]
 #[CoversClass(\OCA\Dossiq\Middleware\Support\ApiPathAliases::class)]
 class ApiPathAliasesTest extends TestCase {
 

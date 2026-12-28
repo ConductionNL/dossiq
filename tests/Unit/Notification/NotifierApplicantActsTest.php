@@ -26,13 +26,13 @@ use OCP\IURLGenerator;
 use OCP\L10N\IFactory;
 use OCP\Notification\INotification;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A withdrawal with and without a reason, and each portal act, exactly as the handler reads them.
- *
- * @uses \OCA\Dossiq\Notification\NotificationText
  */
+#[UsesClass(\OCA\Dossiq\Notification\NotificationText::class)]
 #[CoversClass(\OCA\Dossiq\Notification\Notifier::class)]
 class NotifierApplicantActsTest extends TestCase {
 

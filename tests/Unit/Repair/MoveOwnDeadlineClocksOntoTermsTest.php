@@ -31,22 +31,22 @@ use OCA\Dossiq\Service\TermKind;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Open cases that counted their own deadline move onto their statutory term, and the lead settings retire.
  *
- * @uses   \OCA\Dossiq\Repair\Support\CaseClockRebind
- * @uses   \OCA\Dossiq\Repair\Support\CaseTimerSweep
- * @uses   \OCA\Dossiq\Repair\Support\CaseTimerSweeper
- * @uses   \OCA\Dossiq\Service\Support\FlowTimerEngine
- * @uses   \OCA\Dossiq\Service\Support\ReferencedUuid
- * @uses   \OCA\Dossiq\Service\TermKind
- *
  * @spec openspec/changes/archive/2026-12-07-one-term-capability/specs/termijn-binding/spec.md#requirement-every-clock-on-a-case-is-a-term-instance-req-term-one-01
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[UsesClass(\OCA\Dossiq\Repair\Support\CaseClockRebind::class)]
+#[UsesClass(\OCA\Dossiq\Repair\Support\CaseTimerSweep::class)]
+#[UsesClass(\OCA\Dossiq\Repair\Support\CaseTimerSweeper::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\FlowTimerEngine::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReferencedUuid::class)]
+#[UsesClass(\OCA\Dossiq\Service\TermKind::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Repair\MoveOwnDeadlineClocksOntoTerms::class)]
 final class MoveOwnDeadlineClocksOntoTermsTest extends TestCase {
 	/**

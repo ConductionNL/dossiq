@@ -16,17 +16,15 @@ namespace OCA\Dossiq\Tests\Unit\Disclosure;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Disclosure\DisclosureRequesterProperties;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- *
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Intake\CaseTypeProperties
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\CaseTypeProperties::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Disclosure\DisclosureRequesterProperties::class)]
 class DisclosureRequesterPropertiesTest extends TestCase {
 

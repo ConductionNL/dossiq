@@ -30,18 +30,18 @@ use OCA\Dossiq\Tests\Support\RefusalGroundStore;
 use OCA\Dossiq\Disclosure\DisclosureRefusalGrounds;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * REQ-WRG-006 through the repair step's run().
- *
- * @uses \OCA\Dossiq\Disclosure\DisclosureRefusalGrounds
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
- * @uses \OCA\Dossiq\Repair\RefusalGroundMapping
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosureRefusalGrounds::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
+#[UsesClass(\OCA\Dossiq\Repair\RefusalGroundMapping::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Repair\MapDisclosureRefusalGroundCodes::class)]
 class MapDisclosureRefusalGroundCodesTest extends TestCase {
 

@@ -43,25 +43,25 @@ use OCP\Files\File;
 use OCP\Files\IRootFolder;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Publish a case with every kind of assessment, as the handler.
- *
- * @uses   \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
- * @uses   \OCA\Dossiq\Service\Publication\CasePublicationState
- * @uses   \OCA\Dossiq\Service\Publication\PublicationCategory
- * @uses   \OCA\Dossiq\Service\Publication\PublicationResultLink
- * @uses   \OCA\Dossiq\Service\Publication\PublicationSources
- * @uses   \OCA\Dossiq\Service\Publication\CatalogTransport
- * @uses   \OCA\Dossiq\Service\Publication\PublishPreconditions
- * @uses   \OCA\Dossiq\Service\Publication\DecisionPublicationRecord
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue
- * @uses \OCA\Dossiq\Service\Publication\DisclosableDocumentCheck
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
+#[UsesClass(\OCA\Dossiq\Service\Publication\CasePublicationState::class)]
+#[UsesClass(\OCA\Dossiq\Service\Publication\PublicationCategory::class)]
+#[UsesClass(\OCA\Dossiq\Service\Publication\PublicationResultLink::class)]
+#[UsesClass(\OCA\Dossiq\Service\Publication\PublicationSources::class)]
+#[UsesClass(\OCA\Dossiq\Service\Publication\CatalogTransport::class)]
+#[UsesClass(\OCA\Dossiq\Service\Publication\PublishPreconditions::class)]
+#[UsesClass(\OCA\Dossiq\Service\Publication\DecisionPublicationRecord::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue::class)]
+#[UsesClass(\OCA\Dossiq\Service\Publication\DisclosableDocumentCheck::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Disclosure\DisclosureCaseDocuments::class)]
 #[CoversClass(\OCA\Dossiq\Service\Publication\OutcomePublisher::class)]
 #[CoversClass(\OCA\Dossiq\Service\Support\FindsFilesById::class)]

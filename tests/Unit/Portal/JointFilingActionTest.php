@@ -17,13 +17,12 @@ use OCA\Dossiq\Portal\CitizenManifest;
 use OCA\Dossiq\Portal\JointFilingAction;
 use OCA\Dossiq\Service\People\CoApplicantSeat;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @uses \OCA\Dossiq\Portal\PortalConversation
- * @uses \OCA\Dossiq\Portal\SharedCaseCollection
- * @uses \OCA\Dossiq\Portal\PortalStarts
- */
+#[UsesClass(\OCA\Dossiq\Portal\PortalConversation::class)]
+#[UsesClass(\OCA\Dossiq\Portal\SharedCaseCollection::class)]
+#[UsesClass(\OCA\Dossiq\Portal\PortalStarts::class)]
 #[CoversClass(\OCA\Dossiq\Portal\JointFilingAction::class)]
 #[CoversClass(\OCA\Dossiq\Portal\CitizenManifest::class)]
 class JointFilingActionTest extends TestCase {

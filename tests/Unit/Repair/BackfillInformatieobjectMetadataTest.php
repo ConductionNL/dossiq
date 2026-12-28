@@ -29,6 +29,7 @@ use OCP\Files\NotFoundException;
 use OCP\IUser;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -38,13 +39,12 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * Every file in a case folder under dossiq/documenten without an
  * informatieobject gets one, linked to its case; part files, files already
  * registered and anything that is not a file are left alone.
- *
- * @uses   \OCA\Dossiq\Repair\Support\InformatieobjectFileWrite
- * @uses   \OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Repair\InformatieobjectTarget
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[UsesClass(\OCA\Dossiq\Repair\Support\InformatieobjectFileWrite::class)]
+#[UsesClass(\OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Repair\InformatieobjectTarget::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Repair\BackfillInformatieobjectMetadata::class)]
 final class BackfillInformatieobjectMetadataTest extends TestCase {
 	/** 2025-10-12 12:00 UTC: the same calendar day in every time zone within twelve hours. */

@@ -29,15 +29,15 @@ use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\IntakeFanOutInterface;
 use OCA\Dossiq\Kernel\Contracts\TriageSleepInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * A refused sleep and a refused fan-out answer the refusal and log the operation.
- *
- * @uses \OCA\Dossiq\Controller\Support\TranslatesRefusals
- * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[UsesClass(\OCA\Dossiq\Controller\Support\TranslatesRefusals::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[CoversClass(\OCA\Dossiq\Controller\Support\TriageItemActs::class)]
 final class TriageItemActsCoverageTest extends TestCase {
 

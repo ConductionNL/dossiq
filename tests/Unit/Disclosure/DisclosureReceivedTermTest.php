@@ -26,13 +26,12 @@ use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use OCA\Dossiq\Disclosure\DisclosureReceivedTerm;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use stdClass;
 
-/**
- * @uses   \OCA\Dossiq\Service\TermKind
- */
+#[UsesClass(\OCA\Dossiq\Service\TermKind::class)]
 #[CoversClass(\OCA\Dossiq\Disclosure\DisclosureReceivedTerm::class)]
 class DisclosureReceivedTermTest extends TestCase {
 

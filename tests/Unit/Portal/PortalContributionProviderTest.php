@@ -35,28 +35,27 @@ use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use OCA\Dossiq\Service\Intake\RequestCaseIntake;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @uses   \OCA\Dossiq\Portal\PortalPages
- * @uses \OCA\Dossiq\Portal\DeclaredRows
- * @uses   \OCA\Dossiq\Portal\CitizenManifest
- * @uses   \OCA\Dossiq\Portal\PortalConversation
- * @uses   \OCA\Dossiq\Disclosure\DisclosureRequestForm
- * @uses   \OCA\Dossiq\Disclosure\DisclosureRequestRefused
- * @uses \OCA\Dossiq\Portal\CitizenCaseCollection
- * @uses \OCA\Dossiq\Portal\CollectionPages
- * @uses \OCA\Dossiq\Portal\InspectorPortalContribution
- * @uses \OCA\Dossiq\Portal\OverviewWords
- * @uses \OCA\Dossiq\Portal\PortalStarts
- * @uses \OCA\Dossiq\Portal\PortalThemes
- * @uses \OCA\Dossiq\Portal\ResidentDocumentsPage
- * @uses \OCA\Dossiq\Portal\ResidentPortal
- * @uses \OCA\Dossiq\Portal\SharedCaseCollection
- * @uses \OCA\Dossiq\Portal\SupplierPortalContribution
- * @uses \OCA\Dossiq\Portal\PageStartAction
- */
+#[UsesClass(\OCA\Dossiq\Portal\PortalPages::class)]
+#[UsesClass(\OCA\Dossiq\Portal\DeclaredRows::class)]
+#[UsesClass(\OCA\Dossiq\Portal\CitizenManifest::class)]
+#[UsesClass(\OCA\Dossiq\Portal\PortalConversation::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosureRequestForm::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosureRequestRefused::class)]
+#[UsesClass(\OCA\Dossiq\Portal\CitizenCaseCollection::class)]
+#[UsesClass(\OCA\Dossiq\Portal\CollectionPages::class)]
+#[UsesClass(\OCA\Dossiq\Portal\InspectorPortalContribution::class)]
+#[UsesClass(\OCA\Dossiq\Portal\OverviewWords::class)]
+#[UsesClass(\OCA\Dossiq\Portal\PortalStarts::class)]
+#[UsesClass(\OCA\Dossiq\Portal\PortalThemes::class)]
+#[UsesClass(\OCA\Dossiq\Portal\ResidentDocumentsPage::class)]
+#[UsesClass(\OCA\Dossiq\Portal\ResidentPortal::class)]
+#[UsesClass(\OCA\Dossiq\Portal\SharedCaseCollection::class)]
+#[UsesClass(\OCA\Dossiq\Portal\SupplierPortalContribution::class)]
+#[UsesClass(\OCA\Dossiq\Portal\PageStartAction::class)]
 #[CoversClass(\OCA\Dossiq\Portal\PortalContributionProvider::class)]
 class PortalContributionProviderTest extends TestCase {
 	/**

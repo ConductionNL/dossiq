@@ -24,13 +24,13 @@ namespace OCA\Dossiq\Tests\Unit\Repair;
 
 use OCA\Dossiq\Repair\CaseFlowSeedPhaseBackfill;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * CaseFlowSeedPhaseBackfill::pending over plain seed and row arrays.
- *
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  */
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
 #[CoversClass(\OCA\Dossiq\Repair\CaseFlowSeedPhaseBackfill::class)]
 class CaseFlowSeedPhaseBackfillTest extends TestCase {
 

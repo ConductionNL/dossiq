@@ -30,13 +30,13 @@ use OCA\Dossiq\Service\Dashboard\WidgetAudience;
 use OCP\IURLGenerator;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for the signalering dashboard widgets.
- *
- * @uses   \OCA\Dossiq\Dashboard\DashboardPageWidget
  */
+#[UsesClass(\OCA\Dossiq\Dashboard\DashboardPageWidget::class)]
 #[CoversClass(\OCA\Dossiq\Dashboard\CasesOverviewWidget::class)]
 #[CoversClass(\OCA\Dossiq\Dashboard\DeadlineAlertsWidget::class)]
 #[CoversClass(\OCA\Dossiq\Dashboard\StalledCasesWidget::class)]

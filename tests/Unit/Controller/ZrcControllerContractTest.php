@@ -48,6 +48,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use PHPUnit\Framework\TestCase;
@@ -65,18 +66,17 @@ use OCA\Dossiq\Tests\Support\ZrcControllerOver;
  * beStrictAboutCoverageMetadata="true" and failOnRisky="true", which marks
  * executed-but-unlisted code risky and fails the run — so both are declared as
  * used rather than covered.
- *
- * @uses \OCA\Dossiq\Controller\ZgwController
- * @uses \OCA\Dossiq\Support\NormalisesObjectRows
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Controller\Support\ZrcCaseDecisions
- * @uses \OCA\Dossiq\Controller\Support\ZrcCaseParts
- * @uses \OCA\Dossiq\Controller\Support\ZrcPermissionDenied
- * @uses \OCA\Dossiq\Controller\Support\ZrcWriteParts
- * @uses \OCA\Dossiq\Service\Zgw\ZgwRequestParts
- * @uses \OCA\Dossiq\Controller\Support\ZrcCaseReadAccess
- * @uses \OCA\Dossiq\Controller\Support\ZrcRelatedCases
  */
+#[UsesClass(\OCA\Dossiq\Controller\ZgwController::class)]
+#[UsesClass(\OCA\Dossiq\Support\NormalisesObjectRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcCaseDecisions::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcCaseParts::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcPermissionDenied::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcWriteParts::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRequestParts::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcCaseReadAccess::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcRelatedCases::class)]
 #[CoversClass(\OCA\Dossiq\Controller\ZrcController::class)]
 #[CoversClass(\OCA\Dossiq\Controller\ZrcNestedController::class)]
 class ZrcControllerContractTest extends TestCase {

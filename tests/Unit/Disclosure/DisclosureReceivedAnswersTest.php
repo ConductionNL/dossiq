@@ -24,11 +24,10 @@ use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCA\Dossiq\Disclosure\DisclosureReceivedAnswers;
 use OCA\Dossiq\Disclosure\DisclosureRequestRefused;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @uses   \OCA\Dossiq\Service\CaseDateNormaliser
- */
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 #[CoversClass(\OCA\Dossiq\Disclosure\DisclosureReceivedAnswers::class)]
 #[CoversClass(\OCA\Dossiq\Disclosure\DisclosureRequestRefused::class)]
 class DisclosureReceivedAnswersTest extends TestCase {

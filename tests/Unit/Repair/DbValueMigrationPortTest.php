@@ -26,14 +26,14 @@ use OCP\DB\IPreparedStatement;
 use OCP\DB\IResult;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The value migration only offers columns that can hold a text value.
- *
- * @uses \OCA\Dossiq\Repair\RenameDutchValueDecisions
  */
+#[UsesClass(\OCA\Dossiq\Repair\RenameDutchValueDecisions::class)]
 #[CoversClass(\OCA\Dossiq\Repair\DbValueMigrationPort::class)]
 #[CoversClass(\OCA\Dossiq\Repair\Support\ListsOpenRegisterTables::class)]
 class DbValueMigrationPortTest extends TestCase {

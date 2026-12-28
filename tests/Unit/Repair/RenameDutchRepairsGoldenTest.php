@@ -33,6 +33,7 @@ use OCP\IDBConnection;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -40,9 +41,9 @@ use Psr\Log\LoggerInterface;
  * Every query, statement, log line and output line of each repair, per world.
  *
  * @spec openspec/specs/case-management/spec.md
- * @uses \OCA\Dossiq\Repair\Support\ColumnMove
- * @uses \OCA\Dossiq\Repair\Support\ColumnMoveTally
  */
+#[UsesClass(\OCA\Dossiq\Repair\Support\ColumnMove::class)]
+#[UsesClass(\OCA\Dossiq\Repair\Support\ColumnMoveTally::class)]
 #[CoversClass(\OCA\Dossiq\Repair\RenameDutchColumns::class)]
 #[CoversClass(\OCA\Dossiq\Repair\RenameDutchDeadlineColumns::class)]
 #[CoversClass(\OCA\Dossiq\Repair\RenameDutchDirectionValues::class)]

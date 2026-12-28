@@ -29,14 +29,13 @@ use OCA\Dossiq\Repair\Support\ShippedStatusPhases;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @uses   \OCA\Dossiq\Repair\Support\ShippedStatusPhases
- * @uses   \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
- */
+#[UsesClass(\OCA\Dossiq\Repair\Support\ShippedStatusPhases::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 #[CoversClass(\OCA\Dossiq\Repair\CopyShippedStatusPhases::class)]
 class CopyShippedStatusPhasesCoverageTest extends TestCase {
 

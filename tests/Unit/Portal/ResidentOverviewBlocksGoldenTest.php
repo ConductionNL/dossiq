@@ -27,16 +27,16 @@ use OCA\Dossiq\Portal\PortalPages;
 use OCA\Dossiq\Portal\ResidentPortal;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
  * Golden test for PortalPages::residentOverviewBlocks.
- *
- * @uses \OCA\Dossiq\Portal\DeclaredRows
- * @uses \OCA\Dossiq\Portal\OverviewWords
- * @uses \OCA\Dossiq\Portal\ResidentPortal
  */
+#[UsesClass(\OCA\Dossiq\Portal\DeclaredRows::class)]
+#[UsesClass(\OCA\Dossiq\Portal\OverviewWords::class)]
+#[UsesClass(\OCA\Dossiq\Portal\ResidentPortal::class)]
 #[CoversClass(\OCA\Dossiq\Portal\PortalPages::class)]
 class ResidentOverviewBlocksGoldenTest extends TestCase {
 	use MatchesGoldenFiles;

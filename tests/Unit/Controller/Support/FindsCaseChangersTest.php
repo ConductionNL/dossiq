@@ -26,11 +26,10 @@ use OCP\IL10N;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @uses \OCA\Dossiq\Controller\Support\AnswersSignedOutCallers
- */
+#[UsesClass(\OCA\Dossiq\Controller\Support\AnswersSignedOutCallers::class)]
 #[CoversClass(\OCA\Dossiq\Controller\Support\FindsCaseChangers::class)]
 class FindsCaseChangersTest extends TestCase {
 

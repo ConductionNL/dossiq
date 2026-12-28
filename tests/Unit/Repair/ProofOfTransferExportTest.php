@@ -28,6 +28,7 @@ use OCA\Dossiq\Repair\ProofOfTransferExport;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -35,12 +36,11 @@ use RuntimeException;
 /**
  * Every proof record with a case becomes a case document; nothing is written without a store or both schemas.
  *
- * @uses   \OCA\Dossiq\Repair\ProofDocumentTarget
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[UsesClass(\OCA\Dossiq\Repair\ProofDocumentTarget::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Repair\ProofOfTransferExport::class)]
 final class ProofOfTransferExportTest extends TestCase {
 

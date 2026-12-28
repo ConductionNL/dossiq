@@ -34,20 +34,18 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use RuntimeException;
 
-/**
- *
- * @uses \OCA\Dossiq\Middleware\MandateDeniedException
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\TenantContext
- * @uses \OCA\Dossiq\Service\TenantSessionService
- * @uses \OCA\Dossiq\Service\TenantOrganisationResolver
- * @uses \OCA\Dossiq\Service\OrganisationLookup
- */
+#[UsesClass(\OCA\Dossiq\Middleware\MandateDeniedException::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\TenantContext::class)]
+#[UsesClass(\OCA\Dossiq\Service\TenantSessionService::class)]
+#[UsesClass(\OCA\Dossiq\Service\TenantOrganisationResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\OrganisationLookup::class)]
 #[CoversClass(\OCA\Dossiq\Middleware\MandateValidationMiddleware::class)]
 class MandateValidationMiddlewareEdgeTest extends TestCase {
 	use MakesActiveOrganisationContext;

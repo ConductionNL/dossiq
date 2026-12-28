@@ -33,24 +33,24 @@ use OCA\Dossiq\Disclosure\DisclosureRequestRefused;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Every case write `start()` and `receive()` hand to the case store, and what they answer.
  *
- * @uses \OCA\Dossiq\Disclosure\DisclosureRequestForm
- * @uses \OCA\Dossiq\Disclosure\DisclosureRequestRefused
- * @uses \OCA\Dossiq\Disclosure\DisclosureRequesterProperties
- * @uses \OCA\Dossiq\Service\Intake\CollectionCaseLinks
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Support\UnscopedObjectReader
- *
  * @spec openspec/specs/woo-request-intake/spec.md
- * @uses \OCA\Dossiq\Disclosure\IntakeRegister
- * @uses \OCA\Dossiq\Service\Intake\CaseTypeProperties
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosureRequestForm::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosureRequestRefused::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosureRequesterProperties::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\CollectionCaseLinks::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\UnscopedObjectReader::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\IntakeRegister::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\CaseTypeProperties::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Service\Intake\RequestCaseIntake::class)]
 class WooRequestIntakeWriteGoldenTest extends TestCase {
 	use MatchesGoldenFiles;

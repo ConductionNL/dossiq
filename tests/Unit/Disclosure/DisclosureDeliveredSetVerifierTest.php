@@ -29,6 +29,7 @@ use OCA\Dossiq\Disclosure\DisclosureDeliveredSetVerifier;
 use OCA\Dossiq\Disclosure\DisclosureDeliveredSetWriter;
 use OCP\Files\IRootFolder;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
@@ -36,12 +37,11 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 
 /**
  * REQ-WDS-003 on the verifier, over a set the real writer wrote.
- *
- * @uses \OCA\Dossiq\Disclosure\DisclosureDeliveredSetWriter
- * @uses \OCA\Dossiq\Disclosure\DisclosureCaseDocuments
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosureDeliveredSetWriter::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosureCaseDocuments::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Disclosure\DisclosureDeliveredSetVerifier::class)]
 class DisclosureDeliveredSetVerifierTest extends TestCase {
 

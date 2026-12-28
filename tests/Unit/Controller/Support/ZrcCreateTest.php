@@ -32,6 +32,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
@@ -40,15 +41,14 @@ use Psr\Log\LoggerInterface;
 /**
  * The rules, the save, the side effects and the answer of a create.
  *
- * @uses   \OCA\Dossiq\Controller\Support\ZrcCreateStore
- * @uses   \OCA\Dossiq\Controller\Support\ZrcJoinAnswer
- * @uses   \OCA\Dossiq\Controller\ZrcCreateRun
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
- * @uses \OCA\Dossiq\Service\Zgw\ZgwFieldMapping
- * @uses \OCA\Dossiq\Service\Zgw\ZgwInboundMapping
- * @uses \OCA\Dossiq\Service\Zgw\ZgwOutboundMapping
  */
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcCreateStore::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcJoinAnswer::class)]
+#[UsesClass(\OCA\Dossiq\Controller\ZrcCreateRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwFieldMapping::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwInboundMapping::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwOutboundMapping::class)]
 #[CoversClass(\OCA\Dossiq\Controller\Support\ZrcCreate::class)]
 final class ZrcCreateTest extends TestCase {
 

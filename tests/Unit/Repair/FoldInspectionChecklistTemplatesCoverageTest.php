@@ -28,17 +28,17 @@ use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Repair\FoldInspectionChecklistTemplates;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Schemas that cannot be read are skipped and logged, and nothing is folded.
- *
- * @uses   \OCA\Dossiq\Repair\ChecklistFoldRun
- * @uses   \OCA\Dossiq\Service\Inspection\InspectionTemplateMapper
- * @uses   \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[UsesClass(\OCA\Dossiq\Repair\ChecklistFoldRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\Inspection\InspectionTemplateMapper::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Repair\FoldInspectionChecklistTemplates::class)]
 class FoldInspectionChecklistTemplatesCoverageTest extends TestCase {
 

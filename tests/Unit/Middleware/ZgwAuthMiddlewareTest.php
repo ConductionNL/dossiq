@@ -26,15 +26,15 @@ use OCA\Dossiq\Service\Zgw\ApiCredentialResolver;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Unit tests for the ZgwAuthMiddleware class.
- *
- * @uses   \OCA\Dossiq\Middleware\ZgwAuthException
- * @uses \OCA\Dossiq\Service\CaseDocuments\DeclaredClassificationLevels
  */
+#[UsesClass(\OCA\Dossiq\Middleware\ZgwAuthException::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DeclaredClassificationLevels::class)]
 #[CoversClass(\OCA\Dossiq\Middleware\ZgwAuthMiddleware::class)]
 class ZgwAuthMiddlewareTest extends TestCase {
 

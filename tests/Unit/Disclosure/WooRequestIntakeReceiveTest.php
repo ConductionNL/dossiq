@@ -35,6 +35,7 @@ use OCA\Dossiq\Service\Intake\RequestCaseIntake;
 use OCA\Dossiq\Disclosure\DisclosureRequestRefused;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -45,23 +46,22 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * The intake on an in-memory register that plays OpenRegister's part: a case
  * write gets an identifier, and the deadline the term engine mirrors onto it.
- *
- * @uses \OCA\Dossiq\Disclosure\DisclosureRequesterProperties
- * @uses \OCA\Dossiq\Service\Intake\WrittenCase
- * @uses \OCA\Dossiq\Service\TermKind
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\Intake\CollectionCaseLinks
- * @uses \OCA\Dossiq\Service\Intake\SystemCaseStore
- * @uses \OCA\Dossiq\Service\Support\UnscopedObjectReader
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
- * @uses   \OCA\Dossiq\Service\CaseType\CaseTypeHandling
- * @uses   \OCA\Dossiq\Service\Intake\CaseOpeningDefaults
- * @uses   \OCA\Dossiq\Service\Support\ReadableDay
- * @uses \OCA\Dossiq\Disclosure\IntakeRegister
- * @uses \OCA\Dossiq\Service\Intake\CaseTypeProperties
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosureRequesterProperties::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\WrittenCase::class)]
+#[UsesClass(\OCA\Dossiq\Service\TermKind::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\CollectionCaseLinks::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\SystemCaseStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\UnscopedObjectReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeHandling::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\CaseOpeningDefaults::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReadableDay::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\IntakeRegister::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\CaseTypeProperties::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Service\Intake\RequestCaseIntake::class)]
 #[CoversClass(\OCA\Dossiq\Disclosure\DisclosureReceivedAnswers::class)]
 #[CoversClass(\OCA\Dossiq\Disclosure\DisclosureReceivedTerm::class)]

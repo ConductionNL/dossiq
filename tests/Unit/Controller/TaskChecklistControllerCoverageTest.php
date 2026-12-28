@@ -31,15 +31,15 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Covers what TaskChecklistControllerTest leaves out.
- *
- * @uses \OCA\Dossiq\Controller\ChecklistRunFailure
  */
+#[UsesClass(\OCA\Dossiq\Controller\ChecklistRunFailure::class)]
 #[CoversClass(\OCA\Dossiq\Controller\TaskChecklistController::class)]
 class TaskChecklistControllerCoverageTest extends TestCase {
 

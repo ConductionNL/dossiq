@@ -30,6 +30,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
@@ -65,21 +66,19 @@ class ZrcShowDestroyStore {
 	}//end find()
 }//end class
 
-/**
- * @uses \OCA\Dossiq\Service\BeschikkingGenerationService
- * @uses \OCA\Dossiq\Controller\Support\ZrcCaseParts
- * @uses \OCA\Dossiq\Controller\Support\ZrcCaseRemoval
- * @uses \OCA\Dossiq\Controller\Support\ZrcClosedCaseState
- * @uses \OCA\Dossiq\Controller\Support\ZrcDestroy
- * @uses \OCA\Dossiq\Controller\Support\ZrcDocumentLinkSync
- * @uses \OCA\Dossiq\Controller\Support\ZrcPermissionDenied
- * @uses \OCA\Dossiq\Controller\Support\ZrcWriteParts
- * @uses \OCA\Dossiq\Service\Zgw\MappedObjectCalls
- * @uses \OCA\Dossiq\Service\Zgw\ZgwParentStateResolver
- * @uses \OCA\Dossiq\Controller\Support\ZrcCaseReadAccess
- * @uses \OCA\Dossiq\Controller\Support\ZrcRelatedCases
- * @uses \OCA\Dossiq\Service\Zgw\CaseConfidentiality
- */
+#[UsesClass(\OCA\Dossiq\Service\BeschikkingGenerationService::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcCaseParts::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcCaseRemoval::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcClosedCaseState::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcDestroy::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcDocumentLinkSync::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcPermissionDenied::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcWriteParts::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\MappedObjectCalls::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwParentStateResolver::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcCaseReadAccess::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcRelatedCases::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\CaseConfidentiality::class)]
 #[CoversClass(\OCA\Dossiq\Controller\ZrcController::class)]
 class ZrcShowDestroyTest extends TestCase {
 

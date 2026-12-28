@@ -29,15 +29,15 @@ use OCA\Dossiq\Service\Transitions\WriteObjectHandler;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use UnexpectedValueException;
 
 /**
  * The write-object node's identity and the configuration it requires.
- *
- * @uses   \OCA\Dossiq\Flow\DossiqTransitionNode
- * @uses   \OCA\Dossiq\Flow\DossiqFlowNodeBase
  */
+#[UsesClass(\OCA\Dossiq\Flow\DossiqTransitionNode::class)]
+#[UsesClass(\OCA\Dossiq\Flow\DossiqFlowNodeBase::class)]
 #[CoversClass(\OCA\Dossiq\Flow\DossiqTxWriteObjectNode::class)]
 class DossiqTxWriteObjectNodeCoverageTest extends TestCase {
 

@@ -34,13 +34,13 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\Files\File;
 use OCP\IUser;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for InformatieobjectFileWrite.
- *
- * @uses   \OCA\Dossiq\Repair\InformatieobjectTarget
  */
+#[UsesClass(\OCA\Dossiq\Repair\InformatieobjectTarget::class)]
 #[CoversClass(\OCA\Dossiq\Repair\Support\InformatieobjectFileWrite::class)]
 final class InformatieobjectFileWriteTest extends TestCase {
 

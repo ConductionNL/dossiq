@@ -22,6 +22,7 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -34,9 +35,8 @@ use Psr\Log\NullLogger;
  * behandelaars` was run by hand. These tests pin the repair step that now
  * does that at install, and sweep the shipped register data so a NEW group
  * assignment cannot ship without its provisioning.
- *
- * @uses \OCA\Dossiq\Repair\MintedGroup
  */
+#[UsesClass(\OCA\Dossiq\Repair\MintedGroup::class)]
 #[CoversClass(\OCA\Dossiq\Repair\ProvisionAssignedGroups::class)]
 class ProvisionAssignedGroupsTest extends TestCase {
 

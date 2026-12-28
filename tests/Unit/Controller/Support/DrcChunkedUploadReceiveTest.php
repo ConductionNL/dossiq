@@ -31,6 +31,7 @@ use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -41,11 +42,10 @@ use RuntimeException;
  *
  * The request body is read from php://input; the tests swap the php:// stream wrapper for one
  * that answers a body they choose, and restore the built-in wrapper afterwards.
- *
- * @uses   \OCA\Dossiq\Controller\Support\MapsAndStoresDocumentContent
- * @uses   \OCA\Dossiq\Service\Zgw\MappedObjectCalls
- * @uses   \OCA\Dossiq\Support\NormalisesObjectRows
  */
+#[UsesClass(\OCA\Dossiq\Controller\Support\MapsAndStoresDocumentContent::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\MappedObjectCalls::class)]
+#[UsesClass(\OCA\Dossiq\Support\NormalisesObjectRows::class)]
 #[CoversClass(\OCA\Dossiq\Controller\Support\DrcChunkedUpload::class)]
 class DrcChunkedUploadReceiveTest extends TestCase {
 

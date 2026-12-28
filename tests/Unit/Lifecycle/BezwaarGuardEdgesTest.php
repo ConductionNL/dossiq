@@ -27,13 +27,13 @@ namespace OCA\Dossiq\Tests\Unit\Lifecycle;
 use OCA\Dossiq\Lifecycle\HoorzittingAfzienGuard;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Edge cases of HoorzittingAfzienGuard.
- *
- * @uses   \OCA\Dossiq\Lifecycle\GuardVerdict
  */
+#[UsesClass(\OCA\Dossiq\Lifecycle\GuardVerdict::class)]
 #[CoversClass(\OCA\Dossiq\Lifecycle\HoorzittingAfzienGuard::class)]
 final class BezwaarGuardEdgesTest extends TestCase {
 

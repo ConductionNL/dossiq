@@ -30,13 +30,13 @@ namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 use OCA\Dossiq\Controller\Support\PortalAnswerRead;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for PortalAnswerRead.
- *
- * @uses   \OCA\Dossiq\Portal\WooAnswerSubmission
  */
+#[UsesClass(\OCA\Dossiq\Portal\WooAnswerSubmission::class)]
 #[CoversClass(\OCA\Dossiq\Controller\Support\PortalAnswerRead::class)]
 final class PortalAnswerReadTest extends TestCase {
 

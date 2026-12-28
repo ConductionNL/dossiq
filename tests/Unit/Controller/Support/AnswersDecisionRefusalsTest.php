@@ -29,12 +29,11 @@ use OCA\Dossiq\Exception\InvalidTransitionException;
 use OCP\AppFramework\Http;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @uses \OCA\Dossiq\Exception\InvalidTransitionException
- */
+#[UsesClass(\OCA\Dossiq\Exception\InvalidTransitionException::class)]
 #[CoversClass(\OCA\Dossiq\Controller\Support\AnswersDecisionRefusals::class)]
 class AnswersDecisionRefusalsTest extends TestCase {
 

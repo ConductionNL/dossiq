@@ -37,18 +37,16 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- *
- * @uses \OCA\Dossiq\Service\TenantContext
- * @uses \OCA\Dossiq\Service\TenantSessionService
- * @uses \OCA\Dossiq\Service\TenantOrganisationResolver
- * @uses \OCA\Dossiq\Service\TenantAuditTrailService
- * @uses \OCA\Dossiq\Service\TenantService
- * @uses \OCA\Dossiq\Service\Support\ObjectAuditEvents
- * @uses \OCA\Dossiq\Service\OrganisationLookup
- */
+#[UsesClass(\OCA\Dossiq\Service\TenantContext::class)]
+#[UsesClass(\OCA\Dossiq\Service\TenantSessionService::class)]
+#[UsesClass(\OCA\Dossiq\Service\TenantOrganisationResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\TenantAuditTrailService::class)]
+#[UsesClass(\OCA\Dossiq\Service\TenantService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectAuditEvents::class)]
+#[UsesClass(\OCA\Dossiq\Service\OrganisationLookup::class)]
 #[CoversClass(\OCA\Dossiq\Middleware\MandateValidationMiddleware::class)]
 #[CoversClass(\OCA\Dossiq\Middleware\MandateDeniedException::class)]
 class MandateValidationMiddlewareTest extends TestCase {

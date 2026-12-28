@@ -14,14 +14,14 @@ namespace OCA\Dossiq\Tests\Unit\Review\Support;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Review\Support\ReviewStoreSteps;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * The store is available only when the reviews store is and the schema is configured.
- *
- * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[CoversClass(\OCA\Dossiq\Review\Support\ReviewStoreSteps::class)]
 final class ReviewStoreStepsTest extends TestCase {
 

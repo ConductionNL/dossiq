@@ -24,11 +24,10 @@ use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @uses \OCA\Dossiq\Controller\Support\CaseCaller
- */
+#[UsesClass(\OCA\Dossiq\Controller\Support\CaseCaller::class)]
 #[CoversClass(\OCA\Dossiq\Controller\Support\FindsCaseWriter::class)]
 class FindsCaseWriterTest extends TestCase {
 

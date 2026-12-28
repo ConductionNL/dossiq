@@ -27,6 +27,7 @@ use OCA\Dossiq\Controller\Support\ZrcClosedCaseState;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
@@ -37,9 +38,9 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
  * Open, closed, unmapped and unreadable resources.
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
- * @uses \OCA\Dossiq\Service\Zgw\MappedObjectCalls
- * @uses \OCA\Dossiq\Service\Zgw\ZgwParentStateResolver
  */
+#[UsesClass(\OCA\Dossiq\Service\Zgw\MappedObjectCalls::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwParentStateResolver::class)]
 #[CoversClass(\OCA\Dossiq\Controller\Support\ZrcClosedCaseState::class)]
 final class ZrcClosedCaseStateTest extends TestCase {
 

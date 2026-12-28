@@ -31,6 +31,7 @@ use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,12 +39,11 @@ use RuntimeException;
 
 /**
  * Tests for DrcDocumentDownload.
- *
- * @uses   \OCA\Dossiq\Controller\Support\MapsAndStoresDocumentContent
- * @uses   \OCA\Dossiq\Service\Zgw\MappedObjectCalls
- * @uses   \OCA\Dossiq\Support\NormalisesObjectRows
- * @uses \OCA\Dossiq\Http\RangeStreamResponse
  */
+#[UsesClass(\OCA\Dossiq\Controller\Support\MapsAndStoresDocumentContent::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\MappedObjectCalls::class)]
+#[UsesClass(\OCA\Dossiq\Support\NormalisesObjectRows::class)]
+#[UsesClass(\OCA\Dossiq\Http\RangeStreamResponse::class)]
 #[CoversClass(\OCA\Dossiq\Controller\Support\DrcDocumentDownload::class)]
 class DrcDocumentDownloadEdgesTest extends TestCase {
 

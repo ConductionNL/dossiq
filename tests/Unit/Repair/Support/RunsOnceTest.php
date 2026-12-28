@@ -23,16 +23,16 @@ use OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
 /**
  * Done steps skip, missing OpenRegister is reported, otherwise the work runs once.
- *
- * @uses \OCA\Dossiq\Repair\Support\RepairSchemas
- * @uses \OCA\Dossiq\Repair\SeedContributedCaseTypes
- * @uses \OCA\Dossiq\Repair\Support\RepairSchema
  */
+#[UsesClass(\OCA\Dossiq\Repair\Support\RepairSchemas::class)]
+#[UsesClass(\OCA\Dossiq\Repair\SeedContributedCaseTypes::class)]
+#[UsesClass(\OCA\Dossiq\Repair\Support\RepairSchema::class)]
 #[CoversClass(\OCA\Dossiq\Repair\Support\RunsOnce::class)]
 class RunsOnceTest extends TestCase {
 

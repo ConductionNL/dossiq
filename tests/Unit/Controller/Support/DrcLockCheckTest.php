@@ -26,16 +26,16 @@ use OCA\Dossiq\Service\Zgw\MappedObjectCalls;
 use OCP\AppFramework\Http;
 use OCP\IL10N;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for DrcLockCheck.
- *
- * @uses   \OCA\Dossiq\Service\Zgw\MappedObjectCalls
- * @uses   \OCA\Dossiq\Support\NormalisesObjectRows
- * @uses   \OCA\Dossiq\Controller\EioDocument
- * @uses   \OCA\Dossiq\Controller\EioUpdateRun
  */
+#[UsesClass(\OCA\Dossiq\Service\Zgw\MappedObjectCalls::class)]
+#[UsesClass(\OCA\Dossiq\Support\NormalisesObjectRows::class)]
+#[UsesClass(\OCA\Dossiq\Controller\EioDocument::class)]
+#[UsesClass(\OCA\Dossiq\Controller\EioUpdateRun::class)]
 #[CoversClass(\OCA\Dossiq\Controller\Support\DrcLockCheck::class)]
 class DrcLockCheckTest extends TestCase {
 

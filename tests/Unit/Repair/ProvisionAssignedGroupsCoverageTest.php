@@ -30,15 +30,15 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * The step's name, and an administrator the backend refuses to add.
- *
- * @uses \OCA\Dossiq\Repair\MintedGroup
  */
+#[UsesClass(\OCA\Dossiq\Repair\MintedGroup::class)]
 #[CoversClass(\OCA\Dossiq\Repair\ProvisionAssignedGroups::class)]
 class ProvisionAssignedGroupsCoverageTest extends TestCase {
 

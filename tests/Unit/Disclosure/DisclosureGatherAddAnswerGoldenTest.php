@@ -39,6 +39,7 @@ use OCP\Files\IRootFolder;
 use OCP\IL10N;
 use OCP\IUser;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -46,11 +47,10 @@ use RuntimeException;
 
 /**
  * Golden tests for DisclosureGatherAdd::addPicks().
- *
- * @uses \OCA\Dossiq\Disclosure\DisclosurePickRun
- * @uses \OCA\Dossiq\Disclosure\DisclosurePickedFile
- * @uses \OCA\Dossiq\Service\Documents\CallerReadable
  */
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosurePickRun::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosurePickedFile::class)]
+#[UsesClass(\OCA\Dossiq\Service\Documents\CallerReadable::class)]
 #[CoversClass(\OCA\Dossiq\Disclosure\DisclosureGatherAdd::class)]
 class DisclosureGatherAddAnswerGoldenTest extends TestCase {
 

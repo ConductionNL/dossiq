@@ -26,14 +26,15 @@ use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use OCP\IL10N;
 use OCP\L10N\IFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The case timeline in the portal's language.
  *
  * @spec openspec/specs/portal-contribution/spec.md#requirement-the-case-timeline-reads-in-the-portals-language
- * @uses \OCA\Dossiq\Portal\PortalPages
  */
+#[UsesClass(\OCA\Dossiq\Portal\PortalPages::class)]
 #[CoversClass(\OCA\Dossiq\Portal\PortalContributionProvider::class)]
 #[CoversClass(\OCA\Dossiq\Portal\OverviewWords::class)]
 class CaseTimelineLanguageTest extends TestCase {

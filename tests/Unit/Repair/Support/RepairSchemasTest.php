@@ -15,13 +15,11 @@ namespace OCA\Dossiq\Tests\Unit\Repair\Support;
 use OCA\Dossiq\Repair\Support\RepairSchemas;
 use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
-/**
- *
- * @uses \OCA\Dossiq\Repair\Support\RepairSchema
- */
+#[UsesClass(\OCA\Dossiq\Repair\Support\RepairSchema::class)]
 #[CoversClass(\OCA\Dossiq\Repair\Support\RepairSchemas::class)]
 class RepairSchemasTest extends TestCase {
 

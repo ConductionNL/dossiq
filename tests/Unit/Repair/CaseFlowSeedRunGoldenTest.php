@@ -30,6 +30,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Transitions\StatusTypeLookup;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -38,16 +39,15 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Golden tests for CaseFlowSeedDataRepairStep::run().
- *
- * @uses \OCA\Dossiq\Repair\CaseFlowSeedCases
- * @uses \OCA\Dossiq\Repair\CaseFlowSeedFile
- * @uses \OCA\Dossiq\Repair\CaseFlowSeedIndex
- * @uses \OCA\Dossiq\Repair\CaseFlowSeedPhaseBackfill
- * @uses \OCA\Dossiq\Repair\CaseFlowSeedRun
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses \OCA\Dossiq\Repair\CaseFlowSeedLifecycle
- * @uses \OCA\Dossiq\Service\Workflow\BackfilledTemplateShape
  */
+#[UsesClass(\OCA\Dossiq\Repair\CaseFlowSeedCases::class)]
+#[UsesClass(\OCA\Dossiq\Repair\CaseFlowSeedFile::class)]
+#[UsesClass(\OCA\Dossiq\Repair\CaseFlowSeedIndex::class)]
+#[UsesClass(\OCA\Dossiq\Repair\CaseFlowSeedPhaseBackfill::class)]
+#[UsesClass(\OCA\Dossiq\Repair\CaseFlowSeedRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Repair\CaseFlowSeedLifecycle::class)]
+#[UsesClass(\OCA\Dossiq\Service\Workflow\BackfilledTemplateShape::class)]
 #[CoversClass(\OCA\Dossiq\Repair\CaseFlowSeedDataRepairStep::class)]
 class CaseFlowSeedRunGoldenTest extends TestCase {
 

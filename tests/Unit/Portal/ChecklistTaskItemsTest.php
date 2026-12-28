@@ -26,13 +26,13 @@ namespace OCA\Dossiq\Tests\Unit\Portal;
 
 use OCA\Dossiq\Portal\ChecklistTaskItems;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for {@see ChecklistTaskItems}.
- *
- * @uses \OCA\Dossiq\Service\Support\ChecklistPayloadReader
  */
+#[UsesClass(\OCA\Dossiq\Service\Support\ChecklistPayloadReader::class)]
 #[CoversClass(\OCA\Dossiq\Portal\ChecklistTaskItems::class)]
 class ChecklistTaskItemsTest extends TestCase {
 
