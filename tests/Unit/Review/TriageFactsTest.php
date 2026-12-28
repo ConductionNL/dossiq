@@ -29,12 +29,12 @@ use OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Disclosure\DisclosureCaseDocuments;
 use OCP\Files\IRootFolder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Review\TriageFacts
  * @uses   \OCA\Dossiq\Service\CaseDocuments\CaseDocumentProvenance
  * @uses   \OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore
  * @uses   \OCA\Dossiq\Disclosure\DisclosureCaseDocuments
@@ -44,6 +44,7 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Service\Custody\DossierRegister
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Review\TriageFacts::class)]
 class TriageFactsTest extends TestCase {
 
 	/**

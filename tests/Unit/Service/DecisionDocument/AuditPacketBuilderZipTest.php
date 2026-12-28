@@ -28,6 +28,7 @@ use OCA\Dossiq\Service\DecisionDocument\AuditPacketBuilder;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
@@ -37,9 +38,9 @@ use ZipArchive;
 require_once __DIR__ . '/../../../Support/function-shadows.php';
 
 /**
- * @covers \OCA\Dossiq\Service\DecisionDocument\AuditPacketBuilder
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\AuditPacketBuilder::class)]
 class AuditPacketBuilderZipTest extends TestCase {
 
 	/**

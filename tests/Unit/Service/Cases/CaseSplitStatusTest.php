@@ -37,6 +37,7 @@ use OCA\Dossiq\Service\Transitions\SideEffectDispatcher;
 use OCA\Dossiq\Service\Transitions\StatusTypeLookup;
 use OCA\Dossiq\Service\Timeline\StatusMoveEntry;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -52,9 +53,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * The register below refuses a create in any other status, as OpenRegister
  * does once a lifecycle schema declares its initial state (openregister#5400).
  *
- * @covers \OCA\Dossiq\Service\Cases\CaseSplitExecutor
  * @uses \OCA\Dossiq\Service\Cases\CaseSplitFields
- * @covers \OCA\Dossiq\Service\Cases\CaseSplitStore
  * @uses \OCA\Dossiq\Service\Cases\CaseSplitPlan
  * @uses \OCA\Dossiq\Service\Cases\CaseSplitPolicy
  * @uses \OCA\Dossiq\Exception\RefusedException
@@ -71,6 +70,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  * @uses \OCA\Dossiq\Service\Relation\CaseRelationCodec
  */
+#[CoversClass(\OCA\Dossiq\Service\Cases\CaseSplitExecutor::class)]
+#[CoversClass(\OCA\Dossiq\Service\Cases\CaseSplitStore::class)]
 class CaseSplitStatusTest extends TestCase {
 
 	/**

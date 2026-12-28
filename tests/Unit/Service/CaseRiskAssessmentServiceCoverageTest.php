@@ -24,15 +24,15 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\CaseRiskAssessmentService;
 use OCA\Dossiq\Service\CaseTypeResolver;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * The paths CaseRiskAssessmentTest does not walk.
- *
- * @covers \OCA\Dossiq\Service\CaseRiskAssessmentService
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseRiskAssessmentService::class)]
 class CaseRiskAssessmentServiceCoverageTest extends TestCase {
 
 	/**

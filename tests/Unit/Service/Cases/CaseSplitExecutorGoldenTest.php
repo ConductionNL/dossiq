@@ -38,6 +38,7 @@ use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use OCA\Dossiq\Service\Transitions\SideEffectDispatcher;
 use OCA\Dossiq\Service\Transitions\StatusTypeLookup;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
@@ -47,7 +48,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * Golden test for CaseSplitExecutor.
  *
- * @covers \OCA\Dossiq\Service\Cases\CaseSplitExecutor
  * @uses \OCA\Dossiq\Service\Cases\CaseSplitFields
  * @uses \OCA\Dossiq\Service\Cases\CaseSplitPlan
  * @uses \OCA\Dossiq\Service\Cases\CaseSplitPolicy
@@ -64,6 +64,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  * @uses \OCA\Dossiq\Service\Relation\CaseRelationCodec
  */
+#[CoversClass(\OCA\Dossiq\Service\Cases\CaseSplitExecutor::class)]
 class CaseSplitExecutorGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

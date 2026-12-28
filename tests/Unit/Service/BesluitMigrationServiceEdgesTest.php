@@ -35,6 +35,7 @@ use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\AbstractLogger;
@@ -44,12 +45,12 @@ use Stringable;
 /**
  * Edge cases of BesluitMigrationService.
  *
- * @covers \OCA\Dossiq\Service\BesluitMigrationService
  * @uses   \OCA\Dossiq\Service\BesluitMigrationRun
  * @uses   \OCA\Dossiq\Service\Support\ObjectSearch
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses   \OCA\Dossiq\Service\CaseDateNormaliser
  */
+#[CoversClass(\OCA\Dossiq\Service\BesluitMigrationService::class)]
 class BesluitMigrationServiceEdgesTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

@@ -28,10 +28,10 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Money\PayoutReader;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Service\DeadlineReportingService
  * @uses \OCA\Dossiq\Service\Term\TermCaseTypeResolver
  * @uses \OCA\Dossiq\Service\Term\TermOutcome
  * @uses \OCA\Dossiq\Service\Term\TermDashboardFigures
@@ -44,6 +44,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Service\Support\ReferenceId
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\DeadlineReportingService::class)]
 class DeadlineReportingServiceTest extends TestCase {
 	private FakeTermijnStore $objects;
 	private DeadlineReportingService $service;

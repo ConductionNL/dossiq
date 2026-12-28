@@ -31,6 +31,8 @@ use OCP\IUserManager;
 use OCP\IUserSession;
 use OCP\Notification\IManager as INotificationManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Container\ContainerInterface;
 use OCA\OpenRegister\Service\Rbac\SpecialRightGrant;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -40,7 +42,6 @@ use Psr\Log\NullLogger;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Service\Access\CaseRecordGrantsBackfill
  * @uses   \OCA\Dossiq\Service\Access\CaseRecordLookup
  * @uses   \OCA\Dossiq\Service\CaseTypeStore
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
@@ -49,6 +50,7 @@ use RuntimeException;
  * @uses   \OCA\Dossiq\Service\ServiceAccount\ServiceAccountUnavailableException
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Access\CaseRecordGrantsBackfill::class)]
 class CaseRecordGrantsBackfillTest extends TestCase {
 
 	private InMemoryRegister $register;
@@ -305,9 +307,7 @@ class CaseRecordGrantsBackfillTest extends TestCase {
 		self::assertSame('handler', $this->signedIn);
 	}//end testASignedInPersonIsPutBackAfter()
 
-	/**
-	 * @dataProvider unusableAccounts
-	 */
+	#[DataProvider('unusableAccounts')]
 	public function testWithoutAUsableServiceAccountNothingRunsItSaysSoAndNoAdministratorIsBorrowed(string $configured, array $members, array $accounts): void {
 		$this->configured = $configured;
 		$this->serviceMembers = $members;

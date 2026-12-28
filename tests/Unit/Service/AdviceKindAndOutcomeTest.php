@@ -29,6 +29,7 @@ use OCA\Dossiq\Service\AdviceService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -52,10 +53,10 @@ interface AdviceKindObjectStoreStub {
 }//end interface
 
 /**
- * @covers \OCA\Dossiq\Service\AdviceService
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  * @uses \OCA\Dossiq\Service\Advice\AdviceRequestFiling
  */
+#[CoversClass(\OCA\Dossiq\Service\AdviceService::class)]
 class AdviceKindAndOutcomeTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

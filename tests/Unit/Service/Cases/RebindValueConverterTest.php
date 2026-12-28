@@ -26,16 +26,17 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Cases;
 
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The converter's answers at the edges of each kind.
  *
- * @covers \OCA\Dossiq\Service\Cases\RebindValueConverter
  * @uses   \OCA\Dossiq\Service\CaseDateNormaliser
  *
  * @spec openspec/specs/zaaktype-versioning/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Cases\RebindValueConverter::class)]
 class RebindValueConverterTest extends TestCase {
 
 	use BuildsRebindConverter;

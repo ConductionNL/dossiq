@@ -21,18 +21,19 @@ use OCA\Dossiq\Service\Custody\CaseTakeoverRequest;
 use OCA\Dossiq\Service\Custody\TakeoverStore;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
- * @covers \OCA\Dossiq\Service\Custody\TakeoverStore
  * @uses   \OCA\Dossiq\Exception\RefusedException
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\Custody\DossierRegister
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Custody\TakeoverStore::class)]
 class TakeoverStoreTest extends TestCase {
 
 	/**

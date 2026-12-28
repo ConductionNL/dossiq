@@ -26,12 +26,11 @@ namespace OCA\Dossiq\Tests\Unit\Service\Cases;
 
 use OCA\Dossiq\Service\Cases\CaseSplitProvenance;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Dossiq\Service\Cases\CaseSplitProvenance
- */
+#[CoversClass(\OCA\Dossiq\Service\Cases\CaseSplitProvenance::class)]
 class CaseSplitProvenanceCoverageTest extends TestCase {
 
 	/**

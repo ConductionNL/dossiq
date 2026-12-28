@@ -43,14 +43,13 @@ use OCA\Dossiq\Service\Term\TermRearm;
 use OCA\Dossiq\Tests\Unit\Service\Cases\BuildsRebindConverter;
 use OCP\IGroupManager;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
  * Unit tests for CaseRebindService.
- *
- * @covers \OCA\Dossiq\Service\CaseRebindService
  *
  * @uses \OCA\Dossiq\Service\Cases\CaseRebindGate
  * @uses \OCA\Dossiq\Service\Cases\CaseRebindImpact
@@ -80,6 +79,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * @uses \OCA\Dossiq\Service\CaseType\CaseTypeChangeRecords
  * @uses \OCA\Dossiq\Service\Support\CaseRecordAccess
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseRebindService::class)]
 class CaseRebindServiceTest extends TestCase {
 
 	use BuildsRebindConverter;

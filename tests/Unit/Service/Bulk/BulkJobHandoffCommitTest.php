@@ -33,6 +33,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Service\BulkJob\BulkJobActionCall;
 use OCA\OpenRegister\Service\BulkJob\BulkJobRequest;
 use OCA\OpenRegister\Service\BulkJob\BulkJobSelection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -41,11 +42,11 @@ use OCA\Dossiq\Tests\Support\FunctionShadow;
 /**
  * The commit hand-off, register slug resolution and what the job answers as.
  *
- * @covers \OCA\Dossiq\Service\Bulk\BulkJobHandoff
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\People\CoordinatorRequirement
  * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */
+#[CoversClass(\OCA\Dossiq\Service\Bulk\BulkJobHandoff::class)]
 class BulkJobHandoffCommitTest extends TestCase {
 
 	/**

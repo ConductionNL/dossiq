@@ -22,6 +22,8 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\CaseRebindService;
 use OCA\Dossiq\Service\CaseType\CaseVersionMove;
 use OCA\Dossiq\Service\CaseTypeStore;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -30,13 +32,12 @@ use ReflectionNamedType;
 /**
  * Both moves bind the same template for the same rows.
  *
- * @covers \OCA\Dossiq\Service\CaseRebindService
- * @covers \OCA\Dossiq\Service\CaseType\CaseVersionMove
- *
  * @spec openspec/specs/zaaktype-versioning/spec.md
  * @uses \OCA\Dossiq\Service\CaseType\WorkflowTemplateBinding
  * @uses \OCA\Dossiq\Service\CaseType\CaseTypeChangeRecords
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseRebindService::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseType\CaseVersionMove::class)]
 class WorkflowTemplateBindingCopiesTest extends TestCase {
 	/**
 	 * Both classes, crossed with every shape of template rows.
@@ -83,10 +84,9 @@ class WorkflowTemplateBindingCopiesTest extends TestCase {
 	 * @param array<int, array<string, mixed>> $templates The target type's template rows.
 	 * @param array<string, mixed>             $expected  The binding.
 	 *
-	 * @dataProvider cases
-	 *
 	 * @return void
 	 */
+	#[DataProvider('cases')]
 	public function testTheExpectedTemplateIsBound(string $class, array $templates, array $expected): void {
 		$store = $this->createMock(originalClassName: CaseTypeStore::class);
 		$store->expects(self::once())->method('rowsOfType')->with('workflow_template_schema', 'ct-2')->willReturn($templates);

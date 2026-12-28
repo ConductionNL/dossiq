@@ -37,18 +37,19 @@ use OCA\Dossiq\Service\Access\FieldRoleRuleDeclaration;
 use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
 use OCA\Dossiq\Service\Settings\SchemaSlugResolver;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 
 /**
- * @covers \OCA\Dossiq\Service\Access\CaseFieldRoleProjector
- * @covers \OCA\Dossiq\Service\Access\FieldRoleLedger
  * @uses \OCA\Dossiq\Service\Access\FieldRoleRuleDeclaration
  * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
  *
  * @spec openspec/specs/security-hardening/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Access\CaseFieldRoleProjector::class)]
+#[CoversClass(\OCA\Dossiq\Service\Access\FieldRoleLedger::class)]
 class CaseFieldRoleProjectorTest extends TestCase {
 
 	/**

@@ -31,6 +31,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Service\BelplanRoutingService;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,10 +40,10 @@ use RuntimeException;
 /**
  * Edge cases of BelplanRoutingService.
  *
- * @covers \OCA\Dossiq\Service\BelplanRoutingService
  * @uses \OCA\Dossiq\Service\Support\CastArray
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\BelplanRoutingService::class)]
 class BelplanRoutingServiceEdgesTest extends TestCase {
 
 	/**

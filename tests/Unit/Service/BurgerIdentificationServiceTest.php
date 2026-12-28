@@ -26,15 +26,15 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\BurgerIdentificationService;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
  * Unit tests for BurgerIdentificationService.
- *
- * @covers \OCA\Dossiq\Service\BurgerIdentificationService
  */
+#[CoversClass(\OCA\Dossiq\Service\BurgerIdentificationService::class)]
 class BurgerIdentificationServiceTest extends TestCase {
 
 	/**

@@ -25,14 +25,14 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\CaseDefinition;
 
 use OCA\Dossiq\Service\CaseDefinition\PackageIds;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ZipArchive;
 
 /**
  * The ids a package's component and workflow files carry.
- *
- * @covers \OCA\Dossiq\Service\CaseDefinition\PackageIds
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\PackageIds::class)]
 final class PackageIdsTest extends TestCase {
 
 	/**

@@ -16,10 +16,10 @@ use OCA\Dossiq\Service\Cases\RebindImpactRows;
 use OCA\Dossiq\Service\Cases\RebindLanding;
 use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Service\Cases\RebindImpactRows
  *
  * @uses \OCA\Dossiq\Service\Cases\RebindAnswer
  * @uses \OCA\Dossiq\Service\Cases\RebindLanding
@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Service\CaseTypeStore
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  */
+#[CoversClass(\OCA\Dossiq\Service\Cases\RebindImpactRows::class)]
 class RebindImpactRowsTest extends TestCase {
 
 	use BuildsRebindConverter;

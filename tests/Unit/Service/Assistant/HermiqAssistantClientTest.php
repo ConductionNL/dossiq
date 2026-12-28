@@ -38,16 +38,17 @@ use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Service\Assistant\HermiqAssistantClient
  *
  * @uses \OCA\Dossiq\Service\Assistant\HermiqAssistantException
  * @uses \OCA\Dossiq\Service\Assistant\HermiqPost
  * @uses \OCA\Dossiq\Service\Assistant\HermiqServiceCall
  */
+#[CoversClass(\OCA\Dossiq\Service\Assistant\HermiqAssistantClient::class)]
 class HermiqAssistantClientTest extends TestCase {
 	/**
 	 * Build an IAppConfig stub with configured service-account credentials.

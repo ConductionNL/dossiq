@@ -26,6 +26,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Ai;
 
 use OCA\Dossiq\Service\Ai\AiAuditLog;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -36,12 +37,11 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * Unit tests for AiAuditLog.
  *
- * @covers \OCA\Dossiq\Service\Ai\AiAuditLog
- *
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\Ai\AuditPageWindow
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Ai\AiAuditLog::class)]
 class AiAuditLogTest extends TestCase {
 
 	/**

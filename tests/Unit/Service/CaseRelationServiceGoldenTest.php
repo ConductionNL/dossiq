@@ -36,6 +36,7 @@ use OCA\Dossiq\Service\Notice\CaseActNotices;
 use OCP\IL10N;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
@@ -45,7 +46,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * Golden test for CaseRelationService.
  *
- * @covers \OCA\Dossiq\Service\CaseRelationService
  * @uses \OCA\Dossiq\Service\Relation\CaseHierarchyOverlapGuard
  * @uses \OCA\Dossiq\Service\Relation\CaseRelationCodec
  * @uses \OCA\Dossiq\Service\Relation\CaseRelationLabels
@@ -59,6 +59,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\Dossiq\Service\Support\ReferenceId
  * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseRelationService::class)]
 class CaseRelationServiceGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

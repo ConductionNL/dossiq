@@ -19,13 +19,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\ChainTermSplitter;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * REQ-TERM-065: a chain term is declared once and split over its steps.
- *
- * @covers \OCA\Dossiq\Service\ChainTermSplitter
  */
+#[CoversClass(\OCA\Dossiq\Service\ChainTermSplitter::class)]
 class ChainTermSplitTest extends TestCase {
 	/**
 	 * The splitter under test.

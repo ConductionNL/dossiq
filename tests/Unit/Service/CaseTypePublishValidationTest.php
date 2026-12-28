@@ -49,16 +49,13 @@ use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Tests\Unit\Service\Transitions\SourceL10n;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCA\Dossiq\Service\Email\SenderIdentity;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 
 /**
  * Unit tests for the handling-switch half of CaseTypePublishService::validate().
- *
- * @covers \OCA\Dossiq\Service\CaseTypePublishService
- * @covers \OCA\Dossiq\Service\CaseType\PublicationChecks
- * @covers \OCA\Dossiq\Service\CaseType\CaseTypeDeclarationChecks
  *
  * @uses \OCA\Dossiq\Service\CaseType\CaseTypeHandling
  * @uses \OCA\Dossiq\Service\CaseTypeAcknowledgement
@@ -76,6 +73,9 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Cases\CaseMergeStore
  * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseTypePublishService::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseType\PublicationChecks::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseType\CaseTypeDeclarationChecks::class)]
 class CaseTypePublishValidationTest extends TestCase {
 
 	/**

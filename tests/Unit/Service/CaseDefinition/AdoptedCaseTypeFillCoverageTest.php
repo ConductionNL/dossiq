@@ -26,6 +26,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\CaseDefinition;
 
 use OCA\Dossiq\Service\CaseDefinition\AdoptedCaseTypeFill;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -33,9 +34,8 @@ use RuntimeException;
 
 /**
  * An adopted case type is filled only where it lacks a field, and a failed fill keeps it as it was.
- *
- * @covers \OCA\Dossiq\Service\CaseDefinition\AdoptedCaseTypeFill
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\AdoptedCaseTypeFill::class)]
 class AdoptedCaseTypeFillCoverageTest extends TestCase {
 
 	/**

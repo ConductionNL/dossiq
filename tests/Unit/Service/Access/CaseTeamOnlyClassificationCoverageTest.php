@@ -27,15 +27,16 @@ namespace OCA\Dossiq\Tests\Unit\Service\Access;
 use OCA\Dossiq\Service\Access\CaseTeamOnlyClassification;
 use OCA\Dossiq\Service\Access\CaseTeamOnlyScale;
 use OCA\Dossiq\Service\Settings\ShippedAnnotationBaseline;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Service\Access\CaseTeamOnlyClassification
  * @uses   \OCA\Dossiq\Service\Access\CaseTeamOnlyScale
  */
+#[CoversClass(\OCA\Dossiq\Service\Access\CaseTeamOnlyClassification::class)]
 class CaseTeamOnlyClassificationCoverageTest extends TestCase {
 
 	/**

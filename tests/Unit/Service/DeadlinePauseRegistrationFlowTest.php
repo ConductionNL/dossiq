@@ -22,16 +22,17 @@ use DateTimeImmutable;
 use OCA\Dossiq\Service\DeadlinePauseService;
 use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\TermTimerService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * The writes of one registered pause.
  *
- * @covers \OCA\Dossiq\Service\DeadlinePauseService
  * @uses \OCA\Dossiq\Service\PauseRegistrationRun
  * @uses \OCA\Dossiq\Service\Term\DayCount
  */
+#[CoversClass(\OCA\Dossiq\Service\DeadlinePauseService::class)]
 class DeadlinePauseRegistrationFlowTest extends TestCase {
 
 	/**

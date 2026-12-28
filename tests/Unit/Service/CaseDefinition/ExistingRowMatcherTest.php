@@ -23,17 +23,18 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\CaseDefinition;
 
 use OCA\Dossiq\Service\CaseDefinition\ExistingRowMatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 
 /**
  * Unit tests for ExistingRowMatcher.
  *
- * @covers \OCA\Dossiq\Service\CaseDefinition\ExistingRowMatcher
  * @uses \OCA\Dossiq\Service\CaseDefinition\PackageSeedRules
- * @covers \OCA\Dossiq\Service\CaseDefinition\RowMatchRun
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\ExistingRowMatcher::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\RowMatchRun::class)]
 class ExistingRowMatcherTest extends TestCase {
 
 	/**

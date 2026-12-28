@@ -25,6 +25,7 @@ use OCA\Dossiq\Service\DecisionDocument\AuditPacketBuilder;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentArchive;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository;
 use OCA\Dossiq\Service\DecisionMoves;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Exception\RefusedException;
@@ -40,8 +41,6 @@ use RuntimeException;
 /**
  * Pins the refusal before ingest, the archive record with its TMLO metadata, and the audit packet's source.
  *
- * @covers \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentArchive
- *
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSteps
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition
@@ -51,6 +50,7 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Exception\InvalidTransitionException
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator
  */
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentArchive::class)]
 class DecisionDocumentArchiveTest extends TestCase {
 
 	/**

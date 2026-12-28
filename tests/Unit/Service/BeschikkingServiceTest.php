@@ -66,6 +66,7 @@ use OCA\Dossiq\Service\Signing\SigningConclusionRecorder;
 use OCA\Filinq\Event\DocumentSigningRequestedEvent;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -214,8 +215,6 @@ class FakeObjectService {
 /**
  * Unit tests for BeschikkingService.
  *
- * @covers \OCA\Dossiq\Service\BeschikkingService
- *
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDelivery
  * @uses \OCA\Dossiq\Service\Notification\RequesterNoticeSender
  * @uses \OCA\Dossiq\Service\Notification\CaseNoticeLog
@@ -260,6 +259,7 @@ class FakeObjectService {
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  * @uses \OCA\Dossiq\Service\DecisionDocument\FrozenDecisionRefusal
  */
+#[CoversClass(\OCA\Dossiq\Service\BeschikkingService::class)]
 class BeschikkingServiceTest extends TestCase {
 
 	/**

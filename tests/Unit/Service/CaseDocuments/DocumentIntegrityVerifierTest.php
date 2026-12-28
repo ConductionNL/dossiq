@@ -29,14 +29,15 @@ use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 
 /**
- * @covers \OCA\Dossiq\Service\CaseDocuments\DocumentIntegrityVerifier
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  * @uses \OCA\Dossiq\Service\Support\OwnedFileFinder
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDocuments\DocumentIntegrityVerifier::class)]
 class DocumentIntegrityVerifierTest extends TestCase {
 
 	/**

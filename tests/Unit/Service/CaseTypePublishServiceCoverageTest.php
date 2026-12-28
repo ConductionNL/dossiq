@@ -35,6 +35,7 @@ use OCA\Dossiq\Service\CaseTypePublishService;
 use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Status\CaseStateFieldRuleProjector;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -42,9 +43,8 @@ use RuntimeException;
 
 /**
  * Publishing through mocked collaborators.
- *
- * @covers \OCA\Dossiq\Service\CaseTypePublishService
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseTypePublishService::class)]
 final class CaseTypePublishServiceCoverageTest extends TestCase {
 
 	/**

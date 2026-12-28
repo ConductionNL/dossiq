@@ -32,14 +32,14 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Role permissions from group membership.
- *
- * @covers \OCA\Dossiq\Service\Access\RolePermissions
  */
+#[CoversClass(\OCA\Dossiq\Service\Access\RolePermissions::class)]
 final class RolePermissionsTest extends TestCase {
 
 	/**

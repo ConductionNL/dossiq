@@ -39,6 +39,8 @@ use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -47,7 +49,6 @@ use RuntimeException;
 /**
  * Unit tests for the ConsultationService lifecycle paths.
  *
- * @covers \OCA\Dossiq\Service\ConsultationService
  * @uses   \OCA\Dossiq\Service\Consultation\ConsultationRecords
  * @uses   \OCA\Dossiq\Service\Consultation\AdviceObligations
  * @uses   \OCA\Dossiq\Service\Consultation\ConsultationDependencyGraph
@@ -58,6 +59,7 @@ use RuntimeException;
  * @uses   \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
  * @uses   \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\ConsultationService::class)]
 class ConsultationLifecycleTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
@@ -436,9 +438,8 @@ class ConsultationLifecycleTest extends TestCase {
 	 * @param string $message The expected refusal.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider requiredFields
 	 */
+	#[DataProvider('requiredFields')]
 	public function testARequiredFieldIsEnforced(string $field, string $message): void {
 		$store = $this->store(saved: ['id' => 'con-5']);
 		$this->expectExceptionMessage($message);

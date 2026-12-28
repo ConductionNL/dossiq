@@ -27,16 +27,17 @@ namespace OCA\Dossiq\Tests\Unit\Service\CaseType;
 use OCA\Dossiq\Service\CaseType\CaseTypeChangeRecords;
 use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Reading, rebinding and writing a case whose case type changes.
  *
- * @covers \OCA\Dossiq\Service\CaseType\CaseTypeChangeRecords
  * @uses   \OCA\Dossiq\Service\CaseType\WorkflowTemplateBinding
  * @uses   \OCA\Dossiq\Service\Support\CaseRecordAccess
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseType\CaseTypeChangeRecords::class)]
 class CaseTypeChangeRecordsCoverageTest extends TestCase {
 
 	/**

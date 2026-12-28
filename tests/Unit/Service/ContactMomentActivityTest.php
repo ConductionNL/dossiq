@@ -33,6 +33,8 @@ use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -41,11 +43,11 @@ use RuntimeException;
 /**
  * Unit tests for ContactMomentService activity, link and failure paths.
  *
- * @covers \OCA\Dossiq\Service\ContactMomentService
  * @uses   \OCA\Dossiq\Service\CaseDateNormaliser
  * @uses   \OCA\Dossiq\Service\Support\CastArray
  * @uses   \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\ContactMomentService::class)]
 class ContactMomentActivityTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
@@ -297,9 +299,8 @@ class ContactMomentActivityTest extends TestCase {
 	 * @param string $end   The end time.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider noDuration
 	 */
+	#[DataProvider('noDuration')]
 	public function testNoDurationForAnImpossibleRange(string $start, string $end): void {
 		$store = $this->store();
 		$this->service(objectService: $store)->createContactMoment($this->contact(extra: ['startTime' => $start, 'endTime' => $end]));
@@ -327,9 +328,8 @@ class ContactMomentActivityTest extends TestCase {
 	 * @param string               $message The refusal.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider refusedInput
 	 */
+	#[DataProvider('refusedInput')]
 	public function testRefusedInputIsNotSaved(array $data, string $message): void {
 		$store = $this->store();
 		try {

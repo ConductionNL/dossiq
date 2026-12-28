@@ -33,18 +33,20 @@ use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
 use Stringable;
 
 /**
- * @covers \OCA\Dossiq\Service\Assistant\HermiqAssistantClient
- * @covers \OCA\Dossiq\Service\Assistant\HermiqAnonymisationClient
  * @uses \OCA\Dossiq\Service\Assistant\HermiqAssistantException
  * @uses \OCA\Dossiq\Service\Assistant\HermiqPost
  * @uses \OCA\Dossiq\Service\Assistant\HermiqServiceCall
  */
+#[CoversClass(\OCA\Dossiq\Service\Assistant\HermiqAssistantClient::class)]
+#[CoversClass(\OCA\Dossiq\Service\Assistant\HermiqAnonymisationClient::class)]
 class HermiqServiceCallGoldenTest extends TestCase {
 
 	/**
@@ -129,9 +131,8 @@ class HermiqServiceCallGoldenTest extends TestCase {
 	 * @param string $which `assistant` or `anonymisation`.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider clients
 	 */
+	#[DataProvider('clients')]
 	public function testEveryRefusalKeepsItsShape(string $which): void {
 		$name = ($which === 'assistant' ? 'HermiqAssistantClient' : 'HermiqAnonymisationClient');
 		$cases = [

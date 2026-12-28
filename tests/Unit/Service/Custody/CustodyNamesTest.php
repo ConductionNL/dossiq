@@ -26,13 +26,13 @@ use OCA\Dossiq\Service\Custody\CustodyNames;
 use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A custody row names its unit and people by display name beside their ids (board DqCaseArchiving, Bewaring).
- *
- * @covers \OCA\Dossiq\Service\Custody\CustodyNames
  */
+#[CoversClass(\OCA\Dossiq\Service\Custody\CustodyNames::class)]
 class CustodyNamesTest extends TestCase {
 
 	/**

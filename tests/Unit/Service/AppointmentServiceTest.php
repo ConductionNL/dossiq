@@ -33,6 +33,7 @@ use OCP\App\IAppManager;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -41,11 +42,11 @@ use RuntimeException;
 /**
  * The backend chosen by config, the record stored in OpenRegister, and the status changes.
  *
- * @covers \OCA\Dossiq\Service\AppointmentService
  * @uses   \OCA\Dossiq\Service\AppointmentBackend\JccBackend
  * @uses   \OCA\Dossiq\Service\AppointmentBackend\QmaticBackend
  * @uses   \OCA\Dossiq\Service\AppointmentBackend\RestAppointmentBackend
  */
+#[CoversClass(\OCA\Dossiq\Service\AppointmentService::class)]
 class AppointmentServiceTest extends TestCase {
 
 	/**

@@ -55,6 +55,8 @@ use OCA\Dossiq\Tests\Unit\Service\Transitions\SourceL10n;
 use OCA\Dossiq\Disclosure\DisclosureReceivedAnswers;
 use OCA\Dossiq\Disclosure\DisclosureRequestForm;
 use OCA\Dossiq\Tests\Support\MakesRealTermNoticeSender;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -120,14 +122,8 @@ class AcknowledgementCaseStore {
 /**
  * Confirming receipt, recording it, and refusing when there is nowhere to send.
  *
- * @covers \OCA\Dossiq\Service\AcknowledgementService
  * @uses \OCA\Dossiq\Service\Notification\AcknowledgementOnCase
  * @uses \OCA\Dossiq\Service\Notification\AcknowledgementRefusals
- * @covers \OCA\Dossiq\Service\AcknowledgementDelivery
- * @covers \OCA\Dossiq\Service\Notification\AcknowledgementCaseRecord
- * @covers \OCA\Dossiq\Service\Notification\AcknowledgementTimelineLines
- * @covers \OCA\Dossiq\Service\AcknowledgementTerms
- * @covers \OCA\Dossiq\Service\AcknowledgementDeclaration
  * @uses \OCA\Dossiq\Service\Support\LetterDays
  *
  * @uses \OCA\Dossiq\Portal\PortalContributionProvider
@@ -167,6 +163,12 @@ class AcknowledgementCaseStore {
  * @uses \OCA\Dossiq\Service\Term\NoticeTemplates
  * @uses \OCA\Dossiq\Service\Notification\AcknowledgementLetterFiling
  */
+#[CoversClass(\OCA\Dossiq\Service\AcknowledgementService::class)]
+#[CoversClass(\OCA\Dossiq\Service\AcknowledgementDelivery::class)]
+#[CoversClass(\OCA\Dossiq\Service\Notification\AcknowledgementCaseRecord::class)]
+#[CoversClass(\OCA\Dossiq\Service\Notification\AcknowledgementTimelineLines::class)]
+#[CoversClass(\OCA\Dossiq\Service\AcknowledgementTerms::class)]
+#[CoversClass(\OCA\Dossiq\Service\AcknowledgementDeclaration::class)]
 class AcknowledgementDutyTest extends TestCase {
 	use MakesRealTermNoticeSender;
 
@@ -318,9 +320,8 @@ class AcknowledgementDutyTest extends TestCase {
 	 * @param string $channel The intake channel.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider electronicIntakePaths
 	 */
+	#[DataProvider('electronicIntakePaths')]
 	public function testAnElectronicIntakeIsConfirmedOnceAndRecorded(string $channel): void {
 		$caseId = $this->seedCase(overrides: ['intakeChannel' => $channel]);
 		$service = $this->service();

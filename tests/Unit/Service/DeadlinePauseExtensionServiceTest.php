@@ -33,13 +33,12 @@ use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Service\WorkingDayCalculator;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Service\DeadlinePauseService
- * @covers \OCA\Dossiq\Service\DeadlineExtensionService
  *
  * @uses \OCA\Dossiq\Service\Substitution\SubstitutedWorkResolver
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
@@ -65,6 +64,8 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Service\Term\TermStarts
  * @uses \OCA\Dossiq\Service\Term\TermTimerConfigs
  */
+#[CoversClass(\OCA\Dossiq\Service\DeadlinePauseService::class)]
+#[CoversClass(\OCA\Dossiq\Service\DeadlineExtensionService::class)]
 class DeadlinePauseExtensionServiceTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

@@ -29,6 +29,7 @@ use OCA\Dossiq\Service\Advice\AdviceTransitionGuards;
 use OCA\Dossiq\Service\Audit\RecordEntryTrail;
 use OCA\Dossiq\Service\Objection\PanelIndependenceChecker;
 use OCA\Dossiq\Service\Transitions\GuardFailedException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,10 +38,10 @@ use RuntimeException;
 /**
  * The guards of an advice request's moves.
  *
- * @covers \OCA\Dossiq\Service\Advice\AdviceTransitionGuards
  * @uses   \OCA\Dossiq\Service\Objection\ReadsPanelMembers
  * @uses \OCA\Dossiq\Service\Transitions\GuardFailedException
  */
+#[CoversClass(\OCA\Dossiq\Service\Advice\AdviceTransitionGuards::class)]
 class AdviceTransitionGuardsTest extends TestCase {
 
 	/**

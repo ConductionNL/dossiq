@@ -25,15 +25,15 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\CaseDocuments;
 
 use OCA\Dossiq\Service\CaseDocuments\DeclaredClassificationLevels;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
 
 /**
  * The classification levels, read from the shipped informatieobject declaration.
- *
- * @covers \OCA\Dossiq\Service\CaseDocuments\DeclaredClassificationLevels
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDocuments\DeclaredClassificationLevels::class)]
 class DeclaredClassificationLevelsCoverageTest extends TestCase {
 
 	/**

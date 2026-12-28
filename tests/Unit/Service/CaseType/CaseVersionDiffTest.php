@@ -25,16 +25,17 @@ use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\TranslatedText;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Service\CaseType\CaseVersionDiff
  * @uses   \OCA\Dossiq\Service\CaseTypeStore
  * @uses   \OCA\Dossiq\Service\Cases\CaseAnswerReader
  * @uses   \OCA\Dossiq\Service\Cases\RebindValueConverter
  * @uses   \OCA\Dossiq\Service\Support\TranslatedText
  * @uses   \OCA\Dossiq\Service\Support\LanguageMapText
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseType\CaseVersionDiff::class)]
 class CaseVersionDiffTest extends TestCase {
 
 	/**

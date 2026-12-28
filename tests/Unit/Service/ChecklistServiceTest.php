@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\ChecklistService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -46,9 +47,9 @@ use RuntimeException;
  * still passing. Same family as the fleet's gate-19/gate-26 prose-parsing
  * defect — an explanatory comment is not inert.
  *
- * @covers \OCA\Dossiq\Service\ChecklistService
  * @uses   \OCA\Dossiq\Service\Support\ChecklistPayloadReader
  */
+#[CoversClass(\OCA\Dossiq\Service\ChecklistService::class)]
 class ChecklistServiceTest extends TestCase {
 
 	/**

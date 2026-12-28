@@ -33,15 +33,15 @@ namespace OCA\Dossiq\Tests\Unit\Service\Cases;
 use OCA\Dossiq\Service\Cases\CaseSplitProvenance;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Unit tests for CaseSplitProvenance.
- *
- * @covers \OCA\Dossiq\Service\Cases\CaseSplitProvenance
  */
+#[CoversClass(\OCA\Dossiq\Service\Cases\CaseSplitProvenance::class)]
 class CaseSplitProvenanceTest extends TestCase {
 
 	/**

@@ -34,16 +34,17 @@ use OCA\Dossiq\Service\TemplateLibraryService;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A filinq letter for a missing case, and a library template the syntax cannot map, are refused.
  *
- * @covers \OCA\Dossiq\Service\CaseDocumentGenerationService
  * @uses   \OCA\Dossiq\Service\DocumentTemplating
  * @uses   \OCA\Dossiq\Service\Actions\ActionResult
  * @uses   \OCA\Dossiq\Service\GeneratedDocumentRun
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDocumentGenerationService::class)]
 class CaseDocumentGenerationServiceCoverageTest extends TestCase {
 
 	/**

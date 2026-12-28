@@ -25,13 +25,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\CaseType;
 use OCA\Dossiq\Service\CaseType\CaseTypeTerms;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for the terms a case type page shows.
- *
- * @covers \OCA\Dossiq\Service\CaseType\CaseTypeTerms
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseType\CaseTypeTerms::class)]
 class CaseTypeTermsTest extends TestCase {
 
 	/**

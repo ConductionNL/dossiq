@@ -28,15 +28,16 @@ use OCA\Dossiq\Service\Conversation\CaseRecordStore;
 use OCA\Dossiq\Service\Conversation\TalkConversationBroker;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
- * @covers \OCA\Dossiq\Service\Conversation\CaseConversationService
  * @uses   \OCA\Dossiq\Service\Conversation\CaseRecordStore
  * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
  */
+#[CoversClass(\OCA\Dossiq\Service\Conversation\CaseConversationService::class)]
 class CaseConversationEdgesTest extends TestCase {
 
 	/**

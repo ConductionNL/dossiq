@@ -26,14 +26,15 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\Conversation\CaptureFiling;
 use OCA\Dossiq\Service\Conversation\CaseCaptureService;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
- * @covers \OCA\Dossiq\Service\Conversation\CaseCaptureService
  * @uses   \OCA\Dossiq\Service\Conversation\CaptureFiling
  */
+#[CoversClass(\OCA\Dossiq\Service\Conversation\CaseCaptureService::class)]
 class CaseCaptureFailuresTest extends TestCase {
 
 	/**

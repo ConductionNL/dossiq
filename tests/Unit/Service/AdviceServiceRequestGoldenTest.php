@@ -33,6 +33,8 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -68,12 +70,12 @@ interface AdviceGoldenSaveStub {
 /**
  * Every write, delegation and notification requestAdvice() makes, per case.
  *
- * @covers \OCA\Dossiq\Service\AdviceService
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  *
  * @spec openspec/specs/remaining-decision-delegation/spec.md
  * @uses \OCA\Dossiq\Service\Advice\AdviceRequestFiling
  */
+#[CoversClass(\OCA\Dossiq\Service\AdviceService::class)]
 class AdviceServiceRequestGoldenTest extends TestCase {
 	use MakesCaseDateNormaliser;
 	use MatchesGoldenFiles;
@@ -114,10 +116,9 @@ class AdviceServiceRequestGoldenTest extends TestCase {
 	 * @param mixed                $saved   What the first save answers.
 	 * @param bool                 $refuses Whether decidesk refuses.
 	 *
-	 * @dataProvider worlds
-	 *
 	 * @return void
 	 */
+	#[DataProvider('worlds')]
 	public function testRequestAdviceMatchesTheRecording(array $data, mixed $saved, bool $refuses): void {
 		try {
 			$answer = $this->service(saved: $saved, refuses: $refuses)->requestAdvice(caseId: 'case-1', data: $data, requestedBy: 'bob');

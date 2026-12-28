@@ -19,16 +19,17 @@ use OCA\Dossiq\Service\SettingsService;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Service\Cases\CaseApprovalRoute
  * @uses \OCA\Dossiq\Service\Cases\CaseSignOffStep
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  * @uses \OCA\Dossiq\Support\FleetAppId
  */
+#[CoversClass(\OCA\Dossiq\Service\Cases\CaseApprovalRoute::class)]
 class CaseApprovalRouteTest extends TestCase {
 
 	/**

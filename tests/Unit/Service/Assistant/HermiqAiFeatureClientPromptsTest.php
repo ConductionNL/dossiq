@@ -29,16 +29,17 @@ use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 
 /**
- * @covers \OCA\Dossiq\Service\Assistant\HermiqAiFeatureClient
  *
  * @uses \OCA\Dossiq\Service\Assistant\HermiqAssistantException
  * @uses \OCA\Dossiq\Service\Assistant\HermiqServiceCall
  */
+#[CoversClass(\OCA\Dossiq\Service\Assistant\HermiqAiFeatureClient::class)]
 class HermiqAiFeatureClientPromptsTest extends TestCase {
 	/**
 	 * Build the client.

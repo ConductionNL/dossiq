@@ -32,13 +32,12 @@ use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Disclosure\DisclosureCaseDocuments;
 use OCP\Files\IRootFolder;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * REQ-DAS-001 over the real assessment service, record store and an in-memory register.
- *
- * @covers \OCA\Dossiq\Service\Assessment\OutstandingDocuments
  *
  * @uses \OCA\Dossiq\Review\DocumentAssessments
  * @uses \OCA\Dossiq\Service\AssessmentBatchTarget
@@ -55,6 +54,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Assessment\AssessmentRecords
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Assessment\OutstandingDocuments::class)]
 class OutstandingDocumentsTest extends TestCase {
 
 	/**

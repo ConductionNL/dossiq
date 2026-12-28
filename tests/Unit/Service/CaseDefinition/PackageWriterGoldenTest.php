@@ -31,6 +31,7 @@ use OCA\Dossiq\Service\CaseDefinition\ExistingRowMatcher;
 use OCA\Dossiq\Service\CaseDefinition\PackageWriter;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
@@ -239,9 +240,6 @@ final class GoldenPackageObjects {
  * Set GOLDEN_RECORD=1 to rewrite the golden file; a recording run compares
  * nothing, so run once more without it.
  *
- * @covers \OCA\Dossiq\Service\CaseDefinition\PackageWriter
- * @covers \OCA\Dossiq\Service\CaseDefinition\ComponentRows
- * @covers \OCA\Dossiq\Service\CaseDefinition\RowTarget
  * @uses \OCA\Dossiq\Service\CaseDefinition\AdoptedCaseTypeFill
  * @uses \OCA\Dossiq\Service\CaseDefinition\ExistingRowMatcher
  * @uses \OCA\Dossiq\Service\CaseDefinition\PackageSeedRules
@@ -249,6 +247,9 @@ final class GoldenPackageObjects {
  * @uses \OCA\Dossiq\Service\CaseDefinition\RowMatchRun
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\PackageWriter::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\ComponentRows::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\RowTarget::class)]
 class PackageWriterGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

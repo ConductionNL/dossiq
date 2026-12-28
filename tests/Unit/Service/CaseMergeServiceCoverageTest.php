@@ -31,6 +31,7 @@ use OCA\Dossiq\Service\Cases\CaseMergeStore;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\TermService;
 use OCA\OpenRegister\Kernel\Contracts\ObjectMergerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,10 +40,9 @@ use RuntimeException;
 /**
  * The guards around a merge, over doubles of the store.
  *
- * @covers \OCA\Dossiq\Service\CaseMergeService
- *
  * @spec openspec/specs/case-management/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseMergeService::class)]
 class CaseMergeServiceCoverageTest extends TestCase {
 
 	/**

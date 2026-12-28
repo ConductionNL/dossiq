@@ -27,6 +27,7 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -34,12 +35,12 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 /**
  * Tests for CaseChangesFeed and CaseChangesController.
  *
- * @covers \OCA\Dossiq\Service\Board\CaseChangesFeed
- * @covers \OCA\Dossiq\Controller\CaseChangesController
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  *
  * @spec openspec/specs/realtime-updates-ui/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Board\CaseChangesFeed::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseChangesController::class)]
 class CaseChangesFeedTest extends TestCase {
 
 	/**

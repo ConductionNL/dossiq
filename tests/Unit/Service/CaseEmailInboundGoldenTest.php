@@ -31,6 +31,7 @@ use OCA\Dossiq\Service\Email\CaseContactDirectory;
 use OCA\Dossiq\Service\Email\CaseEmailRepository;
 use OCA\Dossiq\Service\Email\OutboundMailRules;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,10 +39,10 @@ use Psr\Log\LoggerInterface;
 /**
  * Golden tests for CaseEmailService::processInbound().
  *
- * @covers \OCA\Dossiq\Service\CaseEmailService
- * @covers \OCA\Dossiq\Service\Email\ReceivedEmail
  * @uses \OCA\Dossiq\Service\Email\SentMailRecorder
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseEmailService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Email\ReceivedEmail::class)]
 class CaseEmailInboundGoldenTest extends TestCase {
 
 	/**

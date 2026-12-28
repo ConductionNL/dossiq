@@ -23,15 +23,15 @@ namespace OCA\Dossiq\Tests\Unit\Service\Complaint;
 use OCA\Dossiq\Service\Complaint\EmployeeAlertAudience;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Tests for the employee complaint alert audience.
- *
- * @covers \OCA\Dossiq\Service\Complaint\EmployeeAlertAudience
  */
+#[CoversClass(\OCA\Dossiq\Service\Complaint\EmployeeAlertAudience::class)]
 class EmployeeAlertAudienceTest extends TestCase {
 
 	/**

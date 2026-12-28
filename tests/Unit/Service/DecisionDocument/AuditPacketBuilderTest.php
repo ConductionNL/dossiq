@@ -17,6 +17,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\DecisionDocument;
 use JsonSerializable;
 use OCA\Dossiq\Service\DecisionDocument\AuditPacketBuilder;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -24,11 +25,11 @@ use RuntimeException;
 use ZipArchive;
 
 /**
- * @covers \OCA\Dossiq\Service\DecisionDocument\AuditPacketBuilder
  *
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\AuditPacketBuilder::class)]
 class AuditPacketBuilderTest extends TestCase {
 
 	private SettingsService&MockObject $settings;

@@ -25,6 +25,7 @@ use OCA\Dossiq\Service\CasePriorityService;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,11 +38,11 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
  * upwards, writes it as the system, and falls back to the current priority
  * whenever it cannot read or write the case.
  *
- * @covers \OCA\Dossiq\Service\CasePriorityRaiseService
  * @uses   \OCA\Dossiq\Service\CasePriorityService
  * @uses   \OCA\Dossiq\Service\PriorityFloorRaise
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  */
+#[CoversClass(\OCA\Dossiq\Service\CasePriorityRaiseService::class)]
 class CasePriorityRaiseServiceTest extends TestCase {
 
 	/**

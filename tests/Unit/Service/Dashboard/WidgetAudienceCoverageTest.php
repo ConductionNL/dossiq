@@ -25,14 +25,14 @@ namespace OCA\Dossiq\Tests\Unit\Service\Dashboard;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Service\Dashboard\WidgetAudience;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
 
 /**
  * A stored audience that is not a list.
- *
- * @covers \OCA\Dossiq\Service\Dashboard\WidgetAudience
  */
+#[CoversClass(\OCA\Dossiq\Service\Dashboard\WidgetAudience::class)]
 class WidgetAudienceCoverageTest extends TestCase {
 
 	/**

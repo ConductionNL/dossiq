@@ -24,15 +24,15 @@ namespace OCA\Dossiq\Tests\Unit\Service\CaseDocuments;
 
 use OCA\Dossiq\Service\CaseDocuments\MailHeaderReader;
 use OCP\Files\File;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
  * Parsers that answer in shapes the reader cannot use.
- *
- * @covers \OCA\Dossiq\Service\CaseDocuments\MailHeaderReader
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDocuments\MailHeaderReader::class)]
 class MailHeaderReaderCoverageTest extends TestCase {
 
 	/**

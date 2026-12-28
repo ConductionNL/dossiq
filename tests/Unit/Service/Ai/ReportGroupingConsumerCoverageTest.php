@@ -31,6 +31,7 @@ use OCA\Dossiq\Service\Assistant\HermiqAssistantException;
 use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\AnonymousRefusingRegister;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,7 +39,6 @@ use Psr\Log\NullLogger;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Service\Ai\ReportGroupingConsumer
  *
  * @uses \OCA\Dossiq\Service\Ai\CaseTypeAiFeatures
  * @uses \OCA\Dossiq\Service\CaseTypeStore
@@ -46,6 +46,7 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Repair\RetiredActionReport
  * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */
+#[CoversClass(\OCA\Dossiq\Service\Ai\ReportGroupingConsumer::class)]
 class ReportGroupingConsumerCoverageTest extends TestCase {
 
 	/**

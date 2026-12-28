@@ -24,6 +24,7 @@ use OCA\Dossiq\Service\Consultation\ConsultationRepository;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -32,7 +33,6 @@ use OCA\Dossiq\Service\Consultation\ConsultationDependencyGraph;
 /**
  * Self-dependency, direct and indirect loops, and chains that end.
  *
- * @covers \OCA\Dossiq\Service\Consultation\ConsultationDependencyGraph
  * @uses \OCA\Dossiq\Service\Consultation\ConsultationRepository
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\SettingsService
@@ -43,6 +43,7 @@ use OCA\Dossiq\Service\Consultation\ConsultationDependencyGraph;
  * @uses \OCA\Dossiq\Service\Settings\SchemaSlugResolver
  * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
  */
+#[CoversClass(\OCA\Dossiq\Service\Consultation\ConsultationDependencyGraph::class)]
 class ConsultationDependencyGraphTest extends TestCase {
 
 	/**

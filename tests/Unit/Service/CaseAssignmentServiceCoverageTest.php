@@ -28,6 +28,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCP\Notification\IManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -35,9 +36,9 @@ use RuntimeException;
 /**
  * Who holds a case, claimed, released and handed over.
  *
- * @covers \OCA\Dossiq\Service\CaseAssignmentService
  * @uses \OCA\Dossiq\Service\Support\CaseReadAndPatch
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseAssignmentService::class)]
 class CaseAssignmentServiceCoverageTest extends TestCase {
 
 	/**

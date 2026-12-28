@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -49,9 +50,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * plain local `composer test:all` does not, so the check is silently absent
  * locally and the local green means nothing about it.
  *
- * @covers \OCA\Dossiq\Service\BeschikkingGenerationService
  * @uses \OCA\Dossiq\Support\FleetAppId
  */
+#[CoversClass(\OCA\Dossiq\Service\BeschikkingGenerationService::class)]
 class BeschikkingGenerationServiceTest extends TestCase {
 
 	/**

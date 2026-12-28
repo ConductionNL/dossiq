@@ -32,15 +32,13 @@ use OCA\Dossiq\Service\Transitions\StatusTypeLookup;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Unit tests for the store's request reads.
  *
- * @covers \OCA\Dossiq\Service\CaseTypeStore
- * @covers \OCA\Dossiq\Listener\RequestReadsForgetListener
- * @covers \OCA\Dossiq\Service\Transitions\StatusTypeLookup
  * @uses \OCA\Dossiq\Service\CaseType\AlwaysAvailableActs
  * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  * @uses \OCA\Dossiq\Service\Support\TranslatedText
@@ -48,6 +46,9 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Service\CaseType\RowOrigins
  * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseTypeStore::class)]
+#[CoversClass(\OCA\Dossiq\Listener\RequestReadsForgetListener::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transitions\StatusTypeLookup::class)]
 class CaseTypeStoreRequestReadsTest extends TestCase {
 
 	/**

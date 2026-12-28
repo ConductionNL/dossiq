@@ -22,16 +22,17 @@ namespace OCA\Dossiq\Tests\Unit\Service\CaseMeeting;
 use OCA\Dossiq\Service\CaseMeeting\CaseMeetingPanel;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Service\CaseMeeting\CaseMeetingPanel
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses   \OCA\Dossiq\Service\Support\ObjectSearch
  *
  * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/tasks.md#5.2
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseMeeting\CaseMeetingPanel::class)]
 class CaseMeetingPanelEdgesTest extends TestCase {
 
 	/**

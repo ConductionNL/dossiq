@@ -17,14 +17,15 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\CaseDefinitionContents;
 use OCA\Dossiq\Service\CaseDefinitionExport;
 use OCA\Dossiq\Service\CaseTypeStore;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The rows read per schema key, the dependency set, and every component shape.
  *
- * @covers \OCA\Dossiq\Service\CaseDefinitionContents
  * @uses \OCA\Dossiq\Service\CaseDefinitionExport
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinitionContents::class)]
 class CaseDefinitionContentsTest extends TestCase {
 
 	/**

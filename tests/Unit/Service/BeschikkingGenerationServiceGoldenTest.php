@@ -31,6 +31,7 @@ use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\AbstractLogger;
@@ -40,9 +41,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * Golden test for BeschikkingGenerationService::generateBeschikking().
  *
- * @covers \OCA\Dossiq\Service\BeschikkingGenerationService
  * @uses \OCA\Dossiq\Support\FleetAppId
  */
+#[CoversClass(\OCA\Dossiq\Service\BeschikkingGenerationService::class)]
 class BeschikkingGenerationServiceGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

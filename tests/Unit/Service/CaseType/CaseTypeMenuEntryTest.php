@@ -27,18 +27,19 @@ namespace OCA\Dossiq\Tests\Unit\Service\CaseType;
 use OCA\Dossiq\Service\CaseType\CaseTypeMenuEntry;
 use OCA\Dossiq\Service\Support\TranslatedText;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The menu entry of a case type row.
  *
- * @covers \OCA\Dossiq\Service\CaseType\CaseTypeMenuEntry
  * @uses \OCA\Dossiq\Service\CaseType\CaseTypeHandling
  * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  * @uses \OCA\Dossiq\Service\Support\TranslatedText
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseType\CaseTypeMenuEntry::class)]
 class CaseTypeMenuEntryTest extends TestCase {
 
 	/**

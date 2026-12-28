@@ -25,6 +25,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Access;
 use OCA\Dossiq\Service\Access\ObjectReadGrants;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Unit\Service\SubstitutionObjectServiceStub;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -32,9 +33,8 @@ use RuntimeException;
 
 /**
  * Grants when the record or the services cannot be reached.
- *
- * @covers \OCA\Dossiq\Service\Access\ObjectReadGrants
  */
+#[CoversClass(\OCA\Dossiq\Service\Access\ObjectReadGrants::class)]
 class ObjectReadGrantsCoverageTest extends TestCase {
 
 	/**

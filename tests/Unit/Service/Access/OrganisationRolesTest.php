@@ -26,15 +26,16 @@ namespace OCA\Dossiq\Tests\Unit\Service\Access;
 
 use OCA\Dossiq\Service\Access\OrganisationRoles;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The roles are read from the configured register and schema, scoped or not.
  *
- * @covers \OCA\Dossiq\Service\Access\OrganisationRoles
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Access\OrganisationRoles::class)]
 class OrganisationRolesTest extends TestCase {
 
 	/**

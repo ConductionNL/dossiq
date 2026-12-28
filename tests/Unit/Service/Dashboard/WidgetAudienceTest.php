@@ -31,13 +31,13 @@ use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
  * Tests for {@see WidgetAudience}.
  *
- * @covers \OCA\Dossiq\Service\Dashboard\WidgetAudience
  * @uses   \OCA\Dossiq\Dashboard\DashboardPageWidget
  * @uses   \OCA\Dossiq\Dashboard\CasesOverviewWidget
  * @uses   \OCA\Dossiq\Dashboard\DashboardWidgetList
@@ -47,6 +47,7 @@ use ReflectionClass;
  * @uses \OCA\Dossiq\Dashboard\StartCaseWidget
  * @uses \OCA\Dossiq\Dashboard\TaskRemindersWidget
  */
+#[CoversClass(\OCA\Dossiq\Service\Dashboard\WidgetAudience::class)]
 final class WidgetAudienceTest extends TestCase {
 
 	/**

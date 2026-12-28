@@ -30,15 +30,16 @@ use OCA\Dossiq\Repair\ProvisionAssignedGroups;
 use OCA\Dossiq\Service\Access\RoleActs;
 use OCA\Dossiq\Service\Transitions\TransitionAuthorizer;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The role acts catalogue against the provisioned groups, the admin screen's wording and the shipped gates.
  *
- * @covers \OCA\Dossiq\Service\Access\RoleActs
  * @uses   \OCA\Dossiq\Service\Transitions\TransitionAuthorizer
  */
+#[CoversClass(\OCA\Dossiq\Service\Access\RoleActs::class)]
 final class RoleActsTest extends TestCase {
 
 	/**

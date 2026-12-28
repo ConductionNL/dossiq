@@ -44,6 +44,7 @@ use OCA\Dossiq\Service\Custody\CaseCustodyChain;
 use OCA\Dossiq\Service\Custody\CaseCustodyQuery;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
@@ -51,7 +52,6 @@ use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 /**
  * Who held the case on a date, and which cases a unit held in a period.
  *
- * @covers \OCA\Dossiq\Service\Custody\CaseCustodyQuery
  * @uses \OCA\Dossiq\Service\Custody\CaseCustodyChain
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\SettingsService
@@ -64,6 +64,7 @@ use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
  * @spec openspec/specs/case-management/spec.md
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Custody\CaseCustodyQuery::class)]
 class CaseCustodyQueryTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

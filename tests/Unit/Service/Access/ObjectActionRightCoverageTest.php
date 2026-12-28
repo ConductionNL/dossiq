@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -118,9 +119,8 @@ class ActionRightNamedHandlerDouble {
 
 /**
  * The action right is OpenRegister's answer, in either handler shape, and no answer is a refusal.
- *
- * @covers \OCA\Dossiq\Service\Access\ObjectActionRight
  */
+#[CoversClass(\OCA\Dossiq\Service\Access\ObjectActionRight::class)]
 class ObjectActionRightCoverageTest extends TestCase {
 
 	/**

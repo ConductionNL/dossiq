@@ -29,6 +29,7 @@ use OCA\Dossiq\Service\Activity\CaseActivityStamp;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Psr\Log\LoggerInterface;
@@ -37,9 +38,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 
 /**
  * Unit tests for the case activity stamp.
- *
- * @covers \OCA\Dossiq\Service\Activity\CaseActivityStamp
  */
+#[CoversClass(\OCA\Dossiq\Service\Activity\CaseActivityStamp::class)]
 class CaseActivityStampTest extends TestCase {
 
 	/**

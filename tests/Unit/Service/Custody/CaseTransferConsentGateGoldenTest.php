@@ -28,6 +28,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCA\Dossiq\Tests\Unit\Service\Transitions\SourceL10n;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
@@ -36,13 +37,13 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 /**
  * Golden test for CaseTransferConsentGate::assess(): the verdict, every store and settings call, and the logs.
  *
- * @covers \OCA\Dossiq\Service\Custody\CaseTransferConsentGate
  * @uses   \OCA\Dossiq\Service\Custody\ConsentStanding
  * @uses   \OCA\Dossiq\Service\Custody\ConsentRefusal
  * @uses \OCA\Dossiq\Service\Custody\DossierRegister
  * @uses \OCA\Dossiq\Service\Custody\StoredInstant
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Custody\CaseTransferConsentGate::class)]
 class CaseTransferConsentGateGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

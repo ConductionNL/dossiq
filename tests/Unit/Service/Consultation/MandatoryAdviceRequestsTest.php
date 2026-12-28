@@ -27,13 +27,13 @@ use OCA\Dossiq\Kernel\Contracts\AdvisoryBodyServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseTypeResolverInterface;
 use OCA\Dossiq\Kernel\Contracts\ConsultationServiceInterface;
 use OCA\Dossiq\Service\Consultation\MandatoryAdviceRequests;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for MandatoryAdviceRequests.
- *
- * @covers \OCA\Dossiq\Service\Consultation\MandatoryAdviceRequests
  */
+#[CoversClass(\OCA\Dossiq\Service\Consultation\MandatoryAdviceRequests::class)]
 class MandatoryAdviceRequestsTest extends TestCase {
 
 	/**

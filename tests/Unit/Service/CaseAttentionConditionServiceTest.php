@@ -19,6 +19,7 @@ use OCA\Dossiq\Service\Advice\AdviceTaskStore;
 use OCA\Dossiq\Service\CaseAttentionConditionService;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -26,9 +27,9 @@ use RuntimeException;
 /**
  * Reasons per condition at a fixed moment, and the advice-request context read through OpenRegister.
  *
- * @covers \OCA\Dossiq\Service\CaseAttentionConditionService
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseAttentionConditionService::class)]
 class CaseAttentionConditionServiceTest extends TestCase {
 
 	/**

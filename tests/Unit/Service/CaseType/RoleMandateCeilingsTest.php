@@ -31,17 +31,18 @@ use OCA\Dossiq\Service\CaseType\RoleMandateCeilings;
 use OCA\Dossiq\Service\Mandate\DecidiqMandates;
 use OCA\Dossiq\Service\Mandate\RoleHolders;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * One Decide cell per role.
  *
- * @covers \OCA\Dossiq\Service\CaseType\RoleMandateCeilings
  * @uses \OCA\Dossiq\Service\Access\OrganisationRoles
  * @uses \OCA\Dossiq\Exception\RefusedException
  *
  * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseType\RoleMandateCeilings::class)]
 class RoleMandateCeilingsTest extends TestCase {
 
 	/**

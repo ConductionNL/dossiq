@@ -29,20 +29,20 @@ use OCA\Dossiq\Service\CaseType\CaseTypePhaseCards;
 use OCA\Dossiq\Service\Starter\ReusableProcessStepService;
 use OCA\Dossiq\Tests\Support\StarterStoreHarness;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * Unit tests for CaseTypePhaseCards and the one-pass user read under it.
  *
- * @covers \OCA\Dossiq\Service\CaseType\CaseTypePhaseCards
- * @covers \OCA\Dossiq\Service\Starter\ReusableProcessStepService
- *
  * @uses \OCA\Dossiq\Service\CaseType\CaseTypeHandling
  * @uses \OCA\Dossiq\Service\Starter\StarterStore
  * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseType\CaseTypePhaseCards::class)]
+#[CoversClass(\OCA\Dossiq\Service\Starter\ReusableProcessStepService::class)]
 class CaseTypePhaseCardsTest extends TestCase {
 
 	/**

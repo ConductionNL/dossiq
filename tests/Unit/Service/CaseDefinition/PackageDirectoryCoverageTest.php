@@ -25,13 +25,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\CaseDefinition;
 
 use OCA\Dossiq\Service\CaseDefinition\PackageDirectory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The directory reads the shipped packages by default, another root when given one.
- *
- * @covers \OCA\Dossiq\Service\CaseDefinition\PackageDirectory
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\PackageDirectory::class)]
 class PackageDirectoryCoverageTest extends TestCase {
 
 	/**

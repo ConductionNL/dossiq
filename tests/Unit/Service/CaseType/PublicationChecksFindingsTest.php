@@ -35,13 +35,13 @@ use OCA\Dossiq\Service\Intake\AdmissibilityJudgement;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\UnreadTriggerService;
 use OCA\Dossiq\Tests\Unit\Service\Transitions\SourceL10n;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
  * Unit tests for the findings and warnings of PublicationChecks.
  *
- * @covers \OCA\Dossiq\Service\CaseType\PublicationChecks
  * @uses   \OCA\Dossiq\Service\DecisionDocument\RemedyClauseDeclaration
  * @uses   \OCA\Dossiq\Service\CaseType\CaseTypeDeclarationChecks
  * @uses   \OCA\Dossiq\Service\CaseType\CaseTypeHandling
@@ -56,6 +56,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * @uses   \OCA\Dossiq\Service\Support\StoredArray
  * @uses   \OCA\Dossiq\Service\UnreadTriggerService
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseType\PublicationChecks::class)]
 class PublicationChecksFindingsTest extends TestCase {
 
 	/**

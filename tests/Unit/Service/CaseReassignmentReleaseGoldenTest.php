@@ -31,6 +31,8 @@ use OCA\Dossiq\Service\Task\EngineTaskGateway;
 use OCA\Dossiq\Service\Task\EngineTaskInbox;
 use OCP\Notification\IManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,10 +41,10 @@ use RuntimeException;
 /**
  * Golden tests for CaseReassignmentService::releaseCaseload().
  *
- * @covers \OCA\Dossiq\Service\CaseReassignmentService
  * @uses \OCA\Dossiq\Service\CaseloadReleaseRun
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseReassignmentService::class)]
 class CaseReassignmentReleaseGoldenTest extends TestCase {
 
 	/**
@@ -158,10 +160,9 @@ class CaseReassignmentReleaseGoldenTest extends TestCase {
 	 * @param string $reason  The reason.
 	 * @param string $message The expected refusal.
 	 *
-	 * @dataProvider refusals
-	 *
 	 * @return void
 	 */
+	#[DataProvider('refusals')]
 	public function testARefusedReleaseTouchesNothing(string $from, string $to, string $reason, string $message): void {
 		$this->handoff->expects($this->never())->method('create');
 		$this->engineTask->expects($this->never())->method('reassign');

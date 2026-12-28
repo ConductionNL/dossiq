@@ -21,16 +21,17 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Transitions\GuardResult;
 use OCA\Dossiq\Service\Transitions\RoleGuard;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
- * @covers \OCA\Dossiq\Service\CaseType\AlwaysAvailableActs
  * @uses   \OCA\Dossiq\Service\CaseType\AlwaysAvailableActDeclaration
  * @uses   \OCA\Dossiq\Service\Workflow\WorkflowJsonProperty
  * @uses   \OCA\Dossiq\Service\Transitions\GuardResult
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseType\AlwaysAvailableActs::class)]
 class AlwaysAvailableActsTest extends TestCase {
 
 	/**

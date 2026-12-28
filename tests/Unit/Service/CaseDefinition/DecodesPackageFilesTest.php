@@ -12,13 +12,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\CaseDefinition;
 
 use OCA\Dossiq\Service\CaseDefinition\DecodesPackageFiles;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The trait, through a minimal host class.
- *
- * @covers \OCA\Dossiq\Service\CaseDefinition\DecodesPackageFiles
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\DecodesPackageFiles::class)]
 final class DecodesPackageFilesTest extends TestCase {
 
 	/**

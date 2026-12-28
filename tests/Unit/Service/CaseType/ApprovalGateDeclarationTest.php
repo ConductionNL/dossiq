@@ -23,14 +23,15 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\CaseType;
 
 use OCA\Dossiq\Service\CaseType\ApprovalGateDeclaration;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for ApprovalGateDeclaration.
  *
- * @covers \OCA\Dossiq\Service\CaseType\ApprovalGateDeclaration
  * @uses   \OCA\Dossiq\Service\Support\RowList
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseType\ApprovalGateDeclaration::class)]
 class ApprovalGateDeclarationTest extends TestCase {
 
 	/**
