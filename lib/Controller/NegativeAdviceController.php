@@ -150,7 +150,9 @@ class NegativeAdviceController extends Controller {
 	 */
 	private function permitted(string $caseId): array {
 		$pending = $this->negativeAdvice->pending(caseId: $caseId);
-		return array_values(array_filter($pending, fn (array $request): bool => $this->accessGuard->authorize(consultationId: (string)$request['id'])->error === null));
+		$reachable = fn (array $request): bool => $this->accessGuard->authorize(consultationId: (string)$request['id'])->error === null;
+
+		return array_values(array_filter($pending, $reachable));
 	}//end permitted()
 
 	/**
