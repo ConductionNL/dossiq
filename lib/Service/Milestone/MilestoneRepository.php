@@ -159,6 +159,27 @@ class MilestoneRepository implements MilestoneRepositoryInterface {
 	 */
 	#[Override]
 	public function findReversalGroup(string $caseId): ?string {
+		$caseType = $this->caseTypeObjectOf(caseId: $caseId);
+		if ($caseType === null) {
+			return null;
+		}
+
+		$group = ($caseType->getObject()['milestoneReversalGroup'] ?? '');
+		if (is_string($group) === false) {
+			return '';
+		}
+
+		return trim($group);
+	}//end findReversalGroup()
+
+	/**
+	 * The case type object of a case, or null when the case, its type or the configuration is missing.
+	 *
+	 * @param string $caseId The case UUID.
+	 *
+	 * @return object|null
+	 */
+	private function caseTypeObjectOf(string $caseId): ?object {
 		$caseTypeId = $this->findCaseTypeId(caseId: $caseId);
 		$objectService = $this->settingsService->getObjectService();
 		$register = $this->settingsService->getConfigValue('register');
@@ -170,19 +191,9 @@ class MilestoneRepository implements MilestoneRepositoryInterface {
 		$objectService->setRegister($register);
 		$objectService->setSchema($schema);
 		$objectService->setObject($caseTypeId);
-		$caseType = $objectService->getObject();
-		if ($caseType === null) {
-			return null;
-		}
 
-		$group = ($caseType->getObject()['milestoneReversalGroup'] ?? '');
-
-		if (is_string($group) === false) {
-			return '';
-		}
-
-		return trim($group);
-	}//end findReversalGroup()
+		return $objectService->getObject();
+	}//end caseTypeObjectOf()
 
 	/**
 	 * The object service with the configured register and case schema.

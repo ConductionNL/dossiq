@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service;
 
+use OCA\Dossiq\Service\Milestone\MilestoneDurations;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\MilestoneServiceInterface;
 use OCA\Dossiq\Service\Milestone\MilestoneRepository;
@@ -233,12 +234,7 @@ class MilestoneService implements MilestoneServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
 	private function progressOf(array $milestones, int $total): array {
-		$reached = 0;
-		foreach ($milestones as $milestone) {
-			if ($milestone['reached'] === true) {
-				$reached++;
-			}
-		}
+		$reached = count(array_filter($milestones, static fn (array $milestone): bool => $milestone['reached'] === true));
 
 		$percentage = (int)round(((float)$reached / (float)$total) * 100.0);
 
@@ -247,44 +243,9 @@ class MilestoneService implements MilestoneServiceInterface {
 			'reached' => $reached,
 			'total' => $total,
 			'percentage' => $percentage,
-			'durations' => $this->durationsOf(milestones: $milestones),
+			'durations' => (new MilestoneDurations())->between(milestones: $milestones),
 		];
 	}//end progressOf()
-
-	/**
-	 * The time between each pair of consecutive reached milestones, in the order they were reached.
-	 *
-	 * @param array<int, array<string, mixed>> $milestones The milestone rows
-	 *
-	 * @return array<int, array{from: string, to: string, seconds: int, days: int}> The phase durations
-	 *
-	 * @spec openspec/specs/milestone-tracking/spec.md
-	 */
-	private function durationsOf(array $milestones): array {
-		$stamped = [];
-		foreach ($milestones as $milestone) {
-			$time = strtotime((string)($milestone['reachedAt'] ?? ''));
-			if ($milestone['reached'] === true && $time !== false) {
-				$stamped[] = ['identifier' => (string)$milestone['identifier'], 'time' => $time];
-			}
-		}
-
-		usort($stamped, static fn (array $a, array $b): int => $a['time'] <=> $b['time']);
-
-		$durations = [];
-		$count = count($stamped);
-		for ($i = 1; $i < $count; $i++) {
-			$seconds = ($stamped[$i]['time'] - $stamped[($i - 1)]['time']);
-			$durations[] = [
-				'from' => $stamped[($i - 1)]['identifier'],
-				'to' => $stamped[$i]['identifier'],
-				'seconds' => $seconds,
-				'days' => intdiv($seconds, 86400),
-			];
-		}
-
-		return $durations;
-	}//end durationsOf()
 
 	/**
 	 * The milestone records of a case, by the definition they reach.
@@ -316,27 +277,33 @@ class MilestoneService implements MilestoneServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
 	private function milestoneRow(array $def, ?array $record): array {
-		$isReached = $record !== null;
-
-		$reachedAt = null;
-		$reachedBy = null;
-		$triggerSource = null;
-		if ($isReached === true) {
-			$reachedAt = $record['reachedAt'] ?? null;
-			$reachedBy = $record['reachedBy'] ?? null;
-			$triggerSource = $record['trigger'] ?? null;
-		}
+		$reached = $this->reachedFields(record: $record);
 
 		return [
 			'identifier' => $def['identifier'] ?? '',
 			'label' => $def['label'] ?? $def['name'] ?? '',
 			'order' => $def['order'] ?? 0,
 			'description' => $def['description'] ?? '',
-			'reached' => $isReached,
-			'reachedAt' => $reachedAt,
-			'reachedBy' => $reachedBy,
-			'triggerSource' => $triggerSource,
-			'triggeredBy' => $reachedBy,
+			'reached' => $record !== null,
+			'reachedAt' => $reached['reachedAt'],
+			'reachedBy' => $reached['reachedBy'],
+			'triggerSource' => $reached['triggerSource'],
+			'triggeredBy' => $reached['reachedBy'],
+		];
+	}//end milestoneRow()
+
+	/**
+	 * When, by whom and how a record reached its milestone; all null without a record.
+	 *
+	 * @param array<string, mixed>|null $record The record that reached it, or null
+	 *
+	 * @return array{reachedAt: mixed, reachedBy: mixed, triggerSource: mixed}
+	 */
+	private function reachedFields(?array $record): array {
+		return [
+			'reachedAt' => ($record['reachedAt'] ?? null),
+			'reachedBy' => ($record['reachedBy'] ?? null),
+			'triggerSource' => ($record['trigger'] ?? null),
 		];
 	}//end milestoneRow()
 
