@@ -11447,7 +11447,6 @@
 		"openregister-integration",
 		"ops-observability",
 		"ori-removal",
-		"parafeerroute-engine",
 		"performance-hardening",
 		"quality-gates",
 		"security-hardening",
@@ -11764,10 +11763,6 @@
 		"ori-removal": {
 			"board": null,
 			"reason": "migration of the ORI register to decidiq, no page of its own"
-		},
-		"parafeerroute-engine": {
-			"board": null,
-			"reason": "retired: its requirements live in case-management, which is on the case boards"
 		},
 		"pdok-consumer": {
 			"board": null,
