@@ -27,17 +27,18 @@ use OCA\Dossiq\Kernel\Contracts\ObjectSchemaSlugResolverInterface;
 use OCA\Dossiq\Listener\CasePlanProjectionListener;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * A CMMN case that started without a plan is reported.
- *
- * @covers \OCA\Dossiq\Listener\CasePlanProjectionListener
- * @uses \OCA\Dossiq\Service\Intake\ReceiptMoment
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */
+#[CoversClass(\OCA\Dossiq\Listener\CasePlanProjectionListener::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\ReceiptMoment::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 class CasePlanProjectionListenerCoverageTest extends TestCase {
 
 	/**

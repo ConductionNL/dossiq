@@ -26,14 +26,13 @@ use OCA\Dossiq\Service\ObjectSchemaSlugResolver;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Listener\PortalReportReceivedListener
- */
+#[CoversClass(\OCA\Dossiq\Listener\PortalReportReceivedListener::class)]
 class PortalReportReceivedListenerTest extends TestCase {
 
 	/**

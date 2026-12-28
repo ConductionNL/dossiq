@@ -32,6 +32,8 @@ use OCA\OpenRegister\Event\FlowTimerFiredEvent;
 use OCA\OpenRegister\Service\Flow\Timer\EscalationNotice;
 use OCA\OpenRegister\Service\Flow\Timer\TimerFiring;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
@@ -40,16 +42,15 @@ use RuntimeException;
 /**
  * Each timer-fired listener matches its recording.
  *
- * @covers \OCA\Dossiq\Listener\AdviceTimerFiredListener
- * @covers \OCA\Dossiq\Listener\MilestoneStallTimerFiredListener
- * @covers \OCA\Dossiq\Listener\TakeBackTimerFiredListener
- * @covers \OCA\Dossiq\Listener\TermTimerFiredListener
- * @uses \OCA\Dossiq\Listener\Support\TimerFire
- * @uses \OCA\Dossiq\Listener\Support\TermRungActions
- * @uses \OCA\Dossiq\Listener\Support\TermPauseFollowUp
- *
  * @spec openspec/specs/termijnbewaking-op-engine-timers/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Listener\AdviceTimerFiredListener::class)]
+#[CoversClass(\OCA\Dossiq\Listener\MilestoneStallTimerFiredListener::class)]
+#[CoversClass(\OCA\Dossiq\Listener\TakeBackTimerFiredListener::class)]
+#[CoversClass(\OCA\Dossiq\Listener\TermTimerFiredListener::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\TimerFire::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\TermRungActions::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\TermPauseFollowUp::class)]
 class TimerFiredListenersGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

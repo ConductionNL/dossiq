@@ -28,6 +28,8 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,11 +39,10 @@ use RuntimeException;
  * A case being saved gets its derived priority written into the save, an
  * override that changes is stamped with who and when, a cleared override
  * clears its stamp, and anything that is not a readable case is left alone.
- *
- * @covers \OCA\Dossiq\Listener\CasePriorityDerivationListener
- * @uses   \OCA\Dossiq\Listener\Support\SchemaMembership
- * @uses \OCA\Dossiq\Listener\Support\PreSaveCheck
  */
+#[CoversClass(\OCA\Dossiq\Listener\CasePriorityDerivationListener::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\SchemaMembership::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\PreSaveCheck::class)]
 class CasePriorityDerivationListenerTest extends TestCase {
 
 	/**

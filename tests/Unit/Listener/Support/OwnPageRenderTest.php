@@ -16,13 +16,13 @@ use OCA\Dossiq\Listener\Support\OwnPageRender;
 use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Which renders match.
- *
- * @covers \OCA\Dossiq\Listener\Support\OwnPageRender
  */
+#[CoversClass(\OCA\Dossiq\Listener\Support\OwnPageRender::class)]
 final class OwnPageRenderTest extends TestCase {
 
 	/**

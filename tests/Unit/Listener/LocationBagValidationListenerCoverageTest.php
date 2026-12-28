@@ -31,14 +31,14 @@ use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCP\IL10N;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Listener\LocationBagValidationListener
- * @uses   \OCA\Dossiq\Listener\Support\PreSaveCheck
- */
+#[CoversClass(\OCA\Dossiq\Listener\LocationBagValidationListener::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\PreSaveCheck::class)]
 class LocationBagValidationListenerCoverageTest extends TestCase {
 
 	/**

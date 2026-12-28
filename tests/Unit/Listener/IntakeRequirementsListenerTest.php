@@ -51,25 +51,26 @@ use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 
 /**
  * Unit tests for the pre-persist enforcement of the intake declarations.
- *
- * @covers \OCA\Dossiq\Listener\IntakeRequirementsListener
- * @covers \OCA\Dossiq\Listener\IntakeDeclarations
- * @uses \OCA\Dossiq\Service\Intake\AssigneeNarrowing
- * @uses \OCA\Dossiq\Service\Intake\CaseClassification
- * @uses \OCA\Dossiq\Service\Intake\SpecialCategoryClassification
- * @uses \OCA\Dossiq\Service\Intake\ClassificationSchemes
- * @uses \OCA\Dossiq\Service\Intake\IntakeRequirements
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\Intake\DuplicatePolicy
- * @uses \OCA\Dossiq\Service\Intake\ReceiptMoment
- * @uses \OCA\Dossiq\Service\CaseDocuments\DeclaredClassificationLevels
  */
+#[CoversClass(\OCA\Dossiq\Listener\IntakeRequirementsListener::class)]
+#[CoversClass(\OCA\Dossiq\Listener\IntakeDeclarations::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\AssigneeNarrowing::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\CaseClassification::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\SpecialCategoryClassification::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\ClassificationSchemes::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\IntakeRequirements::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\DuplicatePolicy::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\ReceiptMoment::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DeclaredClassificationLevels::class)]
 class IntakeRequirementsListenerTest extends TestCase {
 
 	/**

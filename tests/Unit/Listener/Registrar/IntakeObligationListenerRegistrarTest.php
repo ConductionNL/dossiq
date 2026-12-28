@@ -27,11 +27,10 @@ namespace OCA\Dossiq\Tests\Unit\Listener\Registrar;
 use OCA\Dossiq\Listener\IntakeObligationListener;
 use OCA\Dossiq\Listener\Registrar\IntakeObligationListenerRegistrar;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Listener\Registrar\IntakeObligationListenerRegistrar
- */
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\IntakeObligationListenerRegistrar::class)]
 class IntakeObligationListenerRegistrarTest extends TestCase {
 
 	/**

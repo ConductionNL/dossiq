@@ -27,15 +27,15 @@ use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Listener\PagesSeenGuard;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * An assessment whose fields cannot be read.
- *
- * @covers \OCA\Dossiq\Listener\PagesSeenGuard
  */
+#[CoversClass(\OCA\Dossiq\Listener\PagesSeenGuard::class)]
 class PagesSeenGuardCoverageTest extends TestCase {
 
 	/**

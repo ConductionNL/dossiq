@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
 use OCA\Dossiq\Listener\ContactChannelChange;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every property reads back what the constructor was given.
- *
- * @covers \OCA\Dossiq\Listener\ContactChannelChange
  */
+#[CoversClass(\OCA\Dossiq\Listener\ContactChannelChange::class)]
 class ContactChannelChangeTest extends TestCase {
 	/**
 	 * Each property reads back unchanged.

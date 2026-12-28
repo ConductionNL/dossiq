@@ -4,6 +4,41 @@ All notable changes to Dossiq are documented in this file.
 
 ## [Unreleased]
 
+### Removed
+
+- BREAKING, `drop-renamed-alias-routes`: the procedure-named API addresses that stayed routed after `ui-facing-names-are-generic` are gone. Call the generic address instead; the answer is the same. A removed GET address now falls through to the app page, and a removed POST, PUT, PATCH or DELETE address is no longer routed. The payment callback keeps its old address `POST /api/dossiq/openconnector/dwangsom-payment-callback` permanently, because payment providers are configured with it. The field-inspection screen already posts to `/api/cases/{id}/checklist-results`, but a device still holding an offline queue from an older build replays to `/api/vth/cases/{id}/inspection-result`: let such devices sync before upgrading. The removed addresses and their replacements:
+  - `GET /api/vth/checklists` → `GET /api/checklists`
+  - `POST /api/vth/checklists` → `POST /api/checklists`
+  - `PUT /api/vth/checklists/{id}` → `PUT /api/checklists/{id}`
+  - `DELETE /api/vth/checklists/{id}` → `DELETE /api/checklists/{id}`
+  - `POST /api/vth/cases/{id}/inspection-result` → `POST /api/cases/{id}/checklist-results`
+  - `GET /api/vth/cases/{id}/inspection-results` → `GET /api/cases/{id}/checklist-results`
+  - `POST /api/vth/cases/{id}/advice-requests` → `POST /api/cases/{id}/advice-requests`
+  - `GET /api/vth/cases/{id}/advice-requests` → `GET /api/cases/{id}/advice-requests`
+  - `GET /api/woo/reports/throughput` → `GET /api/document-review/reports/throughput`
+  - `POST /api/termijn/instances` → `POST /api/deadlines/instances`
+  - `GET /api/termijn/instances/{id}` → `GET /api/deadlines/instances/{id}`
+  - `POST /api/termijn/instances/{id}/pauze` → `POST /api/deadlines/instances/{id}/pause`
+  - `POST /api/termijn/instances/{id}/hervat` → `POST /api/deadlines/instances/{id}/resume`
+  - `POST /api/termijn/instances/{id}/verleng` → `POST /api/deadlines/instances/{id}/extend`
+  - `POST /api/termijn/instances/{id}/voltooi` → `POST /api/deadlines/instances/{id}/complete`
+  - `GET /api/termijn/reports/open-workload-age` → `GET /api/deadlines/reports/open-workload-age`
+  - `GET /api/termijn/definities` → `GET /api/deadlines/definitions`
+  - `GET /api/termijn/calendar` → `GET /api/deadlines/calendar`
+  - `POST /api/termijn/definities` → `POST /api/deadlines/definitions`
+  - `PATCH /api/termijn/definities/{id}` → `PATCH /api/deadlines/definitions/{id}`
+  - `POST /api/termijn/ingebrekestellingen` → `POST /api/notices-of-default`
+  - `GET /api/termijn/ingebrekestellingen/{id}` → `GET /api/notices-of-default/{id}`
+  - `GET /api/termijn/dwangsom/{id}` → `GET /api/accruing-amounts/{id}`
+  - `POST /api/termijn/dwangsom/{id}/beschikking` → `POST /api/accruing-amounts/{id}/settle`
+  - `POST /api/termijn/dwangsom/{id}/uitbetaling` → `POST /api/accruing-amounts/{id}/payout`
+  - `POST /api/termijn/dwangsom/{id}/bezwaar` → `POST /api/accruing-amounts/{id}/objection`
+  - `POST /api/termijn/dwangsom/{id}/bezwaar/heroverweging` → `POST /api/accruing-amounts/{id}/objection/reconsider`
+  - `GET /api/termijn/dashboard/kpi` → `GET /api/deadlines/dashboard/kpi`
+  - `GET /api/termijn/reports/kwartaal` → `GET /api/deadlines/reports/quarterly`
+  - `GET /api/termijn/reports/jaarrekening` → `GET /api/deadlines/reports/annual`
+  - `GET /api/termijn/reports/eerste-reactie` → `GET /api/deadlines/reports/first-response`
+
 ### Deprecated
 
 - `enforcement-intervention-from-the-case` 2.2: `POST /api/lhs/recommend` and `POST /api/lhs/override` are deprecated and are removed in the next release. Use `POST /api/decision-advice/recommend` and `POST /api/decision-advice/override` (with `GET /api/decision-advice/case/{caseId}/form` for the inputs a case type's decision table asks). The old routes keep answering exactly as before for this one release; they are not forwarded, because the generic routes take the table's declared inputs instead of `severity`/`behaviour`/`actorType`, answer a `decisionAdvice` object instead of an `lhsRecommendation` row, and have no manager check on an escalation. No dossiq screen calls the old routes any more.
