@@ -54,17 +54,14 @@ final class CaseTurnaroundCalculationTest extends TestCase {
 
 	/**
 	 * Both are stored calculations, declared as read-only properties with a title and a description,
-	 * and the case schema version moves above every other fragment so an instance re-imports it.
+	 * and the case schema version moved above the base so an instance re-imports it; a later fragment may move it further.
 	 *
 	 * @return void
 	 */
 	public function testBothAreMaterialisedAndDeclared(): void {
-		foreach (glob(__DIR__.'/../../../lib/Settings/register.d/*.json') as $file) {
-			$other = (json_decode((string)file_get_contents($file), true)['components']['schemas']['case']['version'] ?? '0');
-			if (str_ends_with($file, '99-case-turnaround-facts.json') === false) {
-				$this->assertTrue(version_compare($this->case['version'], $other, '>'), basename($file).' carries a newer case version');
-			}
-		}
+		$base = json_decode((string)file_get_contents(__DIR__.'/../../../lib/Settings/dossiq_register.json'), true);
+		$this->assertTrue(version_compare($this->case['version'], $base['components']['schemas']['case']['version'], '>'));
+		$this->assertTrue(version_compare($this->case['version'], '1.98.0', '>='), 'the turnaround facts shipped at case 1.98.0');
 
 		foreach (['turnaroundDays' => 'integer', 'decidedWithinTerm' => 'boolean'] as $field => $type) {
 			$calculation = $this->case['configuration']['x-openregister-calculations'][$field];

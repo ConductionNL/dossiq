@@ -1,0 +1,21 @@
+{
+  "_note": "sync-identity-rights (dossiq#10870, Ruben 28 Dec 2026: the GitHub and Jira issue syncs do not run as an administrator). The sync service account is a member of the group `integriq-sync`; this fragment grants that group what the issue sync needs on a case and nothing more: create, read and update the case, `assign` to hand it to its assignee (OpenRegister refuses a non-admin `@self.owner` change unless the block declares `assign`), and `noteAs` to file an issue comment as a note under its mapped commenter. No delete, export, file, grant or case action verb. `assign` and `noteAs` name only this group, so every other caller keeps the administrator-only behaviour. Lists concatenate onto the base and the other fragments. `noteAs` needs OpenRegister with that governed verb (openregister#20685).",
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V."
+  },
+  "components": {
+    "schemas": {
+      "case": {
+        "version": "1.99.0",
+        "authorization": {
+          "create": ["integriq-sync"],
+          "read": ["integriq-sync"],
+          "update": ["integriq-sync"],
+          "assign": ["integriq-sync"],
+          "noteAs": ["integriq-sync"]
+        }
+      }
+    }
+  }
+}
