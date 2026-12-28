@@ -187,15 +187,9 @@ class AdviceRepository {
 	 * @spec openspec/changes/advice-onto-task/tasks.md
 	 */
 	public function save(array $update, string $adviceId): array {
-		// The task is the only write: a request that lives on its task is never saved as a row (advice-onto-task 4.10a).
 		$onTask = $this->taskStore?->adviceRequest(adviceId: $adviceId);
 		if ($onTask !== null) {
-			if ($this->taskStore->followAdviceRequest(rowId: $adviceId, update: $update, row: $onTask) === false) {
-				$this->logTransitionFailed(error: new RuntimeException('The advice task refused the transition'));
-				throw new RuntimeException('Could not update advice request');
-			}
-
-			return array_merge($onTask, $update);
+			return $this->followOnTask(request: $onTask, update: $update);
 		}
 
 		[$objectService, $register, $schema] = $this->adviceStore();
@@ -229,6 +223,25 @@ class AdviceRepository {
 
 		return $saved;
 	}//end save()
+
+	/**
+	 * Carry a transition onto the task a request lives on; the task is its only write (advice-onto-task 4.10a).
+	 *
+	 * @param array<string, mixed> $request The request, read from its task.
+	 * @param array<string, mixed> $update  The fields the transition writes.
+	 *
+	 * @return array<string, mixed> The request with the update applied.
+	 *
+	 * @throws RuntimeException When the task engine refuses the transition.
+	 */
+	private function followOnTask(array $request, array $update): array {
+		if ($this->taskStore->followAdviceRequest(rowId: (string)$request['id'], update: $update, row: $request) === false) {
+			$this->logTransitionFailed(error: new RuntimeException('The advice task refused the transition'));
+			throw new RuntimeException('Could not update advice request');
+		}
+
+		return array_merge($request, $update);
+	}//end followOnTask()
 
 	/**
 	 * The object service, register and advice schema advice requests are written to.

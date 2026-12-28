@@ -56,13 +56,6 @@ final class AdviceTaskLookup {
 	/**
 	 * The advice request with this id, read from its task, or null when no task holds it.
 	 *
-	 * The row carries what the guard, the notifier and the transitions read:
-	 * `id`, `task`, `case`, `subject`, `advisor`, `type` (`extern` when the
-	 * task names an external party), `requestedBy`, `deadline`, `status` and
-	 * `decisionRef`. Null when the id is blank, no task carries its key, or the
-	 * engine cannot be asked; the caller then refuses, as it does for a row
-	 * that is not there.
-	 *
 	 * @param string $adviceId The advice request id.
 	 *
 	 * @return array<string, mixed>|null The request row, or null.
@@ -76,55 +69,61 @@ final class AdviceTaskLookup {
 		}
 
 		$taskId = $this->tasks->keyedTaskId(key: self::KEY_PREFIX . $id);
-		if ($taskId === '') {
+		$caseId = (string)($this->tasks->find(taskId: $taskId)['objectUuid'] ?? '');
+		$onCase = $this->taskOnCase(taskId: $taskId, caseId: $caseId);
+		if ($id === '' || $onCase === null) {
 			return null;
 		}
 
-		$task   = $this->tasks->find(taskId: $taskId);
-		$caseId = (string)($task['objectUuid'] ?? '');
-		if ($caseId === '') {
+		return $this->requestRow(task: $onCase, ids: ['id' => $id, 'case' => $caseId]);
+	}//end find()
+
+	/**
+	 * The row the engine lists for this task among the tasks on the case.
+	 *
+	 * @param string $taskId The task uuid.
+	 * @param string $caseId The case uuid.
+	 *
+	 * @return array<string, mixed>|null The task row, or null.
+	 */
+	private function taskOnCase(string $taskId, string $caseId): ?array {
+		if ($taskId === '' || $caseId === '') {
 			return null;
 		}
 
 		foreach (($this->tasks->tasksOnObject(objectUuid: $caseId) ?? []) as $onCase) {
 			if ((string)($onCase['uuid'] ?? '') === $taskId) {
-				return $this->requestRow(task: $onCase, adviceId: $id, caseId: $caseId);
+				return $onCase;
 			}
 		}
 
 		return null;
-	}//end find()
+	}//end taskOnCase()
 
 	/**
-	 * The request row for one task on the case.
+	 * The request row a task stands for.
 	 *
-	 * @param array<string, mixed> $task     The task as the case lists it.
-	 * @param string               $adviceId The request id.
-	 * @param string               $caseId   The case.
+	 * @param array<string, mixed> $task The task row.
+	 * @param array<string, string> $ids  The request `id` and its `case`.
 	 *
 	 * @return array<string, mixed> The request row.
 	 */
-	private function requestRow(array $task, string $adviceId, string $caseId): array {
+	private function requestRow(array $task, array $ids): array {
 		$metadata = (array)($task['metadata'] ?? []);
 		$type     = 'intern';
 		if (trim((string)($metadata['externalParty'] ?? '')) !== '') {
 			$type = 'extern';
 		}
 
-		$decisionRef = null;
-		if (is_string($metadata['decisionRef'] ?? null) === true && $metadata['decisionRef'] !== '') {
-			$decisionRef = $metadata['decisionRef'];
+		$decisionRef = $metadata['decisionRef'] ?? null;
+		if (is_string($decisionRef) === false || $decisionRef === '') {
+			$decisionRef = null;
 		}
 
 		return array_merge(
 			$this->rows->fromTask(task: $task),
-			[
-				'id'          => $adviceId,
-				'case'        => $caseId,
-				'type'        => $type,
-				'requestedBy' => (string)($metadata['requestedBy'] ?? ''),
-				'decisionRef' => $decisionRef,
-			]
+			$ids,
+			['type' => $type, 'requestedBy' => (string)($metadata['requestedBy'] ?? ''), 'decisionRef' => $decisionRef]
 		);
 	}//end requestRow()
 }//end class

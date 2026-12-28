@@ -120,20 +120,7 @@ final class AdviceRequestFiling {
 	 */
 	private function fileOnTask(array $advice): array {
 		$requestId = $this->newRequestId();
-
-		try {
-			$this->delegation->raiseAdviceDecision(
-				subjectSchema: 'adviesAanvraag',
-				subjectId: $requestId,
-				payload: $this->decisionPayload(advice: $advice),
-			);
-		} catch (RuntimeException $e) {
-			$this->logger->error(
-				'Dossiq: requestAdvice: decidesk advice Decision raise failed, failing closed: ' . $e->getMessage(),
-				['app' => AppIdentity::APP_ID]
-			);
-			throw new RuntimeException('Decision service unavailable: ' . $e->getMessage(), 0, $e);
-		}
+		$this->raiseDecisionOn(requestId: $requestId, advice: $advice);
 
 		$taskId = $this->taskStore->fileAdviceRequest(request: $advice['payload'], rowId: $requestId);
 		if ($taskId === '') {
@@ -142,6 +129,28 @@ final class AdviceRequestFiling {
 
 		return array_merge($advice['payload'], ['id' => $requestId, 'task' => $taskId]);
 	}//end fileOnTask()
+
+	/**
+	 * Raise the decidesk Decision for a request that has no row yet, failing closed.
+	 *
+	 * @param string               $requestId The id the request will be filed under.
+	 * @param array<string, mixed> $advice    The request: `payload`, `data`, `register`.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When decidesk does not answer.
+	 */
+	private function raiseDecisionOn(string $requestId, array $advice): void {
+		try {
+			$this->delegation->raiseAdviceDecision(subjectSchema: 'adviesAanvraag', subjectId: $requestId, payload: $this->decisionPayload(advice: $advice));
+		} catch (RuntimeException $e) {
+			$this->logger->error(
+				'Dossiq: requestAdvice: decidesk advice Decision raise failed, failing closed: ' . $e->getMessage(),
+				['app' => AppIdentity::APP_ID]
+			);
+			throw new RuntimeException('Decision service unavailable: ' . $e->getMessage(), 0, $e);
+		}
+	}//end raiseDecisionOn()
 
 	/**
 	 * A fresh id for a request that has no row to take one from.
