@@ -113,6 +113,7 @@ While a substitution is active (status `active` and today within the period), th
 Every mutation a substitute performs on a case or task that is in their werkvoorraad by virtue of an active substitution SHALL record the acting user, the absentee on whose behalf they acted, and the substitution id, and SHALL be rendered in the case timeline as acting "namens".
 
 #### Scenario: Timeline shows the substituted capacity
+@e2e exclude covered in part by tests/Unit/Service/SubstitutionAuditServiceTest.php::testStampsSubstitutedAction (phpunit): the audit entry holds `actedOnBehalfOf` and the `substitutionId`; it fails when the stamped absentee is wrong. How the timeline words it ("namens Jan (waarneming)") is a UI rendering that no test asserts
 
 
 - **GIVEN** an active substitution where Marieke covers Jan
@@ -128,6 +129,7 @@ Every mutation a substitute performs on a case or task that is in their werkvoor
 - **THEN** the audit entry MUST NOT contain `actedOnBehalfOf`
 
 #### Scenario: All actions under a substitution are queryable
+@e2e exclude covered in part by tests/Unit/Service/SubstitutionAuditServiceTest.php::testGetActionsForSubstitution (phpunit): the service returns only the entries of that substitution, oldest first, with their case; it fails when the substitution filter is removed. The coordinator's detail view is not asserted
 
 - **GIVEN** a substitution that was active during July
 - **WHEN** a coordinator opens that substitution's detail view
