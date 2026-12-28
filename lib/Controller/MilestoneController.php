@@ -171,8 +171,7 @@ class MilestoneController extends Controller {
 			return $user;
 		}
 
-		$reason = $this->request->getParam('reason', '');
-		$refusal = $this->reversalRefusal(caseId: $caseId, user: $user, reason: (string)$reason);
+		$refusal = $this->reversalRefusal(caseId: $caseId, user: $user);
 		if ($refusal !== null) {
 			return $refusal;
 		}
@@ -184,7 +183,7 @@ class MilestoneController extends Controller {
 				$caseId,
 				$milestoneId,
 				$userId,
-				$reason,
+				(string)$this->request->getParam('reason', ''),
 			);
 			return new JSONResponse(['success' => $success]);
 		} catch (\RuntimeException $e) {
@@ -201,13 +200,12 @@ class MilestoneController extends Controller {
 	 *
 	 * @param string $caseId The case UUID.
 	 * @param IUser  $user   The caller.
-	 * @param string $reason The reversal reason the caller sent.
 	 *
 	 * @return JSONResponse|null
 	 *
 	 * @spec openspec/specs/milestone-tracking/spec.md
 	 */
-	private function reversalRefusal(string $caseId, IUser $user, string $reason): ?JSONResponse {
+	private function reversalRefusal(string $caseId, IUser $user): ?JSONResponse {
 		$group = $this->reversalGroup(caseId: $caseId);
 		if ($group === null) {
 			return new JSONResponse(['error' => 'The milestones could not be read.'], Http::STATUS_SERVICE_UNAVAILABLE);
@@ -217,7 +215,7 @@ class MilestoneController extends Controller {
 			return new JSONResponse(['error' => 'Alleen een coordinator kan mijlpalen terugdraaien'], Http::STATUS_FORBIDDEN);
 		}
 
-		if (trim($reason) === '') {
+		if (trim((string)$this->request->getParam('reason', '')) === '') {
 			return new JSONResponse(['error' => 'Reason is required for milestone reversal'], Http::STATUS_BAD_REQUEST);
 		}
 
