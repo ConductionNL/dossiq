@@ -216,6 +216,7 @@ The system SHALL support an independent consultation lifecycle with status progr
 The system SHALL support structured document exchange, allowing both the requester and the consulted party to attach and exchange documents within the consultation context.
 
 #### Scenario: Attach context documents from parent case
+@e2e exclude not built: no code in lib/ or src/ lets a case worker select case documents for a consultation or links them to it, so there is no test to link. The only trace is the `bijlagen` field named in the creation scenario
 - **GIVEN** case `ZAAK-2026-000123` has 5 documents including building plans and site photos
 - **WHEN** creating consultation `ADV-2026-0015` for fire safety advice
 - **THEN** the case worker MUST be able to select relevant documents from the case's document list
@@ -223,6 +224,7 @@ The system SHALL support structured document exchange, allowing both the request
 - **AND** the consulted department MUST be able to view those documents from the consultation detail
 
 #### Scenario: Consulted party uploads advice document
+@e2e exclude not built: no code in lib/ or src/ stores an advice document under "Adviezen/<number>/", links it to the consultation and the case, or sends the "Document ontvangen" notification, so there is no test to link
 - **GIVEN** consultation `ADV-2026-0015` is `in_behandeling`
 - **WHEN** the Brandweer user uploads their formal advice as "brandveiligheidsadvies-2026.pdf"
 - **THEN** the document MUST be stored in the case's Nextcloud folder under subfolder "Adviezen/ADV-2026-0015/"
@@ -230,6 +232,7 @@ The system SHALL support structured document exchange, allowing both the request
 - **AND** the requesting case worker MUST receive a notification: "Document ontvangen: brandveiligheidsadvies-2026.pdf van Brandweer"
 
 #### Scenario: Document version management
+@e2e exclude not built: the consultation has no document list, "Versiegeschiedenis" link or revision notification; file versions are a Nextcloud feature that dossiq does not wrap for consultations, so there is no test to link
 - **GIVEN** the Brandweer uploads an initial advice document
 - **AND** later uploads a revised version with corrections
 - **THEN** both versions MUST be preserved (Nextcloud file versioning)
@@ -237,6 +240,7 @@ The system SHALL support structured document exchange, allowing both the request
 - **AND** the case worker MUST be notified of the revision
 
 #### Scenario: Document access scoping
+@e2e exclude covered in part by tests/Unit/Service/Consultation/ExternalConsultationLinkServiceTest.php::testInviteMintsACommentLinkOnTheDeadline (phpunit): the link minted for an advisory body is created with an empty list of shared documents, so it opens none of the case's documents. Spec drift: the scenario wants the consulted party to see the linked documents only, and no linking exists yet. Not asserted: the consultation detail page and access to other cases
 - **GIVEN** consultation `ADV-2026-0015` links 3 documents from the parent case
 - **WHEN** the consulted department user views the consultation
 - **THEN** they MUST see only the 3 linked documents, NOT all parent case documents
