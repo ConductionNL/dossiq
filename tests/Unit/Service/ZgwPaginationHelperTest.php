@@ -56,8 +56,7 @@ class ZgwPaginationHelperTest extends TestCase {
 	public function testSinglePageHasNoNextOrPrevious(): void {
 		$result = $this->helper->wrapResults(
 			mappedObjects: [['id' => '1'], ['id' => '2']],
-			totalCount: 2,
-			window: ['page' => 1, 'pageSize' => 10],
+			window: ['page' => 1, 'pageSize' => 10, 'totalCount' => 2],
 			baseUrl: 'http://example.com/api/zaken',
 			queryParams: []
 		);
@@ -77,8 +76,7 @@ class ZgwPaginationHelperTest extends TestCase {
 	public function testFirstPageHasNextButNoPrevious(): void {
 		$result = $this->helper->wrapResults(
 			mappedObjects: [['id' => '1']],
-			totalCount: 25,
-			window: ['page' => 1, 'pageSize' => 10],
+			window: ['page' => 1, 'pageSize' => 10, 'totalCount' => 25],
 			baseUrl: 'http://example.com/api/zaken',
 			queryParams: []
 		);
@@ -98,8 +96,7 @@ class ZgwPaginationHelperTest extends TestCase {
 	public function testMiddlePageHasBothNextAndPrevious(): void {
 		$result = $this->helper->wrapResults(
 			mappedObjects: [['id' => '5']],
-			totalCount: 30,
-			window: ['page' => 2, 'pageSize' => 10],
+			window: ['page' => 2, 'pageSize' => 10, 'totalCount' => 30],
 			baseUrl: 'http://example.com/api/zaken',
 			queryParams: []
 		);
@@ -120,8 +117,7 @@ class ZgwPaginationHelperTest extends TestCase {
 	public function testLastPageHasPreviousButNoNext(): void {
 		$result = $this->helper->wrapResults(
 			mappedObjects: [['id' => '10']],
-			totalCount: 30,
-			window: ['page' => 3, 'pageSize' => 10],
+			window: ['page' => 3, 'pageSize' => 10, 'totalCount' => 30],
 			baseUrl: 'http://example.com/api/zaken',
 			queryParams: []
 		);
@@ -141,8 +137,7 @@ class ZgwPaginationHelperTest extends TestCase {
 	public function testFrameworkParamsFiltered(): void {
 		$result = $this->helper->wrapResults(
 			mappedObjects: [],
-			totalCount: 20,
-			window: ['page' => 1, 'pageSize' => 10],
+			window: ['page' => 1, 'pageSize' => 10, 'totalCount' => 20],
 			baseUrl: 'http://example.com/api/zaken',
 			queryParams: [
 				'status' => 'open',
@@ -168,8 +163,7 @@ class ZgwPaginationHelperTest extends TestCase {
 	public function testEmptyResults(): void {
 		$result = $this->helper->wrapResults(
 			mappedObjects: [],
-			totalCount: 0,
-			window: ['page' => 1, 'pageSize' => 10],
+			window: ['page' => 1, 'pageSize' => 10, 'totalCount' => 0],
 			baseUrl: 'http://example.com/api/zaken',
 			queryParams: []
 		);
@@ -189,8 +183,7 @@ class ZgwPaginationHelperTest extends TestCase {
 	public function testZeroPageSizeNoDivisionByZero(): void {
 		$result = $this->helper->wrapResults(
 			mappedObjects: [['id' => '1']],
-			totalCount: 5,
-			window: ['page' => 1, 'pageSize' => 0],
+			window: ['page' => 1, 'pageSize' => 0, 'totalCount' => 5],
 			baseUrl: 'http://example.com/api/zaken',
 			queryParams: []
 		);

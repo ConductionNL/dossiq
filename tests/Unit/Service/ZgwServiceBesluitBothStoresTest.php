@@ -134,7 +134,7 @@ final class ZgwServiceBesluitBothStoresTest extends TestCase {
 		));
 		$pagination = $this->createMock(originalClassName: ZgwPaginationHelper::class);
 		$pagination->method('wrapResults')->willReturnCallback(
-			static fn (array $mappedObjects, int $totalCount): array => ['count' => $totalCount, 'results' => $mappedObjects]
+			static fn (array $mappedObjects, array $window): array => ['count' => $window['totalCount'], 'results' => $mappedObjects]
 		);
 
 		$service = (new \ReflectionClass(objectOrClass: BothStoresZgwService::class))->newInstanceWithoutConstructor();
