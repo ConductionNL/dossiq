@@ -168,8 +168,7 @@ class DwellTimeAnalyzer {
 	 * @param array<string, array<int, array<string, mixed>>> $recordsByCase Chronologically sorted statusRecords, keyed by case id.
 	 * @param array<string, array<string, mixed>> $casesById Case rows, keyed by id.
 	 * @param DateTimeImmutable $now "Now", for open cases' current status.
-	 * @param DateTimeImmutable $periodFrom Inclusive period start.
-	 * @param DateTimeImmutable $periodTo Inclusive period end.
+	 * @param array{from: DateTimeImmutable, to: DateTimeImmutable} $period The inclusive period: its start and its end.
 	 *
 	 * @return array<int, array{caseId: string, statusId: string, actor: string, hours: float, workingHours: float, open: bool}>
 	 *
@@ -179,10 +178,9 @@ class DwellTimeAnalyzer {
 		array $recordsByCase,
 		array $casesById,
 		DateTimeImmutable $now,
-		DateTimeImmutable $periodFrom,
-		DateTimeImmutable $periodTo,
+		array $period,
 	): array {
-		$window = new DwellWindow(now: $now, start: $periodFrom->setTime(0, 0, 0), end: $periodTo->setTime(23, 59, 59));
+		$window = new DwellWindow(now: $now, start: $period['from']->setTime(0, 0, 0), end: $period['to']->setTime(23, 59, 59));
 
 		return $this->intervalsIn(window: $window, cases: ['records' => $recordsByCase, 'rows' => $casesById]);
 	}//end computeDwellIntervals()
