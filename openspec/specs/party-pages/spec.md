@@ -10,6 +10,7 @@ What dossiq does for party pages. The requirements were first written by the cha
 The contacts list SHALL NOT offer sorting or a header filter on the BSN column.
 
 #### Scenario: DqContacts BSN head
+@e2e exclude covered by tests/vitest/contactsBsnPlainHead.spec.js (vitest: the BSN column of the Contacts list neither sorts nor filters, so its head is a plain label)
 @e2e exclude covered by tests/vitest/contactsBsnPlainHead.spec.js ('neither sorts nor filters': the BSN column is neither sortable nor filterable, so its head renders as a plain label) (vitest)
 
 - **THEN** the BSN head is a plain label
@@ -377,6 +378,7 @@ The contact page's Identity card SHALL draw the BSN row as one line across the c
 "Tonen".
 
 #### Scenario: DqContact BSN and Tonen on one line
+@e2e exclude covered in part by tests/vitest/bsnRevealLogged.spec.js::draws the BSN, its mask and Tonen on one line across the card (vitest: the BSN field of the Identity card is declared inline). Not asserted: the rendered line
 
 - **GIVEN** Sanne de Vries
 - **THEN** "BSN", "*****4001" and "Tonen" are on one line
@@ -487,6 +489,7 @@ presses Tonen, and SHALL say that showing the BSN is logged. A masked number SHA
 initiator number.
 
 #### Scenario: DqContact masked BSN with Tonen
+@e2e exclude covered in part by tests/vitest/bsnRevealLogged.spec.js (vitest: the BSN is declared audited and explicit-reveal, Tonen reads it from OpenRegister with _reveal and the card says "Het tonen van het BSN wordt gelogd."). Not asserted: that OpenRegister records one reveal for a real press
 @e2e exclude covered in part by tests/vitest/contactsBsnMasked.spec.js (the BSN is drawn masked, *****7609 for the seeded number) (vitest) and tests/vitest/bsnRevealLogged.spec.js ('Tonen asks OpenRegister for the value and the card says it is logged'); that OpenRegister writes the one reveal record is its own and has no test here
 
 - **GIVEN** Pieter (dossiq-sensitive) opens Sanne de Vries
