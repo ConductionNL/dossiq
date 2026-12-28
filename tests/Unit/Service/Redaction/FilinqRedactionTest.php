@@ -29,6 +29,7 @@ use OCA\Dossiq\Service\FilinqRedactionClient;
 use OCA\Dossiq\Service\Redaction\FilinqRedaction;
 use OCA\Dossiq\Service\Redaction\RedactionRun;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -274,9 +275,8 @@ class FilinqRedactionTest extends TestCase {
 	 * @param int                  $status   The expected status.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider outcomesWithoutACopy
 	 */
+	#[DataProvider('outcomesWithoutACopy')]
 	public function testAnOutcomeWithoutACopyIsRefused(array $outcome, string $rule, string $sentence, int $status): void {
 		$this->client->method('anonymize')->willReturn($outcome);
 

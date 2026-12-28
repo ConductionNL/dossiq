@@ -31,6 +31,7 @@ use OCA\Dossiq\Service\CaseDocumentsService;
 use OCA\Dossiq\Tests\Unit\Fixtures\PatchingObjectService;
 use OCA\Dossiq\Tests\Unit\Fixtures\ReplacingObjectService;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -84,12 +85,11 @@ class InformatieobjectMetadataWriteTest extends TestCase {
 	/**
 	 * Editing the title changes the title and keeps everything else.
 	 *
-	 * @dataProvider objectServices
-	 *
 	 * @param class-string<ReplacingObjectService> $serviceClass The object-service shape.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('objectServices')]
 	public function testATitleEditKeepsTheRestOfTheDocument(string $serviceClass): void {
 		$objectService = $serviceClass::forShippedSchema('informatieobject');
 		$objectService->stored['inf-1'] = self::DOCUMENT;

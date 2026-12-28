@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
 use OCA\Dossiq\Tests\Support\ShippedPrivateRecords;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -185,9 +186,8 @@ class CaseTypePrivateRecordAccessTest extends TestCase {
 	 * @param string $schema The record's schema in the shipped register.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider collectionRecords
 	 */
+	#[DataProvider('collectionRecords')]
 	public function testARecordOfTheCollectionIsForTheAssigneeAndTheSupervisors(string $schema): void {
 		$this->shipped->rows->seed($schema, 'record-1', ['case' => self::CASE_ID, '@self' => ['owner' => 'former-handler']]);
 		$this->shipped->rows->seed($schema, 'record-other', ['case' => 'another-case', '@self' => ['owner' => 'former-handler']]);

@@ -36,6 +36,8 @@ use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
 use OCA\Dossiq\Service\Settings\SchemaSlugResolver;
 use OCA\Dossiq\Tests\Support\SiblingOpenRegister;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedDefinition;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
@@ -728,11 +730,10 @@ class CaseTeamAccessProjectorTest extends TestCase {
 	 * Runs OpenRegister's own merge from the checkout beside this app, in a
 	 * process of its own.
 	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
-	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testAShippedChangeAfterARewriteMergesWithoutAConflict(): void {
 		SiblingOpenRegister::loadNamespace(namespace: 'Service\\ShippedBaseline');
 		$merge = 'OCA\\OpenRegister\\Service\\ShippedBaseline\\GuardedDescriptorMerge';

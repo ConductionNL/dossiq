@@ -20,6 +20,7 @@ use OCA\Dossiq\Service\FieldValidator;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Zgw\BrondatumArchiefValidator;
 use OCA\Dossiq\Service\Zgw\ZgwZtcResultaattypeRules;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -196,9 +197,8 @@ class ResultaattypeProcestypeAndArchiveRulesTest extends TestCase {
 	 * @param int   $lookups How many zaaktype lookups are expected.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider skippedProcestypeChecks
 	 */
+	#[DataProvider('skippedProcestypeChecks')]
 	public function testTheProcestypeCheckIsSkippedWithoutItsInputs(array $answers, array $body, bool $context, int $lookups): void {
 		$zaaktypen = [];
 		if ($lookups === 1 && isset($answers[self::SELECTIE]['other']) === true) {

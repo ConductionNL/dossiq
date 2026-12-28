@@ -47,6 +47,7 @@ use OCA\Dossiq\Service\Sharing\OpenRegisterSharingGateway;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Tests\Support\RealSchemaValidator;
 use OCA\Dossiq\Tests\Unit\Service\Transitions\SourceL10n;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -387,9 +388,8 @@ class PartnerShareScopeTest extends TestCase {
 	 * @param string $key The settings key left unset.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider storeKeys
 	 */
+	#[DataProvider('storeKeys')]
 	public function testNoShareIsWrittenWithoutAConfiguredStore(string $key): void {
 		$this->seedConsent();
 		$this->unset = [$key];

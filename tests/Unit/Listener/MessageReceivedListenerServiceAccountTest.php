@@ -40,6 +40,7 @@ use OCA\Dossiq\Tests\Support\MakesBackgroundServiceAccount;
 use OCA\Integriq\Event\MessageReceivedEvent;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -99,9 +100,8 @@ class MessageReceivedListenerServiceAccountTest extends TestCase {
 	 * @param string|null        $objectRef The case answered back.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider paths
 	 */
+	#[DataProvider('paths')]
 	public function testTheEventWritesAsTheServiceAccount(
 		?string $reference,
 		array $schemas,

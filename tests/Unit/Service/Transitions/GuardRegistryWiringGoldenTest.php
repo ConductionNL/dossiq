@@ -37,6 +37,7 @@ use OCA\Dossiq\Service\Transitions\RoleGuard;
 use OCA\Dossiq\Service\Transitions\StatusChecklistGuard;
 use OCA\Dossiq\Service\Transitions\StatusEntryRequirementsGuard;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
@@ -76,9 +77,8 @@ class GuardRegistryWiringGoldenTest extends TestCase {
 	 * @param bool $withOptional Whether the three optional evaluators are given.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider registries
 	 */
+	#[DataProvider('registries')]
 	public function testEachGuardTypeIsAnsweredAsRecorded(bool $withOptional): void {
 		$registry = $this->registry(withOptional: $withOptional);
 

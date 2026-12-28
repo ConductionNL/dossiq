@@ -40,6 +40,7 @@ use OCA\Dossiq\Service\Relation\CaseRelationStore;
 use OCA\Dossiq\Service\Starter\StarterStore;
 use OCA\Dossiq\Service\Workflow\WorkflowDefinitionRepository;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -144,10 +145,9 @@ class ResultRowCopiesTest extends TestCase {
 	 * @param mixed        $value    The result.
 	 * @param array<mixed>|null $expected The row it becomes, or null.
 	 *
-	 * @dataProvider cases
-	 *
 	 * @return void
 	 */
+	#[DataProvider('cases')]
 	public function testTheResultBecomesTheExpectedRow(string $copy, mixed $value, ?array $expected): void {
 		[$class, $method] = explode(separator: '::', string: $copy);
 		$subject = (new ReflectionClass($class))->newInstanceWithoutConstructor();

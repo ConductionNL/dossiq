@@ -42,6 +42,7 @@ use OCA\Dossiq\Service\FormsIntakeService;
 use OCA\Dossiq\Service\Intake\CaseIntakeFiling;
 use OCA\Dossiq\Service\Intake\ChannelIntake;
 use OCA\Dossiq\Service\Transitions\CapacityGuard;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -150,10 +151,9 @@ class ResultArrayIntakeCopiesTest extends TestCase {
 	 * @param mixed        $value    The result.
 	 * @param array<mixed> $expected The array it becomes.
 	 *
-	 * @dataProvider cases
-	 *
 	 * @return void
 	 */
+	#[DataProvider('cases')]
 	public function testTheResultBecomesTheExpectedArray(string $copy, mixed $value, array $expected): void {
 		[$class, $method] = explode(separator: '::', string: $copy);
 		$subject = (new ReflectionClass($class))->newInstanceWithoutConstructor();

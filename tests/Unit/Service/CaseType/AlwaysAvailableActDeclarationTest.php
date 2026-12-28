@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\CaseType;
 
 use OCA\Dossiq\Service\CaseType\AlwaysAvailableActDeclaration;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -88,10 +89,9 @@ class AlwaysAvailableActDeclarationTest extends TestCase {
 	 * @param array<string, mixed>              $caseType The case type.
 	 * @param array<int, array<string, string>> $expected The acts.
 	 *
-	 * @dataProvider declarations
-	 *
 	 * @return void
 	 */
+	#[DataProvider('declarations')]
 	public function testReadsTheDeclaredActs(array $caseType, array $expected): void {
 		$this->assertSame(expected: $expected, actual: (new AlwaysAvailableActDeclaration())->actsOn(caseType: $caseType));
 	}//end testReadsTheDeclaredActs()

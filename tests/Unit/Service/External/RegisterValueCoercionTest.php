@@ -24,6 +24,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\External;
 
 use OCA\Dossiq\Service\External\Brk\BrkResponseMapper;
 use OCA\Dossiq\Service\External\Woz\WozResponseMapper;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -60,9 +61,8 @@ class RegisterValueCoercionTest extends TestCase {
 	 * @param array<int,string> $asStrings Its string-list coercion.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider rawValues
 	 */
+	#[DataProvider('rawValues')]
 	public function testTheBrkMapperCoercesEachValue(mixed $raw, ?string $asString, ?int $asInt, array $asStrings): void {
 		$dto = (new BrkResponseMapper())->map(['sectie' => $raw, 'perceelnummer' => $raw, 'soortCultuurBebouwd' => $raw]);
 
@@ -80,9 +80,8 @@ class RegisterValueCoercionTest extends TestCase {
 	 * @param array<int,string> $asStrings Its string-list coercion.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider rawValues
 	 */
+	#[DataProvider('rawValues')]
 	public function testTheWozMapperCoercesEachValue(mixed $raw, ?string $asString, ?int $asInt, array $asStrings): void {
 		$dto = (new WozResponseMapper())->map(['wozobjectnummer' => $raw, 'grondoppervlakte' => $raw, 'gebruiksdoel' => $raw]);
 

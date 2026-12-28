@@ -27,6 +27,7 @@ use OCA\Dossiq\Middleware\ZgwAuthException;
 use OCA\Dossiq\Middleware\ZgwAuthMiddleware;
 use OCA\Dossiq\Service\Zgw\ApiCredentialResolver;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -106,9 +107,8 @@ class ZgwAuthMiddlewarePublishScopeTest extends TestCase {
 	 * @param string $path The publish route.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider publishRoutes
 	 */
+	#[DataProvider('publishRoutes')]
 	public function testAPublishAsksTheWriteScope(string $path): void {
 		$this->assertNull(actual: $this->refusal(method: 'POST', path: $path, scopes: ['catalogi.lezen', 'catalogi.schrijven']));
 

@@ -30,6 +30,7 @@ use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -85,10 +86,9 @@ class BerichtenboxSendGoldenTest extends TestCase {
 	 * @param array<string, mixed> $result    What the adapter answers.
 	 * @param bool|null            $installed Whether OpenRegister is installed; null when installed but unreachable.
 	 *
-	 * @dataProvider letters
-	 *
 	 * @return void
 	 */
+	#[DataProvider('letters')]
 	public function testSendingMatchesTheRecording(array $letter, array $result, ?bool $installed): void {
 		$answer = $this->service(result: $result, installed: $installed)->sendMessage(...$letter);
 

@@ -13,6 +13,8 @@ use OCA\Dossiq\Listener\CaseLegalHoldListener;
 use OCA\Dossiq\Service\ObjectSchemaSlugResolver;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -37,11 +39,11 @@ class BezwaarLegalHoldResolveTest extends TestCase {
 	public array $calls = [];
 
 	/**
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
 	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testACaseTheMapperCannotReadIsLoggedAndNotHeld(): void {
 		$this->declareOpenRegisterClasses();
 
@@ -61,11 +63,11 @@ class BezwaarLegalHoldResolveTest extends TestCase {
 	}//end testACaseTheMapperCannotReadIsLoggedAndNotHeld()
 
 	/**
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
 	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testACollaboratorTheContainerCannotGiveLeavesTheHoldUnapplied(): void {
 		$this->declareOpenRegisterClasses();
 

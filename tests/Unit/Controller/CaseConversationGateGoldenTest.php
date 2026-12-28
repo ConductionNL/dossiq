@@ -36,6 +36,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -118,10 +119,9 @@ class CaseConversationGateGoldenTest extends TestCase {
 	 * @param string $service  The service it would reach.
 	 * @param string $method   The method it would call.
 	 *
-	 * @dataProvider endpoints
-	 *
 	 * @return void
 	 */
+	#[DataProvider('endpoints')]
 	public function testWithoutAUserTheCallIsUnauthenticated(string $endpoint, string $service, string $method): void {
 		$this->session->method('getUser')->willReturn(null);
 		$this->guard->expects(self::never())->method('allowsHandle');
@@ -137,10 +137,9 @@ class CaseConversationGateGoldenTest extends TestCase {
 	 * @param string $service  The service it would reach.
 	 * @param string $method   The method it would call.
 	 *
-	 * @dataProvider endpoints
-	 *
 	 * @return void
 	 */
+	#[DataProvider('endpoints')]
 	public function testWithoutCaseAccessTheCallIsForbidden(string $endpoint, string $service, string $method): void {
 		$user = $this->signIn();
 		$this->guard->expects(self::once())->method('allowsHandle')->with('c-1', $user)->willReturn(false);
@@ -156,10 +155,9 @@ class CaseConversationGateGoldenTest extends TestCase {
 	 * @param string $service  The service it reaches.
 	 * @param string $method   The method it calls.
 	 *
-	 * @dataProvider endpoints
-	 *
 	 * @return void
 	 */
+	#[DataProvider('endpoints')]
 	public function testAnAllowedCallReachesItsService(string $endpoint, string $service, string $method): void {
 		$this->signIn();
 		$this->guard->method('allowsHandle')->willReturn(true);

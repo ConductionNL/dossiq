@@ -31,6 +31,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Support;
 use OCA\Dossiq\Controller\RoutingController;
 use OCA\Dossiq\Service\RoleResolverService;
 use OCA\Dossiq\Service\Enforcement\LhsRecommendationStore;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -137,10 +138,9 @@ class ObjectArrayCopiesTest extends TestCase {
 	 * @param mixed        $value    The result.
 	 * @param array<mixed> $expected The array it becomes.
 	 *
-	 * @dataProvider cases
-	 *
 	 * @return void
 	 */
+	#[DataProvider('cases')]
 	public function testTheResultBecomesTheExpectedArray(string $class, mixed $value, array $expected): void {
 		$subject = (new ReflectionClass($class))->newInstanceWithoutConstructor();
 

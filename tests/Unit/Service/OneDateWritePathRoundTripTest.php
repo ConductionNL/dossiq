@@ -56,6 +56,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Notification\IManager as INotificationManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -134,9 +135,8 @@ class OneDateWritePathRoundTripTest extends TestCase {
 	 * @param string $submitted One spelling of 2028-01-31.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider shapes
 	 */
+	#[DataProvider('shapes')]
 	public function testEveryWritePathStoresTheSameString(string $submitted): void {
 		$stored = [];
 		foreach ($this->writePaths() as $label => $write) {

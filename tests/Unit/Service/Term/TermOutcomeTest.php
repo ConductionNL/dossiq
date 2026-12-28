@@ -18,6 +18,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Term;
 
 use OCA\Dossiq\Service\Term\TermOutcome;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -41,9 +42,7 @@ class TermOutcomeTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider rows
-	 */
+	#[DataProvider('rows')]
 	public function testClassify(array $row, string $expected): void {
 		self::assertSame($expected, (new TermOutcome())->classify(row: $row));
 	}

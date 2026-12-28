@@ -32,6 +32,7 @@ use JsonSerializable;
 use OCA\Dossiq\BackgroundJob\OpenRegisterObjects;
 use OCA\Dossiq\Service\BelplanRoutingService;
 use OCA\Dossiq\Service\CaseVoorbladService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -116,10 +117,9 @@ class CastArrayRemainingCopiesTest extends TestCase {
 	 * @param mixed        $value    The result.
 	 * @param array<mixed> $expected The array it becomes.
 	 *
-	 * @dataProvider cases
-	 *
 	 * @return void
 	 */
+	#[DataProvider('cases')]
 	public function testTheResultBecomesTheExpectedArray(string $copy, mixed $value, array $expected): void {
 		[$class, $method] = explode(separator: '::', string: $copy);
 		$subject = (new ReflectionClass($class))->newInstanceWithoutConstructor();

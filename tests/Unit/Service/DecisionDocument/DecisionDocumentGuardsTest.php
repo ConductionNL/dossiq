@@ -27,6 +27,7 @@ use OCA\Dossiq\Service\DecisionDocument\DecisionLetter;
 use OCA\Dossiq\Service\Drafts\CaseDocumentDrafts;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -109,10 +110,9 @@ class DecisionDocumentGuardsTest extends TestCase {
 	 *
 	 * @param string $missing The configuration key left out.
 	 *
-	 * @dataProvider readSchemas
-	 *
 	 * @return void
 	 */
+	#[DataProvider('readSchemas')]
 	public function testWithoutItsSchemasTheLetterIsEmpty(string $missing): void {
 		$config = self::CONFIG;
 		unset($config[$missing]);

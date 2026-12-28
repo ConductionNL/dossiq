@@ -27,6 +27,7 @@ use InvalidArgumentException;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Substitution\SubstitutionValidator;
 use OCA\Dossiq\Service\SubstitutionRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -161,9 +162,8 @@ final class SubstitutionValidatorTest extends TestCase {
 	 * @param string               $message   The expected message.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider invalidRequests
 	 */
+	#[DataProvider('invalidRequests')]
 	public function testAnInvalidRequestIsRefused(array $overrides, string $message): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage($message);

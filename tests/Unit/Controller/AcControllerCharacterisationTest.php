@@ -35,6 +35,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -501,10 +502,9 @@ class AcControllerCharacterisationTest extends TestCase {
 	 * @param array<string, mixed> $body The request body
 	 * @param string|null          $code The expected refusal code, null when accepted
 	 *
-	 * @dataProvider consistencyCases
-	 *
 	 * @return void
 	 */
+	#[DataProvider('consistencyCases')]
 	public function testCreateAppliesTheConsistencyRule(array $body, ?string $code): void {
 		$this->heldScopes = ['ac.aanmaken', 'ac.superuser'];
 		$this->body = $body;

@@ -32,6 +32,7 @@ use OCA\Dossiq\Review\DocumentAssessments;
 use OCA\Dossiq\Service\ZgwDocumentService;
 use OCA\Dossiq\Disclosure\DisclosureCaseDocuments;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -276,10 +277,9 @@ class DocumentRedactionStepsGoldenTest extends TestCase {
 	 * @param array<string, mixed>                         $world    What differs from a happy world.
 	 * @param array{0: string, 1: string, 2: int, 3: bool} $expected The refusal.
 	 *
-	 * @dataProvider refusals
-	 *
 	 * @return void
 	 */
+	#[DataProvider('refusals')]
 	public function testEachRefusal(string $step, array $world, array $expected): void {
 		$this->happy();
 		$this->world = $world + $this->world;

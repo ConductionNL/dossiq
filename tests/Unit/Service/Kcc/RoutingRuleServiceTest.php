@@ -27,6 +27,7 @@ use OCA\Dossiq\Service\Kcc\RoutingRuleService;
 use OCA\Dossiq\Service\Kcc\RoutingTableEvaluator;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\AppFramework\OCS\OCSBadRequestException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
@@ -325,9 +326,8 @@ class RoutingRuleServiceTest extends TestCase {
 	 * @param string $message The expected message.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider invalidRules
 	 */
+	#[DataProvider('invalidRules')]
 	public function testInvalidRulesAreRefused(array $input, string $message): void {
 		$this->configured();
 

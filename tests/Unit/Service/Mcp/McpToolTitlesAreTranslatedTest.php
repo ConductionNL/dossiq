@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Mcp;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -73,9 +74,8 @@ class McpToolTitlesAreTranslatedTest extends TestCase {
 	 * @param string $title The declared title.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider titles
 	 */
+	#[DataProvider('titles')]
 	public function testTheTitleHasADutchTranslation(string $title): void {
 		$en = $this->catalogue(locale: 'en');
 		$nl = $this->catalogue(locale: 'nl');

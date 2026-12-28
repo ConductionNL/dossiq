@@ -28,6 +28,7 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -120,10 +121,9 @@ class RoleMutationListenerTest extends TestCase {
 	 * @param array<string, mixed> $object     The object.
 	 * @param string               $roleSchema The configured role schema.
 	 *
-	 * @dataProvider ignored
-	 *
 	 * @return void
 	 */
+	#[DataProvider('ignored')]
 	public function testNothingIsInvalidated(array $object, string $roleSchema): void {
 		$this->resolver->expects($this->never())->method('invalidateCache');
 

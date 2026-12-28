@@ -27,6 +27,7 @@ use OCA\Dossiq\Service\DecisionDocument\AssessedDecisionReadiness;
 use OCA\Dossiq\Service\DecisionDocument\LocalDecisionRecord;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -163,10 +164,9 @@ class AssessedDecisionReadinessTest extends TestCase {
 	 * @param bool                      $withObjectService Whether OpenRegister is there.
 	 * @param array<string, mixed>|null $case              The stored case, or null for none.
 	 *
-	 * @dataProvider nothingToDecideOn
-	 *
 	 * @return void
 	 */
+	#[DataProvider('nothingToDecideOn')]
 	public function testACaseWithNothingToDecideOnIsRefused(bool $withObjectService, ?array $case): void {
 		$this->assessments->method('getOutstanding')->willReturn(['count' => 0, 'documents' => []]);
 		$this->assessments->method('getDocumentsUnderReview')->willReturn([]);

@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\CaseModelConverter;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use UnexpectedValueException;
 
@@ -74,9 +75,8 @@ class CaseModelConverterCoverageTest extends TestCase {
 	 * @param string               $message The refusal.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider malformedModels
 	 */
+	#[DataProvider('malformedModels')]
 	public function testAMalformedModelIsRefused(array $model, string $message): void {
 		$this->expectException(exception: UnexpectedValueException::class);
 		$this->expectExceptionMessage(message: $message);

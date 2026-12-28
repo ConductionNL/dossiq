@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Pipelinq;
 
 use OCA\Dossiq\Service\Pipelinq\PipelinqGateway;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -252,9 +253,7 @@ class PipelinqGatewayBehaviourTest extends TestCase {
 		];
 	}//end unusableTicketAnswers()
 
-	/**
-	 * @dataProvider unusableTicketAnswers
-	 */
+	#[DataProvider('unusableTicketAnswers')]
 	public function testAnAnswerWithoutUsableTicketsIsNull(mixed $answer): void {
 		$gateway = $this->gateway([PipelinqGateway::TICKETS => $this->ticketLeaf($answer)]);
 

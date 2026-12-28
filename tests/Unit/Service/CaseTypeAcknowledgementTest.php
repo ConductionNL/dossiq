@@ -31,6 +31,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\CaseTypeAcknowledgement;
 use OCA\Dossiq\Tests\Unit\Service\Transitions\SourceL10n;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -86,9 +87,8 @@ class CaseTypeAcknowledgementTest extends TestCase {
 	 * @param string $channel The intake channel.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider electronicChannels
 	 */
+	#[DataProvider('electronicChannels')]
 	public function testEveryElectronicIntakePathOwesOne(string $channel): void {
 		self::assertTrue(
 			condition: $this->declaration->owesAcknowledgement(
@@ -119,9 +119,8 @@ class CaseTypeAcknowledgementTest extends TestCase {
 	 * @param string $channel The intake channel.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider nonElectronicChannels
 	 */
+	#[DataProvider('nonElectronicChannels')]
 	public function testANonElectronicIntakeOwesNothing(string $channel): void {
 		self::assertFalse(
 			condition: $this->declaration->owesAcknowledgement(

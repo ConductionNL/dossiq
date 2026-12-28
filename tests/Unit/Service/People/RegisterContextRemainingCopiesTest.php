@@ -30,6 +30,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\People;
 use OCA\Dossiq\Service\People\CaseRoleVocabulary;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\CaseDocuments\DocumentCaseIds;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -74,10 +75,9 @@ class RegisterContextRemainingCopiesTest extends TestCase {
 	 * @param class-string $class   The service.
 	 * @param string       $context Its register reading.
 	 *
-	 * @dataProvider services
-	 *
 	 * @return void
 	 */
+	#[DataProvider('services')]
 	public function testContextIsTheObjectServiceAndTheRegister(string $class, string $context): void {
 		$service = new stdClass();
 		$subject = $this->build(class: $class, settings: $this->settings(service: $service, config: ['register' => 'dossiq']));
@@ -91,10 +91,9 @@ class RegisterContextRemainingCopiesTest extends TestCase {
 	 * @param class-string $class   The service.
 	 * @param string       $context Its register reading.
 	 *
-	 * @dataProvider services
-	 *
 	 * @return void
 	 */
+	#[DataProvider('services')]
 	public function testContextRefusesWithoutOpenRegister(string $class, string $context): void {
 		$settings = $this->createMock(originalClassName: SettingsService::class);
 		$settings->method('getObjectService')->willReturn(null);
@@ -112,10 +111,9 @@ class RegisterContextRemainingCopiesTest extends TestCase {
 	 * @param class-string $class   The service.
 	 * @param string       $context Its register reading.
 	 *
-	 * @dataProvider services
-	 *
 	 * @return void
 	 */
+	#[DataProvider('services')]
 	public function testContextRefusesWithoutARegister(string $class, string $context): void {
 		$subject = $this->build(class: $class, settings: $this->settings(service: new stdClass(), config: []));
 
@@ -129,10 +127,9 @@ class RegisterContextRemainingCopiesTest extends TestCase {
 	 *
 	 * @param class-string $class The service.
 	 *
-	 * @dataProvider schemaServices
-	 *
 	 * @return void
 	 */
+	#[DataProvider('schemaServices')]
 	public function testSchemaIsTheConfiguredValue(string $class): void {
 		$subject = $this->build(class: $class, settings: $this->settings(service: null, config: ['role_schema' => 'role']));
 
@@ -144,10 +141,9 @@ class RegisterContextRemainingCopiesTest extends TestCase {
 	 *
 	 * @param class-string $class The service.
 	 *
-	 * @dataProvider schemaServices
-	 *
 	 * @return void
 	 */
+	#[DataProvider('schemaServices')]
 	public function testSchemaRefusesAnUnsetKey(string $class): void {
 		$subject = $this->build(class: $class, settings: $this->settings(service: null, config: []));
 

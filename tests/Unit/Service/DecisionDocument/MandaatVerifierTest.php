@@ -22,6 +22,7 @@ use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\CaseTypeResolverInterface;
 use OCA\Dossiq\Service\DecisionDocument\MandaatVerifier;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -205,9 +206,8 @@ class MandaatVerifierTest extends TestCase {
 	 * @param array<string, mixed> $extra Overrides on the beschikking.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider undeclared
 	 */
+	#[DataProvider('undeclared')]
 	public function testAnUndeclaredActRefuses(array $acts, array $extra): void {
 		$this->caseTypeDeclares(acts: $acts);
 

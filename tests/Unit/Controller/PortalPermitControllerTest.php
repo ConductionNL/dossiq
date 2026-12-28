@@ -22,6 +22,7 @@ use OCA\Dossiq\Service\Permit\PermitPlateChange;
 use OCA\Dossiq\Tests\Unit\Portal\PortalAssertionVerifierTest;
 use OCP\IRequest;
 use OCP\Security\Bruteforce\IThrottler;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -124,9 +125,8 @@ class PortalPermitControllerTest extends TestCase {
 	 * @param int $status The expected status.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider statuses
 	 */
+	#[DataProvider('statuses')]
 	public function testARefusalAnswersItsStatus(string $reason, int $status): void {
 		$controller = $this->controller(PortalAssertionVerifierTest::mint(), ['permitId' => 'permit-1', 'nieuwKenteken' => 'HX901B']);
 		$this->change->method('request')->willThrowException(new PermitChangeRefused($reason, 'why'));

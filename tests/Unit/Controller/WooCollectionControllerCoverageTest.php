@@ -35,6 +35,7 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -177,9 +178,8 @@ class WooCollectionControllerCoverageTest extends TestCase {
 	 * @param string $sentence The sentence it answers.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider refusals
 	 */
+	#[DataProvider('refusals')]
 	public function testARefusalAnswersItsSentence(string $reason, string $sentence): void {
 		$this->collection->method('report')->willThrowException(new DisclosureCorpusRefused(reason: $reason, status: 422));
 

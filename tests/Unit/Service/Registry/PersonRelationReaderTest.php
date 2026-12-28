@@ -27,6 +27,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Registry;
 use OCA\Dossiq\Service\Registry\PersonRelationReader;
 use OCA\Dossiq\Support\FleetAppId;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -204,9 +205,8 @@ class PersonRelationReaderTest extends TestCase {
 	 * @param mixed $answer What integriq did.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider unusable
 	 */
+	#[DataProvider('unusable')]
 	public function testAnAnswerThatCannotBeReadIsUnanswered(mixed $answer): void {
 		$result = $this->reader(true, self::integriq($answer))->read('999990019');
 

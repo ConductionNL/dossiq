@@ -55,6 +55,7 @@ use OCA\Dossiq\Tests\Unit\Service\Transitions\SourceL10n;
 use OCA\Dossiq\Disclosure\DisclosureReceivedAnswers;
 use OCA\Dossiq\Disclosure\DisclosureRequestForm;
 use OCA\Dossiq\Tests\Support\MakesRealTermNoticeSender;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -318,9 +319,8 @@ class AcknowledgementDutyTest extends TestCase {
 	 * @param string $channel The intake channel.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider electronicIntakePaths
 	 */
+	#[DataProvider('electronicIntakePaths')]
 	public function testAnElectronicIntakeIsConfirmedOnceAndRecorded(string $channel): void {
 		$caseId = $this->seedCase(overrides: ['intakeChannel' => $channel]);
 		$service = $this->service();

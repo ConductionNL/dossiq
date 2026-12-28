@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Transitions;
 
 use OCA\Dossiq\Service\Transitions\CaseTypeOfCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -56,9 +57,8 @@ class CaseTypeOfCaseCoverageTest extends TestCase {
 	 * @param string               $expected The uuid.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider cases
 	 */
+	#[DataProvider('cases')]
 	public function testIdOf(array $case, string $expected): void {
 		$this->assertSame(expected: $expected, actual: (new CaseTypeOfCase())->idOf(case: $case));
 	}//end testIdOf()

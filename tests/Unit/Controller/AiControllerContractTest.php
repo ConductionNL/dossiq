@@ -47,6 +47,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -527,9 +528,8 @@ class AiControllerContractTest extends TestCase {
 	 * @param array<string, string> $extra The action and cause.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider refusedActionProvider
 	 */
+	#[DataProvider('refusedActionProvider')]
 	public function testRecordActionRefusesAnUnknownActionOrCause(array $extra): void {
 		$this->authenticate();
 		$this->withParams(array_merge(['caseId' => 'case-1', 'type' => 'qa'], $extra));

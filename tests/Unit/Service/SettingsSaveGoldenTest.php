@@ -28,6 +28,7 @@ use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -79,9 +80,8 @@ class SettingsSaveGoldenTest extends TestCase {
 	 * @param array<string, string> $stored What is stored before the save.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider saves
 	 */
+	#[DataProvider('saves')]
 	public function testTheSaveWritesAsRecorded(array $posted, array $stored): void {
 		$writes = [];
 		$appConfig = $this->createMock(IAppConfig::class);

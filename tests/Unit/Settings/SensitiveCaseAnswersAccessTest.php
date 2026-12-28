@@ -28,6 +28,7 @@ use OCA\Dossiq\Tests\Support\SiblingOpenRegister;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -37,8 +38,8 @@ use Psr\Log\NullLogger;
  *
  * @coversNothing
  * @runTestsInSeparateProcesses
- * @preserveGlobalState disabled
  */
+#[PreserveGlobalState(false)]
 class SensitiveCaseAnswersAccessTest extends TestCase {
 	/**
 	 * Put OpenRegister's real source in front of the stubs, for this process only.

@@ -28,6 +28,7 @@ use OCA\Dossiq\Service\Permit\PermitChangeRefused;
 use OCA\Dossiq\Service\Permit\PermitPlateChange;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -250,9 +251,8 @@ class PermitPlateChangeEdgesTest extends TestCase {
 	 * @param mixed $answer What the write answers.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider answersWithoutAnId
 	 */
+	#[DataProvider('answersWithoutAnId')]
 	public function testAWriteWithoutAnIdIsNotWritten(mixed $answer): void {
 		$this->objects->saveAnswer = $answer;
 

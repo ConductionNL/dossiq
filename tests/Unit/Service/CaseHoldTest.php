@@ -29,6 +29,7 @@ use OCA\Dossiq\Service\Lifecycle\CaseJournal;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
@@ -196,10 +197,9 @@ class CaseHoldTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider refusals
-	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[DataProvider('refusals')]
 	public function testAnImpossibleHoldIsRefused(string $reason, string $until, string $rule): void {
 		$named = '';
 		if ($until !== '') {

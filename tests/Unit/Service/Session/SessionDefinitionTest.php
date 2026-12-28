@@ -26,6 +26,7 @@ use DateTimeImmutable;
 use InvalidArgumentException;
 use OCA\Dossiq\Service\Session\SessionDefinition;
 use OCA\Dossiq\Tests\Support\RealSchemaValidator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -82,9 +83,8 @@ class SessionDefinitionTest extends TestCase {
 	 * @param mixed $entry The entry.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider malformedEntries
 	 */
+	#[DataProvider('malformedEntries')]
 	public function testAMalformedEntryIsRefused(mixed $entry): void {
 		$this->expectException(InvalidArgumentException::class);
 		new SessionDefinition(config: $entry);
