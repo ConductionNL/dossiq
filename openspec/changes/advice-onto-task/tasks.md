@@ -382,6 +382,11 @@ task 3.1. The five steps of `tenancy-onto-openregister-organisation`.
       upgraded instance without a setting moves its rows on upgrade. Precondition
       met by 4.7 (pin e2e 3/3 under both stores). dossiq#10466.
 
+- [x] 4.9 A refused consultation writes nothing: the decidesk raise runs before
+      the obligation and the task, and a refusal deletes the saved row again
+      (when the delete fails, the obligation is placed so the case stays held).
+      dossiq#10472.
+
 ## 5. Remove
 
 - [ ] 5.1 After one release with `task` as default: `adviceRequest`,
