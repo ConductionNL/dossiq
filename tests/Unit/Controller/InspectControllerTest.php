@@ -63,10 +63,7 @@ class InspectControllerTest extends TestCase {
 	 */
 	private function controller(?string $uid, bool $isAdmin): InspectController {
 		$session = $this->createMock(IUserSession::class);
-		$groupManager = $this->getMockBuilder(IGroupManager::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['isAdmin'])
-			->getMock();
+		$groupManager = $this->createMock(IGroupManager::class);
 
 		if ($uid === null) {
 			$session->method('getUser')->willReturn(null);

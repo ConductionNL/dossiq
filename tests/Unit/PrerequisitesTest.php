@@ -65,10 +65,7 @@ class PrerequisitesTest extends TestCase {
 	 * @return IAppManager The double.
 	 */
 	private function appManager(array $installed): IAppManager {
-		$appManager = $this->getMockBuilder(IAppManager::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['isInstalled'])
-			->getMock();
+		$appManager = $this->createMock(IAppManager::class);
 
 		$appManager->method('isInstalled')
 			->willReturnCallback(
@@ -464,10 +461,7 @@ class PrerequisitesTest extends TestCase {
 	 * @spec openspec/specs/admin-settings/spec.md
 	 */
 	public function testAnAppManagerThatThrowsReadsTheAppAsMissing(): void {
-		$appManager = $this->getMockBuilder(IAppManager::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['isInstalled'])
-			->getMock();
+		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('isInstalled')->willReturnCallback(
 			static function (string $appId): bool {
 				if ($appId === 'openregister') {
