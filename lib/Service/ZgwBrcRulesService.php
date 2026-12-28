@@ -222,7 +222,11 @@ class ZgwBrcRulesService extends ZgwRulesBase {
 	 * @return array|null The refusal, or null when acceptable or nothing can be looked up
 	 */
 	private function checkBesluittype(mixed $decisionTypeUrl): ?array {
-		if (empty($decisionTypeUrl) === true || $this->objectService === null) {
+		if (empty($decisionTypeUrl) === true) {
+			return $this->besluittypeRequiredError();
+		}
+
+		if ($this->objectService === null) {
 			return null;
 		}
 
@@ -232,6 +236,25 @@ class ZgwBrcRulesService extends ZgwRulesBase {
 			schemaKey: 'decision_type_schema'
 		);
 	}//end checkBesluittype()
+
+	/**
+	 * The refusal for a besluit created without its besluittype (BRC 1.1.0: besluittype is required).
+	 *
+	 * @return array The validation error.
+	 */
+	private function besluittypeRequiredError(): array {
+		return $this->error(
+			status: 400,
+			detail: 'Een besluit heeft een besluittype nodig.',
+			invalidParams: [
+				$this->fieldError(
+					fieldName: 'besluittype',
+					code: 'required',
+					reason: 'Dit veld is vereist.'
+				),
+			]
+		);
+	}//end besluittypeRequiredError()
 
 	/**
 	 * Check that besluit identificatie + verantwoordelijkeOrganisatie is unique (brc-002).

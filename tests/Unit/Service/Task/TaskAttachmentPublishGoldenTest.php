@@ -53,6 +53,13 @@ class TaskAttachmentPublishGoldenTest extends TestCase {
 				$register = $options->target->register;
 				$schema = $options->target->schema;
 				$uuid = $options->uuid;
+				if ($uuid !== null) {
+					// The hold is written past the caller's rules as a whole-object save under the case's id.
+					$this->patches[] = [$uuid, [TaskAttachmentService::HOLD => $object[TaskAttachmentService::HOLD]]];
+					$this->case      = $object;
+					return $this->case;
+				}
+
 				if (in_array($object['document'], $this->failing, true) === true) {
 					throw new RuntimeException('disk full');
 				}

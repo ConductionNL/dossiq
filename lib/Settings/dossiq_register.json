@@ -5846,9 +5846,10 @@
             "caseProperty": {
                 "slug": "caseProperty",
                 "icon": "TagOutline",
-                "version": "1.0.0",
+                "version": "1.0.1",
                 "x-zgw-equivalent": "ZaakEigenschap",
                 "title": "Case Property",
+                "x-schema-org": "schema:PropertyValue",
                 "description": "A property value on a specific case",
                 "type": "object",
                 "required": [
@@ -5882,8 +5883,9 @@
             "caseIncident": {
                 "slug": "caseIncident",
                 "icon": "AlertOutline",
-                "version": "1.0.0",
+                "version": "1.0.1",
                 "title": "Case incident",
+                "x-schema-org": "schema:Event",
                 "description": "One dated event inside a case, with its own reporter, its own owner and its own outcome. NOT a sub-case: a deelzaak has its own number, its own term and its own decision, and giving every repeat report a beslistermijn it does not have is exactly the mistake this avoids (splitting-a-case-and-its-incidents D-4). The slug is qualified because slugs are global on a shared OpenRegister and hermiq owns the bare `incident`, which is an AI-agent lifecycle record and a different thing entirely.",
                 "type": "object",
                 "properties": {
@@ -5958,9 +5960,10 @@
                     }
                 },
                 "icon": "LinkVariant",
-                "version": "1.0.1",
+                "version": "1.0.2",
                 "x-zgw-equivalent": "ZaakInformatieObject",
                 "title": "Case Document Link",
+                "x-schema-org": "schema:DigitalDocument",
                 "description": "Links a document to a case",
                 "type": "object",
                 "required": [
@@ -6003,9 +6006,10 @@
             "caseObject": {
                 "slug": "caseObject",
                 "icon": "CubeOutline",
-                "version": "1.2.1",
+                "version": "1.2.2",
                 "x-zgw-equivalent": "ZaakObject",
                 "title": "Case Object",
+                "x-schema-org": "schema:Thing",
                 "description": "Links an external object to a case",
                 "type": "object",
                 "required": [
@@ -6086,9 +6090,10 @@
             "customerContact": {
                 "slug": "customerContact",
                 "icon": "AccountVoice",
-                "version": "1.1.0",
+                "version": "1.1.1",
                 "x-zgw-equivalent": "KlantContact",
                 "title": "Customer Contact",
+                "x-schema-org": "schema:CommunicateAction",
                 "description": "A customer contact moment for a case",
                 "type": "object",
                 "configuration": {
@@ -6140,10 +6145,11 @@
             "decisionDocument": {
                 "slug": "decisionDocument",
                 "icon": "LinkVariant",
-                "version": "1.0.1",
+                "version": "1.0.2",
                 "searchable": false,
                 "x-zgw-equivalent": "BesluitInformatieObject",
                 "title": "Decision Document Link",
+                "x-schema-org": "schema:DigitalDocument",
                 "description": "Links a document to a decision",
                 "type": "object",
                 "required": [
@@ -6170,9 +6176,10 @@
             "dispatch": {
                 "slug": "dispatch",
                 "icon": "Send",
-                "version": "1.0.0",
+                "version": "1.0.1",
                 "x-zgw-equivalent": "Verzending",
                 "title": "Dispatch",
+                "x-schema-org": "schema:SendAction",
                 "description": "A document dispatch record",
                 "type": "object",
                 "required": [
@@ -7781,9 +7788,10 @@
             "mapLayer": {
                 "slug": "mapLayer",
                 "icon": "LayersOutline",
-                "version": "1.0.1",
+                "version": "1.0.2",
                 "searchable": false,
                 "title": "Map Layer",
+                "x-schema-org": "schema:Map",
                 "description": "GIS map layer configuration for case maps: defines tile, WMS, WFS, or GeoJSON layers that can be displayed on case map views",
                 "type": "object",
                 "required": [
@@ -7883,8 +7891,9 @@
             "wmsLayer": {
                 "slug": "wmsLayer",
                 "icon": "LayersOutline",
-                "version": "1.1.0",
+                "version": "1.1.1",
                 "title": "Map Layer",
+                "x-schema-org": "schema:Map",
                 "description": "Tenant-configurable overlay layer for case maps: an OGC WMS or WFS service, or an ArcGIS map service drawn from its cached tiles. A case type subscribes to it through caseType.layerIds. All outbound traffic runs through the GIS proxy.",
                 "type": "object",
                 "required": [
@@ -8480,9 +8489,10 @@
             "adviceResponse": {
                 "slug": "adviceResponse",
                 "icon": "CheckboxMarkedOutline",
-                "version": "1.0.1",
+                "version": "1.0.2",
                 "searchable": false,
                 "title": "Advice Response",
+                "x-schema-org": "schema:Answer",
                 "description": "Formal advice response linked to a consultation, with structured conclusion and optional conditions",
                 "type": "object",
                 "required": [
@@ -8574,9 +8584,10 @@
             "advisoryBody": {
                 "slug": "advisoryBody",
                 "icon": "OfficeBuildingOutline",
-                "version": "1.1.1",
+                "version": "1.1.2",
                 "searchable": false,
                 "title": "Advisory body",
+                "x-schema-org": "schema:GovernmentOrganization",
                 "description": "Registry of departments and external advisory bodies that can receive consultations",
                 "type": "object",
                 "required": [
@@ -11285,9 +11296,10 @@
             "hearing": {
                 "slug": "hearing",
                 "icon": "AccountVoice",
-                "version": "1.0.1",
+                "version": "1.0.2",
                 "searchable": false,
                 "title": "Hearing",
+                "x-schema-org": "schema:Event",
                 "description": "Hoorgesprek (hearing) linked to a complaint: captures scheduling, participants, outcome, and video/calendar integration.",
                 "type": "object",
                 "required": [
@@ -11372,9 +11384,10 @@
             "complaintDisposition": {
                 "slug": "complaintDisposition",
                 "icon": "ClipboardCheckOutline",
-                "version": "1.0.1",
+                "version": "1.0.2",
                 "searchable": false,
                 "title": "Complaint Disposition",
+                "x-schema-org": "schema:Answer",
                 "description": "Formal disposition (oordeel) recording how a complaint was resolved per Awb chapter 9.",
                 "type": "object",
                 "required": [
@@ -11459,9 +11472,10 @@
             "complaintCategory": {
                 "slug": "complaintCategory",
                 "icon": "TagOutline",
-                "version": "1.0.1",
+                "version": "1.0.2",
                 "searchable": false,
                 "title": "Complaint Category",
+                "x-schema-org": "schema:DefinedTerm",
                 "description": "Configurable complaint category per tenant: defines default handler, SLA override, and routing for complaints.",
                 "type": "object",
                 "required": [
@@ -11504,9 +11518,10 @@
             "tenantConfiguration": {
                 "slug": "tenantConfiguration",
                 "icon": "Cog",
-                "version": "1.0.1",
+                "version": "1.0.2",
                 "searchable": false,
                 "title": "Tenant Configuration",
+                "x-schema-org": "schema:PropertyValue",
                 "description": "Per-tenant configuration: branding, locale, and feature flags. 1:1 with Tenant.",
                 "type": "object",
                 "required": [
@@ -11594,9 +11609,10 @@
             "tenantQuota": {
                 "slug": "tenantQuota",
                 "icon": "GaugeFull",
-                "version": "1.0.1",
+                "version": "1.0.2",
                 "searchable": false,
                 "title": "Tenant Quota",
+                "x-schema-org": "schema:QuantitativeValue",
                 "description": "Per-tenant quota: one row per quota type. Tracks limit, current usage, and enforcement policy.",
                 "type": "object",
                 "required": [
@@ -11662,9 +11678,10 @@
             "tenantUser": {
                 "slug": "tenantUser",
                 "icon": "AccountOutline",
-                "version": "1.0.1",
+                "version": "1.0.2",
                 "searchable": false,
                 "title": "Tenant User",
+                "x-schema-org": "schema:OrganizationRole",
                 "description": "Per-tenant user membership: maps a Nextcloud user to a tenant with role + eHerkenning level.",
                 "type": "object",
                 "required": [
@@ -11722,9 +11739,10 @@
             "tenantMandate": {
                 "slug": "tenantMandate",
                 "icon": "FileSign",
-                "version": "1.1.0",
+                "version": "1.1.1",
                 "searchable": false,
                 "title": "Tenant Mandate",
+                "x-schema-org": "schema:Permit",
                 "description": "Signed mandate authorising a tenant to act on behalf of the issuing authority: backs ketenmachtiging (chain-mandate) flows.",
                 "type": "object",
                 "required": [
@@ -11800,10 +11818,11 @@
             "tenantBillingEvent": {
                 "slug": "tenantBillingEvent",
                 "icon": "CashRegister",
-                "version": "1.1.0",
+                "version": "1.1.1",
                 "searchable": false,
                 "x-insert-only": true,
                 "title": "Tenant Billing Event",
+                "x-schema-org": "schema:Invoice",
                 "description": "Insert-only billing event: every billable action emits one row. Consumed by shillinq for invoicing.",
                 "type": "object",
                 "required": [
@@ -12020,9 +12039,10 @@
             "supplierUser": {
                 "slug": "supplierUser",
                 "icon": "AccountOutline",
-                "version": "1.0.1",
+                "version": "1.0.2",
                 "searchable": false,
                 "title": "Supplier User",
+                "x-schema-org": "schema:Person",
                 "description": "Supplier-side portal user: eHerkenning-authenticated person acting on behalf of a supplier.",
                 "type": "object",
                 "required": [
@@ -12107,8 +12127,9 @@
             "supplierTender": {
                 "slug": "supplierTender",
                 "icon": "FileDocumentMultiple",
-                "version": "1.0.0",
+                "version": "1.0.1",
                 "title": "Supplier Tender",
+                "x-schema-org": "schema:Offer",
                 "description": "Tender submitted by a supplier in response to a municipal procurement procedure.",
                 "type": "object",
                 "required": [
@@ -12185,8 +12206,9 @@
             "supplierContract": {
                 "slug": "supplierContract",
                 "icon": "FileSign",
-                "version": "1.0.0",
+                "version": "1.0.1",
                 "title": "Supplier Contract",
+                "x-schema-org": "schema:DigitalDocument",
                 "description": "Contract between the municipality and a supplier.",
                 "type": "object",
                 "required": [
@@ -12260,9 +12282,10 @@
             "caseSupplierInvoice": {
                 "slug": "caseSupplierInvoice",
                 "icon": "Receipt",
-                "version": "1.0.1",
+                "version": "1.0.2",
                 "searchable": false,
                 "title": "Supplier Invoice",
+                "x-schema-org": "schema:Invoice",
                 "description": "Invoice submitted by a supplier.",
                 "type": "object",
                 "required": [
@@ -12346,8 +12369,9 @@
             "caseBerichtenboxMessage": {
                 "slug": "caseBerichtenboxMessage",
                 "icon": "EmailOutline",
-                "version": "1.0.0",
+                "version": "1.0.1",
                 "title": "Berichtenbox Message",
+                "x-schema-org": "schema:Message",
                 "description": "One letter a handler sent to a citizen's Berichtenbox through integriq digital post, and what became of it: sent, delivered, read, failed, or refused (an opt-out, a missing digital post account, a provider error). A refused send is recorded too, so the handler sees why nothing went out.",
                 "type": "object",
                 "required": [
@@ -12424,10 +12448,11 @@
             "supplierMessage": {
                 "slug": "supplierMessage",
                 "icon": "MessageText",
-                "version": "1.0.1",
+                "version": "1.0.2",
                 "searchable": false,
                 "x-insert-only": true,
                 "title": "Supplier Message",
+                "x-schema-org": "schema:Message",
                 "description": "Write-once message between municipality and supplier: immutable audit trail.",
                 "type": "object",
                 "required": [
@@ -12500,9 +12525,10 @@
             "supplierKpi": {
                 "slug": "supplierKpi",
                 "icon": "ChartLine",
-                "version": "1.0.1",
+                "version": "1.0.2",
                 "searchable": false,
                 "title": "Supplier KPI",
+                "x-schema-org": "schema:QuantitativeValue",
                 "description": "Per-period KPI snapshot for a supplier.",
                 "type": "object",
                 "required": [
@@ -12557,9 +12583,10 @@
             "tenantOnboardingTask": {
                 "slug": "tenantOnboardingTask",
                 "icon": "CheckboxMarkedCircleOutline",
-                "version": "1.1.0",
+                "version": "1.1.1",
                 "searchable": false,
                 "title": "Tenant Onboarding Task",
+                "x-schema-org": "schema:Action",
                 "description": "Frozen record of a tenant onboarding step as it was before the steps moved onto OpenRegister's task engine (remove-casetask task 7.1). New steps are engine tasks; a tenant's rows here are carried onto the engine the first time an admin opens its onboarding, and are kept as written.",
                 "type": "object",
                 "required": [
@@ -12621,10 +12648,11 @@
             "emailTemplate": {
                 "slug": "emailTemplate",
                 "icon": "EmailOutline",
-                "version": "1.2.1",
+                "version": "1.2.2",
                 "searchable": false,
                 "x-equivalent": "schema:DigitalDocument",
                 "title": "Email template",
+                "x-schema-org": "schema:EmailMessage",
                 "description": "Per-zaaktype email template with placeholder variables; version-bumped on edit (case-email-integration spec).",
                 "type": "object",
                 "required": [
@@ -12691,8 +12719,9 @@
             "adviceRequest": {
                 "slug": "adviceRequest",
                 "icon": "MessageTextOutline",
-                "version": "1.1.0",
+                "version": "1.1.1",
                 "title": "Advice request",
+                "x-schema-org": "schema:AskAction",
                 "description": "A request for advice from an internal or external adviser on a specific case. Tracks the full lifecycle from open to received or cancelled.",
                 "type": "object",
                 "required": [
@@ -12761,9 +12790,10 @@
             "checklistItem": {
                 "slug": "checklistItem",
                 "icon": "CheckboxOutline",
-                "version": "1.1.1",
+                "version": "1.1.2",
                 "searchable": false,
                 "title": "Checklist item",
+                "x-schema-org": "schema:Question",
                 "description": "A single question or observation point within an inspection checklist. Supports boolean, enum, text, and photo answer types.",
                 "type": "object",
                 "required": [
@@ -12810,9 +12840,10 @@
             "inspectionChecklist": {
                 "slug": "inspectionChecklist",
                 "icon": "ClipboardCheckOutline",
-                "version": "1.0.1",
+                "version": "1.0.2",
                 "searchable": false,
                 "title": "Inspection Checklist",
+                "x-schema-org": "schema:HowTo",
                 "description": "Reusable checklist template defining the inspection items for a given case type. A versioned master form that inspection runs are based on.",
                 "type": "object",
                 "required": [
@@ -12865,8 +12896,9 @@
             "inspectionResult": {
                 "slug": "inspectionResult",
                 "icon": "ClipboardTextOutline",
-                "version": "1.0.0",
+                "version": "1.0.1",
                 "title": "Inspection Result",
+                "x-schema-org": "schema:Report",
                 "description": "The completed outcome of a single inspection run: which checklist was used, who completed it, and the recorded answers.",
                 "type": "object",
                 "required": [
@@ -12931,9 +12963,10 @@
             "lhsMatrixCell": {
                 "slug": "lhsMatrixCell",
                 "icon": "TableLarge",
-                "version": "1.0.1",
+                "version": "1.0.2",
                 "searchable": false,
                 "title": "LHS Matrix Cell",
+                "x-schema-org": "schema:Intangible",
                 "description": "A single cell in the Landelijk Handhavingsbeleid Stedenbouw (LHS) intervention matrix, mapping a behaviour row and consequence column to a recommended intervention step.",
                 "type": "object",
                 "required": [
@@ -12967,8 +13000,9 @@
             "caseCustody": {
                 "slug": "caseCustody",
                 "icon": "AccountSwitchOutline",
-                "version": "1.0.1",
+                "version": "1.0.2",
                 "title": "Case custody",
+                "x-schema-org": "schema:OrganizationRole",
                 "description": "One period a case was held by one organisation unit. The chain of these records answers who held a case on a given day, which the audit trail cannot: the audit says what changed, and reading a sequence of diffs back into a holding is a reconstruction, not a record. Exactly one holding per case is open at a time, and a move closes the open one and opens the next in the same act, so the chain has no gap by construction.",
                 "type": "object",
                 "required": [
@@ -13029,8 +13063,9 @@
             "caseTakeover": {
                 "slug": "caseTakeover",
                 "icon": "HandBackRightOutline",
-                "version": "1.0.0",
+                "version": "1.0.1",
                 "title": "Case takeover request",
+                "x-schema-org": "schema:AskAction",
                 "description": "A colleague asking the current holder for a case. A case nobody holds is claimed rather than requested; a case somebody holds needs that person's answer, because the holder knows something the asker does not. The answer is accept or refuse, a refusal carries a reason, and a request nobody answers escalates to the holding unit rather than expiring in silence.",
                 "type": "object",
                 "required": [
