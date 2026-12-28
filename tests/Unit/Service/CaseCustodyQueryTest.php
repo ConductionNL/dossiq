@@ -87,27 +87,18 @@ class CaseCustodyQueryTest extends TestCase {
 		$chain = $this->chain();
 		$chain->begin(
 			caseId: 'case-1',
-			organisationUnit: 'vergunningen',
-			handler: 'jan',
-			from: '2026-01-06T09:00:00+01:00',
-			reason: 'Registered',
-			movedBy: 'jan',
+			holder: ['organisationUnit' => 'vergunningen', 'handler' => 'jan'],
+			credit: ['from' => '2026-01-06T09:00:00+01:00', 'reason' => 'Registered', 'movedBy' => 'jan'],
 		);
 		$chain->move(CustodyMove::create(
 			caseId: 'case-1',
-			organisationUnit: 'toezicht',
-			handler: 'sofie',
-			reason: 'Handhaving',
-			movedBy: 'jan',
-			movedAt: '2026-03-10T10:00:00+01:00',
+			holder: ['organisationUnit' => 'toezicht', 'handler' => 'sofie'],
+			credit: ['reason' => 'Handhaving', 'movedBy' => 'jan', 'movedAt' => '2026-03-10T10:00:00+01:00'],
 		));
 		$chain->move(CustodyMove::create(
 			caseId: 'case-1',
-			organisationUnit: 'juridisch',
-			handler: '',
-			reason: 'Bezwaar',
-			movedBy: 'sofie',
-			movedAt: '2026-06-01T10:00:00+02:00',
+			holder: ['organisationUnit' => 'juridisch', 'handler' => ''],
+			credit: ['reason' => 'Bezwaar', 'movedBy' => 'sofie', 'movedAt' => '2026-06-01T10:00:00+02:00'],
 		));
 	}//end setUp()
 
@@ -201,11 +192,8 @@ class CaseCustodyQueryTest extends TestCase {
 	public function testAUnitsHoldingsAreOldestFirstAndAnUnreadableRegisterIsEmpty(): void {
 		$this->chain()->move(CustodyMove::create(
 			caseId: 'case-1',
-			organisationUnit: 'toezicht',
-			handler: '',
-			reason: 'Terug',
-			movedBy: 'sofie',
-			movedAt: '2026-08-03T10:00:00+02:00',
+			holder: ['organisationUnit' => 'toezicht', 'handler' => ''],
+			credit: ['reason' => 'Terug', 'movedBy' => 'sofie', 'movedAt' => '2026-08-03T10:00:00+02:00'],
 		));
 		$year = $this->query()->heldBy(organisationUnit: ' toezicht ', from: '2026-01-01', to: '2026-12-31');
 		self::assertSame(['Handhaving', 'Terug'], array_column($year, 'reason'));

@@ -103,11 +103,8 @@ class CaseTakeoverAnswerTest extends TestCase {
 
 		$this->chain()->begin(
 			caseId: 'case-1',
-			organisationUnit: 'vergunningen',
-			handler: 'jan',
-			from: '2026-03-03T09:00:00+01:00',
-			reason: 'Registered',
-			movedBy: 'jan',
+			holder: ['organisationUnit' => 'vergunningen', 'handler' => 'jan'],
+			credit: ['from' => '2026-03-03T09:00:00+01:00', 'reason' => 'Registered', 'movedBy' => 'jan'],
 		);
 
 		$this->request = $this->takeovers()->request(

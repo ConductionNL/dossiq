@@ -214,19 +214,13 @@ class CaseCustodyBackfillTest extends TestCase {
 		$chain = $this->chain();
 		$chain->begin(
 			caseId: 'case-1',
-			organisationUnit: 'vergunningen',
-			handler: 'jan',
-			from: '2026-03-03T09:00:00+01:00',
-			reason: 'Registered',
-			movedBy: 'jan',
+			holder: ['organisationUnit' => 'vergunningen', 'handler' => 'jan'],
+			credit: ['from' => '2026-03-03T09:00:00+01:00', 'reason' => 'Registered', 'movedBy' => 'jan'],
 		);
 		$chain->move(CustodyMove::create(
 			caseId: 'case-1',
-			organisationUnit: 'toezicht',
-			handler: 'sofie',
-			reason: 'Handhaving',
-			movedBy: 'jan',
-			movedAt: '2026-04-12T14:30:00+02:00',
+			holder: ['organisationUnit' => 'toezicht', 'handler' => 'sofie'],
+			credit: ['reason' => 'Handhaving', 'movedBy' => 'jan', 'movedAt' => '2026-04-12T14:30:00+02:00'],
 		));
 
 		$this->step()->run($this->createMock(originalClassName: IOutput::class));
