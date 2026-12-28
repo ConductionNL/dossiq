@@ -29,9 +29,12 @@ The system SHALL provide an LHSO lookup service and endpoints that return the fu
 
 The system SHALL provide a classification panel in the Handhavingszaak detail that shows the suggested intervention and requires an override reason when the chosen intervention differs.
 
+The panel is the generic decision-table advice on the case page (enforcement-lhs REQ-LHS-CASE-01): the case type names the advice table, the dialog shows its recommendation, and a chosen outcome that differs from it needs a reason, which the server refuses to go without.
+
 **Spec ref**: REQ-VTH-003-B, REQ-VTH-003-C
 
 #### Scenario: Override requires a reason
+@e2e tests/e2e/decision-table-advice.spec.ts
 
 - **WHEN** a handler selects an intervention that differs from the suggested intervention
 - **THEN** an override-reason field SHALL become visible and required before the classification can be saved
