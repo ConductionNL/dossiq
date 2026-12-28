@@ -84,7 +84,6 @@ class SlugMapOwnedKeysTest extends TestCase {
 		'supplierKpi',
 		'tenantOnboardingTask',
 		'emailTemplate',
-		'adviceRequest',
 		'checklistItem',
 		'inspectionChecklist',
 		'inspectionResult',
