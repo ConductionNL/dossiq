@@ -46,12 +46,13 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @coversNothing Structural assertion over source files, not behaviour.
+ * Structural assertion over source files, not behaviour.
  */
-
+#[CoversNothing]
 class LocalDecisionAuthoringTest extends TestCase {
 
 	/**
