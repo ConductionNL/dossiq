@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
+use OCA\Dossiq\Tests\Unit\Support\TaskWithObjectUuid;
 use OCA\Dossiq\Kernel\Contracts\SubstitutionAuditServiceInterface;
 use OCA\Dossiq\Listener\CaseLastActivityListener;
 use OCA\Dossiq\Service\Activity\CaseActivityStamp;
@@ -305,10 +306,9 @@ class CaseLastActivityListenerTest extends TestCase {
 	 * @return TaskTerminalEvent The event.
 	 */
 	private function task(string $state, string $caseId, bool $committed): TaskTerminalEvent {
-		$entity = $this->getMockBuilder(className: Task::class)
+		$entity = $this->getMockBuilder(className: TaskWithObjectUuid::class)
 			->disableOriginalConstructor()
-			->onlyMethods(['getState'])
-			->addMethods(['getObjectUuid'])
+			->onlyMethods(['getState', 'getObjectUuid'])
 			->getMock();
 		$entity->method('getState')->willReturn($state);
 		$entity->method('getObjectUuid')->willReturn($caseId);
