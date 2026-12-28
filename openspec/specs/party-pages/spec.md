@@ -10,6 +10,7 @@ What dossiq does for party pages. The requirements were first written by the cha
 The contacts list SHALL NOT offer sorting or a header filter on the BSN column.
 
 #### Scenario: DqContacts BSN head
+@e2e exclude covered by tests/vitest/contactsBsnPlainHead.spec.js ('neither sorts nor filters': the BSN column is neither sortable nor filterable, so its head renders as a plain label) (vitest)
 
 - **THEN** the BSN head is a plain label
 
@@ -19,6 +20,7 @@ The Zaken, Tickets and Laatste contactmomenten cards of a contact or organisatio
 their first row.
 
 #### Scenario: DqContact cards rule above their first row
+@e2e exclude covered by tests/vitest/partyCardsRuleAbove.spec.js ('rules above its first row': the Zaken, Tickets and Laatste contactmomenten widgets of both party pages set ruleAbove) (vitest); the drawn hairline itself is not measured
 
 - **THEN** a line runs under "Zaken" above the first case
 
@@ -28,6 +30,7 @@ The contact and organisation pages' Zaken cards SHALL colour a finished case's s
 purple.
 
 #### Scenario: DqContact finished case pill is green
+@e2e exclude covered in part by tests/vitest/partyCasesFinalGreen.spec.js ("colours a case by its status type's colour": the pill takes its colour from the status type, not from a hard-coded variant) (vitest); that the finished status type is configured green is seed data and has no test here
 
 - **GIVEN** Sanne's finished case "Kapotte lantaarnpaal Lindelaan"
 - **THEN** its "Afgehandeld" pill is green
@@ -37,6 +40,7 @@ purple.
 The contact and organisation pages' case pills SHALL take the colour of the case's status type.
 
 #### Scenario: DqOrganisation case status pill colours
+@e2e exclude covered in part by tests/vitest/partyCasesFinalGreen.spec.js (the Zaken card and the open case side card take the pill colour from the status type) (vitest); the teal and green values themselves are seed data and have no test here
 
 - **THEN** "Besluitvorming" is teal and "Afgehandeld" green
 
@@ -45,6 +49,7 @@ The contact and organisation pages' case pills SHALL take the colour of the case
 The contacts and organisations lists SHALL show eight rows per page.
 
 #### Scenario: DqOrganisations eight rows per page
+@e2e exclude covered in part by tests/vitest/partyListsEightPerPage.spec.js ('pages by eight': the contacts and organisations lists are configured with a limit of 8) (vitest); the pager following the eighth row is the library's and has no test here
 
 - **GIVEN** 23 organisations
 - **THEN** the first page shows 8 and the pager follows the eighth row
@@ -62,10 +67,12 @@ The contact page's "Reachable via" card SHALL write the last contact and the reg
 The case rows on the contact and organisation pages SHALL end their meta line with the case's handler by display name, and drop that part when the case has no handler.
 
 #### Scenario: DqContact Zaken card
+@e2e exclude covered by tests/vitest/partyCaseRowsHandler.spec.js ('reads number, case type and handler as parts' and 'writes the handler part as "behandelaar"': the row is number, case type and handler, in Dutch) (vitest)
 
 - **THEN** a row reads "2026-0110 · Woo-verzoek · behandelaar Pieter Jansen"
 
 #### Scenario: DqOrganisation open case side card
+@e2e exclude covered by tests/vitest/partyCaseRowsHandler.spec.js ('reads number and handler as parts' and 'writes the handler part as "behandelaar"') (vitest)
 
 - **THEN** the row reads "2026-4833 · behandelaar Mehmet Yıldız"
 
