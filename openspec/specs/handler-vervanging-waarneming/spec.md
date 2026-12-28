@@ -180,7 +180,7 @@ A user with the dossiq coordinator role SHALL be able to permanently transfer al
 - **AND** Jan's other open work is unchanged
 
 #### Scenario: Bulk reassignment is coordinator-only
-@e2e exclude covered by tests/Unit/Controller/CaseReassignmentControllerContractTest.php::testANonCoordinatorIsRefusedAndTheGroupCheckNamesTheCaller and ::testTheEndpointRefusesAnAnonymousCallerWithoutTouchingTheService (phpunit); both fail when the guard is inverted. The code reads the coordinator role as membership of the admin group (`IGroupManager::isAdmin`), not a dossiq coordinator role
+@e2e exclude covered in part by tests/Unit/Controller/CaseReassignmentControllerContractTest.php::testANonCoordinatorIsRefusedAndTheGroupCheckNamesTheCaller and ::testTheEndpointRefusesAnAnonymousCallerWithoutTouchingTheService (phpunit), for the preview endpoint; both fail when the guard is inverted. The execute side now runs as OpenRegister's bulk job, started through SubstitutionController::releaseCaseload(), and no test here asserts that a non-coordinator is refused there. The code reads the coordinator role as membership of the admin group (`IGroupManager::isAdmin`), not a dossiq coordinator role
 
 - **GIVEN** a user without the dossiq coordinator role
 - **WHEN** they attempt to invoke the reassignment preview or execute endpoint
