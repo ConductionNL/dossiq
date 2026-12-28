@@ -95,29 +95,8 @@ class AcknowledgementOnCreateListener implements IEventListener {
 			return;
 		}
 
-		// A receipt is the create of a case that is not a draft, or the moment
-		// a draft is sent (decision 180). A draft owes nobody a confirmation.
-		$payload = $this->receipt->receivedObject(event: $event, for: self::class);
-		if ($payload === null) {
-			return;
-		}
-
-		// 🔴 THE SCHEMA GUARD RESOLVES, IT DOES NOT READ. The payload carries
-		// the schema as an ID and `@self` has no `schemaSlug` key, so reading
-		// either straight off the payload short-circuits this guard on EVERY
-		// object. That is precisely how the sibling deadline listener bound no
-		// term for months, quietly. Resolution goes through the shared
-		// resolver, which is also what the unit tests drive.
-		if ($this->slugResolver->resolveFromPayload(payload: $payload) !== 'case') {
-			return;
-		}
-
-		$caseId = (string)($payload['id'] ?? ($payload['uuid'] ?? ''));
-		if ($caseId === '') {
-			$this->logger->warning(
-				'Dossiq acknowledgement: a case was created without an id, so receipt cannot be confirmed'
-			);
-
+		$caseId = $this->receivedCaseId(event: $event);
+		if ($caseId === null) {
 			return;
 		}
 
@@ -126,4 +105,38 @@ class AcknowledgementOnCreateListener implements IEventListener {
 			['caseId' => $caseId, 'attempt' => 1]
 		);
 	}//end handle()
+
+	/**
+	 * The id of the case this event received, or null when it received none.
+	 *
+	 * @param Event $event The event.
+	 *
+	 * @return string|null The case id.
+	 */
+	private function receivedCaseId(Event $event): ?string {
+		// A receipt is the create of a case that is not a draft, or the moment
+		// a draft is sent (decision 180). A draft owes nobody a confirmation.
+		$payload = $this->receipt->receivedObject(event: $event, for: self::class);
+
+		// 🔴 THE SCHEMA GUARD RESOLVES, IT DOES NOT READ. The payload carries
+		// the schema as an ID and `@self` has no `schemaSlug` key, so reading
+		// either straight off the payload short-circuits this guard on EVERY
+		// object. That is precisely how the sibling deadline listener bound no
+		// term for months, quietly. Resolution goes through the shared
+		// resolver, which is also what the unit tests drive.
+		if ($payload === null || $this->slugResolver->resolveFromPayload(payload: $payload) !== 'case') {
+			return null;
+		}
+
+		$caseId = (string)($payload['id'] ?? ($payload['uuid'] ?? ''));
+		if ($caseId === '') {
+			$this->logger->warning(
+				'Dossiq acknowledgement: a case was created without an id, so receipt cannot be confirmed'
+			);
+
+			return null;
+		}
+
+		return $caseId;
+	}//end receivedCaseId()
 }//end class
