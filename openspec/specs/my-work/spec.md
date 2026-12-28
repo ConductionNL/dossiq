@@ -431,6 +431,7 @@ The Deadline column of Your team's queue and of Cases you follow SHALL show the
 deadline as a date in the reader's locale, not as the stored ISO string.
 
 #### Scenario: The team queue shows a date
+@e2e exclude covered in part by tests/vitest/teamQueueDeadlineDate.spec.js 'draws the date widget, so the reader sees a date and not the ISO string' (vitest: the team queue's Deadline column is declared with the `date` widget, which the library formats in the reader's locale). No test renders the column and reads "7 dec. 2026"
 
 - **GIVEN** an unassigned case of the reader's team with deadline 2026-12-07
 - **WHEN** the reader opens My work, My team
@@ -542,6 +543,7 @@ A case past its deadline SHALL be marked overdue on its case page and on its row
 Rows: `8.2` (dossiq matrix).
 
 #### Scenario: One late, one due today
+@e2e exclude covered in part by tests/vitest/caseHelpersDueDates.spec.js 'reads deadline %s as overdue %s, today %s, tomorrow %s' (vitest: yesterday's deadline is overdue and today's deadline is due today and not overdue). No test opens the case list and checks which row carries the overdue mark
 - **GIVEN** a case one day past its deadline and a case due today
 - **WHEN** you open the case list
 - **THEN** only the first row is marked overdue
