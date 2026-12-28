@@ -105,6 +105,23 @@ class AdviceRepositoryTest extends TestCase {
 		$this->assertSame([['find', ['id' => 'a1', 'register' => '5', 'schema' => '7', '_rbac' => false, '_multitenancy' => false]]], $service->calls);
 	}//end testFindReturnsTheRecordFromTheConfiguredRegisterAndSchema()
 
+	public function testFindReadsTheTaskFirstWhenTheTaskHoldsTheRequest(): void {
+		$service = $this->objectService(['find' => static fn (): array => ['id' => 'a1', 'status' => 'requested']]);
+		$tasks   = $this->createMock(AdviceTaskStore::class);
+		$tasks->method('adviceRequest')->willReturnCallback(
+			static fn (string $adviceId): ?array => $adviceId === 'a1' ? ['id' => 'a1', 'task' => 't1', 'status' => 'received'] : null
+		);
+		$repository = new AdviceRepository($this->settings($service), $this->createMock(LoggerInterface::class), $tasks);
+
+		// The task answers, and no row is read (advice-onto-task 4.10a).
+		$this->assertSame(['id' => 'a1', 'task' => 't1', 'status' => 'received'], $repository->find('a1'));
+		$this->assertSame([], $service->calls);
+
+		// A request no task holds is read from its row.
+		$repository->find('a9');
+		$this->assertSame('find', $service->calls[0][0]);
+	}//end testFindReadsTheTaskFirstWhenTheTaskHoldsTheRequest()
+
 	public function testFindSerialisesAnEntityResult(): void {
 		$entity = new class implements \JsonSerializable {
 			public function jsonSerialize(): array {

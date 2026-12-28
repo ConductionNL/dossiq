@@ -88,6 +88,12 @@ class AdviceRepository {
 	 * @spec openspec/specs/advice-management/spec.md
 	 */
 	public function find(string $adviceId): ?array {
+		// The task is the store under `task` (advice-onto-task 4.10a); a request it does not hold is read from its row.
+		$fromTask = $this->taskStore?->adviceRequest(adviceId: $adviceId);
+		if ($fromTask !== null) {
+			return $fromTask;
+		}
+
 		$objectService = $this->settingsService->getObjectService();
 		if ($objectService === null) {
 			return null;
