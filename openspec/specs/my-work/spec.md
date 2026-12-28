@@ -453,6 +453,7 @@ change it before planning.
 - THEN "Wanneer" reads Monday 12 October 2026 10:00
 
 #### Scenario: Before a closure day
+@e2e exclude covered by tests/Unit/Service/Queue/PlannedItemDefaultsTest.php::testAnAdministeredClosureDayIsSkipped (phpunit: with an administered closure on Tuesday 1 September 2026, a Monday is followed by Wednesday 10:00, and by Tuesday without the closure)
 
 - GIVEN today is Monday and the organisation is closed on Tuesday
 - THEN "Wanneer" reads Wednesday 10:00
