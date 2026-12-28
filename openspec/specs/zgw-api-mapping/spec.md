@@ -643,7 +643,6 @@ The ZGW mapping layer MUST be built on OpenRegister's generic Mapping + Endpoint
 
 #### Scenario: Zaak with eindstatus side-effect
 @e2e exclude an API side effect, not a page; covered in part by tests/Unit/Service/Zgw/ZrcStatusEffectsTest.php::testTheHighestVolgnummerClosesTheCaseAndSettlesUsageRights, which closes the case on the final status type with its archive fields in one save and settles the documents' usage rights (phpunit); that the case and document saves are one atomic operation is not proven by it
-@e2e exclude a status side effect with nothing to click; covered by tests/Unit/Service/Zgw/ZrcStatusEffectsTest.php::testTheHighestVolgnummerClosesTheCaseAndSettlesUsageRights (phpunit: the highest volgnummer closes the case and settles its usage rights)
 - **GIVEN** a zaak status transition resolves to a status type marked as eindstatus
 - **WHEN** `ZrcController::create('statussen')` (or patch/update on statussen) is invoked
 - **THEN** the corresponding zaak object SHALL be flagged closed and any eindstatus side effects SHALL be applied as a single atomic operation
