@@ -573,7 +573,7 @@ The system MUST validate decision data.
 The system MUST validate decision data to ensure consistency and completeness.
 
 #### Scenario: Decision title is required
-@e2e exclude covered by tests/vitest/validationDecisionsInspectionAndRoles.spec.js ('requires a title and an expiry after the effective date') (vitest)
+@e2e exclude covered by tests/Unit/Settings/DecisionRequiredFieldsTest.php::testADecisionWithoutATitleIsRefused (phpunit)
 
 - GIVEN the user is creating a new decision
 - WHEN the user submits without a title
@@ -581,6 +581,7 @@ The system MUST validate decision data to ensure consistency and completeness.
 - AND the error message MUST indicate that `title` is required
 
 #### Scenario: Decision case reference is required
+@e2e exclude covered by tests/Unit/Settings/DecisionRequiredFieldsTest.php::testADecisionWithoutACaseIsRefused (phpunit)
 
 - GIVEN the user is creating a new decision
 - WHEN the user submits without a case reference
