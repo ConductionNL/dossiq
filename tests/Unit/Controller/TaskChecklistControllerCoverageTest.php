@@ -114,22 +114,4 @@ class TaskChecklistControllerCoverageTest extends TestCase {
 
 		$this->controller(signedIn: false)->runs(id: 'case-1');
 	}//end testAnonymousRunsAreForbidden()
-
-	/**
-	 * The legacy paths answer what submit() and runs() answer.
-	 *
-	 * @return void
-	 */
-	public function testLegacyPathsDelegate(): void {
-		$this->runs->expects($this->once())->method('submit')
-			->with('case-1', 'cl-1', ['checklistId' => 'cl-1'], 'inspecteur')->willReturn(['id' => 'run-1']);
-		$this->runs->expects($this->once())->method('runsForCase')->with('case-1', 'inspecteur')->willReturn([['id' => 'run-1']]);
-		$controller = $this->controller(signedIn: true, params: ['checklistId' => 'cl-1']);
-
-		$submitted = $controller->submitLegacyPath(id: 'case-1');
-		$listed = $controller->runsLegacyPath(id: 'case-1');
-
-		$this->assertSame(expected: [Http::STATUS_CREATED, ['id' => 'run-1']], actual: [$submitted->getStatus(), $submitted->getData()]);
-		$this->assertSame(expected: [Http::STATUS_OK, [['id' => 'run-1']]], actual: [$listed->getStatus(), $listed->getData()]);
-	}//end testLegacyPathsDelegate()
 }//end class

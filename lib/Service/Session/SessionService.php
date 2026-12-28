@@ -63,6 +63,7 @@ class SessionService implements SessionServiceInterface {
 	 * @param ITimeFactory       $timeFactory     The clock.
 	 * @param CaseDateNormaliser $caseDates       The one reader of a date.
 	 * @param SessionFollowUps|null $followUps    Opens the meeting, records the history and logs a refusal.
+	 * @param SessionRecordBuilder $records       Builds the planned and waived session records.
 	 *
 	 * @return void
 	 */
@@ -71,6 +72,7 @@ class SessionService implements SessionServiceInterface {
 		private readonly ITimeFactory $timeFactory,
 		private readonly CaseDateNormaliser $caseDates,
 		private readonly ?SessionFollowUps $followUps = null,
+		private readonly SessionRecordBuilder $records = new SessionRecordBuilder(),
 	) {
 	}//end __construct()
 
@@ -91,7 +93,7 @@ class SessionService implements SessionServiceInterface {
 		$definitions   = $this->definitionsFor(location: [$objectService, $register], caseId: $caseId);
 
 		return [
-			'definitions' => array_values(array_map(static fn (SessionDefinition $def): array => $def->toArray(), $definitions)),
+			'definitions' => (new SessionDefinitionReader())->describe(definitions: $definitions),
 			'sessions'    => $this->searchObjectsAsArrays(
 				objectService: $objectService,
 				register: $register,
@@ -158,7 +160,7 @@ class SessionService implements SessionServiceInterface {
 		$write->definition->rules()->assertInspectionFloor(scheduled: $write->scheduled, now: $write->now);
 		$write->definition->rules()->assertInvitees(invitees: $write->invitees);
 
-		return $this->openAsMeeting(write: $write, saved: $this->save(write: $write, record: $this->plannedRecord(write: $write)));
+		return $this->openAsMeeting(write: $write, saved: $this->save(write: $write, record: $this->records->plannedRecord(write: $write)));
 	}//end plan()
 
 	/**
@@ -221,37 +223,14 @@ class SessionService implements SessionServiceInterface {
 		string $reason,
 		array $payload = [],
 	): array {
-		$reason = $this->waiverReason(reason: $reason, named: [$caseId, $chairpersonId]);
+		$reason = $this->records->waiverReason(reason: $reason, named: [$caseId, $chairpersonId]);
 		$write  = $this->waivableWrite(caseId: $caseId, sessionKey: $sessionKey);
 		$write->chairpersonId = $chairpersonId;
 		$write->payload = $payload;
 		$write->now = $this->timeFactory->now();
 
-		return $this->save(write: $write, record: $this->waivedRecord(write: $write, reason: $reason));
+		return $this->save(write: $write, record: $this->records->waivedRecord(write: $write, reason: $reason));
 	}//end waive()
-
-	/**
-	 * The trimmed reason of a waiver, refused when it is empty or the case or its recorder is not named.
-	 *
-	 * @param string                $reason Why it was waived.
-	 * @param array{string, string} $named  The case and who records the waiver.
-	 *
-	 * @return string The trimmed reason.
-	 *
-	 * @throws InvalidArgumentException When the reason, the case or the recorder is empty.
-	 */
-	private function waiverReason(string $reason, array $named): string {
-		$reason = trim($reason);
-		if ($reason === '') {
-			throw new InvalidArgumentException('Say why the session is waived.');
-		}
-
-		if (trim($named[0]) === '' || trim($named[1]) === '') {
-			throw new InvalidArgumentException('Name the case and who records the waiver.');
-		}
-
-		return $reason;
-	}//end waiverReason()
 
 	/**
 	 * Where a waivable session of the case is stored, and which declared session it is.
@@ -313,7 +292,7 @@ class SessionService implements SessionServiceInterface {
 		$write = new SessionWrite();
 		$write->objectService = $this->reads()->objectService();
 		$write->register = $this->settingsService->getConfigValue(key: 'register');
-		$write->definition = $this->declared(
+		$write->definition = (new SessionDefinitionReader())->declared(
 			definitions: $this->definitionsFor(location: [$write->objectService, $write->register], caseId: $caseId),
 			sessionKey: $sessionKey
 		);
@@ -321,77 +300,6 @@ class SessionService implements SessionServiceInterface {
 
 		return $write;
 	}//end sessionWrite()
-
-	/**
-	 * The planned session: its inspection window, its invitees stamped, and its planned status.
-	 *
-	 * @param SessionWrite $write The session being planned.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function plannedRecord(SessionWrite $write): array {
-		$rules = $write->definition->rules();
-		$deadline = $rules->inspectionDeadline(scheduled: $write->scheduled);
-		$available = $write->now->setTime(0, 0, 0);
-		if ($available > $deadline) {
-			$available = $deadline;
-		}
-
-		return array_merge(
-			$write->payload,
-			$this->sessionHead(write: $write),
-			[
-				'scheduledDate'           => $write->scheduled->format(DATE_ATOM),
-				'chairperson'             => $write->chairpersonId,
-				'invitees'                => $rules->stampInvitees(invitees: $write->invitees, when: $write->now),
-				'inspectionAvailableFrom' => $available->format('Y-m-d'),
-				'inspectionDeadline'      => $deadline->format('Y-m-d'),
-				'status'                  => $write->definition->status(step: 'planned'),
-				'hearingWaived'           => false,
-				'recordingConsent'        => ($write->payload['recordingConsent'] ?? 'not_requested'),
-			]
-		);
-	}//end plannedRecord()
-
-	/**
-	 * The waived session: held today on paper, with the reason it was waived.
-	 *
-	 * @param SessionWrite $write  The session being waived.
-	 * @param string       $reason Why it is waived, trimmed.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function waivedRecord(SessionWrite $write, string $reason): array {
-		return array_merge(
-			$write->payload,
-			$this->sessionHead(write: $write),
-			[
-				'scheduledDate'           => $write->now->format(DATE_ATOM),
-				'chairperson'             => $write->chairpersonId,
-				'invitees'                => ($write->payload['invitees'] ?? []),
-				'inspectionAvailableFrom' => $write->now->format('Y-m-d'),
-				'inspectionDeadline'      => $write->now->format('Y-m-d'),
-				'status'                  => $write->definition->status(step: 'waived'),
-				'hearingWaived'           => true,
-				'waiverReason'            => $reason,
-			]
-		);
-	}//end waivedRecord()
-
-	/**
-	 * The fields every session record opens with: its case, its key and its title.
-	 *
-	 * @param SessionWrite $write The session being written.
-	 *
-	 * @return array<string, string>
-	 */
-	private function sessionHead(SessionWrite $write): array {
-		return [
-			'case'       => $write->caseId,
-			'sessionKey' => $write->definition->key,
-			'title'      => $write->definition->label,
-		];
-	}//end sessionHead()
 
 	/**
 	 * Add attendance entries to a session.
@@ -556,7 +464,7 @@ class SessionService implements SessionServiceInterface {
 
 		$key = ($current['sessionKey'] ?? '');
 		if (is_string($key) === true && $key !== '') {
-			$session->definition = $this->declared(definitions: $definitions, sessionKey: $key);
+			$session->definition = (new SessionDefinitionReader())->declared(definitions: $definitions, sessionKey: $key);
 			return $session;
 		}
 
@@ -567,24 +475,6 @@ class SessionService implements SessionServiceInterface {
 		$session->definition = reset($definitions);
 		return $session;
 	}//end loadSession()
-
-	/**
-	 * The definition of a declared session.
-	 *
-	 * @param array<string, SessionDefinition> $definitions The declared sessions.
-	 * @param string                           $sessionKey  The key asked for.
-	 *
-	 * @return SessionDefinition The definition.
-	 *
-	 * @throws InvalidArgumentException When the case type declares no such session.
-	 */
-	private function declared(array $definitions, string $sessionKey): SessionDefinition {
-		if (isset($definitions[$sessionKey]) === false) {
-			throw new InvalidArgumentException("This case type declares no session '$sessionKey'.");
-		}
-
-		return $definitions[$sessionKey];
-	}//end declared()
 
 	/**
 	 * The sessions declared by the case type of a case.

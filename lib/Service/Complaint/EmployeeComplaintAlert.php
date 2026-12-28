@@ -53,7 +53,7 @@ class EmployeeComplaintAlert {
 	use SearchesObjects;
 
 	/**
-	 * The app setting holding the count each employee was last alerted at, as JSON keyed by employee hash.
+	 * The app setting holding the count each employee was last alerted at, as JSON keyed by the employee's keyed hash.
 	 */
 	public const ALERTED_KEY = 'complaint_employee_alerted';
 
@@ -84,15 +84,16 @@ class EmployeeComplaintAlert {
 	/**
 	 * Alert the audience about every employee newly at, or further past, the threshold.
 	 *
-	 * @param string|null $today The day, Y-m-d; null for today.
+	 * @param string      $secret The instance secret the employee keys and pseudonyms are keyed with.
+	 * @param string|null $today  The day, Y-m-d; null for today.
 	 *
 	 * @return int The number of employees alerted about.
 	 *
 	 * @spec openspec/specs/complaint-management/spec.md#scenario-employee-complaint-threshold-alert
 	 */
-	public function run(?string $today = null): int {
+	public function run(string $secret, ?string $today = null): int {
 		$today = ($today ?? (new DateTimeImmutable('today'))->format('Y-m-d'));
-		$signals = $this->counts->signals(cases: $this->complaintCases(today: $today), today: $today);
+		$signals = $this->counts->keyedWith(secret: $secret)->signals(cases: $this->complaintCases(today: $today), today: $today);
 		$fresh = $this->fresh(signals: $signals);
 		$this->tell(signals: $fresh);
 		$this->appConfig->setValueString(AppIdentity::APP_ID, self::ALERTED_KEY, (string)json_encode(array_column($signals, 'count', 'key')));
@@ -127,6 +128,10 @@ class EmployeeComplaintAlert {
 	/**
 	 * The signals whose count is above the count the employee was last alerted at.
 	 *
+	 * A count stored under the old plain-hash key is read as the employee's, so an employee alerted
+	 * before the keys were keyed with the instance secret is not alerted again for the same count;
+	 * run() then stores it under the keyed hash only.
+	 *
 	 * @param list<array<string, mixed>> $signals The signals now.
 	 *
 	 * @return list<array<string, mixed>> The signals to send.
@@ -137,7 +142,9 @@ class EmployeeComplaintAlert {
 			$before = [];
 		}
 
-		return array_values(array_filter($signals, static fn (array $signal): bool => (int)$signal['count'] > (int)($before[$signal['key']] ?? 0)));
+		$alertedAt = static fn (array $signal): int => (int)($before[$signal['key']] ?? $before[$signal['legacyKey']] ?? 0);
+
+		return array_values(array_filter($signals, static fn (array $signal): bool => (int)$signal['count'] > $alertedAt($signal)));
 	}//end fresh()
 
 	/**

@@ -16,14 +16,14 @@ use OCP\IL10N;
 use OCP\INavigationManager;
 use OCP\IURLGenerator;
 use OCP\Navigation\Events\LoadAdditionalEntriesEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Dossiq declares New case as an app-menu action that opens its New case dialog.
- *
- * @covers \OCA\Dossiq\Listener\AppMenuCreateActionListener
  */
+#[CoversClass(\OCA\Dossiq\Listener\AppMenuCreateActionListener::class)]
 class AppMenuCreateActionListenerTest extends TestCase {
 
 	/** @var INavigationManager&MockObject */

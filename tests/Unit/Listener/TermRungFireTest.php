@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
 use OCA\Dossiq\Listener\TermRungFire;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for TermRungFire.
- *
- * @covers \OCA\Dossiq\Listener\TermRungFire
  */
+#[CoversClass(\OCA\Dossiq\Listener\TermRungFire::class)]
 class TermRungFireTest extends TestCase {
 
 	/**
