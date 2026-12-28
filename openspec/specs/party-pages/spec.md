@@ -59,6 +59,7 @@ The contacts and organisations lists SHALL show eight rows per page.
 The contact page's "Reachable via" card SHALL write the last contact and the registration note as one muted paragraph. Without a contact moment, it SHALL still show the note.
 
 #### Scenario: Sanne
+@e2e exclude covered in part by tests/vitest/reachableViaOneParagraph.spec.js ('writes the last contact as a muted line and joins the note to it') (vitest); the full Dutch sentence is assembled from catalogue strings and is not asserted as one
 
 - **THEN** it reads "Laatst contact op 14 oktober, via e-mail. Telefoon en e-mail staan niet in de basisregistratie."
 
@@ -265,6 +266,7 @@ The organisations list SHALL show a count of open cases or open tickets as a pur
 muted text "Geen", in columns wide enough for their headers.
 
 #### Scenario: DqOrganisations count pill and zero text
+@e2e exclude covered in part by tests/vitest/organisationsCountPills.spec.js ('is a purple pill with "None" as text': both count columns are purple badges and an empty count is text) (vitest); the Dutch "Geen" comes from the catalogue and has no test here
 
 - **GIVEN** Buurtvereniging Oost with 1 open case and Sportclub Zuiddrecht with none
 - **THEN** Buurtvereniging Oost's Lopende zaken reads a purple "1" pill and Sportclub's the muted "Geen"
@@ -274,6 +276,7 @@ muted text "Geen", in columns wide enough for their headers.
 The organisations list SHALL draw each row's building icon on a teal tile.
 
 #### Scenario: DqOrganisations teal tile
+@e2e exclude covered in part by tests/vitest/organisationsIconTile.spec.js ('is a building on a teal tile': the row icon is the building and its tone is teal) (vitest); the 12px gap to the name is not measured
 
 - **THEN** "Buurtvereniging Oost" has its building icon on a teal tile, the name 12px after it
 
@@ -282,6 +285,7 @@ The organisations list SHALL draw each row's building icon on a teal tile.
 The organisations list SHALL show "BV", "NV", "VOF" and "CV" for those legal forms and other legal forms as stored.
 
 #### Scenario: DqOrganisations legal form abbreviation
+@e2e exclude covered by tests/vitest/organisationsLegalFormShort.spec.js ('maps the KvK words to the board abbreviations': Besloten Vennootschap reads BV, other forms stay as they are) (vitest)
 
 - **GIVEN** Aannemersbedrijf Van Wijk B.V. with legal form "Besloten Vennootschap"
 - **THEN** its Rechtsvorm reads "BV"
@@ -311,6 +315,7 @@ The side "Historie" card on a contact page and on an organisation page SHALL end
 opens the page's sidebar on its History tab.
 
 #### Scenario: DqContact Historie bekijken
+@e2e exclude covered in part by tests/vitest/partyHistoryLink.spec.js ('links to the history tab of its own sidebar' and 'reads "Historie bekijken"') (vitest); the click opening the sidebar is the library's and has no test here
 
 - **GIVEN** the contact page of Sanne de Vries
 - **WHEN** the reader presses "Historie bekijken" in the side Historie card
@@ -322,6 +327,7 @@ The organisation page SHALL name the number of open cases the organisation reque
 zaak" or "2 lopende zaken", and SHALL show no such line when there are none.
 
 #### Scenario: DqOrganisation header open case count
+@e2e exclude covered by tests/vitest/organisationHeaderOpenCases.spec.js ('counts the open cases the organisation requested' and 'names them in the singular or plural, and nothing for none') (vitest)
 
 - **GIVEN** Buurtvereniging Oost with one open case
 - **THEN** the header line reads "Organisaties / Buurtvereniging Oost · 1 lopende zaak"
@@ -374,6 +380,7 @@ with the organisation's first open ticket: its title, type, status pill and term
 the card.
 
 #### Scenario: DqOrganisation Open tickets in the side column
+@e2e exclude covered in part by tests/vitest/organisationOpenTickets.spec.js ('lists the open tickets from dossiq, only when pipelinq is installed' and 'is part of the Overview tab') (vitest); the ticket rows read from pipelinq at run time and are not drawn here
 
 - **GIVEN** Buurtvereniging Oost with the open ticket "Aanvraag collectevergunning buurtfeest"
 - **THEN** the side column shows "Open tickets" with that ticket under "Lopende zaken"
@@ -384,6 +391,7 @@ The Tickets card on a contact page and on an organisation page SHALL carry a hea
 that opens pipelinq's ticket list on that party's tickets.
 
 #### Scenario: DqContact all tickets link
+@e2e exclude covered in part by tests/vitest/partyTicketsLink.spec.js (the link goes to the party's tickets in pipelinq by its master entity, and names the count in the singular or the plural) (vitest); that pipelinq then opens its own list is pipelinq's and has no test here
 
 - **GIVEN** Sanne de Vries with two open tickets
 - **WHEN** the reader follows "Alle 2 tickets bekijken"
@@ -459,6 +467,7 @@ presses Tonen, and SHALL say that showing the BSN is logged. A masked number SHA
 initiator number.
 
 #### Scenario: DqContact masked BSN with Tonen
+@e2e exclude covered in part by tests/vitest/contactsBsnMasked.spec.js (the BSN is drawn masked, *****7609 for the seeded number) (vitest) and tests/vitest/bsnRevealLogged.spec.js ('Tonen asks OpenRegister for the value and the card says it is logged'); that OpenRegister writes the one reveal record is its own and has no test here
 
 - **GIVEN** Pieter (dossiq-sensitive) opens Sanne de Vries
 - **THEN** Identiteit reads "BSN *****7609 [Tonen]" and "Het tonen van het BSN wordt gelogd."
