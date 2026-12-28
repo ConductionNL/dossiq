@@ -42,6 +42,7 @@ write nothing. A second run SHALL grant and revoke nothing. It SHALL run after a
 created.
 
 #### Scenario: The handler reads a reviewer's record
+@e2e exclude covered by tests/Unit/Service/Access/CaseReviewerAccessTest.php::testTheAssigneeAndEveryReviewerReadEveryRecordOfTheCase (the assignee is among every record's readers) and tests/Unit/Service/Access/ObjectReadGrantsTest.php::testReadersAreGrantedReadOnlyAndTheOwnerIsSkipped (the record's owner is never granted, and only the read bit is) (phpunit; mutation-checked: without the owner skip the second fails)
 - **GIVEN** a case with assignee `j.devries` and a batch naming reviewer `p.bakker`, who made record 7
 - **WHEN** the case is reconciled
 - **THEN** `j.devries` SHALL hold a read grant on record 7, `p.bakker` none (the owner), and nobody an update grant
