@@ -117,10 +117,9 @@ class AdviceTaskStoreTest extends TestCase {
 	 * @return void
 	 */
 	public function testOnlyTaskSelectsTheTaskStore(): void {
-		$this->assertSame(expected: 'task', actual: $this->store(setting: ' Task ')->store());
+		$this->assertTrue(condition: $this->store(setting: ' Task ')->writesTasks());
 		$this->assertTrue(condition: $this->store(setting: 'task')->writesTasks());
 		foreach (['schema', ' Schema ', 'tasks'] as $value) {
-			$this->assertSame(expected: 'schema', actual: $this->store(setting: $value)->store(), message: $value);
 			$this->assertFalse(condition: $this->store(setting: $value)->writesTasks(), message: $value);
 		}
 	}//end testOnlyTaskSelectsTheTaskStore()
@@ -141,9 +140,8 @@ class AdviceTaskStoreTest extends TestCase {
 			tasks: $this->createMock(EngineTaskKeyedGateway::class)
 		);
 
-		$this->assertSame(expected: 'task', actual: $store->store());
 		$this->assertTrue(condition: $store->writesTasks());
-		$this->assertSame(expected: 'task', actual: $this->store(setting: '')->store());
+		$this->assertTrue(condition: $this->store(setting: '')->writesTasks());
 	}//end testAnUnsetSettingSelectsTheTaskStore()
 
 	/**

@@ -157,7 +157,7 @@ class AdviceTaskStore {
 	 *
 	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-an-advice-request-runs-as-an-openregister-task-req-adv-task-01
 	 */
-	public function store(): string {
+	private function store(): string {
 		$value = strtolower(trim($this->settings->getConfigValue(self::SETTING, self::STORE_TASK)));
 		if ($value === self::STORE_TASK || $value === '') {
 			return self::STORE_TASK;
