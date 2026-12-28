@@ -282,7 +282,7 @@ class ApplicantTermNoteListener implements IEventListener {
 	 * Texts keyed by language, without Dutch, as language => [field => text].
 	 *
 	 * @param array<string, string> $texts Language => text.
-	 * @param string                   $field The field the text fills.
+	 * @param string                $field The field the text fills.
 	 *
 	 * @return array<string, array<string, string>>
 	 *

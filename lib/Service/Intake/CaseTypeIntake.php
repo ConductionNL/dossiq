@@ -90,7 +90,7 @@ class CaseTypeIntake {
 		$changes = [];
 		$answers = $this->answersOf(case: $case, config: $config);
 
-		$kept = $this->answersToKeep(case: $case, config: $config, answers: $answers);
+		$kept = $this->keptAnswers(case: $case, config: $config, answers: $answers);
 		if ($kept !== $answers) {
 			$answers = $kept;
 			$changes[$config['answersAt']] = $answers;
@@ -104,26 +104,6 @@ class CaseTypeIntake {
 
 		return array_merge($changes, $this->propertiesChange(case: $case, config: $config, answers: $answers, propertiesOf: $propertiesOf));
 	}//end changesFor()
-
-	/**
-	 * The answers to keep on the case: keptAnswers() when the intake names where
-	 * answers are kept, else the answers as they are.
-	 *
-	 * @param array<string, mixed> $case    The case as received.
-	 * @param array<string, mixed> $config  The case type's intake (configOf()).
-	 * @param array<string, mixed> $answers The completed answers.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @spec openspec/specs/case-intake-destination/spec.md#requirement-a-case-type-may-say-what-its-intake-does-to-a-received-case
-	 */
-	private function answersToKeep(array $case, array $config, array $answers): array {
-		if ($config['answersAt'] === '') {
-			return $answers;
-		}
-
-		return $this->keptAnswers(case: $case, config: $config, answers: $answers);
-	}//end answersToKeep()
 
 	/**
 	 * The case's property entries with those the answers add, when the intake
@@ -170,7 +150,7 @@ class CaseTypeIntake {
 		$changes = [];
 		foreach (($config['fieldsFrom'] ?? []) as $field => $answer) {
 			$value = ($answers[$answer] ?? null);
-			if (is_scalar($value) === false || trim((string)$value) === '' || ($case[$field] ?? null) === $value) {
+			if ($this->textOf(value: $value) === '' || ($case[$field] ?? null) === $value) {
 				continue;
 			}
 
@@ -245,18 +225,13 @@ class CaseTypeIntake {
 			return '';
 		}
 
-		$value = ($this->answersOf(case: $case, config: $config)[$config['dossierAnswer']] ?? '');
-
-		if (is_scalar($value) === false) {
-			return '';
-		}
-
-		return trim((string)$value);
+		return $this->textOf(value: ($this->answersOf(case: $case, config: $config)[$config['dossierAnswer']] ?? ''));
 	}//end dossierOf()
 
 	/**
 	 * The answers as sent, completed: the origin when they name none, and each
 	 * `copy` answer from the case field it landed on (`onderwerp` from `title`).
+	 * An intake that keeps no answers (`answersAt` empty) leaves them as sent.
 	 *
 	 * @param array<string, mixed> $case    The case.
 	 * @param array<string, mixed> $config  The case type's intake.
@@ -265,6 +240,10 @@ class CaseTypeIntake {
 	 * @return array<string, mixed>
 	 */
 	private function keptAnswers(array $case, array $config, array $answers): array {
+		if ($config['answersAt'] === '') {
+			return $answers;
+		}
+
 		$answers = $this->withOrigin(origin: (string)$config['origin'], answers: $answers);
 		foreach ($config['copy'] as $answer => $field) {
 			if (array_key_exists($answer, $answers) === false && is_scalar($case[$field] ?? null) === true) {
@@ -379,15 +358,26 @@ class CaseTypeIntake {
 	 * @return string
 	 */
 	private function name(mixed $value): string {
-		if (is_scalar($value) === false) {
-			return '';
-		}
-
-		$name = trim((string)$value);
+		$name = $this->textOf(value: $value);
 		if (preg_match(self::NAME, $name) !== 1) {
 			return '';
 		}
 
 		return $name;
 	}//end name()
+
+	/**
+	 * A scalar value as trimmed text; anything else is ''.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return string
+	 */
+	private function textOf(mixed $value): string {
+		if (is_scalar($value) === false) {
+			return '';
+		}
+
+		return trim((string)$value);
+	}//end textOf()
 }//end class
