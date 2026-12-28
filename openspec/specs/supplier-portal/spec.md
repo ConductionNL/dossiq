@@ -40,6 +40,7 @@ The system SHALL register seven OpenRegister schemas — `Supplier`, `SupplierUs
 through the dossiq register on app install or upgrade, including the relations between them.
 
 #### Scenario: All seven schemas exist after install
+@e2e exclude a register definition with nothing to click; covered in part by tests/Unit/Settings/SupplierPortalRegisterSchemasTest.php::testSevenSupplierSchemasDeclared and ::testEverySupplierSchemaReferencesItsSupplier (phpunit: the seven schemas exist and every other one references `supplier`); the register declares no index on `supplierRef`, `status` or the date field, so that line is not met and not tested
 
 - GIVEN a fresh dossiq install with OpenRegister available
 - WHEN the schema-registration repair step runs
@@ -66,6 +67,7 @@ The system SHALL declare four Dossiq zaaktypes used by the portal mutation and r
 `Leverancier-accreditatie-verificatie`, and `Leverancier-mutatie`.
 
 #### Scenario: All four case types exist after install
+@e2e exclude a register definition with nothing to click; covered in part by tests/Unit/Settings/SupplierPortalRegisterSchemasTest.php::testFourSupplierCaseTypesSeeded and ::testTheIbanChangeCaseTypeIsDescribedAsAFourEyesProcedure (phpunit: the four case types are seeded, the IBAN change one is described as a 4-eyes procedure); the case type declares no workflow posture field, so only its description is asserted
 
 - GIVEN a fresh dossiq install
 - WHEN the case-type registration repair step runs
@@ -80,6 +82,7 @@ admin, finance, contracts, sales, and read_only roles), 5 SupplierTender, 4 Supp
 no duplicates on re-run.
 
 #### Scenario: Seed data materialises with correct references
+@e2e exclude a register seed with nothing to click; covered in part by tests/Unit/Settings/SupplierPortalRegisterSchemasTest.php::testSeedHasThreeSuppliersAndFiveTenders and ::testEverySeededSupplierRefResolvesToASeededSupplier (phpunit: the seed counts and every supplierRef resolves to a seeded supplier); the 90-day contract and overdue invoice lines depend on today's date and are not asserted
 
 - GIVEN the supplier-portal schemas are registered
 - WHEN the seed repair step runs for the first time
