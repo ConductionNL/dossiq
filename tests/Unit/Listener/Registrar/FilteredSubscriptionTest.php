@@ -23,11 +23,10 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Listener\Registrar;
 
 use OCA\Dossiq\Listener\Registrar\FilteredSubscription;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Listener\Registrar\FilteredSubscription
- */
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\FilteredSubscription::class)]
 class FilteredSubscriptionTest extends TestCase {
 
 	/**

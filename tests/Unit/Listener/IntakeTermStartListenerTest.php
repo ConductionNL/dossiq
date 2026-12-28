@@ -58,6 +58,8 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\Dossiq\Tests\Support\RealSchemaValidator;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
@@ -66,21 +68,20 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * What the listener writes onto a new case.
  *
- * @covers \OCA\Dossiq\Listener\IntakeTermStartListener
- * @covers \OCA\Dossiq\Service\Intake\CaseReceiptDates
- * @covers \OCA\Dossiq\Listener\ReceiptClock
- * @uses   \OCA\Dossiq\Service\Intake\IntakeTermStart
- * @uses   \OCA\Dossiq\Service\Intake\ReceiptMoment
- * @uses   \OCA\Dossiq\Portal\CitizenManifest
- * @uses   \OCA\Dossiq\Portal\PortalConversation
- * @uses   \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- *
  * @spec openspec/specs/burger-notifications/spec.md
  * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md
- * @uses \OCA\Dossiq\Service\Support\SerialisedResult
- * @uses \OCA\Dossiq\Portal\PortalStarts
  */
+#[CoversClass(\OCA\Dossiq\Listener\IntakeTermStartListener::class)]
+#[CoversClass(\OCA\Dossiq\Service\Intake\CaseReceiptDates::class)]
+#[CoversClass(\OCA\Dossiq\Listener\ReceiptClock::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\IntakeTermStart::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\ReceiptMoment::class)]
+#[UsesClass(\OCA\Dossiq\Portal\CitizenManifest::class)]
+#[UsesClass(\OCA\Dossiq\Portal\PortalConversation::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
+#[UsesClass(\OCA\Dossiq\Portal\PortalStarts::class)]
 class IntakeTermStartListenerTest extends TestCase {
 
 	/**

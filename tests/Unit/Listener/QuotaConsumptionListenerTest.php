@@ -33,20 +33,21 @@ use OCP\EventDispatcher\Event;
 use OCP\IL10N;
 use OCP\Notification\IManager as INotificationManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 
 /**
  * REQ-TQ-ENF-01.
- *
- * @covers \OCA\Dossiq\Listener\QuotaConsumptionListener
- * @covers \OCA\Dossiq\Service\QuotaGate
- * @uses   \OCA\Dossiq\Service\TenantQuotaService
- * @uses   \OCA\Dossiq\Service\QuotaLimitLabel
- * @uses   \OCA\Dossiq\Service\ObjectSchemaSlugResolver
- * @uses   \OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser
  */
+#[CoversClass(\OCA\Dossiq\Listener\QuotaConsumptionListener::class)]
+#[CoversClass(\OCA\Dossiq\Service\QuotaGate::class)]
+#[UsesClass(\OCA\Dossiq\Service\TenantQuotaService::class)]
+#[UsesClass(\OCA\Dossiq\Service\QuotaLimitLabel::class)]
+#[UsesClass(\OCA\Dossiq\Service\ObjectSchemaSlugResolver::class)]
+#[UsesClass(\OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser::class)]
 class QuotaConsumptionListenerTest extends TestCase {
 
 	private const TENANT = '11111111-1111-4111-8111-111111111111';

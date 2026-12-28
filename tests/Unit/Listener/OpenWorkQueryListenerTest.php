@@ -32,13 +32,12 @@ use OCA\Dossiq\Listener\OpenWorkQueryListener;
 use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
 use OCA\Integriq\Event\OpenWorkQueryEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Listener\OpenWorkQueryListener
- */
+#[CoversClass(\OCA\Dossiq\Listener\OpenWorkQueryListener::class)]
 class OpenWorkQueryListenerTest extends TestCase {
 
 	/**

@@ -31,6 +31,8 @@ use OCA\Dossiq\Listener\MilestoneStallTimerListener;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,11 +40,9 @@ use RuntimeException;
 
 /**
  * Other events, a case reference given as an object, and a failing sync.
- *
- * @covers \OCA\Dossiq\Listener\MilestoneStallTimerListener
- *
- * @uses \OCA\Dossiq\Listener\Support\SchemaMembership
  */
+#[CoversClass(\OCA\Dossiq\Listener\MilestoneStallTimerListener::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\SchemaMembership::class)]
 class MilestoneStallTimerListenerCoverageTest extends TestCase {
 
 	/**
