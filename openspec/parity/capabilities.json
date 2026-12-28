@@ -11381,14 +11381,12 @@
 			"specs": [
 				"multi-tenancy",
 				"tenant-billing",
-				"tenant-crud-lifecycle",
 				"tenant-lifecycle",
 				"tenant-mandate",
 				"tenant-onboarding",
 				"tenant-quotas",
 				"tenant-auth",
 				"tenant-isolation",
-				"tenant-provisioning",
 				"tenant-schemas"
 			]
 		},
@@ -11848,11 +11846,6 @@
 			"board": null,
 			"reason": "engineering: tests, gates or documentation, nothing a user operates"
 		},
-		"tenant-crud-lifecycle": {
-			"board": [
-				"DqTenant"
-			]
-		},
 		"tenant-isolation": {
 			"board": null,
 			"reason": "backend: runs on the server without a page of its own: request-scoped tenant isolation"
@@ -11871,10 +11864,6 @@
 			"board": [
 				"DqTenant"
 			]
-		},
-		"tenant-provisioning": {
-			"board": null,
-			"reason": "backend: runs on the server without a page of its own: schema per tenant and seeding"
 		},
 		"tenant-quotas": {
 			"board": [
@@ -22638,7 +22627,7 @@
 				"owner": "ConductionNL/dossiq",
 				"spec": [
 					"openspec/specs/multi-tenancy",
-					"openspec/specs/tenant-crud-lifecycle",
+					"openspec/specs/tenant-organisation-boundary",
 					"openspec/specs/tenant-lifecycle",
 					"openspec/specs/tenant-quotas",
 					"openspec/specs/tenant-billing",
@@ -22659,7 +22648,7 @@
 					"openspec/changes/archive/2026-12-07-tenancy-onto-openregister-organisation"
 				],
 				"requirement": [
-					"openspec/specs/tenant-crud-lifecycle :: Tenant lifecycle state machine (REQ-001-A-LIFECYCLE)",
+					"openspec/specs/tenant-organisation-boundary :: The local tenant admin store and its surface are gone (REQ-TOO-004)",
 					"openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas :: A tenant past its hard quota cannot create more (REQ-TQ-ENF-01)",
 					"openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas :: An administrator sees and runs a tenant's monthly billing (REQ-TQ-BILL-01)"
 				]

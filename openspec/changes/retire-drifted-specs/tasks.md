@@ -1,6 +1,6 @@
 # Tasks
 
-- [ ] `tenant-provisioning`, `tenant-crud-lifecycle`: compare with lib/ and `lib/Settings/dossiq_register.json`; rewrite or retire
+- [x] `tenant-provisioning`, `tenant-crud-lifecycle`: compare with lib/ and `lib/Settings/dossiq_register.json`; rewrite or retire
 - [ ] `parafeerroute-engine`, `vth-beschikking-generation`: same
 - [x] `tenant-schemas`: drop the `isolationMode`, `dataResidency` and unique `slug` parts
 - [x] `termijn-escalation`: the daily scan job is retired, deadlines run on engine timers; rewrite to the timers
