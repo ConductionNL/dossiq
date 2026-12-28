@@ -21,15 +21,16 @@ use OCA\Dossiq\Service\CaseDocuments\DeclaredAccessExceptions;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Listener\DeclaredAccessExceptionListener
  *
  * @spec openspec/specs/document-access-exception/spec.md#requirement-an-exception-written-straight-onto-a-document-is-applied-as-the-writer-applies-it
  */
+#[CoversClass(\OCA\Dossiq\Listener\DeclaredAccessExceptionListener::class)]
 class DeclaredAccessExceptionListenerTest extends TestCase {
 
 	/** @var list<array{0: array<string, mixed>, 1: array<string, mixed>|null}> The applies asked for. */

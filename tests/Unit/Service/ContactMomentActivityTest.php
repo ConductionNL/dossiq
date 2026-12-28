@@ -252,6 +252,32 @@ class ContactMomentActivityTest extends TestCase {
 	}//end testTheDurationIsStoredInSeconds()
 
 	/**
+	 * A contact moment the system sends carries automatic: true; one a person records does not.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/contact-log-skips-automatic/spec.md
+	 */
+	public function testTheSystemMaySetTheAutomaticFlag(): void {
+		$store = $this->store();
+		$this->service(objectService: $store)->createContactMoment($this->contact(extra: ['automatic' => true]));
+		self::assertTrue($store->saved['automatic']);
+	}//end testTheSystemMaySetTheAutomaticFlag()
+
+	/**
+	 * A contact moment a person records, or a non-true value, leaves the flag absent.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/contact-log-skips-automatic/spec.md
+	 */
+	public function testAPersonsContactIsNotFlagged(): void {
+		$store = $this->store();
+		$this->service(objectService: $store)->createContactMoment($this->contact(extra: ['automatic' => 'yes']));
+		self::assertArrayNotHasKey('automatic', $store->saved);
+	}//end testAPersonsContactIsNotFlagged()
+
+	/**
 	 * Data: start/end pairs that give no duration.
 	 *
 	 * @return array<string, array{0: string, 1: string}>

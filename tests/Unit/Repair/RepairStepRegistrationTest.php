@@ -87,7 +87,7 @@ class RepairStepRegistrationTest extends TestCase {
 		'BackfillRoleHolderUid' => 'fills holderUid on existing role rows; a fresh install has none',
 		'NormaliseCommunicationChannelValues' => 'turns existing case channels into slugs; a fresh install has none',
 		'MapLegacyArchivalActions' => 'rewrites archival actions the retired admin editor stored; a fresh install has none',
-		'MoveDecisionTablesToOpenRegister' => 'copies existing dossiq decision tables into OpenRegister; a fresh install has none',
+		'ExportRetiredDecisionTables' => 'exports the decision tables left in the retired schema; a fresh install has none',
 		'CopyMessageAttachmentsIntoMessageFolders' => 'copies existing portal message attachments into the message folder; a fresh install has none',
 		'MigratePartnersToOrganisations' => 'moves existing ketenpartner rows onto Organisation',
 		'MigrateGrantSchemeToCaseType' => 'moves existing subsidieRegeling rows onto case types',

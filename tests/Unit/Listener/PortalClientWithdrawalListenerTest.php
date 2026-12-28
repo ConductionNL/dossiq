@@ -32,6 +32,7 @@ use OCA\Dossiq\Listener\PortalClientWithdrawalListener;
 use OCA\Dossiq\Portal\ApplicantPortalActs;
 use OCA\Portaliq\Event\PortalClientWithdrawalEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,9 +40,8 @@ use RuntimeException;
 
 /**
  * Tests that a resident's withdrawal reaches the handler.
- *
- * @covers \OCA\Dossiq\Listener\PortalClientWithdrawalListener
  */
+#[CoversClass(\OCA\Dossiq\Listener\PortalClientWithdrawalListener::class)]
 class PortalClientWithdrawalListenerTest extends TestCase {
 	/**
 	 * @var ApplicantPortalActs|MockObject

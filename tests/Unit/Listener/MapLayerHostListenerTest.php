@@ -32,13 +32,13 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Which saves hand a layer's URL on.
- *
- * @covers \OCA\Dossiq\Listener\MapLayerHostListener
  */
+#[CoversClass(\OCA\Dossiq\Listener\MapLayerHostListener::class)]
 class MapLayerHostListenerTest extends TestCase {
 
 	/**

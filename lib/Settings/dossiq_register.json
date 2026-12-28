@@ -3444,7 +3444,9 @@
                                 "default": "defaultValue",
                                 "calculation": "calculation",
                                 "conceptScheme": "conceptScheme",
-                                "hideOnCreate": "hideOnCreate"
+                                "hideOnCreate": "hideOnCreate",
+                                "readOnlyWhen": "readOnlyWhen",
+                                "readOnlyHint": "readOnlyHint"
                             },
                             "values": {
                                 "mode": "array",
@@ -5296,7 +5298,10 @@
                 "title": "Decision",
                 "description": "A formal decision on a case",
                 "type": "object",
-                "required": [],
+                "required": [
+                    "title",
+                    "case"
+                ],
                 "properties": {
                     "title": {
                         "type": "string",

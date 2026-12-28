@@ -23,6 +23,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Notification;
 use OCA\Dossiq\Exception\NoticeNotSentException;
 use OCA\Dossiq\Service\CaseTypeAcknowledgement;
 use OCA\Dossiq\Service\Notification\AcknowledgementTimelineLines;
+use OCA\Dossiq\Service\Notification\RequesterNoticeSender;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use OCA\Dossiq\Service\Timeline\TimelineKinds;
 use PHPUnit\Framework\TestCase;
@@ -92,4 +93,48 @@ class AcknowledgementTimelineLinesTest extends TestCase {
 			notice: new NoticeNotSentException(reasonCode: 'no-transport', reason: 'No channel took it.', delivery: ['channelsTried' => ['portal', 'email']]),
 		);
 	}//end testTheNotSentLineIsInternal()
+
+	/**
+	 * The sent receipt writes a contact moment flagged automatic, so the contact log leaves it out.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/contact-log-skips-automatic/spec.md
+	 */
+	public function testTheReceiptContactMomentIsFlaggedAutomatic(): void {
+		$timeline = $this->createMock(originalClassName: CaseTimeline::class);
+		$moments = $this->createMock(originalClassName: \OCA\Dossiq\Kernel\Contracts\ContactMomentServiceInterface::class);
+		$moments->expects($this->once())->method('createContactMoment')->with(
+			$this->callback(
+				static fn (array $data): bool => $data['automatic'] === true
+					&& $data['case'] === 'c-1'
+					&& $data['direction'] === 'outbound'
+					&& $data['notificationChannel'] === 'email'
+			)
+		)->willReturn([]);
+
+		(new AcknowledgementTimelineLines(timeline: $timeline, contactMoments: $moments))->sent(
+			caseId: 'c-1',
+			met: ['channel' => RequesterNoticeSender::CHANNEL_EMAIL, 'recipient' => 'a@example.nl', 'sentAt' => '2026-11-29T10:00:00+00:00'],
+		);
+	}//end testTheReceiptContactMomentIsFlaggedAutomatic()
+
+	/**
+	 * A contact moment that cannot be saved does not undo the receipt.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/contact-log-skips-automatic/spec.md
+	 */
+	public function testAFailedContactMomentDoesNotFailTheReceipt(): void {
+		$moments = $this->createMock(originalClassName: \OCA\Dossiq\Kernel\Contracts\ContactMomentServiceInterface::class);
+		$moments->method('createContactMoment')->willThrowException(new \RuntimeException('down'));
+
+		(new AcknowledgementTimelineLines(timeline: $this->createMock(originalClassName: CaseTimeline::class), contactMoments: $moments))->sent(
+			caseId: 'c-1',
+			met: ['channel' => 'portal', 'recipient' => 'a@example.nl', 'sentAt' => 'x'],
+		);
+
+		$this->addToAssertionCount(1);
+	}//end testAFailedContactMomentDoesNotFailTheReceipt()
 }//end class

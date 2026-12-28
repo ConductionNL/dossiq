@@ -31,22 +31,22 @@ use OCA\Dossiq\Kernel\Contracts\TermResolutionInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectActivatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Dossiq\Listener\DeadlineCaseCreatedListener
- * @uses   \OCA\Dossiq\Service\Intake\IntakeTermStart
- * @uses   \OCA\Dossiq\Service\Intake\ReceiptMoment
- * @uses   \OCA\Dossiq\Listener\ObjectionDecisionListener
- * @uses   \OCA\Dossiq\Service\Support\ReferencedUuid
- * @uses   \OCA\Dossiq\Service\Support\SerialisedResult
- * @uses \OCA\Dossiq\Listener\CreatedCase
- * @uses \OCA\Dossiq\Listener\NewCaseIdentity
- * @uses \OCA\Dossiq\Listener\Support\NewCaseTermBinding
- * @uses \OCA\Dossiq\Service\Support\AfterCommit
- * @uses \OCA\Dossiq\Service\Term\NewCaseTermContext
- */
+#[CoversClass(\OCA\Dossiq\Listener\DeadlineCaseCreatedListener::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\IntakeTermStart::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\ReceiptMoment::class)]
+#[UsesClass(\OCA\Dossiq\Listener\ObjectionDecisionListener::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReferencedUuid::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
+#[UsesClass(\OCA\Dossiq\Listener\CreatedCase::class)]
+#[UsesClass(\OCA\Dossiq\Listener\NewCaseIdentity::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\NewCaseTermBinding::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\AfterCommit::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\NewCaseTermContext::class)]
 class DeadlineCaseCreatedListenerTest extends TestCase {
 
 	/**

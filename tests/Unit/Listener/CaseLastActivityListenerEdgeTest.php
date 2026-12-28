@@ -16,15 +16,15 @@ use OCA\OpenRegister\Event\TaskTerminalEvent;
 use OCP\Comments\CommentsEvent;
 use OCP\Comments\IComment;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Events that are not work on a case, and a comment or task that cannot be
  * read, stamp nothing and never throw.
- *
- * @covers \OCA\Dossiq\Listener\CaseLastActivityListener
  */
+#[CoversClass(\OCA\Dossiq\Listener\CaseLastActivityListener::class)]
 class CaseLastActivityListenerEdgeTest extends TestCase {
 
 	/**

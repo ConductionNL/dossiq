@@ -34,13 +34,13 @@ use OCP\Comments\CommentsEvent;
 use OCP\Comments\IComment;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Which events are an act on a case, and what each act is called.
- *
- * @covers \OCA\Dossiq\Listener\TransferredCaseActListener
  */
+#[CoversClass(\OCA\Dossiq\Listener\TransferredCaseActListener::class)]
 class TransferredCaseActListenerTest extends TestCase {
 
 	/**

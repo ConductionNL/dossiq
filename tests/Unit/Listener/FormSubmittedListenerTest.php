@@ -23,6 +23,7 @@ namespace OCA\Dossiq\Tests\Unit\Listener;
 use OCA\Dossiq\Listener\FormSubmittedListener;
 use OCA\Dossiq\Service\FormsIntakeService;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -30,9 +31,8 @@ use Psr\Log\LoggerInterface;
 /**
  * A Forms submission opens a case for its form, with its answers read by the
  * submission id the event names, keyed by question text.
- *
- * @covers \OCA\Dossiq\Listener\FormSubmittedListener
  */
+#[CoversClass(\OCA\Dossiq\Listener\FormSubmittedListener::class)]
 class FormSubmittedListenerTest extends TestCase {
 
 	/**
