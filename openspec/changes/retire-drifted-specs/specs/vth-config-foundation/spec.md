@@ -24,3 +24,14 @@ The `lhs-matrix` package SHALL seed, on every install and upgrade, one active en
 - **WHEN** the LHSO repair step runs a second time
 - **THEN** no duplicate matrix cells SHALL be created
 
+## REMOVED Requirements
+
+### Requirement: VTH workflow template declarations
+
+**Reason**: the VTH case types and their flows are the `vth` package (`lib/Settings/packages/vth/`), and vth-workflow-templates describes them requirement by requirement. Keeping a second description here only lets the two drift.
+**Migration**: none; see vth-workflow-templates.
+
+### Requirement: VTH seed cases and master config repair step
+
+**Reason**: there is no master VTH repair step and no nine seed cases. The `vth` and `lhs-matrix` packages install on every install and upgrade and ship case types, flows, checklists, term definitions and the LHS matrix, but no cases.
+**Migration**: none.

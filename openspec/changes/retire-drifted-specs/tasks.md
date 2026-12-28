@@ -4,5 +4,5 @@
 - [ ] `parafeerroute-engine`, `vth-beschikking-generation`: same
 - [x] `tenant-schemas`: drop the `isolationMode`, `dataResidency` and unique `slug` parts
 - [x] `termijn-escalation`: the daily scan job is retired, deadlines run on engine timers; rewrite to the timers
-- [ ] `vth-config-foundation`: the LHSO grid is three axes now, not 16 cells; rewrite
+- [x] `vth-config-foundation`: the LHSO grid is three axes now, not 16 cells; rewrite
 - [ ] Link the remaining scenarios to tests
