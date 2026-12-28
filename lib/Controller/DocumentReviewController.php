@@ -192,11 +192,13 @@ class DocumentReviewController extends Controller {
 
 		$made = $this->batches->create(
 			caseId: $id,
-			name: (string)$this->request->getParam('name', ''),
-			assignee: (string)$this->request->getParam('assignee', ''),
-			documents: $documents,
+			batch: [
+				'name' => (string)$this->request->getParam('name', ''),
+				'assignee' => (string)$this->request->getParam('assignee', ''),
+				'documents' => $documents,
+				'filter' => $filter,
+			],
 			userId: $user->getUID(),
-			filter: $filter,
 		);
 
 		return new JSONResponse($made, Http::STATUS_CREATED);
