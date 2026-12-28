@@ -99,6 +99,6 @@ class SubstitutionControllerLimitTest extends TestCase {
 
 		$this->assertIsArray(actual: $objectService->captured);
 		$this->assertArrayHasKey(key: '_limit', array: $objectService->captured);
-		$this->assertGreaterThan(expected: 0, actual: $objectService->captured['_limit']);
+		$this->assertGreaterThan(0, actual: $objectService->captured['_limit']);
 	}//end testAllSubstitutionsAppliesLimit()
 }//end class

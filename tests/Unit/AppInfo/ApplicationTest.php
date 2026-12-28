@@ -211,7 +211,7 @@ class ApplicationTest extends TestCase {
 
 		self::application()->boot($context);
 
-		$this->assertGreaterThan(expected: 0, actual: $subscriptions);
+		$this->assertGreaterThan(0, actual: $subscriptions);
 		$this->assertContains(needle: AddContentSecurityPolicyEvent::class, haystack: $events, message: 'the map policy is added when a page builds its CSP');
 	}//end testBootSubscribesListenersAndAddsTheMapPolicy()
 }//end class

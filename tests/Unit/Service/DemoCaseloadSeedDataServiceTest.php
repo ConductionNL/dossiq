@@ -171,7 +171,7 @@ final class DemoCaseloadSeedDataServiceTest extends TestCase {
 			$seen++;
 		}
 
-		$this->assertGreaterThan(expected: 0, actual: $seen);
+		$this->assertGreaterThan(0, actual: $seen);
 	}
 
 	/**

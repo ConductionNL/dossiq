@@ -121,7 +121,7 @@ final class TemplatesConnectionListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testItRunsAfterIntegriqsOwnSyncListener(): void {
-		$this->assertLessThan(expected: 0, actual: TemplatesConnectionListener::PRIORITY);
+		$this->assertLessThan(0, actual: TemplatesConnectionListener::PRIORITY);
 		$this->assertSame(expected: [AppEnableEvent::class, AppDisableEvent::class], actual: TemplatesConnectionListener::EVENTS);
 	}//end testItRunsAfterIntegriqsOwnSyncListener()
 }//end class

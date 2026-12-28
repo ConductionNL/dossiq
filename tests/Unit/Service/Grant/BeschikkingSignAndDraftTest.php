@@ -249,7 +249,7 @@ class BeschikkingSignAndDraftTest extends TestCase {
 		$this->assertSame(expected: 'draft', actual: $patch->data['status']);
 		$signedOn = DateTimeImmutable::createFromFormat(DateTimeImmutable::ATOM, $patch->data['signedOn']);
 		$this->assertNotFalse(condition: $signedOn);
-		$this->assertGreaterThanOrEqual(expected: $before->getTimestamp(), actual: $signedOn->getTimestamp());
+		$this->assertGreaterThanOrEqual($before->getTimestamp(), actual: $signedOn->getTimestamp());
 		$this->assertSame(expected: 'b-7', actual: $result['id']);
 		$this->assertSame(expected: 'jdevries', actual: $result['signedBy']);
 	}//end testSigningPatchesTheSessionUserAndTheMoment()

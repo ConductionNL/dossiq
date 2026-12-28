@@ -241,7 +241,7 @@ class ComplaintPatternsTest extends TestCase {
 			],
 			actual: $answer['resolutionByCategory']
 		);
-		$this->assertGreaterThan(expected: 0, actual: $answer['resolutionByCategory'][0]['averageDays']);
+		$this->assertGreaterThan(0, actual: $answer['resolutionByCategory'][0]['averageDays']);
 		$this->assertSame(expected: 50, actual: $answer['kpis']['upheldPercent']);
 
 		$pdf = (new ComplaintPatternsPdf(l10n: $this->l10n(), writer: new PlainTextPdf()))->render(patterns: $answer);

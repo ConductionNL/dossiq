@@ -160,7 +160,7 @@ class TenantQuotaServiceCoverageTest extends TestCase {
 		);
 
 		$this->assertSame(expected: 0, actual: $reset['currentUsage']);
-		$this->assertGreaterThan(expected: time(), actual: strtotime($reset['resetAt']));
+		$this->assertGreaterThan(time(), actual: strtotime($reset['resetAt']));
 		$this->assertSame(expected: 1, actual: $store->attempts);
 	}//end testResetWhoseWriteFailsIsLoggedAndStillAnswered()
 }//end class

@@ -76,7 +76,7 @@ class PlannedItemDefaultsControllerTest extends TestCase {
 		$startsAt = $this->controller(uid: 'alice')->show()->getData()['startsAt'];
 
 		self::assertMatchesRegularExpression(pattern: '/^\d{4}-\d{2}-\d{2}T10:00$/', string: $startsAt);
-		self::assertGreaterThan(expected: (new DateTimeImmutable())->format('Y-m-d'), actual: substr($startsAt, 0, 10));
+		self::assertGreaterThan((new DateTimeImmutable())->format('Y-m-d'), actual: substr($startsAt, 0, 10));
 	}//end testThePlanDefaultsStartAtTheNextWorkingDayAtTen()
 
 	/**

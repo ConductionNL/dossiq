@@ -280,7 +280,7 @@ class CaseAnchoredDeadlineListenerTest extends TestCase {
 	 */
 	public function testItRunsBetweenTheInheritedDeadlineAndTheStatutoryTerm(): void {
 		$anchored = CaseTypeListenerRegistrar::ANCHORED_DEADLINE_PRIORITY;
-		$this->assertLessThan(expected: CaseTypeListenerRegistrar::INHERITED_DEADLINE_PRIORITY, actual: $anchored);
-		$this->assertGreaterThan(expected: CaseTypeListenerRegistrar::TERM_DEADLINE_PRIORITY, actual: $anchored);
+		$this->assertLessThan(CaseTypeListenerRegistrar::INHERITED_DEADLINE_PRIORITY, actual: $anchored);
+		$this->assertGreaterThan(CaseTypeListenerRegistrar::TERM_DEADLINE_PRIORITY, actual: $anchored);
 	}//end testItRunsBetweenTheInheritedDeadlineAndTheStatutoryTerm()
 }//end class

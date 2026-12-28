@@ -138,6 +138,6 @@ class DocumentReferenceRulesDeleteTest extends TestCase {
 
 		$this->assertNotNull(actual: $refusal);
 		$this->assertSame(expected: $refusal->getStatus(), actual: $refusal->getData()['rule']);
-		$this->assertGreaterThanOrEqual(expected: 400, actual: $refusal->getStatus());
+		$this->assertGreaterThanOrEqual(400, actual: $refusal->getStatus());
 	}//end testAFailedSearchRefusesTheDelete()
 }//end class

@@ -299,7 +299,7 @@ class SupervisionPlanControllerTest extends TestCase {
 
 		$rows = $this->rowsOf(csv: $csv);
 		$this->assertSame(expected: ['Category', 'Proposed date', 'Risk profile'], actual: $rows[0]);
-		$this->assertGreaterThan(expected: 0, actual: $visits);
+		$this->assertGreaterThan(0, actual: $visits);
 		$this->assertCount(expectedCount: $visits + 1, haystack: $rows);
 		$this->assertSame(expected: [$json['categories'][0]['name'], $json['categories'][0]['firstDate']], actual: array_slice($rows[1], 0, 2));
 	}//end testTheProposalOfAYearDownloadsAsCsv()

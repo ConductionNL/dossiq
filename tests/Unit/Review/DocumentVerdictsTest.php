@@ -273,7 +273,7 @@ class DocumentVerdictsTest extends TestCase {
 		$register->hiddenFromCaller = ['wooDocumentAssessment'];
 		$answer = $this->verdicts(register: $register)->forCase(caseId: 'case-1');
 
-		self::assertGreaterThan(expected: 0, actual: $all['assessed']);
+		self::assertGreaterThan(0, actual: $all['assessed']);
 		self::assertSame(expected: $all['assessed'], actual: $answer['assessed']);
 		self::assertSame(expected: $all['counts'], actual: $answer['counts']);
 		self::assertSame(expected: [], actual: $answer['grounds']);

@@ -296,7 +296,7 @@ class CaseRoleVocabularyTest extends TestCase {
 		$entries = $this->vocabulary->roleEntries();
 
 		$this->assertCount(expectedCount: 200, haystack: $entries);
-		$this->assertLessThanOrEqual(expected: 2, actual: count($this->objects->reads));
+		$this->assertLessThanOrEqual(2, actual: count($this->objects->reads));
 	}//end testAServiceIgnoringTheOffsetEndsTheRead()
 
 	/**

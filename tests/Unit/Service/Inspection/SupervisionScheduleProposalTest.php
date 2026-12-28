@@ -100,9 +100,9 @@ class SupervisionScheduleProposalTest extends TestCase {
 			$this->assertSame(expected: $sorted, actual: $dates);
 			$this->assertSame(expected: $dates, actual: array_values(array_unique($dates)));
 			foreach ($dates as $date) {
-				$this->assertLessThanOrEqual(expected: 5, actual: (int)(new DateTimeImmutable($date))->format('N'), message: $date.' is a weekend day');
-				$this->assertGreaterThanOrEqual(expected: '2026-06-08', actual: $date);
-				$this->assertLessThanOrEqual(expected: '2026-12-31', actual: $date);
+				$this->assertLessThanOrEqual(5, actual: (int)(new DateTimeImmutable($date))->format('N'), message: $date.' is a weekend day');
+				$this->assertGreaterThanOrEqual('2026-06-08', actual: $date);
+				$this->assertLessThanOrEqual('2026-12-31', actual: $date);
 			}
 		}
 	}//end testDatesAreWorkingDaysInOrder()

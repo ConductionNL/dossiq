@@ -172,7 +172,7 @@ class AssignedCasesSourceTest extends TestCase {
 		$waiting = $this->source()->itemsFor('alice')[0]->waiting;
 
 		$this->assertSame(expected: ['applicant', '2000-01-01', 1], actual: [$waiting['on'], $waiting['since'], $waiting['chases']]);
-		$this->assertGreaterThan(expected: 9000, actual: $waiting['days']);
+		$this->assertGreaterThan(9000, actual: $waiting['days']);
 	}//end testAPausedCaseCarriesItsWaitingFactsIntoTheRow()
 
 	/**

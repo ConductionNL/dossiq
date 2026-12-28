@@ -96,7 +96,7 @@ class RiskFeedsImpactTest extends TestCase {
 		self::assertSame(expected: 'low', actual: $low['impact']);
 		self::assertSame(expected: 'high', actual: $high['impact']);
 		self::assertGreaterThan(
-			expected: $low['priorityOrder'],
+			$low['priorityOrder'],
 			actual: $high['priorityOrder'],
 			message: 'a higher assessed level derives a higher priority'
 		);

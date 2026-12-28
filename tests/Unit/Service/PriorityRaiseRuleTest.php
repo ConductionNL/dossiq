@@ -243,7 +243,7 @@ class PriorityRaiseRuleTest extends TestCase {
 		foreach ($thresholds as $threshold) {
 			$order = $service->orderOf(priority: (string)$threshold['minimumPriority']);
 			self::assertGreaterThan(
-				expected: $previous,
+				$previous,
 				actual: $order,
 				message: 'a nearer term must name a higher floor than the one before it'
 			);

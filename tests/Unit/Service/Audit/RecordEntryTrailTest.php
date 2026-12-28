@@ -99,8 +99,8 @@ class RecordEntryTrailTest extends TestCase {
 
 		$this->assertMatchesRegularExpression(pattern: '/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$/', string: $entry['at']);
 		$stamped = (new \DateTimeImmutable($entry['at']))->getTimestamp();
-		$this->assertGreaterThanOrEqual(expected: $before, actual: $stamped);
-		$this->assertLessThanOrEqual(expected: $after, actual: $stamped);
+		$this->assertGreaterThanOrEqual($before, actual: $stamped);
+		$this->assertLessThanOrEqual($after, actual: $stamped);
 		$this->assertSame(expected: (new \DateTimeImmutable())->format('P'), actual: substr(string: $entry['at'], offset: -6));
 	}//end testAnEntryIsStampedWithAnAtomTimestamp()
 

@@ -117,7 +117,7 @@ class NotificatieServiceTest extends TestCase {
 	 */
 	public function testTheDiscriminatorIsSafe(): void {
 		$this->assertSame(expected: 'abonnement-a-b', actual: NotificatieService::discriminator(abonnementId: '../A b/'));
-		$this->assertLessThanOrEqual(expected: 64, actual: strlen(NotificatieService::discriminator(abonnementId: str_repeat('x', 200))));
+		$this->assertLessThanOrEqual(64, actual: strlen(NotificatieService::discriminator(abonnementId: str_repeat('x', 200))));
 	}//end testTheDiscriminatorIsSafe()
 
 	/**

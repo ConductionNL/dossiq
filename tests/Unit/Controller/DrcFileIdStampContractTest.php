@@ -329,7 +329,7 @@ class DrcFileIdStampContractTest extends TestCase {
 
 		$this->assertInstanceOf(JSONResponse::class, $response);
 		$this->assertLessThan(
-			expected: 400,
+			400,
 			actual: $response->getStatus(),
 			message: 'An unresolvable file id must not turn a written document into an error response.'
 		);

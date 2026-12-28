@@ -234,6 +234,6 @@ class CaseTypeStoreRequestReadsTest extends TestCase {
 
 		$lookup->forget();
 		$lookup->rowsOf(caseTypeId: 'ct-1');
-		$this->assertGreaterThan(expected: $searches, actual: $this->objects->searches);
+		$this->assertGreaterThan($searches, actual: $this->objects->searches);
 	}//end testForgettingTheStatusTypesForgetsTheStoresReads()
 }//end class

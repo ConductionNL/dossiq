@@ -147,7 +147,7 @@ class UrgencyScorerTest extends TestCase {
 
 		$this->assertSame(expected: ['warning', 6], actual: [$urgent['deadlineTier'], $urgent['daysUntilDeadline']]);
 		$this->assertSame(expected: ['warning', 5], actual: [$low['deadlineTier'], $low['daysUntilDeadline']]);
-		$this->assertGreaterThan(expected: $low['score'], actual: $urgent['score']);
+		$this->assertGreaterThan($low['score'], actual: $urgent['score']);
 	}//end testUrgencyDoesNotFollowTheDeadlineAlone()
 
 	/**

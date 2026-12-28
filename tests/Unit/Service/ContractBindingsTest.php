@@ -83,7 +83,7 @@ class ContractBindingsTest extends TestCase {
 		// Names that do not exist still pass through every autoloader, so the watcher sees them.
 		interface_exists(interface: ContractBindings::CONTRACT_NAMESPACE . 'NoSuchContractForContractBindingsTest');
 		$bound = count(value: $aliases);
-		$this->assertGreaterThan(expected: 400, actual: $bound, message: 'the first contract binds every contract');
+		$this->assertGreaterThan(400, actual: $bound, message: 'the first contract binds every contract');
 
 		interface_exists(interface: ContractBindings::CONTRACT_NAMESPACE . 'AnotherMissingContractForContractBindingsTest');
 		$this->assertSame(expected: $bound, actual: count(value: $aliases), message: 'the watcher binds once and steps aside');
@@ -152,7 +152,7 @@ class ContractBindingsTest extends TestCase {
 
 		(new ContractBindings())->register(context: $context, container: $this->createMock(ContainerInterface::class));
 
-		$this->assertGreaterThan(expected: 400, actual: count(value: $aliases), message: 'every contract is bound through the context');
+		$this->assertGreaterThan(400, actual: count(value: $aliases), message: 'every contract is bound through the context');
 	}//end testAContainerWithoutAliasesGetsThemThroughTheContext()
 
 	/**
@@ -172,7 +172,7 @@ class ContractBindingsTest extends TestCase {
 		$this->assertSame(expected: [], actual: $aliases, message: 'nothing is bound before a contract is loaded');
 
 		interface_exists(interface: ContractBindings::CONTRACT_NAMESPACE . 'RegisteredMissingContractForContractBindingsTest');
-		$this->assertGreaterThan(expected: 400, actual: count(value: $aliases), message: 'the first contract binds every contract into the container');
+		$this->assertGreaterThan(400, actual: count(value: $aliases), message: 'the first contract binds every contract into the container');
 	}//end testAContainerWithAliasesIsBoundOnFirstUseNotThroughTheContext()
 
 	/**

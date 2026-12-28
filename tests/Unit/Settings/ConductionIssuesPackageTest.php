@@ -150,7 +150,7 @@ class ConductionIssuesPackageTest extends TestCase {
 			$assigned += (($case['data']['assignee'] ?? '') === 'noor') ? 1 : 0;
 		}
 
-		$this->assertGreaterThan(expected: 0, actual: $assigned);
+		$this->assertGreaterThan(0, actual: $assigned);
 	}//end testExampleSetUsesDeclaredFields()
 
 	/**
