@@ -33,6 +33,7 @@ filinq and SHALL offer both files as links. It SHALL NOT render a view that look
 - **THEN** the dialog SHALL say the compare view needs filinq and SHALL offer the two files as separate links
 
 #### Scenario: A case type that configures no files URL offers no Compare
+@e2e exclude manifest configuration, not a page of its own; proven by tests/vitest/documentCompare.spec.js ('testNoFilesUrlOffersNoCompare', every Compare row action names its files URL) and ('lists the set's own items, read only, with the columns the record shows') (vitest)
 - **GIVEN** a `file-set-items` widget without `filesUrl` in its content
 - **WHEN** the set page renders
 - **THEN** every item is listed and none offers Compare
