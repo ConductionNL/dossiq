@@ -76,11 +76,11 @@ class CaseIncidentControllerCoverageTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->incidents = $this->createMock(originalClassName: IncidentStoreInterface::class);
-		$this->guard = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
+		$this->incidents = $this->createMock(IncidentStoreInterface::class);
+		$this->guard = $this->createMock(CaseAccessQuestionInterface::class);
 		$this->guard->method('allowsRead')->willReturn(true);
 		$this->guard->method('allowsHandle')->willReturn(true);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -91,10 +91,10 @@ class CaseIncidentControllerCoverageTest extends TestCase {
 	 * @return CaseIncidentController
 	 */
 	private function controller(array $params = []): CaseIncidentController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(fn (string $key, $default = null) => ($params[$key] ?? $default));
-		$session = $this->createMock(originalClassName: IUserSession::class);
-		$session->method('getUser')->willReturn($this->createMock(originalClassName: IUser::class));
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($this->createMock(IUser::class));
 
 		return new CaseIncidentController(
 			appName: 'dossiq',

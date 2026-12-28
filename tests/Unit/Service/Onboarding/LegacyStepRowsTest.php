@@ -70,7 +70,7 @@ class LegacyStepRowsTest extends TestCase {
 	 * @return void
 	 */
 	public function testOnlyAcceptedStepsCount(): void {
-		$steps = $this->createMock(originalClassName: OnboardingSteps::class);
+		$steps = $this->createMock(OnboardingSteps::class);
 		$steps->method('open')->willReturnMap(
 			valueMap: [
 				['tenant-a', 'contract', 'contract', 'pending', 'anna', ['onboardingRow' => 'row-1'], 'task-1'],
@@ -79,7 +79,7 @@ class LegacyStepRowsTest extends TestCase {
 		);
 		$carrier = new LegacyStepRows(
 			steps: $steps,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			rowNormaliser: new OpenRegisterRowNormaliser()
 		);
 
@@ -103,11 +103,11 @@ class LegacyStepRowsTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutAnObjectServiceNothingIsCarried(): void {
-		$steps = $this->createMock(originalClassName: OnboardingSteps::class);
+		$steps = $this->createMock(OnboardingSteps::class);
 		$steps->expects($this->never())->method('open');
 		$carrier = new LegacyStepRows(
 			steps: $steps,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			rowNormaliser: new OpenRegisterRowNormaliser()
 		);
 

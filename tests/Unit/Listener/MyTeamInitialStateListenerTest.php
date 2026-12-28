@@ -49,7 +49,7 @@ final class MyTeamInitialStateListenerTest extends TestCase {
 	 */
 	private function provided(string $app, bool $loggedIn, ?array $kept, bool $withUser=true): array {
 		$provided     = [];
-		$initialState = $this->createMock(originalClassName: IInitialState::class);
+		$initialState = $this->createMock(IInitialState::class);
 		$initialState->method('provideInitialState')
 			->willReturnCallback(
 				static function (string $key, mixed $data) use (&$provided): void {
@@ -57,7 +57,7 @@ final class MyTeamInitialStateListenerTest extends TestCase {
 				}
 			);
 
-		$carried = $this->createMock(originalClassName: CarriedTeams::class);
+		$carried = $this->createMock(CarriedTeams::class);
 		$carried->method('recalled')->willReturnCallback(
 			static function (string $userId) use ($kept): ?array {
 				if ($userId !== 'pieter') {
@@ -70,16 +70,16 @@ final class MyTeamInitialStateListenerTest extends TestCase {
 
 		$user = null;
 		if ($withUser === true) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn('pieter');
 		}
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$response = $this->createMock(originalClassName: TemplateResponse::class);
+		$response = $this->createMock(TemplateResponse::class);
 		$response->method('getApp')->willReturn($app);
-		$event = $this->createMock(originalClassName: BeforeTemplateRenderedEvent::class);
+		$event = $this->createMock(BeforeTemplateRenderedEvent::class);
 		$event->method('isLoggedIn')->willReturn($loggedIn);
 		$event->method('getResponse')->willReturn($response);
 
@@ -126,12 +126,12 @@ final class MyTeamInitialStateListenerTest extends TestCase {
 		$this->assertSame(expected: [], actual: $this->provided(app: 'files', loggedIn: true, kept: ['groupId' => 'woo']));
 		$this->assertSame(expected: [], actual: $this->provided(app: 'dossiq', loggedIn: false, kept: ['groupId' => 'woo']));
 
-		$initialState = $this->createMock(originalClassName: IInitialState::class);
+		$initialState = $this->createMock(IInitialState::class);
 		$initialState->expects($this->never())->method('provideInitialState');
 		(new MyTeamInitialStateListener(
 			initialState: $initialState,
-			carried: $this->createMock(originalClassName: CarriedTeams::class),
-			userSession: $this->createMock(originalClassName: IUserSession::class),
+			carried: $this->createMock(CarriedTeams::class),
+			userSession: $this->createMock(IUserSession::class),
 		))->handle(event: new Event());
 	}//end testOtherPagesGetNothing()
 }//end class

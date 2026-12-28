@@ -211,7 +211,7 @@ class DrcDownloadLockContractTest extends TestCase {
 			l10n: $this->l10n,
 			documents: $this->documents,
 			mappings: $this->mappings,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			openRegister: $this->bridgeOf($this->zgwService)
 		);
 		$this->files = DrcControllers::files(
@@ -221,7 +221,7 @@ class DrcDownloadLockContractTest extends TestCase {
 			l10n: $this->l10n,
 			documents: $this->documents,
 			mappings: $this->mappings,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			openRegister: $this->bridgeOf($this->zgwService)
 		);
 	}//end setUp()

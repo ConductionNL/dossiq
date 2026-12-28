@@ -69,9 +69,9 @@ class DocumentJoinHomingListenerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->homing = $this->createMock(originalClassName: DocumentJoinHomingInterface::class);
-		$this->store = $this->createMock(originalClassName: DocumentRecordStoreInterface::class);
-		$resolver = $this->createMock(originalClassName: ObjectSchemaSlugResolverInterface::class);
+		$this->homing = $this->createMock(DocumentJoinHomingInterface::class);
+		$this->store = $this->createMock(DocumentRecordStoreInterface::class);
+		$resolver = $this->createMock(ObjectSchemaSlugResolverInterface::class);
 		$resolver->method('resolveFromPayload')->willReturnCallback(
 			static fn (array $payload): string => (string)($payload['@self']['schema'] ?? '')
 		);
@@ -95,9 +95,9 @@ class DocumentJoinHomingListenerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testARecordWithoutAnIdIsNotHomed(): void {
-		$after = $this->createMock(originalClassName: ObjectEntity::class);
+		$after = $this->createMock(ObjectEntity::class);
 		$after->method('jsonSerialize')->willReturn(['@self' => ['schema' => 'informatieobject'], 'fileId' => 12]);
-		$before = $this->createMock(originalClassName: ObjectEntity::class);
+		$before = $this->createMock(ObjectEntity::class);
 		$before->method('jsonSerialize')->willReturn(['@self' => ['schema' => 'informatieobject'], 'fileId' => 0]);
 		$this->store->expects($this->never())->method('joinsFor');
 		$this->homing->expects($this->never())->method('home');

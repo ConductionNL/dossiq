@@ -70,12 +70,12 @@ class RequesterRegistrySubscriptionListenerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$resolver = $this->createMock(originalClassName: ObjectSchemaSlugResolverInterface::class);
+		$resolver = $this->createMock(ObjectSchemaSlugResolverInterface::class);
 		$resolver->method('resolveFromPayload')->willReturnCallback(
 			static fn (array $payload): string => (string)($payload['@self']['schema'] ?? '')
 		);
-		$this->subscriptions = $this->createMock(originalClassName: RequesterRegistrySubscriptionInterface::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->subscriptions = $this->createMock(RequesterRegistrySubscriptionInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->listener = new RequesterRegistrySubscriptionListener(
 			slugResolver: $resolver,
 			subscriptions: $this->subscriptions,

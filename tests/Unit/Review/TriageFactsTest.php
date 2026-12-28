@@ -74,7 +74,7 @@ class TriageFactsTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$caseDocuments = new DisclosureCaseDocuments(
 			settingsService: $settings,
-			rootFolder: $this->createMock(originalClassName: IRootFolder::class),
+			rootFolder: $this->createMock(IRootFolder::class),
 			logger: $logger
 		);
 
@@ -151,7 +151,7 @@ class TriageFactsTest extends TestCase {
 	public function testAnUnreadableProvenanceRefuses(): void {
 		$provenance = $this->createMock(CaseDocumentProvenance::class);
 		$provenance->method('forDocument')->willThrowException(new RuntimeException('schema not configured'));
-		$caseDocuments = $this->createMock(originalClassName: DisclosureCaseDocuments::class);
+		$caseDocuments = $this->createMock(DisclosureCaseDocuments::class);
 		$facts = new TriageFacts(caseDocuments: $caseDocuments, provenance: $provenance, text: $this->createMock(DocumentText::class), logger: $this->createMock(LoggerInterface::class));
 
 		$this->expectException(RefusedException::class);

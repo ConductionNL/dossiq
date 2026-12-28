@@ -87,7 +87,7 @@ class AdminSettingsReadsTest extends TestCase {
 	 * @return AdminSettingsReads
 	 */
 	private function reads(array $controllers): AdminSettingsReads {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($controllers): object {
 				if (isset($controllers[$id]) === false) {

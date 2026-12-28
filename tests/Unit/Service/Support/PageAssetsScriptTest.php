@@ -80,10 +80,10 @@ final class PageAssetsScriptTest extends TestCase {
 		\OC_Util::$styles = [];
 
 		$widget = new StartCaseWidget(
-			l10n: $this->createMock(originalClassName: IL10N::class),
-			url: $this->createMock(originalClassName: IURLGenerator::class),
-			audience: $this->createMock(originalClassName: WidgetAudience::class),
-			userSession: $this->createMock(originalClassName: IUserSession::class)
+			l10n: $this->createMock(IL10N::class),
+			url: $this->createMock(IURLGenerator::class),
+			audience: $this->createMock(WidgetAudience::class),
+			userSession: $this->createMock(IUserSession::class)
 		);
 		$widget->load();
 
@@ -104,10 +104,10 @@ final class PageAssetsScriptTest extends TestCase {
 		\OC_Util::$styles = [];
 
 		$widget = new DeadlineAlertsWidget(
-			l10n: $this->createMock(originalClassName: IL10N::class),
-			url: $this->createMock(originalClassName: IURLGenerator::class),
-			audience: $this->createMock(originalClassName: WidgetAudience::class),
-			userSession: $this->createMock(originalClassName: IUserSession::class)
+			l10n: $this->createMock(IL10N::class),
+			url: $this->createMock(IURLGenerator::class),
+			audience: $this->createMock(WidgetAudience::class),
+			userSession: $this->createMock(IUserSession::class)
 		);
 		$widget->load();
 
@@ -160,7 +160,7 @@ final class PageAssetsScriptTest extends TestCase {
 			}
 		};
 
-		(new SurfaceLoadEvents(eventDispatcher: $this->createMock(originalClassName: IEventDispatcher::class)))->forFiles();
+		(new SurfaceLoadEvents(eventDispatcher: $this->createMock(IEventDispatcher::class)))->forFiles();
 
 		$this->assertSame(expected: ['files' => ['files/l10n/nl', 'files/js/init']], actual: $this->queuedScripts());
 	}//end testTheFilesSurfaceAddsTheFilesInitScript()

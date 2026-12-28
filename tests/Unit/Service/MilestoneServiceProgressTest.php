@@ -72,10 +72,10 @@ class MilestoneServiceProgressTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->settings = $this->createMock(originalClassName: SettingsService::class);
-		$this->repository = $this->createMock(originalClassName: MilestoneRepository::class);
-		$this->detector = $this->createMock(originalClassName: StalledCaseDetector::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->settings = $this->createMock(SettingsService::class);
+		$this->repository = $this->createMock(MilestoneRepository::class);
+		$this->detector = $this->createMock(StalledCaseDetector::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**

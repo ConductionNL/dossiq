@@ -215,7 +215,7 @@ class DocumentAccessExceptionRawAccessTest extends TestCase {
 				: null
 		);
 		$this->files->expects($this->once())->method('restrict')->with(88, ['pieter'], ['woo-team'], 'Prijzen');
-		$repository = $this->createMock(originalClassName: DecisionDocumentRepository::class);
+		$repository = $this->createMock(DecisionDocumentRepository::class);
 		$repository->method('find')->willReturn(
 			[
 				'id' => 'dec-1',
@@ -224,7 +224,7 @@ class DocumentAccessExceptionRawAccessTest extends TestCase {
 				'signing' => ['state' => 'requested', 'requestId' => 'req-1', 'signatory' => 'pieter', 'level' => 'SES'],
 			]
 		);
-		$stateMachine = $this->createMock(originalClassName: DecisionMoves::class);
+		$stateMachine = $this->createMock(DecisionMoves::class);
 		$stateMachine->method('allowsMove')->willReturn(true);
 		$recorder = new SigningConclusionRecorder(
 			repository: $repository,

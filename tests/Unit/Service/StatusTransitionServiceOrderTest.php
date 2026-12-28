@@ -512,7 +512,7 @@ class StatusTransitionServiceOrderTest extends TestCase {
 		$labelled = ['label' => ['nl' => 'Besluiten', 'en' => 'Decide']] + self::TRANSITION;
 		$this->world['transition'] = $labelled;
 		$this->world['template'] = ['transitions' => [$labelled]];
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('getLanguageCode')->willReturn('en');
 
 		$this->engine(labels: new TransitionLabel(reader: new TranslatedText(l10n: $l10n)))->execute('case-1', 't1', 'Klaar.', 'jan', 'rt-1');

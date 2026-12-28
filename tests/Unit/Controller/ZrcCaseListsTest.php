@@ -139,7 +139,7 @@ class ZrcCaseListsTest extends TestCase {
 		$zgw = $this->zgw(store: $store);
 
 		return new ZrcNestedController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			zgwService: $zgw,
 			zaken: $this->controllerOver(zgw: $zgw),
 			logger: $this->logger(),
@@ -200,7 +200,7 @@ class ZrcCaseListsTest extends TestCase {
 			caseRelationService: $this->createMock(CaseRelationService::class),
 			statusEffects: $this->createMock(ZrcStatusEffects::class),
 			joinHoming: $this->createMock(DocumentJoinHoming::class),
-			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
+			mappings: $this->createMock(ZgwMappingServiceInterface::class),
 			logger: $this->logger(),
 			openRegister: $this->bridgeOf($zgw)
 		);

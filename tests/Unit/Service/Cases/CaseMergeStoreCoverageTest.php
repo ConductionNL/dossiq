@@ -47,7 +47,7 @@ class CaseMergeStoreCoverageTest extends TestCase {
 	 * @return CaseMergeStore
 	 */
 	private function store(?object $service, LoggerInterface $logger): CaseMergeStore {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($service);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (['register' => 'dossiq', 'case_schema' => 'case'][$key] ?? $default)
@@ -62,7 +62,7 @@ class CaseMergeStoreCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutStoreNothingIsReadOrPatched(): void {
-		$store = $this->store(service: null, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$store = $this->store(service: null, logger: $this->createMock(LoggerInterface::class));
 
 		$this->assertSame(expected: '', actual: $store->mergedIntoOf(caseId: 'case-1'));
 		$this->assertFalse(condition: $store->patchRow(schemaId: 'task', id: 'task-1', changes: ['case' => 'case-2']));
@@ -89,7 +89,7 @@ class CaseMergeStoreCoverageTest extends TestCase {
 				throw new RuntimeException('row locked');
 			}//end find()
 		};
-		$logger  = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger  = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with('Dossiq: case "case-1" could not be read: row locked');
 
 		$this->assertSame(expected: '', actual: $this->store(service: $service, logger: $logger)->mergedIntoOf(caseId: 'case-1'));

@@ -167,7 +167,7 @@ class WooPublishOnTheRealRegisterTest extends TestCase {
 		$this->documents = new DisclosureCaseDocuments(
 			settingsService: $settings,
 			rootFolder: $root,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end setUp()
 
@@ -225,11 +225,11 @@ class WooPublishOnTheRealRegisterTest extends TestCase {
 			apiClient: $client,
 			publicationCategory: new PublicationCategory(),
 			appManager: $apps,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			dossierReturn: null,
 			caseLedger: new CasePublicationState(
 				settingsService: $this->settings,
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				logger: $this->createMock(LoggerInterface::class),
 				urlGenerator: $urls
 			),
 			sources: new PublicationSources(settingsService: $this->settings, caseDocuments: $this->documents),

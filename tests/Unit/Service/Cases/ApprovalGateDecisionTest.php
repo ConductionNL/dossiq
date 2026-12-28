@@ -85,11 +85,11 @@ class ApprovalGateDecisionTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->caseTypes = $this->createMock(originalClassName: CaseTypeResolver::class);
-		$this->decisions = $this->createMock(originalClassName: ContractDecisionDelegationService::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->caseTypes = $this->createMock(CaseTypeResolver::class);
+		$this->decisions = $this->createMock(ContractDecisionDelegationService::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $params = []): string => vsprintf($text, $params)
 		);

@@ -54,20 +54,20 @@ class ApplicantPortalActsUnknownCaseTest extends TestCase {
 	 * @return ApplicantPortalActs
 	 */
 	private function acts(ObjectServiceInterface $objects): ApplicantPortalActs {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objects);
 		$settings->method('getConfigValue')->willReturnCallback(fn (string $key): string => ($this->config[$key] ?? ''));
 
-		$timeline = $this->createMock(originalClassName: CaseTimeline::class);
+		$timeline = $this->createMock(CaseTimeline::class);
 		$timeline->expects($this->never())->method('record');
-		$notifications = $this->createMock(originalClassName: INotificationManager::class);
+		$notifications = $this->createMock(INotificationManager::class);
 		$notifications->expects($this->never())->method('notify');
 
 		return new ApplicantPortalActs(
 			settings: $settings,
 			timeline: $timeline,
 			notificationManager: $notifications,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end acts()
 
@@ -77,7 +77,7 @@ class ApplicantPortalActsUnknownCaseTest extends TestCase {
 	 * @return void
 	 */
 	public function testABlankCaseIdRecordsNothing(): void {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(ObjectServiceInterface::class);
 		$objects->expects($this->never())->method('find');
 
 		$this->assertFalse(condition: $this->acts(objects: $objects)->recordWithdrawal(' ', 'withdrawn', 'reason', '2026-05-01T10:00:00Z'));
@@ -91,7 +91,7 @@ class ApplicantPortalActsUnknownCaseTest extends TestCase {
 	 */
 	public function testAnUnconfiguredSchemaRecordsNothing(): void {
 		$this->config['case_schema'] = '';
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(ObjectServiceInterface::class);
 		$objects->expects($this->never())->method('find');
 
 		$this->assertFalse(condition: $this->acts(objects: $objects)->recordWithdrawal('case-1', 'withdrawn', 'reason', '2026-05-01T10:00:00Z'));
@@ -103,7 +103,7 @@ class ApplicantPortalActsUnknownCaseTest extends TestCase {
 	 * @return void
 	 */
 	public function testACaseThatDoesNotReadAsAnArrayRecordsNothing(): void {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(ObjectServiceInterface::class);
 		$objects->expects($this->once())->method('find')
 			->with(
 				'case-1',
@@ -112,9 +112,9 @@ class ApplicantPortalActsUnknownCaseTest extends TestCase {
 			->willReturn(null);
 		$this->assertFalse(condition: $this->acts(objects: $objects)->recordWithdrawal('case-1', 'withdrawn', 'reason', '2026-05-01T10:00:00Z'));
 
-		$entity = $this->createMock(originalClassName: ObjectEntityInterface::class);
+		$entity = $this->createMock(ObjectEntityInterface::class);
 		$entity->method('jsonSerialize')->willReturn('not an array');
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(ObjectServiceInterface::class);
 		$objects->method('find')->willReturn($entity);
 		$this->assertFalse(condition: $this->acts(objects: $objects)->recordWithdrawal('case-1', 'withdrawn', 'reason', '2026-05-01T10:00:00Z'));
 	}//end testACaseThatDoesNotReadAsAnArrayRecordsNothing()

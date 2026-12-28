@@ -50,7 +50,7 @@ final class CaseRoleSourceTest extends TestCase {
 	 * @return SettingsService
 	 */
 	private function settings(?object $objectService, array $config): SettingsService {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => $config[$key] ?? $default
@@ -110,7 +110,7 @@ final class CaseRoleSourceTest extends TestCase {
 		$store = $this->store(rows: [['id' => 'r1']]);
 		$source = new CaseRoleSource(
 			settingsService: $this->settings(objectService: $store, config: ['register' => 'dossiq', 'role_schema' => 'caseRole']),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 
 		$this->assertSame(expected: [['id' => 'r1']], actual: $source->recordsOf(caseId: 'case-1'));
@@ -126,7 +126,7 @@ final class CaseRoleSourceTest extends TestCase {
 	 * @return void
 	 */
 	public function testNothingIsReadWithoutASource(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$store = $this->store(rows: [['id' => 'r1']]);
 
 		$withoutService = $this->settings(objectService: null, config: ['register' => 'dossiq', 'role_schema' => 'caseRole']);
@@ -147,7 +147,7 @@ final class CaseRoleSourceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingReadIsLoggedAndRefused(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with($this->stringContains(string: 'the roles on case case-1 could not be read'));
 		$source = new CaseRoleSource(
 			settingsService: $this->settings(

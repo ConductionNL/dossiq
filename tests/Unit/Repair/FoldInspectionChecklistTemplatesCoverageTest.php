@@ -59,12 +59,12 @@ class FoldInspectionChecklistTemplatesCoverageTest extends TestCase {
 				throw new RuntimeException('schema missing');
 			}
 		};
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getObjectService')->willReturn($objects);
 		$settings->method('getConfigValue')->willReturnMap([['register', '', 'dossiq']]);
 
 		$causes = [];
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->atLeastOnce())
 			->method('info')
 			->willReturnCallback(
@@ -73,7 +73,7 @@ class FoldInspectionChecklistTemplatesCoverageTest extends TestCase {
 					TestCase::assertStringStartsWith('Checklist template fold: nothing read from ', $message);
 				}
 			);
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())
 			->method('info')
 			->with('Checklist template fold: 0 folded, 0 already folded, 0 left for a person to look at.');

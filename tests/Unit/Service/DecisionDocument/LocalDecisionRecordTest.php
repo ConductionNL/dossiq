@@ -109,7 +109,7 @@ class LocalDecisionRecordTest extends TestCase {
 	 * @return LocalDecisionRecord The record.
 	 */
 	private function record(?object $objectService, array $config = self::CONFIG, ?LoggerInterface $logger = null): LocalDecisionRecord {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ($config[$key] ?? $default)
@@ -155,7 +155,7 @@ class LocalDecisionRecordTest extends TestCase {
 	 */
 	public function testTheBesluitIsSavedNamedByItsLabel(): void {
 		$objectService = $this->objectService();
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('info')->with(
 			$this->stringContains(string: 'decision decision-1'),
 			$this->callback(callback: static fn (array $context): bool => $context['decisionRef'] === 'decidiq-7')

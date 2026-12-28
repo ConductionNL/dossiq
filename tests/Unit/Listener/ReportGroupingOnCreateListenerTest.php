@@ -49,7 +49,7 @@ class ReportGroupingOnCreateListenerTest extends TestCase {
 	 * @return ReportGroupingOnCreateListener The listener.
 	 */
 	private function listener(string $slug, IJobList $jobList): ReportGroupingOnCreateListener {
-		$resolver = $this->createMock(originalClassName: ObjectSchemaSlugResolver::class);
+		$resolver = $this->createMock(ObjectSchemaSlugResolver::class);
 		$resolver->method('resolveFromPayload')->willReturn($slug);
 
 		return new ReportGroupingOnCreateListener(jobList: $jobList, slugResolver: $resolver);
@@ -79,7 +79,7 @@ class ReportGroupingOnCreateListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testACreatedCaseQueuesItsGrouping(): void {
-		$jobList = $this->createMock(originalClassName: IJobList::class);
+		$jobList = $this->createMock(IJobList::class);
 		$jobList->expects($this->once())->method('add')->with(ReportGroupingJob::class, ['caseId' => 'case-9']);
 
 		$this->listener(slug: 'case', jobList: $jobList)->handle($this->event(uuid: 'case-9'));
@@ -91,7 +91,7 @@ class ReportGroupingOnCreateListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnythingElseQueuesNothing(): void {
-		$jobList = $this->createMock(originalClassName: IJobList::class);
+		$jobList = $this->createMock(IJobList::class);
 		$jobList->expects($this->never())->method('add');
 
 		$this->listener(slug: 'caseTask', jobList: $jobList)->handle($this->event(uuid: 't-1'));

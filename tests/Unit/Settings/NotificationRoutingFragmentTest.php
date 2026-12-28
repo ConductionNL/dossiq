@@ -105,7 +105,7 @@ class NotificationRoutingFragmentTest extends TestCase {
 		}
 
 		$this->assertGreaterThan(
-			expected: 0,
+			0,
 			actual: $addressed,
 			message: 'No rule addresses a role, so this sweep proved nothing.'
 		);
@@ -141,7 +141,7 @@ class NotificationRoutingFragmentTest extends TestCase {
 		}
 
 		$this->assertGreaterThan(
-			expected: 0,
+			0,
 			actual: $named,
 			message: 'No role assignment names a group, so this sweep proved nothing.'
 		);
@@ -222,7 +222,7 @@ class NotificationRoutingFragmentTest extends TestCase {
 			}
 		}
 
-		$this->assertGreaterThan(expected: 0, actual: $checked, message: 'No routed rules were swept.');
+		$this->assertGreaterThan(0, actual: $checked, message: 'No routed rules were swept.');
 	}//end testEveryRoutedRuleCarriesADutchBody()
 
 	/**

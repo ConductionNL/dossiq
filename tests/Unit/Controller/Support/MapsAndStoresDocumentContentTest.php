@@ -90,11 +90,11 @@ final class MapsAndStoresDocumentContentTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->fieldMapping = $this->createMock(originalClassName: ZgwFieldMapping::class);
-		$zgwService = $this->createMock(originalClassName: ZgwServiceInterface::class);
+		$this->fieldMapping = $this->createMock(ZgwFieldMapping::class);
+		$zgwService = $this->createMock(ZgwServiceInterface::class);
 		$zgwService->method('fieldMapping')->willReturn($this->fieldMapping);
-		$this->documents = $this->createMock(originalClassName: ZgwDocumentServiceInterface::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->documents = $this->createMock(ZgwDocumentServiceInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->store = new class {
 			/**
@@ -117,7 +117,7 @@ final class MapsAndStoresDocumentContentTest extends TestCase {
 				return $object;
 			}//end saveObject()
 		};
-		$openRegister = $this->createMock(originalClassName: OpenRegisterBridge::class);
+		$openRegister = $this->createMock(OpenRegisterBridge::class);
 		$openRegister->method('objectService')->willReturn($this->store);
 
 		$this->host = new class($zgwService, $this->documents, $openRegister, new MappedObjectCalls(), $this->logger) {

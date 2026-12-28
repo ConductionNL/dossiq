@@ -127,7 +127,7 @@ class AcknowledgementCaseRecordTest extends TestCase {
 	 */
 	public function testAWriteGoesThroughThePartialWriter(): void {
 		$store = new AcknowledgementRecordStore();
-		$writer = $this->createMock(originalClassName: CaseFieldWriter::class);
+		$writer = $this->createMock(CaseFieldWriter::class);
 		$writer->expects($this->once())->method('write')->with(
 			$store,
 			'dossiq',
@@ -147,16 +147,16 @@ class AcknowledgementCaseRecordTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testAWriteThatCannotLandIsLogged(): void {
-		$writer = $this->createMock(originalClassName: CaseFieldWriter::class);
+		$writer = $this->createMock(CaseFieldWriter::class);
 		$writer->expects($this->never())->method('write');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with($this->stringContains(string: 'the register is not configured'));
 		$this->record(store: new AcknowledgementRecordStore(), register: '', writer: $writer, logger: $logger)
 			->write(caseId: 'c-1', changes: ['acknowledgementDuty' => []]);
 
-		$failing = $this->createMock(originalClassName: CaseFieldWriter::class);
+		$failing = $this->createMock(CaseFieldWriter::class);
 		$failing->method('write')->willThrowException(new RuntimeException('write refused'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with(
 			$this->stringContains(string: 'could not record the acknowledgement'),
 			['case' => 'c-1', 'reason' => 'write refused'],
@@ -181,7 +181,7 @@ class AcknowledgementCaseRecordTest extends TestCase {
 		?CaseFieldWriter $writer = null,
 		?LoggerInterface $logger = null,
 	): AcknowledgementCaseRecord {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => match ($key) {
@@ -193,8 +193,8 @@ class AcknowledgementCaseRecordTest extends TestCase {
 
 		return new AcknowledgementCaseRecord(
 			settingsService: $settings,
-			writer: ($writer ?? $this->createMock(originalClassName: CaseFieldWriter::class)),
-			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class)),
+			writer: ($writer ?? $this->createMock(CaseFieldWriter::class)),
+			logger: ($logger ?? $this->createMock(LoggerInterface::class)),
 		);
 	}//end record()
 }//end class

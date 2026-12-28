@@ -60,7 +60,7 @@ class DeletionWindowReaderTest extends TestCase {
 		};
 
 		$reader = new DeletionWindowReader(
-			settingsService: $this->createMock(originalClassName: SettingsService::class),
+			settingsService: $this->createMock(SettingsService::class),
 			logger: new NullLogger(),
 		);
 

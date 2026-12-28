@@ -78,8 +78,8 @@ class ZtcWriteGateGoldenTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$this->zgw = $this->createMock(originalClassName: ZgwService::class);
+		$this->request = $this->createMock(IRequest::class);
+		$this->zgw = $this->createMock(ZgwService::class);
 	}//end setUp()
 
 	/**
@@ -250,11 +250,11 @@ class ZtcWriteGateGoldenTest extends TestCase {
 			request: $this->request,
 			zgwService: $this->zgw,
 			parentState: new ZgwParentStateResolver(
-				zgwMappingService: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				zgwMappingService: $this->createMock(ZgwMappingServiceInterface::class),
+				logger: $this->createMock(LoggerInterface::class)
 			),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			openRegister: $this->createMock(originalClassName: OpenRegisterBridge::class)
+			logger: $this->createMock(LoggerInterface::class),
+			openRegister: $this->createMock(OpenRegisterBridge::class)
 		);
 	}//end controller()
 }//end class

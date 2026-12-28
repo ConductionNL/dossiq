@@ -136,7 +136,7 @@ class RewriteDisclosurePublicationSummariesEdgesTest extends TestCase {
 	 * @return RewriteDisclosurePublicationSummaries
 	 */
 	private function step(?object $store, array $config, string $publication, ?LoggerInterface $logger = null): RewriteDisclosurePublicationSummaries {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ($config[$key] ?? $default)
@@ -145,7 +145,7 @@ class RewriteDisclosurePublicationSummariesEdgesTest extends TestCase {
 
 		return new RewriteDisclosurePublicationSummaries(
 			settingsService: $settings,
-			logger: $logger ?? $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $logger ?? $this->createMock(LoggerInterface::class)
 		);
 	}//end step()
 
@@ -156,7 +156,7 @@ class RewriteDisclosurePublicationSummariesEdgesTest extends TestCase {
 	 */
 	private function repairOutput(): IOutput {
 		$this->said = [];
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->method('info')->willReturnCallback(function (string $line): void {
 			$this->said[] = $line;
 		});
@@ -204,7 +204,7 @@ class RewriteDisclosurePublicationSummariesEdgesTest extends TestCase {
 	 */
 	public function testAnUnreadableTargetIsSkippedAndAnUnreadableTitleFallsBack(): void {
 		$store = $this->store();
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('info')->with(
 			'Dossiq: the Woo summary rewrite could not read a case title',
 			['app' => 'dossiq', 'case' => 'b9e5d911-16ef-4cbc-9d6d-659b5585e1f7', 'error' => 'case table is locked']

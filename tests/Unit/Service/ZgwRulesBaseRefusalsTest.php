@@ -129,8 +129,8 @@ class ZgwRulesBaseRefusalsTest extends TestCase {
 	 */
 	private function rules(): object {
 		return new class(
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			settingsService: $this->createMock(originalClassName: SettingsService::class),
+			logger: $this->createMock(LoggerInterface::class),
+			settingsService: $this->createMock(SettingsService::class),
 			fieldValidator: new FieldValidator()
 		) extends ZgwRulesBase {
 			/**

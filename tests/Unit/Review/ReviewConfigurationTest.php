@@ -136,7 +136,7 @@ class ReviewConfigurationTest extends TestCase {
 	 * @return ReviewConfiguration The subject.
 	 */
 	private function configured(?InMemoryRegister $store, array $config): ReviewConfiguration {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(value: $store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			callback: static fn (string $key, string $default = ''): string => ($config[$key] ?? $default)

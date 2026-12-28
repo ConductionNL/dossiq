@@ -99,7 +99,7 @@ class IntakeFormBindingCheckMappingTest extends TestCase {
 			}
 		};
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (['case_schema' => $schemaId][$key] ?? $default)
 		);
@@ -113,7 +113,7 @@ class IntakeFormBindingCheckMappingTest extends TestCase {
 			}
 		);
 
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 
 		return new IntakeFormBindingCheck($settings, new IntakeFormBinding(), $this->logger);
 	}//end check()

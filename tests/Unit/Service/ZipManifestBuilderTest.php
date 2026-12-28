@@ -209,15 +209,15 @@ class ZipManifestBuilderTest extends TestCase {
 	 * @return void
 	 */
 	public function testADocumentOnTheCaseIsReadFromItsFileById(): void {
-		$documents = $this->createMock(originalClassName: ZgwDocumentService::class);
+		$documents = $this->createMock(ZgwDocumentService::class);
 		$documents->method('getContent')->willThrowException(new \RuntimeException(message: 'not in the record folder'));
-		$file = $this->createMock(originalClassName: \OCP\Files\File::class);
+		$file = $this->createMock(\OCP\Files\File::class);
 		$file->method('getContent')->willReturn('bytes-of-the-case-file');
-		$root = $this->createMock(originalClassName: \OCP\Files\IRootFolder::class);
+		$root = $this->createMock(\OCP\Files\IRootFolder::class);
 		$root->method('getFirstNodeById')->willReturnMap([[42, $file]]);
 		$builder = new ZipManifestBuilder(
 			documentService: $documents,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			files: new \OCA\Dossiq\Service\Support\OwnedFileFinder(rootFolder: $root)
 		);
 		$docs = [
@@ -245,24 +245,24 @@ class ZipManifestBuilderTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFileTheRootCannotSeeYetIsReadThroughItsOwnersFolder(): void {
-		$documents = $this->createMock(originalClassName: ZgwDocumentService::class);
+		$documents = $this->createMock(ZgwDocumentService::class);
 		$documents->method('getContent')->willThrowException(new \RuntimeException(message: 'not in the record folder'));
-		$file = $this->createMock(originalClassName: \OCP\Files\File::class);
+		$file = $this->createMock(\OCP\Files\File::class);
 		$file->method('getContent')->willReturn('bytes-of-the-first-file');
-		$ownerFolder = $this->createMock(originalClassName: \OCP\Files\Folder::class);
+		$ownerFolder = $this->createMock(\OCP\Files\Folder::class);
 		$ownerFolder->method('getFirstNodeById')->willReturnMap([[42, $file]]);
-		$root = $this->createMock(originalClassName: \OCP\Files\IRootFolder::class);
+		$root = $this->createMock(\OCP\Files\IRootFolder::class);
 		$root->method('getFirstNodeById')->willReturn(null);
 		$root->method('getUserFolder')->willReturnMap([['openregister', $ownerFolder]]);
-		$owner = $this->createMock(originalClassName: IUser::class);
+		$owner = $this->createMock(IUser::class);
 		$owner->method('getUID')->willReturn('openregister');
-		$mount = $this->createMock(originalClassName: \OCP\Files\Config\ICachedMountFileInfo::class);
+		$mount = $this->createMock(\OCP\Files\Config\ICachedMountFileInfo::class);
 		$mount->method('getUser')->willReturn($owner);
-		$mountCache = $this->createMock(originalClassName: \OCP\Files\Config\IUserMountCache::class);
+		$mountCache = $this->createMock(\OCP\Files\Config\IUserMountCache::class);
 		$mountCache->method('getMountsForFileId')->willReturnMap([[42, null, [$mount]]]);
 		$builder = new ZipManifestBuilder(
 			documentService: $documents,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			files: new \OCA\Dossiq\Service\Support\OwnedFileFinder(rootFolder: $root, mountCache: $mountCache)
 		);
 		$docs = [

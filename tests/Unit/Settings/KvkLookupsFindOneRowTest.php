@@ -51,7 +51,7 @@ class KvkLookupsFindOneRowTest extends TestCase {
 		self::assertIsArray(actual: $set, message: 'The KvK set must parse.');
 
 		$counts = $this->counts(rows: $this->shippedRows(), set: $set);
-		self::assertGreaterThan(expected: 100, actual: count($counts), message: 'The set looks up too few rows for this to mean anything.');
+		self::assertGreaterThan(100, actual: count($counts), message: 'The set looks up too few rows for this to mean anything.');
 		foreach ($counts as $count) {
 			self::assertSame(
 				expected: 1,

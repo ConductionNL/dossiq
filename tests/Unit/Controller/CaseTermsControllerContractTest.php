@@ -118,8 +118,8 @@ class CaseTermsControllerContractTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->terms = $this->createMock(CaseTermsService::class);
-		$this->aanvullingen = $this->createMock(originalClassName: AanvullingsverzoekService::class);
-		$this->resolution = $this->createMock(originalClassName: AanvullingsverzoekResolutionService::class);
+		$this->aanvullingen = $this->createMock(AanvullingsverzoekService::class);
+		$this->resolution = $this->createMock(AanvullingsverzoekResolutionService::class);
 		$this->workload = $this->createMock(OpenWorkloadAgeService::class);
 		$this->guard = $this->createMock(CaseAccessQuestion::class);
 		$this->userSession = $this->createMock(IUserSession::class);
@@ -446,12 +446,12 @@ class CaseTermsControllerContractTest extends TestCase {
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 */
 	public function testTheRequestsReadRefusesAnAnonymousCaller(): void {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn(null);
 
 		$controller = new CaseTermsController(
 			appName: 'dossiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			terms: $this->terms,
 			workload: $this->workload,
 			guard: $this->guard,

@@ -331,11 +331,11 @@ class StoredDecisionTablesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableRegisterIsReported(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(null);
 		$absent = new StoredDecisionTables(
 			settingsService: $settings,
-			container: $this->createMock(originalClassName: ContainerInterface::class)
+			container: $this->createMock(ContainerInterface::class)
 		);
 
 		try {

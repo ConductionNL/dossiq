@@ -39,7 +39,7 @@ class InstalledSetVersionsBlankSetTest extends TestCase {
 	 * @return void
 	 */
 	public function testALedgerRowWithoutASetIsNoVersion(): void {
-		$store = $this->createMock(originalClassName: StarterStore::class);
+		$store = $this->createMock(StarterStore::class);
 		$store->expects($this->once())->method('rows')->willReturn(
 			[
 				['setVersion' => '9.0'],

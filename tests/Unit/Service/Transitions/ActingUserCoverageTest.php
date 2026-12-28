@@ -42,7 +42,7 @@ class ActingUserCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnExplicitUidWinsWithoutAskingTheSession(): void {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->expects($this->never())->method('getUser');
 
 		$this->assertSame(expected: 'named', actual: (new ActingUser(session: $session))->uid(explicit: 'named'));
@@ -54,9 +54,9 @@ class ActingUserCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSessionUserActsWhenNoneIsNamed(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('behandelaar');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->expects($this->exactly(count: 2))->method('getUser')->willReturn($user);
 
 		$acting = new ActingUser(session: $session);
@@ -70,7 +70,7 @@ class ActingUserCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testNobodyActsWithoutASessionUser(): void {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn(null);
 
 		$this->assertSame(expected: '', actual: (new ActingUser(session: $session))->uid(explicit: null));

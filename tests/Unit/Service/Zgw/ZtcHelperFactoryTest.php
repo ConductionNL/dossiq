@@ -58,7 +58,7 @@ final class ZtcHelperFactoryTest extends TestCase {
 	 * @return ZgwService
 	 */
 	private function zgwAskedOnce(): ZgwService {
-		$zgw = $this->createMock(originalClassName: ZgwService::class);
+		$zgw = $this->createMock(ZgwService::class);
 		$zgw->expects($this->never())->method('loadMappingConfig');
 
 		return $zgw;
@@ -70,7 +70,7 @@ final class ZtcHelperFactoryTest extends TestCase {
 	 * @return OpenRegisterBridge
 	 */
 	private function bridgeAskedOnce(): OpenRegisterBridge {
-		$bridge = $this->createMock(originalClassName: OpenRegisterBridge::class);
+		$bridge = $this->createMock(OpenRegisterBridge::class);
 		$bridge->expects($this->once())->method('objectService')->willReturn(null);
 
 		return $bridge;
@@ -85,7 +85,7 @@ final class ZtcHelperFactoryTest extends TestCase {
 		$zgw = $this->zgwAskedOnce();
 		$this->partsOf($zgw)->expects($this->never())->method('replaceField');
 
-		$resolver = (new ZtcHelperFactory())->ztcTypeNameResolver(zgwService: $zgw, openRegister: $this->bridgeAskedOnce(), logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$resolver = (new ZtcHelperFactory())->ztcTypeNameResolver(zgwService: $zgw, openRegister: $this->bridgeAskedOnce(), logger: $this->createMock(LoggerInterface::class));
 
 		$this->assertInstanceOf(expected: ZtcTypeNameResolver::class, actual: $resolver);
 		$resolver->resolveInformatieobjecttype(body: ['informatieobjecttype' => 'Brief']);
@@ -100,7 +100,7 @@ final class ZtcHelperFactoryTest extends TestCase {
 		$enricher = (new ZtcHelperFactory())->ztcCrossReferenceEnricher(
 			zgwService: $this->zgwAskedOnce(),
 			openRegister: $this->bridgeAskedOnce(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 		$this->assertInstanceOf(expected: ZtcCrossReferenceEnricher::class, actual: $enricher);
@@ -136,7 +136,7 @@ final class ZtcHelperFactoryTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRuleResultsLogOnTheGivenLogger(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with(
 			$this->stringContains(string: 'could not be checked'),
 			['rule' => 'zrc-007', 'object' => 'zaak z', 'cause' => 'down']

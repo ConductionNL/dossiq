@@ -321,7 +321,7 @@ class SubCaseDeriverGoldenTest extends TestCase {
 			};
 		}//end if
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturnCallback(
 			function () use ($world, $objects): ?object {
 				$this->calls[] = ['getObjectService', []];

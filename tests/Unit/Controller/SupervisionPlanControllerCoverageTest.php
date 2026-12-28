@@ -59,7 +59,7 @@ class SupervisionPlanControllerCoverageTest extends TestCase {
 	 * @return SupervisionPlanController
 	 */
 	private function controller(): SupervisionPlanController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->with('month', '')->willReturn('2026-11');
 
 		return new SupervisionPlanController(
@@ -68,9 +68,9 @@ class SupervisionPlanControllerCoverageTest extends TestCase {
 			progress: new SupervisionPlanProgress(),
 			proposal: new SupervisionScheduleProposal(
 				progress: new SupervisionPlanProgress(),
-				time: $this->createMock(originalClassName: ITimeFactory::class)
+				time: $this->createMock(ITimeFactory::class)
 			),
-			l10n: $this->createMock(originalClassName: IL10N::class),
+			l10n: $this->createMock(IL10N::class),
 		);
 	}//end controller()
 
@@ -80,7 +80,7 @@ class SupervisionPlanControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->reader = $this->createMock(originalClassName: SupervisionPlanReader::class);
+		$this->reader = $this->createMock(SupervisionPlanReader::class);
 	}//end setUp()
 
 	/**

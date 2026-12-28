@@ -47,7 +47,7 @@ final class WalkthroughSeenInitialStateListenerTest extends TestCase {
 	 */
 	private function provided(string $app, bool $loggedIn, ?CarriedUserPreferences $carried=null): array {
 		$provided     = [];
-		$initialState = $this->createMock(originalClassName: IInitialState::class);
+		$initialState = $this->createMock(IInitialState::class);
 		$initialState->method('provideInitialState')
 			->willReturnCallback(
 				static function (string $key, mixed $data) use (&$provided): void {
@@ -60,13 +60,13 @@ final class WalkthroughSeenInitialStateListenerTest extends TestCase {
 					$provided[$key] = $data();
 				}
 			);
-		$completion = $this->createMock(originalClassName: WalkthroughCompletion::class);
+		$completion = $this->createMock(WalkthroughCompletion::class);
 		$completion->method('seen')->willReturn(false);
 		$completion->method('preferences')->willReturn(['seen' => null, 'progress' => '{"step":2}']);
 
-		$response = $this->createMock(originalClassName: TemplateResponse::class);
+		$response = $this->createMock(TemplateResponse::class);
 		$response->method('getApp')->willReturn($app);
-		$event = $this->createMock(originalClassName: BeforeTemplateRenderedEvent::class);
+		$event = $this->createMock(BeforeTemplateRenderedEvent::class);
 		$event->method('isLoggedIn')->willReturn($loggedIn);
 		$event->method('getResponse')->willReturn($response);
 
@@ -106,12 +106,12 @@ final class WalkthroughSeenInitialStateListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnotherEventIsIgnored(): void {
-		$initialState = $this->createMock(originalClassName: IInitialState::class);
+		$initialState = $this->createMock(IInitialState::class);
 		$initialState->expects($this->never())->method('provideInitialState');
 		$initialState->expects($this->never())->method('provideLazyInitialState');
 		$listener = new WalkthroughSeenInitialStateListener(
 			initialState: $initialState,
-			completion: $this->createMock(originalClassName: WalkthroughCompletion::class),
+			completion: $this->createMock(WalkthroughCompletion::class),
 		);
 		$listener->handle(event: new Event());
 	}//end testAnotherEventIsIgnored()
@@ -121,7 +121,7 @@ final class WalkthroughSeenInitialStateListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testDossiqsPageCarriesTheStoredPreferences(): void {
-		$carried = $this->createMock(originalClassName: CarriedUserPreferences::class);
+		$carried = $this->createMock(CarriedUserPreferences::class);
 		$carried->method('carried')->willReturn(['values' => (object) ['columnscases' => '{"columns":["title"]}']]);
 
 		$provided = $this->provided(app: 'dossiq', loggedIn: true, carried: $carried);

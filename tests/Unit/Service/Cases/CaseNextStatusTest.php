@@ -165,9 +165,16 @@ class CaseNextStatusTest extends TestCase {
 		$noService->method('getConfigValue')->willReturn('dossiq');
 		$this->assertNull((new CaseNextStatus($noService, $l10n))->forCase(caseId: 'c1'));
 
-		$objects = $this->getMockBuilder(\stdClass::class)->addMethods(['searchObjectsBySlug', 'searchObjects'])->getMock();
-		$objects->expects($this->never())->method('searchObjectsBySlug');
-		$objects->expects($this->never())->method('searchObjects');
+		// Either read means the case went looking without a register: the double refuses it.
+		$objects = new class {
+			public function searchObjectsBySlug(mixed ...$arguments): never {
+				throw new \LogicException('searchObjectsBySlug was called without a register');
+			}
+
+			public function searchObjects(mixed ...$arguments): never {
+				throw new \LogicException('searchObjects was called without a register');
+			}
+		};
 		$noRegister = $this->createMock(SettingsService::class);
 		$noRegister->method('getObjectService')->willReturn($objects);
 		$noRegister->method('getConfigValue')->willReturn('');

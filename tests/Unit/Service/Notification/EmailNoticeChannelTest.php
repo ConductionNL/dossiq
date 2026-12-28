@@ -40,7 +40,7 @@ class EmailNoticeChannelTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->email = $this->createMock(originalClassName: TermNoticeSender::class);
+		$this->email = $this->createMock(TermNoticeSender::class);
 	}//end setUp()
 
 	/**

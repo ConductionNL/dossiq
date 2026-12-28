@@ -43,14 +43,14 @@ final class WalkthroughCompletionTest extends TestCase {
 	 * @return WalkthroughCompletion The reader.
 	 */
 	private function completion(?string $stored): WalkthroughCompletion {
-		$session = $this->createMock(originalClassName: IUserSession::class);
-		$config  = $this->createMock(originalClassName: IConfig::class);
+		$session = $this->createMock(IUserSession::class);
+		$config  = $this->createMock(IConfig::class);
 		if ($stored === null) {
 			$session->method('getUser')->willReturn(null);
 			return new WalkthroughCompletion(config: $config, userSession: $session);
 		}
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('nieuw');
 		$session->method('getUser')->willReturn($user);
 		$config->method('getUserValue')
@@ -92,11 +92,11 @@ final class WalkthroughCompletionTest extends TestCase {
 	 * @return void
 	 */
 	public function testPreferencesCarryBothStoredValues(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('nieuw');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(IConfig::class);
 		$config->method('getUserValue')->willReturnMap(
 			[
 				['nieuw', 'dossiq', 'pref_walkthrough_completed_version', '', '0.4.52'],

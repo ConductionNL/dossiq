@@ -41,13 +41,13 @@ class MandaatAndEngineConfigTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMalformedKindMapRendersWithFilinq(): void {
-		$store = $this->createMock(originalClassName: CaseStatusStore::class);
+		$store = $this->createMock(CaseStatusStore::class);
 		$store->method('loadCase')->with('case-1')->willReturn(['caseType' => 'ct-1']);
-		$caseTypes = $this->createMock(originalClassName: CaseTypeResolver::class);
+		$caseTypes = $this->createMock(CaseTypeResolver::class);
 		$caseTypes->expects($this->once())->method('effectiveCaseType')->with('ct-1')
 			->willReturn(['id' => 'ct-1', 'decisionDocuments' => 'vendor:xential']);
 
-		$engines = new DecisionTemplateEngine(store: $store, caseTypes: $caseTypes, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$engines = new DecisionTemplateEngine(store: $store, caseTypes: $caseTypes, logger: $this->createMock(LoggerInterface::class));
 
 		$this->assertSame(expected: DecisionTemplateEngine::DEFAULT_ENGINE, actual: $engines->engineFor('case-1', 'tpl-grant'));
 		$this->assertSame(expected: 'filinq', actual: DecisionTemplateEngine::DEFAULT_ENGINE);

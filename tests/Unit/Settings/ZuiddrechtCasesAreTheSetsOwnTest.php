@@ -80,7 +80,7 @@ class ZuiddrechtCasesAreTheSetsOwnTest extends TestCase {
 			);
 			$this->assertContains(needle: $match[1], haystack: $this->caseKeys(set: $set), message: $object['key'].' names a case the set does not write');
 			$this->assertLessThan(
-				expected: $position,
+				$position,
 				actual: array_search(needle: $match[1], haystack: $keys, strict: true),
 				message: $object['key'].' is written before its case'
 			);

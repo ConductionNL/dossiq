@@ -53,7 +53,7 @@ final class PortalTaskSeamTest extends TestCase {
 	 */
 	public function testTheSeamComesFromOpenRegister(): void {
 		$service  = new \stdClass();
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getOpenRegisterClass')->willReturn($service);
 
 		$this->assertNull(actual: (new PortalTaskSeam())->tasks());

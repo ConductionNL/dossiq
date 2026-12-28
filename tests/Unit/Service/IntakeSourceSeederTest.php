@@ -61,7 +61,7 @@ class IntakeSourceSeederTest extends TestCase {
 		$absent = new class ('not here') extends RuntimeException implements NotFoundExceptionInterface {
 		};
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willThrowException($absent);
 
 		return new IntakeSourceSeeder(container: $container, logger: new NullLogger());
@@ -78,7 +78,7 @@ class IntakeSourceSeederTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnexpectedErrorIsNotReportedAsAnAbsentOpenRegister(): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willThrowException(new RuntimeException('broken wiring'));
 
 		$seeder = new IntakeSourceSeeder(container: $container, logger: new NullLogger());

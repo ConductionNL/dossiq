@@ -55,10 +55,10 @@ class RequestReadsForgetListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testACreatedObjectForgetsItsOwnSchemaOnly(): void {
-		$store = $this->createMock(originalClassName: CaseTypeStoreInterface::class);
+		$store = $this->createMock(CaseTypeStoreInterface::class);
 		$store->expects($this->never())->method('forget');
 		$store->expects($this->once())->method('forgetSchema')->with('50');
-		$statusTypes = $this->createMock(originalClassName: StatusTypeLookupInterface::class);
+		$statusTypes = $this->createMock(StatusTypeLookupInterface::class);
 		$statusTypes->expects($this->never())->method('forget');
 		$statusTypes->expects($this->once())->method('forgetSchema')->with('50');
 
@@ -73,13 +73,13 @@ class RequestReadsForgetListenerTest extends TestCase {
 	 */
 	public function testAnUpdateForgetsTheOldAndTheNewSchema(): void {
 		$forgotten = [];
-		$store = $this->createMock(originalClassName: CaseTypeStoreInterface::class);
+		$store = $this->createMock(CaseTypeStoreInterface::class);
 		$store->method('forgetSchema')->willReturnCallback(
 			static function (string $schemaId) use (&$forgotten): void {
 				$forgotten[] = $schemaId;
 			}
 		);
-		$statusTypes = $this->createMock(originalClassName: StatusTypeLookupInterface::class);
+		$statusTypes = $this->createMock(StatusTypeLookupInterface::class);
 
 		$listener = new RequestReadsForgetListener(store: $store, statusTypes: $statusTypes);
 		$listener->handle(new ObjectUpdatedEvent(self::objectOf(schema: '43'), self::objectOf(schema: '44')));
@@ -95,14 +95,14 @@ class RequestReadsForgetListenerTest extends TestCase {
 	 */
 	public function testAnUpdateWithoutAnOldRowForgetsTheNewSchemaOnly(): void {
 		$forgotten = [];
-		$store = $this->createMock(originalClassName: CaseTypeStoreInterface::class);
+		$store = $this->createMock(CaseTypeStoreInterface::class);
 		$store->method('forgetSchema')->willReturnCallback(
 			static function (string $schemaId) use (&$forgotten): void {
 				$forgotten[] = $schemaId;
 			}
 		);
 		$store->expects($this->never())->method('forget');
-		$statusTypes = $this->createMock(originalClassName: StatusTypeLookupInterface::class);
+		$statusTypes = $this->createMock(StatusTypeLookupInterface::class);
 		$statusTypes->expects($this->never())->method('forget');
 
 		$listener = new RequestReadsForgetListener(store: $store, statusTypes: $statusTypes);
@@ -117,10 +117,10 @@ class RequestReadsForgetListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnObjectWithoutSchemaForgetsEverything(): void {
-		$store = $this->createMock(originalClassName: CaseTypeStoreInterface::class);
+		$store = $this->createMock(CaseTypeStoreInterface::class);
 		$store->expects($this->once())->method('forget');
 		$store->expects($this->never())->method('forgetSchema');
-		$statusTypes = $this->createMock(originalClassName: StatusTypeLookupInterface::class);
+		$statusTypes = $this->createMock(StatusTypeLookupInterface::class);
 		$statusTypes->expects($this->once())->method('forget');
 
 		$listener = new RequestReadsForgetListener(store: $store, statusTypes: $statusTypes);
@@ -133,10 +133,10 @@ class RequestReadsForgetListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnotherEventForgetsNothing(): void {
-		$store = $this->createMock(originalClassName: CaseTypeStoreInterface::class);
+		$store = $this->createMock(CaseTypeStoreInterface::class);
 		$store->expects($this->never())->method('forget');
 		$store->expects($this->never())->method('forgetSchema');
-		$statusTypes = $this->createMock(originalClassName: StatusTypeLookupInterface::class);
+		$statusTypes = $this->createMock(StatusTypeLookupInterface::class);
 
 		$listener = new RequestReadsForgetListener(store: $store, statusTypes: $statusTypes);
 		$listener->handle(new Event());
@@ -147,16 +147,16 @@ class RequestReadsForgetListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheTermReadsForgetTheWrittenSchema(): void {
-		$store       = $this->createMock(originalClassName: CaseTypeStoreInterface::class);
-		$statusTypes = $this->createMock(originalClassName: StatusTypeLookupInterface::class);
+		$store       = $this->createMock(CaseTypeStoreInterface::class);
+		$statusTypes = $this->createMock(StatusTypeLookupInterface::class);
 		$told        = [];
-		$definitions = $this->createMock(originalClassName: TermDefinitions::class);
+		$definitions = $this->createMock(TermDefinitions::class);
 		$definitions->method('forgetSchema')->willReturnCallback(
 			static function (string $schemaId) use (&$told): void {
 				$told[] = 'definitions:'.$schemaId;
 			}
 		);
-		$declarations = $this->createMock(originalClassName: TermDeclarationReader::class);
+		$declarations = $this->createMock(TermDeclarationReader::class);
 		$declarations->method('forgetSchema')->willReturnCallback(
 			static function (string $schemaId) use (&$told): void {
 				$told[] = 'declarations:'.$schemaId;

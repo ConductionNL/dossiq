@@ -45,20 +45,20 @@ class DocumentVerdictsControllerTest extends TestCase {
 	 * @return DocumentVerdictsController
 	 */
 	private function controller(DocumentVerdicts&MockObject $verdicts, bool $read = true, bool $loggedIn = true): DocumentVerdictsController {
-		$guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
+		$guard = $this->createMock(CaseAccessQuestion::class);
 		$guard->method('allowsRead')->willReturn($read);
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$user = null;
 		if ($loggedIn === true) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 		}
 
 		$session->method('getUser')->willReturn($user);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		return new DocumentVerdictsController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			verdicts: $verdicts,
 			caseAccessGuard: $guard,
 			userSession: $session,
@@ -72,7 +72,7 @@ class DocumentVerdictsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAReaderGetsTheVerdicts(): void {
-		$verdicts = $this->createMock(originalClassName: DocumentVerdicts::class);
+		$verdicts = $this->createMock(DocumentVerdicts::class);
 		$verdicts->expects($this->once())->method('forCase')->with('case-1')->willReturn(['documents' => 7, 'assessed' => 4]);
 
 		$response = $this->controller(verdicts: $verdicts)->forCase(id: 'case-1');
@@ -87,7 +87,7 @@ class DocumentVerdictsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAUserWhoMayNotReadTheCaseIsRefusedBeforeAnyRead(): void {
-		$verdicts = $this->createMock(originalClassName: DocumentVerdicts::class);
+		$verdicts = $this->createMock(DocumentVerdicts::class);
 		$verdicts->expects($this->never())->method('forCase');
 
 		$this->assertSame(expected: 403, actual: $this->controller(verdicts: $verdicts, read: false)->forCase(id: 'case-1')->getStatus());

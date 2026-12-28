@@ -143,7 +143,7 @@ final class PlannedActionServiceEdgesTest extends TestCase {
 			}//end saveObject()
 		};
 
-		$this->settings = $this->createMock(originalClassName: SettingsService::class);
+		$this->settings = $this->createMock(SettingsService::class);
 		$this->settings->method('getObjectService')->willReturn($this->objects);
 		$this->settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ($config[$key] ?? '')
@@ -161,7 +161,7 @@ final class PlannedActionServiceEdgesTest extends TestCase {
 		return new PlannedActionService(
 			settingsService: $this->settings,
 			chain: new PlannedActionChain(workingDays: new WorkingDayCalculator()),
-			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class)),
+			logger: ($logger ?? $this->createMock(LoggerInterface::class)),
 		);
 	}//end service()
 
@@ -260,7 +260,7 @@ final class PlannedActionServiceEdgesTest extends TestCase {
 	public function testAFailingReadIsLoggedAndAnswersNothing(): void {
 		$this->givenRegister(bySchema: []);
 		$this->objects->readsFail = true;
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects(self::once())
 			->method('warning')
 			->with('Dossiq PlannedActionService: could not read plannedAction: register down', ['app' => 'dossiq']);
@@ -283,7 +283,7 @@ final class PlannedActionServiceEdgesTest extends TestCase {
 			]
 		);
 		$this->objects->writesFail = true;
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects(self::exactly(count: 2))
 			->method('warning')
 			->with('Dossiq PlannedActionService: could not write a planned action: disk full', ['app' => 'dossiq']);
