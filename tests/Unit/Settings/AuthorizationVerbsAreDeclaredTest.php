@@ -42,7 +42,7 @@ class AuthorizationVerbsAreDeclaredTest extends TestCase {
 	 */
 	private const CANONICAL = [
 		'read', 'create', 'update', 'delete', 'destroy', 'list', 'export', 'manage', 'assign',
-		'readFiles', 'addFiles', 'deleteFiles', 'readGrants',
+		'readFiles', 'addFiles', 'deleteFiles', 'readGrants', 'noteAs',
 	];
 
 	/**
