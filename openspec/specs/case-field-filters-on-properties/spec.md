@@ -11,6 +11,7 @@ With one case type chosen, the case list's field filters SHALL narrow on the ans
 one answer matching both the field and the value.
 
 #### Scenario: A field with answers
+@e2e exclude covered in part by tests/vitest/caseTypeFieldFilters.spec.js ("reads the case's own answers in properties[], which the case schema holds" and 'declares filterable on propertyDefinition, defaulting to false') (vitest): the filter reads `properties[]`. Not asserted: that filtering Oppervlakte from 100 lists only the cases whose answer is 100 or more; that needs a register with answers.
 
 - **GIVEN** cases of one case type answer its field "Oppervlakte" in `properties[]`
 - **WHEN** the handler filters Oppervlakte from 100

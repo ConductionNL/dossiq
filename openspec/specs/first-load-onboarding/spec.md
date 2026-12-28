@@ -37,6 +37,7 @@ dossiq SHALL read the app config `show_support_note`. When it is `false`, `0`, `
 - **THEN** the support note does not open
 
 #### Scenario: Unset, nothing changes
+@e2e exclude covered in part by tests/Unit/Listener/SupportNoteInitialStateListenerTest.php::testTheNoteShowsByDefault (phpunit: with no `show_support_note` the page state says the note is shown). Not asserted: that the note then opens exactly once after the tour, which tests/e2e/support-note-switch.spec.ts exercises only for the switched case.
 - **GIVEN** no `show_support_note`
 - **WHEN** a user who finished the tour loads dossiq for the first time after it
 - **THEN** the support note opens once, as before
