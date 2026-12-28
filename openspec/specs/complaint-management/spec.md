@@ -25,11 +25,13 @@ The system SHALL detect patterns in complaints, as recurring complaints about th
 - **AND** categories with significantly increased frequency (>50% increase vs. previous quarter) MUST be flagged
 
 #### Scenario: Employee complaint threshold alert
-@e2e exclude covered by tests/Unit/Service/Complaint/EmployeeComplaintCountsTest.php::testThreeComplaintsInSixMonthsRaiseASignal and tests/Unit/Service/Complaint/EmployeeComplaintAlertTest.php::testTheAudienceHearsOnceByPseudonymUntilTheCountRises (phpunit)
+@e2e exclude covered by tests/Unit/Service/Complaint/EmployeeComplaintCountsTest.php::testThreeComplaintsInSixMonthsRaiseASignal, tests/Unit/Service/Complaint/EmployeeComplaintCountsTest.php::testThePseudonymIsKeyedWithTheInstanceSecret, tests/Unit/Service/Complaint/EmployeeComplaintCountsTest.php::testTheSameEmployeeKeepsItsPseudonymAcrossRuns, tests/Unit/Service/Complaint/EmployeeComplaintAlertTest.php::testTheAudienceHearsOnceByPseudonymUntilTheCountRises and tests/Unit/Service/Complaint/EmployeeComplaintAlertTest.php::testACountUnderTheOldPlainHashIsMovedNotAlertedAgain (phpunit)
 - **GIVEN** 3 complaints in the last 6 months reference the same `betrokkenMedewerker`
 - **WHEN** the threshold of 3 complaints per employee per 6 months is exceeded
 - **THEN** the system MUST alert the HR coordinator and the department head
 - **AND** the alert MUST include: employee reference (anonymized in the notification), complaint count, categories, and periods
+- **AND** the anonymized employee reference MUST be `M-` plus six hex characters of an HMAC-SHA256 of the lowercased reference keyed with the instance secret (Nextcloud system value `secret`), so it cannot be recomputed from the list of user ids, and MUST stay the same for the same employee from one daily run to the next
+- **AND** the counts alerted last (app config `complaint_employee_alerted`) MUST be kept under that keyed hash; a count stored under the earlier plain SHA-256 of the reference MUST be read once and moved, so nobody is alerted twice for the same count
 - **AND** the alert MUST NOT be visible to the regular complaint handlers (privacy protection)
 
 #### Scenario: Systemic issue detection

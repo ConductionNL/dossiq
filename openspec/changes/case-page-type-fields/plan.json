@@ -1,0 +1,14 @@
+{
+  "change": "case-page-type-fields",
+  "project": "dossiq",
+  "repo": "ConductionNL/dossiq",
+  "base_branch": "main",
+  "tracking_issue": 10404,
+  "feature_branch": "feature/10404/case-page-type-fields",
+  "created": "2026-12-27",
+  "tasks": [
+    { "id": 1, "title": "Show the case type's fields as extra rows in the case details card", "status": "done" },
+    { "id": 2, "title": "Grow the nextcloud-vue details widget with a read path", "status": "done" },
+    { "id": 3, "title": "Bump nextcloud-vue once released; Playwright check on a synced Issue case", "status": "open" }
+  ]
+}

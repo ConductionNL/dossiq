@@ -31,13 +31,13 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for dropping kept memberships.
- *
- * @covers \OCA\Dossiq\Listener\TenantMembershipChangedListener
  */
+#[CoversClass(\OCA\Dossiq\Listener\TenantMembershipChangedListener::class)]
 class TenantMembershipChangedListenerTest extends TestCase {
 
 	/**

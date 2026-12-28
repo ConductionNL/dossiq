@@ -1,42 +1,9 @@
 # security-hardening Specification
 
 ## Purpose
-Close the security gaps found in the portals and validators: scope comes from the session, the citizen portal uses a guarded resolver, and validators sit on their write paths.
+Close the security gaps found in the portals and validators: the citizen portal uses a guarded resolver, and validators sit on their write paths. The supplier portal's own backend was removed (the supplier surface is Portaliq's), so its session-scope and KvK rules are no longer part of this spec.
 
 ## Requirements
-
-### Requirement: REQ-PSH-001 — Supplier portal endpoints derive scope from the authenticated session, not a client parameter
-
-The supplier portal SHALL resolve the calling supplier's `supplierRef` from the
-server-validated portal session (the bearer JWT), and SHALL NOT trust a client-supplied
-`supplierRef` request parameter for authorization. Every supplier-scoped endpoint SHALL
-fail CLOSED (HTTP 401) when no valid supplier session is present.
-
-#### Scenario: A read endpoint scopes to the session supplier
-
-- **GIVEN** an authenticated supplier session whose validated JWT carries `supplierRef = A`
-- **WHEN** the caller requests the tender list and passes `supplierRef = B` in the query
-- **THEN** the endpoint SHALL scope the read to supplier `A` (the session value)
-- **AND** the client-supplied `supplierRef = B` SHALL be ignored
-
-
-#### Scenario: A request without a valid supplier session is denied
-
-- **GIVEN** a request to a supplier portal endpoint with no valid bearer token
-- **WHEN** the endpoint is invoked
-- **THEN** it SHALL return HTTP 401
-- **AND** it SHALL NOT read or write any supplier-scoped object
-
-@e2e exclude Fail-closed 401 on missing bearer (SupplierAuthMiddleware) is a server middleware contract verified by PHPUnit; no UI surface to exercise in a dossiq-only e2e.
-
-#### Scenario: The supplier auth middleware covers the portal controllers
-
-- **GIVEN** the registered `SupplierAuthMiddleware`
-- **WHEN** a supplier portal controller method is dispatched
-- **THEN** the middleware SHALL validate the bearer token before the controller body runs
-- **AND** it SHALL inject the server-trusted `supplierRef` and role into the request
-
-@e2e exclude Middleware registration/coverage over the three portal controllers is a static wiring assertion (Application.php) verified by PHPUnit + the route-auth gate; not UI-exercisable.
 
 ### Requirement: REQ-PSH-002 — The citizen portal uses a guard-prefixed session resolver
 
@@ -52,21 +19,10 @@ present, so its server-derived scoping is explicit and recognisable as the IDOR 
 - **AND** no case, message, request or preference SHALL be read or written
 
 
-### Requirement: REQ-PSH-003 — KvK and logo validators are wired into their write paths
+### Requirement: REQ-PSH-003 — The logo validator is wired into its write path
 
-`SupplierMasterDataMutationService::validateKvk()` SHALL be invoked before a KvK
-master-data verification is submitted, and `TenantConfigurationService::validateLogoUpload()`
-SHALL be invoked before a tenant logo is persisted. Both SHALL fail closed (reject the
-write) on invalid input.
-
-#### Scenario: An invalid KvK number is rejected on the verification path
-
-- **GIVEN** a supplier submitting a KvK master-data verification with a malformed KvK number
-- **WHEN** the verification is submitted
-- **THEN** `validateKvk()` SHALL run and the submission SHALL be rejected
-- **AND** no verification case SHALL be created
-
-@e2e exclude KvK validator wiring on the write path (SupplierMasterDataMutationService) is server-side input validation verified by PHPUnit; not UI-exercisable.
+`TenantConfigurationService::validateLogoUpload()` SHALL be invoked before a tenant logo
+is persisted, and SHALL fail closed (reject the write) on invalid input.
 
 #### Scenario: An oversized or wrong-type logo is rejected on the branding path
 

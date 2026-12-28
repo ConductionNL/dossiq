@@ -36,20 +36,22 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Listener\CaseTeamAccessListener
- * @covers \OCA\Dossiq\Listener\Registrar\CaseTypeListenerRegistrar
  *
  * @spec openspec/specs/case-access-control/spec.md
- * @uses \OCA\Dossiq\Listener\Registrar\CaseFactsListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\CaseTermListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\CaseTypePortalGuardRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\CaseTypeCarryRegistrar
- * @uses \OCA\Dossiq\Service\CaseType\CaseTypeHandling
- * @uses \OCA\Dossiq\Listener\Registrar\PreSaveBlock
  */
+#[CoversClass(\OCA\Dossiq\Listener\CaseTeamAccessListener::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\CaseTypeListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\CaseFactsListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\CaseTermListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\CaseTypePortalGuardRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\CaseTypeCarryRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeHandling::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\PreSaveBlock::class)]
 class CaseTeamAccessListenerTest extends TestCase {
 
 	/**

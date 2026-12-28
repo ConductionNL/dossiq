@@ -25,15 +25,15 @@ use OCA\Dossiq\Service\IntegrationStatusService;
 use OCP\App\Events\AppDisableEvent;
 use OCP\App\Events\AppEnableEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Watched apps report, other apps and other events do not, a failure never escapes.
- *
- * @covers \OCA\Dossiq\Listener\TemplatesConnectionListener
  */
+#[CoversClass(\OCA\Dossiq\Listener\TemplatesConnectionListener::class)]
 final class TemplatesConnectionListenerTest extends TestCase {
 
 	/**

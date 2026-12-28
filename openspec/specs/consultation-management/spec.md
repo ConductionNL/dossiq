@@ -120,6 +120,8 @@ The system SHALL surface consultations whose `uiterlijkeReactiedatum` is before 
 The system SHALL store consultations as first-class entities in OpenRegister with a dedicated schema, linked to a parent case via object relations.
 
 #### Scenario: Create a consultation for a case
+@e2e exclude covered in part by tests/Unit/Service/ConsultationServiceTest.php::testASavedArrayNamesTheConsultation (phpunit), which creates a consultation for a case and asserts it is stored under the id the save answers; the creation dialog, its pre-filled fields and the four-week default date are not asserted by any test yet
+
 - **GIVEN** case `ZAAK-2026-000123` (type: `omgevingsvergunning`) requires fire safety advice
 - **WHEN** a case worker clicks "Advies aanvragen" on the case detail view
 - **THEN** a consultation creation dialog MUST appear with fields:

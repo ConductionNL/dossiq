@@ -271,21 +271,6 @@ class WooReportControllerTest extends TestCase {
 	}//end testSignedOutAnswers401()
 
 	/**
-	 * The old throughput path answers as throughput() does, audit row included, and refuses the signed-out caller.
-	 *
-	 * @return void
-	 */
-	public function testTheLegacyThroughputPathAnswersTheSame(): void {
-		$response = $this->controller(uid: 'lead', params: ['case' => 'case-x'])->throughputLegacyPath();
-
-		$this->assertSame(expected: 200, actual: $response->getStatus());
-		$this->assertSame(expected: ['case' => 'case-x'], actual: $response->getData()['scope']);
-		$this->assertCount(expectedCount: 2, haystack: $response->getData()['rows']);
-		$this->assertCount(expectedCount: 1, haystack: $this->trail->rows);
-		$this->assertSame(expected: 401, actual: $this->controller(uid: null, params: [])->throughputLegacyPath()->getStatus());
-	}//end testTheLegacyThroughputPathAnswersTheSame()
-
-	/**
 	 * A member reads the scenario rows, and the read is on the case's audit trail with reader, time and scope.
 	 *
 	 * @return void
@@ -387,7 +372,7 @@ class WooReportControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheCsvLinkNeedsNoCsrfToken(): void {
-		foreach (['throughput', 'throughputLegacyPath'] as $method) {
+		foreach (['throughput'] as $method) {
 			$attributes = (new \ReflectionMethod(WooReportController::class, $method))->getAttributes(NoCSRFRequired::class);
 			$this->assertCount(
 				expectedCount: 1,

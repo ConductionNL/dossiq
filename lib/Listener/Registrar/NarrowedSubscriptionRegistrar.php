@@ -39,6 +39,7 @@ use OCA\Dossiq\Listener\RoleHandoverListener;
 use OCA\Dossiq\Listener\Support\ObservedProcedureRecords;
 use OCA\Dossiq\Service\Archival\HeldCaseRecords;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
+use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\IEventDispatcher;
 use Psr\Container\ContainerInterface;
@@ -129,7 +130,7 @@ class NarrowedSubscriptionRegistrar {
 	 */
 	public function subscribe(IEventDispatcher $dispatcher): void {
 		foreach (self::SUBSCRIPTIONS as [$listener, $schemas]) {
-			foreach ([ObjectCreatedEvent::class, ObjectUpdatedEvent::class] as $event) {
+			foreach (self::eventsOf(listener: $listener) as $event) {
 				$this->subscribeFiltered(
 					dispatcher: $dispatcher,
 					subscription: new FilteredSubscription(event: $event, listener: $listener, schemas: $schemas)
@@ -190,4 +191,23 @@ class NarrowedSubscriptionRegistrar {
 
 		$dispatcher->addServiceListener($event, $listener);
 	}//end subscribeFiltered()
+
+	/**
+	 * The events a listener hears: every listener a created and an updated object; the role handover also a
+	 * deleted assignment, so an escalation does not wait with someone whose assignment is gone.
+	 *
+	 * @param string $listener The listener class.
+	 *
+	 * @return list<class-string> The event classes.
+	 *
+	 * @spec openspec/specs/mandaat-matrix/spec.md#requirement-escalation-rerouting-on-personnel-change
+	 */
+	private static function eventsOf(string $listener): array {
+		$events = [ObjectCreatedEvent::class, ObjectUpdatedEvent::class];
+		if ($listener === RoleHandoverListener::class) {
+			$events[] = ObjectDeletedEvent::class;
+		}
+
+		return $events;
+	}//end eventsOf()
 }//end class

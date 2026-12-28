@@ -116,100 +116,76 @@ REQ-POR-003: The system SHALL allow a gemachtigde (wettelijk vertegenwoordiger, 
 
 ### Requirement: Case overview filtered by BSN or KvK
 
-REQ-POR-004: Upon login, the system SHALL retrieve all cases from Dossiq where the citizen (or their delegation) is involved as aanvrager, geadresseerde, or belanghebbende, and SHALL filter by BSN (for burgers/gemachtigden) or KvK (for ondernemers).
+REQ-POR-004: Dossiq SHALL contribute the resident's case list to the portal as one collection, `CitizenCaseCollection`, scoped to the subject reference of the signed-in resident (or their mandate). The collection never carries a raw BSN or KvK, and it never carries a uuid. Portaliq draws the list; Dossiq decides what is in it.
 
 #### Scenario: Burger sees her cases
-@e2e exclude partly covered by tests/Unit/Portal/PortalContributionProviderTest.php::testCitizenContributionShape (phpunit: the citizen audience contributes the `mijnZaken` collection, first of its collections). Not covered, spec drift: dossiq has no `ZaakOverzichtItem` and applies no BSN or KvK filter itself (Portaliq reads the register with the signed subject), so the filter and the list columns are not asserted here.
-- **GIVEN** burger with BSN 123456789 has the following cases in Dossiq:
-  - Z/2026/09128 (Omgevingsvergunning, status vergunning-verleend)
-  - Z/2026/04456 (Subsidie, status in-behandeling)
-- **WHEN** she logs in and navigates to "Mijn zaken"
-- **THEN** the portal queries the Dossiq CaseService with filter `bsn = 123456789`
-- **AND** both cases are retrieved and displayed as ZaakOverzichtItem entries
-- **AND** the list shows: kenmerk, zaaktype, onderwerp, status, ingediendOp, termijnen
+@e2e exclude covered by tests/Unit/Portal/PortalCaseDeclarationsTest.php::testAResidentSignedInWithDigidReadsTheirCases and tests/Unit/Portal/PortalContributionProviderTest.php::testTheCaseListDeclaresLabelledColumnsWithoutUuids (phpunit: the case collection is scoped by `portalSubject` and declares its labelled columns without uuids). Returning only the subject's own cases is Portaliq's read of the register with that scope, so it is not asserted here.
+- **GIVEN** a burger has two cases in Dossiq, one as aanvrager and one as belanghebbende
+- **WHEN** the portal asks the `citizen` contribution for the case collection with her subject reference
+- **THEN** both cases are returned, and no case of another subject
+- **AND** each row carries exactly the columns of `PortalContributionProvider::CITIZEN_CASE_COLUMNS`: zaaknummer, onderwerp, status, uitkomst, gestart op, uiterlijk klaar op, termijn loopt vanaf and ontvangen buiten kantoortijd
 
 #### Scenario: Ondernemer sees business cases
-@e2e exclude partly covered by tests/Unit/Portal/PortalContributionProviderTest.php::testCitizenContributionShape (phpunit: the citizen audience contributes the `mijnZaken` collection, first of its collections). Not covered, spec drift: dossiq has no `ZaakOverzichtItem` and applies no BSN or KvK filter itself (Portaliq reads the register with the signed subject), so the filter and the list columns are not asserted here.
-- **GIVEN** ondernemer logs in for KvK 12345678 and has cases:
-  - Z/2026/04499 (Horeca-vergunning, status in-behandeling)
-  - Z/2026/00672 (Evenementenvergunning, status afgehandeld)
-- **WHEN** he navigates to "Mijn zaken"
-- **THEN** the portal queries Dossiq with filter `kvkNummer = 12345678`
-- **AND** both cases appear in the list
+@e2e exclude covered by tests/Unit/Portal/PortalCaseDeclarationsTest.php::testACompanyOnEherkenningReadsItsCasesBesideProcurement (phpunit: a company reads only the cases filed under its own subject). The register read itself is Portaliq's.
+- **GIVEN** an ondernemer signs in for a KvK number and has two cases in Dossiq
+- **WHEN** the portal asks for the case collection with the organisation's subject reference
+- **THEN** both cases are returned and no case of another organisation
 
 #### Scenario: No cases for a citizen
-@e2e exclude not covered, spec drift: the text "U heeft nog geen zaken." appears nowhere in lib, src or tests; the empty state of the case list is drawn by Portaliq, not by dossiq.
-- **GIVEN** a burger with BSN 999999999 has no active cases in Dossiq
-- **WHEN** she logs in and navigates to "Mijn zaken"
-- **THEN** the portal displays the message of the board `MyCases`: "U heeft nog geen zaken."
+@e2e exclude no dossiq behaviour to test: an empty list is what the scoped register read answers, and the text for it is Portaliq's (ConductionNL/portaliq#5677).
+- **GIVEN** a burger has no cases in Dossiq
+- **WHEN** the portal asks for the case collection with her subject reference
+- **THEN** the collection is empty
+- **AND** the text the resident reads for an empty list belongs to the portal's case-list page, specified in ConductionNL/portaliq#5677, not here
 
 ### Requirement: Document access control — only citizen-addressable documents
 
-REQ-POR-005: The system SHALL only display and allow download of documents marked with `downloadbaarVoor = ["aanvrager"]` or equivalent, and internal documents (adviezen, ambtelijke notities) MUST be completely hidden.
+REQ-POR-005: Dossiq SHALL decide which documents of a case a resident may see, in `PortalCaseDocuments`: a document reaches the resident only when its status is `final` or `archived`, its confidentiality is one the parties to a case may read, and it is the decision or was sent by the organisation. Internal documents are left out entirely, not even as titles.
 
 #### Scenario: Citizen downloads only her documents
-@e2e exclude not covered, spec drift: `downloadbaarVoor` appears nowhere in lib or tests, so dossiq filters no document by it, and no 403 for an internal document is raised here.
-- **GIVEN** case Z/2026/09128 contains 12 documents in Dossiq:
-  - 6 marked `downloadbaarVoor = ["aanvrager"]` (Aanvraagformulier, Bouwtekening, Beschikking, etc.)
-  - 6 internal only (Interne advies, Notities behandelaar, etc.)
-- **WHEN** the burger (aanvrager) opens the case detail
-- **THEN** the portal queries the DocumentService for documents linked to this case
-- **AND** DocumentService filters by `downloadbaarVoor` and returns only the 6 public documents
-- **AND** the 6 internal documents are completely omitted from the list (not even as titles)
-- **AND** if she somehow tries to download an internal document directly (e.g., via saved URL), the system returns 403 Forbidden and logs the attempt
+@e2e exclude covered by tests/Unit/Portal/PortalCaseDocumentsTest.php::testTheResidentSeesTheDecisionAndWhatWasSentToThem (phpunit: only the final, readable, outgoing documents and the decision are returned).
+- **GIVEN** a case has documents that are final and sent by the organisation, and documents that are drafts, `intern` or incoming
+- **WHEN** the portal asks for the documents of the case after it proved the case is the resident's
+- **THEN** only the final, readable, outgoing documents (and the decision) are returned
+- **AND** a draft, an `intern` document and an incoming letter are not returned
 
 #### Scenario: Geadresseerde in bezwaar sees the decision document
-@e2e exclude not covered, spec drift: `downloadbaarVoor` appears nowhere in lib or tests, so there is no `geadresseerde` visibility to assert.
-- **GIVEN** burger is the geadresseerde (not the original aanvrager) in a bezwaar case Z/2026/bezw-001
-- **AND** the besluit document is marked `downloadbaarVoor = ["geadresseerde"]`
-- **WHEN** she opens the case
-- **THEN** the besluit document is displayed and downloadable
-- **AND** documents marked only for "aanvrager" are hidden
+@e2e exclude covered by tests/Unit/Portal/PortalCaseDocumentsTest.php::testTheResidentSeesTheDecisionAndWhatWasSentToThem (phpunit: the linked document comes back with `kind: decision` and the decision's date).
+- **GIVEN** a resident is the geadresseerde of a decision on a bezwaar case, and a `decisionDocument` links the besluit document to that decision
+- **WHEN** the portal asks for the documents of the case
+- **THEN** the besluit document is returned with `kind: decision` and the decision's date
 
 #### Scenario: Audit logging of document access
-@e2e exclude not covered, spec drift: nothing in dossiq writes a `document-download` audit record for a resident; the only `document-download` in the repo is the test id of the review viewer's download link.
-- **GIVEN** a burger downloads document "Beschikking_Z2026_09128.pdf"
-- **WHEN** the download completes
-- **THEN** the AuditLogger writes a record to OpenRegister with:
-  - `action = "document-download"`
-  - `actor = burger BSN`
-  - `objectId = document ID`
-  - `timestamp = now`
-  - `result = "success"`
+@e2e exclude no dossiq behaviour to test: the download record belongs to Portaliq (ConductionNL/portaliq#5677), and dossiq writes none.
+- **GIVEN** a resident downloads a document of her case
+- **WHEN** the download is served
+- **THEN** the record of that download belongs to the portal that serves the file, specified in ConductionNL/portaliq#5677
+- **AND** Dossiq writes no `document-download` record itself
 
 ### Requirement: Status timeline visualization with deadline tracking
 
-REQ-POR-006: The system SHALL display a visual timeline of case status transitions with planned and wettelijk deadlines, and SHALL highlight remaining time, warn when deadlines approach, and clearly indicate if a deadline has been missed.
+REQ-POR-006: Dossiq SHALL contribute the public entries of a case as the portal's case timeline (`PortalContributionProvider::caseTimeline`, read through `CaseTimelineInterface`) and the case's deadline fields (`startDate`, `deadline`, `termStartsAt`) in the case collection. Drawing the timeline, the remaining-time bar and the warning colours is the portal's, specified in ConductionNL/portaliq#5677.
 
 #### Scenario: Timeline for active omgevingsvergunning case
-@e2e exclude partly covered by tests/Unit/Portal/PortalContributionProviderTest.php::testTheCitizenCaseDeclaresATimeline and ::testTheTimelineIsWhatPublicEntriesAnswers (phpunit: the citizen case declares a `caseTimeline` provider and its answer is exactly the public status entries). Not covered, spec drift: there is no `StatusTimeline.vue`, so the circles, the progress bar and the "Behandeltermijn" text are not drawn by dossiq.
-- **GIVEN** case Z/2026/09128 (Omgevingsvergunning) has:
-  - Status history: ingediend (2026-01-12) → ontvankelijkheid-getoetst (2026-01-15) → inhoudelijk-getoetst (2026-02-08) → vergunning-verleend (2026-04-02)
-  - `afhandelTermijnWettelijk = "8 weken"` (ends 2026-04-15)
-  - Current date = 2026-04-10 (5 days after final decision, 5 days left in wettelijke termijn)
-- **WHEN** the burger opens the case detail
-- **THEN** StatusTimeline.vue renders:
-  - Completed steps as circles with checkmarks: ingediend (Jan 12), ontvankelijkheid-getoetst (Jan 15), inhoudelijk-getoetst (Feb 8), vergunning-verleend (Apr 2)
-  - Each step labeled with date and brief description
-  - A progress bar showing deadline: [5 days used so far] ███████████░░░░ [5 days remaining until Apr 15]
-  - Color: green for on-track
-  - Text: "Behandeltermijn: tot 15 april 2026 (nog 5 dagen)"
+@e2e exclude covered by tests/Unit/Portal/PortalContributionProviderTest.php::testTheCitizenCaseDeclaresATimeline and ::testTheTimelineIsWhatPublicEntriesAnswers (phpunit: the timeline is exactly the public status entries), and ::testTheCaseListDeclaresLabelledColumnsWithoutUuids for the `deadline` column.
+- **GIVEN** a case has public status entries and a `deadline`
+- **WHEN** the portal asks for the timeline of the case
+- **THEN** the public entries are returned in order, each with its date and public label
+- **AND** the case collection carries the case's `deadline`
 
 #### Scenario: Warning when deadline approaches
-@e2e exclude not covered, spec drift: `afhandelTermijnEinde` appears nowhere in lib, src or tests, and no timeline component colours a deadline or words a warning.
-- **GIVEN** a case has `afhandelTermijnEinde = "2026-03-30"` and current date is 2026-03-25 (5 days left)
-- **AND** the case status is still "in-behandeling" (not completed)
-- **WHEN** the timeline is rendered
-- **THEN** the deadline indicator turns orange/yellow
-- **AND** text appears: "Behandeling loopt naar deadline 30 maart (nog 5 dagen)"
+@e2e exclude covered by tests/Unit/Portal/PortalContributionProviderTest.php::testTheCaseListDeclaresLabelledColumnsWithoutUuids (phpunit: the case collection carries `deadline` and the status). The warning is Portaliq's (ConductionNL/portaliq#5677).
+- **GIVEN** a case has a `deadline` five days from today and is not completed
+- **WHEN** the portal asks for the case
+- **THEN** the case collection carries that `deadline` and the case status
+- **AND** the warning colour and its text are the portal's, specified in ConductionNL/portaliq#5677
 
 #### Scenario: Deadline exceeded
-@e2e exclude not covered, spec drift: `afhandelTermijnEinde` appears nowhere in lib, src or tests, and the "Vraag om uitleg" button does not exist.
-- **GIVEN** case has `afhandelTermijnEinde = "2026-03-30"`, current date is 2026-04-05, status still "in-behandeling"
-- **WHEN** the timeline is rendered
-- **THEN** the deadline indicator is red
-- **AND** text displays: "⚠️ Behandeling heeft termijn overschreden (sinds 30 maart). Neem contact op met je behandelaar."
-- **AND** an action button "Vraag om uitleg" is shown (opens messaging widget)
+@e2e exclude covered by tests/Unit/Portal/PortalContributionProviderTest.php::testTheCaseListDeclaresLabelledColumnsWithoutUuids (phpunit: the case collection carries `deadline` and the status). The overdue indicator and its action are Portaliq's (ConductionNL/portaliq#5677).
+- **GIVEN** a case has a `deadline` in the past and is not completed
+- **WHEN** the portal asks for the case
+- **THEN** the case collection carries that `deadline` and the case status
+- **AND** the overdue indicator and the "Vraag om uitleg" action are the portal's, specified in ConductionNL/portaliq#5677
 
 ### Requirement: Messaging between citizen and case handler
 
