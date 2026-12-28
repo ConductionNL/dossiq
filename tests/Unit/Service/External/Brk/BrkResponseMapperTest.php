@@ -25,11 +25,10 @@ namespace OCA\Dossiq\Tests\Unit\Service\External\Brk;
 
 use OCA\Dossiq\Service\External\Brk\BrkResponseMapper;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @uses \OCA\Dossiq\Service\External\RegisterValues
- */
+#[UsesClass(\OCA\Dossiq\Service\External\RegisterValues::class)]
 #[CoversClass(\OCA\Dossiq\Service\External\Brk\BrkResponseMapper::class)]
 class BrkResponseMapperTest extends TestCase {
 	/**

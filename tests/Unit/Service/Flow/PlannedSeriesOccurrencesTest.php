@@ -33,6 +33,7 @@ use OCA\Dossiq\Service\Flow\PlannedSeriesLedger;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -41,10 +42,9 @@ use RuntimeException;
 
 /**
  * Tests for PlannedSeriesLedger::occurrencesOf().
- *
- * @uses \OCA\Dossiq\Service\Flow\OccurrenceRows
- * @uses \OCA\Dossiq\Service\Flow\SeriesFiringCount
  */
+#[UsesClass(\OCA\Dossiq\Service\Flow\OccurrenceRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\SeriesFiringCount::class)]
 #[CoversClass(\OCA\Dossiq\Service\Flow\PlannedSeriesLedger::class)]
 class PlannedSeriesOccurrencesTest extends TestCase {
 

@@ -20,16 +20,15 @@ use OCA\Dossiq\Service\Notification\PaperPostChannel;
 use OCA\Dossiq\Service\Notification\RequesterNoticeSender;
 use OCA\Dossiq\Service\Term\TermNoticeSender;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @uses \OCA\Dossiq\Service\Notification\CaseNoticeLog
- * @uses \OCA\Dossiq\Service\Notification\PortalInboxChannel
- * @uses \OCA\Dossiq\Service\Notification\NoticeDelivery
- * @uses \OCA\Dossiq\Service\Email\CaseContactDirectory
- * @uses \OCA\Dossiq\Service\Notification\EmailNoticeChannel
- */
+#[UsesClass(\OCA\Dossiq\Service\Notification\CaseNoticeLog::class)]
+#[UsesClass(\OCA\Dossiq\Service\Notification\PortalInboxChannel::class)]
+#[UsesClass(\OCA\Dossiq\Service\Notification\NoticeDelivery::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\CaseContactDirectory::class)]
+#[UsesClass(\OCA\Dossiq\Service\Notification\EmailNoticeChannel::class)]
 #[CoversClass(\OCA\Dossiq\Service\Notification\RequesterNoticeSender::class)]
 final class RequesterNoticeSenderPaperPostTest extends TestCase {
 

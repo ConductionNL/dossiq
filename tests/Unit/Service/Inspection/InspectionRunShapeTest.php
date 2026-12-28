@@ -18,14 +18,12 @@ use OCA\Dossiq\Service\Inspection\InspectionRunService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Task\EngineInboxQuery;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- *
- * @uses \OCA\Dossiq\Service\Inspection\InspectionAnswers
- * @uses \OCA\Dossiq\Service\Inspection\OfflineChecklistResult
- * @uses \OCA\Dossiq\Service\ChecklistService
- */
+#[UsesClass(\OCA\Dossiq\Service\Inspection\InspectionAnswers::class)]
+#[UsesClass(\OCA\Dossiq\Service\Inspection\OfflineChecklistResult::class)]
+#[UsesClass(\OCA\Dossiq\Service\ChecklistService::class)]
 #[CoversClass(\OCA\Dossiq\Service\Inspection\InspectionRunService::class)]
 #[CoversClass(\OCA\Dossiq\Service\Inspection\InspectionRunCarryOver::class)]
 class InspectionRunShapeTest extends TestCase {

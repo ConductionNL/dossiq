@@ -31,15 +31,15 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\L10N\IFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Verdict labels written as plain text or in another language, and a register that stores nothing.
- *
- * @uses   \OCA\Dossiq\Service\Support\CaseRegisterReads
- * @uses   \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[UsesClass(\OCA\Dossiq\Service\Support\CaseRegisterReads::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Service\Finding\FindingRecorder::class)]
 class FindingRecorderCoverageTest extends TestCase {
 

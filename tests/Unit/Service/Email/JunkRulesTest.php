@@ -21,11 +21,10 @@ use OCA\Dossiq\Service\Email\InboundMessage;
 use OCA\Dossiq\Service\Email\JunkRules;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @uses   \OCA\Dossiq\Service\Email\InboundMessage
- */
+#[UsesClass(\OCA\Dossiq\Service\Email\InboundMessage::class)]
 #[CoversClass(\OCA\Dossiq\Service\Email\JunkRules::class)]
 class JunkRulesTest extends TestCase {
 

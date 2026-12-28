@@ -24,15 +24,14 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 require_once __DIR__ . '/../../../Support/function-shadows.php';
 
-/**
- * @uses \OCA\Dossiq\Service\Flow\RetiredTemplateSyntax
- * @uses \OCA\Dossiq\Service\Flow\UnmappableStep
- */
+#[UsesClass(\OCA\Dossiq\Service\Flow\RetiredTemplateSyntax::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\UnmappableStep::class)]
 #[CoversClass(\OCA\Dossiq\Service\Flow\RetiredWebhookSteps::class)]
 class RetiredWebhookStepsEdgesTest extends TestCase {
 

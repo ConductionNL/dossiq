@@ -28,6 +28,7 @@ use OCA\Dossiq\Service\Dmn\StoredDecisionTables;
 use OCA\Dossiq\Service\LhsLookupService;
 use OCA\Dossiq\Tests\Support\InMemoryDecisionTableStore;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use Psr\Container\ContainerInterface;
 use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\TestCase;
@@ -36,9 +37,8 @@ use RuntimeException;
 
 /**
  * Unit tests for LhsLookupService.
- *
- * @uses \OCA\Dossiq\Service\Dmn\StoredDecisionTables
  */
+#[UsesClass(\OCA\Dossiq\Service\Dmn\StoredDecisionTables::class)]
 #[CoversClass(\OCA\Dossiq\Service\LhsLookupService::class)]
 class LhsLookupServiceTest extends TestCase {
 

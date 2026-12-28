@@ -35,6 +35,7 @@ use OCA\Dossiq\Service\Intake\ChannelIntake;
 use OCA\Dossiq\Service\Intake\MessageFacts;
 use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -45,12 +46,11 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * The refusal paths of ChannelIntake::caseFor().
  *
- * @uses   \OCA\Dossiq\Service\CommunicationChannel
- *
  * @spec openspec/specs/intake-from-a-channel/spec.md
- * @uses \OCA\Dossiq\Service\Intake\RoutedMessage
- * @uses \OCA\Dossiq\Service\Intake\RoutedCaseFields
  */
+#[UsesClass(\OCA\Dossiq\Service\CommunicationChannel::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\RoutedMessage::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\RoutedCaseFields::class)]
 #[CoversClass(\OCA\Dossiq\Service\Intake\ChannelIntake::class)]
 class ChannelIntakeRefusalTest extends TestCase {
 

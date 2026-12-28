@@ -24,19 +24,18 @@ use OCA\Dossiq\Service\Intake\PortalReportCase;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @uses   \OCA\Dossiq\Service\Intake\SystemCaseStore
- * @uses   \OCA\Dossiq\Service\Support\UnscopedObjectReader
- * @uses   \OCA\Dossiq\Service\Intake\WrittenCase
- * @uses   \OCA\Dossiq\Service\Intake\CaseOpeningDefaults
- * @uses   \OCA\Dossiq\Service\Support\ReadableDay
- * @uses   \OCA\Dossiq\Service\Support\ObjectSearch
- * @uses \OCA\Dossiq\Service\CaseType\CaseTypeHandling
- */
+#[UsesClass(\OCA\Dossiq\Service\Intake\SystemCaseStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\UnscopedObjectReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\WrittenCase::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\CaseOpeningDefaults::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReadableDay::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeHandling::class)]
 #[CoversClass(\OCA\Dossiq\Service\Intake\PortalReportCase::class)]
 class PortalReportCaseTest extends TestCase {
 

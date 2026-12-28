@@ -28,16 +28,16 @@ use InvalidArgumentException;
 use OCA\Dossiq\Service\Import\RecordFieldShape;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every shape a field may declare.
  *
- * @uses   \OCA\Dossiq\Service\Import\RecordValues
- * @uses   \OCA\Dossiq\Service\CaseDateNormaliser
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[UsesClass(\OCA\Dossiq\Service\Import\RecordValues::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 #[CoversClass(\OCA\Dossiq\Service\Import\RecordFieldShape::class)]
 class RecordFieldShapeTest extends TestCase {
 

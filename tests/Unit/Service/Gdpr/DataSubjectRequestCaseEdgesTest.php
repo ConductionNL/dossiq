@@ -28,16 +28,16 @@ use OCA\Dossiq\Service\Timeline\TimelineKinds;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use OCA\Dossiq\Service\Transitions\FourEyesRule;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Paths the main suite does not reach.
- *
- * @uses   \OCA\Dossiq\Exception\RefusedException
- * @uses   \OCA\Dossiq\Service\Transitions\FourEyesRule
- * @uses \OCA\Dossiq\Service\Support\SystemOperation
  */
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\FourEyesRule::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SystemOperation::class)]
 #[CoversClass(\OCA\Dossiq\Service\Gdpr\DataSubjectRequestCase::class)]
 class DataSubjectRequestCaseEdgesTest extends TestCase {
 

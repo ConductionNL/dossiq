@@ -24,17 +24,15 @@ use OCA\Dossiq\Service\DecisionDocument\MandaatVerifier;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- *
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentStatuses
- */
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentStatuses::class)]
 #[CoversClass(\OCA\Dossiq\Service\DecisionDocument\MandaatVerifier::class)]
 class MandaatVerifierTest extends TestCase {
 

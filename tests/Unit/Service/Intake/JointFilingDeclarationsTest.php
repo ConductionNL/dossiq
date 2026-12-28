@@ -15,11 +15,10 @@ namespace OCA\Dossiq\Tests\Unit\Service\Intake;
 
 use OCA\Dossiq\Service\Intake\JointFilingDeclarations;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @uses \OCA\Dossiq\Service\Support\ReferenceId
- */
+#[UsesClass(\OCA\Dossiq\Service\Support\ReferenceId::class)]
 #[CoversClass(\OCA\Dossiq\Service\Intake\JointFilingDeclarations::class)]
 class JointFilingDeclarationsTest extends TestCase {
 

@@ -49,6 +49,7 @@ use OCP\IL10N;
 use OCP\Mail\IMailer;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -56,21 +57,18 @@ use RuntimeException;
 
 require_once __DIR__ . '/../../../Support/Mail/LocalMessage.php';
 
-/**
- * @uses \OCA\Dossiq\Service\Email\MailServices
- * @uses \OCA\Dossiq\Service\Email\MailEntityValues
- * @uses \OCA\Dossiq\Service\Email\MailMessageCalls
- * @uses \OCA\Dossiq\Service\Email\MailSenderChecks
- * @uses \OCA\Dossiq\Service\Email\MailOutboxDelivery
- *
- * @uses \OCA\Dossiq\Service\Email\SenderIdentity
- * @uses \OCA\Dossiq\Service\Email\MailTransportPolicy
- * @uses \OCA\Dossiq\Service\Email\CaseMailOptOut
- * @uses \OCA\Dossiq\Service\Email\IntakeAccount
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\Email\OutboxSend
- * @uses \OCA\Dossiq\Service\Email\MailDraftHandoff
- */
+#[UsesClass(\OCA\Dossiq\Service\Email\MailServices::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\MailEntityValues::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\MailMessageCalls::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\MailSenderChecks::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\MailOutboxDelivery::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\SenderIdentity::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\MailTransportPolicy::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\CaseMailOptOut::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\IntakeAccount::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\OutboxSend::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\MailDraftHandoff::class)]
 #[CoversClass(\OCA\Dossiq\Service\Email\NextcloudMailGateway::class)]
 #[CoversClass(\OCA\Dossiq\Service\Email\OutboundCaseMail::class)]
 #[CoversClass(\OCA\Dossiq\Service\Email\OutboundState::class)]

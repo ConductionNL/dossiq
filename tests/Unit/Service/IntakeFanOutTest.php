@@ -41,6 +41,7 @@ use OCA\Dossiq\Service\Intake\IntakeFanOut;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\LifecycleRegister;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
@@ -128,12 +129,11 @@ class FanOutCaseStore {
 
 /**
  * Unit tests for one submission opening several cases, tracked together.
- *
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Routing\RoutingNote
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\Intake\FanOutRun
  */
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Routing\RoutingNote::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\FanOutRun::class)]
 #[CoversClass(\OCA\Dossiq\Service\Intake\IntakeFanOut::class)]
 class IntakeFanOutTest extends TestCase {
 

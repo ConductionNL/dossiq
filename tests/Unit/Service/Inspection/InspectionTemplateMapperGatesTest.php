@@ -22,13 +22,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Inspection;
 
 use OCA\Dossiq\Service\Inspection\InspectionTemplateMapper;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Edges of the template mapping that the round-trip tests do not reach.
- *
- * @uses \OCA\Dossiq\Service\Inspection\TemplateIdentity
  */
+#[UsesClass(\OCA\Dossiq\Service\Inspection\TemplateIdentity::class)]
 #[CoversClass(\OCA\Dossiq\Service\Inspection\InspectionTemplateMapper::class)]
 final class InspectionTemplateMapperGatesTest extends TestCase {
 

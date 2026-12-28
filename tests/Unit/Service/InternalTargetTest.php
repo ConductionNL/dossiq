@@ -28,20 +28,20 @@ use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Service\TermKind;
 use OCA\Dossiq\Service\Term\WorkingDayRoll;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * REQ-TERM-063: an internal target is clocked apart and never shown to the citizen.
- *
- * @uses \OCA\Dossiq\Service\Term\TermDefinitionReadings
- * @uses \OCA\Dossiq\Service\Term\TermsByKind
- * @uses \OCA\Dossiq\Service\Term\TermDefinitions
- * @uses \OCA\Dossiq\Service\Term\DayCount
- * @uses \OCA\Dossiq\Service\CaseTermBinding
- * @uses \OCA\Dossiq\Service\Term\TermCaseCondition
  */
+#[UsesClass(\OCA\Dossiq\Service\Term\TermDefinitionReadings::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermsByKind::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermDefinitions::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseTermBinding::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermCaseCondition::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseTermsService::class)]
 #[CoversClass(\OCA\Dossiq\Service\TermKind::class)]
 #[CoversClass(\OCA\Dossiq\Service\Term\CaseTermSources::class)]

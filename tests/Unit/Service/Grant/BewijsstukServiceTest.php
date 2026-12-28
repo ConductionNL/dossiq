@@ -31,14 +31,15 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Grant\BewijsstukService;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  *
  * @spec openspec/changes/archive/2026-06-13-subsidieverlening-keten/tasks.md#TASK-SUB-21
- * @uses \OCA\Dossiq\Service\Grant\GrantSchemaLookup
  */
+#[UsesClass(\OCA\Dossiq\Service\Grant\GrantSchemaLookup::class)]
 #[CoversClass(\OCA\Dossiq\Service\Grant\BewijsstukService::class)]
 class BewijsstukServiceTest extends TestCase {
 

@@ -37,24 +37,24 @@ use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Signing derives the signer from the session; a draft keeps a declared state-aid category.
- *
- * @uses   \OCA\Dossiq\Service\Grant\GrantSchemaLookup
- * @uses   \OCA\Dossiq\Service\Grant\GrantService
- * @uses   \OCA\Dossiq\Service\Grant\StaatssteunClassifier
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentMove
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentStatuses
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator
- * @uses \OCA\Dossiq\Service\Grant\DecisionStatusMoves
- * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[UsesClass(\OCA\Dossiq\Service\Grant\GrantSchemaLookup::class)]
+#[UsesClass(\OCA\Dossiq\Service\Grant\GrantService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Grant\StaatssteunClassifier::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentMove::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentStatuses::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator::class)]
+#[UsesClass(\OCA\Dossiq\Service\Grant\DecisionStatusMoves::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[CoversClass(\OCA\Dossiq\Service\Grant\GrantDecisionService::class)]
 class BeschikkingSignAndDraftTest extends TestCase {
 

@@ -27,16 +27,16 @@ use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 
 /**
  * Creating and assessing interim reports.
- *
- * @uses   \OCA\Dossiq\Service\Grant\GrantSchemaLookup
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  */
+#[UsesClass(\OCA\Dossiq\Service\Grant\GrantSchemaLookup::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[CoversClass(\OCA\Dossiq\Service\Grant\TussenrapportageService::class)]
 class TussenrapportagePersistenceTest extends TestCase {
 

@@ -18,12 +18,10 @@ use OCA\Dossiq\Service\DecisionDocument\MockTemplateEngineAdapter;
 use OCA\Dossiq\Service\DecisionDocument\TemplateAdapterChoice;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- *
- * @uses \OCA\Dossiq\Support\FleetAppId
- */
+#[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
 #[CoversClass(\OCA\Dossiq\Service\DecisionDocument\TemplateAdapterChoice::class)]
 class TemplateAdapterChoiceTest extends TestCase {
 

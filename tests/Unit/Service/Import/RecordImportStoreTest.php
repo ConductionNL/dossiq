@@ -29,17 +29,16 @@ use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
 
-/**
- * @uses   \OCA\Dossiq\Service\Import\RecordCaseMapping
- * @uses \OCA\Dossiq\Service\Import\RecordFieldShape
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[UsesClass(\OCA\Dossiq\Service\Import\RecordCaseMapping::class)]
+#[UsesClass(\OCA\Dossiq\Service\Import\RecordFieldShape::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Service\Import\RecordImportStore::class)]
 class RecordImportStoreTest extends TestCase {
 

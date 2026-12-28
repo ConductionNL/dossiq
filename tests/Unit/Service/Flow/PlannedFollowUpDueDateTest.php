@@ -15,12 +15,11 @@ namespace OCA\Dossiq\Tests\Unit\Service\Flow;
 use OCA\Dossiq\Service\Flow\PlannedFollowUpDocument;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @uses \OCA\Dossiq\Service\Flow\PlannedCaseTypeCheck
- */
+#[UsesClass(\OCA\Dossiq\Service\Flow\PlannedCaseTypeCheck::class)]
 #[CoversClass(\OCA\Dossiq\Service\Flow\PlannedFollowUpDocument::class)]
 class PlannedFollowUpDueDateTest extends TestCase {
 

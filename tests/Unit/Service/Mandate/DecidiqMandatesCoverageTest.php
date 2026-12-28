@@ -28,6 +28,7 @@ require_once __DIR__ . '/../../../Stubs/Decidiq/Service/AuthorityUse.php';
 
 use OCA\Dossiq\Service\Mandate\DecidiqMandates;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -36,9 +37,8 @@ use RuntimeException;
 
 /**
  * A decidiq that throws or answers malformed rows is read as no answer, and logged.
- *
- * @uses   \OCA\Dossiq\Support\FleetAppId
  */
+#[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
 #[CoversClass(\OCA\Dossiq\Service\Mandate\DecidiqMandates::class)]
 class DecidiqMandatesCoverageTest extends TestCase {
 

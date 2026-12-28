@@ -26,13 +26,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Notification;
 
 use OCA\Dossiq\Service\Notification\MessageMoments;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A decision list that is not a list reads as no decisions.
- *
- * @uses   \OCA\Dossiq\Service\Support\ReferenceId
  */
+#[UsesClass(\OCA\Dossiq\Service\Support\ReferenceId::class)]
 #[CoversClass(\OCA\Dossiq\Service\Notification\MessageMoments::class)]
 class MessageMomentsCoverageTest extends TestCase {
 

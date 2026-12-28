@@ -26,6 +26,7 @@ use OCA\Dossiq\Service\Email\MailEntityValues;
 use OCA\Dossiq\Service\Email\MailOutboxDelivery;
 use OCA\Dossiq\Service\Email\OutboundState;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -33,10 +34,9 @@ require_once __DIR__ . '/MailCollaboratorLog.php';
 
 /**
  * One message through Mail's outbox: taken, sent, queued or refused.
- *
- * @uses \OCA\Dossiq\Service\Email\MailEntityValues
- * @uses \OCA\Dossiq\Service\Email\OutboxSend
  */
+#[UsesClass(\OCA\Dossiq\Service\Email\MailEntityValues::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\OutboxSend::class)]
 #[CoversClass(\OCA\Dossiq\Service\Email\MailOutboxDelivery::class)]
 class MailOutboxDeliveryTest extends TestCase {
 

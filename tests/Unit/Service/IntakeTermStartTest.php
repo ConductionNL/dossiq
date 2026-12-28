@@ -51,17 +51,17 @@ use OCA\OpenRegister\Service\Flow\Timer\SlaAddition;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The stamp a case is given at intake.
  *
- * @uses \OCA\Dossiq\Service\SettingsService
- * @uses \OCA\Dossiq\Service\Term\WorkingDayRoll
- *
  * @spec openspec/specs/burger-notifications/spec.md
  */
+#[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\WorkingDayRoll::class)]
 #[CoversClass(\OCA\Dossiq\Service\Intake\IntakeTermStart::class)]
 #[CoversMethod(\OCA\Dossiq\Service\Term\WorkingDayRoll::class, 'firstWorkingMomentAtOrAfter')]
 class IntakeTermStartTest extends TestCase {

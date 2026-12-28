@@ -15,12 +15,10 @@ use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\Mandate\DecidiqDecisionAuthority;
 use OCA\Dossiq\Service\Mandate\DecidiqMandates;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- *
- * @uses \OCA\Dossiq\Exception\RefusedException
- */
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[CoversClass(\OCA\Dossiq\Service\Mandate\DecidiqDecisionAuthority::class)]
 class DecidiqDecisionAuthorityTest extends TestCase {
 

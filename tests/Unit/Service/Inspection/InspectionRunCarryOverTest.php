@@ -26,16 +26,16 @@ namespace OCA\Dossiq\Tests\Unit\Service\Inspection;
 
 use OCA\Dossiq\Service\Inspection\InspectionRunCarryOver;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for {@see InspectionRunCarryOver}.
- *
- * @uses   \OCA\Dossiq\Service\Inspection\InspectionAnswers
- * @uses   \OCA\Dossiq\Service\Inspection\OfflineChecklistResult
- * @uses   \OCA\Dossiq\Service\ChecklistService
- * @uses   \OCA\Dossiq\Service\Support\ChecklistPayloadReader
  */
+#[UsesClass(\OCA\Dossiq\Service\Inspection\InspectionAnswers::class)]
+#[UsesClass(\OCA\Dossiq\Service\Inspection\OfflineChecklistResult::class)]
+#[UsesClass(\OCA\Dossiq\Service\ChecklistService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ChecklistPayloadReader::class)]
 #[CoversClass(\OCA\Dossiq\Service\Inspection\InspectionRunCarryOver::class)]
 final class InspectionRunCarryOverTest extends TestCase {
 

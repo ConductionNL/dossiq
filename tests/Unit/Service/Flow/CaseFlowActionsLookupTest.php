@@ -22,6 +22,7 @@ use OCA\Dossiq\Service\Flow\PlannedSeriesLedger;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -29,14 +30,12 @@ use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\AppFramework\Utility\ITimeFactory;
 
-/**
- * @uses \OCA\Dossiq\Service\Flow\StartableFlowLookup
- * @uses \OCA\Dossiq\Service\Flow\PlannedFollowUpDocument
- * @uses \OCA\Dossiq\Service\Flow\PlannedSeriesLedger
- * @uses \OCA\Dossiq\Service\Flow\OccurrenceRows
- * @uses \OCA\Dossiq\Service\Flow\SeriesFiringCount
- * @uses \OCA\Dossiq\Service\Flow\PlannedCaseTypeCheck
- */
+#[UsesClass(\OCA\Dossiq\Service\Flow\StartableFlowLookup::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\PlannedFollowUpDocument::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\PlannedSeriesLedger::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\OccurrenceRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\SeriesFiringCount::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\PlannedCaseTypeCheck::class)]
 #[CoversClass(\OCA\Dossiq\Service\Flow\CaseFlowActions::class)]
 class CaseFlowActionsLookupTest extends TestCase {
 

@@ -30,6 +30,7 @@ use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IL10N;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -37,11 +38,9 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Service\Flow\ICallFlowNode;
 
-/**
- * @uses   \OCA\Dossiq\Service\Flow\RetiredNodeMap
- * @uses   \OCA\Dossiq\Service\Flow\RetiredNodeTranslator
- * @uses   \OCA\Dossiq\Service\Flow\UnmappableStep
- */
+#[UsesClass(\OCA\Dossiq\Service\Flow\RetiredNodeMap::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\RetiredNodeTranslator::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\UnmappableStep::class)]
 #[CoversClass(\OCA\Dossiq\Service\Flow\RetiredActionRunner::class)]
 class RetiredActionRunnerTest extends TestCase {
 

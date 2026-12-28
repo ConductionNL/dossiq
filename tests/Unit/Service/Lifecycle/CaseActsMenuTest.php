@@ -31,13 +31,13 @@ use OCP\IL10N;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The permission half of the act menu.
- *
- * @uses \OCA\Dossiq\Service\Cases\ExternalHome
  */
+#[UsesClass(\OCA\Dossiq\Service\Cases\ExternalHome::class)]
 #[CoversClass(\OCA\Dossiq\Service\Lifecycle\CaseActsMenu::class)]
 class CaseActsMenuTest extends TestCase {
 

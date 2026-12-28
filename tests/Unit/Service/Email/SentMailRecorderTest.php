@@ -29,13 +29,13 @@ use OCA\Dossiq\Service\Email\CaseEmailRepository;
 use OCA\Dossiq\Service\Email\SentMailRecorder;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for SentMailRecorder.
- *
- * @uses \OCA\Dossiq\Service\Email\SentCaseMail
  */
+#[UsesClass(\OCA\Dossiq\Service\Email\SentCaseMail::class)]
 #[CoversClass(\OCA\Dossiq\Service\Email\SentMailRecorder::class)]
 final class SentMailRecorderTest extends TestCase {
 

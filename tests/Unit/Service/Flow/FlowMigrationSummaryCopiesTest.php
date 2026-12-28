@@ -34,6 +34,7 @@ use OCA\Dossiq\Service\Workflow\WorkflowTemplateFlowMigrator;
 use OCP\IUser;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use ReflectionClass;
@@ -45,8 +46,8 @@ use stdClass;
  * Both migrations answer the same empty summary for the same reason.
  *
  * @spec openspec/changes/archive/2026-12-05-page-topology-cleanup/tasks.md
- * @uses \OCA\Dossiq\Service\Flow\FlowMigrationSummary
  */
+#[UsesClass(\OCA\Dossiq\Service\Flow\FlowMigrationSummary::class)]
 #[CoversClass(\OCA\Dossiq\Service\Actions\AutomaticActionFlowMigrator::class)]
 #[CoversClass(\OCA\Dossiq\Service\Workflow\WorkflowTemplateFlowMigrator::class)]
 class FlowMigrationSummaryCopiesTest extends TestCase {

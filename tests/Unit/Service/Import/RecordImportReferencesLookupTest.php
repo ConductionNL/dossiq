@@ -18,14 +18,12 @@ use OCA\Dossiq\Service\Import\RecordImportReferences;
 use OCA\Dossiq\Service\Import\RecordImportStore;
 use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 
-/**
- *
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- */
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[CoversClass(\OCA\Dossiq\Service\Import\RecordImportReferences::class)]
 class RecordImportReferencesLookupTest extends TestCase {
 

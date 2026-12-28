@@ -23,13 +23,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Intake;
 use OCA\Dossiq\Service\Intake\IntakeFormBinding;
 use OCA\Dossiq\Tests\Support\RealSchemaValidator;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The mapping the check judges and the submit writes with.
- *
- * @uses   \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
  */
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 #[CoversClass(\OCA\Dossiq\Service\Intake\IntakeFormBinding::class)]
 class IntakeFormBindingTest extends TestCase {
 

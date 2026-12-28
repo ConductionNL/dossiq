@@ -36,6 +36,7 @@ use OCA\Dossiq\Service\FrozenRecord\FrozenRecordGuard;
 use OCA\OpenRegister\Service\Rules\ConditionEvaluation;
 use OCA\OpenRegister\Service\Rules\NamedConditionEvaluator;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -74,14 +75,13 @@ class FixtureConditionEvaluator {
 
 /**
  * The decision document capability on the fixture kind `notice` of case type `fixture-case`.
- *
- * @uses   \OCA\Dossiq\Service\FrozenRecord\FreezeDefinition
- * @uses   \OCA\Dossiq\Service\FrozenRecord\FrozenRecordGuard
- * @uses   \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\FrozenRecord\CanonicalValue
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentMove
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentStatuses
  */
+#[UsesClass(\OCA\Dossiq\Service\FrozenRecord\FreezeDefinition::class)]
+#[UsesClass(\OCA\Dossiq\Service\FrozenRecord\FrozenRecordGuard::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\FrozenRecord\CanonicalValue::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentMove::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentStatuses::class)]
 #[CoversClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition::class)]
 #[CoversClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator::class)]
 #[CoversClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle::class)]

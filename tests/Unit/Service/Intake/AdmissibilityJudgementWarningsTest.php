@@ -27,12 +27,11 @@ use OCA\Dossiq\Service\Notification\ApplicantMessage;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use OCP\IL10N;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @uses   \OCA\Dossiq\Service\Support\StoredArray
- */
+#[UsesClass(\OCA\Dossiq\Service\Support\StoredArray::class)]
 #[CoversClass(\OCA\Dossiq\Service\Intake\AdmissibilityJudgement::class)]
 class AdmissibilityJudgementWarningsTest extends TestCase {
 

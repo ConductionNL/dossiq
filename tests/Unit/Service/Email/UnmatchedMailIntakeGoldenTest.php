@@ -33,6 +33,7 @@ use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use Psr\Log\NullLogger;
@@ -42,12 +43,11 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Golden test for UnmatchedMailIntake::caseFor().
- *
- * @uses \OCA\Dossiq\Service\AssigneeResolver
- * @uses \OCA\Dossiq\Service\CaseType\CaseTypeHandling
- * @uses \OCA\Dossiq\Service\Support\SerialisedResult
- * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentListingLabels
  */
+#[UsesClass(\OCA\Dossiq\Service\AssigneeResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeHandling::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DocumentListingLabels::class)]
 #[CoversClass(\OCA\Dossiq\Service\Email\UnmatchedMailIntake::class)]
 class UnmatchedMailIntakeGoldenTest extends TestCase {
 	use MatchesGoldenFiles;

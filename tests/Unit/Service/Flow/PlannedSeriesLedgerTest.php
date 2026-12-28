@@ -35,6 +35,7 @@ use OCA\Dossiq\Service\Flow\PlannedSeriesLedger;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -42,15 +43,14 @@ use RuntimeException;
 
 /**
  * Tests for PlannedSeriesLedger.
- *
- * @uses \OCA\Dossiq\Service\Flow\OccurrenceRows
- * @uses \OCA\Dossiq\Service\Flow\SeriesFiringCount
- * @uses \OCA\Dossiq\Service\Flow\PlannedFollowUpDocument
- * @uses \OCA\Dossiq\Service\Flow\PlannedFollowUp
- * @uses \OCA\Dossiq\Service\Flow\PlannedSeriesCalendar
- * @uses \OCA\Dossiq\Service\Flow\RetirementSweep
- * @uses \OCA\Dossiq\Service\Flow\PlannedCaseTypeCheck
  */
+#[UsesClass(\OCA\Dossiq\Service\Flow\OccurrenceRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\SeriesFiringCount::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\PlannedFollowUpDocument::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\PlannedFollowUp::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\PlannedSeriesCalendar::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\RetirementSweep::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\PlannedCaseTypeCheck::class)]
 #[CoversClass(\OCA\Dossiq\Service\Flow\PlannedSeriesLedger::class)]
 class PlannedSeriesLedgerTest extends TestCase {
 

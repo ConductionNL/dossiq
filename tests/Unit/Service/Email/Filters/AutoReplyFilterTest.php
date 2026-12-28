@@ -28,15 +28,15 @@ use OCA\Dossiq\Service\Email\Filters\AutoReplyFilter;
 use OCA\Dossiq\Service\Email\Filters\FilterOutcome;
 use OCA\Dossiq\Service\Email\InboundMessage;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Machine-generated answers are refused; mail a person wrote passes.
- *
- * @uses \OCA\Dossiq\Service\Email\Filters\FilterOutcome
- * @uses \OCA\Dossiq\Service\Email\Filters\FilterVerdict
- * @uses \OCA\Dossiq\Service\Email\InboundMessage
  */
+#[UsesClass(\OCA\Dossiq\Service\Email\Filters\FilterOutcome::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\Filters\FilterVerdict::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\InboundMessage::class)]
 #[CoversClass(\OCA\Dossiq\Service\Email\Filters\AutoReplyFilter::class)]
 class AutoReplyFilterTest extends TestCase {
 

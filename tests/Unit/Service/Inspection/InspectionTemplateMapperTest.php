@@ -26,13 +26,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Inspection;
 
 use OCA\Dossiq\Service\Inspection\InspectionTemplateMapper;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for {@see InspectionTemplateMapper}.
- *
- * @uses \OCA\Dossiq\Service\Inspection\TemplateIdentity
  */
+#[UsesClass(\OCA\Dossiq\Service\Inspection\TemplateIdentity::class)]
 #[CoversClass(\OCA\Dossiq\Service\Inspection\InspectionTemplateMapper::class)]
 final class InspectionTemplateMapperTest extends TestCase {
 

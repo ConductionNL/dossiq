@@ -24,11 +24,10 @@ use OCA\Dossiq\Service\Intake\CaseClassification;
 use OCA\Dossiq\Service\Intake\ClassificationSchemes;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @uses   \OCA\Dossiq\Service\Intake\ClassificationSchemes
- */
+#[UsesClass(\OCA\Dossiq\Service\Intake\ClassificationSchemes::class)]
 #[CoversClass(\OCA\Dossiq\Service\Intake\CaseClassification::class)]
 class CaseClassificationDeclarationTest extends TestCase {
 

@@ -24,13 +24,12 @@ namespace OCA\Dossiq\Tests\Unit\Service\Import;
 use OCA\Dossiq\Service\Import\RecordCaseMapping;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @uses \OCA\Dossiq\Service\Import\RecordFieldShape
- * @uses   \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses   \OCA\Dossiq\Service\Import\RecordMappingRun
- */
+#[UsesClass(\OCA\Dossiq\Service\Import\RecordFieldShape::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Import\RecordMappingRun::class)]
 #[CoversClass(\OCA\Dossiq\Service\Import\RecordCaseMapping::class)]
 #[CoversClass(\OCA\Dossiq\Service\Import\RecordValues::class)]
 class RecordCaseMappingShapesTest extends TestCase {

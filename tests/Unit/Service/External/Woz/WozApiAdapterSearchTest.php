@@ -22,18 +22,16 @@ use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- *
- * @uses \OCA\Dossiq\Service\External\IntegrationMode
- * @uses \OCA\Dossiq\Service\External\Woz\WozResponseMapper
- * @uses \OCA\Dossiq\Service\External\Woz\WozLookupResult
- * @uses \OCA\Dossiq\Service\External\RegisterValues
- * @uses \OCA\Dossiq\Service\External\HalResponseBody
- */
+#[UsesClass(\OCA\Dossiq\Service\External\IntegrationMode::class)]
+#[UsesClass(\OCA\Dossiq\Service\External\Woz\WozResponseMapper::class)]
+#[UsesClass(\OCA\Dossiq\Service\External\Woz\WozLookupResult::class)]
+#[UsesClass(\OCA\Dossiq\Service\External\RegisterValues::class)]
+#[UsesClass(\OCA\Dossiq\Service\External\HalResponseBody::class)]
 #[CoversClass(\OCA\Dossiq\Service\External\Woz\WozApiAdapter::class)]
 class WozApiAdapterSearchTest extends TestCase {
 

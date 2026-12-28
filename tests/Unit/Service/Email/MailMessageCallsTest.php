@@ -26,6 +26,7 @@ use OCA\Dossiq\Service\Email\MailEntityValues;
 use OCA\Dossiq\Service\Email\MailMessageCalls;
 use OCA\Dossiq\Service\Email\ThreadingLookup;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -33,11 +34,10 @@ require_once __DIR__ . '/MailCollaboratorLog.php';
 
 /**
  * The four calls on Mail's manager, answering and failing.
- *
- * @uses \OCA\Dossiq\Service\Email\MailEntityValues
- * @uses \OCA\Dossiq\Service\Email\MailSourceReader
- * @uses \OCA\Dossiq\Service\Email\ThreadingLookup
  */
+#[UsesClass(\OCA\Dossiq\Service\Email\MailEntityValues::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\MailSourceReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\ThreadingLookup::class)]
 #[CoversClass(\OCA\Dossiq\Service\Email\MailMessageCalls::class)]
 class MailMessageCallsTest extends TestCase {
 

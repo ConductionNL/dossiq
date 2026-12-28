@@ -28,6 +28,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -36,12 +37,11 @@ use RuntimeException;
  * Writes go to the configured callback schema; an agent only cancels and
  * lists their own callbacks unless privileged; a missing register or schema
  * refuses before anything is read.
- *
- * @uses   \OCA\Dossiq\Service\Support\SerialisedResult
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Kcc\CallbackStore
- * @uses \OCA\Dossiq\Service\Kcc\KccCaller
  */
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Kcc\CallbackStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Kcc\KccCaller::class)]
 #[CoversClass(\OCA\Dossiq\Service\Kcc\CallbackService::class)]
 class CallbackServicePersistenceTest extends TestCase {
 

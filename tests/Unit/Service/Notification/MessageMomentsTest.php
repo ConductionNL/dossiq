@@ -23,13 +23,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Notification;
 
 use OCA\Dossiq\Service\Notification\MessageMoments;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The moments a save reached, each with its occurrence.
- *
- * @uses \OCA\Dossiq\Service\Support\ReferenceId
  */
+#[UsesClass(\OCA\Dossiq\Service\Support\ReferenceId::class)]
 #[CoversClass(\OCA\Dossiq\Service\Notification\MessageMoments::class)]
 class MessageMomentsTest extends TestCase {
 

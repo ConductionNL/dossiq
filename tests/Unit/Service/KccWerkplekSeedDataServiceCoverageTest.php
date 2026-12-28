@@ -29,6 +29,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\FakeKccSeedObjectService;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -37,10 +38,9 @@ require_once __DIR__ . '/../../Support/function-shadows.php';
 
 /**
  * Missing OpenRegister, missing schemas and an unreadable schema.
- *
- * @uses \OCA\Dossiq\Service\KccSeedTarget
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[UsesClass(\OCA\Dossiq\Service\KccSeedTarget::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Service\KccWerkplekSeedDataService::class)]
 class KccWerkplekSeedDataServiceCoverageTest extends TestCase {
 

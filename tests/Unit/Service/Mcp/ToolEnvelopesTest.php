@@ -20,12 +20,11 @@ use InvalidArgumentException;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\Mcp\ToolEnvelopes;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Throwable;
 
-/**
- * @uses   \OCA\Dossiq\Exception\RefusedException
- */
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[CoversClass(\OCA\Dossiq\Service\Mcp\ToolEnvelopes::class)]
 class ToolEnvelopesTest extends TestCase {
 

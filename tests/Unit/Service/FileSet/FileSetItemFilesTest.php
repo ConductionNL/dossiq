@@ -28,15 +28,15 @@ use OCA\Dossiq\Service\FileSet\FileSetItemFiles;
 use OCA\Dossiq\Disclosure\DisclosureCaseDocuments;
 use OCP\Files\IRootFolder;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * REQ-WDS-004: what the compare dialog reads.
- *
- * @uses \OCA\Dossiq\Disclosure\DisclosureCaseDocuments
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  */
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosureCaseDocuments::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[CoversClass(\OCA\Dossiq\Service\FileSet\FileSetItemFiles::class)]
 class FileSetItemFilesTest extends TestCase {
 

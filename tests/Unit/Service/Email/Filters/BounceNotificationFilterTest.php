@@ -28,16 +28,16 @@ use OCA\Dossiq\Service\Email\Filters\BounceNotificationFilter;
 use OCA\Dossiq\Service\Email\Filters\FilterOutcome;
 use OCA\Dossiq\Service\Email\InboundMessage;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Delivery reports are refused; ordinary mail passes.
- *
- * @uses \OCA\Dossiq\Service\Email\Filters\FilterOutcome
- * @uses \OCA\Dossiq\Service\Email\Filters\FilterVerdict
- * @uses \OCA\Dossiq\Service\Email\InboundMessage
- * @uses \OCA\Dossiq\Service\Email\MailAddress
  */
+#[UsesClass(\OCA\Dossiq\Service\Email\Filters\FilterOutcome::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\Filters\FilterVerdict::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\InboundMessage::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\MailAddress::class)]
 #[CoversClass(\OCA\Dossiq\Service\Email\Filters\BounceNotificationFilter::class)]
 class BounceNotificationFilterTest extends TestCase {
 

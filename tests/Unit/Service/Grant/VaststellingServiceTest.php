@@ -32,6 +32,7 @@ use OCA\Dossiq\Service\Grant\VaststellingService;
 use OCA\Dossiq\Tests\Unit\Service\FakeStoredObject;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -111,12 +112,11 @@ class VaststellingFakeObjectService {
 
 /**
  *
- * @uses \OCA\Dossiq\Service\Grant\TerugvorderingService
- * @uses \OCA\Dossiq\Service\Grant\GrantSchemaLookup
- *
  * @spec openspec/changes/archive/2026-06-13-subsidieverlening-keten/tasks.md#TASK-SUB-20
  * @spec openspec/specs/subsidie-settlement-case-costs/spec.md#requirement-settling-a-grant-records-the-settled-amount-on-the-vaststelling-and-writes-nothing-to-the-linked-case-req-ssc-005
  */
+#[UsesClass(\OCA\Dossiq\Service\Grant\TerugvorderingService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Grant\GrantSchemaLookup::class)]
 #[CoversClass(\OCA\Dossiq\Service\Grant\VaststellingService::class)]
 class VaststellingServiceTest extends TestCase {
 

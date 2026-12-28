@@ -32,13 +32,13 @@ use OCA\Dossiq\Service\Finding\FindingOnCase;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Defaults;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A letter without a declared block fills 'finding'; fields come from properties kept as a map, or stay empty.
- *
- * @uses   \OCA\Dossiq\Service\Actions\ActionResult
  */
+#[UsesClass(\OCA\Dossiq\Service\Actions\ActionResult::class)]
 #[CoversClass(\OCA\Dossiq\Service\Finding\FindingLetter::class)]
 class FindingLetterCoverageTest extends TestCase {
 

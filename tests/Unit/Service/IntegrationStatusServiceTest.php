@@ -40,6 +40,7 @@ use OCP\App\IAppManager;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -50,10 +51,9 @@ use RuntimeException;
  *
  * The integriq event classes come from tests/Stubs/Integriq/Event, which mirror
  * design D6 of the hydra change connection-registry.
- *
- * @uses   \OCA\Dossiq\Service\DecisionDocument\TemplateAdapterChoice
- * @uses   \OCA\Dossiq\Support\FleetAppId
  */
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\TemplateAdapterChoice::class)]
+#[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
 #[CoversClass(\OCA\Dossiq\Service\IntegrationStatusService::class)]
 class IntegrationStatusServiceTest extends TestCase {
 

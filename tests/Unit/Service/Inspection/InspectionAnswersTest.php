@@ -26,14 +26,14 @@ namespace OCA\Dossiq\Tests\Unit\Service\Inspection;
 
 use OCA\Dossiq\Service\Inspection\InspectionAnswers;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for {@see InspectionAnswers}.
- *
- * @uses   \OCA\Dossiq\Service\ChecklistService
- * @uses   \OCA\Dossiq\Service\Support\ChecklistPayloadReader
  */
+#[UsesClass(\OCA\Dossiq\Service\ChecklistService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ChecklistPayloadReader::class)]
 #[CoversClass(\OCA\Dossiq\Service\Inspection\InspectionAnswers::class)]
 final class InspectionAnswersTest extends TestCase {
 

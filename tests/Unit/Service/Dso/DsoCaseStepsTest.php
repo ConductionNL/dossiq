@@ -26,17 +26,17 @@ use OCA\Dossiq\Service\Lifecycle\CaseJournal;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The fields a DSO status change writes.
  *
- * @uses \OCA\Dossiq\Service\Lifecycle\CaseJournal
- * @uses \OCA\Dossiq\Service\Support\RowList
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
- * @uses \OCA\Dossiq\Service\Support\SessionUid
  */
+#[UsesClass(\OCA\Dossiq\Service\Lifecycle\CaseJournal::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\RowList::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SessionUid::class)]
 #[CoversClass(\OCA\Dossiq\Service\Dso\DsoCaseSteps::class)]
 class DsoCaseStepsTest extends TestCase {
 

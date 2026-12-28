@@ -53,16 +53,16 @@ use OCA\Dossiq\Service\Email\UnmatchedMailIntake;
 use OCA\Dossiq\Service\EmailArchivalService;
 use OCA\Dossiq\Tests\Support\FakeMailGateway;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * Unit tests for the subject-tag reading.
- *
- * @uses \OCA\Dossiq\Service\Email\AuthenticationVerdict
- * @uses \OCA\Dossiq\Service\Email\Filters\FilterPipeline
- * @uses \OCA\Dossiq\Service\Email\ThreadingCheck
  */
+#[UsesClass(\OCA\Dossiq\Service\Email\AuthenticationVerdict::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\Filters\FilterPipeline::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\ThreadingCheck::class)]
 #[CoversClass(\OCA\Dossiq\Service\Email\InboundMailIntake::class)]
 #[CoversClass(\OCA\Dossiq\Service\Email\InboundMailChecks::class)]
 #[CoversClass(\OCA\Dossiq\Service\Email\InboundMailFiling::class)]

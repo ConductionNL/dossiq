@@ -25,16 +25,16 @@ use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\Notification\AcknowledgementOnCase;
 use OCA\Dossiq\Service\Notification\AcknowledgementRefusals;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * What a case says about its acknowledgement, and the refusals an acknowledgement answers with.
  *
- * @uses   \OCA\Dossiq\Exception\NoticeNotSentException
- * @uses   \OCA\Dossiq\Exception\RefusedException
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[UsesClass(\OCA\Dossiq\Exception\NoticeNotSentException::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[CoversClass(\OCA\Dossiq\Service\Notification\AcknowledgementOnCase::class)]
 #[CoversClass(\OCA\Dossiq\Service\Notification\AcknowledgementRefusals::class)]
 class AcknowledgementPiecesTest extends TestCase {

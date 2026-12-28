@@ -27,13 +27,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Email\Filters;
 use OCA\Dossiq\Service\Email\Filters\FilterOutcome;
 use OCA\Dossiq\Service\Email\Filters\FilterVerdict;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The named constructors and the serialised form of a verdict.
- *
- * @uses \OCA\Dossiq\Service\Email\Filters\FilterOutcome
  */
+#[UsesClass(\OCA\Dossiq\Service\Email\Filters\FilterOutcome::class)]
 #[CoversClass(\OCA\Dossiq\Service\Email\Filters\FilterVerdict::class)]
 class FilterVerdictTest extends TestCase {
 

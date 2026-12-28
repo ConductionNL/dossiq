@@ -31,14 +31,14 @@ use OCA\OpenRegister\Mcp\Attribute\McpTool;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
  * Refused without the right to change the case, never acting as anyone else, and only on a case the caller reads.
- *
- * @uses   \OCA\Dossiq\Service\Transitions\ActionResult
  */
+#[UsesClass(\OCA\Dossiq\Service\Transitions\ActionResult::class)]
 #[CoversClass(\OCA\Dossiq\Service\Mcp\TaskTools::class)]
 final class TaskToolsTest extends TestCase {
 

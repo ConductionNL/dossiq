@@ -29,15 +29,15 @@ use OCA\Dossiq\Service\Finding\FindingOnCase;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Defaults;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The letter a case type declares for an approved finding is rendered from
  * the case and the finding, and filed on the case once.
- *
- * @uses   \OCA\Dossiq\Service\Actions\ActionResult
  */
+#[UsesClass(\OCA\Dossiq\Service\Actions\ActionResult::class)]
 #[CoversClass(\OCA\Dossiq\Service\Finding\FindingLetter::class)]
 class FindingLetterTest extends TestCase {
 

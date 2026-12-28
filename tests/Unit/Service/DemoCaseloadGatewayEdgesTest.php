@@ -30,6 +30,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -38,9 +39,8 @@ use RuntimeException;
 
 /**
  * Demo caseload gateway edges.
- *
- * @uses   \OCA\Dossiq\Service\Support\NormalisesObjectRows
  */
+#[UsesClass(\OCA\Dossiq\Service\Support\NormalisesObjectRows::class)]
 #[CoversClass(\OCA\Dossiq\Service\DemoCaseloadGateway::class)]
 final class DemoCaseloadGatewayEdgesTest extends TestCase {
 

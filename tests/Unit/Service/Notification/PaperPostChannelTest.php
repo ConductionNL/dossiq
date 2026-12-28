@@ -26,14 +26,13 @@ use OCA\Filinq\Event\DocumentGenerationRequestedEvent;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IL10N;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
 
-/**
- * @uses \OCA\Dossiq\Service\AssigneeResolver
- */
+#[UsesClass(\OCA\Dossiq\Service\AssigneeResolver::class)]
 #[CoversClass(\OCA\Dossiq\Service\Notification\PaperPostChannel::class)]
 #[CoversClass(\OCA\Dossiq\Service\Notification\PaperLetter::class)]
 final class PaperPostChannelTest extends TestCase {

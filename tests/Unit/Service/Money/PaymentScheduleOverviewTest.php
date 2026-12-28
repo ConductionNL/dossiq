@@ -22,16 +22,16 @@ use OCA\Dossiq\Service\Money\PaymentScheduleOverview;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\AnonymousRefusingRegister;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * REQ-SUB-CASE-01, the advance schedule on the case page.
- *
- * @uses \OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser
- * @uses \OCA\Dossiq\Service\Money\SettlementOverview
- * @uses \OCA\Dossiq\Service\Money\GrantedAmounts
- * @uses \OCA\Dossiq\Service\Money\GrantingSummary
  */
+#[UsesClass(\OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Money\SettlementOverview::class)]
+#[UsesClass(\OCA\Dossiq\Service\Money\GrantedAmounts::class)]
+#[UsesClass(\OCA\Dossiq\Service\Money\GrantingSummary::class)]
 #[CoversClass(\OCA\Dossiq\Service\Money\PaymentScheduleOverview::class)]
 class PaymentScheduleOverviewTest extends TestCase {
 

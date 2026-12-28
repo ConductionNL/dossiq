@@ -30,6 +30,7 @@ use DateTimeImmutable;
 use OCA\Dossiq\Service\Flow\PlannedCaseTypeCheck;
 use OCA\Dossiq\Service\Flow\PlannedFollowUpDocument;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\Dossiq\Kernel\Contracts\CaseTypeReaderInterface;
@@ -37,11 +38,10 @@ use OCA\Dossiq\Kernel\Contracts\CaseTypeReaderInterface;
 /**
  * Planned follow-up documents at their edges.
  *
- * @uses   \OCA\Dossiq\Service\Flow\PlannedSeriesCalendar
- *
  * @spec openspec/specs/workflow-definition-engine/spec.md
- * @uses \OCA\Dossiq\Service\Flow\PlannedCaseTypeCheck
  */
+#[UsesClass(\OCA\Dossiq\Service\Flow\PlannedSeriesCalendar::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\PlannedCaseTypeCheck::class)]
 #[CoversClass(\OCA\Dossiq\Service\Flow\PlannedFollowUpDocument::class)]
 class PlannedFollowUpDocumentEdgesTest extends TestCase {
 

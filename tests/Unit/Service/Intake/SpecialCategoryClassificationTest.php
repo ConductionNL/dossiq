@@ -24,15 +24,15 @@ use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\Intake\SpecialCategoryClassification;
 use OCA\Dossiq\Tests\Support\RealSchemaValidator;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * REQ-SDC-SAFE-01: a case type that requires its special categories of personal data classified
  * refuses a case without them, and keeps them within the categories it lists.
- *
- * @uses   \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
  */
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 #[CoversClass(\OCA\Dossiq\Service\Intake\SpecialCategoryClassification::class)]
 class SpecialCategoryClassificationTest extends TestCase {
 

@@ -26,17 +26,17 @@ use DateTimeImmutable;
 use OCA\Dossiq\Service\MandaatCheckService;
 use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Whether an organisation holds a mandate active on a date.
- *
- * @uses \OCA\Dossiq\Service\Mandate\MandateConditions
- * @uses \OCA\Dossiq\Service\Mandate\MandateRows
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[UsesClass(\OCA\Dossiq\Service\Mandate\MandateConditions::class)]
+#[UsesClass(\OCA\Dossiq\Service\Mandate\MandateRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Service\MandaatCheckService::class)]
 class MandaatCheckServiceActiveForOrganisationTest extends TestCase {
 	/**

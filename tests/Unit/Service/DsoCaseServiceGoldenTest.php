@@ -39,6 +39,7 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\AbstractLogger;
@@ -48,13 +49,12 @@ use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
 
 /**
  * Golden test for DsoCaseService.
- *
- * @uses \OCA\Dossiq\Service\Lifecycle\CaseJournal
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Support\RowList
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- * @uses \OCA\Dossiq\Service\Support\SessionUid
  */
+#[UsesClass(\OCA\Dossiq\Service\Lifecycle\CaseJournal::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\RowList::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SessionUid::class)]
 #[CoversClass(\OCA\Dossiq\Service\DsoCaseService::class)]
 #[CoversClass(\OCA\Dossiq\Service\Dso\DsoCaseSteps::class)]
 #[CoversClass(\OCA\Dossiq\Service\Intake\IntakeSourceRecords::class)]

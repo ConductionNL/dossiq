@@ -33,6 +33,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Intake;
 
 use OCA\Dossiq\Service\Intake\IntakeSourceSeeder;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
@@ -46,8 +47,8 @@ use OCA\Dossiq\Tests\Support\FunctionShadow;
  * The seed run over the intake-source catalogue.
  *
  * @spec openspec/specs/case-management/spec.md
- * @uses \OCA\Dossiq\Service\Intake\IntakeSourceRegister
  */
+#[UsesClass(\OCA\Dossiq\Service\Intake\IntakeSourceRegister::class)]
 #[CoversClass(\OCA\Dossiq\Service\Intake\IntakeSourceSeeder::class)]
 class IntakeSourceSeederSeedTest extends TestCase {
 

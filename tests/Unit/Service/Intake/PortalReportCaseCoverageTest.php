@@ -28,15 +28,15 @@ use OCA\Dossiq\Service\Intake\PortalReportCase;
 use OCA\Dossiq\Service\Intake\SystemCaseStore;
 use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * A register that cannot be searched for an earlier case still opens the report's case, and says so.
- *
- * @uses   \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Service\Intake\PortalReportCase::class)]
 class PortalReportCaseCoverageTest extends TestCase {
 

@@ -22,12 +22,11 @@ use OCA\Dossiq\Service\Lifecycle\CaseJournal;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @uses   \OCA\Dossiq\Service\Support\RowList
- * @uses \OCA\Dossiq\Service\Support\SessionUid
- */
+#[UsesClass(\OCA\Dossiq\Service\Support\RowList::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SessionUid::class)]
 #[CoversClass(\OCA\Dossiq\Service\Lifecycle\CaseJournal::class)]
 class CaseJournalTest extends TestCase {
 

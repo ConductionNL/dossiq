@@ -46,6 +46,7 @@ use OCA\Dossiq\Service\Email\ThreadingCheck;
 use OCA\Dossiq\Service\Email\UnmatchedMailIntake;
 use OCA\Dossiq\Service\EmailArchivalService;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -53,14 +54,13 @@ use RuntimeException;
 
 /**
  * Edge cases of the intake path.
- *
- * @uses \OCA\Dossiq\Service\Email\InboundMailChecks
- * @uses \OCA\Dossiq\Service\Email\InboundMailFiling
- * @uses \OCA\Dossiq\Service\Email\Filters\FilterVerdict
- * @uses \OCA\Dossiq\Service\Email\InboundMessage
- * @uses \OCA\Dossiq\Service\Email\InboundMessageRow
- * @uses \OCA\Dossiq\Service\Email\ScreenedMessage
  */
+#[UsesClass(\OCA\Dossiq\Service\Email\InboundMailChecks::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\InboundMailFiling::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\Filters\FilterVerdict::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\InboundMessage::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\InboundMessageRow::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\ScreenedMessage::class)]
 #[CoversClass(\OCA\Dossiq\Service\Email\InboundMailIntake::class)]
 class InboundMailIntakeEdgesTest extends TestCase {
 

@@ -32,19 +32,18 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCA\Dossiq\Tests\Unit\Service\FakeTermijnStore;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
-/**
- * @uses \OCA\Dossiq\Service\Money\PayoutStore
- * @uses \OCA\Dossiq\Service\Money\PayoutRequest
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\Money\MoneyStore
- * @uses \OCA\Dossiq\Service\Money\PayoutCallback
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[UsesClass(\OCA\Dossiq\Service\Money\PayoutStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Money\PayoutRequest::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Money\MoneyStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Money\PayoutCallback::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Service\Money\PayoutService::class)]
 class PayoutServiceGoldenTest extends TestCase {
 	use MakesCaseDateNormaliser;

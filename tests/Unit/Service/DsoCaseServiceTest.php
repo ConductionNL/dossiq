@@ -36,6 +36,7 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -43,17 +44,16 @@ use Psr\Log\LoggerInterface;
 
 /**
  * Unit tests for DsoCaseService.
- *
- * @uses \OCA\Dossiq\Service\Dso\DsoStatusChangeNotifier
- * @uses \OCA\Dossiq\Service\Dso\DsoIntakeCasePayload
- * @uses \OCA\Dossiq\Service\Lifecycle\CaseJournal
- * @uses \OCA\Dossiq\Service\Support\RowList
- * @uses \OCA\Dossiq\Service\Intake\IntakeSourceRecords
- * @uses \OCA\Dossiq\Service\Support\AssigneeOrAdminGuard
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- * @uses \OCA\Dossiq\Service\Support\SessionUid
- * @uses \OCA\Dossiq\Service\Dso\DsoUnmappedActivities
  */
+#[UsesClass(\OCA\Dossiq\Service\Dso\DsoStatusChangeNotifier::class)]
+#[UsesClass(\OCA\Dossiq\Service\Dso\DsoIntakeCasePayload::class)]
+#[UsesClass(\OCA\Dossiq\Service\Lifecycle\CaseJournal::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\RowList::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\IntakeSourceRecords::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\AssigneeOrAdminGuard::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SessionUid::class)]
+#[UsesClass(\OCA\Dossiq\Service\Dso\DsoUnmappedActivities::class)]
 #[CoversClass(\OCA\Dossiq\Service\DsoCaseService::class)]
 #[CoversClass(\OCA\Dossiq\Service\Dso\DsoCaseSteps::class)]
 class DsoCaseServiceTest extends TestCase {

@@ -25,11 +25,10 @@ namespace OCA\Dossiq\Tests\Unit\Service\External\Woz;
 
 use OCA\Dossiq\Service\External\Woz\WozResponseMapper;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @uses \OCA\Dossiq\Service\External\RegisterValues
- */
+#[UsesClass(\OCA\Dossiq\Service\External\RegisterValues::class)]
 #[CoversClass(\OCA\Dossiq\Service\External\Woz\WozResponseMapper::class)]
 class WozResponseMapperTest extends TestCase {
 	/**

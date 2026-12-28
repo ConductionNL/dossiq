@@ -27,6 +27,7 @@ use OCA\Dossiq\Service\TermNotificationService;
 use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\TermKind;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
@@ -34,11 +35,10 @@ use Stringable;
 
 /**
  * The calls one request for information makes.
- *
- * @uses \OCA\Dossiq\Service\TermKind
- * @uses \OCA\Dossiq\Service\InformationRequestRun
- * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[UsesClass(\OCA\Dossiq\Service\TermKind::class)]
+#[UsesClass(\OCA\Dossiq\Service\InformationRequestRun::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[CoversClass(\OCA\Dossiq\Service\InformationRequestService::class)]
 class InformationRequestAskFlowTest extends TestCase {
 	use BindsTermFixtures;

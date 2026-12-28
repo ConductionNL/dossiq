@@ -26,14 +26,13 @@ use OCA\Dossiq\Service\Mandate\EscalationHandover;
 use OCA\Dossiq\Service\MandaatEscalatieService;
 use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaWriter
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[UsesClass(\OCA\Dossiq\Service\Support\ConfiguredSchemaWriter::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Service\MandaatEscalatieService::class)]
 #[CoversClass(\OCA\Dossiq\Service\Mandate\EscalationHandover::class)]
 #[CoversClass(\OCA\Dossiq\Service\Mandate\RoleSeat::class)]

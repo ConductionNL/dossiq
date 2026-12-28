@@ -64,26 +64,26 @@ use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * Intake refuses a budget that does not reconcile; a draft carries its ground.
  *
- * @uses \OCA\Dossiq\Service\Grant\CofinancieringValidator
- * @uses \OCA\Dossiq\Service\Grant\StaatssteunClassifier
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\SettingsService
- * @uses \OCA\Dossiq\Service\Grant\GrantDecisionService
- * @uses \OCA\Dossiq\Service\Grant\GrantService
- * @uses \OCA\Dossiq\Service\Grant\GrantSchemaLookup
- *
  * @spec openspec/specs/subsidieverlening-keten/spec.md
- * @uses \OCA\Dossiq\Service\Support\RowList
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator
- * @uses \OCA\Dossiq\Service\Grant\DecisionStatusMoves
  */
+#[UsesClass(\OCA\Dossiq\Service\Grant\CofinancieringValidator::class)]
+#[UsesClass(\OCA\Dossiq\Service\Grant\StaatssteunClassifier::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Grant\GrantDecisionService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Grant\GrantService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Grant\GrantSchemaLookup::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\RowList::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator::class)]
+#[UsesClass(\OCA\Dossiq\Service\Grant\DecisionStatusMoves::class)]
 #[CoversMethod(\OCA\Dossiq\Service\Grant\GrantService::class, 'createAanvraag')]
 #[CoversMethod(\OCA\Dossiq\Service\Grant\GrantDecisionService::class, 'createDraft')]
 class SubsidyGuardsAreConsultedTest extends TestCase {

@@ -24,6 +24,7 @@ use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\Gdpr\PlatformDataSubjectRights;
 use OCA\OpenRegister\Service\Gdpr\SubjectQuery;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -32,9 +33,8 @@ use RuntimeException;
 
 /**
  * Availability, preview loading, exports, and an unresolvable service.
- *
- * @uses   \OCA\Dossiq\Exception\RefusedException
  */
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[CoversClass(\OCA\Dossiq\Service\Gdpr\PlatformDataSubjectRights::class)]
 class PlatformDataSubjectRightsCallsTest extends TestCase {
 

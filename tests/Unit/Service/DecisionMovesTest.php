@@ -30,16 +30,16 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\DecisionMoves;
 use OCA\Dossiq\Tests\Unit\Fixtures\RegisterDeclaredMoves;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Unit tests for DecisionMoves.
- *
- * @uses \OCA\Dossiq\Service\Support\DeclaredLifecycleMoves
- * @uses \OCA\Dossiq\Exception\InvalidTransitionException
- * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
  */
+#[UsesClass(\OCA\Dossiq\Service\Support\DeclaredLifecycleMoves::class)]
+#[UsesClass(\OCA\Dossiq\Exception\InvalidTransitionException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 #[CoversClass(\OCA\Dossiq\Service\DecisionMoves::class)]
 class DecisionMovesTest extends TestCase {
 	/**

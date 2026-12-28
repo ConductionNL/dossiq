@@ -23,13 +23,12 @@ use OCA\Dossiq\Service\TermNotificationService;
 use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @uses \OCA\Dossiq\Service\Notification\ApplicantNotice
- */
+#[UsesClass(\OCA\Dossiq\Service\Notification\ApplicantNotice::class)]
 #[CoversClass(\OCA\Dossiq\Service\Notification\ApplicantMessage::class)]
 final class ApplicantMessageEdgeTest extends TestCase {
 	/**

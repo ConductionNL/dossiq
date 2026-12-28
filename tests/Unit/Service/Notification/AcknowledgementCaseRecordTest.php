@@ -25,6 +25,7 @@ use OCA\Dossiq\Service\CaseFieldWriter;
 use OCA\Dossiq\Service\Notification\AcknowledgementCaseRecord;
 use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -66,12 +67,11 @@ class AcknowledgementRecordStore {
 /**
  * Reading the case an acknowledgement is about, and writing what it owns on it.
  *
- * @uses   \OCA\Dossiq\Exception\RefusedException
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses   \OCA\Dossiq\Service\Support\RefusesWhenIndeterminate
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\RefusesWhenIndeterminate::class)]
 #[CoversClass(\OCA\Dossiq\Service\Notification\AcknowledgementCaseRecord::class)]
 class AcknowledgementCaseRecordTest extends TestCase {
 

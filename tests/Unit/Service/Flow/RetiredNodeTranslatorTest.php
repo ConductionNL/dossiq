@@ -30,15 +30,14 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IL10N;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
-/**
- * @uses \OCA\Dossiq\Service\Flow\EdgeEndpoints
- * @uses \OCA\Dossiq\Service\External\RegisterValues
- * @uses   \OCA\Dossiq\Service\Dmn\StoredDecisionTables
- */
+#[UsesClass(\OCA\Dossiq\Service\Flow\EdgeEndpoints::class)]
+#[UsesClass(\OCA\Dossiq\Service\External\RegisterValues::class)]
+#[UsesClass(\OCA\Dossiq\Service\Dmn\StoredDecisionTables::class)]
 #[CoversClass(\OCA\Dossiq\Service\Flow\RetiredNodeTranslator::class)]
 #[CoversClass(\OCA\Dossiq\Service\Flow\RetiredDocumentSteps::class)]
 #[CoversClass(\OCA\Dossiq\Service\Flow\RetiredTemplateSyntax::class)]

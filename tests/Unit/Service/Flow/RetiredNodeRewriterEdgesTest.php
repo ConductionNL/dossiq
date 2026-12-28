@@ -26,21 +26,20 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IL10N;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
-/**
- * @uses \OCA\Dossiq\Service\Flow\EdgeEndpoints
- * @uses \OCA\Dossiq\Service\External\RegisterValues
- * @uses \OCA\Dossiq\Service\Flow\RetiredNodeMap
- * @uses \OCA\Dossiq\Service\Flow\NodeRewrite
- * @uses \OCA\Dossiq\Service\Flow\RetiredStep
- * @uses \OCA\Dossiq\Service\Flow\RetiredNodeTranslator
- * @uses \OCA\Dossiq\Service\Flow\RetiredTemplateSyntax
- * @uses \OCA\Dossiq\Service\Flow\RetiredDocumentSteps
- * @uses \OCA\Dossiq\Service\Flow\RetiredWebhookSteps
- * @uses \OCA\Dossiq\Service\Flow\RemovedStep
- */
+#[UsesClass(\OCA\Dossiq\Service\Flow\EdgeEndpoints::class)]
+#[UsesClass(\OCA\Dossiq\Service\External\RegisterValues::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\RetiredNodeMap::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\NodeRewrite::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\RetiredStep::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\RetiredNodeTranslator::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\RetiredTemplateSyntax::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\RetiredDocumentSteps::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\RetiredWebhookSteps::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\RemovedStep::class)]
 #[CoversClass(\OCA\Dossiq\Service\Flow\RetiredNodeRewriter::class)]
 class RetiredNodeRewriterEdgesTest extends TestCase {
 

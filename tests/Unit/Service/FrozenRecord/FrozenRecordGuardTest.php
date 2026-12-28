@@ -29,14 +29,14 @@ use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\FrozenRecord\FreezeDefinition;
 use OCA\Dossiq\Service\FrozenRecord\FrozenRecordGuard;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The freeze rule on the neutral fixture record kind.
- *
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\FrozenRecord\CanonicalValue
  */
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\FrozenRecord\CanonicalValue::class)]
 #[CoversClass(\OCA\Dossiq\Service\FrozenRecord\FrozenRecordGuard::class)]
 #[CoversClass(\OCA\Dossiq\Service\FrozenRecord\FreezeDefinition::class)]
 class FrozenRecordGuardTest extends TestCase {

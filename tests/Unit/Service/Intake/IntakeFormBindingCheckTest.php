@@ -24,6 +24,7 @@ use OCA\Dossiq\Service\Intake\IntakeFormBinding;
 use OCA\Dossiq\Service\Intake\IntakeFormBindingCheck;
 use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -32,10 +33,9 @@ use OCA\Dossiq\Tests\Support\SchemaRow;
 
 /**
  * What is handed to the validator, and what comes back.
- *
- * @uses   \OCA\Dossiq\Service\Intake\IntakeFormBinding
- * @uses   \OCA\Dossiq\Service\Intake\IntakeRequirements
  */
+#[UsesClass(\OCA\Dossiq\Service\Intake\IntakeFormBinding::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\IntakeRequirements::class)]
 #[CoversClass(\OCA\Dossiq\Service\Intake\IntakeFormBindingCheck::class)]
 class IntakeFormBindingCheckTest extends TestCase {
 

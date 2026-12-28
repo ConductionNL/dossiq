@@ -35,20 +35,20 @@ use OCP\IAppConfig;
 use OCP\Mail\IMailer;
 use OCP\Mail\IMessage;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Unit tests for bounces that cannot be sent, or go without the original.
- *
- * @uses \OCA\Dossiq\Service\Email\AuthenticationVerdict
- * @uses \OCA\Dossiq\Service\Email\Filters\FilterVerdict
- * @uses \OCA\Dossiq\Service\Email\InboundMessage
- * @uses \OCA\Dossiq\Service\Email\Bounce
- * @uses \OCA\Dossiq\Service\Email\BounceSender
- * @uses \OCA\Dossiq\Service\Email\MailAddress
  */
+#[UsesClass(\OCA\Dossiq\Service\Email\AuthenticationVerdict::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\Filters\FilterVerdict::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\InboundMessage::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\Bounce::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\BounceSender::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\MailAddress::class)]
 #[CoversClass(\OCA\Dossiq\Service\Email\BounceAction::class)]
 class BounceActionFailuresTest extends TestCase {
 

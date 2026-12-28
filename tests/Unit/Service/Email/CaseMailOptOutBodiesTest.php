@@ -26,12 +26,11 @@ use OCP\IL10N;
 use OCP\L10N\IFactory;
 use OCP\Mail\IMessage;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @uses \OCA\Dossiq\Service\OptOutGate
- */
+#[UsesClass(\OCA\Dossiq\Service\OptOutGate::class)]
 #[CoversClass(\OCA\Dossiq\Service\Email\CaseMailOptOut::class)]
 class CaseMailOptOutBodiesTest extends TestCase {
 

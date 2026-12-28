@@ -19,12 +19,10 @@ use OCA\Dossiq\Service\Dso\DsoStatusChangeNotifier;
 use OCP\EventDispatcher\GenericEvent;
 use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- *
- * @uses \OCA\Dossiq\Event\VergunningStatusChangedEvent
- */
+#[UsesClass(\OCA\Dossiq\Event\VergunningStatusChangedEvent::class)]
 #[CoversClass(\OCA\Dossiq\Service\Dso\DsoDoorsturenNotifier::class)]
 #[CoversClass(\OCA\Dossiq\Service\Dso\DsoStatusChangeNotifier::class)]
 class DsoNotifiersTest extends TestCase {

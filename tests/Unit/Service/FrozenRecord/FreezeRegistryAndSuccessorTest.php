@@ -31,16 +31,16 @@ use OCA\Dossiq\Service\FrozenRecord\FrozenRecordGuard;
 use OCA\Dossiq\Service\FrozenRecord\FrozenRecordSuccessor;
 use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Where the entries come from, and how a successor is prepared.
- *
- * @uses   \OCA\Dossiq\Service\FrozenRecord\FreezeDefinition
- * @uses   \OCA\Dossiq\Service\FrozenRecord\FrozenRecordGuard
- * @uses   \OCA\Dossiq\Exception\RefusedException
  */
+#[UsesClass(\OCA\Dossiq\Service\FrozenRecord\FreezeDefinition::class)]
+#[UsesClass(\OCA\Dossiq\Service\FrozenRecord\FrozenRecordGuard::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[CoversClass(\OCA\Dossiq\Service\FrozenRecord\FreezeRegistry::class)]
 #[CoversClass(\OCA\Dossiq\Service\FrozenRecord\FrozenRecordSuccessor::class)]
 class FreezeRegistryAndSuccessorTest extends TestCase {

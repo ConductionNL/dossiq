@@ -30,16 +30,16 @@ use OCA\Dossiq\Service\ExtensionRun;
 use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * The ceiling of extensions, read from the TermService's cached definition.
- *
- * @uses   \OCA\Dossiq\Service\ExtensionRun
- * @uses   \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses   \OCA\Dossiq\Service\Term\DayCount
  */
+#[UsesClass(\OCA\Dossiq\Service\ExtensionRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
 #[CoversClass(\OCA\Dossiq\Service\ExtensionLimits::class)]
 class ExtensionLimitsCoverageTest extends TestCase {
 	use MakesCaseDateNormaliser;

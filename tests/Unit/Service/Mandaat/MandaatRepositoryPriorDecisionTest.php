@@ -29,6 +29,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Mandaat;
 use OCA\Dossiq\Service\Mandaat\MandaatRepository;
 use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -37,8 +38,8 @@ use RuntimeException;
  * Which decision counts as the prior adopted one.
  *
  * @spec openspec/changes/archive/2026-06-13-mandaat-matrix-04-decidesk-import/tasks.md
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Service\Mandaat\MandaatRepository::class)]
 final class MandaatRepositoryPriorDecisionTest extends TestCase {
 	/**

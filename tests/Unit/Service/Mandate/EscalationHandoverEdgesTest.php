@@ -29,6 +29,7 @@ use OCA\Dossiq\Service\Mandate\RegisterReader;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Unit\Service\FakeTermijnStore;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -36,10 +37,9 @@ use RuntimeException;
 /**
  * Nothing moves without a register, and a failed save is logged and not counted.
  *
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- *
  * @spec openspec/specs/mandaat-matrix/spec.md#requirement-escalation-rerouting-on-personnel-change
  */
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Service\Mandate\EscalationHandover::class)]
 #[CoversClass(\OCA\Dossiq\Service\Mandate\RegisterReader::class)]
 #[CoversClass(\OCA\Dossiq\Service\Mandate\RoleSeat::class)]
