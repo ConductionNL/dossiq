@@ -33,6 +33,7 @@ use RuntimeException;
 #[UsesClass(\OCA\Dossiq\Service\ExtensionRun::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
 class ExtensionLimitsTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
