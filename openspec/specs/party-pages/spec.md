@@ -180,6 +180,7 @@ kind, and every kind it accepts SHALL name its identity shapes, so that a collea
 checked against pipelinq's role kinds in one vocabulary.
 
 #### Scenario: Lars de Koning on a case
+@e2e exclude covered in part by tests/vitest/colleaguePartySurface.spec.js (vitest: the case parties card adds colleagues from the dossiq colleague schema beside residents and organisations). Not asserted: that a colleague linked in the role Adviseur is accepted without "Soort niet geaccepteerd"
 
 - **GIVEN** the colleague Lars de Koning (user `lars`) linked to a case in the role Adviseur
 - **THEN** the case's parties show him without "Soort niet geaccepteerd"
@@ -217,6 +218,7 @@ The organisation page SHALL show the board's six tabs in its strip: Overview, Ca
 Files and Record history. The main contact card's link SHALL open the Contact persons tab.
 
 #### Scenario: DqOrganisation six tabs
+@e2e exclude covered in part by tests/vitest/contactPersonsTabInActions.spec.js (vitest: the strip holds the six board tabs, cases, contact moments, contact persons, files and history, with the overview first, and the main contact card's link opens the contact persons tab). Not asserted: the Dutch tab labels, the "Alle 2 contactpersonen" count and the rendered strip
 
 - **GIVEN** Buurtvereniging Oost with two contact persons
 - **THEN** the strip reads Overzicht, Zaken, Contactmomenten, Contactpersonen, Bestanden, Historie
@@ -294,6 +296,7 @@ The Historie, Identiteit and Bereikbaar via cards of a contact or organisation p
 month, with the year only outside the current year.
 
 #### Scenario: DqContact Historie last changed
+@e2e exclude covered in part by tests/vitest/partyDatesLongdate.spec.js::Historie spells the month out (vitest: the Historie card writes @self.updated in the longdate format on both party pages). Not asserted: the sentence "Laatst gewijzigd op 3 oktober" and the year left out in the current year
 
 - **GIVEN** Sanne's record was last changed on 3 October of this year
 - **THEN** Historie reads "Laatst gewijzigd op 3 oktober"
