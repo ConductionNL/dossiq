@@ -23,6 +23,7 @@ The system SHALL initialise per-tenant quotas from tier templates and apply tier
 - **AND** `resetAt` SHALL be the first day of next month
 
 #### Scenario: Tier upgrade takes effect immediately
+@e2e exclude covered by tests/Unit/Service/TenantQuotaWritePathsTest.php::testAnUpgradedTierLimitDecidesTheNextCaseAtOnce (phpunit): the new limit is stored and the next decision uses it; the one-minute bound is not driven
 
 - **GIVEN** a tenant on basic (100/month) upgrades to standard (1000/month)
 - **WHEN** the upgrade is processed

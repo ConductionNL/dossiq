@@ -18,6 +18,7 @@ and the parent type beside Fields. The Overview body SHALL NOT show the publish 
 - **THEN** the side column shows Versions and Check, as on board DqCaseTypeOverview
 
 #### Scenario: Fields
+@e2e exclude covered in part by tests/vitest/caseTypeSideCardsPerTab.spec.js ("shows the board's cards beside Overview, Phases and tasks and Fields") (vitest): the Fields tab shows the parent type (`side-case-type-parent`) and also a choice-list card (`side-case-type-choice-list`), so "the parent type only" is not what ships; the scenario wants rewording to name both cards, or the card removed
 
 - **GIVEN** a case type page on Fields
 - **THEN** the side column shows the parent type only

@@ -26,7 +26,6 @@ bounded only by the term's own rule. An empty, zero or unreadable value is no li
 Nothing in this capability names a procedure. The limit is configuration on the case type.
 
 #### Scenario: One extension allowed, one used
-@e2e exclude covered by tests/Unit/Service/CaseLifecycleServiceTest.php::testExtendIsRefusedOnceTheCaseTypesLimitIsReached and tests/Unit/Controller/CaseLifecycleControllerTest.php::testAnExtensionPastTheLimitAnswers409 (phpunit: the one extension is used up, the next is refused as extension_limit_reached and answers 409), and tests/vitest/caseLifecycleMenu.spec.js ("refuses a second extension with its own sentence when the case type allows one") (vitest: Extend term is greyed out with the limit sentence)
 - **GIVEN** a case type with `extensionAllowed` true and `maxExtensions` 1, and a case of it with `extensionCount` 1
 - **WHEN** the handler opens the Next step dialog
 - **THEN** Extend term SHALL be greyed out with the limit sentence
@@ -51,7 +50,6 @@ A notice that did not go out SHALL be shown as a warning with its reason, so the
 the requester another way before the first term ends.
 
 #### Scenario: Extended, and the requester was not told
-@e2e exclude covered by tests/vitest/caseLifecycleHelpers.spec.js ("says the requester was not told, with the reason the server gave") (vitest)
 - **GIVEN** a case with a running statutory term and a requester with no reachable channel
 - **WHEN** the handler extends the term with a reason
 - **THEN** the answer SHALL carry `notice.noticeStatus` `not-sent` with the reason

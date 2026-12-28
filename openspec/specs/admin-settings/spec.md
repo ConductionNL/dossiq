@@ -1134,7 +1134,6 @@ section is part of the Nextcloud admin settings page, not a route of the app.
 - THEN the field MUST show 5
 
 #### Scenario: An out-of-bounds weight is refused in the form
-@e2e exclude a form check; proven in part by tests/vitest/queueUrgencySettings.spec.js ('refuses a weight out of bounds and names the bounds'), which refuses 80 with "Enter a number from 0 to 50." (vitest); that nothing is sent is not proven by it
 
 - GIVEN an administrator enters 80 as the priority weight
 - WHEN they save

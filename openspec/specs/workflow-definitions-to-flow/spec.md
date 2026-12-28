@@ -132,7 +132,6 @@ precedent set for Approval routes, which lost its entry for the same reason when
 an approval route became a flow.
 
 #### Scenario: The menu offers Flows once
-@e2e exclude covered by tests/vitest/workflowDefinitionsMenu.spec.js::offers Flows exactly once, in the settings section, and never Workflow definitions (vitest: reads the base manifest and every fragment the way src/main.js merges them)
 
 - **GIVEN** the settings menu
 - **THEN** Flows is present and Workflow definitions is absent
