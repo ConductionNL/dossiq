@@ -453,6 +453,7 @@ class ConsultationServiceTest extends TestCase {
 	 * @param ConsultationRepository $repository  The repository double.
 	 * @param ObligationService      $obligations The obligations double.
 	 * @param AdviceTaskStore        $taskStore   The task store double.
+	 * @param string|null            $decisionRef The ref decidesk answers, or null when it refuses.
 	 *
 	 * @return ConsultationService
 	 */
@@ -460,6 +461,7 @@ class ConsultationServiceTest extends TestCase {
 		ConsultationRepository $repository,
 		ObligationService $obligations,
 		AdviceTaskStore $taskStore,
+		?string $decisionRef = null,
 	): ConsultationService {
 		$objectService = new class {
 			/**
@@ -477,8 +479,12 @@ class ConsultationServiceTest extends TestCase {
 		$this->settings->method('getObjectService')->willReturn($objectService);
 		$this->settings->method('getConfigValue')->willReturn('some-id');
 		$repository->method('nextConsultationNumber')->willReturn('CON-2026-001');
-		$this->adviceDelegation->method('raiseAdviceDecision')
-			->willThrowException(new \RuntimeException('decidesk is not installed'));
+		if ($decisionRef === null) {
+			$this->adviceDelegation->method('raiseAdviceDecision')
+				->willThrowException(new \RuntimeException('decidesk is not installed'));
+		} else {
+			$this->adviceDelegation->method('raiseAdviceDecision')->willReturn($decisionRef);
+		}
 
 		return new ConsultationService(
 			settingsService: $this->settings,
@@ -552,6 +558,30 @@ class ConsultationServiceTest extends TestCase {
 
 		$service->createConsultation(data: $this->mandatoryRequest());
 	}//end testARowThatCannotBeTakenBackStillHoldsTheCase()
+
+	/**
+	 * When decidesk raised the Decision but its ref cannot be written, the row stays as its subject and the case is held.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#scenario-a-refused-consultation-writes-nothing
+	 */
+	public function testARaisedDecisionWhoseRefCannotBeWrittenKeepsTheRowAndHoldsTheCase(): void {
+		$repository = $this->createMock(originalClassName: ConsultationRepository::class);
+		$repository->expects($this->never())->method('withdrawRefused');
+		$obligations = $this->createMock(originalClassName: ObligationService::class);
+		$obligations->expects($this->once())->method('place')
+			->with($this->callback(static fn (array $o): bool => $o['source'] === 'con-9' && $o['case'] === 'case-1'));
+		$taskStore = $this->createMock(originalClassName: AdviceTaskStore::class);
+		$taskStore->expects($this->never())->method('fileConsultation');
+		// The object service double can save but not patch, so writing the ref fails.
+		$service = $this->serviceOverOneRow(repository: $repository, obligations: $obligations, taskStore: $taskStore, decisionRef: 'dec-1');
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('Decision service unavailable: object_service_cannot_write_partially');
+
+		$service->createConsultation(data: $this->mandatoryRequest());
+	}//end testARaisedDecisionWhoseRefCannotBeWrittenKeepsTheRowAndHoldsTheCase()
 
 	/**
 	 * updateStatus throws RuntimeException for an unrecognized status.

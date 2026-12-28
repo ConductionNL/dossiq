@@ -705,17 +705,26 @@ class ConsultationService implements ConsultationServiceInterface {
 	private function raiseAndPersistAdviceDecision(array $store, array $consultation): string {
 		[$objectService, $register, $schema] = [$store['objectService'], $store['register'], $store['schema']];
 		[$consultationId, $data] = [$consultation['id'], $consultation['data']];
+		$obligations = $this->records->adviceObligations(rules: $this->rules);
 		try {
 			$decisionRef = $this->raiseConsultationAdvice(register: $register, consultationId: $consultationId, data: $data);
+		} catch (\RuntimeException $e) {
+			// The row was saved first because the raise needs its id: take it back, or,
+			// when even that fails, place the obligation so the case stays held (live, 7 Dec).
+			$obligations->withdrawOrHold(consultationId: $consultationId, data: $data);
 
+			throw $this->failedClosed(error: $e);
+		}
+
+		try {
 			if ($consultationId !== '') {
 				$this->patchObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: $consultationId,
 					changes: ['decisionRef' => $decisionRef]);
 			}
 		} catch (\RuntimeException $e) {
-			// The row was saved first because the raise needs its id: take it back, or,
-			// when even that fails, place the obligation so the case stays held (live, 7 Dec).
-			$this->records->adviceObligations(rules: $this->rules)->withdrawOrHold(consultationId: $consultationId, data: $data);
+			// The Decision exists in decidesk, so the row stays as its subject;
+			// the obligation holds the case until the advice is settled.
+			$obligations->place(consultationId: $consultationId, data: $data);
 
 			throw $this->failedClosed(error: $e);
 		}
