@@ -161,9 +161,7 @@ class AdviceTransitionWriter {
 	 */
 	public function recordDeviation(array $store, array $entry): void {
 		$this->auditTrail->record(
-			register: $store['register'],
-			schema: $store['schema'],
-			objectUuid: $entry['request'],
+			target: ['register' => $store['register'], 'schema' => $store['schema'], 'objectUuid' => $entry['request']],
 			event: 'council-deviation-recorded',
 			payload: [
 				'decision' => $entry['decision'],

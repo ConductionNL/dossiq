@@ -3548,9 +3548,11 @@
             [
                 "RecordEntryTrail::record",
                 {
-                    "register": "reg",
-                    "schema": "req",
-                    "objectUuid": "req-1",
+                    "target": {
+                        "register": "reg",
+                        "schema": "req",
+                        "objectUuid": "req-1"
+                    },
                     "event": "council-deviation-recorded",
                     "payload": {
                         "decision": "dec-1",
@@ -3677,9 +3679,11 @@
             [
                 "RecordEntryTrail::record",
                 {
-                    "register": "reg",
-                    "schema": "req",
-                    "objectUuid": "req-1",
+                    "target": {
+                        "register": "reg",
+                        "schema": "req",
+                        "objectUuid": "req-1"
+                    },
                     "event": "council-deviation-recorded",
                     "payload": {
                         "decision": "dec-1",
