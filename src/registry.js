@@ -129,6 +129,10 @@ const CaseAiFeaturesPanel = lazyComponent(
 	() => import('./components/case/CaseAiFeaturesPanel.vue'),
 	'CaseAiFeaturesPanel',
 )
+const CaseContractLink = lazyComponent(
+	() => import('./components/case/CaseContractLink.vue'),
+	'CaseContractLink',
+)
 const CaseCustodyPanel = lazyComponent(
 	() => import('./components/case/CaseCustodyPanel.vue'),
 	'CaseCustodyPanel',
@@ -1066,6 +1070,18 @@ const registry = {
 		component: CaseStartFlowDialog,
 		propsSchema: {},
 		_note: "CaseDetail Actions menu: the flows this case's TYPE lists in startableFlows, and Run. The run is posted straight to OpenRegister's /api/flows/{id}/run with the case as `{uuid, register, schema}` — the three keys FlowRunRow reads — so it lands in the Flow runs widget beside it and dossiq stores no copy of a run (ADR-022). The Start entry is hidden by the case's materialised `hasStartableFlows`; the dialog still says so when the list comes back empty, because the gate is a save-time value and a case type edited since the last case save has not been recomputed yet.",
+	},
+
+	// --- The case's link to its Jira or GitHub issue, read from the contract (CaseDetail). ---
+	// Keyed by TYPE like every other tab child.
+	// @spec openspec/changes/case-contract-link/specs/case-management/spec.md
+	'case-contract-link': {
+		// @custom-widget-ratchet exclude the link is read from another app's endpoint (integriq contract links) and no declarative widget reads a URL from an outside route. Deleted the day a manifest link widget takes a source route
+		kind: 'widget',
+		chrome: 'card',
+		component: CaseContractLink,
+		...PANEL_WIDGET_META,
+		_note: 'CaseDetail: "Open in <source>" for a synced case, read from the contract. Draws nothing without a link or without integriq.',
 	},
 
 	// --- Who has held this case, and who is asking for it (CaseDetail). ---

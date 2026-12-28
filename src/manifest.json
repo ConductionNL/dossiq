@@ -6580,6 +6580,12 @@
 						"content": {}
 					},
 					{
+						"id": "case-contract-link",
+						"type": "case-contract-link",
+						"title": "Source issue",
+						"_note": "A synced case shows Open in <source> from its contract (case-contract-link). The case stores no URL; the panel draws nothing without a link."
+					},
+					{
 						"id": "case-custody-panel",
 						"type": "case-custody-pane",
 						"title": "Custody",

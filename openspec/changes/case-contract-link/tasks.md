@@ -1,0 +1,4 @@
+- [x] Write `openspec/changes/case-contract-link/` (proposal, spec delta with the two scenarios, tasks)
+- [x] A manifest widget on the case detail page that reads `GET /apps/integriq/api/contracts/links/{uuid}`; when integriq is not installed the widget renders nothing
+- [x] Remove the stored-URL link, if the case page has one (the case page has none)
+- [ ] The widget follows the case detail board on identity.conduction.nl/screens
