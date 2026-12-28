@@ -321,7 +321,7 @@ class ConsultationService implements ConsultationServiceInterface {
 		// the same act that answers the advice request rather than on a sweep
 		// that would notice later. A status this service treats as still
 		// blocking leaves the obligation exactly as it is.
-		$this->settleAdviceObligation(
+		$this->records->settlement->settle(
 			consultationId: (string)$consultationId,
 			newStatus: $newStatus,
 			stored: ($this->getConsultation(consultationId: $consultationId) ?? [])
@@ -416,7 +416,7 @@ class ConsultationService implements ConsultationServiceInterface {
 		// The answer is what the obligation waits on, as for a status move: an
 		// answered mandatory advice that left its obligation open withheld the
 		// step to the decision for ever (case-type-advice-types 4.1, live).
-		$this->settleAdviceObligation(
+		$this->records->settlement->settle(
 			consultationId: (string)$consultationId,
 			newStatus: (string)$updateData['status'],
 			stored: ['advice' => $advies]
@@ -461,79 +461,6 @@ class ConsultationService implements ConsultationServiceInterface {
 
 		return $updateData;
 	}//end adviceChanges()
-
-	/**
-	 * A case worker takes note of a negative advice, which releases the case it held.
-	 *
-	 * Records who and when on the request, then settles the obligation the
-	 * unacknowledged advice kept open.
-	 *
-	 * @param string $consultationId The consultation UUID.
-	 * @param string $userId         The case worker taking note.
-	 *
-	 * @return array<string, mixed> The acknowledgement: id, who and when.
-	 *
-	 * @throws \RuntimeException If the request holds no unacknowledged negative advice.
-	 *
-	 * @spec openspec/specs/consultation-management/spec.md#scenario-negative-advice-blocks-case-progression
-	 */
-	public function acknowledgeNegativeAdvice(string $consultationId, string $userId): array {
-		$stored = $this->getConsultation(consultationId: $consultationId);
-		if ($stored === null) {
-			throw new RuntimeException('Consultation not found');
-		}
-
-		if ($this->rules->negativeAdviceAwaitsAcknowledgement(consultation: $stored) === false) {
-			throw new RuntimeException('No negative advice awaits acknowledgement');
-		}
-
-		$objectService = $this->requireObjectService();
-		$register      = $this->settingsService->getConfigValue('register');
-		$schema        = $this->settingsService->getConfigValue('consultation_schema');
-		$changes       = [
-			'negativeAdviceAcknowledgedBy' => $userId,
-			'negativeAdviceAcknowledgedAt' => $this->dates->nowAsMoment(),
-		];
-
-		$this->patchObjectAsArrayUnscoped(objectService: $objectService, target: [$register, $schema], id: $consultationId, changes: $changes);
-		$this->settleAdviceObligation(
-			consultationId: $consultationId,
-			newStatus: (string)($stored['status'] ?? ''),
-			stored: array_merge($stored, $changes)
-		);
-
-		$this->logger->info(
-			'Consultation ' . $consultationId . ' negative advice acknowledged by ' . $userId,
-			['app' => AppIdentity::APP_ID],
-		);
-
-		return ['id' => $consultationId] + $changes;
-	}//end acknowledgeNegativeAdvice()
-
-	/**
-	 * The requests on a case that hold a negative advice no case worker has acknowledged yet.
-	 *
-	 * @param string $caseId The parent case UUID.
-	 *
-	 * @return array<int, array<string, mixed>> The pending requests: `id` and `adviceAuthority`.
-	 *
-	 * @spec openspec/specs/consultation-management/spec.md#scenario-negative-advice-blocks-case-progression
-	 */
-	public function pendingNegativeAdvice(string $caseId): array {
-		$pending = [];
-		foreach ($this->getConsultationsForCase(caseId: $caseId) as $consultation) {
-			if ($this->rules->negativeAdviceAwaitsAcknowledgement(consultation: $consultation) === false) {
-				continue;
-			}
-
-			$pending[] = [
-				'id'              => (string)($consultation['id'] ?? $consultation['consultationId'] ?? ''),
-				'adviceAuthority' => (string)($consultation['adviceAuthority'] ?? ''),
-			];
-		}
-
-		return $pending;
-	}//end pendingNegativeAdvice()
 
 	/**
 	 * Delete a consultation by ID.
@@ -613,51 +540,6 @@ class ConsultationService implements ConsultationServiceInterface {
 	public function consultationBlocks(array $consultation): bool {
 		return $this->rules->blocks(consultation: $consultation);
 	}//end consultationBlocks()
-
-	/**
-	 * Settle the obligation behind an advice request that has been answered.
-	 *
-	 * `withdrawn` is a withdrawal and everything else terminal is a
-	 * settlement, and the two are never recorded as each other: an advice
-	 * request nobody answered is not advice that was given. Six months later
-	 * that difference is the whole record.
-	 *
-	 * A negative advice nobody has acknowledged keeps the obligation open, so the
-	 * case stays held until a case worker acknowledges it.
-	 *
-	 * @param string               $consultationId The consultation.
-	 * @param string               $newStatus      The status it just moved to.
-	 * @param array<string, mixed> $stored         What the row already holds (advice, acknowledgement).
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/consultation-management/spec.md
-	 */
-	private function settleAdviceObligation(string $consultationId, string $newStatus, array $stored = []): void {
-		$row = array_merge($stored, ['mandatory' => true, 'status' => $newStatus]);
-		if ($this->consultationBlocks(consultation: $row) === true) {
-			return;
-		}
-
-		$obligationId = $this->records->obligations->idForSource(source: $consultationId);
-		if ($obligationId === '') {
-			return;
-		}
-
-		if ($newStatus === 'withdrawn') {
-			$this->records->obligations->withdraw(
-				obligationId: $obligationId,
-				reason: 'The advice request was withdrawn.',
-			);
-
-			return;
-		}
-
-		$this->records->obligations->meet(
-			obligationId: $obligationId,
-			note: 'The advice request reached ' . $newStatus . '.',
-		);
-	}//end settleAdviceObligation()
 
 	/**
 	 * Place the obligation that mirrors a mandatory advice request.

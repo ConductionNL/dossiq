@@ -16106,7 +16106,7 @@
         },
         "/consultations/{id}/acknowledge-negative-advice": {
             "post": {
-                "operationId": "consultation-acknowledge-negative-advice",
+                "operationId": "negative-advice-acknowledge",
                 "summary": "Acknowledge a negative advice",
                 "description": "A case worker takes note of a negative advice, which releases the case it held. Records who and when. Refused when the request holds no unacknowledged negative advice. Needs a signed-in Nextcloud user.",
                 "tags": [
@@ -16148,7 +16148,7 @@
         },
         "/cases/{caseId}/negative-advice": {
             "get": {
-                "operationId": "consultation-negative-advice-on-case",
+                "operationId": "negative-advice-on-case",
                 "summary": "Negative advice waiting on a case",
                 "description": "The count of requests on the case holding a negative advice nobody has taken note of, and the advisory bodies that gave it (`advisors`, empty when nothing waits). Needs a signed-in Nextcloud user.",
                 "tags": [
@@ -16187,7 +16187,7 @@
         },
         "/cases/{caseId}/negative-advice/acknowledge": {
             "post": {
-                "operationId": "consultation-acknowledge-negative-advice-on-case",
+                "operationId": "negative-advice-acknowledge-on-case",
                 "summary": "Acknowledge the negative advice on a case",
                 "description": "A case worker takes note of every negative advice waiting on the case, which releases the case. Records who and when on each request. Refused when none waits. Needs a signed-in Nextcloud user.",
                 "tags": [

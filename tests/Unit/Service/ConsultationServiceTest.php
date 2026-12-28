@@ -757,45 +757,4 @@ class ConsultationServiceTest extends TestCase {
 
 	}//end testOnlyAnUnansweredMandatoryRequestBlocks()
 
-	/**
-	 * Acknowledging a negative advice of a request that does not exist is refused.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/consultation-management/spec.md#scenario-negative-advice-blocks-case-progression
-	 */
-	public function testAcknowledgingAnUnknownRequestIsRefused(): void {
-		$this->settings->method('getObjectService')->willReturn(null);
-
-		$this->expectException(\RuntimeException::class);
-
-		$this->service->acknowledgeNegativeAdvice(consultationId: 'gone', userId: 'anna');
-	}//end testAcknowledgingAnUnknownRequestIsRefused()
-
-	/**
-	 * Only a negative advice no case worker has taken note of is listed as pending on a case.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/consultation-management/spec.md#scenario-negative-advice-blocks-case-progression
-	 */
-	public function testPendingNegativeAdviceListsOnlyUnacknowledgedNegativeAdvice(): void {
-		$objectService = $this->createMock(ConsultationObjectServiceStub::class);
-		$objectService->method('searchObjectsBySlug')->willReturn(
-			[
-				['id' => 'c1', 'advice' => 'negative', 'status' => 'advice_given', 'adviceAuthority' => 'Brandweer'],
-				['id' => 'c2', 'advice' => 'negative', 'status' => 'advice_given', 'adviceAuthority' => 'Welstand', 'negativeAdviceAcknowledgedAt' => '2026-12-28T09:00:00+00:00'],
-				['id' => 'c3', 'advice' => 'positive', 'status' => 'advice_given', 'adviceAuthority' => 'Milieu'],
-				['id' => 'c4', 'advice' => 'negative', 'status' => 'withdrawn', 'adviceAuthority' => 'Politie'],
-			]
-		);
-		$this->settings->method('getObjectService')->willReturn($objectService);
-		$this->settings->method('getConfigValue')->willReturn('some-id');
-
-		$this->assertSame(
-			expected: [['id' => 'c1', 'adviceAuthority' => 'Brandweer']],
-			actual: $this->service->pendingNegativeAdvice(caseId: 'zaak-uuid')
-		);
-	}//end testPendingNegativeAdviceListsOnlyUnacknowledgedNegativeAdvice()
-
 }//end class

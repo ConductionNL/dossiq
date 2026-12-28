@@ -34,18 +34,28 @@ use OCA\Dossiq\Service\Obligations\ObligationService;
  */
 final class ConsultationRecords {
 	/**
+	 * Meets or withdraws the obligation an advice request kept open.
+	 *
+	 * @var AdviceObligationSettlement
+	 */
+	public readonly AdviceObligationSettlement $settlement;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ConsultationRepository      $repository      OpenRegister reads/writes for consultations
 	 * @param ConsultationDependencyGraph $dependencyGraph `dependsOn` cycle detection
 	 * @param ObligationService           $obligations     The one mechanism a case waits on.
 	 * @param AdviceTaskStore|null        $taskStore       The advice_store gateway (advice-onto-task 4.1).
+	 * @param AdviceObligationSettlement|null $settlement  Settles the obligation an advice request kept open; built over the obligations when not given.
 	 */
 	public function __construct(
 		public readonly ConsultationRepository $repository,
 		public readonly ConsultationDependencyGraph $dependencyGraph,
 		public readonly ObligationService $obligations,
 		public readonly ?AdviceTaskStore $taskStore = null,
+		?AdviceObligationSettlement $settlement = null,
 	) {
+		$this->settlement = ($settlement ?? new AdviceObligationSettlement(obligations: $obligations));
 	}//end __construct()
 }//end class

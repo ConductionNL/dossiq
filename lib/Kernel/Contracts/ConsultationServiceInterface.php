@@ -132,31 +132,6 @@ interface ConsultationServiceInterface {
 	public function submitResponse(string $consultationId, array $response): array;
 
 	/**
-	 * A case worker takes note of a negative advice, which releases the case it held.
-	 *
-	 * @param string $consultationId The consultation UUID
-	 * @param string $userId         The case worker taking note
-	 *
-	 * @return array<string, mixed> The acknowledgement: id, who and when
-	 *
-	 * @throws \RuntimeException If the request holds no unacknowledged negative advice
-	 *
-	 * @spec openspec/specs/consultation-management/spec.md#scenario-negative-advice-blocks-case-progression
-	 */
-	public function acknowledgeNegativeAdvice(string $consultationId, string $userId): array;
-
-	/**
-	 * The requests on a case that hold a negative advice no case worker has acknowledged yet.
-	 *
-	 * @param string $caseId The parent case UUID
-	 *
-	 * @return array<int, array<string, mixed>> The pending requests, each with its id and advisory body
-	 *
-	 * @spec openspec/specs/consultation-management/spec.md#scenario-negative-advice-blocks-case-progression
-	 */
-	public function pendingNegativeAdvice(string $caseId): array;
-
-	/**
 	 * Update consultation status with transition validation.
 	 *
 	 * @param string $consultationId The consultation UUID
