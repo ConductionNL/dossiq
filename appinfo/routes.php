@@ -831,6 +831,8 @@ $extra = [
     ['name' => 'consultation#updateStatus',        'url' => '/api/consultations/{id}/status',                  'verb' => 'POST'],
     ['name' => 'consultation#submitResponse',      'url' => '/api/consultations/{id}/response',                'verb' => 'POST'],
     ['name' => 'consultation#acknowledgeNegativeAdvice', 'url' => '/api/consultations/{id}/acknowledge-negative-advice', 'verb' => 'POST'],
+    ['name' => 'consultation#negativeAdviceOnCase', 'url' => '/api/cases/{caseId}/negative-advice', 'verb' => 'GET'],
+    ['name' => 'consultation#acknowledgeNegativeAdviceOnCase', 'url' => '/api/cases/{caseId}/negative-advice/acknowledge', 'verb' => 'POST'],
     ['name' => 'consultation#requestExtension',    'url' => '/api/consultations/{id}/extension',               'verb' => 'POST'],
     ['name' => 'consultation#approveExtension',    'url' => '/api/consultations/{id}/extension/approve',       'verb' => 'POST'],
     ['name' => 'consultationLink#externalLink',     'url' => '/api/consultations/{id}/external-link',           'verb' => 'POST'],

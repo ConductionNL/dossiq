@@ -511,6 +511,31 @@ class ConsultationService implements ConsultationServiceInterface {
 	}//end acknowledgeNegativeAdvice()
 
 	/**
+	 * The requests on a case that hold a negative advice no case worker has acknowledged yet.
+	 *
+	 * @param string $caseId The parent case UUID.
+	 *
+	 * @return array<int, array<string, mixed>> The pending requests: `id` and `adviceAuthority`.
+	 *
+	 * @spec openspec/specs/consultation-management/spec.md#scenario-negative-advice-blocks-case-progression
+	 */
+	public function pendingNegativeAdvice(string $caseId): array {
+		$pending = [];
+		foreach ($this->getConsultationsForCase(caseId: $caseId) as $consultation) {
+			if ($this->rules->negativeAdviceAwaitsAcknowledgement(consultation: $consultation) === false) {
+				continue;
+			}
+
+			$pending[] = [
+				'id'              => (string)($consultation['id'] ?? $consultation['consultationId'] ?? ''),
+				'adviceAuthority' => (string)($consultation['adviceAuthority'] ?? ''),
+			];
+		}
+
+		return $pending;
+	}//end pendingNegativeAdvice()
+
+	/**
 	 * Delete a consultation by ID.
 	 *
 	 * @param string $consultationId The consultation UUID

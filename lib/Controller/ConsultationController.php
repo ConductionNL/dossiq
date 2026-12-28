@@ -216,6 +216,69 @@ class ConsultationController extends Controller {
 	}//end acknowledgeNegativeAdvice()
 
 	/**
+	 * The negative advice on a case that still waits for a case worker to take note.
+	 *
+	 * `advisors` names the advisory bodies, empty when nothing waits, so the case
+	 * page shows its notice only while a negative advice holds the case.
+	 *
+	 * @param string $caseId The case UUID
+	 *
+	 * @return JSONResponse The waiting count and the advisory bodies
+	 *
+	 * @NoAdminRequired
+	 *
+	 * @spec openspec/specs/consultation-management/spec.md#scenario-negative-advice-blocks-case-progression
+	 */
+	public function negativeAdviceOnCase(string $caseId): JSONResponse {
+		$authError = $this->accessGuard->requireUser();
+		if ($authError !== null) {
+			return $authError;
+		}
+
+		$pending  = $this->consultationService->pendingNegativeAdvice(caseId: $caseId);
+		$advisors = array_values(array_unique(array_filter(array_column($pending, 'adviceAuthority'))));
+
+		return new JSONResponse(['count' => count($pending), 'advisors' => implode(', ', $advisors)]);
+	}//end negativeAdviceOnCase()
+
+	/**
+	 * A case worker takes note of every negative advice waiting on a case ("Kennis genomen").
+	 *
+	 * Each request goes through the same access check as acknowledging it on its own.
+	 *
+	 * @param string $caseId The case UUID
+	 *
+	 * @return JSONResponse Who and when for each request, or the refusal
+	 *
+	 * @NoAdminRequired
+	 *
+	 * @spec openspec/specs/consultation-management/spec.md#scenario-negative-advice-blocks-case-progression
+	 */
+	public function acknowledgeNegativeAdviceOnCase(string $caseId): JSONResponse {
+		$authError = $this->accessGuard->requireUser();
+		if ($authError !== null) {
+			return $authError;
+		}
+
+		$pending = $this->consultationService->pendingNegativeAdvice(caseId: $caseId);
+		if ($pending === []) {
+			return new JSONResponse(['error' => 'No negative advice awaits acknowledgement'], Http::STATUS_BAD_REQUEST);
+		}
+
+		$acknowledged = [];
+		foreach ($pending as $request) {
+			$answer = $this->acknowledgeNegativeAdvice(id: (string)$request['id']);
+			if ($answer->getStatus() !== Http::STATUS_OK) {
+				return $answer;
+			}
+
+			$acknowledged[] = $answer->getData();
+		}
+
+		return new JSONResponse(['results' => $acknowledged]);
+	}//end acknowledgeNegativeAdviceOnCase()
+
+	/**
 	 * Delete a consultation.
 	 *
 	 * @param string $id The consultation UUID

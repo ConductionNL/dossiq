@@ -262,6 +262,8 @@ The system SHALL support structured consultation responses with a formal conclus
 - **AND** the case MUST NOT be progressable to the decision milestone until a case worker acknowledges the advice
 - **AND** acknowledging it ("Kennis genomen", `POST /api/consultations/{id}/acknowledge-negative-advice`) MUST record who and when (`negativeAdviceAcknowledgedBy`, `negativeAdviceAcknowledgedAt`) and release the case
 - **AND** an acknowledgement of a request that holds no unacknowledged negative advice MUST be refused
+- **AND** the case page MUST show a notice naming the advisory body, and a "Kennis genomen" action, only while a negative advice waits (`GET /api/cases/{caseId}/negative-advice` answers the waiting count and the advisory bodies)
+- **AND** that action (`POST /api/cases/{caseId}/negative-advice/acknowledge`) MUST acknowledge every waiting request on the case as the caller, and MUST be refused when none waits
 
 #### Scenario: Conditions from advice flow back as tasks on parent case
 - **GIVEN** consultation `ADV-2026-0015` has advice `positief_met_voorwaarden` with 3 conditions

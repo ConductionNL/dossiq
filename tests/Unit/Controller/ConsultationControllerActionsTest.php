@@ -393,4 +393,51 @@ final class ConsultationControllerActionsTest extends TestCase {
 		self::assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 		self::assertSame(['error' => 'No negative advice awaits acknowledgement'], $response->getData());
 	}//end testAcknowledgeNegativeAdviceRefusals()
+
+	/**
+	 * The case page learns which advisory bodies advised against, and from nobody when nothing waits.
+	 *
+	 * @return void
+	 */
+	public function testNegativeAdviceOnCaseNamesTheAdvisoryBodies(): void {
+		$this->signIn('anna');
+		$this->consultationService->method('pendingNegativeAdvice')->with(caseId: 'case-1')->willReturn(
+			[
+				['id' => 'c-1', 'adviceAuthority' => 'Brandweer'],
+				['id' => 'c-2', 'adviceAuthority' => 'Brandweer'],
+				['id' => 'c-3', 'adviceAuthority' => 'Welstand'],
+			]
+		);
+
+		$response = $this->controller()->negativeAdviceOnCase(caseId: 'case-1');
+
+		self::assertSame(['count' => 3, 'advisors' => 'Brandweer, Welstand'], $response->getData());
+	}//end testNegativeAdviceOnCaseNamesTheAdvisoryBodies()
+
+	/**
+	 * Taking note on the case acknowledges every waiting request as the caller; with none waiting it is refused.
+	 *
+	 * @return void
+	 */
+	public function testAcknowledgingOnTheCaseTakesNoteOfEveryWaitingRequest(): void {
+		$this->signIn('anna');
+		$this->consultationService->method('pendingNegativeAdvice')->willReturn(
+			[['id' => 'c-1', 'adviceAuthority' => 'Brandweer']]
+		);
+		$this->consultationService->expects(self::once())->method('acknowledgeNegativeAdvice')
+			->with(consultationId: 'c-1', userId: 'anna')
+			->willReturn(['id' => 'c-1', 'negativeAdviceAcknowledgedBy' => 'anna']);
+
+		$response = $this->controller()->acknowledgeNegativeAdviceOnCase(caseId: 'case-1');
+
+		self::assertSame(Http::STATUS_OK, $response->getStatus());
+		self::assertSame([['id' => 'c-1', 'negativeAdviceAcknowledgedBy' => 'anna']], $response->getData()['results']);
+
+		$this->setUp();
+		$this->signIn('anna');
+		$this->consultationService->method('pendingNegativeAdvice')->willReturn([]);
+		$this->consultationService->expects(self::never())->method('acknowledgeNegativeAdvice');
+
+		self::assertSame(Http::STATUS_BAD_REQUEST, $this->controller()->acknowledgeNegativeAdviceOnCase(caseId: 'case-1')->getStatus());
+	}//end testAcknowledgingOnTheCaseTakesNoteOfEveryWaitingRequest()
 }//end class

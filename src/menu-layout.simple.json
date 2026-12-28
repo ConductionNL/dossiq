@@ -3383,6 +3383,7 @@
 							"sections": [
 								{ "widgetId": "case-archived" },
 								{ "widgetId": "case-claim-banner" },
+								{ "widgetId": "case-negative-advice" },
 								{ "widgetId": "case-status-declaration" },
 								{ "widgetId": "case-attention" }
 							]
