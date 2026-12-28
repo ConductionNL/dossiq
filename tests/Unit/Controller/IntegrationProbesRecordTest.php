@@ -133,7 +133,7 @@ class IntegrationProbesRecordTest extends TestCase {
 	public function testAnAccountIntakeCanReadRecordsConfigured(): void {
 		$this->templateService->expects($this->once())
 			->method('recordMailboxStatus')
-			->with('configured', $this->isType('string'));
+			->with('configured', $this->callback('is_string'));
 
 		$response = $this->emailController(
 			accounts: [['id' => 7, 'name' => 'Postbus Zaken', 'email' => 'zaken@gemeente.nl']]

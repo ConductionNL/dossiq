@@ -114,7 +114,7 @@ class PlatformHookRegistrarTest extends TestCase {
 		$plain    += ($slotStops === true ? 0 : array_sum(array_map(static fn (array $entry): int => count($entry[1]), PreSaveBlock::ENTRIES)));
 		$dispatcher->expects($this->exactly(count: $plain))->method('addServiceListener');
 		$dispatcher->expects($this->once())->method('addListener')
-			->with(AddContentSecurityPolicyEvent::class, $this->isType('callable'));
+			->with(AddContentSecurityPolicyEvent::class, $this->callback('is_callable'));
 
 		(new BootRegistrar())->boot(dispatcher: $dispatcher, server: $server);
 

@@ -132,7 +132,7 @@ class BeschikkingServiceCoverageTest extends TestCase {
 	public function testARendererFailureOtherThanAnUnknownTemplateIsRethrown(): void {
 		$failure = new RuntimeException('filinq_unreachable');
 		$this->templates->expects($this->once())->method('resolveVersion')
-			->with('tpl-x', $this->isType('string'))
+			->with('tpl-x', $this->callback('is_string'))
 			->willThrowException($failure);
 		$this->repository->expects($this->never())->method('save');
 

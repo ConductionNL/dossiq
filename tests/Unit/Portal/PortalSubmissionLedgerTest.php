@@ -169,9 +169,9 @@ class PortalSubmissionLedgerTest extends TestCase {
 	 */
 	public function testAClaimThatExpiredBetweenTheReadsIsClaimedAnew(): void {
 		$cache = $this->createMock(IMemcache::class);
-		$cache->expects($this->once())->method('add')->with($this->isType(type: 'string'), 'processing', 300)->willReturn(false);
+		$cache->expects($this->once())->method('add')->with($this->callback('is_string'), 'processing', 300)->willReturn(false);
 		$cache->expects($this->once())->method('get')->willReturn(null);
-		$cache->expects($this->once())->method('set')->with($this->isType(type: 'string'), 'processing', 300)->willReturn(true);
+		$cache->expects($this->once())->method('set')->with($this->callback('is_string'), 'processing', 300)->willReturn(true);
 
 		$factory = $this->createMock(ICacheFactory::class);
 		$factory->method('createDistributed')->willReturn($cache);

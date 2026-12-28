@@ -93,7 +93,7 @@ class MapCspRegistrarTest extends TestCase {
 		$server->expects($this->never())->method('get');
 		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->expects($this->once())->method('addListener')
-			->with(AddContentSecurityPolicyEvent::class, $this->isType('callable'));
+			->with(AddContentSecurityPolicyEvent::class, $this->callback('is_callable'));
 
 		(new MapCspRegistrar())->register(dispatcher: $dispatcher, server: $server);
 	}//end testRegisteringReadsNothing()
