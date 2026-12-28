@@ -201,15 +201,29 @@ final class NegativeAdviceControllerTest extends TestCase {
 		$this->negativeAdvice->method('pending')->with(caseId: 'case-1')->willReturn(
 			[
 				['id' => 'c-1', 'adviceAuthority' => 'Brandweer'],
-				['id' => 'c-2', 'adviceAuthority' => 'Brandweer'],
-				['id' => 'c-3', 'adviceAuthority' => 'Welstand'],
+				['id' => 'c-9', 'adviceAuthority' => 'Welstand'],
 			]
 		);
 
 		$response = $this->controller()->onCase(caseId: 'case-1');
 
-		self::assertSame(['count' => 3, 'advisors' => 'Brandweer, Welstand'], $response->getData());
+		// c-9 is a request the caller may not reach, so its advisory body is not named.
+		self::assertSame(['count' => 1, 'advisors' => 'Brandweer'], $response->getData());
 	}//end testNegativeAdviceOnCaseNamesTheAdvisoryBodies()
+
+	/**
+	 * A signed-in user without access to the request learns nothing about a waiting advice on the case.
+	 *
+	 * @return void
+	 */
+	public function testAStrangerLearnsNothingAboutAWaitingAdvice(): void {
+		$this->signIn('carla');
+		$this->negativeAdvice->method('pending')->willReturn([['id' => 'c-1', 'adviceAuthority' => 'Brandweer']]);
+		$this->negativeAdvice->expects(self::never())->method('acknowledge');
+
+		self::assertSame(['count' => 0, 'advisors' => ''], $this->controller()->onCase(caseId: 'case-1')->getData());
+		self::assertSame(Http::STATUS_BAD_REQUEST, $this->controller()->acknowledgeOnCase(caseId: 'case-1')->getStatus());
+	}//end testAStrangerLearnsNothingAboutAWaitingAdvice()
 
 	/**
 	 * Taking note on the case acknowledges every waiting request as the caller; with none waiting it is refused.

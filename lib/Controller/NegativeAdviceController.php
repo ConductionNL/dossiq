@@ -106,7 +106,7 @@ class NegativeAdviceController extends Controller {
 			return $authError;
 		}
 
-		$pending  = $this->negativeAdvice->pending(caseId: $caseId);
+		$pending  = $this->permitted(caseId: $caseId);
 		$advisors = array_values(array_unique(array_filter(array_column($pending, 'adviceAuthority'))));
 
 		return new JSONResponse(['count' => count($pending), 'advisors' => implode(', ', $advisors)]);
@@ -131,13 +131,27 @@ class NegativeAdviceController extends Controller {
 			return $authError;
 		}
 
-		$pending = $this->negativeAdvice->pending(caseId: $caseId);
+		$pending = $this->permitted(caseId: $caseId);
 		if ($pending === []) {
 			return new JSONResponse(['error' => 'No negative advice awaits acknowledgement'], Http::STATUS_BAD_REQUEST);
 		}
 
 		return $this->acknowledgeAll(pending: $pending);
 	}//end acknowledgeOnCase()
+
+	/**
+	 * The waiting requests on the case that the caller may act on; the others are as good as absent.
+	 *
+	 * @param string $caseId The case UUID
+	 *
+	 * @return array<int, array<string, mixed>> The permitted waiting requests
+	 *
+	 * @spec openspec/specs/consultation-management/spec.md#scenario-negative-advice-blocks-case-progression
+	 */
+	private function permitted(string $caseId): array {
+		$pending = $this->negativeAdvice->pending(caseId: $caseId);
+		return array_values(array_filter($pending, fn (array $request): bool => $this->accessGuard->authorize(consultationId: (string)$request['id'])->error === null));
+	}//end permitted()
 
 	/**
 	 * Acknowledge each waiting request in turn, stopping at the first refusal.
