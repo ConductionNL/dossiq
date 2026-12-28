@@ -139,7 +139,7 @@ class ComplaintPatternFigures {
 	/**
 	 * The rise in percent when it passes the flag, else null.
 	 *
-	 * @param int $count  This quarter's count.
+	 * @param int $count       This quarter's count.
 	 * @param int $before      The quarter before's count.
 	 * @param int $flagPercent A rise above this share is flagged.
 	 *
