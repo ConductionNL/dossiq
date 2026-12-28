@@ -38,7 +38,6 @@ The system SHALL evaluate all guards on a status transition before allowing the 
 - **AND** the system SHALL highlight the missing field in the case form
 
 #### Scenario: Required document guard evaluation
-@e2e exclude covered in part by tests/Unit/Service/Transitions/RequiredDocumentGuardTest.php::testTheRefusalNamesTheDocumentAndOpensOnceItIsAttached (a case without the document type is refused and the refusal names it; attaching it opens the guard) (phpunit); no browser test shows the disabled button
 
 - **WHEN** a transition requires document type "Besluit" to be uploaded
 - **AND** no document of type "Besluit" is attached to the case
@@ -202,7 +201,6 @@ reason beside the stage.
 - **THEN** the stage In behandeling SHALL be offered with no reason beside it
 
 #### Scenario: The guard fails server-side too
-@e2e exclude covered by tests/Unit/Service/StatusTransitionServiceEnforcementTest.php::testAnOpenRequiredChecklistItemRefusesThePostedTransition (phpunit)
 
 - **GIVEN** a case in Intake with a required item's task still open
 - **WHEN** the transition is posted to the API
@@ -550,7 +548,6 @@ the move itself happened.
 - **AND** a warning SHALL be logged naming the case
 
 #### Scenario: The handler is told how many actions did not run
-@e2e exclude covered by tests/vitest/caseTransitionOutcome.spec.js ("the case-page lifecycle menu" > "warns with the failed-action count, and still closes and refreshes") and tests/vitest/caseStatusBoardMoves.spec.js ("tells the handler when automatic actions did not run") (vitest); the dialog is mounted shallow, not drawn in a browser
 
 - **GIVEN** a handler confirms a transition in the case-page dialog
 - **AND** the answer lists two failed actions

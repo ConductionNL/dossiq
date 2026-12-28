@@ -401,7 +401,6 @@ to our own server; the parser class is resolved through the fleet app id
 instead, under whichever namespace this instance's integriq has.
 
 #### Scenario: An Outlook message dropped on a case becomes readable
-@e2e exclude covered in part by tests/Unit/Service/Email/SavedMailImportTest.php::testAParsedMessageIsFiledWithItsSubjectSenderAndDate (phpunit): a parsed message is filed on the case with its subject, sender and date. Not tested: the Read as a message action on the row, or that the original `.msg` stays in the case folder unmoved
 
 - **GIVEN** a case and a saved `.msg` file
 - **WHEN** a handler picks Read as a message on that row
