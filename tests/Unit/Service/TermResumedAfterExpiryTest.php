@@ -28,13 +28,12 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Tests\Unit\Service\FakeTermijnStore;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Service\DeadlinePauseService
- * @covers \OCA\Dossiq\Service\TermService
  * @uses \OCA\Dossiq\Service\Term\DayCount
  * @uses \OCA\Dossiq\Service\Term\TermDefinitions
  * @uses \OCA\Dossiq\Service\Term\TermDefinitionReadings
@@ -42,6 +41,8 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\Term\TermStarts
  */
+#[CoversClass(\OCA\Dossiq\Service\DeadlinePauseService::class)]
+#[CoversClass(\OCA\Dossiq\Service\TermService::class)]
 class TermResumedAfterExpiryTest extends TestCase {
 
 	/**

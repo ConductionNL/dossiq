@@ -41,6 +41,7 @@ use OCA\Dossiq\Service\WorkQueueService;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -48,9 +49,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
- * @covers \OCA\Dossiq\Service\WorkQueueService
- * @covers \OCA\Dossiq\Service\Queue\UrgencyScorer
- * @covers \OCA\Dossiq\Service\Queue\QueueCaseFacts
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  * @uses \OCA\Dossiq\Service\Queue\QueueUrgencySettings
@@ -58,14 +56,17 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\Dossiq\Service\Lifecycle\CaseJournal
  * @uses \OCA\Dossiq\Service\Term\DayCount
  * @uses \OCA\Dossiq\Service\Queue\UrgencyScoreRun
- * @covers \OCA\Dossiq\Service\Queue\QueueScoringRun
- * @covers \OCA\Dossiq\Service\Queue\CaseQueueSource
  *
  * @spec openspec/specs/werkvoorraad-intelligent-queue/spec.md
  * @uses \OCA\Dossiq\Service\Support\RowList
  * @uses \OCA\Dossiq\Service\Queue\QueueCaseTypeRows
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\WorkQueueService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Queue\UrgencyScorer::class)]
+#[CoversClass(\OCA\Dossiq\Service\Queue\QueueCaseFacts::class)]
+#[CoversClass(\OCA\Dossiq\Service\Queue\QueueScoringRun::class)]
+#[CoversClass(\OCA\Dossiq\Service\Queue\CaseQueueSource::class)]
 class WorkQueueServiceTest extends TestCase {
 	use MakesCaseDateNormaliser;
 	use MatchesGoldenFiles;

@@ -21,11 +21,10 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Task;
 
 use OCA\Dossiq\Service\Task\EffectRun;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Service\Task\EffectRun
- */
+#[CoversClass(\OCA\Dossiq\Service\Task\EffectRun::class)]
 class EffectRunTest extends TestCase {
 
 	/**

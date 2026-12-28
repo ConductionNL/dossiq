@@ -30,6 +30,7 @@ use OCA\Dossiq\Service\Zgw\BrcHelperFactory;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwService;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
@@ -38,7 +39,6 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 /**
  * Each BRC helper the factory builds is the real implementation, wired to the collaborators it was given.
  *
- * @covers \OCA\Dossiq\Service\Zgw\BrcHelperFactory
  * @uses \OCA\Dossiq\Service\Zgw\BrcCrossRegisterSync
  * @uses \OCA\Dossiq\Service\Zgw\BrcDocumentLinkHandler
  * @uses \OCA\Dossiq\Service\Zgw\BioRequest
@@ -51,6 +51,7 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
  * @uses \OCA\Dossiq\Service\Zgw\ZgwInboundMapping
  * @uses \OCA\Dossiq\Service\Zgw\ZgwOutboundMapping
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\BrcHelperFactory::class)]
 final class BrcHelperFactoryTest extends TestCase {
 
 	use StubsObjectStoreBridge;

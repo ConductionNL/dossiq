@@ -26,13 +26,13 @@ use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Service\Zgw\ZtcCrossReferenceEnricher;
 use OCA\Dossiq\Service\ZgwService;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * What the enricher does when there is nothing stored to expand.
  *
- * @covers \OCA\Dossiq\Service\Zgw\ZtcCrossReferenceEnricher
  * @uses \OCA\Dossiq\Service\Zgw\ZtcRelatedTypeLookup
  * @uses \OCA\Dossiq\Service\Zgw\ZtcStoredUuidUrls
  * @uses \OCA\Dossiq\Service\Zgw\ZtcEnrichmentTarget
@@ -40,6 +40,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/zgw-business-rules-compliance/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZtcCrossReferenceEnricher::class)]
 class ZtcCrossReferenceEnricherEdgesTest extends TestCase {
 	private const BASE = 'https://nc/zgw/catalogi/v1';
 

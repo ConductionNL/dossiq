@@ -28,6 +28,7 @@ use OCA\Dossiq\Service\Term\TermHandlerNotice;
 use OCA\Dossiq\Service\TermService;
 use OCP\Notification\IManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -35,9 +36,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 /**
  * The handler is told on the rungs the term definition names, and on no other.
  *
- * @covers \OCA\Dossiq\Service\Term\TermHandlerNotice
  * @uses \OCA\Dossiq\Service\DeadlineEscalationService
  */
+#[CoversClass(\OCA\Dossiq\Service\Term\TermHandlerNotice::class)]
 class TermHandlerNoticeTest extends TestCase {
 
 	/**

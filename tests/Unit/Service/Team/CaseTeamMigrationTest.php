@@ -24,6 +24,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Team\CaseTeamMigration;
 use OCP\IGroup;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
@@ -33,13 +34,13 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
  * The store holds cases and roles as they are stored; the group manager knows
  * a fixed set of groups. A second run reads what the first one patched.
  *
- * @covers \OCA\Dossiq\Service\Team\CaseTeamMigration
  * @uses \OCA\Dossiq\Service\Team\CaseTeamReference
  * @uses \OCA\Dossiq\Service\Team\CaseTeamSort
  * @uses \OCA\Dossiq\Service\Team\CaseTeamStore
  * @uses \OCA\Dossiq\Service\Team\TeamMigrationReport
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Team\CaseTeamMigration::class)]
 class CaseTeamMigrationTest extends TestCase {
 
 	private const ROLE_BOUND = '11111111-1111-4111-8111-111111111111';

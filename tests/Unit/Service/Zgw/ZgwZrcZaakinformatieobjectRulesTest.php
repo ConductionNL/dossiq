@@ -17,12 +17,12 @@ namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 use OCA\Dossiq\Service\FieldValidator;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Zgw\ZgwZrcZaakinformatieobjectRules;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
- * @covers \OCA\Dossiq\Service\Zgw\ZgwZrcZaakinformatieobjectRules
  *
  * @uses \OCA\Dossiq\Service\ZgwRulesBase
  * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleLookups
@@ -30,6 +30,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * @uses \OCA\Dossiq\Service\FieldValidator
  * @uses \OCA\Dossiq\Service\Zgw\ZgwReferenceResolver
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwZrcZaakinformatieobjectRules::class)]
 class ZgwZrcZaakinformatieobjectRulesTest extends TestCase {
 
 	private const ZAAK = '11111111-1111-4111-8111-111111111111';

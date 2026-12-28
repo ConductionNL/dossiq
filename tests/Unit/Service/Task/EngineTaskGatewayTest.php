@@ -43,6 +43,7 @@ use OCA\Dossiq\Service\Task\EngineTaskGateway;
 use OCA\OpenRegister\Kernel\Contracts\Value\TaskActorRef;
 use OCA\OpenRegister\Service\Task\TaskAnswer;
 use OCA\OpenRegister\Service\Task\TaskFormCompletion;
+use PHPUnit\Framework\Attributes\CoversClass;
 use Psr\Container\ContainerInterface;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -51,10 +52,10 @@ use OCA\OpenRegister\Service\Task\FormCompletionRequest;
 use OCA\OpenRegister\Db\Task;
 
 /**
- * @covers \OCA\Dossiq\Service\Task\EngineTaskGateway
  * @uses \OCA\Dossiq\Service\Task\EngineTaskPayload
  * @uses \OCA\Dossiq\Service\Task\EngineTaskRow
  */
+#[CoversClass(\OCA\Dossiq\Service\Task\EngineTaskGateway::class)]
 class EngineTaskGatewayTest extends TestCase {
 
 	/**

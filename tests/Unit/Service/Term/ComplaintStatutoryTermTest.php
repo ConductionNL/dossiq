@@ -30,14 +30,15 @@ use DateTimeImmutable;
 use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
 use OCA\Dossiq\Service\Term\TermResolution;
 use OCA\Dossiq\Service\TermService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Service\Term\TermResolution
  * @uses \OCA\Dossiq\Service\Term\TermAsk
  * @uses \OCA\Dossiq\Service\Term\TermCaseCondition
  * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
  */
+#[CoversClass(\OCA\Dossiq\Service\Term\TermResolution::class)]
 class ComplaintStatutoryTermTest extends TestCase {
 
 	/**

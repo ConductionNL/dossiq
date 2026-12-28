@@ -23,13 +23,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 
 use OCA\Dossiq\Service\Zgw\BrondatumArchiefValidator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The brondatumArchiefprocedure cross-field table, error by error and in order.
  *
- * @covers \OCA\Dossiq\Service\Zgw\BrondatumArchiefValidator
  * @uses \OCA\Dossiq\Service\ZgwRulesBase
  * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleLookups
  * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleResults
@@ -39,6 +39,7 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/specs/zgw-business-rules-compliance/spec.md
  * @uses \OCA\Dossiq\Service\Zgw\ZgwReferenceResolver
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\BrondatumArchiefValidator::class)]
 class BrondatumArchiefValidatorTest extends TestCase {
 	use MakesZrcRuleGroup;
 

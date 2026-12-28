@@ -19,16 +19,17 @@ namespace OCA\Dossiq\Tests\Unit\Service\Term;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Term\TermCaseTypeResolver;
 use OCA\Dossiq\Tests\Unit\Service\FakeTermijnStore;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Service\Term\TermCaseTypeResolver
  * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  * @uses \OCA\Dossiq\Service\Term\TermLookups
  * @uses \OCA\Dossiq\Service\Support\ReferenceId
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Term\TermCaseTypeResolver::class)]
 class TermCaseTypeResolverTest extends TestCase {
 
 	/**

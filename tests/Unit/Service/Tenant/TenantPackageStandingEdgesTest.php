@@ -34,6 +34,9 @@ use OCA\Dossiq\Service\Tenant\BillingWords;
 use OCA\Dossiq\Service\Tenant\TenantPackageStanding;
 use OCA\Dossiq\Service\TenantOrganisationResolver;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -41,9 +44,8 @@ use Psr\Log\LoggerInterface;
 
 /**
  * Edge cases of TenantPackageStanding.
- *
- * @covers \OCA\Dossiq\Service\Tenant\TenantPackageStanding
  */
+#[CoversClass(\OCA\Dossiq\Service\Tenant\TenantPackageStanding::class)]
 class TenantPackageStandingEdgesTest extends TestCase {
 
 	/**
@@ -196,11 +198,10 @@ class TenantPackageStandingEdgesTest extends TestCase {
 	/**
 	 * Usage and numeric (also string-numeric) limits make the standing; over a limit is over the package.
 	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
-	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testTheMeasuredUsageAgainstTheQuota(): void {
 		$organisation = self::organisation(quota: ['objects' => '5000', 'users' => 2]);
 		$this->organisations->expects($this->once())
@@ -219,11 +220,10 @@ class TenantPackageStandingEdgesTest extends TestCase {
 	/**
 	 * No quota, a non-numeric limit and unmeasured usage: zero used, unlimited, within the package.
 	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
-	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testMissingFiguresAreZeroUsedAndUnlimited(): void {
 		$organisation = self::organisation(quota: ['objects' => 'unlimited']);
 		$this->organisations->method('findOrganisation')->willReturn($organisation);

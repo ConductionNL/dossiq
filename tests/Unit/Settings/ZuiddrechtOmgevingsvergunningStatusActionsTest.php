@@ -19,11 +19,10 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
 use OCA\Dossiq\Listener\Support\StatusActionKeys;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Listener\Support\StatusActionKeys
- */
+#[CoversClass(\OCA\Dossiq\Listener\Support\StatusActionKeys::class)]
 class ZuiddrechtOmgevingsvergunningStatusActionsTest extends TestCase {
 
 	/**

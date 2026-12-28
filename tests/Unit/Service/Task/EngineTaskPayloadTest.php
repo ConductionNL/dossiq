@@ -22,14 +22,15 @@ namespace OCA\Dossiq\Tests\Unit\Service\Task;
 
 use OCA\Dossiq\Service\Task\EngineTaskGateway;
 use OCA\Dossiq\Service\Task\EngineTaskPayload;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * What the engine is sent for one dossiq task.
  *
- * @covers \OCA\Dossiq\Service\Task\EngineTaskPayload
  * @uses   \OCA\Dossiq\Service\Task\EngineTaskGateway
  */
+#[CoversClass(\OCA\Dossiq\Service\Task\EngineTaskPayload::class)]
 class EngineTaskPayloadTest extends TestCase {
 
 	/**

@@ -37,6 +37,7 @@ use OCA\Dossiq\Service\Publication\OutcomePublisher;
 use OCA\Dossiq\Tests\Unit\Service\Publication\EnglishL10n;
 use OCA\Dossiq\Tests\Unit\Service\Publication\FakeWithheldDocuments;
 use OCA\Dossiq\Service\Publication\CasePublicationState;
+use PHPUnit\Framework\Attributes\CoversClass;
 use Psr\Container\ContainerInterface;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
@@ -90,8 +91,6 @@ interface WooPublicationObjectServiceStub {
 /**
  * Unit tests for OutcomePublisher.
  *
- * @covers \OCA\Dossiq\Service\Publication\OutcomePublisher
- *
  * @uses \OCA\Dossiq\Service\Publication\PublicationCategory
  * @uses \OCA\Dossiq\Service\Publication\CasePublicationState
  * @uses \OCA\Dossiq\Service\Publication\PublicationResultLink
@@ -110,6 +109,7 @@ interface WooPublicationObjectServiceStub {
  * @uses \OCA\Dossiq\Service\Publication\DisclosableDocumentCheck
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Publication\OutcomePublisher::class)]
 class WooPublicationServiceTest extends TestCase {
 
 	use EnglishL10n;

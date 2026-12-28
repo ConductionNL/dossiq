@@ -23,6 +23,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Task;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Task\EngineInboxQuery;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -31,9 +32,9 @@ use RuntimeException;
 require_once __DIR__ . '/../../../Support/function-shadows.php';
 
 /**
- * @covers \OCA\Dossiq\Service\Task\EngineInboxQuery
  * @uses \OCA\Dossiq\Service\Task\InboxCriteria
  */
+#[CoversClass(\OCA\Dossiq\Service\Task\EngineInboxQuery::class)]
 class EngineInboxQueryResolutionTest extends TestCase {
 
 	/**

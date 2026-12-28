@@ -31,6 +31,7 @@ use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -43,12 +44,6 @@ use OCA\Dossiq\Tests\Support\PlainEntitiesFieldMapping;
 /**
  * Pins every store call, rule check, mapping, notification, log line and answer of a ZGW write.
  *
- * @covers \OCA\Dossiq\Service\ZgwService
- * @covers \OCA\Dossiq\Service\Zgw\StoreFailureAnswer
- * @covers \OCA\Dossiq\Service\Zgw\ZgwPatchMerger
- * @covers \OCA\Dossiq\Service\Zgw\ResourceRoute
- * @covers \OCA\Dossiq\Service\Zgw\ResourceWrite
- * @covers \OCA\Dossiq\Service\Zgw\RuleFlags
  * @uses \OCA\Dossiq\Service\Zgw\ZgwInboundMapping
  * @uses \OCA\Dossiq\Service\Zgw\ZgwOutboundMapping
  * @uses \OCA\Dossiq\Repair\Support\ZgwMappingFiles
@@ -70,6 +65,12 @@ use OCA\Dossiq\Tests\Support\PlainEntitiesFieldMapping;
  * @uses \OCA\Dossiq\Service\Zgw\ZgwWriteRules
  * @uses \OCA\Dossiq\Service\Zgw\ZgwWriteStore
  */
+#[CoversClass(\OCA\Dossiq\Service\ZgwService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Zgw\StoreFailureAnswer::class)]
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwPatchMerger::class)]
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ResourceRoute::class)]
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ResourceWrite::class)]
+#[CoversClass(\OCA\Dossiq\Service\Zgw\RuleFlags::class)]
 class ZgwServiceWriteGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

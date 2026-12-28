@@ -27,6 +27,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 
 use OCA\Dossiq\Service\Zgw\ZtcRelatedTypeLookup;
 use OCA\Dossiq\Service\ZgwService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -34,11 +35,11 @@ use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
- * @covers \OCA\Dossiq\Service\Zgw\ZtcRelatedTypeLookup
  * @uses   \OCA\Dossiq\Service\Support\LanguageMapText
  * @uses   \OCA\Dossiq\Support\NormalisesObjectRows
  * @uses \OCA\Dossiq\Service\Zgw\MappedObjects
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZtcRelatedTypeLookup::class)]
 class ZtcRelatedTypeLookupTest extends TestCase {
 
 	private const BASE = 'https://nc/apps/procest/api/zgw/catalogi/v1';

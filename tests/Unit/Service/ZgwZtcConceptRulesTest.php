@@ -29,17 +29,13 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\FieldValidator;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\ZgwZtcRulesService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Characterisation tests for the ZTC concept rules.
  *
- * @covers \OCA\Dossiq\Service\ZgwZtcRulesService
- * @covers \OCA\Dossiq\Service\Zgw\ZtcConceptRules
- * @covers \OCA\Dossiq\Service\Zgw\ZtcTypeReferences
- * @covers \OCA\Dossiq\Service\Zgw\ZtcPublishAndDeleteChecks
- * @covers \OCA\Dossiq\Service\ZgwRulesBase
  * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleLookups
  * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleResults
  *
@@ -49,6 +45,11 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  * @uses \OCA\Dossiq\Service\Zgw\ZgwReferenceResolver
  */
+#[CoversClass(\OCA\Dossiq\Service\ZgwZtcRulesService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZtcConceptRules::class)]
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZtcTypeReferences::class)]
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZtcPublishAndDeleteChecks::class)]
+#[CoversClass(\OCA\Dossiq\Service\ZgwRulesBase::class)]
 class ZgwZtcConceptRulesTest extends TestCase {
 	/**
 	 * The rules, which need no context for any concept rule.

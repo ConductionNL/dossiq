@@ -36,12 +36,11 @@ use OCA\Dossiq\Service\Term\TermEndRoll;
 use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Service\WorkingDayCalculator;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Service\TermTimerService
- * @covers \OCA\Dossiq\Service\Term\TermEndRoll
  *
  * @uses \OCA\Dossiq\Service\WorkingDayCalculator
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
@@ -51,6 +50,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Term\EngineTimerCalls
  * @uses \OCA\Dossiq\Service\Term\TermTimerConfigs
  */
+#[CoversClass(\OCA\Dossiq\Service\TermTimerService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Term\TermEndRoll::class)]
 class TermijnTimerRollTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

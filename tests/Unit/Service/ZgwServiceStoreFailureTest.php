@@ -35,6 +35,7 @@ use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -44,8 +45,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 /**
  * The generic ZGW handlers sort a store failure into 404, 403 and 503.
  *
- * @covers \OCA\Dossiq\Service\ZgwService
- * @covers \OCA\Dossiq\Service\Zgw\StoreFailureAnswer
  * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleResults
  * @uses \OCA\Dossiq\Service\Zgw\ResourceRoute
  * @uses \OCA\Dossiq\Service\Zgw\ResourceWrite
@@ -64,6 +63,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * @uses \OCA\Dossiq\Service\Zgw\ZgwStoredObject
  * @uses \OCA\Dossiq\Service\Zgw\ZgwWriteRules
  */
+#[CoversClass(\OCA\Dossiq\Service\ZgwService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Zgw\StoreFailureAnswer::class)]
 final class ZgwServiceStoreFailureTest extends TestCase {
 	/**
 	 * Every log line, as "level: message".

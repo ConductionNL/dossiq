@@ -29,6 +29,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\FieldValidator;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\ZgwBrcRulesService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -47,8 +48,6 @@ interface BrcObjectServiceStub {
 /**
  * Characterisation tests for the BRC rules.
  *
- * @covers \OCA\Dossiq\Service\ZgwBrcRulesService
- * @covers \OCA\Dossiq\Service\ZgwRulesBase
  * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleLookups
  * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleResults
  *
@@ -58,6 +57,8 @@ interface BrcObjectServiceStub {
  * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  * @uses \OCA\Dossiq\Service\Zgw\ZgwReferenceResolver
  */
+#[CoversClass(\OCA\Dossiq\Service\ZgwBrcRulesService::class)]
+#[CoversClass(\OCA\Dossiq\Service\ZgwRulesBase::class)]
 class ZgwBrcRulesServiceTest extends TestCase {
 
 	private const CASE_UUID = '10000000-1111-2222-3333-444455556666';

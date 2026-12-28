@@ -23,19 +23,19 @@ namespace OCA\Dossiq\Tests\Unit\Service\Term;
 use OCA\Dossiq\Service\Term\TermResolution;
 use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\TermKind;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The edges of the resolution: a row without a kind, padded values, and a
  * case type whose every norm is somebody else's.
  *
- * @covers \OCA\Dossiq\Service\Term\TermResolution
- *
  * @uses \OCA\Dossiq\Service\Term\TermAsk
  *
  * @spec openspec/specs/termijnbewaking-schemas/spec.md
  * @uses \OCA\Dossiq\Service\Term\TermCaseCondition
  */
+#[CoversClass(\OCA\Dossiq\Service\Term\TermResolution::class)]
 class TermResolutionEdgeTest extends TestCase {
 	/**
 	 * A row that declares no kind, or only whitespace, is a statutory term.

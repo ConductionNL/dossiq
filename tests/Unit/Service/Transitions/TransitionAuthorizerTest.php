@@ -29,14 +29,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Transitions;
 
 use OCA\Dossiq\Service\Transitions\TransitionAuthorizer;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Service\Transitions\TransitionAuthorizer
- */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\TransitionAuthorizer::class)]
 class TransitionAuthorizerTest extends TestCase {
 
 	/**

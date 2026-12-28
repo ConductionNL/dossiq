@@ -27,6 +27,7 @@ use OCA\Dossiq\Service\ZgwMappingService;
 use OCA\Dossiq\Service\ZgwService;
 use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -35,8 +36,6 @@ use OCA\Dossiq\Tests\Support\PlainEntitiesFieldMapping;
 
 /**
  * The create of a besluit goes to decidiq, fails closed, or stays local without decidiq.
- *
- * @covers \OCA\Dossiq\Service\ZgwService
  *
  * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-new-besluiten-are-written-to-decidiq-req-brc-022
  * @uses \OCA\Dossiq\Service\ZgwWriteCheck
@@ -57,6 +56,7 @@ use OCA\Dossiq\Tests\Support\PlainEntitiesFieldMapping;
  * @uses \OCA\Dossiq\Service\Zgw\ZgwWriteRules
  * @uses \OCA\Dossiq\Service\Zgw\ZgwWriteStore
  */
+#[CoversClass(\OCA\Dossiq\Service\ZgwService::class)]
 final class ZgwServiceDecisionToDecidiqTest extends TestCase {
 
 	/**

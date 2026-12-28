@@ -40,6 +40,7 @@ use OCA\Dossiq\Service\Transitions\TransitionSpecReader;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
@@ -56,11 +57,9 @@ use Psr\Log\NullLogger;
  * translated, because two positions for one parameter is a coin toss for the
  * next author.
  *
- * @covers \OCA\Dossiq\Service\Transitions\TransitionSpecReader
  * @uses \OCA\Dossiq\Service\Transitions\CaseContentGuards
  * @uses \OCA\Dossiq\Service\Transitions\ActorGuards
  * @uses \OCA\Dossiq\Service\Transitions\StatusEntryGuards
- * @covers \OCA\Dossiq\Service\Transitions\GuardRegistry
  *
  * @uses \OCA\Dossiq\Service\Transitions\ChecklistGuard
  * @uses \OCA\Dossiq\Service\Transitions\GuardResult
@@ -69,6 +68,8 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Transitions\RequiredFieldGuard
  * @uses \OCA\Dossiq\Service\Transitions\RoleGuard
  */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\TransitionSpecReader::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transitions\GuardRegistry::class)]
 class GuardDialectTest extends TestCase {
 
 	/**

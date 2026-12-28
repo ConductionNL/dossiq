@@ -39,13 +39,14 @@ use OCA\Dossiq\Service\Task\EngineTaskInbox;
 use OCA\Dossiq\Service\Task\TaskDeclaration;
 use OCA\Dossiq\Service\Transitions\StatusChecklist;
 use OCA\Dossiq\Service\Transitions\StatusTypeLookup;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
- * @covers \OCA\Dossiq\Service\Transitions\StatusChecklist
  * @uses \OCA\Dossiq\Service\Support\StoredArray
  */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\StatusChecklist::class)]
 class StatusChecklistTest extends TestCase {
 	/**
 	 * The two items of a status become two createTask actions.

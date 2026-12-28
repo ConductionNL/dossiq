@@ -23,12 +23,12 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 
 use OCA\Dossiq\Service\Zgw\ZrcCaseRelationRules;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Hoofdzaak and product rules on the class that now owns them.
  *
- * @covers \OCA\Dossiq\Service\Zgw\ZrcCaseRelationRules
  * @uses \OCA\Dossiq\Service\ZgwRulesBase
  * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleLookups
  * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleResults
@@ -37,6 +37,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Service\FieldValidator
  * @uses \OCA\Dossiq\Service\Zgw\ZgwReferenceResolver
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZrcCaseRelationRules::class)]
 class ZrcCaseRelationRulesTest extends TestCase {
 	use MakesZrcRuleGroup;
 

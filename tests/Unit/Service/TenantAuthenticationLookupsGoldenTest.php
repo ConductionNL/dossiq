@@ -32,6 +32,7 @@ use OCA\Dossiq\Service\TenantAuthenticationService;
 use OCP\App\IAppManager;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\AbstractLogger;
@@ -40,11 +41,11 @@ use RuntimeException;
 /**
  * Golden tests for TenantAuthenticationService's lookups.
  *
- * @covers \OCA\Dossiq\Service\TenantAuthenticationService
  * @uses \OCA\Dossiq\Service\Tenant\MandateMatrix
  * @uses \OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser
  * @uses \OCA\Dossiq\Service\Tenant\TenantMembershipCache
  */
+#[CoversClass(\OCA\Dossiq\Service\TenantAuthenticationService::class)]
 class TenantAuthenticationLookupsGoldenTest extends TestCase {
 
 	/**

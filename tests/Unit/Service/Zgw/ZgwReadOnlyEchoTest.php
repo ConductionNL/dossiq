@@ -23,13 +23,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 
 use OCA\Dossiq\Service\Zgw\ZgwReadOnlyEcho;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for an update that echoes the derived zaak deadline (REQ-ZBR-024).
- *
- * @covers \OCA\Dossiq\Service\Zgw\ZgwReadOnlyEcho
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwReadOnlyEcho::class)]
 class ZgwReadOnlyEchoTest extends TestCase {
 
 	private const ZAAK = ['zgwResource' => 'zaak'];

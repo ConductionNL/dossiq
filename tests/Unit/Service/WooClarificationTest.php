@@ -30,6 +30,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Tests\Support\RealSchemaValidator;
 use OCA\Dossiq\Service\Intake\RequestCaseIntake;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -37,7 +38,6 @@ use Psr\Log\NullLogger;
 /**
  * REQ-WDS-004 through AanvullingsverzoekService::ask() and recordAnswer(), over a real store.
  *
- * @covers \OCA\Dossiq\Service\AanvullingsverzoekService
  * @uses \OCA\Dossiq\Service\Support\AskedItems
  * @uses \OCA\Dossiq\Service\Support\PortalTaskOfRequest
  *
@@ -50,6 +50,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\ItemArrivalMarker
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\AanvullingsverzoekService::class)]
 class WooClarificationTest extends TestCase {
 
 	/**

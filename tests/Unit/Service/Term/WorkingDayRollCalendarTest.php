@@ -27,6 +27,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Term\WorkingDayRoll;
 use OCA\OpenRegister\Service\Flow\Timer\SlaAddition;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -34,11 +35,11 @@ use RuntimeException;
 /**
  * Tests for the calendar questions and failure paths of WorkingDayRoll.
  *
- * @covers \OCA\Dossiq\Service\Term\WorkingDayRoll
  * @uses   \OCA\Dossiq\Service\SettingsService
  * @uses   \OCA\Dossiq\Service\Term\DayCount
  * @uses \OCA\Dossiq\Service\Term\CalendarDay
  */
+#[CoversClass(\OCA\Dossiq\Service\Term\WorkingDayRoll::class)]
 class WorkingDayRollCalendarTest extends TestCase {
 
 	/**

@@ -38,12 +38,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Transitions;
 
 use OCA\Dossiq\Service\Transitions\StatusPublicLabels;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Service\Transitions\StatusPublicLabels
  * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\StatusPublicLabels::class)]
 class StatusPublicLabelsTest extends TestCase {
 	/**
 	 * A declared public label is what the applicant reads.

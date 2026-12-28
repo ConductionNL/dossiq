@@ -26,13 +26,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Tenant;
 
 use OCA\Dossiq\Service\Tenant\BillingWords;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The language fallback for numbers, and a month that is not a month.
- *
- * @covers \OCA\Dossiq\Service\Tenant\BillingWords
  */
+#[CoversClass(\OCA\Dossiq\Service\Tenant\BillingWords::class)]
 class BillingWordsCoverageTest extends TestCase {
 
 	/**

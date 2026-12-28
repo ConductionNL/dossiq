@@ -32,13 +32,13 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Term\TermRearm;
 use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * Re-arming a running term against another case type's definition.
  *
- * @covers \OCA\Dossiq\Service\Term\TermRearm
  * @uses \OCA\Dossiq\Service\TermService
  * @uses \OCA\Dossiq\Service\Term\TermDefinitions
  * @uses \OCA\Dossiq\Service\Term\TermDefinitionReadings
@@ -51,6 +51,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  * @uses \OCA\Dossiq\Service\Term\TermStarts
  */
+#[CoversClass(\OCA\Dossiq\Service\Term\TermRearm::class)]
 class TermijnRearmTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

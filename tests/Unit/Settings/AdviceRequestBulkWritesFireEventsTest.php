@@ -27,11 +27,10 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 class AdviceRequestBulkWritesFireEventsTest extends TestCase {
 	/**
 	 * The register declares fireEventsOnBulkWrites as true on bacAdviceRequest.

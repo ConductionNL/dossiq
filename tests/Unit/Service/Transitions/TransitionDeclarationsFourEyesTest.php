@@ -31,11 +31,10 @@ use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use OCA\Dossiq\Service\Transitions\FourEyesRule;
 use OCA\Dossiq\Service\Transitions\TransitionDeclarations;
 use OCA\Dossiq\Service\Transitions\TransitionPreconditions;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Service\Transitions\TransitionDeclarations
- */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\TransitionDeclarations::class)]
 class TransitionDeclarationsFourEyesTest extends TestCase {
 
 	/**

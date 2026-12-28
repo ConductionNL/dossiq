@@ -28,6 +28,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\ZgwAuthValidationException;
 use OCA\Dossiq\Service\ZgwJwtValidator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -40,9 +41,8 @@ interface JwtConsumerMapperStub {
 
 /**
  * Characterisation tests for the ZGW JWT validator.
- *
- * @covers \OCA\Dossiq\Service\ZgwJwtValidator
  */
+#[CoversClass(\OCA\Dossiq\Service\ZgwJwtValidator::class)]
 class ZgwJwtValidatorTest extends TestCase {
 
 	private const SECRET = 'gedeeld-geheim';

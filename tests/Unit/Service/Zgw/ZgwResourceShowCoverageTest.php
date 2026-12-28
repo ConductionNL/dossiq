@@ -31,6 +31,7 @@ use OCA\Dossiq\Service\Zgw\ZgwResourceShow;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,12 +40,11 @@ use RuntimeException;
 /**
  * The store failure answer, the mapping failure 404 and entity objects.
  *
- * @covers \OCA\Dossiq\Service\Zgw\ZgwResourceShow
- *
  * @uses \OCA\Dossiq\Service\Zgw\ResourceRoute
  * @uses \OCA\Dossiq\Service\Zgw\ZgwFieldMapping
  * @uses \OCA\Dossiq\Service\Zgw\ZgwOutboundMapping
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwResourceShow::class)]
 final class ZgwResourceShowCoverageTest extends TestCase {
 
 	use StubsZgwServiceParts;

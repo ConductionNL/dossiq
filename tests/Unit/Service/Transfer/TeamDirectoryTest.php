@@ -24,11 +24,10 @@ namespace OCA\Dossiq\Tests\Unit\Service\Transfer;
 
 use OCA\Dossiq\Service\Transfer\TeamDirectory;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Service\Transfer\TeamDirectory
- */
+#[CoversClass(\OCA\Dossiq\Service\Transfer\TeamDirectory::class)]
 class TeamDirectoryTest extends TestCase {
 
 	/**

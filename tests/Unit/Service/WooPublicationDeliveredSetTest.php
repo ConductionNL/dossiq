@@ -31,6 +31,7 @@ use OCA\Dossiq\Tests\Support\RealSchemaValidator;
 use OCA\Dossiq\Service\Publication\CasePublicationState;
 use OCA\Dossiq\Disclosure\DisclosureDeliveredSetWriter;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -38,10 +39,6 @@ use RuntimeException;
 
 /**
  * REQ-WDS-001 and REQ-WDS-002 through OutcomePublisher::publish() and withdraw(), over a real store.
- *
- * @covers \OCA\Dossiq\Service\Publication\OutcomePublisher
- * @covers \OCA\Dossiq\Disclosure\DisclosureDeliveredSetWriter
- * @covers \OCA\Dossiq\Service\Publication\CasePublicationState
  *
  * @uses \OCA\Dossiq\Service\Publication\PublicationResultLink
  * @uses \OCA\Dossiq\Service\Publication\PublicationCategory
@@ -55,6 +52,9 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Service\Publication\DisclosableDocumentCheck
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Publication\OutcomePublisher::class)]
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureDeliveredSetWriter::class)]
+#[CoversClass(\OCA\Dossiq\Service\Publication\CasePublicationState::class)]
 class WooPublicationDeliveredSetTest extends TestCase {
 
 	/**

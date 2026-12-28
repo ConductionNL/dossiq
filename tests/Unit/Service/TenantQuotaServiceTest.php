@@ -21,13 +21,12 @@ use InvalidArgumentException;
 use OCA\Dossiq\Service\OrganisationQuotaLimits;
 use OCA\Dossiq\Service\TenantQuotaService;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Dossiq\Service\TenantQuotaService
- */
+#[CoversClass(\OCA\Dossiq\Service\TenantQuotaService::class)]
 class TenantQuotaServiceTest extends TestCase {
 	private TenantQuotaService $svc;
 

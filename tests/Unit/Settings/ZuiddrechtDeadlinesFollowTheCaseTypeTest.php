@@ -24,13 +24,13 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Declared deadline minus declared start date equals the case type's processing term.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class ZuiddrechtDeadlinesFollowTheCaseTypeTest extends TestCase {
 
 	/**

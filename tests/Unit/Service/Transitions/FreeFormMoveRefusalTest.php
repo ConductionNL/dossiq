@@ -30,6 +30,7 @@ use OCA\Dossiq\Service\Transitions\CaseMoveLedger;
 use OCA\Dossiq\Service\Transitions\ClosingResultRemover;
 use OCA\Dossiq\Service\Transitions\FreeFormMove;
 use OCA\Dossiq\Service\Transitions\TransitionAuthorizer;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -42,10 +43,9 @@ use RuntimeException;
  * lifecycle-off-edge-refused, yet the case kept the end date and the result
  * the close had saved before the move, and the result object stayed.
  *
- * @covers \OCA\Dossiq\Service\Transitions\FreeFormMove
- *
  * @spec openspec/specs/status-transition-engine/spec.md#REQ-STE-12
  */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\FreeFormMove::class)]
 class FreeFormMoveRefusalTest extends TestCase {
 
 	/**

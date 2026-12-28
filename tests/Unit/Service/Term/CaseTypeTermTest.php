@@ -28,16 +28,17 @@ use OCA\Dossiq\Service\DeadlineExtensionService;
 use OCA\Dossiq\Service\Term\TermDefinitions;
 use OCA\Dossiq\Service\Term\CaseTypeTerm;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Unit tests for CaseTypeTerm.
  *
- * @covers \OCA\Dossiq\Service\Term\CaseTypeTerm
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Service\Term\CaseTypeTerm::class)]
 class CaseTypeTermTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

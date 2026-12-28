@@ -26,12 +26,11 @@ namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 
 use OCA\Dossiq\Service\Zgw\ArchiveProcedureField;
 use OCA\Dossiq\Service\Zgw\DocumentLink;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Service\Zgw\ArchiveProcedureField
- * @covers \OCA\Dossiq\Service\Zgw\DocumentLink
- */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ArchiveProcedureField::class)]
+#[CoversClass(\OCA\Dossiq\Service\Zgw\DocumentLink::class)]
 class ZgwRuleValuesTest extends TestCase {
 
 	public function testAnArchiveProcedureFieldNamesItsFullPath(): void {

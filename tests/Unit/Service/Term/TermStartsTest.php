@@ -32,15 +32,16 @@ use OCA\Dossiq\Exception\NoTermDefinitionException;
 use OCA\Dossiq\Service\Term\TermDefinitions;
 use OCA\Dossiq\Service\Term\TermInstanceStore;
 use OCA\Dossiq\Service\Term\TermStarts;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Unit tests for TermStarts.
  *
- * @covers \OCA\Dossiq\Service\Term\TermStarts
  * @uses   \OCA\Dossiq\Service\TermStart
  */
+#[CoversClass(\OCA\Dossiq\Service\Term\TermStarts::class)]
 final class TermStartsTest extends TestCase {
 
 	/**

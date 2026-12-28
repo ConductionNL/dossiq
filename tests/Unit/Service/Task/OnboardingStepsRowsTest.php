@@ -26,16 +26,17 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Task\EngineInboxQuery;
 use OCA\Dossiq\Service\Task\OnboardingSteps;
 use OCA\OpenRegister\Db\TaskInboxCriteria;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Service\Task\OnboardingSteps
  * @uses \OCA\Dossiq\Service\Task\EngineInboxQuery
  * @uses \OCA\Dossiq\Service\Task\InboxCriteria
  */
+#[CoversClass(\OCA\Dossiq\Service\Task\OnboardingSteps::class)]
 class OnboardingStepsRowsTest extends TestCase {
 
 	/**

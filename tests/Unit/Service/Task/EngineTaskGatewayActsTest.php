@@ -25,16 +25,17 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Task\EngineTaskGateway;
 use OCA\OpenRegister\Kernel\Contracts\Value\TaskActorRef;
 use OCA\OpenRegister\Service\Task\TaskFormCompletion;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Service\Task\EngineTaskGateway
  * @uses \OCA\Dossiq\Service\Task\EngineTaskPayload
  * @uses \OCA\Dossiq\Service\Task\EngineTaskRow
  */
+#[CoversClass(\OCA\Dossiq\Service\Task\EngineTaskGateway::class)]
 class EngineTaskGatewayActsTest extends TestCase {
 
 	/**

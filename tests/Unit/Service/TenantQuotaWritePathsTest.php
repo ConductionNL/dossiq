@@ -31,6 +31,7 @@ use OCA\Dossiq\Service\OrganisationQuotaLimits;
 use OCA\Dossiq\Service\TenantQuotaService;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -70,10 +71,10 @@ interface QuotaWritePathObjectServiceStub {
 }
 
 /**
- * @covers \OCA\Dossiq\Service\TenantQuotaService
  *
  * @uses \OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser
  */
+#[CoversClass(\OCA\Dossiq\Service\TenantQuotaService::class)]
 class TenantQuotaWritePathsTest extends TestCase {
 	/**
 	 * Every saveObject() payload, in order.

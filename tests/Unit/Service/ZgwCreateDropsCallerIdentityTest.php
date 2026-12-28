@@ -22,6 +22,7 @@ use OCA\Dossiq\Service\ZgwPaginationHelper;
 use OCA\Dossiq\Service\ZgwService;
 use OCA\Dossiq\Service\Zgw\ZgwNotifications;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionProperty;
@@ -33,7 +34,6 @@ use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
  * fields name `id`, `uuid` or `@self` is written without them, so it cannot
  * become an update of the object they name.
  *
- * @covers \OCA\Dossiq\Service\ZgwService
  * @uses \OCA\Dossiq\Service\Zgw\ResourceRoute
  * @uses \OCA\Dossiq\Service\Zgw\ResourceWrite
  * @uses \OCA\Dossiq\Service\Zgw\RuleFlags
@@ -50,6 +50,7 @@ use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
  * @uses \OCA\Dossiq\Service\Zgw\ZgwWriteRules
  * @uses \OCA\Dossiq\Service\Zgw\ZgwWriteStore
  */
+#[CoversClass(\OCA\Dossiq\Service\ZgwService::class)]
 class ZgwCreateDropsCallerIdentityTest extends TestCase {
 
 	/**

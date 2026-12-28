@@ -14,15 +14,15 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Transitions;
 
 use OCA\Dossiq\Service\Transitions\TransitionAsk;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * How an ask says the move went through the assistant.
  *
- * @covers \OCA\Dossiq\Service\Transitions\TransitionAsk
- *
  * @spec openspec/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
  */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\TransitionAsk::class)]
 class TransitionAskTest extends TestCase {
 
 	/**

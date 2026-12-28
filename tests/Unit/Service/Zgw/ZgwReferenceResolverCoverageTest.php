@@ -28,15 +28,15 @@ use OCA\Dossiq\Service\FieldValidator;
 use OCA\Dossiq\Service\Zgw\ZgwReferenceResolver;
 use OCA\Dossiq\Service\Zgw\ZgwRuleLookups;
 use OCA\Dossiq\Service\Zgw\ZgwRuleResults;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * A URL that names no resource is refused with the field's refusal.
- *
- * @covers \OCA\Dossiq\Service\Zgw\ZgwReferenceResolver
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwReferenceResolver::class)]
 class ZgwReferenceResolverCoverageTest extends TestCase {
 
 	/**

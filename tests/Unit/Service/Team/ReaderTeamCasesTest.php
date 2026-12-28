@@ -28,6 +28,7 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -35,7 +36,6 @@ use Psr\Log\LoggerInterface;
 /**
  * Cases in the reader's teams, and the cases where no narrowing applies.
  *
- * @covers \OCA\Dossiq\Service\Team\ReaderTeamCases
  * @uses \OCA\Dossiq\Service\Team\PrimaryTeamService
  * @uses \OCA\Dossiq\Service\Team\RoleTree
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
@@ -48,6 +48,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  * @uses \OCA\Dossiq\Service\Team\TeamQueueGroupIds
  */
+#[CoversClass(\OCA\Dossiq\Service\Team\ReaderTeamCases::class)]
 class ReaderTeamCasesTest extends TestCase {
 
 	private const CASES = [

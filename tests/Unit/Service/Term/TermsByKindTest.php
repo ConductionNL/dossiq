@@ -22,15 +22,15 @@ namespace OCA\Dossiq\Tests\Unit\Service\Term;
 
 use OCA\Dossiq\Service\Term\TermsByKind;
 use OCA\Dossiq\Service\TermKind;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The terms of a case read by their kind.
  *
- * @covers \OCA\Dossiq\Service\Term\TermsByKind
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Term\TermsByKind::class)]
 class TermsByKindTest extends TestCase {
 
 	/**

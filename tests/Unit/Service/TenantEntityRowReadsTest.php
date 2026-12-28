@@ -41,6 +41,7 @@ use OCA\Dossiq\Service\TenantBillingService;
 use OCA\Dossiq\Service\TenantConfigurationService;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -79,12 +80,12 @@ interface TenantEntityRowObjectServiceStub {
 }
 
 /**
- * @covers \OCA\Dossiq\Service\TenantConfigurationService
- * @covers \OCA\Dossiq\Service\TenantBillingService
  *
  * @uses \OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser
  * @uses \OCA\Dossiq\Service\Tenant\TenantBrandingSanitiser
  */
+#[CoversClass(\OCA\Dossiq\Service\TenantConfigurationService::class)]
+#[CoversClass(\OCA\Dossiq\Service\TenantBillingService::class)]
 class TenantEntityRowReadsTest extends TestCase {
 	/**
 	 * The config every `findAll()` call received, in order.

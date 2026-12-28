@@ -24,6 +24,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Transfer\TransferRegisterGateway;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -34,7 +35,6 @@ use stdClass;
  * The transfer scope, and each OpenRegister service: absent app, missing
  * method, failing container, and the service itself.
  *
- * @covers \OCA\Dossiq\Service\Transfer\TransferRegisterGateway
  * @uses \OCA\Dossiq\Service\SettingsService
  * @uses \OCA\Dossiq\Service\Settings\OpenRegisterBridge
  * @uses \OCA\Dossiq\Service\Settings\ConfigurationImport
@@ -42,6 +42,7 @@ use stdClass;
  * @uses \OCA\Dossiq\Service\Settings\SchemaKeyReconciler
  * @uses \OCA\Dossiq\Service\Settings\SchemaSlugResolver
  */
+#[CoversClass(\OCA\Dossiq\Service\Transfer\TransferRegisterGateway::class)]
 class TransferRegisterGatewayTest extends TestCase {
 
 	private ContainerInterface $container;

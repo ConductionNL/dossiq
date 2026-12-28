@@ -42,11 +42,10 @@ use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use OCA\Dossiq\Service\Transitions\FourEyesRule;
 use OCA\Dossiq\Service\Transitions\TransitionDeclarations;
 use OCA\Dossiq\Service\Transitions\TransitionPreconditions;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Service\Transitions\TransitionDeclarations
- * @covers \OCA\Dossiq\Service\Transitions\CaseResultWriter
  * @uses \OCA\Dossiq\Service\Status\DerivedStatusEvaluator
  * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  * @uses \OCA\Dossiq\Service\Transitions\TransitionPreconditions
@@ -57,6 +56,8 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Dossiq\Service\Transitions\TransitionPreconditions
  * @uses \OCA\Dossiq\Service\Support\TranslatedText
  */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\TransitionDeclarations::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transitions\CaseResultWriter::class)]
 class ClosingChoiceTest extends TestCase {
 
 	/**

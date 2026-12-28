@@ -22,13 +22,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Task;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Service\Task\EngineTaskRow;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * One engine task, read back in the register's vocabulary.
- *
- * @covers \OCA\Dossiq\Service\Task\EngineTaskRow
  */
+#[CoversClass(\OCA\Dossiq\Service\Task\EngineTaskRow::class)]
 class EngineTaskRowTest extends TestCase {
 
 	/**

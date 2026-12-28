@@ -24,11 +24,10 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 
 use OCA\Dossiq\Service\Zgw\ZtcStoredUuidUrls;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Service\Zgw\ZtcStoredUuidUrls
- */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZtcStoredUuidUrls::class)]
 class ZtcStoredUuidUrlsTest extends TestCase {
 
 	private const PREFIX = 'https://nc/apps/dossiq/api/zgw/catalogi/v1/zaaktypen/';

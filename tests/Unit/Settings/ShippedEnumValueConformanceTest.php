@@ -34,13 +34,12 @@ namespace OCA\Dossiq\Tests\Unit\Settings;
 
 use OCA\Dossiq\Repair\RenameDutchValueDecisions;
 use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every value this app ships, or migrates a stored value to, is one its schema
  * declares.
- *
- * @covers \OCA\Dossiq\Repair\RenameDutchValueDecisions
  *
  * `RegisterFragmentMerger` is declared as USED, not covered: the sweep reads a
  * merged register to learn which values a schema allows, so it executes the
@@ -50,6 +49,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
  */
+#[CoversClass(\OCA\Dossiq\Repair\RenameDutchValueDecisions::class)]
 final class ShippedEnumValueConformanceTest extends TestCase {
 
 	/**

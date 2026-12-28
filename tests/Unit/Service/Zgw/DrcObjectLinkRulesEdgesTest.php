@@ -28,14 +28,13 @@ use OCA\Dossiq\Service\Zgw\DrcDocumentRelations;
 use OCA\Dossiq\Service\Zgw\DrcObjectLinkRules;
 use OCA\Dossiq\Service\Zgw\ZgwRuleLookups;
 use OCA\Dossiq\Service\Zgw\ZgwRuleResults;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The drc-004 counterpart lookup, through the RelationSearch it builds, against a recording store.
  *
- * @covers \OCA\Dossiq\Service\Zgw\DrcObjectLinkRules
- * @covers \OCA\Dossiq\Service\Zgw\RelationSearch
  * @uses \OCA\Dossiq\Service\Zgw\DrcDocumentRelations
  * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleLookups
  * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleResults
@@ -44,6 +43,8 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/zgw-business-rules-compliance/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\DrcObjectLinkRules::class)]
+#[CoversClass(\OCA\Dossiq\Service\Zgw\RelationSearch::class)]
 class DrcObjectLinkRulesEdgesTest extends TestCase {
 	private const DOCUMENT = '71000000-1111-4222-8333-444455556666';
 

@@ -21,14 +21,14 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 
 use OCA\Dossiq\Service\Zgw\ZaakBesluitWrite;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
 /**
  * Tests for ZaakBesluitWrite.
- *
- * @covers \OCA\Dossiq\Service\Zgw\ZaakBesluitWrite
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZaakBesluitWrite::class)]
 class ZaakBesluitWriteTest extends TestCase {
 
 	/**

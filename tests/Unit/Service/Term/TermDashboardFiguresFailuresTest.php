@@ -29,13 +29,13 @@ use OCA\Dossiq\Service\Term\TermCaseTypeResolver;
 use OCA\Dossiq\Service\Term\TermDashboardFigures;
 use OCA\Dossiq\Tests\Unit\Service\FakeTermijnStore;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Tests for TermDashboardFigures when a read fails or a case type is unnamed.
  *
- * @covers \OCA\Dossiq\Service\Term\TermDashboardFigures
  * @uses   \OCA\Dossiq\Service\Term\TermCaseTypeResolver
  * @uses   \OCA\Dossiq\Service\Support\LanguageMapText
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
@@ -43,6 +43,7 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Service\Support\ReferenceId
  * @uses \OCA\Dossiq\Service\Term\TermLookups
  */
+#[CoversClass(\OCA\Dossiq\Service\Term\TermDashboardFigures::class)]
 class TermDashboardFiguresFailuresTest extends TestCase {
 
 	/**

@@ -25,6 +25,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\TenantOrganisationResolver;
 use OCA\OpenRegister\Db\Organisation;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -47,9 +48,9 @@ interface OrganisationMapperStub {
 }
 
 /**
- * @covers \OCA\Dossiq\Service\TenantOrganisationResolver
  * @uses \OCA\Dossiq\Service\OrganisationLookup
  */
+#[CoversClass(\OCA\Dossiq\Service\TenantOrganisationResolver::class)]
 class TenantOrganisationResolverTest extends TestCase {
 	/**
 	 * A resolver over a fake OpenRegister.

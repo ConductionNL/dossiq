@@ -21,15 +21,16 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Term\ExtensionNotice;
 use OCA\Dossiq\Service\TermNotificationService;
 use OCA\Dossiq\Tests\Unit\Service\FakeTermijnStore;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Service\Term\ExtensionNotice
  * @uses \OCA\Dossiq\Exception\NoticeNotSentException
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  */
+#[CoversClass(\OCA\Dossiq\Service\Term\ExtensionNotice::class)]
 class ExtensionNoticeTest extends TestCase {
 
 	/**

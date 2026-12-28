@@ -29,17 +29,17 @@ use OCA\Dossiq\Kernel\Contracts\TermResolutionInterface;
 use OCA\Dossiq\Service\Term\FirstResponseOnSend;
 use OCA\Dossiq\Service\TermKind;
 use OCA\Dossiq\Service\WorkingDayCalculator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The first worker mail to the requester records the first response, once.
  *
- * @covers \OCA\Dossiq\Service\Term\FirstResponseOnSend
- *
  * @spec openspec/specs/termijnbewaking-schemas/spec.md#requirement-a-case-type-declares-a-first-response-term-and-the-overrun-is-stored-req-tcf-01
  * @uses \OCA\Dossiq\Service\Email\CaseContactDirectory
  */
+#[CoversClass(\OCA\Dossiq\Service\Term\FirstResponseOnSend::class)]
 final class FirstResponseOnSendTest extends TestCase {
 
 	/**

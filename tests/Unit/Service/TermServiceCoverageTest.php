@@ -29,6 +29,7 @@ use OCA\Dossiq\Service\Term\TermDefinitions;
 use OCA\Dossiq\Service\Term\TermInstanceStore;
 use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\TermTimerService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -36,10 +37,10 @@ use Psr\Log\LoggerInterface;
 /**
  * The paths of TermService the store-backed suites do not reach.
  *
- * @covers \OCA\Dossiq\Service\TermService
  * @uses   \OCA\Dossiq\Service\Term\TermStarts
  * @uses   \OCA\Dossiq\Service\TermKind
  */
+#[CoversClass(\OCA\Dossiq\Service\TermService::class)]
 final class TermServiceCoverageTest extends TestCase {
 
 	/**

@@ -28,16 +28,17 @@ use OCA\Dossiq\Service\Transitions\RoleGuard;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Service\Transitions\RoleGuard
  *
  * @uses \OCA\Dossiq\Service\Transitions\GuardResult
  */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\RoleGuard::class)]
 class RoleGuardEdgesTest extends TestCase {
 
 	/**

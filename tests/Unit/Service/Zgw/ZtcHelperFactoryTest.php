@@ -29,6 +29,7 @@ use OCA\Dossiq\Service\Zgw\ZtcHelperFactory;
 use OCA\Dossiq\Service\Zgw\ZtcTypeNameResolver;
 use OCA\Dossiq\Service\Zgw\ZtcUrlValidityFilter;
 use OCA\Dossiq\Service\ZgwService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
@@ -39,7 +40,6 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
  * Wiring is proven by behaviour: the helper must ask the ZGW service it was handed
  * (or log on the logger it was handed) for the answer it returns.
  *
- * @covers \OCA\Dossiq\Service\Zgw\ZtcHelperFactory
  * @uses \OCA\Dossiq\Service\Zgw\ZtcTypeNameResolver
  * @uses \OCA\Dossiq\Service\Zgw\ZtcCrossReferenceEnricher
  * @uses \OCA\Dossiq\Service\Zgw\ZtcRelatedTypeLookup
@@ -49,6 +49,7 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
  *
  * @spec exclude Structural factory, no functional requirement.
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZtcHelperFactory::class)]
 final class ZtcHelperFactoryTest extends TestCase {
 
 	use StubsZgwServiceParts;

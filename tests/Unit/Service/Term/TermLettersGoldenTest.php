@@ -26,12 +26,12 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Term;
 
 use OCA\Dossiq\Service\Term\TermLetters;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The eight term letters, in Dutch and in English, with and without their optional context.
  *
- * @covers \OCA\Dossiq\Service\Term\TermLetters
  * @uses   \OCA\Dossiq\Service\Term\TermLetter
  * @uses   \OCA\Dossiq\Service\Support\LetterDays
  *
@@ -39,6 +39,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Service\Support\ReadableDay
  * @uses \OCA\Dossiq\Service\Term\NoticeTemplates
  */
+#[CoversClass(\OCA\Dossiq\Service\Term\TermLetters::class)]
 final class TermLettersGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/../../../fixtures/golden/term-letters.json';
 

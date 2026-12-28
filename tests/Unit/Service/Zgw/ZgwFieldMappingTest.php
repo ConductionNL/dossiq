@@ -29,14 +29,15 @@ use OCA\Dossiq\Service\CommunicationChannel;
 use OCA\Dossiq\Service\Zgw\ZgwFieldMapping;
 use OCA\Dossiq\Service\Zgw\ZgwInboundMapping;
 use OCA\Dossiq\Service\Zgw\ZgwOutboundMapping;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Service\Zgw\ZgwFieldMapping
  * @uses   \OCA\Dossiq\Service\Zgw\ZgwInboundMapping
  * @uses   \OCA\Dossiq\Service\Zgw\ZgwOutboundMapping
  * @uses \OCA\Dossiq\Service\Zgw\ZgwQueryFilters
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwFieldMapping::class)]
 class ZgwFieldMappingTest extends TestCase {
 
 	/**

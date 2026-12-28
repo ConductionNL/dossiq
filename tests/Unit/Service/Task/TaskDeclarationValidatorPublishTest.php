@@ -36,15 +36,16 @@ use OCA\Dossiq\Service\Task\TaskDeclarationValidator;
 use OCA\Dossiq\Service\Transitions\ActionHandlerRegistry;
 use OCA\Dossiq\Service\Workflow\WorkflowJsonProperty;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Service\Task\TaskDeclarationValidator
  * @uses \OCA\Dossiq\Service\Task\TaskDeclaration
  * @uses \OCA\Dossiq\Service\Workflow\WorkflowJsonProperty
  * @uses \OCA\Dossiq\Service\Task\TaskFormAt
  * @uses \OCA\Dossiq\Service\Task\TaskKeyAt
  */
+#[CoversClass(\OCA\Dossiq\Service\Task\TaskDeclarationValidator::class)]
 class TaskDeclarationValidatorPublishTest extends TestCase {
 
 	/**

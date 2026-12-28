@@ -14,11 +14,10 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\TermExtension;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Service\TermExtension
- */
+#[CoversClass(\OCA\Dossiq\Service\TermExtension::class)]
 class TermExtensionTest extends TestCase {
 
 	/**

@@ -27,6 +27,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Workflow\WorkflowDefinitionRepository;
 use OCA\Dossiq\Service\Workflow\WorkflowLifecycleGuard;
 use OCA\Dossiq\Service\WorkflowTemplateLoader;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -47,10 +48,10 @@ interface WorkflowTemplateObjectServiceStub {
 /**
  * Regression tests for WorkflowTemplateLoader::getActiveTemplate().
  *
- * @covers \OCA\Dossiq\Service\WorkflowTemplateLoader
  * @uses \OCA\Dossiq\Service\Workflow\WorkflowLifecycleGuard
  * @uses \OCA\Dossiq\Service\Workflow\DefaultRoute
  */
+#[CoversClass(\OCA\Dossiq\Service\WorkflowTemplateLoader::class)]
 class WorkflowTemplateLoaderRegressionTest extends TestCase {
 
 	/**
