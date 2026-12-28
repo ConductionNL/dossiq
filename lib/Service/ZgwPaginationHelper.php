@@ -55,8 +55,8 @@ class ZgwPaginationHelper {
 	 * Wrap paginated results in ZGW format.
 	 *
 	 * @param array $mappedObjects The mapped objects for the current page
-	 * @param int $totalCount The total number of matching objects
-	 * @param array{page: int, pageSize: int} $window The current page number (1-based) and the page size
+	 * @param array{page: int, pageSize: int, totalCount: int} $window The current page number (1-based), the page size
+	 *                                                                 and the total number of matching objects
 	 * @param string $baseUrl The base URL for pagination links
 	 * @param array $queryParams The original query parameters
 	 *
@@ -64,7 +64,8 @@ class ZgwPaginationHelper {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
-	public function wrapResults(array $mappedObjects, int $totalCount, array $window, string $baseUrl, array $queryParams): array {
+	public function wrapResults(array $mappedObjects, array $window, string $baseUrl, array $queryParams): array {
+		$totalCount = (int)$window['totalCount'];
 		$page = (int)$window['page'];
 		$pageSize = (int)$window['pageSize'];
 		$prefix = self::linkPrefix(baseUrl: $baseUrl, queryParams: $queryParams);

@@ -181,8 +181,7 @@ class ZgwResourceList {
 
 		$paginatedResult = $this->pagination->wrapResults(
 			mappedObjects: $mapped,
-			totalCount: $totalCount,
-			window: ['page' => $page, 'pageSize' => $pageSize],
+			window: ['page' => $page, 'pageSize' => $pageSize, 'totalCount' => $totalCount],
 			baseUrl: $baseUrl,
 			queryParams: $params
 		);
