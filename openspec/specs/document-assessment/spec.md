@@ -88,6 +88,7 @@ is configuration of that screen.
 - **AND** the set-aside document SHALL NOT be in the list
 
 #### Scenario: Another reviewer's assessment
+@e2e exclude covered by tests/Unit/Service/Assessment/AssessedDocumentsTest.php::testAnAssessmentTheCallerMayNotReadStaysWithItsReviewer (phpunit)
 - **GIVEN** a document assessed by a reviewer whose assessment the caller may not read
 - **WHEN** the caller asks for the document assessments
 - **THEN** the document SHALL be listed with `outstanding` false and `assessment` null

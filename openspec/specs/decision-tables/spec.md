@@ -25,6 +25,7 @@ On upgrade the system SHALL copy every enabled table from its own `decisionTable
 @e2e exclude repair step; MoveDecisionTablesToOpenRegisterTest
 
 #### Scenario: Two runs
+@e2e exclude covered by tests/Unit/Repair/MoveDecisionTablesToOpenRegisterTest.php::testASecondRunMovesNothing and tests/Unit/Repair/MoveDecisionTablesToOpenRegisterTest.php::testTablesMoveOnceAndDisabledOnesStay (phpunit)
 
 - GIVEN an enabled table `toets` and a disabled table `uit`
 - WHEN the upgrade runs twice
