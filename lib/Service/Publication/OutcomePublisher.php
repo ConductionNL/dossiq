@@ -411,9 +411,11 @@ class OutcomePublisher implements DisclosurePublicationServiceInterface {
 			caseId: $caseId,
 			decisionId: $decisionId,
 			items: $source['delivery']['items'],
-			payload: $payload,
-			disclosable: $source['delivery']['documents'],
-			existingId: (string)($source['decision'][self::DECISION_PUBLICATION]['publicationId'] ?? ''),
+			publication: [
+				'payload' => $payload,
+				'disclosable' => $source['delivery']['documents'],
+				'existingId' => (string)($source['decision'][self::DECISION_PUBLICATION]['publicationId'] ?? ''),
+			],
 		);
 		if (isset($delivered['reason']) === true) {
 			return ['available' => false, 'reason' => $delivered['reason']];
