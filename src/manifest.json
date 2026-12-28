@@ -7260,6 +7260,16 @@
 						"sizeToContent": true,
 						"showTitle": false
 					},
+					{
+						"id": "case-contract-link-cell",
+						"widgetId": "case-contract-link",
+						"gridX": 0,
+						"gridY": 51,
+						"gridWidth": 12,
+						"gridHeight": 1,
+						"sizeToContent": true,
+						"showTitle": false
+					},
 
 					{
 						"id": "5",

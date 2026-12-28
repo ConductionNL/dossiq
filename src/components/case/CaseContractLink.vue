@@ -14,8 +14,8 @@
 		class="case-contract-link"
 		data-testid="case-contract-link">
 		<a
-			v-for="link in links"
-			:key="link.url"
+			v-for="(link, index) in links"
+			:key="`${index}-${link.url}`"
 			class="case-contract-link__anchor"
 			:href="link.url"
 			target="_blank"
@@ -50,6 +50,8 @@ export default {
 		 * The case this panel is about.
 		 *
 		 * @return {string} The case uuid, or the empty string.
+		 *
+		 * @spec openspec/changes/case-contract-link/specs/case-management/spec.md
 		 */
 		caseId() {
 			return String(this.objectId || this.$route?.params?.id || '')
@@ -64,6 +66,8 @@ export default {
 			 * Read the links of whichever case this panel is now about.
 			 *
 			 * @return {Promise<void>}
+			 *
+			 * @spec openspec/changes/case-contract-link/specs/case-management/spec.md
 			 */
 			async handler() {
 				this.links =
@@ -78,6 +82,8 @@ export default {
 		 *
 		 * @param {{source: string}} link The link.
 		 * @return {string} "Open in Jira", or "Open in the source system" without a name.
+		 *
+		 * @spec openspec/changes/case-contract-link/specs/case-management/spec.md
 		 */
 		label(link) {
 			return link.source

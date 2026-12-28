@@ -1078,7 +1078,7 @@ const registry = {
 	'case-contract-link': {
 		// @custom-widget-ratchet exclude the link is read from another app's endpoint (integriq contract links) and no declarative widget reads a URL from an outside route. Deleted the day a manifest link widget takes a source route
 		kind: 'widget',
-		chrome: 'card',
+		chrome: 'bare',
 		component: CaseContractLink,
 		...PANEL_WIDGET_META,
 		_note: 'CaseDetail: "Open in <source>" for a synced case, read from the contract. Draws nothing without a link or without integriq.',
