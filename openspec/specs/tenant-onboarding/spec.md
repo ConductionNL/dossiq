@@ -50,7 +50,7 @@ The system SHALL validate mandatory prerequisites before activating a tenant.
 - **THEN** `validateGoLive` SHALL fail and list the missing prerequisites (≥1 zaaktype, ≥1 mandaat, ≥1 tenant_admin)
 
 #### Scenario: Go-live activates tenant
-@e2e exclude covered by tests/Unit/Service/TenantOnboardingServiceTest.php::testActivateWritesNoTenantStatus and ::testActivateRefusesWhenNotReady (phpunit)
+@e2e exclude covered by tests/Unit/Service/TenantOnboardingServiceTest.php::testActivateEmitsTheFirstBillingLine and ::testActivateWritesNoTenantStatus (phpunit)
 
 - **GIVEN** all prerequisites are met
 - **WHEN** the admin confirms go-live
@@ -58,7 +58,7 @@ The system SHALL validate mandatory prerequisites before activating a tenant.
 - **AND** the service SHALL NOT write a tenant status: it holds no tenant store to write one with
 
 #### Scenario: Go-live refused while prerequisites are missing
-@e2e exclude covered by tests/Unit/Service/TenantOnboardingServiceTest.php::testActivateRefusesWhenNotReady (phpunit)
+@e2e exclude covered by tests/Unit/Service/TenantOnboardingServiceTest.php::testActivateRefusesWhenNotReady and ::testRefusedActivateEmitsNoBillingLine (phpunit)
 
 - **GIVEN** a prerequisite is missing
 - **WHEN** the admin confirms go-live
