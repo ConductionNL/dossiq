@@ -88,6 +88,12 @@ class AdviceRepository {
 	 * @spec openspec/specs/advice-management/spec.md
 	 */
 	public function find(string $adviceId): ?array {
+		// Under `advice_store: task` the task is the request; a request filed before that has only its row.
+		$onTask = $this->taskStore?->adviceRequestById(adviceId: $adviceId);
+		if ($onTask !== null) {
+			return $onTask;
+		}
+
 		$objectService = $this->settingsService->getObjectService();
 		if ($objectService === null) {
 			return null;
@@ -181,6 +187,17 @@ class AdviceRepository {
 	 * @spec openspec/changes/advice-onto-task/tasks.md
 	 */
 	public function save(array $update, string $adviceId): array {
+		// The task is the only write: a request that lives on its task is never saved as a row (advice-onto-task 4.10a).
+		$onTask = $this->taskStore?->adviceRequestById(adviceId: $adviceId);
+		if ($onTask !== null) {
+			if ($this->taskStore->followAdviceRequest(rowId: $adviceId, update: $update, row: $onTask) === false) {
+				$this->logTransitionFailed(error: new RuntimeException('The advice task refused the transition'));
+				throw new RuntimeException('Could not update advice request');
+			}
+
+			return array_merge($onTask, $update);
+		}
+
 		[$objectService, $register, $schema] = $this->adviceStore();
 
 		// Read and saved whole past the caller's rules: the guard already let

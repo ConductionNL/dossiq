@@ -80,6 +80,10 @@ final class AdviceRequestFiling {
 	 * @spec openspec/changes/advice-onto-task/tasks.md
 	 */
 	public function file(array $advice): array {
+		if ($this->taskStore?->writesTasks() === true) {
+			return $this->fileOnTask(advice: $advice);
+		}
+
 		$savedRecord     = $this->savedAdvice(advice: $advice);
 		$advice['saved'] = $savedRecord;
 
@@ -98,6 +102,59 @@ final class AdviceRequestFiling {
 
 		return $savedRecord;
 	}//end file()
+
+	/**
+	 * File an advice request as its task alone, with no row beside it.
+	 *
+	 * The decidesk Decision is raised first, on the id the request is filed under, so a
+	 * decidesk that does not answer leaves nothing behind. A task the engine does not
+	 * accept fails the request: the task is the only record, not a mirror that may lag.
+	 *
+	 * @param array<string, mixed> $advice The request: `payload`, `data`, `register`.
+	 *
+	 * @return array<string, mixed> The request as filed, with its `id` and its `task`.
+	 *
+	 * @throws RuntimeException When decidesk does not answer, or the engine does not accept the task.
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	private function fileOnTask(array $advice): array {
+		$requestId = $this->newRequestId();
+
+		try {
+			$this->delegation->raiseAdviceDecision(
+				subjectSchema: 'adviesAanvraag',
+				subjectId: $requestId,
+				payload: $this->decisionPayload(advice: $advice),
+			);
+		} catch (RuntimeException $e) {
+			$this->logger->error(
+				'Dossiq: requestAdvice: decidesk advice Decision raise failed, failing closed: ' . $e->getMessage(),
+				['app' => AppIdentity::APP_ID]
+			);
+			throw new RuntimeException('Decision service unavailable: ' . $e->getMessage(), 0, $e);
+		}
+
+		$taskId = $this->taskStore->fileAdviceRequest(request: $advice['payload'], rowId: $requestId);
+		if ($taskId === '') {
+			throw new RuntimeException('The advice request could not be saved as a task');
+		}
+
+		return array_merge($advice['payload'], ['id' => $requestId, 'task' => $taskId]);
+	}//end fileOnTask()
+
+	/**
+	 * A fresh id for a request that has no row to take one from.
+	 *
+	 * @return string A random version 4 UUID.
+	 */
+	private function newRequestId(): string {
+		$bytes    = random_bytes(16);
+		$bytes[6] = chr((ord($bytes[6]) & 0x0f) | 0x40);
+		$bytes[8] = chr((ord($bytes[8]) & 0x3f) | 0x80);
+
+		return vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex($bytes), 4));
+	}//end newRequestId()
 
 	/**
 	 * The case's advice requests from the task store, or null when the schema store answers.

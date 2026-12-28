@@ -334,4 +334,51 @@ class AdviceRepositoryTest extends TestCase {
 		$this->assertSame([], $repository->normalize('text'));
 		$this->assertSame([], $repository->normalize(new \stdClass()));
 	}//end testNormalizeKeepsArraysSerialisesEntitiesAndEmptiesTheRest()
+
+	/**
+	 * A request that lives on its task is answered on the task: the row is neither read nor saved.
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 *
+	 * @return void
+	 */
+	public function testARequestOnItsTaskIsAnsweredOnTheTaskAlone(): void {
+		$onTask = ['id' => 'a1', 'task' => 't1', 'advisor' => 'welstand', 'case' => 'c1', 'status' => 'requested'];
+		$store  = $this->createMock(AdviceTaskStore::class);
+		$store->method('adviceRequestById')->with('a1')->willReturn($onTask);
+		$store->expects($this->once())->method('followAdviceRequest')
+			->with('a1', ['status' => 'received', 'adviceText' => 'Fine'], $onTask)->willReturn(true);
+		$service    = $this->objectService(answers: []);
+		$repository = new AdviceRepository(settingsService: $this->settings(objectService: $service), logger: $this->createMock(LoggerInterface::class), taskStore: $store);
+
+		$this->assertSame(expected: $onTask, actual: $repository->find(adviceId: 'a1'));
+		$saved = $repository->save(update: ['status' => 'received', 'adviceText' => 'Fine'], adviceId: 'a1');
+
+		$this->assertSame(expected: 'received', actual: $saved['status']);
+		$this->assertSame(expected: 'welstand', actual: $saved['advisor']);
+		$this->assertSame(expected: [], actual: $service->calls);
+	}//end testARequestOnItsTaskIsAnsweredOnTheTaskAlone()
+
+	/**
+	 * A task the engine refuses to complete fails the answer instead of lagging behind a row.
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 *
+	 * @return void
+	 */
+	public function testATaskThatRefusesTheAnswerFailsTheTransition(): void {
+		$store = $this->createMock(AdviceTaskStore::class);
+		$store->method('adviceRequestById')->willReturn(['id' => 'a1']);
+		$store->method('followAdviceRequest')->willReturn(false);
+		$service    = $this->objectService(answers: []);
+		$repository = new AdviceRepository(settingsService: $this->settings(objectService: $service), logger: $this->createMock(LoggerInterface::class), taskStore: $store);
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('Could not update advice request');
+		try {
+			$repository->save(update: ['status' => 'received'], adviceId: 'a1');
+		} finally {
+			$this->assertSame(expected: [], actual: $service->calls);
+		}
+	}//end testATaskThatRefusesTheAnswerFailsTheTransition()
 }//end class

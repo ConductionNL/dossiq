@@ -216,6 +216,42 @@ class AdviceTaskStore {
 	}//end adviceRequestsOn()
 
 	/**
+	 * One advice request, read from its task by the id it was filed under.
+	 *
+	 * The row a reader of `adviesAanvraag` knows, with the case it is asked
+	 * on and its `type`. Null when the schemas are the store, no task carries
+	 * the id (a request filed before `advice_store` was `task`) or the engine
+	 * cannot be asked.
+	 *
+	 * @param string $adviceId The id the request was filed under.
+	 *
+	 * @return array<string, mixed>|null The request, or null.
+	 *
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-an-advice-request-runs-as-an-openregister-task-req-adv-task-01
+	 */
+	public function adviceRequestById(string $adviceId): ?array {
+		$id = trim($adviceId);
+		if ($id === '' || $this->writesTasks() === false) {
+			return null;
+		}
+
+		$task = $this->tasks->taskByKey(key: 'dossiq:adviesAanvraag/' . $id);
+		if ($task === null || ($task['kind'] ?? null) !== self::KIND) {
+			return null;
+		}
+
+		$metadata        = (array)($task['metadata'] ?? []);
+		$request         = (new AdviceTaskRow())->fromTask(task: $task);
+		$request['case'] = (string)($metadata['caseId'] ?? '');
+		$request['type'] = 'intern';
+		if (isset($metadata['externalParty']) === true) {
+			$request['type'] = 'extern';
+		}
+
+		return $request;
+	}//end adviceRequestById()
+
+	/**
 	 * Write the task for an advice request on the case (`adviesAanvraag`, design D2 stack A).
 	 *
 	 * @param array<string, mixed> $request The saved adviesAanvraag payload.
@@ -448,6 +484,8 @@ class AdviceTaskStore {
 		$advisor  = trim((string)($request['advisor'] ?? ''));
 		$external = (($request['type'] ?? '') === 'extern');
 		$metadata = $this->metadata(route: self::ROUTE_CASE, legacyRef: 'adviesAanvraag/' . $rowId);
+		// With no row beside it, the task says whose case an advice request belongs to.
+		$metadata['caseId'] = (string)($request['case'] ?? '');
 
 		$task = [
 			'title'         => (string)($request['subject'] ?? ''),

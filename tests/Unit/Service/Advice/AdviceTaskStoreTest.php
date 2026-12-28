@@ -182,7 +182,7 @@ class AdviceTaskStoreTest extends TestCase {
 				'status' => 'available',
 				'kind' => 'advice',
 				'onceKey' => 'dossiq:adviesAanvraag/row-1',
-				'metadata' => ['route' => 'case', 'legacyRef' => 'adviesAanvraag/row-1'],
+				'metadata' => ['route' => 'case', 'legacyRef' => 'adviesAanvraag/row-1', 'caseId' => 'case-1'],
 			],
 			actual: $this->written[0]['task']
 		);
@@ -727,4 +727,36 @@ class AdviceTaskStoreTest extends TestCase {
 		$this->assertSame(expected: '', actual: $this->store(setting: 'task')->fileObjectionReferral(request: $referral, rowId: ''));
 		$this->assertSame(expected: [], actual: $this->written);
 	}//end testAReferralWritesNoTaskUnderTheSchemaStoreOrWithoutItsObjection()
+
+	/**
+	 * A request is read back from its task by its id, with the case and type a guard needs.
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 *
+	 * @return void
+	 */
+	public function testARequestIsReadBackFromItsTaskById(): void {
+		$tasks = $this->createMock(EngineTaskKeyedGateway::class);
+		$tasks->method('taskByKey')->willReturnCallback(
+			static fn (string $key): ?array => ($key === 'dossiq:adviesAanvraag/a1') ? [
+				'uuid' => 't1', 'title' => 'Gevel', 'kind' => 'advice', 'state' => 'available', 'isTerminal' => false, 'outcome' => null,
+				'dueAt' => '2026-11-20', 'assignee' => 'welstand', 'createdAt' => '', 'decidedAt' => '',
+				'metadata' => ['legacyRef' => 'adviesAanvraag/a1', 'caseId' => 'case-1'],
+			] : null
+		);
+		$settings = $this->createMock(SettingsService::class);
+		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key, string $default = ''): string => ($key === AdviceTaskStore::SETTING) ? 'task' : $default);
+		$store = new AdviceTaskStore(settings: $settings, tasks: $tasks);
+
+		$request = $store->adviceRequestById(adviceId: ' a1 ');
+
+		$this->assertSame(expected: 'a1', actual: $request['id']);
+		$this->assertSame(expected: 't1', actual: $request['task']);
+		$this->assertSame(expected: 'case-1', actual: $request['case']);
+		$this->assertSame(expected: 'intern', actual: $request['type']);
+		$this->assertSame(expected: 'welstand', actual: $request['advisor']);
+		$this->assertNull(actual: $store->adviceRequestById(adviceId: 'unknown'));
+		$this->assertNull(actual: $store->adviceRequestById(adviceId: ''));
+		$this->assertNull(actual: $this->store(setting: 'schema')->adviceRequestById(adviceId: 'a1'));
+	}//end testARequestIsReadBackFromItsTaskById()
 }//end class
