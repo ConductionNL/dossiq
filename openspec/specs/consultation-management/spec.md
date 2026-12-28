@@ -134,6 +134,7 @@ The system SHALL store consultations as first-class entities in OpenRegister wit
 - **AND** the consultation number MUST be auto-generated (format: `ADV-{year}-{sequence}`)
 
 #### Scenario: Multiple consultations per case with independent lifecycles
+@e2e exclude covered in part by tests/Unit/Service/ConsultationSettingsReadersTest.php::testTheCasesConsultationsReadTheStoreTheSettingNames (phpunit): a case's consultations are read from the store the setting names. Not asserted: the "Adviezen" tab, the count badge, or two consultations of one case moving through statuses independently
 - **GIVEN** case `ZAAK-2026-000123` needs advice from both Brandweer and Welstandscommissie
 - **WHEN** the case worker creates two consultations
 - **THEN** both MUST be visible in the case's "Adviezen" tab
@@ -169,6 +170,7 @@ The system SHALL support an independent consultation lifecycle with status progr
 - **AND** backward transitions MUST NOT be allowed except by coordinator role
 
 #### Scenario: Consulted department acknowledges receipt
+@e2e exclude covered in part by tests/Unit/Service/ConsultationServiceTest.php::testAnOpenRequestIsAcknowledgedAsReceivedWithAStatusOnlyWrite and ::testAReceivedRequestCannotGoBackToOpen (phpunit): an open request moves to received with a status-only write, and a received one cannot go back to open. Spec drift: the status is stored as `received`, where the scenario says `ontvangen`. Not asserted: the inbox button, the acknowledgment timestamp and user (the write carries the status only), and the notification to the case worker
 - **GIVEN** consultation `ADV-2026-0015` has status `open`
 - **WHEN** the Brandweer department user views their consultation inbox
 - **AND** clicks "Ontvangen" on the consultation
