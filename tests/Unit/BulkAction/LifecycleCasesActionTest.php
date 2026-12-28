@@ -115,6 +115,9 @@ class LifecycleCasesActionTest extends TestCase {
 			'suspend twice'            => ['suspend', ['canSuspend' => false, 'suspended' => true], 'already_suspended'],
 			'extend without a limit'   => ['extend', ['canExtend' => false, 'extensionCount' => 5], 'extension_not_allowed'],
 			'extend below the limit'   => ['extend', ['canExtend' => false, 'extensionCount' => 0, 'maxExtensions' => 2], 'extension_not_allowed'],
+			'extend at the limit'      => ['extend', ['canExtend' => false, 'extensionCount' => 2, 'maxExtensions' => 2], 'extension_limit_reached'],
+			'extend past the limit'    => ['extend', ['canExtend' => false, 'extensionCount' => 3, 'maxExtensions' => 2], 'extension_limit_reached'],
+			'suspend when not allowed' => ['suspend', ['canSuspend' => false, 'suspended' => false], 'suspension_not_allowed'],
 			'canX not strictly true'   => ['resume', ['canResume' => 1], 'not_suspended'],
 		];
 	}//end refusals()
