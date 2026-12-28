@@ -3,9 +3,11 @@
 /**
  * Dossiq EndedRoleAssignmentJob.
  *
- * Daily: hands the open escalations of every role whose assignment ended
- * yesterday to whoever holds the role today. An assignment whose end date
- * passes changes no object, so no object event queues that handover.
+ * Daily: hands the open escalations of every role whose assignment ended on a
+ * day not swept yet, up to yesterday, to whoever holds the role today. The last
+ * day swept is kept, so a night the background jobs did not run is caught up.
+ * An assignment whose end date passes changes no object, so no object event
+ * queues that handover.
  *
  * @category BackgroundJob
  * @package  OCA\Dossiq\BackgroundJob
@@ -32,6 +34,7 @@ use OCA\Dossiq\Service\Mandate\EndedRoleAssignments;
 use OCA\Dossiq\Service\Mandate\RegisterReader;
 use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
 use OCA\Dossiq\Service\SettingsService;
+use DateTimeImmutable;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJobList;
 use OCP\BackgroundJob\TimedJob;
@@ -40,16 +43,26 @@ use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
- * Queues the role handover for the roles whose assignment ended yesterday.
+ * Queues the role handover for the roles whose assignment ended on a day not swept yet.
  *
  * @spec openspec/specs/mandaat-matrix/spec.md#requirement-escalation-rerouting-on-personnel-change
  */
 class EndedRoleAssignmentJob extends TimedJob {
 
 	/**
-	 * Seconds between two sweeps: one day, so each sweep looks at the one day before it.
+	 * Seconds between two sweeps: one day.
 	 */
 	private const SWEEP_INTERVAL = 86400;
+
+	/**
+	 * The app config key holding the last day a sweep covered, Y-m-d.
+	 */
+	private const LAST_SWEPT_KEY = 'ended_assignment_swept_until';
+
+	/**
+	 * The most days one sweep catches up, so a job that was down for months does not read every old assignment as new.
+	 */
+	private const MAX_CATCH_UP_DAYS = 31;
 
 	/**
 	 * Constructor.
@@ -59,7 +72,7 @@ class EndedRoleAssignmentJob extends TimedJob {
 	 * @param BackgroundServiceAccount $serviceAccount Reads the assignments with no one signed in.
 	 * @param SettingsService          $settings       The object service and the register.
 	 * @param LoggerInterface          $logger         Logs a sweep that could not run.
-	 * @param EndedRoleAssignments     $ended          Picks the roles that ended on a day.
+	 * @param EndedRoleAssignments     $ended          Picks the roles that ended within a range of days.
 	 */
 	public function __construct(
 		ITimeFactory $time,
@@ -74,7 +87,7 @@ class EndedRoleAssignmentJob extends TimedJob {
 	}//end __construct()
 
 	/**
-	 * Queue the handover for each role whose assignment ended yesterday.
+	 * Queue the handover for each role whose assignment ended on a day since the last sweep.
 	 *
 	 * @param mixed $argument Unused.
 	 *
@@ -85,27 +98,56 @@ class EndedRoleAssignmentJob extends TimedJob {
 	#[Override]
 	protected function run($argument): void {
 		$yesterday = $this->time->getDateTime('yesterday')->format('Y-m-d');
+		$firstDay  = $this->firstDayToSweep(yesterday: $yesterday);
 		try {
-			$roles = (array)$this->serviceAccount->runAs(operation: fn (): array => $this->rolesEndedOn(day: $yesterday));
+			$roles = (array)$this->serviceAccount->runAs(
+				operation: fn (): array => $this->rolesEndedBetween(firstDay: $firstDay, lastDay: $yesterday)
+			);
 		} catch (Throwable $e) {
-			// The escalations stay where they are; tomorrow's sweep looks at its own yesterday only.
-			$this->logger->error('Dossiq ended-assignment sweep failed: '.$e->getMessage(), ['app' => 'dossiq', 'day' => $yesterday]);
+			// The last swept day stays where it was, so the next sweep covers these days too.
+			$this->logger->error(
+				'Dossiq ended-assignment sweep failed: '.$e->getMessage(),
+				['app' => 'dossiq', 'day' => $yesterday, 'firstDay' => $firstDay]
+			);
 			return;
 		}
 
 		foreach ($roles as $roleId) {
 			$this->jobList->add(RoleHandoverJob::class, ['roleId' => $roleId]);
 		}
+
+		$this->settings->setConfigValue(self::LAST_SWEPT_KEY, $yesterday);
 	}//end run()
 
 	/**
-	 * The roles whose assignment ended on a day; none when the register is not set up.
+	 * The first day this sweep covers: the day after the last one swept, or yesterday on a first run.
 	 *
-	 * @param string $day The day, Y-m-d.
+	 * @param string $yesterday Yesterday, Y-m-d.
+	 *
+	 * @return string The day, Y-m-d.
+	 */
+	private function firstDayToSweep(string $yesterday): string {
+		$lastSwept = $this->settings->getConfigValue(self::LAST_SWEPT_KEY);
+		$parsed    = DateTimeImmutable::createFromFormat('!Y-m-d', $lastSwept);
+		if ($parsed === false || $parsed->format('Y-m-d') !== $lastSwept || $lastSwept >= $yesterday) {
+			return $yesterday;
+		}
+
+		$firstDay = $parsed->modify('+1 day')->format('Y-m-d');
+		$earliest = (new DateTimeImmutable($yesterday))->modify('-'.(self::MAX_CATCH_UP_DAYS - 1).' days')->format('Y-m-d');
+
+		return max($firstDay, $earliest);
+	}//end firstDayToSweep()
+
+	/**
+	 * The roles whose assignment ended within a range of days; none when the register is not set up.
+	 *
+	 * @param string $firstDay The first day, Y-m-d.
+	 * @param string $lastDay  The last day, Y-m-d.
 	 *
 	 * @return list<string> The role ids.
 	 */
-	private function rolesEndedOn(string $day): array {
+	private function rolesEndedBetween(string $firstDay, string $lastDay): array {
 		$objectService = $this->settings->getObjectService();
 		$register      = (string)$this->settings->getConfigValue('register');
 		if ($objectService === null || $register === '') {
@@ -114,9 +156,10 @@ class EndedRoleAssignmentJob extends TimedJob {
 
 		$reader = new RegisterReader(settings: $this->settings, objectService: $objectService, register: $register);
 
-		return $this->ended->rolesEndedOn(
+		return $this->ended->rolesEndedBetween(
 			assignments: array_values($reader->rows(configKey: 'medewerker_rol_toewijzing_schema', filters: [])),
-			day: $day
+			firstDay: $firstDay,
+			lastDay: $lastDay
 		);
-	}//end rolesEndedOn()
+	}//end rolesEndedBetween()
 }//end class
