@@ -10,6 +10,7 @@ What dossiq does for party pages. The requirements were first written by the cha
 The contacts list SHALL NOT offer sorting or a header filter on the BSN column.
 
 #### Scenario: DqContacts BSN head
+@e2e exclude covered by tests/vitest/contactsBsnPlainHead.spec.js (vitest: the BSN column of the Contacts list neither sorts nor filters, so its head is a plain label)
 
 - **THEN** the BSN head is a plain label
 
@@ -326,6 +327,7 @@ other residents. The BSN cell SHALL wrap, so where the board's 211px column is n
 pill together (228px in Dutch), the pill reads in full under the BSN instead of being cut off.
 
 #### Scenario: DqContacts protected resident
+@e2e exclude covered in part by tests/vitest/contactsSecrecyPill.spec.js (vitest: the BSN column carries a warning pill "Geheimhouding" for a resident whose indicatieGeheim is true, and the column is wide enough not to cut it). Not asserted: the rendered row for Bram Smit
 
 - **GIVEN** Bram Smit with data protection
 - **THEN** his row reads "*****4054 Geheimhouding" in the BSN column
@@ -346,6 +348,7 @@ The contact page's Identity card SHALL draw the BSN row as one line across the c
 "Tonen".
 
 #### Scenario: DqContact BSN and Tonen on one line
+@e2e exclude covered in part by tests/vitest/bsnRevealLogged.spec.js::draws the BSN, its mask and Tonen on one line across the card (vitest: the BSN field of the Identity card is declared inline). Not asserted: the rendered line
 
 - **GIVEN** Sanne de Vries
 - **THEN** "BSN", "*****4001" and "Tonen" are on one line
@@ -452,6 +455,7 @@ presses Tonen, and SHALL say that showing the BSN is logged. A masked number SHA
 initiator number.
 
 #### Scenario: DqContact masked BSN with Tonen
+@e2e exclude covered in part by tests/vitest/bsnRevealLogged.spec.js (vitest: the BSN is declared audited and explicit-reveal, Tonen reads it from OpenRegister with _reveal and the card says "Het tonen van het BSN wordt gelogd."). Not asserted: that OpenRegister records one reveal for a real press
 
 - **GIVEN** Pieter (dossiq-sensitive) opens Sanne de Vries
 - **THEN** Identiteit reads "BSN *****7609 [Tonen]" and "Het tonen van het BSN wordt gelogd."
