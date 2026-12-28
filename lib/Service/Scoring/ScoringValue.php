@@ -44,16 +44,36 @@ final class ScoringValue {
 	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 	 */
 	public function lowestPriceOf(array $submissions): ?float {
-		$lowest = null;
+		$prices = [];
 		foreach ($submissions as $submission) {
-			$price = $this->numberOf(value: ($submission['priceAmount'] ?? null));
-			if ($price !== null && $price > 0.0 && ($lowest === null || $price < $lowest)) {
-				$lowest = $price;
+			$price = $this->positivePriceOf(submission: $submission);
+			if ($price !== null) {
+				$prices[] = $price;
 			}
 		}
 
-		return $lowest;
+		if ($prices === []) {
+			return null;
+		}
+
+		return min($prices);
 	}//end lowestPriceOf()
+
+	/**
+	 * The price a submission names when it is a positive number, else null.
+	 *
+	 * @param array<string, mixed> $submission The submission.
+	 *
+	 * @return float|null The price, or null.
+	 */
+	private function positivePriceOf(array $submission): ?float {
+		$price = $this->numberOf(value: ($submission['priceAmount'] ?? null));
+		if ($price !== null && $price > 0.0) {
+			return $price;
+		}
+
+		return null;
+	}//end positivePriceOf()
 
 	/**
 	 * A case value, on the case itself or among its property answers.
