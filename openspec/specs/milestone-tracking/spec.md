@@ -125,6 +125,7 @@ The system SHALL expose a `getDurationAnalytics(caseTypeId)` method that, in the
 The system SHALL support configurable milestone sets per zaaktype, where each case type defines its own ordered set of milestones with labels, descriptions, and optional automatic triggers.
 
 #### Scenario: Define milestones for a zaaktype
+@e2e exclude covered in part by tests/vitest/caseTypeMilestonesCard.spec.js ("reads the case type's own milestones in order", "adds a milestone to this case type") (vitest): the Phases tab lists the case type's own `milestoneDefinition` objects sorted by `order` and offers a form to add one scoped to the case type; the six named milestones and the optional `description` and `triggerEvent` fields are not asserted
 - **GIVEN** zaaktype `omgevingsvergunning` is being configured in Settings > Case Types
 - **WHEN** an admin defines milestones
 - **THEN** the following milestone set MUST be storable as an ordered array on the caseType object:
@@ -194,6 +195,7 @@ The system SHALL support reaching milestones automatically or manually with audi
 - **AND** reversing a milestone that was never reached MUST answer `success: false` and delete nothing
 
 #### Scenario: Non-coordinator cannot reverse milestones
+@e2e exclude spec drift, no test can hold: neither MilestoneController nor MilestoneService checks a coordinator role or has the message "Alleen een coordinator kan mijlpalen terugdraaien"; a reversal is refused on case access instead (tests/Unit/Controller/MilestoneControllerContractTest.php::testAnOutsiderIsRefusedWith403, phpunit). The spec needs a decision: add the role rule or drop the scenario
 - **GIVEN** a case worker with behandelaar role
 - **WHEN** they attempt to reverse a reached milestone
 - **THEN** the system MUST deny the action with message "Alleen een coordinator kan mijlpalen terugdraaien"
@@ -254,6 +256,7 @@ The system SHALL track milestone timestamps to enable duration analysis, as time
 - **AND** a trend indicator (arrow up/down) MUST show whether performance is improving or degrading compared to the previous period
 
 #### Scenario: Bottleneck detection alert
+@e2e exclude covered in part by tests/Unit/Service/Milestone/StalledCaseDetectorWaitingOnTest.php::testACaseWithNothingReachedWaitsOnTheFirstMilestoneAndIsLate and ::testAReachedMilestoneMovesTheWaitToTheNextOne (phpunit): an open case is flagged against the first milestone it has not reached, with its deadline and days overdue; the average-based threshold, the daily job and the coordinator notification are not tested here
 - **GIVEN** the average time between milestones 2 and 3 for `omgevingsvergunning` is 8 days
 - **AND** 5 active cases have been stuck between milestones 2 and 3 for more than 15 days
 - **WHEN** the daily analytics job runs
@@ -314,6 +317,7 @@ The system SHALL read a milestone's `dependsOn` as a scheduling input: a milesto
 The system SHALL make milestone progress available in the API, as external systems (citizen portal, dashboards, ketenpartners) need milestone data via the API.
 
 #### Scenario: API returns full milestone progress for authenticated users
+@e2e exclude no screen, a controller contract; covered in part by tests/Unit/Service/MilestoneServiceProgressTest.php::testCaseProgressJoinsDefinitionsAndRecords (the milestones with their reached state, and reached, total and percentage) and tests/Unit/Controller/MilestoneControllerContractTest.php (authentication and case access) (phpunit). The progress answer carries no `durations` array, so that clause has no test and does not hold yet
 - **GIVEN** case `zaak-1` has milestones configured
 - **WHEN** `GET /api/cases/{zaak-1}/milestones` is called by an authenticated case worker
 - **THEN** the response MUST include:

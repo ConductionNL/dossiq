@@ -66,7 +66,7 @@ class ContractDecisionDelegationService implements ContractDecisionDelegationInt
 	 * Decision type for the decision on a request for public information,
 	 * raised from the case once every document is assessed.
 	 *
-	 * @spec openspec/changes/dossiq-decisions-to-decidiq/specs/dossiq-decisions-to-decidiq/spec.md#requirement-req-ddtd-001-no-local-decision-authoring
+	 * @spec openspec/specs/dossiq-decisions-to-decidiq/spec.md#requirement-req-ddtd-001-no-local-decision-authoring
 	 */
 	public const DECISION_TYPE_WOO_DECISION = 'woo-decision';
 

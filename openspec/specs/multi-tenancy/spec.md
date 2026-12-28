@@ -110,6 +110,7 @@ The system SHALL compute resource usage by reading the Organisation's storage / 
 The system SHALL provide three helpers used by `TenantMiddleware` and request scoping: `isUserInTenant(userId, tenantId)` returning `true` only when the user's resolved tenant uuid/id matches; `isPlatformAdmin(userId)` delegating to `IGroupManager::isAdmin`; and `getTenantStatus(tenantId)` returning the Organisation status (`active`, `suspended`, `deprovisioning`, `archived`, ...) or `null` when OR cannot resolve the tenant.
 
 #### Scenario: isUserInTenant
+@e2e exclude drift: `TenantService` no longer has `isUserInTenant` (change 2026-12-07-tenancy-onto-openregister-organisation-active-organisation, task 3.2, left `isPlatformAdmin()` as its only method), so no test can assert it. `isPlatformAdmin` is asserted by tests/Unit/Service/TenantServiceCoverageTest.php (phpunit). This scenario, and the `getTenantStatus` one below it, should be rewritten to the active-organisation lookup or removed
 
 - WHEN the user's resolved tenant carries `uuid == tenantId` or, when uuid is missing, `id == tenantId`
 - THEN the helper SHALL return `true`; otherwise `false`

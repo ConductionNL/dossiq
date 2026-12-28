@@ -380,6 +380,7 @@ for every reader, so two statuses with different names SHALL never merge
 into one. The literal "Array" SHALL never be shown.
 
 #### Scenario: Status options are separate and readable
+@e2e exclude covered in part by tests/Unit/Service/CaseRebindServiceTest.php::testLanguageMapsReadAsTextInTheReadersLanguage (phpunit: the rebind preview lists each status of the target case type as its own option named in plain text from its language map, never "Array"). The test uses two statuses where the scenario has three
 
 - GIVEN a case type whose statuses are stored as `{"nl": "Ontvangen"}`,
   `{"nl": "In behandeling"}` and `{"nl": "Afgehandeld"}`

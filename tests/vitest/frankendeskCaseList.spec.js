@@ -6,7 +6,7 @@
  * frankendesk/Sidebar and the case list of board frankendesk/DqCases, as
  * configuration over the simple structure profile.
  *
- * @spec openspec/changes/frankendesk-my-cases-list/specs/example-set-case-list/spec.md
+ * @spec openspec/specs/example-set-case-list/spec.md
  * @spec openspec/specs/example-set-case-list/spec.md
  */
 

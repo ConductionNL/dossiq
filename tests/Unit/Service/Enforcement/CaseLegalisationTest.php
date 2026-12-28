@@ -241,14 +241,7 @@ class CaseLegalisationTest extends TestCase {
 		$this->objects->store['lhsRecommendation']['adv-1'] = ['id' => 'adv-1', 'case' => 'enf', 'inspection' => 'rapport-9'];
 		$this->objects->store['lhsRecommendation']['adv-2'] = ['id' => 'adv-2', 'case' => 'enf', 'inspection' => 'insp-old'];
 		$this->objects->store['inspectieRapport']['insp-old'] = ['id' => 'insp-old', 'remarks' => 'Never carried'];
-		$run  = [
-			'id'             => 'task-1',
-			'remarks'        => 'Shed built',
-			'location'       => ['address' => 'Molenweg 4', 'source' => 'manual'],
-			'inspectionDate' => '2026-11-12',
-			'inspector'      => 'jamal',
-			'result'         => 'non_conform',
-		];
+		$run  = $this->shedRun(id: 'task-1');
 		$runs = $this->createMock(originalClassName: InspectionRunService::class);
 		$runs->method('runOfCase')->willReturnMap([['enf', 'rapport-9', 'jamal', $run]]);
 
@@ -262,4 +255,49 @@ class CaseLegalisationTest extends TestCase {
 		$this->assertSame(expected: 'Never carried', actual: $facts->forRecommendation(recommendationId: 'adv-2', actor: 'jamal')['remarks']);
 		$this->assertArrayNotHasKey(key: 'remarks', array: $facts->forRecommendation(recommendationId: 'adv-1'));
 	}//end testViolationFactsReadTheInspectionRun()
+
+	/**
+	 * An advice that names no inspection shows the latest inspection run of its case, which is how the
+	 * seeded Molenweg 4 advice finds its inspection task.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/inspection-checklists-onto-task/tasks.md
+	 */
+	public function testAnAdviceWithoutAnInspectionShowsTheLatestRunOfItsCase(): void {
+		$this->objects->store['lhsRecommendation']['adv-1'] = ['id' => 'adv-1', 'case' => 'enf'];
+		$this->objects->store['lhsRecommendation']['adv-2'] = ['id' => 'adv-2', 'case' => 'quiet'];
+		$older  = ['id' => 'task-1', 'remarks' => 'Older', 'inspector' => 'jamal'];
+		$latest = $this->shedRun(id: 'task-2');
+		$runs   = $this->createMock(originalClassName: InspectionRunService::class);
+		$runs->method('runsForCase')->willReturnMap([['enf', 'jamal', [$older, $latest]], ['quiet', 'jamal', []]]);
+
+		$facts = new ViolationFacts(settingsService: $this->settings, legalisation: $this->legalisation, runs: $runs);
+
+		$answer = $facts->forRecommendation(recommendationId: 'adv-1', actor: 'jamal');
+		$this->assertSame(
+			expected: ['task-2', 'Shed built', 'Molenweg 4', 'non_conform'],
+			actual: [$answer['id'], $answer['remarks'], $answer['location'], $answer['result']]
+		);
+		$this->assertArrayNotHasKey(key: 'remarks', array: $facts->forRecommendation(recommendationId: 'adv-2', actor: 'jamal'));
+		$this->assertArrayNotHasKey(key: 'remarks', array: $facts->forRecommendation(recommendationId: 'adv-1'));
+	}//end testAnAdviceWithoutAnInspectionShowsTheLatestRunOfItsCase()
+
+	/**
+	 * An inspection run of the Molenweg 4 shed, as the run service answers it.
+	 *
+	 * @param string $id The run's task uuid.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function shedRun(string $id): array {
+		return [
+			'id'             => $id,
+			'remarks'        => 'Shed built',
+			'location'       => ['address' => 'Molenweg 4', 'source' => 'manual'],
+			'inspectionDate' => '2026-11-12',
+			'inspector'      => 'jamal',
+			'result'         => 'non_conform',
+		];
+	}//end shedRun()
 }//end class

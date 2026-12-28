@@ -12,6 +12,7 @@ Every webpack entry that imports `@conduction/nextcloud-vue` SHALL import
 their own styles outside the app page too.
 
 #### Scenario: The notification table on Settings > Personal > Dossiq
+@e2e exclude covered in part by tests/vitest/notificationsReadsMeldingen.spec.js::reads Meldingen in Dutch and tests/vitest/notificationEmailOptIn.spec.js::draws one column per declared channel, named as the board does (the section reads "Meldingen" and the table has the columns "In Nextcloud" and "Per e-mail") (vitest); the disclosure "Bundeling en testbericht" and the scope picker's full label are not asserted, as nothing renders the page in a test
 
 - **GIVEN** a person on Settings > Personal > Dossiq
 - **WHEN** the "Which notices reach me" table renders

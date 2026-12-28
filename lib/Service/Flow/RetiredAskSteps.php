@@ -28,7 +28,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/ask-person-onto-the-user-task-node/specs/case-flow-human-steps/spec.md
+ * @spec openspec/specs/case-flow-human-steps/spec.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use OCP\IGroupManager;
 /**
  * The askPerson translation.
  *
- * @spec openspec/changes/ask-person-onto-the-user-task-node/specs/case-flow-human-steps/spec.md
+ * @spec openspec/specs/case-flow-human-steps/spec.md
  */
 class RetiredAskSteps {
 
@@ -94,7 +94,7 @@ class RetiredAskSteps {
 	 *
 	 * @throws UnmappableStep When the configuration has no faithful equivalent.
 	 *
-	 * @spec openspec/changes/ask-person-onto-the-user-task-node/specs/case-flow-human-steps/spec.md
+	 * @spec openspec/specs/case-flow-human-steps/spec.md
 	 */
 	public function userTask(array $config): array {
 		$unknown = array_diff(array_keys($config), self::KNOWN, self::FORM_KEYS);

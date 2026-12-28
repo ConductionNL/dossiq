@@ -55,7 +55,6 @@ describe('enforcement advice page (DqEnforcement)', () => {
 		expect(paths('side-recommendation')).toEqual(
 			expect.arrayContaining([
 				'case',
-				'inspection',
 				'severity',
 				'behaviour',
 				'actorType',

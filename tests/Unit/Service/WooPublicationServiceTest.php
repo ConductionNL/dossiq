@@ -699,7 +699,10 @@ class WooPublicationServiceTest extends TestCase {
 			->method('saveObject')
 			->with(...LegacyObjectArgs::with(method: 'saveObject', expected: [
 					'object' => $this->callback(function (array $object) {
-					return $object['wooPublication']['status'] === 'withdrawn';
+					return $object['wooPublication']['status'] === 'withdrawn'
+						&& $object['wooPublication']['publicationId'] === 'pub-001'
+						&& strtotime((string) ($object['wooPublication']['withdrawnAt'] ?? '')) !== false
+						&& ($object['wooPublication']['withdrawnAt'] ?? '') !== '';
 				}),
 					'extend' => [],
 					'register' => 'dossiq',
