@@ -74,7 +74,6 @@ The case rows on the contact and organisation pages SHALL end their meta line wi
 The contact and organisation side cards SHALL show the address as two lines of one block, and the map link SHALL carry a map pin.
 
 #### Scenario: DqOrganisation KvK en adres
-@e2e exclude covered in part by tests/vitest/partyAddressTwoLines.spec.js ('joins the postcode line to the street line with a break' and 'puts a map pin before the map link') (vitest); the 22px gap is not measured
 
 - **THEN** "Oosthavenweg 12" and "2999 AJ Zuiddrecht" are 22px apart, and "Zaken op de kaart" follows a map pin
 
@@ -83,7 +82,6 @@ The contact and organisation side cards SHALL show the address as two lines of o
 A contact page SHALL show the contact's account owner, the colleague who manages the contact, with the contact's other facts. It mirrors pipelinq `unify-client-contact` REQ-PUCC-008 (decision 305). Ownership SHALL NOT restrict who may read or edit the contact.
 
 #### Scenario: DqContact Accounteigenaar names the managing colleague
-@e2e exclude covered in part by tests/vitest/partyOverviewCardOrder.spec.js ('names the account owner and shows four contact moments, as DqContact draws': the Account owner field reads accountOwner as a user) (vitest); the Dutch label and the colleague's name come from the catalogue and the user directory and have no test here
 
 - **GIVEN** Sanne de Vries, managed by Pieter Jansen
 - **THEN** her facts read "Accounteigenaar" with "Pieter Jansen, de collega die dit contact beheert"
@@ -203,7 +201,6 @@ line with the moment, the channel, the direction and the case number, and SHALL 
 card title.
 
 #### Scenario: DqContact latest contact moments
-@e2e exclude covered by tests/vitest/partyContactMomentsLines.spec.js ('builds the meta line from moment, channel, direction and case', 'names channel and direction in the board words' and 'puts the count at the right of the title') (vitest)
 
 - **GIVEN** Sanne de Vries wrote in through e-mail about case 2026-0082
 - **THEN** the row's meta line reads "4 okt, 10:52 · e-mail · inkomend · zaak 2026-0082"
@@ -365,7 +362,6 @@ The Overview tab of a contact page and of an organisation page SHALL show, in th
 organisation card, the cases, the tickets, and the latest contact moments.
 
 #### Scenario: DqContact Overview sections
-@e2e exclude covered by tests/vitest/partyOverviewCardOrder.spec.js ('puts the tickets before the latest contact moments' and 'names the account owner and shows four contact moments, as DqContact draws') (vitest)
 
 - **GIVEN** Sanne de Vries's contact page
 - **THEN** the Overview reads Contact, Zaken, Tickets, Laatste contactmomenten
@@ -523,7 +519,6 @@ Source card for a source-owned person and SHALL NOT offer "Delete contact" for i
 page SHALL show the same card for a source-owned company.
 
 #### Scenario: A person the BRP synchronisation maintains
-@e2e exclude covered in part by tests/vitest/partyOwnershipSource.spec.js ('sits in the side column', 'shows only for a source-owned party' and 'is offered only for a party no source owns') (vitest); the Source card's text and the synchronisation line come from integriq at run time and are not asserted
 
 - **GIVEN** integriq is installed and its BRP synchronisation owns the person (`mode: source`)
 - **WHEN** a handler opens the contact
