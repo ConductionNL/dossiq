@@ -190,6 +190,13 @@ class ChecklistTemplateStore implements ChecklistTemplateStoreInterface {
 
 		$template['active'] = false;
 
+		// A draft keeps the link to the version it was made from, so publishing
+		// it after a second edit still retires that version.
+		$previous = (string)($data['previousVersion'] ?? '');
+		if ($previous !== '') {
+			$template['previousVersion'] = $previous;
+		}
+
 		return $this->saveTemplate(template: $template, id: $id);
 	}//end update()
 

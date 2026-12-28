@@ -226,7 +226,7 @@ class InspectionTemplateMapper {
 	 *
 	 * @param array<string, mixed> $template The template object.
 	 *
-	 * @return array<string, mixed> `id`, `name`, `caseTypeRef`, `version`, `active`, `status`, `items`.
+	 * @return array<string, mixed> `id`, `name`, `caseTypeRef`, `version`, `active`, `status`, `items`, and `previousVersion` on a draft.
 	 *
 	 * @spec openspec/changes/inspection-checklists-onto-task/specs/inspection-checklists/spec.md#requirement-inspection-checklist-schema
 	 */
@@ -241,6 +241,7 @@ class InspectionTemplateMapper {
 			}
 		}
 
+		// A draft names the version it was made from, so the editor sends it back on save.
 		return [
 			'id' => $this->idOf(object: $template),
 			'name' => (string)($template['name'] ?? ''),
@@ -249,7 +250,7 @@ class InspectionTemplateMapper {
 			'active' => (($template['status'] ?? '') === 'active'),
 			'status' => (string)($template['status'] ?? 'draft'),
 			'items' => $items,
-		];
+		] + array_filter(['previousVersion' => (string)($template['previousVersion'] ?? '')]);
 	}//end toFlat()
 
 	/**

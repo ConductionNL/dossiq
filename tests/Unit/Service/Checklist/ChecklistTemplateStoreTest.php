@@ -297,6 +297,26 @@ class ChecklistTemplateStoreTest extends TestCase {
 	}//end testEditingADraftSavesItInPlaceAndKeepsItsVersion()
 
 	/**
+	 * A second edit of a draft keeps its link to the version it was made from.
+	 *
+	 * @return void
+	 */
+	public function testEditingADraftAgainKeepsItsPreviousVersion(): void {
+		$store = $this->recordingStore();
+		$this->settingsService->method('getObjectService')->willReturn($store);
+		$this->settingsService->method('getConfigValue')->willReturn('dossiq');
+
+		$result = $this->service->update(
+			id: 't-4',
+			data: ['name' => 'Fundering', 'version' => 4, 'active' => false, 'status' => 'draft', 'previousVersion' => 't-3', 'items' => []]
+		);
+
+		self::assertSame(expected: 't-4', actual: $store->saved[3]);
+		self::assertSame(expected: 't-3', actual: $store->saved[0]['previousVersion']);
+		self::assertSame(expected: 't-3', actual: $result['previousVersion'], message: 'the editor gets the link back for its next save');
+	}//end testEditingADraftAgainKeepsItsPreviousVersion()
+
+	/**
 	 * Publishing a draft makes it active and retires the version it was made from.
 	 *
 	 * @return void
