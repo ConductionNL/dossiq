@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\BackgroundJob;
 
+use OCA\Dossiq\Service\Mandate\DayRange;
 use OCA\Dossiq\Service\Mandate\EndedRoleAssignments;
 use OCA\Dossiq\Service\Mandate\RegisterReader;
 use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
@@ -98,17 +99,8 @@ class EndedRoleAssignmentJob extends TimedJob {
 	#[Override]
 	protected function run($argument): void {
 		$yesterday = $this->time->getDateTime('yesterday')->format('Y-m-d');
-		$firstDay  = $this->firstDayToSweep(yesterday: $yesterday);
-		try {
-			$roles = (array)$this->serviceAccount->runAs(
-				operation: fn (): array => $this->rolesEndedBetween(firstDay: $firstDay, lastDay: $yesterday)
-			);
-		} catch (Throwable $e) {
-			// The last swept day stays where it was, so the next sweep covers these days too.
-			$this->logger->error(
-				'Dossiq ended-assignment sweep failed: '.$e->getMessage(),
-				['app' => 'dossiq', 'day' => $yesterday, 'firstDay' => $firstDay]
-			);
+		$roles     = $this->sweptRoles(range: new DayRange(firstDay: $this->firstDayToSweep(yesterday: $yesterday), lastDay: $yesterday));
+		if ($roles === null) {
 			return;
 		}
 
@@ -118,6 +110,26 @@ class EndedRoleAssignmentJob extends TimedJob {
 
 		$this->settings->setConfigValue(self::LAST_SWEPT_KEY, $yesterday);
 	}//end run()
+
+	/**
+	 * The roles whose assignment ended within the range, or null when the sweep could not read them.
+	 *
+	 * @param DayRange $range The days to sweep.
+	 *
+	 * @return list<string>|null The role ids; null leaves the last swept day where it was.
+	 */
+	private function sweptRoles(DayRange $range): ?array {
+		try {
+			return array_values((array)$this->serviceAccount->runAs(operation: fn (): array => $this->rolesEndedBetween(range: $range)));
+		} catch (Throwable $e) {
+			// The last swept day stays where it was, so the next sweep covers these days too.
+			$this->logger->error(
+				'Dossiq ended-assignment sweep failed: '.$e->getMessage(),
+				['app' => 'dossiq', 'day' => $range->lastDay, 'firstDay' => $range->firstDay]
+			);
+			return null;
+		}
+	}//end sweptRoles()
 
 	/**
 	 * The first day this sweep covers: the day after the last one swept, or yesterday on a first run.
@@ -145,12 +157,11 @@ class EndedRoleAssignmentJob extends TimedJob {
 	/**
 	 * The roles whose assignment ended within a range of days; none when the register is not set up.
 	 *
-	 * @param string $firstDay The first day, Y-m-d.
-	 * @param string $lastDay  The last day, Y-m-d.
+	 * @param DayRange $range The days to look at.
 	 *
 	 * @return list<string> The role ids.
 	 */
-	private function rolesEndedBetween(string $firstDay, string $lastDay): array {
+	private function rolesEndedBetween(DayRange $range): array {
 		$objectService = $this->settings->getObjectService();
 		$register      = (string)$this->settings->getConfigValue('register');
 		if ($objectService === null || $register === '') {
@@ -161,8 +172,7 @@ class EndedRoleAssignmentJob extends TimedJob {
 
 		return $this->ended->rolesEndedBetween(
 			assignments: array_values($reader->rows(configKey: 'medewerker_rol_toewijzing_schema', filters: [])),
-			firstDay: $firstDay,
-			lastDay: $lastDay
+			range: $range
 		);
 	}//end rolesEndedBetween()
 }//end class

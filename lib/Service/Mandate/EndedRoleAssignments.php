@@ -46,29 +46,26 @@ class EndedRoleAssignments {
 	 * @spec openspec/specs/mandaat-matrix/spec.md#requirement-escalation-rerouting-on-personnel-change
 	 */
 	public function rolesEndedOn(array $assignments, string $day): array {
-		return $this->rolesEndedBetween(assignments: $assignments, firstDay: $day, lastDay: $day);
+		return $this->rolesEndedBetween(assignments: $assignments, range: new DayRange(firstDay: $day, lastDay: $day));
 	}//end rolesEndedOn()
 
 	/**
-	 * The roles of the assignments whose `validUntil` falls on or between two days, each once.
+	 * The roles of the assignments whose `validUntil` falls within a range of days, each once.
 	 *
 	 * A sweep that missed some nights asks for the whole range it has not covered yet.
 	 *
 	 * @param list<array<string, mixed>> $assignments The role assignments.
-	 * @param string                     $firstDay    The first day of the range, Y-m-d.
-	 * @param string                     $lastDay     The last day of the range, Y-m-d.
+	 * @param DayRange                   $range       The days to look at, first and last included.
 	 *
 	 * @return list<string> The role ids, in the order first seen.
 	 *
 	 * @spec openspec/specs/mandaat-matrix/spec.md#requirement-escalation-rerouting-on-personnel-change
 	 */
-	public function rolesEndedBetween(array $assignments, string $firstDay, string $lastDay): array {
+	public function rolesEndedBetween(array $assignments, DayRange $range): array {
 		$roles = [];
 		foreach ($assignments as $assignment) {
 			$roleId = trim((string)($assignment['roleId'] ?? ''));
-			$until  = substr(trim((string)($assignment['validUntil'] ?? '')), 0, 10);
-			// Y-m-d strings order the same as the days they name.
-			if ($roleId !== '' && $until !== '' && $until >= $firstDay && $until <= $lastDay) {
+			if ($roleId !== '' && $range->contains((string)($assignment['validUntil'] ?? '')) === true) {
 				$roles[$roleId] = true;
 			}
 		}

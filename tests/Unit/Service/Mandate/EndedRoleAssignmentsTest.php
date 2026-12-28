@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Mandate;
 
+use OCA\Dossiq\Service\Mandate\DayRange;
 use OCA\Dossiq\Service\Mandate\EndedRoleAssignments;
 use PHPUnit\Framework\TestCase;
 
@@ -26,6 +27,7 @@ use PHPUnit\Framework\TestCase;
  * Tests for picking the roles whose assignment ended on a day.
  *
  * @covers \OCA\Dossiq\Service\Mandate\EndedRoleAssignments
+ * @uses   \OCA\Dossiq\Service\Mandate\DayRange
  */
 class EndedRoleAssignmentsTest extends TestCase {
 
@@ -68,7 +70,7 @@ class EndedRoleAssignmentsTest extends TestCase {
 
 		self::assertSame(
 			expected: ['rol-manager', 'rol-hoofd-vv'],
-			actual: (new EndedRoleAssignments())->rolesEndedBetween(assignments: $assignments, firstDay: '2026-12-24', lastDay: '2026-12-26')
+			actual: (new EndedRoleAssignments())->rolesEndedBetween(assignments: $assignments, range: new DayRange(firstDay: '2026-12-24', lastDay: '2026-12-26'))
 		);
 	}//end testARangeOfDaysPicksEveryRoleThatEndedInIt()
 
@@ -85,7 +87,7 @@ class EndedRoleAssignmentsTest extends TestCase {
 
 		self::assertSame(
 			expected: ['rol-hoofd-vv'],
-			actual: (new EndedRoleAssignments())->rolesEndedBetween(assignments: $assignments, firstDay: '2026-12-26', lastDay: '2026-12-26')
+			actual: (new EndedRoleAssignments())->rolesEndedBetween(assignments: $assignments, range: new DayRange(firstDay: '2026-12-26', lastDay: '2026-12-26'))
 		);
 	}//end testADayAlreadySweptIsNotPickedAgain()
 }//end class
