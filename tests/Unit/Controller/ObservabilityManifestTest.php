@@ -179,4 +179,22 @@ class ObservabilityManifestTest extends TestCase {
 		$this->assertSame(expected: 'openregister', actual: $check['app']);
 		$this->assertSame(expected: 'critical', actual: $check['severity']);
 	}//end testADisabledOpenRegisterIsACriticalFailure()
+
+	/**
+	 * @return void
+	 */
+	public function testTheManifestDeclaresTheThreeCaseMetricsAndNothingElse(): void {
+		$names = array_column(array: $this->observability['metrics'], column_key: 'name');
+
+		$this->assertSame(expected: ['cases_total', 'cases_overdue_total', 'cases_created_today'], actual: $names);
+		foreach ($names as $name) {
+			$this->assertStringNotContainsString(needle: 'http', haystack: $name);
+			$this->assertStringNotContainsString(needle: 'zgw', haystack: $name);
+			$this->assertStringNotContainsString(needle: 'stuf', haystack: $name);
+			$this->assertStringNotContainsString(needle: 'sla', haystack: $name);
+		}
+
+		$checks = array_column(array: $this->observability['health']['checks'], column_key: 'id');
+		$this->assertSame(expected: ['database', 'openregister', 'filesystem'], actual: $checks);
+	}//end testTheManifestDeclaresTheThreeCaseMetricsAndNothingElse()
 }//end class
