@@ -125,8 +125,8 @@ const COLLECTION_URL = '/apps/dossiq/api/checklists'
  * @param {string} id The checklist's uuid.
  * @return {string} The URL.
  */
-function publishUrl (id) {
-  return generateUrl(COLLECTION_URL + '/' + encodeURIComponent(id) + '/publish')
+function publishUrl(id) {
+	return generateUrl(COLLECTION_URL + '/' + encodeURIComponent(id) + '/publish')
 }
 
 /**
@@ -135,8 +135,8 @@ function publishUrl (id) {
  * @param {object} e The axios error.
  * @return {string} The message.
  */
-function publishFailure (e) {
-  return e?.response?.data?.message || t('dossiq', 'Failed to publish checklist')
+function publishFailure(e) {
+	return e?.response?.data?.message || t('dossiq', 'Failed to publish checklist')
 }
 
 /**
