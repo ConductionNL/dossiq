@@ -45,15 +45,16 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Wire-contract tests for MilestoneController.
  *
- * @covers \OCA\Dossiq\Controller\MilestoneController
  * @uses \OCA\Dossiq\Controller\Support\CaseAccessRefusal
  */
+#[CoversClass(\OCA\Dossiq\Controller\MilestoneController::class)]
 class MilestoneControllerContractTest extends TestCase {
 
 	/**

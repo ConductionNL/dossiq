@@ -52,13 +52,13 @@ use OCP\Config\IUserConfig;
 use OCP\IL10N;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * Two recipients, each digest listing only what that recipient may read.
  *
- * @covers \OCA\Dossiq\BackgroundJob\DailyDigestJob
  * @uses \OCA\Dossiq\Service\Queue\DailyDigestComposer
  * @uses \OCA\Dossiq\Service\Queue\PersonalQueueService
  * @uses \OCA\Dossiq\Service\Queue\DigestDispatcher
@@ -72,6 +72,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Queue\PersonalQueueRun
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\BackgroundJob\DailyDigestJob::class)]
 class DailyDigestJobServiceAccountTest extends TestCase {
 	use MakesBackgroundServiceAccount;
 

@@ -61,6 +61,8 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -84,7 +86,6 @@ interface WooCaseObjectServiceStub {
 /**
  * Unit tests for AssessedCaseController per-case authorization.
  *
- * @covers \OCA\Dossiq\Controller\AssessedCaseController
  * @uses \OCA\Dossiq\Controller\Support\AssessmentActs
  * @uses \OCA\Dossiq\Controller\Support\CaseChangeGate
  * @uses \OCA\Dossiq\Controller\Support\DecisionAssembly
@@ -92,10 +93,11 @@ interface WooCaseObjectServiceStub {
  * @uses \OCA\Dossiq\Controller\Support\RedactionAssistActs
  * @uses \OCA\Dossiq\Controller\Support\TermExtensionActs
  * @uses \OCA\Dossiq\Tests\Support\DeclaredCaseAccess
- * @covers \OCA\Dossiq\Service\Cases\HandlerActsAsSystem
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Controller\AssessedCaseController::class)]
+#[CoversClass(\OCA\Dossiq\Service\Cases\HandlerActsAsSystem::class)]
 class AssessedCaseControllerAuthorizationTest extends TestCase {
 
 	/**
@@ -242,9 +244,8 @@ class AssessedCaseControllerAuthorizationTest extends TestCase {
 	 * @param array<int, string> $args The method arguments.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider mutationEndpointProvider
 	 */
+	#[DataProvider('mutationEndpointProvider')]
 	public function testAuthenticatedNonAssigneeIsRejectedFromEveryMutationEndpoint(string $method, array $args): void {
 		$controller = $this->controllerFor('mallory');
 
@@ -273,10 +274,9 @@ class AssessedCaseControllerAuthorizationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider publicationEndpointProvider
-	 *
 	 * @spec openspec/specs/case-access-control/spec.md
 	 */
+	#[DataProvider('publicationEndpointProvider')]
 	public function testANonHandlerIsRefusedPublicationWithA403(string $method): void {
 		$this->publicationService->expects($this->never())->method('publish');
 		$this->publicationService->expects($this->never())->method('withdraw');

@@ -24,6 +24,7 @@ use OCA\OpenRegister\BulkAction\BulkStep;
 use OCA\OpenRegister\Db\BulkJobMember;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -31,9 +32,9 @@ use RuntimeException;
  * The attribute write: the object OpenRegister receives, the rehearsal and
  * the configuration it needs.
  *
- * @covers \OCA\Dossiq\BulkAction\SetCaseAttributeAction
  * @uses \OCA\Dossiq\BulkAction\BulkOutcome
  */
+#[CoversClass(\OCA\Dossiq\BulkAction\SetCaseAttributeAction::class)]
 class SetCaseAttributeActionTest extends TestCase {
 
 	/**

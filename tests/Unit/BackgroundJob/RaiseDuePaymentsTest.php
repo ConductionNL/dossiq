@@ -30,18 +30,19 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\AnonymousRefusingRegister;
 use OCA\Dossiq\Tests\Support\MakesBackgroundServiceAccount;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * REQ-SUB-CASE-02.
  *
- * @covers \OCA\Dossiq\BackgroundJob\RaiseDuePayments
- * @covers \OCA\Dossiq\Service\Money\PaymentScheduleRaiser
  * @uses \OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount
  * @uses \OCA\Dossiq\Service\ServiceAccount\ServiceAccount
  * @uses \OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser
  */
+#[CoversClass(\OCA\Dossiq\BackgroundJob\RaiseDuePayments::class)]
+#[CoversClass(\OCA\Dossiq\Service\Money\PaymentScheduleRaiser::class)]
 class RaiseDuePaymentsTest extends TestCase {
 	use MakesBackgroundServiceAccount;
 

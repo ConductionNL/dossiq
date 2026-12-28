@@ -34,6 +34,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -41,10 +42,10 @@ use Psr\Log\LoggerInterface;
 /**
  * Decision 168: answering a takeover is per-case mutation access; asking is read access.
  *
- * @covers \OCA\Dossiq\Controller\CaseTakeoverController
- * @covers \OCA\Dossiq\Controller\Support\CaseCaller
  * @uses   \OCA\Dossiq\Service\Custody\CustodyNames
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseTakeoverController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\Support\CaseCaller::class)]
 class CaseTakeoverControllerTest extends TestCase {
 
 	/**

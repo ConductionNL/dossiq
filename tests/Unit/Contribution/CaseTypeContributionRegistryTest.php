@@ -39,6 +39,8 @@ declare(strict_types=1);
 
 namespace OCA\Goodapp\Dossiq;
 
+use PHPUnit\Framework\Attributes\CoversClass;
+
 /**
  * A contributing app that declares one usable case type.
  */
@@ -133,9 +135,8 @@ use RuntimeException;
 
 /**
  * Tests for CaseTypeContributionRegistry.
- *
- * @covers \OCA\Dossiq\Contribution\CaseTypeContributionRegistry
  */
+#[CoversClass(\OCA\Dossiq\Contribution\CaseTypeContributionRegistry::class)]
 class CaseTypeContributionRegistryTest extends TestCase {
 
 	/**

@@ -26,16 +26,16 @@ use ArrayObject;
 use OCA\Dossiq\Command\Backfill\LegalHoldApplier;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCA\OpenRegister\Service\HoldOrder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Symfony\Component\Console\Output\OutputInterface;
 
 /**
  * Pins every lookup, hold check, hold placed and output line of the legal-hold backfill.
- *
- * @covers \OCA\Dossiq\Command\Backfill\LegalHoldApplier
- * @covers \OCA\Dossiq\Command\Backfill\HoldRun
  */
+#[CoversClass(\OCA\Dossiq\Command\Backfill\LegalHoldApplier::class)]
+#[CoversClass(\OCA\Dossiq\Command\Backfill\HoldRun::class)]
 class LegalHoldApplierGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

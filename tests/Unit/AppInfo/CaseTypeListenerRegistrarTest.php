@@ -41,6 +41,7 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Tests\Support\PreSaveBlockRows;
 
@@ -52,14 +53,14 @@ use OCA\Dossiq\Tests\Support\PreSaveBlockRows;
  * @category Test
  * @package  OCA\Dossiq\Tests\Unit\AppInfo
  *
- * @covers \OCA\Dossiq\Listener\Registrar\CaseTypeListenerRegistrar
- * @covers \OCA\Dossiq\Listener\Registrar\CaseTypePortalGuardRegistrar
- * @covers \OCA\Dossiq\Listener\Registrar\CaseTypeCarryRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\CaseTermListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\CaseFactsListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\PrioritisedSubscription
  * @uses \OCA\Dossiq\Listener\Registrar\PreSaveBlock
  */
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\CaseTypeListenerRegistrar::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\CaseTypePortalGuardRegistrar::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\CaseTypeCarryRegistrar::class)]
 class CaseTypeListenerRegistrarTest extends TestCase {
 	use RecordsRegistrations;
 

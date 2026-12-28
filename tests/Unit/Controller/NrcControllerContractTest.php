@@ -50,14 +50,13 @@ use OCA\Dossiq\Service\ZgwService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * Wire-contract tests for NrcController.
- *
- * @covers \OCA\Dossiq\Controller\NrcController
  *
  * NrcController extends ZgwController, which composes NormalisesObjectRows, so
  * exercising it necessarily runs code declared on both. CI runs phpunit.xml
@@ -67,6 +66,7 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
  * @uses \OCA\Dossiq\Controller\ZgwController
  * @uses \OCA\Dossiq\Support\NormalisesObjectRows
  */
+#[CoversClass(\OCA\Dossiq\Controller\NrcController::class)]
 class NrcControllerContractTest extends TestCase {
 
 	use StubsZgwServiceParts;

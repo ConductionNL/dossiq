@@ -46,6 +46,7 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IL10N;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -93,10 +94,6 @@ class NotAnAdapter {
 /**
  * The seam resolves what the admin named, and says so when it cannot.
  *
- * @covers \OCA\Dossiq\Service\Registrar\ConfiguredAdapter
- *
- * @covers \OCA\Dossiq\Service\Registrar\SubstitutableAdapterRegistrar
- *
  * @uses \OCA\Dossiq\Service\BerichtenboxAdapter\MockAdapter
  * @uses \OCA\Dossiq\Service\DecisionDocument\MockTemplateEngineAdapter
  * @uses \OCA\Dossiq\Support\FleetAppId
@@ -106,6 +103,8 @@ class NotAnAdapter {
  * @uses \OCA\Dossiq\Service\DecisionDocument\TemplateAdapterChoice
  * @uses \OCA\Dossiq\Service\Registrar\AdapterBinding
  */
+#[CoversClass(\OCA\Dossiq\Service\Registrar\ConfiguredAdapter::class)]
+#[CoversClass(\OCA\Dossiq\Service\Registrar\SubstitutableAdapterRegistrar::class)]
 class AdapterHonestyTest extends TestCase {
 
 	/**

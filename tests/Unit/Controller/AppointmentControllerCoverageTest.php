@@ -31,14 +31,14 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Coverage tests for AppointmentController::index().
- *
- * @covers \OCA\Dossiq\Controller\AppointmentController
  */
+#[CoversClass(\OCA\Dossiq\Controller\AppointmentController::class)]
 class AppointmentControllerCoverageTest extends TestCase {
 
 	/**

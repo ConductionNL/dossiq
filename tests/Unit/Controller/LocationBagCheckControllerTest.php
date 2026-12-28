@@ -28,13 +28,14 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Controller\LocationBagCheckController
  *
  * @uses \OCA\Dossiq\Controller\Support\SignedIn
  */
+#[CoversClass(\OCA\Dossiq\Controller\LocationBagCheckController::class)]
 class LocationBagCheckControllerTest extends TestCase {
 
 	/**

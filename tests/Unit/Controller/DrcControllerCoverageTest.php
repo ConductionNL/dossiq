@@ -45,6 +45,8 @@ use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -227,8 +229,6 @@ final class DrcCoverageInputStream {
 /**
  * Coverage tests for DrcController.
  *
- * @covers \OCA\Dossiq\Controller\DrcController
- * @covers \OCA\Dossiq\Controller\DrcFileController
  * @uses \OCA\Dossiq\Controller\Support\DocumentReferenceRules
  * @uses \OCA\Dossiq\Controller\Support\DrcDocumentLocks
  * @uses \OCA\Dossiq\Controller\Support\DrcDocumentUpdate
@@ -252,6 +252,8 @@ final class DrcCoverageInputStream {
  * @uses \OCA\Dossiq\Service\Zgw\ZgwInboundMapping
  * @uses \OCA\Dossiq\Service\Zgw\ZgwOutboundMapping
  */
+#[CoversClass(\OCA\Dossiq\Controller\DrcController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\DrcFileController::class)]
 class DrcControllerCoverageTest extends TestCase {
 
 	use StubsObjectStoreBridge;
@@ -515,9 +517,8 @@ class DrcControllerCoverageTest extends TestCase {
 	 * @param bool  $withMapping Whether the EIO mapping exists.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider unmarkableGebruiksrechtProvider
 	 */
+	#[DataProvider('unmarkableGebruiksrechtProvider')]
 	public function testAGebruiksrechtCreateThatCannotMarkItsDocumentWritesNothing(mixed $data, bool $wired, bool $withMapping): void {
 		$objects = $this->objects();
 		$objects->expects($this->never())->method('find');
@@ -580,9 +581,8 @@ class DrcControllerCoverageTest extends TestCase {
 	 * @param mixed $found       What find() answers, or the exception it throws.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider unresolvableGebruiksrechtProvider
 	 */
+	#[DataProvider('unresolvableGebruiksrechtProvider')]
 	public function testDeletingAGebruiksrechtWithoutAResolvableDocumentOnlyDeletes(bool $wired, bool $withMapping, mixed $found): void {
 		$objects = $this->objects();
 		if ($found instanceof \Throwable) {
@@ -929,9 +929,8 @@ class DrcControllerCoverageTest extends TestCase {
 	 * @param list<array<string, mixed>> $expected  The bestandsdelen.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider filePartsProvider
 	 */
+	#[DataProvider('filePartsProvider')]
 	public function testShowAddsTheBestandsdelenOfAPendingUpload(mixed $fileParts, array $expected): void {
 		$objects = $this->objects();
 		$objects->expects($this->once())->method('find')

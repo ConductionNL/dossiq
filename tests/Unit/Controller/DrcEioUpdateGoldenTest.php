@@ -38,6 +38,7 @@ use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -82,7 +83,6 @@ interface DrcEioUpdateObjectServiceStub {
 /**
  * Golden tests for the document update of DrcController.
  *
- * @covers \OCA\Dossiq\Controller\DrcController
  * @uses \OCA\Dossiq\Controller\Support\DocumentReferenceRules
  * @uses \OCA\Dossiq\Controller\Support\DrcDocumentLocks
  * @uses \OCA\Dossiq\Controller\Support\DrcDocumentUpdate
@@ -104,6 +104,7 @@ interface DrcEioUpdateObjectServiceStub {
  * @uses \OCA\Dossiq\Service\Zgw\ZgwInboundMapping
  * @uses \OCA\Dossiq\Service\Zgw\ZgwOutboundMapping
  */
+#[CoversClass(\OCA\Dossiq\Controller\DrcController::class)]
 class DrcEioUpdateGoldenTest extends TestCase {
 
 	use StubsObjectStoreBridge;

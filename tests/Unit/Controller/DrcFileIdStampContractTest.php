@@ -30,6 +30,7 @@ use OCA\Dossiq\Service\ZgwService;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -74,7 +75,6 @@ interface DrcStampObjectServiceStub {
  * suite pins, deliberately, rather than the easier one where fileSize is
  * absent and the write happened to occur anyway.
  *
- * @covers \OCA\Dossiq\Controller\DrcController
  * @uses \OCA\Dossiq\Controller\Support\DocumentReferenceRules
  * @uses \OCA\Dossiq\Controller\Support\DrcDocumentLocks
  * @uses \OCA\Dossiq\Controller\Support\DrcDocumentUpdate
@@ -104,6 +104,7 @@ interface DrcStampObjectServiceStub {
  * @uses \OCA\Dossiq\Service\Zgw\ZgwInboundMapping
  * @uses \OCA\Dossiq\Service\Zgw\ZgwOutboundMapping
  */
+#[CoversClass(\OCA\Dossiq\Controller\DrcController::class)]
 class DrcFileIdStampContractTest extends TestCase {
 
 	use StubsObjectStoreBridge;

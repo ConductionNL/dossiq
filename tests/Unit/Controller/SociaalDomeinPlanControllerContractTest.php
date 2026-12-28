@@ -60,13 +60,13 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Wire-contract tests for SociaalDomeinPlanController.
  *
- * @covers \OCA\Dossiq\Controller\SociaalDomeinPlanController
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Service\SociaalDomein\CasePlanGoals
  * @uses \OCA\Dossiq\Service\SociaalDomein\CasePlanInterventions
@@ -76,6 +76,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Controller\Support\TranslatesRefusals
  * @uses \OCA\Dossiq\Service\SociaalDomein\FamilyPlanAccess
  */
+#[CoversClass(\OCA\Dossiq\Controller\SociaalDomeinPlanController::class)]
 class SociaalDomeinPlanControllerContractTest extends TestCase {
 
 	/** The plan every test writes onto. */

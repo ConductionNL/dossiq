@@ -53,19 +53,13 @@ use OCA\Dossiq\Tests\Support\MakesRealTermNoticeSender;
 use OCA\Dossiq\Tests\Unit\Service\Transitions\SourceL10n;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJobList;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * The acknowledgement is recorded as the configured account, or the job waits.
  *
- * @covers \OCA\Dossiq\BackgroundJob\AcknowledgementDispatchJob
- * @covers \OCA\Dossiq\Service\AcknowledgementDeclaration
- * @covers \OCA\Dossiq\Service\AcknowledgementTerms
- * @covers \OCA\Dossiq\Service\AcknowledgementDelivery
- * @covers \OCA\Dossiq\Service\Notification\AcknowledgementCaseRecord
- * @covers \OCA\Dossiq\Service\Notification\AcknowledgementTimelineLines
- * @covers \OCA\Dossiq\Service\Term\TermNoticeSources
  * @uses \OCA\Dossiq\Service\Support\LetterDays
  * @uses \OCA\Dossiq\Service\AcknowledgementService
  * @uses \OCA\Dossiq\Service\Notification\AcknowledgementOnCase
@@ -109,6 +103,13 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Term\TermStarts
  * @uses \OCA\Dossiq\Service\OptOutQuestion
  */
+#[CoversClass(\OCA\Dossiq\BackgroundJob\AcknowledgementDispatchJob::class)]
+#[CoversClass(\OCA\Dossiq\Service\AcknowledgementDeclaration::class)]
+#[CoversClass(\OCA\Dossiq\Service\AcknowledgementTerms::class)]
+#[CoversClass(\OCA\Dossiq\Service\AcknowledgementDelivery::class)]
+#[CoversClass(\OCA\Dossiq\Service\Notification\AcknowledgementCaseRecord::class)]
+#[CoversClass(\OCA\Dossiq\Service\Notification\AcknowledgementTimelineLines::class)]
+#[CoversClass(\OCA\Dossiq\Service\Term\TermNoticeSources::class)]
 class AcknowledgementDispatchJobSystemScopeTest extends TestCase {
 	use MakesBackgroundServiceAccount;
 	use MakesRealTermNoticeSender;

@@ -39,12 +39,11 @@ use OCA\Dossiq\Review\ReviewContractRegistrar;
 use OCA\Dossiq\Service\Registrar\ServiceRegistrar;
 use OCA\Dossiq\Disclosure\DisclosureContractRegistrar;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
- * @covers \OCA\Dossiq\AppInfo\Registrar\WiringRegistrar
- * @covers \OCA\Dossiq\AppInfo\Registrar\ComponentContractRegistrar
  * @uses \OCA\Dossiq\AppInfo\Registrar\DocumentCollectionContractRegistrar
  * @uses \OCA\Dossiq\AppInfo\Registrar\DocumentDeliveryContractRegistrar
  * @uses \OCA\Dossiq\Contribution\ContributionContractRegistrar
@@ -115,6 +114,8 @@ use ReflectionClass;
  * @uses \OCA\Dossiq\Listener\Registrar\DecisionListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\PreSaveBlock
  */
+#[CoversClass(\OCA\Dossiq\AppInfo\Registrar\WiringRegistrar::class)]
+#[CoversClass(\OCA\Dossiq\AppInfo\Registrar\ComponentContractRegistrar::class)]
 final class WiringRegistrarTest extends TestCase {
 
 	/**

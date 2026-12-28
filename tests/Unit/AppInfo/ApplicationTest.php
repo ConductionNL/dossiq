@@ -22,6 +22,7 @@ use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Security\CSP\AddContentSecurityPolicyEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -30,7 +31,6 @@ use ReflectionClass;
 use ReflectionProperty;
 
 /**
- * @covers \OCA\Dossiq\AppInfo\Application
  * @uses \OCA\Dossiq\AppInfo\Registrar\BootRegistrar
  * @uses \OCA\Dossiq\AppInfo\Registrar\MapCspRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\FilteredSubscription
@@ -109,6 +109,7 @@ use ReflectionProperty;
  * @uses \OCA\Dossiq\Listener\Registrar\DecisionListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\PreSaveBlock
  */
+#[CoversClass(\OCA\Dossiq\AppInfo\Application::class)]
 class ApplicationTest extends TestCase {
 
 	use RecordsRegistrations;

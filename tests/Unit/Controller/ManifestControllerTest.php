@@ -36,6 +36,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -68,7 +69,6 @@ class FakeCaseTypeObjectService {
 /**
  * Unit tests for ManifestController.
  *
- * @covers \OCA\Dossiq\Controller\ManifestController
  * @uses \OCA\Dossiq\Service\MenuCaseTypesService
  * @uses \OCA\Dossiq\Service\Archival\ReadsConfiguredRows
  * @uses \OCA\Dossiq\Service\CaseType\CaseTypeHandling
@@ -79,6 +79,7 @@ class FakeCaseTypeObjectService {
  * @uses \OCA\Dossiq\Service\CaseType\CaseTypeMenuEntry
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Controller\ManifestController::class)]
 class ManifestControllerTest extends TestCase {
 
 	/**

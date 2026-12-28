@@ -28,14 +28,15 @@ use OCA\Dossiq\Service\Sync\ConflictResolutionService;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The resolve endpoint: the body is checked, the session user resolves.
  *
- * @covers \OCA\Dossiq\Controller\ConflictRecordController
  * @uses   \OCA\Dossiq\Service\Sync\ConflictResolutionOutcome
  */
+#[CoversClass(\OCA\Dossiq\Controller\ConflictRecordController::class)]
 class ConflictRecordControllerTest extends TestCase {
 
 	/**

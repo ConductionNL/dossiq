@@ -30,6 +30,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\MakesBackgroundServiceAccount;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,14 +40,14 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 /**
  * One run of the availability refresh.
  *
- * @covers \OCA\Dossiq\BackgroundJob\SpecialistBeschikbaarheidRefreshJob
- * @covers \OCA\Dossiq\BackgroundJob\AvailabilityRun
- * @covers \OCA\Dossiq\BackgroundJob\OpenRegisterObjects
  * @uses \OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount
  * @uses \OCA\Dossiq\Service\ServiceAccount\ServiceAccount
  * @uses \OCA\Dossiq\Service\Support\CastArray
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\BackgroundJob\SpecialistBeschikbaarheidRefreshJob::class)]
+#[CoversClass(\OCA\Dossiq\BackgroundJob\AvailabilityRun::class)]
+#[CoversClass(\OCA\Dossiq\BackgroundJob\OpenRegisterObjects::class)]
 class SpecialistBeschikbaarheidRefreshJobWorkTest extends TestCase {
 	use MakesBackgroundServiceAccount;
 

@@ -34,14 +34,14 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Unit tests for AiAuditExportController::export().
- *
- * @covers \OCA\Dossiq\Controller\AiAuditExportController
  */
+#[CoversClass(\OCA\Dossiq\Controller\AiAuditExportController::class)]
 class AiAuditExportControllerTest extends TestCase {
 
 	private AiAuditService $auditService;

@@ -19,6 +19,7 @@ use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -33,9 +34,9 @@ use Psr\Container\ContainerInterface;
  * @category Test
  * @package  OCA\Dossiq\Tests\Unit\AppInfo
  *
- * @covers \OCA\Dossiq\Listener\Registrar\PreSaveBlock
  * @uses \OCA\Dossiq\Listener\Registrar\PrioritisedSubscription
  */
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\PreSaveBlock::class)]
 class PreSaveBlockTest extends TestCase {
 	/**
 	 * The creating-event order the registrars registered at priority 0

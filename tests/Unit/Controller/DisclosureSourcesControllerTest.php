@@ -46,13 +46,12 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Controller\WooSourcesController
- * @covers \OCA\Dossiq\Controller\WooSourceSearch
  * @uses   \OCA\Dossiq\Disclosure\DisclosureSources
  * @uses   \OCA\Dossiq\Support\FleetAppId
  * @uses   \OCA\Dossiq\Disclosure\DisclosureSearchPlans
@@ -62,6 +61,8 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Dossiq\Service\CaseTypeStore
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Controller\WooSourcesController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\WooSourceSearch::class)]
 class DisclosureSourcesControllerTest extends TestCase {
 
 	use MakesCaseReviewerAccess;

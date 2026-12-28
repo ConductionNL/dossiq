@@ -40,16 +40,17 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for FieldEvidenceController.
  *
- * @covers \OCA\Dossiq\Controller\FieldEvidenceController
  * @uses   \OCA\Dossiq\Controller\EvidenceCaptureRun
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  */
+#[CoversClass(\OCA\Dossiq\Controller\FieldEvidenceController::class)]
 class FieldEvidenceControllerTest extends TestCase {
 
 	/**

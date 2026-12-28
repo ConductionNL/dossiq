@@ -39,6 +39,7 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -47,13 +48,12 @@ use PHPUnit\Framework\TestCase;
  * endpoints that publish a consultation to an advisory body outside the
  * organisation.
  *
- * @covers \OCA\Dossiq\Controller\ConsultationController
- * @covers \OCA\Dossiq\Controller\ConsultationLinkController
- *
  * @uses \OCA\Dossiq\Service\Consultation\ConsultationAccessGuard
  * @uses \OCA\Dossiq\Service\Consultation\ConsultationAccess
  * @uses \OCA\Dossiq\Service\Support\SessionUid
  */
+#[CoversClass(\OCA\Dossiq\Controller\ConsultationController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\ConsultationLinkController::class)]
 class ConsultationControllerContractTest extends TestCase {
 
 	/**

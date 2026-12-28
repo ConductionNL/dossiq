@@ -36,6 +36,7 @@ use OCA\Dossiq\Kernel\Contracts\FamilyPlanAccessInterface;
 use OCA\Dossiq\Kernel\Contracts\SociaalDomeinStoreInterface;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -44,10 +45,10 @@ use RuntimeException;
 /**
  * The failure and lookup paths of the plan controller.
  *
- * @covers \OCA\Dossiq\Controller\SociaalDomeinPlanController
  * @uses \OCA\Dossiq\Controller\Support\TranslatesRefusals
  * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Controller\SociaalDomeinPlanController::class)]
 final class SociaalDomeinPlanControllerCoverageTest extends TestCase {
 
 	/**

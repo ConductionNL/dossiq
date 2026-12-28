@@ -33,6 +33,8 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -52,7 +54,6 @@ interface DsoGoldenJsonRequest extends IRequest {
 /**
  * Every DSO case mutation matches its recording.
  *
- * @covers \OCA\Dossiq\Controller\DsoController
  * @uses \OCA\Dossiq\Controller\Support\SignedInCaller
  * @uses \OCA\Dossiq\Controller\Support\KeepsReadableCaseRows
  * @uses \OCA\Dossiq\Controller\Support\JsonRequestBody
@@ -62,6 +63,7 @@ interface DsoGoldenJsonRequest extends IRequest {
  * @uses \OCA\Dossiq\Controller\Support\CooperationRequestActions
  * @uses \OCA\Dossiq\Controller\Support\GuardedCaseActions
  */
+#[CoversClass(\OCA\Dossiq\Controller\DsoController::class)]
 class DsoCaseMutationsGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 
@@ -94,10 +96,9 @@ class DsoCaseMutationsGoldenTest extends TestCase {
 	 * @param string               $field   Its required field.
 	 * @param mixed                $invalid A value of that field it refuses, or null when any value goes.
 	 *
-	 * @dataProvider actions
-	 *
 	 * @return void
 	 */
+	#[DataProvider('actions')]
 	public function testTheActionMatchesTheRecording(string $action, array $body, string $field, mixed $invalid): void {
 		$worlds = [
 			'no session' => [false, $body, 'found'],

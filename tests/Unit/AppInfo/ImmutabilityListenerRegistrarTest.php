@@ -25,11 +25,11 @@ namespace OCA\Dossiq\Tests\Unit\AppInfo;
 use OCA\Dossiq\Listener\Registrar\ImmutabilityListenerRegistrar;
 use OCA\Dossiq\Listener\DisclosureDeliveredSetGuard;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Tests\Support\PreSaveBlockRows;
 
 /**
- * @covers \OCA\Dossiq\Listener\Registrar\ImmutabilityListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\CaseAccessListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\CaseActivityListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\CaseLinkListenerRegistrar
@@ -53,6 +53,7 @@ use OCA\Dossiq\Tests\Support\PreSaveBlockRows;
  * @uses \OCA\Dossiq\Listener\Registrar\TemplateAndLayerListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\PreSaveBlock
  */
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\ImmutabilityListenerRegistrar::class)]
 class ImmutabilityListenerRegistrarTest extends TestCase {
 
 	/**

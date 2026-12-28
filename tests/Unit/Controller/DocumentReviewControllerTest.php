@@ -38,20 +38,15 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Relevance and the summary through the real reviews, summary and assessment service.
  *
- * @covers \OCA\Dossiq\Controller\DocumentReviewController
  * @uses \OCA\Dossiq\Controller\Support\ReviewCaseCaller
- * @covers \OCA\Dossiq\Review\ReviewSummary
- * @covers \OCA\Dossiq\Review\DocumentRelevance
- * @covers \OCA\Dossiq\Review\ReviewBatches
  * @uses \OCA\Dossiq\Review\ReviewBatchStore
- * @covers \OCA\Dossiq\Review\PagesSeen
- * @covers \OCA\Dossiq\Review\ReviewConfiguration
  *
  * @spec openspec/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
  * @uses \OCA\Dossiq\Review\OutstandingDocuments
@@ -75,6 +70,12 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  * @uses \OCA\Dossiq\Review\RelevanceReading
  */
+#[CoversClass(\OCA\Dossiq\Controller\DocumentReviewController::class)]
+#[CoversClass(\OCA\Dossiq\Review\ReviewSummary::class)]
+#[CoversClass(\OCA\Dossiq\Review\DocumentRelevance::class)]
+#[CoversClass(\OCA\Dossiq\Review\ReviewBatches::class)]
+#[CoversClass(\OCA\Dossiq\Review\PagesSeen::class)]
+#[CoversClass(\OCA\Dossiq\Review\ReviewConfiguration::class)]
 class DocumentReviewControllerTest extends TestCase {
 
 	/**

@@ -38,15 +38,16 @@ use OCP\AppFramework\Services\IInitialState;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for the PWA asset endpoints on the dossiq dashboard controller.
  *
- * @covers \OCA\Dossiq\Controller\DashboardController
- * @covers \OCA\Dossiq\Controller\Support\PublicAssetDownloads
  * @uses \OCA\Dossiq\Controller\Support\SurfaceLoadEvents
  */
+#[CoversClass(\OCA\Dossiq\Controller\DashboardController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\Support\PublicAssetDownloads::class)]
 class DashboardControllerServiceWorkerTest extends TestCase {
 
 	/**

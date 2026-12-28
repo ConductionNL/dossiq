@@ -42,16 +42,17 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Controller\ProcessMiningController
  * @uses \OCA\Dossiq\Service\ProcessMining\ReportAnswer
  * @uses \OCA\Dossiq\Service\ProcessMining\ReportRequest
  * @uses \OCA\Dossiq\Service\Csv\CsvWriter
  * @uses \OCA\Dossiq\Service\ProcessMining\ReportViews
  */
+#[CoversClass(\OCA\Dossiq\Controller\ProcessMiningController::class)]
 class ProcessMiningCsvTest extends TestCase {
 
 	/**

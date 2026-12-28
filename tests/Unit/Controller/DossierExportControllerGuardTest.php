@@ -38,6 +38,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -45,10 +46,10 @@ use Psr\Log\LoggerInterface;
 /**
  * Tests that a caller unrelated to the case gets a status and no plan.
  *
- * @covers \OCA\Dossiq\Controller\DossierExportController
  * @uses \OCA\Dossiq\Service\DossierExportPlan
  * @uses \OCA\Dossiq\Service\Access\CaseAccessQuestion
  */
+#[CoversClass(\OCA\Dossiq\Controller\DossierExportController::class)]
 class DossierExportControllerGuardTest extends TestCase {
 	/**
 	 * @var DossierExportPlan|MockObject

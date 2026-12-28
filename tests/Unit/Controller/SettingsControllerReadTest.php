@@ -34,6 +34,7 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -42,10 +43,10 @@ use RuntimeException;
 /**
  * The read side of the settings controller and the update branches the write test leaves out.
  *
- * @covers \OCA\Dossiq\Controller\SettingsController
  * @uses   \OCA\Dossiq\Controller\Support\AdminCaller
  * @uses   \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Controller\SettingsController::class)]
 class SettingsControllerReadTest extends TestCase {
 
 	/**

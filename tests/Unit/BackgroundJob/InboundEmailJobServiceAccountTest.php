@@ -55,16 +55,13 @@ use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * Mail intake runs as the configured account, or not at all.
  *
- * @covers \OCA\Dossiq\BackgroundJob\InboundEmailJob
- * @covers \OCA\Dossiq\BackgroundJob\MailIntakeSource
- * @covers \OCA\Dossiq\Service\Email\InboundMailChecks
- * @covers \OCA\Dossiq\Service\Email\InboundMailFiling
  * @uses \OCA\Dossiq\Service\Email\InboundMailIntake
  * @uses \OCA\Dossiq\Service\Email\IntakeLog
  * @uses \OCA\Dossiq\Service\Email\UnmatchedMailIntake
@@ -89,6 +86,10 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Email\ScreenedMessage
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\BackgroundJob\InboundEmailJob::class)]
+#[CoversClass(\OCA\Dossiq\BackgroundJob\MailIntakeSource::class)]
+#[CoversClass(\OCA\Dossiq\Service\Email\InboundMailChecks::class)]
+#[CoversClass(\OCA\Dossiq\Service\Email\InboundMailFiling::class)]
 class InboundEmailJobServiceAccountTest extends TestCase {
 	use MakesBackgroundServiceAccount;
 

@@ -58,6 +58,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -330,7 +331,6 @@ class DsoContractRequestStub implements IRequest {
 /**
  * Wire-contract tests for DsoController's dashboard/doorsturen/respond endpoints.
  *
- * @covers \OCA\Dossiq\Controller\DsoController
  * @uses \OCA\Dossiq\Controller\Support\SignedInCaller
  * @uses \OCA\Dossiq\Controller\Support\KeepsReadableCaseRows
  * @uses \OCA\Dossiq\Controller\Support\JsonRequestBody
@@ -339,6 +339,7 @@ class DsoContractRequestStub implements IRequest {
  * @uses \OCA\Dossiq\Controller\Support\GuardedCaseActions
  * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Controller\DsoController::class)]
 class DsoControllerContractTest extends TestCase {
 
 	/**

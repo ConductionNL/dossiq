@@ -24,6 +24,7 @@ use OCA\Dossiq\BackgroundJob\TriageWakeJob;
 use OCA\Dossiq\Service\Intake\TriageSleep;
 use OCA\Dossiq\Tests\Support\MakesBackgroundServiceAccount;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -31,10 +32,10 @@ use RuntimeException;
 /**
  * A wake sweep that throws is logged as an error with its reason and does not escape the job.
  *
- * @covers \OCA\Dossiq\BackgroundJob\TriageWakeJob
  * @uses   \OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount
  * @uses   \OCA\Dossiq\Service\ServiceAccount\ServiceAccount
  */
+#[CoversClass(\OCA\Dossiq\BackgroundJob\TriageWakeJob::class)]
 final class TriageWakeJobFailureTest extends TestCase {
 	use MakesBackgroundServiceAccount;
 

@@ -36,6 +36,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
@@ -63,7 +64,6 @@ interface DrcLifecycleObjectServiceStub {
 /**
  * Characterisation tests for the EIO delete, update and chunked create.
  *
- * @covers \OCA\Dossiq\Controller\DrcController
  * @uses \OCA\Dossiq\Controller\Support\DocumentReferenceRules
  * @uses \OCA\Dossiq\Controller\Support\DrcDocumentLocks
  * @uses \OCA\Dossiq\Controller\Support\DrcDocumentUpdate
@@ -89,6 +89,7 @@ interface DrcLifecycleObjectServiceStub {
  * @uses \OCA\Dossiq\Service\Zgw\ZtcHelperFactory
  * @uses \OCA\Dossiq\Service\Zgw\ZgwSearchScopes
  */
+#[CoversClass(\OCA\Dossiq\Controller\DrcController::class)]
 class DrcEioLifecycleTest extends TestCase {
 
 	use StubsObjectStoreBridge;

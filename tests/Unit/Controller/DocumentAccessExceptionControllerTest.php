@@ -28,6 +28,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -182,10 +183,10 @@ class DocumentAccessExceptionControllerTest extends TestCase {
 	}//end invalidInputs()
 
 	/**
-	 * @dataProvider invalidInputs
 	 *
 	 * @param array<string, mixed> $params The request.
 	 */
+	#[DataProvider('invalidInputs')]
 	public function testAnInvalidExceptionIs400AndStoresNothing(array $params): void {
 		$this->reader->method('loadReadable')->willReturn($this->offerte());
 		$this->files->expects($this->never())->method('restrict');

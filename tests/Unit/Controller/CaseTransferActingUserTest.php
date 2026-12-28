@@ -40,16 +40,17 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Security\Bruteforce\IThrottler;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Controller\CaseSharingController
- * @covers \OCA\Dossiq\Controller\CaseFederationController
- * @covers \OCA\Dossiq\Service\CaseTransferService
- * @covers \OCA\Dossiq\Service\CaseTransfer\TransferStore
  * @uses \OCA\Dossiq\Controller\Support\FederatedTokenCalls
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseSharingController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseFederationController::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseTransferService::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseTransfer\TransferStore::class)]
 class CaseTransferActingUserTest extends TestCase {
 	use MakesRecordedCaseTransfers;
 

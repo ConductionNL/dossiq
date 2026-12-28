@@ -26,14 +26,15 @@ namespace OCA\Dossiq\Tests\Unit\BackgroundJob;
 use OCA\Dossiq\BackgroundJob\CaseTeamAccessProjectionJob;
 use OCA\Dossiq\Kernel\Contracts\CaseTeamAccessProjectorInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
- * @covers \OCA\Dossiq\BackgroundJob\CaseTeamAccessProjectionJob
  *
  * @spec openspec/changes/archive/2026-12-04-case-access-card-lists-team-and-group-grants/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\BackgroundJob\CaseTeamAccessProjectionJob::class)]
 class CaseTeamAccessProjectionJobTest extends TestCase {
 	/**
 	 * A run asks the projector to write the rules again.

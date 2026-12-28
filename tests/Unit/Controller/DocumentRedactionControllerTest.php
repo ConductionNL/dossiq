@@ -25,14 +25,15 @@ use OCA\Dossiq\Tests\Unit\Service\Transitions\SourceL10n;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Controller\DocumentRedactionController
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Service\CaseDocuments\DossierUploadHandler
  */
+#[CoversClass(\OCA\Dossiq\Controller\DocumentRedactionController::class)]
 class DocumentRedactionControllerTest extends TestCase {
 
 	/**

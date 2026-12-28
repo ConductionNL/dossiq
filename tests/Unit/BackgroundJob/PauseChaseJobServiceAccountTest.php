@@ -54,6 +54,7 @@ use OCP\IUserManager;
 use OCP\IUserSession;
 use OCP\Notification\IManager as INotificationManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use Psr\Log\NullLogger;
@@ -67,10 +68,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * The reminder job's writes run as the configured account, or not at all.
  *
- * @covers \OCA\Dossiq\BackgroundJob\PauseChaseJob
- * @covers \OCA\Dossiq\Service\ServiceAccount\ServiceAccount
- * @covers \OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount
- * @covers \OCA\Dossiq\Service\Pause\PauseChaseSources
  * @uses \OCA\Dossiq\Service\Pause\PauseChaseService
  * @uses \OCA\Dossiq\Service\TermService
  * @uses \OCA\Dossiq\Service\Term\TermInstanceStore
@@ -86,6 +83,10 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  * @uses \OCA\Dossiq\Service\Term\TermStarts
  */
+#[CoversClass(\OCA\Dossiq\BackgroundJob\PauseChaseJob::class)]
+#[CoversClass(\OCA\Dossiq\Service\ServiceAccount\ServiceAccount::class)]
+#[CoversClass(\OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount::class)]
+#[CoversClass(\OCA\Dossiq\Service\Pause\PauseChaseSources::class)]
 class PauseChaseJobServiceAccountTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

@@ -29,6 +29,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Security\Bruteforce\IThrottler;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -149,9 +150,8 @@ class CaseFederationShareGateGoldenTest extends TestCase {
 	 * @param string $endpoint The endpoint.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider endpoints
 	 */
+	#[DataProvider('endpoints')]
 	public function testNobodySignedInIsRefused(string $endpoint): void {
 		self::assertSame(
 			[401, ['success' => false, 'error' => 'Not authenticated']],
@@ -166,9 +166,8 @@ class CaseFederationShareGateGoldenTest extends TestCase {
 	 * @param string $endpoint The endpoint.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider endpoints
 	 */
+	#[DataProvider('endpoints')]
 	public function testACallerWhoMayNotReachTheCaseIsRefused(string $endpoint): void {
 		self::assertSame(
 			[403, ['success' => false, 'error' => 'Access denied: you are not assigned to this case']],
@@ -231,9 +230,8 @@ class CaseFederationShareGateGoldenTest extends TestCase {
 	 * @param string $endpoint The endpoint.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider endpoints
 	 */
+	#[DataProvider('endpoints')]
 	public function testAShareWithoutAResolvableCaseIsNotFound(string $endpoint): void {
 		self::assertSame(
 			[404, ['success' => false, 'error' => 'Federated share not found']],

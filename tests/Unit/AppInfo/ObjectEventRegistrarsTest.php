@@ -31,6 +31,7 @@ use OCA\OpenRegister\Event\ObjectLeavingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Tests\Support\PreSaveBlockRows;
 
@@ -41,15 +42,15 @@ use OCA\Dossiq\Tests\Support\PreSaveBlockRows;
  * @category Test
  * @package  OCA\Dossiq\Tests\Unit\AppInfo
  *
- * @covers \OCA\Dossiq\Listener\Registrar\CaseLinkListenerRegistrar
- * @covers \OCA\Dossiq\Listener\Registrar\CaseMarkerListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\PrioritisedSubscription
- * @covers \OCA\Dossiq\Listener\Registrar\CaseRequesterListenerRegistrar
- * @covers \OCA\Dossiq\Listener\Registrar\ForfeitInvoiceListenerRegistrar
- * @covers \OCA\Dossiq\Listener\Registrar\ReviewListenerRegistrar
- * @covers \OCA\Dossiq\Listener\Registrar\DisclosureListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\PreSaveBlock
  */
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\CaseLinkListenerRegistrar::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\CaseMarkerListenerRegistrar::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\CaseRequesterListenerRegistrar::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\ForfeitInvoiceListenerRegistrar::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\ReviewListenerRegistrar::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\DisclosureListenerRegistrar::class)]
 class ObjectEventRegistrarsTest extends TestCase {
 	use RecordsRegistrations;
 

@@ -33,6 +33,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
@@ -71,7 +72,6 @@ interface DrcRelationSearchObjectServiceStub {
 }//end interface
 
 /**
- * @covers \OCA\Dossiq\Controller\DrcController
  * @uses \OCA\Dossiq\Controller\Support\DocumentReferenceRules
  * @uses \OCA\Dossiq\Controller\Support\DrcDocumentLocks
  * @uses \OCA\Dossiq\Controller\Support\DrcDocumentUpdate
@@ -88,6 +88,7 @@ interface DrcRelationSearchObjectServiceStub {
  * @uses \OCA\Dossiq\Controller\Support\DrcDocumentRemoval
  * @uses \OCA\Dossiq\Service\Zgw\DocumentReferences
  */
+#[CoversClass(\OCA\Dossiq\Controller\DrcController::class)]
 class DrcRelationSearchGoldenTest extends TestCase {
 
 	use StubsObjectStoreBridge;

@@ -31,14 +31,14 @@ use OCA\Dossiq\Kernel\Contracts\CaseSharingServiceInterface;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The public, token-authenticated transfer answer and remote activity stream.
- *
- * @covers \OCA\Dossiq\Controller\CaseFederationController
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseFederationController::class)]
 class CaseFederationControllerCoverageTest extends TestCase {
 
 	/**

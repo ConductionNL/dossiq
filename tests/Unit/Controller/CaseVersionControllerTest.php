@@ -53,6 +53,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -60,14 +61,13 @@ use Psr\Log\NullLogger;
 /**
  * The chain, the deprecate, the options and the move, each behind its guard.
  *
- * @covers \OCA\Dossiq\Controller\CaseVersionController
- *
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Controller\Support\CaseCaller
  *
  * @spec openspec/specs/zaaktype-versioning/spec.md
  * @uses \OCA\Dossiq\Controller\Support\CaseVersionMoves
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseVersionController::class)]
 class CaseVersionControllerTest extends TestCase {
 
 	/**

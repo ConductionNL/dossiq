@@ -37,14 +37,14 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Unit tests for AiController::auditIndex().
- *
- * @covers \OCA\Dossiq\Controller\AiController
  */
+#[CoversClass(\OCA\Dossiq\Controller\AiController::class)]
 class AiControllerAuditIndexTest extends TestCase {
 
 	private AiService $aiService;

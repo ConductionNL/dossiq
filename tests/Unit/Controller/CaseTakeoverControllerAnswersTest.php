@@ -35,6 +35,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -42,11 +43,11 @@ use Psr\Log\LoggerInterface;
 /**
  * The branches the access-focused CaseTakeoverControllerTest leaves out.
  *
- * @covers \OCA\Dossiq\Controller\CaseTakeoverController
  * @uses   \OCA\Dossiq\Service\Custody\CustodyNames
  * @uses   \OCA\Dossiq\Controller\Support\CaseCaller
  * @uses   \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseTakeoverController::class)]
 class CaseTakeoverControllerAnswersTest extends TestCase {
 
 	/**

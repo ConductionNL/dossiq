@@ -31,14 +31,14 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The sub-case list is guarded on read, counts take an array of ids, and unlink needs handle access.
- *
- * @covers \OCA\Dossiq\Controller\SubCaseController
  */
+#[CoversClass(\OCA\Dossiq\Controller\SubCaseController::class)]
 class SubCaseControllerCoverageTest extends TestCase {
 
 	/**

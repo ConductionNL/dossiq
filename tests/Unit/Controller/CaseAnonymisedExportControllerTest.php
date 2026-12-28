@@ -29,6 +29,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -36,9 +37,8 @@ use RuntimeException;
 
 /**
  * 401 without a session, 400 for a refused list, 500 logged for a failure.
- *
- * @covers \OCA\Dossiq\Controller\CaseAnonymisedExportController
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseAnonymisedExportController::class)]
 class CaseAnonymisedExportControllerTest extends TestCase {
 
 	/**

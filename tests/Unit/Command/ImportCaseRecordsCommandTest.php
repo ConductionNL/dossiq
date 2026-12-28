@@ -33,6 +33,7 @@ use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -40,8 +41,6 @@ use Symfony\Component\Console\Tester\CommandTester;
 /**
  * Built on the real import class over an in-memory register.
  *
- * @covers \OCA\Dossiq\Command\ImportCaseRecordsCommand
- * @covers \OCA\Dossiq\Service\Import\RecordImportSteps
  * @uses   \OCA\Dossiq\Service\Import\CaseRecordImport
  * @uses   \OCA\Dossiq\Service\Import\RecordImportAnswer
  * @uses   \OCA\Dossiq\Service\Term\PeriodDays
@@ -57,6 +56,8 @@ use Symfony\Component\Console\Tester\CommandTester;
  * @uses \OCA\Dossiq\Service\Term\CarriedTerm
  * @uses \OCA\Dossiq\Service\Import\RecordLookups
  */
+#[CoversClass(\OCA\Dossiq\Command\ImportCaseRecordsCommand::class)]
+#[CoversClass(\OCA\Dossiq\Service\Import\RecordImportSteps::class)]
 class ImportCaseRecordsCommandTest extends TestCase {
 
 	use MakesCaseDateNormaliser;

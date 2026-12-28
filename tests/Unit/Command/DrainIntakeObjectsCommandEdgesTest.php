@@ -30,6 +30,7 @@ use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -38,13 +39,13 @@ use Symfony\Component\Console\Tester\CommandTester;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
- * @covers \OCA\Dossiq\Command\DrainIntakeObjectsCommand
  * @uses   \OCA\Dossiq\Service\Intake\IntakeObjectDrain
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Command\PortalDrainCalls
  * @uses \OCA\Dossiq\Command\PortalDrainSetup
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Command\DrainIntakeObjectsCommand::class)]
 class DrainIntakeObjectsCommandEdgesTest extends TestCase {
 
 	/**

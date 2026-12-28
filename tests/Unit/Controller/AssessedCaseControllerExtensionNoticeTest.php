@@ -60,14 +60,11 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Notification\IManager as INotificationManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
- * @covers \OCA\Dossiq\Controller\AssessedCaseController
- * @covers \OCA\Dossiq\Service\Term\CaseTypeTerm
- * @covers \OCA\Dossiq\Service\Term\ExtensionNotice
- * @covers \OCA\Dossiq\Service\Term\TermNoticeSources
  * @uses \OCA\Dossiq\Controller\Support\AssessmentActs
  * @uses \OCA\Dossiq\Controller\Support\CaseChangeGate
  * @uses \OCA\Dossiq\Controller\Support\DecisionAssembly
@@ -121,6 +118,10 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Term\MirroredCaseDeadline
  * @uses \OCA\Dossiq\Service\Term\StatutoryTermReading
  */
+#[CoversClass(\OCA\Dossiq\Controller\AssessedCaseController::class)]
+#[CoversClass(\OCA\Dossiq\Service\Term\CaseTypeTerm::class)]
+#[CoversClass(\OCA\Dossiq\Service\Term\ExtensionNotice::class)]
+#[CoversClass(\OCA\Dossiq\Service\Term\TermNoticeSources::class)]
 class AssessedCaseControllerExtensionNoticeTest extends TestCase {
 	use MakesCaseDateNormaliser;
 	use MakesRealTermNoticeSender;

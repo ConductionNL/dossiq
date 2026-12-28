@@ -28,6 +28,7 @@ use OCA\Dossiq\BackgroundJob\DeadlineNotificationDispatchJob;
 use OCA\Dossiq\Service\TermNotificationService;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -35,9 +36,8 @@ use RuntimeException;
 
 /**
  * Golden test for DeadlineNotificationDispatchJob::run.
- *
- * @covers \OCA\Dossiq\BackgroundJob\DeadlineNotificationDispatchJob
  */
+#[CoversClass(\OCA\Dossiq\BackgroundJob\DeadlineNotificationDispatchJob::class)]
 class DeadlineNotificationDispatchJobGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

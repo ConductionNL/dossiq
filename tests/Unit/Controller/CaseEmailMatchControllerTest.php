@@ -36,14 +36,14 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for CaseEmailMatchController.
- *
- * @covers \OCA\Dossiq\Controller\CaseEmailMatchController
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseEmailMatchController::class)]
 class CaseEmailMatchControllerTest extends TestCase {
 
 	/**

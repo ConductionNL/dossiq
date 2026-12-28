@@ -29,6 +29,7 @@ use OCA\Dossiq\Tests\Support\AnonymousRefusingRegister;
 use OCA\Dossiq\Tests\Support\MakesBackgroundServiceAccount;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -36,12 +37,12 @@ use Psr\Log\NullLogger;
 /**
  * The quota reset runs as the configured account, or not at all.
  *
- * @covers \OCA\Dossiq\BackgroundJob\ResetMonthlyQuotasJob
  * @uses \OCA\Dossiq\Service\TenantQuotaService
  * @uses \OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount
  * @uses \OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser
  * @uses \OCA\Dossiq\Service\ServiceAccount\ServiceAccount
  */
+#[CoversClass(\OCA\Dossiq\BackgroundJob\ResetMonthlyQuotasJob::class)]
 class ResetMonthlyQuotasJobServiceAccountTest extends TestCase {
 	use MakesBackgroundServiceAccount;
 
