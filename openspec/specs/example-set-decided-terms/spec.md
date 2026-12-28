@@ -12,6 +12,7 @@ a case that closed (status Afgehandeld) the day the term was completed, over at 
 them completed after its end date.
 
 #### Scenario: DqDeadlines on a fresh demo
+@e2e exclude covered by tests/Unit/Settings/ZuiddrechtDecidedTermsTest.php::testTheDecidedTermsCloseTheirCases (phpunit), which proves the set holds at least eight decided terms over five case types and exactly one decided late; the share and the bars are drawn from those terms by the Termijnbewaking widgets
 
 - **WHEN** the set is installed and the reader opens Termijnbewaking
 - **THEN** "Op tijd beslist" reads a share (7 of 8, 88 %) and "Op tijd beslist per zaaktype" draws five bars

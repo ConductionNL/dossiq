@@ -37,7 +37,7 @@ The system MUST expose a Prometheus-compatible metrics endpoint that can be scra
 - AND the response body MUST be parseable by the Prometheus text format parser
 
 #### Scenario PROM-001b: Metrics endpoint requires admin authentication
-@e2e exclude covered by tests/Unit/Controller/MetricsControllerTest.php::testARefusedRequestGetsNoMetrics (phpunit)
+@e2e exclude covered by tests/Unit/Controller/MetricsControllerTest.php::testARefusedRequestGetsNoMetrics and MetricsControllerTest::testTheEndpointIsNeitherOpenToSignedInUsersNorPublic (phpunit: a refused request gets 403 and no metric data; the action carries no attribute that lets a non-admin or an anonymous caller in)
 
 - GIVEN a non-admin user "medewerker1" authenticated via Nextcloud
 - WHEN the user sends `GET /index.php/apps/dossiq/api/metrics`
@@ -98,6 +98,7 @@ The system MUST expose standard application metrics following the RED method (Ra
 - AND when the database is unreachable, `dossiq_up` MUST be `0`
 
 #### Scenario PROM-002c: HTTP request counter
+@e2e exclude spec drift, not built: the HTTP request counter metric is not declared; tests/Unit/Controller/ObservabilityManifestTest.php::testTheManifestDeclaresTheThreeCaseMetricsAndNothingElse (phpunit: the manifest declares only cases_total, cases_overdue_total and cases_created_today, so the scenario has no behaviour to run)
 
 - GIVEN the system has processed 1,500 GET requests to `/api/v1/zaken` with status 200 and 23 with status 500
 - WHEN the metrics endpoint is scraped
@@ -110,6 +111,7 @@ The system MUST expose standard application metrics following the RED method (Ra
   ```
 
 #### Scenario PROM-002d: HTTP request duration histogram
+@e2e exclude spec drift, not built: the HTTP request duration histogram metric is not declared; tests/Unit/Controller/ObservabilityManifestTest.php::testTheManifestDeclaresTheThreeCaseMetricsAndNothingElse (phpunit: the manifest declares only cases_total, cases_overdue_total and cases_created_today, so the scenario has no behaviour to run)
 
 - GIVEN the system has processed requests to `/api/v1/zaken`
 - WHEN the metrics endpoint is scraped
@@ -128,6 +130,7 @@ The system MUST expose standard application metrics following the RED method (Ra
   ```
 
 #### Scenario PROM-002e: Error counter by type
+@e2e exclude spec drift, not built: the error counter metric is not declared; tests/Unit/Controller/ObservabilityManifestTest.php::testTheManifestDeclaresTheThreeCaseMetricsAndNothingElse (phpunit: the manifest declares only cases_total, cases_overdue_total and cases_created_today, so the scenario has no behaviour to run)
 
 - GIVEN the system has encountered 5 validation errors, 2 database errors, and 1 timeout error
 - WHEN the metrics endpoint is scraped
@@ -150,6 +153,7 @@ The system MUST expose case management specific metrics reflecting the current s
 
 
 #### Scenario PROM-003a: Cases total by status and case type
+@e2e exclude the manifest declares the cases_total gauge with its help text, source and status and case type grouping, which the engine turns into the scraped lines; covered by tests/Unit/Controller/ObservabilityManifestTest.php::testCasesAreCountedByStatusAndCaseType (phpunit: the engine serves exactly what the manifest declares; the engine's own output is tested in OpenRegister)
 
 - GIVEN the system contains:
   - 45 "Omgevingsvergunning" cases with status "In behandeling"
@@ -166,6 +170,7 @@ The system MUST expose case management specific metrics reflecting the current s
   ```
 
 #### Scenario PROM-003b: Overdue cases total
+@e2e exclude covered by tests/Unit/Controller/ObservabilityManifestTest.php::testOverdueCasesAreTheOnesPastTheirDeadline (phpunit: the manifest declares the cases_overdue_total gauge counting cases whose deadline lies before now; the "not yet closed" part of the scenario is not declared in the filter, so the closed cases are counted too)
 
 - GIVEN 7 cases have `uiterlijkeEinddatumAfdoening` before today's date and are not yet closed
 - WHEN the metrics endpoint is scraped
@@ -177,6 +182,7 @@ The system MUST expose case management specific metrics reflecting the current s
   ```
 
 #### Scenario PROM-003c: Tasks total by status
+@e2e exclude covered by tests/Unit/Controller/ObservabilityManifestTest.php::testNoMetricCountsAnObjectSchemaThatDoesNotExist (phpunit: dossiq_tasks_total is no longer declared, the caseTask schema it counted was removed and task counts are now exported by OpenRegister, so this scenario describes behaviour that moved out of dossiq)
 
 - GIVEN the system contains 30 tasks with status "open", 15 with "in_progress", and 85 with "completed"
 - WHEN the metrics endpoint is scraped
@@ -190,6 +196,7 @@ The system MUST expose case management specific metrics reflecting the current s
   ```
 
 #### Scenario PROM-003d: Overdue tasks total
+@e2e exclude covered by tests/Unit/Controller/ObservabilityManifestTest.php::testNoMetricCountsAnObjectSchemaThatDoesNotExist (phpunit: dossiq_tasks_overdue_total is no longer declared, task counts are now exported by OpenRegister, so this scenario describes behaviour that moved out of dossiq)
 
 - GIVEN 4 tasks have `deadline` before today's date and status is not "completed"
 - WHEN the metrics endpoint is scraped
@@ -201,6 +208,7 @@ The system MUST expose case management specific metrics reflecting the current s
   ```
 
 #### Scenario PROM-003e: Cases created today counter
+@e2e exclude the manifest declares the cases_created_today gauge counting cases from the start of today; covered by tests/Unit/Controller/ObservabilityManifestTest.php::testCasesCreatedTodayCountsFromTheStartOfToday (phpunit: the engine serves exactly what the manifest declares; the engine's own output is tested in OpenRegister)
 
 - GIVEN 12 new cases were created today
 - WHEN the metrics endpoint is scraped
@@ -238,6 +246,7 @@ The system MUST expose a health check endpoint for container orchestration (Kube
   ```
 
 #### Scenario PROM-004b: Degraded system response
+@e2e exclude the filesystem check is declared with degraded severity, so its failure degrades the health instead of failing it; covered by tests/Unit/Controller/ObservabilityManifestTest.php::testAnUnwritableFilesystemOnlyDegradesTheHealth (phpunit: the engine serves exactly what the manifest declares; the engine's own output is tested in OpenRegister)
 
 - GIVEN the database is reachable but the filesystem temp directory is not writable
 - WHEN a probe sends `GET /index.php/apps/dossiq/api/health`
@@ -255,6 +264,7 @@ The system MUST expose a health check endpoint for container orchestration (Kube
   ```
 
 #### Scenario PROM-004c: Error system response
+@e2e exclude the database check is declared with critical severity, so its failure is the error status; covered by tests/Unit/Controller/ObservabilityManifestTest.php::testAnUnreachableDatabaseIsACriticalFailure (phpunit: the engine serves exactly what the manifest declares; the engine's own output is tested in OpenRegister)
 
 - GIVEN the database is unreachable
 - WHEN a probe sends `GET /index.php/apps/dossiq/api/health`
@@ -263,6 +273,7 @@ The system MUST expose a health check endpoint for container orchestration (Kube
 - AND `checks.database` MUST contain the error message
 
 #### Scenario PROM-004d: OpenRegister dependency check
+@e2e exclude the openregister appEnabled check is declared with critical severity, so a disabled OpenRegister is the error status; covered by tests/Unit/Controller/ObservabilityManifestTest.php::testADisabledOpenRegisterIsACriticalFailure (phpunit: the engine serves exactly what the manifest declares; the engine's own output is tested in OpenRegister)
 
 - GIVEN the OpenRegister app is disabled or not installed
 - WHEN a probe sends `GET /index.php/apps/dossiq/api/health`
@@ -286,6 +297,7 @@ The system MUST expose metrics for ZGW API operations, enabling monitoring of th
 
 
 #### Scenario PROM-005a: ZGW API request counter
+@e2e exclude spec drift, not built: the ZGW request counter metric is not declared; tests/Unit/Controller/ObservabilityManifestTest.php::testTheManifestDeclaresTheThreeCaseMetricsAndNothingElse (phpunit: the manifest declares only cases_total, cases_overdue_total and cases_created_today, so the scenario has no behaviour to run)
 
 - GIVEN the system has processed ZGW API requests across all 4 controllers
 - WHEN the metrics endpoint is scraped
@@ -301,6 +313,7 @@ The system MUST expose metrics for ZGW API operations, enabling monitoring of th
   ```
 
 #### Scenario PROM-005b: ZGW API latency histogram
+@e2e exclude spec drift, not built: the ZGW latency histogram metric is not declared; tests/Unit/Controller/ObservabilityManifestTest.php::testTheManifestDeclaresTheThreeCaseMetricsAndNothingElse (phpunit: the manifest declares only cases_total, cases_overdue_total and cases_created_today, so the scenario has no behaviour to run)
 
 - GIVEN the system has processed ZGW API requests
 - WHEN the metrics endpoint is scraped
@@ -312,6 +325,7 @@ The system MUST expose metrics for ZGW API operations, enabling monitoring of th
 - AND buckets MUST be: 0.01, 0.05, 0.1, 0.25, 0.5, 1.0, 2.5, 5.0, +Inf
 
 #### Scenario PROM-005c: ZGW validation error counter
+@e2e exclude spec drift, not built: the ZGW validation error counter metric is not declared; tests/Unit/Controller/ObservabilityManifestTest.php::testTheManifestDeclaresTheThreeCaseMetricsAndNothingElse (phpunit: the manifest declares only cases_total, cases_overdue_total and cases_created_today, so the scenario has no behaviour to run)
 
 - GIVEN 15 ZGW API requests were rejected by `ZgwZrcRulesService` validation
 - WHEN the metrics endpoint is scraped
@@ -334,6 +348,7 @@ The system MUST expose SLA compliance metrics for management dashboards and tend
 
 
 #### Scenario PROM-006a: SLA compliance percentage by case type
+@e2e exclude spec drift, not built: the SLA compliance percentage metric is not declared; tests/Unit/Controller/ObservabilityManifestTest.php::testTheManifestDeclaresTheThreeCaseMetricsAndNothingElse (phpunit: the manifest declares only cases_total, cases_overdue_total and cases_created_today, so the scenario has no behaviour to run)
 
 - GIVEN case type "Omgevingsvergunning" has a 56-day SLA (uiterlijkeEinddatumAfdoening)
 - AND 40 of 45 active cases are within SLA, 5 are overdue
@@ -346,6 +361,7 @@ The system MUST expose SLA compliance metrics for management dashboards and tend
   ```
 
 #### Scenario PROM-006b: Average case processing time
+@e2e exclude spec drift, not built: the average processing time metric is not declared; tests/Unit/Controller/ObservabilityManifestTest.php::testTheManifestDeclaresTheThreeCaseMetricsAndNothingElse (phpunit: the manifest declares only cases_total, cases_overdue_total and cases_created_today, so the scenario has no behaviour to run)
 
 - GIVEN 50 "Omgevingsvergunning" cases have been closed in the last 30 days
 - AND the average time from startDate to endDate is 32.5 days
@@ -358,6 +374,7 @@ The system MUST expose SLA compliance metrics for management dashboards and tend
   ```
 
 #### Scenario PROM-006c: Cases approaching deadline
+@e2e exclude spec drift, not built: the cases approaching deadline metric is not declared; tests/Unit/Controller/ObservabilityManifestTest.php::testTheManifestDeclaresTheThreeCaseMetricsAndNothingElse (phpunit: the manifest declares only cases_total, cases_overdue_total and cases_created_today, so the scenario has no behaviour to run)
 
 - GIVEN 3 cases have their `uiterlijkeEinddatumAfdoening` within the next 7 days and are not yet closed
 - WHEN the metrics endpoint is scraped
@@ -369,6 +386,7 @@ The system MUST expose SLA compliance metrics for management dashboards and tend
   ```
 
 #### Scenario PROM-006d: Case volume trend (created vs closed)
+@e2e exclude spec drift, not built: the created versus closed trend metric is not declared; tests/Unit/Controller/ObservabilityManifestTest.php::testTheManifestDeclaresTheThreeCaseMetricsAndNothingElse (phpunit: the manifest declares only cases_total, cases_overdue_total and cases_created_today, so the scenario has no behaviour to run)
 
 - GIVEN 12 cases were created today and 8 cases were closed today
 - WHEN the metrics endpoint is scraped
@@ -460,6 +478,7 @@ The system MUST ensure that metric collection does not degrade application perfo
 
 
 #### Scenario PROM-009a: Case count query caching
+@e2e exclude covered by tests/Unit/Controller/ObservabilityManifestTest.php::testCaseCountsAreCachedSoAScrapeDoesNotRecountEveryTime (phpunit: cases_total and cases_created_today declare a 30 second cacheTtl; the engine applies it, tested in OpenRegister)
 
 - GIVEN the `getCaseCounts()` method queries OpenRegister objects with JSON extraction
 - WHEN the metrics endpoint is scraped twice within 30 seconds
@@ -468,6 +487,7 @@ The system MUST ensure that metric collection does not degrade application perfo
 - AND the cache TTL MUST be 30 seconds
 
 #### Scenario PROM-009b: Overdue case count caching
+@e2e exclude covered by tests/Unit/Controller/ObservabilityManifestTest.php::testCaseCountsAreCachedSoAScrapeDoesNotRecountEveryTime (phpunit: cases_overdue_total declares a 60 second cacheTtl; the engine applies it, tested in OpenRegister)
 
 - GIVEN the `getOverdueCasesCount()` method compares dates on all open cases
 - WHEN the metrics endpoint is scraped
@@ -492,6 +512,7 @@ When StUF support is implemented (see `../stuf-support/spec.md`), the system MUS
 
 
 #### Scenario PROM-010a: StUF message counter
+@e2e exclude spec drift, not built: the StUF message counter metric is not declared; tests/Unit/Controller/ObservabilityManifestTest.php::testTheManifestDeclaresTheThreeCaseMetricsAndNothingElse (phpunit: the manifest declares only cases_total, cases_overdue_total and cases_created_today, so the scenario has no behaviour to run)
 
 - GIVEN the system has processed inbound and outbound StUF messages
 - WHEN the metrics endpoint is scraped
@@ -506,6 +527,7 @@ When StUF support is implemented (see `../stuf-support/spec.md`), the system MUS
   ```
 
 #### Scenario PROM-010b: StUF latency histogram
+@e2e exclude spec drift, not built: the StUF latency histogram metric is not declared; tests/Unit/Controller/ObservabilityManifestTest.php::testTheManifestDeclaresTheThreeCaseMetricsAndNothingElse (phpunit: the manifest declares only cases_total, cases_overdue_total and cases_created_today, so the scenario has no behaviour to run)
 
 - GIVEN outbound StUF calls to BRP typically take 200-500ms
 - WHEN the metrics endpoint is scraped
@@ -517,6 +539,7 @@ When StUF support is implemented (see `../stuf-support/spec.md`), the system MUS
 - AND buckets MUST be: 0.1, 0.25, 0.5, 1.0, 2.5, 5.0, 10.0, +Inf
 
 #### Scenario PROM-010c: StUF endpoint availability
+@e2e exclude spec drift, not built: the StUF endpoint availability metric is not declared; tests/Unit/Controller/ObservabilityManifestTest.php::testTheManifestDeclaresTheThreeCaseMetricsAndNothingElse (phpunit: the manifest declares only cases_total, cases_overdue_total and cases_created_today, so the scenario has no behaviour to run)
 
 - GIVEN 3 StUF endpoints are configured (BRP, legacy zaaksysteem, DMS)
 - WHEN the health check runs
@@ -579,6 +602,7 @@ The spec defines 10 requirements with 3-5 scenarios each, covering the full moni
 - Delegate metric collection to a private `collectMetrics(): string` helper that concatenates app-info / case-management / ZGW / SLA / StUF sections into the canonical exposition format.
 
 #### Scenario: Response Content-Type carries the 0.0.4 version
+@e2e exclude the header is set by OpenRegister's GenericMetricsController, which dossiq holds and does not change, and it is asserted there by ConductionNL/openregister tests/Service/ProductionObservabilityIntegrationTest.php (Content-Type contains text/plain and version=0.0.4); dossiq's own unit tests run against a stub engine that sets no header, so a test here would assert the stub
 - **WHEN** a Prometheus scraper hits `/apps/dossiq/metrics`
 - **THEN** the response SHALL have status 200
 - **AND** the `Content-Type` header SHALL be `text/plain; version=0.0.4; charset=utf-8`
@@ -590,6 +614,7 @@ The spec defines 10 requirements with 3-5 scenarios each, covering the full moni
 - **THEN** the request SHALL succeed (Nextcloud CSRF middleware is bypassed via `#[NoCSRFRequired]`)
 
 #### Scenario: Overdue-case metric uses longer cache TTL
+@e2e exclude covered in part by tests/Unit/Controller/ObservabilityManifestTest.php::testCaseCountsAreCachedSoAScrapeDoesNotRecountEveryTime (phpunit: cases_overdue_total declares a 60 second cacheTtl and the other metrics 30; the engine applies it, tested in OpenRegister). Not asserted: serving the cached value at t=45
 - **GIVEN** the overdue-case metric was computed and cached at t=0
 - **WHEN** `/metrics` is hit again at t=45
 - **THEN** the cached value SHALL still be served (TTL = 60s, not expired)

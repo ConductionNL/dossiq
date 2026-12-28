@@ -10,7 +10,7 @@ Model objections, appeals and subsidies as case TYPES rather than standalone nav
 dossiq SHALL expose `GET /api/manifest` (authenticated, `#[NoAdminRequired]`), consumed by the frontend through `useAppManifest('dossiq', builtManifest, { mergeStrategy: 'delta' })`. Its menu payload SHALL always be empty: the case types a user pinned reach the shell as views of the Cases page (see "A pinned case type is a view of the case list"), never as navigation children. When there is nothing to add, the endpoint SHALL answer a no-op delta, and an anonymous caller SHALL be refused.
 
 #### Scenario: Delta never breaks the shell
-@e2e exclude covered by tests/Unit/Controller/ManifestControllerTest.php::testManifestReturnsEmptyWhenNoObjectService, tests/Unit/Controller/ManifestControllerTest.php::testManifestReturnsEmptyWhenNoCaseTypes, tests/Unit/Controller/ManifestControllerTest.php::testManifestAddsNothingWhenNoViewIsNeeded and tests/Unit/Controller/ManifestControllerTest.php::testManifestAnonymousReturnsUnauthorized (phpunit): each failure path is a server answer the shell only merges
+@e2e exclude covered in part by tests/Unit/Controller/ManifestControllerTest.php::testManifestReturnsEmptyWhenNoObjectService and ::testManifestReturnsEmptyWhenNoCaseTypes (both answer 200 with `{ menu: [] }`) and tests/Unit/Service/MenuCaseTypesServiceTest.php::testNoCaseTypesWhenTheRegisterIsNotConfigured; an anonymous caller is answered 401 with an empty body (::testManifestAnonymousReturnsUnauthorized), not the no-op delta this scenario words (phpunit)
 
 - **GIVEN** OpenRegister is unavailable, no case types exist, or the user pinned no case type that needs a view
 - **WHEN** the app shell fetches `/api/manifest`
@@ -84,7 +84,7 @@ of the Cases page filtering on that case type, and SHALL add no menu entry of
 its own. The Woo request case type SHALL use the view the Cases page ships.
 
 #### Scenario: A user pinned two case types
-@e2e exclude covered by tests/Unit/Controller/ManifestControllerTest.php::testManifestReturnsAViewPerPinnedCaseTypeAndNoMenuEntries (phpunit): the views are part of the server's manifest answer, which the shell merges as it is
+@e2e exclude covered by tests/Unit/Controller/ManifestControllerTest.php::testManifestReturnsAViewPerPinnedCaseTypeAndNoMenuEntries (a view per pinned case type, in order, and an empty menu delta) (phpunit)
 - GIVEN a user who pinned Klacht and Bezwaar
 - WHEN the app loads its manifest
 - THEN the Cases page has the default views case-type-<Klacht> and case-type-<Bezwaar>

@@ -35,6 +35,7 @@ The panel is the generic decision-table advice on the case page (enforcement-lhs
 
 #### Scenario: Override requires a reason
 @e2e tests/e2e/decision-table-advice.spec.ts
+@e2e exclude covered in part by tests/Unit/Service/LhsOverrideAuthorizationTest.php::testAThinJustificationIsRefused (phpunit): the service refuses an override whose justification is shorter than 20 characters; that the override-reason field appears in the panel when the chosen intervention differs is not drawn in a browser
 
 - **WHEN** a handler selects an intervention that differs from the suggested intervention
 - **THEN** an override-reason field SHALL become visible and required before the classification can be saved

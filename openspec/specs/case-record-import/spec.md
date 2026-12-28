@@ -28,6 +28,7 @@ whose status is not declared SHALL take `statuses["*"]` when declared, and is re
 - **AND** the case SHALL carry the `*` status
 
 #### Scenario: Existing declarations map as before
+@e2e exclude a mapping read, no screen; covered by tests/Unit/Service/Import/RecordCaseMappingWooDeclarationTest.php::testAWooRequestMapsAsBefore (the shipped Woo request declaration maps a record to every case and term value it writes) (phpunit)
 - **GIVEN** the Woo declaration
 - **WHEN** a record is mapped
 - **THEN** every value SHALL land as it did before this change
@@ -83,6 +84,7 @@ record's id or slug SHALL hold the case id afterwards, before the record is stam
 counts them. A record whose references could not all be moved SHALL NOT be stamped.
 
 #### Scenario: Consent follows its case
+@e2e exclude an import run, no screen; covered by tests/Unit/Service/Import/CaseRecordImportTest.php::testReferencesToAMovedRecordPointAtItsCase (consents by id and by slug point at the case, the third is unchanged) (phpunit)
 - **GIVEN** consents pointing at a moved record by id and by slug, and one pointing elsewhere
 - **WHEN** the record moves
 - **THEN** the first two SHALL point at the case and the third SHALL be unchanged

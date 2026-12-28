@@ -36,6 +36,7 @@ The system SHALL provide an end-to-end test of the DSO verzoek → case creation
 **Spec ref**: REQ-VTH-006
 
 #### Scenario: DSO round-trip passes
+@e2e exclude covered in part by tests/Unit/Service/DsoCaseServiceTest.php::testCreateZaakFromVergunningaanvraagCallsObjectService (phpunit) and tests/Unit/Service/Dso/DsoNotifiersTest.php::testAStatusChangeRaisesTheTypedEvent (phpunit): the case a verzoek creates and the typed VergunningStatusChangedEvent a status change raises; one test that runs the whole verzoek, transition and event sequence against a STAM 2.0 message is not written
 
 - **WHEN** the E2E test simulates a STAM 2.0 verzoek and transitions the resulting case
 - **THEN** the case SHALL be created with the correct zaaktype and a VergunningStatusChangedEvent SHALL be dispatched for each transition with the correct payload

@@ -24,12 +24,14 @@ regardless of what an LLM-assisted layer returns, fails to return, or
 appears to contradict.
 
 #### Scenario: The LLM-assisted layer returns no spans at all
+@e2e exclude covered by tests/Unit/Service/Redaction/AnonymisationAssistTest.php::testAnEmptyLlmAnswerKeepsBothRuleSpans (phpunit; no UI)
 - **GIVEN** the deterministic rules floor detected 2 spans for a document
 - **WHEN** Hermiq's detection call returns an empty spans array
 - **THEN** the merged proposal MUST still contain both original rule spans,
   unchanged
 
 #### Scenario: The LLM-assisted layer returns a span overlapping a rule span
+@e2e exclude covered by tests/Unit/Service/Redaction/AnonymisationAssistTest.php::testAnOverlappingLlmSpanLeavesTheRuleSpanUnchanged (phpunit; no UI)
 - **GIVEN** the deterministic rules floor detected a `bsn` span at `[0,9)`
 - **WHEN** Hermiq's detection call returns a different, overlapping span at
   the same general location
@@ -68,6 +70,7 @@ The system MUST NOT treat a redaction proposal's spans as approved without an ex
 
 
 #### Scenario: A proposal is generated but never reviewed
+@e2e exclude covered in part by tests/Unit/Service/Redaction/AnonymisationAssistTest.php::testFeatureGateAbsentReturnsRulesOnly and testHermiqFailureFallsBackToRulesOnly (a generated proposal comes back with status `pending_review`, and only a recorded review decision, `testApproveRecordsTheReviewedSpans` and `testRejectRecordsNoApprovedSpans`, produces approved spans) (phpunit); no test asserts that no redacted copy is written, because proposeSpans has no writer to call
 
 - **GIVEN** a `pending_review` redaction proposal exists for a document
 - **WHEN** no review decision has been recorded
@@ -75,6 +78,7 @@ The system MUST NOT treat a redaction proposal's spans as approved without an ex
 - **AND** no redacted copy MUST be written for that document as a result of this feature
 
 #### Scenario: A reviewer approves a proposal
+@e2e exclude covered by tests/Unit/Service/Redaction/AnonymisationAssistTest.php::testApproveRecordsTheReviewedSpans (phpunit: the proposal is marked approved with its spans, the reviewer and the time; the assist writes no redacted copy)
 
 - **GIVEN** a `pending_review` redaction proposal
 - **WHEN** an authorized reviewer calls the review endpoint with `decision: 'approve'`

@@ -100,3 +100,64 @@ describe('decision validity golden', () => {
 		},
 	)
 })
+
+describe('decision validity, as the roles-decisions scenarios give it', () => {
+	afterEach(() => {
+		vi.useRealTimers()
+	})
+
+	const on = (year, month, day) => {
+		vi.useFakeTimers()
+		vi.setSystemTime(new Date(year, month - 1, day, 12, 0))
+	}
+
+	it('shows a future decision as not yet effective with its window', () => {
+		on(2026, 2, 25)
+		const validity = getDecisionValidity({ effectiveDate: '2026-03-01', expiryDate: '2031-03-01' })
+
+		expect(validity.status).toBe('not_effective')
+		expect(validity.label).toBe('Not yet effective')
+		expect(validity.remaining).toBe(`Effective from ${formatDecisionDate('2026-03-01')}`)
+	})
+
+	it('shows a decision inside its window as active', () => {
+		on(2026, 6, 15)
+		const validity = getDecisionValidity({ effectiveDate: '2026-01-01', expiryDate: '2031-01-01' })
+
+		expect(validity.status).toBe('active')
+		expect(validity.label).toBe('Active')
+		expect(validity.style).toBe('validity--active')
+	})
+
+	it('warns in amber 18 days before the expiry', () => {
+		on(2026, 2, 25)
+		const validity = getDecisionValidity({ expiryDate: '2026-03-15' })
+
+		expect(validity.status).toBe('expiring_soon')
+		expect(validity.label).toBe('Expires in 18 days')
+		expect(validity.style).toBe('validity--warning')
+	})
+
+	it('shows a decision past its expiry as expired in red', () => {
+		on(2026, 2, 25)
+		const validity = getDecisionValidity({ expiryDate: '2025-12-31' })
+
+		expect(validity.status).toBe('expired')
+		expect(validity.label).toBe('Expired')
+		expect(validity.style).toBe('validity--expired')
+	})
+
+	it('treats a decision with no expiry as valid from its effective date, with no end', () => {
+		on(2026, 4, 1)
+		const validity = getDecisionValidity({ effectiveDate: '2026-03-01' })
+
+		expect(validity.status).toBe('active')
+		expect(validity.remaining).toBe(`From ${formatDecisionDate('2026-03-01')}`)
+	})
+
+	it('shows no validity for a decision without dates', () => {
+		on(2026, 4, 1)
+
+		expect(getDecisionValidity({})).toMatchObject({ status: 'unknown', label: '', remaining: null })
+	})
+})

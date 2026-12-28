@@ -12,6 +12,7 @@ support note. The tour SHALL start on their first load. The support note SHALL
 show at most once, on a load after the tour is behind them.
 
 #### Scenario: A new user's first load
+@e2e exclude covered by tests/vitest/casePageLabelsHistoryAndTourFirst.spec.js::holds the support note back while the tour is not yet seen and ::keeps the library default when the page sent no answer (vitest); the tour itself starting is nextcloud-vue's CnAppRoot, which holds the tour behind the support note only while the note is open
 
 - **GIVEN** a user who has never opened Dossiq
 - **WHEN** they open it

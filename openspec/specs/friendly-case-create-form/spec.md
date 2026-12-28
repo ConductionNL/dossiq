@@ -10,6 +10,7 @@ The New case dialog asks a case handler for the fields a case handler fills. The
 The `new-case` header action SHALL open the plain schema-driven form, never the properties-and-JSON table. The action SHALL declare `includeFields` naming exactly the fields collected at create time: `caseType`, `title`, `requester`, `intakeChannel`, `description`, `plannedEndDate`, `assignee`, `confidentiality`, `impact`, `urgency`. The case detail page remains the surface for every other property. `startDate` SHALL NOT be asked: dossiq sets it when the case is created (REQ-TERM-042).
 
 #### Scenario: The dialog carries no schema-inspection tabs
+@e2e tests/e2e/case-create-form.spec.ts
 
 - **GIVEN** a case handler is on the dossiq dashboard
 - **WHEN** they press "New case"
@@ -53,6 +54,7 @@ The case type's questions SHALL follow a heading of their own across the form, "
 - **THEN** its questions SHALL follow the heading "Details of the Woo-verzoek" and the line saying they come from the case type
 
 #### Scenario: Choosing a case type adds its questions
+@e2e tests/e2e/case-create-form.spec.ts
 
 - **GIVEN** the case type "Cultuursubsidie 2026" has property definitions `plafond` (number, default 800000) and `interimReportFrequency` (enum)
 - **WHEN** a handler chooses that case type in the New case dialog
@@ -60,6 +62,7 @@ The case type's questions SHALL follow a heading of their own across the form, "
 - **AND** a dropdown labelled "Interim report frequency" offering that definition's enum values
 
 #### Scenario: A definition name is shown as words
+@e2e tests/e2e/case-create-form.spec.ts
 
 - **GIVEN** a case type with a definition named `auditorsStatementThreshold` and
   another whose name contains a space
@@ -74,6 +77,7 @@ The case type's questions SHALL follow a heading of their own across the form, "
 > there would have credited a layout rule to a labelling test.
 
 #### Scenario: Answers are stored on the case, not as a dynamic key
+@e2e tests/e2e/case-create-form.spec.ts
 
 - **GIVEN** a handler has answered a case type question and pressed Create
 - **THEN** the created case SHALL carry one entry in its own `properties` array naming the property definition, that definition's name and the answer
@@ -99,12 +103,14 @@ Only an EMPTY target SHALL be written, so a value the person typed survives both
 `status` SHALL be prefilled without being offered as a field, because a handler filing a case does not choose the status it starts in.
 
 #### Scenario: The case type fills the title
+@e2e tests/e2e/case-create-form.spec.ts
 
 - **GIVEN** a handler has opened the New case dialog and typed nothing
 - **WHEN** they choose a case type called "Subsidieaanvraag"
 - **THEN** the title field SHALL read "Subsidieaanvraag"
 
 #### Scenario: A typed title survives
+@e2e tests/e2e/case-create-form.spec.ts
 
 - **GIVEN** a handler has typed a title of their own
 - **WHEN** they choose a case type
@@ -120,6 +126,7 @@ Only an EMPTY target SHALL be written, so a value the person typed survives both
 - **AND** the handler SHALL still be able to change it
 
 #### Scenario: The starting status is stored but never asked for
+@e2e tests/e2e/case-create-form.spec.ts
 
 - **GIVEN** a case type whose `initialStatus` is "Ontvangen"
 - **WHEN** a handler files a case of that type
@@ -133,6 +140,7 @@ The New case action SHALL open a wide dialog laying its fields out in two column
 Two columns SHALL be opt-in per action, so that no other form in the fleet is reflowed.
 
 #### Scenario: The create form uses two columns
+@e2e tests/e2e/case-create-form.spec.ts
 
 - **GIVEN** a handler opens the New case dialog
 - **THEN** the single-line fields SHALL occupy two distinct columns
@@ -150,6 +158,7 @@ A property definition a shipped case type declares as `object` or `json` SHALL N
 - **AND** Title and Requester SHALL share the second row
 
 #### Scenario: No JSON editor for a social domain case type
+@e2e exclude covered by tests/Unit/Settings/NoJsonEditorOnTheCreateFormTest.php::testNoDefinitionAsksForJsonOnCreate and ::testTheSocialDomainStillRequiresTheCategories (phpunit)
 
 - **GIVEN** a handler opens the New case dialog
 - **WHEN** they choose the case type Wmo-melding
@@ -163,6 +172,7 @@ A property the New case action does not ask for SHALL remain editable on the cas
 `parentCase` SHALL NOT appear on the New case form, because a case is not filed as somebody's sub-case, and SHALL appear on the case detail page, because a case becomes one later. `decisions` SHALL appear on neither: they are decidiq objects reached through the Besluitvorming widget, and a raw reference list is not an edit surface for them.
 
 #### Scenario: Parent case is an edit-time field
+@e2e tests/e2e/case-create-form.spec.ts
 
 - **GIVEN** a handler opens the New case dialog
 - **THEN** there SHALL be no parent case field
@@ -197,18 +207,21 @@ the platform's matches as a warning with links before save.
 When OpenRegister's Mail panel offers "+ New case from this mail", it SHALL open dossiq's own New case dialog: the `new-case` open-form action of dossiq's pages, with the case type questions, the requester picker (person, organisation or contact) and the duplicate check, seeded with the values OpenRegister filled from the mail over the action's own seeds. Dossiq offers the dialog through OpenRegister's extension point for an app's own create dialog (`window.OCA.OpenRegister.mailCreateDialogs`, from a small script dossiq loads on Mail's page for a signed-in user); the dialog's code loads only when the button is pressed. The dialog resolves with the created case, which the panel then connects to the mail, or with null when it closes without a case. Without dossiq, the panel's generic form stays. The offered dialog SHALL carry the case schema's name in the reader's language as its `title`, which the panel uses to title the case section.
 
 #### Scenario: New case from a mail opens dossiq's dialog
+@e2e tests/e2e/mail-to-case.spec.ts
 - **GIVEN** a signed-in user on Mail's page with dossiq installed
 - **WHEN** they press "+ New case from this mail" in OpenRegister's panel
 - **THEN** dossiq's New case dialog MUST open with the mail's title, description and channel filled in
 - **AND** saving it MUST create the case through the same path as dossiq's own New case, and the panel MUST connect the mail to it
 
 #### Scenario: The case type's questions are answered from the mail
+@e2e exclude covered by tests/vitest/mailCreateDialog.spec.js ("fills a template the way the schema's mail template is filled, and keeps a placeholder the mail has no value for", "answers each question with a mail value under the key the form uses, and nothing else") (vitest)
 - **GIVEN** a case type whose questions carry a `mailValue` template, such as `{{senderName}}`, `{{sender}}` or `{{subject}}`
 - **WHEN** dossiq's dialog opens from a mail with that case type chosen
 - **THEN** each such question MUST hold its template filled from the mail's values (the placeholders of a schema's `mailObjectTemplate`, which OpenRegister passes as `mail.values`), and the person MAY change it
 - **AND** a question whose template stays empty or names a placeholder the mail has no value for MUST stay empty
 
 #### Scenario: The dialog is closed without a case
+@e2e exclude covered by tests/vitest/mailCreateDialogPrefetch.spec.js ('resolves with null when the dialog closes without a case') (vitest)
 - **GIVEN** dossiq's dialog opened from a mail
 - **WHEN** the person closes it without saving
 - **THEN** nothing MUST be created or connected
@@ -220,6 +233,7 @@ When OpenRegister's Mail panel offers "+ New case from this mail", it SHALL open
 - **THEN** the case section MUST be titled "Zaak", not the case schema's stored English title
 
 #### Scenario: Dossiq offers nothing on other pages
+@e2e exclude covered by tests/Unit/Listener/MailCreateDialogListenerTest.php::testOnlyMailsPageForASignedInUser (phpunit)
 - **GIVEN** a page of any app other than Mail, or Mail's page without a signed-in user
 - **WHEN** the page renders
 - **THEN** dossiq MUST NOT load its Mail-page script
