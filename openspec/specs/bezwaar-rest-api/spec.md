@@ -34,6 +34,7 @@ The system SHALL freeze dwangsom accrual and payment when a bezwaar is filed (AW
 The system SHALL expose authorization-checked REST endpoints for termijn, ingebrekestelling, dwangsom, and reporting operations, registered via `appinfo/routes.php`.
 
 #### Scenario: Endpoints declare auth and validate input
+@e2e exclude covered in part by tests/Unit/Controller/AccruingAmountControllerVerbsTest.php::testWithoutASessionTheVerbsAreForbidden (403), ::testReconsiderWithoutANewAmountIsABadRequest (400), ::testSettleOfAnUnknownCalculationIsNotFound (404) and ::testAStepTheStateRefusesIsAConflict (409), and tests/Unit/Controller/AccrualNoticeControllerShowTest.php::testAnEmptyRequestBodyIsIncomplete (phpunit). Not asserted: a 401 answer, the declared Nextcloud auth attribute on every endpoint, the accountant-only rule for reports, and the ingebrekestelling and reporting controllers.
 
 - **GIVEN** the termijn/ingebrekestelling/dwangsom/reporting controllers
 - **WHEN** an endpoint is invoked

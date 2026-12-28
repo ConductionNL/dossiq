@@ -30,6 +30,7 @@ a page, not data.
 - **THEN** no `Locations` page, no `LocationDetail` route, and no locations menu entry exist
 
 #### Scenario: Location data survives
+@e2e exclude no test pins this yet: the `location` schema is not in tests/schemas/schema-version-digests.json (tests/Unit/Settings/SchemaVersionFloorTest.php), so "unchanged" is not asserted, and no test opens a case detail page with a linked location. The map half is covered by tests/vitest/caseLocationSurface.spec.js ('still declares the geo field and the popup field'). The scenario also names the old "procest register"; the register is `dossiq`.
 
 - **GIVEN** the procest register
 - **THEN** the `location` schema is unchanged
