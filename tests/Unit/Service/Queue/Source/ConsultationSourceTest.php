@@ -96,13 +96,13 @@ class ConsultationSourceTest extends TestCase {
 	private function taskSource(bool $tasks, array $rows, string $error='', ?object &$store=null): ConsultationSource {
 		// Only for the row store it leaves in $store: one waiting consultation.
 		$this->source(rows: [['id' => 'con-1', 'subject' => 'Row', 'status' => 'requested']], store: $store);
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->expects($this->any())->method(constraint: 'getObjectService')->willReturn(value: $store);
 		$config = static fn (string $key, string $default=''): string => ['register' => 'dossiq'][$key] ?? $default;
 		$settings->expects($this->any())->method(constraint: 'getConfigValue')->willReturnCallback(callback: $config);
-		$adviceTasks = $this->createMock(originalClassName: AdviceTaskStore::class);
+		$adviceTasks = $this->createMock(AdviceTaskStore::class);
 		$adviceTasks->expects($this->any())->method(constraint: 'writesTasks')->willReturn(value: $tasks);
-		$inbox = $this->createMock(originalClassName: EngineTaskInbox::class);
+		$inbox = $this->createMock(EngineTaskInbox::class);
 		$inbox->expects($this->any())->method(constraint: 'openForAssignee')->willReturn(value: $rows);
 		$inbox->expects($this->any())->method(constraint: 'lastError')->willReturn(value: $error);
 

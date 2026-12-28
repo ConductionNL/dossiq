@@ -60,17 +60,17 @@ class OrganisationQuotaLimitsCoverageTest extends TestCase {
 			}
 		};
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('getInstalledApps')->willReturn(['openregister']);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($mapper);
 
 		$organisation = new Organisation();
 		$organisation->setUuid('tenant-a');
-		$resolver = $this->createMock(originalClassName: TenantOrganisationResolver::class);
+		$resolver = $this->createMock(TenantOrganisationResolver::class);
 		$resolver->method('findOrganisation')->willReturn($organisation);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with(
 			'Dossiq: failed to write a quota limit onto the organisation',
 			['tenantId' => 'tenant-a', 'quotaType' => 'api_calls_per_hour', 'exception' => 'database locked']

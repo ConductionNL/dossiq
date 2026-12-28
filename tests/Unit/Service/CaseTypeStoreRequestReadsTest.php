@@ -131,7 +131,7 @@ class CaseTypeStoreRequestReadsTest extends TestCase {
 	 * @return SettingsService
 	 */
 	private function settings(): SettingsService {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->objects);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key): string => (['register' => '42'][$key] ?? '65'));
 
@@ -178,7 +178,7 @@ class CaseTypeStoreRequestReadsTest extends TestCase {
 	 */
 	public function testAnObjectChangeDropsTheKeptReads(): void {
 		$store = $this->store();
-		$statusTypes = $this->createMock(originalClassName: StatusTypeLookupInterface::class);
+		$statusTypes = $this->createMock(StatusTypeLookupInterface::class);
 		$statusTypes->expects($this->once())->method('forget');
 		$listener = new RequestReadsForgetListener(store: $store, statusTypes: $statusTypes);
 		$store->readCaseType(caseTypeId: 'ct-1');
@@ -199,7 +199,7 @@ class CaseTypeStoreRequestReadsTest extends TestCase {
 	public function testAStatusTypeIsReadOncePerRequest(): void {
 		$lookup = new StatusTypeLookup(
 			settingsService: $this->settings(),
-			caseTypeResolver: $this->createMock(originalClassName: CaseTypeResolver::class)
+			caseTypeResolver: $this->createMock(CaseTypeResolver::class)
 		);
 
 		$this->assertSame(expected: $lookup->rowFor(statusTypeId: 'st-1'), actual: $lookup->rowFor(statusTypeId: 'st-1'));
@@ -234,6 +234,6 @@ class CaseTypeStoreRequestReadsTest extends TestCase {
 
 		$lookup->forget();
 		$lookup->rowsOf(caseTypeId: 'ct-1');
-		$this->assertGreaterThan(expected: $searches, actual: $this->objects->searches);
+		$this->assertGreaterThan($searches, actual: $this->objects->searches);
 	}//end testForgettingTheStatusTypesForgetsTheStoresReads()
 }//end class

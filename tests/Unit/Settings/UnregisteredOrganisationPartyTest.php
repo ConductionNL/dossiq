@@ -99,7 +99,7 @@ class UnregisteredOrganisationPartyTest extends TestCase {
 		foreach ($set['objects'] as $position => $object) {
 			if (($object['data']['requester'] ?? null) === '{{object:fd-organisatie-freiburg.id}}') {
 				$requested[] = $object['data']['identifier'];
-				self::assertGreaterThan(expected: array_search('fd-organisatie-freiburg', $keys, true), actual: $position);
+				self::assertGreaterThan(array_search('fd-organisatie-freiburg', $keys, true), actual: $position);
 			}
 		}
 

@@ -61,7 +61,7 @@ class DisclosureReportReadLogTest extends TestCase {
 			static fn (string $key, string $default = ''): string => (['register' => 'dossiq', 'case_schema' => 'case'][$key] ?? $default)
 		);
 
-		return new DisclosureReportReadLog(settingsService: $settings, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		return new DisclosureReportReadLog(settingsService: $settings, logger: $this->createMock(LoggerInterface::class));
 	}//end readLog()
 
 	/**

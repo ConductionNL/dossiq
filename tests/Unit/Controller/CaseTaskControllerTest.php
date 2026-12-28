@@ -100,13 +100,13 @@ class CaseTaskControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->completion = $this->createMock(originalClassName: CaseTaskActions::class);
-		$this->attachments = $this->createMock(originalClassName: TaskAttachmentService::class);
-		$this->guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
-		$this->request = $this->createMock(originalClassName: IRequest::class);
+		$this->completion = $this->createMock(CaseTaskActions::class);
+		$this->attachments = $this->createMock(TaskAttachmentService::class);
+		$this->guard = $this->createMock(CaseAccessQuestion::class);
+		$this->userSession = $this->createMock(IUserSession::class);
+		$this->request = $this->createMock(IRequest::class);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('behandelaar');
 		$this->userSession->method('getUser')->willReturn($user);
 
@@ -133,7 +133,7 @@ class CaseTaskControllerTest extends TestCase {
 			attachments: $this->attachments,
 			caseAccess: $this->guard,
 			userSession: $this->userSession,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end controller()
 
@@ -297,7 +297,7 @@ class CaseTaskControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoSessionIsRefused(): void {
-		$userSession = $this->createMock(originalClassName: IUserSession::class);
+		$userSession = $this->createMock(IUserSession::class);
 		$userSession->method('getUser')->willReturn(null);
 		$this->userSession = $userSession;
 		$this->guard->expects($this->never())->method('allowsHandle');

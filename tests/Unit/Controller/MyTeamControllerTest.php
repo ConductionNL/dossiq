@@ -47,11 +47,11 @@ class MyTeamControllerTest extends TestCase {
 	 * @return MyTeamController
 	 */
 	private function controller(?IUser $user, PrimaryTeamService $teams): MyTeamController {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new MyTeamController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			teams: $teams,
 			userSession: $session,
 		);
@@ -63,7 +63,7 @@ class MyTeamControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoUserIsUnauthorisedAndAsksNothing(): void {
-		$teams = $this->createMock(originalClassName: PrimaryTeamService::class);
+		$teams = $this->createMock(PrimaryTeamService::class);
 		$teams->expects($this->never())->method('teamsOf');
 
 		$response = $this->controller(user: null, teams: $teams)->show();
@@ -77,8 +77,8 @@ class MyTeamControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSignedInUsersTeamIsAnswered(): void {
-		$user  = $this->createMock(originalClassName: IUser::class);
-		$teams = $this->createMock(originalClassName: PrimaryTeamService::class);
+		$user  = $this->createMock(IUser::class);
+		$teams = $this->createMock(PrimaryTeamService::class);
 		$teams->expects($this->once())->method('teamsOf')->with($user)
 			->willReturn([
 				['groupId' => 'zuiddrecht-woo-en-informatie', 'name' => 'Informatie en Woo'],
@@ -105,10 +105,10 @@ class MyTeamControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnreadableRolesAnswerServiceUnavailable(): void {
-		$teams = $this->createMock(originalClassName: PrimaryTeamService::class);
+		$teams = $this->createMock(PrimaryTeamService::class);
 		$teams->method('teamsOf')->willThrowException(new \RuntimeException('store down'));
 
-		$response = $this->controller(user: $this->createMock(originalClassName: IUser::class), teams: $teams)->show();
+		$response = $this->controller(user: $this->createMock(IUser::class), teams: $teams)->show();
 
 		$this->assertSame(expected: Http::STATUS_SERVICE_UNAVAILABLE, actual: $response->getStatus());
 	}//end testUnreadableRolesAnswerServiceUnavailable()
@@ -119,10 +119,10 @@ class MyTeamControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAUserInNoTeamGetsNulls(): void {
-		$teams = $this->createMock(originalClassName: PrimaryTeamService::class);
+		$teams = $this->createMock(PrimaryTeamService::class);
 		$teams->method('teamsOf')->willReturn([]);
 
-		$response = $this->controller(user: $this->createMock(originalClassName: IUser::class), teams: $teams)->show();
+		$response = $this->controller(user: $this->createMock(IUser::class), teams: $teams)->show();
 
 		$this->assertSame(expected: ['groupId' => null, 'name' => null, 'groupIds' => [], 'names' => []], actual: $response->getData());
 	}//end testAUserInNoTeamGetsNulls()
@@ -136,12 +136,12 @@ class MyTeamControllerTest extends TestCase {
 	 * @spec openspec/specs/my-team/spec.md#requirement-a-team-may-include-its-sub-teams-in-its-queue
 	 */
 	public function testATeamWithSubTeamsAnswersTheirGroups(): void {
-		$teams = $this->createMock(originalClassName: PrimaryTeamService::class);
+		$teams = $this->createMock(PrimaryTeamService::class);
 		$teams->method('teamsOf')->willReturn([
 			['groupId' => 'kvk-registratie', 'name' => 'Team registratie', 'groupIds' => ['kvk-registratie', 'kvk-ubo-register']],
 		]);
 
-		$response = $this->controller(user: $this->createMock(originalClassName: IUser::class), teams: $teams)->show();
+		$response = $this->controller(user: $this->createMock(IUser::class), teams: $teams)->show();
 
 		$this->assertSame(
 			expected: [

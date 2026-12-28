@@ -97,15 +97,15 @@ class RemoveDocumentRecordTwinsCoverageTest extends TestCase {
 				return $this->records;
 			}
 		};
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
-		$this->store = $this->createMock(originalClassName: DocumentRecordStore::class);
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$this->store = $this->createMock(DocumentRecordStore::class);
+		$this->appConfig = $this->createMock(IAppConfig::class);
 		$this->appConfig->method('getValueString')->willReturn('');
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 
 		return new RemoveDocumentRecordTwins(
 			settingsService: $settings,
@@ -133,7 +133,7 @@ class RemoveDocumentRecordTwinsCoverageTest extends TestCase {
 		$step = $this->step(records: [], config: ['register' => 'dossiq']);
 		$this->store->expects($this->never())->method('deleteRecord');
 		$this->appConfig->expects($this->never())->method('setValueString');
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())
 			->method('info')
 			->with('Dossiq documents: dossier schemas not configured; document records stay as they are.');
@@ -161,7 +161,7 @@ class RemoveDocumentRecordTwinsCoverageTest extends TestCase {
 		$this->logger->expects($this->once())
 			->method('warning')
 			->with('Dossiq documents: second record second of file 7 could not go: locked', $this->anything());
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')->with($this->stringContains(string: 'removed 0 second record(s) of a file, kept 1'));
 
 		$step->run(output: $output);

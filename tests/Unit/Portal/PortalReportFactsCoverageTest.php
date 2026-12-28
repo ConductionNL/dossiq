@@ -48,13 +48,13 @@ class PortalReportFactsCoverageTest extends TestCase {
 	 * @return PortalReportFacts
 	 */
 	private function facts(object $store, LoggerInterface $logger): PortalReportFacts {
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getObjectService')->willReturn($store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (['register' => 'dossiq', 'case_schema' => 'case'][$key] ?? $default)
 		);
 
-		return new PortalReportFacts(settingsService: $settings, l10n: $this->createMock(originalClassName: IL10N::class), logger: $logger);
+		return new PortalReportFacts(settingsService: $settings, l10n: $this->createMock(IL10N::class), logger: $logger);
 	}//end facts()
 
 	/**
@@ -75,7 +75,7 @@ class PortalReportFactsCoverageTest extends TestCase {
 				throw new RuntimeException('no system user');
 			}//end runAsSystem()
 		};
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'Dossiq: the facts of a report could not be read',
 			['report' => 'report-1', 'error' => 'no system user']
@@ -125,7 +125,7 @@ class PortalReportFactsCoverageTest extends TestCase {
 				return [];
 			}//end find()
 		};
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('warning');
 
 		$this->assertSame(expected: [], actual: $this->facts(store: $store, logger: $logger)->forReport(reportId: ' report-1 '));

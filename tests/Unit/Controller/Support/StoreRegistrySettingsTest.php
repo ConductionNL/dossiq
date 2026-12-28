@@ -37,10 +37,10 @@ final class StoreRegistrySettingsTest extends TestCase {
 	 * @return void
 	 */
 	public function testValuesThatAreNotStringsChangeNothing(): void {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->expects($this->never())->method('setValueString');
 		$appConfig->method('getValueString')->willReturn(' https://registry.example ');
-		$registry = $this->createMock(originalClassName: ConfiguredRegistryServiceInterface::class);
+		$registry = $this->createMock(ConfiguredRegistryServiceInterface::class);
 		$registry->expects($this->once())->method('recordStoreStatus')->with('https://registry.example');
 
 		(new StoreRegistrySettings(appConfig: $appConfig, registry: $registry))->save(url: null, register: ['x'], token: 5);
@@ -52,7 +52,7 @@ final class StoreRegistrySettingsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheReadNeverCarriesTheToken(): void {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnMap(
 			[
 				['dossiq', 'registry_url', '', false, 'https://registry.example'],
@@ -63,7 +63,7 @@ final class StoreRegistrySettingsTest extends TestCase {
 
 		$read = (new StoreRegistrySettings(
 			appConfig: $appConfig,
-			registry: $this->createMock(originalClassName: ConfiguredRegistryServiceInterface::class)
+			registry: $this->createMock(ConfiguredRegistryServiceInterface::class)
 		))->read();
 
 		self::assertSame(

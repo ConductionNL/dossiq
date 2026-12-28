@@ -84,16 +84,16 @@ class IntakeFormDependentsListenerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->check = $this->createMock(originalClassName: BoundFormsCheckInterface::class);
+		$this->check = $this->createMock(BoundFormsCheckInterface::class);
 		$this->check->method('namesOf')->willReturnCallback(
 			static fn (array $ct): array => match (isset($ct['id'])) {
 				true => [$ct['id'], 'alias'],
 				default => [],
 			}
 		);
-		$this->bindings = $this->createMock(originalClassName: IntakeFormBindingsInterface::class);
-		$this->binding = $this->createMock(originalClassName: IntakeFormBindingInterface::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->bindings = $this->createMock(IntakeFormBindingsInterface::class);
+		$this->binding = $this->createMock(IntakeFormBindingInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -102,7 +102,7 @@ class IntakeFormDependentsListenerTest extends TestCase {
 	 * @return IntakeFormDependentsListener The listener.
 	 */
 	private function listener(): IntakeFormDependentsListener {
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			fn (string $key): string => match ($key) {
 				'case_schema' => $this->caseSchema,

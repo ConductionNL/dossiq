@@ -51,7 +51,7 @@ class AdviceTransitionWriterTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->auditTrail = $this->createMock(originalClassName: RecordEntryTrail::class);
+		$this->auditTrail = $this->createMock(RecordEntryTrail::class);
 	}//end setUp()
 
 	/**
@@ -153,7 +153,7 @@ class AdviceTransitionWriterTest extends TestCase {
 			'advice-signed-by-chair',
 			['chair' => 'chair-1', 'signatureEvidence' => 'sig', 'conclusion' => 'Gegrond'],
 			'',
-			$this->isType(type: 'callable'),
+			$this->callback('is_callable'),
 		)->willReturnCallback(static fn (mixed ...$args): mixed => $args[6]());
 
 		$saved = (new AdviceTransitionWriter(auditTrail: $this->auditTrail, internalWrites: $marker))->apply(

@@ -192,12 +192,12 @@ class CaseSplitStoreRequireCaseTest extends TestCase {
 	 * @return CaseSplitStore The store.
 	 */
 	private function store(?object $service, array $config): CaseSplitStore {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($service);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
 
-		return new CaseSplitStore(settingsService: $settings, ledger: $this->createMock(originalClassName: CaseMoveLedger::class));
+		return new CaseSplitStore(settingsService: $settings, ledger: $this->createMock(CaseMoveLedger::class));
 	}//end store()
 }//end class

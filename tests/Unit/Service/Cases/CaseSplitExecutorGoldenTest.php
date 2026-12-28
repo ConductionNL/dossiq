@@ -220,17 +220,17 @@ class CaseSplitExecutorGoldenTest extends TestCase {
 	 * @return CaseMoveLedger The ledger.
 	 */
 	private function ledger(SettingsService $settings, AbstractLogger $logger): CaseMoveLedger {
-		$results = $this->createMock(originalClassName: CaseResultWriter::class);
+		$results = $this->createMock(CaseResultWriter::class);
 		$results->method('isFinalStatus')->willReturn(false);
 
 		return new CaseMoveLedger(
 			store: new CaseStatusStore(
 				settingsService: $settings,
-				statusTypeLookup: $this->createMock(originalClassName: StatusTypeLookup::class),
+				statusTypeLookup: $this->createMock(StatusTypeLookup::class),
 				logger: $logger,
 			),
 			resultWriter: $results,
-			dispatcher: $this->createMock(originalClassName: SideEffectDispatcher::class),
+			dispatcher: $this->createMock(SideEffectDispatcher::class),
 			logger: $logger,
 		);
 	}//end ledger()

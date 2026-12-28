@@ -160,7 +160,7 @@ class AnchoredDeadlineTest extends TestCase {
 	 * @return TermTimerServiceInterface The stub.
 	 */
 	private function weekendRoll(): TermTimerServiceInterface {
-		$calendar = $this->createMock(originalClassName: TermTimerServiceInterface::class);
+		$calendar = $this->createMock(TermTimerServiceInterface::class);
 		$calendar->method('rollTermEndFor')->willReturnCallback(
 			static function (DateTimeImmutable $date, array $definitie = []): DateTimeImmutable {
 				while ((int)$date->format('N') >= 6) {
@@ -225,7 +225,7 @@ class AnchoredDeadlineTest extends TestCase {
 	public function testTheRollIsOptInAndNeedsACalendar(): void {
 		$case = ['properties' => [['name' => 'startdatumOnderneming', 'value' => '2026-12-05']]];
 
-		$calendar = $this->createMock(originalClassName: TermTimerServiceInterface::class);
+		$calendar = $this->createMock(TermTimerServiceInterface::class);
 		$calendar->expects($this->never())->method('rollTermEndFor');
 		$unrolled = (new AnchoredDeadline(calendar: $calendar))->compute(rule: self::WINDOW, case: $case);
 		$this->assertSame(expected: '2026-12-12', actual: $unrolled['deadline']);

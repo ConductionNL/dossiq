@@ -57,7 +57,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller\Support {
 		 */
 		public function testTheFilesPageDispatchesTheInstalledViewerEvent(): void {
 			$dispatched = [];
-			$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+			$dispatcher = $this->createMock(IEventDispatcher::class);
 			$dispatcher->expects($this->atLeastOnce())->method('dispatchTyped')->willReturnCallback(
 				callback: static function (Event $event) use (&$dispatched): void {
 					$dispatched[] = $event::class;

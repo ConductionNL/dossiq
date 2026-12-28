@@ -199,7 +199,7 @@ class SessionServiceTest extends TestCase {
 	 */
 	public function testAPlannedSessionOpensAsAMeetingAndKeepsItsId(): void {
 		$subjects   = [];
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			static function (object $event) use (&$subjects): void {
 				$subjects[] = array_values($event->getSubject());
@@ -211,7 +211,7 @@ class SessionServiceTest extends TestCase {
 			timeFactory: $this->clock,
 			caseDates: $this->caseDates(zone: 'UTC', clock: $this->clock),
 			followUps: new SessionFollowUps(
-				meetings: new SessionMeeting(eventDispatcher: $dispatcher, logger: $this->createMock(originalClassName: LoggerInterface::class))
+				meetings: new SessionMeeting(eventDispatcher: $dispatcher, logger: $this->createMock(LoggerInterface::class))
 			)
 		);
 
@@ -238,7 +238,7 @@ class SessionServiceTest extends TestCase {
 	 * @spec openspec/specs/complaint-management/spec.md
 	 */
 	public function testAPlannedSessionIsRecordedOnTheCaseHistory(): void {
-		$timeline = $this->createMock(originalClassName: CaseTimelineInterface::class);
+		$timeline = $this->createMock(CaseTimelineInterface::class);
 		$recorded = [];
 		$timeline->method('record')->willReturnCallback(
 			static function (string $caseId, string $kind, string $message, array $fields = []) use (&$recorded): string {
@@ -277,7 +277,7 @@ class SessionServiceTest extends TestCase {
 	 * @spec openspec/specs/complaint-management/spec.md#requirement-a-session-marks-its-case-req-cmp-ct-05
 	 */
 	public function testPlanningAndMinutesMarkTheSessionsCase(): void {
-		$marks = $this->createMock(originalClassName: CaseSessionMarks::class);
+		$marks = $this->createMock(CaseSessionMarks::class);
 		$marks->expects($this->once())->method('planned')->with(self::CASE_ID, $this->anything())->willReturn(true);
 		$marks->expects($this->once())->method('minutesRecorded')->with(self::CASE_ID)->willReturn(true);
 		$service = new SessionService(
@@ -305,8 +305,8 @@ class SessionServiceTest extends TestCase {
 			caseDates: $this->caseDates(zone: 'UTC', clock: $this->clock),
 			followUps: new SessionFollowUps(
 				meetings: new SessionMeeting(
-					eventDispatcher: $this->createMock(originalClassName: IEventDispatcher::class),
-					logger: $this->createMock(originalClassName: LoggerInterface::class)
+					eventDispatcher: $this->createMock(IEventDispatcher::class),
+					logger: $this->createMock(LoggerInterface::class)
 				)
 			)
 		);

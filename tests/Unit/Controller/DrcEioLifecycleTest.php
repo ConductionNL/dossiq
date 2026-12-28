@@ -203,7 +203,7 @@ class DrcEioLifecycleTest extends TestCase {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
-		return DrcControllers::documents(appName: 'dossiq', request: $this->createMock(IRequest::class), zgwService: $zgw, l10n: $l10n, documents: $documents, mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class), logger: $this->createMock(originalClassName: LoggerInterface::class), openRegister: $this->bridgeOf($zgw));
+		return DrcControllers::documents(appName: 'dossiq', request: $this->createMock(IRequest::class), zgwService: $zgw, l10n: $l10n, documents: $documents, mappings: $this->createMock(ZgwMappingServiceInterface::class), logger: $this->createMock(LoggerInterface::class), openRegister: $this->bridgeOf($zgw));
 
 	}//end controller()
 

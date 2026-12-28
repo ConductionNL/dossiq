@@ -83,7 +83,7 @@ class CaseOpeningDefaultsListenerTest extends TestCase {
 			}
 		};
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => match ($key) {
@@ -97,7 +97,7 @@ class CaseOpeningDefaultsListenerTest extends TestCase {
 		return new CaseOpeningDefaultsListener(
 			settingsService: $settings,
 			resolver: new CaseTypeResolver(store: new CaseTypeStore(settingsService: $settings)),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end listener()
 

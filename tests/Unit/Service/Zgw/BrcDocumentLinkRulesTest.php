@@ -128,7 +128,7 @@ class BrcDocumentLinkRulesTest extends TestCase {
 		$world = $this->world(allowed: ['Notitie']);
 		unset($world[self::BESLUIT . '@schema:decision_schema']);
 
-		$records = $this->createMock(originalClassName: DecidiqBesluitRecords::class);
+		$records = $this->createMock(DecidiqBesluitRecords::class);
 		$records->method('readsBeside')->willReturn(true);
 		$records->method('find')->willReturnCallback(
 			static function (string $uuid): ?array {
@@ -160,7 +160,7 @@ class BrcDocumentLinkRulesTest extends TestCase {
 	 * @return void
 	 */
 	public function testADecidiqRecordWithABlankBesluittypeFallsBackToTheLocalBesluit(): void {
-		$records = $this->createMock(originalClassName: DecidiqBesluitRecords::class);
+		$records = $this->createMock(DecidiqBesluitRecords::class);
 		$records->method('readsBeside')->willReturn(true);
 		$records->expects($this->once())->method('find')->with(self::BESLUIT)->willReturn(['decisionType' => '']);
 

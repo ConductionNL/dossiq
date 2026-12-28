@@ -66,14 +66,14 @@ class AnonymisationAssistCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->aiService = $this->createMock(originalClassName: AiService::class);
-		$this->hermiq    = $this->createMock(originalClassName: HermiqAnonymisationClient::class);
+		$this->aiService = $this->createMock(AiService::class);
+		$this->hermiq    = $this->createMock(HermiqAnonymisationClient::class);
 		$this->service   = new AnonymisationAssist(
 			aiService: $this->aiService,
-			auditService: $this->createMock(originalClassName: AiAuditService::class),
+			auditService: $this->createMock(AiAuditService::class),
 			hermiqClient: $this->hermiq,
-			assessmentService: $this->createMock(originalClassName: DocumentAssessments::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			assessmentService: $this->createMock(DocumentAssessments::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end setUp()
 

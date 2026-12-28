@@ -113,10 +113,10 @@ class ZrcControllerAuthTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$this->zgwService = $this->createMock(originalClassName: ZgwService::class);
-		$this->l10n = $this->createMock(originalClassName: IL10N::class);
-		$this->caseRelationService = $this->createMock(originalClassName: CaseRelationService::class);
+		$this->request = $this->createMock(IRequest::class);
+		$this->zgwService = $this->createMock(ZgwService::class);
+		$this->l10n = $this->createMock(IL10N::class);
+		$this->caseRelationService = $this->createMock(CaseRelationService::class);
 
 		$this->unauthResponse = new JSONResponse(
 			data: [
@@ -135,9 +135,9 @@ class ZrcControllerAuthTest extends TestCase {
 			l10n: $this->l10n,
 			caseRelationService: $this->caseRelationService,
 			statusEffects: $this->createMock(ZrcStatusEffects::class),
-			joinHoming: $this->createMock(originalClassName: DocumentJoinHoming::class),
-			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			joinHoming: $this->createMock(DocumentJoinHoming::class),
+			mappings: $this->createMock(ZgwMappingServiceInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			openRegister: $this->bridgeOf($this->zgwService)
 		);
 	}//end setUp()

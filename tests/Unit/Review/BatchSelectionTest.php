@@ -96,7 +96,7 @@ class BatchSelectionTest extends TestCase {
 				store: new DocumentRecordStore(settingsService: $settings),
 				caseDocuments: new DisclosureCaseDocuments(
 					settingsService: $settings,
-					rootFolder: $this->createMock(originalClassName: IRootFolder::class),
+					rootFolder: $this->createMock(IRootFolder::class),
 					logger: $logger
 				),
 			),

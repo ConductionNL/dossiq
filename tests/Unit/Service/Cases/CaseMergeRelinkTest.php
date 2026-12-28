@@ -46,7 +46,7 @@ class CaseMergeRelinkTest extends TestCase {
 	 * @return void
 	 */
 	public function testOnlyRowsThatWereWrittenAreRecordedAsMoves(): void {
-		$rule = $this->createMock(originalClassName: CaseMergeRule::class);
+		$rule = $this->createMock(CaseMergeRule::class);
 		$rule->method('relinkDeclarations')->willReturn(
 			[
 				['schema' => '', 'field' => 'case'],
@@ -56,7 +56,7 @@ class CaseMergeRelinkTest extends TestCase {
 			]
 		);
 
-		$store = $this->createMock(originalClassName: CaseMergeStore::class);
+		$store = $this->createMock(CaseMergeStore::class);
 		$store->method('schemaId')->willReturnCallback(
 			static fn (string $slug): string => ['role' => 'role-id'][$slug] ?? ''
 		);
@@ -86,7 +86,7 @@ class CaseMergeRelinkTest extends TestCase {
 	 * @return void
 	 */
 	public function testAReversalWritesBackOnlyWellFormedMoves(): void {
-		$rule = $this->createMock(originalClassName: CaseMergeRule::class);
+		$rule = $this->createMock(CaseMergeRule::class);
 		$rule->method('relinkDeclarations')->willReturn(
 			[
 				['schema' => 'role', 'field' => 'case'],
@@ -94,7 +94,7 @@ class CaseMergeRelinkTest extends TestCase {
 			]
 		);
 
-		$store = $this->createMock(originalClassName: CaseMergeStore::class);
+		$store = $this->createMock(CaseMergeStore::class);
 		$store->method('schemaId')->willReturnCallback(
 			static fn (string $slug): string => ['role' => 'role-id'][$slug] ?? ''
 		);

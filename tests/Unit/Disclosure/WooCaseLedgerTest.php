@@ -197,7 +197,7 @@ class WooCaseLedgerTest extends TestCase {
 	}//end testWithoutADeliveredSetWriterTheSendAloneAnswers()
 
 	public function testWithADeliveredSetWriterDeliveryAndWithdrawalGoThroughIt(): void {
-		$sets = $this->createMock(originalClassName: DisclosureDeliveredSetWriter::class);
+		$sets = $this->createMock(DisclosureDeliveredSetWriter::class);
 		$send = static fn (): string => 'pub-1';
 		$sets->expects($this->once())->method('deliver')
 			->with('case-1', 'dec-1', [['id' => 'f-1']], $send)

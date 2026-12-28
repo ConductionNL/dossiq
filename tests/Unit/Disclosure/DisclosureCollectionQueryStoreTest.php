@@ -75,11 +75,11 @@ class DisclosureCollectionQueryStoreTest extends TestCase {
 		return new DisclosureCollectionQueries(
 			settingsService: $settings,
 			rootFolder: $root,
-			sources: $this->createMock(originalClassName: DisclosureSources::class),
+			sources: $this->createMock(DisclosureSources::class),
 			caseDocuments: new DisclosureCaseDocuments(
 				settingsService: $settings,
 				rootFolder: $root,
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				logger: $this->createMock(LoggerInterface::class)
 			),
 			access: $this->caseReviewerAccessOver($settings),
 		);

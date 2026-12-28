@@ -185,14 +185,14 @@ class OpenWorkSummaryTest extends TestCase {
 			['unavailable' => ['tasks']]
 		);
 
-		$audience = $this->createMock(originalClassName: WidgetAudience::class);
+		$audience = $this->createMock(WidgetAudience::class);
 		$audience->method('admits')->willReturn(true);
 		$widget = new MyOpenWorkWidget(
 			l10n: $this->l10n,
 			queue: $queue,
 			summary: $this->summary(),
 			audience: $audience,
-			userSession: $this->createMock(originalClassName: IUserSession::class)
+			userSession: $this->createMock(IUserSession::class)
 		);
 
 		$this->assertSame([['1 open task', '0 late, 1 today']], $this->titles(rows: $widget->getItemsV2('handler')->getItems()));

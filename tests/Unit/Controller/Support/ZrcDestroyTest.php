@@ -80,9 +80,9 @@ final class ZrcDestroyTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
-		$this->links = $this->createMock(originalClassName: ZrcDocumentLinkSync::class);
-		$this->removal = $this->createMock(originalClassName: ZrcCaseRemoval::class);
+		$this->zgw = $this->createMock(ZgwServiceInterface::class);
+		$this->links = $this->createMock(ZrcDocumentLinkSync::class);
+		$this->removal = $this->createMock(ZrcCaseRemoval::class);
 	}//end setUp()
 
 	/**
@@ -206,11 +206,11 @@ final class ZrcDestroyTest extends TestCase {
 	private function destroy(): ZrcDestroy {
 		return new ZrcDestroy(
 			zgwService: $this->zgw,
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			documentLinks: $this->links,
 			caseRemoval: $this->removal,
-			parentState: new ZgwParentStateResolver(zgwMappingService: $this->createMock(originalClassName: ZgwMappingServiceInterface::class), logger: $this->createMock(originalClassName: LoggerInterface::class)),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			parentState: new ZgwParentStateResolver(zgwMappingService: $this->createMock(ZgwMappingServiceInterface::class), logger: $this->createMock(LoggerInterface::class)),
+			logger: $this->createMock(LoggerInterface::class),
 			openRegister: $this->bridgeOf($this->zgw)
 		);
 	}//end destroy()

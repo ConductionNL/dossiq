@@ -35,8 +35,8 @@ class AdapterBindingTest extends TestCase {
 	 * @return void
 	 */
 	public function testEveryPropertyReadsBack(): void {
-		$container = $this->createMock(originalClassName: \Psr\Container\ContainerInterface::class);
-		$logger = $this->createMock(originalClassName: \Psr\Log\LoggerInterface::class);
+		$container = $this->createMock(\Psr\Container\ContainerInterface::class);
+		$logger = $this->createMock(\Psr\Log\LoggerInterface::class);
 		$configKey = 'configKey-value';
 		$named = 'named-value';
 

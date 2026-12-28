@@ -66,12 +66,12 @@ class BrkControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->brkAdapter = $this->createMock(originalClassName: BrkAdapterInterface::class);
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$user = $this->createMock(originalClassName: IUser::class);
+		$this->brkAdapter = $this->createMock(BrkAdapterInterface::class);
+		$this->request = $this->createMock(IRequest::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('test-user');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		$this->controller = new BrkController(

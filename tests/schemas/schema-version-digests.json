@@ -2015,6 +2015,10 @@
         "version": "1.65.0",
         "digest": "b882f4ab6453b1660546da19507b194c7d5626a26774632f6ca9d95f21ae2ba7"
     },
+    "lib/Settings/register.d/99-case-turnaround-facts.json::case": {
+        "version": "1.98.0",
+        "digest": "376103dd5569e274ed7e164b90ed4a7925183d12ffc0596f6c2b8675577a9013"
+    },
     "lib/Settings/register.d/99-case-type-advice-decision-table.json::caseType": {
         "version": "",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"

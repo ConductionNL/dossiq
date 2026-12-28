@@ -135,7 +135,7 @@ class CaseTransferConsentGateGoldenTest extends TestCase {
 			'case_type_schema' => 'caseType',
 			'consent_schema' => 'toestemming',
 		];
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturnCallback(
 			static function () use (&$calls, $world, $store): ?object {
 				$calls[] = ['getObjectService'];

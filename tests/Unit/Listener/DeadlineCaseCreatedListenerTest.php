@@ -77,7 +77,7 @@ class DeadlineCaseCreatedListenerTest extends TestCase {
 		bool $definition = true,
 		?LoggerInterface $logger = null,
 	): DeadlineCaseCreatedListener {
-		$terms = $this->createMock(originalClassName: TermService::class);
+		$terms = $this->createMock(TermService::class);
 		$terms->method('createTermijnInstance')->willReturnCallback(
 			function (string $caseId, string $caseType, ?DateTimeImmutable $start = null) use ($definition): array {
 				$this->starts[] = $start;
@@ -169,7 +169,7 @@ class DeadlineCaseCreatedListenerTest extends TestCase {
 				return null;
 			}
 		);
-		$terms = $this->createMock(originalClassName: TermService::class);
+		$terms = $this->createMock(TermService::class);
 		$terms->method('createTermijnInstance')->willReturn(['id' => 't1']);
 		$schemaSlugs = $this->createMock(ObjectSchemaSlugResolver::class);
 		$schemaSlugs->method('resolveFromPayload')->willReturn('case');

@@ -63,7 +63,7 @@ class DecisionRaiserTest extends TestCase {
 	 * @return DecisionRaiser The raiser.
 	 */
 	private function raiser(?ContractDecisionDelegationService $delegation, ?LoggerInterface $logger = null): DecisionRaiser {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (['case_schema' => 'case'][$key] ?? $default)
 		);
@@ -77,7 +77,7 @@ class DecisionRaiserTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheDecisionIsRaisedOnTheCase(): void {
-		$delegation = $this->createMock(originalClassName: ContractDecisionDelegationService::class);
+		$delegation = $this->createMock(ContractDecisionDelegationService::class);
 		$delegation->expects($this->once())->method('raiseDecision')->with(
 			ContractDecisionDelegationService::DECISION_TYPE_WOO_DECISION,
 			'case-1',
@@ -120,9 +120,9 @@ class DecisionRaiserTest extends TestCase {
 	 */
 	public function testARefusedRaiseFailsClosed(): void {
 		$cause = new RuntimeException(message: 'decidiq is down');
-		$delegation = $this->createMock(originalClassName: ContractDecisionDelegationService::class);
+		$delegation = $this->createMock(ContractDecisionDelegationService::class);
 		$delegation->method('raiseDecision')->willThrowException($cause);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with($this->stringContains(string: 'case-1'));
 
 		try {

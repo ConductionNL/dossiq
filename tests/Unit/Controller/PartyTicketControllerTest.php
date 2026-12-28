@@ -38,12 +38,12 @@ class PartyTicketControllerTest extends TestCase {
 	 * @return PartyTicketController The controller under test.
 	 */
 	private function controller(?array $tickets, array $params, array &$asked = []): PartyTicketController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
 		);
 
-		$gateway = $this->createMock(originalClassName: PipelinqGateway::class);
+		$gateway = $this->createMock(PipelinqGateway::class);
 		$gateway->method('openTicketsByMasterEntity')->willReturnCallback(
 			static function (array $refs) use ($tickets, &$asked): ?array {
 				$asked[] = $refs;
@@ -58,7 +58,7 @@ class PartyTicketControllerTest extends TestCase {
 			}
 		);
 
-		$readable = $this->createMock(originalClassName: ReadableObjects::class);
+		$readable = $this->createMock(ReadableObjects::class);
 		$readable->method('hasCaller')->willReturn(true);
 		$readable->method('readableMasterEntities')->willReturnArgument(0);
 

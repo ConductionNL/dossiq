@@ -110,7 +110,7 @@ final class ZgwServiceIndexPagingTest extends TestCase {
 			}
 		};
 
-		$mappings = $this->createMock(originalClassName: ZgwMappingService::class);
+		$mappings = $this->createMock(ZgwMappingService::class);
 		$mappings->method('getMapping')->willReturn(
 			array_merge(
 				[
@@ -123,7 +123,7 @@ final class ZgwServiceIndexPagingTest extends TestCase {
 			)
 		);
 
-		$pagination = $this->createMock(originalClassName: ZgwPaginationHelper::class);
+		$pagination = $this->createMock(ZgwPaginationHelper::class);
 		$pagination->method('wrapResults')->willReturnCallback(
 			static function (array $mappedObjects, int $totalCount, int $page, int $pageSize, string $baseUrl, array $queryParams) use (&$wraps): array {
 				$wraps[] = ['page' => $page, 'pageSize' => $pageSize, 'baseUrl' => $baseUrl, 'queryParams' => $queryParams];
@@ -132,7 +132,7 @@ final class ZgwServiceIndexPagingTest extends TestCase {
 		);
 
 		$service = (new \ReflectionClass(objectOrClass: IndexPagingZgwService::class))->newInstanceWithoutConstructor();
-		$logger  = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger  = $this->createMock(LoggerInterface::class);
 		\Closure::bind(
 			static function () use ($service, $store, $logger, $mappings, $pagination): void {
 				$service->logger            = $logger;
@@ -156,7 +156,7 @@ final class ZgwServiceIndexPagingTest extends TestCase {
 	 * @return IRequest
 	 */
 	private function request(array $params): IRequest {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParams')->willReturn($params);
 		$request->method('getRequestUri')->willReturn('/index.php/apps/dossiq/api/zgw/zaken/v1/zaken');
 		$request->method('getServerHost')->willReturn('host.example');

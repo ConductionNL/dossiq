@@ -54,10 +54,10 @@ class BulkActionRegistrationListenerTest extends TestCase {
 	 * @return ContainerInterface|\PHPUnit\Framework\MockObject\MockObject The container.
 	 */
 	private function container(array $failing = []) {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function (string $class) use ($l10n, $failing): object {
 				if (in_array($class, $failing, true) === true) {
@@ -66,24 +66,24 @@ class BulkActionRegistrationListenerTest extends TestCase {
 
 				return match ($class) {
 					TransitionCasesAction::class => new TransitionCasesAction(
-						engine: $this->createMock(originalClassName: GuardedMove::class),
+						engine: $this->createMock(GuardedMove::class),
 						l10n: $l10n,
-						panel: $this->createMock(originalClassName: CaseStatusPanel::class),
+						panel: $this->createMock(CaseStatusPanel::class),
 					),
 					LifecycleCasesAction::class => new LifecycleCasesAction(
-						lifecycle: $this->createMock(originalClassName: CaseLifecycleService::class),
+						lifecycle: $this->createMock(CaseLifecycleService::class),
 						l10n: $l10n,
 					),
 					ReassignCasesAction::class => new ReassignCasesAction(
-						writer: $this->createMock(originalClassName: CaseAssigneeWriter::class),
+						writer: $this->createMock(CaseAssigneeWriter::class),
 						l10n: $l10n,
 					),
 					MoveCaseTypeVersionAction::class => new MoveCaseTypeVersionAction(
-						move: $this->createMock(originalClassName: CaseVersionMove::class),
+						move: $this->createMock(CaseVersionMove::class),
 						l10n: $l10n,
 					),
 					default => new SetCaseAttributeAction(
-						settingsService: $this->createMock(originalClassName: SettingsService::class),
+						settingsService: $this->createMock(SettingsService::class),
 						l10n: $l10n,
 					),
 				};
@@ -105,7 +105,7 @@ class BulkActionRegistrationListenerTest extends TestCase {
 
 		(new BulkActionRegistrationListener(
 			container: $this->container(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		))->handle($event);
 
 		$ids = array_map(static fn (object $action): string => $action->getId(), $event->recordedActions());
@@ -134,7 +134,7 @@ class BulkActionRegistrationListenerTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testOneUnbuildableActionDoesNotTakeTheOthersWithIt(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error');
 
 		$event = new RecordingBulkActionRegistrationEvent();
@@ -174,7 +174,7 @@ class BulkActionRegistrationListenerTest extends TestCase {
 
 		(new BulkActionRegistrationListener(
 			container: $this->container(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		))->handle($event);
 
 		$declared = [];

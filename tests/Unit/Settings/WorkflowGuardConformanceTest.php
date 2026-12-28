@@ -307,7 +307,7 @@ class WorkflowGuardConformanceTest extends TestCase {
 				documentAssessment: new DocumentAssessmentGuard(
 					new DocumentAssessments(
 						settingsService: $settings,
-						userSession: $this->createMock(originalClassName: IUserSession::class),
+						userSession: $this->createMock(IUserSession::class),
 						logger: new NullLogger()
 					),
 					new NullLogger(),

@@ -56,23 +56,23 @@ class CaseDocumentGenerationServiceCoverageTest extends TestCase {
 	 * @return CaseDocumentGenerationService The service.
 	 */
 	private function service(?array $case, ?array $template, RetiredTemplateSyntax $syntax): CaseDocumentGenerationService {
-		$cases = $this->createMock(originalClassName: CaseStatusStore::class);
+		$cases = $this->createMock(CaseStatusStore::class);
 		$cases->method('loadCase')->willReturn($case);
-		$templates = $this->createMock(originalClassName: TemplateLibraryService::class);
+		$templates = $this->createMock(TemplateLibraryService::class);
 		$templates->method('loadTemplate')->willReturn($template);
-		$events = $this->createMock(originalClassName: IEventDispatcher::class);
+		$events = $this->createMock(IEventDispatcher::class);
 		$events->expects($this->never())->method('dispatchTyped');
 
 		return new CaseDocumentGenerationService(
 			cases: $cases,
 			templating: new DocumentTemplating(
 				templates: $templates,
-				filer: $this->createMock(originalClassName: GeneratedDocumentFiler::class),
+				filer: $this->createMock(GeneratedDocumentFiler::class),
 				syntax: $syntax
 			),
-			settingsService: $this->createMock(originalClassName: SettingsService::class),
+			settingsService: $this->createMock(SettingsService::class),
 			events: $events,
-			l10n: $this->createMock(originalClassName: IL10N::class),
+			l10n: $this->createMock(IL10N::class),
 		);
 	}//end service()
 
@@ -82,7 +82,7 @@ class CaseDocumentGenerationServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFilinqLetterForAMissingCaseIsRefused(): void {
-		$result = $this->service(case: null, template: null, syntax: $this->createMock(originalClassName: RetiredTemplateSyntax::class))
+		$result = $this->service(case: null, template: null, syntax: $this->createMock(RetiredTemplateSyntax::class))
 			->generateFromFilinqSlug(caseId: 'case-1', template: ['slug' => 'brief', 'namespace' => 'dossiq'], data: []);
 
 		self::assertFalse(condition: $result->succeeded);
@@ -95,7 +95,7 @@ class CaseDocumentGenerationServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnmappableTemplateIsRefused(): void {
-		$syntax = $this->createMock(originalClassName: RetiredTemplateSyntax::class);
+		$syntax = $this->createMock(RetiredTemplateSyntax::class);
 		$syntax->expects($this->once())->method('forDocument')->with('Beste aanvrager', 'template')
 			->willThrowException(new UnmappableStep(message: 'loops are not supported'));
 

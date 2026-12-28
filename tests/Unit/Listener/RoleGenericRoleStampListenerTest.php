@@ -107,12 +107,12 @@ class RoleGenericRoleStampListenerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$config = ['register' => '7', 'role_schema' => self::ROLE_SCHEMA, 'role_type_schema' => '13'];
-		$this->settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$this->settings = $this->createMock(SettingsServiceInterface::class);
 		$this->settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
 		$this->settings->method('getObjectService')->willReturn($this->store());
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**

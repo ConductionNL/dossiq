@@ -47,7 +47,7 @@ class CasePriorityServiceCoverageTest extends TestCase {
 	 */
 	private function service(): CasePriorityService {
 		return new CasePriorityService(
-			resolver: $this->createMock(originalClassName: CaseTypeResolver::class),
+			resolver: $this->createMock(CaseTypeResolver::class),
 			logger: new NullLogger()
 		);
 	}//end service()
@@ -69,10 +69,10 @@ class CasePriorityServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableCaseTypeGivesTheInstanceDefaults(): void {
-		$resolver = $this->createMock(originalClassName: CaseTypeResolver::class);
+		$resolver = $this->createMock(CaseTypeResolver::class);
 		$resolver->expects($this->once())->method('effectiveCaseType')->with('ct-1')
 			->willThrowException(new RuntimeException('gone'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'Dossiq: could not read case type priority defaults',
 			['caseType' => ' ct-1', 'error' => 'gone']
@@ -141,12 +141,12 @@ class CasePriorityServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableRaiseRuleDeclarationSetsNoFloor(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'Dossiq: the priority raise rule declaration is unreadable',
 			$this->callback(static fn (array $context): bool => str_ends_with($context['path'], 'priority_raise_rule.json'))
 		);
-		$service = new CasePriorityService(resolver: $this->createMock(originalClassName: CaseTypeResolver::class), logger: $logger);
+		$service = new CasePriorityService(resolver: $this->createMock(CaseTypeResolver::class), logger: $logger);
 
 		[$rule, $floor, $again] = FunctionShadow::with(
 			'is_readable',
@@ -157,6 +157,6 @@ class CasePriorityServiceCoverageTest extends TestCase {
 		self::assertSame(expected: [], actual: $rule);
 		self::assertSame(expected: '', actual: $floor);
 		self::assertSame(expected: [], actual: $again);
-		self::assertNotSame(expected: '', actual: (new CasePriorityService(resolver: $this->createMock(originalClassName: CaseTypeResolver::class), logger: new NullLogger()))->termRaiseFloor(daysToTerm: 0));
+		self::assertNotSame(expected: '', actual: (new CasePriorityService(resolver: $this->createMock(CaseTypeResolver::class), logger: new NullLogger()))->termRaiseFloor(daysToTerm: 0));
 	}//end testAnUnreadableRaiseRuleDeclarationSetsNoFloor()
 }//end class

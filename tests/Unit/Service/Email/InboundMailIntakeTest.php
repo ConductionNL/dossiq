@@ -353,7 +353,7 @@ final class InboundMailIntakeTest extends TestCase {
 	 * @spec openspec/specs/case-email-integration/spec.md
 	 */
 	public function testTheArchiveReceivesTheMessageSource(): void {
-		$this->cases = $this->createMock(originalClassName: CaseEmailRepository::class);
+		$this->cases = $this->createMock(CaseEmailRepository::class);
 		$this->cases->method('findCaseIdByIdentifier')->willReturn('case-142');
 		$this->cases->method('loadCaseRecord')->willReturn(['caseType' => ['id' => 'bezwaar']]);
 

@@ -294,10 +294,10 @@ class SeedContributedCaseTypesTest extends TestCase {
 	 * @return void
 	 */
 	private function seedWith(array $contributed, bool $configured = true): void {
-		$registry = $this->createMock(originalClassName: CaseTypeContributionRegistry::class);
+		$registry = $this->createMock(CaseTypeContributionRegistry::class);
 		$registry->method('all')->willReturn($contributed);
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static function (string $key, string $default = '') use ($configured): string {
@@ -317,6 +317,6 @@ class SeedContributedCaseTypesTest extends TestCase {
 			registry: $registry,
 			settingsService: $settings,
 			logger: new NullLogger(),
-		))->run($this->createMock(originalClassName: IOutput::class));
+		))->run($this->createMock(IOutput::class));
 	}//end seedWith()
 }//end class

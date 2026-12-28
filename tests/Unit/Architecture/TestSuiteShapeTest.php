@@ -93,10 +93,10 @@ class TestSuiteShapeTest extends TestCase {
 			static fn (string $file): bool => isset($named[basename(path: $file, suffix: '.php')])
 		);
 
-		$this->assertGreaterThan(expected: 0, actual: count(value: $sources));
+		$this->assertGreaterThan(0, actual: count(value: $sources));
 		$share = count(value: $tested) / count(value: $sources);
 		$this->assertGreaterThanOrEqual(
-			expected: self::MINIMUM_SHARE,
+			self::MINIMUM_SHARE,
 			actual: $share,
 			message: sprintf('%d of %d lib/ classes are named by a test', count(value: $tested), count(value: $sources))
 		);

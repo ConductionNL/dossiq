@@ -73,7 +73,7 @@ class CopyShippedStatusPhasesTest extends TestCase {
 	 * @return CopyShippedStatusPhases
 	 */
 	private function step(string $registerFile = '', string $fragmentDir = ''): CopyShippedStatusPhases {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (['register' => 'dossiq', 'status_type_schema' => 'statusType'][$key] ?? $default)
@@ -97,7 +97,7 @@ class CopyShippedStatusPhasesTest extends TestCase {
 		$this->store->seed(schema: 'statusType', uuid: 'stored-1', row: ['name' => 'In behandeling', 'caseType' => 'ct-1']);
 		$this->store->slug(schema: 'statusType', slug: 'omgevingsvergunning-in-behandeling', uuid: 'stored-1');
 
-		$this->step()->run(output: $this->createMock(originalClassName: IOutput::class));
+		$this->step()->run(output: $this->createMock(IOutput::class));
 
 		$row = $this->store->row(schema: 'statusType', uuid: 'stored-1');
 		$this->assertSame(expected: self::ASSESSMENT, actual: $row['phase']);
@@ -105,7 +105,7 @@ class CopyShippedStatusPhasesTest extends TestCase {
 		$this->assertSame(expected: 'ct-1', actual: $row['caseType']);
 
 		$writes = $this->store->writes;
-		$this->step()->run(output: $this->createMock(originalClassName: IOutput::class));
+		$this->step()->run(output: $this->createMock(IOutput::class));
 		$this->assertSame(expected: $writes, actual: $this->store->writes);
 	}//end testAStoredStatusWithoutAPhaseGetsTheShippedOneOnce()
 
@@ -121,7 +121,7 @@ class CopyShippedStatusPhasesTest extends TestCase {
 		$this->store->seed(schema: 'statusType', uuid: 'stored-1', row: ['name' => 'In behandeling', 'phase' => $own]);
 		$this->store->slug(schema: 'statusType', slug: 'omgevingsvergunning-in-behandeling', uuid: 'stored-1');
 
-		$this->step()->run(output: $this->createMock(originalClassName: IOutput::class));
+		$this->step()->run(output: $this->createMock(IOutput::class));
 
 		$this->assertSame(expected: $own, actual: $this->store->row(schema: 'statusType', uuid: 'stored-1')['phase']);
 		$this->assertSame(expected: 0, actual: $this->store->writes);
@@ -159,7 +159,7 @@ class CopyShippedStatusPhasesTest extends TestCase {
 
 		try {
 			$this->step(registerFile: $dir . '/register.json', fragmentDir: $dir . '/register.d')
-				->run(output: $this->createMock(originalClassName: IOutput::class));
+				->run(output: $this->createMock(IOutput::class));
 		} finally {
 			unlink($dir . '/register.d/10-a.json');
 			unlink($dir . '/register.json');
@@ -183,9 +183,9 @@ class CopyShippedStatusPhasesTest extends TestCase {
 	 * @spec openspec/specs/process-mining/spec.md#requirement-an-existing-install-gets-the-shipped-phases
 	 */
 	public function testWithoutOpenRegisterTheStepSkips(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(null);
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')->with($this->stringContains(string: 'skipping'));
 
 		(new CopyShippedStatusPhases(settingsService: $settings, logger: new NullLogger()))->run(output: $output);

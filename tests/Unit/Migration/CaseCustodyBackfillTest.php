@@ -134,7 +134,7 @@ class CaseCustodyBackfillTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md#requirement-case-ownership-is-a-dated-chain-of-holdings-req-cus-01
 	 */
 	public function testEveryCaseGetsOneOpenHolding(): void {
-		$this->step()->run($this->createMock(originalClassName: IOutput::class));
+		$this->step()->run($this->createMock(IOutput::class));
 
 		$chain = $this->chain();
 		foreach (['case-1', 'case-2'] as $caseId) {
@@ -156,7 +156,7 @@ class CaseCustodyBackfillTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md#requirement-case-ownership-is-a-dated-chain-of-holdings-req-cus-01
 	 */
 	public function testTheHoldingIsDatedFromTheCase(): void {
-		$this->step()->run($this->createMock(originalClassName: IOutput::class));
+		$this->step()->run($this->createMock(IOutput::class));
 
 		self::assertSame(
 			'2026-03-03T09:00:00+01:00',
@@ -177,7 +177,7 @@ class CaseCustodyBackfillTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md#requirement-case-ownership-is-a-dated-chain-of-holdings-req-cus-01
 	 */
 	public function testABackfilledHoldingSaysSo(): void {
-		$this->step()->run($this->createMock(originalClassName: IOutput::class));
+		$this->step()->run($this->createMock(IOutput::class));
 
 		self::assertSame(
 			BackfillCaseCustody::REASON,
@@ -194,7 +194,7 @@ class CaseCustodyBackfillTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md#requirement-case-ownership-is-a-dated-chain-of-holdings-req-cus-01
 	 */
 	public function testRunningItTwiceChangesNothing(): void {
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$this->step()->run($output);
 		$this->step()->run($output);
 
@@ -228,7 +228,7 @@ class CaseCustodyBackfillTest extends TestCase {
 			movedAt: '2026-04-12T14:30:00+02:00',
 		);
 
-		$this->step()->run($this->createMock(originalClassName: IOutput::class));
+		$this->step()->run($this->createMock(IOutput::class));
 
 		self::assertCount(2, $chain->holdings(caseId: 'case-1'), 'The backfill adds nothing to a chain that exists.');
 		self::assertSame('toezicht', $chain->openHoldingFor(caseId: 'case-1')['organisationUnit']);
@@ -240,7 +240,7 @@ class CaseCustodyBackfillTest extends TestCase {
 	 * @return BackfillCaseCustody The step.
 	 */
 	private function step(): BackfillCaseCustody {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = ''): string {
 				$map = [
@@ -257,7 +257,7 @@ class CaseCustodyBackfillTest extends TestCase {
 			settingsService: $this->settings(),
 			custody: $this->chain(),
 			appConfig: $appConfig,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end step()
 
@@ -269,7 +269,7 @@ class CaseCustodyBackfillTest extends TestCase {
 	private function chain(): CaseCustodyChain {
 		return new CaseCustodyChain(
 			settingsService: $this->settings(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			dates: $this->caseDates(),
 		);
 	}//end chain()
@@ -280,7 +280,7 @@ class CaseCustodyBackfillTest extends TestCase {
 	 * @return SettingsService The settings service.
 	 */
 	private function settings(): SettingsService {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static function (string $key, string $default = ''): string {

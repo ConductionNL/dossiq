@@ -128,18 +128,18 @@ class EndOfDayRowMetaTest extends TestCase {
 			}
 		};
 
-		$gateway = $this->createMock(originalClassName: EngineTaskGateway::class);
+		$gateway = $this->createMock(EngineTaskGateway::class);
 		$gateway->method('find')->willReturnCallback(
 			static fn (string $taskId): ?array => ($tasks[$taskId] ?? null)
 		);
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default=''): string => $default
 		);
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $parameters=[]): string => vsprintf($text, array_values($parameters))
 		);
@@ -284,16 +284,16 @@ class EndOfDayRowMetaTest extends TestCase {
 	 * @return void
 	 */
 	public function testATaskWhoseEngineReadThrowsNamesNoCase(): void {
-		$gateway = $this->createMock(originalClassName: EngineTaskGateway::class);
+		$gateway = $this->createMock(EngineTaskGateway::class);
 		$gateway->method('find')->willThrowException(new \RuntimeException('engine down'));
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(null);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default=''): string => $default
 		);
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $parameters=[]): string => vsprintf($text, array_values($parameters))
 		);

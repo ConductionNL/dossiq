@@ -89,10 +89,10 @@ class FreeFormMoveRefusalTest extends TestCase {
 	 * @return FreeFormMove
 	 */
 	private function move(bool $removeFails = false): FreeFormMove {
-		$authorizer = $this->createMock(originalClassName: TransitionAuthorizer::class);
+		$authorizer = $this->createMock(TransitionAuthorizer::class);
 		$authorizer->method('isAdmin')->willReturn(true);
 
-		$ledger = $this->createMock(originalClassName: CaseMoveLedger::class);
+		$ledger = $this->createMock(CaseMoveLedger::class);
 		// The stored case after the save, plus a note a listener wrote in between.
 		$ledger->method('load')->willReturnOnConsecutiveCalls(
 			self::BEFORE,
@@ -108,16 +108,16 @@ class FreeFormMoveRefusalTest extends TestCase {
 			}
 		);
 
-		$declarations = $this->createMock(originalClassName: CaseDeclarations::class);
+		$declarations = $this->createMock(CaseDeclarations::class);
 		$declarations->method('stamp')->willReturnArgument(0);
 
-		$moves = $this->createMock(originalClassName: OpenRegisterCaseMovesInterface::class);
+		$moves = $this->createMock(OpenRegisterCaseMovesInterface::class);
 		$moves->method('moveOffTheEdges')->willThrowException(new RuntimeException('lifecycle-off-edge-refused'));
 
-		$actingUser = $this->createMock(originalClassName: ActingUser::class);
+		$actingUser = $this->createMock(ActingUser::class);
 		$actingUser->method('uid')->willReturn('admin');
 
-		$results = $this->createMock(originalClassName: ClosingResultRemover::class);
+		$results = $this->createMock(ClosingResultRemover::class);
 		$results->method('remove')->willReturnCallback(
 			function (string $resultId) use ($removeFails): void {
 				if ($removeFails === true) {
@@ -128,7 +128,7 @@ class FreeFormMoveRefusalTest extends TestCase {
 			}
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			function (string $message): void {
 				$this->warnings[] = $message;
@@ -137,7 +137,7 @@ class FreeFormMoveRefusalTest extends TestCase {
 
 		return new FreeFormMove(
 			authorizer: $authorizer,
-			processOwnedStatus: $this->createMock(originalClassName: ProcessOwnedStatusRule::class),
+			processOwnedStatus: $this->createMock(ProcessOwnedStatusRule::class),
 			declarations: $declarations,
 			ledger: $ledger,
 			moves: $moves,

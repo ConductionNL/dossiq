@@ -46,7 +46,7 @@ class CompanyLookupControllerCoverageTest extends TestCase {
 	 * @return CompanyLookupController The controller.
 	 */
 	private function controller(CompanyNumberLookupInterface $lookup): CompanyLookupController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->with('term', '')->willReturn('12345678');
 
 		return new CompanyLookupController(appName: 'dossiq', request: $request, lookup: $lookup);
@@ -58,7 +58,7 @@ class CompanyLookupControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheAnswerCarriesItsTotal(): void {
-		$lookup = $this->createMock(originalClassName: CompanyNumberLookupInterface::class);
+		$lookup = $this->createMock(CompanyNumberLookupInterface::class);
 		$lookup->expects($this->once())->method('find')->with('12345678')
 			->willReturn(['results' => [['kvkNumber' => '12345678', 'name' => 'Bakkerij Jansen']]]);
 
@@ -77,7 +77,7 @@ class CompanyLookupControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingLookupIs503(): void {
-		$lookup = $this->createMock(originalClassName: CompanyNumberLookupInterface::class);
+		$lookup = $this->createMock(CompanyNumberLookupInterface::class);
 		$lookup->method('find')->willThrowException(new RuntimeException('KvK API key rejected'));
 
 		$response = $this->controller(lookup: $lookup)->lookup();

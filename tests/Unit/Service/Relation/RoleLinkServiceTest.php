@@ -387,7 +387,7 @@ class RoleLinkServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutAUserTheSystemRegistersTheRecord(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => match ($key) {
@@ -399,7 +399,7 @@ class RoleLinkServiceTest extends TestCase {
 				default            => '',
 			}
 		);
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn(null);
 		$this->relations->method('addRelation')->willReturn(['ok' => true]);
 		$service = new RoleLinkService(settingsService: $settings, relations: $this->relations, userSession: $session);

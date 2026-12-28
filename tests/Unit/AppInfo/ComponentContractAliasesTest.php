@@ -47,7 +47,7 @@ class ComponentContractAliasesTest extends TestCase {
 	 */
 	private function aliasesOf(object $registrar): array {
 		$aliases = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(IRegistrationContext::class);
 		$context->method('registerServiceAlias')->willReturnCallback(
 			static function (string $alias, string $target) use (&$aliases): void {
 				$aliases[$alias] = $target;

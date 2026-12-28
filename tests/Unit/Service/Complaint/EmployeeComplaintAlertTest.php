@@ -121,7 +121,7 @@ class EmployeeComplaintAlertTest extends TestCase {
 	 * @return IUser The user.
 	 */
 	private function user(string $uid): IUser {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 
 		return $user;
@@ -150,7 +150,7 @@ class EmployeeComplaintAlertTest extends TestCase {
 				return $this->test->answer(query: $query);
 			}
 		};
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		if ($this->noStore === true) {
 			$store = null;
 		}
@@ -160,7 +160,7 @@ class EmployeeComplaintAlertTest extends TestCase {
 			static fn (string $key): string => ['register' => '1', 'case_schema' => '2'][$key] ?? ''
 		);
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => $this->config[$key] ?? $default
 		);
@@ -169,11 +169,11 @@ class EmployeeComplaintAlertTest extends TestCase {
 			return true;
 		});
 
-		$hr = $this->createMock(originalClassName: IGroup::class);
+		$hr = $this->createMock(IGroup::class);
 		$hr->method('getUsers')->willReturn([$this->user(uid: 'hr'), $this->user(uid: 'both')]);
-		$heads = $this->createMock(originalClassName: IGroup::class);
+		$heads = $this->createMock(IGroup::class);
 		$heads->method('getUsers')->willReturn([$this->user(uid: 'both'), $this->user(uid: 'head')]);
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('get')->willReturnCallback(
 			static fn (string $id): ?IGroup => ['hr-coordinators' => $hr, 'department-heads' => $heads][$id] ?? null
 		);
@@ -194,7 +194,7 @@ class EmployeeComplaintAlertTest extends TestCase {
 	 * @return LoggerInterface The logger.
 	 */
 	private function logger(): LoggerInterface {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(function (string $message): void {
 			$this->warnings[] = $message;
 		});
@@ -208,10 +208,10 @@ class EmployeeComplaintAlertTest extends TestCase {
 	 * @return INotificationManager The manager.
 	 */
 	private function notifications(): INotificationManager {
-		$manager = $this->createMock(originalClassName: INotificationManager::class);
+		$manager = $this->createMock(INotificationManager::class);
 		$manager->method('createNotification')->willReturnCallback(function (): INotification {
 			$state = new \ArrayObject();
-			$notification = $this->createMock(originalClassName: INotification::class);
+			$notification = $this->createMock(INotification::class);
 			foreach (['setApp', 'setDateTime', 'setObject'] as $method) {
 				$notification->method($method)->willReturnSelf();
 			}

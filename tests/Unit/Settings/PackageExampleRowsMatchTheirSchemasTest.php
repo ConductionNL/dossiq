@@ -66,7 +66,7 @@ class PackageExampleRowsMatchTheirSchemasTest extends TestCase {
 	 * @return array<string, array<string, mixed>> The files.
 	 */
 	private function examplesAsWritten(): array {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnMap(
 			[[Application::APP_ID, DemoDataService::DECIDED_KEY, '', DemoDataService::DECIDED_INSTALLED]]
 		);

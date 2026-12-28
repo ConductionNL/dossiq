@@ -214,7 +214,7 @@ class WooRequestIntakeReceiveTest extends TestCase {
 
 		$terms = null;
 		if ($withTerms === true) {
-			$terms = $this->createMock(originalClassName: TermService::class);
+			$terms = $this->createMock(TermService::class);
 			$terms->method('instancesForCase')->willReturnCallback(fn (string $caseId): array => $this->instances);
 		}
 
