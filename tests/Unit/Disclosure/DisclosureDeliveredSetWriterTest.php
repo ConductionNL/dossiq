@@ -91,6 +91,7 @@ class FakeFrozenAwareFileService {
 #[CoversClass(\OCA\Dossiq\Disclosure\DisclosureDeliveredSetWriter::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class DisclosureDeliveredSetWriterTest extends TestCase {
 
 	/**
