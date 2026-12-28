@@ -73,6 +73,8 @@ class MetricsControllerTest extends TestCase {
 		$response = $this->controller(verdict: Http::STATUS_OK)->index();
 
 		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+		$this->assertInstanceOf(expected: \OCP\AppFramework\Http\TextPlainResponse::class, actual: $response);
+		$this->assertStringContainsString(needle: 'text/plain', haystack: $response->getHeaders()['Content-Type']);
 		$this->assertStringStartsWith(prefix: '# HELP', string: $response->render());
 		$this->assertStringContainsString(needle: 'dossiq_info', haystack: $response->render());
 	}//end testAnAllowedRequestGetsTheMetrics()
