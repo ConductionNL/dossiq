@@ -141,7 +141,10 @@ class CaseDocumentsDownloadController extends Controller {
 	}//end downloadZip()
 
 	/**
-	 * The caller when they may read the case, or the 401/403 refusal.
+	 * The caller when they may read the case, or the 401/404 refusal.
+	 *
+	 * A case the caller may not read answers 404 with the same body as a case that does not
+	 * exist, so nobody learns which cases exist in another organisation.
 	 *
 	 * @param string $caseId The case.
 	 *
@@ -156,7 +159,7 @@ class CaseDocumentsDownloadController extends Controller {
 		}
 
 		if ($this->caseAccessGuard->allowsRead(caseId: $caseId, user: $user) === false) {
-			return new JSONResponse(['error' => 'Not authorized'], Http::STATUS_FORBIDDEN);
+			return new JSONResponse(['error' => 'Case not found'], Http::STATUS_NOT_FOUND);
 		}
 
 		return $user;
