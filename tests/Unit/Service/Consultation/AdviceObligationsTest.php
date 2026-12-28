@@ -36,6 +36,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Dossiq\Service\Consultation\ConsultationRecords
  * @uses   \OCA\Dossiq\Service\Consultation\ConsultationStatusRules
  * @uses   \OCA\Dossiq\Service\Consultation\ConsultationDependencyGraph
+ * @uses   \OCA\Dossiq\Service\Consultation\AdviceObligationSettlement
  */
 class AdviceObligationsTest extends TestCase {
 

@@ -47,7 +47,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * A store that writes to the object a payload names, as OpenRegister's saveObject() does.
- * @uses \OCA\Dossiq\Service\Consultation\AdviceObligationSettlement
  */
 class ObjectNamingStore {
 
@@ -140,6 +139,7 @@ class ObjectNamingStore {
  * @uses \OCA\Dossiq\Service\AppointmentBackend\JccBackend
  * @uses \OCA\Dossiq\Service\Consultation\ConsultationRecords
  * @uses \OCA\Dossiq\Service\Consultation\AdviceObligations
+ * @uses \OCA\Dossiq\Service\Consultation\AdviceObligationSettlement
  * @uses \OCA\Dossiq\Service\Consultation\ConsultationTerms
  * @uses \OCA\Dossiq\Service\Consultation\ConsultationStatusRules
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
