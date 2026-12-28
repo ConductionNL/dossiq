@@ -22,12 +22,11 @@ use OCA\Dossiq\Controller\Support\BuildsRegistryWrites;
 use OCA\Dossiq\Controller\Support\RegistryObjectWrite;
 use OCA\Dossiq\Kernel\Contracts\MandaatRegistryServiceInterface;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use Psr\Log\LoggerInterface;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Controller\Support\BuildsRegistryWrites
- */
+#[CoversClass(\OCA\Dossiq\Controller\Support\BuildsRegistryWrites::class)]
 class BuildsRegistryWritesTest extends TestCase {
 
 	public function testWiring(): void {

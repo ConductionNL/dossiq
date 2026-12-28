@@ -33,19 +33,20 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * POST /api/subsidies/terugvorderingen/{recoveryId}/opleggen.
  *
- * @covers \OCA\Dossiq\Controller\GrantRecoveryController
- * @covers \OCA\Dossiq\Controller\Support\RecoveryImposeGuard
- * @covers \OCA\Dossiq\Controller\Support\AdminOrRecoveryHandler
- * @covers \OCA\Dossiq\Controller\Support\RecoveryCaseHandler
  *
  * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
  */
+#[CoversClass(\OCA\Dossiq\Controller\GrantRecoveryController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\Support\RecoveryImposeGuard::class)]
+#[CoversClass(\OCA\Dossiq\Controller\Support\AdminOrRecoveryHandler::class)]
+#[CoversClass(\OCA\Dossiq\Controller\Support\RecoveryCaseHandler::class)]
 class GrantRecoveryControllerTest extends TestCase {
 
 	/**

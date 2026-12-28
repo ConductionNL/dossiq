@@ -33,16 +33,16 @@ use OCP\IGroupManager;
 use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
 /**
  * With OpenRegister installed the object service comes from the container.
- *
- * @covers \OCA\Dossiq\Controller\SettingsController
- *
- * @uses \OCA\Dossiq\Controller\Support\AdminCaller
  */
+#[CoversClass(\OCA\Dossiq\Controller\SettingsController::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\AdminCaller::class)]
 class SettingsControllerCoverageTest extends TestCase {
 
 	/**

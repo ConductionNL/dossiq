@@ -29,14 +29,14 @@ use OCA\OpenRegister\AppHost\Observability\HealthCheckExecutor;
 use OCA\OpenRegister\AppHost\Observability\ManifestLoader;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 
 /**
  * The health endpoint is the AppHost engine pinned to dossiq.
- *
- * @covers \OCA\Dossiq\Controller\HealthController
  */
+#[CoversClass(\OCA\Dossiq\Controller\HealthController::class)]
 class HealthControllerCoverageTest extends TestCase {
 
 	/**

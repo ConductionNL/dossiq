@@ -31,14 +31,13 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Controller\CaseTaskCancelController
- * @covers \OCA\Dossiq\Service\Task\CaseTaskActions
- * @covers \OCA\Dossiq\Service\Notice\CaseActNotices
- */
+#[CoversClass(\OCA\Dossiq\Controller\CaseTaskCancelController::class)]
+#[CoversClass(\OCA\Dossiq\Service\Task\CaseTaskActions::class)]
+#[CoversClass(\OCA\Dossiq\Service\Notice\CaseActNotices::class)]
 class CaseTaskCancelControllerTest extends TestCase {
 
 	/**

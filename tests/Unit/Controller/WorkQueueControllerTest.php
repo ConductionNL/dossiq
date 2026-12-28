@@ -37,14 +37,13 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Dossiq\Controller\WorkQueueController
- * @covers \OCA\Dossiq\Controller\Support\WorkloadScope
- */
+#[CoversClass(\OCA\Dossiq\Controller\WorkQueueController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\Support\WorkloadScope::class)]
 class WorkQueueControllerTest extends TestCase {
 
 	/**

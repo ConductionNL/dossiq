@@ -33,6 +33,7 @@ use OCA\OpenRegister\Exception\ValidationException;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -40,11 +41,10 @@ use RuntimeException;
 
 /**
  * Create and update of every registry object the two controllers write.
- *
- * @covers \OCA\Dossiq\Controller\MandaatRegistryController
- * @covers \OCA\Dossiq\Controller\OrganisatieRolController
- * @covers \OCA\Dossiq\Controller\Support\RegistryObjectWrite
  */
+#[CoversClass(\OCA\Dossiq\Controller\MandaatRegistryController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\OrganisatieRolController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\Support\RegistryObjectWrite::class)]
 class MandaatRegistryWritesTest extends TestCase {
 
 	/**

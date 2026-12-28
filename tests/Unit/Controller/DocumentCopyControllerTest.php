@@ -27,16 +27,17 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Copying documents to another case.
  *
- * @covers \OCA\Dossiq\Controller\DocumentCopyController
  *
  * @spec openspec/specs/documents-copy-to-case/spec.md#requirement-documents-are-copied-to-a-case-the-caller-may-add-to
  */
+#[CoversClass(\OCA\Dossiq\Controller\DocumentCopyController::class)]
 final class DocumentCopyControllerTest extends TestCase {
 
 	/**

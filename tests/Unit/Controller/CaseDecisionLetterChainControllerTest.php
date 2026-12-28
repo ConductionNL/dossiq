@@ -19,13 +19,13 @@ use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\DecisionDocument\DecisionLetterChainReader;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Controller\CaseDecisionLetterChainController
- * @uses \OCA\Dossiq\Exception\RefusedException
- */
+#[CoversClass(\OCA\Dossiq\Controller\CaseDecisionLetterChainController::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class CaseDecisionLetterChainControllerTest extends TestCase {
 
 	/**

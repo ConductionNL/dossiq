@@ -30,12 +30,11 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Controller\CaseTermFollowController
- */
+#[CoversClass(\OCA\Dossiq\Controller\CaseTermFollowController::class)]
 class CaseTermFollowControllerTest extends TestCase {
 
 	/** @var DependentTermOffer&MockObject */

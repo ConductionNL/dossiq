@@ -29,17 +29,19 @@ use OCA\Dossiq\Controller\ZrcCreateRun;
 use OCA\Dossiq\Kernel\Contracts\DocumentJoinHomingInterface;
 use OCA\Dossiq\Kernel\Contracts\ZrcStatusEffectsInterface;
 use OCP\AppFramework\Http\JSONResponse;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The side effects per resource of a saved create.
  *
- * @covers \OCA\Dossiq\Controller\Support\ZrcCreateEffects
- * @uses   \OCA\Dossiq\Controller\ZrcCreateRun
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\ZrcCreateEffects::class)]
+#[UsesClass(\OCA\Dossiq\Controller\ZrcCreateRun::class)]
 final class ZrcCreateEffectsTest extends TestCase {
 
 	/**

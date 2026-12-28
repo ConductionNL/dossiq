@@ -35,18 +35,19 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Pins the answer and the service calls of each term-instance route, reached through routes.php.
- *
- * @covers \OCA\Dossiq\Controller\TermijnController
- * @covers \OCA\Dossiq\Controller\DeadlineInstanceLegacyPathController
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Tests\Support\PhpInputStream
  */
+#[CoversClass(\OCA\Dossiq\Controller\TermijnController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\DeadlineInstanceLegacyPathController::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Tests\Support\PhpInputStream::class)]
 class TermijnRoutesGoldenTest extends TestCase {
 	use MakesCaseDateNormaliser;
 	use MatchesGoldenFiles;

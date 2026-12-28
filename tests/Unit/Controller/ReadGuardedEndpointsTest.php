@@ -36,18 +36,18 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * No session answers 401; an object the caller may not read answers 404, as a missing one does,
  * and the endpoint reads nothing further; a forged user id changes nothing; a failed read answers 503.
- *
- * @covers \OCA\Dossiq\Controller\CaseNextStatusController
- * @covers \OCA\Dossiq\Controller\CaseTypeTermsController
- * @covers \OCA\Dossiq\Controller\PartyTicketController
- * @covers \OCA\Dossiq\Controller\PersonReachabilityController
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseNextStatusController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseTypeTermsController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\PartyTicketController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\PersonReachabilityController::class)]
 final class ReadGuardedEndpointsTest extends TestCase {
 
 	/**

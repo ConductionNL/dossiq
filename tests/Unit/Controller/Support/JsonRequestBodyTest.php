@@ -22,12 +22,11 @@ namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 
 use OCA\Dossiq\Controller\Support\JsonRequestBody;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Controller\Support\JsonRequestBody
- */
+#[CoversClass(\OCA\Dossiq\Controller\Support\JsonRequestBody::class)]
 class JsonRequestBodyTest extends TestCase {
 
 	/**

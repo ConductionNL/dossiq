@@ -39,6 +39,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -46,10 +47,10 @@ use RuntimeException;
 /**
  * The link and unlink endpoints' refusals and answers.
  *
- * @covers \OCA\Dossiq\Controller\CaseDocumentsController
  *
  * @spec openspec/specs/case-management/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseDocumentsController::class)]
 class CaseDocumentsLinkGateGoldenTest extends TestCase {
 	/**
 	 * The case-file service double.

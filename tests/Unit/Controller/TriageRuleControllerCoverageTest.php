@@ -34,15 +34,16 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Coverage tests for TriageRuleController.
- *
- * @covers \OCA\Dossiq\Controller\TriageRuleController
- * @uses   \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Controller\TriageRuleController::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class TriageRuleControllerCoverageTest extends TestCase {
 
 	/**

@@ -28,16 +28,18 @@ use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\CaseTypeTermInterface;
 use OCA\Dossiq\Kernel\Contracts\ExtensionNoticeInterface;
 use OCP\AppFramework\Http;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The term extension: who tells the requester, and the answers of a refused or failed extension.
  *
- * @covers \OCA\Dossiq\Controller\Support\TermExtensionActs
  *
  * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-5
- * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\TermExtensionActs::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 final class TermExtensionActsCoverageTest extends TestCase {
 
 	/**

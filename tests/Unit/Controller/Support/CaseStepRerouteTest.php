@@ -23,17 +23,19 @@ use OCA\Dossiq\Controller\Support\CaseStepReroute;
 use OCA\Dossiq\Kernel\Contracts\RoleResolverServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Without OpenRegister there is nothing to reroute; with it, the handed-in
  * conversions read the case and its steps, and every step with a rule is resolved.
  *
- * @covers \OCA\Dossiq\Controller\Support\CaseStepReroute
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
- * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\CaseStepReroute::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 final class CaseStepRerouteTest extends TestCase {
 
 	/**

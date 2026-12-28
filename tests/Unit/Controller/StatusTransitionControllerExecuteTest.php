@@ -39,6 +39,8 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -46,12 +48,11 @@ use RuntimeException;
 
 /**
  * The guarded transition endpoint, allowed and refused.
- *
- * @covers \OCA\Dossiq\Controller\StatusTransitionController
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\Transitions\GuardFailedException
- * @uses \OCA\Dossiq\Service\Transitions\CaseStatusMoves
  */
+#[CoversClass(\OCA\Dossiq\Controller\StatusTransitionController::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\GuardFailedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\CaseStatusMoves::class)]
 class StatusTransitionControllerExecuteTest extends TestCase {
 
 	/**

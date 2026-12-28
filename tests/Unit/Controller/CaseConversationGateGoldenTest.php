@@ -36,6 +36,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -43,10 +44,10 @@ use Psr\Log\LoggerInterface;
 /**
  * The changing endpoints' refusals and answers.
  *
- * @covers \OCA\Dossiq\Controller\CaseConversationController
  *
  * @spec openspec/specs/case-management/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseConversationController::class)]
 class CaseConversationGateGoldenTest extends TestCase {
 	/**
 	 * The conversation service double.
