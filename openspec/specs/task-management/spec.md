@@ -161,8 +161,6 @@ The system MUST enforce the CMMN PlanItem lifecycle for task status transitions,
 - THEN the status MUST change to `active`
 - AND the audit trail MUST record the status transition with timestamp and user
 
-@e2e exclude the rule that `available` may move to `active` is covered by tests/vitest/taskLifecycle.spec.js (`getAllowedTransitions`, `validateTransition`) (vitest); that the audit trail records the transition with timestamp and user is not asserted by any test yet
-
 #### Scenario: Complete a task (active to completed)
 
 - GIVEN a task "Controleer bouwtekeningen" with status `active` assigned to "jan.devries"
@@ -171,8 +169,6 @@ The system MUST enforce the CMMN PlanItem lifecycle for task status transitions,
 - AND the `completedDate` MUST be set to the current timestamp (ISO 8601)
 - AND the audit trail MUST record the completion
 
-@e2e exclude the rule that `active` may move to `completed` is covered by tests/vitest/taskLifecycle.spec.js (vitest); that `completedDate` is set and the audit trail records it is not asserted by any test yet
-
 #### Scenario: Terminate a task
 
 - GIVEN a task "Locatiebezoek plannen" with status `active`
@@ -180,8 +176,6 @@ The system MUST enforce the CMMN PlanItem lifecycle for task status transitions,
 - THEN the status MUST change to `terminated`
 - AND the task MUST remain visible in the case timeline (not deleted)
 - AND termination from status `available` MUST also be allowed
-
-@e2e exclude covered for the transition rule by tests/vitest/taskLifecycle.spec.js (`available` and `active` may both move to `terminated`, and `terminated` is terminal) (vitest); that a terminated task stays in the case timeline is not asserted by any test yet
 
 #### Scenario: Reject invalid transition - complete an available task
 
@@ -299,7 +293,6 @@ rendered; and the due date is a relative label, "Due in {days} days", built by
 
 #### Scenario: Sort tasks by due date
 
-@e2e exclude Requires multiple tasks with varying due dates; data-dependent sorting not testable without pre-seeded data.
 
 - GIVEN tasks with various due dates
 - WHEN the user sorts by due date ascending
@@ -308,7 +301,6 @@ rendered; and the due date is a relative label, "Due in {days} days", built by
 
 #### Scenario: Search tasks by title
 
-@e2e exclude Requires tasks with specific titles to search; data-dependent search not testable without pre-seeded data.
 
 - GIVEN tasks with titles including "bouwtekeningen", "constructie", "situatie"
 - WHEN the user searches for "bouwtekeningen"
@@ -339,8 +331,6 @@ The system MUST support due dates and priority levels on tasks. Overdue tasks MU
 - THEN the task MUST be visually marked as overdue (red indicator)
 - AND the overdue duration MUST be displayed (e.g., "5 days overdue")
 
-@e2e exclude covered by tests/vitest/taskDueDateScenarios.spec.js ('marks an active task overdue and says how many days') (vitest); the red indicator itself is a style, asserted for the list in tests/vitest/simpleTaskListDeadlineTones.spec.js
-
 #### Scenario: Completed task is not marked overdue
 
 @e2e exclude covered by tests/vitest/taskOverdueScenarios.spec.js ('does not mark a completed task overdue although its due date is past') (vitest)
@@ -354,8 +344,6 @@ The system MUST support due dates and priority levels on tasks. Overdue tasks MU
 - GIVEN a task "Beoordeel constructie" with dueDate set to today
 - AND the task status is `active`
 - THEN the task MUST be highlighted with an amber/yellow "Due today" indicator
-
-@e2e exclude the rule that decides a task is due today is covered by tests/vitest/taskDueDateScenarios.spec.js ('flags an active task due today and nothing else') (vitest); the amber colour is not asserted by any test yet
 
 #### Scenario: Priority affects sort order
 
