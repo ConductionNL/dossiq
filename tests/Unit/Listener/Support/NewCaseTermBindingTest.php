@@ -35,19 +35,20 @@ use OCA\Dossiq\Kernel\Contracts\TermServiceInterface;
 use OCA\Dossiq\Listener\NewCaseIdentity;
 use OCA\Dossiq\Listener\Support\NewCaseTermBinding;
 use OCA\Dossiq\Service\Term\NewCaseTermContext;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Unit tests for NewCaseTermBinding.
- *
- * @covers \OCA\Dossiq\Listener\Support\NewCaseTermBinding
- * @uses   \OCA\Dossiq\Listener\CreatedCase
- * @uses   \OCA\Dossiq\Listener\NewCaseIdentity
- * @uses \OCA\Dossiq\Service\Support\ReferencedUuid
- * @uses \OCA\Dossiq\Service\Term\NewCaseTermContext
  */
+#[CoversClass(\OCA\Dossiq\Listener\Support\NewCaseTermBinding::class)]
+#[UsesClass(\OCA\Dossiq\Listener\CreatedCase::class)]
+#[UsesClass(\OCA\Dossiq\Listener\NewCaseIdentity::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReferencedUuid::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\NewCaseTermContext::class)]
 final class NewCaseTermBindingTest extends TestCase {
 
 	/**

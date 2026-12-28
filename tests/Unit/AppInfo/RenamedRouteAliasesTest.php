@@ -40,7 +40,18 @@ use ReflectionMethod;
 class RenamedRouteAliasesTest extends TestCase {
 
 	/**
-	 * Each renamed route: [controller#method, verb, new URL, old URL, call arguments].
+	 * The one renamed route whose old URL stays: the payment provider has it configured.
+	 *
+	 * @return array<string, array{0: string, 1: string, 2: string, 3: string, 4: array<string, mixed>}>
+	 */
+	public static function keptAliases(): array {
+		return [
+			'payment callback' => ['payoutCallback#callback', 'POST', '/api/payments/callback', '/api/dossiq/openconnector/dwangsom-payment-callback', []],
+		];
+	}//end keptAliases()
+
+	/**
+	 * Each renamed route whose old URL is gone: [controller#method, verb, new URL, old URL, call arguments].
 	 *
 	 * @return array<string, array{0: string, 1: string, 2: string, 3: string, 4: array<string, mixed>}>
 	 */
@@ -68,7 +79,6 @@ class RenamedRouteAliasesTest extends TestCase {
 			'deadline resume'        => ['termijn#hervat', 'POST', '/api/deadlines/instances/{id}/resume', '/api/termijn/instances/{id}/hervat', $id],
 			'deadline extend'        => ['termijn#verleng', 'POST', '/api/deadlines/instances/{id}/extend', '/api/termijn/instances/{id}/verleng', $id],
 			'deadline complete'      => ['termijn#voltooi', 'POST', '/api/deadlines/instances/{id}/complete', '/api/termijn/instances/{id}/voltooi', $id],
-			'payment callback'       => ['payoutCallback#callback', 'POST', '/api/payments/callback', '/api/dossiq/openconnector/dwangsom-payment-callback', []],
 			'accruing amount show'   => ['accruingAmount#show', 'GET', '/api/accruing-amounts/{id}', '/api/termijn/dwangsom/{id}', $id],
 			'accruing amount settle' => ['accruingAmount#settle', 'POST', '/api/accruing-amounts/{id}/settle', '/api/termijn/dwangsom/{id}/beschikking', $id],
 			'accruing amount objection' => ['accruingAmount#objection', 'POST', '/api/accruing-amounts/{id}/objection', '/api/termijn/dwangsom/{id}/bezwaar', $id],
@@ -136,7 +146,7 @@ class RenamedRouteAliasesTest extends TestCase {
 	}//end aliasTarget()
 
 	/**
-	 * The new URL routes to the method, the old URL to its delegate.
+	 * The new URL still routes to the method, and the procedure-named old URL is gone.
 	 *
 	 * @param string $route  The new route name.
 	 * @param string $verb   The verb.
@@ -146,6 +156,24 @@ class RenamedRouteAliasesTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('renamedRoutes')]
+	public function testTheOldUrlIsGoneAndTheNewOneAnswers(string $route, string $verb, string $newUrl, string $oldUrl): void {
+		$routes = $this->routesByAddress();
+
+		self::assertSame($route, ($routes[$verb . ' ' . $newUrl] ?? null), $verb . ' ' . $newUrl . ' must route to ' . $route);
+		self::assertArrayNotHasKey(key: $verb . ' ' . $oldUrl, array: $routes, message: $verb . ' ' . $oldUrl . ' must no longer be routed');
+	}//end testTheOldUrlIsGoneAndTheNewOneAnswers()
+
+	/**
+	 * The payment callback answers on both URLs: the new one routes to the method, the old one to its delegate.
+	 *
+	 * @param string $route  The new route name.
+	 * @param string $verb   The verb.
+	 * @param string $newUrl The generic URL.
+	 * @param string $oldUrl The old URL.
+	 *
+	 * @return void
+	 */
+	#[DataProvider('keptAliases')]
 	public function testBothUrlsAreRouted(string $route, string $verb, string $newUrl, string $oldUrl): void {
 		$routes = $this->routesByAddress();
 
@@ -164,7 +192,7 @@ class RenamedRouteAliasesTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	#[DataProvider('renamedRoutes')]
+	#[DataProvider('keptAliases')]
 	public function testTheAliasHasTheSameAuthPosture(string $route, string $verb, string $newUrl, string $oldUrl): void {
 		[$class, $method] = $this->target(routeName: $route);
 		$original = new ReflectionMethod($class, $method);
@@ -196,7 +224,7 @@ class RenamedRouteAliasesTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	#[DataProvider('renamedRoutes')]
+	#[DataProvider('keptAliases')]
 	public function testTheAliasCallsTheSameMethod(string $route, string $verb, string $newUrl, string $oldUrl, array $args): void {
 		[$class, $method] = $this->target(routeName: $route);
 		$returnType = (string)(new ReflectionMethod($class, $method))->getReturnType();

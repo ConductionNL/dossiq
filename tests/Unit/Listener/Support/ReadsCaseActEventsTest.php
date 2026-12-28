@@ -27,16 +27,16 @@ use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Event\TaskTerminalEvent;
 use OCP\Comments\CommentsEvent;
 use OCP\Comments\IComment;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A new note answers its object, a completed committed task its case, and
  * anything else an empty string.
  *
- * @covers \OCA\Dossiq\Listener\Support\ReadsCaseActEvents
- *
  * @spec exclude shared event reading; each using listener carries its own spec
  */
+#[CoversClass(\OCA\Dossiq\Listener\Support\ReadsCaseActEvents::class)]
 class ReadsCaseActEventsTest extends TestCase {
 
 	/**

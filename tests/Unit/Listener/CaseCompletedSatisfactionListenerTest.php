@@ -29,22 +29,22 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Transitions\CaseTypeReader;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
-/**
- * @covers \OCA\Dossiq\Listener\CaseCompletedSatisfactionListener
- * @uses   \OCA\Dossiq\Service\ObjectSchemaSlugResolver
- * @uses   \OCA\Dossiq\Service\Pipelinq\PipelinqGateway
- * @uses   \OCA\Dossiq\Service\Pipelinq\ProgrammeConsumer
- * @uses   \OCA\Dossiq\Service\Transitions\CaseTypeReader
- * @uses \OCA\Dossiq\Listener\ObjectionDecisionListener
- * @uses \OCA\Dossiq\Service\Support\ReferenceId
- * @uses \OCA\Dossiq\Service\Support\SerialisedResult
- */
+#[CoversClass(\OCA\Dossiq\Listener\CaseCompletedSatisfactionListener::class)]
+#[UsesClass(\OCA\Dossiq\Service\ObjectSchemaSlugResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\Pipelinq\PipelinqGateway::class)]
+#[UsesClass(\OCA\Dossiq\Service\Pipelinq\ProgrammeConsumer::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\CaseTypeReader::class)]
+#[UsesClass(\OCA\Dossiq\Listener\ObjectionDecisionListener::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReferenceId::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 class CaseCompletedSatisfactionListenerTest extends TestCase {
 
 	/**

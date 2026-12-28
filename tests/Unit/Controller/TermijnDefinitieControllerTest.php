@@ -95,7 +95,7 @@ class TermijnDefinitieControllerTest extends TestCase {
 			->with('termijn_definitie_schema')->willReturn([['id' => 't-1']]);
 		$controller = $this->controller();
 
-		foreach ([$controller->index(), $controller->indexLegacyPath()] as $response) {
+		foreach ([$controller->index(), $controller->index()] as $response) {
 			$this->assertSame(Http::STATUS_OK, $response->getStatus());
 			$this->assertSame([['id' => 't-1']], $response->getData());
 		}
@@ -113,7 +113,7 @@ class TermijnDefinitieControllerTest extends TestCase {
 		);
 		$this->assertSame(
 			['timezone' => 'UTC', 'rollAvailable' => false],
-			$this->controller(zone: 'UTC', roll: false)->calendarLegacyPath()->getData()
+			$this->controller(zone: 'UTC', roll: false)->calendar()->getData()
 		);
 	}//end testTheCalendarReportsZoneAndRoll()
 
@@ -137,11 +137,11 @@ class TermijnDefinitieControllerTest extends TestCase {
 		$created = $controller->create();
 		$this->assertSame(Http::STATUS_CREATED, $created->getStatus());
 		$this->assertSame(['id' => 'new', 'name' => 'Bezwaar', 'days' => 42], $created->getData());
-		$this->assertSame(Http::STATUS_CREATED, $controller->createLegacyPath()->getStatus());
+		$this->assertSame(Http::STATUS_CREATED, $controller->create()->getStatus());
 
 		$updated = $controller->update(id: 't-1');
 		$this->assertSame(Http::STATUS_OK, $updated->getStatus());
-		$this->assertSame(Http::STATUS_OK, $controller->updateLegacyPath(id: 't-1')->getStatus());
+		$this->assertSame(Http::STATUS_OK, $controller->update(id: 't-1')->getStatus());
 
 		$body = ['name' => 'Bezwaar', 'days' => 42];
 		// An update lays the body over the stored row: the fields it leaves out stay.
