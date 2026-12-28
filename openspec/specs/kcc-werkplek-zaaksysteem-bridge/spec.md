@@ -26,6 +26,7 @@ On an inbound contact, the system MUST resolve the burger and return a case-voor
 - **THEN** `CaseVoorbladService::getCaseVoorblad(burgerId)` returns the burger's open zaken (capped at `max_zaken_voorblad`), recente contactmomenten (capped at `max_contactmomenten_history`), and a suggested topic
 
 #### Scenario: Missing burgerId is rejected, not silently listed
+@e2e exclude covered by tests/Unit/Controller/ContactMomentControllerCoverageTest.php::testIndexRequiresABurgerId (phpunit), which also proves nothing is read or recorded
 - **GIVEN** an authenticated KCC-medewerker
 - **WHEN** `GET /api/contactmomenten` is called without a `burgerId`
 - **THEN** the endpoint returns 400 (server-validated; no cross-burger leakage)

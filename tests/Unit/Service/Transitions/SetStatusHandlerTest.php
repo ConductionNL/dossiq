@@ -411,4 +411,43 @@ class SetStatusHandlerTest extends TestCase {
 		self::assertFalse($result->succeeded);
 		self::assertSame('set_status_missing_status', $result->error);
 	}//end testAStepNamingNeitherARoleNorANameFails()
+
+	/**
+	 * Run one `statusFrom` step on a case and return its result; `$saved` receives the stored case.
+	 *
+	 * @param array      $case    The case the step runs on.
+	 * @param string     $found   The status id the lookup resolves to.
+	 * @param array|null $saved   Receives the case as stored.
+	 *
+	 * @return \OCA\Dossiq\Service\Transitions\ActionResult The step's result.
+	 */
+	private function runStatusFrom(array $case, string $found, ?array &$saved): object {
+		$handler = $this->handler($this->settings($saved), $this->lookup($found));
+
+		return $handler->handle(['type' => 'setStatus', 'statusFrom' => 'labelStatus'], $case + ['id' => 'case-1', 'caseType' => 'ct-1'], []);
+	}//end runStatusFrom()
+
+	/**
+	 * The status name read from the item moves the case exactly as a literal one does.
+	 */
+	public function testTheStatusNameCanComeFromTheItem(): void {
+		$saved = null;
+		$result = $this->runStatusFrom(['labelStatus' => 'Gereed'], 'status-uuid-7', $saved);
+
+		self::assertTrue($result->succeeded);
+		self::assertSame('status-uuid-7', $saved['status']);
+		self::assertSame('Gereed', $result->data['statusName']);
+	}//end testTheStatusNameCanComeFromTheItem()
+
+	/**
+	 * A path that reads nothing refuses as a step naming no status does, and the case keeps its status.
+	 */
+	public function testAnEmptyStatusPathFailsTheStep(): void {
+		$saved = null;
+		$result = $this->runStatusFrom(['labelStatus' => ''], 'x', $saved);
+
+		self::assertFalse($result->succeeded);
+		self::assertSame('set_status_missing_status', $result->error);
+		self::assertNull($saved);
+	}//end testAnEmptyStatusPathFailsTheStep()
 }//end class

@@ -38,18 +38,21 @@ The system SHALL restrict status transitions to users who hold one of the allowe
 **Feature tier**: V1
 
 #### Scenario: Transition restricted to manager role
+@e2e exclude covered in part by tests/Unit/Service/Transitions/RoleGuardTest.php::testFailsSilentlyOnRoleMismatch (phpunit: a user whose case role is not among allowedRoles fails the guard silently, naming the allowed roles). Not asserted: the Goedkeuren button being hidden on the page
 
 - **WHEN** transition "Goedkeuren" has `allowedRoles: ["Afdelingshoofd"]`
 - **AND** the current user has role "Behandelaar" on the case
 - **THEN** the "Goedkeuren" button SHALL NOT be displayed
 
 #### Scenario: Transition with multiple allowed roles
+@e2e exclude covered in part by tests/Unit/Service/Transitions/RoleGuardTest.php::testPassesOnDirectRoleAssignment (phpunit: with allowedRoles Behandelaar and Afdelingshoofd, a user holding Behandelaar on the case passes and the matched role is reported). Not asserted: the button being displayed and working
 
 - **WHEN** transition "Terugsturen" has `allowedRoles: ["Behandelaar", "Afdelingshoofd"]`
 - **AND** the current user has role "Behandelaar"
 - **THEN** the "Terugsturen" button SHALL be displayed and functional
 
 #### Scenario: Transition with no role restriction
+@e2e exclude covered in part by tests/Unit/Service/Transitions/RoleGuardTest.php::testPassesWhenNoAllowedRolesConfigured (phpunit: a guard without allowedRoles passes for the user). The guard passes without looking at the case roles, so a user with no role on the case also passes, which the scenario does not say. Not asserted: the transition being offered on the page
 
 - **WHEN** transition "Annuleren" has no `allowedRoles` configured
 - **THEN** the transition SHALL be available to any user who has any role on the case
@@ -185,6 +188,7 @@ source and the date it was administered.
 - **THEN** the held area SHALL be Noord
 
 #### Scenario: An address outside every boundary uses the fallback
+@e2e exclude covered in part by tests/Unit/Service/Routing/AreaPredicateTest.php::testAnUnplacedCaseUsesTheDeclaredFallbackAndSaysSo (phpunit: a case placed in no district or neighbourhood routes to the case type's declared fallback role type and reports fallbackUsed with a reason). Not asserted: the address lookup that finds no boundary, and the case page saying the fallback was used
 
 - **GIVEN** an address that falls in no administered boundary
 - **WHEN** the case is routed

@@ -18,6 +18,7 @@ a day or more the caption SHALL be left out.
 - **THEN** the tile reads 4 with "langste: 9 dagen" under it
 
 #### Scenario: Nobody waits
+@e2e exclude a tile declaration read; covered by tests/vitest/waitingLongestCaption.spec.js ('reads 0 without a caption when nobody waits') (vitest)
 - **GIVEN** Pieter has no case waiting on the applicant
 - **WHEN** he opens Mijn werk
 - **THEN** the tile reads 0 and shows no caption

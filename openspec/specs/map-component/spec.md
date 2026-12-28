@@ -48,6 +48,7 @@ The system MUST provide a reusable Vue map component based on Leaflet that can b
 **Feature tier**: V1
 
 #### Scenario MAP-01a: Render map with PDOK base layer
+@e2e exclude drift: change 2026-06-15-migrate-cases-on-map-to-maps-overview-leaf (task P2.3) removed the app's own Leaflet map and its services from `src/` (only `src/services/mapFormatters.js` is left), so there is no component to test. The case map is OpenRegister's maps leaf, specified in case-map-via-maps-leaf. This requirement should be rewritten there or removed
 
 - GIVEN the `CaseMap` component is mounted
 - WHEN no custom layers are configured
@@ -56,6 +57,7 @@ The system MUST provide a reusable Vue map component based on Leaflet that can b
 - AND the map MUST show zoom controls and attribution
 
 #### Scenario MAP-01b: Base layer switcher
+@e2e exclude drift: change 2026-06-15-migrate-cases-on-map-to-maps-overview-leaf (task P2.3) removed the app's own Leaflet map and its services from `src/` (only `src/services/mapFormatters.js` is left), so there is no component to test. The case map is OpenRegister's maps leaf, specified in case-map-via-maps-leaf. This requirement should be rewritten there or removed
 
 - GIVEN the map component is rendered
 - WHEN the user clicks the layer switcher control
@@ -66,6 +68,7 @@ The system MUST provide a reusable Vue map component based on Leaflet that can b
 - AND selecting a base layer MUST replace the current base layer (only one visible)
 
 #### Scenario MAP-01c: Responsive sizing
+@e2e exclude drift: change 2026-06-15-migrate-cases-on-map-to-maps-overview-leaf (task P2.3) removed the app's own Leaflet map and its services from `src/` (only `src/services/mapFormatters.js` is left), so there is no component to test. The case map is OpenRegister's maps leaf, specified in case-map-via-maps-leaf. This requirement should be rewritten there or removed
 
 - GIVEN the map is embedded in a container
 - WHEN the container is resized (e.g., sidebar toggle)
@@ -81,6 +84,7 @@ The map component MUST render GeoJSON geometries (Point, LineString, Polygon, Mu
 **Feature tier**: V1
 
 #### Scenario MAP-02a: Render case location point
+@e2e exclude drift: change 2026-06-15-migrate-cases-on-map-to-maps-overview-leaf (task P2.3) removed the app's own Leaflet map and its services from `src/` (only `src/services/mapFormatters.js` is left), so there is no component to test. The case map is OpenRegister's maps leaf, specified in case-map-via-maps-leaf. This requirement should be rewritten there or removed
 
 - GIVEN a case with geometry `{"type": "Point", "coordinates": [5.1214, 52.0907]}`
 - WHEN the map component receives this geometry as a prop
@@ -88,6 +92,7 @@ The map component MUST render GeoJSON geometries (Point, LineString, Polygon, Mu
 - AND clicking the marker MUST show a popup with the case title and identifier
 
 #### Scenario MAP-02b: Render case area polygon
+@e2e exclude drift: change 2026-06-15-migrate-cases-on-map-to-maps-overview-leaf (task P2.3) removed the app's own Leaflet map and its services from `src/` (only `src/services/mapFormatters.js` is left), so there is no component to test. The case map is OpenRegister's maps leaf, specified in case-map-via-maps-leaf. This requirement should be rewritten there or removed
 
 - GIVEN a case with geometry `{"type": "Polygon", "coordinates": [[[5.12, 52.09], [5.13, 52.09], [5.13, 52.10], [5.12, 52.10], [5.12, 52.09]]]}`
 - WHEN the map component receives this geometry
@@ -95,6 +100,7 @@ The map component MUST render GeoJSON geometries (Point, LineString, Polygon, Mu
 - AND the map MUST auto-zoom to fit the polygon bounds
 
 #### Scenario MAP-02c: Handle RD coordinates
+@e2e exclude drift: change 2026-06-15-migrate-cases-on-map-to-maps-overview-leaf (task P2.3) removed the app's own Leaflet map and its services from `src/` (only `src/services/mapFormatters.js` is left), so there is no component to test. The case map is OpenRegister's maps leaf, specified in case-map-via-maps-leaf. This requirement should be rewritten there or removed
 
 - GIVEN geometry coordinates in Rijksdriehoekscoordinaten (EPSG:28992) format (e.g., `[155000, 463000]`)
 - WHEN the geometry is passed to the map component with `crs: "EPSG:28992"`
@@ -110,6 +116,7 @@ When displaying multiple case locations, the map MUST use marker clustering to m
 **Feature tier**: V1
 
 #### Scenario MAP-03a: Cluster markers at low zoom
+@e2e exclude drift: change 2026-06-15-migrate-cases-on-map-to-maps-overview-leaf (task P2.3) removed the app's own Leaflet map and its services from `src/` (only `src/services/mapFormatters.js` is left), so there is no component to test. The case map is OpenRegister's maps leaf, specified in case-map-via-maps-leaf. This requirement should be rewritten there or removed
 
 - GIVEN 500 cases with point geometries
 - WHEN displayed on the map at zoom level 7 (national view)
@@ -117,6 +124,7 @@ When displaying multiple case locations, the map MUST use marker clustering to m
 - AND cluster icons MUST use color coding: green (<10), yellow (10-50), orange (50-100), red (>100)
 
 #### Scenario MAP-03b: Expand clusters on zoom
+@e2e exclude drift: change 2026-06-15-migrate-cases-on-map-to-maps-overview-leaf (task P2.3) removed the app's own Leaflet map and its services from `src/` (only `src/services/mapFormatters.js` is left), so there is no component to test. The case map is OpenRegister's maps leaf, specified in case-map-via-maps-leaf. This requirement should be rewritten there or removed
 
 - GIVEN a cluster of 25 cases in Amsterdam
 - WHEN the user zooms in to street level (zoom 16+)
@@ -124,6 +132,7 @@ When displaying multiple case locations, the map MUST use marker clustering to m
 - AND clicking a marker MUST show the case popup
 
 #### Scenario MAP-03c: Cluster click behavior
+@e2e exclude drift: change 2026-06-15-migrate-cases-on-map-to-maps-overview-leaf (task P2.3) removed the app's own Leaflet map and its services from `src/` (only `src/services/mapFormatters.js` is left), so there is no component to test. The case map is OpenRegister's maps leaf, specified in case-map-via-maps-leaf. This requirement should be rewritten there or removed
 
 - GIVEN a cluster icon showing "42"
 - WHEN the user clicks the cluster
@@ -139,6 +148,7 @@ The map component MUST be keyboard-navigable and meet WCAG AA requirements.
 **Feature tier**: V1
 
 #### Scenario MAP-04a: Keyboard navigation
+@e2e exclude drift: change 2026-06-15-migrate-cases-on-map-to-maps-overview-leaf (task P2.3) removed the app's own Leaflet map and its services from `src/` (only `src/services/mapFormatters.js` is left), so there is no component to test. The case map is OpenRegister's maps leaf, specified in case-map-via-maps-leaf. This requirement should be rewritten there or removed
 
 - GIVEN the map component has focus
 - WHEN the user presses arrow keys
@@ -146,6 +156,7 @@ The map component MUST be keyboard-navigable and meet WCAG AA requirements.
 - AND `+`/`-` keys MUST zoom in/out
 
 #### Scenario MAP-04b: Screen reader support
+@e2e exclude drift: change 2026-06-15-migrate-cases-on-map-to-maps-overview-leaf (task P2.3) removed the app's own Leaflet map and its services from `src/` (only `src/services/mapFormatters.js` is left), so there is no component to test. The case map is OpenRegister's maps leaf, specified in case-map-via-maps-leaf. This requirement should be rewritten there or removed
 
 - GIVEN a screen reader is active
 - WHEN the map component is rendered
@@ -159,21 +170,25 @@ The map component MUST be keyboard-navigable and meet WCAG AA requirements.
 `OCA\Dossiq\Controller\GisProxyController::proxy()` SHALL accept `url`, `query`, and `type` parameters and forward the request to `GisProxyService::proxyRequest()`. `GisProxyController::capabilities()` SHALL accept `url` and `type` parameters and delegate to `GisProxyService::getCapabilities()`. Both endpoints SHALL be authenticated (`#[NoAdminRequired]`) and SHALL return JSON error envelopes — HTTP 400 when the required `url` parameter is missing, HTTP 403 when the upstream allowlist rejects the URL, HTTP 429 when rate-limited, and HTTP 502 for any other upstream failure.
 
 #### Scenario: Missing url returns 400
+@e2e exclude drift: change 2026-06-15-migrate-cases-on-map-to-maps-overview-leaf (task P3.1 and P3.2) removed `GisProxyController` and `GisProxyService`, so no test can assert this. The case map is served by OpenRegister's maps leaf, specified in case-map-via-maps-leaf. This requirement should be removed from the spec
 - **WHEN** a caller invokes `proxy()` or `capabilities()` without a `url` parameter
 - **THEN** the controller SHALL return a JSON response with status 400 and body `{"error": "Missing required parameter: url"}`
 
 #### Scenario: Disallowed URL maps to 403
+@e2e exclude drift: change 2026-06-15-migrate-cases-on-map-to-maps-overview-leaf (task P3.1 and P3.2) removed `GisProxyController` and `GisProxyService`, so no test can assert this. The case map is served by OpenRegister's maps leaf, specified in case-map-via-maps-leaf. This requirement should be removed from the spec
 - **GIVEN** a `url` whose host is not in the configured `wmsLayer` allowlist
 - **WHEN** `proxy()` is invoked
 - **THEN** the service raises `\RuntimeException` with code 403
 - **AND** the controller SHALL return a JSON response with status 403 and body `{"error": "URL not allowed: <message>"}`
 
 #### Scenario: Rate-limited upstream maps to 429
+@e2e exclude drift: change 2026-06-15-migrate-cases-on-map-to-maps-overview-leaf (task P3.1 and P3.2) removed `GisProxyController` and `GisProxyService`, so no test can assert this. The case map is served by OpenRegister's maps leaf, specified in case-map-via-maps-leaf. This requirement should be removed from the spec
 - **GIVEN** the current user has already issued 100 proxied requests in the current minute
 - **WHEN** `proxy()` is invoked
 - **THEN** the controller SHALL return a JSON response with status 429 and body `{"error": "Rate limit exceeded"}`
 
 #### Scenario: Generic upstream failure maps to 502
+@e2e exclude drift: change 2026-06-15-migrate-cases-on-map-to-maps-overview-leaf (task P3.1 and P3.2) removed `GisProxyController` and `GisProxyService`, so no test can assert this. The case map is served by OpenRegister's maps leaf, specified in case-map-via-maps-leaf. This requirement should be removed from the spec
 - **GIVEN** the proxied request fails for any reason other than 403/429
 - **WHEN** `proxy()` is invoked
 - **THEN** the controller SHALL return a JSON response with status 502 and body `{"error": "Proxy request failed: <message>"}`
@@ -185,22 +200,26 @@ The map component MUST be keyboard-navigable and meet WCAG AA requirements.
 `OCA\Dossiq\Service\GisProxyService` SHALL provide `proxyRequest()`, `getCapabilities()`, host-based allowlist validation (`isUrlAllowed()`), and per-user-per-minute rate limiting (`checkRateLimit()`). The allowlist SHALL unconditionally accept hosts containing `pdok.nl` or `kadaster.nl`, and otherwise SHALL compare the request host to the parsed host of every configured `wmsLayer` object in the configured register/schema. Successful responses SHALL be cached in the distributed cache `dossiq_gis_proxy` keyed by `md5(fullUrl)` for 300 seconds. The per-user rate limit SHALL allow at most 100 requests per minute (key: `rate_limit_<uid>_<YmdHi>`); exceeding the limit SHALL raise `\RuntimeException` with code 429.
 
 #### Scenario: PDOK and Kadaster hosts are always allowed
+@e2e exclude drift: change 2026-06-15-migrate-cases-on-map-to-maps-overview-leaf (task P3.1 and P3.2) removed `GisProxyController` and `GisProxyService`, so no test can assert this. The case map is served by OpenRegister's maps leaf, specified in case-map-via-maps-leaf. This requirement should be removed from the spec
 - **GIVEN** a request URL with host `service.pdok.nl` or any subdomain of `kadaster.nl`
 - **WHEN** `isUrlAllowed()` is evaluated
 - **THEN** the method SHALL return `true` without consulting OpenRegister
 
 #### Scenario: Non-PDOK host requires a matching wmsLayer record
+@e2e exclude drift: change 2026-06-15-migrate-cases-on-map-to-maps-overview-leaf (task P3.1 and P3.2) removed `GisProxyController` and `GisProxyService`, so no test can assert this. The case map is served by OpenRegister's maps leaf, specified in case-map-via-maps-leaf. This requirement should be removed from the spec
 - **GIVEN** a request URL with host `example.org`
 - **AND** no `wmsLayer` record exists whose `url` parses to that host
 - **WHEN** `proxyRequest()` is invoked
 - **THEN** the service SHALL throw `\RuntimeException('URL not in configured layer allowlist', 403)`
 
 #### Scenario: Cached response is returned without re-fetching
+@e2e exclude drift: change 2026-06-15-migrate-cases-on-map-to-maps-overview-leaf (task P3.1 and P3.2) removed `GisProxyController` and `GisProxyService`, so no test can assert this. The case map is served by OpenRegister's maps leaf, specified in case-map-via-maps-leaf. This requirement should be removed from the spec
 - **GIVEN** `proxyRequest($url, $query, $type)` was called once and the response cached
 - **WHEN** the same `(url, query)` pair is requested again within 300 seconds
 - **THEN** the service SHALL return the cached array without issuing a new HTTP request
 
 #### Scenario: Rate-limit overflow raises 429
+@e2e exclude drift: change 2026-06-15-migrate-cases-on-map-to-maps-overview-leaf (task P3.1 and P3.2) removed `GisProxyController` and `GisProxyService`, so no test can assert this. The case map is served by OpenRegister's maps leaf, specified in case-map-via-maps-leaf. This requirement should be removed from the spec
 - **GIVEN** the current user's counter `rate_limit_<uid>_<YmdHi>` is already at 100
 - **WHEN** `proxyRequest()` is invoked
 - **THEN** the service SHALL throw `\RuntimeException('Rate limit exceeded', 429)`

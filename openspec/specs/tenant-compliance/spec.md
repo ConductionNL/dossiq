@@ -44,6 +44,7 @@ to a compliance control it cannot demonstrate at runtime.
 - **THEN** an auditTrail entry SHALL record action, actor, actorRole, resource, timestamp, ipAddress, userAgent, and tenant_id
 
 #### Scenario: Enterprise mutations capture BIO context
+@e2e exclude covered in part by tests/Unit/Service/TenantAuditTrailServiceTest.php::testSanitiseBioKeepsWhitelist (phpunit): an audit entry keeps exactly deviceId, geoLocation, mfaVerified and sessionDuration from the BIO context it is given and drops anything else. No test yet shows that an enterprise-tier mutation supplies that context.
 
 - **GIVEN** an enterprise-tier tenant
 - **WHEN** a data modification occurs
@@ -59,6 +60,7 @@ to a compliance control it cannot demonstrate at runtime.
 - **AND** the emitted entry MUST report whether the durable row was written
 
 #### Scenario: A tenant whose records arrive without onboarding still has its anchor
+@e2e exclude covered by tests/Unit/Listener/ExampleSetInstalledListenerTest.php::testASetWithADossiqFragmentReconcilesAndAnchorsEachTenantOnce (after a set with a dossiq fragment, every tenant a tenant record names in `tenantRef` gets its audit anchor, each once) and tests/Unit/Service/TenantAuditTrailServiceTest.php::testEmitWritesADurableAuditRow (a later entry for an anchored tenant is persisted on it) (phpunit)
 
 - **GIVEN** a tenant whose mandates, billing events or other tenant records are written by an example set, not by onboarding
 - **WHEN** the set that wrote them has been installed
@@ -66,6 +68,7 @@ to a compliance control it cannot demonstrate at runtime.
 - **AND** the tenant's later audit entries MUST be persisted on it
 
 #### Scenario: Tenant provisioning and status changes are audited
+@e2e exclude covered in part by tests/Unit/Listener/OrganisationStatusChangeListenerTest.php::testSuspendingTakesNoBillingCount and ::testEndingATenantWithUnsettledBillingRecordsTheCount (a status change writes one trail row naming the action, the acting user and the tenant), and tests/Unit/Service/TenantAuditTrailServiceTest.php::testAuditClaimPassesWhenSinkAvailable, ::testAuditClaimFailsClosedWhenSinkUnavailable and ::testUnexecutedPenTestIsNotAttestedAsPassing (the audit claim is probed against the live sink, degrades to unverified without it, and an unexecuted pen-test is not reported as pass) (phpunit). The provisioning audit entry has no test yet.
 
 - **GIVEN** a tenant is provisioned or its status is changed
 - **WHEN** the mutation succeeds

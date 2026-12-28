@@ -13261,15 +13261,6 @@
 									}
 								},
 								{
-									"label": "Inspection",
-									"path": "inspection",
-									"resolve": {
-										"register": "dossiq",
-										"schema": "inspectieRapport",
-										"labelField": "location"
-									}
-								},
-								{
 									"label": "Case handler",
 									"path": "recommendedBy",
 									"format": "user"
@@ -13397,15 +13388,6 @@
 									}
 								},
 								{
-									"label": "Inspection",
-									"path": "inspection",
-									"resolve": {
-										"register": "dossiq",
-										"schema": "inspectieRapport",
-										"labelField": "location"
-									}
-								},
-								{
 									"label": "Matrix version",
 									"path": "matrixVersion"
 								},
@@ -13521,7 +13503,7 @@
 						"type": "facts",
 						"title": "The violation",
 						"icon": "AlertOutline",
-						"_note": "DqEnforcement De overtreding: what the inspection behind this advice established (its inspectieRapport, `inspection`) and whether the violation is legalised, read together from GET /api/lhs/recommendations/{id}/violation. Legalised is derived from a case linked to the enforcement case whose case type legalises violations (a permit application): open is pending, closed with a result type that grants the request is legalised, any other result refused (dossiq#6065). Behaviour and consequence are in the side card Violation class.",
+						"_note": "DqEnforcement De overtreding: what the inspection behind this advice established (the inspection task `inspection` names, or the older report it was carried from) and whether the violation is legalised, read together from GET /api/lhs/recommendations/{id}/violation. Legalised is derived from a case linked to the enforcement case whose case type legalises violations (a permit application): open is pending, closed with a result type that grants the request is legalised, any other result refused (dossiq#6065). Behaviour and consequence are in the side card Violation class.",
 						"content": {
 							"source": {
 								"url": "/apps/dossiq/api/lhs/recommendations/@objectId/violation"

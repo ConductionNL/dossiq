@@ -110,11 +110,11 @@ is right on the first render.
 #### Scenario: A case handler opens dossiq on a new instance
 - **GIVEN** an instance where `menu_structure` was never set
 - **WHEN** a case handler opens dossiq
-- **THEN** the main menu MUST show eight entries, the first group without a
+- **THEN** the main menu MUST show nine entries, the first group without a
   caption and the others under the captions Cases and Relations, with the
   caption My case types between them (amended by case-types-in-my-menu)
 - **AND** the entries MUST be Dashboard, My work, Team queue, All cases, Board,
-  Tasks, Contacts and Organisations, in that order
+  Tasks, Objects, Contacts and Organisations, in that order
 - **AND** the case types the user chose MUST stand under My case types
 
 #### Scenario: An administrator brings the full menu back
@@ -162,9 +162,10 @@ menu opens.
 - **AND** each of those pages MUST still open by its own address
 
 #### Scenario: Set-up entries move to settings
+@e2e exclude the menu is built from the layout files, with nothing to click; covered by tests/vitest/structureProfile.spec.js ('moves the mail intake log to settings, and has no recycle bin') (vitest)
 - **GIVEN** the simple structure
 - **WHEN** the menu is built
-- **THEN** Deleted cases, Objects and Mail intake log MUST be in settings
+- **THEN** Mail intake log MUST be in settings, and there MUST be no Deleted cases entry because a case is never deleted (cases-are-archival-no-delete)
 - **AND** every entry the full structure has in settings MUST still be there
 
 #### Scenario: Woo requests open the cases list narrowed to Woo
@@ -179,11 +180,13 @@ menu opens.
 The app config key `menu_overlay` SHALL hold a JSON object shaped like a structure profile file, and the frontend SHALL apply it over the profile the instance picked before it builds a route. A value that is not a JSON object SHALL read as no overlay.
 
 #### Scenario: No overlay keeps the profile navigation
+@e2e exclude covered by tests/vitest/menuOverlay.spec.js::'leaves the profile as it is without an overlay or with a malformed one' (an unset, empty or non-object overlay returns the profile unchanged) (vitest)
 - GIVEN `menu_overlay` is unset, empty or not a JSON object
 - WHEN a user opens dossiq
 - THEN the navigation is exactly the profile's
 
 #### Scenario: an overlay renames a caption and lifts an entry into the main list
+@e2e exclude covered in part by tests/vitest/menuOverlay.spec.js::'renames, moves, brings in and removes entries the way the overlay says' and ::'keeps what the overlay does not name' (the caption is renamed, case types move under it, route and untouched entries stay; the test uses its own caption text) (vitest)
 - GIVEN `menu_overlay` holds `{"menu":[{"id":"CasesCaption","label":"Handelsregister"},{"id":"CaseTypesMenu","section":"main","order":29}]}`
 - WHEN a user opens dossiq on the simple profile
 - THEN the cases caption reads "Handelsregister"
@@ -191,12 +194,14 @@ The app config key `menu_overlay` SHALL hold a JSON object shaped like a structu
 - AND its route, icon and every entry the overlay does not name are unchanged
 
 #### Scenario: an overlay removes an entry and narrows a page
+@e2e exclude covered in part by tests/vitest/menuOverlay.spec.js::'renames, moves, brings in and removes entries the way the overlay says' (a removed entry leaves the menu) and ::"applies its page overlays after the profile's" (the page title follows the overlay); that the removed page stays routable has no test (vitest)
 - GIVEN `menu_overlay` holds `{"removals":["CaseObjectsMenu"],"pages":[{"id":"CaseTypes","title":"Zaaktypen Handelsregister"}]}`
 - WHEN a user opens dossiq
 - THEN Objects is not in the navigation and its page stays routable
 - AND the case types page is titled "Zaaktypen Handelsregister", after the profile's own overlay on that page
 
 #### Scenario: an example set configures it
+@e2e exclude covered by tests/vitest/menuOverlay.spec.js::'draws the main navigation of the boards: three groups, case types under the register caption' (the kvk example set's menu overlay gives the listed main navigation) (vitest)
 - GIVEN the `kvk` example set is installed
 - THEN the main navigation reads Dashboard, Mijn werk, Werkvoorraad; Handelsregister with Alle zaken, Werkbord, Taken, Zaaktypen; Relaties with Ondernemingen, Personen
 
@@ -205,6 +210,7 @@ The app config key `menu_overlay` SHALL hold a JSON object shaped like a structu
 An instance overlay (`menu_overlay`) SHALL be able to append a seeded saved view to the Cases page through `configAppend.defaultSavedViews`, with its own title, columns and quick filters, and point a menu entry at it through the entry's `query.savedView`. The shipped views and the shipped Queue entry SHALL stay unchanged on an instance without the overlay.
 
 #### Scenario: the KvK werkvoorraad
+@e2e exclude covered in part by tests/vitest/menuOverlay.spec.js::"opens Werkvoorraad on the team view of the cases list, counting the team's open cases" and ::"adds the werkvoorraad view to the cases list with the board's columns and tabs" (the view, its title, the seven columns, the two case answers and the tabs); that it lists every case of the team, claimed or not, is only the `@myTeam` filter and has no test over real cases (vitest)
 - GIVEN the `kvk` example set is installed
 - WHEN a member of the registration team opens Werkvoorraad in the navigation
 - THEN the cases list opens on the view `werkvoorraad`, titled "Werkvoorraad Handelsregister"
@@ -225,6 +231,7 @@ and replace the OrganisationDetail header keys (`breadcrumb`, `statusPill`, `hea
 page template is expanded, keeping the template's cards. Without the overlay both pages SHALL stay as shipped.
 
 #### Scenario: the KvK company page
+@e2e exclude covered in part by tests/vitest/menuOverlay.spec.js::'names the companies Ondernemingen and draws the company header of board DqCompany' (the list title, the breadcrumb, the Actief pill, the KVK number and the registration line) (vitest); the four register cards are only counted, not drawn
 - GIVEN the `kvk` example set is installed
 - WHEN a user opens Ondernemingen and then Groenwerk Van Dijk B.V.
 - THEN the list is titled Ondernemingen and lists companies from every place
@@ -242,6 +249,7 @@ The voorbeeldzaken example set MUST carry a `menu_overlay` that draws the naviga
 `rijkshuisstijl/Sidebar` over the simple structure profile, with configuration only.
 
 #### Scenario: The ministry's groups
+@e2e exclude covered by tests/vitest/menuOverlay.spec.js::"draws the board's groups: Beleid en wetgeving over Dossiers, Nota's, Kamervragen and Taken, then Relaties" (the voorbeeldzaken example set's main list and captions) (vitest)
 - GIVEN an instance with the voorbeeldzaken example set installed
 - WHEN Dossiq builds its navigation
 - THEN the main list MUST read Dashboard, Mijn werk, the caption Beleid en wetgeving, Dossiers,
@@ -249,6 +257,7 @@ The voorbeeldzaken example set MUST carry a `menu_overlay` that draws the naviga
 - AND Werkvoorraad, Werkbord and Objecten MUST NOT be drawn
 
 #### Scenario: Kamervragen asks for attention
+@e2e exclude covered by tests/vitest/menuOverlay.spec.js::"opens Nota's and Kamervragen on saved views over their case types, Kamervragen with an attention count" (the entry opens the saved view over the case type and counts open, non-draft cases as an attention count) (vitest)
 - GIVEN open Kamervragen cases
 - THEN the Kamervragen entry MUST open the cases list on the saved view over case type kamervragen
 - AND it MUST show their count as an attention count
