@@ -45,6 +45,7 @@ The system SHALL store vervanging/waarneming registrations as objects of a dedic
 - **AND** both Jan and Marieke MUST be notified of the registration
 
 #### Scenario: Self-substitution is rejected
+@e2e exclude covered by tests/Unit/Service/SubstitutionServiceTest.php::testSelfSubstitutionRejected (phpunit): the same user as absentee and substitute throws and nothing is saved; it fails when the check is removed
 
 - **WHEN** a substitution is submitted with the same user as absentee and substitute
 - **THEN** the request MUST be rejected with a validation error and no object created
@@ -78,6 +79,7 @@ While a substitution is active (status `active` and today within the period), th
 - **AND** the substituted items MUST be filterable (show/hide substituted work)
 
 #### Scenario: Scope-limited substitution only routes matching items
+@e2e exclude covered by tests/Unit/Service/SubstitutionServiceTest.php::testGetSubstitutedWorkScopeFilter (phpunit): with scope `caseTypes` only the open case of that type is routed, and cases of other types and closed ones are left out; it fails when the scope filter is removed. The tasks of the routed cases are covered by ::testANarrowedSubstitutionOnlyCarriesItsOwnCasesTasks
 
 - **GIVEN** an active substitution where Marieke covers Jan with scope `caseTypes` limited to the bezwaar case type
 - **WHEN** Marieke opens My Work
@@ -93,6 +95,7 @@ While a substitution is active (status `active` and today within the period), th
 - **AND** Jan's own notification delivery MUST be unchanged
 
 #### Scenario: Routing stops automatically when the period ends
+@e2e exclude covered in part by tests/Unit/Service/SubstitutionServiceTest.php::testActiveResolutionDateBoundaries (phpunit): on the day after the end date the substitution no longer applies and is persisted as `ended`, and the end day itself still counts; it fails when the end date is not honoured. The deadline notifications named in the scenario are not asserted (see "Deadline signals fan out to the waarnemer")
 
 - **GIVEN** a substitution where Marieke covers Jan through 2026-07-21
 - **WHEN** Marieke opens My Work on 2026-07-22
