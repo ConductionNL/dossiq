@@ -979,6 +979,7 @@ Each case type SHALL include its associated:
 - **AND** existing case types SHALL NOT be affected by the addition
 
 #### Scenario: Pre-seeded case types are not duplicated on re-run
+@e2e exclude repair-time package install with no UI surface; covered by PackageInstallerTest::testASecondInstallOfTheSameVersionWritesNothing (no duplicate rows) and ::testANewerVersionKeepsARowEditedHereAndNamesIt (a local edit survives)
 
 - **WHEN** the repair step runs again on an installation that already has Bezwaar and Beroep case types
 - **THEN** the system SHALL NOT create duplicate case types
