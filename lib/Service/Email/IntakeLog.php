@@ -123,29 +123,17 @@ class IntakeLog implements IntakeLogInterface {
 	 * thrown: a message that was handled correctly but not written down is
 	 * better than a message that was not handled because the log was full.
 	 *
-	 * @param InboundMessage        $message The message.
-	 * @param FilterVerdict         $verdict The filter's decision.
-	 * @param array<string, string> $results The four authentication results.
-	 * @param string                $outcome What became of it, one of the OUTCOME_ values.
-	 * @param string                $reason  Why, in a sentence a handler can read.
-	 * @param string                $caseId  The case it became, or ''.
+	 * @param InboundMessage       $message The message.
+	 * @param array<string, mixed> $placed  The filter's `verdict` (a FilterVerdict), the four authentication `results`, the `outcome`
+	 *                                      (one of the OUTCOME_ values), the `reason` a handler can read, and the `caseId` it became
+	 *                                      (absent or '').
 	 *
 	 * @return string The entry id, or '' when nothing was stored.
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
-	public function record(
-		InboundMessage $message,
-		FilterVerdict $verdict,
-		array $results,
-		string $outcome,
-		string $reason,
-		string $caseId = '',
-	): string {
-		return $this->recordMessage(
-			message: $message,
-			placed: ['verdict' => $verdict, 'results' => $results, 'outcome' => $outcome, 'reason' => $reason, 'caseId' => $caseId]
-		);
+	public function record(InboundMessage $message, array $placed): string {
+		return $this->recordMessage(message: $message, placed: $placed + ['caseId' => '']);
 	}//end record()
 
 	/**

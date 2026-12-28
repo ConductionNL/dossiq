@@ -125,10 +125,12 @@ class BounceAction implements BounceActionInterface {
 		// No results are recorded as `unavailable` by the log itself, never as a pass.
 		$entryId = $this->log->record(
 			message: $message,
-			verdict: $verdict,
-			results: $forwarded['results'],
-			outcome: IntakeLog::OUTCOME_FORWARDED,
-			reason: $noted
+			placed: [
+				'verdict' => $verdict,
+				'results' => $forwarded['results'],
+				'outcome' => IntakeLog::OUTCOME_FORWARDED,
+				'reason' => $noted,
+			]
 		);
 
 		$this->amendForwarded(entryId: $entryId, bounce: $bounce);

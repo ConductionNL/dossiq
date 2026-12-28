@@ -149,20 +149,13 @@ class BounceActionTest extends TestCase {
 	private function recordingLog(): IntakeLog {
 		$log = $this->createMock(IntakeLog::class);
 		$log->method('record')->willReturnCallback(
-			function (
-				InboundMessage $message,
-				FilterVerdict $verdict,
-				array $results,
-				string $outcome,
-				string $reason,
-				string $caseId = '',
-			): string {
-				unset($message, $results);
+			function (InboundMessage $message, array $placed): string {
+				unset($message);
 				$this->recorded[] = [
-					'outcome' => $outcome,
-					'reason' => $reason,
-					'caseId' => $caseId,
-					'verdict' => $verdict,
+					'outcome' => $placed['outcome'],
+					'reason' => $placed['reason'],
+					'caseId' => ($placed['caseId'] ?? ''),
+					'verdict' => $placed['verdict'],
 				];
 				return 'entry-1';
 			}

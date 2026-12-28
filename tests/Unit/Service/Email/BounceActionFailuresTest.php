@@ -156,7 +156,7 @@ class BounceActionFailuresTest extends TestCase {
 		$log = $this->createMock(IntakeLog::class);
 		$log->method('record')->willReturnCallback(
 			function (...$arguments): string {
-				$this->reasons[] = $arguments['reason'] ?? $arguments[4];
+				$this->reasons[] = ($arguments['placed'] ?? $arguments[1])['reason'];
 				return 'entry-1';
 			}
 		);

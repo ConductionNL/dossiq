@@ -203,10 +203,12 @@ class InboundMailIntake implements InboundMailIntakeInterface {
 	private function refuseByFilter(InboundMessage $message, FilterVerdict $verdict): string {
 		$this->log->record(
 			message: $message,
-			verdict: $verdict,
-			results: AuthenticationVerdict::UNKNOWN,
-			outcome: IntakeLog::OUTCOME_REFUSED,
-			reason: $verdict->reason
+			placed: [
+				'verdict' => $verdict,
+				'results' => AuthenticationVerdict::UNKNOWN,
+				'outcome' => IntakeLog::OUTCOME_REFUSED,
+				'reason' => $verdict->reason,
+			]
 		);
 		return IntakeLog::OUTCOME_REFUSED;
 	}//end refuseByFilter()
@@ -244,10 +246,12 @@ class InboundMailIntake implements InboundMailIntakeInterface {
 	private function quarantineByFilter(ScreenedMessage $screened): string {
 		$this->log->record(
 			message: $screened->message,
-			verdict: $screened->verdict,
-			results: $screened->results,
-			outcome: IntakeLog::OUTCOME_QUARANTINED,
-			reason: $screened->verdict->reason
+			placed: [
+				'verdict' => $screened->verdict,
+				'results' => $screened->results,
+				'outcome' => IntakeLog::OUTCOME_QUARANTINED,
+				'reason' => $screened->verdict->reason,
+			]
 		);
 		return IntakeLog::OUTCOME_QUARANTINED;
 	}//end quarantineByFilter()
@@ -268,11 +272,13 @@ class InboundMailIntake implements InboundMailIntakeInterface {
 		// is not a forward.
 		$this->log->record(
 			message: $screened->message,
-			verdict: $screened->verdict,
-			results: $screened->results,
-			outcome: IntakeLog::OUTCOME_INBOX,
-			reason: 'A filter asked for this to be sent on to ' . $screened->verdict->forwardTo
-				. '. Reason: ' . $screened->verdict->reason
+			placed: [
+				'verdict' => $screened->verdict,
+				'results' => $screened->results,
+				'outcome' => IntakeLog::OUTCOME_INBOX,
+				'reason' => 'A filter asked for this to be sent on to ' . $screened->verdict->forwardTo
+					. '. Reason: ' . $screened->verdict->reason,
+			]
 		);
 		return IntakeLog::OUTCOME_INBOX;
 	}//end inboxForward()
@@ -336,11 +342,13 @@ class InboundMailIntake implements InboundMailIntakeInterface {
 	private function refuseByPolicy(ScreenedMessage $screened, string $caseId): string {
 		$this->log->record(
 			message: $screened->message,
-			verdict: $screened->verdict,
-			results: $screened->results,
-			outcome: IntakeLog::OUTCOME_REFUSED,
-			reason: 'The case type refuses a message whose sender could not be authenticated.',
-			caseId: $caseId
+			placed: [
+				'verdict' => $screened->verdict,
+				'results' => $screened->results,
+				'outcome' => IntakeLog::OUTCOME_REFUSED,
+				'reason' => 'The case type refuses a message whose sender could not be authenticated.',
+				'caseId' => $caseId,
+			]
 		);
 		return IntakeLog::OUTCOME_REFUSED;
 	}//end refuseByPolicy()
@@ -358,12 +366,14 @@ class InboundMailIntake implements InboundMailIntakeInterface {
 	private function quarantineByPolicy(ScreenedMessage $screened, string $caseId): string {
 		$this->log->record(
 			message: $screened->message,
-			verdict: $screened->verdict,
-			results: $screened->results,
-			outcome: IntakeLog::OUTCOME_QUARANTINED,
-			reason: 'The case type holds a message whose sender could not be authenticated '
+			placed: [
+				'verdict' => $screened->verdict,
+				'results' => $screened->results,
+				'outcome' => IntakeLog::OUTCOME_QUARANTINED,
+				'reason' => 'The case type holds a message whose sender could not be authenticated '
 				. 'until the intake role releases it.',
-			caseId: $caseId
+				'caseId' => $caseId,
+			]
 		);
 		return IntakeLog::OUTCOME_QUARANTINED;
 	}//end quarantineByPolicy()
@@ -422,11 +432,13 @@ class InboundMailIntake implements InboundMailIntakeInterface {
 	private function logFiledOnCase(ScreenedMessage $screened, array $filing): void {
 		$this->log->record(
 			message: $screened->message,
-			verdict: $screened->verdict,
-			results: $screened->results,
-			outcome: IntakeLog::OUTCOME_CASE,
-			reason: $filing['reason'],
-			caseId: $filing['caseId']
+			placed: [
+				'verdict' => $screened->verdict,
+				'results' => $screened->results,
+				'outcome' => IntakeLog::OUTCOME_CASE,
+				'reason' => $filing['reason'],
+				'caseId' => $filing['caseId'],
+			]
 		);
 	}//end logFiledOnCase()
 
@@ -470,10 +482,12 @@ class InboundMailIntake implements InboundMailIntakeInterface {
 		// message that vanished is not a problem anyone can see.
 		$this->log->record(
 			message: $screened->message,
-			verdict: $screened->verdict,
-			results: $screened->results,
-			outcome: IntakeLog::OUTCOME_INBOX,
-			reason: 'No case and no case type claimed this message, so it is waiting in the intake inbox.'
+			placed: [
+				'verdict' => $screened->verdict,
+				'results' => $screened->results,
+				'outcome' => IntakeLog::OUTCOME_INBOX,
+				'reason' => 'No case and no case type claimed this message, so it is waiting in the intake inbox.',
+			]
 		);
 		return IntakeLog::OUTCOME_INBOX;
 	}//end parkInInbox()

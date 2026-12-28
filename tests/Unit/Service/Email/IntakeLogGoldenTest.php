@@ -195,11 +195,13 @@ class IntakeLogGoldenTest extends TestCase {
 		$results = ['spf' => 'pass', 'dkim' => 'fail', 'dmarc' => 'none', 'threading' => 'match'];
 		$record = static fn (string $caseId = 'case-1', ?InboundMessage $message = null, array $res = []): \Closure => static fn (IntakeLog $log): string => $log->record(
 			message: ($message ?? self::message()),
-			verdict: $verdict,
-			results: ($res === [] ? $results : $res),
-			outcome: IntakeLog::OUTCOME_CASE,
-			reason: 'Opened a case',
-			caseId: $caseId,
+			placed: [
+				'verdict' => $verdict,
+				'results' => ($res === [] ? $results : $res),
+				'outcome' => IntakeLog::OUTCOME_CASE,
+				'reason' => 'Opened a case',
+				'caseId' => $caseId,
+			]
 		);
 		$channel = static fn (string $caseId = 'case-1'): \Closure => static fn (IntakeLog $log): string => $log->recordChannelMessage(
 			message: ['channel' => 'teams', 'channelMessageId' => 'msg-9', 'sender' => 'Bob', 'subject' => 'Vraag'],
@@ -207,11 +209,13 @@ class IntakeLogGoldenTest extends TestCase {
 		);
 		$recordWith = static fn (array $res): \Closure => static fn (IntakeLog $log): string => $log->record(
 			message: self::message(),
-			verdict: $verdict,
-			results: $res,
-			outcome: IntakeLog::OUTCOME_CASE,
-			reason: 'Opened a case',
-			caseId: 'case-1',
+			placed: [
+				'verdict' => $verdict,
+				'results' => $res,
+				'outcome' => IntakeLog::OUTCOME_CASE,
+				'reason' => 'Opened a case',
+				'caseId' => 'case-1',
+			]
 		);
 		$saved = ['saveObject' => ['@self' => ['id' => 'e-self'], 'id' => 'e-plain']];
 		$long = str_repeat('x', IntakeLog::ORIGINAL_LIMIT_BYTES + 5);
@@ -292,11 +296,13 @@ class IntakeLogGoldenTest extends TestCase {
 					'store' => ['saveObject' => ['id' => 'e1']],
 					'call' => static fn (IntakeLog $log): string => $log->record(
 						message: self::message(),
-						verdict: new FilterVerdict(outcome: 'accept', filterName: 'spam', reason: 'clean'),
-						results: $results,
-						outcome: IntakeLog::OUTCOME_CASE,
-						reason: 'Opened a case',
-						caseId: 'case-1',
+						placed: [
+							'verdict' => new FilterVerdict(outcome: 'accept', filterName: 'spam', reason: 'clean'),
+							'results' => $results,
+							'outcome' => IntakeLog::OUTCOME_CASE,
+							'reason' => 'Opened a case',
+							'caseId' => 'case-1',
+						]
 					),
 				]
 			);

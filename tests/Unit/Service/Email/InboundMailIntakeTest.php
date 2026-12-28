@@ -185,16 +185,9 @@ final class InboundMailIntakeTest extends TestCase {
 
 		$this->log = $this->createMock(IntakeLog::class);
 		$this->log->method('record')->willReturnCallback(
-			function (
-				InboundMessage $message,
-				FilterVerdict $verdict,
-				array $results,
-				string $outcome,
-				string $reason,
-				string $caseId = '',
-			): string {
-				$this->recorded[] = $outcome;
-				$this->recordedCases[] = $caseId;
+			function (InboundMessage $message, array $placed): string {
+				$this->recorded[] = $placed['outcome'];
+				$this->recordedCases[] = ($placed['caseId'] ?? '');
 
 				return 'entry-' . count($this->recorded);
 			}

@@ -148,10 +148,12 @@ class InboundMailIntakeFilterQuarantineTest extends TestCase {
 			->method('record')
 			->with(
 				$message,
-				$verdict,
-				self::RESULTS,
-				IntakeLog::OUTCOME_QUARANTINED,
-				'Looks like a newsletter'
+				[
+					'verdict' => $verdict,
+					'results' => self::RESULTS,
+					'outcome' => IntakeLog::OUTCOME_QUARANTINED,
+					'reason' => 'Looks like a newsletter',
+				]
 			)
 			->willReturn('entry-1');
 
@@ -172,11 +174,11 @@ class InboundMailIntakeFilterQuarantineTest extends TestCase {
 			->method('record')
 			->with(
 				$this->anything(),
-				$this->anything(),
-				self::RESULTS,
-				IntakeLog::OUTCOME_QUARANTINED,
-				$this->anything(),
-				''
+				$this->callback(
+					callback: static fn (array $placed): bool => $placed['results'] === self::RESULTS
+						&& $placed['outcome'] === IntakeLog::OUTCOME_QUARANTINED
+						&& $placed['caseId'] === ''
+				)
 			)
 			->willReturn('entry-1');
 
