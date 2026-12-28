@@ -17,6 +17,7 @@ The flow SHALL be shipped with the app as a declaration on the `case` schema rat
 - **AND** the run names the case as its subject
 
 #### Scenario: The shipped flow is inert until adopted
+@e2e exclude covered in part by tests/Unit/Service/Flow/ShippedFlowAdoptionTest.php::testNoShippedFlowDeclarationClaimsAnOwnerOrEnabledState (phpunit): no shipped declaration carries an owner or an enabled state, so import cannot ship one; it fails when a declaration adds either. That the import creates the flow disabled and updates rather than copies it is SchemaFlowImportListener's, in OpenRegister, and is not asserted here
 - **WHEN** the app's register is imported or re-imported
 - **THEN** the case flow exists in the flow store
 - **AND** it is disabled and has no owner until somebody adopts it
@@ -46,6 +47,7 @@ The loop SHALL be capped. A case whose applicant never supplies what is asked SH
 - **AND** a case that is now complete proceeds to the next stage
 
 #### Scenario: The loop is bounded
+@e2e exclude covered in part by tests/Unit/Flow/CaseFlowDeclarationTest.php::testTheApplicantLoopHasAnUnconditionalExit and ::testTheLoopCounterIsIncrementedInsideTheLoop (phpunit): the completeness check has exactly one else exit and it leads to the stalled status, and the counter the cap reads is written inside the loop; each fails when its part of the declaration is changed. A run through the engine to the cap is not asserted
 - **WHEN** the applicant has been asked the capped number of times without the case becoming complete
 - **THEN** the run leaves the loop by its declared route
 - **AND** the case's status says it is stalled awaiting the applicant
@@ -60,6 +62,7 @@ The run SHALL resume only on the outcome of the decision it is waiting for. An o
 When decidiq is unavailable the request SHALL fail closed — the run does not proceed as though a decision had been made.
 
 #### Scenario: Requesting a decision suspends the run
+@e2e exclude covered in part by tests/Unit/Flow/DossiqCaseApprovalNodeTest.php::testItRaisesTheInputsActAsTheSignedInPerson (phpunit): the node raises the act on the item's case as the signed-in person and hands the reference decidiq returns (`decisionRef`) to the next step. Not tested: that the reference is recorded on the case, or the suspension itself, which belongs to the engine
 - **WHEN** the flow reaches a decision step
 - **THEN** a decision is raised in decidiq for this case
 - **AND** the reference decidiq returns is recorded on the case
@@ -72,10 +75,12 @@ When decidiq is unavailable the request SHALL fail closed — the run does not p
 - **AND** the outcome is available to the steps after it, so the flow can route on it
 
 #### Scenario: An unrelated outcome does not resume the run
+@e2e exclude covered by tests/Unit/Listener/DecisionConcludedListenerTest.php::testAnUnrelatedDecisionLeavesTheRunSuspended and ::testOnlyTheRunNamingTheRefIsResumed (phpunit)
 - **WHEN** a decision concludes that this run is not waiting for
 - **THEN** the run remains suspended
 
 #### Scenario: An unavailable decision service does not become an approval
+@e2e exclude covered in part by tests/Unit/Flow/DossiqCaseApprovalNodeTest.php::testARefusedRequestFailsTheStep (phpunit): a request that is refused fails the step, so the run does not continue as though a decision had been made. Not tested: a decidiq that is not installed, as opposed to one that refuses
 - **WHEN** the decision cannot be raised because decidiq is unavailable
 - **THEN** the step fails
 - **AND** the run does not continue past the decision
@@ -87,12 +92,14 @@ After the final approval the flow SHALL generate the decision document from the 
 A case SHALL NOT be closed without its decision document. If generation fails, the case remains open and the failure is visible — a closed case with no decision is a case whose outcome cannot be evidenced.
 
 #### Scenario: An approved case is closed with its document
+@e2e exclude covered in part by tests/Unit/Flow/DossiqCaseEndingNodeTest.php::testFinishPassesTheInputs (phpunit): the finishing step closes the item's case with the reason, result and final status it is given. Not tested: generating the decision document from the template or attaching it to the case
 - **WHEN** the planning commission approves
 - **THEN** the decision document is generated from the template
 - **AND** it is attached to the case
 - **AND** the case moves to its final status
 
 #### Scenario: A failed generation does not close the case
+@e2e exclude covered in part by tests/Unit/Flow/DossiqCaseEndingNodeTest.php::testARefusedFinishFailsTheStepWithItsSentence (phpunit): a refused finish fails the step with the refusal's sentence, so the case is not closed. Not tested: a failure of the document generation itself, or that it is recorded on the run
 - **WHEN** the decision document cannot be generated
 - **THEN** the case is not moved to its final status
 - **AND** the failure is recorded on the run
@@ -134,88 +141,6 @@ inverted FlowStorageRunsAsTheRunsIdentityTest.
 `@e2e case-flow-live-journeys.spec.ts` exercises the seeded case flow under
 the worker end to end; the scoping mechanism is OpenRegister's
 (RegistryStepDispatcherRunAsTest).
-
-### Requirement: An ask advances on its task, not on a signal
-
-`dossiq.askPerson` SHALL create exactly one task on its first pass, remember it
-in this node's resume slot, and on EVERY later pass read that task back before
-deciding anything. The task's status, not the presence of a signal, SHALL
-determine whether the run advances.
-
-- A task at `completed` SHALL advance the run, whether or not a wake arrived.
-- A task at any other non-terminal status SHALL re-suspend the run WITHOUT
-  touching the resume slot, so the remembered task and the time it was asked
-  survive every heartbeat.
-- A task at `terminated` or `disabled` SHALL fail the step. The ask was
-  withdrawn: continuing would move the case past a question nobody answered,
-  and suspending would wait for an answer that can never come.
-- A task that no longer exists SHALL fail the step naming it, rather than
-  waiting forever on a row that is gone.
-- A read that FAILS — an unreachable or unconfigured store — SHALL re-suspend
-  rather than fail. A missing row and an unreadable store are different facts,
-  and treating a hiccup as "gone" would fail a case whose task is sitting there
-  answered.
-
-The system SHALL NOT create a second task on a re-entry, and SHALL NOT restamp
-when the task was asked.
-
-#### Scenario: A heartbeat delivers a completion whose signal was refused
-@e2e exclude covered by tests/Unit/Flow/AskPersonHeartbeatRecoveryTest.php::testAHeartbeatDeliversACompletionWhoseSignalWasRefused (phpunit)
-
-- **GIVEN** a run suspended on an ask, whose task's completion signal the engine's assignee guard refused
-- **WHEN** the heartbeat wakes the run and no signal is in hand
-- **THEN** the node re-reads the task, finds it completed, and the run advances with the answer on its items
-
-#### Scenario: A heartbeat with the task still open parks again on the same task
-@e2e exclude covered by tests/Unit/Flow/AskPersonHeartbeatRecoveryTest.php::testAHeartbeatWithTheTasksStillOpenParksAgainOnTheSameTasks (phpunit)
-
-- **GIVEN** a run suspended on an ask whose task is still open
-- **WHEN** the heartbeat wakes the run
-- **THEN** the run suspends again on the same task, no second task is created, and the asked-at time is unchanged
-
-#### Scenario: Only the node whose task was answered advances
-@e2e exclude covered by tests/Unit/Flow/AskPersonHeartbeatRecoveryTest.php::testOnlyTheNodeWhoseTaskWasAnsweredAdvances (phpunit)
-
-- **GIVEN** a run parked on two asks and only the first task completed
-- **WHEN** the heartbeat wakes the run
-- **THEN** the answered node advances and its slot is consumed, while the other keeps waiting on its own task
-
-#### Scenario: A withdrawn ask fails the step
-
-- **GIVEN** a run suspended on an ask whose task was terminated
-- **WHEN** the run next re-enters the step
-- **THEN** the step fails naming the task, and the run neither advances nor waits on
-
-`@e2e exclude` a suspend/resume timing path with no user-visible surface of its
-own; pinned end to end through the real engine by
-tests/Unit/Flow/AskPersonHeartbeatRecoveryTest.php.
-
-### Requirement: The task decides the answer and the wake decorates it
-
-The answer `dossiq.askPerson` writes onto every item under its `signalKey`
-SHALL be derived from the task row — its status, its id, this node's id, and
-when it was completed — and SHALL record whether it was delivered by a wake or
-recovered by a heartbeat. A signal payload MAY contribute fields the row does
-not carry, such as who completed the task, and SHALL NOT override the fields
-the row decides.
-
-A signal SHALL NOT be able to answer for a task that is still open. The run
-holds ONE signal slot, so a flow with two asks would otherwise have the second
-read the answer given to the first.
-
-#### Scenario: A signal cannot answer for an open task
-@e2e exclude covered by tests/Unit/Flow/DossiqAskPersonNodeTest.php::testASignalCannotAnswerForATaskThatIsStillOpen (phpunit)
-
-- **GIVEN** a run suspended on an ask whose task is still open
-- **WHEN** a signal carrying a decision reaches the run
-- **THEN** the node suspends again, because the row says the question is unanswered
-
-#### Scenario: The delivered and recovered paths agree
-
-- **GIVEN** two runs on the same ask, one answered through the guarded wake and one recovered by a heartbeat
-- **THEN** both carry the same decision, status, task id and node under the step's key, differing only in who answered and whether it was recovered
-
-AskPersonHeartbeatRecoveryTest and DossiqAskPersonNodeTest.
 
 ### Requirement: A flow-engine test may drive the real engine
 
@@ -312,7 +237,7 @@ The system SHALL NOT raise a second decision on a re-entry, and SHALL NOT
 restamp when the decision was asked.
 
 #### Scenario: A heartbeat delivers a conclusion whose announcement never arrived
-@e2e exclude covered by tests/Unit/Flow/DossiqAskPersonNodeTest.php::testAHeartbeatDeliversAnAnswerWhoseSignalNeverArrived (phpunit)
+@e2e exclude the decision step is decidiq's `decidiq.request-decision` since `dossiq.requestDecision` retired; covered by decidiq tests/Unit/Flow/RequestDecisionHeartbeatRecoveryTest.php::testAHeartbeatDeliversAConclusionWhoseWakeNeverArrived (phpunit)
 
 - **GIVEN** a run suspended on a decision that decidiq has since concluded, whose conclusion never reached the run
 - **WHEN** the heartbeat wakes the run and no signal is in hand
@@ -325,7 +250,7 @@ restamp when the decision was asked.
 - **THEN** the run suspends again on the same ref, no second decision is raised, and the asked-at time is unchanged
 
 #### Scenario: A withdrawn decision fails the step
-@e2e exclude covered by tests/Unit/Flow/AskPersonExchangeTest.php::testAWithdrawnTaskFailsTheStep (phpunit)
+@e2e exclude the decision step is decidiq's `decidiq.request-decision` since `dossiq.requestDecision` retired; covered by decidiq tests/Unit/Flow/RequestDecisionHeartbeatRecoveryTest.php::testAWithdrawnDecisionFailsTheStep (phpunit)
 
 - **GIVEN** a run suspended on a decision decidiq reports as withdrawn
 - **WHEN** the run next re-enters the step
@@ -355,7 +280,7 @@ holds ONE signal slot, so a flow with two decisions would otherwise have the
 second read the answer given to the first.
 
 #### Scenario: A signal cannot answer for an open decision
-@e2e exclude covered by tests/Unit/Flow/DossiqAskPersonNodeTest.php::testASignalCannotAnswerForATaskThatIsStillOpen (phpunit)
+@e2e exclude the decision step is decidiq's `decidiq.request-decision` since `dossiq.requestDecision` retired; covered by decidiq tests/Unit/Flow/DecidiqRequestDecisionNodeTest.php::testASignalCannotAnswerForAnOpenDecision (phpunit)
 
 - **GIVEN** a run suspended on a decision decidiq has not concluded
 - **WHEN** a signal carrying a decision reaches the run
@@ -392,35 +317,14 @@ user-visible surface; pinned by RequestDecisionHeartbeatRecoveryTest.
 
 ### Requirement: An ask may ask for fields, and the engine resolves them
 
-A `dossiq.askPerson` step SHALL accept an optional form declaration in the
-shape OpenRegister's FLOW NODE contract declares, which is the six flat keys
-`TaskFormReader::fromConfig()` reads:
-
-- `formKind: "fields"`, naming the subject `formSchema` and an ordered
-  `formFields` list of `{field, required}` entries, or a `formAction` to
-  inherit the fields from; or
-- `formKind: "external"`, naming a `formId` bound through the engine's form
-  link.
-
-The keys SHALL be flat, and this is not a style choice. The nested `form`
-block `OCA\Dossiq\Service\Task\TaskDeclaration` reads belongs to the
-TRANSITION path, where it is written to the task's `metadata.form` and read by
-`TaskFormReader::fromRecord()`. A flow node's task carries no such block: the
-engine resolves its form from the run's pinned graph through
-`TaskFormResolver::declarationOf()`, which reads `node['config']` through
-`fromConfig()`. A nested block on an ask step would leave `formKind` absent,
-resolve to a declaration with no form, and hand the assignee a task with no
-fields and no error anywhere.
-
-The step SHALL NOT carry a second form vocabulary, and dossiq SHALL NOT copy
-the declaration onto the task. An ask task already carries the node that
-created it and the run it belongs to, so the engine SHALL resolve the form
-through the flow definition version that run is pinned to. Editing or
-publishing the flow afterwards SHALL change the form of no open task.
-
-A step that declares no `form` SHALL behave exactly as it did before: a task
-with a question, a description, an assignee and a due date, and nothing to
-fill in.
+An `openregister.user-task` step in a case flow SHALL accept an optional form
+declaration as the six flat keys `TaskFormReader::fromConfig()` reads
+(`formKind` `fields` with `formSchema` and `formFields` or `formAction`, or
+`formKind` `external` with `formId`). A nested `form` block SHALL NOT be used:
+it resolves to no form. dossiq SHALL NOT copy the declaration onto the task;
+the engine SHALL resolve it from the run's pinned flow version, so a later
+publish changes no open task. A step without form keys SHALL ask with no
+fields.
 
 **Feature tier**: MVP
 
@@ -448,7 +352,7 @@ fill in.
 
 ### Requirement: A form the performer could not fill is refused while it is being saved
 
-`DossiqAskPersonNode::validateConfig()` SHALL refuse a `form` declaration that
+The `openregister.user-task` node's configuration check SHALL refuse a `form` declaration that
 cannot render, and the refusal SHALL name the schema, the field and the
 reason. It SHALL refuse:
 
@@ -460,8 +364,8 @@ reason. It SHALL refuse:
 - a field the schema marks read only, or marks invisible;
 - an `external` declaration naming no form.
 
-The refusals SHALL be OpenRegister's own, forwarded unchanged. dossiq SHALL
-NOT paraphrase them: an author who reads one wording here and another in
+The refusals SHALL be OpenRegister's own. dossiq SHALL NOT paraphrase
+them: an author who reads one wording here and another in
 openregister can search for neither.
 
 The refusal SHALL reach the author at save time. A declaration that only
@@ -495,3 +399,38 @@ Rows: `3.4` (dossiq matrix).
 - **GIVEN** a task form with a required field "Advice"
 - **WHEN** the person submits it with Advice empty
 - **THEN** the submission is refused naming Advice and the task stays open
+
+### Requirement: A case flow asks a person through the engine's user-task node
+
+Shipped case flows SHALL ask a person through `openregister.user-task`, with a
+typed assignee, and dossiq SHALL NOT register `dossiq.askPerson`. A repair
+step SHALL rewrite every stored `dossiq.askPerson` node it can map, and SHALL
+report every node it cannot map as retired, leaving that node untouched.
+
+#### Scenario: A shipped flow names no dossiq ask
+@e2e exclude covered by tests/Unit/Flow/CaseFlowDeclarationTest.php::testEveryNodeTypeIsOneSomebodyRegisters, which no longer accepts `dossiq.askPerson` (phpunit)
+
+- **GIVEN** the register and example sets dossiq ships
+- **WHEN** their flows are read
+- **THEN** no node has type `dossiq.askPerson`, and every ask is an `openregister.user-task` node with a typed assignee
+
+#### Scenario: The case handler is declared, not implied
+@e2e exclude covered by tests/Unit/Flow/CaseFlowDeclarationTest.php::testEveryTemplatedAssigneeDeclaresALiteralFallback and openregister tests/Unit/Service/Flow/Nodes/UserTaskNodeTest.php::testAConfigWithNoPossiblePerformerIsRefused (phpunit)
+
+- **GIVEN** a shipped ask whose assignee is the case's own assignee
+- **WHEN** a case without an assignee reaches it
+- **THEN** the step resolves through its declared `routingFallback`, and when that names nobody too the step refuses rather than creating an unassigned task
+
+#### Scenario: A withdrawn ask still fails the step
+@e2e tests/e2e/task-completion-resumes-the-run.spec.ts
+
+- **GIVEN** a shipped ask whose task is cancelled before anyone answers it
+- **WHEN** the run re-enters the step
+- **THEN** the step fails naming the task as withdrawn (`failOnWithdraw: true`), and the case does not move past the question
+
+#### Scenario: A stored ask that cannot be mapped is reported, not dropped
+@e2e exclude covered by tests/Unit/Service/Flow/RetiredAskStepsTest.php::testTheRewriterReplacesOneAndReportsTheOther (phpunit)
+
+- **GIVEN** a stored flow whose `dossiq.askPerson` assignee names neither a group, a role nor a template the migration knows
+- **WHEN** the repair step runs
+- **THEN** that node is left as it was and the step's report names the flow and the node

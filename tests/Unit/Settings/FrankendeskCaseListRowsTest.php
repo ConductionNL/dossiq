@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/frankendesk-case-list-rows/specs/example-set-case-data/spec.md
+ * @spec openspec/specs/example-set-case-data/spec.md
  */
 
 declare(strict_types=1);

@@ -722,19 +722,19 @@ class ConsultationService implements ConsultationServiceInterface {
 	 */
 	private function assertRequiredConsultationFields(array $data): void {
 		if (empty($data['parentCase']) === true) {
-			throw new RuntimeException('parentZaak is required');
+			throw new RuntimeException('parentCase is required');
 		}
 
 		if (empty($data['adviceAuthority']) === true) {
-			throw new RuntimeException('adviesInstantie is required');
+			throw new RuntimeException('adviceAuthority is required');
 		}
 
 		if (empty($data['questionFormulation']) === true) {
-			throw new RuntimeException('vraagstelling is required');
+			throw new RuntimeException('questionFormulation is required');
 		}
 
 		if (empty($data['latestResponseDate']) === true) {
-			throw new RuntimeException('uiterlijkeReactiedatum is required');
+			throw new RuntimeException('latestResponseDate is required');
 		}
 	}//end assertRequiredConsultationFields()
 
