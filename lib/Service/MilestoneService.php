@@ -305,7 +305,7 @@ class MilestoneService implements MilestoneServiceInterface {
 			'reachedBy' => ($record['reachedBy'] ?? null),
 			'triggerSource' => ($record['trigger'] ?? null),
 		];
-	}//end milestoneRow()
+	}//end reachedFields()
 
 	/**
 	 * Mark a milestone as reached for a case.
