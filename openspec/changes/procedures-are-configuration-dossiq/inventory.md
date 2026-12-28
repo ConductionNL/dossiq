@@ -375,7 +375,7 @@ Kinds: procedure logic moves onto a capability; standards adapter stays code; ge
 | `Service/Grant/InterimReportHistory.php` | 218 | Writes the recorded and assessed steps of an interim report on its case's history. | procedure logic | C20 periodic obligation | dossiq Obligations core + timeline |
 | `Service/Grant/InterimReportSteps.php` | 95 | Records and assesses interim reports. | procedure logic | C20 periodic obligation | dossiq Obligations core |
 
-The full mapping per class, with the two generic parts still missing, is in `openspec/changes/subsidie-onto-configuration/design.md` (dossiq#10457). The six grant classes under money below are part of it.
+The full mapping per class, with the two generic parts still missing, is in `openspec/changes/subsidie-onto-configuration/design.md` (dossiq#10457). The three grant classes under money below are part of it.
 
 ## money
 
