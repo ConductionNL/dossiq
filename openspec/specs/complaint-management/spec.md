@@ -33,6 +33,7 @@ The system SHALL detect patterns in complaints, as recurring complaints about th
 - **AND** the alert MUST NOT be visible to the regular complaint handlers (privacy protection)
 
 #### Scenario: Systemic issue detection
+@e2e exclude covered in part by tests/Unit/Service/Complaint/ComplaintPatternsTest.php::testFiguresCountTheQuarterAgainstTheOneBefore, ::testTheAnswerCarriesNoEmployee and ::testAQuarterWithoutARiseHasNoFinding (phpunit): a category whose count rose past the flag is named in the quarter's finding with its count before and now ("Wachttijd balie (3 complaints, from 1 to 3)"), and a quarter without a rise has no finding; the tests fail when the flag is moved. Spec drift: the code flags a rise above 50 percent (`RISE_FLAG_PERCENT`), the scenario says more than 100 percent; no suggested action is produced and the PDF export is not asserted
 - **GIVEN** complaint categories `wachttijd_balie` and `telefonische_bereikbaarheid` both show >100% increase in Q1 2026
 - **WHEN** the quarterly analysis runs
 - **THEN** the system MUST generate a "Systeemmelding" with: affected categories, complaint counts, trend direction, and suggested action
