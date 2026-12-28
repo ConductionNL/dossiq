@@ -114,6 +114,7 @@ The dialog decides nothing. Whether the case has a decision, whether its case ty
 and whether the lodging is on time are the route's answers (REQ-RML-001, REQ-RML-002).
 
 #### Scenario: A handler registers an objection and opens its case
+@e2e exclude covered by tests/vitest/remedyLodgeDialog.spec.js::posts the lodging once, with the local calendar day (one POST to /api/cases/{id}/remedy) and tests/vitest/remedyLodgeDialog.spec.js::testItNavigatesToTheNewBezwaarCase (opening the new case routes to its CaseDetail page) (vitest)
 - **GIVEN** a decided case whose case type names a remedy case type
 - **WHEN** the handler fills the dialog and saves, then chooses to open the new case
 - **THEN** POST `/api/cases/{id}/remedy` SHALL be called once
