@@ -57,6 +57,8 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Stand-in for OpenRegister's `ObjectEntityInterface`.
@@ -310,14 +312,11 @@ class OpenCatalogiApiClientFileServiceDouble {
 	}//end formatFile()
 }//end class
 
-/**
- * @covers \OCA\Dossiq\Service\Publication\OpenCatalogiApiClient
- *
- * @uses   \OCA\Dossiq\AppInfo\Application
- * @uses   \OCA\Dossiq\Service\SettingsService
- * @uses   \OCA\Dossiq\Service\Publication\PublicationTarget
- * @uses \OCA\Dossiq\Service\Publication\FileAttachment
- */
+#[CoversClass(\OCA\Dossiq\Service\Publication\OpenCatalogiApiClient::class)]
+#[UsesClass(\OCA\Dossiq\AppInfo\Application::class)]
+#[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Publication\PublicationTarget::class)]
+#[UsesClass(\OCA\Dossiq\Service\Publication\FileAttachment::class)]
 class OpenCatalogiApiClientTest extends TestCase {
 
 	/**

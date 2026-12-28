@@ -30,6 +30,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * An object service fake that holds one case and records every write.
@@ -99,11 +101,9 @@ class AttachmentCaseStore {
 	}//end saveObject()
 }//end class
 
-/**
- * @covers \OCA\Dossiq\Service\Task\TaskAttachmentService
- * @covers \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Task\CaseTask
- */
+#[CoversClass(\OCA\Dossiq\Service\Task\TaskAttachmentService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Task\CaseTask::class)]
 class TaskAttachmentEdgesTest extends TestCase {
 
 	/**

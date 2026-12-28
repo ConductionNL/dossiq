@@ -20,6 +20,8 @@ use OCA\Dossiq\Service\Inspection\InspectionRunService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * An in-memory object store keyed by schema then id.
@@ -46,12 +48,10 @@ class LegalisationObjects {
 	}//end find()
 }//end class
 
-/**
- * @covers \OCA\Dossiq\Service\Enforcement\CaseLegalisation
- * @covers \OCA\Dossiq\Service\Enforcement\ViolationFacts
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionLetter
- * @uses \OCA\Dossiq\Service\People\CoordinatorRequirement
- */
+#[CoversClass(\OCA\Dossiq\Service\Enforcement\CaseLegalisation::class)]
+#[CoversClass(\OCA\Dossiq\Service\Enforcement\ViolationFacts::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionLetter::class)]
+#[UsesClass(\OCA\Dossiq\Service\People\CoordinatorRequirement::class)]
 class CaseLegalisationTest extends TestCase {
 
 	/**

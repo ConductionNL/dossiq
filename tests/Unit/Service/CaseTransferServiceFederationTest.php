@@ -44,6 +44,8 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Fake "saved object" — implements the jsonSerialize()/getUuid() shape the
@@ -264,14 +266,11 @@ final class CtfFakeFederatedShareMapper {
 	}//end findByToken()
 }//end class
 
-/**
- * @covers \OCA\Dossiq\Service\CaseTransferService
- *
- * @uses \OCA\Dossiq\Service\Transfer\TransferRegisterGateway
- * @uses \OCA\Dossiq\Service\Transfer\TransferShareBroker
- * @uses \OCA\Dossiq\Service\Transfer\FederatedIdempotency
- * @uses \OCA\Dossiq\Service\CaseTransfer\TransferStore
- */
+#[CoversClass(\OCA\Dossiq\Service\CaseTransferService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transfer\TransferRegisterGateway::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transfer\TransferShareBroker::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transfer\FederatedIdempotency::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseTransfer\TransferStore::class)]
 class CaseTransferServiceFederationTest extends TestCase {
 	private CtfFakeObjectService $objects;
 
