@@ -5612,6 +5612,7 @@ OC.L10N.register(
         "Cases closed": "Afgesloten zaken",
         "Cases could not be reached. The next check tries again.": "Zaken waren niet bereikbaar. De volgende controle probeert het opnieuw.",
         "Cases from %1$s: %2$s. Open your case list to see them.": "Zaken van %1$s: %2$s. Open je zakenlijst om ze te zien.",
+        "Cases linked to {key}": "Zaken gekoppeld aan {key}",
         "Cases of one case type": "Zaken van één zaaktype",
         "Cases of this type mark each document in or out of scope, in batches for named reviewers, before a verdict.": "Zaken van dit type markeren elk document als binnen of buiten de reikwijdte, in partijen voor benoemde beoordelaars, voordat er een oordeel komt.",
         "Cases on the map": "Zaken op de kaart",
@@ -5723,6 +5724,7 @@ OC.L10N.register(
         "Checklist name is required": "Checklistnaam is verplicht",
         "Checklist not available offline": "Checklist niet offline beschikbaar",
         "Checklist of conditions": "Checklist voorwaarden",
+        "Checklist published": "Checklist gepubliceerd",
         "Checklist Result": "Resultaat van de checklist",
         "Checklist saved": "Checklist opgeslagen",
         "Checklist Template Reference": "Verwijzing naar het checklistsjabloon",
@@ -7753,6 +7755,7 @@ OC.L10N.register(
         "Failed to load term definitions": "Laden van termijndefinities mislukt",
         "Failed to load workflow.": "Laden van workflow mislukt.",
         "Failed to mark step complete": "Markeren van stap als afgerond mislukt",
+        "Failed to publish checklist": "Checklist publiceren mislukt",
         "Failed to register substitution.": "Registreren van waarneming mislukt.",
         "Failed to retry": "Opnieuw proberen mislukt",
         "Failed to save": "Opslaan mislukt",
@@ -11027,6 +11030,8 @@ OC.L10N.register(
         "Open in OpenRegister": "Openen in OpenRegister",
         "Open in Shillinq": "Openen in Shillinq",
         "Open in these statuses": "Open in deze statussen",
+        "Open in {system}": "Openen in {system}",
+        "Open in {system} ({key})": "Openen in {system} ({key})",
         "Open incident": "Open",
         "Open my work": "Open mijn werk",
         "Open My work in the menu": "Open Mijn werk in het menu",
@@ -11238,6 +11243,7 @@ OC.L10N.register(
         "Output Name": "Naam van de uitvoer",
         "Output Type": "Soort uitvoer",
         "Outputs": "Uitvoer",
+        "Outside links": "Koppelingen buiten",
         "Outstanding": "Openstaand",
         "Outstanding Advances": "Openstaande voorschotten",
         "Outstanding pause deadline for the daily scan to watch": "Openstaande pauzetermijn waar de dagelijkse scan op let",
@@ -18748,11 +18754,7 @@ OC.L10N.register(
         "{who} changed them afterwards, on {date}.": "{who} heeft ze daarna gewijzigd, op {date}.",
         "{who} set these rights.": "{who} heeft deze rechten ingesteld.",
         "{years} years": "{years} jaar",
-        "{year}": "{year}",
-        "Cases linked to {key}": "Zaken gekoppeld aan {key}",
-        "Open in {system}": "Openen in {system}",
-        "Open in {system} ({key})": "Openen in {system} ({key})",
-        "Outside links": "Koppelingen buiten"
+        "{year}": "{year}"
     },
     "nplurals=2; plural=(n != 1);"
 )

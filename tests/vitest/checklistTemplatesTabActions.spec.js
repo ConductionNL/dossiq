@@ -156,7 +156,7 @@ describe('ChecklistTemplatesTab row actions', () => {
 		expect(wrapper.find('.NcEmptyContent').text()).toBe('No checklists')
 	})
 
-	it('offers Edit, then a destructive Delete, on each row', async () => {
+	it('offers Edit, Publish, then a destructive Delete, on each row', async () => {
 		const wrapper = await open()
 
 		const menu = wrapper.findComponent({ name: 'CnRowActions' })
@@ -166,6 +166,7 @@ describe('ChecklistTemplatesTab row actions', () => {
 				.map((a) => [a.id, a.label, a.destructive === true]),
 		).toEqual([
 			['edit', 'Edit', false],
+			['publish', 'Publish', false],
 			['delete', 'Delete', true],
 		])
 		expect(menu.props('row')).toEqual(CHECKLIST)
@@ -252,5 +253,87 @@ describe('ChecklistTemplatesTab row actions', () => {
 			false,
 		)
 		expect(axios.delete).not.toHaveBeenCalled()
+	})
+
+	it('shows a draft version as Draft and lets only a draft be published', async () => {
+		const draft = {
+			id: 'chk-2',
+			name: 'Bouw',
+			active: false,
+			status: 'draft',
+			version: 3,
+			items: [],
+		}
+		const wrapper = await open([CHECKLIST, draft])
+
+		const rows = wrapper.vm.rows
+		expect(rows.map((row) => [row.id, row.state])).toEqual([
+			['chk/1', 'Active'],
+			['chk-2', 'Draft'],
+		])
+
+		const publish = wrapper
+			.findAllComponents({ name: 'CnRowActions' })[0]
+			.props('actions')
+			.find((action) => action.id === 'publish')
+		expect(publish.disabled(CHECKLIST)).toBe(true)
+		expect(publish.disabled(draft)).toBe(false)
+	})
+
+	it('publishes a draft through the checklist route and reloads', async () => {
+		const draft = {
+			id: 'chk-2',
+			name: 'Bouw',
+			active: false,
+			status: 'draft',
+			version: 3,
+			items: [],
+		}
+		const wrapper = await open([draft])
+		axios.post.mockResolvedValue({ data: {} })
+
+		await wrapper.find('.row-action--publish').trigger('click')
+		await flushPromises()
+
+		expect(axios.post).toHaveBeenCalledWith(
+			'/index.php/apps/dossiq/api/checklists/chk-2/publish',
+		)
+		expect(showSuccess).toHaveBeenCalledWith('Checklist published')
+		expect(axios.get).toHaveBeenCalledTimes(2)
+	})
+
+	it('does not publish a version that is not a draft', async () => {
+		const wrapper = await open()
+		axios.post.mockResolvedValue({ data: {} })
+
+		await wrapper.find('.row-action--publish').trigger('click')
+		await flushPromises()
+
+		expect(axios.post).not.toHaveBeenCalled()
+	})
+
+	it('says why when the server refuses to publish', async () => {
+		const draft = {
+			id: 'chk-2',
+			name: 'Bouw',
+			active: false,
+			status: 'draft',
+			version: 3,
+			items: [],
+		}
+		const wrapper = await open([draft])
+		axios.post.mockRejectedValue({
+			response: {
+				data: { message: 'Only a draft checklist version can be published' },
+			},
+		})
+
+		await wrapper.find('.row-action--publish').trigger('click')
+		await flushPromises()
+
+		expect(showError).toHaveBeenCalledWith(
+			'Only a draft checklist version can be published',
+		)
+		expect(axios.get).toHaveBeenCalledTimes(1)
 	})
 })

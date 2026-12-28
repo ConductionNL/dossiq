@@ -147,11 +147,12 @@ describe('VTH checklists as library rows', () => {
 		})
 	})
 
-	it('keeps Edit and Delete in the row menu, bound to the checklist', async () => {
+	it('keeps Edit, Publish and Delete in the row menu, bound to the checklist', async () => {
 		const wrapper = await mountTab()
 		const menu = wrapper.findAllComponents({ name: 'CnRowActions' })[0]
 		expect(menu.props('actions').map((action) => action.id)).toEqual([
 			'edit',
+			'publish',
 			'delete',
 		])
 		expect(menu.props('row')).toMatchObject({ id: 'a' })

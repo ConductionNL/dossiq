@@ -1,0 +1,6 @@
+- [x] Decide: build versioning as the spec describes (Ruben, 28 Dec 2026)
+- [x] `ChecklistTemplateStore::update()` saves a draft beside the active version; `publish()` activates it and retires the previous one
+- [x] `previousVersion` on the `inspectionChecklistTemplate` schema
+- [x] `POST /api/checklists/{id}/publish`, and the admin list's Draft pill and Publish action
+- [x] Unit tests for the store, the controller and the list
+- [x] Scenario marker in `openspec/specs/inspection-checklists/spec.md`

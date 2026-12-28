@@ -99,7 +99,7 @@ import {
  * Checklist CRUD for the admin surface goes through dossiq's OWN controller.
  *
  * `ChecklistTemplateController` already serves exactly the four verbs this tab
- * uses — `GET/POST /api/checklists` and `PUT/DELETE /api/checklists/{id}`
+ * uses — `GET/POST /api/checklists`, `PUT/DELETE /api/checklists/{id}` and `POST /api/checklists/{id}/publish`
  * (appinfo/routes.php) — and every one of them is guarded with
  * `#[AuthorizedAdminSetting(settings: AdminSettings::class)]`, which is the right
  * posture for a control that lives in the admin settings page. It also routes
@@ -353,9 +353,7 @@ export default {
 						})
 						+ ' · '
 						+ n('dossiq', '%n item', '%n items', items),
-					state: checklist.active
-						? t('dossiq', 'Active')
-						: t('dossiq', 'Inactive'),
+					state: this.stateLabel(checklist),
 					tone: checklist.active ? 'success' : 'default',
 					checklist,
 				}
@@ -439,6 +437,13 @@ export default {
 					label: t('dossiq', 'Edit'),
 					icon: 'Pencil',
 					handler: (checklist) => this.openEditor(checklist),
+				},
+				{
+					id: 'publish',
+					label: t('dossiq', 'Publish'),
+					icon: 'Publish',
+					disabled: (checklist) => checklist.status !== 'draft',
+					handler: (checklist) => this.publishChecklist(checklist),
 				},
 				{
 					id: 'delete',
@@ -574,6 +579,59 @@ export default {
 				})
 			} finally {
 				this.saving = false
+			}
+		},
+
+		/**
+		 * The state pill's text: Active, Draft (an edit of the active version
+		 * waiting to be published) or Inactive (retired).
+		 *
+		 * @param {object} checklist The checklist.
+		 * @return {string} The label.
+		 *
+		 * @spec openspec/specs/inspection-checklists/spec.md#scenario-version-checklist
+		 */
+		stateLabel(checklist) {
+			if (checklist.active) {
+				return t('dossiq', 'Active')
+			}
+
+			return checklist.status === 'draft'
+				? t('dossiq', 'Draft')
+				: t('dossiq', 'Inactive')
+		},
+
+		/**
+		 * Publish a draft version: it becomes the active one and the version it
+		 * was made from is retired. Inspections that started on the retired
+		 * version keep it.
+		 *
+		 * @param {object} checklist The draft row.
+		 * @return {Promise<void>}
+		 *
+		 * @spec openspec/specs/inspection-checklists/spec.md#scenario-version-checklist
+		 */
+		async publishChecklist(checklist) {
+			if (checklist.status !== 'draft') {
+				return
+			}
+
+			try {
+				await axios.post(
+					generateUrl(
+						COLLECTION_URL
+							+ '/'
+							+ encodeURIComponent(checklist.id)
+							+ '/publish',
+					),
+				)
+				showSuccess(t('dossiq', 'Checklist published'))
+				await this.loadChecklists()
+			} catch (e) {
+				showError(
+					e?.response?.data?.message
+						|| t('dossiq', 'Failed to publish checklist'),
+				)
 			}
 		},
 
