@@ -130,11 +130,13 @@ class ExportRetiredDecisionTables implements IRepairStep {
 			}
 
 			$json = json_encode(array_values($rows), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
-			if ($folder->fileExists(self::FILE) === true) {
-				$folder->getFile(self::FILE)->putContent($json);
-			} else {
+			if ($folder->fileExists(self::FILE) === false) {
 				$folder->newFile(self::FILE, $json);
+				$this->reportExported(output: $output, count: count($rows));
+				return;
 			}
+
+			$folder->getFile(self::FILE)->putContent($json);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'ExportRetiredDecisionTables: the remaining decision tables could not be written to app data.',
@@ -144,11 +146,23 @@ class ExportRetiredDecisionTables implements IRepairStep {
 			return;
 		}
 
+		$this->reportExported(output: $output, count: count($rows));
+	}//end export()
+
+	/**
+	 * Say how many rows were written, and where.
+	 *
+	 * @param IOutput $output The repair output.
+	 * @param int     $count  The number of rows written.
+	 *
+	 * @return void
+	 */
+	private function reportExported(IOutput $output, int $count): void {
 		$output->warning(
-			'ExportRetiredDecisionTables: '.count($rows).' decision table(s) left in the retired schema were written to '
+			'ExportRetiredDecisionTables: '.$count.' decision table(s) left in the retired schema were written to '
 			.'dossiq\'s app data, '.self::FOLDER.'/'.self::FILE.'.'
 		);
-	}//end export()
+	}//end reportExported()
 
 	/**
 	 * The rows the old schema still holds; none when it was never configured.
