@@ -45,7 +45,6 @@ use RuntimeException;
  * Pins the answer and the service calls of each term-instance route, reached through routes.php.
  */
 #[CoversClass(\OCA\Dossiq\Controller\TermijnController::class)]
-#[CoversClass(\OCA\Dossiq\Controller\DeadlineInstanceLegacyPathController::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 #[UsesClass(\OCA\Dossiq\Tests\Support\PhpInputStream::class)]
 class TermijnRoutesGoldenTest extends TestCase {
