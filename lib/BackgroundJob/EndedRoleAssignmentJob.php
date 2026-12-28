@@ -128,12 +128,15 @@ class EndedRoleAssignmentJob extends TimedJob {
 	 */
 	private function firstDayToSweep(string $yesterday): string {
 		$lastSwept = $this->settings->getConfigValue(self::LAST_SWEPT_KEY);
-		$parsed    = DateTimeImmutable::createFromFormat('!Y-m-d', $lastSwept);
-		if ($parsed === false || $parsed->format('Y-m-d') !== $lastSwept || $lastSwept >= $yesterday) {
+		$isDay     = false;
+		if (preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $lastSwept, $parts) === 1) {
+			$isDay = checkdate((int)$parts[2], (int)$parts[3], (int)$parts[1]);
+		}
+		if ($isDay === false || $lastSwept >= $yesterday) {
 			return $yesterday;
 		}
 
-		$firstDay = $parsed->modify('+1 day')->format('Y-m-d');
+		$firstDay = (new DateTimeImmutable($lastSwept))->modify('+1 day')->format('Y-m-d');
 		$earliest = (new DateTimeImmutable($yesterday))->modify('-'.(self::MAX_CATCH_UP_DAYS - 1).' days')->format('Y-m-d');
 
 		return max($firstDay, $earliest);
