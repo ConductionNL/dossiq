@@ -44,6 +44,7 @@ namespace OCA\Dossiq\Listener;
 use OCA\Dossiq\BackgroundJob\AcknowledgementDispatchJob;
 use OCA\Dossiq\Kernel\Contracts\ObjectSchemaSlugResolverInterface;
 use OCA\Dossiq\Service\Intake\ReceiptMoment;
+use OCA\Dossiq\Listener\Support\QuietWrite;
 use OCP\BackgroundJob\IJobList;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -87,6 +88,11 @@ class AcknowledgementOnCreateListener implements IEventListener {
 	 */
 	#[Override]
 	public function handle(Event $event): void {
+		// A case a resync re-imports was received long ago; it owes nobody a confirmation now.
+		if ((new QuietWrite())->silences(event: $event) === true) {
+			return;
+		}
+
 		// A receipt is the create of a case that is not a draft, or the moment
 		// a draft is sent (decision 180). A draft owes nobody a confirmation.
 		$payload = $this->receipt->receivedObject(event: $event, for: self::class);
