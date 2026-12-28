@@ -27,14 +27,14 @@ namespace OCA\Dossiq\Tests\Unit\Listener;
 use OCA\Dossiq\Kernel\Contracts\ApplicantPortalActsInterface;
 use OCA\Dossiq\Listener\PortalClientWriteListener;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * An event that names only the case and the act is recorded with no fields, moment or mandate.
- *
- * @covers \OCA\Dossiq\Listener\PortalClientWriteListener
  */
+#[CoversClass(\OCA\Dossiq\Listener\PortalClientWriteListener::class)]
 class PortalClientWriteListenerCoverageTest extends TestCase {
 
 	/**

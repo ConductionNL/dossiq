@@ -19,14 +19,14 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Dossiq\Listener\CasePlannedEndListener
- * @uses   \OCA\Dossiq\Listener\Support\PreSaveCheck
- * @uses   \OCA\Dossiq\Listener\Support\SchemaMembership
- */
+#[CoversClass(\OCA\Dossiq\Listener\CasePlannedEndListener::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\PreSaveCheck::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\SchemaMembership::class)]
 class CasePlannedEndListenerTest extends TestCase {
 
 	/**

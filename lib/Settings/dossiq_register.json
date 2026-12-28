@@ -3444,7 +3444,9 @@
                                 "default": "defaultValue",
                                 "calculation": "calculation",
                                 "conceptScheme": "conceptScheme",
-                                "hideOnCreate": "hideOnCreate"
+                                "hideOnCreate": "hideOnCreate",
+                                "readOnlyWhen": "readOnlyWhen",
+                                "readOnlyHint": "readOnlyHint"
                             },
                             "values": {
                                 "mode": "array",

@@ -28,11 +28,10 @@ use OCA\Dossiq\Listener\MandatoryAdviceOnReceiptListener;
 use OCA\Dossiq\Service\Intake\ReceiptMoment;
 use OCP\BackgroundJob\IJobList;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Listener\MandatoryAdviceOnReceiptListener
- */
+#[CoversClass(\OCA\Dossiq\Listener\MandatoryAdviceOnReceiptListener::class)]
 class MandatoryAdviceOnReceiptListenerTest extends TestCase {
 
 	/**

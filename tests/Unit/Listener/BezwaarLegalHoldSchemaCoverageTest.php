@@ -29,12 +29,11 @@ namespace OCA\Dossiq\Tests\Unit\Listener;
 use OCA\Dossiq\Listener\CaseLegalHoldListener;
 use OCA\Dossiq\Listener\Registrar\NarrowedSubscriptionRegistrar;
 use OCA\Dossiq\Service\Archival\HeldCaseRecords;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
-/**
- * @coversDefaultClass \OCA\Dossiq\Listener\CaseLegalHoldListener
- */
+#[CoversClass(\OCA\Dossiq\Listener\CaseLegalHoldListener::class)]
 class BezwaarLegalHoldSchemaCoverageTest extends TestCase {
 	/**
 	 * Read a constant off the held-record configuration.

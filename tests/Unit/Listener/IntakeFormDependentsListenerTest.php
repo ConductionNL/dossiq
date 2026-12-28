@@ -31,6 +31,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Event\FormDestinationDependentsEvent;
 use OCA\OpenRegister\Service\Form\FormDependent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,9 +39,8 @@ use RuntimeException;
 
 /**
  * When the case schema is about to change, dossiq names its bound intake forms.
- *
- * @covers \OCA\Dossiq\Listener\IntakeFormDependentsListener
  */
+#[CoversClass(\OCA\Dossiq\Listener\IntakeFormDependentsListener::class)]
 class IntakeFormDependentsListenerTest extends TestCase {
 
 	/**

@@ -26,11 +26,10 @@ use OCA\Dossiq\Service\Stuf\StufRegisterAccess;
 use OCA\Integriq\Event\StufCaseMutationEvent;
 use OCA\Integriq\Event\StufCaseQueryEvent;
 use OCA\Integriq\Event\StufDocumentMutationEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Listener\StufProviderWriteListener
- */
+#[CoversClass(\OCA\Dossiq\Listener\StufProviderWriteListener::class)]
 class StufProviderWriteListenerTest extends TestCase {
 
 	/**
