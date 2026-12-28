@@ -348,9 +348,7 @@ class TenantOnboardingService implements TenantOnboardingServiceInterface {
 		$this->billingService->emitEvent(
 			tenantId: $tenantId,
 			eventType: 'user_activated',
-			quantity: 1.0,
-			unitPrice: $unitPrice,
-			currency: 'EUR',
+			amount: ['quantity' => 1.0, 'unitPrice' => $unitPrice, 'currency' => 'EUR'],
 		);
 
 		return ['activated' => true];
