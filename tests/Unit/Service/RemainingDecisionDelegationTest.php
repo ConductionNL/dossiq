@@ -27,6 +27,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 // so a test importing the OLD class asserts against an object the code no longer
 // builds. CrossAppEventNamesTest guards the ordering these follow.
 use OCA\Decidiq\Event\DecisionRequestedEvent;
+use OCA\Dossiq\Service\Advice\AdviceRowTask;
 use OCA\Dossiq\Service\AdviceDelegationService;
 use OCA\Dossiq\Service\BezwaarDecisionDelegationService;
 use OCA\Dossiq\Service\ContractDecisionDelegationService;
@@ -185,6 +186,91 @@ class RemainingDecisionDelegationTest extends TestCase {
 
 		$sibling->raiseAdviceDecision('adviesAanvraag', 'a-1', ['externalReference' => 'case-1']);
 	}//end testAdviceSiblingFailsClosed()
+
+	/**
+	 * An advice on a task raises its Decision with the task as the subject.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/remaining-decision-delegation/spec.md#requirement-req-pdrd-001-remaining-decisionadvice-flows-are-raised-as-decidesk-decisions
+	 */
+	public function testAdviceOnATaskNamesTheTaskAsSubject(): void {
+		$core = $this->coreThatHandlesWith(
+			decisionId: 'ad-2',
+			assert: function (DecisionRequestedEvent $event): void {
+				$this->assertSame(expected: 'advice', actual: $event->getDecisionType());
+				$this->assertSame(expected: 'task', actual: $event->getSubjectSchema());
+				$this->assertSame(expected: 'task-4', actual: $event->getSubjectId());
+				$this->assertSame(expected: 'case-7', actual: $event->getExternalReference());
+			}
+		);
+
+		$ref = (new AdviceDelegationService(core: $core))->raiseTaskAdviceDecision(
+			taskId: 'task-4',
+			payload: ['externalReference' => 'case-7', 'question' => 'Is het brandveilig?']
+		);
+
+		$this->assertSame(expected: 'ad-2', actual: $ref);
+	}//end testAdviceOnATaskNamesTheTaskAsSubject()
+
+	/**
+	 * An advice on a task fails CLOSED when decidesk does not handle the event: nothing is returned.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/remaining-decision-delegation/spec.md#requirement-req-pdrd-002-delegation-fails-closed-when-decidesk-is-unavailable
+	 */
+	public function testAdviceOnATaskFailsClosed(): void {
+		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher->method('dispatchTyped');
+		$sibling = new AdviceDelegationService(
+			new ContractDecisionDelegationService($dispatcher, $this->createMock(LoggerInterface::class))
+		);
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('Decision service unavailable');
+
+		$sibling->raiseTaskAdviceDecision('task-4', ['externalReference' => 'case-1']);
+	}//end testAdviceOnATaskFailsClosed()
+
+	/**
+	 * A row moved onto an advice task raises its Decision on the task; a row without one stays its own subject.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/remaining-decision-delegation/spec.md#requirement-req-pdrd-001-remaining-decisionadvice-flows-are-raised-as-decidesk-decisions
+	 */
+	public function testARowMovedOntoATaskIsRaisedOnTheTask(): void {
+		// AdviceRowTask&MockObject $rowTasks
+		$rowTasks = $this->createMock(AdviceRowTask::class);
+		$rowTasks->method('idOf')->willReturnCallback(
+			static fn (string $slug, string $rowId): string => ($rowId === 'aa-1' ? 'task-aa-1' : '')
+		);
+
+		$onTask = $this->coreThatHandlesWith(
+			decisionId: 'ad-3',
+			assert: function (DecisionRequestedEvent $event): void {
+				$this->assertSame(expected: 'task', actual: $event->getSubjectSchema());
+				$this->assertSame(expected: 'task-aa-1', actual: $event->getSubjectId());
+			}
+		);
+		$this->assertSame(
+			expected: 'ad-3',
+			actual: (new AdviceDelegationService(core: $onTask, rowTasks: $rowTasks))->raiseAdviceDecision('adviesAanvraag', 'aa-1', ['externalReference' => 'c'])
+		);
+
+		$onRow = $this->coreThatHandlesWith(
+			decisionId: 'ad-4',
+			assert: function (DecisionRequestedEvent $event): void {
+				$this->assertSame(expected: 'adviesAanvraag', actual: $event->getSubjectSchema());
+				$this->assertSame(expected: 'aa-2', actual: $event->getSubjectId());
+			}
+		);
+		$this->assertSame(
+			expected: 'ad-4',
+			actual: (new AdviceDelegationService(core: $onRow, rowTasks: $rowTasks))->raiseAdviceDecision('adviesAanvraag', 'aa-2', ['externalReference' => 'c'])
+		);
+	}//end testARowMovedOntoATaskIsRaisedOnTheTask()
 
 	/**
 	 * Build a delegation core whose dispatcher simulates the decidesk listener
