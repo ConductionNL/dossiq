@@ -191,7 +191,7 @@ class WooWritesMatchTheRealSchemasTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheAssembledDecisionFitsTheDecisionSchema(): void {
-		$assessments = $this->createMock(originalClassName: DocumentAssessments::class);
+		$assessments = $this->createMock(DocumentAssessments::class);
 		$assessments->method('getOutstanding')->willReturn(['count' => 0, 'documents' => []]);
 		$assessments->method('getDocumentsUnderReview')->willReturn([['id' => 'io-1']]);
 		$this->store->seed(schema: 'case', uuid: self::CASE, row: ['title' => 'Parkeren', 'caseType' => RequestCaseIntake::CASE_TYPE_ID]);
@@ -202,8 +202,8 @@ class WooWritesMatchTheRealSchemasTest extends TestCase {
 		$service = new AssessedDecision(
 			settingsService: $this->settings,
 			assessmentService: $assessments,
-			userSession: $this->createMock(originalClassName: IUserSession::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			userSession: $this->createMock(IUserSession::class),
+			logger: $this->createMock(LoggerInterface::class),
 			decisionDelegation: $delegation
 		);
 		$result = $service->assembleDecision(caseId: self::CASE);
@@ -231,8 +231,8 @@ class WooWritesMatchTheRealSchemasTest extends TestCase {
 
 		$service = new DocumentAssessments(
 			settingsService: $this->settings,
-			userSession: $this->createMock(originalClassName: IUserSession::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			userSession: $this->createMock(IUserSession::class),
+			logger: $this->createMock(LoggerInterface::class)
 		);
 		$service->bulkUpsert(caseId: self::CASE, assessments: [['documentRef' => 'io-1', 'classification' => 'deels_openbaar', 'weigeringsgronden' => ['5.1.2.e']]]);
 
@@ -276,7 +276,7 @@ class WooWritesMatchTheRealSchemasTest extends TestCase {
 		$this->store->seed(
 			schema: 'decision',
 			uuid: 'dec-1',
-			row: ['case' => self::CASE, 'decisionType' => AssessedDecision::DECISION_TYPE_ID, 'wooSummary' => ['openbaar' => 1]]
+			row: ['title' => 'Besluit Parkeren', 'case' => self::CASE, 'decisionType' => AssessedDecision::DECISION_TYPE_ID, 'wooSummary' => ['openbaar' => 1]]
 		);
 		$this->store->seed(schema: 'wooDocumentAssessment', uuid: 'a-1', row: ['caseRef' => self::CASE, 'documentRef' => 'io-1', 'classification' => 'openbaar']);
 		$this->store->seed(schema: 'zaakinformatieobject', uuid: 'zio-1', row: ['case' => self::CASE, 'informatieobject' => 'io-1']);
@@ -295,19 +295,19 @@ class WooWritesMatchTheRealSchemasTest extends TestCase {
 			apiClient: $client,
 			publicationCategory: new PublicationCategory(),
 			appManager: $apps,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			dossierReturn: null,
 			caseLedger: new CasePublicationState(
 				settingsService: $this->settings,
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				logger: $this->createMock(LoggerInterface::class),
 				urlGenerator: $urls
 			),
 			sources: new PublicationSources(
 				settingsService: $this->settings,
 				caseDocuments: new DisclosureCaseDocuments(
 					settingsService: $this->settings,
-					rootFolder: $this->createMock(originalClassName: IRootFolder::class),
-					logger: $this->createMock(originalClassName: LoggerInterface::class)
+					rootFolder: $this->createMock(IRootFolder::class),
+					logger: $this->createMock(LoggerInterface::class)
 				),
 			),
 		);

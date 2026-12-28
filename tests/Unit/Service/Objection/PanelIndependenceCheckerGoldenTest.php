@@ -150,7 +150,7 @@ class PanelIndependenceCheckerGoldenTest extends TestCase {
 			'objection_schema' => 'objection',
 			'decision_schema' => 'decision',
 		];
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturnCallback(
 			static function () use (&$calls, $world, $store): ?object {
 				$calls[] = ['getObjectService'];

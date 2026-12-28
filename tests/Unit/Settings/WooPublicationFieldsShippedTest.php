@@ -215,7 +215,7 @@ class WooPublicationFieldsShippedTest extends TestCase {
 			apiClient: $catalogi,
 			publicationCategory: new PublicationCategory(),
 			appManager: $apps,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 		$published = $service->publish('case-001', 'decision-001');

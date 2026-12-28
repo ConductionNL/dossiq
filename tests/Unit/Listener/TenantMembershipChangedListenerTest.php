@@ -31,13 +31,13 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for dropping kept memberships.
- *
- * @covers \OCA\Dossiq\Listener\TenantMembershipChangedListener
  */
+#[CoversClass(\OCA\Dossiq\Listener\TenantMembershipChangedListener::class)]
 class TenantMembershipChangedListenerTest extends TestCase {
 
 	/**
@@ -61,7 +61,7 @@ class TenantMembershipChangedListenerTest extends TestCase {
 	 */
 	public function testATenantUserChangeDropsTheUsersItNames(): void {
 		$forgotten = [];
-		$cache = $this->createMock(originalClassName: TenantMembershipCache::class);
+		$cache = $this->createMock(TenantMembershipCache::class);
 		$cache->method('forget')->willReturnCallback(static function (string $userId) use (&$forgotten): void {
 			$forgotten[] = $userId;
 		});
@@ -86,7 +86,7 @@ class TenantMembershipChangedListenerTest extends TestCase {
 	 */
 	public function testAnUpdateWithoutAnOldRowDropsTheNewUserOnly(): void {
 		$forgotten = [];
-		$cache = $this->createMock(originalClassName: TenantMembershipCache::class);
+		$cache = $this->createMock(TenantMembershipCache::class);
 		$cache->method('forget')->willReturnCallback(static function (string $userId) use (&$forgotten): void {
 			$forgotten[] = $userId;
 		});
@@ -103,7 +103,7 @@ class TenantMembershipChangedListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnyOtherChangeDropsNothing(): void {
-		$cache = $this->createMock(originalClassName: TenantMembershipCache::class);
+		$cache = $this->createMock(TenantMembershipCache::class);
 		$cache->expects($this->never())->method('forget');
 		$listener = new TenantMembershipChangedListener(memberships: $cache);
 

@@ -49,7 +49,7 @@ class TermTimerConfigsCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAWorkingDayTermCountsBusinessDays(): void {
-		$roll = $this->createMock(originalClassName: WorkingDayRoll::class);
+		$roll = $this->createMock(WorkingDayRoll::class);
 		$roll->expects($this->once())->method('daysBetween')
 			->with(
 				$this->isInstanceOf(className: DateTimeImmutable::class),
@@ -57,7 +57,7 @@ class TermTimerConfigsCoverageTest extends TestCase {
 				WorkingDayRoll::MODE_WORKING_DAYS
 			)
 			->willReturn(40);
-		$shares = $this->createMock(originalClassName: ThresholdShares::class);
+		$shares = $this->createMock(ThresholdShares::class);
 		$shares->method('rulesFor')->willReturn([]);
 		$shares->method('defaultRulesFor')->willReturn([]);
 
@@ -79,7 +79,7 @@ class TermTimerConfigsCoverageTest extends TestCase {
 	 */
 	public function testADeclaredLadderReplacesTheDefault(): void {
 		$rules  = [['trigger' => 'daysBeforeDeadline', 'offset' => 5]];
-		$shares = $this->createMock(originalClassName: ThresholdShares::class);
+		$shares = $this->createMock(ThresholdShares::class);
 		$shares->expects($this->once())->method('rulesFor')->with([['share' => 0.5]], 30)->willReturn($rules);
 
 		$config = (new TermTimerConfigs(dates: $this->caseDates(), shares: $shares))->beslistermijn(

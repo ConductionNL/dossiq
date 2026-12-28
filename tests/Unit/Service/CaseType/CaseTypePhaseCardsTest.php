@@ -97,7 +97,7 @@ class CaseTypePhaseCardsTest extends TestCase {
 	 * @return IL10N
 	 */
 	private function l10n(): IL10N {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters)
 		);
@@ -124,10 +124,10 @@ class CaseTypePhaseCardsTest extends TestCase {
 	 * @return CaseTypePhaseCards
 	 */
 	private function cards(array $caseType = [], array $forms = []): CaseTypePhaseCards {
-		$resolver = $this->createMock(originalClassName: CaseTypeResolverInterface::class);
+		$resolver = $this->createMock(CaseTypeResolverInterface::class);
 		$resolver->method('effectiveCaseType')->willReturn($caseType);
 
-		$check = $this->createMock(originalClassName: BoundFormsCheckInterface::class);
+		$check = $this->createMock(BoundFormsCheckInterface::class);
 		$check->method('boundForms')->willReturn($forms);
 
 		return new CaseTypePhaseCards(
@@ -202,12 +202,12 @@ class CaseTypePhaseCardsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreachableRegisterIsNull(): void {
-		$unreachable = $this->createMock(originalClassName: ReusableProcessStepServiceInterface::class);
+		$unreachable = $this->createMock(ReusableProcessStepServiceInterface::class);
 		$unreachable->method('stepsOf')->willReturn([['id' => 'step-1', 'name' => 'Toets']]);
 		$unreachable->method('usersOfSteps')->willReturn(null);
 		self::assertNull(actual: $this->cardsOver(steps: $unreachable)->reusableStepsFor(caseTypeId: 'ct-1'));
 
-		$missing = $this->createMock(originalClassName: ReusableProcessStepServiceInterface::class);
+		$missing = $this->createMock(ReusableProcessStepServiceInterface::class);
 		$missing->method('stepsOf')->willReturn(null);
 		self::assertNull(actual: $this->cardsOver(steps: $missing)->reusableStepsFor(caseTypeId: 'ct-1'));
 	}//end testAnUnreachableRegisterIsNull()
@@ -218,7 +218,7 @@ class CaseTypePhaseCardsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAStepNobodyUsesIsOnlyReusable(): void {
-		$steps = $this->createMock(originalClassName: ReusableProcessStepServiceInterface::class);
+		$steps = $this->createMock(ReusableProcessStepServiceInterface::class);
 		$steps->method('stepsOf')->willReturn([['id' => 'step-1', '@self' => 'garbled', 'name' => 'Toets']]);
 		$steps->expects($this->once())->method('usersOfSteps')->with(['step-1'])->willReturn([]);
 
@@ -255,8 +255,8 @@ class CaseTypePhaseCardsTest extends TestCase {
 	 */
 	private function cardsOver(ReusableProcessStepServiceInterface $steps): CaseTypePhaseCards {
 		return new CaseTypePhaseCards(
-			resolver: $this->createMock(originalClassName: CaseTypeResolverInterface::class),
-			forms: $this->createMock(originalClassName: BoundFormsCheckInterface::class),
+			resolver: $this->createMock(CaseTypeResolverInterface::class),
+			forms: $this->createMock(BoundFormsCheckInterface::class),
 			steps: $steps,
 			l10n: $this->l10n(),
 		);

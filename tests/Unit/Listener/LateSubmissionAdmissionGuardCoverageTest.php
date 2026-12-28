@@ -29,15 +29,15 @@ use OCA\Dossiq\Listener\LateSubmissionAdmissionGuard;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * A payload that cannot be read lets the write through and says why at debug level.
- *
- * @covers \OCA\Dossiq\Listener\LateSubmissionAdmissionGuard
  */
+#[CoversClass(\OCA\Dossiq\Listener\LateSubmissionAdmissionGuard::class)]
 class LateSubmissionAdmissionGuardCoverageTest extends TestCase {
 
 	/**
@@ -46,18 +46,18 @@ class LateSubmissionAdmissionGuardCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadablePayloadLetsTheWriteThrough(): void {
-		$entity = $this->createMock(originalClassName: ObjectEntity::class);
+		$entity = $this->createMock(ObjectEntity::class);
 		$entity->method('jsonSerialize')->willThrowException(new RuntimeException('corrupt object'));
 		$event = new ObjectUpdatingEvent($entity);
 
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->expects($this->never())->method('getConfigValue');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('debug')
 			->with('Dossiq: late submission check could not read the payload: corrupt object');
 
-		(new LateSubmissionAdmissionGuard(settingsService: $settings, l10n: $this->createMock(originalClassName: IL10N::class), logger: $logger))
+		(new LateSubmissionAdmissionGuard(settingsService: $settings, l10n: $this->createMock(IL10N::class), logger: $logger))
 			->handle(event: $event);
 
 		$this->assertFalse(condition: $event->isPropagationStopped());

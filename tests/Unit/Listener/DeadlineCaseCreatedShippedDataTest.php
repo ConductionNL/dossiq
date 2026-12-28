@@ -31,6 +31,8 @@ use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Tests\Unit\Service\FakeTermijnStore;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -50,25 +52,24 @@ use Psr\Log\LoggerInterface;
  * `case_flow_seed_data.json`, stores the case type the way the seed stores it,
  * hands the listener the uuid the way OpenRegister hands it over, and asserts
  * a term is bound and a timer armed.
- *
- * @covers \OCA\Dossiq\Listener\DeadlineCaseCreatedListener
- * @covers \OCA\Dossiq\Service\CaseTypeSlugResolver
- * @uses \OCA\Dossiq\Service\TermService
- * @uses \OCA\Dossiq\Service\Intake\ReceiptMoment
- * @uses \OCA\Dossiq\Service\Term\TermDefinitions
- * @uses \OCA\Dossiq\Service\Term\TermDefinitionReadings
- * @uses \OCA\Dossiq\Service\Term\TermInstanceStore
- * @uses   \OCA\Dossiq\Service\Support\ReferencedUuid
- * @uses   \OCA\Dossiq\Service\Support\SerialisedResult
- * @uses \OCA\Dossiq\Listener\CreatedCase
- * @uses \OCA\Dossiq\Listener\NewCaseIdentity
- * @uses \OCA\Dossiq\Listener\Support\NewCaseTermBinding
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- * @uses \OCA\Dossiq\Service\Term\TermStarts
- * @uses \OCA\Dossiq\Service\StoredCaseTypeReader
- * @uses \OCA\Dossiq\Service\Support\AfterCommit
- * @uses \OCA\Dossiq\Service\Term\NewCaseTermContext
  */
+#[CoversClass(\OCA\Dossiq\Listener\DeadlineCaseCreatedListener::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseTypeSlugResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\TermService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\ReceiptMoment::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermDefinitions::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermDefinitionReadings::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermInstanceStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReferencedUuid::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
+#[UsesClass(\OCA\Dossiq\Listener\CreatedCase::class)]
+#[UsesClass(\OCA\Dossiq\Listener\NewCaseIdentity::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\NewCaseTermBinding::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermStarts::class)]
+#[UsesClass(\OCA\Dossiq\Service\StoredCaseTypeReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\AfterCommit::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\NewCaseTermContext::class)]
 class DeadlineCaseCreatedShippedDataTest extends TestCase {
 
 	/**
@@ -159,7 +160,7 @@ class DeadlineCaseCreatedShippedDataTest extends TestCase {
 			},
 		);
 
-		$timers = $this->createMock(originalClassName: TermTimerService::class);
+		$timers = $this->createMock(TermTimerService::class);
 		$timers->method('armBeslistermijn')->willReturnCallback(
 			function (array $instance, array $definitie): string {
 				$timerId = 'timer-' . (string)($instance['id'] ?? '');
@@ -282,7 +283,7 @@ class DeadlineCaseCreatedShippedDataTest extends TestCase {
 		$logger->expects(self::never())->method('debug');
 
 		$listener = new DeadlineCaseCreatedListener(
-			new TermService(settingsService: $settings, logger: $this->createMock(originalClassName: LoggerInterface::class)),
+			new TermService(settingsService: $settings, logger: $this->createMock(LoggerInterface::class)),
 			$schemaSlugs,
 			new CaseTypeSlugResolver($settings, $logger),
 			$logger,

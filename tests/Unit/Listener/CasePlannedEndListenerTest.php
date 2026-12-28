@@ -19,14 +19,14 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Dossiq\Listener\CasePlannedEndListener
- * @uses   \OCA\Dossiq\Listener\Support\PreSaveCheck
- * @uses   \OCA\Dossiq\Listener\Support\SchemaMembership
- */
+#[CoversClass(\OCA\Dossiq\Listener\CasePlannedEndListener::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\PreSaveCheck::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\SchemaMembership::class)]
 class CasePlannedEndListenerTest extends TestCase {
 
 	/**
@@ -35,11 +35,11 @@ class CasePlannedEndListenerTest extends TestCase {
 	 * @return CasePlannedEndListener The listener.
 	 */
 	private function listener(): CasePlannedEndListener {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturnMap([['case_schema', '', 'case-schema-id']]);
 
 		return new CasePlannedEndListener(
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			settings: $settings
 		);
 	}//end listener()
@@ -161,7 +161,7 @@ class CasePlannedEndListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testItRunsBetweenTheTermDeadlineAndTheTermNote(): void {
-		$this->assertLessThan(expected: CaseTypeListenerRegistrar::TERM_DEADLINE_PRIORITY, actual: CaseTypeListenerRegistrar::PLANNED_END_PRIORITY);
-		$this->assertGreaterThan(expected: CaseTypeListenerRegistrar::TERM_NOTE_PRIORITY, actual: CaseTypeListenerRegistrar::PLANNED_END_PRIORITY);
+		$this->assertLessThan(CaseTypeListenerRegistrar::TERM_DEADLINE_PRIORITY, actual: CaseTypeListenerRegistrar::PLANNED_END_PRIORITY);
+		$this->assertGreaterThan(CaseTypeListenerRegistrar::TERM_NOTE_PRIORITY, actual: CaseTypeListenerRegistrar::PLANNED_END_PRIORITY);
 	}//end testItRunsBetweenTheTermDeadlineAndTheTermNote()
 }//end class

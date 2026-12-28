@@ -31,14 +31,14 @@ use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\CaseTypeResolverInterface;
 use OCA\Dossiq\Kernel\Contracts\TermTimerServiceInterface;
 use OCA\Dossiq\Listener\Support\InheritedCaseDeadline;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Unit tests for InheritedCaseDeadline.
- *
- * @covers \OCA\Dossiq\Listener\Support\InheritedCaseDeadline
  */
+#[CoversClass(\OCA\Dossiq\Listener\Support\InheritedCaseDeadline::class)]
 class InheritedCaseDeadlineTest extends TestCase {
 
 	/**
@@ -50,7 +50,7 @@ class InheritedCaseDeadlineTest extends TestCase {
 	 * @return CaseTypeResolverInterface
 	 */
 	private function resolver(array $chain, array $effective = []): CaseTypeResolverInterface {
-		$resolver = $this->createMock(originalClassName: CaseTypeResolverInterface::class);
+		$resolver = $this->createMock(CaseTypeResolverInterface::class);
 		$resolver->method('chainFor')->willReturn($chain);
 		$resolver->method('effectiveCaseType')->willReturn($effective);
 		return $resolver;
@@ -63,7 +63,7 @@ class InheritedCaseDeadlineTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheInheritedTermIsTheEffectiveOneOfASilentChildOnly(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$silent = new InheritedCaseDeadline(
 			resolver: $this->resolver(
 				chain: [['id' => 'child'], ['id' => 'parent', 'processingDeadline' => 'P6W']],
@@ -96,7 +96,7 @@ class InheritedCaseDeadlineTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheDeadlineIsTheStartDatePlusTheTerm(): void {
-		$deadlines = new InheritedCaseDeadline(resolver: $this->resolver(chain: []), logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$deadlines = new InheritedCaseDeadline(resolver: $this->resolver(chain: []), logger: $this->createMock(LoggerInterface::class));
 
 		$this->assertSame(expected: '2026-12-10', actual: $deadlines->deadlineFrom(startDate: '2026-11-26T09:30:00+01:00', term: 'P2W'));
 		$this->assertSame(
@@ -111,13 +111,13 @@ class InheritedCaseDeadlineTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheCalendarRollsTheEnd(): void {
-		$timers = $this->createMock(originalClassName: TermTimerServiceInterface::class);
+		$timers = $this->createMock(TermTimerServiceInterface::class);
 		$timers->expects($this->once())->method('rollTermEndFor')
 			->with($this->callback(callback: static fn (DateTimeImmutable $d): bool => $d->format('Y-m-d') === '2026-12-26'))
 			->willReturn(new DateTimeImmutable('2026-12-28'));
 		$deadlines = new InheritedCaseDeadline(
 			resolver: $this->resolver(chain: []),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			timerService: $timers
 		);
 
@@ -130,7 +130,7 @@ class InheritedCaseDeadlineTest extends TestCase {
 	 * @return void
 	 */
 	public function testATermThatIsNotADurationGivesNoDeadline(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'Dossiq: could not derive an inherited case deadline',
 			$this->callback(callback: static fn (array $c): bool => $c['startDate'] === '2026-11-26' && $c['term'] === 'twelve weeks' && $c['error'] !== '')

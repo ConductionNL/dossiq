@@ -250,11 +250,11 @@ class AccessPurposeReadGoldenTest extends TestCase {
 		};
 		$config = ['register' => 'dossiq', 'case_schema' => 'case', 'case_type_schema' => 'caseType'];
 		unset($config[$missing]);
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($missing === 'objectService' ? null : $objectService);
 		$settings->method('getOpenRegisterClass')->willReturn($missing === 'mapper' ? null : $mapper);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key, string $default = ''): string => ($config[$key] ?? $default));
 
-		return new CaseAccessPurposeService(settingsService: $settings, logger: new NullLogger(), roles: $this->createMock(originalClassName: CaseRoleHolder::class));
+		return new CaseAccessPurposeService(settingsService: $settings, logger: new NullLogger(), roles: $this->createMock(CaseRoleHolder::class));
 	}//end service()
 }//end class

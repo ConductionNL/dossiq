@@ -51,10 +51,10 @@ class CaseRemedyDeclarationTest extends TestCase {
 	 * @return CaseRemedy
 	 */
 	private function remedy(?array $case, array $caseType=[], ?LoggerInterface $logger=null, ?CaseTypeResolver $resolver=null): CaseRemedy {
-		$store = $this->createMock(originalClassName: CaseStatusStore::class);
+		$store = $this->createMock(CaseStatusStore::class);
 		$store->method('loadCase')->willReturn($case);
 		if ($resolver === null) {
-			$resolver = $this->createMock(originalClassName: CaseTypeResolver::class);
+			$resolver = $this->createMock(CaseTypeResolver::class);
 			$resolver->method('effectiveCaseType')->with('ct-woo')->willReturn($caseType);
 		}
 
@@ -62,8 +62,8 @@ class CaseRemedyDeclarationTest extends TestCase {
 			store: $store,
 			caseTypes: $resolver,
 			declaration: new RemedyClauseDeclaration(l10n: new SourceL10n()),
-			terms: $this->createMock(originalClassName: CaseTermsService::class),
-			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class)),
+			terms: $this->createMock(CaseTermsService::class),
+			logger: ($logger ?? $this->createMock(LoggerInterface::class)),
 		);
 	}//end remedy()
 
@@ -102,12 +102,12 @@ class CaseRemedyDeclarationTest extends TestCase {
 	 * @return void
 	 */
 	public function testACaseWithoutACaseTypeDeclaresNothingAndSaysSo(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects(self::once())->method('warning')->with(
 			'Dossiq remedy: the case names no case type, so its decisions carry no clause',
 			['caseId' => 'case-2'],
 		);
-		$resolver = $this->createMock(originalClassName: CaseTypeResolver::class);
+		$resolver = $this->createMock(CaseTypeResolver::class);
 		$resolver->expects(self::never())->method('effectiveCaseType');
 
 		$remedy = $this->remedy(case: ['id' => 'case-2', 'caseType' => '  '], logger: $logger, resolver: $resolver);
@@ -121,7 +121,7 @@ class CaseRemedyDeclarationTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMissingCaseLogsTheSameAndDeclaresNothing(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects(self::once())->method('warning');
 
 		$this->assertSame(expected: 0, actual: $this->remedy(case: null, logger: $logger)->termDaysFor(caseId: 'case-3'));
@@ -133,14 +133,14 @@ class CaseRemedyDeclarationTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEmptyCaseIdReadsNoCase(): void {
-		$store = $this->createMock(originalClassName: CaseStatusStore::class);
+		$store = $this->createMock(CaseStatusStore::class);
 		$store->expects(self::never())->method('loadCase');
 		$remedy = new CaseRemedy(
 			store: $store,
-			caseTypes: $this->createMock(originalClassName: CaseTypeResolver::class),
+			caseTypes: $this->createMock(CaseTypeResolver::class),
 			declaration: new RemedyClauseDeclaration(l10n: new SourceL10n()),
-			terms: $this->createMock(originalClassName: CaseTermsService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			terms: $this->createMock(CaseTermsService::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 
 		$this->assertSame(expected: '', actual: $remedy->declarationOf(caseId: '  ')['body']);

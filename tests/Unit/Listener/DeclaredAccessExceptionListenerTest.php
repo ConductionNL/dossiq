@@ -21,15 +21,16 @@ use OCA\Dossiq\Service\CaseDocuments\DeclaredAccessExceptions;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Listener\DeclaredAccessExceptionListener
  *
  * @spec openspec/specs/document-access-exception/spec.md#requirement-an-exception-written-straight-onto-a-document-is-applied-as-the-writer-applies-it
  */
+#[CoversClass(\OCA\Dossiq\Listener\DeclaredAccessExceptionListener::class)]
 class DeclaredAccessExceptionListenerTest extends TestCase {
 
 	/** @var list<array{0: array<string, mixed>, 1: array<string, mixed>|null}> The applies asked for. */
@@ -43,7 +44,7 @@ class DeclaredAccessExceptionListenerTest extends TestCase {
 	 * @return DeclaredAccessExceptionListener
 	 */
 	private function listener(bool $fail = false): DeclaredAccessExceptionListener {
-		$exceptions = $this->createMock(originalClassName: DeclaredAccessExceptions::class);
+		$exceptions = $this->createMock(DeclaredAccessExceptions::class);
 		$exceptions->method('apply')->willReturnCallback(
 			function (array $record, ?array $before) use ($fail): bool {
 				if ($fail === true) {
@@ -54,7 +55,7 @@ class DeclaredAccessExceptionListenerTest extends TestCase {
 				return true;
 			}
 		);
-		$resolver = $this->createMock(originalClassName: ObjectSchemaSlugResolver::class);
+		$resolver = $this->createMock(ObjectSchemaSlugResolver::class);
 		$resolver->method('resolveFromPayload')->willReturnCallback(
 			static fn (array $payload): string => (string)($payload['@self']['schema'] ?? '')
 		);
@@ -62,7 +63,7 @@ class DeclaredAccessExceptionListenerTest extends TestCase {
 		return new DeclaredAccessExceptionListener(
 			exceptions: $exceptions,
 			slugResolver: $resolver,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end listener()
 
@@ -75,7 +76,7 @@ class DeclaredAccessExceptionListenerTest extends TestCase {
 	 * @return ObjectEntity
 	 */
 	private function entity(array $record, string $schema = 'informatieobject'): ObjectEntity {
-		$entity = $this->createMock(originalClassName: ObjectEntity::class);
+		$entity = $this->createMock(ObjectEntity::class);
 		$entity->method('jsonSerialize')->willReturn(array_merge(['@self' => ['id' => 'doc-1', 'schema' => $schema]], $record));
 
 		return $entity;

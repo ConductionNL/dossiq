@@ -43,11 +43,11 @@ class IntakeObligationLapseJobCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testRunsDailyAndLapsesTheOverdueObligations(): void {
-		$obligations = $this->createMock(originalClassName: IntakeObligations::class);
+		$obligations = $this->createMock(IntakeObligations::class);
 		$obligations->expects($this->once())->method('lapse');
 
 		$job = new IntakeObligationLapseJob(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
+			time: $this->createMock(ITimeFactory::class),
 			obligations: $obligations
 		);
 		(new ReflectionMethod(objectOrMethod: $job, method: 'run'))->invoke($job, null);

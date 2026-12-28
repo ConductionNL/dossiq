@@ -35,15 +35,15 @@ trait BuildsDecisionDocumentSteps {
 	 * @return DecisionDocumentSteps
 	 */
 	private function decisionDocumentSteps(DecisionMoves $moves): DecisionDocumentSteps {
-		$kinds = $this->createMock(originalClassName: MandaatVerifier::class);
+		$kinds = $this->createMock(MandaatVerifier::class);
 		$kinds->method('definitionFor')->willReturn(new DecisionDocumentDefinition(kind: MandaatVerifier::KIND, block: MandaatVerifier::DEFAULTS));
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 
 		return new DecisionDocumentSteps(
 			kinds: $kinds,
 			lifecycle: new DecisionDocumentLifecycle(
 				validator: new DecisionDocumentValidator(container: $container),
-				numberer: $this->createMock(originalClassName: DocumentSeriesNumberer::class),
+				numberer: $this->createMock(DocumentSeriesNumberer::class),
 				container: $container,
 			),
 			moves: $moves,

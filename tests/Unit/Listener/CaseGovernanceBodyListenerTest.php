@@ -19,15 +19,15 @@ use OCA\Dossiq\Listener\CaseGovernanceBodyListener;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Listener\CaseGovernanceBodyListener
- * @uses   \OCA\Dossiq\Listener\Support\PreSaveCheck
- * @uses   \OCA\Dossiq\Listener\Support\SchemaMembership
- */
+#[CoversClass(\OCA\Dossiq\Listener\CaseGovernanceBodyListener::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\PreSaveCheck::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\SchemaMembership::class)]
 class CaseGovernanceBodyListenerTest extends TestCase {
 
 	/**
@@ -55,7 +55,7 @@ class CaseGovernanceBodyListenerTest extends TestCase {
 	 * @return CaseGovernanceBodyListener
 	 */
 	private function listener(bool $fails = false, ?LoggerInterface $logger = null): CaseGovernanceBodyListener {
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => match ($key) {
 				'case_schema' => self::SCHEMA,
@@ -63,7 +63,7 @@ class CaseGovernanceBodyListenerTest extends TestCase {
 			}
 		);
 
-		$resolver = $this->createMock(originalClassName: CaseTypeResolverInterface::class);
+		$resolver = $this->createMock(CaseTypeResolverInterface::class);
 		if ($fails === true) {
 			$resolver->method('effectiveCaseType')->willThrowException(new RuntimeException('store down'));
 		} else {
@@ -73,7 +73,7 @@ class CaseGovernanceBodyListenerTest extends TestCase {
 		return new CaseGovernanceBodyListener(
 			settingsService: $settings,
 			resolver: $resolver,
-			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class))
+			logger: ($logger ?? $this->createMock(LoggerInterface::class))
 		);
 	}//end listener()
 
@@ -144,7 +144,7 @@ class CaseGovernanceBodyListenerTest extends TestCase {
 		$this->listener()->handle($untyped);
 		$this->assertSame(expected: [], actual: $untyped->getModifiedData());
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning');
 		$failed = new ObjectUpdatingEvent($this->entity(payload: ['caseType' => 'ct-body']));
 		$this->listener(fails: true, logger: $logger)->handle($failed);

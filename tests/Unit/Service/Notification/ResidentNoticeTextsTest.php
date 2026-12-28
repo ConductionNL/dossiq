@@ -86,7 +86,7 @@ class ResidentNoticeTextsTest extends TestCase {
 				return $object;
 			}
 		};
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		if ($configured === false) {
 			$objectService = null;
 		}

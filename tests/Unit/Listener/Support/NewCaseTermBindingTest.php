@@ -35,19 +35,20 @@ use OCA\Dossiq\Kernel\Contracts\TermServiceInterface;
 use OCA\Dossiq\Listener\NewCaseIdentity;
 use OCA\Dossiq\Listener\Support\NewCaseTermBinding;
 use OCA\Dossiq\Service\Term\NewCaseTermContext;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Unit tests for NewCaseTermBinding.
- *
- * @covers \OCA\Dossiq\Listener\Support\NewCaseTermBinding
- * @uses   \OCA\Dossiq\Listener\CreatedCase
- * @uses   \OCA\Dossiq\Listener\NewCaseIdentity
- * @uses \OCA\Dossiq\Service\Support\ReferencedUuid
- * @uses \OCA\Dossiq\Service\Term\NewCaseTermContext
  */
+#[CoversClass(\OCA\Dossiq\Listener\Support\NewCaseTermBinding::class)]
+#[UsesClass(\OCA\Dossiq\Listener\CreatedCase::class)]
+#[UsesClass(\OCA\Dossiq\Listener\NewCaseIdentity::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReferencedUuid::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\NewCaseTermContext::class)]
 final class NewCaseTermBindingTest extends TestCase {
 
 	/**
@@ -67,7 +68,7 @@ final class NewCaseTermBindingTest extends TestCase {
 	 * @return IntakeTermStartInterface
 	 */
 	private function intake(DateTimeImmutable $day): IntakeTermStartInterface {
-		$intake = $this->createMock(originalClassName: IntakeTermStartInterface::class);
+		$intake = $this->createMock(IntakeTermStartInterface::class);
 		$intake->method('termStartFor')->willReturn($day);
 		return $intake;
 	}//end intake()
@@ -79,18 +80,18 @@ final class NewCaseTermBindingTest extends TestCase {
 	 */
 	public function testTheTermStartsAtReceiptAndTheOtherClocksFollow(): void {
 		$day = new DateTimeImmutable('2026-11-02');
-		$terms = $this->createMock(originalClassName: TermServiceInterface::class);
+		$terms = $this->createMock(TermServiceInterface::class);
 		$terms->expects($this->once())->method('createTermijnInstance')
 			->with('case-1', 'omgevingsvergunning', $day, ['definition' => ['id' => 'def-1']])
 			->willReturn(['id' => 'inst-1']);
-		$caseTerms = $this->createMock(originalClassName: CaseTermsServiceInterface::class);
+		$caseTerms = $this->createMock(CaseTermsServiceInterface::class);
 		$caseTerms->expects($this->once())->method('bindForCase')
 			->with('case-1', 'ct-uuid', $day, '2026-12-01', ['id' => 'planned-1'])
 			->willReturn([]);
 
 		$binding = new NewCaseTermBinding(
 			termService: $terms,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			caseTerms: $caseTerms,
 			intake: $this->intake(day: $day),
 		);
@@ -109,11 +110,11 @@ final class NewCaseTermBindingTest extends TestCase {
 	 */
 	public function testWithoutCaseTermsOnlyTheStatutoryTermBinds(): void {
 		$day = new DateTimeImmutable('2026-11-02');
-		$terms = $this->createMock(originalClassName: TermServiceInterface::class);
+		$terms = $this->createMock(TermServiceInterface::class);
 		$terms->expects($this->once())->method('createTermijnInstance')
 			->with('case-1', 'omgevingsvergunning', $day, ['definition' => ['id' => 'def-1']])
 			->willReturn(['id' => 'inst-1']);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('warning');
 		$logger->expects($this->never())->method('error');
 
@@ -131,11 +132,11 @@ final class NewCaseTermBindingTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoDefinitionWarnsAndStillBindsTheOtherClocks(): void {
-		$terms = $this->createMock(originalClassName: TermServiceInterface::class);
+		$terms = $this->createMock(TermServiceInterface::class);
 		$terms->method('createTermijnInstance')->willThrowException(new NoTermDefinitionException(message: 'none'));
-		$caseTerms = $this->createMock(originalClassName: CaseTermsServiceInterface::class);
+		$caseTerms = $this->createMock(CaseTermsServiceInterface::class);
 		$caseTerms->expects($this->once())->method('bindForCase')->willReturn([]);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')
 			->with($this->stringContains(string: 'no active TermijnDefinitie for case type "omgevingsvergunning"'));
 		$logger->expects($this->never())->method('error');
@@ -150,11 +151,11 @@ final class NewCaseTermBindingTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnyOtherFailureIsAnErrorAndBindsNothingFurther(): void {
-		$terms = $this->createMock(originalClassName: TermServiceInterface::class);
+		$terms = $this->createMock(TermServiceInterface::class);
 		$terms->method('createTermijnInstance')->willThrowException(new RuntimeException('store down'));
-		$caseTerms = $this->createMock(originalClassName: CaseTermsServiceInterface::class);
+		$caseTerms = $this->createMock(CaseTermsServiceInterface::class);
 		$caseTerms->expects($this->never())->method('bindForCase');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')
 			->with($this->stringContains(string: 'could not bind a term to case case-1: store down'));
 
@@ -168,11 +169,11 @@ final class NewCaseTermBindingTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingOtherClockIsAWarning(): void {
-		$terms = $this->createMock(originalClassName: TermServiceInterface::class);
+		$terms = $this->createMock(TermServiceInterface::class);
 		$terms->expects($this->once())->method('createTermijnInstance')->willReturn(['id' => 'inst-1']);
-		$caseTerms = $this->createMock(originalClassName: CaseTermsServiceInterface::class);
+		$caseTerms = $this->createMock(CaseTermsServiceInterface::class);
 		$caseTerms->method('bindForCase')->willThrowException(new RuntimeException('calendar down'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')
 			->with($this->stringContains(string: 'the planned end and the internal target could not be bound to case case-1'));
 
@@ -187,8 +188,8 @@ final class NewCaseTermBindingTest extends TestCase {
 	 */
 	public function testTheContextIsTheTermContextOfThePayload(): void {
 		$binding = new NewCaseTermBinding(
-			termService: $this->createMock(originalClassName: TermServiceInterface::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			termService: $this->createMock(TermServiceInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 		$payload = ['id' => 'c-1', 'caseType' => 'ct-1', 'priority' => 'high', 'competentAuthority' => 'org-1'];
 

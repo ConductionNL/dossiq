@@ -75,12 +75,12 @@ class ZuiddrechtPrematureNoticeOfDefaultTest extends TestCase {
 		$this->assertSame(expected: '{{object:kapvergunning-molenweg.id}}', actual: $term['object']['data']['case']);
 		$this->assertSame(expected: 'Kapvergunning Molenweg 4', actual: $case['object']['data']['title']);
 		$this->assertSame(expected: 'lopend', actual: $term['object']['data']['status']);
-		$this->assertGreaterThan(expected: $case['index'], actual: $term['index']);
-		$this->assertGreaterThan(expected: $term['index'], actual: $notice['index']);
+		$this->assertGreaterThan($case['index'], actual: $term['index']);
+		$this->assertGreaterThan($term['index'], actual: $notice['index']);
 
 		$ends     = (int)preg_replace('/\D+/', '', (string)$term['object']['data']['endDateCurrent']);
 		$received = (int)preg_replace('/[^\d-]+/', '', (string)$notice['object']['data']['receiptDate']);
-		$this->assertGreaterThan(expected: 0, actual: $ends, message: 'the term still runs');
-		$this->assertLessThan(expected: 0, actual: $received, message: 'the notice came in before today, inside the term');
+		$this->assertGreaterThan(0, actual: $ends, message: 'the term still runs');
+		$this->assertLessThan(0, actual: $received, message: 'the notice came in before today, inside the term');
 	}//end testThePrematureNoticeIsOnMolenweg4()
 }//end class

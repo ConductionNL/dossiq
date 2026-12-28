@@ -455,10 +455,10 @@ class PartnerShareScopeTest extends TestCase {
 	 * @return CaseSharingService The service.
 	 */
 	private function sharing(): CaseSharingService {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$settings = $this->settings();
 
-		$gateway = $this->createMock(originalClassName: OpenRegisterSharingGateway::class);
+		$gateway = $this->createMock(OpenRegisterSharingGateway::class);
 		$gateway->method('objectService')->willReturn($this->shares);
 
 		return new CaseSharingService(
@@ -483,7 +483,7 @@ class PartnerShareScopeTest extends TestCase {
 	 * @return SettingsService The settings service.
 	 */
 	private function settings(): SettingsService {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->store);
 		$unset = $this->unset;
 		$settings->method('getConfigValue')->willReturnCallback(

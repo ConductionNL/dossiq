@@ -42,7 +42,7 @@ class CaseDeclaredFieldsTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testTheSchemaAndTheTypeDeclareFields(): void {
-		$types = $this->createMock(originalClassName: CaseTypeResolver::class);
+		$types = $this->createMock(CaseTypeResolver::class);
 		$types->method('propertyDefinitionsFor')->willReturn([['name' => 'welstandsgebied'], ['name' => '']]);
 
 		$names = (new CaseDeclaredFields(fragments: new RegisterFragmentMerger(), caseTypes: $types))
@@ -63,7 +63,7 @@ class CaseDeclaredFieldsTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnUnreadableTypeAnswersNull(): void {
-		$types = $this->createMock(originalClassName: CaseTypeResolver::class);
+		$types = $this->createMock(CaseTypeResolver::class);
 		$types->method('propertyDefinitionsFor')->willThrowException(new RuntimeException('down'));
 
 		$names = (new CaseDeclaredFields(fragments: new RegisterFragmentMerger(), caseTypes: $types))
@@ -80,9 +80,9 @@ class CaseDeclaredFieldsTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testARegisterWithoutACaseSchemaAnswersNull(): void {
-		$fragments = $this->createMock(originalClassName: RegisterFragmentMerger::class);
+		$fragments = $this->createMock(RegisterFragmentMerger::class);
 		$fragments->method('merge')->willReturn([['components' => ['schemas' => ['case' => ['properties' => []]]]], []]);
-		$types = $this->createMock(originalClassName: CaseTypeResolver::class);
+		$types = $this->createMock(CaseTypeResolver::class);
 		$types->expects($this->never())->method('propertyDefinitionsFor');
 
 		$names = (new CaseDeclaredFields(fragments: $fragments, caseTypes: $types))->namesFor(case: ['caseType' => 'ct-1']);
@@ -98,10 +98,10 @@ class CaseDeclaredFieldsTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testTheSchemaFieldsAreReadOnce(): void {
-		$fragments = $this->createMock(originalClassName: RegisterFragmentMerger::class);
+		$fragments = $this->createMock(RegisterFragmentMerger::class);
 		$fragments->expects($this->once())->method('merge')
 			->willReturn([['components' => ['schemas' => ['case' => ['properties' => ['title' => [], 'status' => []]]]]], []]);
-		$types = $this->createMock(originalClassName: CaseTypeResolver::class);
+		$types = $this->createMock(CaseTypeResolver::class);
 		$fields = new CaseDeclaredFields(fragments: $fragments, caseTypes: $types);
 
 		$this->assertSame(expected: ['title', 'status'], actual: $fields->namesFor(case: []));

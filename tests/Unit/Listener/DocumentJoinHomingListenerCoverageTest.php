@@ -29,16 +29,17 @@ use OCA\Dossiq\Listener\DocumentJoinHomingListener;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Covers what DocumentJoinHomingListenerTest leaves out.
- *
- * @covers \OCA\Dossiq\Listener\DocumentJoinHomingListener
- * @uses \OCA\Dossiq\Listener\Support\EventObjectPayload
- * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */
+#[CoversClass(\OCA\Dossiq\Listener\DocumentJoinHomingListener::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\EventObjectPayload::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 class DocumentJoinHomingListenerCoverageTest extends TestCase {
 
 	/**
@@ -68,9 +69,9 @@ class DocumentJoinHomingListenerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->homing = $this->createMock(originalClassName: DocumentJoinHomingInterface::class);
-		$this->store = $this->createMock(originalClassName: DocumentRecordStoreInterface::class);
-		$resolver = $this->createMock(originalClassName: ObjectSchemaSlugResolverInterface::class);
+		$this->homing = $this->createMock(DocumentJoinHomingInterface::class);
+		$this->store = $this->createMock(DocumentRecordStoreInterface::class);
+		$resolver = $this->createMock(ObjectSchemaSlugResolverInterface::class);
 		$resolver->method('resolveFromPayload')->willReturnCallback(
 			static fn (array $payload): string => (string)($payload['@self']['schema'] ?? '')
 		);
@@ -94,9 +95,9 @@ class DocumentJoinHomingListenerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testARecordWithoutAnIdIsNotHomed(): void {
-		$after = $this->createMock(originalClassName: ObjectEntity::class);
+		$after = $this->createMock(ObjectEntity::class);
 		$after->method('jsonSerialize')->willReturn(['@self' => ['schema' => 'informatieobject'], 'fileId' => 12]);
-		$before = $this->createMock(originalClassName: ObjectEntity::class);
+		$before = $this->createMock(ObjectEntity::class);
 		$before->method('jsonSerialize')->willReturn(['@self' => ['schema' => 'informatieobject'], 'fileId' => 0]);
 		$this->store->expects($this->never())->method('joinsFor');
 		$this->homing->expects($this->never())->method('home');

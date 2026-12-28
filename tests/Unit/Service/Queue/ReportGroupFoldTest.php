@@ -48,7 +48,7 @@ class ReportGroupFoldTest extends TestCase {
 	 * @return ReportGroupFold
 	 */
 	private function fold(): ReportGroupFold {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('n')->willReturnCallback(
 			static function (string $singular, string $plural, int $count): string {
 				$text = $plural;
@@ -126,19 +126,19 @@ class ReportGroupFoldTest extends TestCase {
 	 */
 	public function testThePersonalQueueShowsTheGroupOnce(): void {
 		$items = [self::report(id: 'a', group: 'g'), self::report(id: 'b', group: 'g'), self::report(id: 'c', group: '')];
-		$source = $this->createMock(originalClassName: QueueSource::class);
+		$source = $this->createMock(QueueSource::class);
 		$source->method('name')->willReturn('assignedCases');
 		$source->method('label')->willReturn('Assigned to me');
 		$source->method('closesWhen')->willReturn('');
 		$source->method('itemsFor')->willReturn($items);
-		$catalogue = $this->createMock(originalClassName: QueueSourceCatalogue::class);
+		$catalogue = $this->createMock(QueueSourceCatalogue::class);
 		$catalogue->method('resolve')->willReturn(['sources' => [$source], 'unavailable' => []]);
-		$ordering = $this->createMock(originalClassName: QueueOrdering::class);
+		$ordering = $this->createMock(QueueOrdering::class);
 		$ordering->method('order')->willReturn(array_map(static fn (QueueItem $item): array => $item->jsonSerialize(), array_reverse($items)));
-		$preferences = $this->createMock(originalClassName: QueueViewPreferences::class);
+		$preferences = $this->createMock(QueueViewPreferences::class);
 		$preferences->method('groupBy')->willReturn('source');
 		$preferences->method('hiddenGroups')->willReturn([]);
-		$lifecycle = $this->createMock(originalClassName: QueueItemLifecycle::class);
+		$lifecycle = $this->createMock(QueueItemLifecycle::class);
 		$lifecycle->method('stillStands')->willReturn(true);
 
 		$view = (new PersonalQueueService(

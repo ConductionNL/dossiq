@@ -19,17 +19,17 @@ use OCA\Dossiq\Service\WorkflowTemplateLoader;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Listener\CaseFlowPinListener
- * @uses   \OCA\Dossiq\Listener\Support\PreSaveCheck
- * @uses   \OCA\Dossiq\Listener\Support\SchemaMembership
- * @uses   \OCA\Dossiq\Service\Support\ReferenceId
- * @uses   \OCA\Dossiq\Service\Support\SerialisedResult
- */
+#[CoversClass(\OCA\Dossiq\Listener\CaseFlowPinListener::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\PreSaveCheck::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\SchemaMembership::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReferenceId::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 class CaseFlowPinListenerTest extends TestCase {
 
 	/**
@@ -48,7 +48,7 @@ class CaseFlowPinListenerTest extends TestCase {
 	 * @return CaseFlowPinListener The listener.
 	 */
 	private function listener(?array $definition = self::DEFINITION, bool $fails = false): CaseFlowPinListener {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => match ($key) {
 				'case_schema' => 'case-schema-id',
@@ -56,7 +56,7 @@ class CaseFlowPinListenerTest extends TestCase {
 			}
 		);
 
-		$templates = $this->createMock(originalClassName: WorkflowTemplateLoader::class);
+		$templates = $this->createMock(WorkflowTemplateLoader::class);
 		if ($fails === true) {
 			$templates->method('getTemplateForCase')->willThrowException(new RuntimeException('register down'));
 		} else {
@@ -66,7 +66,7 @@ class CaseFlowPinListenerTest extends TestCase {
 		return new CaseFlowPinListener(
 			settingsService: $settings,
 			templates: $templates,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end listener()
 

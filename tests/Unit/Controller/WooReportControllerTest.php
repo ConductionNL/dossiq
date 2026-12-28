@@ -198,7 +198,7 @@ class WooReportControllerTest extends TestCase {
 			throughputReport: $report,
 			reads: new RecordedReportRead(
 				report: $report,
-				readLog: new DisclosureReportReadLog(settingsService: $settings, logger: $this->createMock(originalClassName: LoggerInterface::class)),
+				readLog: new DisclosureReportReadLog(settingsService: $settings, logger: $this->createMock(LoggerInterface::class)),
 				dates: $this->caseDates(),
 			),
 			userSession: $session,
@@ -269,21 +269,6 @@ class WooReportControllerTest extends TestCase {
 	public function testSignedOutAnswers401(): void {
 		$this->assertSame(401, $this->controller(uid: null, params: [])->throughput()->getStatus());
 	}//end testSignedOutAnswers401()
-
-	/**
-	 * The old throughput path answers as throughput() does, audit row included, and refuses the signed-out caller.
-	 *
-	 * @return void
-	 */
-	public function testTheLegacyThroughputPathAnswersTheSame(): void {
-		$response = $this->controller(uid: 'lead', params: ['case' => 'case-x'])->throughputLegacyPath();
-
-		$this->assertSame(expected: 200, actual: $response->getStatus());
-		$this->assertSame(expected: ['case' => 'case-x'], actual: $response->getData()['scope']);
-		$this->assertCount(expectedCount: 2, haystack: $response->getData()['rows']);
-		$this->assertCount(expectedCount: 1, haystack: $this->trail->rows);
-		$this->assertSame(expected: 401, actual: $this->controller(uid: null, params: [])->throughputLegacyPath()->getStatus());
-	}//end testTheLegacyThroughputPathAnswersTheSame()
 
 	/**
 	 * A member reads the scenario rows, and the read is on the case's audit trail with reader, time and scope.
@@ -387,7 +372,7 @@ class WooReportControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheCsvLinkNeedsNoCsrfToken(): void {
-		foreach (['throughput', 'throughputLegacyPath'] as $method) {
+		foreach (['throughput'] as $method) {
 			$attributes = (new \ReflectionMethod(WooReportController::class, $method))->getAttributes(NoCSRFRequired::class);
 			$this->assertCount(
 				expectedCount: 1,

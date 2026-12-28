@@ -31,14 +31,14 @@ use OCA\OpenRegister\Db\FlowTimer;
 use OCA\OpenRegister\Event\FlowTimerFiredEvent;
 use OCA\OpenRegister\Service\Flow\Timer\EscalationNotice;
 use OCA\OpenRegister\Service\Flow\Timer\TimerFiring;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Unit tests for TimerFire.
- *
- * @covers \OCA\Dossiq\Listener\Support\TimerFire
  */
+#[CoversClass(\OCA\Dossiq\Listener\Support\TimerFire::class)]
 class TimerFireTest extends TestCase {
 
 	/**
@@ -104,18 +104,18 @@ class TimerFireTest extends TestCase {
 			$ran = true;
 		};
 
-		$working = $this->createMock(originalClassName: BackgroundServiceAccount::class);
+		$working = $this->createMock(BackgroundServiceAccount::class);
 		$working->expects($this->once())->method('runAsWhenNobodyIsSignedIn')->with($operation)
 			->willReturnCallback(static fn (callable $op): mixed => $op());
 		$this->assertNull(actual: (new TimerFire())->runAsAccount(account: $working, operation: $operation));
 		$this->assertTrue(condition: $ran);
 
-		$unavailable = $this->createMock(originalClassName: BackgroundServiceAccount::class);
+		$unavailable = $this->createMock(BackgroundServiceAccount::class);
 		$unavailable->method('runAsWhenNobodyIsSignedIn')->willThrowException(new ServiceAccountUnavailableException(message: 'none'));
 		$this->assertNull(actual: (new TimerFire())->runAsAccount(account: $unavailable, operation: $operation));
 
 		$failure = new RuntimeException('db down');
-		$failing = $this->createMock(originalClassName: BackgroundServiceAccount::class);
+		$failing = $this->createMock(BackgroundServiceAccount::class);
 		$failing->method('runAsWhenNobodyIsSignedIn')->willThrowException($failure);
 		$this->assertSame(expected: $failure, actual: (new TimerFire())->runAsAccount(account: $failing, operation: $operation));
 	}//end testRunAsAccountReportsOnlyRealFailures()

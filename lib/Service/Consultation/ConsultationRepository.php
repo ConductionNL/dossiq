@@ -237,6 +237,32 @@ class ConsultationRepository {
 	}//end deleteConsultation()
 
 	/**
+	 * Delete a consultation whose advice Decision could not be raised, without throwing.
+	 *
+	 * @param string $consultationId The saved consultation's id.
+	 *
+	 * @return bool True when no row is left behind.
+	 *
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#scenario-a-refused-consultation-writes-nothing
+	 */
+	public function withdrawRefused(string $consultationId): bool {
+		if ($consultationId === '') {
+			return true;
+		}
+
+		try {
+			return $this->deleteConsultation(consultationId: $consultationId);
+		} catch (\Throwable $e) {
+			$this->logger->error(
+				'Dossiq: could not delete the refused consultation ' . $consultationId . ': ' . $e->getMessage(),
+				['app' => AppIdentity::APP_ID],
+			);
+
+			return false;
+		}
+	}//end withdrawRefused()
+
+	/**
 	 * Get overdue consultations (past deadline with open/in_behandeling status).
 	 *
 	 * @return array<int, array<string, mixed>> List of overdue consultations

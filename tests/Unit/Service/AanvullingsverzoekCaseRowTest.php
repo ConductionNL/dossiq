@@ -50,16 +50,16 @@ final class AanvullingsverzoekCaseRowTest extends TestCase {
 	 * @return AanvullingsverzoekService The service.
 	 */
 	private function service(?object $objectService, array $config = ['register' => 'dossiq', 'case_schema' => 'case']): AanvullingsverzoekService {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
 
 		return new class(
-			act: $this->createMock(originalClassName: InformationRequestService::class),
+			act: $this->createMock(InformationRequestService::class),
 			settingsService: $settings,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		) extends AanvullingsverzoekService {
 
 			/**

@@ -41,7 +41,7 @@ class CaseAssessmentRowsTest extends TestCase {
 	 * @return CaseAssessmentRows
 	 */
 	private function rows(?InMemoryRegister $register, string $schema = 'wooDocumentAssessment'): CaseAssessmentRows {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($register);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => [

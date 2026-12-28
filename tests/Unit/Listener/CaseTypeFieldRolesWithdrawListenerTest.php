@@ -30,13 +30,13 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for withdrawing a deleted case type's field role rules.
- *
- * @covers \OCA\Dossiq\Listener\CaseTypeFieldRolesWithdrawListener
  */
+#[CoversClass(\OCA\Dossiq\Listener\CaseTypeFieldRolesWithdrawListener::class)]
 class CaseTypeFieldRolesWithdrawListenerTest extends TestCase {
 
 	/**
@@ -48,7 +48,7 @@ class CaseTypeFieldRolesWithdrawListenerTest extends TestCase {
 	 * @return CaseTypeFieldRolesWithdrawListener
 	 */
 	private function listener(CaseFieldRoleProjectorInterface $fieldRoles, string $schema = '65'): CaseTypeFieldRolesWithdrawListener {
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => ['case_type_schema' => $schema][$key] ?? ''
 		);
@@ -78,7 +78,7 @@ class CaseTypeFieldRolesWithdrawListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testADeletedCaseTypeIsWithdrawn(): void {
-		$fieldRoles = $this->createMock(originalClassName: CaseFieldRoleProjectorInterface::class);
+		$fieldRoles = $this->createMock(CaseFieldRoleProjectorInterface::class);
 		$fieldRoles->expects($this->once())->method('withdraw')->with('ct-1')->willReturn(true);
 
 		$this->listener(fieldRoles: $fieldRoles)->handle(new ObjectDeletedEvent($this->objectOf(schema: '65')));
@@ -90,7 +90,7 @@ class CaseTypeFieldRolesWithdrawListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnythingElseWithdrawsNothing(): void {
-		$fieldRoles = $this->createMock(originalClassName: CaseFieldRoleProjectorInterface::class);
+		$fieldRoles = $this->createMock(CaseFieldRoleProjectorInterface::class);
 		$fieldRoles->expects($this->never())->method('withdraw');
 
 		$listener = $this->listener(fieldRoles: $fieldRoles);

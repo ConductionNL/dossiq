@@ -101,7 +101,7 @@ class DocumentAssessmentsCoverageTest extends TestCase {
 			}//end patchObject()
 		};
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (['register' => 'dossiq', 'woo_assessment_schema' => 'wooAssessment'][$key] ?? $default)
@@ -109,8 +109,8 @@ class DocumentAssessmentsCoverageTest extends TestCase {
 
 		return new DocumentAssessments(
 			settingsService: $settings,
-			userSession: $this->createMock(originalClassName: IUserSession::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			userSession: $this->createMock(IUserSession::class),
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end service()
 

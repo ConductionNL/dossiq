@@ -57,8 +57,8 @@ class MandaatVerifierTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->cases     = $this->createMock(originalClassName: CaseStatusStore::class);
-		$this->caseTypes = $this->createMock(originalClassName: CaseTypeResolverInterface::class);
+		$this->cases     = $this->createMock(CaseStatusStore::class);
+		$this->caseTypes = $this->createMock(CaseTypeResolverInterface::class);
 		$this->cases->method('loadCase')->willReturnCallback(
 			static function (string $id): ?array {
 				if ($id === 'case-1') {
@@ -76,7 +76,7 @@ class MandaatVerifierTest extends TestCase {
 	 * @return MandaatVerifier
 	 */
 	private function verifier(): MandaatVerifier {
-		return new MandaatVerifier(cases: $this->cases, caseTypes: $this->caseTypes, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		return new MandaatVerifier(cases: $this->cases, caseTypes: $this->caseTypes, logger: $this->createMock(LoggerInterface::class));
 	}//end verifier()
 
 	/**

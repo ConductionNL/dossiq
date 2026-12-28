@@ -27,6 +27,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -35,13 +37,12 @@ use Psr\Log\LoggerInterface;
  * whatever the save typed; a participant that is no Nextcloud user clears it;
  * another schema is left alone.
  *
- * @covers \OCA\Dossiq\Listener\RoleHolderUidStampListener
- * @covers \OCA\Dossiq\Service\People\RoleHolderUid
- * @uses   \OCA\Dossiq\Listener\Support\PreSaveCheck
- * @uses   \OCA\Dossiq\Listener\Support\SchemaMembership
- *
  * @spec openspec/changes/archive/2026-12-07-case-role-binding-grants-read/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Listener\RoleHolderUidStampListener::class)]
+#[CoversClass(\OCA\Dossiq\Service\People\RoleHolderUid::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\PreSaveCheck::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\SchemaMembership::class)]
 class RoleHolderUidStampListenerTest extends TestCase {
 
 	/**
@@ -65,11 +66,11 @@ class RoleHolderUidStampListenerTest extends TestCase {
 	 */
 	private function listener(): RoleHolderUidStampListener {
 		$config = ['register' => '7', 'role_schema' => self::ROLE_SCHEMA];
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(IUserManager::class);
 		$users->method('userExists')->willReturnCallback(
 			static fn (string $uid): bool => in_array($uid, self::USERS, true)
 		);
@@ -77,7 +78,7 @@ class RoleHolderUidStampListenerTest extends TestCase {
 		return new RoleHolderUidStampListener(
 			settingsService: $settings,
 			holderUid: new RoleHolderUid(users: $users),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end listener()
 

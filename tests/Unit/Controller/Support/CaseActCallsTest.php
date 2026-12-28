@@ -53,22 +53,22 @@ class CaseActCallsTest extends TestCase {
 	 * @return CaseActCalls
 	 */
 	private function calls(bool $signedIn, bool $reads, bool $acts): CaseActCalls {
-		$guard = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
+		$guard = $this->createMock(CaseAccessQuestionInterface::class);
 		$guard->method('allowsRead')->willReturn($reads);
 		$guard->method('allowsHandle')->willReturn($acts);
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$user    = null;
 		if ($signedIn === true) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 		}
 
 		$session->method('getUser')->willReturn($user);
 
 		return new CaseActCalls(
-			acts: $this->createMock(originalClassName: CaseActsInterface::class),
+			acts: $this->createMock(CaseActsInterface::class),
 			caseAccessGuard: $guard,
 			userSession: $session,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end calls()
 

@@ -31,6 +31,8 @@ use OCA\Dossiq\Listener\MilestoneStallTimerListener;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,11 +40,9 @@ use RuntimeException;
 
 /**
  * Other events, a case reference given as an object, and a failing sync.
- *
- * @covers \OCA\Dossiq\Listener\MilestoneStallTimerListener
- *
- * @uses \OCA\Dossiq\Listener\Support\SchemaMembership
  */
+#[CoversClass(\OCA\Dossiq\Listener\MilestoneStallTimerListener::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\SchemaMembership::class)]
 class MilestoneStallTimerListenerCoverageTest extends TestCase {
 
 	/**
@@ -72,10 +72,10 @@ class MilestoneStallTimerListenerCoverageTest extends TestCase {
 	 * @return MilestoneStallTimerListener
 	 */
 	private function listener(): MilestoneStallTimerListener {
-		$this->acts = $this->createMock(originalClassName: MilestoneStallActsInterface::class);
-		$this->timer = $this->createMock(originalClassName: MilestoneStallTimerInterface::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$this->acts = $this->createMock(MilestoneStallActsInterface::class);
+		$this->timer = $this->createMock(MilestoneStallTimerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => (['case_schema' => '3', 'milestone_record_schema' => '5'][$key] ?? '')
 		);

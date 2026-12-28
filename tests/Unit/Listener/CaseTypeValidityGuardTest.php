@@ -21,14 +21,14 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Dossiq\Listener\CaseTypeValidityGuard
- * @uses   \OCA\Dossiq\Listener\Support\PreSaveCheck
- * @uses   \OCA\Dossiq\Listener\Support\SchemaMembership
- */
+#[CoversClass(\OCA\Dossiq\Listener\CaseTypeValidityGuard::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\PreSaveCheck::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\SchemaMembership::class)]
 class CaseTypeValidityGuardTest extends TestCase {
 
 	private const SCHEMA = 'case-schema-id';
@@ -64,12 +64,12 @@ class CaseTypeValidityGuardTest extends TestCase {
 		string $path = self::ROUTE,
 		?LoggerInterface $logger = null,
 	): CaseTypeValidityGuard {
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key): string => match ($key) {
 			'case_schema' => self::SCHEMA,
 			default => '',
 		});
-		$resolver = $this->createMock(originalClassName: CaseTypeResolverInterface::class);
+		$resolver = $this->createMock(CaseTypeResolverInterface::class);
 		$resolver->method('effectiveCaseType')->willReturnCallback(static function (string $id): array {
 			if ($id === 'ct-unreadable') {
 				throw new \RuntimeException('case type store down');
@@ -77,10 +77,10 @@ class CaseTypeValidityGuardTest extends TestCase {
 
 			return (self::TYPES[$id] ?? []);
 		});
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getMethod')->willReturn($method);
 		$request->method('getPathInfo')->willReturn($path);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $params = []): string => vsprintf($text, $params));
 
 		return new CaseTypeValidityGuard(
@@ -88,7 +88,7 @@ class CaseTypeValidityGuardTest extends TestCase {
 			resolver: $resolver,
 			request: $request,
 			l10n: $l10n,
-			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class)),
+			logger: ($logger ?? $this->createMock(LoggerInterface::class)),
 			sapi: $sapi,
 		);
 	}//end guard()
@@ -202,7 +202,7 @@ class CaseTypeValidityGuardTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableTypeIsLoggedAndPasses(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('info')->with(
 			'Dossiq: case type validity not checked, the case type could not be read',
 			['caseType' => 'ct-unreadable', 'exception' => 'case type store down']

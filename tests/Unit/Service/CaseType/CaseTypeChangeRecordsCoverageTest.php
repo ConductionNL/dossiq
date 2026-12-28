@@ -92,10 +92,10 @@ class CaseTypeChangeRecordsCoverageTest extends TestCase {
 			}
 		};
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->objects);
 		$settings->method('getConfigValue')->willReturnMap([['register', '', '1'], ['case_schema', '', '2']]);
-		$this->store = $this->createMock(originalClassName: CaseTypeStore::class);
+		$this->store = $this->createMock(CaseTypeStore::class);
 
 		return new CaseTypeChangeRecords(settingsService: $settings, store: $this->store);
 	}//end records()

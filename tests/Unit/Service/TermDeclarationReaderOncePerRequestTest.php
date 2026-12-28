@@ -97,7 +97,7 @@ class TermDeclarationReaderOncePerRequestTest extends TestCase {
 		};
 		$this->register->seed(schema: 'caseType', uuid: 'ct-1', row: ['processingDeadline' => 'P8W', 'statutoryTermDefinition' => 'def-1']);
 
-		$this->settings = $this->createMock(originalClassName: SettingsService::class);
+		$this->settings = $this->createMock(SettingsService::class);
 		$this->settings->method('getObjectService')->willReturn($this->register);
 		$this->settings->method('getConfigValue')->willReturnMap(
 			[
@@ -115,14 +115,14 @@ class TermDeclarationReaderOncePerRequestTest extends TestCase {
 	 * @return TermDeclarationReader The subject.
 	 */
 	private function reader(bool $keepsReads=true): TermDeclarationReader {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturnCallback(
 			function (): ?IUser {
 				if ($this->uid === null) {
 					return null;
 				}
 
-				$user = $this->createMock(originalClassName: IUser::class);
+				$user = $this->createMock(IUser::class);
 				$user->method('getUID')->willReturn($this->uid);
 				return $user;
 			}

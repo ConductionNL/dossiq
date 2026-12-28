@@ -66,7 +66,7 @@ class PortalFeeCasesCoverageTest extends TestCase {
 				return [['@self' => ['id' => 'case-uuid'], 'portalSubject' => 'bsn-1', 'identifier' => 'Z-2026-7']];
 			}//end searchObjectsBySlug()
 		};
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => (['register' => 'dossiq', 'case_schema' => 'case'][$key] ?? '')

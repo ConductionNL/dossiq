@@ -29,15 +29,15 @@ use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Unit tests for KpiCacheInvalidationListener.
- *
- * @covers \OCA\Dossiq\Listener\KpiCacheInvalidationListener
  */
+#[CoversClass(\OCA\Dossiq\Listener\KpiCacheInvalidationListener::class)]
 class KpiCacheInvalidationListenerTest extends TestCase {
 
 	/**
@@ -252,7 +252,7 @@ class KpiCacheInvalidationListenerTest extends TestCase {
 		$this->cache->method('get')->with('dossiq_kpis_alice_ver')->willReturn(3);
 		$this->cache->expects($this->once())->method('set')->with('dossiq_kpis_alice_ver', 4);
 
-		$this->listener->handle($this->createMock(originalClassName: ObjectUpdatedEvent::class));
+		$this->listener->handle($this->createMock(ObjectUpdatedEvent::class));
 
 		$source = '';
 		foreach (token_get_all((string)file_get_contents(filename: __DIR__.'/../../../lib/Listener/KpiCacheInvalidationListener.php')) as $token) {

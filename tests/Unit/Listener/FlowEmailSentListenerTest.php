@@ -34,6 +34,9 @@ use OCA\OpenRegister\Event\FlowEmailSentEvent;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
@@ -41,15 +44,13 @@ use OCA\OpenRegister\Event\FlowEmailItem;
 use OCA\OpenRegister\Event\FlowEmailMessage;
 use OCA\OpenRegister\Event\FlowEmailOrigin;
 
-/**
- * @covers \OCA\Dossiq\Listener\FlowEmailSentListener
- * @covers \OCA\Dossiq\Service\CaseEmailService::recordSentEmail
- * @covers \OCA\Dossiq\Service\Email\OutboundMailRules
- * @uses \OCA\Dossiq\Service\CaseEmailService
- * @uses \OCA\Dossiq\Service\Support\CaseObjectReference
- * @uses \OCA\Dossiq\Service\Email\SentCaseMail
- * @uses \OCA\Dossiq\Service\Email\SentMailRecorder
- */
+#[CoversClass(\OCA\Dossiq\Listener\FlowEmailSentListener::class)]
+#[CoversMethod(\OCA\Dossiq\Service\CaseEmailService::class, 'recordSentEmail')]
+#[CoversClass(\OCA\Dossiq\Service\Email\OutboundMailRules::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseEmailService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\CaseObjectReference::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\SentCaseMail::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\SentMailRecorder::class)]
 class FlowEmailSentListenerTest extends TestCase {
 
 	/**
@@ -109,11 +110,11 @@ class FlowEmailSentListenerTest extends TestCase {
 		$emails = new CaseEmailService(
 			logger: new NullLogger(),
 			repository: $repository,
-			contactDirectory: $this->createMock(originalClassName: CaseContactDirectory::class),
+			contactDirectory: $this->createMock(CaseContactDirectory::class),
 			sending: new OutboundMailRules(
-				outbound: $this->createMock(originalClassName: OutboundCaseMail::class),
-				allowlist: $this->createMock(originalClassName: RecipientAllowlist::class),
-				optOut: $this->createMock(originalClassName: CaseMailOptOut::class),
+				outbound: $this->createMock(OutboundCaseMail::class),
+				allowlist: $this->createMock(RecipientAllowlist::class),
+				optOut: $this->createMock(CaseMailOptOut::class),
 			),
 			timeline: $timeline
 		);

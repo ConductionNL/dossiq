@@ -86,7 +86,7 @@ class CopyMessageAttachmentsIntoMessageFoldersTest extends TestCase {
 				return $this->messages;
 			}
 		};
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ([
@@ -94,7 +94,7 @@ class CopyMessageAttachmentsIntoMessageFoldersTest extends TestCase {
 				'portaal_bericht_schema' => 'portaalBericht',
 			][$key] ?? $default)
 		);
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($this->config[$key] ?? $default)
 		);
@@ -104,13 +104,13 @@ class CopyMessageAttachmentsIntoMessageFoldersTest extends TestCase {
 				return true;
 			}
 		);
-		$this->store = $this->createMock(originalClassName: DocumentRecordStore::class);
-		$this->projection = $this->createMock(originalClassName: DocumentProjectionService::class);
+		$this->store = $this->createMock(DocumentRecordStore::class);
+		$this->projection = $this->createMock(DocumentProjectionService::class);
 		$this->projection->method('folderOf')->willReturnCallback(
 			fn (string $objectId): ?Folder => $this->folderFor(objectId: $objectId)
 		);
-		$this->rootFolder = $this->createMock(originalClassName: IRootFolder::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->rootFolder = $this->createMock(IRootFolder::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->step = new CopyMessageAttachmentsIntoMessageFolders(
 			settingsService: $settings,
 			store: $this->store,
@@ -134,7 +134,7 @@ class CopyMessageAttachmentsIntoMessageFoldersTest extends TestCase {
 		}
 
 		$this->folders[$objectId] = ($this->folders[$objectId] ?? []);
-		$folder = $this->createMock(originalClassName: Folder::class);
+		$folder = $this->createMock(Folder::class);
 		$folder->method('getPath')->willReturn('/system/files/Open Registers/dossiq/' . $objectId);
 		$folder->method('nodeExists')->willReturnCallback(
 			fn (string $name): bool => in_array($name, $this->folders[$objectId], true)
@@ -150,7 +150,7 @@ class CopyMessageAttachmentsIntoMessageFoldersTest extends TestCase {
 	 * @return File The file.
 	 */
 	private function file(string $name): File {
-		$file = $this->createMock(originalClassName: File::class);
+		$file = $this->createMock(File::class);
 		$file->method('getName')->willReturn($name);
 		$file->method('copy')->willReturnCallback(
 			function (string $target) use ($name, $file): File {
@@ -181,7 +181,7 @@ class CopyMessageAttachmentsIntoMessageFoldersTest extends TestCase {
 			static fn (int $id): array => array_values(array_filter([($files[$id] ?? null)]))
 		);
 
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$this->step->run(output: $output);
 		// Second run with the version key cleared: the copies are found and not repeated.
 		$this->config = [];
@@ -210,7 +210,7 @@ class CopyMessageAttachmentsIntoMessageFoldersTest extends TestCase {
 		$this->objects->messages = [['id' => 'msg-1', 'attachments' => ['42']]];
 		$this->rootFolder->expects($this->never())->method('getById');
 
-		$this->step->run(output: $this->createMock(originalClassName: IOutput::class));
+		$this->step->run(output: $this->createMock(IOutput::class));
 
 		$this->assertSame(expected: [], actual: $this->objects->schemas, message: 'no message is even read');
 	}//end testTheVersionKeyStopsASecondRun()
@@ -234,7 +234,7 @@ class CopyMessageAttachmentsIntoMessageFoldersTest extends TestCase {
 				$warnings[] = $message;
 			}
 		);
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')->with($this->stringContains(string: 'copied 1 file(s)'));
 
 		$this->step->run(output: $output);
@@ -249,10 +249,10 @@ class CopyMessageAttachmentsIntoMessageFoldersTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutAMessageSchemaNothingRunsAndTheKeyStaysUnset(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->objects);
 		$settings->method('getConfigValue')->willReturn('');
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('');
 		$appConfig->expects($this->never())->method('setValueString');
 		$step = new CopyMessageAttachmentsIntoMessageFolders(
@@ -264,7 +264,7 @@ class CopyMessageAttachmentsIntoMessageFoldersTest extends TestCase {
 			logger: $this->logger,
 		);
 
-		$step->run(output: $this->createMock(originalClassName: IOutput::class));
+		$step->run(output: $this->createMock(IOutput::class));
 
 		$this->assertSame(expected: [], actual: $this->objects->schemas);
 	}//end testWithoutAMessageSchemaNothingRunsAndTheKeyStaysUnset()

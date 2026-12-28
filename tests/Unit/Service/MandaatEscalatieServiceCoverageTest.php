@@ -107,10 +107,10 @@ class MandaatEscalatieServiceCoverageTest extends TestCase {
 			'medewerker_rol_toewijzing_schema' => 'assignment',
 			'mandaat_escalatie_schema' => 'escalation',
 		];
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($hasObjectService === true ? $this->objects : null);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key): string => $config[$key] ?? '');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			function (string $message, array $context = []): void {
 				$this->warnings[] = [$message, $context];

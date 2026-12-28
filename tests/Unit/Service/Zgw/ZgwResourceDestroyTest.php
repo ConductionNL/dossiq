@@ -95,7 +95,7 @@ final class ZgwResourceDestroyTest extends TestCase {
 			}
 		};
 
-		$rules = $this->createMock(originalClassName: ZgwBusinessRulesService::class);
+		$rules = $this->createMock(ZgwBusinessRulesService::class);
 		$rules->method('validate')->willReturnCallback(ZgwWriteCheckArguments::spread(callback:
 			function (mixed ...$values) use (&$steps, $refusal, $store): array {
 				$steps[] = $this->validateStep(values: $values, store: $store);
@@ -103,7 +103,7 @@ final class ZgwResourceDestroyTest extends TestCase {
 			}
 		));
 
-		$zgw = $this->createMock(originalClassName: ZgwService::class);
+		$zgw = $this->createMock(ZgwService::class);
 		$this->answersOf($zgw)->method('validationError')->willReturnCallback(
 			static fn (array $ruleResult): array => ['refused' => $ruleResult['detail']]
 		);
@@ -157,7 +157,7 @@ final class ZgwResourceDestroyTest extends TestCase {
 	 * @return array{0: ResourceWrite, 1: RuleFlags}
 	 */
 	private function write(): array {
-		$route = new ResourceRoute(request: $this->createMock(originalClassName: IRequest::class), api: 'zaken', resource: 'zaken', uuid: self::UUID);
+		$route = new ResourceRoute(request: $this->createMock(IRequest::class), api: 'zaken', resource: 'zaken', uuid: self::UUID);
 		return [
 			new ResourceWrite(route: $route, mapping: ['sourceRegister' => 'r', 'sourceSchema' => 's'], existing: ['id' => 1]),
 			new RuleFlags(action: 'destroy', parentCaseTypeDraft: null, caseClosed: true, hasGeforceerd: false),

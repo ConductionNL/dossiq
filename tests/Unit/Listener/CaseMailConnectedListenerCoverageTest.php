@@ -31,14 +31,14 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * A mail that is not filed is logged with its reason; an entity whose mail is not a list connects none.
- *
- * @covers \OCA\Dossiq\Listener\CaseMailConnectedListener
  */
+#[CoversClass(\OCA\Dossiq\Listener\CaseMailConnectedListener::class)]
 class CaseMailConnectedListenerCoverageTest extends TestCase {
 
 	/**
@@ -47,17 +47,17 @@ class CaseMailConnectedListenerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusedFilingIsLoggedWithItsReason(): void {
-		$resolver = $this->createMock(originalClassName: ObjectSchemaSlugResolverInterface::class);
+		$resolver = $this->createMock(ObjectSchemaSlugResolverInterface::class);
 		$resolver->method('resolveFromPayload')->willReturn('case');
-		$filing = $this->createMock(originalClassName: ConnectedMailFiling::class);
+		$filing = $this->createMock(ConnectedMailFiling::class);
 		$filing->expects($this->once())->method('fileOnCase')->with('case-1', '7/42', 'behandelaar')
 			->willReturn(['filed' => false, 'files' => 0, 'reason' => 'mail-not-found']);
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('behandelaar');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('info')->with(
 			'Dossiq: a connected mail was not filed on its case',
 			['case' => 'case-1', 'mail' => '7/42', 'reason' => 'mail-not-found']

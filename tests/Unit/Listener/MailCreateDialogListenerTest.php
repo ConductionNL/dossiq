@@ -15,13 +15,13 @@ use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\EventDispatcher\Event;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Dossiq offers its New case dialog on Mail's page, for a signed-in user, and nowhere else.
- *
- * @covers \OCA\Dossiq\Listener\MailCreateDialogListener
  */
+#[CoversClass(\OCA\Dossiq\Listener\MailCreateDialogListener::class)]
 class MailCreateDialogListenerTest extends TestCase {
 
 	/**
@@ -67,8 +67,8 @@ class MailCreateDialogListenerTest extends TestCase {
 	 * @spec openspec/specs/dashboard-widgets-on-demand/spec.md
 	 */
 	public function testMailsPageCarriesTheTranslatedCaseTitle(): void {
-		$state = $this->createMock(originalClassName: IInitialState::class);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$state = $this->createMock(IInitialState::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static function (string $text): string {
 				if ($text === 'Case') {

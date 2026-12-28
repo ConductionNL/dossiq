@@ -37,7 +37,7 @@ class NothingToDiscloseTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->assessments = $this->createMock(originalClassName: DocumentAssessments::class);
+		$this->assessments = $this->createMock(DocumentAssessments::class);
 	}//end setUp()
 
 	private function check(): NothingToDisclose {

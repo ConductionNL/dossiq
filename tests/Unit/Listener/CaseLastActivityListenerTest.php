@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
+use OCA\Dossiq\Tests\Unit\Support\TaskWithObjectUuid;
 use OCA\Dossiq\Kernel\Contracts\SubstitutionAuditServiceInterface;
 use OCA\Dossiq\Listener\CaseLastActivityListener;
 use OCA\Dossiq\Service\Activity\CaseActivityStamp;
@@ -37,13 +38,13 @@ use OCP\Comments\CommentsEvent;
 use OCP\Comments\IComment;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for the case activity listener.
- *
- * @covers \OCA\Dossiq\Listener\CaseLastActivityListener
  */
+#[CoversClass(\OCA\Dossiq\Listener\CaseLastActivityListener::class)]
 class CaseLastActivityListenerTest extends TestCase {
 
 	/**
@@ -68,7 +69,7 @@ class CaseLastActivityListenerTest extends TestCase {
 	protected function setUp(): void {
 		$this->stamped = [];
 
-		$stamp = $this->createMock(originalClassName: CaseActivityStamp::class);
+		$stamp = $this->createMock(CaseActivityStamp::class);
 		$stamp->method('stamp')->willReturnCallback(
 			function (string $caseId): bool {
 				$this->stamped[] = $caseId;
@@ -76,7 +77,7 @@ class CaseLastActivityListenerTest extends TestCase {
 			}
 		);
 
-		$resolver = $this->createMock(originalClassName: ObjectSchemaSlugResolver::class);
+		$resolver = $this->createMock(ObjectSchemaSlugResolver::class);
 		$resolver->method('resolveFromPayload')->willReturnCallback(
 			static fn (array $payload): string => (string)($payload['@self']['schema'] ?? '')
 		);
@@ -169,22 +170,22 @@ class CaseLastActivityListenerTest extends TestCase {
 	 */
 	public function testWorkIsCapacityStampedForTheSignedInUser(): void {
 		$calls    = [];
-		$capacity = $this->createMock(originalClassName: SubstitutionAuditServiceInterface::class);
+		$capacity = $this->createMock(SubstitutionAuditServiceInterface::class);
 		$capacity->method('stampIfSubstituted')->willReturnCallback(
 			static function (string $caseId, string $actorId, string $action) use (&$calls): ?array {
 				$calls[] = [$caseId, $actorId, $action];
 				return null;
 			}
 		);
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('marieke');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$resolver = $this->createMock(originalClassName: ObjectSchemaSlugResolver::class);
+		$resolver = $this->createMock(ObjectSchemaSlugResolver::class);
 		$resolver->method('resolveFromPayload')->willReturnCallback(
 			static fn (array $payload): string => (string)($payload['@self']['schema'] ?? '')
 		);
-		$stamp = $this->createMock(originalClassName: CaseActivityStamp::class);
+		$stamp = $this->createMock(CaseActivityStamp::class);
 
 		$listener = new CaseLastActivityListener(stamp: $stamp, slugResolver: $resolver, capacity: $capacity, userSession: $session);
 		$listener->handle($this->updated(before: ['status' => 'st-1'], after: ['status' => 'st-2']));
@@ -193,7 +194,7 @@ class CaseLastActivityListenerTest extends TestCase {
 
 		self::assertSame(expected: [['case-1', 'marieke', 'status-moved'], ['case-9', 'marieke', 'record-added']], actual: $calls);
 
-		$anonymous = $this->createMock(originalClassName: IUserSession::class);
+		$anonymous = $this->createMock(IUserSession::class);
 		$anonymous->method('getUser')->willReturn(null);
 		$capacity->expects($this->never())->method('stampIfSubstituted');
 		(new CaseLastActivityListener(stamp: $stamp, slugResolver: $resolver, capacity: $capacity, userSession: $anonymous))
@@ -206,15 +207,15 @@ class CaseLastActivityListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingCapacityStampIsSwallowed(): void {
-		$capacity = $this->createMock(originalClassName: SubstitutionAuditServiceInterface::class);
+		$capacity = $this->createMock(SubstitutionAuditServiceInterface::class);
 		$capacity->method('stampIfSubstituted')->willThrowException(new \RuntimeException('store down'));
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('marieke');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$resolver = $this->createMock(originalClassName: ObjectSchemaSlugResolver::class);
+		$resolver = $this->createMock(ObjectSchemaSlugResolver::class);
 		$resolver->method('resolveFromPayload')->willReturn('case');
-		$stamp = $this->createMock(originalClassName: CaseActivityStamp::class);
+		$stamp = $this->createMock(CaseActivityStamp::class);
 		$stamp->expects($this->once())->method('stamp');
 
 		(new CaseLastActivityListener(stamp: $stamp, slugResolver: $resolver, capacity: $capacity, userSession: $session))
@@ -228,19 +229,19 @@ class CaseLastActivityListenerTest extends TestCase {
 	 */
 	public function testTaskAndNoteWorkCarryTheirOwnCapacityAction(): void {
 		$calls    = [];
-		$capacity = $this->createMock(originalClassName: SubstitutionAuditServiceInterface::class);
+		$capacity = $this->createMock(SubstitutionAuditServiceInterface::class);
 		$capacity->method('stampIfSubstituted')->willReturnCallback(
 			static function (string $caseId, string $actorId, string $action) use (&$calls): ?array {
 				$calls[] = [$caseId, $actorId, $action];
 				return null;
 			}
 		);
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('marieke');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$resolver = $this->createMock(originalClassName: ObjectSchemaSlugResolver::class);
-		$stamp = $this->createMock(originalClassName: CaseActivityStamp::class);
+		$resolver = $this->createMock(ObjectSchemaSlugResolver::class);
+		$stamp = $this->createMock(CaseActivityStamp::class);
 
 		$listener = new CaseLastActivityListener(stamp: $stamp, slugResolver: $resolver, capacity: $capacity, userSession: $session);
 		$listener->handle($this->task(state: 'completed', caseId: 'case-5', committed: true));
@@ -258,7 +259,7 @@ class CaseLastActivityListenerTest extends TestCase {
 	 * @return ObjectEntity The entity.
 	 */
 	private function entity(array $record, string $schema): ObjectEntity {
-		$entity = $this->createMock(originalClassName: ObjectEntity::class);
+		$entity = $this->createMock(ObjectEntity::class);
 		$entity->method('jsonSerialize')->willReturn(
 			array_merge(['@self' => ['id' => 'case-1', 'schema' => $schema]], $record)
 		);
@@ -288,7 +289,7 @@ class CaseLastActivityListenerTest extends TestCase {
 	 * @return CommentsEvent The event.
 	 */
 	private function comment(string $kind, string $objectType, string $objectId): CommentsEvent {
-		$comment = $this->createMock(originalClassName: IComment::class);
+		$comment = $this->createMock(IComment::class);
 		$comment->method('getObjectType')->willReturn($objectType);
 		$comment->method('getObjectId')->willReturn($objectId);
 
@@ -305,15 +306,14 @@ class CaseLastActivityListenerTest extends TestCase {
 	 * @return TaskTerminalEvent The event.
 	 */
 	private function task(string $state, string $caseId, bool $committed): TaskTerminalEvent {
-		$entity = $this->getMockBuilder(className: Task::class)
+		$entity = $this->getMockBuilder(className: TaskWithObjectUuid::class)
 			->disableOriginalConstructor()
-			->onlyMethods(['getState'])
-			->addMethods(['getObjectUuid'])
+			->onlyMethods(['getState', 'getObjectUuid'])
 			->getMock();
 		$entity->method('getState')->willReturn($state);
 		$entity->method('getObjectUuid')->willReturn($caseId);
 
-		$event = $this->createMock(originalClassName: TaskTerminalEvent::class);
+		$event = $this->createMock(TaskTerminalEvent::class);
 		$event->method('getTask')->willReturn($entity);
 		$event->method('isCommitted')->willReturn($committed);
 

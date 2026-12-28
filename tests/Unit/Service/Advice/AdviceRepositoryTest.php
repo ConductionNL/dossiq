@@ -258,11 +258,11 @@ class AdviceRepositoryTest extends TestCase {
 	 * @return void
 	 */
 	public function testASavedTransitionFollowsOntoTheTask(): void {
-		$store = $this->createMock(originalClassName: AdviceTaskStore::class);
+		$store = $this->createMock(AdviceTaskStore::class);
 		$store->expects($this->once())->method('followAdviceRequest')->with('a1', ['status' => 'received'], ['id' => 'a1', 'status' => 'received'])->willReturn(true);
 
 		$service = $this->objectService(answers: ['find' => static fn (): array => ['id' => 'a1'], 'saveObject' => static fn (): array => ['id' => 'a1', 'status' => 'received']]);
-		$logger  = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger  = $this->createMock(LoggerInterface::class);
 		(new AdviceRepository(settingsService: $this->settings(objectService: $service), logger: $logger, taskStore: $store))
 			->save(update: ['status' => 'received'], adviceId: 'a1');
 
@@ -271,7 +271,7 @@ class AdviceRepositoryTest extends TestCase {
 				throw new RuntimeException('constraint violated');
 			}]
 		);
-		$untouched = $this->createMock(originalClassName: AdviceTaskStore::class);
+		$untouched = $this->createMock(AdviceTaskStore::class);
 		$untouched->expects($this->never())->method('followAdviceRequest');
 		try {
 			(new AdviceRepository(settingsService: $this->settings(objectService: $refusing), logger: $logger, taskStore: $untouched))
@@ -287,11 +287,11 @@ class AdviceRepositoryTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnExternalRowFollowsAsExternal(): void {
-		$store = $this->createMock(originalClassName: AdviceTaskStore::class);
+		$store = $this->createMock(AdviceTaskStore::class);
 		$store->expects($this->once())->method('followAdviceRequest')->with('a1', ['status' => 'received'], ['id' => 'a1', 'type' => 'extern', 'status' => 'received'])->willReturn(true);
 
 		$service = $this->objectService(answers: ['find' => static fn (): array => ['id' => 'a1'], 'saveObject' => static fn (): array => ['id' => 'a1', 'type' => 'extern', 'status' => 'received']]);
-		$logger  = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger  = $this->createMock(LoggerInterface::class);
 		$saved   = (new AdviceRepository(settingsService: $this->settings(objectService: $service), logger: $logger, taskStore: $store))
 			->save(update: ['status' => 'received'], adviceId: 'a1');
 

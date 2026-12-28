@@ -57,9 +57,9 @@ class BurgerIdentificationServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->settingsService = $this->createMock(originalClassName: SettingsService::class);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->settingsService = $this->createMock(SettingsService::class);
+		$container = $this->createMock(ContainerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 
 		$this->settingsService->method('getKccConfigValue')
 			->willReturnCallback(

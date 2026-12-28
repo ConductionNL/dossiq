@@ -80,6 +80,15 @@ class AttachmentCaseStore {
 		$register = $options->target->register;
 		$schema = $options->target->schema;
 		$uuid = $options->uuid;
+		if ($uuid !== null) {
+			// The hold is written past the caller's rules as a whole-object save under the case's id.
+			$data = array_diff_key($object, ['id' => 1]);
+			$this->patches[] = [$uuid, array_intersect_key($data, [TaskAttachmentService::HOLD => 1]), $register, $schema];
+			$this->case = $object;
+
+			return $this->case;
+		}
+
 		if ($this->failSave === true) {
 			throw new RuntimeException('disk full');
 		}
@@ -238,7 +247,7 @@ class TaskAttachmentEdgesTest extends TestCase {
 			['task' => 't-1', 'file' => '44', 'title' => 'Kapot.pdf', 'link' => 'not a url'],
 		];
 
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(IURLGenerator::class);
 		$urls->method('linkToRouteAbsolute')->willReturnCallback(
 			callback: static fn (string $route, array $params): string => 'https://cloud.example/index.php/f/' . $params['fileid'] . '#' . $route
 		);

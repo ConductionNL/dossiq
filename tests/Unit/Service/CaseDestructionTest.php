@@ -113,14 +113,14 @@ class CaseDestructionTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->recycle = $this->createMock(originalClassName: CaseRecycleService::class);
-		$this->clocks = $this->createMock(originalClassName: RetentionClocks::class);
-		$this->caseTypes = $this->createMock(originalClassName: CaseTypeResolver::class);
-		$this->settingsService = $this->createMock(originalClassName: SettingsService::class);
-		$this->groupManager = $this->createMock(originalClassName: IGroupManager::class);
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
+		$this->recycle = $this->createMock(CaseRecycleService::class);
+		$this->clocks = $this->createMock(RetentionClocks::class);
+		$this->caseTypes = $this->createMock(CaseTypeResolver::class);
+		$this->settingsService = $this->createMock(SettingsService::class);
+		$this->groupManager = $this->createMock(IGroupManager::class);
+		$this->userSession = $this->createMock(IUserSession::class);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('behandelaar');
 		$user->method('getDisplayName')->willReturn('Behandelaar');
 		$this->userSession->method('getUser')->willReturn($user);
@@ -185,7 +185,7 @@ class CaseDestructionTest extends TestCase {
 			settingsService: $this->settingsService,
 			userSession: $this->userSession,
 			groupManager: $this->groupManager,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end service()
 
@@ -270,7 +270,7 @@ class CaseDestructionTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnUndeclaredRoleRefuses(): void {
-		$this->caseTypes = $this->createMock(originalClassName: CaseTypeResolver::class);
+		$this->caseTypes = $this->createMock(CaseTypeResolver::class);
 		$this->caseTypes->method('effectiveCaseType')->willReturn([]);
 		$this->groupManager->method('isAdmin')->willReturn(false);
 
@@ -289,7 +289,7 @@ class CaseDestructionTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testALiveCaseCannotBeDestroyed(): void {
-		$this->recycle = $this->createMock(originalClassName: CaseRecycleService::class);
+		$this->recycle = $this->createMock(CaseRecycleService::class);
 		$this->recycle->method('findDeleted')->willReturn(null);
 		$this->groupManager->method('isAdmin')->willReturn(true);
 
@@ -308,7 +308,7 @@ class CaseDestructionTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnOpenWindowRefusesUntilItIsWaived(): void {
-		$this->recycle = $this->createMock(originalClassName: CaseRecycleService::class);
+		$this->recycle = $this->createMock(CaseRecycleService::class);
 		$this->recycle->method('findDeleted')->willReturn($this->entity());
 		$this->recycle->method('window')->willReturn($this->window(lapsed: false));
 		$this->groupManager->method('isAdmin')->willReturn(true);
@@ -334,7 +334,7 @@ class CaseDestructionTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testDisagreeingClocksRefuseTheDestruction(): void {
-		$this->clocks = $this->createMock(originalClassName: RetentionClocks::class);
+		$this->clocks = $this->createMock(RetentionClocks::class);
 		$this->clocks->method('clocksFor')->willReturn(['disagree' => true]);
 		$this->groupManager->method('isAdmin')->willReturn(true);
 
@@ -440,7 +440,7 @@ class CaseDestructionTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testTheCaseTypeDeclaresItsRecoveryWindow(): void {
-		$this->caseTypes = $this->createMock(originalClassName: CaseTypeResolver::class);
+		$this->caseTypes = $this->createMock(CaseTypeResolver::class);
 		$this->caseTypes->method('effectiveCaseType')->willReturn(['recoveryWindowDays' => 90]);
 
 		$this->assertSame(90, $this->service()->declaredWindowDays(case: ['caseType' => 'ct-bezwaar']));

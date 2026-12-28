@@ -23,16 +23,16 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Listener\StatusTypeUniqueNameListener
- * @uses \OCA\Dossiq\Listener\Support\PreSaveCheck
- * @uses \OCA\Dossiq\Listener\Support\SchemaMembership
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
- */
+#[CoversClass(\OCA\Dossiq\Listener\StatusTypeUniqueNameListener::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\PreSaveCheck::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\SchemaMembership::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
 class StatusTypeUniqueNameListenerTest extends TestCase {
 
 	/**
@@ -70,10 +70,10 @@ class StatusTypeUniqueNameListenerTest extends TestCase {
 	 * @return StatusTypeUniqueNameListener The listener.
 	 */
 	private function listener(bool $broken = false): StatusTypeUniqueNameListener {
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getConfigValue')->willReturnMap([['status_type_schema', 'status-type-schema-id']]);
 
-		$store = $this->createMock(originalClassName: CaseTypeStore::class);
+		$store = $this->createMock(CaseTypeStore::class);
 		$store->method('rowsOfType')->willReturnCallback(
 			static function (string $schemaKey, string $caseTypeId) use ($broken): array {
 				if ($broken === true) {
@@ -86,14 +86,14 @@ class StatusTypeUniqueNameListenerTest extends TestCase {
 		$store->method('rowId')->willReturnCallback(static fn (array $row): string => (string)($row['id'] ?? ''));
 		$store->method('referenceId')->willReturnCallback(static fn (mixed $value): string => trim((string)$value));
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $params = []): string => vsprintf($text, $params));
 
 		return new StatusTypeUniqueNameListener(
 			settingsService: $settings,
 			store: $store,
 			l10n: $l10n,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end listener()
 

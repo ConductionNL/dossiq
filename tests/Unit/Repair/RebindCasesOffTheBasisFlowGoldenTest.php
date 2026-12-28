@@ -135,7 +135,7 @@ class RebindCasesOffTheBasisFlowGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRebindMatchesTheRecording(array $rows, array $fails): void {
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->method('info')->willReturnCallback(
 			function (string $message): void {
 				$this->log[] = ['info' => $message];
@@ -155,18 +155,18 @@ class RebindCasesOffTheBasisFlowGoldenTest extends TestCase {
 	 */
 	public function testAnUnconfiguredInstanceIsLeftAlone(): void {
 		$messages = [];
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->method('info')->willReturnCallback(
 			function (string $message) use (&$messages): void {
 				$messages[] = $message;
 			}
 		);
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(new \stdClass());
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key): string => ['case_schema' => ''][$key] ?? $key);
 
-		$repair = new RebindCasesOffTheBasisFlow(settingsService: $settings, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$repair = new RebindCasesOffTheBasisFlow(settingsService: $settings, logger: $this->createMock(LoggerInterface::class));
 		$repair->run(output: $output);
 
 		$this->assertSame(
@@ -275,7 +275,7 @@ class RebindCasesOffTheBasisFlowGoldenTest extends TestCase {
 			}
 		};
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($register);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => [
@@ -286,7 +286,7 @@ class RebindCasesOffTheBasisFlowGoldenTest extends TestCase {
 			][$key] ?? ''
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('error')->willReturnCallback(
 			function (string $message, array $context = []): void {
 				$this->log[] = ['error' => $message, 'context' => $context];

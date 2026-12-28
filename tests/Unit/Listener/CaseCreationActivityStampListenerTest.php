@@ -27,16 +27,17 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * A case being created gets `lastActivityAt` in the same save; other objects and a case that has one are left alone.
- *
- * @covers \OCA\Dossiq\Listener\CaseCreationActivityStampListener
- * @uses \OCA\Dossiq\Listener\Support\PreSaveCheck
- * @uses \OCA\Dossiq\Listener\Support\SchemaMembership
  */
+#[CoversClass(\OCA\Dossiq\Listener\CaseCreationActivityStampListener::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\PreSaveCheck::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\SchemaMembership::class)]
 class CaseCreationActivityStampListenerTest extends TestCase {
 
 	private const SCHEMA = '41';
@@ -47,15 +48,15 @@ class CaseCreationActivityStampListenerTest extends TestCase {
 	 * @return CaseCreationActivityStampListener
 	 */
 	private function listener(): CaseCreationActivityStampListener {
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getConfigValue')->willReturnMap([['case_schema', '', self::SCHEMA]]);
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(ITimeFactory::class);
 		$time->method('now')->willReturn(new DateTimeImmutable('2026-11-23T09:30:00+00:00'));
 
 		return new CaseCreationActivityStampListener(
 			settingsService: $settings,
 			time: $time,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end listener()
 

@@ -100,7 +100,7 @@ class CaseArchiveControllerTest extends TestCase {
 		sort($acts);
 		$this->assertSame(expected: $acts, actual: $this->routable(class: CaseActsController::class));
 		$this->assertLessThanOrEqual(
-			expected: 9,
+			9,
 			actual: count($acts),
 			message: 'nine routed methods and the constructor are the ten phpmd allows without a suppression'
 		);

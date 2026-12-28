@@ -64,7 +64,7 @@ class PlatformHookRegistrarTest extends TestCase {
 	 */
 	public function testSetupChecksAndSearchProviderAreRegistered(): void {
 		$checks  = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(IRegistrationContext::class);
 		$context->method('registerSetupCheck')->willReturnCallback(
 			static function (string $class) use (&$checks): void {
 				$checks[] = $class;
@@ -86,12 +86,12 @@ class PlatformHookRegistrarTest extends TestCase {
 	 */
 	public function testBootRunsTheObjectionAndMapRegistrars(): void {
 		$asked  = [];
-		$server = $this->createMock(originalClassName: ContainerInterface::class);
+		$server = $this->createMock(ContainerInterface::class);
 		$server->method('get')->willReturnCallback(
 			function (string $id) use (&$asked): object {
 				$asked[] = $id;
 				if ($id === LoggerInterface::class) {
-					return $this->createMock(originalClassName: LoggerInterface::class);
+					return $this->createMock(LoggerInterface::class);
 				}
 
 				throw new RuntimeException('not registered');
@@ -99,22 +99,22 @@ class PlatformHookRegistrarTest extends TestCase {
 		);
 
 		$proxyLoaded = class_exists('\\OCA\\OpenRegister\\Event\\ObjectEventSubscription');
-		$dispatcher  = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher  = $this->createMock(IEventDispatcher::class);
 		$takesPriority = $proxyLoaded === true
 			&& in_array('priority', array_map(static fn (\ReflectionParameter $p): string => $p->getName(), (new \ReflectionMethod('\\OCA\\OpenRegister\\Event\\ObjectEventSubscription', 'subscribe'))->getParameters()), true);
-		// Without OpenRegister: the 6 narrowed listeners fall back, and so do the
+		// Without OpenRegister: the 7 narrowed listeners fall back (the role handover also on delete), and so do the
 		// 17 prioritised case listeners: the receipt dates on create and update,
 		// the deadline chain (inherited, anchored,
 		// term note and handler name on create and update, the term deadline on
 		// update, the planned end on create) and the derivations (priority and
 		// markers on create and update, the derived status on update).
-		$plain = ($proxyLoaded === true ? 0 : 6) + ($takesPriority === true ? 0 : 17);
+		$plain = ($proxyLoaded === true ? 0 : 7) + ($takesPriority === true ? 0 : 17);
 		// The pre-save block is plain unless the slot stops on propagation and takes a priority.
 		$slotStops = $takesPriority === true && defined('OCA\\OpenRegister\\Event\\ObjectEventSubscription::STOPS_ON_PROPAGATION') === true;
 		$plain    += ($slotStops === true ? 0 : array_sum(array_map(static fn (array $entry): int => count($entry[1]), PreSaveBlock::ENTRIES)));
 		$dispatcher->expects($this->exactly(count: $plain))->method('addServiceListener');
 		$dispatcher->expects($this->once())->method('addListener')
-			->with(AddContentSecurityPolicyEvent::class, $this->isType('callable'));
+			->with(AddContentSecurityPolicyEvent::class, $this->callback('is_callable'));
 
 		(new BootRegistrar())->boot(dispatcher: $dispatcher, server: $server);
 

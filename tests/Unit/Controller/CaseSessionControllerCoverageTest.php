@@ -55,7 +55,7 @@ class CaseSessionControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->sessions = $this->createMock(originalClassName: SessionServiceInterface::class);
+		$this->sessions = $this->createMock(SessionServiceInterface::class);
 	}//end setUp()
 
 	/**
@@ -66,15 +66,15 @@ class CaseSessionControllerCoverageTest extends TestCase {
 	 * @return CaseSessionController
 	 */
 	private function controller(array $params = []): CaseSessionController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
 		);
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('pieter');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$access = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
+		$access = $this->createMock(CaseAccessQuestionInterface::class);
 		$access->method('allowsHandle')->willReturn(true);
 
 		return new CaseSessionController(

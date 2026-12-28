@@ -171,7 +171,7 @@ class CaseTeamAccessProjectorTest extends TestCase {
 			$getOnly['OCA\\OpenRegister\\Kernel\\Contracts\\RuntimeGroupRightsInterface'] = $this->runtime;
 		}
 
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(fn (): string => (string)json_encode($this->managedTeams));
 		$config->method('setValueString')->willReturnCallback(
 			function (string $app, string $key, string $value): bool {
@@ -205,7 +205,7 @@ class CaseTeamAccessProjectorTest extends TestCase {
 	 * @return LoggerInterface The logger.
 	 */
 	private function warningLog(): LoggerInterface {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			function (string|\Stringable $message, array $context = []): void {
 				$this->warnings[] = (string)$message;

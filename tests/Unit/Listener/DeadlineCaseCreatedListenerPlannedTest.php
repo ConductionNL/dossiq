@@ -29,25 +29,25 @@ use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\TermKind;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\Dossiq\Listener\DeadlineCaseCreatedListener
- * @uses   \OCA\Dossiq\Service\Term\TermResolution
- * @uses   \OCA\Dossiq\Service\TermKind
- * @uses   \OCA\Dossiq\Service\Intake\ReceiptMoment
- * @uses \OCA\Dossiq\Service\Term\TermAsk
- * @uses   \OCA\Dossiq\Listener\ObjectionDecisionListener
- * @uses   \OCA\Dossiq\Service\Support\ReferencedUuid
- * @uses   \OCA\Dossiq\Service\Support\SerialisedResult
- * @uses \OCA\Dossiq\Listener\CreatedCase
- * @uses \OCA\Dossiq\Listener\NewCaseIdentity
- * @uses \OCA\Dossiq\Listener\Support\NewCaseTermBinding
- * @uses \OCA\Dossiq\Service\Term\TermCaseCondition
- * @uses \OCA\Dossiq\Service\Support\AfterCommit
- * @uses \OCA\Dossiq\Service\Term\NewCaseTermContext
- */
+#[CoversClass(\OCA\Dossiq\Listener\DeadlineCaseCreatedListener::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermResolution::class)]
+#[UsesClass(\OCA\Dossiq\Service\TermKind::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\ReceiptMoment::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermAsk::class)]
+#[UsesClass(\OCA\Dossiq\Listener\ObjectionDecisionListener::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReferencedUuid::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
+#[UsesClass(\OCA\Dossiq\Listener\CreatedCase::class)]
+#[UsesClass(\OCA\Dossiq\Listener\NewCaseIdentity::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\NewCaseTermBinding::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermCaseCondition::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\AfterCommit::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\NewCaseTermContext::class)]
 class DeadlineCaseCreatedListenerPlannedTest extends TestCase {
 
 	/**
@@ -72,7 +72,7 @@ class DeadlineCaseCreatedListenerPlannedTest extends TestCase {
 	 * @return DeadlineCaseCreatedListener The listener.
 	 */
 	private function listener(array $rows): DeadlineCaseCreatedListener {
-		$terms = $this->createMock(originalClassName: TermService::class);
+		$terms = $this->createMock(TermService::class);
 		$terms->method('definitionsFor')->willReturn($rows);
 		$terms->method('createTermijnInstance')->willReturnCallback(
 			function (string $caseId, string $caseType, ?DateTimeImmutable $start = null, ?array $resolution = null): array {

@@ -222,7 +222,7 @@ class TaskEffectsTest extends TestCase {
 	 * @return TaskEffects The service.
 	 */
 	private function effects(array $handlers = []): TaskEffects {
-		$registry = $this->createMock(originalClassName: ActionHandlerRegistry::class);
+		$registry = $this->createMock(ActionHandlerRegistry::class);
 		$registry->method('getHandler')->willReturnCallback(
 			static fn (string $type): ?ActionHandlerInterface => ($handlers[$type] ?? null)
 		);
@@ -284,7 +284,7 @@ class TaskEffectsTest extends TestCase {
 			->with('notify', ['type' => 'notify', 'message' => 'Klaar'], ['id' => 'c'], ['taskId' => 't'])
 			->willReturn(['type' => 'notify', 'ok' => false, 'error' => 'retired_action_needs_openregister']);
 
-		$registry = $this->createMock(originalClassName: ActionHandlerRegistry::class);
+		$registry = $this->createMock(ActionHandlerRegistry::class);
 		$effects = new TaskEffects(handlers: $registry, logger: new NullLogger(), retired: $retired);
 
 		$this->assertSame([], $effects->unresolved(effects: [['type' => 'notify']]));

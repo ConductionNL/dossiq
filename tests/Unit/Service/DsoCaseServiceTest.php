@@ -115,9 +115,9 @@ class DsoCaseServiceTest extends TestCase {
 				notifier: new DsoStatusChangeNotifier(eventDispatcher: $this->eventDispatcher),
 				intakeCases: new DsoIntakeCasePayload(
 					caseTypes: $this->caseTypes(),
-					journal: new CaseJournal(userSession: $this->createMock(originalClassName: IUserSession::class))
+					journal: new CaseJournal(userSession: $this->createMock(IUserSession::class))
 				),
-				journal: new CaseJournal(userSession: $this->createMock(originalClassName: IUserSession::class)),
+				journal: new CaseJournal(userSession: $this->createMock(IUserSession::class)),
 			),
 			logger: $this->logger,
 			// ADR-084: mock the published CONTRACT. The concrete ObjectService
@@ -206,9 +206,9 @@ class DsoCaseServiceTest extends TestCase {
 				notifier: new DsoStatusChangeNotifier(eventDispatcher: $this->eventDispatcher),
 				intakeCases: new DsoIntakeCasePayload(
 					caseTypes: $this->caseTypes(),
-					journal: new CaseJournal(userSession: $this->createMock(originalClassName: IUserSession::class))
+					journal: new CaseJournal(userSession: $this->createMock(IUserSession::class))
 				),
-				journal: new CaseJournal(userSession: $this->createMock(originalClassName: IUserSession::class)),
+				journal: new CaseJournal(userSession: $this->createMock(IUserSession::class)),
 			),
 			logger: $this->logger,
 			objectService: $objectServiceMock,
@@ -259,9 +259,9 @@ class DsoCaseServiceTest extends TestCase {
 				notifier: new DsoStatusChangeNotifier(eventDispatcher: $this->eventDispatcher),
 				intakeCases: new DsoIntakeCasePayload(
 					caseTypes: $this->caseTypes(),
-					journal: new CaseJournal(userSession: $this->createMock(originalClassName: IUserSession::class))
+					journal: new CaseJournal(userSession: $this->createMock(IUserSession::class))
 				),
-				journal: new CaseJournal(userSession: $this->createMock(originalClassName: IUserSession::class)),
+				journal: new CaseJournal(userSession: $this->createMock(IUserSession::class)),
 				triage: $triage,
 			),
 			logger: $this->logger,

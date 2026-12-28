@@ -319,7 +319,7 @@ class PauseChaseJobServiceAccountTest extends TestCase {
 			}
 		);
 
-		$notifications = $this->createMock(originalClassName: TermNotificationService::class);
+		$notifications = $this->createMock(TermNotificationService::class);
 		$notifications->method('sendTermijnNotification')->willReturnCallback(
 			function (): array {
 				$this->sent++;

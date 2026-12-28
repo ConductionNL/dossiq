@@ -43,7 +43,6 @@ use RuntimeException;
  * Pins the answer and the service calls of each term-instance route, reached through routes.php.
  *
  * @covers \OCA\Dossiq\Controller\TermijnController
- * @covers \OCA\Dossiq\Controller\DeadlineInstanceLegacyPathController
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  * @uses \OCA\Dossiq\Tests\Support\PhpInputStream
  */
@@ -192,7 +191,7 @@ class TermijnRoutesGoldenTest extends TestCase {
 			return ['id' => 'inst-1', 'answeredBy' => $method];
 		};
 
-		$term = $this->createMock(originalClassName: TermService::class);
+		$term = $this->createMock(TermService::class);
 		foreach (['createTermijnInstance', 'getTermijnInstance', 'markTermijnCompleted'] as $method) {
 			$term->method($method)->willReturnCallback(fn (...$args) => $answer('term', $method, $args));
 		}

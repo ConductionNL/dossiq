@@ -73,7 +73,7 @@ class FilinqMergeClientCoverageTest extends TestCase {
 	 * @return ContainerInterface The container.
 	 */
 	private function containerWith(object $service): ContainerInterface {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($service): object {
 				if ($id === 'OCA\Filinq\Service\DocumentMergeService') {
@@ -92,7 +92,7 @@ class FilinqMergeClientCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAbsentFilinqIsRefused(): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willThrowException(new RuntimeException('missing'));
 
 		$this->expectException(exception: RuntimeException::class);

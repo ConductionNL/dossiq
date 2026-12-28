@@ -117,7 +117,7 @@ class DeadlineMonitoringEndToEndTest extends TestCase {
 		$this->notifService = new TermNotificationService(
 			notices: new TermNoticeSources(
 				termService: $this->termService,
-				sender: $this->createMock(originalClassName: TermNoticeSender::class),
+				sender: $this->createMock(TermNoticeSender::class),
 			),
 			logger: $logger
 		);
@@ -132,7 +132,7 @@ class DeadlineMonitoringEndToEndTest extends TestCase {
 			escalationService: new DeadlineEscalationService(
 				termService: $this->termService,
 				priorityRaiseService: $this->createMock(
-					originalClassName: CasePriorityRaiseService::class
+					CasePriorityRaiseService::class
 				),
 				logger: $logger
 			),

@@ -27,6 +27,8 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,13 +39,12 @@ use RuntimeException;
  * otherwise, and a failure is logged at debug level under FAILURE_LOG instead
  * of escaping.
  *
- * @covers \OCA\Dossiq\Listener\Support\ActsOnStatusEntry
- * @uses \OCA\Dossiq\Listener\Support\ObjectUpdatePayload
- * @uses \OCA\Dossiq\Listener\Support\ReadsEventObjects
- *
  * @spec openspec/specs/bezwaar-hearing/spec.md
- * @uses \OCA\Dossiq\Listener\Support\SerialisedObject
  */
+#[CoversClass(\OCA\Dossiq\Listener\Support\ActsOnStatusEntry::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\ObjectUpdatePayload::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\ReadsEventObjects::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\SerialisedObject::class)]
 class ActsOnStatusEntryTest extends TestCase {
 
 	/**
@@ -67,8 +68,8 @@ class ActsOnStatusEntryTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->settings = $this->createMock(originalClassName: SettingsService::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->settings = $this->createMock(SettingsService::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**

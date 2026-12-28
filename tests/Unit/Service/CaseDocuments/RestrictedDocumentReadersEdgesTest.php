@@ -64,9 +64,9 @@ class RestrictedDocumentReadersEdgesTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->caseIds = $this->createMock(originalClassName: DocumentCaseIds::class);
-		$this->store   = $this->createMock(originalClassName: DocumentRecordStore::class);
-		$this->files   = $this->createMock(originalClassName: FileRestrictionMirror::class);
+		$this->caseIds = $this->createMock(DocumentCaseIds::class);
+		$this->store   = $this->createMock(DocumentRecordStore::class);
+		$this->files   = $this->createMock(FileRestrictionMirror::class);
 	}//end setUp()
 
 	/**
@@ -75,7 +75,7 @@ class RestrictedDocumentReadersEdgesTest extends TestCase {
 	 * @return RestrictedDocumentReaders The service.
 	 */
 	private function readers(): RestrictedDocumentReaders {
-		$account = $this->createMock(originalClassName: BackgroundServiceAccount::class);
+		$account = $this->createMock(BackgroundServiceAccount::class);
 		$account->method('runAs')->willReturnCallback(static fn (callable $operation): mixed => $operation());
 
 		return new RestrictedDocumentReaders(

@@ -138,8 +138,8 @@ class NoteMentionGoldenTest extends TestCase {
 			->onlyMethods(methods: ['allowsHandle', 'allowsRead'])
 			->getMock();
 		$caseAccessGuard->method('allowsRead')->willReturn(value: true);
-		$userManager = $this->createMock(originalClassName: IUserManager::class);
-		$userManager->method('get')->willReturnCallback(fn (string $uid): IUser => $this->createMock(originalClassName: IUser::class));
+		$userManager = $this->createMock(IUserManager::class);
+		$userManager->method('get')->willReturnCallback(fn (string $uid): IUser => $this->createMock(IUser::class));
 
 		$controller = new NotesController(
 			request: $request,

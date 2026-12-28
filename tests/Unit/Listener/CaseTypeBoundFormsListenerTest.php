@@ -30,6 +30,7 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,9 +38,8 @@ use RuntimeException;
 
 /**
  * A case type save is refused, or its broken forms unpublished, as the check decides.
- *
- * @covers \OCA\Dossiq\Listener\CaseTypeBoundFormsListener
  */
+#[CoversClass(\OCA\Dossiq\Listener\CaseTypeBoundFormsListener::class)]
 class CaseTypeBoundFormsListenerTest extends TestCase {
 
 	/**
@@ -69,8 +69,8 @@ class CaseTypeBoundFormsListenerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->check = $this->createMock(originalClassName: BoundFormsCheckInterface::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->check = $this->createMock(BoundFormsCheckInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->listener = new CaseTypeBoundFormsListener(check: $this->check, logger: $this->logger);
 	}//end setUp()
 
@@ -186,7 +186,7 @@ class CaseTypeBoundFormsListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableObjectIsSkipped(): void {
-		$entity = $this->createMock(originalClassName: ObjectEntity::class);
+		$entity = $this->createMock(ObjectEntity::class);
 		$entity->method('jsonSerialize')->willThrowException(new RuntimeException('broken row'));
 		$this->check->expects($this->never())->method('isCaseType');
 		$this->check->expects($this->never())->method('assess');

@@ -30,16 +30,17 @@ use OCA\Dossiq\Kernel\Contracts\FlowDecisionSubjectInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Listener\DecisionConcludedListener;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * An event that is not a concluded decision, or carries no status, materialises nothing.
- *
- * @covers \OCA\Dossiq\Listener\DecisionConcludedListener
- * @uses   \OCA\Dossiq\Service\DecisionDocument\ConcludedDecisionRecord
- * @uses   \OCA\Dossiq\Service\Flow\WaitingRunResumer
  */
+#[CoversClass(\OCA\Dossiq\Listener\DecisionConcludedListener::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\ConcludedDecisionRecord::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\WaitingRunResumer::class)]
 class DecisionConcludedListenerCoverageTest extends TestCase {
 
 	/**
@@ -48,19 +49,19 @@ class DecisionConcludedListenerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testEventsWithoutASourceOrStatusAreIgnored(): void {
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->expects($this->never())->method('getObjectService');
-		$materialiser = $this->createMock(originalClassName: BesluitMaterialisationServiceInterface::class);
+		$materialiser = $this->createMock(BesluitMaterialisationServiceInterface::class);
 		$materialiser->expects($this->never())->method($this->anything());
-		$flowDecisions = $this->createMock(originalClassName: FlowDecisionSubjectInterface::class);
+		$flowDecisions = $this->createMock(FlowDecisionSubjectInterface::class);
 		$flowDecisions->expects($this->once())->method('caseIdOf')->willReturn('case-1');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('warning');
 
 		$listener = new DecisionConcludedListener(
 			settingsService: $settings,
 			decisionMaterialiser: $materialiser,
-			bacService: $this->createMock(originalClassName: AdvisoryCommitteeServiceInterface::class),
+			bacService: $this->createMock(AdvisoryCommitteeServiceInterface::class),
 			logger: $logger,
 			flowDecisions: $flowDecisions
 		);

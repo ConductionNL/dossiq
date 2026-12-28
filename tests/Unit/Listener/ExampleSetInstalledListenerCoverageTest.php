@@ -25,6 +25,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Event {
 
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+
 	if (class_exists(ExampleSetInstalledEvent::class) === false) {
 		/**
 		 * The shape of OpenRegister's event, for an OpenRegister checkout that predates it.
@@ -77,10 +80,9 @@ namespace OCA\Dossiq\Tests\Unit\Listener {
 
 	/**
 	 * A tenant whose audit anchor cannot be made is logged, and the next one is still anchored.
-	 *
-	 * @covers \OCA\Dossiq\Listener\ExampleSetInstalledListener
-	 * @uses   \OCA\Dossiq\Service\Support\ReferenceId
 	 */
+	#[CoversClass(\OCA\Dossiq\Listener\ExampleSetInstalledListener::class)]
+	#[UsesClass(\OCA\Dossiq\Service\Support\ReferenceId::class)]
 	class ExampleSetInstalledListenerCoverageTest extends TestCase {
 
 		/**
@@ -89,11 +91,11 @@ namespace OCA\Dossiq\Tests\Unit\Listener {
 		 * @return void
 		 */
 		public function testFailingAnchorIsLoggedAndTheRestAnchored(): void {
-			$lookup = $this->createMock(originalClassName: CaseRecordLookup::class);
+			$lookup = $this->createMock(CaseRecordLookup::class);
 			$lookup->method('everyRowOf')->willReturnCallback(
 				static fn (string $schema): array => (['tenantMandate' => [['tenantRef' => 'org-a'], ['tenantRef' => 'org-b']]][$schema] ?? [])
 			);
-			$tenants  = $this->createMock(originalClassName: TenantServiceInterface::class);
+			$tenants  = $this->createMock(TenantServiceInterface::class);
 			$anchored = [];
 			$tenants->method('ensureAuditAnchor')->willReturnCallback(
 				static function (string $organisationUuid) use (&$anchored): bool {
@@ -105,14 +107,14 @@ namespace OCA\Dossiq\Tests\Unit\Listener {
 					return true;
 				}
 			);
-			$logger = $this->createMock(originalClassName: LoggerInterface::class);
+			$logger = $this->createMock(LoggerInterface::class);
 			$logger->expects($this->once())->method('error')->with(
 				'Dossiq: the audit anchor of tenant {tenant} could not be made after example set {set}',
 				['tenant' => 'org-a', 'set' => 'zuiddrecht', 'exception' => 'anchor table locked']
 			);
 
 			$listener = new ExampleSetInstalledListener(
-				grants: $this->createMock(originalClassName: CaseRecordGrantsBackfillInterface::class),
+				grants: $this->createMock(CaseRecordGrantsBackfillInterface::class),
 				tenants: $tenants,
 				lookup: $lookup,
 				logger: $logger

@@ -74,9 +74,9 @@ class InternalTargetTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->termService = $this->createMock(originalClassName: TermService::class);
+		$this->termService = $this->createMock(TermService::class);
 		$this->declarations = $this->createMock(TermDeclarationReader::class);
-		$timers = $this->createMock(originalClassName: TermTimerService::class);
+		$timers = $this->createMock(TermTimerService::class);
 		$timers->method('rollTermEndFor')->willReturnArgument(0);
 
 		$this->written = [];
@@ -142,7 +142,7 @@ class InternalTargetTest extends TestCase {
 		$calendar->expects(self::once())->method('endAfterOrCalendarDays')
 			->with(self::anything(), 30, WorkingDayRoll::MODE_WORKING_DAYS)
 			->willReturn(new DateTimeImmutable('2026-10-13'));
-		$timers = $this->createMock(originalClassName: TermTimerService::class);
+		$timers = $this->createMock(TermTimerService::class);
 		$timers->method('rollTermEndFor')->willReturnArgument(0);
 		$service = new CaseTermsService(
 			sources: new CaseTermSources(

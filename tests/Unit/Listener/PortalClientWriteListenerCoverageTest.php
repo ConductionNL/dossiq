@@ -27,14 +27,14 @@ namespace OCA\Dossiq\Tests\Unit\Listener;
 use OCA\Dossiq\Kernel\Contracts\ApplicantPortalActsInterface;
 use OCA\Dossiq\Listener\PortalClientWriteListener;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * An event that names only the case and the act is recorded with no fields, moment or mandate.
- *
- * @covers \OCA\Dossiq\Listener\PortalClientWriteListener
  */
+#[CoversClass(\OCA\Dossiq\Listener\PortalClientWriteListener::class)]
 class PortalClientWriteListenerCoverageTest extends TestCase {
 
 	/**
@@ -62,9 +62,9 @@ class PortalClientWriteListenerCoverageTest extends TestCase {
 				return 'upload';
 			}
 		};
-		$acts = $this->createMock(originalClassName: ApplicantPortalActsInterface::class);
+		$acts = $this->createMock(ApplicantPortalActsInterface::class);
 		$acts->expects($this->once())->method('recordWrite')->with('case-1', 'upload', [], '', []);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('error');
 
 		(new PortalClientWriteListener(acts: $acts, logger: $logger))->handle(event: $event);

@@ -39,6 +39,13 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * Tests for the brc-002 lookup.
  */
 class ZgwBrcUniquenessLookupTest extends TestCase {
+
+	/**
+	 * The besluittype every besluit create carries, so the checks under test are reached (BRC: required).
+	 *
+	 * @var array<string, string>
+	 */
+	private const WITH_TYPE = ['besluittype' => 'https://ztc.example.com/besluittypen/11111111-1111-4111-8111-111111111111'];
 	/**
 	 * The search parameters asked for.
 	 *
@@ -97,12 +104,12 @@ class ZgwBrcUniquenessLookupTest extends TestCase {
 			 * @param string $register The register.
 			 * @param string $schema   The schema.
 			 *
-			 * @return array<string, mixed>|null Nothing is stored.
+			 * @return array<string, mixed>|null The besluittype every create names, published; nothing else is stored.
 			 */
 			public function find(string $id, ?ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true): ?array {
 				$register = $options?->register;
 				$schema = $options?->schema;
-				return null;
+				return ['isDraft' => false];
 			}//end find()
 
 			/**
@@ -141,8 +148,8 @@ class ZgwBrcUniquenessLookupTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheLookupAsksByTitleAndOrganisation(): void {
-		$this->rules(['total' => 0])->rulesBesluitenCreate(body: ['identificatie' => 'B-1', 'verantwoordelijkeOrganisatie' => '123456789']);
-		$this->rules(['total' => 0])->rulesBesluitenCreate(body: ['identificatie' => 'B-2']);
+		$this->rules(['total' => 0])->rulesBesluitenCreate(body: self::WITH_TYPE + ['identificatie' => 'B-1', 'verantwoordelijkeOrganisatie' => '123456789']);
+		$this->rules(['total' => 0])->rulesBesluitenCreate(body: self::WITH_TYPE + ['identificatie' => 'B-2']);
 
 		self::assertSame(
 			[
@@ -159,8 +166,8 @@ class ZgwBrcUniquenessLookupTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheResultsAreCountedWithoutATotal(): void {
-		$taken = $this->rules(['results' => [['id' => 'x']]])->rulesBesluitenCreate(body: ['identificatie' => 'B-1']);
-		$free = $this->rules(['results' => []])->rulesBesluitenCreate(body: ['identificatie' => 'B-1']);
+		$taken = $this->rules(['results' => [['id' => 'x']]])->rulesBesluitenCreate(body: self::WITH_TYPE + ['identificatie' => 'B-1']);
+		$free = $this->rules(['results' => []])->rulesBesluitenCreate(body: self::WITH_TYPE + ['identificatie' => 'B-1']);
 
 		self::assertFalse($taken['valid']);
 		self::assertSame(400, $taken['status']);
@@ -182,7 +189,7 @@ class ZgwBrcUniquenessLookupTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoSourceSchemaAsksNothing(): void {
-		$result = $this->rules(['total' => 5], ['sourceRegister' => '1'])->rulesBesluitenCreate(body: ['identificatie' => 'B-1']);
+		$result = $this->rules(['total' => 5], ['sourceRegister' => '1'])->rulesBesluitenCreate(body: self::WITH_TYPE + ['identificatie' => 'B-1']);
 
 		self::assertTrue($result['valid']);
 		self::assertSame([], $this->asked);
@@ -194,7 +201,7 @@ class ZgwBrcUniquenessLookupTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedLookupIsLoggedAndPasses(): void {
-		$result = $this->rules(null)->rulesBesluitenCreate(body: ['identificatie' => 'B-1']);
+		$result = $this->rules(null)->rulesBesluitenCreate(body: self::WITH_TYPE + ['identificatie' => 'B-1']);
 
 		self::assertTrue($result['valid']);
 		self::assertSame(['brc-002: Could not check besluit identificatie uniqueness: search down'], $this->warnings);
@@ -206,7 +213,7 @@ class ZgwBrcUniquenessLookupTest extends TestCase {
 	 */
 	public function testAnIdentificatieDecidiqHoldsIsTaken(): void {
 		$asked = [];
-		$records = $this->createMock(originalClassName: DecidiqBesluitRecords::class);
+		$records = $this->createMock(DecidiqBesluitRecords::class);
 		$records->method('readsBeside')->willReturn(true);
 		$records->method('page')->willReturnCallback(
 			static function (array $filters, int $offset, int $limit) use (&$asked): array {
@@ -216,7 +223,7 @@ class ZgwBrcUniquenessLookupTest extends TestCase {
 		);
 
 		$taken = $this->rules(answer: ['total' => 0], besluitRecords: $records)
-			->rulesBesluitenCreate(body: ['identificatie' => 'B-1', 'verantwoordelijkeOrganisatie' => '123456789']);
+			->rulesBesluitenCreate(body: self::WITH_TYPE + ['identificatie' => 'B-1', 'verantwoordelijkeOrganisatie' => '123456789']);
 
 		self::assertFalse(condition: $taken['valid']);
 		self::assertSame(expected: 400, actual: $taken['status']);
@@ -229,11 +236,11 @@ class ZgwBrcUniquenessLookupTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMappingOntoDecidiqIsNotCountedTwice(): void {
-		$records = $this->createMock(originalClassName: DecidiqBesluitRecords::class);
+		$records = $this->createMock(DecidiqBesluitRecords::class);
 		$records->method('readsBeside')->willReturn(false);
 		$records->expects(self::never())->method('page');
 
-		$free = $this->rules(answer: ['total' => 0], besluitRecords: $records)->rulesBesluitenCreate(body: ['identificatie' => 'B-1']);
+		$free = $this->rules(answer: ['total' => 0], besluitRecords: $records)->rulesBesluitenCreate(body: self::WITH_TYPE + ['identificatie' => 'B-1']);
 
 		self::assertTrue(condition: $free['valid']);
 	}//end testAMappingOntoDecidiqIsNotCountedTwice()

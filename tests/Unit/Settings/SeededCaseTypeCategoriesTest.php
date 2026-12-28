@@ -126,6 +126,6 @@ class SeededCaseTypeCategoriesTest extends TestCase {
 		$category = $caseType['category'] ?? null;
 		$this->assertIsString(actual: $category, message: "case type \"{$title}\" in {$where} has no category");
 		$this->assertNotSame(expected: '', actual: trim($category), message: "case type \"{$title}\" in {$where} has an empty category");
-		$this->assertLessThanOrEqual(expected: 255, actual: mb_strlen($category), message: "case type \"{$title}\" in {$where}");
+		$this->assertLessThanOrEqual(255, actual: mb_strlen($category), message: "case type \"{$title}\" in {$where}");
 	}//end assertCategory()
 }//end class

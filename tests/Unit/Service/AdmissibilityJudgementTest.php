@@ -103,10 +103,10 @@ class AdmissibilityJudgementTest extends TestCase {
 	 * @return AdmissibilityJudgement The service.
 	 */
 	private function judgementOver(array $caseType, bool $messageSent = true, ?IL10N $l10n = null): AdmissibilityJudgement {
-		$resolver = $this->createMock(originalClassName: CaseTypeResolver::class);
+		$resolver = $this->createMock(CaseTypeResolver::class);
 		$resolver->method('effectiveCaseType')->willReturn($caseType);
 
-		$store = $this->createMock(originalClassName: CaseStatusStore::class);
+		$store = $this->createMock(CaseStatusStore::class);
 		$store->method('loadCase')->willReturn([
 			'id' => 'case-1',
 			'caseType' => 'ct-omgeving',
@@ -120,7 +120,7 @@ class AdmissibilityJudgementTest extends TestCase {
 			}
 		);
 
-		$endings = $this->createMock(originalClassName: CaseEndingActs::class);
+		$endings = $this->createMock(CaseEndingActs::class);
 		$endings->method('finish')->willReturnCallback(
 			function (string $caseId, string $reason, string $resultTypeId, string $toStatus = ''): array {
 				$this->closed = [
@@ -133,7 +133,7 @@ class AdmissibilityJudgementTest extends TestCase {
 			}
 		);
 
-		$letters = $this->createMock(originalClassName: ApplicantMessage::class);
+		$letters = $this->createMock(ApplicantMessage::class);
 		$letters->method('declares')->willReturn($messageSent);
 		$letters->method('send')->willReturnCallback(
 			function (array $case, array $type, string $moment, string $template, array $context) use ($messageSent): array {
@@ -435,7 +435,7 @@ class AdmissibilityJudgementTest extends TestCase {
 	 * @return IL10N The translator.
 	 */
 	private function markingL10n(): IL10N {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $parameters = []): string => 'NL: ' . vsprintf($text, $parameters)
 		);

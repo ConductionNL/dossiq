@@ -50,7 +50,7 @@ class PriorityOverrideTest extends TestCase {
 	 */
 	private function entity(array $payload): ObjectEntity {
 		$payload['@self'] = ['schema' => 'case'];
-		$entity = $this->createMock(originalClassName: ObjectEntity::class);
+		$entity = $this->createMock(ObjectEntity::class);
 		$entity->method('jsonSerialize')->willReturn($payload);
 
 		return $entity;
@@ -65,7 +65,7 @@ class PriorityOverrideTest extends TestCase {
 	 * @return CasePriorityDerivationListener The listener.
 	 */
 	private function listener(string $uid = 'teamleider', array $caseTypes = []): CasePriorityDerivationListener {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static function (string $key): string {
 				if ($key === 'case_schema') {
@@ -76,16 +76,16 @@ class PriorityOverrideTest extends TestCase {
 			}
 		);
 
-		$resolver = $this->createMock(originalClassName: CaseTypeResolver::class);
+		$resolver = $this->createMock(CaseTypeResolver::class);
 		$resolver->method('effectiveCaseType')->willReturnCallback(
 			static fn (string $id): array => ($caseTypes[$id] ?? [])
 		);
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		if ($uid === '') {
 			$session->method('getUser')->willReturn(null);
 		} else {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 			$session->method('getUser')->willReturn($user);
 		}
@@ -370,10 +370,10 @@ class PriorityOverrideTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnObjectThatIsNotACaseIsLeftAlone(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturn('case');
 
-		$entity = $this->createMock(originalClassName: ObjectEntity::class);
+		$entity = $this->createMock(ObjectEntity::class);
 		$entity->method('jsonSerialize')->willReturn(
 			['@self' => ['schema' => 'complaint'], 'priority' => 'urgent']
 		);

@@ -22,16 +22,16 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Dossiq\Listener\CaseTypeIntakeListener
- * @uses \OCA\Dossiq\Service\Intake\CaseTypeIntake
- * @uses \OCA\Dossiq\Service\Intake\CaseTypeProperties
- * @uses \OCA\Dossiq\Service\Intake\ReceiptMoment
- * @uses \OCA\Dossiq\Service\Support\SerialisedResult
- */
+#[CoversClass(\OCA\Dossiq\Listener\CaseTypeIntakeListener::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\CaseTypeIntake::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\CaseTypeProperties::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\ReceiptMoment::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 class CaseTypeIntakeListenerTest extends TestCase {
 
 	private const CASE_SCHEMA = 'case-schema-id';
@@ -49,13 +49,13 @@ class CaseTypeIntakeListenerTest extends TestCase {
 	 * @return CaseTypeIntakeListener
 	 */
 	private function listener(): CaseTypeIntakeListener {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => ['case_schema' => self::CASE_SCHEMA, 'register' => 'dossiq'][$key] ?? ''
 		);
 		$settings->method('getObjectService')->willReturn(null);
 
-		$types = $this->createMock(originalClassName: CaseTypeResolver::class);
+		$types = $this->createMock(CaseTypeResolver::class);
 		$types->method('effectiveCaseType')->willReturnCallback(
 			static function (string $caseTypeId): array {
 				if ($caseTypeId !== 'ct-woo') {
@@ -66,7 +66,7 @@ class CaseTypeIntakeListenerTest extends TestCase {
 			}
 		);
 
-		$queue = $this->createMock(originalClassName: CollectionLinkQueue::class);
+		$queue = $this->createMock(CollectionLinkQueue::class);
 		$queue->method('queue')->willReturnCallback(
 			function (string $register, string $caseId, string $collectionId, string $subjectRef): void {
 				$this->queued[] = [$register, $caseId, $collectionId, $subjectRef];
@@ -76,7 +76,7 @@ class CaseTypeIntakeListenerTest extends TestCase {
 		return new CaseTypeIntakeListener(
 			settingsService: $settings,
 			caseTypeResolver: $types,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			linkQueue: $queue
 		);
 	}//end listener()

@@ -99,12 +99,12 @@ class ZtcControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->request = $this->createMock(originalClassName: IRequest::class);
+		$this->request = $this->createMock(IRequest::class);
 		$this->request->method('getServerProtocol')->willReturn('https');
 		$this->request->method('getServerHost')->willReturn('nc.example');
-		$this->zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
-		$this->bridge = $this->createMock(originalClassName: OpenRegisterBridge::class);
-		$this->parentState = $this->createMock(originalClassName: ZgwParentStateResolver::class);
+		$this->zgw = $this->createMock(ZgwServiceInterface::class);
+		$this->bridge = $this->createMock(OpenRegisterBridge::class);
+		$this->parentState = $this->createMock(ZgwParentStateResolver::class);
 	}//end setUp()
 
 	/**
@@ -340,7 +340,7 @@ class ZtcControllerCoverageTest extends TestCase {
 	 * @return ZtcController The controller.
 	 */
 	private function controller(): ZtcController {
-		return new ZtcController(appName: 'dossiq', request: $this->request, zgwService: $this->zgw, parentState: $this->parentState, logger: $this->createMock(originalClassName: LoggerInterface::class), openRegister: $this->bridge);
+		return new ZtcController(appName: 'dossiq', request: $this->request, zgwService: $this->zgw, parentState: $this->parentState, logger: $this->createMock(LoggerInterface::class), openRegister: $this->bridge);
 	}//end controller()
 }//end class
 

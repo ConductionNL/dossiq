@@ -56,7 +56,7 @@ class IntakeSourceRecordsTest extends TestCase {
 			return $value;
 		}
 
-		$entity = $this->createMock(originalClassName: ObjectEntityInterface::class);
+		$entity = $this->createMock(ObjectEntityInterface::class);
 		$entity->method('jsonSerialize')->willReturn($value);
 
 		return $entity;
@@ -78,7 +78,7 @@ class IntakeSourceRecordsTest extends TestCase {
 		?LoggerInterface $logger = null,
 		bool $saveFail = false,
 	): IntakeSourceRecords {
-		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objectService = $this->createMock(ObjectServiceInterface::class);
 		$objectService->method('find')->willReturnCallback(
 			fn (int|string $id, mixed ...$rest): mixed => $this->asEntity(value: ($objects[$id] ?? null))
 		);
@@ -93,7 +93,7 @@ class IntakeSourceRecordsTest extends TestCase {
 			}
 		);
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
@@ -101,7 +101,7 @@ class IntakeSourceRecordsTest extends TestCase {
 		return new IntakeSourceRecords(
 			objectService: $objectService,
 			appConfig: $appConfig,
-			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class))
+			logger: ($logger ?? $this->createMock(LoggerInterface::class))
 		);
 	}//end records()
 
@@ -111,7 +111,7 @@ class IntakeSourceRecordsTest extends TestCase {
 	 * @return void
 	 */
 	public function testRequireCaseNormalisesAnEntity(): void {
-		$entity = $this->createMock(originalClassName: ObjectEntityInterface::class);
+		$entity = $this->createMock(ObjectEntityInterface::class);
 		$entity->method('jsonSerialize')->willReturn(['id' => 'case-1', 'dsoStatus' => 'submitted']);
 
 		$case = $this->records(objects: ['case-1' => $entity])->requireCase(
@@ -185,7 +185,7 @@ class IntakeSourceRecordsTest extends TestCase {
 	 * @return void
 	 */
 	public function testSyncLogsAFailedSave(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects(self::once())->method('warning')->with(
 			'Dossiq DsoCaseService: could not sync vergunningaanvraag status: saveObject failed',
 			['app' => 'dossiq', 'permitApplicationRef' => 'req-1']

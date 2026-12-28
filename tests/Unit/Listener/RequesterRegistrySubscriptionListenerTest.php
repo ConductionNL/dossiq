@@ -29,6 +29,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -36,10 +38,9 @@ use RuntimeException;
 
 /**
  * A case that gets a new requester asks for that requester's registry subscription.
- *
- * @covers \OCA\Dossiq\Listener\RequesterRegistrySubscriptionListener
- * @uses   \OCA\Dossiq\Service\Support\ReferenceId
  */
+#[CoversClass(\OCA\Dossiq\Listener\RequesterRegistrySubscriptionListener::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReferenceId::class)]
 class RequesterRegistrySubscriptionListenerTest extends TestCase {
 
 	/**
@@ -69,12 +70,12 @@ class RequesterRegistrySubscriptionListenerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$resolver = $this->createMock(originalClassName: ObjectSchemaSlugResolverInterface::class);
+		$resolver = $this->createMock(ObjectSchemaSlugResolverInterface::class);
 		$resolver->method('resolveFromPayload')->willReturnCallback(
 			static fn (array $payload): string => (string)($payload['@self']['schema'] ?? '')
 		);
-		$this->subscriptions = $this->createMock(originalClassName: RequesterRegistrySubscriptionInterface::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->subscriptions = $this->createMock(RequesterRegistrySubscriptionInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->listener = new RequesterRegistrySubscriptionListener(
 			slugResolver: $resolver,
 			subscriptions: $this->subscriptions,

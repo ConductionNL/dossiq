@@ -97,11 +97,11 @@ final class CaseFileVersionsControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$user          = $this->createMock(originalClassName: IUser::class);
-		$this->session = $this->createMock(originalClassName: IUserSession::class);
+		$user          = $this->createMock(IUser::class);
+		$this->session = $this->createMock(IUserSession::class);
 		$this->session->method('getUser')->willReturn($user);
-		$this->guard     = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
-		$this->writeGate = $this->createMock(originalClassName: DocumentWriteGateInterface::class);
+		$this->guard     = $this->createMock(CaseAccessQuestionInterface::class);
+		$this->writeGate = $this->createMock(DocumentWriteGateInterface::class);
 		$this->path      = '/openregister/files/Open Registers/Dossiq Register/' . self::CASE_ID . '/besluit.pdf';
 		$this->manager   = new class {
 			/**
@@ -192,15 +192,15 @@ final class CaseFileVersionsControllerTest extends TestCase {
 	 * @return CaseFileVersionsController
 	 */
 	private function controller(): CaseFileVersionsController {
-		$file = $this->createMock(originalClassName: File::class);
+		$file = $this->createMock(File::class);
 		$file->method('getPath')->willReturn($this->path);
 		$file->method('getName')->willReturn('besluit.pdf');
 		$file->method('getMimetype')->willReturn('application/pdf');
 		$file->method('getMTime')->willReturn(2000);
-		$file->method('getOwner')->willReturn($this->createMock(originalClassName: IUser::class));
-		$folder = $this->createMock(originalClassName: Folder::class);
+		$file->method('getOwner')->willReturn($this->createMock(IUser::class));
+		$folder = $this->createMock(Folder::class);
 		$folder->method('getFirstNodeById')->willReturn($file);
-		$root = $this->createMock(originalClassName: IRootFolder::class);
+		$root = $this->createMock(IRootFolder::class);
 		$root->method('getUserFolder')->with('openregister')->willReturn($folder);
 
 		$restriction = new class ($this) {
@@ -223,7 +223,7 @@ final class CaseFileVersionsControllerTest extends TestCase {
 				return $this->test->fileIsReadable();
 			}
 		};
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('has')->willReturn(true);
 		$container->method('get')->willReturnCallback(
 			function (string $id) use ($restriction): object {
@@ -234,11 +234,11 @@ final class CaseFileVersionsControllerTest extends TestCase {
 				return $restriction;
 			}
 		);
-		$documents = $this->createMock(originalClassName: FileDocumentLookupInterface::class);
+		$documents = $this->createMock(FileDocumentLookupInterface::class);
 		$documents->method('recordIdOfFile')->willReturn('doc-1');
 
 		return new CaseFileVersionsController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			caller: new CaseCaller(userSession: $this->session, accessGuard: $this->guard),
 			fileChecks: new CaseFileChecks(
 				rootFolder: $root,
@@ -246,7 +246,7 @@ final class CaseFileVersionsControllerTest extends TestCase {
 				documents: $documents,
 				container: $container,
 			),
-			versions: new FileVersionReader(container: $container, userManager: $this->createMock(originalClassName: IUserManager::class)),
+			versions: new FileVersionReader(container: $container, userManager: $this->createMock(IUserManager::class)),
 		);
 	}
 
@@ -389,7 +389,7 @@ final class CaseFileVersionsControllerTest extends TestCase {
 			actual: $this->controller()->restore(caseId: self::CASE_ID, fileId: 42, revision: '1000')->getStatus()
 		);
 
-		$this->session = $this->createMock(originalClassName: IUserSession::class);
+		$this->session = $this->createMock(IUserSession::class);
 		$this->session->method('getUser')->willReturn(null);
 		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $this->controller()->index(caseId: self::CASE_ID, fileId: 42)->getStatus());
 		$this->assertSame(

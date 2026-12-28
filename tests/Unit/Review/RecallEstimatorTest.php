@@ -105,7 +105,7 @@ class RecallEstimatorTest extends TestCase {
 		$this->assertSame(expected: 0, actual: $estimate['elusion'], message: 'no hit in the sample is an elusion of zero');
 		$this->assertSame(expected: 1.0, actual: $estimate['estimate']);
 		$this->assertSame(expected: 0.0, actual: $estimate['lowerBound']);
-		$this->assertGreaterThan(expected: 0.0, actual: $estimate['elusionUpper']);
+		$this->assertGreaterThan(0.0, actual: $estimate['elusionUpper']);
 	}//end testNothingFoundAndNothingSampledReadsAsFullRecall()
 
 	/**
@@ -136,8 +136,8 @@ class RecallEstimatorTest extends TestCase {
 	public function testABoundAtTheFloatEdgeStaysBelowCertainty(): void {
 		$upper = (new RecallEstimator())->upperBound(k: 0, n: 1, confidence: 0.9999999999999999);
 
-		$this->assertLessThan(expected: 1.0, actual: $upper);
-		$this->assertGreaterThan(expected: 0.99999999999999, actual: $upper);
+		$this->assertLessThan(1.0, actual: $upper);
+		$this->assertGreaterThan(0.99999999999999, actual: $upper);
 	}//end testABoundAtTheFloatEdgeStaysBelowCertainty()
 
 	/**
