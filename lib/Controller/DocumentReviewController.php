@@ -259,7 +259,8 @@ class DocumentReviewController extends Controller {
 		}
 
 		try {
-			$review = $this->writes->pagesSeen(caseId: $id, documentRef: $documentRef, pages: $pages, pageCount: $pageCount, userId: $user->getUID());
+			$view   = ['pages' => $pages, 'pageCount' => $pageCount, 'by' => $user->getUID()];
+			$review = $this->writes->pagesSeen(caseId: $id, documentRef: $documentRef, view: $view);
 		} catch (RefusedException $e) {
 			return $this->refused(e: $e);
 		}
