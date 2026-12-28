@@ -106,6 +106,29 @@ class AcknowledgementOnCreateListenerTest extends TestCase {
 	}//end testACreatedCaseQueuesItsAcknowledgement()
 
 	/**
+	 * A case a resync re-imports is not acknowledged again.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/quiet-resync-notifies-nobody/specs/case-notifications/spec.md
+	 */
+	public function testAQuietlyWrittenCaseQueuesNoAcknowledgement(): void {
+		$jobList = $this->createMock(IJobList::class);
+		$jobList->expects($this->never())->method('add');
+
+		$entity = new ObjectEntity();
+		$entity->setUuid('case-9');
+		$entity->setObject(['id' => 'case-9']);
+		$quiet = new class($entity) extends ObjectCreatedEvent {
+			public function isQuiet(): bool {
+				return true;
+			}
+		};
+
+		$this->listener(slug: 'case', jobList: $jobList)->handle($quiet);
+	}//end testAQuietlyWrittenCaseQueuesNoAcknowledgement()
+
+	/**
 	 * An object of another schema is left alone.
 	 *
 	 * @return void

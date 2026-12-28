@@ -4188,9 +4188,9 @@
                         "inputControl": "date-range",
                         "type": "string",
                         "format": "date-time",
-                        "readOnly": true,
+                        "immutable": true,
                         "title": "First response sent",
-                        "description": "When the first response actually went out. Written once, by the act that sent it.",
+                        "description": "When the first response actually went out. Written once, by the act that sent it or by an import; once set it never changes.",
                         "order": 30
                     },
                     "mergedInto": {

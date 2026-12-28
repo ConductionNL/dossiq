@@ -222,7 +222,8 @@ class CaseTeamAccessProjectorTest extends TestCase {
 	 * Read from the real fragment-merged register: the roles the notification
 	 * dispatcher reads stay, the assignee and the background account read and
 	 * update, the staff group creates (and portaliq's app principal, create
-	 * only, REQ-WRI-006), administrators alone delete, and no entry grants
+	 * only, REQ-WRI-006), the sync group creates, reads and updates
+	 * (sync-identity-rights), administrators alone delete, and no entry grants
 	 * `authenticated` or `public` without a match.
 	 *
 	 * @return void
@@ -237,9 +238,9 @@ class CaseTeamAccessProjectorTest extends TestCase {
 		$memberOf = ['schema' => 'role', 'register' => 'dossiq', 'property' => 'case', 'match' => 'holderUid'];
 		$roleHolder = ['group' => 'authenticated', 'match' => ['_uuid' => ['$memberOf' => $memberOf]]];
 		$this->assertArrayHasKey('roles', $block);
-		$this->assertSame(expected: [$assignee, 'dossiq-background-service', $roleHolder], actual: $block['read']);
-		$this->assertSame([$assignee, 'dossiq-background-service'], $block['update']);
-		$this->assertSame(expected: ['dossiq-medewerkers', 'dossiq-background-service', 'app:portaliq'], actual: $block['create']);
+		$this->assertSame(expected: [$assignee, 'dossiq-background-service', $roleHolder, 'integriq-sync'], actual: $block['read']);
+		$this->assertSame([$assignee, 'dossiq-background-service', 'integriq-sync'], $block['update']);
+		$this->assertSame(expected: ['dossiq-medewerkers', 'dossiq-background-service', 'app:portaliq', 'integriq-sync'], actual: $block['create']);
 		$this->assertSame(['admin'], $block['delete']);
 
 		foreach (['read', 'create', 'update', 'delete'] as $action) {
