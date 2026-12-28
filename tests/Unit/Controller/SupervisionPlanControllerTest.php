@@ -46,7 +46,7 @@ class SupervisionPlanControllerTest extends TestCase {
 		string $format='json',
 		string $period=''
 	): SupervisionPlanController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static function (string $key, mixed $default=null) use ($from, $format, $period): mixed {
 				if ($key === 'from') {
@@ -65,16 +65,16 @@ class SupervisionPlanControllerTest extends TestCase {
 			}
 		);
 
-		$reader = $this->createMock(originalClassName: SupervisionPlanReader::class);
+		$reader = $this->createMock(SupervisionPlanReader::class);
 		$reader->method('read')->willReturn($read);
 		$reader->method('idForYear')->willReturn($year);
 
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(ITimeFactory::class);
 		$time->method('now')->willReturn(new DateTimeImmutable('2026-11-24T10:00:00+01:00'));
 
 		$progress = new SupervisionPlanProgress();
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static function (string $text, $params=[]): string {
 				if ($params === []) {

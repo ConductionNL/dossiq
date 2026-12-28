@@ -66,7 +66,7 @@ class InspectControllerTest extends TestCase {
 		$groupManager = $this->getMockBuilder(IGroupManager::class)
 			->disableOriginalConstructor()
 			->onlyMethods(['isAdmin'])
-			->getMockForAbstractClass();
+			->getMock();
 
 		if ($uid === null) {
 			$session->method('getUser')->willReturn(null);

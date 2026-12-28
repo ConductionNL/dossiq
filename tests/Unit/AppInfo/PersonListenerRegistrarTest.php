@@ -35,7 +35,7 @@ class PersonListenerRegistrarTest extends TestCase {
 	 */
 	public function testEveryPersonLinkEventReachesTheListener(): void {
 		$registered = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(IRegistrationContext::class);
 		$context->method('registerEventListener')->willReturnCallback(
 			static function (string $event, string $listener) use (&$registered): void {
 				$registered[$listener][] = $event;
@@ -60,7 +60,7 @@ class PersonListenerRegistrarTest extends TestCase {
 	 */
 	public function testEveryRoleTypeChangeReachesTheVocabularyListener(): void {
 		$registered = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(IRegistrationContext::class);
 		$context->method('registerEventListener')->willReturnCallback(
 			static function (string $event, string $listener) use (&$registered): void {
 				$registered[$listener][] = $event;
@@ -88,7 +88,7 @@ class PersonListenerRegistrarTest extends TestCase {
 	 */
 	public function testEveryRoleRowSaveReachesThePartyLinkListener(): void {
 		$registered = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(IRegistrationContext::class);
 		$context->method('registerEventListener')->willReturnCallback(
 			static function (string $event, string $listener) use (&$registered): void {
 				$registered[$listener][] = $event;
@@ -115,7 +115,7 @@ class PersonListenerRegistrarTest extends TestCase {
 	 */
 	public function testACaseSchemaUpdateReachesTheVocabulary(): void {
 		$registered = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(IRegistrationContext::class);
 		$context->method('registerEventListener')->willReturnCallback(
 			static function (string $event, string $listener) use (&$registered): void {
 				$registered[$listener][] = $event;
@@ -139,7 +139,7 @@ class PersonListenerRegistrarTest extends TestCase {
 	 */
 	public function testTheReadStateQuestionReachesTheCaseTypeNarrowing(): void {
 		$registered = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(IRegistrationContext::class);
 		$context->method('registerEventListener')->willReturnCallback(
 			static function (string $event, string $listener) use (&$registered): void {
 				$registered[$listener][] = $event;

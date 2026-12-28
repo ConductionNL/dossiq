@@ -113,7 +113,7 @@ class CaseReadAndPatchCopiesTest extends TestCase {
 			}
 		};
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($mode === 'absent' ? null : $objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => ($key === 'register' ? $register : ($key === 'case_schema' ? $schema : ''))

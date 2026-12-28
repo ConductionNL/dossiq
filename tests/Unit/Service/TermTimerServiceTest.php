@@ -69,7 +69,7 @@ class TermTimerServiceTest extends TestCase {
 			->willReturn($this->engine);
 		$this->service = new TermTimerService(
 			settingsService: $settings,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			dates: $this->caseDates(),
 		);
 	}
@@ -245,7 +245,7 @@ class TermTimerServiceTest extends TestCase {
 		$settings->method('getOpenRegisterClass')->willReturn(null);
 		$service = new TermTimerService(
 			settingsService: $settings,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			dates: $this->caseDates(),
 		);
 

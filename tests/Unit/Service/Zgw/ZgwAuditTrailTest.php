@@ -91,7 +91,7 @@ class ZgwAuditTrailTest extends TestCase {
 			};
 		}
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(function (string $message): void {
 			$this->warnings[] = $message;
 		});

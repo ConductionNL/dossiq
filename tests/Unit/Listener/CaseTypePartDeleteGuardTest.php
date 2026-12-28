@@ -85,13 +85,13 @@ class CaseTypePartDeleteGuardTest extends TestCase {
 			'result_type_schema' => 'resultType',
 			'role_type_schema'   => 'roleType',
 		];
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
 		$settings->method('getObjectService')->willReturnCallback(fn (): ?InMemoryRegister => $this->reachableStore());
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('getLanguageCode')->willReturn('en');
 		$l10n->method('t')->willReturnCallback(static fn (string $text, $parameters = []): string => vsprintf($text, (array)$parameters));
 		$l10n->method('n')->willReturnCallback(

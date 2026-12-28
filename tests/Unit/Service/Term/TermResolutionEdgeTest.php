@@ -138,7 +138,7 @@ class TermResolutionEdgeTest extends TestCase {
 	 * @return TermResolution The service under test.
 	 */
 	private function resolution(array $definitions): TermResolution {
-		$terms = $this->createMock(originalClassName: TermService::class);
+		$terms = $this->createMock(TermService::class);
 		$terms->method('definitionsFor')->willReturn($definitions);
 
 		return new TermResolution(terms: $terms);

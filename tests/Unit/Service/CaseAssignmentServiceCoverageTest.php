@@ -83,13 +83,13 @@ class CaseAssignmentServiceCoverageTest extends TestCase {
 	 * @return CaseAssignmentService
 	 */
 	private function service(?IManager $notifications = null, ?LoggerInterface $logger = null): CaseAssignmentService {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->objects);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key): string => ['register' => 'dossiq', 'case_schema' => 'case'][$key] ?? '');
 
 		return new CaseAssignmentService(
 			settingsService: $settings,
-			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class)),
+			logger: ($logger ?? $this->createMock(LoggerInterface::class)),
 			notificationManager: $notifications,
 		);
 	}//end service()
@@ -211,10 +211,10 @@ class CaseAssignmentServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedNotificationIsLoggedAndTheMoveKept(): void {
-		$notifications = $this->createMock(originalClassName: IManager::class);
+		$notifications = $this->createMock(IManager::class);
 		$notifications->method('createNotification')->willThrowException(new RuntimeException('bus down'));
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'Dossiq CaseAssignmentService: reassignment notification failed: bus down',
 			['app' => 'dossiq', 'caseId' => 'case-1', 'toUser' => 'fatima']

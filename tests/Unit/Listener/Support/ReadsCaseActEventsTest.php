@@ -121,7 +121,7 @@ class ReadsCaseActEventsTest extends TestCase {
 	 * @return CommentsEvent
 	 */
 	private function comment(string $kind, string $objectType): CommentsEvent {
-		$comment = $this->createMock(originalClassName: IComment::class);
+		$comment = $this->createMock(IComment::class);
 		$comment->method('getObjectType')->willReturn($objectType);
 		$comment->method('getObjectId')->willReturn(' case-1 ');
 
@@ -145,7 +145,7 @@ class ReadsCaseActEventsTest extends TestCase {
 		$entity->method('getState')->willReturn($state);
 		$entity->method('getObjectUuid')->willReturn('case-2');
 
-		$event = $this->createMock(originalClassName: TaskTerminalEvent::class);
+		$event = $this->createMock(TaskTerminalEvent::class);
 		$event->method('getTask')->willReturn($entity);
 		$event->method('isCommitted')->willReturn($committed);
 

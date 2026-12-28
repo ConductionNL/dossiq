@@ -69,19 +69,19 @@ class RoutedCaseAcceptanceListenerCoverageTest extends TestCase {
 	 * @return RoutedCaseAcceptanceListener
 	 */
 	private function listener(?object $objectService): RoutedCaseAcceptanceListener {
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => (['register' => 'dossiq', 'case_schema' => '3'][$key] ?? '')
 		);
 		$settings->method('getObjectService')->willReturn($objectService);
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('aad');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime('2026-10-13T08:30:00+02:00'));
-		$this->window = $this->createMock(originalClassName: TakeBackWindowInterface::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->window = $this->createMock(TakeBackWindowInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 
 		return new RoutedCaseAcceptanceListener(
 			settingsService: $settings,

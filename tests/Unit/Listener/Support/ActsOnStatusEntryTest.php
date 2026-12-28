@@ -68,8 +68,8 @@ class ActsOnStatusEntryTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->settings = $this->createMock(originalClassName: SettingsService::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->settings = $this->createMock(SettingsService::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**

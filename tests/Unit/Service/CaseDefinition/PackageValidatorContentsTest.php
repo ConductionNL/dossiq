@@ -169,7 +169,7 @@ final class PackageValidatorContentsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAShippedPackageIsCheckedAndLogged(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects(self::once())
 			->method('info')
 			->with('Validated shipped package {id}: {errorCount} error(s)', ['id' => 'empty-package', 'errorCount' => 1]);

@@ -45,9 +45,9 @@ class MigrateSchemaApplicationIdCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnreadableOldSchemasAreLoggedAndNothingMoves(): void {
-		$underNew = $this->createMock(originalClassName: IResult::class);
+		$underNew = $this->createMock(IResult::class);
 		$underNew->method('fetchAll')->willReturn([['slug' => 'case']]);
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(IDBConnection::class);
 		$db->method('executeQuery')->willReturnCallback(
 			static function (string $sql, array $params) use ($underNew): IResult {
 				if ($params === [MigrateSchemaApplicationId::OLD_APP_ID]) {
@@ -58,12 +58,12 @@ class MigrateSchemaApplicationIdCoverageTest extends TestCase {
 			}
 		);
 		$db->expects($this->never())->method('executeStatement');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'MigrateSchemaApplicationId: could not read schemas on the old application id; skipping.',
 			['exception' => 'old table locked']
 		);
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')->with(
 			'MigrateSchemaApplicationId: no schemas on the old application id; nothing to do.'
 		);

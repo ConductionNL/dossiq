@@ -48,7 +48,7 @@ class CaseFlowPinListenerTest extends TestCase {
 	 * @return CaseFlowPinListener The listener.
 	 */
 	private function listener(?array $definition = self::DEFINITION, bool $fails = false): CaseFlowPinListener {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => match ($key) {
 				'case_schema' => 'case-schema-id',
@@ -56,7 +56,7 @@ class CaseFlowPinListenerTest extends TestCase {
 			}
 		);
 
-		$templates = $this->createMock(originalClassName: WorkflowTemplateLoader::class);
+		$templates = $this->createMock(WorkflowTemplateLoader::class);
 		if ($fails === true) {
 			$templates->method('getTemplateForCase')->willThrowException(new RuntimeException('register down'));
 		} else {
@@ -66,7 +66,7 @@ class CaseFlowPinListenerTest extends TestCase {
 		return new CaseFlowPinListener(
 			settingsService: $settings,
 			templates: $templates,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end listener()
 

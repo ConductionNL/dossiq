@@ -53,7 +53,7 @@ trait StubsObjectStoreBridge {
 	protected function bridgeOf(MockObject $zgw): OpenRegisterBridge&MockObject {
 		$this->objectStoreBridges ??= new \WeakMap();
 		if (isset($this->objectStoreBridges[$zgw]) === false) {
-			$this->objectStoreBridges[$zgw] = $this->createMock(originalClassName: OpenRegisterBridge::class);
+			$this->objectStoreBridges[$zgw] = $this->createMock(OpenRegisterBridge::class);
 		}
 
 		return $this->objectStoreBridges[$zgw];

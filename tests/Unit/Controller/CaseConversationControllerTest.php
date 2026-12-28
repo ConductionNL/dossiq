@@ -98,11 +98,11 @@ class CaseConversationControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->conversations = $this->createMock(originalClassName: CaseConversationService::class);
-		$this->captures = $this->createMock(originalClassName: CaseCaptureService::class);
-		$this->major = $this->createMock(originalClassName: MajorCaseDeclaration::class);
-		$this->guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
+		$this->conversations = $this->createMock(CaseConversationService::class);
+		$this->captures = $this->createMock(CaseCaptureService::class);
+		$this->major = $this->createMock(MajorCaseDeclaration::class);
+		$this->guard = $this->createMock(CaseAccessQuestion::class);
+		$this->userSession = $this->createMock(IUserSession::class);
 
 		$this->signedInAs(uid: 'jan');
 		$this->guard->method('allowsHandle')->willReturn(true);
@@ -116,7 +116,7 @@ class CaseConversationControllerTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testACallerWithoutCaseAccessCannotEndTheConversation(): void {
-		$this->guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
+		$this->guard = $this->createMock(CaseAccessQuestion::class);
 		$this->guard->method('allowsHandle')->willReturn(false);
 		$this->conversations->expects(self::never())->method('recordConversationEnd');
 
@@ -134,7 +134,7 @@ class CaseConversationControllerTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnAnonymousCallerCannotEndTheConversation(): void {
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
+		$this->userSession = $this->createMock(IUserSession::class);
 		$this->userSession->method('getUser')->willReturn(null);
 		$this->conversations->expects(self::never())->method('recordConversationEnd');
 
@@ -195,7 +195,7 @@ class CaseConversationControllerTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testACallerWithoutCaseAccessCannotAttachACapture(): void {
-		$this->guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
+		$this->guard = $this->createMock(CaseAccessQuestion::class);
 		$this->guard->method('allowsHandle')->willReturn(false);
 		$this->captures->expects(self::never())->method('attachCapture');
 
@@ -218,7 +218,7 @@ class CaseConversationControllerTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnAnonymousCallerCannotAttachACapture(): void {
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
+		$this->userSession = $this->createMock(IUserSession::class);
 		$this->userSession->method('getUser')->willReturn(null);
 		$this->captures->expects(self::never())->method('attachCapture');
 
@@ -285,7 +285,7 @@ class CaseConversationControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function signedInAs(string $uid): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->userSession->method('getUser')->willReturn($user);
 	}//end signedInAs()
@@ -297,13 +297,13 @@ class CaseConversationControllerTest extends TestCase {
 	 */
 	private function controller(): CaseConversationController {
 		return new CaseConversationController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			conversations: $this->conversations,
 			major: $this->major,
 			captures: $this->captures,
 			caseAccessGuard: $this->guard,
 			userSession: $this->userSession,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end controller()
 }//end class

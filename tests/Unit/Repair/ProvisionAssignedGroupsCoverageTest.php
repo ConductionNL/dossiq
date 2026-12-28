@@ -49,8 +49,8 @@ class ProvisionAssignedGroupsCoverageTest extends TestCase {
 	 */
 	public function testName(): void {
 		$step = new ProvisionAssignedGroups(
-			groupManager: $this->createMock(originalClassName: IGroupManager::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			groupManager: $this->createMock(IGroupManager::class),
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 		$this->assertSame(
@@ -65,15 +65,15 @@ class ProvisionAssignedGroupsCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testRefusedAdministratorIsLoggedAndGroupReportedEmpty(): void {
-		$admin = $this->createMock(originalClassName: IUser::class);
+		$admin = $this->createMock(IUser::class);
 		$admin->method('getUID')->willReturn('root');
-		$adminGroup = $this->createMock(originalClassName: IGroup::class);
+		$adminGroup = $this->createMock(IGroup::class);
 		$adminGroup->method('getUsers')->willReturn([$admin]);
 
-		$minted = $this->createMock(originalClassName: IGroup::class);
+		$minted = $this->createMock(IGroup::class);
 		$minted->method('addUser')->willThrowException(new RuntimeException('ldap read-only'));
 
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(IGroupManager::class);
 		$created = [];
 		$groupManager->method('groupExists')->willReturnCallback(
 			static function (string $groupId) use (&$created): bool {
@@ -89,13 +89,13 @@ class ProvisionAssignedGroupsCoverageTest extends TestCase {
 		$groupManager->method('get')->with('admin')->willReturn($adminGroup);
 
 		$warnings = [];
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			static function (string $message, array $context = []) use (&$warnings): void {
 				$warnings[] = [$message, $context];
 			}
 		);
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())
 			->method('warning')
 			->with($this->stringContains(string: 'was created but has no members'));

@@ -57,7 +57,7 @@ class PartyIndicatorReaderTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -128,7 +128,7 @@ class PartyIndicatorReaderTest extends TestCase {
 	 * @return PartyIndicatorReader
 	 */
 	private function reader(?object $guard): PartyIndicatorReader {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getOpenRegisterClass')->with(self::GUARD)->willReturn($guard);
 
 		return new PartyIndicatorReader(settingsService: $settings, logger: $this->logger);

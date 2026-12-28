@@ -50,7 +50,7 @@ final class ZtcChangeTest extends TestCase {
 	 * @return string|null
 	 */
 	private function refusal(string $resource, string $action, array $body = []): ?string {
-		$rules = new ZtcConceptRules(results: new ZgwRuleResults(logger: $this->createMock(originalClassName: LoggerInterface::class)));
+		$rules = new ZtcConceptRules(results: new ZgwRuleResults(logger: $this->createMock(LoggerInterface::class)));
 
 		return $rules->checkConceptProtection(
 			resource: $resource,

@@ -46,11 +46,11 @@ class DbValueMigrationPortTest extends TestCase {
 	 */
 	public function testColumnsOfListsTextColumnsOnly(): void {
 		$sql       = '';
-		$result    = $this->createMock(originalClassName: IResult::class);
-		$statement = $this->createMock(originalClassName: IPreparedStatement::class);
+		$result    = $this->createMock(IResult::class);
+		$statement = $this->createMock(IPreparedStatement::class);
 		$statement->method('execute')->willReturn(value: $result);
 		$statement->method('fetchAll')->willReturn(value: [['column_name' => 'status']]);
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(IDBConnection::class);
 		$db->method('prepare')->willReturnCallback(
 			callback: static function (string $query) use (&$sql, $statement): IPreparedStatement {
 				$sql = $query;
@@ -60,7 +60,7 @@ class DbValueMigrationPortTest extends TestCase {
 
 		$port    = new DbValueMigrationPort(
 			db: $db,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			decisions: new RenameDutchValueDecisions()
 		);
 		$columns = $port->columnsOf(table: 'oc_openregister_table_8_9');
@@ -82,7 +82,7 @@ class DbValueMigrationPortTest extends TestCase {
 	 */
 	public function testShardTablesListsOpenRegisterTablesOrNone(): void {
 		$calls = [];
-		$statement = $this->createMock(originalClassName: IPreparedStatement::class);
+		$statement = $this->createMock(IPreparedStatement::class);
 		$statement->method('bindValue')->willReturnCallback(
 			callback: static function (mixed $param, mixed $value) use (&$calls): bool {
 				$calls[] = ['bindValue', $param, $value];
@@ -92,11 +92,11 @@ class DbValueMigrationPortTest extends TestCase {
 		$statement->method('execute')->willReturnCallback(
 			callback: function () use (&$calls): IResult {
 				$calls[] = ['execute'];
-				return $this->createMock(originalClassName: IResult::class);
+				return $this->createMock(IResult::class);
 			}
 		);
 		$statement->method('fetchAll')->willReturn(value: [['table_name' => 'oc_openregister_table_8_9'], ['other' => 'x']]);
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(IDBConnection::class);
 		$db->method('prepare')->willReturnCallback(
 			callback: static function (string $query) use (&$calls, $statement): IPreparedStatement {
 				$calls[] = ['prepare', $query];
@@ -106,7 +106,7 @@ class DbValueMigrationPortTest extends TestCase {
 
 		$port = new DbValueMigrationPort(
 			db: $db,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			decisions: new RenameDutchValueDecisions()
 		);
 
@@ -121,13 +121,13 @@ class DbValueMigrationPortTest extends TestCase {
 		);
 
 		$warnings = [];
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			callback: static function (string $message) use (&$warnings): void {
 				$warnings[] = $message;
 			}
 		);
-		$failing = $this->createMock(originalClassName: IDBConnection::class);
+		$failing = $this->createMock(IDBConnection::class);
 		$failing->method('prepare')->willThrowException(exception: new \RuntimeException('down'));
 
 		$port = new DbValueMigrationPort(db: $failing, logger: $logger, decisions: new RenameDutchValueDecisions());
@@ -143,13 +143,13 @@ class DbValueMigrationPortTest extends TestCase {
 	 */
 	public function testColumnsOfLogsAndReturnsNoneWhenTheListingFails(): void {
 		$logged = [];
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			callback: static function (string $message, array $context) use (&$logged): void {
 				$logged[] = [$message, $context];
 			}
 		);
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(IDBConnection::class);
 		$db->method('prepare')->willThrowException(exception: new \RuntimeException('gone'));
 
 		$port = new DbValueMigrationPort(db: $db, logger: $logger, decisions: new RenameDutchValueDecisions());
@@ -188,7 +188,7 @@ class DbValueMigrationPortTest extends TestCase {
 	 */
 	public function testRewriteUpdatesTheExactValueAndReturnsTheRowCount(): void {
 		$calls = [];
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(IDBConnection::class);
 		$db->method('getDatabasePlatform')->willReturn(value: $this->quotingPlatform());
 		$db->method('executeStatement')->willReturnCallback(
 			callback: static function (string $sql, array $params) use (&$calls): int {
@@ -199,7 +199,7 @@ class DbValueMigrationPortTest extends TestCase {
 
 		$port = new DbValueMigrationPort(
 			db: $db,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			decisions: new RenameDutchValueDecisions()
 		);
 
@@ -217,13 +217,13 @@ class DbValueMigrationPortTest extends TestCase {
 	 */
 	public function testAFailingRewriteIsLoggedAndCountsNothing(): void {
 		$logged = [];
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			callback: static function (string $message, array $context) use (&$logged): void {
 				$logged[] = [$message, $context];
 			}
 		);
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(IDBConnection::class);
 		$db->method('getDatabasePlatform')->willReturn(value: $this->quotingPlatform());
 		$db->method('executeStatement')->willThrowException(exception: new \RuntimeException('locked'));
 
@@ -247,8 +247,8 @@ class DbValueMigrationPortTest extends TestCase {
 	 * @return void
 	 */
 	public function testAValueLongerThanTheColumnIsNotRewritten(): void {
-		$result    = $this->createMock(originalClassName: IResult::class);
-		$statement = $this->createMock(originalClassName: IPreparedStatement::class);
+		$result    = $this->createMock(IResult::class);
+		$statement = $this->createMock(IPreparedStatement::class);
 		$statement->method('execute')->willReturn(value: $result);
 		$statement->method('fetchAll')->willReturn(
 			value: [
@@ -257,7 +257,7 @@ class DbValueMigrationPortTest extends TestCase {
 			]
 		);
 		$calls = [];
-		$db    = $this->createMock(originalClassName: IDBConnection::class);
+		$db    = $this->createMock(IDBConnection::class);
 		$db->method('prepare')->willReturn(value: $statement);
 		$db->method('getDatabasePlatform')->willReturn(value: $this->quotingPlatform());
 		$db->method('executeStatement')->willReturnCallback(
@@ -266,7 +266,7 @@ class DbValueMigrationPortTest extends TestCase {
 				return 1;
 			}
 		);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('warning');
 
 		$port = new DbValueMigrationPort(db: $db, logger: $logger, decisions: new RenameDutchValueDecisions());

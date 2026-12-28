@@ -358,13 +358,13 @@ class OutboundThroughMailAccountTest extends TestCase {
 				identity: new SenderIdentity(
 					gateway: $gateway,
 					intakeAccount: new IntakeAccount(appConfig: $appConfig),
-					caseTypes: $this->createMock(originalClassName: CaseTypeResolver::class),
+					caseTypes: $this->createMock(CaseTypeResolver::class),
 					store: $store
 				),
 				policy: new MailTransportPolicy(appConfig: $appConfig),
-				optOut: new CaseMailOptOut(gate: $this->createMock(originalClassName: OptOutGate::class), l10n: $l10n),
+				optOut: new CaseMailOptOut(gate: $this->createMock(OptOutGate::class), l10n: $l10n),
 			),
-			mailer: ($mailer ?? $this->createMock(originalClassName: IMailer::class)),
+			mailer: ($mailer ?? $this->createMock(IMailer::class)),
 			appConfig: $appConfig,
 			logger: new NullLogger()
 		);

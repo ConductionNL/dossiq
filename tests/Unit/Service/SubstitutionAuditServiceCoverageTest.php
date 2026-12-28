@@ -50,14 +50,14 @@ class SubstitutionAuditServiceCoverageTest extends TestCase {
 		?object $objectService,
 		array $config = ['register' => '1', 'substitution_schema' => '2', 'case_schema' => '3'],
 	): SubstitutionAuditService {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key, string $default = ''): string => ($config[$key] ?? $default));
 
 		return new SubstitutionAuditService(
 			settingsService: $settings,
-			substitutionService: $this->createMock(originalClassName: SubstitutionService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			substitutionService: $this->createMock(SubstitutionService::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end service()
 

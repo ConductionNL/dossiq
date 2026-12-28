@@ -562,7 +562,7 @@ class CaseSplitStatusTest extends TestCase {
 	 * @return array<string, mixed> The executor's answer.
 	 */
 	private function split(bool $final = false, bool $results = false, bool $timeline = true): array {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->register);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static function (string $key, string $default = ''): string {
@@ -579,8 +579,8 @@ class CaseSplitStatusTest extends TestCase {
 			}
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$writer = $this->createMock(originalClassName: CaseResultWriter::class);
+		$logger = $this->createMock(LoggerInterface::class);
+		$writer = $this->createMock(CaseResultWriter::class);
 		if ($this->finalUnreadable === true) {
 			$writer->method('isFinalStatus')->willThrowException(new RuntimeException('status types unavailable'));
 		} else {
@@ -607,18 +607,18 @@ class CaseSplitStatusTest extends TestCase {
 
 		$entry = null;
 		if ($timeline === false) {
-			$entry = $this->createMock(originalClassName: StatusMoveEntry::class);
+			$entry = $this->createMock(StatusMoveEntry::class);
 			$entry->method('record')->willThrowException(new RuntimeException('timeline unavailable'));
 		}
 		$ledger = new CaseMoveLedger(
 			store: new CaseStatusStore(
 				settingsService: $settings,
-				statusTypeLookup: $this->createMock(originalClassName: StatusTypeLookup::class),
+				statusTypeLookup: $this->createMock(StatusTypeLookup::class),
 				logger: $logger,
 				moveEntry: $entry,
 			),
 			resultWriter: $writer,
-			dispatcher: $this->createMock(originalClassName: SideEffectDispatcher::class),
+			dispatcher: $this->createMock(SideEffectDispatcher::class),
 			logger: $logger,
 		);
 

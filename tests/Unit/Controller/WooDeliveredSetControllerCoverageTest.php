@@ -66,16 +66,16 @@ class WooDeliveredSetControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->verifier = $this->createMock(originalClassName: DisclosureDeliveredSetVerifierInterface::class);
+		$this->verifier = $this->createMock(DisclosureDeliveredSetVerifierInterface::class);
 		$this->verifier->method('find')->with('s-1')->willReturn(['id' => 's-1', 'case' => 'c-1']);
-		$this->files = $this->createMock(originalClassName: FileSetItemFilesInterface::class);
-		$guard       = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
+		$this->files = $this->createMock(FileSetItemFilesInterface::class);
+		$guard       = $this->createMock(CaseAccessQuestionInterface::class);
 		$guard->method('allowsRead')->willReturn(true);
-		$session = $this->createMock(originalClassName: IUserSession::class);
-		$session->method('getUser')->willReturn($this->createMock(originalClassName: IUser::class));
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($this->createMock(IUser::class));
 		$this->controller = new WooDeliveredSetController(
 			appName: 'dossiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			verifier: $this->verifier,
 			guard: $guard,
 			userSession: $session,

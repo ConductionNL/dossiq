@@ -49,17 +49,17 @@ class PlannedItemDefaultsControllerTest extends TestCase {
 	 * @return PlannedItemDefaultsController The controller.
 	 */
 	private function controller(?string $uid): PlannedItemDefaultsController {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
 		$session->method('getUser')->willReturn($user);
 
 		return new PlannedItemDefaultsController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			userSession: $session,
 			defaults: new PlannedItemDefaults(workingDays: new WorkingDayCalculator()),
 		);

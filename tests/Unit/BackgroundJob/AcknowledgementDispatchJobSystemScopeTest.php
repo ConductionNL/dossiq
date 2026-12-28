@@ -290,7 +290,7 @@ class AcknowledgementDispatchJobSystemScopeTest extends TestCase {
 				portal: new PortalContributionProvider(),
 			),
 			logger: new NullLogger(),
-			lines: new AcknowledgementTimelineLines(timeline: $this->createMock(originalClassName: CaseTimeline::class)),
+			lines: new AcknowledgementTimelineLines(timeline: $this->createMock(CaseTimeline::class)),
 		);
 
 		$jobList = $this->createMock(IJobList::class);

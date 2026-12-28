@@ -98,7 +98,7 @@ final class ReadGuardedEndpointsTest extends TestCase {
 	 * @return IUserSession
 	 */
 	private function session(): IUserSession {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$uid = $this->actingUid;
 		$session->method('getUser')->willReturnCallback(
 			function () use ($uid): ?IUser {
@@ -106,7 +106,7 @@ final class ReadGuardedEndpointsTest extends TestCase {
 					return null;
 				}
 
-				$user = $this->createMock(originalClassName: IUser::class);
+				$user = $this->createMock(IUser::class);
 				$user->method('getUID')->willReturn($uid);
 				return $user;
 			}
@@ -123,7 +123,7 @@ final class ReadGuardedEndpointsTest extends TestCase {
 	 * @return ReadableObjects
 	 */
 	private function readable(IUserSession $session): ReadableObjects {
-		$readable = $this->createMock(originalClassName: ReadableObjects::class);
+		$readable = $this->createMock(ReadableObjects::class);
 		$allowed = function (string $schema, string $id) use ($session): bool {
 			if ($this->readFails === true) {
 				throw new RuntimeException('register unreachable');
@@ -148,7 +148,7 @@ final class ReadGuardedEndpointsTest extends TestCase {
 	 * @return IRequest
 	 */
 	private function request(array $params = []): IRequest {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$params += ['userId' => 'admin', 'uid' => 'admin'];
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
@@ -174,24 +174,24 @@ final class ReadGuardedEndpointsTest extends TestCase {
 		};
 
 		if ($endpoint === 'next-status') {
-			$service = $this->createMock(originalClassName: CaseNextStatus::class);
+			$service = $this->createMock(CaseNextStatus::class);
 			$service->method('forCase')->willReturnCallback($answer);
 			return (new CaseNextStatusController(appName: 'dossiq', request: $this->request(), nextStatus: $service, readable: $readable))->show(caseId: $id);
 		}
 
 		if ($endpoint === 'case-type-terms') {
-			$service = $this->createMock(originalClassName: CaseTypeTerms::class);
+			$service = $this->createMock(CaseTypeTerms::class);
 			$service->method('termsFor')->willReturnCallback($answer);
 			return (new CaseTypeTermsController(appName: 'dossiq', request: $this->request(), terms: $service, readable: $readable))->index(id: $id);
 		}
 
 		if ($endpoint === 'reachability') {
-			$service = $this->createMock(originalClassName: PersonReachability::class);
+			$service = $this->createMock(PersonReachability::class);
 			$service->method('forPerson')->willReturnCallback($answer);
 			return (new PersonReachabilityController(appName: 'dossiq', request: $this->request(), reachability: $service, readable: $readable))->show(id: $id);
 		}
 
-		$gateway = $this->createMock(originalClassName: PipelinqGateway::class);
+		$gateway = $this->createMock(PipelinqGateway::class);
 		$tickets = function (array $refs) use ($answer): array {
 			$answer();
 			$this->askedRefs = $refs;

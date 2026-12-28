@@ -89,11 +89,11 @@ class CaseConversationGateGoldenTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->conversations = $this->createMock(originalClassName: CaseConversationService::class);
-		$this->major = $this->createMock(originalClassName: MajorCaseDeclaration::class);
-		$this->captures = $this->createMock(originalClassName: CaseCaptureService::class);
-		$this->guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
-		$this->session = $this->createMock(originalClassName: IUserSession::class);
+		$this->conversations = $this->createMock(CaseConversationService::class);
+		$this->major = $this->createMock(MajorCaseDeclaration::class);
+		$this->captures = $this->createMock(CaseCaptureService::class);
+		$this->guard = $this->createMock(CaseAccessQuestion::class);
+		$this->session = $this->createMock(IUserSession::class);
 	}//end setUp()
 
 	/**
@@ -191,7 +191,7 @@ class CaseConversationGateGoldenTest extends TestCase {
 	 * @return IUser The user.
 	 */
 	private function signIn(): IUser {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('sanne');
 		$this->session->method('getUser')->willReturn($user);
 
@@ -207,13 +207,13 @@ class CaseConversationGateGoldenTest extends TestCase {
 	 */
 	private function answer(string $endpoint): array {
 		$controller = new CaseConversationController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			conversations: $this->conversations,
 			major: $this->major,
 			captures: $this->captures,
 			caseAccessGuard: $this->guard,
 			userSession: $this->session,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 		$response = $controller->$endpoint(caseId: 'c-1');
 		self::assertInstanceOf(expected: JSONResponse::class, actual: $response);

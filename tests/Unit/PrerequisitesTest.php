@@ -68,7 +68,7 @@ class PrerequisitesTest extends TestCase {
 		$appManager = $this->getMockBuilder(IAppManager::class)
 			->disableOriginalConstructor()
 			->onlyMethods(['isInstalled'])
-			->getMockForAbstractClass();
+			->getMock();
 
 		$appManager->method('isInstalled')
 			->willReturnCallback(
@@ -467,7 +467,7 @@ class PrerequisitesTest extends TestCase {
 		$appManager = $this->getMockBuilder(IAppManager::class)
 			->disableOriginalConstructor()
 			->onlyMethods(['isInstalled'])
-			->getMockForAbstractClass();
+			->getMock();
 		$appManager->method('isInstalled')->willReturnCallback(
 			static function (string $appId): bool {
 				if ($appId === 'openregister') {

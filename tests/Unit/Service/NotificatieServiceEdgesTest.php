@@ -99,7 +99,7 @@ class NotificatieServiceEdgesTest extends TestCase {
 				throw new \RuntimeException('Could not resolve ' . $name);
 			}//end get()
 		};
-		$mapping = $this->createMock(originalClassName: ZgwMappingService::class);
+		$mapping = $this->createMock(ZgwMappingService::class);
 		$mapping->expects($this->never())->method('getMapping');
 
 		$service = new NotificatieService(zgwMappingService: $mapping, logger: $this->logger(), dispatcher: $this->dispatcher());
@@ -119,7 +119,7 @@ class NotificatieServiceEdgesTest extends TestCase {
 	 */
 	public function testWithoutAMappingTheStoreIsNotSearched(): void {
 		$store = $this->store(subscriptions: [$this->abonnement()]);
-		$mapping = $this->createMock(originalClassName: ZgwMappingService::class);
+		$mapping = $this->createMock(ZgwMappingService::class);
 		$mapping->expects($this->once())->method('getMapping')->with('abonnement')->willReturn(null);
 
 		$this->publishOn(service: $this->service(store: $store, mapping: $mapping));
@@ -355,7 +355,7 @@ class NotificatieServiceEdgesTest extends TestCase {
 		};
 
 		if ($mapping === null) {
-			$mapping = $this->createMock(originalClassName: ZgwMappingService::class);
+			$mapping = $this->createMock(ZgwMappingService::class);
 			$mapping->method('getMapping')->willReturn(['sourceRegister' => 'r', 'sourceSchema' => 's']);
 		}
 
@@ -371,7 +371,7 @@ class NotificatieServiceEdgesTest extends TestCase {
 	 * @return IEventDispatcher
 	 */
 	private function dispatcher(string $source = 'ok', string $delivery = 'ok'): IEventDispatcher {
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			function (object $event) use ($source, $delivery): void {
 				$this->dispatched[] = $event;

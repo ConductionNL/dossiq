@@ -45,10 +45,10 @@ class ApiContractMiddlewareTest extends TestCase {
 	 * @return Response The decorated response.
 	 */
 	private function decorate(string|false $path, Response $response): Response {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getPathInfo')->willReturn($path);
 		$request->method('getRequestUri')->willReturn('/index.php'.(string) $path.'?q=1');
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('getAppVersion')->willReturn('1.2.3');
 
 		return (new ApiContractMiddleware(request: $request, appManager: $appManager))
@@ -214,10 +214,10 @@ class ApiContractMiddlewareTest extends TestCase {
 	 * @return void
 	 */
 	public function testSuccessorLinkWithoutAFrontControllerPrefix(): void {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getPathInfo')->willReturn('/apps/dossiq/api/things/7/parts');
 		$request->method('getRequestUri')->willReturn('/rewritten/elsewhere');
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('getAppVersion')->willReturn('1.2.3');
 
 		$response = (new ApiContractMiddleware(request: $request, appManager: $appManager))

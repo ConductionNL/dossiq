@@ -613,7 +613,7 @@ class CaseEmailMatchServiceTest extends TestCase {
 			logger: $logger,
 			mergeService: new CaseMergeService(
 				settingsService: $settings,
-				termijnService: $this->createMock(originalClassName: TermService::class),
+				termijnService: $this->createMock(TermService::class),
 				store: $mergeStore,
 				rule: $mergeRule,
 				relink: new CaseMergeRelink($mergeRule, $mergeStore),

@@ -130,9 +130,9 @@ class NotificatieServiceTest extends TestCase {
 	 */
 	private function publish(array $subscriptions, bool $refuse = false): void {
 		$this->dispatched = [];
-		$mapping = $this->createMock(originalClassName: ZgwMappingService::class);
+		$mapping = $this->createMock(ZgwMappingService::class);
 		$mapping->method('getMapping')->willReturn(['sourceRegister' => 'r', 'sourceSchema' => 's']);
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			function (object $event) use ($refuse): void {
 				$this->dispatched[] = $event;
@@ -150,7 +150,7 @@ class NotificatieServiceTest extends TestCase {
 
 		$service = new NotificatieService(
 			zgwMappingService: $mapping,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			dispatcher: $dispatcher
 		);
 		$objects = new class($subscriptions) {

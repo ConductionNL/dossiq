@@ -78,17 +78,17 @@ class DocumentReferenceRulesDeleteTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(argumentIndex: 0);
 
 		$this->store = new DrcFakeObjectService();
-		$this->zgwService = $this->createMock(originalClassName: ZgwServiceInterface::class);
+		$this->zgwService = $this->createMock(ZgwServiceInterface::class);
 		$this->bridgeOf($this->zgwService)->method('objectService')->willReturn(value: $this->store);
 		$this->zgwService->method('loadMappingConfig')->willReturnCallback(
 			callback: static fn (string $api, string $resource): array => ['sourceRegister' => $api, 'sourceSchema' => $resource]
 		);
 
-		$this->guard = new DocumentReferenceRules(zgwService: $this->zgwService, l10n: $l10n, objects: new MappedObjectCalls(), logger: $this->createMock(originalClassName: LoggerInterface::class), openRegister: $this->bridgeOf($this->zgwService));
+		$this->guard = new DocumentReferenceRules(zgwService: $this->zgwService, l10n: $l10n, objects: new MappedObjectCalls(), logger: $this->createMock(LoggerInterface::class), openRegister: $this->bridgeOf($this->zgwService));
 	}//end setUp()
 
 	/**

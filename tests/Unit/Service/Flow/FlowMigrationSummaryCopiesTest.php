@@ -71,7 +71,7 @@ class FlowMigrationSummaryCopiesTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutOpenRegisterNothingStarts(string $class): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->expects(self::never())->method('get');
 
 		self::assertSame(
@@ -90,7 +90,7 @@ class FlowMigrationSummaryCopiesTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutAFlowServiceNothingStarts(string $class): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willThrowException(new RuntimeException('no such service'));
 
 		self::assertSame(
@@ -105,7 +105,7 @@ class FlowMigrationSummaryCopiesTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheTemplateMigrationNeedsRunAs(): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn(new stdClass());
 
 		self::assertSame(
@@ -135,7 +135,7 @@ class FlowMigrationSummaryCopiesTest extends TestCase {
 	 * @return array<string, mixed> The summary.
 	 */
 	private function migrate(string $class, ?object $objectService, ContainerInterface $container): array {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
 		$arguments = [];
 		foreach ((new ReflectionClass($class))->getConstructor()->getParameters() as $parameter) {
@@ -148,10 +148,10 @@ class FlowMigrationSummaryCopiesTest extends TestCase {
 			$arguments[] = match ($type->getName()) {
 				SettingsService::class => $settings,
 				ContainerInterface::class => $container,
-				default => $this->createMock(originalClassName: $type->getName()),
+				default => $this->createMock($type->getName()),
 			};
 		}
 
-		return (new $class(...$arguments))->migrate($this->createMock(originalClassName: IUser::class), false);
+		return (new $class(...$arguments))->migrate($this->createMock(IUser::class), false);
 	}//end migrate()
 }//end class

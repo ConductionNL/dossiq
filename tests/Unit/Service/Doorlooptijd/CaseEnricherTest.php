@@ -50,7 +50,7 @@ class CaseEnricherTest extends TestCase {
 	 */
 	private function enricher(): CaseEnricher {
 		return new CaseEnricher(
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			dates: $this->caseDates(),
 		);
 	}//end enricher()

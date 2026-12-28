@@ -40,7 +40,7 @@ class PriorityRaiseRuleTest extends TestCase {
 	 * @return CasePriorityService The service.
 	 */
 	private function service(): CasePriorityService {
-		$resolver = $this->createMock(originalClassName: CaseTypeResolver::class);
+		$resolver = $this->createMock(CaseTypeResolver::class);
 		$resolver->method('effectiveCaseType')->willReturn([]);
 
 		return new CasePriorityService(resolver: $resolver, logger: new NullLogger());

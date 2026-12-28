@@ -62,7 +62,7 @@ class DeclaredAccessExceptionsEdgesTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->saved   = [];
-		$this->readers = $this->createMock(originalClassName: RestrictedDocumentReaders::class);
+		$this->readers = $this->createMock(RestrictedDocumentReaders::class);
 		$this->readers->method('withReaders')->willReturnCallback(
 			static function (array $record): array {
 				$exception = (array)($record[AccessExceptionValue::PROPERTY] ?? []);
@@ -81,7 +81,7 @@ class DeclaredAccessExceptionsEdgesTest extends TestCase {
 				return (string)$record['id'];
 			}
 		);
-		$this->files = $this->createMock(originalClassName: FileRestrictionMirror::class);
+		$this->files = $this->createMock(FileRestrictionMirror::class);
 	}//end setUp()
 
 	/**

@@ -59,7 +59,7 @@ final class CasePlanInterventionsGuardsTest extends TestCase {
 	 */
 	private function interventions(): CasePlanInterventions {
 		$this->objects ??= new FakeSociaalDomeinObjects();
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->objects);
 		$settings->method('getOpenRegisterClass')->willReturn(null);
 

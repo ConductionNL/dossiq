@@ -213,7 +213,7 @@ class ZgwBrcUniquenessLookupTest extends TestCase {
 	 */
 	public function testAnIdentificatieDecidiqHoldsIsTaken(): void {
 		$asked = [];
-		$records = $this->createMock(originalClassName: DecidiqBesluitRecords::class);
+		$records = $this->createMock(DecidiqBesluitRecords::class);
 		$records->method('readsBeside')->willReturn(true);
 		$records->method('page')->willReturnCallback(
 			static function (array $filters, int $offset, int $limit) use (&$asked): array {
@@ -236,7 +236,7 @@ class ZgwBrcUniquenessLookupTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMappingOntoDecidiqIsNotCountedTwice(): void {
-		$records = $this->createMock(originalClassName: DecidiqBesluitRecords::class);
+		$records = $this->createMock(DecidiqBesluitRecords::class);
 		$records->method('readsBeside')->willReturn(false);
 		$records->expects(self::never())->method('page');
 

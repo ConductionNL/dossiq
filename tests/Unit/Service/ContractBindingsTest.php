@@ -143,14 +143,14 @@ class ContractBindingsTest extends TestCase {
 	 */
 	public function testAContainerWithoutAliasesGetsThemThroughTheContext(): void {
 		$aliases = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(IRegistrationContext::class);
 		$context->method('registerServiceAlias')->willReturnCallback(
 			callback: function (string $alias, string $target) use (&$aliases): void {
 				$aliases[] = [$alias, $target];
 			}
 		);
 
-		(new ContractBindings())->register(context: $context, container: $this->createMock(originalClassName: ContainerInterface::class));
+		(new ContractBindings())->register(context: $context, container: $this->createMock(ContainerInterface::class));
 
 		$this->assertGreaterThan(expected: 400, actual: count(value: $aliases), message: 'every contract is bound through the context');
 	}//end testAContainerWithoutAliasesGetsThemThroughTheContext()
@@ -164,7 +164,7 @@ class ContractBindingsTest extends TestCase {
 	 * @spec exclude Composition root wiring, no functional requirement.
 	 */
 	public function testAContainerWithAliasesIsBoundOnFirstUseNotThroughTheContext(): void {
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(IRegistrationContext::class);
 		$context->expects($this->never())->method('registerServiceAlias');
 		$aliases = [];
 
@@ -183,7 +183,7 @@ class ContractBindingsTest extends TestCase {
 	 * @return IContainer
 	 */
 	private function recordingContainer(array &$aliases): IContainer {
-		$container = $this->createMock(originalClassName: IContainer::class);
+		$container = $this->createMock(IContainer::class);
 		$container->method('registerAlias')->willReturnCallback(
 			callback: function (string $alias, string $target) use (&$aliases): void {
 				$aliases[] = [$alias, $target];

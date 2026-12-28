@@ -353,11 +353,11 @@ final class ShippedPackageRecordTest extends TestCase {
 	 * @return ShippedConfigurationService
 	 */
 	private function request(StarterStoreHarness $harness, ArrayCache $cache, string $uid): ShippedConfigurationService {
-		$factory = $this->createMock(originalClassName: ICacheFactory::class);
+		$factory = $this->createMock(ICacheFactory::class);
 		$factory->method('createDistributed')->willReturn($cache);
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($uid);
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new ShippedConfigurationService(

@@ -67,11 +67,11 @@ class ZgwBusinessRulesServicePublishEndpointTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->ztc = $this->createMock(originalClassName: ZgwZtcRulesService::class);
+		$this->ztc = $this->createMock(ZgwZtcRulesService::class);
 		$this->service = new ZgwBusinessRulesService(
 			ztcRules: $this->ztc,
-			dispatcher: $this->createMock(originalClassName: ZgwRulesDispatcher::class),
-			results: new ZgwRuleResults(logger: $this->createMock(originalClassName: LoggerInterface::class))
+			dispatcher: $this->createMock(ZgwRulesDispatcher::class),
+			results: new ZgwRuleResults(logger: $this->createMock(LoggerInterface::class))
 		);
 	}//end setUp()
 

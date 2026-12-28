@@ -42,7 +42,7 @@ class PriorityDerivationTest extends TestCase {
 	 * @return CasePriorityService The service.
 	 */
 	private function service(array $caseTypes = [], bool $throws = false): CasePriorityService {
-		$resolver = $this->createMock(originalClassName: CaseTypeResolver::class);
+		$resolver = $this->createMock(CaseTypeResolver::class);
 		if ($throws === true) {
 			$resolver->method('effectiveCaseType')->willThrowException(new RuntimeException('unreadable'));
 		} else {

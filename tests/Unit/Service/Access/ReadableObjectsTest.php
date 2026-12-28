@@ -49,14 +49,14 @@ final class ReadableObjectsTest extends TestCase {
 	 * @return ReadableObjects
 	 */
 	private function readable(object $register, bool $signedIn = true): ReadableObjects {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($register);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ($key === 'register' ? 'dossiq' : $default)
 		);
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
-		$session->method('getUser')->willReturn(($signedIn === true) ? $this->createMock(originalClassName: IUser::class) : null);
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn(($signedIn === true) ? $this->createMock(IUser::class) : null);
 
 		return new ReadableObjects(settingsService: $settings, userSession: $session);
 	}//end readable()

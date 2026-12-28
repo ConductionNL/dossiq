@@ -60,7 +60,7 @@ class TransferredCaseActListenerTest extends TestCase {
 	private function listener(?string $uid = 'bob'): TransferredCaseActListener {
 		$this->recorded = [];
 
-		$follow = $this->createMock(originalClassName: TransferredCaseFollow::class);
+		$follow = $this->createMock(TransferredCaseFollow::class);
 		$follow->method('record')->willReturnCallback(
 			function (string $caseId, string $act, string $actor = ''): bool {
 				$this->recorded[] = [$caseId, $act, $actor];
@@ -68,15 +68,15 @@ class TransferredCaseActListenerTest extends TestCase {
 			}
 		);
 
-		$resolver = $this->createMock(originalClassName: ObjectSchemaSlugResolver::class);
+		$resolver = $this->createMock(ObjectSchemaSlugResolver::class);
 		$resolver->method('resolveFromPayload')->willReturnCallback(
 			static fn (array $payload): string => (string)($payload['@self']['schema'] ?? '')
 		);
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
@@ -169,7 +169,7 @@ class TransferredCaseActListenerTest extends TestCase {
 	 * @return ObjectEntity The entity.
 	 */
 	private function entity(array $record, string $schema): ObjectEntity {
-		$entity = $this->createMock(originalClassName: ObjectEntity::class);
+		$entity = $this->createMock(ObjectEntity::class);
 		$entity->method('jsonSerialize')->willReturn(
 			array_merge(['id' => 'case-1', '@self' => ['id' => 'case-1', 'schema' => $schema]], $record)
 		);
@@ -199,7 +199,7 @@ class TransferredCaseActListenerTest extends TestCase {
 	 * @return CommentsEvent The event.
 	 */
 	private function comment(string $kind, string $objectType, string $objectId): CommentsEvent {
-		$comment = $this->createMock(originalClassName: IComment::class);
+		$comment = $this->createMock(IComment::class);
 		$comment->method('getObjectType')->willReturn($objectType);
 		$comment->method('getObjectId')->willReturn($objectId);
 
@@ -224,7 +224,7 @@ class TransferredCaseActListenerTest extends TestCase {
 		$entity->method('getState')->willReturn($state);
 		$entity->method('getObjectUuid')->willReturn($caseId);
 
-		$event = $this->createMock(originalClassName: TaskTerminalEvent::class);
+		$event = $this->createMock(TaskTerminalEvent::class);
 		$event->method('getTask')->willReturn($entity);
 		$event->method('isCommitted')->willReturn($committed);
 

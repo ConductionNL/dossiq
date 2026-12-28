@@ -105,22 +105,22 @@ class TermRoleNoticeTest extends TestCase {
 			}
 		};
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objects);
 		$config = ['register' => '1', 'case_schema' => '2', 'case_type_schema' => '3', 'role_schema' => '4', 'role_type_schema' => '5'];
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key): string => ($config[$key] ?? ''));
 
-		$writer = $this->createMock(originalClassName: CaseFieldWriter::class);
+		$writer = $this->createMock(CaseFieldWriter::class);
 		$writer->method('write')->willReturnCallback(
 			function (object $objectService, string $register, string $schema, array $case, array $changes): void {
 				$this->written[] = $changes;
 			}
 		);
 
-		$notifications = $this->createMock(originalClassName: INotificationManager::class);
+		$notifications = $this->createMock(INotificationManager::class);
 		$notifications->method('createNotification')->willReturnCallback(
 			function (): INotification {
-				$notification = $this->createMock(originalClassName: INotification::class);
+				$notification = $this->createMock(INotification::class);
 				foreach (['setApp', 'setDateTime', 'setObject', 'setSubject'] as $setter) {
 					$notification->method($setter)->willReturnSelf();
 				}
@@ -137,7 +137,7 @@ class TermRoleNoticeTest extends TestCase {
 			}
 		);
 
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(IUserManager::class);
 		$users->method('userExists')->willReturnCallback(static fn (string $uid): bool => $uid === 'joris.vink');
 
 		return new TermRoleNotice(
@@ -145,7 +145,7 @@ class TermRoleNoticeTest extends TestCase {
 			writer: $writer,
 			notifications: $notifications,
 			users: $users,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end notice()
 

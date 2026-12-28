@@ -45,7 +45,7 @@ class AssigneeOrAdminGuardTest extends TestCase {
 	 * @return IUser The user.
 	 */
 	private function user(string $uid): IUser {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 
 		return $user;
@@ -60,12 +60,12 @@ class AssigneeOrAdminGuardTest extends TestCase {
 	 * @return AssigneeOrAdminGuard The guard.
 	 */
 	private function guard(array $admins, ?LoggerInterface $logger = null): AssigneeOrAdminGuard {
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isAdmin')->willReturnCallback(static fn (string $userId): bool => in_array($userId, $admins, true));
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->with('OCP\IGroupManager')->willReturn($groups);
 
-		return new AssigneeOrAdminGuard(container: $container, logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class)));
+		return new AssigneeOrAdminGuard(container: $container, logger: ($logger ?? $this->createMock(LoggerInterface::class)));
 	}//end guard()
 
 	/**
@@ -102,9 +102,9 @@ class AssigneeOrAdminGuardTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnresolvableGroupManagerRefuses(): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willThrowException(new RuntimeException('no container'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects(self::once())->method('warning')->with(
 			'Dossiq DsoCaseService: could not resolve IGroupManager for auth check: no container',
 			['app' => 'dossiq']

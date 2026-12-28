@@ -184,7 +184,7 @@ class ApplicationTest extends TestCase {
 	public function testBootSubscribesListenersAndAddsTheMapPolicy(): void {
 		$subscriptions = 0;
 		$events = [];
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->method('addServiceListener')->willReturnCallback(
 			static function () use (&$subscriptions): void {
 				$subscriptions++;
@@ -196,7 +196,7 @@ class ApplicationTest extends TestCase {
 				$events[] = $eventName;
 			}
 		);
-		$server = $this->createMock(originalClassName: ContainerInterface::class);
+		$server = $this->createMock(ContainerInterface::class);
 		$server->method('get')->willReturnCallback(
 			static function (string $id) use ($dispatcher): object {
 				return match ($id) {
@@ -206,7 +206,7 @@ class ApplicationTest extends TestCase {
 				};
 			}
 		);
-		$context = $this->createMock(originalClassName: IBootContext::class);
+		$context = $this->createMock(IBootContext::class);
 		$context->expects($this->once())->method('getServerContainer')->willReturn($server);
 
 		self::application()->boot($context);

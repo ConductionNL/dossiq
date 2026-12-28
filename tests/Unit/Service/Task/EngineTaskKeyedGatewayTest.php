@@ -50,7 +50,7 @@ class EngineTaskKeyedGatewayTest extends TestCase {
 		$settings = $this->getMockBuilder(className: SettingsService::class)->disableOriginalConstructor()->getMock();
 		$settings->method('isOpenRegisterAvailable')->willReturn(true);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 
 		return new class ($settings, $container, new NullLogger(), $service) extends EngineTaskKeyedGateway {
 

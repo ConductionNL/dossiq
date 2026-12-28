@@ -223,10 +223,10 @@ final class DemoCaseloadSeedDataServiceTest extends TestCase {
 	 */
 	public function testAnOpenRegisterWithoutTheSystemScopeRefusesTheSeed(): void {
 		$gateway = new DemoCaseloadGateway(
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
-			container: $this->createMock(originalClassName: ContainerInterface::class),
+			appConfig: $this->createMock(IAppConfig::class),
+			container: $this->createMock(ContainerInterface::class),
 			logger: new NullLogger(),
-			appManager: $this->createMock(originalClassName: IAppManager::class),
+			appManager: $this->createMock(IAppManager::class),
 		);
 		$ran = false;
 

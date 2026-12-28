@@ -90,7 +90,7 @@ final class MenuOverlayTest extends TestCase {
 		);
 
 		$provided = [];
-		$state    = $this->createMock(originalClassName: IInitialState::class);
+		$state    = $this->createMock(IInitialState::class);
 		$state->method('provideInitialState')->willReturnCallback(
 			static function (string $key, mixed $data) use (&$provided): void {
 				$provided[$key] = $data;

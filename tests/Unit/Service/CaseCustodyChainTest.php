@@ -289,7 +289,7 @@ class CaseCustodyChainTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-12-02-a-portal-filed-case-opens-like-a-staff-created-one/tasks.md
 	 */
 	public function testTheOpeningHoldingSkipsRbacOnlyWithNobodySignedIn(): void {
-		foreach (['nobody' => null, 'jan' => $this->createMock(originalClassName: IUser::class)] as $who => $user) {
+		foreach (['nobody' => null, 'jan' => $this->createMock(IUser::class)] as $who => $user) {
 			$store = new class extends InMemoryRegister {
 				/**
 				 * The RBAC flag of every save.
@@ -319,11 +319,11 @@ class CaseCustodyChainTest extends TestCase {
 				}//end saveObject()
 			};
 			$this->store = $store;
-			$session = $this->createMock(originalClassName: IUserSession::class);
+			$session = $this->createMock(IUserSession::class);
 			$session->method('getUser')->willReturn($user);
 			$chain = new CaseCustodyChain(
 				settingsService: $this->settings(),
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				logger: $this->createMock(LoggerInterface::class),
 				dates: $this->caseDates(),
 				userSession: $session,
 			);
@@ -388,7 +388,7 @@ class CaseCustodyChainTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md#requirement-case-ownership-is-a-dated-chain-of-holdings-req-cus-01
 	 */
 	public function testAFirstMoveOpensHoldingOneTrimmedAndLogsIt(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('info')->with(
 			'Dossiq custody: a case changed hands',
 			['caseId' => 'case-1', 'to' => ' toezicht ', 'sequence' => 1, 'movedBy' => ' jan '],
@@ -422,9 +422,9 @@ class CaseCustodyChainTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md#requirement-case-ownership-is-a-dated-chain-of-holdings-req-cus-01
 	 */
 	public function testWithoutARegisterTheChainIsEmptyAndAMoveIsRefused(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(null);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->exactly(2))->method('warning')->with(
 			'Dossiq custody: the chain could not be read',
 			['caseId' => 'case-1', 'exception' => 'OpenRegister is not available'],
@@ -505,7 +505,7 @@ class CaseCustodyChainTest extends TestCase {
 	private function chainAt(string $instant): CaseCustodyChain {
 		return new CaseCustodyChain(
 			settingsService: $this->settings(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			dates: $this->caseDates(clock: $this->clockFixedAt(instant: $instant)),
 		);
 	}//end chainAt()
@@ -518,7 +518,7 @@ class CaseCustodyChainTest extends TestCase {
 	private function chain(): CaseCustodyChain {
 		return new CaseCustodyChain(
 			settingsService: $this->settings(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			dates: $this->caseDates(),
 		);
 	}//end chain()
@@ -529,7 +529,7 @@ class CaseCustodyChainTest extends TestCase {
 	 * @return SettingsService The settings service.
 	 */
 	private function settings(): SettingsService {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static function (string $key, string $default = ''): string {

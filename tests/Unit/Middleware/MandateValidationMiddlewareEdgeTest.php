@@ -75,24 +75,24 @@ class MandateValidationMiddlewareEdgeTest extends TestCase {
 	 * @return MandateValidationMiddleware The middleware.
 	 */
 	private function middleware(string $verb = 'POST', string $uri = '/api/cases', string $status = 'active'): MandateValidationMiddleware {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getMethod')->willReturn($verb);
 		$request->method('getRequestUri')->willReturn($uri);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('alice');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$this->auth  = $this->createMock(originalClassName: TenantAuthenticationService::class);
-		$this->audit = $this->createMock(originalClassName: TenantAuditTrailService::class);
+		$this->auth  = $this->createMock(TenantAuthenticationService::class);
+		$this->audit = $this->createMock(TenantAuditTrailService::class);
 
 		return new MandateValidationMiddleware(
 			request: $request,
 			userSession: $session,
 			context: $this->context(status: $status),
 			authService: $this->auth,
-			tenantService: $this->createMock(originalClassName: TenantService::class),
+			tenantService: $this->createMock(TenantService::class),
 			auditTrail: $this->audit,
 		);
 	}//end middleware()

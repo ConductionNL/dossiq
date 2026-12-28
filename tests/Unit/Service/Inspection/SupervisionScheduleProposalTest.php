@@ -28,7 +28,7 @@ class SupervisionScheduleProposalTest extends TestCase {
 	 * @return SupervisionScheduleProposal The proposal.
 	 */
 	private function proposal(): SupervisionScheduleProposal {
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(ITimeFactory::class);
 		$time->method('now')->willReturn(new DateTimeImmutable('2026-11-24T10:00:00+01:00'));
 
 		return new SupervisionScheduleProposal(progress: new SupervisionPlanProgress(), time: $time);

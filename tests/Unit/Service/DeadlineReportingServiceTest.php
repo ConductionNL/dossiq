@@ -134,7 +134,7 @@ class DeadlineReportingServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testQuarterlyReportCountsNoticesAndPenaltiesFromAccruals(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => match ($key) {
@@ -261,7 +261,7 @@ class DeadlineReportingServiceTest extends TestCase {
 				return $this->inner->$name(...$arguments);
 			}
 		};
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => match ($key) {
@@ -468,7 +468,7 @@ class DeadlineReportingServiceTest extends TestCase {
 	 * @spec openspec/specs/termijn-reporting/spec.md
 	 */
 	public function testKpiNamesTheWeeksLeadCaseTypeAndThePenaltyDay(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => match ($key) {
@@ -497,7 +497,7 @@ class DeadlineReportingServiceTest extends TestCase {
 		$this->objects->seed('penaltyPaymentCalculation', ['id' => 'pp-run', 'status' => 'lopend', 'currentDag' => 9, 'rateBands' => $bands]);
 		$this->objects->seed('penaltyPaymentCalculation', ['id' => 'pp-done', 'status' => 'gestopt', 'currentDag' => 30]);
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('n')->willReturnCallback(
 			static function (string $one, string $many, int $count, array $params = []): string {
 				$text = $many;
@@ -524,7 +524,7 @@ class DeadlineReportingServiceTest extends TestCase {
 	 * @spec openspec/specs/termijn-reporting/spec.md
 	 */
 	public function testKpiHasNoNotesWithoutTheirFigures(): void {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$k = (new DeadlineReportingService(settingsService: $this->settings, l10n: $l10n))->getTermijnKpi([], new \DateTimeImmutable('2027-07-02'));
 
 		self::assertSame(expected: '', actual: $k['dueThisWeekNote']);
@@ -792,7 +792,7 @@ class DeadlineReportingServiceTest extends TestCase {
 	 * @return SettingsService The settings.
 	 */
 	private function withAccruals(): SettingsService {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => match ($key) {

@@ -48,10 +48,10 @@ final class CaseVersionMovesTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheWriterIsTheCallerOnlyWhenTheGuardAllows(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$user = $this->createMock(IUser::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturnOnConsecutiveCalls(null, $user, $user);
-		$guard = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
+		$guard = $this->createMock(CaseAccessQuestionInterface::class);
 		$calls = 0;
 		$guard->method('assertAllowsHandle')->willReturnCallback(
 			static function () use (&$calls): void {
@@ -62,7 +62,7 @@ final class CaseVersionMovesTest extends TestCase {
 			}
 		);
 		$moves = new CaseVersionMoves(
-			move: $this->createMock(originalClassName: CaseVersionMoveInterface::class),
+			move: $this->createMock(CaseVersionMoveInterface::class),
 			accessGuard: $guard,
 			userSession: $session,
 		);
@@ -78,7 +78,7 @@ final class CaseVersionMovesTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheOptionsCarryAPreviewOnlyForANamedTarget(): void {
-		$move = $this->createMock(originalClassName: CaseVersionMoveInterface::class);
+		$move = $this->createMock(CaseVersionMoveInterface::class);
 		$move->method('options')->willReturn(['versions' => ['v2']]);
 		$move->expects($this->once())->method('preview')->with('case-1', 'v2')->willReturn(['changes' => []]);
 		$moves = $this->moves(move: $move);
@@ -96,9 +96,9 @@ final class CaseVersionMovesTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheMoveGoesOutAsTheActorsUid(): void {
-		$actor = $this->createMock(originalClassName: IUser::class);
+		$actor = $this->createMock(IUser::class);
 		$actor->method('getUID')->willReturn('anna');
-		$move = $this->createMock(originalClassName: CaseVersionMoveInterface::class);
+		$move = $this->createMock(CaseVersionMoveInterface::class);
 		$move->expects($this->once())->method('move')->with('case-1', 'v2', 'new rules', 'anna')->willReturn(['moved' => true]);
 
 		$this->assertSame(
@@ -117,8 +117,8 @@ final class CaseVersionMovesTest extends TestCase {
 	private function moves(CaseVersionMoveInterface $move): CaseVersionMoves {
 		return new CaseVersionMoves(
 			move: $move,
-			accessGuard: $this->createMock(originalClassName: CaseAccessQuestionInterface::class),
-			userSession: $this->createMock(originalClassName: IUserSession::class),
+			accessGuard: $this->createMock(CaseAccessQuestionInterface::class),
+			userSession: $this->createMock(IUserSession::class),
 		);
 	}//end moves()
 }//end class

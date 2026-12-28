@@ -41,16 +41,16 @@ final class CaseChangeGateTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-5
 	 */
 	public function testTheRefusalIsA403AnswerAndNoneForAnAllowedCaller(): void {
-		$refusing = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
+		$refusing = $this->createMock(CaseAccessQuestionInterface::class);
 		$refusing->method('assertAllowsHandle')->willThrowException(new OCSForbiddenException('not yours'));
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 
 		$refusal = (new CaseChangeGate(caseAccessGuard: $refusing))->refusal(caseId: 'c-1', user: $user);
 		$this->assertNotNull(actual: $refusal);
 		$this->assertSame(expected: 403, actual: $refusal->getStatus());
 		$this->assertSame(expected: ['error' => 'Not authorized'], actual: $refusal->getData());
 
-		$allowing = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
+		$allowing = $this->createMock(CaseAccessQuestionInterface::class);
 		$allowing->expects($this->once())->method('assertAllowsHandle')->with('c-1', $user);
 		$this->assertNull(actual: (new CaseChangeGate(caseAccessGuard: $allowing))->refusal(caseId: 'c-1', user: $user));
 	}//end testTheRefusalIsA403AnswerAndNoneForAnAllowedCaller()

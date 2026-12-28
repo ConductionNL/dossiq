@@ -345,13 +345,13 @@ class CaseRebindImpactTest extends TestCase {
 	 * @return void
 	 */
 	public function testACaseWithoutACaseTypeReadsNoSourceDefinitions(): void {
-		$resolver = $this->createMock(originalClassName: CaseTypeResolver::class);
+		$resolver = $this->createMock(CaseTypeResolver::class);
 		$resolver->expects($this->once())
 			->method('propertyDefinitionsFor')
 			->with('ct-dst')
 			->willReturn([['id' => 'dst-boomsoort', 'name' => 'boomsoort']]);
 
-		$store = new CaseTypeStore(settingsService: $this->createMock(originalClassName: SettingsService::class));
+		$store = new CaseTypeStore(settingsService: $this->createMock(SettingsService::class));
 		$impact = new CaseRebindImpact(
 			store: $store,
 			resolver: $resolver,

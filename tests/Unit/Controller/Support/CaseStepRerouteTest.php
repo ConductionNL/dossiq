@@ -44,7 +44,7 @@ final class CaseStepRerouteTest extends TestCase {
 	 * @return SettingsServiceInterface
 	 */
 	private function settings(?object $objectService): SettingsServiceInterface {
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getObjectService')->willReturn(value: $objectService);
 		$settings->method('getConfigValue')->willReturnMap(
 			valueMap: [
@@ -63,7 +63,7 @@ final class CaseStepRerouteTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutOpenRegisterThereIsNothingToReroute(): void {
-		$resolver = $this->createMock(originalClassName: RoleResolverServiceInterface::class);
+		$resolver = $this->createMock(RoleResolverServiceInterface::class);
 		$resolver->expects($this->never())->method('resolve');
 		$never = function (): never {
 			self::fail(message: 'no conversion without OpenRegister');
@@ -98,7 +98,7 @@ final class CaseStepRerouteTest extends TestCase {
 				return (object)['wrapped' => $objects[$id] + ['schema' => (string)$options->schema]];
 			}
 		};
-		$resolver = $this->createMock(originalClassName: RoleResolverServiceInterface::class);
+		$resolver = $this->createMock(RoleResolverServiceInterface::class);
 		$resolver->method('normaliseRule')->willReturnCallback(
 			callback: static fn (array $step): ?array => [['roleType' => 'x'], null][(int)($step['id'] !== 's-1')]
 		);
@@ -134,7 +134,7 @@ final class CaseStepRerouteTest extends TestCase {
 				throw new \OCP\AppFramework\Db\DoesNotExistException('No object ' . $id);
 			}
 		};
-		$resolver = $this->createMock(originalClassName: RoleResolverServiceInterface::class);
+		$resolver = $this->createMock(RoleResolverServiceInterface::class);
 		$resolver->expects($this->never())->method('resolve');
 
 		try {

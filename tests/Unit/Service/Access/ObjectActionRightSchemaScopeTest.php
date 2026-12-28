@@ -89,20 +89,20 @@ class ObjectActionRightSchemaScopeTest extends TestCase {
 			}//end hasPermission()
 		};
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnMap(
 			[
 				['OCA\OpenRegister\Service\Object\PermissionHandler', $handler],
 				['OCA\OpenRegister\Db\SchemaMapper', $mapper],
 			]
 		);
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(IAppManager::class);
 		$apps->method('isInstalled')->willReturn(true);
 
 		$right = new ObjectActionRight(
 			appManager: $apps,
 			container: $container,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 		self::assertTrue(

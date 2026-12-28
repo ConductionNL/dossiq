@@ -226,7 +226,7 @@ class CaseFieldRoleProjectorWriteTest extends TestCase {
 		);
 		$store->method('everyCaseType')->willReturnCallback(fn (): array => $this->caseTypes);
 		$store->method('rowId')->willReturnCallback(static fn (array $row): string => (string)($row['id'] ?? ''));
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($this->config[$key] ?? $default)
 		);

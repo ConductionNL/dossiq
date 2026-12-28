@@ -181,23 +181,23 @@ class AreaRoutingIsConsultedTest extends TestCase {
 			}
 		};
 
-		$registry = $this->createMock(originalClassName: StrategyRegistry::class);
+		$registry = $this->createMock(StrategyRegistry::class);
 		$registry->method('has')->willReturn(true);
 		$registry->method('get')->willReturn($strategy);
 
-		$delegation = $this->createMock(originalClassName: RoleDelegationResolver::class);
+		$delegation = $this->createMock(RoleDelegationResolver::class);
 		$delegation->method('apply')->willReturn([]);
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(null);
 		$settings->method('getConfigValue')->willReturn('');
 
-		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache = $this->createMock(ICache::class);
 		$cache->method('get')->willReturn(null);
-		$cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
+		$cacheFactory = $this->createMock(ICacheFactory::class);
 		$cacheFactory->method('createLocal')->willReturn($cache);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		return new RoleResolverService(
 			registry: $registry,
 			roleSource: new CaseRoleSource(settingsService: $settings, logger: $logger),

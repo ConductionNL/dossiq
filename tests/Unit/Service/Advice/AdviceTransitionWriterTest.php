@@ -51,7 +51,7 @@ class AdviceTransitionWriterTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->auditTrail = $this->createMock(originalClassName: RecordEntryTrail::class);
+		$this->auditTrail = $this->createMock(RecordEntryTrail::class);
 	}//end setUp()
 
 	/**
