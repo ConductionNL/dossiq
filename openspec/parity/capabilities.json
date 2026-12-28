@@ -11386,7 +11386,6 @@
 				"tenant-mandate",
 				"tenant-onboarding",
 				"tenant-quotas",
-				"tenant-auth",
 				"tenant-isolation",
 				"tenant-provisioning",
 				"tenant-schemas"
@@ -11834,10 +11833,6 @@
 			"board": [
 				"DqGrant"
 			]
-		},
-		"tenant-auth": {
-			"board": null,
-			"reason": "backend: runs on the server without a page of its own: tenant claims in the login token"
 		},
 		"tenant-billing": {
 			"board": [
