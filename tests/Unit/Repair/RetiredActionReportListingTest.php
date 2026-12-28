@@ -22,6 +22,8 @@ namespace OCA\Dossiq\Tests\Unit\Repair;
 
 use OCA\Dossiq\Repair\RetiredActionReport;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -29,11 +31,10 @@ use RuntimeException;
 /**
  * Each stored action of a retired type is named once, by slug, id or uuid,
  * read without RBAC under the system identity; an unreadable type is logged.
- *
- * @covers \OCA\Dossiq\Repair\RetiredActionReport
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Repair\RetiredActionReport::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 final class RetiredActionReportListingTest extends TestCase {
 	public function testEveryActionOfARetiredTypeIsNamedWithItsReason(): void {
 		$store = new class {

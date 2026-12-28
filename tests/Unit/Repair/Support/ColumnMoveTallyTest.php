@@ -15,12 +15,11 @@ namespace OCA\Dossiq\Tests\Unit\Repair\Support;
 
 use OCA\Dossiq\Repair\Support\ColumnMove;
 use OCA\Dossiq\Repair\Support\ColumnMoveTally;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Repair\Support\ColumnMoveTally
- * @covers \OCA\Dossiq\Repair\Support\ColumnMove
- */
+#[CoversClass(\OCA\Dossiq\Repair\Support\ColumnMoveTally::class)]
+#[CoversClass(\OCA\Dossiq\Repair\Support\ColumnMove::class)]
 class ColumnMoveTallyTest extends TestCase {
 
 	public function testANewTallyHasCountedNothing(): void {

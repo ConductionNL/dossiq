@@ -62,6 +62,7 @@ class CaseTypeContributionProvider {
 
 namespace OCA\Explodingapp\Dossiq;
 
+use PHPUnit\Framework\Attributes\CoversClass;
 use RuntimeException;
 
 /**
@@ -107,9 +108,8 @@ use RuntimeException;
 
 /**
  * Normalisation of declarations, and the log line each kind of failure leaves.
- *
- * @covers \OCA\Dossiq\Contribution\CaseTypeContributionRegistry
  */
+#[CoversClass(\OCA\Dossiq\Contribution\CaseTypeContributionRegistry::class)]
 class CaseTypeContributionRegistryLoggingTest extends TestCase {
 
 	/**

@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Repair;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use SimpleXMLElement;
 
@@ -47,9 +48,8 @@ use SimpleXMLElement;
  * {@see self::INSTALL_EXEMPT} with the reason it operates on data a fresh
  * install does not have. A new step cannot ship without one of the two, which
  * is the property the single assertion would not have had.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class RepairStepRegistrationTest extends TestCase {
 
 	/**

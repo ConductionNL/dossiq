@@ -31,18 +31,19 @@ use OCP\EventDispatcher\Event;
 use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * The `role` type resolves an organisatieRol, by id or name, to its group's members now.
- *
- * @covers \OCA\Dossiq\Flow\OrganisationRolePrincipalResolver
- * @covers \OCA\Dossiq\Flow\DossiqPrincipalResolverListener
- * @covers \OCA\Dossiq\Flow\OrganisationRoleMembers
- * @uses \OCA\Dossiq\Service\Team\RoleTree
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Flow\OrganisationRolePrincipalResolver::class)]
+#[CoversClass(\OCA\Dossiq\Flow\DossiqPrincipalResolverListener::class)]
+#[CoversClass(\OCA\Dossiq\Flow\OrganisationRoleMembers::class)]
+#[UsesClass(\OCA\Dossiq\Service\Team\RoleTree::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class OrganisationRolePrincipalResolverTest extends TestCase {
 
 	/**

@@ -29,23 +29,23 @@ namespace OCA\Dossiq\Tests\Unit\Portal;
 use OCA\Dossiq\Portal\PortalContributionProvider;
 use OCA\Dossiq\Portal\PortalPages;
 use OCA\Dossiq\Service\Intake\IntakeCaseTypes;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Portal\PortalPages
- * @uses \OCA\Dossiq\Portal\DeclaredRows
- * @uses   \OCA\Dossiq\Portal\PortalContributionProvider
- * @uses   \OCA\Dossiq\Portal\CitizenManifest
- * @uses   \OCA\Dossiq\Portal\PortalConversation
- * @uses \OCA\Dossiq\Portal\CitizenCaseCollection
- * @uses \OCA\Dossiq\Portal\OverviewWords
- * @uses \OCA\Dossiq\Portal\PortalStarts
- * @uses \OCA\Dossiq\Portal\PortalThemes
- * @uses \OCA\Dossiq\Portal\ResidentDocumentsPage
- * @uses \OCA\Dossiq\Portal\ResidentPortal
- * @uses \OCA\Dossiq\Portal\SharedCaseCollection
- * @uses \OCA\Dossiq\Portal\PageStartAction
- */
+#[CoversClass(\OCA\Dossiq\Portal\PortalPages::class)]
+#[UsesClass(\OCA\Dossiq\Portal\DeclaredRows::class)]
+#[UsesClass(\OCA\Dossiq\Portal\PortalContributionProvider::class)]
+#[UsesClass(\OCA\Dossiq\Portal\CitizenManifest::class)]
+#[UsesClass(\OCA\Dossiq\Portal\PortalConversation::class)]
+#[UsesClass(\OCA\Dossiq\Portal\CitizenCaseCollection::class)]
+#[UsesClass(\OCA\Dossiq\Portal\OverviewWords::class)]
+#[UsesClass(\OCA\Dossiq\Portal\PortalStarts::class)]
+#[UsesClass(\OCA\Dossiq\Portal\PortalThemes::class)]
+#[UsesClass(\OCA\Dossiq\Portal\ResidentDocumentsPage::class)]
+#[UsesClass(\OCA\Dossiq\Portal\ResidentPortal::class)]
+#[UsesClass(\OCA\Dossiq\Portal\SharedCaseCollection::class)]
+#[UsesClass(\OCA\Dossiq\Portal\PageStartAction::class)]
 class ResidentStartPointsTest extends TestCase {
 	/**
 	 * A resident arrives as `citizen` or, since DigiD, as `client`.

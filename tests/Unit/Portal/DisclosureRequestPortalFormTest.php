@@ -21,14 +21,14 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Portal;
 
 use OCA\Dossiq\Portal\DisclosureRequestPortalForm as Form;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A field the form asks but does not map is lost on submit; a choices field
  * without options renders empty in portaliq; a field in no step is never asked.
- *
- * @covers \OCA\Dossiq\Portal\DisclosureRequestPortalForm
  */
+#[CoversClass(\OCA\Dossiq\Portal\DisclosureRequestPortalForm::class)]
 class DisclosureRequestPortalFormTest extends TestCase {
 
 	/**

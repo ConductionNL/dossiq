@@ -34,27 +34,27 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Security\CSP\AddContentSecurityPolicyEvent;
 use OCP\Security\IContentSecurityPolicyManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Dossiq\Listener\Registrar\PreSaveBlock;
 
-/**
- * @covers \OCA\Dossiq\AppInfo\Registrar\PlatformHookRegistrar
- * @covers \OCA\Dossiq\AppInfo\Registrar\BootRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\NarrowedSubscriptionRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\FilteredSubscription
- * @uses \OCA\Dossiq\AppInfo\Registrar\MapCspRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\CasePriorityListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\CaseMarkerListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\DerivedStatusListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\PrioritisedSubscription
- * @uses \OCA\Dossiq\Listener\Registrar\CaseFactsListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\CaseTermListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\IntakeListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\PreSaveBlock
- */
+#[CoversClass(\OCA\Dossiq\AppInfo\Registrar\PlatformHookRegistrar::class)]
+#[CoversClass(\OCA\Dossiq\AppInfo\Registrar\BootRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\NarrowedSubscriptionRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\FilteredSubscription::class)]
+#[UsesClass(\OCA\Dossiq\AppInfo\Registrar\MapCspRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\CasePriorityListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\CaseMarkerListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\DerivedStatusListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\PrioritisedSubscription::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\CaseFactsListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\CaseTermListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\IntakeListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\PreSaveBlock::class)]
 class PlatformHookRegistrarTest extends TestCase {
 
 	/**

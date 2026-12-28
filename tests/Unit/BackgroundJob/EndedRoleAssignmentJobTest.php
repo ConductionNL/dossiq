@@ -26,6 +26,8 @@ use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJobList;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -33,10 +35,9 @@ use RuntimeException;
 
 /**
  * The daily sweep queues the handover of every role whose assignment ended yesterday.
- *
- * @covers \OCA\Dossiq\BackgroundJob\EndedRoleAssignmentJob
- * @uses   \OCA\Dossiq\Service\Mandate\EndedRoleAssignments
  */
+#[CoversClass(\OCA\Dossiq\BackgroundJob\EndedRoleAssignmentJob::class)]
+#[UsesClass(\OCA\Dossiq\Service\Mandate\EndedRoleAssignments::class)]
 class EndedRoleAssignmentJobTest extends TestCase {
 
 	/**

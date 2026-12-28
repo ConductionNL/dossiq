@@ -21,13 +21,13 @@ use OCA\Dossiq\Lifecycle\LifecycleRegistrar;
 use OCA\Dossiq\Listener\CaseMoveEffects;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for the lifecycle registrar.
- *
- * @covers \OCA\Dossiq\Lifecycle\LifecycleRegistrar
  */
+#[CoversClass(\OCA\Dossiq\Lifecycle\LifecycleRegistrar::class)]
 class LifecycleRegistrarTest extends TestCase {
 
 	/**

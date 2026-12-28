@@ -26,6 +26,8 @@ use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\StoredDecisionTablesInterface;
 use OCA\Dossiq\Repair\MoveDecisionTablesToOpenRegister;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -65,12 +67,10 @@ class OldDecisionTableObjectService {
 	}//end searchObjects()
 }//end class
 
-/**
- * @covers \OCA\Dossiq\Repair\MoveDecisionTablesToOpenRegister
- * @uses \OCA\Dossiq\Repair\Support\RepairSchema
- * @uses \OCA\Dossiq\Repair\Support\RepairSchemas
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[CoversClass(\OCA\Dossiq\Repair\MoveDecisionTablesToOpenRegister::class)]
+#[UsesClass(\OCA\Dossiq\Repair\Support\RepairSchema::class)]
+#[UsesClass(\OCA\Dossiq\Repair\Support\RepairSchemas::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class MoveDecisionTablesToOpenRegisterEdgesTest extends TestCase {
 
 	/**

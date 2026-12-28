@@ -28,16 +28,17 @@ use OCA\Dossiq\Service\DecisionDocument\CaseRemedy;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\FlowTimerEngine;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * A decision or a remedy that throws.
- *
- * @covers \OCA\Dossiq\Repair\Support\ObjectionTriggerRebind
- * @uses   \OCA\Dossiq\Service\Support\FlowTimerEngine
  */
+#[CoversClass(\OCA\Dossiq\Repair\Support\ObjectionTriggerRebind::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\FlowTimerEngine::class)]
 final class ObjectionTriggerRebindCoverageTest extends TestCase {
 
 	/**

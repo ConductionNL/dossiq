@@ -30,14 +30,14 @@ use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A page widget is offered only to a user its audience admits.
- *
- * @covers \OCA\Dossiq\Dashboard\DashboardPageWidget
- * @covers \OCA\Dossiq\Dashboard\StartCaseWidget
  */
+#[CoversClass(\OCA\Dossiq\Dashboard\DashboardPageWidget::class)]
+#[CoversClass(\OCA\Dossiq\Dashboard\StartCaseWidget::class)]
 class DashboardPageWidgetCoverageTest extends TestCase {
 
 	/**

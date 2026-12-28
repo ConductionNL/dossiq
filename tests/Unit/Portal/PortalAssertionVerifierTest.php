@@ -23,14 +23,14 @@ namespace OCA\Dossiq\Tests\Unit\Portal;
 use OCA\Dossiq\Portal\PortalAssertionVerifier;
 use OCP\IAppConfig;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Mints assertions the way portaliq's PortalJwtService does and checks each refusal.
- *
- * @covers \OCA\Dossiq\Portal\PortalAssertionVerifier
  */
+#[CoversClass(\OCA\Dossiq\Portal\PortalAssertionVerifier::class)]
 class PortalAssertionVerifierTest extends TestCase {
 
 	private const SECRET = 'a-dedicated-portaliq-secret-0123';

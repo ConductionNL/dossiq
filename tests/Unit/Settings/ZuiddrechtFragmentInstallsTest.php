@@ -26,15 +26,15 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
 use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Order and types of the Zuiddrecht fragment's objects.
  *
  * @spec openspec/changes/archive/2026-11-25-example-set-installs-as-written/specs/example-set-installs-as-written/spec.md#requirement-the-zuiddrecht-fragment-passes-the-install-check
- *
- * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
  */
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 class ZuiddrechtFragmentInstallsTest extends TestCase {
 
 	/**

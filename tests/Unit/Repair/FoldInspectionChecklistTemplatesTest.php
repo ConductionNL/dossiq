@@ -27,19 +27,20 @@ namespace OCA\Dossiq\Tests\Unit\Repair;
 use OCA\Dossiq\Repair\FoldInspectionChecklistTemplates;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Tests for {@see FoldInspectionChecklistTemplates}.
- *
- * @covers \OCA\Dossiq\Repair\FoldInspectionChecklistTemplates
- * @uses   \OCA\Dossiq\Service\Inspection\InspectionTemplateMapper
- * @uses \OCA\Dossiq\Repair\ChecklistFoldRun
- * @uses \OCA\Dossiq\Service\Inspection\TemplateIdentity
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Repair\FoldInspectionChecklistTemplates::class)]
+#[UsesClass(\OCA\Dossiq\Service\Inspection\InspectionTemplateMapper::class)]
+#[UsesClass(\OCA\Dossiq\Repair\ChecklistFoldRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\Inspection\TemplateIdentity::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 final class FoldInspectionChecklistTemplatesTest extends TestCase {
 
 	/**

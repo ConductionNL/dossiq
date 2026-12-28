@@ -33,18 +33,18 @@ use OCA\Dossiq\Service\Enforcement\LhsMatrixDecisionTableMigrator;
 use OCA\Dossiq\Service\Workflow\WorkflowTemplateFlowMigrator;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 
 /**
  * Options, refusals, report and exit code of each migrate command.
- *
- * @covers \OCA\Dossiq\Command\MigrateAutomaticActionsToFlowsCommand
- * @covers \OCA\Dossiq\Command\MigrateWorkflowDefinitionsToFlowsCommand
- * @covers \OCA\Dossiq\Command\MigrateLhsToDecisionTablesCommand
- * @covers \OCA\Dossiq\Command\MigrationConsole
  */
+#[CoversClass(\OCA\Dossiq\Command\MigrateAutomaticActionsToFlowsCommand::class)]
+#[CoversClass(\OCA\Dossiq\Command\MigrateWorkflowDefinitionsToFlowsCommand::class)]
+#[CoversClass(\OCA\Dossiq\Command\MigrateLhsToDecisionTablesCommand::class)]
+#[CoversClass(\OCA\Dossiq\Command\MigrationConsole::class)]
 class MigrateToFlowsCommandsTest extends TestCase {
 
 	/**

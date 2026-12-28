@@ -26,12 +26,11 @@ use InvalidArgumentException;
 use OCA\Dossiq\Repair\CreateBackgroundServiceGroup;
 use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Repair\CreateBackgroundServiceGroup
- */
+#[CoversClass(\OCA\Dossiq\Repair\CreateBackgroundServiceGroup::class)]
 class CreateBackgroundServiceGroupTest extends TestCase {
 
 	/**

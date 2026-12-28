@@ -25,13 +25,12 @@ namespace OCA\Dossiq\Tests\Unit\Command;
 use OCA\Dossiq\Command\InstallPackageCommand;
 use OCA\Dossiq\Service\CaseDefinition\PackageInstaller;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 
-/**
- * @covers \OCA\Dossiq\Command\InstallPackageCommand
- */
+#[CoversClass(\OCA\Dossiq\Command\InstallPackageCommand::class)]
 class InstallPackageCommandTest extends TestCase {
 
 	/**

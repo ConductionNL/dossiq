@@ -27,6 +27,8 @@ use OCA\Dossiq\Service\SettingsService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJobList;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -34,12 +36,11 @@ use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
 
 /**
  * Tests for LinkCollectionToCaseJob.
- *
- * @covers \OCA\Dossiq\BackgroundJob\LinkCollectionToCaseJob
- * @uses   \OCA\Dossiq\Service\Intake\CollectionCaseLinks
- * @uses   \OCA\Dossiq\Service\Support\UnscopedObjectReader
- * @uses \OCA\Dossiq\Service\Intake\CollectionLink
  */
+#[CoversClass(\OCA\Dossiq\BackgroundJob\LinkCollectionToCaseJob::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\CollectionCaseLinks::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\UnscopedObjectReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\CollectionLink::class)]
 class LinkCollectionToCaseJobTest extends TestCase {
 
 	/**

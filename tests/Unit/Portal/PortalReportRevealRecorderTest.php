@@ -33,15 +33,15 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\Dossiq\Portal\PortalReportRevealRecorder
- * @covers \OCA\Dossiq\Portal\PortalReportReveal
- * @covers \OCA\Dossiq\Listener\PortalReportRevealedListener
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[CoversClass(\OCA\Dossiq\Portal\PortalReportRevealRecorder::class)]
+#[CoversClass(\OCA\Dossiq\Portal\PortalReportReveal::class)]
+#[CoversClass(\OCA\Dossiq\Listener\PortalReportRevealedListener::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class PortalReportRevealRecorderTest extends TestCase {
 	private const REPORT = 'report-1';
 

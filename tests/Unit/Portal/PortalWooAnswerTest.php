@@ -35,31 +35,31 @@ use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Tests\Support\RealSchemaValidator;
 use OCP\IRequest;
 use OCP\Security\Bruteforce\IThrottler;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * REQ-WDS-001 through the controller portaliq forwards to, with the real services.
- *
- * @covers \OCA\Dossiq\Controller\PortalWooAnswerController
- * @covers \OCA\Dossiq\Portal\PortalWooAnswer
- *
- * @uses \OCA\Dossiq\Portal\PortalAssertionVerifier
- * @uses \OCA\Dossiq\Service\AanvullingsverzoekService
- * @uses \OCA\Dossiq\Service\Support\AskedItems
- * @uses \OCA\Dossiq\Service\Support\PortalTaskOfRequest
- * @uses \OCA\Dossiq\Service\AanvullingsverzoekResolutionService
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
- * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore
- * @uses \OCA\Dossiq\Service\AanvullingAnswerRun
- * @uses \OCA\Dossiq\Service\ItemArrivalMarker
- * @uses \OCA\Dossiq\Service\RequestWrite
- * @uses \OCA\Dossiq\Service\Custody\DossierRegister
- * @uses \OCA\Dossiq\Controller\Support\PortalAnswerRead
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Controller\PortalWooAnswerController::class)]
+#[CoversClass(\OCA\Dossiq\Portal\PortalWooAnswer::class)]
+#[UsesClass(\OCA\Dossiq\Portal\PortalAssertionVerifier::class)]
+#[UsesClass(\OCA\Dossiq\Service\AanvullingsverzoekService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\AskedItems::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\PortalTaskOfRequest::class)]
+#[UsesClass(\OCA\Dossiq\Service\AanvullingsverzoekResolutionService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\AanvullingAnswerRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\ItemArrivalMarker::class)]
+#[UsesClass(\OCA\Dossiq\Service\RequestWrite::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\PortalAnswerRead::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class PortalWooAnswerTest extends TestCase {
 
 	/**

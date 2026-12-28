@@ -31,6 +31,8 @@ use OCA\Dossiq\Service\Workflow\WorkflowLifecycleGuard;
 use OCA\Dossiq\Service\WorkflowDefinitionService;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -40,20 +42,19 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * Pins every store call (with its system scope), every log and output line
  * of the backfill over a store holding every kind of case type.
- *
- * @covers \OCA\Dossiq\Repair\MigrateWorkflowDefinitions
- * @covers \OCA\Dossiq\Service\Workflow\BackfillSchemas
- * @covers \OCA\Dossiq\Service\Workflow\BackfillTarget
- * @covers \OCA\Dossiq\Service\Workflow\BackfillCaseType
- * @uses \OCA\Dossiq\Service\Workflow\BackfilledTemplateLabels
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses \OCA\Dossiq\Service\Workflow\BackfilledTemplateShape
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Workflow\WorkflowLifecycleGuard
- * @uses \OCA\Dossiq\Service\Support\JsonEncodedStringProperties
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- * @uses \OCA\Dossiq\Service\Workflow\DefaultRoute
  */
+#[CoversClass(\OCA\Dossiq\Repair\MigrateWorkflowDefinitions::class)]
+#[CoversClass(\OCA\Dossiq\Service\Workflow\BackfillSchemas::class)]
+#[CoversClass(\OCA\Dossiq\Service\Workflow\BackfillTarget::class)]
+#[CoversClass(\OCA\Dossiq\Service\Workflow\BackfillCaseType::class)]
+#[UsesClass(\OCA\Dossiq\Service\Workflow\BackfilledTemplateLabels::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Workflow\BackfilledTemplateShape::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Workflow\WorkflowLifecycleGuard::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\JsonEncodedStringProperties::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\Workflow\DefaultRoute::class)]
 class MigrateWorkflowDefinitionsGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 
