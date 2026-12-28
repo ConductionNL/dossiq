@@ -32,6 +32,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,9 +40,8 @@ use RuntimeException;
 
 /**
  * Anonymous, refused and broken paths of CaseGoalController.
- *
- * @uses   \OCA\Dossiq\Exception\RefusedException
  */
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[CoversClass(\OCA\Dossiq\Controller\CaseGoalController::class)]
 class CaseGoalControllerCoverageTest extends TestCase {
 

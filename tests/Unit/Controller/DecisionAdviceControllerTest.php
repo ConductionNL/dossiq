@@ -30,12 +30,11 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @uses \OCA\Dossiq\Service\DecisionAdvice\DecisionAdviceRefusal
- */
+#[UsesClass(\OCA\Dossiq\Service\DecisionAdvice\DecisionAdviceRefusal::class)]
 #[CoversClass(\OCA\Dossiq\Controller\DecisionAdviceController::class)]
 class DecisionAdviceControllerTest extends TestCase {
 

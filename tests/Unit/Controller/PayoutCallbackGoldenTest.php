@@ -39,6 +39,7 @@ use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCP\IAppConfig;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -46,10 +47,9 @@ use RuntimeException;
 
 /**
  * Golden test for PayoutCallbackController's callback handling.
- *
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\Money\SignedPayoutCallback
  */
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Money\SignedPayoutCallback::class)]
 #[CoversClass(\OCA\Dossiq\Controller\PayoutCallbackController::class)]
 #[CoversClass(\OCA\Dossiq\Controller\PayoutCallbackFields::class)]
 class PayoutCallbackGoldenTest extends TestCase {

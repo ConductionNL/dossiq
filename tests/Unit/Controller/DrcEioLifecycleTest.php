@@ -37,6 +37,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
@@ -63,32 +64,31 @@ interface DrcLifecycleObjectServiceStub {
 
 /**
  * Characterisation tests for the EIO delete, update and chunked create.
- *
- * @uses \OCA\Dossiq\Controller\Support\DocumentReferenceRules
- * @uses \OCA\Dossiq\Controller\Support\DrcDocumentLocks
- * @uses \OCA\Dossiq\Controller\Support\DrcDocumentUpdate
- * @uses \OCA\Dossiq\Controller\Support\DrcLockCheck
- * @uses \OCA\Dossiq\Controller\Support\MapsAndStoresDocumentContent
- * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleResults
- * @uses \OCA\Dossiq\Service\Zgw\ZgwSearchScope
- * @uses \OCA\Dossiq\Support\NormalisesObjectRows
- * @uses \OCA\Dossiq\Controller\EioUpdateRun
- * @uses \OCA\Dossiq\Controller\EioRelationLookup
- * @uses \OCA\Dossiq\Service\Zgw\RelationSearch
- * @uses \OCA\Dossiq\Controller\EioDocument
- * @uses \OCA\Dossiq\Controller\Support\DrcChunkedUpload
- * @uses \OCA\Dossiq\Controller\Support\DrcDocumentActs
- * @uses \OCA\Dossiq\Controller\Support\DrcDocumentCreate
- * @uses \OCA\Dossiq\Controller\Support\DrcDocumentRemoval
- * @uses \OCA\Dossiq\Service\ZgwWriteCheck
- * @uses \OCA\Dossiq\Service\Zgw\DocumentReferences
- * @uses \OCA\Dossiq\Service\Zgw\MappedObjectCalls
- * @uses \OCA\Dossiq\Service\Zgw\ZgwFieldMapping
- * @uses \OCA\Dossiq\Service\Zgw\ZgwInboundMapping
- * @uses \OCA\Dossiq\Service\Zgw\ZgwOutboundMapping
- * @uses \OCA\Dossiq\Service\Zgw\ZtcHelperFactory
- * @uses \OCA\Dossiq\Service\Zgw\ZgwSearchScopes
  */
+#[UsesClass(\OCA\Dossiq\Controller\Support\DocumentReferenceRules::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\DrcDocumentLocks::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\DrcDocumentUpdate::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\DrcLockCheck::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\MapsAndStoresDocumentContent::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRuleResults::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwSearchScope::class)]
+#[UsesClass(\OCA\Dossiq\Support\NormalisesObjectRows::class)]
+#[UsesClass(\OCA\Dossiq\Controller\EioUpdateRun::class)]
+#[UsesClass(\OCA\Dossiq\Controller\EioRelationLookup::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\RelationSearch::class)]
+#[UsesClass(\OCA\Dossiq\Controller\EioDocument::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\DrcChunkedUpload::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\DrcDocumentActs::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\DrcDocumentCreate::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\DrcDocumentRemoval::class)]
+#[UsesClass(\OCA\Dossiq\Service\ZgwWriteCheck::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\DocumentReferences::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\MappedObjectCalls::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwFieldMapping::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwInboundMapping::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwOutboundMapping::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZtcHelperFactory::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwSearchScopes::class)]
 #[CoversClass(\OCA\Dossiq\Controller\DrcController::class)]
 class DrcEioLifecycleTest extends TestCase {
 

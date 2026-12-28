@@ -38,14 +38,14 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Each refusal rule of a batch write is answered with its own translated sentence.
- *
- * @uses   \OCA\Dossiq\Controller\Support\ReviewCaseCaller
- * @uses   \OCA\Dossiq\Exception\RefusedException
  */
+#[UsesClass(\OCA\Dossiq\Controller\Support\ReviewCaseCaller::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[CoversClass(\OCA\Dossiq\Controller\DocumentReviewController::class)]
 class DocumentReviewControllerCoverageTest extends TestCase {
 

@@ -29,13 +29,13 @@ use OCA\Dossiq\Service\Consultation\ConsultationAccess;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The optional password on an external consultation link.
- *
- * @uses \OCA\Dossiq\Service\Consultation\ConsultationAccess
  */
+#[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationAccess::class)]
 #[CoversClass(\OCA\Dossiq\Controller\ConsultationLinkController::class)]
 class ConsultationLinkControllerCoverageTest extends TestCase {
 

@@ -37,6 +37,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -44,13 +45,12 @@ use Psr\Log\LoggerInterface;
 /**
  * The two retention clocks of a live case, and the absence of the recycle routes.
  *
- * @uses \OCA\Dossiq\Controller\Support\CaseAccessRefusal
- *
  * @spec openspec/changes/archive/2026-12-07-cases-are-archival-no-delete/tasks.md#task-4-1
- * @uses \OCA\Dossiq\Middleware\Support\ApiPathAliases
- * @uses \OCA\Dossiq\Middleware\Support\StandardProtocolPaths
- * @uses \OCA\Dossiq\Middleware\Support\FoldedApiRoute
  */
+#[UsesClass(\OCA\Dossiq\Controller\Support\CaseAccessRefusal::class)]
+#[UsesClass(\OCA\Dossiq\Middleware\Support\ApiPathAliases::class)]
+#[UsesClass(\OCA\Dossiq\Middleware\Support\StandardProtocolPaths::class)]
+#[UsesClass(\OCA\Dossiq\Middleware\Support\FoldedApiRoute::class)]
 #[CoversClass(\OCA\Dossiq\Controller\RetentionClocksController::class)]
 #[CoversClass(\OCA\Dossiq\Controller\Support\LiveCaseRetentionClocks::class)]
 class RetentionClocksControllerTest extends TestCase {

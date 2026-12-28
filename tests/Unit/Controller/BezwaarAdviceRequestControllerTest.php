@@ -31,15 +31,14 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @uses \OCA\Dossiq\Middleware\Support\ApiPathAliases
- * @uses \OCA\Dossiq\Middleware\Support\StandardProtocolPaths
- * @uses \OCA\Dossiq\Middleware\Support\FoldedApiRoute
- */
+#[UsesClass(\OCA\Dossiq\Middleware\Support\ApiPathAliases::class)]
+#[UsesClass(\OCA\Dossiq\Middleware\Support\StandardProtocolPaths::class)]
+#[UsesClass(\OCA\Dossiq\Middleware\Support\FoldedApiRoute::class)]
 #[CoversClass(\OCA\Dossiq\Controller\BezwaarAdviceRequestController::class)]
 class BezwaarAdviceRequestControllerTest extends TestCase {
 

@@ -26,19 +26,18 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
-/**
- * @uses   \OCA\Dossiq\Controller\Support\AdminCaller
- * @uses   \OCA\Dossiq\Controller\Support\SchemaObjectCalls
- * @uses   \OCA\Dossiq\Service\Support\CastArray
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[UsesClass(\OCA\Dossiq\Controller\Support\AdminCaller::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\SchemaObjectCalls::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\CastArray::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Controller\BelplanController::class)]
 class BelplanControllerAdminTest extends TestCase {
 

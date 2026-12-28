@@ -37,14 +37,14 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for ConsultationController.
- *
- * @uses \OCA\Dossiq\Service\Consultation\ConsultationAccessGuard
  */
+#[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationAccessGuard::class)]
 #[CoversClass(\OCA\Dossiq\Controller\ConsultationController::class)]
 #[CoversClass(\OCA\Dossiq\Controller\AdvisoryBodyController::class)]
 class ConsultationControllerTest extends TestCase {

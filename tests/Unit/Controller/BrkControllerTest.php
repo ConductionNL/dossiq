@@ -30,14 +30,12 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- *
- * @uses \OCA\Dossiq\Service\External\Brk\BrkLookupResult
- * @uses \OCA\Dossiq\Controller\Support\SignedIn
- */
+#[UsesClass(\OCA\Dossiq\Service\External\Brk\BrkLookupResult::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\SignedIn::class)]
 #[CoversClass(\OCA\Dossiq\Controller\BrkController::class)]
 class BrkControllerTest extends TestCase {
 

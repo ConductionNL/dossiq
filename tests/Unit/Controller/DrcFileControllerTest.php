@@ -38,6 +38,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -46,23 +47,21 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\DrcControllers;
 
-/**
- * @uses   \OCA\Dossiq\Controller\DrcController
- * @uses   \OCA\Dossiq\Controller\ZgwController
- * @uses   \OCA\Dossiq\Controller\Support\DrcDocumentActs
- * @uses \OCA\Dossiq\Controller\Support\DocumentReferenceRules
- * @uses \OCA\Dossiq\Controller\Support\DrcChunkedUpload
- * @uses \OCA\Dossiq\Controller\Support\DrcDocumentCreate
- * @uses \OCA\Dossiq\Controller\Support\DrcDocumentDownload
- * @uses \OCA\Dossiq\Controller\Support\DrcDocumentLocks
- * @uses \OCA\Dossiq\Controller\Support\DrcDocumentRemoval
- * @uses \OCA\Dossiq\Controller\Support\DrcDocumentUpdate
- * @uses \OCA\Dossiq\Controller\Support\DrcLockCheck
- * @uses \OCA\Dossiq\Service\Zgw\DocumentReferences
- * @uses \OCA\Dossiq\Middleware\Support\ApiPathAliases
- * @uses \OCA\Dossiq\Middleware\Support\StandardProtocolPaths
- * @uses \OCA\Dossiq\Middleware\Support\FoldedApiRoute
- */
+#[UsesClass(\OCA\Dossiq\Controller\DrcController::class)]
+#[UsesClass(\OCA\Dossiq\Controller\ZgwController::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\DrcDocumentActs::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\DocumentReferenceRules::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\DrcChunkedUpload::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\DrcDocumentCreate::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\DrcDocumentDownload::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\DrcDocumentLocks::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\DrcDocumentRemoval::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\DrcDocumentUpdate::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\DrcLockCheck::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\DocumentReferences::class)]
+#[UsesClass(\OCA\Dossiq\Middleware\Support\ApiPathAliases::class)]
+#[UsesClass(\OCA\Dossiq\Middleware\Support\StandardProtocolPaths::class)]
+#[UsesClass(\OCA\Dossiq\Middleware\Support\FoldedApiRoute::class)]
 #[CoversClass(\OCA\Dossiq\Controller\DrcFileController::class)]
 class DrcFileControllerTest extends TestCase {
 

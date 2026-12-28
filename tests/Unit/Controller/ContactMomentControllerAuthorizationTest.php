@@ -46,13 +46,13 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for the citizen-lookup guard on ContactMomentController.
- *
- * @uses \OCA\Dossiq\Service\Kcc\GuardedCitizenLookup
  */
+#[UsesClass(\OCA\Dossiq\Service\Kcc\GuardedCitizenLookup::class)]
 #[CoversClass(\OCA\Dossiq\Controller\ContactMomentController::class)]
 class ContactMomentControllerAuthorizationTest extends TestCase {
 

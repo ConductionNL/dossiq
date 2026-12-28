@@ -36,16 +36,16 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Validation, delay and refusal paths of CaseIncidentController.
- *
- * @uses   \OCA\Dossiq\Controller\Support\CaseCaller
- * @uses   \OCA\Dossiq\Exception\RefusedException
  */
+#[UsesClass(\OCA\Dossiq\Controller\Support\CaseCaller::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[CoversClass(\OCA\Dossiq\Controller\CaseIncidentController::class)]
 class CaseIncidentControllerCoverageTest extends TestCase {
 

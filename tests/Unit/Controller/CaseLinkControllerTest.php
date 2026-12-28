@@ -36,13 +36,12 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Controller\Support\CaseAccessRefusal
- */
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\CaseAccessRefusal::class)]
 #[CoversClass(\OCA\Dossiq\Controller\CaseLinkController::class)]
 class CaseLinkControllerTest extends TestCase {
 

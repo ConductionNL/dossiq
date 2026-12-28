@@ -58,30 +58,30 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\BackgroundJob\IJobList;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The create listeners skip a draft and run when it is sent.
- *
- * @uses   \OCA\Dossiq\Service\Intake\ReceiptMoment
- * @uses   \OCA\Dossiq\Listener\Registrar\TaskListenerRegistrar
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Support\SerialisedResult
- * @uses \OCA\Dossiq\Listener\CreatedCase
- * @uses \OCA\Dossiq\Listener\IntakeObligationListener
- * @uses \OCA\Dossiq\Listener\NewCaseIdentity
- * @uses \OCA\Dossiq\Listener\Registrar\CaseTypeIntakeListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\IntakeObligationListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\IntakeValidationListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Support\NewCaseTermBinding
- * @uses \OCA\Dossiq\Service\Intake\CaseTypeIntake
- * @uses \OCA\Dossiq\Service\Support\ReferencedUuid
- * @uses \OCA\Dossiq\Service\Support\AfterCommit
- * @uses \OCA\Dossiq\Service\Term\NewCaseTermContext
- * @uses \OCA\Dossiq\Listener\Registrar\DecisionListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\PreSaveBlock
  */
+#[UsesClass(\OCA\Dossiq\Service\Intake\ReceiptMoment::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\TaskListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
+#[UsesClass(\OCA\Dossiq\Listener\CreatedCase::class)]
+#[UsesClass(\OCA\Dossiq\Listener\IntakeObligationListener::class)]
+#[UsesClass(\OCA\Dossiq\Listener\NewCaseIdentity::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\CaseTypeIntakeListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\IntakeObligationListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\IntakeValidationListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\NewCaseTermBinding::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\CaseTypeIntake::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReferencedUuid::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\AfterCommit::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\NewCaseTermContext::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\DecisionListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\PreSaveBlock::class)]
 #[CoversClass(\OCA\Dossiq\Listener\Registrar\IntakeListenerRegistrar::class)]
 #[CoversClass(\OCA\Dossiq\Listener\Registrar\IntakeFormListenerRegistrar::class)]
 #[CoversClass(\OCA\Dossiq\Listener\Registrar\WorkflowListenerRegistrar::class)]

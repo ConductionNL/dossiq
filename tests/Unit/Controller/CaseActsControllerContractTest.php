@@ -49,18 +49,18 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Nine acts, their statuses and their refusal bodies.
- *
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\Lifecycle\CaseActs
- * @uses \OCA\Dossiq\Service\Lifecycle\CaseActsMenu
- * @uses \OCA\Dossiq\Service\Lifecycle\CaseActsOverview
  */
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Lifecycle\CaseActs::class)]
+#[UsesClass(\OCA\Dossiq\Service\Lifecycle\CaseActsMenu::class)]
+#[UsesClass(\OCA\Dossiq\Service\Lifecycle\CaseActsOverview::class)]
 #[CoversClass(\OCA\Dossiq\Controller\CaseActsController::class)]
 #[CoversClass(\OCA\Dossiq\Controller\CaseArchiveController::class)]
 #[CoversClass(\OCA\Dossiq\Controller\Support\CaseActCalls::class)]

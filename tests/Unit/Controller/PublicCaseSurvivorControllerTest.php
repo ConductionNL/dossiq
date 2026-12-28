@@ -30,6 +30,7 @@ use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,10 +39,9 @@ use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
 
 /**
  * The public survivor lookup against doubles of the token service and the object store.
- *
- * @uses   \OCA\Dossiq\Service\Support\SerialisedResult
- * @uses \OCA\Dossiq\Service\Cases\PublicSurvivorView
  */
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\PublicSurvivorView::class)]
 #[CoversClass(\OCA\Dossiq\Controller\PublicCaseSurvivorController::class)]
 class PublicCaseSurvivorControllerTest extends TestCase {
 

@@ -41,16 +41,16 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The review endpoints' refusals.
  *
- * @uses \OCA\Dossiq\Controller\Support\ReviewCaseCaller
- *
  * @spec openspec/specs/case-management/spec.md
  */
+#[UsesClass(\OCA\Dossiq\Controller\Support\ReviewCaseCaller::class)]
 #[CoversClass(\OCA\Dossiq\Controller\DocumentReviewController::class)]
 class DocumentReviewGateGoldenTest extends TestCase {
 	/**

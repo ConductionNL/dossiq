@@ -49,6 +49,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -79,12 +80,11 @@ interface RoutingControllerContractObjectService {
 
 /**
  * Wire-contract tests for RoutingController::reroute().
- *
- * @uses \OCA\Dossiq\Controller\Support\AdminCaller
- * @uses \OCA\Dossiq\Controller\Support\CaseStepReroute
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\Support\ObjectArray
  */
+#[UsesClass(\OCA\Dossiq\Controller\Support\AdminCaller::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\CaseStepReroute::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectArray::class)]
 #[CoversClass(\OCA\Dossiq\Controller\RoutingController::class)]
 class RoutingControllerContractTest extends TestCase {
 

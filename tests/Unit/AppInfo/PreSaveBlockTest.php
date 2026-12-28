@@ -21,6 +21,7 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
@@ -33,9 +34,8 @@ use Psr\Container\ContainerInterface;
  *
  * @category Test
  * @package  OCA\Dossiq\Tests\Unit\AppInfo
- *
- * @uses \OCA\Dossiq\Listener\Registrar\PrioritisedSubscription
  */
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\PrioritisedSubscription::class)]
 #[CoversClass(\OCA\Dossiq\Listener\Registrar\PreSaveBlock::class)]
 class PreSaveBlockTest extends TestCase {
 	/**

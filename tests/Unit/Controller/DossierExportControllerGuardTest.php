@@ -39,16 +39,16 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Tests that a caller unrelated to the case gets a status and no plan.
- *
- * @uses \OCA\Dossiq\Service\DossierExportPlan
- * @uses \OCA\Dossiq\Service\Access\CaseAccessQuestion
  */
+#[UsesClass(\OCA\Dossiq\Service\DossierExportPlan::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseAccessQuestion::class)]
 #[CoversClass(\OCA\Dossiq\Controller\DossierExportController::class)]
 class DossierExportControllerGuardTest extends TestCase {
 	/**

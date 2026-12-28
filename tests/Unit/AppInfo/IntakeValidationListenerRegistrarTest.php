@@ -31,14 +31,14 @@ use OCA\Dossiq\Listener\Registrar\IntakeValidationListenerRegistrar;
 use OCA\Dossiq\Listener\SpecialCategoryProcessingLogListener;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Tests\Support\PreSaveBlockRows;
 
 /**
  * Unit tests for IntakeValidationListenerRegistrar.
- *
- * @uses \OCA\Dossiq\Listener\Registrar\PreSaveBlock
  */
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\PreSaveBlock::class)]
 #[CoversClass(\OCA\Dossiq\Listener\Registrar\IntakeValidationListenerRegistrar::class)]
 final class IntakeValidationListenerRegistrarTest extends TestCase {
 

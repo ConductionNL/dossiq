@@ -41,12 +41,11 @@ use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Security\Bruteforce\IThrottler;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @uses \OCA\Dossiq\Controller\Support\FederatedTokenCalls
- */
+#[UsesClass(\OCA\Dossiq\Controller\Support\FederatedTokenCalls::class)]
 #[CoversClass(\OCA\Dossiq\Controller\CaseSharingController::class)]
 #[CoversClass(\OCA\Dossiq\Controller\CaseFederationController::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseTransferService::class)]

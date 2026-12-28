@@ -30,15 +30,14 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\Security\Bruteforce\IThrottler;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @uses   \OCA\Dossiq\Portal\WooAnswerSubmission
- * @uses   \OCA\Dossiq\Controller\Support\PortalAnswerRead
- */
+#[UsesClass(\OCA\Dossiq\Portal\WooAnswerSubmission::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\PortalAnswerRead::class)]
 #[CoversClass(\OCA\Dossiq\Controller\PortalWooAnswerController::class)]
 class PortalWooAnswerControllerTest extends TestCase {
 

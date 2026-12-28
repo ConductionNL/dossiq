@@ -42,14 +42,14 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Wire-contract tests for the access-link endpoints.
- *
- * @uses \OCA\Dossiq\Controller\CaseSharingController
  */
+#[UsesClass(\OCA\Dossiq\Controller\CaseSharingController::class)]
 #[CoversClass(\OCA\Dossiq\Controller\CaseAccessLinkController::class)]
 class CaseSharingControllerAccessLinkTest extends TestCase {
 

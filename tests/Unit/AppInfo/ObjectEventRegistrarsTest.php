@@ -32,6 +32,7 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Tests\Support\PreSaveBlockRows;
 
@@ -41,10 +42,9 @@ use OCA\Dossiq\Tests\Support\PreSaveBlockRows;
  *
  * @category Test
  * @package  OCA\Dossiq\Tests\Unit\AppInfo
- *
- * @uses \OCA\Dossiq\Listener\Registrar\PrioritisedSubscription
- * @uses \OCA\Dossiq\Listener\Registrar\PreSaveBlock
  */
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\PrioritisedSubscription::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\PreSaveBlock::class)]
 #[CoversClass(\OCA\Dossiq\Listener\Registrar\CaseLinkListenerRegistrar::class)]
 #[CoversClass(\OCA\Dossiq\Listener\Registrar\CaseMarkerListenerRegistrar::class)]
 #[CoversClass(\OCA\Dossiq\Listener\Registrar\CaseRequesterListenerRegistrar::class)]

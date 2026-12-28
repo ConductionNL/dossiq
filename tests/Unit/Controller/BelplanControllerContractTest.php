@@ -42,16 +42,16 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Wire-contract tests for BelplanController::route().
- *
- * @uses   \OCA\Dossiq\Controller\Support\AdminCaller
- * @uses   \OCA\Dossiq\Controller\Support\SchemaObjectCalls
  */
+#[UsesClass(\OCA\Dossiq\Controller\Support\AdminCaller::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\SchemaObjectCalls::class)]
 #[CoversClass(\OCA\Dossiq\Controller\BelplanController::class)]
 class BelplanControllerContractTest extends TestCase {
 

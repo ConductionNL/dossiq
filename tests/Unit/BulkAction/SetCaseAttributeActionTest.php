@@ -25,15 +25,15 @@ use OCA\OpenRegister\Db\BulkJobMember;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\IL10N;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * The attribute write: the object OpenRegister receives, the rehearsal and
  * the configuration it needs.
- *
- * @uses \OCA\Dossiq\BulkAction\BulkOutcome
  */
+#[UsesClass(\OCA\Dossiq\BulkAction\BulkOutcome::class)]
 #[CoversClass(\OCA\Dossiq\BulkAction\SetCaseAttributeAction::class)]
 class SetCaseAttributeActionTest extends TestCase {
 

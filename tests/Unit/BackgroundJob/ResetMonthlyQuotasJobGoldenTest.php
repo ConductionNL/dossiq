@@ -33,6 +33,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -70,10 +71,9 @@ interface ResetMonthlyQuotasLooseObjectServiceStub {
 
 /**
  * Golden test for ResetMonthlyQuotasJob::work.
- *
- * @uses \OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser
- * @uses \OCA\Dossiq\Service\TenantQuotaService
  */
+#[UsesClass(\OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\TenantQuotaService::class)]
 #[CoversClass(\OCA\Dossiq\BackgroundJob\ResetMonthlyQuotasJob::class)]
 class ResetMonthlyQuotasJobGoldenTest extends TestCase {
 	use MatchesGoldenFiles;

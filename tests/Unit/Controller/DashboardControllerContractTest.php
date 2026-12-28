@@ -51,17 +51,17 @@ use OCP\IAppConfig;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Wire-contract tests for DashboardController's SPA shell endpoints.
- *
- * @uses \OCA\Dossiq\Service\Settings\MenuStructure
- * @uses \OCA\Dossiq\Controller\Support\SurfaceLoadEvents
- * @uses \OCA\Dossiq\Service\Settings\MenuLayout
- * @uses \OCA\Dossiq\Service\Settings\MenuOverlay
  */
+#[UsesClass(\OCA\Dossiq\Service\Settings\MenuStructure::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\SurfaceLoadEvents::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\MenuLayout::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\MenuOverlay::class)]
 #[CoversClass(\OCA\Dossiq\Controller\DashboardController::class)]
 class DashboardControllerContractTest extends TestCase {
 

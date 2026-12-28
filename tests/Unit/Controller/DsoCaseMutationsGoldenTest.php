@@ -35,6 +35,7 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -54,15 +55,14 @@ interface DsoGoldenJsonRequest extends IRequest {
 /**
  * Every DSO case mutation matches its recording.
  *
- * @uses \OCA\Dossiq\Controller\Support\SignedInCaller
- * @uses \OCA\Dossiq\Controller\Support\KeepsReadableCaseRows
- * @uses \OCA\Dossiq\Controller\Support\JsonRequestBody
- * @uses \OCA\Dossiq\Controller\Support\RequestBodyFields
- *
  * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T07
- * @uses \OCA\Dossiq\Controller\Support\CooperationRequestActions
- * @uses \OCA\Dossiq\Controller\Support\GuardedCaseActions
  */
+#[UsesClass(\OCA\Dossiq\Controller\Support\SignedInCaller::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\KeepsReadableCaseRows::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\JsonRequestBody::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\RequestBodyFields::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\CooperationRequestActions::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\GuardedCaseActions::class)]
 #[CoversClass(\OCA\Dossiq\Controller\DsoController::class)]
 class DsoCaseMutationsGoldenTest extends TestCase {
 	use MatchesGoldenFiles;

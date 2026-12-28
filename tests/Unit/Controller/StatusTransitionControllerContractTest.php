@@ -46,15 +46,15 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Wire-contract tests for StatusTransitionController::freeform().
- *
- * @uses \OCA\Dossiq\Service\Transitions\CaseStatusMoves
  */
+#[UsesClass(\OCA\Dossiq\Service\Transitions\CaseStatusMoves::class)]
 #[CoversClass(\OCA\Dossiq\Controller\StatusTransitionController::class)]
 class StatusTransitionControllerContractTest extends TestCase {
 

@@ -26,15 +26,15 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\IL10N;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * The lifecycle action's refusal codes, the resume and extend writes, and
  * the failures of the lifecycle service.
- *
- * @uses \OCA\Dossiq\BulkAction\BulkOutcome
  */
+#[UsesClass(\OCA\Dossiq\BulkAction\BulkOutcome::class)]
 #[CoversClass(\OCA\Dossiq\BulkAction\LifecycleCasesAction::class)]
 class LifecycleCasesActionTest extends TestCase {
 

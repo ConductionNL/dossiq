@@ -47,13 +47,12 @@ use OCP\Config\IUserConfig;
 use OCP\IUser;
 use OCP\IUserManager;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @uses \OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount
- * @uses \OCA\Dossiq\Service\ServiceAccount\ServiceAccount
- */
+#[UsesClass(\OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount::class)]
+#[UsesClass(\OCA\Dossiq\Service\ServiceAccount\ServiceAccount::class)]
 #[CoversClass(\OCA\Dossiq\BackgroundJob\DailyDigestJob::class)]
 #[CoversClass(\OCA\Dossiq\Service\Queue\DailyDigestComposer::class)]
 #[CoversClass(\OCA\Dossiq\Service\Queue\DigestPreferences::class)]

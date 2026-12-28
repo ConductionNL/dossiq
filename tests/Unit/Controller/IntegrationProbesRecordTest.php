@@ -49,15 +49,15 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use Psr\Container\ContainerInterface;
 use PHPUnit\Framework\TestCase;
 use OCP\App\IAppManager;
 
 /**
  * The probe and save side of pluggable-integration-registry.
- *
- * @uses   \OCA\Dossiq\Controller\Support\AdminCaller
  */
+#[UsesClass(\OCA\Dossiq\Controller\Support\AdminCaller::class)]
 #[CoversClass(\OCA\Dossiq\Controller\EmailSettingsController::class)]
 #[CoversClass(\OCA\Dossiq\Controller\Support\MailIntakeSettings::class)]
 #[CoversClass(\OCA\Dossiq\Controller\SettingsController::class)]

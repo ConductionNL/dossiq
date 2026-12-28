@@ -32,15 +32,15 @@ use OCA\Dossiq\Command\PortalDrainSetup;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IUser;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Unit tests for PortalDrainCalls.
- *
- * @uses   \OCA\Dossiq\Command\PortalDrainSetup
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[UsesClass(\OCA\Dossiq\Command\PortalDrainSetup::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Command\PortalDrainCalls::class)]
 final class PortalDrainCallsTest extends TestCase {
 

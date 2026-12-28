@@ -27,6 +27,7 @@ use OCA\Dossiq\Tests\Support\MakesBackgroundServiceAccount;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -34,10 +35,9 @@ use RuntimeException;
 /**
  * The reminder sweep runs only with OpenRegister, never takes cron down, and
  * is reported only when it did something.
- *
- * @uses \OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount
- * @uses \OCA\Dossiq\Service\ServiceAccount\ServiceAccount
  */
+#[UsesClass(\OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount::class)]
+#[UsesClass(\OCA\Dossiq\Service\ServiceAccount\ServiceAccount::class)]
 #[CoversClass(\OCA\Dossiq\BackgroundJob\PauseChaseJob::class)]
 class PauseChaseJobRunTest extends TestCase {
 	use MakesBackgroundServiceAccount;

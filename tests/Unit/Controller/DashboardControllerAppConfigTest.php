@@ -34,14 +34,13 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @uses   \OCA\Dossiq\Service\Settings\MenuStructure
- * @uses \OCA\Dossiq\Controller\Support\SurfaceLoadEvents
- * @uses \OCA\Dossiq\Service\Settings\MenuLayout
- * @uses \OCA\Dossiq\Service\Settings\MenuOverlay
- */
+#[UsesClass(\OCA\Dossiq\Service\Settings\MenuStructure::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\SurfaceLoadEvents::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\MenuLayout::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\MenuOverlay::class)]
 #[CoversClass(\OCA\Dossiq\Controller\DashboardController::class)]
 final class DashboardControllerAppConfigTest extends TestCase {
 

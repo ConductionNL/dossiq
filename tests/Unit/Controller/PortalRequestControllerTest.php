@@ -30,17 +30,17 @@ use OCP\IRequest;
 use OCP\Security\Bruteforce\IThrottler;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Drives the controller with a real verifier and a mocked intake.
- *
- * @uses   \OCA\Dossiq\Portal\PortalAssertionVerifier
- * @uses   \OCA\Dossiq\Disclosure\DisclosureRequestRefused
- * @uses \OCA\Dossiq\Controller\Support\SubmissionMadeOnce
  */
+#[UsesClass(\OCA\Dossiq\Portal\PortalAssertionVerifier::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosureRequestRefused::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\SubmissionMadeOnce::class)]
 #[CoversClass(\OCA\Dossiq\Controller\PortalRequestController::class)]
 class PortalRequestControllerTest extends TestCase {
 

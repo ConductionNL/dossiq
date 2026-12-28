@@ -34,14 +34,14 @@ use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Unit tests for NotesController.
- *
- * @uses \OCA\Dossiq\Service\Notes\MentionedNote
  */
+#[UsesClass(\OCA\Dossiq\Service\Notes\MentionedNote::class)]
 #[CoversClass(\OCA\Dossiq\Controller\NotesController::class)]
 class NotesControllerTest extends TestCase {
 

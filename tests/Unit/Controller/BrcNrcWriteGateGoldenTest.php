@@ -36,6 +36,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
@@ -46,12 +47,12 @@ use Psr\Log\LoggerInterface;
  * The decision and notification endpoints' refusals and answers.
  *
  * @spec openspec/specs/zgw-api-mapping/spec.md
- * @uses \OCA\Dossiq\Controller\ZgwController
- * @uses \OCA\Dossiq\Service\Zgw\BrcCrossRegisterSync
- * @uses \OCA\Dossiq\Service\Zgw\BrcDocumentLinkHandler
- * @uses \OCA\Dossiq\Service\Zgw\BrcDecisionDeletion
- * @uses \OCA\Dossiq\Service\Zgw\BrcHelperFactory
  */
+#[UsesClass(\OCA\Dossiq\Controller\ZgwController::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\BrcCrossRegisterSync::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\BrcDocumentLinkHandler::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\BrcDecisionDeletion::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\BrcHelperFactory::class)]
 #[CoversClass(\OCA\Dossiq\Controller\BrcController::class)]
 #[CoversClass(\OCA\Dossiq\Controller\NrcController::class)]
 class BrcNrcWriteGateGoldenTest extends TestCase {

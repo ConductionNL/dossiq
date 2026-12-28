@@ -29,13 +29,13 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The team endpoint behind the `@myTeam` filter token.
- *
- * @uses \OCA\Dossiq\Service\Team\TeamQueueGroupIds
  */
+#[UsesClass(\OCA\Dossiq\Service\Team\TeamQueueGroupIds::class)]
 #[CoversClass(\OCA\Dossiq\Controller\MyTeamController::class)]
 class MyTeamControllerTest extends TestCase {
 

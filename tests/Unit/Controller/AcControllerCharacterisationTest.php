@@ -37,6 +37,7 @@ use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -45,11 +46,10 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * Allowed and refused outcomes of every applicatie endpoint.
- *
- * @uses   \OCA\Dossiq\Controller\Support\AutorisatieScopeFields
- * @uses \OCA\Dossiq\Controller\Support\ApplicatieDirectory
- * @uses \OCA\Dossiq\Controller\Support\AutorisatieHandler
  */
+#[UsesClass(\OCA\Dossiq\Controller\Support\AutorisatieScopeFields::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ApplicatieDirectory::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\AutorisatieHandler::class)]
 #[CoversClass(\OCA\Dossiq\Controller\AcController::class)]
 #[CoversClass(\OCA\Dossiq\Controller\Support\ApplicatieRules::class)]
 #[CoversClass(\OCA\Dossiq\Controller\Support\ApplicatieRepresentation::class)]

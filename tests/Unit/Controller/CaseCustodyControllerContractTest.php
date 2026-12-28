@@ -52,16 +52,16 @@ use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Wire-contract tests for CaseCustodyController.
- *
- * @uses \OCA\Dossiq\Service\Custody\CustodyNames
- * @uses \OCA\Dossiq\Service\Access\CaseAccessQuestion
- * @uses \OCA\Dossiq\Service\Custody\CaseCustodyChain
- * @uses \OCA\Dossiq\Service\Custody\CaseCustodyQuery
  */
+#[UsesClass(\OCA\Dossiq\Service\Custody\CustodyNames::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseAccessQuestion::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\CaseCustodyChain::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\CaseCustodyQuery::class)]
 #[CoversClass(\OCA\Dossiq\Controller\CaseCustodyController::class)]
 class CaseCustodyControllerContractTest extends TestCase {
 

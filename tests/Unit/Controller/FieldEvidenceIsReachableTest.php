@@ -62,20 +62,20 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * The door onto the evidence validator and the transcription queue.
  *
- * @uses \OCA\Dossiq\Service\EvidenceMetadataService
- * @uses \OCA\Dossiq\Service\TranscriptionService
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Access\CaseAccessQuestion
- * @uses \OCA\Dossiq\Service\SettingsService
- *
  * @spec openspec/changes/archive/2026-06-13-mobiel-inspectie-offline/tasks.md#task-8
  */
+#[UsesClass(\OCA\Dossiq\Service\EvidenceMetadataService::class)]
+#[UsesClass(\OCA\Dossiq\Service\TranscriptionService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseAccessQuestion::class)]
+#[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
 #[CoversClass(\OCA\Dossiq\Controller\FieldEvidenceController::class)]
 class FieldEvidenceIsReachableTest extends TestCase {
 

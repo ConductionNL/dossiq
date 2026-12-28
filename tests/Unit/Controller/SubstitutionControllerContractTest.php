@@ -46,16 +46,16 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Wire-contract tests for SubstitutionController.
- *
- * @uses \OCA\Dossiq\Service\Substitution\SubstitutionAccessGuard
- * @uses \OCA\Dossiq\Service\Support\SessionUid
  */
+#[UsesClass(\OCA\Dossiq\Service\Substitution\SubstitutionAccessGuard::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SessionUid::class)]
 #[CoversClass(\OCA\Dossiq\Controller\SubstitutionController::class)]
 class SubstitutionControllerContractTest extends TestCase {
 

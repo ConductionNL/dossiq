@@ -33,6 +33,7 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -40,10 +41,9 @@ use RuntimeException;
 
 /**
  * Refusal and breakage on every data-subject-request endpoint.
- *
- * @uses   \OCA\Dossiq\Controller\Support\CaseCaller
- * @uses   \OCA\Dossiq\Exception\RefusedException
  */
+#[UsesClass(\OCA\Dossiq\Controller\Support\CaseCaller::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[CoversClass(\OCA\Dossiq\Controller\DataSubjectRequestController::class)]
 class DataSubjectRequestControllerCoverageTest extends TestCase {
 

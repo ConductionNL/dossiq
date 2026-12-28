@@ -35,6 +35,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -42,10 +43,9 @@ use RuntimeException;
 
 /**
  * A case that is gone answers 404; a failing read answers 500 and is logged.
- *
- * @uses   \OCA\Dossiq\Controller\Support\CaseAccessRefusal
- * @uses   \OCA\Dossiq\Controller\Support\LiveCaseRetentionClocks
  */
+#[UsesClass(\OCA\Dossiq\Controller\Support\CaseAccessRefusal::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\LiveCaseRetentionClocks::class)]
 #[CoversClass(\OCA\Dossiq\Controller\RetentionClocksController::class)]
 class RetentionClocksControllerCoverageTest extends TestCase {
 

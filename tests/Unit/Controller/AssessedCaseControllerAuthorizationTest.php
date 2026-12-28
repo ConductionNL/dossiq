@@ -63,6 +63,7 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -85,17 +86,16 @@ interface WooCaseObjectServiceStub {
 
 /**
  * Unit tests for AssessedCaseController per-case authorization.
- *
- * @uses \OCA\Dossiq\Controller\Support\AssessmentActs
- * @uses \OCA\Dossiq\Controller\Support\CaseChangeGate
- * @uses \OCA\Dossiq\Controller\Support\DecisionAssembly
- * @uses \OCA\Dossiq\Controller\Support\PublicationActs
- * @uses \OCA\Dossiq\Controller\Support\RedactionAssistActs
- * @uses \OCA\Dossiq\Controller\Support\TermExtensionActs
- * @uses \OCA\Dossiq\Tests\Support\DeclaredCaseAccess
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[UsesClass(\OCA\Dossiq\Controller\Support\AssessmentActs::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\CaseChangeGate::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\DecisionAssembly::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\PublicationActs::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\RedactionAssistActs::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\TermExtensionActs::class)]
+#[UsesClass(\OCA\Dossiq\Tests\Support\DeclaredCaseAccess::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[CoversClass(\OCA\Dossiq\Controller\AssessedCaseController::class)]
 #[CoversClass(\OCA\Dossiq\Service\Cases\HandlerActsAsSystem::class)]
 class AssessedCaseControllerAuthorizationTest extends TestCase {
