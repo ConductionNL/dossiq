@@ -33,15 +33,16 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A user's dossiq page says setup is not theirs to read; an admin's page asks.
  *
  * @spec openspec/specs/first-time-setup/spec.md#requirement-a-users-page-does-not-ask-for-the-admin-only-setup-status
- * @uses \OCA\Dossiq\Listener\Support\OwnPageRender
  */
 #[CoversClass(\OCA\Dossiq\Listener\SetupStatusInitialStateListener::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\OwnPageRender::class)]
 final class SetupStatusInitialStateListenerTest extends TestCase {
 
 	/**

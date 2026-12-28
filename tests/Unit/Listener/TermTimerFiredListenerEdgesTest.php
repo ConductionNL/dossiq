@@ -34,6 +34,7 @@ use OCA\OpenRegister\Event\FlowTimerFiredEvent;
 use OCA\OpenRegister\Service\Flow\Timer\EscalationNotice;
 use OCA\OpenRegister\Service\Flow\Timer\TimerFiring;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -41,13 +42,12 @@ use RuntimeException;
 
 /**
  * Edge paths of TermTimerFiredListener.
- *
- * @uses   \OCA\Dossiq\Listener\Support\TimerFire
- * @uses   \OCA\Dossiq\Listener\Support\TermRungActions
- * @uses   \OCA\Dossiq\Listener\Support\TermPauseFollowUp
- * @uses \OCA\Dossiq\Listener\TermRungFire
  */
 #[CoversClass(\OCA\Dossiq\Listener\TermTimerFiredListener::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\TimerFire::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\TermRungActions::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\TermPauseFollowUp::class)]
+#[UsesClass(\OCA\Dossiq\Listener\TermRungFire::class)]
 class TermTimerFiredListenerEdgesTest extends TestCase {
 
 	/**

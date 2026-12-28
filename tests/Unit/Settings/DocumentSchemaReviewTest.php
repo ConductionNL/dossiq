@@ -24,11 +24,13 @@ namespace OCA\Dossiq\Tests\Unit\Settings;
 
 use OCA\Dossiq\Service\Settings\SchemaSlugMap;
 use OCA\Dossiq\Tests\Unit\Fixtures\ShippedRegisterSchema;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * REQ-WSA-007: the declaration on the shipped document schema, and the key that carries it.
+ *
+ * @uses   \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
  */
 #[CoversClass(\OCA\Dossiq\Service\Settings\SchemaSlugMap::class)]
 class DocumentSchemaReviewTest extends TestCase {

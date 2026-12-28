@@ -14,24 +14,24 @@ use OCA\Dossiq\Service\ObjectSchemaSlugResolver;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\PreserveGlobalState;
-use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 
 /**
  * A legal hold that cannot be applied, because the case or an OpenRegister
  * collaborator cannot be resolved, is never silent and places nothing.
- *
- * @uses   \OCA\Dossiq\Listener\Support\EventObjectPayload
- * @uses \OCA\Dossiq\Service\Publication\PublicationSources
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Support\SerialisedResult
- * @uses \OCA\Dossiq\Support\OptionalService
  */
 #[CoversClass(\OCA\Dossiq\Listener\CaseLegalHoldListener::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\EventObjectPayload::class)]
+#[UsesClass(\OCA\Dossiq\Service\Publication\PublicationSources::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
+#[UsesClass(\OCA\Dossiq\Support\OptionalService::class)]
 class BezwaarLegalHoldResolveTest extends TestCase {
 
 	/**
@@ -40,7 +40,6 @@ class BezwaarLegalHoldResolveTest extends TestCase {
 	public array $calls = [];
 
 	/**
-	 *
 	 * @return void
 	 */
 	#[RunInSeparateProcess]
@@ -64,7 +63,6 @@ class BezwaarLegalHoldResolveTest extends TestCase {
 	}//end testACaseTheMapperCannotReadIsLoggedAndNotHeld()
 
 	/**
-	 *
 	 * @return void
 	 */
 	#[RunInSeparateProcess]

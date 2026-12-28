@@ -20,17 +20,16 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @uses   \OCA\Dossiq\Listener\Support\StatusActionKeys
- * @uses   \OCA\Dossiq\Listener\Support\PreSaveCheck
- * @uses   \OCA\Dossiq\Listener\Support\SchemaMembership
- * @uses   \OCA\Dossiq\Listener\CaseTypeSchema
- */
 #[CoversClass(\OCA\Dossiq\Listener\CaseTypeStatusActionKeysListener::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\StatusActionKeys::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\PreSaveCheck::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\SchemaMembership::class)]
+#[UsesClass(\OCA\Dossiq\Listener\CaseTypeSchema::class)]
 class CaseTypeStatusActionKeysListenerTest extends TestCase {
 
 	/**

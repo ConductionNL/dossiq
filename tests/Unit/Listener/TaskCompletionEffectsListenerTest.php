@@ -31,12 +31,12 @@ use OCP\EventDispatcher\Event;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * A completed task runs its declared effects on its case and publishes its
@@ -308,6 +308,7 @@ class TaskCompletionEffectsListenerTest extends TestCase {
 	 * @param array<string, mixed> $overrides The task's fields.
 	 * @param boolean              $committed Whether the event committed.
 	 *
+	 *
 	 * @return void
 	 */
 	#[DataProvider('ignored')]
@@ -363,6 +364,7 @@ class TaskCompletionEffectsListenerTest extends TestCase {
 	 * A task on the case schema, or naming no schema, still publishes its files.
 	 *
 	 * @param int|null $schema The task's schema id.
+	 *
 	 *
 	 * @return void
 	 */

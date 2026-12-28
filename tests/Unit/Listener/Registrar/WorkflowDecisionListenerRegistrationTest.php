@@ -30,15 +30,15 @@ use OCA\Dossiq\Listener\Registrar\WorkflowListenerRegistrar;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A decision event whose class is not loaded gets no listener; a loaded one gets both.
- *
- * @uses \OCA\Dossiq\Listener\Registrar\TaskListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\DecisionListenerRegistrar
  */
 #[CoversClass(\OCA\Dossiq\Listener\Registrar\WorkflowListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\TaskListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\DecisionListenerRegistrar::class)]
 class WorkflowDecisionListenerRegistrationTest extends TestCase {
 
 	/**

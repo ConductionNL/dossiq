@@ -81,6 +81,13 @@ class TaskAttachmentTest extends TestCase {
 			public bool $missing = false;
 
 			/**
+			 * Whether the call has no signed-in user, so a read or write under the caller's rules is refused.
+			 *
+			 * @var bool
+			 */
+			public bool $anonymous = false;
+
+			/**
 			 * @param string $objectId The case.
 			 * @param array<string, mixed> $data The changes.
 			 * @param mixed $register The register.
@@ -110,6 +117,17 @@ class TaskAttachmentTest extends TestCase {
 				$register = $options->target->register;
 				$schema = $options->target->schema;
 				$uuid = $options->uuid;
+				if ($this->anonymous === true && $_rbac === true) {
+					throw new RuntimeException('no user');
+				}
+
+				if ($uuid !== null) {
+					// The hold is written past the caller's rules as a whole-object save under the case's id.
+					$this->case = $object;
+
+					return $this->case;
+				}
+
 				$this->created[] = $object;
 
 				return $object;
@@ -125,7 +143,7 @@ class TaskAttachmentTest extends TestCase {
 			public function find(string $id, ?ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true): array {
 				$register = $options?->register;
 				$schema = $options?->schema;
-				if ($this->missing === true) {
+				if ($this->missing === true || ($this->anonymous === true && $_rbac === true)) {
 					throw new DoesNotExistException('gone');
 				}
 
@@ -156,6 +174,24 @@ class TaskAttachmentTest extends TestCase {
 		// documents do not contain it and no reader had to learn to filter.
 		$this->assertSame(expected: [], actual: $this->store->created);
 	}
+
+	/**
+	 * An advisory body completes its task in the portal, with no signed-in user.
+	 *
+	 * @return void
+	 */
+	public function testACompletionWithoutASignedInUserPublishesTheHeldFile(): void {
+		$service = $this->service();
+		$service->bind(caseId: 'case-9', taskId: 'task-1', file: ['file' => 'file-7', 'title' => 'Advies.pdf'], uploader: 'hbakker');
+		$this->store->anonymous = true;
+
+		$published = $service->publish(caseId: 'case-9', taskId: 'task-1');
+
+		$this->assertSame(expected: 1, actual: $published);
+		$this->assertCount(expectedCount: 1, haystack: $this->store->created);
+		$this->assertSame(expected: 'file-7', actual: $this->store->created[0]['document']);
+		$this->assertSame(expected: [], actual: $this->store->case[TaskAttachmentService::HOLD]);
+	}//end testACompletionWithoutASignedInUserPublishesTheHeldFile()
 
 	/**
 	 * A file is removed while the task is open.

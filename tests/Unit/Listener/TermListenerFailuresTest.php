@@ -28,6 +28,7 @@ use OCA\Dossiq\Service\Transitions\CaseTypeReader;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -36,13 +37,12 @@ use RuntimeException;
 /**
  * What the two term listeners do when a read fails.
  *
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Listener\Support\SchemaMembership
- *
  * @spec openspec/specs/termijn-binding/spec.md
  */
 #[CoversClass(\OCA\Dossiq\Listener\CaseDeadlineFollowsTermListener::class)]
 #[CoversClass(\OCA\Dossiq\Listener\ApplicantTermNoteListener::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\SchemaMembership::class)]
 class TermListenerFailuresTest extends TestCase {
 
 	/**

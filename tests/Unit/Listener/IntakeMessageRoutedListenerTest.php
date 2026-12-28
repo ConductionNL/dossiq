@@ -39,6 +39,7 @@ use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use OCA\Integriq\Event\IntakeMessageRoutedEvent;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -99,22 +100,21 @@ interface ChannelIntakeObjectServiceStub {
 
 /**
  * Unit tests for the channel intake seam.
- *
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\Email\IntakeLog
- * @uses \OCA\Dossiq\Service\SettingsService
- * @uses \OCA\Dossiq\Service\Timeline\CaseTimeline
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Intake\MessageFacts
- * @uses \OCA\Dossiq\Service\CommunicationChannel
- * @uses \OCA\Dossiq\Listener\Support\EventGetters
- * @uses \OCA\Dossiq\Service\Intake\RoutedFilesFiling
- * @uses \OCA\Dossiq\Service\Intake\RoutedMessage
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- * @uses \OCA\Dossiq\Service\Intake\RoutedCaseFields
  */
 #[CoversClass(\OCA\Dossiq\Listener\IntakeMessageRoutedListener::class)]
 #[CoversClass(\OCA\Dossiq\Service\Intake\ChannelIntake::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\IntakeLog::class)]
+#[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Timeline\CaseTimeline::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\MessageFacts::class)]
+#[UsesClass(\OCA\Dossiq\Service\CommunicationChannel::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\EventGetters::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\RoutedFilesFiling::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\RoutedMessage::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\RoutedCaseFields::class)]
 class IntakeMessageRoutedListenerTest extends TestCase {
 
 	/**

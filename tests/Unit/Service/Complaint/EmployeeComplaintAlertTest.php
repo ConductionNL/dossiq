@@ -47,6 +47,11 @@ use Psr\Log\LoggerInterface;
 class EmployeeComplaintAlertTest extends TestCase {
 
 	/**
+	 * The instance secret (Nextcloud's system value `secret`).
+	 */
+	private const SECRET = 'instance-secret-of-this-test';
+
+	/**
 	 * The stored app config values.
 	 *
 	 * @var array<string, string>
@@ -260,23 +265,23 @@ class EmployeeComplaintAlertTest extends TestCase {
 		$this->cases = [self::complaint(start: '2026-04-01'), self::complaint(start: '2026-06-01'), self::complaint(start: '2026-08-01')];
 		$alert = $this->alert();
 
-		$this->assertSame(expected: 1, actual: $alert->run(today: '2026-08-31'));
+		$this->assertSame(expected: 1, actual: $alert->run(secret: self::SECRET, today: '2026-08-31'));
 		$this->assertSame(expected: ['hr', 'both', 'head'], actual: array_column($this->sent, 0));
 		$this->assertSame(expected: Notifier::SUBJECT_EMPLOYEE_COMPLAINT_THRESHOLD, actual: $this->sent[0][1]);
 		$this->assertSame(expected: 3, actual: $this->sent[0][2]['count']);
 		$this->assertSame(expected: 'Bejegening', actual: $this->sent[0][2]['categories']);
 		$this->assertSame(expected: '2026-04-01', actual: $this->sent[0][2]['first']);
-		$this->assertMatchesRegularExpression(pattern: '/^M-[0-9A-F]{6}$/', string: $this->sent[0][2]['employee']);
+		$this->assertSame(expected: 'M-'.strtoupper(substr(hash_hmac('sha256', 'j.jansen', self::SECRET), 0, 6)), actual: $this->sent[0][2]['employee']);
 		$this->assertStringNotContainsString(needle: 'jansen', haystack: (string)json_encode($this->sent));
 		$this->assertSame(expected: 'klacht-behandeling', actual: $this->query['caseTypeIdentifier'] ?? null);
 		$this->assertSame(expected: ['gte' => '2026-02-28', 'lte' => '2026-08-31'], actual: $this->query['startDate'] ?? null);
 
 		$this->sent = [];
-		$this->assertSame(expected: 0, actual: $this->alert()->run(today: '2026-08-31'));
+		$this->assertSame(expected: 0, actual: $this->alert()->run(secret: self::SECRET, today: '2026-08-31'));
 		$this->assertSame(expected: [], actual: $this->sent);
 
 		$this->cases[] = self::complaint(start: '2026-08-20');
-		$this->assertSame(expected: 1, actual: $this->alert()->run(today: '2026-08-31'));
+		$this->assertSame(expected: 1, actual: $this->alert()->run(secret: self::SECRET, today: '2026-08-31'));
 		$this->assertSame(expected: 4, actual: $this->sent[0][2]['count']);
 	}//end testTheAudienceHearsOnceByPseudonymUntilTheCountRises()
 
@@ -288,7 +293,7 @@ class EmployeeComplaintAlertTest extends TestCase {
 	public function testTwoComplaintsStayBelowTheThreshold(): void {
 		$this->cases = [self::complaint(start: '2026-08-01'), self::complaint(start: '2026-08-02')];
 
-		$this->assertSame(expected: 0, actual: $this->alert()->run(today: '2026-08-31'));
+		$this->assertSame(expected: 0, actual: $this->alert()->run(secret: self::SECRET, today: '2026-08-31'));
 		$this->assertSame(expected: [], actual: $this->sent);
 	}//end testTwoComplaintsStayBelowTheThreshold()
 
@@ -301,7 +306,7 @@ class EmployeeComplaintAlertTest extends TestCase {
 		$this->cases = [self::complaint(start: '2026-04-01'), self::complaint(start: '2026-06-01'), self::complaint(start: '2026-08-01')];
 		$this->noStore = true;
 
-		$this->assertSame(expected: 0, actual: $this->alert()->run(today: '2026-08-31'));
+		$this->assertSame(expected: 0, actual: $this->alert()->run(secret: self::SECRET, today: '2026-08-31'));
 		$this->assertSame(expected: [], actual: $this->query);
 		$this->assertSame(expected: [], actual: $this->sent);
 	}//end testWithoutTheObjectServiceNobodyHears()
@@ -316,8 +321,30 @@ class EmployeeComplaintAlertTest extends TestCase {
 		$this->config[EmployeeComplaintAlert::ALERTED_KEY] = 'not json';
 		$this->failFor = 'both';
 
-		$this->assertSame(expected: 1, actual: $this->alert()->run(today: '2026-08-31'));
+		$this->assertSame(expected: 1, actual: $this->alert()->run(secret: self::SECRET, today: '2026-08-31'));
 		$this->assertSame(expected: ['hr', 'head'], actual: array_column($this->sent, 0));
 		$this->assertSame(expected: ['Dossiq complaints: the employee threshold alert could not be sent'], actual: $this->warnings);
 	}//end testAnUnreadableRecordAndAFailedSendStopNobody()
+
+	/**
+	 * The counts are stored under the keyed hash; a count stored under the old plain hash is read once and moved,
+	 * so nobody is alerted twice for the same count.
+	 *
+	 * @return void
+	 */
+	public function testACountUnderTheOldPlainHashIsMovedNotAlertedAgain(): void {
+		$this->cases = [self::complaint(start: '2026-04-01'), self::complaint(start: '2026-06-01'), self::complaint(start: '2026-08-01')];
+		$plain = hash('sha256', 'j.jansen');
+		$keyed = hash_hmac('sha256', 'j.jansen', self::SECRET);
+		$this->config[EmployeeComplaintAlert::ALERTED_KEY] = (string)json_encode([$plain => 3]);
+
+		$this->assertSame(expected: 0, actual: $this->alert()->run(secret: self::SECRET, today: '2026-08-31'));
+		$this->assertSame(expected: [], actual: $this->sent);
+		$this->assertSame(expected: [$keyed => 3], actual: json_decode($this->config[EmployeeComplaintAlert::ALERTED_KEY], true));
+
+		$this->cases[] = self::complaint(start: '2026-08-20');
+		$this->assertSame(expected: 1, actual: $this->alert()->run(secret: self::SECRET, today: '2026-08-31'));
+		$this->assertSame(expected: 4, actual: $this->sent[0][2]['count']);
+		$this->assertSame(expected: [$keyed => 4], actual: json_decode($this->config[EmployeeComplaintAlert::ALERTED_KEY], true));
+	}//end testACountUnderTheOldPlainHashIsMovedNotAlertedAgain()
 }//end class

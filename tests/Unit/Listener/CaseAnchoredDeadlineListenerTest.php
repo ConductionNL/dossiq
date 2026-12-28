@@ -29,20 +29,19 @@ use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @uses   \OCA\Dossiq\Service\Term\AnchoredDeadline
- * @uses   \OCA\Dossiq\Service\CaseTypeResolver
- * @uses   \OCA\Dossiq\Service\CaseTypeStore
- * @uses   \OCA\Dossiq\Service\CaseType\InheritedRowValues
- * @uses   \OCA\Dossiq\Listener\Support\PreSaveCheck
- * @uses   \OCA\Dossiq\Listener\Support\SchemaMembership
- * @uses   \OCA\Dossiq\Service\Support\ReferenceId
- * @uses   \OCA\Dossiq\Service\Support\SerialisedResult
- */
 #[CoversClass(\OCA\Dossiq\Listener\CaseAnchoredDeadlineListener::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\AnchoredDeadline::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseTypeResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseTypeStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\InheritedRowValues::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\PreSaveCheck::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\SchemaMembership::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReferenceId::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 class CaseAnchoredDeadlineListenerTest extends TestCase {
 
 	/**

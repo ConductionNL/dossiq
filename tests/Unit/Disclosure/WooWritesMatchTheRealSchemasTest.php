@@ -277,7 +277,7 @@ class WooWritesMatchTheRealSchemasTest extends TestCase {
 		$this->store->seed(
 			schema: 'decision',
 			uuid: 'dec-1',
-			row: ['case' => self::CASE, 'decisionType' => AssessedDecision::DECISION_TYPE_ID, 'wooSummary' => ['openbaar' => 1]]
+			row: ['title' => 'Besluit Parkeren', 'case' => self::CASE, 'decisionType' => AssessedDecision::DECISION_TYPE_ID, 'wooSummary' => ['openbaar' => 1]]
 		);
 		$this->store->seed(schema: 'wooDocumentAssessment', uuid: 'a-1', row: ['caseRef' => self::CASE, 'documentRef' => 'io-1', 'classification' => 'openbaar']);
 		$this->store->seed(schema: 'zaakinformatieobject', uuid: 'zio-1', row: ['case' => self::CASE, 'informatieobject' => 'io-1']);

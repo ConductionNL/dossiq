@@ -28,22 +28,22 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * A case that moves into a status starts that phase's clock, once.
- *
- * @uses \OCA\Dossiq\Listener\Support\EventObjectPayload
- * @uses \OCA\Dossiq\Service\Support\SerialisedResult
- * @uses \OCA\Dossiq\Service\ObjectSchemaSlugResolver
- * @uses \OCA\Dossiq\Service\TermKind
  */
 #[CoversClass(\OCA\Dossiq\Listener\CasePhaseTermListener::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\EventObjectPayload::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
+#[UsesClass(\OCA\Dossiq\Service\ObjectSchemaSlugResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\TermKind::class)]
 class CasePhaseTermListenerTest extends TestCase {
 
 	/**
@@ -164,6 +164,7 @@ class CasePhaseTermListenerTest extends TestCase {
 	 *
 	 * @param array<string, mixed> $payload The object.
 	 * @param string               $schema  Its schema slug.
+	 *
 	 *
 	 * @return void
 	 */

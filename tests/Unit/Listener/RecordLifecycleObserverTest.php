@@ -27,22 +27,22 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * The bezwaar lifecycle listener observes only the bezwaar schemas, and only
  * logs what it saw.
- *
- * @uses \OCA\Dossiq\Service\ObjectSchemaSlugResolver
- * @uses \OCA\Dossiq\Listener\Support\EventObjectPayload
- * @uses \OCA\Dossiq\Service\Money\ForfeitInvoiceRaiser
- * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */
 #[CoversClass(\OCA\Dossiq\Listener\RecordLifecycleObserver::class)]
+#[UsesClass(\OCA\Dossiq\Service\ObjectSchemaSlugResolver::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\EventObjectPayload::class)]
+#[UsesClass(\OCA\Dossiq\Service\Money\ForfeitInvoiceRaiser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 class RecordLifecycleObserverTest extends TestCase {
 
 	/**
@@ -80,6 +80,7 @@ class RecordLifecycleObserverTest extends TestCase {
 	 * A created bezwaar object is logged with its id, case and status.
 	 *
 	 * @param string $schema The schema slug.
+	 *
 	 *
 	 * @return void
 	 */

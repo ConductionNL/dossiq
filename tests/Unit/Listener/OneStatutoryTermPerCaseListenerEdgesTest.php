@@ -27,17 +27,17 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Edge paths of OneStatutoryTermPerCaseListener.
- *
- * @uses   \OCA\Dossiq\Service\TermKind
- * @uses   \OCA\Dossiq\Service\Support\ReferencedUuid
  */
 #[CoversClass(\OCA\Dossiq\Listener\OneStatutoryTermPerCaseListener::class)]
+#[UsesClass(\OCA\Dossiq\Service\TermKind::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReferencedUuid::class)]
 class OneStatutoryTermPerCaseListenerEdgesTest extends TestCase {
 
 	/**

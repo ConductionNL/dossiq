@@ -28,6 +28,7 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\IUserManager;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -36,13 +37,12 @@ use Psr\Log\LoggerInterface;
  * whatever the save typed; a participant that is no Nextcloud user clears it;
  * another schema is left alone.
  *
- * @uses   \OCA\Dossiq\Listener\Support\PreSaveCheck
- * @uses   \OCA\Dossiq\Listener\Support\SchemaMembership
- *
  * @spec openspec/changes/archive/2026-12-07-case-role-binding-grants-read/tasks.md
  */
 #[CoversClass(\OCA\Dossiq\Listener\RoleHolderUidStampListener::class)]
 #[CoversClass(\OCA\Dossiq\Service\People\RoleHolderUid::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\PreSaveCheck::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\SchemaMembership::class)]
 class RoleHolderUidStampListenerTest extends TestCase {
 
 	/**

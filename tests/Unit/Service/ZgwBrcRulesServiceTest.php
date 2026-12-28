@@ -157,6 +157,26 @@ class ZgwBrcRulesServiceTest extends TestCase {
 	}//end createBesluit()
 
 	/**
+	 * A create without a besluittype, or with an empty one, is refused as required (BRC 1.1.0).
+	 *
+	 * @return void
+	 */
+	public function testACreateWithoutBesluittypeIsRefusedAsRequired(): void {
+		foreach ([[], ['besluittype' => ''], ['besluittype' => null]] as $body) {
+			foreach ([null, $this->caseWorld(besluittype: [])] as $objects) {
+				$result = $this->buildService(objects: $objects)->rulesBesluitenCreate(body: $body + ['zaak' => 'https://zaken.example.com/zaken/'.self::CASE_UUID]);
+
+				$this->assertFalse($result['valid']);
+				$this->assertSame(400, $result['status']);
+				$this->assertSame(
+					[['name' => 'besluittype', 'code' => 'required', 'reason' => 'Dit veld is vereist.']],
+					$result['invalidParams']
+				);
+			}
+		}
+	}//end testACreateWithoutBesluittypeIsRefusedAsRequired()
+
+	/**
 	 * Brc-007: the besluittype listing the zaak's zaaktype passes.
 	 *
 	 * @return void

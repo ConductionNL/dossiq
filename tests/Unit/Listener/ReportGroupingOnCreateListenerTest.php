@@ -31,14 +31,13 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCP\BackgroundJob\IJobList;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @uses \OCA\Dossiq\Service\Intake\ReceiptMoment
- * @uses \OCA\Dossiq\Listener\DependentTermListener
- * @uses \OCA\Dossiq\Service\Support\SerialisedResult
- */
 #[CoversClass(\OCA\Dossiq\Listener\ReportGroupingOnCreateListener::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\ReceiptMoment::class)]
+#[UsesClass(\OCA\Dossiq\Listener\DependentTermListener::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 class ReportGroupingOnCreateListenerTest extends TestCase {
 
 	/**

@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Event {
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 	if (class_exists(ExampleSetInstalledEvent::class) === false) {
 		/**
@@ -79,10 +80,9 @@ namespace OCA\Dossiq\Tests\Unit\Listener {
 
 	/**
 	 * A tenant whose audit anchor cannot be made is logged, and the next one is still anchored.
-	 *
-	 * @uses   \OCA\Dossiq\Service\Support\ReferenceId
 	 */
 	#[CoversClass(\OCA\Dossiq\Listener\ExampleSetInstalledListener::class)]
+	#[UsesClass(\OCA\Dossiq\Service\Support\ReferenceId::class)]
 	class ExampleSetInstalledListenerCoverageTest extends TestCase {
 
 		/**

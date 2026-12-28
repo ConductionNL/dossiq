@@ -32,16 +32,15 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @uses   \OCA\Dossiq\Listener\Support\SchemaMembership
- * @uses   \OCA\Dossiq\Service\Support\ReferenceId
- */
 #[CoversClass(\OCA\Dossiq\Listener\PublishedTenderFactsRecorder::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\SchemaMembership::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReferenceId::class)]
 class PublishedTenderFactsRecorderCoverageTest extends TestCase {
 
 	/**

@@ -31,21 +31,22 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * What each listener does with each kind of update, per world.
  *
  * @spec openspec/specs/bezwaar-hearing/spec.md
- * @uses \OCA\Dossiq\Listener\Support\SerialisedObject
  */
 #[CoversClass(\OCA\Dossiq\Listener\ObjectionAdviceRequestedListener::class)]
 #[CoversClass(\OCA\Dossiq\Listener\Support\ObjectUpdatePayload::class)]
 #[CoversClass(\OCA\Dossiq\Listener\Support\ReadsEventObjects::class)]
 #[CoversClass(\OCA\Dossiq\Listener\Support\ActsOnStatusEntry::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\SerialisedObject::class)]
 class StatusEntryListenersGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 
@@ -107,6 +108,7 @@ class StatusEntryListenersGoldenTest extends TestCase {
 	 * @param array<string, mixed>|null $old      The old payload, or null.
 	 * @param string                    $slug     The configured schema slug.
 	 * @param bool                      $throws   Whether the service throws.
+	 *
 	 *
 	 * @return void
 	 */

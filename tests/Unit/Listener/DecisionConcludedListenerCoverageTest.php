@@ -31,16 +31,16 @@ use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Listener\DecisionConcludedListener;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * An event that is not a concluded decision, or carries no status, materialises nothing.
- *
- * @uses   \OCA\Dossiq\Service\DecisionDocument\ConcludedDecisionRecord
- * @uses   \OCA\Dossiq\Service\Flow\WaitingRunResumer
  */
 #[CoversClass(\OCA\Dossiq\Listener\DecisionConcludedListener::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\ConcludedDecisionRecord::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\WaitingRunResumer::class)]
 class DecisionConcludedListenerCoverageTest extends TestCase {
 
 	/**

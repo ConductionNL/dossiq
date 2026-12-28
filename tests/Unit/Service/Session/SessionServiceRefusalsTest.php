@@ -46,6 +46,7 @@ use RuntimeException;
  * @uses   \OCA\Dossiq\Service\Session\SessionDefinition
  * @uses   \OCA\Dossiq\Service\Session\SessionFollowUps
  * @uses   \OCA\Dossiq\Service\Session\SessionDefinitionReader
+ * @uses   \OCA\Dossiq\Service\Session\SessionRecordBuilder
  * @uses   \OCA\Dossiq\Service\Session\SessionRules
  * @uses   \OCA\Dossiq\Service\CaseDateNormaliser
  * @uses \OCA\Dossiq\Service\Support\CaseRegisterReads

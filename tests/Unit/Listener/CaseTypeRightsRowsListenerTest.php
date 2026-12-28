@@ -35,6 +35,7 @@ use OCA\Dossiq\Service\Access\OrganisationRoles;
 use OCA\Dossiq\Service\CaseTypeStore;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -42,11 +43,10 @@ use RuntimeException;
 
 /**
  * Unit tests for the case-type rights rows answer.
- *
- * @uses \OCA\Dossiq\Service\CaseTypeStore
  */
 #[CoversClass(\OCA\Dossiq\Listener\CaseTypeRightsRowsListener::class)]
 #[CoversClass(\OCA\Dossiq\Service\Access\CaseRightsRowSources::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseTypeStore::class)]
 class CaseTypeRightsRowsListenerTest extends TestCase {
 
 	/**

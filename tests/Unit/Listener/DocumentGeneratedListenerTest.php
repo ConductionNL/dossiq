@@ -26,15 +26,14 @@ use OCA\Dossiq\Service\CaseDocuments\GeneratedDocumentFiler;
 use OCA\Filinq\Event\DocumentGeneratedEvent;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-/**
- * @uses \OCA\Dossiq\Service\CaseDocuments\GeneratedDocumentFiler
- */
 #[CoversClass(\OCA\Dossiq\Listener\DocumentGeneratedListener::class)]
 #[CoversClass(\OCA\Dossiq\Service\Support\CaseObjectReference::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\GeneratedDocumentFiler::class)]
 class DocumentGeneratedListenerTest extends TestCase {
 
 	/**

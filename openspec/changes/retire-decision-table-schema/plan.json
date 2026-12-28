@@ -1,0 +1,14 @@
+{
+  "change": "retire-decision-table-schema",
+  "project": "dossiq",
+  "repo": "ConductionNL/dossiq",
+  "base_branch": "main",
+  "tracking_issue": 10473,
+  "feature_branch": "feature/10473/retire-decision-table-schema",
+  "created": "2026-12-27",
+  "tasks": [
+    {"id": 1, "title": "1. Export the rows left in the old schema instead of a live check", "status": "done"},
+    {"id": 2, "title": "2. Remove the decisionTable schema, its references and the repair", "status": "done"},
+    {"id": 3, "title": "3. Update the decision-tables spec", "status": "done"}
+  ]
+}

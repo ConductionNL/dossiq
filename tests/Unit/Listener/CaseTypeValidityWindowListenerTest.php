@@ -29,17 +29,17 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\IL10N;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * A case type whose validity ends before it starts is not saved.
- *
- * @uses \OCA\Dossiq\Listener\CaseTypeSchema
- * @uses \OCA\Dossiq\Listener\Support\PreSaveCheck
- * @uses \OCA\Dossiq\Listener\Support\SchemaMembership
  */
 #[CoversClass(\OCA\Dossiq\Listener\CaseTypeValidityWindowListener::class)]
+#[UsesClass(\OCA\Dossiq\Listener\CaseTypeSchema::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\PreSaveCheck::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\SchemaMembership::class)]
 class CaseTypeValidityWindowListenerTest extends TestCase {
 
 	/**

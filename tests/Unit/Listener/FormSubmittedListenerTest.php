@@ -24,10 +24,10 @@ use OCA\Dossiq\Listener\FormSubmittedListener;
 use OCA\Dossiq\Service\FormsIntakeService;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * A Forms submission opens a case for its form, with its answers read by the
@@ -130,6 +130,7 @@ class FormSubmittedListenerTest extends TestCase {
 	 * Without a hash there is no form to look up, so no case is opened.
 	 *
 	 * @param Event $event The event.
+	 *
 	 *
 	 * @return void
 	 */

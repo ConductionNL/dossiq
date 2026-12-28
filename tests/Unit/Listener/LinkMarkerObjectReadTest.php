@@ -25,9 +25,9 @@ namespace OCA\Dossiq\Tests\Unit\Listener;
 use OCA\Dossiq\Listener\LinkMarkerListener;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * The new object wins over the object; an array or a serialisable object is read, anything else is skipped.
@@ -71,6 +71,7 @@ class LinkMarkerObjectReadTest extends TestCase {
 	 * @param Event                     $event  The event.
 	 * @param array<string, mixed>|null $read   The object read.
 	 * @param list<string>              $called The getters asked, in order.
+	 *
 	 *
 	 * @return void
 	 */

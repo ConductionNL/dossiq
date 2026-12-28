@@ -30,24 +30,24 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Every config read, store call and log line of the two listeners, per world.
  *
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser
- * @uses \OCA\Dossiq\Listener\ObjectionObject
- *
  * @spec openspec/specs/bezwaar-decision/spec.md
- * @uses \OCA\Dossiq\Listener\Support\SerialisedObject
  */
 #[CoversClass(\OCA\Dossiq\Listener\ObjectionDecisionListener::class)]
 #[CoversClass(\OCA\Dossiq\Listener\Support\ObjectUpdatePayload::class)]
 #[CoversClass(\OCA\Dossiq\Listener\Support\ReadsEventObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Listener\ObjectionObject::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\SerialisedObject::class)]
 class ObjectionGuardListenersGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 
@@ -99,6 +99,7 @@ class ObjectionGuardListenersGoldenTest extends TestCase {
 	 * @param array<string, mixed>      $new      The new payload.
 	 * @param array<string, mixed>|null $old      The old payload.
 	 * @param bool                      $store    Whether a store is there.
+	 *
 	 *
 	 * @return void
 	 */

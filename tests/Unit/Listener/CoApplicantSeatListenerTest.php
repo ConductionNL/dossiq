@@ -28,6 +28,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -35,9 +36,8 @@ use RuntimeException;
 
 /**
  * Tests for CoApplicantSeatListener.
- *
- * @uses \OCA\Dossiq\Service\Intake\ReceiptMoment
  */
+#[UsesClass(\OCA\Dossiq\Service\Intake\ReceiptMoment::class)]
 class CoApplicantSeatListenerTest extends TestCase {
 
 	private const CASE_SCHEMA = 'case-schema-id';

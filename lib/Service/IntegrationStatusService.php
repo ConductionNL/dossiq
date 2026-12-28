@@ -32,6 +32,7 @@ namespace OCA\Dossiq\Service;
 
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\IntegrationStatusServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\StoredDecisionTablesInterface;
 use OCA\Dossiq\Service\DecisionDocument\FilinqTemplateEngineAdapter;
 use OCA\Dossiq\Service\DecisionDocument\MockTemplateEngineAdapter;
 use OCA\Dossiq\Service\DecisionDocument\TemplateAdapterChoice;
@@ -129,7 +130,6 @@ class IntegrationStatusService implements IntegrationStatusServiceInterface {
 	public const SAVE_REQUIRED_KEYS = [
 		'zgw' => ['register', 'case_schema'],
 		'kcc' => ['identification_method'],
-		'dmn' => ['decision_table_schema'],
 		'financial' => [MoneyConfigKeys::PAYOUT_CALLBACK_SECRET_KEY],
 		'kadaster' => ['integration.brk.mode'],
 		'berichtenbox' => ['digital_post_source', 'berichtenbox_adapter'],
@@ -143,14 +143,74 @@ class IntegrationStatusService implements IntegrationStatusServiceInterface {
 	 * @param LoggerInterface $logger Records what could not be sent.
 	 * @param TemplateAdapterChoice|null $templateChoice The template seam's own rule, for the templates card.
 	 * @param IAppConfig|null $appConfig Reads the template adapter key, for the templates card.
+	 * @param StoredDecisionTablesInterface|null $decisionTables Probes OpenRegister's decision-tables register, for the decision tables card.
 	 */
 	public function __construct(
 		private readonly IEventDispatcher $eventDispatcher,
 		private readonly LoggerInterface $logger,
 		private readonly ?TemplateAdapterChoice $templateChoice = null,
 		private readonly ?IAppConfig $appConfig = null,
+		private readonly ?StoredDecisionTablesInterface $decisionTables = null,
 	) {
 	}//end __construct()
+
+	/**
+	 * What the Decision tables card should read.
+	 *
+	 * Decision tables live in OpenRegister's decision-tables register since
+	 * dossiq's own decisionTable schema was retired (dossiq#10473), so no
+	 * dossiq setting says whether they work: a probe of that register does.
+	 *
+	 * @return array{status: string, message: string}|null The status and its words, or null without the probe.
+	 *
+	 * @spec openspec/specs/decision-tables/spec.md
+	 */
+	public function dmnStatus(): ?array {
+		if ($this->decisionTables === null) {
+			return null;
+		}
+
+		try {
+			$this->decisionTables->idOf(storedKey: StoredDecisionTablesInterface::KEY_PREFIX.'probe');
+		} catch (Throwable) {
+			return [
+				'status'  => 'unavailable',
+				'message' => 'OpenRegister\'s decision-tables register cannot be read, so no decision table can be evaluated.',
+			];
+		}
+
+		return ['status' => 'configured', 'message' => 'OpenRegister\'s decision-tables register holds the decision tables.'];
+	}//end dmnStatus()
+
+	/**
+	 * Report the Decision tables card to integriq.
+	 *
+	 * @return bool True when the report was sent.
+	 *
+	 * @spec openspec/specs/decision-tables/spec.md
+	 */
+	public function recordDmn(): bool {
+		$status = $this->dmnStatus();
+		if ($status === null) {
+			return false;
+		}
+
+		return $this->record(key: 'dmn', status: $status['status'], message: $status['message']);
+	}//end recordDmn()
+
+	/**
+	 * Report every card only dossiq can answer: Document templates and Decision tables.
+	 *
+	 * @return bool True when at least one report was sent.
+	 *
+	 * @spec openspec/specs/decision-tables/spec.md
+	 */
+	public function recordReportedCards(): bool {
+		$templates = $this->recordTemplates();
+		$dmn       = $this->recordDmn();
+
+		return $templates || $dmn;
+	}//end recordReportedCards()
 
 	/**
 	 * What the Document templates card should read: Live or Simulated.

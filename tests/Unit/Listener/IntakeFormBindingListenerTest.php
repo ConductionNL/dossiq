@@ -30,6 +30,7 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,10 +38,9 @@ use RuntimeException;
 
 /**
  * A case type whose intake form binding has findings is refused before it is stored.
- *
- * @uses   \OCA\Dossiq\Listener\Support\SchemaMembership
  */
 #[CoversClass(\OCA\Dossiq\Listener\IntakeFormBindingListener::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\SchemaMembership::class)]
 class IntakeFormBindingListenerTest extends TestCase {
 
 	/**

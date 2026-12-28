@@ -31,15 +31,14 @@ use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @uses \OCA\Dossiq\Service\Relation\LinkMarkerRule
- * @uses \OCA\Dossiq\Service\Relation\LinkMarkerRuleReader
- */
 #[CoversClass(\OCA\Dossiq\Listener\LinkMarkerListener::class)]
 #[CoversClass(\OCA\Dossiq\Listener\Support\ReadsEventObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Relation\LinkMarkerRule::class)]
+#[UsesClass(\OCA\Dossiq\Service\Relation\LinkMarkerRuleReader::class)]
 class LinkMarkerListenerTest extends TestCase {
 
 	/**

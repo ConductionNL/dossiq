@@ -31,19 +31,19 @@ use OCA\Dossiq\Service\OrganisationLookup;
 use OCP\App\IAppManager;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
  * Rows that are not the subject's or carry no id are skipped; without a case schema nothing is searched.
- *
- * @uses   \OCA\Dossiq\Service\OrganisationLookup
- * @uses   \OCA\Dossiq\Listener\ContactChannelChange
- * @uses   \OCA\Dossiq\Listener\RunningCaseStore
- * @uses   \OCA\Dossiq\Service\Support\ObjectSearch
  */
 #[CoversClass(\OCA\Dossiq\Listener\PortalContactDetailsChangedListener::class)]
+#[UsesClass(\OCA\Dossiq\Service\OrganisationLookup::class)]
+#[UsesClass(\OCA\Dossiq\Listener\ContactChannelChange::class)]
+#[UsesClass(\OCA\Dossiq\Listener\RunningCaseStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class PortalContactDetailsChangedListenerCoverageTest extends TestCase {
 
 	/**

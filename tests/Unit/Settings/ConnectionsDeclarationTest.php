@@ -274,7 +274,7 @@ class ConnectionsDeclarationTest extends TestCase {
 	public function testProbedConnectionsArriveAsReports(): void {
 		$byKey = $this->connectionsByKey();
 
-		foreach (['stuf', 'mailbox', 'store'] as $key) {
+		foreach (['stuf', 'mailbox', 'store', 'dmn'] as $key) {
 			$this->assertArrayNotHasKey(key: 'requiredConfig', array: $byKey[$key]);
 			$this->assertArrayNotHasKey(key: 'adapter', array: $byKey[$key]);
 		}
@@ -450,7 +450,8 @@ class ConnectionsDeclarationTest extends TestCase {
 	 *
 	 * The flag makes integriq skip rules 3 and 5. Every dossiq row that has an
 	 * adapter key or required settings is one integriq can judge from app
-	 * config, and the rows only a probe can judge (StUF, mailbox, store) carry
+	 * config, and the rows only a probe can judge (StUF, mailbox, store, decision
+	 * tables) carry
 	 * neither, so the flag would change nothing on them.
 	 *
 	 * @return void

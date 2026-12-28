@@ -47,27 +47,25 @@ use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCA\OpenRegister\Service\Flow\Timer\EscalationNotice;
 use OCA\OpenRegister\Service\Flow\Timer\TimerFiring;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- *
- * @uses \OCA\Dossiq\Service\DeadlineEscalationService
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\TermService
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\Term\TermDefinitions
- * @uses \OCA\Dossiq\Service\Term\TermDefinitionReadings
- * @uses \OCA\Dossiq\Service\Term\TermInstanceStore
- * @uses \OCA\Dossiq\Listener\Support\TimerFire
- * @uses \OCA\Dossiq\Listener\Support\TermRungActions
- * @uses \OCA\Dossiq\Listener\Support\TermPauseFollowUp
- * @uses \OCA\Dossiq\Service\DeadlinePauseService
- * @uses \OCA\Dossiq\Service\Term\DayCount
- * @uses \OCA\Dossiq\Listener\TermRungFire
- * @uses \OCA\Dossiq\Service\Term\TermStarts
- */
 #[CoversClass(\OCA\Dossiq\Listener\TermTimerFiredListener::class)]
+#[UsesClass(\OCA\Dossiq\Service\DeadlineEscalationService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\TermService::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermDefinitions::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermDefinitionReadings::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermInstanceStore::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\TimerFire::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\TermRungActions::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\TermPauseFollowUp::class)]
+#[UsesClass(\OCA\Dossiq\Service\DeadlinePauseService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
+#[UsesClass(\OCA\Dossiq\Listener\TermRungFire::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermStarts::class)]
 class TermTimerFiredListenerTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

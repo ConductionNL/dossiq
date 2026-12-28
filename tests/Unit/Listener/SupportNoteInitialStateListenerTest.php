@@ -30,14 +30,14 @@ use OCP\EventDispatcher\Event;
 use OCP\Exceptions\AppConfigTypeConflictException;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for SupportNoteInitialStateListener.
- *
- * @uses \OCA\Dossiq\Listener\Support\OwnPageRender
  */
 #[CoversClass(\OCA\Dossiq\Listener\SupportNoteInitialStateListener::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\OwnPageRender::class)]
 final class SupportNoteInitialStateListenerTest extends TestCase {
 
 	/**

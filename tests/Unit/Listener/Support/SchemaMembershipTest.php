@@ -35,29 +35,29 @@ use OCA\Dossiq\Listener\IntakeFormBindingListener;
 use OCA\Dossiq\Listener\Support\SchemaMembership;
 use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Every listener's schema check answers the same table for the schema its setting names.
  *
- * @uses \OCA\Dossiq\Listener\BewijsstukImmutabilityListener
- * @uses \OCA\Dossiq\Listener\CaseMarkerDerivationListener
- * @uses \OCA\Dossiq\Listener\CaseRequesterProjectionListener
- * @uses \OCA\Dossiq\Listener\ChecklistRunImmutabilityListener
- * @uses \OCA\Dossiq\Listener\IntakeFormBindingListener
- * @uses \OCA\Dossiq\Listener\ApplicantTermNoteListener
- * @uses \OCA\Dossiq\Listener\CaseDeadlineFollowsTermListener
- * @uses \OCA\Dossiq\Listener\CaseInheritedDeadlineListener
- * @uses \OCA\Dossiq\Listener\Support\InheritedCaseDeadline
- * @uses \OCA\Dossiq\Listener\CasePriorityDerivationListener
- * @uses \OCA\Dossiq\Listener\DerivedStatusListener
- *
  * @spec openspec/specs/case-management/spec.md
  */
 #[CoversClass(\OCA\Dossiq\Listener\Support\SchemaMembership::class)]
+#[UsesClass(\OCA\Dossiq\Listener\BewijsstukImmutabilityListener::class)]
+#[UsesClass(\OCA\Dossiq\Listener\CaseMarkerDerivationListener::class)]
+#[UsesClass(\OCA\Dossiq\Listener\CaseRequesterProjectionListener::class)]
+#[UsesClass(\OCA\Dossiq\Listener\ChecklistRunImmutabilityListener::class)]
+#[UsesClass(\OCA\Dossiq\Listener\IntakeFormBindingListener::class)]
+#[UsesClass(\OCA\Dossiq\Listener\ApplicantTermNoteListener::class)]
+#[UsesClass(\OCA\Dossiq\Listener\CaseDeadlineFollowsTermListener::class)]
+#[UsesClass(\OCA\Dossiq\Listener\CaseInheritedDeadlineListener::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\InheritedCaseDeadline::class)]
+#[UsesClass(\OCA\Dossiq\Listener\CasePriorityDerivationListener::class)]
+#[UsesClass(\OCA\Dossiq\Listener\DerivedStatusListener::class)]
 class SchemaMembershipTest extends TestCase {
 
 	/**
@@ -105,6 +105,7 @@ class SchemaMembershipTest extends TestCase {
 	 * @param class-string $class  The listener.
 	 * @param string       $method Its private schema check.
 	 * @param string       $key    The setting that names its schema.
+	 *
 	 *
 	 * @return void
 	 */

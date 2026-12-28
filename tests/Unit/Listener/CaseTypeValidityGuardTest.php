@@ -22,14 +22,13 @@ use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @uses   \OCA\Dossiq\Listener\Support\PreSaveCheck
- * @uses   \OCA\Dossiq\Listener\Support\SchemaMembership
- */
 #[CoversClass(\OCA\Dossiq\Listener\CaseTypeValidityGuard::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\PreSaveCheck::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\SchemaMembership::class)]
 class CaseTypeValidityGuardTest extends TestCase {
 
 	private const SCHEMA = 'case-schema-id';

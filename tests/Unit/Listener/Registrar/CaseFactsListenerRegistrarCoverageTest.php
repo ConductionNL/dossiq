@@ -37,16 +37,16 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Tests\Support\PreSaveBlockRows;
 
 /**
  * The case facts listeners are registered in order, each with its priority.
- *
- * @uses \OCA\Dossiq\Listener\Registrar\PrioritisedSubscription
- * @uses \OCA\Dossiq\Listener\Registrar\PreSaveBlock
  */
 #[CoversClass(\OCA\Dossiq\Listener\Registrar\CaseFactsListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\PrioritisedSubscription::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\PreSaveBlock::class)]
 class CaseFactsListenerRegistrarCoverageTest extends TestCase {
 	use RecordsRegistrations;
 

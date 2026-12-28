@@ -30,6 +30,7 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,10 +38,9 @@ use RuntimeException;
 
 /**
  * A case that gets a new requester asks for that requester's registry subscription.
- *
- * @uses   \OCA\Dossiq\Service\Support\ReferenceId
  */
 #[CoversClass(\OCA\Dossiq\Listener\RequesterRegistrySubscriptionListener::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReferenceId::class)]
 class RequesterRegistrySubscriptionListenerTest extends TestCase {
 
 	/**

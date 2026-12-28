@@ -29,18 +29,18 @@ use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * A role written, changed or removed drops its case's cached roles.
- *
- * @uses \OCA\Dossiq\Listener\Support\SerialisedObject
  */
 #[CoversClass(\OCA\Dossiq\Listener\RoleMutationListener::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\SerialisedObject::class)]
 class RoleMutationListenerTest extends TestCase {
 
 	/**
@@ -121,6 +121,7 @@ class RoleMutationListenerTest extends TestCase {
 	 *
 	 * @param array<string, mixed> $object     The object.
 	 * @param string               $roleSchema The configured role schema.
+	 *
 	 *
 	 * @return void
 	 */

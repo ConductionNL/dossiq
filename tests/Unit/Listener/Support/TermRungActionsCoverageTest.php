@@ -32,6 +32,7 @@ use OCA\Dossiq\Kernel\Contracts\TermServiceInterface;
 use OCA\Dossiq\Listener\Support\TermPauseFollowUp;
 use OCA\Dossiq\Listener\Support\TermRungActions;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,11 +40,10 @@ use RuntimeException;
 
 /**
  * Covers the branches TermRungActionsTest leaves out.
- *
- * @uses   \OCA\Dossiq\Listener\TermRungFire
- * @uses   \OCA\Dossiq\Listener\Support\TermPauseFollowUp
  */
 #[CoversClass(\OCA\Dossiq\Listener\Support\TermRungActions::class)]
+#[UsesClass(\OCA\Dossiq\Listener\TermRungFire::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\TermPauseFollowUp::class)]
 class TermRungActionsCoverageTest extends TestCase {
 
 	/**

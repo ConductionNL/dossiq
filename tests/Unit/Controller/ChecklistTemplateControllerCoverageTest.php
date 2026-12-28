@@ -3,8 +3,7 @@
 /**
  * ChecklistTemplateController coverage tests
  *
- * The create/update success paths, the update server fault and the four
- * deprecated `*LegacyPath()` delegates.
+ * The create/update success paths and the update server fault.
  *
  * @category Tests
  * @package  OCA\Dossiq\Tests\Unit\Controller
@@ -97,31 +96,11 @@ class ChecklistTemplateControllerCoverageTest extends TestCase {
 			->with(['name' => 'VTH', 'caseTypeRef' => 'ct-1'])
 			->willReturn(['id' => 'new', 'name' => 'VTH']);
 
-		$response = $this->controller->createLegacyPath();
+		$response = $this->controller->create();
 
 		$this->assertSame(expected: Http::STATUS_CREATED, actual: $response->getStatus());
 		$this->assertSame(expected: ['id' => 'new', 'name' => 'VTH'], actual: $response->getData());
 	}//end testCreateStripsIdentityAndAnswersCreated()
-
-	/**
-	 * Update through the legacy path answers 200 with the stored template.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/inspection-checklists/spec.md
-	 */
-	public function testUpdateLegacyPathAnswersOk(): void {
-		$this->request->method('getParams')->willReturn(['id' => 'x', 'name' => 'New']);
-		$this->templates->expects($this->once())
-			->method('update')
-			->with('uuid-1', ['name' => 'New'])
-			->willReturn(['id' => 'uuid-1', 'name' => 'New']);
-
-		$response = $this->controller->updateLegacyPath(id: 'uuid-1');
-
-		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
-		$this->assertSame(expected: ['id' => 'uuid-1', 'name' => 'New'], actual: $response->getData());
-	}//end testUpdateLegacyPathAnswersOk()
 
 	/**
 	 * A genuine fault on update is logged as an error and answered as 500.
@@ -145,40 +124,4 @@ class ChecklistTemplateControllerCoverageTest extends TestCase {
 			actual: $response->getData()
 		);
 	}//end testUpdateAnswersFiveHundredOnServerFault()
-
-	/**
-	 * The index legacy path passes the caseTypeRef filter through.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/inspection-checklists/spec.md
-	 */
-	public function testIndexLegacyPathPassesFilter(): void {
-		$this->request->method('getParam')->with('caseTypeRef')->willReturn('ct-1');
-		$this->templates->expects($this->once())
-			->method('all')
-			->with('ct-1')
-			->willReturn([['id' => 'a']]);
-
-		$response = $this->controller->indexLegacyPath();
-
-		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
-		$this->assertSame(expected: [['id' => 'a']], actual: $response->getData());
-	}//end testIndexLegacyPathPassesFilter()
-
-	/**
-	 * The destroy legacy path delegates to the store.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/inspection-checklists/spec.md
-	 */
-	public function testDestroyLegacyPathDeletes(): void {
-		$this->templates->expects($this->once())->method('delete')->with('uuid-9')->willReturn(true);
-
-		$response = $this->controller->destroyLegacyPath(id: 'uuid-9');
-
-		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
-		$this->assertSame(expected: ['message' => 'Deleted'], actual: $response->getData());
-	}//end testDestroyLegacyPathDeletes()
 }//end class

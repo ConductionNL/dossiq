@@ -44,6 +44,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -54,8 +55,6 @@ use Psr\Log\LoggerInterface;
  * listener registered for a broad name (or misregistered) can still receive an
  * event of another type that carries an object. Each guard here returns before
  * reading settings, the container, the session or the log.
- *
- * @uses   \OCA\Dossiq\Listener\Support\PublicationDeliveryProjection
  */
 #[CoversClass(\OCA\Dossiq\Listener\BulkActionRegistrationListener::class)]
 #[CoversClass(\OCA\Dossiq\Listener\CaseReassignGuardListener::class)]
@@ -64,6 +63,7 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(\OCA\Dossiq\Listener\ForfeitInvoiceListener::class)]
 #[CoversClass(\OCA\Dossiq\Listener\IntakeMessageRoutedListener::class)]
 #[CoversClass(\OCA\Dossiq\Listener\PublicRestrictionRegistrationListener::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\PublicationDeliveryProjection::class)]
 class ForeignEventsAreIgnoredTest extends TestCase {
 
 	/**
