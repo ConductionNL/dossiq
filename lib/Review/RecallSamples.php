@@ -447,10 +447,8 @@ class RecallSamples implements RecallSamplesInterface {
 	 */
 	private function estimateOf(array $sample): array {
 		return $this->estimator->estimate(
-			found: (int)($sample['found'] ?? 0),
-			nullSetSize: (int)($sample['nullSetSize'] ?? 0),
-			k: $sample['k'],
-			n: count((array)$sample['documents']),
+			population: ['found' => (int)($sample['found'] ?? 0), 'nullSetSize' => (int)($sample['nullSetSize'] ?? 0)],
+			sample: ['k' => $sample['k'], 'n' => count((array)$sample['documents'])],
 			confidence: $sample['confidence'],
 		);
 	}//end estimateOf()
