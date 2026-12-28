@@ -11,10 +11,6 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
- *
- * @covers \OCA\Dossiq\Service\Email\MatchRunReadiness
- * @uses \OCA\Dossiq\Service\Email\MailMatchSources
- * @uses \OCA\Dossiq\Service\CaseEmailMatchRun
  */
 
 declare(strict_types=1);
@@ -29,11 +25,16 @@ use OCA\Dossiq\Service\Email\MailMessageSource;
 use OCA\Dossiq\Service\Email\MatchRunReadiness;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
+#[CoversClass(\OCA\Dossiq\Service\Email\MatchRunReadiness::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\MailMatchSources::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseEmailMatchRun::class)]
 class MatchRunReadinessTest extends TestCase {
 
 	/**
