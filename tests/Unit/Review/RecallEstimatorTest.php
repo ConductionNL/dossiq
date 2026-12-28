@@ -39,7 +39,7 @@ class RecallEstimatorTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheFixtureWithTwoInScope(): void {
-		$estimate = (new RecallEstimator())->estimate(found: 400, nullSetSize: 1600, k: 2, n: 200, confidence: 0.95);
+		$estimate = (new RecallEstimator())->estimate(population: ['found' => 400, 'nullSetSize' => 1600], sample: ['k' => 2, 'n' => 200], confidence: 0.95);
 
 		$this->assertSame(0.9615, round($estimate['estimate'], 4));
 		$this->assertSame(0.8892, round($estimate['lowerBound'], 4));
@@ -54,7 +54,7 @@ class RecallEstimatorTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheFixtureWithTenInScope(): void {
-		$estimate = (new RecallEstimator())->estimate(found: 400, nullSetSize: 1600, k: 10, n: 200, confidence: 0.95);
+		$estimate = (new RecallEstimator())->estimate(population: ['found' => 400, 'nullSetSize' => 1600], sample: ['k' => 10, 'n' => 200], confidence: 0.95);
 
 		$this->assertSame(0.8333, round($estimate['estimate'], 4));
 		$this->assertSame(0.75, round($estimate['lowerBound'], 4));
@@ -72,8 +72,8 @@ class RecallEstimatorTest extends TestCase {
 		$this->assertGreaterThan(0.0, $upper);
 		// 1 - 0.05^(1/200), the closed form for k = 0.
 		$this->assertEqualsWithDelta(1 - (0.05 ** (1 / 200)), $upper, 1e-9);
-		$this->assertSame(1.0, $estimator->estimate(found: 400, nullSetSize: 1600, k: 0, n: 200, confidence: 0.95)['estimate']);
-		$this->assertLessThan(1.0, $estimator->estimate(found: 400, nullSetSize: 1600, k: 0, n: 200, confidence: 0.95)['lowerBound']);
+		$this->assertSame(1.0, $estimator->estimate(population: ['found' => 400, 'nullSetSize' => 1600], sample: ['k' => 0, 'n' => 200], confidence: 0.95)['estimate']);
+		$this->assertLessThan(1.0, $estimator->estimate(population: ['found' => 400, 'nullSetSize' => 1600], sample: ['k' => 0, 'n' => 200], confidence: 0.95)['lowerBound']);
 		$this->assertSame(1.0, $estimator->upperBound(k: 200, n: 200, confidence: 0.95));
 	}//end testZeroInScopeHasAPositiveUpperBound()
 
@@ -100,7 +100,7 @@ class RecallEstimatorTest extends TestCase {
 	 * @return void
 	 */
 	public function testNothingFoundAndNothingSampledReadsAsFullRecall(): void {
-		$estimate = (new RecallEstimator())->estimate(found: 0, nullSetSize: 100, k: 0, n: 50, confidence: 0.95);
+		$estimate = (new RecallEstimator())->estimate(population: ['found' => 0, 'nullSetSize' => 100], sample: ['k' => 0, 'n' => 50], confidence: 0.95);
 
 		$this->assertSame(expected: 0, actual: $estimate['elusion'], message: 'no hit in the sample is an elusion of zero');
 		$this->assertSame(expected: 1.0, actual: $estimate['estimate']);
@@ -125,7 +125,7 @@ class RecallEstimatorTest extends TestCase {
 		}
 
 		$this->expectException(InvalidArgumentException::class);
-		$estimator->estimate(found: 0, nullSetSize: 0, k: 0, n: 10, confidence: 0.95);
+		$estimator->estimate(population: ['found' => 0, 'nullSetSize' => 0], sample: ['k' => 0, 'n' => 10], confidence: 0.95);
 	}//end testImpossibleInputsAreRefused()
 
 	/**

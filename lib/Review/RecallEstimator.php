@@ -88,11 +88,10 @@ class RecallEstimator {
 	/**
 	 * The recall estimate and its lower bound.
 	 *
-	 * @param int $found Documents marked in scope.
-	 * @param int $nullSetSize Documents out of scope or unmarked (N).
-	 * @param int $k Sampled documents judged in scope.
-	 * @param int $n The sample size.
-	 * @param float $confidence The confidence of the bound.
+	 * @param array{found: int, nullSetSize: int} $population Documents marked in scope (`found`), and documents out of scope
+	 *                                                        or unmarked (`nullSetSize`, N).
+	 * @param array{k: int, n: int}                $sample     Sampled documents judged in scope (`k`), and the sample size (`n`).
+	 * @param float                                $confidence The confidence of the bound.
 	 *
 	 * @return array<string, int|float> The inputs, `elusion`, `elusionUpper`, `estimate` and `lowerBound`.
 	 *
@@ -100,8 +99,14 @@ class RecallEstimator {
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-woo-review-recall-and-stopping/proposal.md
 	 */
-	public function estimate(int $found, int $nullSetSize, int $k, int $n, float $confidence): array {
-		$inputs = ['found' => $found, 'nullSetSize' => $nullSetSize, 'k' => $k, 'n' => $n, 'confidence' => $confidence];
+	public function estimate(array $population, array $sample, float $confidence): array {
+		$inputs = [
+			'found' => $population['found'],
+			'nullSetSize' => $population['nullSetSize'],
+			'k' => $sample['k'],
+			'n' => $sample['n'],
+			'confidence' => $confidence,
+		];
 
 		return $inputs + $this->bounds(inputs: $inputs);
 	}//end estimate()
