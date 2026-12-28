@@ -139,6 +139,7 @@ class ObjectNamingStore {
  * @uses \OCA\Dossiq\Service\SubCase\SubCaseStore
  * @uses \OCA\Dossiq\Service\AppointmentBackend\JccBackend
  * @uses \OCA\Dossiq\Service\Consultation\ConsultationRecords
+ * @uses \OCA\Dossiq\Service\Consultation\AdviceObligations
  * @uses \OCA\Dossiq\Service\Consultation\ConsultationTerms
  * @uses \OCA\Dossiq\Service\Consultation\ConsultationStatusRules
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects

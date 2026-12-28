@@ -73,6 +73,7 @@
 				v-model="reason"
 				data-testid="decision-advice-reason"
 				:label="t('dossiq', 'Reason for the deviation')"
+				required
 				resize="vertical" />
 		</div>
 

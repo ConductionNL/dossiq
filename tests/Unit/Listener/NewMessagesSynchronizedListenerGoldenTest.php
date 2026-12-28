@@ -29,15 +29,15 @@ use OCA\Dossiq\Service\Email\IntakeAccount;
 use OCA\Dossiq\Service\Email\MailGatewayInterface;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Golden test for NewMessagesSynchronizedListener::handle.
- *
- * @covers \OCA\Dossiq\Listener\NewMessagesSynchronizedListener
  */
+#[CoversClass(\OCA\Dossiq\Listener\NewMessagesSynchronizedListener::class)]
 class NewMessagesSynchronizedListenerGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

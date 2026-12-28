@@ -80,6 +80,15 @@ class AttachmentCaseStore {
 		$register = $options->target->register;
 		$schema = $options->target->schema;
 		$uuid = $options->uuid;
+		if ($uuid !== null) {
+			// The hold is written past the caller's rules as a whole-object save under the case's id.
+			$data = array_diff_key($object, ['id' => 1]);
+			$this->patches[] = [$uuid, array_intersect_key($data, [TaskAttachmentService::HOLD => 1]), $register, $schema];
+			$this->case = $object;
+
+			return $this->case;
+		}
+
 		if ($this->failSave === true) {
 			throw new RuntimeException('disk full');
 		}

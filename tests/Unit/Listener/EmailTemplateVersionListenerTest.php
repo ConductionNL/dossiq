@@ -17,15 +17,16 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * An email template keeps its earlier wording on every write path.
- *
- * @covers \OCA\Dossiq\Listener\EmailTemplateVersionListener
- * @uses \OCA\Dossiq\Service\Email\EmailTemplateRepository
  */
+#[CoversClass(\OCA\Dossiq\Listener\EmailTemplateVersionListener::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\EmailTemplateRepository::class)]
 class EmailTemplateVersionListenerTest extends TestCase {
 
 	/**

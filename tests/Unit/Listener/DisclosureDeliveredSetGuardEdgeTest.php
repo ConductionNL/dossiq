@@ -17,6 +17,7 @@ use OCA\OpenRegister\Event\ObjectDeletingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\EventDispatcher\Event;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
@@ -24,9 +25,8 @@ use RuntimeException;
 /**
  * The delivered-set guard on writes it does not guard, objects it cannot
  * read, and a withdraw stamp that hides another change.
- *
- * @covers \OCA\Dossiq\Listener\DisclosureDeliveredSetGuard
  */
+#[CoversClass(\OCA\Dossiq\Listener\DisclosureDeliveredSetGuard::class)]
 class DisclosureDeliveredSetGuardEdgeTest extends TestCase {
 
 	private const FROZEN = [

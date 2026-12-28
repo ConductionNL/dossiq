@@ -31,14 +31,14 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * A mail that is not filed is logged with its reason; an entity whose mail is not a list connects none.
- *
- * @covers \OCA\Dossiq\Listener\CaseMailConnectedListener
  */
+#[CoversClass(\OCA\Dossiq\Listener\CaseMailConnectedListener::class)]
 class CaseMailConnectedListenerCoverageTest extends TestCase {
 
 	/**

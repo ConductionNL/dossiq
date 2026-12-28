@@ -36,6 +36,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -74,11 +76,10 @@ class DerivedStatusUpdatingEvent extends ObjectUpdatingEvent {
 
 /**
  * Golden test for DerivedStatusListener::handle.
- *
- * @covers \OCA\Dossiq\Listener\DerivedStatusListener
- * @uses \OCA\Dossiq\Listener\Support\SchemaMembership
- * @uses \OCA\Dossiq\Listener\Support\PreSaveCheck
  */
+#[CoversClass(\OCA\Dossiq\Listener\DerivedStatusListener::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\SchemaMembership::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\PreSaveCheck::class)]
 class DerivedStatusListenerGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

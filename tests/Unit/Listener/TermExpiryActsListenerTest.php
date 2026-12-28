@@ -30,6 +30,8 @@ use OCA\OpenRegister\Event\FlowTimerFiredEvent;
 use OCA\OpenRegister\Service\Flow\Timer\EscalationNotice;
 use OCA\OpenRegister\Service\Flow\Timer\TimerFiring;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -37,11 +39,10 @@ use RuntimeException;
 /**
  * The breach of a term's timer runs its declared expiry acts, unless the term ended.
  *
- * @covers \OCA\Dossiq\Listener\TermExpiryActsListener
- * @uses   \OCA\Dossiq\Listener\Support\TimerFire
- *
  * @spec openspec/changes/archive/2026-12-07-one-term-capability/specs/termijn-binding/spec.md#requirement-what-happens-when-a-remedy-term-expires-is-declared-req-term-one-02
  */
+#[CoversClass(\OCA\Dossiq\Listener\TermExpiryActsListener::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\TimerFire::class)]
 final class TermExpiryActsListenerTest extends TestCase {
 	/**
 	 * A breach runs the acts on the term as stored now.

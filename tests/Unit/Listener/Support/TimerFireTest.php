@@ -31,14 +31,14 @@ use OCA\OpenRegister\Db\FlowTimer;
 use OCA\OpenRegister\Event\FlowTimerFiredEvent;
 use OCA\OpenRegister\Service\Flow\Timer\EscalationNotice;
 use OCA\OpenRegister\Service\Flow\Timer\TimerFiring;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Unit tests for TimerFire.
- *
- * @covers \OCA\Dossiq\Listener\Support\TimerFire
  */
+#[CoversClass(\OCA\Dossiq\Listener\Support\TimerFire::class)]
 class TimerFireTest extends TestCase {
 
 	/**

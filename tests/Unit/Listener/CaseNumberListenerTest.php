@@ -28,6 +28,8 @@ use OCA\Dossiq\Service\ObjectSchemaSlugResolver;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -39,12 +41,11 @@ use PHPUnit\Framework\TestCase;
  * short-circuited on EVERY object and no term was ever bound — for months,
  * silently. This listener resolves through the shared resolver, and these
  * tests drive it with the id-shaped payload OpenRegister actually emits.
- *
- * @covers \OCA\Dossiq\Listener\CaseNumberListener
- * @uses \OCA\Dossiq\Service\Intake\ReceiptMoment
- * @uses \OCA\Dossiq\Listener\ObjectionDecisionListener
- * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */
+#[CoversClass(\OCA\Dossiq\Listener\CaseNumberListener::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\ReceiptMoment::class)]
+#[UsesClass(\OCA\Dossiq\Listener\ObjectionDecisionListener::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 class CaseNumberListenerTest extends TestCase {
 
 	/**

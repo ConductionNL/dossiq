@@ -37,6 +37,7 @@ use OCA\Dossiq\Portal\ApplicantPortalActs;
 use OCA\Portaliq\Event\PortalClientWriteEvent;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -44,9 +45,8 @@ use RuntimeException;
 
 /**
  * Tests that a resident's write on their case reaches the handler.
- *
- * @covers \OCA\Dossiq\Listener\PortalClientWriteListener
  */
+#[CoversClass(\OCA\Dossiq\Listener\PortalClientWriteListener::class)]
 class PortalClientWriteListenerTest extends TestCase {
 	/**
 	 * @var ApplicantPortalActs|MockObject

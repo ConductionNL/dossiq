@@ -31,6 +31,8 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -38,14 +40,13 @@ use RuntimeException;
 /**
  * What each listener does with each kind of update, per world.
  *
- * @covers \OCA\Dossiq\Listener\ObjectionAdviceRequestedListener
- * @covers \OCA\Dossiq\Listener\Support\ObjectUpdatePayload
- * @covers \OCA\Dossiq\Listener\Support\ReadsEventObjects
- * @covers \OCA\Dossiq\Listener\Support\ActsOnStatusEntry
- *
  * @spec openspec/specs/bezwaar-hearing/spec.md
- * @uses \OCA\Dossiq\Listener\Support\SerialisedObject
  */
+#[CoversClass(\OCA\Dossiq\Listener\ObjectionAdviceRequestedListener::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Support\ObjectUpdatePayload::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Support\ReadsEventObjects::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Support\ActsOnStatusEntry::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\SerialisedObject::class)]
 class StatusEntryListenersGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

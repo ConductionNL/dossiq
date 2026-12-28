@@ -26,15 +26,15 @@ use OCP\App\Events\AppDisableEvent;
 use OCP\App\Events\AppEnableEvent;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Watched apps report, other apps and other events do not, a failure never escapes.
- *
- * @covers \OCA\Dossiq\Listener\TemplatesConnectionListener
  */
+#[CoversClass(\OCA\Dossiq\Listener\TemplatesConnectionListener::class)]
 final class TemplatesConnectionListenerTest extends TestCase {
 
 	/**
@@ -72,7 +72,7 @@ final class TemplatesConnectionListenerTest extends TestCase {
 	#[DataProvider('watchedChanges')]
 	public function testAWatchedAppChangeReportsTheTemplatesRow(Event $event): void {
 		$status = $this->createMock(originalClassName: IntegrationStatusService::class);
-		$status->expects($this->once())->method('recordTemplates')->willReturn(true);
+		$status->expects($this->once())->method('recordReportedCards')->willReturn(true);
 
 		$this->listener(status: $status)->handle(event: $event);
 	}//end testAWatchedAppChangeReportsTheTemplatesRow()
@@ -84,7 +84,7 @@ final class TemplatesConnectionListenerTest extends TestCase {
 	 */
 	public function testAnotherAppChangeReportsNothing(): void {
 		$status = $this->createMock(originalClassName: IntegrationStatusService::class);
-		$status->expects($this->never())->method('recordTemplates');
+		$status->expects($this->never())->method('recordReportedCards');
 
 		$this->listener(status: $status)->handle(event: new AppEnableEvent('calendar'));
 	}//end testAnotherAppChangeReportsNothing()
@@ -96,7 +96,7 @@ final class TemplatesConnectionListenerTest extends TestCase {
 	 */
 	public function testAnEventWithoutAnAppIdIsIgnored(): void {
 		$status = $this->createMock(originalClassName: IntegrationStatusService::class);
-		$status->expects($this->never())->method('recordTemplates');
+		$status->expects($this->never())->method('recordReportedCards');
 
 		$this->listener(status: $status)->handle(event: new Event());
 	}//end testAnEventWithoutAnAppIdIsIgnored()
@@ -108,7 +108,7 @@ final class TemplatesConnectionListenerTest extends TestCase {
 	 */
 	public function testAFailedReportIsLoggedAndNeverEscapes(): void {
 		$status = $this->createMock(originalClassName: IntegrationStatusService::class);
-		$status->method('recordTemplates')->willThrowException(new RuntimeException('boom'));
+		$status->method('recordReportedCards')->willThrowException(new RuntimeException('boom'));
 		$logger = $this->createMock(originalClassName: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning');
 

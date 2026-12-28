@@ -50,6 +50,7 @@ use RuntimeException;
  *
  * @covers \OCA\Dossiq\Service\ConsultationService
  * @uses   \OCA\Dossiq\Service\Consultation\ConsultationRecords
+ * @uses   \OCA\Dossiq\Service\Consultation\AdviceObligations
  * @uses   \OCA\Dossiq\Service\Consultation\ConsultationDependencyGraph
  * @uses   \OCA\Dossiq\Service\Consultation\ConsultationRepository
  * @uses   \OCA\Dossiq\Service\Consultation\ConsultationTerms
