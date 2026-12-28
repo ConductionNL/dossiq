@@ -109,20 +109,14 @@ class CaseCustodyChainTest extends TestCase {
 
 		$chain->begin(
 			caseId: 'case-1',
-			organisationUnit: 'vergunningen',
-			handler: 'jan',
-			from: '2026-03-03T09:00:00+01:00',
-			reason: 'Registered',
-			movedBy: 'jan',
+			holder: ['organisationUnit' => 'vergunningen', 'handler' => 'jan'],
+			credit: ['from' => '2026-03-03T09:00:00+01:00', 'reason' => 'Registered', 'movedBy' => 'jan'],
 		);
 
 		$opened = $chain->move(CustodyMove::create(
 			caseId: 'case-1',
-			organisationUnit: 'toezicht',
-			handler: 'sofie',
-			reason: 'Dit is handhaving',
-			movedBy: 'jan',
-			movedAt: '2026-04-12T14:30:00+02:00',
+			holder: ['organisationUnit' => 'toezicht', 'handler' => 'sofie'],
+			credit: ['reason' => 'Dit is handhaving', 'movedBy' => 'jan', 'movedAt' => '2026-04-12T14:30:00+02:00'],
 		));
 
 		$holdings = $chain->holdings(caseId: 'case-1');
@@ -161,11 +155,8 @@ class CaseCustodyChainTest extends TestCase {
 
 		$this->chain()->move(CustodyMove::create(
 			caseId: 'case-1',
-			organisationUnit: 'toezicht',
-			handler: 'sofie',
-			reason: 'Dit is handhaving',
-			movedBy: 'jan',
-			movedAt: '2026-04-12T14:30:00+02:00',
+			holder: ['organisationUnit' => 'toezicht', 'handler' => 'sofie'],
+			credit: ['reason' => 'Dit is handhaving', 'movedBy' => 'jan', 'movedAt' => '2026-04-12T14:30:00+02:00'],
 		));
 
 		$first = $this->store->row(schema: 'caseCustody', uuid: 'holding-1');
@@ -184,20 +175,15 @@ class CaseCustodyChainTest extends TestCase {
 		$chain = $this->chain();
 		$chain->begin(
 			caseId: 'case-1',
-			organisationUnit: 'vergunningen',
-			handler: 'jan',
-			from: '2026-03-03T09:00:00+01:00',
-			reason: 'Registered',
-			movedBy: 'jan',
+			holder: ['organisationUnit' => 'vergunningen', 'handler' => 'jan'],
+			credit: ['from' => '2026-03-03T09:00:00+01:00', 'reason' => 'Registered', 'movedBy' => 'jan'],
 		);
 
 		foreach (['toezicht', 'handhaving', 'juridisch'] as $index => $unit) {
 			$chain->move(CustodyMove::create(
 				caseId: 'case-1',
-				organisationUnit: $unit,
-				handler: '',
-				reason: 'Move ' . $index,
-				movedBy: 'jan',
+				holder: ['organisationUnit' => $unit, 'handler' => ''],
+				credit: ['reason' => 'Move ' . $index, 'movedBy' => 'jan'],
 			));
 		}
 
@@ -226,14 +212,11 @@ class CaseCustodyChainTest extends TestCase {
 		$chain = $this->chain();
 		$chain->begin(
 			caseId: 'case-1',
-			organisationUnit: 'vergunningen',
-			handler: 'jan',
-			from: '2026-03-03T09:00:00+01:00',
-			reason: 'Registered',
-			movedBy: 'jan',
+			holder: ['organisationUnit' => 'vergunningen', 'handler' => 'jan'],
+			credit: ['from' => '2026-03-03T09:00:00+01:00', 'reason' => 'Registered', 'movedBy' => 'jan'],
 		);
-		$chain->move(CustodyMove::create(caseId: 'case-1', organisationUnit: 'toezicht', handler: '', reason: 'One', movedBy: 'jan'));
-		$chain->move(CustodyMove::create(caseId: 'case-1', organisationUnit: 'handhaving', handler: '', reason: 'Two', movedBy: 'jan'));
+		$chain->move(CustodyMove::create(caseId: 'case-1', holder: ['organisationUnit' => 'toezicht', 'handler' => ''], credit: ['reason' => 'One', 'movedBy' => 'jan']));
+		$chain->move(CustodyMove::create(caseId: 'case-1', holder: ['organisationUnit' => 'handhaving', 'handler' => ''], credit: ['reason' => 'Two', 'movedBy' => 'jan']));
 
 		$sequences = array_map(
 			static function (array $holding): int {
@@ -259,19 +242,13 @@ class CaseCustodyChainTest extends TestCase {
 
 		$first = $chain->begin(
 			caseId: 'case-1',
-			organisationUnit: 'vergunningen',
-			handler: 'jan',
-			from: '2026-03-03T09:00:00+01:00',
-			reason: 'Registered',
-			movedBy: 'jan',
+			holder: ['organisationUnit' => 'vergunningen', 'handler' => 'jan'],
+			credit: ['from' => '2026-03-03T09:00:00+01:00', 'reason' => 'Registered', 'movedBy' => 'jan'],
 		);
 		$second = $chain->begin(
 			caseId: 'case-1',
-			organisationUnit: 'vergunningen',
-			handler: 'jan',
-			from: '2026-03-03T09:00:00+01:00',
-			reason: 'Registered again',
-			movedBy: 'jan',
+			holder: ['organisationUnit' => 'vergunningen', 'handler' => 'jan'],
+			credit: ['from' => '2026-03-03T09:00:00+01:00', 'reason' => 'Registered again', 'movedBy' => 'jan'],
 		);
 
 		self::assertNotNull($first);
@@ -329,7 +306,7 @@ class CaseCustodyChainTest extends TestCase {
 				userSession: $session,
 			);
 
-			$chain->begin(caseId: 'case-1', organisationUnit: 'vergunningen', handler: 'jan', from: '2026-03-03T09:00:00+01:00', reason: 'Registered', movedBy: 'jan');
+			$chain->begin(caseId: 'case-1', holder: ['organisationUnit' => 'vergunningen', 'handler' => 'jan'], credit: ['from' => '2026-03-03T09:00:00+01:00', 'reason' => 'Registered', 'movedBy' => 'jan']);
 
 			self::assertSame(expected: [$user !== null], actual: $store->rbac, message: $who);
 		}
@@ -371,14 +348,14 @@ class CaseCustodyChainTest extends TestCase {
 	 */
 	public function testAMoveWithoutACaseIsRefused(): void {
 		try {
-			$this->chain()->move(CustodyMove::create(caseId: '  ', organisationUnit: 'toezicht', handler: '', reason: 'x', movedBy: 'jan'));
+			$this->chain()->move(CustodyMove::create(caseId: '  ', holder: ['organisationUnit' => 'toezicht', 'handler' => ''], credit: ['reason' => 'x', 'movedBy' => 'jan']));
 			self::fail('A move without a case must be refused.');
 		} catch (RefusedException $e) {
 			self::assertSame('A holding needs a case, so nothing was recorded.', $e->getSentence());
 			self::assertSame(CaseCustodyChain::CUSTODY_UNWRITABLE, $e->getRule());
 		}
 
-		self::assertNull($this->chain()->begin(caseId: ' ', organisationUnit: 'a', handler: '', from: '', reason: 'r', movedBy: 'jan'));
+		self::assertNull($this->chain()->begin(caseId: ' ', holder: ['organisationUnit' => 'a', 'handler' => ''], credit: ['from' => '', 'reason' => 'r', 'movedBy' => 'jan']));
 	}//end testAMoveWithoutACaseIsRefused()
 
 	/**
@@ -398,11 +375,8 @@ class CaseCustodyChainTest extends TestCase {
 
 		$opened = $chain->move(CustodyMove::create(
 			caseId: ' case-1 ',
-			organisationUnit: ' toezicht ',
-			handler: ' sofie ',
-			reason: ' Handhaving ',
-			movedBy: ' jan ',
-			movedAt: '2026-04-12T14:30:00+02:00',
+			holder: ['organisationUnit' => ' toezicht ', 'handler' => ' sofie '],
+			credit: ['reason' => ' Handhaving ', 'movedBy' => ' jan ', 'movedAt' => '2026-04-12T14:30:00+02:00'],
 		));
 
 		self::assertSame('case-1', $opened['caseId']);
@@ -436,7 +410,7 @@ class CaseCustodyChainTest extends TestCase {
 		self::assertSame([], $chain->holdings(caseId: ' case-1 '));
 
 		try {
-			$chain->move(CustodyMove::create(caseId: 'case-1', organisationUnit: 'toezicht', handler: '', reason: 'x', movedBy: 'jan'));
+			$chain->move(CustodyMove::create(caseId: 'case-1', holder: ['organisationUnit' => 'toezicht', 'handler' => ''], credit: ['reason' => 'x', 'movedBy' => 'jan']));
 			self::fail('A move that cannot be written must be refused.');
 		} catch (RefusedException $e) {
 			self::assertSame('The chain of custody could not be written, so the case was not moved.', $e->getSentence());
@@ -462,16 +436,13 @@ class CaseCustodyChainTest extends TestCase {
 
 		$opened = $chain->begin(
 			caseId: 'case-1',
-			organisationUnit: 'vergunningen',
-			handler: 'jan',
-			from: '2026-12-14',
-			reason: 'Registered',
-			movedBy: 'jan',
+			holder: ['organisationUnit' => 'vergunningen', 'handler' => 'jan'],
+			credit: ['from' => '2026-12-14', 'reason' => 'Registered', 'movedBy' => 'jan'],
 		);
 		self::assertNotNull(actual: $opened);
 		self::assertSame(expected: '2026-12-12T17:21:00+01:00', actual: $opened['from'], message: 'A holding cannot begin after the moment it is written.');
 
-		$chain->move(CustodyMove::create(caseId: 'case-1', organisationUnit: 'toezicht', handler: '', reason: 'Overdracht', movedBy: 'jan'));
+		$chain->move(CustodyMove::create(caseId: 'case-1', holder: ['organisationUnit' => 'toezicht', 'handler' => ''], credit: ['reason' => 'Overdracht', 'movedBy' => 'jan']));
 		[$first] = $chain->holdings(caseId: 'case-1');
 		self::assertSame(expected: $first['from'], actual: $first['until'], message: 'The first holding ends no earlier than it began.');
 	}//end testAFirstHoldingNeverBeginsAfterNow()
@@ -486,11 +457,8 @@ class CaseCustodyChainTest extends TestCase {
 	public function testAFirstHoldingFromThePastKeepsItsDate(): void {
 		$opened = $this->chainAt(instant: '2026-12-12T16:21:00+00:00')->begin(
 			caseId: 'case-1',
-			organisationUnit: 'vergunningen',
-			handler: 'jan',
-			from: '2026-03-03',
-			reason: 'Registered',
-			movedBy: 'jan',
+			holder: ['organisationUnit' => 'vergunningen', 'handler' => 'jan'],
+			credit: ['from' => '2026-03-03', 'reason' => 'Registered', 'movedBy' => 'jan'],
 		);
 		self::assertNotNull(actual: $opened);
 		self::assertSame(expected: '2026-03-03T00:00:00+01:00', actual: $opened['from']);

@@ -140,11 +140,8 @@ class CaseTakeoverRequestTest extends TestCase {
 	public function testTheOpenHoldingWinsOverTheCaseSeat(): void {
 		$this->chain()->begin(
 			caseId: 'case-1',
-			organisationUnit: 'toezicht',
-			handler: 'els',
-			from: '2026-03-03T09:00:00+01:00',
-			reason: 'Handhaving',
-			movedBy: 'jan',
+			holder: ['organisationUnit' => 'toezicht', 'handler' => 'els'],
+			credit: ['from' => '2026-03-03T09:00:00+01:00', 'reason' => 'Handhaving', 'movedBy' => 'jan'],
 		);
 
 		$record = $this->takeovers()->request(caseId: 'case-1', requestedBy: 'sofie', reason: 'Mijn wijk');
