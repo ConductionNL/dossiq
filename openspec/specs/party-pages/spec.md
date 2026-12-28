@@ -19,6 +19,7 @@ The Zaken, Tickets and Laatste contactmomenten cards of a contact or organisatio
 their first row.
 
 #### Scenario: DqContact cards rule above their first row
+@e2e exclude covered in part by tests/vitest/partyCardsRuleAbove.spec.js (vitest: the Zaken, Tickets and Laatste contactmomenten widgets of both party pages declare ruleAbove). Not asserted: the rendered line
 
 - **THEN** a line runs under "Zaken" above the first case
 
@@ -28,6 +29,7 @@ The contact and organisation pages' Zaken cards SHALL colour a finished case's s
 purple.
 
 #### Scenario: DqContact finished case pill is green
+@e2e exclude covered in part by tests/vitest/partyCasesFinalGreen.spec.js (vitest: the Zaken card colours a case pill from its status type colour, status.colour). Not asserted: that Afgehandeld resolves to green
 
 - **GIVEN** Sanne's finished case "Kapotte lantaarnpaal Lindelaan"
 - **THEN** its "Afgehandeld" pill is green
@@ -37,6 +39,7 @@ purple.
 The contact and organisation pages' case pills SHALL take the colour of the case's status type.
 
 #### Scenario: DqOrganisation case status pill colours
+@e2e exclude covered in part by tests/vitest/partyCasesFinalGreen.spec.js (vitest: the Zaken card and the open case side card colour the pill from the status type colour, status.colour). Not asserted: the teal and green values
 
 - **THEN** "Besluitvorming" is teal and "Afgehandeld" green
 
@@ -45,6 +48,7 @@ The contact and organisation pages' case pills SHALL take the colour of the case
 The contacts and organisations lists SHALL show eight rows per page.
 
 #### Scenario: DqOrganisations eight rows per page
+@e2e exclude covered in part by tests/vitest/partyListsEightPerPage.spec.js (vitest: the Contacts and Organisations lists declare pagination limit 8). Not asserted: the pager position after the eighth row
 
 - **GIVEN** 23 organisations
 - **THEN** the first page shows 8 and the pager follows the eighth row
@@ -62,10 +66,12 @@ The contact page's "Reachable via" card SHALL write the last contact and the reg
 The case rows on the contact and organisation pages SHALL end their meta line with the case's handler by display name, and drop that part when the case has no handler.
 
 #### Scenario: DqContact Zaken card
+@e2e exclude covered in part by tests/vitest/partyCaseRowsHandler.spec.js (vitest: the Zaken card reads number, case type and handler as parts and the Dutch label is "behandelaar"). Not asserted: the rendered row for case 2026-0110
 
 - **THEN** a row reads "2026-0110 · Woo-verzoek · behandelaar Pieter Jansen"
 
 #### Scenario: DqOrganisation open case side card
+@e2e exclude covered in part by tests/vitest/partyCaseRowsHandler.spec.js (vitest: the open case side card reads number and handler as parts). Not asserted: the rendered row
 
 - **THEN** the row reads "2026-4833 · behandelaar Mehmet Yıldız"
 
@@ -74,6 +80,7 @@ The case rows on the contact and organisation pages SHALL end their meta line wi
 The contact and organisation side cards SHALL show the address as two lines of one block, and the map link SHALL carry a map pin.
 
 #### Scenario: DqOrganisation KvK en adres
+@e2e exclude covered in part by tests/vitest/partyAddressTwoLines.spec.js (vitest: the postcode line joins the street line with a break and the map link carries a map pin icon). Not asserted: the 22px distance
 
 - **THEN** "Oosthavenweg 12" and "2999 AJ Zuiddrecht" are 22px apart, and "Zaken op de kaart" follows a map pin
 
@@ -82,6 +89,7 @@ The contact and organisation side cards SHALL show the address as two lines of o
 A contact page SHALL show the contact's account owner, the colleague who manages the contact, with the contact's other facts. It mirrors pipelinq `unify-client-contact` REQ-PUCC-008 (decision 305). Ownership SHALL NOT restrict who may read or edit the contact.
 
 #### Scenario: DqContact Accounteigenaar names the managing colleague
+@e2e exclude covered in part by tests/vitest/partyOverviewCardOrder.spec.js (vitest: the contact card declares the Account owner field from accountOwner as a user). Not asserted: the line "de collega die dit contact beheert"
 
 - **GIVEN** Sanne de Vries, managed by Pieter Jansen
 - **THEN** her facts read "Accounteigenaar" with "Pieter Jansen, de collega die dit contact beheert"
@@ -201,6 +209,7 @@ line with the moment, the channel, the direction and the case number, and SHALL 
 card title.
 
 #### Scenario: DqContact latest contact moments
+@e2e exclude covered in part by tests/vitest/partyContactMomentsLines.spec.js (vitest: the meta line is built from moment, channel, direction and case, the Dutch words are e-mail, inkomend and zaak, and the count sits at the right of the title). Not asserted: the rendered line for case 2026-0082
 
 - **GIVEN** Sanne de Vries wrote in through e-mail about case 2026-0082
 - **THEN** the row's meta line reads "4 okt, 10:52 · e-mail · inkomend · zaak 2026-0082"
@@ -304,6 +313,7 @@ The side "Historie" card on a contact page and on an organisation page SHALL end
 opens the page's sidebar on its History tab.
 
 #### Scenario: DqContact Historie bekijken
+@e2e exclude covered by tests/vitest/partyHistoryLink.spec.js (vitest: the side Historie card links to the audit tab of its own sidebar, labelled "Historie bekijken")
 
 - **GIVEN** the contact page of Sanne de Vries
 - **WHEN** the reader presses "Historie bekijken" in the side Historie card
@@ -356,6 +366,7 @@ The Overview tab of a contact page and of an organisation page SHALL show, in th
 organisation card, the cases, the tickets, and the latest contact moments.
 
 #### Scenario: DqContact Overview sections
+@e2e exclude covered by tests/vitest/partyOverviewCardOrder.spec.js::overview (vitest: the Overview lists the contact card, cases, tickets, latest contact moments in that order, with documents and notes on the contact page)
 
 - **GIVEN** Sanne de Vries's contact page
 - **THEN** the Overview reads Contact, Zaken, Tickets, Laatste contactmomenten
@@ -377,6 +388,7 @@ The Tickets card on a contact page and on an organisation page SHALL carry a hea
 that opens pipelinq's ticket list on that party's tickets.
 
 #### Scenario: DqContact all tickets link
+@e2e exclude covered in part by tests/vitest/partyTicketsLink.spec.js (vitest: the Tickets card links to pipelinq tickets for the party by its master entity, labelled "Alle 2 tickets bekijken" for two). Not asserted: pipelinq opening its list
 
 - **GIVEN** Sanne de Vries with two open tickets
 - **WHEN** the reader follows "Alle 2 tickets bekijken"
@@ -511,6 +523,7 @@ Source card for a source-owned person and SHALL NOT offer "Delete contact" for i
 page SHALL show the same card for a source-owned company.
 
 #### Scenario: A person the BRP synchronisation maintains
+@e2e exclude covered in part by tests/vitest/partyOwnershipSource.spec.js (vitest: the Source card sits in the side column and shows only when dossiq's ownership answer says sourceOwned, and delete is offered only for a party no source owns). Not asserted: integriq owning a real person
 
 - **GIVEN** integriq is installed and its BRP synchronisation owns the person (`mode: source`)
 - **WHEN** a handler opens the contact
