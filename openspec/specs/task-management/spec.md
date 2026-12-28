@@ -299,7 +299,6 @@ rendered; and the due date is a relative label, "Due in {days} days", built by
 
 #### Scenario: Sort tasks by due date
 
-@e2e exclude Requires multiple tasks with varying due dates; data-dependent sorting not testable without pre-seeded data.
 
 - GIVEN tasks with various due dates
 - WHEN the user sorts by due date ascending
@@ -308,7 +307,6 @@ rendered; and the due date is a relative label, "Due in {days} days", built by
 
 #### Scenario: Search tasks by title
 
-@e2e exclude Requires tasks with specific titles to search; data-dependent search not testable without pre-seeded data.
 
 - GIVEN tasks with titles including "bouwtekeningen", "constructie", "situatie"
 - WHEN the user searches for "bouwtekeningen"
@@ -350,7 +348,6 @@ The system MUST support due dates and priority levels on tasks. Overdue tasks MU
 - AND the card MUST show the completion date with a green checkmark
 
 #### Scenario: Task due today indicator
-@e2e exclude a due-today rule in a helper, with the clock frozen; covered by tests/vitest/taskDueScenarios.spec.js ('flags an active task due today, and no other day or finished task') (vitest: the helper flags the task the card shows in amber)
 
 - GIVEN a task "Beoordeel constructie" with dueDate set to today
 - AND the task status is `active`
@@ -662,7 +659,6 @@ The system MUST provide clear visual indicators for overdue tasks and support fi
 - AND the resulting order MUST be: "Controleer bijlagen", "Review documenten", "Verzamel informatie"
 
 #### Scenario: Terminated or disabled tasks are not shown as overdue
-@e2e exclude an overdue rule in a helper, with the clock frozen; covered by tests/vitest/taskOverdueScenarios.spec.js ('does not mark a terminated task overdue although its due date is past' and the disabled one) (vitest)
 
 - GIVEN a task "Verouderde controle" with dueDate in the past and status `terminated`
 - THEN the task MUST NOT be marked as overdue
@@ -681,7 +677,6 @@ Amended 2026-12-10 to the board (cov-pw-local NOTE 9 Dec): the earlier text said
 menu entry at all, while DqSidebar draws "Taken" under Zaken and the menu has shipped it there.
 
 #### Scenario: Tasks stands under Cases in the simple menu
-@e2e exclude the menu is built from the layout files, with nothing to click; covered by tests/vitest/navDedupAndGrouping.spec.js ('puts Tasks under the Cases caption of the simple menu, after Board and before Objects') (vitest)
 
 - GIVEN a behandelaar opens the Dossiq app on the default simple structure
 - WHEN the left navigation renders
@@ -689,7 +684,6 @@ menu entry at all, while DqSidebar draws "Taken" under Zaken and the menu has sh
 - AND it MUST NOT stand in the first, captionless group beside Dashboard, My work and Team queue
 
 #### Scenario: Tasks stands under My work in the full menu
-@e2e exclude the menu is built from the layout files, with nothing to click; covered by tests/vitest/navDedupAndGrouping.spec.js ('holds the eight work surfaces, none of them top-level, each on its own route') (vitest)
 
 - GIVEN the full structure (`menu_structure` = `full`)
 - WHEN the left navigation renders
@@ -704,7 +698,6 @@ menu entry at all, while DqSidebar draws "Taken" under Zaken and the menu has sh
 - AND the affordance MUST be discoverable above the fold
 
 #### Scenario: Existing /tasks deep links continue to resolve
-@e2e exclude a route declaration in the manifest, with nothing to click; covered by tests/vitest/navDedupAndGrouping.spec.js ('keeps /tasks as the Tasks index page in the full structure' and 'in the simple structure') (vitest)
 
 - GIVEN a stored bookmark or external link points to `/tasks`
 - WHEN a user opens that URL
