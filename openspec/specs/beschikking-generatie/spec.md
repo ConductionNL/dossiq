@@ -377,6 +377,7 @@ wrong one returns false and takes the integration dark without erroring.
 - **AND** the warning SHALL say the mock was chosen and name the key to clear
 
 #### Scenario: The card reads what the seam bound
+@e2e exclude a status read; proven in part by tests/Unit/Service/IntegrationStatusServiceTest.php::testTheTemplatesCardReadsWhatTheSeamBinds, which reads configured with filinq enabled and the key empty and simulated with filinq disabled (phpunit); the card's Live and Simulated labels are AdminRoot's
 
 - **GIVEN** filinq enabled and `beschikking_template_adapter` empty
 - **WHEN** an administrator opens the Integrations page
