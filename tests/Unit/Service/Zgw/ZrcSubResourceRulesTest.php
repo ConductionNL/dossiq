@@ -25,19 +25,19 @@ namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 use OCA\Dossiq\Service\Zgw\ZrcSubResourceRules;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The four sub-resource create rules, each against its own type schema.
  *
- * @uses \OCA\Dossiq\Service\ZgwRulesBase
- * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleLookups
- * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleResults
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
- * @uses \OCA\Dossiq\Service\FieldValidator
- * @uses \OCA\Dossiq\Service\Zgw\ZgwReferenceResolver
  */
+#[UsesClass(\OCA\Dossiq\Service\ZgwRulesBase::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRuleLookups::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRuleResults::class)]
+#[UsesClass(\OCA\Dossiq\Service\FieldValidator::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwReferenceResolver::class)]
 #[CoversClass(\OCA\Dossiq\Service\Zgw\ZrcSubResourceRules::class)]
 class ZrcSubResourceRulesTest extends TestCase {
 	use MakesZrcRuleGroup;

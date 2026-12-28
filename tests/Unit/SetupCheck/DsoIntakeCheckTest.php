@@ -30,14 +30,14 @@ use OCP\IAppConfig;
 use OCP\IL10N;
 use OCP\SetupCheck\SetupResult;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * An empty `dso_vergunningaanvraag_schema` means no DSO verzoek becomes a case.
- *
- * @uses   \OCA\Dossiq\Support\FleetAppId
- * @uses   \OCA\Dossiq\SetupCheck\SetupOutcome
  */
+#[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
+#[UsesClass(\OCA\Dossiq\SetupCheck\SetupOutcome::class)]
 #[CoversClass(\OCA\Dossiq\SetupCheck\DsoIntakeCheck::class)]
 class DsoIntakeCheckTest extends TestCase {
 

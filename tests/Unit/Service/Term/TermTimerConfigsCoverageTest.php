@@ -30,16 +30,16 @@ use OCA\Dossiq\Service\Term\ThresholdShares;
 use OCA\Dossiq\Service\Term\WorkingDayRoll;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A working-day term counts business days through the roll; a declared ladder replaces the default one.
- *
- * @uses   \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses   \OCA\Dossiq\Service\TermTimerFields
- * @uses   \OCA\Dossiq\Service\Term\TermDefinitionReadings
- * @uses   \OCA\Dossiq\Service\TimerArmRun
  */
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\TermTimerFields::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermDefinitionReadings::class)]
+#[UsesClass(\OCA\Dossiq\Service\TimerArmRun::class)]
 #[CoversClass(\OCA\Dossiq\Service\Term\TermTimerConfigs::class)]
 class TermTimerConfigsCoverageTest extends TestCase {
 	use MakesCaseDateNormaliser;

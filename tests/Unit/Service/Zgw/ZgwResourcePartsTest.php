@@ -34,22 +34,22 @@ use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwPaginationHelper;
 use OCA\Dossiq\Service\ZgwService;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use stdClass;
 
 /**
  * The parts, built once each.
- *
- * @uses   \OCA\Dossiq\Service\Zgw\ZgwResourceList
- * @uses   \OCA\Dossiq\Service\Zgw\ZgwResourceShow
- * @uses   \OCA\Dossiq\Service\Zgw\ZgwResourceWrite
- * @uses   \OCA\Dossiq\Service\Zgw\ZgwResourceDestroy
- * @uses   \OCA\Dossiq\Service\Zgw\ZgwStoredObject
- * @uses   \OCA\Dossiq\Service\Zgw\ZgwWriteRules
- * @uses   \OCA\Dossiq\Service\Zgw\ZgwWriteMapping
- * @uses   \OCA\Dossiq\Service\Zgw\ZgwWriteStore
  */
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwResourceList::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwResourceShow::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwResourceWrite::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwResourceDestroy::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwStoredObject::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwWriteRules::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwWriteMapping::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwWriteStore::class)]
 #[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwResourceParts::class)]
 class ZgwResourcePartsTest extends TestCase {
 

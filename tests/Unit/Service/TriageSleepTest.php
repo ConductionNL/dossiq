@@ -39,15 +39,15 @@ use OCA\Dossiq\Service\Intake\TriageSleep;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for the triage sleep and the sweep that wakes it.
- *
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[CoversClass(\OCA\Dossiq\Service\Intake\TriageSleep::class)]
 class TriageSleepTest extends TestCase {
 

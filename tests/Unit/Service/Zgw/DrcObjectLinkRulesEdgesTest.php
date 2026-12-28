@@ -29,20 +29,20 @@ use OCA\Dossiq\Service\Zgw\DrcObjectLinkRules;
 use OCA\Dossiq\Service\Zgw\ZgwRuleLookups;
 use OCA\Dossiq\Service\Zgw\ZgwRuleResults;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The drc-004 counterpart lookup, through the RelationSearch it builds, against a recording store.
  *
- * @uses \OCA\Dossiq\Service\Zgw\DrcDocumentRelations
- * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleLookups
- * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleResults
- * @uses \OCA\Dossiq\Service\FieldValidator
- * @uses \OCA\Dossiq\Service\Zgw\DocumentLink
- *
  * @spec openspec/specs/zgw-business-rules-compliance/spec.md
  */
+#[UsesClass(\OCA\Dossiq\Service\Zgw\DrcDocumentRelations::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRuleLookups::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRuleResults::class)]
+#[UsesClass(\OCA\Dossiq\Service\FieldValidator::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\DocumentLink::class)]
 #[CoversClass(\OCA\Dossiq\Service\Zgw\DrcObjectLinkRules::class)]
 #[CoversClass(\OCA\Dossiq\Service\Zgw\RelationSearch::class)]
 class DrcObjectLinkRulesEdgesTest extends TestCase {

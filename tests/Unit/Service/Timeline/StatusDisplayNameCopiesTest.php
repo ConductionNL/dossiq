@@ -33,6 +33,7 @@ use OCA\Dossiq\Service\Timeline\StatusMoveEntry;
 use OCA\Dossiq\Service\Transitions\StatusTypeLookup;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -43,11 +44,10 @@ use RuntimeException;
 /**
  * Both timeline writers show the same name for the same status.
  *
- * @uses \OCA\Dossiq\Service\Timeline\StatusDisplayName
- *
  * @spec openspec/specs/case-management/spec.md
- * @uses \OCA\Dossiq\Service\Timeline\StatusDisplayName
  */
+#[UsesClass(\OCA\Dossiq\Service\Timeline\StatusDisplayName::class)]
+#[UsesClass(\OCA\Dossiq\Service\Timeline\StatusDisplayName::class)]
 #[CoversClass(\OCA\Dossiq\Listener\DerivedStatusTimelineListener::class)]
 #[CoversClass(\OCA\Dossiq\Service\Timeline\StatusMoveEntry::class)]
 class StatusDisplayNameCopiesTest extends TestCase {

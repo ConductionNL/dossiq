@@ -32,6 +32,7 @@ use OCA\Dossiq\Service\TenantQuotaService;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -70,10 +71,7 @@ interface QuotaWritePathObjectServiceStub {
 	public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): array;
 }
 
-/**
- *
- * @uses \OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser
- */
+#[UsesClass(\OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser::class)]
 #[CoversClass(\OCA\Dossiq\Service\TenantQuotaService::class)]
 class TenantQuotaWritePathsTest extends TestCase {
 	/**

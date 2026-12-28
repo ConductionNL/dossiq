@@ -31,15 +31,15 @@ use OCA\Dossiq\Service\Zgw\ZgwFieldMapping;
 use OCA\Dossiq\Service\Zgw\ZgwInboundMapping;
 use OCA\Dossiq\Service\Zgw\ZgwOutboundMapping;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Golden tests for the outbound and inbound runs of ZgwFieldMapping, reached through ZgwService::fieldMapping().
- *
- * @uses \OCA\Dossiq\Service\Zgw\ZgwInboundMapping
- * @uses \OCA\Dossiq\Service\Zgw\ZgwOutboundMapping
- * @uses \OCA\Dossiq\Service\Zgw\ZgwFieldMapping
  */
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwInboundMapping::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwOutboundMapping::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwFieldMapping::class)]
 #[CoversClass(\OCA\Dossiq\Service\ZgwService::class)]
 class ZgwMappingStepsGoldenTest extends TestCase {
 

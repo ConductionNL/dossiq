@@ -38,6 +38,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -47,17 +48,17 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
  * Body, rules, inbound mapping, then the store (decidiq or the mapped schema), the notification and the answer.
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
- * @uses \OCA\Dossiq\Service\ZgwWriteCheck
- * @uses \OCA\Dossiq\Service\Zgw\MappedObjectCalls
- * @uses \OCA\Dossiq\Service\Zgw\ResourceRoute
- * @uses \OCA\Dossiq\Service\Zgw\ResourceWrite
- * @uses \OCA\Dossiq\Service\Zgw\RuleFlags
- * @uses \OCA\Dossiq\Service\Zgw\ZgwFieldMapping
- * @uses \OCA\Dossiq\Service\Zgw\ZgwInboundMapping
- * @uses \OCA\Dossiq\Service\Zgw\ZgwOutboundMapping
- * @uses \OCA\Dossiq\Service\Zgw\ZgwReadOnlyEcho
- * @uses \OCA\Dossiq\Service\Zgw\ZgwWriteRules
  */
+#[UsesClass(\OCA\Dossiq\Service\ZgwWriteCheck::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\MappedObjectCalls::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ResourceRoute::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ResourceWrite::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\RuleFlags::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwFieldMapping::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwInboundMapping::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwOutboundMapping::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwReadOnlyEcho::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwWriteRules::class)]
 #[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwResourceWrite::class)]
 #[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwWriteStore::class)]
 #[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwWriteMapping::class)]

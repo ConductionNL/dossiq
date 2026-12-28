@@ -16,13 +16,12 @@ use OCA\Dossiq\Service\NotificatieService;
 use OCA\Dossiq\Service\Zgw\ZgwNotifications;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @uses \OCA\Dossiq\Service\Zgw\ZgwRequestParts
- */
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRequestParts::class)]
 #[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwNotifications::class)]
 class ZgwNotificationsTest extends TestCase {
 

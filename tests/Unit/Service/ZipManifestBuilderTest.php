@@ -31,14 +31,14 @@ use OCA\Dossiq\Service\ZgwDocumentService;
 use OCA\Dossiq\Service\ZipManifestBuilder;
 use OCP\IUser;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Unit tests for ZipManifestBuilder.
- *
- * @uses \OCA\Dossiq\Service\Support\OwnedFileFinder
  */
+#[UsesClass(\OCA\Dossiq\Service\Support\OwnedFileFinder::class)]
 #[CoversClass(\OCA\Dossiq\Service\ZipManifestBuilder::class)]
 #[CoversClass(\OCA\Dossiq\Service\DossierZipRun::class)]
 class ZipManifestBuilderTest extends TestCase {

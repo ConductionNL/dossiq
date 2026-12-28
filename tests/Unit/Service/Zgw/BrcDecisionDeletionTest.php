@@ -37,6 +37,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
@@ -44,11 +45,10 @@ use Psr\Log\LoggerInterface;
 
 /**
  * Unit tests for BrcDecisionDeletion.
- *
- * @uses   \OCA\Dossiq\Support\NormalisesObjectRows
- * @uses \OCA\Dossiq\Service\ZgwWriteCheck
- * @uses \OCA\Dossiq\Service\Zgw\ZgwSearchScopes
  */
+#[UsesClass(\OCA\Dossiq\Support\NormalisesObjectRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\ZgwWriteCheck::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwSearchScopes::class)]
 #[CoversClass(\OCA\Dossiq\Service\Zgw\BrcDecisionDeletion::class)]
 final class BrcDecisionDeletionTest extends TestCase {
 

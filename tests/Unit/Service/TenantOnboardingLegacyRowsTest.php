@@ -29,17 +29,16 @@ use OCA\Dossiq\Service\TenantService;
 use OCP\App\IAppManager;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @uses   \OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser
- * @uses \OCA\Dossiq\Service\Onboarding\LegacyStepRows
- * @uses \OCA\Dossiq\Service\Onboarding\OnboardingRegisterReads
- */
+#[UsesClass(\OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Onboarding\LegacyStepRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Onboarding\OnboardingRegisterReads::class)]
 #[CoversClass(\OCA\Dossiq\Service\TenantOnboardingService::class)]
 class TenantOnboardingLegacyRowsTest extends TestCase {
 

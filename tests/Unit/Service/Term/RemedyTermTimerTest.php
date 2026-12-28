@@ -32,18 +32,18 @@ use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use OCA\Dossiq\Tests\Unit\Service\Transitions\SourceL10n;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * A remedy term is armed the moment it is bound, so it runs out.
  *
- * @uses   \OCA\Dossiq\Service\DecisionDocument\RemedyClauseDeclaration
- * @uses   \OCA\Dossiq\Service\TermKind
- *
  * @spec openspec/changes/archive/2026-12-07-one-term-capability/specs/termijn-binding/spec.md#requirement-what-happens-when-a-remedy-term-expires-is-declared-req-term-one-02
- * @uses \OCA\Dossiq\Service\Support\StoredArray
  */
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\RemedyClauseDeclaration::class)]
+#[UsesClass(\OCA\Dossiq\Service\TermKind::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\StoredArray::class)]
 #[CoversClass(\OCA\Dossiq\Service\Term\RemedyTermTimer::class)]
 #[CoversClass(\OCA\Dossiq\Service\DecisionDocument\CaseRemedy::class)]
 final class RemedyTermTimerTest extends TestCase {

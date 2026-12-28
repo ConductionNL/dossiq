@@ -25,17 +25,17 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\TermDeclarationReader;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Reading the term declarations of a case type, a case and its phases.
- *
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- * @uses \OCA\Dossiq\Service\Support\SystemOperation
  */
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SystemOperation::class)]
 #[CoversClass(\OCA\Dossiq\Service\TermDeclarationReader::class)]
 class TermDeclarationReaderTest extends TestCase {
 

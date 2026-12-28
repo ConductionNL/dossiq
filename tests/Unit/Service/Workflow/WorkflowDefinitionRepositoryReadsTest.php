@@ -23,6 +23,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Workflow;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Workflow\WorkflowDefinitionRepository;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -31,10 +32,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 /**
  * Definitions, case types, cases and status types are read from their own
  * schemas; an unconfigured schema or a failing store answers the safe value.
- *
- * @uses \OCA\Dossiq\Service\Workflow\DefinitionRows
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[UsesClass(\OCA\Dossiq\Service\Workflow\DefinitionRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Service\Workflow\WorkflowDefinitionRepository::class)]
 class WorkflowDefinitionRepositoryReadsTest extends TestCase {
 

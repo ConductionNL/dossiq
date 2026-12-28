@@ -34,6 +34,7 @@ namespace OCA\Dossiq\Tests\Unit\Settings;
 use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
 use OCA\Dossiq\Service\Settings\SchemaSlugMap;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -44,9 +45,8 @@ use PHPUnit\Framework\TestCase;
  * the merger without asserting anything about it. Without the tag, PHPUnit's
  * strict-coverage mode marks the test risky, which only shows up under a
  * coverage driver and so is green locally and red in CI.
- *
- * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
  */
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseDefinition\PackageInstaller::class)]
 class SeedPayloadSchemaConformanceTest extends TestCase {
 

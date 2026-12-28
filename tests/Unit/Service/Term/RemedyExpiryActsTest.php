@@ -25,6 +25,7 @@ use OCA\Dossiq\Service\DecisionDocument\CaseRemedy;
 use OCA\Dossiq\Service\Term\RemedyExpiryActs;
 use OCA\Dossiq\Service\TermKind;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -32,10 +33,9 @@ use RuntimeException;
 /**
  * A remedy term that runs out runs the acts its case type declares, and nothing else.
  *
- * @uses   \OCA\Dossiq\Service\TermKind
- *
  * @spec openspec/changes/archive/2026-12-07-one-term-capability/specs/termijn-binding/spec.md#requirement-what-happens-when-a-remedy-term-expires-is-declared-req-term-one-02
  */
+#[UsesClass(\OCA\Dossiq\Service\TermKind::class)]
 #[CoversClass(\OCA\Dossiq\Service\Term\RemedyExpiryActs::class)]
 final class RemedyExpiryActsTest extends TestCase {
 	/**

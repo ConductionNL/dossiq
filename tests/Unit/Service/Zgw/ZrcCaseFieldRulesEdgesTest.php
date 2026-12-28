@@ -25,6 +25,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 use OCA\Dossiq\Service\Zgw\ZrcCaseFieldRules;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -35,15 +36,14 @@ use PHPUnit\Framework\TestCase;
  * names archiefnominatie, which proves the earlier rule answered "acceptable"
  * rather than refusing or stopping the sequence.
  *
- * @uses \OCA\Dossiq\Service\Zgw\ZrcCaseRelationRules
- * @uses \OCA\Dossiq\Service\ZgwRulesBase
- * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleLookups
- * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleResults
- * @uses \OCA\Dossiq\Service\FieldValidator
- *
  * @spec openspec/specs/status-transition-engine/spec.md
- * @uses \OCA\Dossiq\Service\Zgw\ZgwReferenceResolver
  */
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZrcCaseRelationRules::class)]
+#[UsesClass(\OCA\Dossiq\Service\ZgwRulesBase::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRuleLookups::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRuleResults::class)]
+#[UsesClass(\OCA\Dossiq\Service\FieldValidator::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwReferenceResolver::class)]
 #[CoversClass(\OCA\Dossiq\Service\Zgw\ZrcCaseFieldRules::class)]
 class ZrcCaseFieldRulesEdgesTest extends TestCase {
 	use MakesZrcRuleGroup;

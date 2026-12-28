@@ -16,6 +16,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Transitions;
 use OCA\Dossiq\Service\ContractDecisionDelegationService;
 use OCA\Dossiq\Service\Transitions\RaiseDecisionHandler;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -23,10 +24,9 @@ use RuntimeException;
 
 /**
  *
- * @uses \OCA\Dossiq\Service\Transitions\ActionResult
- *
  * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md
  */
+#[UsesClass(\OCA\Dossiq\Service\Transitions\ActionResult::class)]
 #[CoversClass(\OCA\Dossiq\Service\Transitions\RaiseDecisionHandler::class)]
 class RaiseDecisionHandlerTest extends TestCase {
 

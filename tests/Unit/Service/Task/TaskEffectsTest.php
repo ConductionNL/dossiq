@@ -36,13 +36,12 @@ use OCA\Dossiq\Service\Transitions\ActionHandlerInterface;
 use OCA\Dossiq\Service\Transitions\ActionHandlerRegistry;
 use OCA\Dossiq\Service\Transitions\ActionResult;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @uses \OCA\Dossiq\Service\Transitions\ActionResult
- * @uses \OCA\Dossiq\Service\Task\EffectRun
- */
+#[UsesClass(\OCA\Dossiq\Service\Transitions\ActionResult::class)]
+#[UsesClass(\OCA\Dossiq\Service\Task\EffectRun::class)]
 #[CoversClass(\OCA\Dossiq\Service\Task\TaskEffects::class)]
 #[CoversClass(\OCA\Dossiq\Service\Task\CaseTaskActions::class)]
 class TaskEffectsTest extends TestCase {

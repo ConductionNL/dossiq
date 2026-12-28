@@ -30,14 +30,12 @@ use InvalidArgumentException;
 use OCA\Dossiq\Service\PublicationService;
 use OCA\Dossiq\Service\Transitions\BesluitvormingPublishHandler;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-/**
- *
- * @uses \OCA\Dossiq\Service\Transitions\ActionResult
- */
+#[UsesClass(\OCA\Dossiq\Service\Transitions\ActionResult::class)]
 #[CoversClass(\OCA\Dossiq\Service\Transitions\BesluitvormingPublishHandler::class)]
 class BesluitvormingPublishHandlerTest extends TestCase {
 	/**

@@ -26,15 +26,15 @@ namespace OCA\Dossiq\Tests\Unit\Service\Term;
 
 use OCA\Dossiq\Service\Term\PeriodDays;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A period is its days counted from one fixed day; nothing readable is no days.
  *
- * @uses   \OCA\Dossiq\Service\Term\DayCount
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
 #[CoversClass(\OCA\Dossiq\Service\Term\PeriodDays::class)]
 final class PeriodDaysTest extends TestCase {
 

@@ -31,13 +31,12 @@ use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
 use OCA\Dossiq\Service\Term\TermResolution;
 use OCA\Dossiq\Service\TermService;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @uses \OCA\Dossiq\Service\Term\TermAsk
- * @uses \OCA\Dossiq\Service\Term\TermCaseCondition
- * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
- */
+#[UsesClass(\OCA\Dossiq\Service\Term\TermAsk::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermCaseCondition::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 #[CoversClass(\OCA\Dossiq\Service\Term\TermResolution::class)]
 class ComplaintStatutoryTermTest extends TestCase {
 

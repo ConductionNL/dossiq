@@ -27,11 +27,10 @@ namespace OCA\Dossiq\Tests\Unit\Service\Transitions;
 use OCA\Dossiq\Service\Transitions\TransitionAsk;
 use OCA\Dossiq\Service\Transitions\TransitionStep;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @uses   \OCA\Dossiq\Service\Transitions\TransitionAsk
- */
+#[UsesClass(\OCA\Dossiq\Service\Transitions\TransitionAsk::class)]
 #[CoversClass(\OCA\Dossiq\Service\Transitions\TransitionStep::class)]
 class TransitionStepCoverageTest extends TestCase {
 

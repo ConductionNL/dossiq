@@ -17,6 +17,7 @@ use OCA\Dossiq\Support\MapsZgwRows;
 use OCA\Dossiq\Support\NormalisesObjectRows;
 use OCP\AppFramework\Http;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -24,10 +25,9 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * The row trait, through a minimal host class.
- *
- * @uses \OCA\Dossiq\Service\Zgw\ZgwOutboundMapping
- * @uses \OCA\Dossiq\Service\Zgw\ZrcUsageRights
  */
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwOutboundMapping::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZrcUsageRights::class)]
 #[CoversClass(\OCA\Dossiq\Support\MapsZgwRows::class)]
 final class MapsZgwRowsTest extends TestCase {
 

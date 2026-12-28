@@ -32,18 +32,16 @@ use OCA\Dossiq\Service\Transitions\RecipientResolvers;
 use OCA\Dossiq\Service\Transitions\SendTemplateMessageHandler;
 use OCP\IUserManager;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-/**
- *
- * @uses \OCA\Dossiq\Service\AssigneeResolver
- * @uses \OCA\Dossiq\Service\Transitions\ActionResult
- * @uses \OCA\Dossiq\Service\Transitions\RecipientResolvers
- */
+#[UsesClass(\OCA\Dossiq\Service\AssigneeResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\ActionResult::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\RecipientResolvers::class)]
 #[CoversClass(\OCA\Dossiq\Service\Transitions\SendTemplateMessageHandler::class)]
 class SendTemplateMessageHandlerFailureTest extends TestCase {
 

@@ -30,6 +30,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
@@ -38,8 +39,8 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
  * decidiq first, then the mapped schema serialised; the ZGW service's answers when nothing is read.
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
- * @uses \OCA\Dossiq\Service\Zgw\ResourceRoute
  */
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ResourceRoute::class)]
 #[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwStoredObject::class)]
 final class ZgwStoredObjectTest extends TestCase {
 

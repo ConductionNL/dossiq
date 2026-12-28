@@ -32,17 +32,15 @@ use OCA\Dossiq\Service\Transitions\CreateTaskHandler;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
-/**
- *
- * @uses \OCA\Dossiq\Service\AssigneeResolver
- * @uses \OCA\Dossiq\Service\Transitions\ActionResult
- * @uses \OCA\Dossiq\Service\Transitions\TaskAction
- */
+#[UsesClass(\OCA\Dossiq\Service\AssigneeResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\ActionResult::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\TaskAction::class)]
 #[CoversClass(\OCA\Dossiq\Service\Transitions\CreateTaskHandler::class)]
 class CreateTaskHandlerTest extends TestCase {
 	/**

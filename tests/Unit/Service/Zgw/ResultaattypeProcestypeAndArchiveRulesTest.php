@@ -22,18 +22,17 @@ use OCA\Dossiq\Service\Zgw\BrondatumArchiefValidator;
 use OCA\Dossiq\Service\Zgw\ZgwZtcResultaattypeRules;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @uses   \OCA\Dossiq\Service\ZgwRulesBase
- * @uses   \OCA\Dossiq\Service\FieldValidator
- * @uses   \OCA\Dossiq\Service\Zgw\ZgwRuleLookups
- * @uses   \OCA\Dossiq\Service\Zgw\ZgwRuleResults
- * @uses   \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses \OCA\Dossiq\Service\Zgw\ZgwReferenceResolver
- */
+#[UsesClass(\OCA\Dossiq\Service\ZgwRulesBase::class)]
+#[UsesClass(\OCA\Dossiq\Service\FieldValidator::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRuleLookups::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRuleResults::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwReferenceResolver::class)]
 #[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwZtcResultaattypeRules::class)]
 class ResultaattypeProcestypeAndArchiveRulesTest extends TestCase {
 

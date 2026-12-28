@@ -17,13 +17,12 @@ namespace OCA\Dossiq\Tests\Unit\Service\Workflow;
 use OCA\Dossiq\Service\Workflow\WorkflowDefinitionRepository;
 use OCA\Dossiq\Service\Workflow\WorkflowLifecycleGuard;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @uses \OCA\Dossiq\Service\Workflow\DefaultRoute
- */
+#[UsesClass(\OCA\Dossiq\Service\Workflow\DefaultRoute::class)]
 #[CoversClass(\OCA\Dossiq\Service\Workflow\WorkflowLifecycleGuard::class)]
 class WorkflowLifecycleGuardStatusTest extends TestCase {
 

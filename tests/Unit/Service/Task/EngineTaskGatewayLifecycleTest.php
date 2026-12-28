@@ -35,15 +35,14 @@ use OCA\Dossiq\Service\Task\EngineTaskGateway;
 use OCA\OpenRegister\Kernel\Contracts\Value\TaskActorRef;
 use OCA\OpenRegister\Service\Task\TaskFormCompletion;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-/**
- * @uses \OCA\Dossiq\Service\Task\EngineTaskRow
- */
+#[UsesClass(\OCA\Dossiq\Service\Task\EngineTaskRow::class)]
 #[CoversClass(\OCA\Dossiq\Service\Task\EngineTaskGateway::class)]
 class EngineTaskGatewayLifecycleTest extends TestCase {
 

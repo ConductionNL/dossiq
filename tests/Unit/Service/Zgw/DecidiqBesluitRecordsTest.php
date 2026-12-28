@@ -27,6 +27,7 @@ use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
 use OCA\Dossiq\Service\Zgw\DecidiqDecisionStore;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -34,8 +35,8 @@ use RuntimeException;
  * decidiq's besluiten are found, corrected and listed in the BRC's field names.
  *
  * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
- * @uses \OCA\Dossiq\Service\Zgw\DecidiqDecisionStore
  */
+#[UsesClass(\OCA\Dossiq\Service\Zgw\DecidiqDecisionStore::class)]
 #[CoversClass(\OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords::class)]
 final class DecidiqBesluitRecordsTest extends TestCase {
 

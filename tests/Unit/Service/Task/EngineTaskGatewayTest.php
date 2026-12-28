@@ -44,6 +44,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\TaskActorRef;
 use OCA\OpenRegister\Service\Task\TaskAnswer;
 use OCA\OpenRegister\Service\Task\TaskFormCompletion;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use Psr\Container\ContainerInterface;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -51,10 +52,8 @@ use RuntimeException;
 use OCA\OpenRegister\Service\Task\FormCompletionRequest;
 use OCA\OpenRegister\Db\Task;
 
-/**
- * @uses \OCA\Dossiq\Service\Task\EngineTaskPayload
- * @uses \OCA\Dossiq\Service\Task\EngineTaskRow
- */
+#[UsesClass(\OCA\Dossiq\Service\Task\EngineTaskPayload::class)]
+#[UsesClass(\OCA\Dossiq\Service\Task\EngineTaskRow::class)]
 #[CoversClass(\OCA\Dossiq\Service\Task\EngineTaskGateway::class)]
 class EngineTaskGatewayTest extends TestCase {
 

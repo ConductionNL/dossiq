@@ -45,6 +45,7 @@ use OCA\Dossiq\Service\Timeline\TimelineKinds;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -333,10 +334,9 @@ class FakeTimelineObjectService {
 
 /**
  * The one seam, and the declarations behind it.
- *
- * @uses \OCA\Dossiq\Service\Timeline\TimelineAudiencePayload
- * @uses \OCA\Dossiq\Service\Timeline\TimelineCoordinates
  */
+#[UsesClass(\OCA\Dossiq\Service\Timeline\TimelineAudiencePayload::class)]
+#[UsesClass(\OCA\Dossiq\Service\Timeline\TimelineCoordinates::class)]
 #[CoversClass(\OCA\Dossiq\Service\Timeline\CaseTimeline::class)]
 #[CoversClass(\OCA\Dossiq\Service\Timeline\TimelineKinds::class)]
 class CaseTimelineTest extends TestCase {

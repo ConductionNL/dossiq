@@ -26,17 +26,17 @@ use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwPaginationHelper;
 use OCA\Dossiq\Service\ZgwService;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * The factory hands its rules and decidiq records to the operations it builds.
  *
- * @uses \OCA\Dossiq\Service\Zgw\ZgwResourceOperations
- * @uses \OCA\Dossiq\Service\Zgw\ZgwResourceParts
- *
  * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
  */
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwResourceOperations::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwResourceParts::class)]
 #[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwResourceOperationsFactory::class)]
 class ZgwResourceOperationsFactoryTest extends TestCase {
 

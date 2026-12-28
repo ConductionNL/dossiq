@@ -42,6 +42,7 @@ use OCA\Dossiq\Service\TenantConfigurationService;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -79,11 +80,8 @@ interface TenantEntityRowObjectServiceStub {
 	public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): ObjectEntity;
 }
 
-/**
- *
- * @uses \OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser
- * @uses \OCA\Dossiq\Service\Tenant\TenantBrandingSanitiser
- */
+#[UsesClass(\OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Tenant\TenantBrandingSanitiser::class)]
 #[CoversClass(\OCA\Dossiq\Service\TenantConfigurationService::class)]
 #[CoversClass(\OCA\Dossiq\Service\TenantBillingService::class)]
 class TenantEntityRowReadsTest extends TestCase {

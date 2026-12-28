@@ -26,6 +26,7 @@ use OCA\Dossiq\Service\TenantOrganisationResolver;
 use OCA\OpenRegister\Db\Organisation;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -47,9 +48,7 @@ interface OrganisationMapperStub {
 	public function findByUuid(string $uuid): Organisation;
 }
 
-/**
- * @uses \OCA\Dossiq\Service\OrganisationLookup
- */
+#[UsesClass(\OCA\Dossiq\Service\OrganisationLookup::class)]
 #[CoversClass(\OCA\Dossiq\Service\TenantOrganisationResolver::class)]
 class TenantOrganisationResolverTest extends TestCase {
 	/**

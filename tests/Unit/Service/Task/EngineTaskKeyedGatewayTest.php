@@ -25,6 +25,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Task;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Task\EngineTaskKeyedGateway;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -33,10 +34,9 @@ use RuntimeException;
 /**
  * A task found by its key, and a task closed on its deadline.
  *
- * @uses   \OCA\Dossiq\Service\Task\EngineTaskGateway
- *
  * @spec openspec/changes/advice-onto-task/tasks.md
  */
+#[UsesClass(\OCA\Dossiq\Service\Task\EngineTaskGateway::class)]
 #[CoversClass(\OCA\Dossiq\Service\Task\EngineTaskKeyedGateway::class)]
 class EngineTaskKeyedGatewayTest extends TestCase {
 

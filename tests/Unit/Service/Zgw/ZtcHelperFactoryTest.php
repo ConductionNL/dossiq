@@ -30,6 +30,7 @@ use OCA\Dossiq\Service\Zgw\ZtcTypeNameResolver;
 use OCA\Dossiq\Service\Zgw\ZtcUrlValidityFilter;
 use OCA\Dossiq\Service\ZgwService;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
@@ -40,15 +41,14 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
  * Wiring is proven by behaviour: the helper must ask the ZGW service it was handed
  * (or log on the logger it was handed) for the answer it returns.
  *
- * @uses \OCA\Dossiq\Service\Zgw\ZtcTypeNameResolver
- * @uses \OCA\Dossiq\Service\Zgw\ZtcCrossReferenceEnricher
- * @uses \OCA\Dossiq\Service\Zgw\ZtcRelatedTypeLookup
- * @uses \OCA\Dossiq\Service\Zgw\ZtcStoredUuidUrls
- * @uses \OCA\Dossiq\Service\Zgw\ZtcUrlValidityFilter
- * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleResults
- *
  * @spec exclude Structural factory, no functional requirement.
  */
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZtcTypeNameResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZtcCrossReferenceEnricher::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZtcRelatedTypeLookup::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZtcStoredUuidUrls::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZtcUrlValidityFilter::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRuleResults::class)]
 #[CoversClass(\OCA\Dossiq\Service\Zgw\ZtcHelperFactory::class)]
 final class ZtcHelperFactoryTest extends TestCase {
 

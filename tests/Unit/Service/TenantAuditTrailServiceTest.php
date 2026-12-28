@@ -27,14 +27,13 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\App\IAppManager;
 use OCA\Dossiq\Tests\Support\MakesTenantAnchors;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
-/**
- * @uses \OCA\Dossiq\Service\Support\ObjectAuditEvents
- */
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectAuditEvents::class)]
 #[CoversClass(\OCA\Dossiq\Service\TenantAuditTrailService::class)]
 class TenantAuditTrailServiceTest extends TestCase {
 	use MakesTenantAnchors;

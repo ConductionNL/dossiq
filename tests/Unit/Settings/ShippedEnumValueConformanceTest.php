@@ -35,6 +35,7 @@ namespace OCA\Dossiq\Tests\Unit\Settings;
 use OCA\Dossiq\Repair\RenameDutchValueDecisions;
 use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -46,9 +47,8 @@ use PHPUnit\Framework\TestCase;
  * merger without asserting anything about it. Without the tag, PHPUnit's
  * strict-coverage mode marks the test risky, which only appears under a
  * coverage driver and so is green locally and red in CI.
- *
- * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
  */
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 #[CoversClass(\OCA\Dossiq\Repair\RenameDutchValueDecisions::class)]
 final class ShippedEnumValueConformanceTest extends TestCase {
 

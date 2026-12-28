@@ -27,23 +27,23 @@ use OCP\App\IAppManager;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\ServerVersion;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The admin form seeds every tab's initial state from what is stored, with the
  * tab's own defaults for what is not, and registers as a delegated setting.
  *
- * @uses   \OCA\Dossiq\Settings\AdminSettingsReads
- * @uses   \OCA\Dossiq\Prerequisites
- * @uses   \OCA\Dossiq\Settings\DependencyApps
- * @uses   \OCA\Dossiq\Support\FleetAppId
- * @uses   \OCA\Dossiq\Service\Queue\QueueUrgencySettings
- * @uses   \OCA\Dossiq\Service\Queue\UrgencyProfile
- * @uses   \OCA\Dossiq\Service\Settings\MenuStructure
- *
  * @spec openspec/specs/admin-settings/spec.md
- * @uses \OCA\Dossiq\Service\Access\RoleActs
  */
+#[UsesClass(\OCA\Dossiq\Settings\AdminSettingsReads::class)]
+#[UsesClass(\OCA\Dossiq\Prerequisites::class)]
+#[UsesClass(\OCA\Dossiq\Settings\DependencyApps::class)]
+#[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\QueueUrgencySettings::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\UrgencyProfile::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\MenuStructure::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\RoleActs::class)]
 #[CoversClass(\OCA\Dossiq\Settings\AdminSettings::class)]
 #[CoversClass(\OCA\Dossiq\Settings\AdminTabState::class)]
 class AdminSettingsFormTest extends TestCase {

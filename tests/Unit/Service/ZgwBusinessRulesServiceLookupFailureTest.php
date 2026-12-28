@@ -32,6 +32,7 @@ use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwZtcRulesService;
 use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -39,12 +40,11 @@ use RuntimeException;
 /**
  * What a ZGW write answers when a rule's read fails, from the entry point every write passes.
  *
- * @uses \OCA\Dossiq\Service\Zgw\LookupNotCompleted
- * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleResults
- *
  * @spec openspec/changes/archive/2026-11-25-guards-refuse-when-unsure/specs/zgw-business-rules-compliance/spec.md
- * @uses \OCA\Dossiq\Service\ZgwWriteCheck
  */
+#[UsesClass(\OCA\Dossiq\Service\Zgw\LookupNotCompleted::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRuleResults::class)]
+#[UsesClass(\OCA\Dossiq\Service\ZgwWriteCheck::class)]
 #[CoversClass(\OCA\Dossiq\Service\ZgwBusinessRulesService::class)]
 final class ZgwBusinessRulesServiceLookupFailureTest extends TestCase {
 	/**

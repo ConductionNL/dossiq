@@ -39,15 +39,15 @@ use OCA\Dossiq\Service\Transitions\StatusEntryRequirementsGuard;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
 
 /**
  * Pins, per guard type, whether the registry knows it and which evaluator answers it, for the acting user.
- *
- * @uses \OCA\Dossiq\Service\Transitions\GuardResult
  */
+#[UsesClass(\OCA\Dossiq\Service\Transitions\GuardResult::class)]
 #[CoversClass(\OCA\Dossiq\Service\Transitions\GuardRegistry::class)]
 #[CoversClass(\OCA\Dossiq\Service\Transitions\CaseContentGuards::class)]
 #[CoversClass(\OCA\Dossiq\Service\Transitions\ActorGuards::class)]

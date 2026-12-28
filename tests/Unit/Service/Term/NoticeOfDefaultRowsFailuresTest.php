@@ -28,18 +28,18 @@ use OCA\Dossiq\Service\Term\NoticeOfDefaultRows;
 use OCA\Dossiq\Tests\Unit\Service\FakeTermijnStore;
 use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
  * Tests for NoticeOfDefaultRows when a read fails or a schema is not set.
- *
- * @uses   \OCA\Dossiq\Service\Term\NoticeListRun
- * @uses   \OCA\Dossiq\Service\Money\PayoutReader
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[UsesClass(\OCA\Dossiq\Service\Term\NoticeListRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\Money\PayoutReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Service\Term\NoticeOfDefaultRows::class)]
 class NoticeOfDefaultRowsFailuresTest extends TestCase {
 

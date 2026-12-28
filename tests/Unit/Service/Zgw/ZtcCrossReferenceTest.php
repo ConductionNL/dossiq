@@ -30,6 +30,7 @@ use OCA\Dossiq\Service\Zgw\ZtcCrossReferenceEnricher;
 use OCA\Dossiq\Service\Zgw\ZtcUrlValidityFilter;
 use OCA\Dossiq\Service\ZgwService;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use Psr\Log\LoggerInterface;
@@ -47,11 +48,10 @@ interface ZtcCrossRefObjectServiceStub {
 
 /**
  * Tests for building and filtering ZTC cross-reference lists.
- *
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses \OCA\Dossiq\Service\Zgw\MappedObjects
- * @uses \OCA\Dossiq\Service\Zgw\ZtcEnrichmentTarget
  */
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\MappedObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZtcEnrichmentTarget::class)]
 #[CoversClass(\OCA\Dossiq\Service\Zgw\ZtcCrossReferenceEnricher::class)]
 #[CoversClass(\OCA\Dossiq\Service\Zgw\ZtcRelatedTypeLookup::class)]
 #[CoversClass(\OCA\Dossiq\Service\Zgw\ZtcUrlValidityFilter::class)]

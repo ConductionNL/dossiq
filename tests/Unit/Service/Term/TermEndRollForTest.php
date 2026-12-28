@@ -28,15 +28,15 @@ use OCA\Dossiq\Service\TermTimerService;
 use OCA\OpenRegister\Service\Flow\Timer\SlaAddition;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Tests for TermEndRoll::rollTermEndFor() and TermEndRoll::calendarAnswers().
- *
- * @uses   \OCA\Dossiq\Service\Term\TermEndAsk
- * @uses \OCA\Dossiq\Service\Term\CalendarDay
  */
+#[UsesClass(\OCA\Dossiq\Service\Term\TermEndAsk::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\CalendarDay::class)]
 #[CoversClass(\OCA\Dossiq\Service\Term\TermEndRoll::class)]
 class TermEndRollForTest extends TestCase {
 

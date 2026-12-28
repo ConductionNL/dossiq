@@ -47,15 +47,15 @@ use DateTimeInterface;
 use OCA\Dossiq\Service\Term\WorkingDayRoll;
 use OCA\Dossiq\Service\WorkingDayCalculator;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * The calculator answers from the administered calendar when one answers.
- *
- * @uses \OCA\Dossiq\Service\Term\WorkingDayRoll
  */
+#[UsesClass(\OCA\Dossiq\Service\Term\WorkingDayRoll::class)]
 #[CoversClass(\OCA\Dossiq\Service\WorkingDayCalculator::class)]
 class WorkingDaysAreAdministeredTest extends TestCase {
 	/**

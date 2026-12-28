@@ -26,21 +26,20 @@ use OCA\Dossiq\Review\DocumentAssessments;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @uses \OCA\Dossiq\Service\AssessmentBatchTarget
- * @uses \OCA\Dossiq\Service\Assessment\PartlyPublicRows
- * @uses \OCA\Dossiq\Review\DisclosureAssessmentValidator
- * @uses \OCA\Dossiq\Review\OutstandingDocuments
- * @uses \OCA\Dossiq\Service\Assessment\DocumentSearchOutcome
- * @uses \OCA\Dossiq\Service\Transitions\GuardResult
- * @uses \OCA\Dossiq\Disclosure\DisclosureRefusalGrounds
- * @uses \OCA\Dossiq\Service\Assessment\AssessmentBatchWriter
- * @uses \OCA\Dossiq\Service\Assessment\AssessmentRecords
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[UsesClass(\OCA\Dossiq\Service\AssessmentBatchTarget::class)]
+#[UsesClass(\OCA\Dossiq\Service\Assessment\PartlyPublicRows::class)]
+#[UsesClass(\OCA\Dossiq\Review\DisclosureAssessmentValidator::class)]
+#[UsesClass(\OCA\Dossiq\Review\OutstandingDocuments::class)]
+#[UsesClass(\OCA\Dossiq\Service\Assessment\DocumentSearchOutcome::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\GuardResult::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosureRefusalGrounds::class)]
+#[UsesClass(\OCA\Dossiq\Service\Assessment\AssessmentBatchWriter::class)]
+#[UsesClass(\OCA\Dossiq\Service\Assessment\AssessmentRecords::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Service\Transitions\DocumentAssessmentGuard::class)]
 #[CoversClass(\OCA\Dossiq\Review\DocumentAssessments::class)]
 class DocumentAssessmentGuardRedactedTest extends TestCase {

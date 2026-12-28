@@ -17,15 +17,13 @@ use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Service\Zgw\ZtcUrlValidityFilter;
 use OCA\Dossiq\Service\ZgwService;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
-/**
- *
- * @uses \OCA\Dossiq\Support\NormalisesObjectRows
- */
+#[UsesClass(\OCA\Dossiq\Support\NormalisesObjectRows::class)]
 #[CoversClass(\OCA\Dossiq\Service\Zgw\ZtcUrlValidityFilter::class)]
 class ZtcUrlValidityFilterTest extends TestCase {
 

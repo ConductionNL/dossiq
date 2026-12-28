@@ -30,6 +30,7 @@ use OCA\Dossiq\Service\Term\TermInstanceStore;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
@@ -37,9 +38,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Saves a term through an object service that refuses an anonymous create.
- *
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  */
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[CoversClass(\OCA\Dossiq\Service\Term\TermInstanceStore::class)]
 class TermInstanceStoreSystemWriteTest extends TestCase {
 

@@ -24,6 +24,7 @@ use OCA\Dossiq\Service\Zgw\DocumentReferences;
 use OCA\Dossiq\Service\Zgw\MappedObjectCalls;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -91,15 +92,13 @@ final class SearchTableObjectService {
 	}
 }//end class
 
-/**
- * @uses \OCA\Dossiq\Controller\EioRelationLookup
- * @uses \OCA\Dossiq\Service\Zgw\MappedObjectCalls
- * @uses \OCA\Dossiq\Service\Zgw\RelationSearch
- * @uses \OCA\Dossiq\Service\Zgw\ZgwSearchScope
- * @uses \OCA\Dossiq\Service\Zgw\ZgwSearchScopes
- * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleResults
- * @uses \OCA\Dossiq\Service\Zgw\ZtcHelperFactory
- */
+#[UsesClass(\OCA\Dossiq\Controller\EioRelationLookup::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\MappedObjectCalls::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\RelationSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwSearchScope::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwSearchScopes::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRuleResults::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZtcHelperFactory::class)]
 #[CoversClass(\OCA\Dossiq\Service\Zgw\DocumentReferences::class)]
 final class DocumentReferencesTest extends TestCase {
 	private const DOC = '11111111-2222-3333-4444-555555555555';

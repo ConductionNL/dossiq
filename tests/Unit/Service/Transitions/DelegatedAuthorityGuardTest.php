@@ -41,19 +41,18 @@ use OCA\Dossiq\Service\Transitions\RequiredFieldGuard;
 use OCA\Dossiq\Service\Transitions\RoleGuard;
 use OCA\Dossiq\Service\Transitions\StatusChecklistGuard;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @uses \OCA\Dossiq\Service\Transitions\CaseContentGuards
- * @uses \OCA\Dossiq\Service\Transitions\ActorGuards
- * @uses \OCA\Dossiq\Service\Transitions\StatusEntryGuards
- * @uses \OCA\Dossiq\Service\Transitions\GuardRegistry
- * @uses \OCA\Dossiq\Service\Transitions\GuardResult
- * @uses \OCA\Dossiq\Support\FleetAppId
- */
+#[UsesClass(\OCA\Dossiq\Service\Transitions\CaseContentGuards::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\ActorGuards::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\StatusEntryGuards::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\GuardRegistry::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\GuardResult::class)]
+#[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
 #[CoversClass(\OCA\Dossiq\Service\Transitions\DelegatedAuthorityGuard::class)]
 class DelegatedAuthorityGuardTest extends TestCase {
 

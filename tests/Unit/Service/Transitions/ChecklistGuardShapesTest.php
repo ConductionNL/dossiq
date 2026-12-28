@@ -27,13 +27,11 @@ use OCA\Dossiq\Service\Task\EngineTaskGateway;
 use OCA\Dossiq\Service\Task\EngineTaskInbox;
 use OCA\Dossiq\Service\Transitions\ChecklistGuard;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- *
- * @uses \OCA\Dossiq\Service\Transitions\GuardResult
- */
+#[UsesClass(\OCA\Dossiq\Service\Transitions\GuardResult::class)]
 #[CoversClass(\OCA\Dossiq\Service\Transitions\ChecklistGuard::class)]
 class ChecklistGuardShapesTest extends TestCase {
 

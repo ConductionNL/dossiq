@@ -29,6 +29,7 @@ use OCA\OpenRegister\Contract\ObjectTaskReaderInterface;
 use OCA\OpenRegister\Contract\ObjectTaskFields;
 use OCA\OpenRegister\Contract\ObjectTaskRecord;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -37,10 +38,9 @@ use RuntimeException;
 /**
  * The tasks on an object, through OpenRegister's published reader.
  *
- * @uses   \OCA\Dossiq\Service\Task\EngineTaskGateway
- *
  * @spec openspec/changes/advice-onto-task/tasks.md
  */
+#[UsesClass(\OCA\Dossiq\Service\Task\EngineTaskGateway::class)]
 #[CoversClass(\OCA\Dossiq\Service\Task\EngineTaskKeyedGateway::class)]
 class EngineTaskKeyedGatewayTasksOnObjectTest extends TestCase {
 

@@ -32,6 +32,7 @@ use OCA\Dossiq\Service\TenantOrganisationResolver;
 use OCA\OpenRegister\Db\Organisation;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -40,9 +41,8 @@ use RuntimeException;
 
 /**
  * The active organisation's tenant.
- *
- * @uses   \OCA\Dossiq\Service\OrganisationLookup
  */
+#[UsesClass(\OCA\Dossiq\Service\OrganisationLookup::class)]
 #[CoversClass(\OCA\Dossiq\Service\TenantOrganisationResolver::class)]
 class TenantOrganisationResolverActiveTest extends TestCase {
 

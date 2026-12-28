@@ -27,14 +27,13 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\TenantAuthenticationService;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
-/**
- * @uses   \OCA\Dossiq\Service\Tenant\MandateMatrix
- * @uses   \OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser
- */
+#[UsesClass(\OCA\Dossiq\Service\Tenant\MandateMatrix::class)]
+#[UsesClass(\OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser::class)]
 #[CoversClass(\OCA\Dossiq\Service\TenantAuthenticationService::class)]
 class TenantAuthenticationServiceCoverageTest extends TestCase {
 

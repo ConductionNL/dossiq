@@ -26,6 +26,7 @@ use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Service\Zgw\ZtcTypeNameResolver;
 use OCA\Dossiq\Service\ZgwService;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
@@ -33,10 +34,9 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 /**
  * An informatieobjecttype named by its omschrijving is replaced by its uuid (ztc-010m).
  *
- * @uses   \OCA\Dossiq\Support\NormalisesObjectRows
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[UsesClass(\OCA\Dossiq\Support\NormalisesObjectRows::class)]
 #[CoversClass(\OCA\Dossiq\Service\Zgw\ZtcTypeNameResolver::class)]
 final class ZtcTypeNameResolverTest extends TestCase {
 

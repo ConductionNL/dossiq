@@ -41,14 +41,13 @@ use OCA\Dossiq\Service\Workflow\WorkflowJsonProperty;
 use OCA\Dossiq\Service\WorkflowDefinitionService;
 use OCP\IGroupManager;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
-/**
- * @uses \OCA\Dossiq\Service\Workflow\WorkflowJsonProperty
- * @uses \OCA\Dossiq\Service\Task\TaskFormAt
- * @uses \OCA\Dossiq\Service\Task\TaskKeyAt
- */
+#[UsesClass(\OCA\Dossiq\Service\Workflow\WorkflowJsonProperty::class)]
+#[UsesClass(\OCA\Dossiq\Service\Task\TaskFormAt::class)]
+#[UsesClass(\OCA\Dossiq\Service\Task\TaskKeyAt::class)]
 #[CoversClass(\OCA\Dossiq\Service\Task\TaskDeclaration::class)]
 #[CoversClass(\OCA\Dossiq\Service\Task\TaskDeclarationValidator::class)]
 #[CoversClass(\OCA\Dossiq\Service\Task\TaskDeclarationReader::class)]

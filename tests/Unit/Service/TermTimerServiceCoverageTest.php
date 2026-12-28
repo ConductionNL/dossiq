@@ -29,20 +29,20 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * A remedy term arms one engine timer from the day the decision went out, or none.
- *
- * @uses   \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses   \OCA\Dossiq\Service\Term\ThresholdShares
- * @uses   \OCA\Dossiq\Service\Term\TermEndRoll
- * @uses   \OCA\Dossiq\Service\Term\DayCount
- * @uses   \OCA\Dossiq\Service\TermTimerFields
- * @uses   \OCA\Dossiq\Service\Term\EngineTimerCalls
- * @uses   \OCA\Dossiq\Service\Term\TermTimerConfigs
  */
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\ThresholdShares::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermEndRoll::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
+#[UsesClass(\OCA\Dossiq\Service\TermTimerFields::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\EngineTimerCalls::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermTimerConfigs::class)]
 #[CoversClass(\OCA\Dossiq\Service\TermTimerService::class)]
 class TermTimerServiceCoverageTest extends TestCase {
 	use MakesCaseDateNormaliser;

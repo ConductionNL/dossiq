@@ -26,16 +26,16 @@ use OCA\Dossiq\Service\Term\TermDefinitionReadings;
 use OCA\Dossiq\Service\Term\TermDefinitions;
 use OCA\Dossiq\Service\Term\WorkingDayRoll;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Tests for TermDefinitions::allActiveFor() and TermDefinitionReadings::plannedClock().
- *
- * @uses   \OCA\Dossiq\Service\SettingsService
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Service\Term\TermDefinitions::class)]
 #[CoversClass(\OCA\Dossiq\Service\Term\TermDefinitionReadings::class)]
 class TermDefinitionsActiveTest extends TestCase {

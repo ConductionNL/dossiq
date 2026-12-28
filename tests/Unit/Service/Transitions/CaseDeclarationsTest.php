@@ -30,15 +30,15 @@ use OCA\Dossiq\Service\Transitions\OfferedTransitions;
 use OCA\Dossiq\Service\Transitions\StatusChecklist;
 use OCA\Dossiq\Service\Transitions\TransitionDeclarations;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * What a case declares about its status and its moves, read through one class.
  *
- * @uses \OCA\Dossiq\Exception\RefusedException
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[CoversClass(\OCA\Dossiq\Service\Transitions\CaseDeclarations::class)]
 class CaseDeclarationsTest extends TestCase {
 	private const CASE = ['id' => 'case-1', 'status' => 'st-open'];

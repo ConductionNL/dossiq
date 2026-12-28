@@ -27,19 +27,19 @@ use OCA\Dossiq\Service\Zgw\BrcCrossRegisterSync;
 use OCA\Dossiq\Service\ZgwService;
 use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * What the Besluiten API keeps in step in the Zaken and Documenten registers.
  *
- * @uses \OCA\Dossiq\Service\Zgw\ZgwSearchScope
- * @uses \OCA\Dossiq\Service\Zgw\ZgwSearchScopes
- * @uses \OCA\Dossiq\Support\NormalisesObjectRows
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
- * @uses \OCA\Dossiq\Service\Zgw\ZaakBesluitWrite
  */
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwSearchScope::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwSearchScopes::class)]
+#[UsesClass(\OCA\Dossiq\Support\NormalisesObjectRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZaakBesluitWrite::class)]
 #[CoversClass(\OCA\Dossiq\Service\Zgw\BrcCrossRegisterSync::class)]
 final class BrcCrossRegisterSyncTest extends TestCase {
 

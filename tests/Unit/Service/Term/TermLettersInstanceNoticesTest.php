@@ -24,16 +24,16 @@ namespace OCA\Dossiq\Tests\Unit\Service\Term;
 use OCA\Dossiq\Service\Term\TermLetters;
 use OCA\Dossiq\Service\TermNotificationService;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The two instance texts render from their shipped rows.
- *
- * @uses   \OCA\Dossiq\Service\Term\TermLetter
- * @uses   \OCA\Dossiq\Service\Term\NoticeTemplates
- * @uses   \OCA\Dossiq\Service\Support\LetterDays
- * @uses \OCA\Dossiq\Service\Support\ReadableDay
  */
+#[UsesClass(\OCA\Dossiq\Service\Term\TermLetter::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\NoticeTemplates::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LetterDays::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReadableDay::class)]
 #[CoversClass(\OCA\Dossiq\Service\Term\TermLetters::class)]
 final class TermLettersInstanceNoticesTest extends TestCase {
 

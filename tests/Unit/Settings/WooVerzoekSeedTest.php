@@ -24,13 +24,13 @@ use OCA\Dossiq\Tests\Unit\Support\SeedAsReadInDutch;
 use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
 use OCA\Dossiq\Service\Intake\RequestCaseIntake;
 use PHPUnit\Framework\Attributes\CoversNothing;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Reads the merged register the importer reads, and checks the Woo request type in it.
- *
- * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
  */
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 #[CoversNothing]
 class WooVerzoekSeedTest extends TestCase {
 

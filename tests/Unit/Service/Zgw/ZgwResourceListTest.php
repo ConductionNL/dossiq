@@ -30,6 +30,7 @@ use OCA\Dossiq\Service\Zgw\ZgwOutboundMapping;
 use OCA\Dossiq\Service\Zgw\ZgwResourceList;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
@@ -38,9 +39,9 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
  * The window, the store searched, the mapping asked of the ZGW service and the envelope.
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
- * @uses \OCA\Dossiq\Service\Zgw\ResourceRoute
- * @uses \OCA\Dossiq\Service\Zgw\ZgwOutboundMapping
  */
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ResourceRoute::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwOutboundMapping::class)]
 #[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwResourceList::class)]
 final class ZgwResourceListTest extends TestCase {
 

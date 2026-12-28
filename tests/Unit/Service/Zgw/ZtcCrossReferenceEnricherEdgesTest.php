@@ -27,19 +27,19 @@ use OCA\Dossiq\Service\Zgw\ZtcCrossReferenceEnricher;
 use OCA\Dossiq\Service\ZgwService;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * What the enricher does when there is nothing stored to expand.
  *
- * @uses \OCA\Dossiq\Service\Zgw\ZtcRelatedTypeLookup
- * @uses \OCA\Dossiq\Service\Zgw\ZtcStoredUuidUrls
- * @uses \OCA\Dossiq\Service\Zgw\ZtcEnrichmentTarget
- * @uses \OCA\Dossiq\Service\Zgw\MappedObjects
- *
  * @spec openspec/specs/zgw-business-rules-compliance/spec.md
  */
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZtcRelatedTypeLookup::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZtcStoredUuidUrls::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZtcEnrichmentTarget::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\MappedObjects::class)]
 #[CoversClass(\OCA\Dossiq\Service\Zgw\ZtcCrossReferenceEnricher::class)]
 class ZtcCrossReferenceEnricherEdgesTest extends TestCase {
 	private const BASE = 'https://nc/zgw/catalogi/v1';

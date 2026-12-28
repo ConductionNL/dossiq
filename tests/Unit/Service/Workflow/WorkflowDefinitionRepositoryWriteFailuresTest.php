@@ -20,6 +20,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Workflow;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Workflow\WorkflowDefinitionRepository;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -28,9 +29,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * A write that cannot land answers null (or nothing) and is logged; it never
  * writes a fragment over a stored row.
- *
- * @uses \OCA\Dossiq\Service\Workflow\DefinitionRows
  */
+#[UsesClass(\OCA\Dossiq\Service\Workflow\DefinitionRows::class)]
 #[CoversClass(\OCA\Dossiq\Service\Workflow\WorkflowDefinitionRepository::class)]
 class WorkflowDefinitionRepositoryWriteFailuresTest extends TestCase {
 

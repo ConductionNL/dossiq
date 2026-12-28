@@ -48,13 +48,13 @@ use OCA\Dossiq\Service\WorkingDayCalculator;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for WorkingDayCalculator.
- *
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  */
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 #[CoversClass(\OCA\Dossiq\Service\WorkingDayCalculator::class)]
 class WorkingDayCalculatorTest extends TestCase {
 	use MakesCaseDateNormaliser;

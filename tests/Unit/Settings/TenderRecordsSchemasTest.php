@@ -29,12 +29,11 @@ use OCA\Dossiq\Service\Scoring\FormulaScorer;
 use OCA\Dossiq\Service\Settings\SchemaSlugMap;
 use OCA\Dossiq\Tests\Support\RealSchemaValidator;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @uses \OCA\Dossiq\Service\Scoring\FormulaTokens
- * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
- */
+#[UsesClass(\OCA\Dossiq\Service\Scoring\FormulaTokens::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 #[CoversClass(\OCA\Dossiq\Service\Scoring\FormulaScorer::class)]
 class TenderRecordsSchemasTest extends TestCase {
 

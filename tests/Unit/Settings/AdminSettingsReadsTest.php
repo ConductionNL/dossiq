@@ -27,6 +27,7 @@ use OCA\Dossiq\Settings\AdminSettingsReads;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -37,10 +38,10 @@ use RuntimeException;
  * one is left for the page to send.
  *
  * @spec openspec/changes/archive/2026-12-04-admin-settings-tabs/tasks.md
- * @uses \OCA\Dossiq\Middleware\Support\ApiPathAliases
- * @uses \OCA\Dossiq\Middleware\Support\StandardProtocolPaths
- * @uses \OCA\Dossiq\Middleware\Support\FoldedApiRoute
  */
+#[UsesClass(\OCA\Dossiq\Middleware\Support\ApiPathAliases::class)]
+#[UsesClass(\OCA\Dossiq\Middleware\Support\StandardProtocolPaths::class)]
+#[UsesClass(\OCA\Dossiq\Middleware\Support\FoldedApiRoute::class)]
 #[CoversClass(\OCA\Dossiq\Settings\AdminSettingsReads::class)]
 class AdminSettingsReadsTest extends TestCase {
 

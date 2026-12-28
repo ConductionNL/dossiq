@@ -34,14 +34,13 @@ use OCA\Dossiq\Service\Task\EngineInboxQuery;
 use OCA\Dossiq\Service\Task\EngineTaskInbox;
 use OCA\OpenRegister\Db\TaskInboxCriteria;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 
-/**
- * @uses \OCA\Dossiq\Service\Task\EngineInboxQuery
- * @uses \OCA\Dossiq\Service\Task\InboxCriteria
- */
+#[UsesClass(\OCA\Dossiq\Service\Task\EngineInboxQuery::class)]
+#[UsesClass(\OCA\Dossiq\Service\Task\InboxCriteria::class)]
 #[CoversClass(\OCA\Dossiq\Service\Task\EngineTaskInbox::class)]
 class EngineTaskInboxCaseAndInstanceTest extends TestCase {
 

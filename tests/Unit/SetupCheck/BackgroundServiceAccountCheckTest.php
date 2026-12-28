@@ -19,12 +19,11 @@ use OCP\IL10N;
 use OCP\SetupCheck\SetupResult;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @uses   \OCA\Dossiq\SetupCheck\SetupOutcome
- */
+#[UsesClass(\OCA\Dossiq\SetupCheck\SetupOutcome::class)]
 #[CoversClass(\OCA\Dossiq\SetupCheck\BackgroundServiceAccountCheck::class)]
 class BackgroundServiceAccountCheckTest extends TestCase {
 

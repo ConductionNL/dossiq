@@ -30,6 +30,7 @@ use OCA\Dossiq\Service\FieldValidator;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\ZgwBrcRulesService;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -47,16 +48,14 @@ interface BrcObjectServiceStub {
 
 /**
  * Characterisation tests for the BRC rules.
- *
- * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleLookups
- * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleResults
- *
- * @uses \OCA\Dossiq\Service\FieldValidator
- * @uses \OCA\Dossiq\Service\Zgw\BrcDocumentLinkRules
- * @uses \OCA\Dossiq\Service\Zgw\BrcImmutabilityRules
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses \OCA\Dossiq\Service\Zgw\ZgwReferenceResolver
  */
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRuleLookups::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRuleResults::class)]
+#[UsesClass(\OCA\Dossiq\Service\FieldValidator::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\BrcDocumentLinkRules::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\BrcImmutabilityRules::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwReferenceResolver::class)]
 #[CoversClass(\OCA\Dossiq\Service\ZgwBrcRulesService::class)]
 #[CoversClass(\OCA\Dossiq\Service\ZgwRulesBase::class)]
 class ZgwBrcRulesServiceTest extends TestCase {

@@ -25,17 +25,17 @@ use OCA\Dossiq\Kernel\Contracts\TermServiceInterface;
 use OCA\Dossiq\Service\Term\RunningTermCompletion;
 use OCA\Dossiq\Service\TermKind;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Only the running terms of the kind, for the decision or for none named, are completed.
  *
- * @uses   \OCA\Dossiq\Service\TermKind
- * @uses   \OCA\Dossiq\Exception\RefusedException
- *
  * @spec openspec/changes/archive/2026-12-07-one-term-capability/specs/termijn-binding/spec.md#requirement-what-happens-when-a-remedy-term-expires-is-declared-req-term-one-02
  */
+#[UsesClass(\OCA\Dossiq\Service\TermKind::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[CoversClass(\OCA\Dossiq\Service\Term\RunningTermCompletion::class)]
 final class RunningTermCompletionTest extends TestCase {
 	/**

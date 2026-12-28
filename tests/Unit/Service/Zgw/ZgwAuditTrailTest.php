@@ -28,13 +28,12 @@ namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 use OCA\Dossiq\Service\Zgw\ZgwAuditedResource;
 use OCA\Dossiq\Service\Zgw\ZgwTrailReader;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @uses   \OCA\Dossiq\Service\Zgw\ZgwAuditedResource
- */
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwAuditedResource::class)]
 #[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwTrailReader::class)]
 class ZgwAuditTrailTest extends TestCase {
 

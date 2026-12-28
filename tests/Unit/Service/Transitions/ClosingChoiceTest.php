@@ -43,19 +43,20 @@ use OCA\Dossiq\Service\Transitions\FourEyesRule;
 use OCA\Dossiq\Service\Transitions\TransitionDeclarations;
 use OCA\Dossiq\Service\Transitions\TransitionPreconditions;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @uses \OCA\Dossiq\Service\Status\DerivedStatusEvaluator
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses \OCA\Dossiq\Service\Transitions\TransitionPreconditions
  *
  * @spec openspec/specs/status-transition-engine/spec.md
- * @uses   \OCA\Dossiq\Service\Status\DerivedStatusEvaluator
- * @uses   \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses   \OCA\Dossiq\Service\Transitions\TransitionPreconditions
- * @uses \OCA\Dossiq\Service\Support\TranslatedText
  */
+#[UsesClass(\OCA\Dossiq\Service\Status\DerivedStatusEvaluator::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\TransitionPreconditions::class)]
+#[UsesClass(\OCA\Dossiq\Service\Status\DerivedStatusEvaluator::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\TransitionPreconditions::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
 #[CoversClass(\OCA\Dossiq\Service\Transitions\TransitionDeclarations::class)]
 #[CoversClass(\OCA\Dossiq\Service\Transitions\CaseResultWriter::class)]
 class ClosingChoiceTest extends TestCase {

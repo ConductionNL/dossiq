@@ -28,6 +28,7 @@ use OCA\Dossiq\Service\ZgwService;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
@@ -36,11 +37,10 @@ use Psr\Log\LoggerInterface;
 /**
  * A delete whose read the store answers with no object, rather than an exception.
  *
- * @uses \OCA\Dossiq\Service\Zgw\BioRequest
- *
  * @spec openspec/specs/zgw-business-rules-compliance/spec.md
- * @uses \OCA\Dossiq\Service\Zgw\MappedObjectCalls
  */
+#[UsesClass(\OCA\Dossiq\Service\Zgw\BioRequest::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\MappedObjectCalls::class)]
 #[CoversClass(\OCA\Dossiq\Service\Zgw\BrcDocumentLinkHandler::class)]
 final class BrcDocumentLinkHandlerEdgesTest extends TestCase {
 

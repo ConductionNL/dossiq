@@ -26,18 +26,18 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\TemplateLibraryService;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Pins what activating a template saves, in what order, and what it answers.
- *
- * @uses \OCA\Dossiq\Service\TemplateLibrary\TemplateMetadata
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses \OCA\Dossiq\Service\Support\TranslatedText
- * @uses \OCA\Dossiq\Service\Transitions\TransitionLabel
  */
+#[UsesClass(\OCA\Dossiq\Service\TemplateLibrary\TemplateMetadata::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\TransitionLabel::class)]
 #[CoversClass(\OCA\Dossiq\Service\TemplateLibraryService::class)]
 #[CoversClass(\OCA\Dossiq\Service\TemplateLibrary\TemplateActivation::class)]
 #[CoversClass(\OCA\Dossiq\Service\TemplateLibrary\TemplateRows::class)]

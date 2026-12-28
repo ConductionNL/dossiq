@@ -26,6 +26,7 @@ use OCA\OpenRegister\Db\BulkJobMember;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\IL10N;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -36,11 +37,10 @@ use Psr\Log\LoggerInterface;
  * The object service here is a mock of the published contract, so a call in
  * any other shape is a TypeError, and both writers catch that and report a
  * failed member rather than throwing it.
- *
- * @uses \OCA\Dossiq\Service\Support\ReassignmentBatch
- * @uses \OCA\Dossiq\BulkAction\BulkOutcome
- * @uses \OCA\Dossiq\Service\Support\ReassignedItem
  */
+#[UsesClass(\OCA\Dossiq\Service\Support\ReassignmentBatch::class)]
+#[UsesClass(\OCA\Dossiq\BulkAction\BulkOutcome::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReassignedItem::class)]
 #[CoversClass(\OCA\Dossiq\BulkAction\SetCaseAttributeAction::class)]
 #[CoversClass(\OCA\Dossiq\Service\Support\CaseAssigneeWriter::class)]
 final class UpdateObjectCallShapeTest extends TestCase {

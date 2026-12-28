@@ -23,6 +23,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Task;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Task\TaskAttachmentService;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
@@ -100,9 +101,7 @@ class AttachmentCaseStore {
 	}//end saveObject()
 }//end class
 
-/**
- * @uses \OCA\Dossiq\Service\Task\CaseTask
- */
+#[UsesClass(\OCA\Dossiq\Service\Task\CaseTask::class)]
 #[CoversClass(\OCA\Dossiq\Service\Task\TaskAttachmentService::class)]
 #[CoversClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 class TaskAttachmentEdgesTest extends TestCase {

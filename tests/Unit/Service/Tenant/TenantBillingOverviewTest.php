@@ -31,13 +31,12 @@ use OCA\Dossiq\Service\TenantOrganisationResolver;
 use OCP\App\IAppManager;
 use OCP\IL10N;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
-/**
- * @uses \OCA\Dossiq\Service\TenantBillingService
- */
+#[UsesClass(\OCA\Dossiq\Service\TenantBillingService::class)]
 #[CoversClass(\OCA\Dossiq\Service\Tenant\TenantBillingOverview::class)]
 #[CoversClass(\OCA\Dossiq\Service\Tenant\BillingWords::class)]
 #[CoversClass(\OCA\Dossiq\Service\Tenant\TenantPackageStanding::class)]

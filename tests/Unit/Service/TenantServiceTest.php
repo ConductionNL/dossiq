@@ -24,12 +24,11 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Tests\Support\MakesTenantAnchors;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @uses \OCA\Dossiq\Service\TenantOrganisationResolver
- * @uses \OCA\Dossiq\Service\OrganisationLookup
- */
+#[UsesClass(\OCA\Dossiq\Service\TenantOrganisationResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\OrganisationLookup::class)]
 #[CoversClass(\OCA\Dossiq\Service\TenantService::class)]
 class TenantServiceTest extends TestCase {
 	use MakesTenantAnchors;

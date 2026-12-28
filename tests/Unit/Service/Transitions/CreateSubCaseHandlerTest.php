@@ -29,15 +29,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Transitions;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Transitions\CreateSubCaseHandler;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
-/**
- *
- * @uses \OCA\Dossiq\Service\Transitions\ActionResult
- */
+#[UsesClass(\OCA\Dossiq\Service\Transitions\ActionResult::class)]
 #[CoversClass(\OCA\Dossiq\Service\Transitions\CreateSubCaseHandler::class)]
 class CreateSubCaseHandlerTest extends TestCase {
 	/**

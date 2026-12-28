@@ -25,6 +25,7 @@ namespace OCA\Dossiq\Tests\Unit\Settings;
 use OCA\Dossiq\Repair\ProvisionAssignedGroups;
 use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -38,9 +39,8 @@ use PHPUnit\Framework\TestCase;
  * a group that exists rather than a uuid nothing answers to. A demo case that
  * still carried an `@ref:` would store a role uuid in a group field, which is
  * exactly what `occ dossiq:teams:migrate` reports as unmapped.
- *
- * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
  */
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 #[CoversClass(\OCA\Dossiq\Service\SettingsService::class)]
 class MandaatMatrixSeedTest extends TestCase {
 

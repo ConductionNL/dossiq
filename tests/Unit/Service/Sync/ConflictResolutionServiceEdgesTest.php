@@ -36,6 +36,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -161,11 +162,10 @@ class ConflictEdgesObjectServiceDouble {
 
 /**
  * Edge cases of ConflictResolutionService.
- *
- * @uses   \OCA\Dossiq\Service\Sync\ConflictResolutionOutcome
- * @uses   \OCA\Dossiq\Service\Sync\ConflictResolutionRequest
- * @uses   \OCA\Dossiq\Service\Sync\DottedPath
  */
+#[UsesClass(\OCA\Dossiq\Service\Sync\ConflictResolutionOutcome::class)]
+#[UsesClass(\OCA\Dossiq\Service\Sync\ConflictResolutionRequest::class)]
+#[UsesClass(\OCA\Dossiq\Service\Sync\DottedPath::class)]
 #[CoversClass(\OCA\Dossiq\Service\Sync\ConflictResolutionService::class)]
 class ConflictResolutionServiceEdgesTest extends TestCase {
 

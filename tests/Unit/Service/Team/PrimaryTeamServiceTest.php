@@ -27,15 +27,15 @@ use OCA\Dossiq\Service\Team\PrimaryTeamService;
 use OCP\IGroupManager;
 use OCP\IUser;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * The Zuiddrecht tree: the municipality, a domain under it, a team under that.
- *
- * @uses \OCA\Dossiq\Service\Team\RoleTree
- * @uses \OCA\Dossiq\Service\Team\TeamQueueGroupIds
  */
+#[UsesClass(\OCA\Dossiq\Service\Team\RoleTree::class)]
+#[UsesClass(\OCA\Dossiq\Service\Team\TeamQueueGroupIds::class)]
 #[CoversClass(\OCA\Dossiq\Service\Team\PrimaryTeamService::class)]
 class PrimaryTeamServiceTest extends TestCase {
 

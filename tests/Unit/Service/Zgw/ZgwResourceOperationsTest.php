@@ -41,17 +41,17 @@ use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Each operation finds the mapping, refuses without one, and hands the right parts to the right helper.
- *
- * @uses   \OCA\Dossiq\Service\Zgw\ResourceRoute
- * @uses   \OCA\Dossiq\Service\Zgw\ResourceWrite
- * @uses   \OCA\Dossiq\Service\Zgw\RuleFlags
  */
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ResourceRoute::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ResourceWrite::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\RuleFlags::class)]
 #[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwResourceOperations::class)]
 class ZgwResourceOperationsTest extends TestCase {
 

@@ -19,13 +19,12 @@ use OCP\IUser;
 use OCP\IUserManager;
 use OCP\SetupCheck\SetupResult;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
-/**
- * @uses   \OCA\Dossiq\SetupCheck\SetupOutcome
- */
+#[UsesClass(\OCA\Dossiq\SetupCheck\SetupOutcome::class)]
 #[CoversClass(\OCA\Dossiq\SetupCheck\ApiConsumerUserCheck::class)]
 class ApiConsumerUserCheckTest extends TestCase {
 

@@ -43,20 +43,20 @@ use OCA\Dossiq\Service\Workflow\WorkflowLifecycleGuard;
 use OCA\Dossiq\Service\WorkflowDefinitionService;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Publishing refuses a step whose config breaks the validator's rules.
- *
- * @uses \OCA\Dossiq\Service\Workflow\DefinitionLifecycleRows
- * @uses \OCA\Dossiq\Service\StepConfigValidator
- * @uses \OCA\Dossiq\Service\StepConfig\EscalationRuleValidator
- * @uses \OCA\Dossiq\Service\Workflow\WorkflowJsonProperty
- * @uses \OCA\Dossiq\Service\Workflow\StepConfigCheck
- * @uses \OCA\Dossiq\Service\Workflow\PublishCandidate
- * @uses \OCA\Dossiq\Service\Workflow\DefaultRoute
  */
+#[UsesClass(\OCA\Dossiq\Service\Workflow\DefinitionLifecycleRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\StepConfigValidator::class)]
+#[UsesClass(\OCA\Dossiq\Service\StepConfig\EscalationRuleValidator::class)]
+#[UsesClass(\OCA\Dossiq\Service\Workflow\WorkflowJsonProperty::class)]
+#[UsesClass(\OCA\Dossiq\Service\Workflow\StepConfigCheck::class)]
+#[UsesClass(\OCA\Dossiq\Service\Workflow\PublishCandidate::class)]
+#[UsesClass(\OCA\Dossiq\Service\Workflow\DefaultRoute::class)]
 #[CoversClass(\OCA\Dossiq\Service\WorkflowDefinitionService::class)]
 #[CoversClass(\OCA\Dossiq\Service\Workflow\WorkflowLifecycleGuard::class)]
 #[CoversClass(\OCA\Dossiq\Controller\WorkflowDefinitionController::class)]
