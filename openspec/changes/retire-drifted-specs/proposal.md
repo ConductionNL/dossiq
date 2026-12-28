@@ -8,6 +8,7 @@ Each listed spec is rewritten to the shipped design, or its requirements are rem
 
 - `tenant-schemas`: the `isolationMode` and `dataResidency` enums and the unique `slug` constraint are gone from the register; the five satellites reference OpenRegister's Organisation instead of the Tenant schema. REQ-009-SCHEMA (tenant-scoped queries at materialisation) is removed: the active tenant is OpenRegister's active organisation (tenant-organisation-boundary REQ-TAO-002).
 - `termijn-escalation`: retired. The daily scan is gone and both requirements are described by termijnbewaking-op-engine-timers (REQ-TOT-002, REQ-TOT-003, REQ-TOT-004); its parity entries now point there.
-- Still to do in this change: `tenant-provisioning`, `tenant-crud-lifecycle`, `parafeerroute-engine`, `vth-beschikking-generation`, `vth-config-foundation`.
+- `vth-config-foundation`, LHSO requirement: the `lhs-matrix` package seeds a 48-cell matrix on three axes (severity, behaviour, actor type) beside the 16-cell behaviour by consequence grid, whose fields are now English (`behaviourRow`, `consequenceColumn`, `interventionStep`). The requirement says so and its scenarios name their tests. The workflow-template and seed-case requirements of the same spec are not checked yet.
+- Still to do in this change: `tenant-provisioning`, `tenant-crud-lifecycle`, `parafeerroute-engine`, `vth-beschikking-generation`, and the rest of `vth-config-foundation`.
 
 No behaviour changes.
