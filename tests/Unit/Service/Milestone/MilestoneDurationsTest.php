@@ -24,6 +24,8 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * The time between consecutive reached milestones.
+ *
+ * @covers \OCA\Dossiq\Service\Milestone\MilestoneDurations
  */
 class MilestoneDurationsTest extends TestCase {
 

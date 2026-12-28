@@ -35,6 +35,7 @@ use RuntimeException;
  *
  * @covers \OCA\Dossiq\Service\MilestoneService
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
+ * @uses \OCA\Dossiq\Service\Milestone\MilestoneDurations
  */
 class MilestoneServiceProgressTest extends TestCase {
 
