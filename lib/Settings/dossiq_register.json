@@ -9631,6 +9631,11 @@
                         },
                         "title": "Sections"
                     },
+                    "previousVersion": {
+                        "type": "string",
+                        "description": "Uuid of the version this draft was made from; publishing the draft retires that version",
+                        "title": "Previous version"
+                    },
                     "legacyRef": {
                         "type": "string",
                         "description": "<slug>/<uuid> of the older checklist this template was folded from, so the fold runs once per source",

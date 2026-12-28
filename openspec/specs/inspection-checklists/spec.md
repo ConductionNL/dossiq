@@ -27,6 +27,7 @@ The system SHALL store inspection checklists as `inspectieChecklist` objects in 
 - **THEN** each checklistItem SHALL support: order (integer), label (string), type (enum: ja_nee_nvt / tekst / getal / foto / meerkeuze), required (boolean), fotoRequired (boolean), options (array for meerkeuze), helpText (string)
 
 #### Scenario: Version checklist
+@e2e exclude covered by tests/Unit/Service/Checklist/ChecklistTemplateStoreTest.php::testEditingTheActiveVersionSavesANewDraftBesideIt and testPublishingADraftActivatesItAndRetiresThePreviousVersion (phpunit); a run keeps the template snapshot it started with (InspectionRunService::baseTaskData)
 
 - **WHEN** an admin modifies an active checklist
 - **THEN** the system SHALL create a new version (version + 1) in draft status

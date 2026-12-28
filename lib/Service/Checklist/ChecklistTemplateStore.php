@@ -153,24 +153,104 @@ class ChecklistTemplateStore implements ChecklistTemplateStoreInterface {
 	}//end create()
 
 	/**
-	 * Update a checklist template, moving its version up by one.
+	 * Update a checklist template.
+	 *
+	 * Editing the active version never changes it: the edit is saved as a new
+	 * draft with the next version, beside the active one, which keeps serving
+	 * new inspections until the draft is published. Editing a draft or a
+	 * retired version saves in place and keeps its version.
 	 *
 	 * @param string               $id   The template uuid.
 	 * @param array<string, mixed> $data The flat checklist.
 	 *
-	 * @return array<string, mixed> The updated checklist, flat.
+	 * @return array<string, mixed> The saved checklist, flat: the new draft when the active version was edited.
 	 *
 	 * @throws RuntimeException When OpenRegister is unavailable.
 	 *
-	 * @spec openspec/changes/inspection-checklists-onto-task/specs/inspection-checklists/spec.md#requirement-inspection-checklist-schema
+	 * @spec openspec/specs/inspection-checklists/spec.md#scenario-version-checklist
 	 */
 	#[Override]
 	public function update(string $id, array $data): array {
 		$template = $this->mapper->fromFlat(flat: $data);
-		$template['version'] = ((int)($data['version'] ?? 1) + 1);
+		$template['version'] = (int)($data['version'] ?? 1);
+
+		if (($data['active'] ?? null) === true || ($data['status'] ?? '') === 'active') {
+			$template['status'] = 'draft';
+			$template['active'] = false;
+			$template['version'] = ($template['version'] + 1);
+			$template['previousVersion'] = $id;
+
+			return $this->saveTemplate(template: $template, id: null);
+		}
+
+		$template['status'] = 'draft';
+		if (($data['status'] ?? '') === 'retired') {
+			$template['status'] = 'retired';
+		}
+
+		$template['active'] = false;
 
 		return $this->saveTemplate(template: $template, id: $id);
 	}//end update()
+
+	/**
+	 * Publish a draft version: it becomes the active one and the version it
+	 * was made from is retired.
+	 *
+	 * Runs that started on the retired version keep its snapshot; only new
+	 * inspections use the published one.
+	 *
+	 * @param string $id The draft's uuid.
+	 *
+	 * @return array<string, mixed> The published checklist, flat.
+	 *
+	 * @throws RuntimeException When OpenRegister is unavailable, the template is unknown or is not a draft.
+	 *
+	 * @spec openspec/specs/inspection-checklists/spec.md#scenario-version-checklist
+	 */
+	#[Override]
+	public function publish(string $id): array {
+		$objectService = $this->settingsService->getObjectService();
+		if ($objectService === null) {
+			throw new RuntimeException('OpenRegister is not available');
+		}
+
+		$register = $this->settingsService->getConfigValue('register');
+		$draft = $this->findObjectAsArray(
+			objectService: $objectService,
+			register: $register,
+			schema: InspectionTemplateMapper::SCHEMA,
+			id: $id
+		);
+		if ($draft === null) {
+			throw new RuntimeException('Unknown checklist template: ' . $id);
+		}
+
+		if (($draft['status'] ?? '') !== 'draft') {
+			throw new RuntimeException('Only a draft checklist version can be published');
+		}
+
+		$published = $this->patchObjectAsArray(
+			objectService: $objectService,
+			register: $register,
+			schema: InspectionTemplateMapper::SCHEMA,
+			id: $id,
+			changes: ['status' => 'active', 'active' => true]
+		);
+
+		$previous = (string)($draft['previousVersion'] ?? '');
+		if ($previous !== '') {
+			$this->patchObjectAsArray(
+				objectService: $objectService,
+				register: $register,
+				schema: InspectionTemplateMapper::SCHEMA,
+				id: $previous,
+				changes: ['status' => 'retired', 'active' => false]
+			);
+		}
+
+		return $this->mapper->toFlat(template: ($published ?? array_merge($draft, ['status' => 'active', 'active' => true])));
+	}//end publish()
 
 	/**
 	 * Delete a checklist template.
