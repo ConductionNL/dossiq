@@ -62,6 +62,13 @@ use Throwable;
 final class ConfiguredAdapter {
 
 	/**
+	 * A second class that only simulates the seam, and the sentence logged when the key names it.
+	 *
+	 * @var array{class: string, reason: string}|null
+	 */
+	private ?array $simulated = null;
+
+	/**
 	 * The adapter this instance actually has for one seam.
 	 *
 	 * @param ContainerInterface $container The DI container.
@@ -73,8 +80,6 @@ final class ConfiguredAdapter {
 	 *                                  seam has a real default on this instance; null keeps the mock.
 	 * @param string|null $chosenMockReason Translated sentence logged when the key names the
 	 *                                      mock itself; null logs nothing for that choice.
-	 * @param array{class: string, reason: string}|null $simulated A second class that only simulates the
-	 *                                      seam, and the translated sentence logged when the key names it.
 	 *
 	 * @return object The adapter. Never null: a seam with no adapter would fail
 	 *                at the call site, where the caller can do nothing about it.
@@ -101,7 +106,6 @@ final class ConfiguredAdapter {
 		string $fallbackReason,
 		?string $defaultClass = null,
 		?string $chosenMockReason = null,
-		?array $simulated = null,
 	): object {
 		$logger = $container->get(LoggerInterface::class);
 		$named = $this->named(container: $container, configKey: $configKey, mockClass: $mockClass, defaultClass: $defaultClass);
@@ -111,13 +115,42 @@ final class ConfiguredAdapter {
 			return $container->get($mockClass);
 		}
 
-		$adapter = $this->buildNamed(binding: $binding, mockClass: $mockClass);
-		if ($simulated !== null && $binding->named === $simulated['class']) {
-			$logger->warning($simulated['reason'], ['app' => AppIdentity::APP_ID, 'configKey' => $configKey]);
+		return $this->noteSimulated(binding: $binding, adapter: $this->buildNamed(binding: $binding, mockClass: $mockClass));
+	}//end resolve()
+
+	/**
+	 * Name a second class that only simulates the seam, and the sentence logged when the key names it.
+	 *
+	 * @param string $class  The simulating class.
+	 * @param string $reason Translated sentence saying the seam is simulated.
+	 *
+	 * @return self This resolver.
+	 *
+	 * @spec openspec/specs/berichtenbox-integration/spec.md
+	 */
+	public function withSimulated(string $class, string $reason): self {
+		$this->simulated = ['class' => $class, 'reason' => $reason];
+
+		return $this;
+	}//end withSimulated()
+
+	/**
+	 * Log that the seam is simulated when the key names the simulating class.
+	 *
+	 * @param AdapterBinding $binding The container, logger, config key and the class the key names.
+	 * @param mixed          $adapter The adapter that was built.
+	 *
+	 * @return mixed The same adapter.
+	 *
+	 * @spec openspec/specs/berichtenbox-integration/spec.md
+	 */
+	private function noteSimulated(AdapterBinding $binding, mixed $adapter): mixed {
+		if ($this->simulated !== null && $binding->named === $this->simulated['class']) {
+			$binding->logger->warning($this->simulated['reason'], ['app' => AppIdentity::APP_ID, 'configKey' => $binding->configKey]);
 		}
 
 		return $adapter;
-	}//end resolve()
+	}//end noteSimulated()
 
 	/**
 	 * Whether the key names no adapter, or names the mock itself; logged when so.

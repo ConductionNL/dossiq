@@ -148,7 +148,7 @@ class SubstitutableAdapterRegistrar {
 		// forgetting.
 		self::resolveBerichtenboxAlias(container: $container);
 
-		return (new ConfiguredAdapter())->resolve(
+		return self::berichtenboxResolver(container: $container)->resolve(
 			container: $container,
 			configKey: self::BERICHTENBOX_CONFIG_KEY,
 			interface: BerichtenboxAdapterInterface::class,
@@ -159,15 +159,27 @@ class SubstitutableAdapterRegistrar {
 				. 'rather than simulating one. Set berichtenbox_adapter to mock to go '
 				. 'back to simulating.'
 			),
-			simulated: [
-				'class' => MockAdapter::class,
-				'reason' => $container->get(IL10N::class)->t(
-					'berichtenbox_adapter names the mock, so Berichtenbox messages are simulated '
-					. 'and nothing reaches Mijn Overheid. Clear berichtenbox_adapter to send through integriq.'
-				),
-			],
 		);
 	}//end berichtenboxAdapter()
+
+	/**
+	 * The resolver of the Berichtenbox seam, which logs that messages are simulated when the key names the mock.
+	 *
+	 * @param ContainerInterface $container The DI container.
+	 *
+	 * @return ConfiguredAdapter The resolver.
+	 *
+	 * @spec openspec/specs/berichtenbox-integration/spec.md
+	 */
+	private static function berichtenboxResolver(ContainerInterface $container): ConfiguredAdapter {
+		return (new ConfiguredAdapter())->withSimulated(
+			class: MockAdapter::class,
+			reason: $container->get(IL10N::class)->t(
+				'berichtenbox_adapter names the mock, so Berichtenbox messages are simulated '
+				. 'and nothing reaches Mijn Overheid. Clear berichtenbox_adapter to send through integriq.'
+			),
+		);
+	}//end berichtenboxResolver()
 
 	/**
 	 * The template adapter the admin named, filinq's when it is installed, or the mock.
