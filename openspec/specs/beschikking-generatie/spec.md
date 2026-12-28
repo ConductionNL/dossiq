@@ -55,6 +55,7 @@ Before a beschikking can transition from `ontwerp` to `akkoord-mandaat`, the sys
 @e2e exclude covered by tests/Unit/Service/BeschikkingServiceTest.php::testMandaatRejectedWhenOverLimit (phpunit)
 
 #### Scenario: Authorized mandaatlevel is accepted and recorded
+@e2e exclude covered in part by tests/Unit/Service/DecisionDocument/DecisionDocumentTest.php::testABeschikkingIsApprovedUnderMandateOrNotAtAll (phpunit): the mandate is checked through the decision type's act, the state becomes `approved-mandate` and the act and allocation are recorded; the actor, the timestamp and the log entry are not asserted there
 
 - **GIVEN** an afdelingsmanager with valid mandaat
 - **WHEN** the handler submits PATCH `/api/beschikkingen/{id}/akkoord` with `akkoordDoor: afdelingsmanager-wmo-15`
@@ -70,6 +71,7 @@ Signing of a beschikking SHALL occur via an eIDAS-qualified Trust Service Provid
 **Feature tier**: V1
 
 #### Scenario: Valid signature is recorded and beschikking transitions to ondertekend
+@e2e exclude covered in part by tests/Unit/Service/BeschikkingServiceTest.php::testFilinqsSignedRequestSignsTheDecisionWithItsDocument (phpunit): a concluded signing request moves the decision to `signed`, links the signed document and records the signature; the TSP certificate fields and the log entry's evidence are not asserted
 
 - **GIVEN** the beschikking has status `akkoord-mandaat` and the handler initiates signing
 - **WHEN** the TSP flow is invoked via OpenConnector
@@ -81,6 +83,7 @@ Signing of a beschikking SHALL occur via an eIDAS-qualified Trust Service Provid
 - **AND** a `StateMachineLog` entry SHALL be created with `bewijsMateriaal.soort: tsp-handtekening-rapport`
 
 #### Scenario: Invalid signature blocks transition
+@e2e exclude covered in part by tests/Unit/Service/BeschikkingServiceTest.php::testARequestThatEndsUnsignedIsShownAsNotConcluded (phpunit): an expired, declined or cancelled request leaves the decision at `approved-mandate` with no signature and a new request can be asked; the warning to the handler is not asserted
 
 - **GIVEN** the TSP returns an invalid or expired certificate
 - **WHEN** the system processes the TSP response
