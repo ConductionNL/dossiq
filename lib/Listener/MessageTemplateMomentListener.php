@@ -34,6 +34,7 @@ namespace OCA\Dossiq\Listener;
 use OCA\Dossiq\BackgroundJob\MessageMomentJob;
 use OCA\Dossiq\Kernel\Contracts\CaseTypeReaderInterface;
 use OCA\Dossiq\Kernel\Contracts\ObjectSchemaSlugResolverInterface;
+use OCA\Dossiq\Listener\Support\QuietEvent;
 use OCA\Dossiq\Service\Notification\MessageMoments;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
@@ -82,7 +83,7 @@ class MessageTemplateMomentListener implements IEventListener {
 	 */
 	#[Override]
 	public function handle(Event $event): void {
-		if (($event instanceof ObjectUpdatedEvent) === false) {
+		if (($event instanceof ObjectUpdatedEvent) === false || QuietEvent::isQuiet(event: $event) === true) {
 			return;
 		}
 

@@ -319,4 +319,31 @@ class MessageTemplateMomentListenerTest extends TestCase {
 
 		$this->listener()->handle(event: new ObjectCreatedEvent($this->entity(data: ['status' => 'st-2'])));
 	}//end testAnyOtherEventIsIgnored()
+
+	/**
+	 * A status change written by a quiet resync queues no message.
+	 *
+	 * @return void
+	 */
+	public function testAQuietStatusChangeQueuesNothing(): void {
+		$added = $this->recordJobs();
+		$this->caseTypes->method('isFinalStatus')->willReturn(false);
+
+		$quiet = new class(
+			$this->entity(data: ['status' => 'st-2', 'currentStatusEnteredAt' => '2026-12-07T10:00:00Z']),
+			$this->entity(data: ['status' => 'st-1'])
+		) extends ObjectUpdatedEvent {
+			/**
+			 * Reports whether the write was quiet.
+			 *
+			 * @return bool
+			 */
+			public function isQuiet(): bool {
+				return true;
+			}
+		};
+		$this->listener()->handle(event: $quiet);
+
+		self::assertSame([], $added->getArrayCopy());
+	}//end testAQuietStatusChangeQueuesNothing()
 }//end class
