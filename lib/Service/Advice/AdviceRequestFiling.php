@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Advice;
 
 use OCA\Dossiq\Kernel\AppIdentity;
+use OCA\Dossiq\Kernel\Contracts\AdviceTimerInterface;
 use OCA\Dossiq\Service\AdviceDelegationService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
@@ -62,6 +63,7 @@ final class AdviceRequestFiling {
 		private readonly SettingsService $settingsService,
 		private readonly LoggerInterface $logger,
 		private readonly ?AdviceTaskStore $taskStore = null,
+		private readonly ?AdviceTimerInterface $timer = null,
 	) {
 	}//end __construct()
 
@@ -140,8 +142,46 @@ final class AdviceRequestFiling {
 			throw new RuntimeException('The advice request could not be saved as a task');
 		}
 
+		$this->armTimer(requestId: $requestId);
+
 		return array_merge($advice['payload'], ['id' => $requestId, 'task' => $taskId]);
 	}//end fileOnTask()
+
+	/**
+	 * Arm the deadline timer of a request filed as a task, from the task's due date.
+	 *
+	 * No row is saved under the task store, so the row listener never fires: the
+	 * filing arms the timer itself. A request already past its deadline ends
+	 * through the engine's timer path (outcome `expired`). A timer that cannot be
+	 * armed never fails the filing; the repair step arms it later.
+	 *
+	 * @param string $requestId The new request's id.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	private function armTimer(string $requestId): void {
+		if ($this->timer === null) {
+			return;
+		}
+
+		try {
+			$row = $this->taskStore?->adviceRequest(adviceId: $requestId);
+			if ($row === null) {
+				return;
+			}
+
+			if ($this->timer->sync(advice: $row) === AdviceTimerInterface::OVERDUE) {
+				$this->taskStore?->followAdviceRequest(rowId: $requestId, update: ['status' => 'expired'], row: $row);
+			}
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'Dossiq advice: the deadline timer of a new request could not be armed: ' . $e->getMessage(),
+				['app' => AppIdentity::APP_ID]
+			);
+		}
+	}//end armTimer()
 
 	/**
 	 * A fresh id for a request that has no row to take one from.

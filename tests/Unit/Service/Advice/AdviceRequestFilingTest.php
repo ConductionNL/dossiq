@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Advice;
 
+use OCA\Dossiq\Kernel\Contracts\AdviceTimerInterface;
 use OCA\Dossiq\Service\Advice\AdviceRequestFiling;
 use OCA\Dossiq\Service\Advice\AdviceTaskStore;
 use OCA\Dossiq\Service\AdviceDelegationService;
@@ -554,4 +555,89 @@ final class AdviceRequestFilingTest extends TestCase {
 			self::assertSame(expected: [], actual: $this->saves);
 		}
 	}//end testUnderTheTaskStoreARefusalStoresNothing()
+
+	/**
+	 * Builds a filing under the task store whose task answers $row, with $timer.
+	 *
+	 * @param AdviceTimerInterface $timer The timer.
+	 * @param AdviceTaskStore      $tasks The mocked task store.
+	 *
+	 * @return array<string, mixed> The saved request.
+	 */
+	private function fileWithTimer(AdviceTimerInterface $timer, AdviceTaskStore $tasks): array {
+		$delegation = $this->createMock(AdviceDelegationService::class);
+		$delegation->method('raiseAdviceDecision')->willReturn('decision-1');
+		$tasks->method('writesTasks')->willReturn(true);
+		$tasks->method('fileAdviceRequest')->willReturn('task-1');
+		$filing = new AdviceRequestFiling(
+			delegation: $delegation,
+			settingsService: $this->createMock(SettingsService::class),
+			logger: new NullLogger(),
+			taskStore: $tasks,
+			timer: $timer
+		);
+
+		return $filing->file(
+			advice: ['objectService' => $this->store(answer: []), 'register' => 'reg', 'data' => [], 'payload' => ['case' => 'case-1', 'deadline' => '2027-01-10']]
+		);
+	}//end fileWithTimer()
+
+	/**
+	 * The timer is armed from the task's due date and no row is written.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	public function testTheTimerReadsTheTasksDueDate(): void {
+		$tasks = $this->createMock(AdviceTaskStore::class);
+		$tasks->method('adviceRequest')->willReturn(['id' => 'x', 'status' => 'requested', 'deadline' => '2027-01-12']);
+		$tasks->expects($this->never())->method('followAdviceRequest');
+		$timer = $this->createMock(AdviceTimerInterface::class);
+		$timer->expects($this->once())->method('sync')
+			->with($this->callback(static fn (array $advice): bool => $advice['deadline'] === '2027-01-12'))
+			->willReturn(AdviceTimerInterface::ARMED);
+
+		$this->fileWithTimer(timer: $timer, tasks: $tasks);
+
+		self::assertSame(expected: [], actual: $this->saves);
+	}//end testTheTimerReadsTheTasksDueDate()
+
+	/**
+	 * A request filed past its deadline ends through the timer path with outcome expired.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	public function testAnOverdueRequestExpiresItsTask(): void {
+		$row   = ['id' => 'x', 'status' => 'requested', 'deadline' => '2020-01-01'];
+		$tasks = $this->createMock(AdviceTaskStore::class);
+		$tasks->method('adviceRequest')->willReturn($row);
+		$tasks->expects($this->once())->method('followAdviceRequest')
+			->with($this->callback(static fn (string $id): bool => $id !== ''), ['status' => 'expired'], $row)
+			->willReturn(true);
+		$timer = $this->createMock(AdviceTimerInterface::class);
+		$timer->method('sync')->willReturn(AdviceTimerInterface::OVERDUE);
+
+		$this->fileWithTimer(timer: $timer, tasks: $tasks);
+	}//end testAnOverdueRequestExpiresItsTask()
+
+	/**
+	 * A timer that fails never fails the filing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	public function testATimerThatFailsKeepsTheRequest(): void {
+		$tasks = $this->createMock(AdviceTaskStore::class);
+		$tasks->method('adviceRequest')->willReturn(['id' => 'x', 'status' => 'requested', 'deadline' => '2027-01-12']);
+		$timer = $this->createMock(AdviceTimerInterface::class);
+		$timer->method('sync')->willThrowException(new RuntimeException('engine down'));
+
+		$saved = $this->fileWithTimer(timer: $timer, tasks: $tasks);
+
+		self::assertSame(expected: 'task-1', actual: $saved['task']);
+	}//end testATimerThatFailsKeepsTheRequest()
 }//end class
