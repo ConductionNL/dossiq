@@ -349,11 +349,10 @@ class ReviewBatches implements ReviewBatchesInterface {
 	 * a marking: it judges them apart from the review, so it writes nothing
 	 * on the reviews and holds no document against the other batches.
 	 *
-	 * @param string $caseId The case UUID.
-	 * @param string $sampleId The recall sample.
-	 * @param string $assignee The reviewer.
-	 * @param list<string> $documents The sampled documents.
-	 * @param string $userId Who drew the sample.
+	 * @param string               $caseId   The case UUID.
+	 * @param string               $sampleId The recall sample.
+	 * @param array<string, mixed> $handover The reviewer as `assignee`, the sampled documents as `documents`
+	 *                                       (a list of strings), and who drew the sample as `userId`.
 	 *
 	 * @return array<string, mixed> The batch.
 	 *
@@ -362,12 +361,13 @@ class ReviewBatches implements ReviewBatchesInterface {
 	 * @spec openspec/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	public function createSampleBatch(string $caseId, string $sampleId, string $assignee, array $documents, string $userId): array {
+	public function createSampleBatch(string $caseId, string $sampleId, array $handover): array {
+		$documents = $handover['documents'];
 		$name = $this->l10n->n('Recall sample of %n document', 'Recall sample of %n documents', count($documents));
 		$fields = ['case' => $caseId, 'name' => $name, 'documents' => $documents];
-		$fields += ['filter' => ['recallSample' => $sampleId], 'assignee' => $assignee, 'status' => 'open'];
+		$fields += ['filter' => ['recallSample' => $sampleId], 'assignee' => $handover['assignee'], 'status' => 'open'];
 
-		return $this->assign(batch: $this->store->save(batch: $fields), written: ['userId' => $userId] + $fields)['batch'];
+		return $this->assign(batch: $this->store->save(batch: $fields), written: ['userId' => $handover['userId']] + $fields)['batch'];
 	}//end createSampleBatch()
 
 	/**

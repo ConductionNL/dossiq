@@ -353,7 +353,7 @@ class ReviewBatchesTest extends TestCase {
 		$this->access->method('isAdmittedReader')->willReturn(true);
 		$batches = $this->batches();
 
-		$sample = $batches->createSampleBatch(caseId: 'case-x', sampleId: 'sample-1', assignee: 'reviewer-a', documents: ['doc-1', 'doc-2'], userId: 'handler-h');
+		$sample = $batches->createSampleBatch(caseId: 'case-x', sampleId: 'sample-1', handover: ['assignee' => 'reviewer-a', 'documents' => ['doc-1', 'doc-2'], 'userId' => 'handler-h']);
 		$made = $batches->create(caseId: 'case-x', batch: ['name' => 'Mail', 'assignee' => 'reviewer-b', 'documents' => ['doc-3']], userId: 'handler-h');
 
 		$this->assertSame(['recallSample' => 'sample-1'], $sample['filter']);
