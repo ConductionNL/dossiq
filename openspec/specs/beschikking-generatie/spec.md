@@ -98,6 +98,7 @@ Delivery of a signed beschikking to the addressee SHALL occur via the correct Be
 **Feature tier**: V1
 
 #### Scenario: Burger with MijnOverheid is delivered via MijnOverheid
+@e2e exclude covered in part by tests/Unit/Service/DecisionDocument/DecisionDocumentSendingTest.php::testASentBeschikkingIsStoredWithItsTermAndStartsTheClock (phpunit): a send the transport took is stored with the channel and message id the transport answered, the time sent and the status `sent`; spec drift in part: dossiq does not pick MijnOverheid itself, the transport chooses the channel
 
 - **GIVEN** the addressee is a burger with BSN and MijnOverheid Berichtenbox activated
 - **WHEN** the handler initiates delivery via PATCH `/api/beschikkingen/{id}/verzend`
@@ -107,6 +108,7 @@ Delivery of a signed beschikking to the addressee SHALL occur via the correct Be
 - **AND** the state SHALL transition to `verzonden`
 
 #### Scenario: Bedrijf with OIN is delivered via eHerkenning
+@e2e exclude covered in part by tests/Unit/Service/DecisionDocument/DecisionDocumentSendingTest.php::testASentBeschikkingIsStoredWithItsTermAndStartsTheClock (phpunit): the message id and the time sent are recorded as the transport answered them; spec drift in part: dossiq does not pick the eHerkenning Berichtenbox itself, the transport chooses the channel
 
 - **GIVEN** the addressee is a bedrijf with OIN
 - **WHEN** delivery is initiated
@@ -114,6 +116,7 @@ Delivery of a signed beschikking to the addressee SHALL occur via the correct Be
 - **AND** `verzending.berichtId` and `verzending.verzondenOp` SHALL be recorded
 
 #### Scenario: No Berichtenbox → print-post fallback
+@e2e exclude spec drift, no test can hold: dossiq has no print-post fallback or print job of its own; it records the channel the transport took (see DecisionDocumentSendingTest), and a send no transport took asks for an address (DecisionDocumentSendRecorderTest::testNoChannelAsksForAnAddress)
 
 - **GIVEN** the addressee has no Berichtenbox activated
 - **WHEN** delivery is initiated
