@@ -56,4 +56,17 @@ final class ConsultationRecords {
 	) {
 		$this->settlement = new AdviceObligationSettlement(obligations: $obligations);
 	}//end __construct()
+
+	/**
+	 * The obligations of advice requests, over these records.
+	 *
+	 * @param ConsultationStatusRules $rules Builds the obligation a consultation mirrors.
+	 *
+	 * @return AdviceObligations
+	 *
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#scenario-a-refused-consultation-writes-nothing
+	 */
+	public function adviceObligations(ConsultationStatusRules $rules): AdviceObligations {
+		return new AdviceObligations(records: $this, rules: $rules);
+	}//end adviceObligations()
 }//end class

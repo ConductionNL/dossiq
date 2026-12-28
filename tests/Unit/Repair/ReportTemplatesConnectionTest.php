@@ -41,7 +41,7 @@ final class ReportTemplatesConnectionTest extends TestCase {
 	 */
 	public function testASentReportIsSaid(): void {
 		$status = $this->createMock(originalClassName: IntegrationStatusService::class);
-		$status->expects($this->once())->method('recordTemplates')->willReturn(true);
+		$status->expects($this->once())->method('recordReportedCards')->willReturn(true);
 		$output = $this->createMock(originalClassName: IOutput::class);
 		$output->expects($this->once())->method('info');
 
@@ -57,7 +57,7 @@ final class ReportTemplatesConnectionTest extends TestCase {
 	 */
 	public function testWithoutIntegriqNothingIsSaid(): void {
 		$status = $this->createMock(originalClassName: IntegrationStatusService::class);
-		$status->method('recordTemplates')->willReturn(false);
+		$status->method('recordReportedCards')->willReturn(false);
 		$output = $this->createMock(originalClassName: IOutput::class);
 		$output->expects($this->never())->method('info');
 
@@ -71,7 +71,7 @@ final class ReportTemplatesConnectionTest extends TestCase {
 	 */
 	public function testAFailedReportIsLoggedAndNeverFailsTheUpgrade(): void {
 		$status = $this->createMock(originalClassName: IntegrationStatusService::class);
-		$status->method('recordTemplates')->willThrowException(new RuntimeException('boom'));
+		$status->method('recordReportedCards')->willThrowException(new RuntimeException('boom'));
 		$logger = $this->createMock(originalClassName: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning');
 

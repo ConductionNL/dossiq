@@ -128,6 +128,24 @@ class ConsultationRepositoryTest extends TestCase {
 		$this->repository(new FakeConsultationStore(), ['register' => '5'])->deleteConsultation('a');
 	}
 
+	/**
+	 * A refused consultation is deleted again; a delete that fails is logged and reported, never thrown.
+	 *
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#scenario-a-refused-consultation-writes-nothing
+	 */
+	public function testARefusedConsultationIsWithdrawnOrReportedKept(): void {
+		$objects = new FakeConsultationStore();
+		$this->assertTrue($this->repository($objects)->withdrawRefused('a'));
+		$this->assertSame([['deleteObject', 'a', '5', '7']], $objects->calls);
+
+		$this->assertTrue($this->repository(new FakeConsultationStore())->withdrawRefused(''), 'no id, no row to leave behind');
+
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('error')
+			->with($this->stringContains('could not delete the refused consultation a: OpenRegister is not available'));
+		$this->assertFalse($this->repository(null, logger: $logger)->withdrawRefused('a'));
+	}
+
 	public function testWaitingMeansOpenReceivedOrInHandling(): void {
 		$objects = new FakeConsultationStore(
 			[['id' => 'o', 'status' => 'open'], ['id' => 'r', 'status' => 'received'], ['id' => 'h', 'status' => 'in_handling'], ['id' => 'c', 'status' => 'closed']]

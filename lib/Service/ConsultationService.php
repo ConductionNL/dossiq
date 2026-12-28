@@ -147,31 +147,20 @@ class ConsultationService implements ConsultationServiceInterface {
 
 		$consultationId = $this->idOf(consultation: $consultation, data: $data);
 
-		// 🔑 THE ADVICE REQUEST IS THE FIRST OBLIGATION, NOT A SPECIAL CASE.
-		// Everything this service knew about blocking a case lived in
-		// `getBlockingConsultations()`: the right behaviour written inside the
-		// one thing that happened to need it. Placing an obligation here is
-		// what makes the second kind, a fee, an inspection, an external
-		// approval, a line of configuration rather than a class. Only a
-		// MANDATORY consultation places one, because only a mandatory one ever
-		// blocked.
-		//
-		// It is placed BEFORE the decidesk raise. The consultation row is
-		// already saved, so a raise that fails leaves an open mandatory advice
-		// request on the case; without its obligation nothing withheld the step
-		// to the decision, and the job's retry skips a subject already present,
-		// so the case stayed unheld for good (live, 7 Dec, no decidesk). Failing
-		// closed means the case waits, never that it moves on.
-		$this->placeAdviceObligation(consultationId: (string)$consultationId, data: $data);
-
 		// REQ-PDRD-001 / REQ-PDRD-002: a consultatie is an advice request that
 		// is *decided* in decidesk. Raise a decidesk `advice` Decision and
-		// persist its ref. Fail CLOSED — never author the consultation advice
-		// outcome locally as a fallback.
+		// persist its ref. Fail CLOSED: never author the consultation advice
+		// outcome locally as a fallback, and leave no request behind when the
+		// raise refuses (the row was saved first because the raise needs its id).
 		$decisionRef = $this->raiseAndPersistAdviceDecision(
 			store: ['objectService' => $objectService, 'register' => $register, 'schema' => $schema],
 			consultation: ['id' => (string)$consultationId, 'data' => $data],
 		);
+
+		// The advice request is the first obligation, not a special case: a
+		// mandatory consultation places the obligation the transition engine
+		// reads. It follows the raise, so a refused request places none.
+		$this->records->adviceObligations(rules: $this->rules)->place(consultationId: (string)$consultationId, data: $data);
 
 		// Dual-run (advice-onto-task 4.2): the task beside the row, when advice_store says so.
 		$this->records->taskStore?->fileConsultation(consultation: $data, rowId: (string)$consultationId);
@@ -542,43 +531,6 @@ class ConsultationService implements ConsultationServiceInterface {
 	}//end consultationBlocks()
 
 	/**
-	 * Place the obligation that mirrors a mandatory advice request.
-	 *
-	 * The consultation stays the surface a handler works with, and the
-	 * obligation is what the transition engine reads. One of them has to be
-	 * the record of "is this case still waiting", and it is the obligation,
-	 * because a fee and an inspection will never be consultations.
-	 *
-	 * A failure to place it does NOT fail the consultation. The advice request
-	 * exists and the department has been asked; a case that could not be
-	 * created because its bookkeeping row refused would be the worse outcome,
-	 * and `ObligationService` logs what went wrong.
-	 *
-	 * @param string               $consultationId The consultation just created.
-	 * @param array<string, mixed> $data           The consultation payload.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/consultation-management/spec.md
-	 * @spec openspec/specs/consultation-management/spec.md
-	 */
-	private function placeAdviceObligation(string $consultationId, array $data): void {
-		$obligation = $this->rules->mirroringObligation(consultationId: $consultationId, data: $data);
-		if ($obligation === null) {
-			return;
-		}
-
-		// What it withholds is the case type's to declare, as for an intake
-		// obligation; without a declaration it blocks the closing statuses.
-		$blocks = $this->records->repository->declaredObligationBlocks(caseId: $obligation['case'], kind: $obligation['kind']);
-		if ($blocks !== []) {
-			$obligation['blocks'] = $blocks;
-		}
-
-		$this->records->obligations->place(obligation: $obligation);
-	}//end placeAdviceObligation()
-
-	/**
 	 * Validate that adding the given dependsOn list would not create a dependency cycle.
 	 *
 	 * Uses depth-first traversal to detect cycles. Returns true if a cycle is
@@ -719,21 +671,60 @@ class ConsultationService implements ConsultationServiceInterface {
 	 * @throws \RuntimeException If decidesk is unavailable (REQ-PDRD-002)
 	 */
 	private function raiseAndPersistAdviceDecision(array $store, array $consultation): string {
-		[$objectService, $register, $schema] = [$store['objectService'], $store['register'], $store['schema']];
-		[$consultationId, $data] = [$consultation['id'], $consultation['data']];
-		try {
-			$decisionRef = $this->raiseConsultationAdvice(register: $register, consultationId: $consultationId, data: $data);
-
-			if ($consultationId !== '') {
-				$this->patchObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: $consultationId,
-					changes: ['decisionRef' => $decisionRef]);
-			}
-		} catch (\RuntimeException $e) {
-			throw $this->failedClosed(error: $e);
-		}
+		$decisionRef = $this->raiseOrWithdraw(register: $store['register'], consultation: $consultation);
+		$this->persistDecisionRef(store: $store, consultation: $consultation + ['decisionRef' => $decisionRef]);
 
 		return $decisionRef;
 	}//end raiseAndPersistAdviceDecision()
+
+	/**
+	 * Raise the advice Decision, or take the saved consultation back when decidesk refuses.
+	 *
+	 * @param string                                        $register     The register slug
+	 * @param array{id: string, data: array<string, mixed>} $consultation The freshly created consultation UUID and its data
+	 *
+	 * @return string The decidesk decision reference
+	 *
+	 * @throws \RuntimeException If decidesk is unavailable (REQ-PDRD-002)
+	 */
+	private function raiseOrWithdraw(string $register, array $consultation): string {
+		try {
+			return $this->raiseConsultationAdvice(register: $register, consultationId: $consultation['id'], data: $consultation['data']);
+		} catch (\RuntimeException $e) {
+			// The row was saved first because the raise needs its id: take it back, or,
+			// when even that fails, place the obligation so the case stays held (live, 7 Dec).
+			$this->records->adviceObligations(rules: $this->rules)->withdrawOrHold(consultationId: $consultation['id'], data: $consultation['data']);
+
+			throw $this->failedClosed(error: $e);
+		}
+	}//end raiseOrWithdraw()
+
+	/**
+	 * Write the raised Decision's ref onto the consultation, or hold the case when that fails.
+	 *
+	 * @param array{objectService: object, register: string, schema: string}         $store        The OpenRegister object service, register and schema
+	 * @param array{id: string, data: array<string, mixed>, decisionRef: string}    $consultation The consultation and the ref decidesk answered
+	 *
+	 * @return void
+	 *
+	 * @throws \RuntimeException If the ref cannot be written
+	 */
+	private function persistDecisionRef(array $store, array $consultation): void {
+		if ($consultation['id'] === '') {
+			return;
+		}
+
+		try {
+			$this->patchObjectAsArray(objectService: $store['objectService'], register: $store['register'], schema: $store['schema'],
+				id: $consultation['id'], changes: ['decisionRef' => $consultation['decisionRef']]);
+		} catch (\RuntimeException $e) {
+			// The Decision exists in decidesk, so the row stays as its subject;
+			// the obligation holds the case until the advice is settled.
+			$this->records->adviceObligations(rules: $this->rules)->place(consultationId: $consultation['id'], data: $consultation['data']);
+
+			throw $this->failedClosed(error: $e);
+		}
+	}//end persistDecisionRef()
 
 	/**
 	 * Raise the decidesk advice Decision for a consultation.

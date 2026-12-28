@@ -13,6 +13,16 @@ When the `advice_store` setting is `task`, asking for advice, opening a consulta
 - **THEN** one task of kind `advice` SHALL exist on the case, assigned to Welstand, due 20 November
 - **AND** the case's advice card SHALL show it as Open
 
+#### Scenario: A refused consultation writes nothing
+
+@e2e exclude covered by tests/Unit/Service/ConsultationServiceTest.php::testARefusedConsultationLeavesNoRowObligationOrTask and ::testARowThatCannotBeTakenBackStillHoldsTheCase (phpunit); the refusal needs decidiq switched off, which the e2e stack cannot do per test
+
+- **GIVEN** the decision app is not installed and `advice_store` is `task`
+- **WHEN** a handler posts a consultation to `POST /api/consultations`
+- **THEN** the call SHALL answer 400
+- **AND** the case SHALL have no new consultation and no new advice task
+- **AND** when the saved consultation cannot be deleted again, its mandatory obligation SHALL still be placed, so the case does not move on
+
 #### Scenario: An external advisor is not notified as a user
 
 @e2e exclude covered by tests/Unit/Service/Advice/AdviceTaskStoreTest.php::testAnExternalAdvisorIsNotTheAssignee (phpunit)

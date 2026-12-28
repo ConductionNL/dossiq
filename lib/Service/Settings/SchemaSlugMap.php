@@ -150,7 +150,6 @@ class SchemaSlugMap {
 		'mandateArrangement' => 'mandaat_regeling_schema',
 		'routingRule' => 'routing_rule_schema',
 		'kccAgent' => 'kcc_agent_schema',
-		'decisionTable' => 'decision_table_schema',
 		'callbackRequest' => 'callback_request_schema',
 		'subsidieRegeling' => 'subsidie_regeling_schema',
 		'subsidieAanvraag' => 'subsidie_aanvraag_schema',
