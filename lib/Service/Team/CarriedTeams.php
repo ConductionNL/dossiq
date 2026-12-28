@@ -31,6 +31,8 @@ use OCP\ICacheFactory;
  * Reading the teams means an OpenRegister search over the organisation roles.
  * The page must not wait on that while it renders, so the page carries only
  * what the endpoint answered before; on a miss the frontend asks the endpoint.
+ *
+ * @spec openspec/changes/page-renders-without-openregister-reads/specs/my-team/spec.md#requirement-the-page-carries-the-teams-without-reading-openregister
  */
 class CarriedTeams {
 

@@ -59,7 +59,13 @@ final class MyTeamInitialStateListenerTest extends TestCase {
 
 		$carried = $this->createMock(originalClassName: CarriedTeams::class);
 		$carried->method('recalled')->willReturnCallback(
-			static fn (string $userId): ?array => ($userId === 'pieter' ? $kept : null)
+			static function (string $userId) use ($kept): ?array {
+				if ($userId !== 'pieter') {
+					return null;
+				}
+
+				return $kept;
+			}
 		);
 
 		$user = null;
@@ -88,7 +94,12 @@ final class MyTeamInitialStateListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testDossiqsPageCarriesTheKeptAnswer(): void {
-		$kept = ['groupId' => 'woo', 'name' => 'Woo en informatie', 'groupIds' => ['woo', 'vergunningen'], 'names' => ['Woo en informatie', 'Vergunningen']];
+		$kept = [
+			'groupId'  => 'woo',
+			'name'     => 'Woo en informatie',
+			'groupIds' => ['woo', 'vergunningen'],
+			'names'    => ['Woo en informatie', 'Vergunningen'],
+		];
 
 		$this->assertSame(
 			expected: ['me_team' => $kept],

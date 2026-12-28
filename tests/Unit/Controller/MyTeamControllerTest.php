@@ -116,7 +116,7 @@ class MyTeamControllerTest extends TestCase {
 		$teams = $this->createMock(originalClassName: PrimaryTeamService::class);
 		$teams->method('teamsOf')->willReturnOnConsecutiveCalls(
 			[['groupId' => 'woo', 'name' => 'Woo']],
-			$this->throwException(new \RuntimeException('store down'))
+			$this->throwException(exception: new \RuntimeException('store down'))
 		);
 
 		$carried = $this->createMock(originalClassName: CarriedTeams::class);
