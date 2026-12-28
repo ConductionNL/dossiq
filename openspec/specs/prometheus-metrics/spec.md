@@ -167,6 +167,7 @@ The system MUST expose case management specific metrics reflecting the current s
   ```
 
 #### Scenario PROM-003b: Overdue cases total
+@e2e exclude covered by tests/Unit/Controller/ObservabilityManifestTest.php::testOverdueCasesAreTheOnesPastTheirDeadline (phpunit: the manifest declares the cases_overdue_total gauge counting cases whose deadline lies before now; the "not yet closed" part of the scenario is not declared in the filter, so the closed cases are counted too)
 
 - GIVEN 7 cases have `uiterlijkeEinddatumAfdoening` before today's date and are not yet closed
 - WHEN the metrics endpoint is scraped
@@ -178,6 +179,7 @@ The system MUST expose case management specific metrics reflecting the current s
   ```
 
 #### Scenario PROM-003c: Tasks total by status
+@e2e exclude covered by tests/Unit/Controller/ObservabilityManifestTest.php::testNoMetricCountsAnObjectSchemaThatDoesNotExist (phpunit: dossiq_tasks_total is no longer declared, the caseTask schema it counted was removed and task counts are now exported by OpenRegister, so this scenario describes behaviour that moved out of dossiq)
 
 - GIVEN the system contains 30 tasks with status "open", 15 with "in_progress", and 85 with "completed"
 - WHEN the metrics endpoint is scraped
@@ -191,6 +193,7 @@ The system MUST expose case management specific metrics reflecting the current s
   ```
 
 #### Scenario PROM-003d: Overdue tasks total
+@e2e exclude covered by tests/Unit/Controller/ObservabilityManifestTest.php::testNoMetricCountsAnObjectSchemaThatDoesNotExist (phpunit: dossiq_tasks_overdue_total is no longer declared, task counts are now exported by OpenRegister, so this scenario describes behaviour that moved out of dossiq)
 
 - GIVEN 4 tasks have `deadline` before today's date and status is not "completed"
 - WHEN the metrics endpoint is scraped
@@ -465,6 +468,7 @@ The system MUST ensure that metric collection does not degrade application perfo
 
 
 #### Scenario PROM-009a: Case count query caching
+@e2e exclude covered by tests/Unit/Controller/ObservabilityManifestTest.php::testCaseCountsAreCachedSoAScrapeDoesNotRecountEveryTime (phpunit: cases_total and cases_created_today declare a 30 second cacheTtl; the engine applies it, tested in OpenRegister)
 
 - GIVEN the `getCaseCounts()` method queries OpenRegister objects with JSON extraction
 - WHEN the metrics endpoint is scraped twice within 30 seconds
@@ -473,6 +477,7 @@ The system MUST ensure that metric collection does not degrade application perfo
 - AND the cache TTL MUST be 30 seconds
 
 #### Scenario PROM-009b: Overdue case count caching
+@e2e exclude covered by tests/Unit/Controller/ObservabilityManifestTest.php::testCaseCountsAreCachedSoAScrapeDoesNotRecountEveryTime (phpunit: cases_overdue_total declares a 60 second cacheTtl; the engine applies it, tested in OpenRegister)
 
 - GIVEN the `getOverdueCasesCount()` method compares dates on all open cases
 - WHEN the metrics endpoint is scraped
