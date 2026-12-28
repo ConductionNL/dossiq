@@ -402,6 +402,7 @@ Voorzitter, Secretaris, Penningmeester and Contactpersoon out of the box. A role
 only, and a role the app has no word for SHALL show the label the schema declares.
 
 #### Scenario: the shipped roles
+@e2e exclude covered by tests/Unit/Settings/OrganisationContactPersonsTest.php::testTheOrganisationTakesContactPersonsInConfiguredRoles (phpunit: kvkCompany accepts person parties in the roles chair, secretary, treasurer and contact; the schema labels are English, the Dutch Voorzitter, Secretaris, Penningmeester and Contactpersoon come from the translation catalogue)
 
 - **GIVEN** a fresh install
 - **THEN** `kvkCompany` accepts person parties in the roles `chair`, `secretary`, `treasurer` and `contact`, labelled
@@ -413,6 +414,7 @@ Linking, unlinking and replacing the main contact SHALL need the organisation's 
 on the server. A user who may only read the organisation SHALL be refused, and nothing SHALL change.
 
 #### Scenario: a reader cannot link or unlink
+@e2e exclude covered by tests/Unit/Settings/OrganisationContactPersonsTest.php::testOnlyWhoMayUpdateTheOrganisationChangesItsContactPersons (phpunit: the register authorization lets only the staff and the background account update, so OpenRegister refuses a read-only user; the 403 itself is answered by OpenRegister and tested there)
 
 - **GIVEN** a user who may read Buurtvereniging Oost but not update it
 - **WHEN** that user links a person as Penningmeester, or takes Marja off
@@ -423,6 +425,7 @@ on the server. A user who may only read the organisation SHALL be refused, and n
 A person party SHALL be valid with only a name and an address. A BSN, when given, SHALL still be checked.
 
 #### Scenario: Kees de Wit, secretary without a BSN
+@e2e exclude covered by tests/Unit/Settings/OrganisationContactPersonsTest.php::testBuurtverenigingOostHasMarjaAsMainContactAndASecretary and tests/Unit/Settings/OrganisationContactPersonsTest.php::testAContactPersonNeedsNoBsnAndCarriesOwnAddresses (phpunit: the person schema needs no BSN and the seeded organisation lists Kees de Wit as secretary)
 
 - **GIVEN** a person with a name and an address and no BSN
 - **WHEN** the person is saved and linked to Buurtvereniging Oost as Secretaris
