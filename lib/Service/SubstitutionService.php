@@ -430,8 +430,7 @@ class SubstitutionService implements SubstitutionServiceInterface {
 	 *
 	 * @param string $actorId The acting user id.
 	 * @param string $absentee The item's current assignee.
-	 * @param string $caseId The case id (for scope checks).
-	 * @param string|null $caseType The case's caseType (for scope checks).
+	 * @param array{id?: string, caseType?: string|null} $case The case for scope checks: its id and its caseType.
 	 * @param DateTimeImmutable|null $date Reference date; defaults to today.
 	 *
 	 * @return array<string, mixed>|null The covering substitution, or null.
@@ -441,8 +440,7 @@ class SubstitutionService implements SubstitutionServiceInterface {
 	public function resolveActingCapacity(
 		string $actorId,
 		string $absentee,
-		string $caseId = '',
-		?string $caseType = null,
+		array $case = [],
 		?DateTimeImmutable $date = null,
 	): ?array {
 		if ($this->actsForSomebodyElse(actorId: $actorId, absentee: $absentee) === false) {
@@ -454,7 +452,7 @@ class SubstitutionService implements SubstitutionServiceInterface {
 			static fn (array $sub): bool => (string)($sub['absentee'] ?? '') === $absentee
 		);
 
-		return $this->firstCovering(substitutions: $covering, probe: ['caseType' => $caseType, 'id' => $caseId]);
+		return $this->firstCovering(substitutions: $covering, probe: ['caseType' => ($case['caseType'] ?? null), 'id' => (string)($case['id'] ?? '')]);
 	}//end resolveActingCapacity()
 
 	/**
