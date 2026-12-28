@@ -69,6 +69,7 @@ The WOO zaaktype MUST define eight ordered stages reflecting the statutory WOO p
 - **AND** skipping stages (e.g., going from "Ontvangst" directly to "Besluit") MUST be blocked unless the admin has configured skip-ahead for specific stages
 
 #### Scenario: Stage-specific required actions
+@e2e exclude covered in part by tests/Unit/Service/Transitions/DocumentAssessmentGuardGoldenTest.php::testAssessedNeedsDocumentsAndNoneOutstanding (phpunit: the documentAssessment guard with require assessed refuses while documents wait for an assessment, naming "2 of 3 documents are still waiting for an assessment", and passes when none is outstanding). Not asserted: that the Beoordelen to Lakken transition carries this guard
 - **GIVEN** a WOO case in stage "Beoordelen documenten"
 - **WHEN** the case worker attempts to advance to "Lakken / Anonimiseren"
 - **THEN** the system MUST verify that all collected documents have been assessed (openbaar/deels openbaar/niet openbaar)
@@ -220,6 +221,7 @@ The system MUST support searching, collecting, and inventorying documents releva
 - **AND** this metadata MUST be included in the inventarislijst
 
 #### Scenario: Mark document collection complete
+@e2e exclude covered in part by tests/Unit/Service/Transitions/DocumentAssessmentGuardGoldenTest.php::testGatheredNeedsDocumentsOnlyAndDoesNotAskForOutstanding and ::testAssessedNeedsDocumentsAndNoneOutstanding (phpunit: the documentAssessment guard with require gathered passes with at least one document and refuses a case with none). Not asserted: the case advancing to Beoordelen documenten
 - **GIVEN** a WOO case in stage "Zoeken documenten"
 - **WHEN** the case worker marks document collection as complete
 - **THEN** the system MUST verify at least one document has been collected
@@ -306,6 +308,7 @@ Documents assessed as "Deels openbaar" MUST be redacted through filinq, with a n
 - **AND** the system MUST track progress per document and notify when each is ready for review
 
 #### Scenario: Complete redaction stage gate
+@e2e exclude covered in part by tests/Unit/Service/Transitions/DocumentAssessmentGuardGoldenTest.php::testRedactedAsksForCopiesOnly (phpunit: the documentAssessment guard with require redacted refuses while partly public documents wait for a redacted version, naming how many). Not asserted: that the Lakken to Besluit transition carries this guard
 
 - **GIVEN** a WOO case in stage "Lakken / Anonimiseren"
 - **WHEN** the case worker attempts to advance to "Besluit"
