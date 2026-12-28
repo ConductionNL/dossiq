@@ -54,6 +54,20 @@ class ChecklistTemplateStore implements ChecklistTemplateStoreInterface {
 	use SearchesObjects;
 
 	/**
+	 * What publishing writes to the draft.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const ACTIVE = ['status' => 'active', 'active' => true];
+
+	/**
+	 * What publishing writes to the version the draft was made from.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const RETIRED = ['status' => 'retired', 'active' => false];
+
+	/**
 	 * Maps the editor's flat view onto the template schema and back.
 	 *
 	 * @var InspectionTemplateMapper
@@ -175,14 +189,39 @@ class ChecklistTemplateStore implements ChecklistTemplateStoreInterface {
 		$template['version'] = (int)($data['version'] ?? 1);
 
 		if (($data['active'] ?? null) === true || ($data['status'] ?? '') === 'active') {
-			$template['status'] = 'draft';
-			$template['active'] = false;
-			$template['version'] = ($template['version'] + 1);
-			$template['previousVersion'] = $id;
-
-			return $this->saveTemplate(template: $template, id: null);
+			return $this->saveTemplate(template: $this->nextDraft(template: $template, id: $id), id: null);
 		}
 
+		return $this->saveTemplate(template: $this->editedInPlace(template: $template, data: $data), id: $id);
+	}//end update()
+
+	/**
+	 * The edit of the active version as a draft with the next version, linked to the version it came from.
+	 *
+	 * @param array<string, mixed> $template The edited template.
+	 * @param string               $id       The active version's uuid.
+	 *
+	 * @return array<string, mixed> The draft.
+	 */
+	private function nextDraft(array $template, string $id): array {
+		$template['status'] = 'draft';
+		$template['active'] = false;
+		$template['version'] = ((int)$template['version'] + 1);
+		$template['previousVersion'] = $id;
+
+		return $template;
+	}//end nextDraft()
+
+	/**
+	 * The edit of a draft or retired version, keeping its version and, for a draft, its link to the
+	 * version it was made from, so publishing it after a second edit still retires that version.
+	 *
+	 * @param array<string, mixed> $template The edited template.
+	 * @param array<string, mixed> $data     The flat checklist as sent.
+	 *
+	 * @return array<string, mixed> The template to save in place.
+	 */
+	private function editedInPlace(array $template, array $data): array {
 		$template['status'] = 'draft';
 		if (($data['status'] ?? '') === 'retired') {
 			$template['status'] = 'retired';
@@ -190,15 +229,13 @@ class ChecklistTemplateStore implements ChecklistTemplateStoreInterface {
 
 		$template['active'] = false;
 
-		// A draft keeps the link to the version it was made from, so publishing
-		// it after a second edit still retires that version.
 		$previous = (string)($data['previousVersion'] ?? '');
 		if ($previous !== '') {
 			$template['previousVersion'] = $previous;
 		}
 
-		return $this->saveTemplate(template: $template, id: $id);
-	}//end update()
+		return $template;
+	}//end editedInPlace()
 
 	/**
 	 * Publish a draft version: it becomes the active one and the version it
@@ -217,15 +254,35 @@ class ChecklistTemplateStore implements ChecklistTemplateStoreInterface {
 	 */
 	#[Override]
 	public function publish(string $id): array {
+		$draft = $this->draftToPublish(id: $id);
+		$published = $this->patchTemplate(id: $id, changes: self::ACTIVE);
+
+		$previous = (string)($draft['previousVersion'] ?? '');
+		if ($previous !== '') {
+			$this->patchTemplate(id: $previous, changes: self::RETIRED);
+		}
+
+		return $this->mapper->toFlat(template: ($published ?? array_merge($draft, self::ACTIVE)));
+	}//end publish()
+
+	/**
+	 * The stored draft with this uuid.
+	 *
+	 * @param string $id The draft's uuid.
+	 *
+	 * @return array<string, mixed> The draft.
+	 *
+	 * @throws RuntimeException When OpenRegister is unavailable, the template is unknown or is not a draft.
+	 */
+	private function draftToPublish(string $id): array {
 		$objectService = $this->settingsService->getObjectService();
 		if ($objectService === null) {
 			throw new RuntimeException('OpenRegister is not available');
 		}
 
-		$register = $this->settingsService->getConfigValue('register');
 		$draft = $this->findObjectAsArray(
 			objectService: $objectService,
-			register: $register,
+			register: $this->settingsService->getConfigValue('register'),
 			schema: InspectionTemplateMapper::SCHEMA,
 			id: $id
 		);
@@ -237,27 +294,33 @@ class ChecklistTemplateStore implements ChecklistTemplateStoreInterface {
 			throw new RuntimeException('Only a draft checklist version can be published');
 		}
 
-		$published = $this->patchObjectAsArray(
-			objectService: $objectService,
-			register: $register,
-			schema: InspectionTemplateMapper::SCHEMA,
-			id: $id,
-			changes: ['status' => 'active', 'active' => true]
-		);
+		return $draft;
+	}//end draftToPublish()
 
-		$previous = (string)($draft['previousVersion'] ?? '');
-		if ($previous !== '') {
-			$this->patchObjectAsArray(
-				objectService: $objectService,
-				register: $register,
-				schema: InspectionTemplateMapper::SCHEMA,
-				id: $previous,
-				changes: ['status' => 'retired', 'active' => false]
-			);
+	/**
+	 * Write the given fields of one stored template.
+	 *
+	 * @param string               $id      The template uuid.
+	 * @param array<string, mixed> $changes The fields to write.
+	 *
+	 * @return array<string, mixed>|null The stored template.
+	 *
+	 * @throws RuntimeException When OpenRegister is unavailable.
+	 */
+	private function patchTemplate(string $id, array $changes): ?array {
+		$objectService = $this->settingsService->getObjectService();
+		if ($objectService === null) {
+			throw new RuntimeException('OpenRegister is not available');
 		}
 
-		return $this->mapper->toFlat(template: ($published ?? array_merge($draft, ['status' => 'active', 'active' => true])));
-	}//end publish()
+		return $this->patchObjectAsArray(
+			objectService: $objectService,
+			register: $this->settingsService->getConfigValue('register'),
+			schema: InspectionTemplateMapper::SCHEMA,
+			id: $id,
+			changes: $changes
+		);
+	}//end patchTemplate()
 
 	/**
 	 * Delete a checklist template.

@@ -120,6 +120,26 @@ import {
 const COLLECTION_URL = '/apps/dossiq/api/checklists'
 
 /**
+ * The publish route of one checklist.
+ *
+ * @param {string} id The checklist's uuid.
+ * @return {string} The URL.
+ */
+function publishUrl (id) {
+  return generateUrl(COLLECTION_URL + '/' + encodeURIComponent(id) + '/publish')
+}
+
+/**
+ * What to tell the admin when publishing failed: the server's sentence, else ours.
+ *
+ * @param {object} e The axios error.
+ * @return {string} The message.
+ */
+function publishFailure (e) {
+  return e?.response?.data?.message || t('dossiq', 'Failed to publish checklist')
+}
+
+/**
  * The answer types a checklist item can have: the template's `responseType`
  * vocabulary (inspectionChecklistTemplate), in the order the editor offers them.
  *
@@ -413,6 +433,22 @@ export default {
 			}
 		},
 
+		/**
+		 * The row menu's Publish: offered on every row, enabled on a draft only.
+		 *
+		 * @return {object} The row action.
+		 * @spec openspec/specs/inspection-checklists/spec.md#scenario-version-checklist
+		 */
+		publishAction() {
+			return {
+				id: 'publish',
+				label: t('dossiq', 'Publish'),
+				icon: 'Publish',
+				disabled: (checklist) => checklist.status !== 'draft',
+				handler: (checklist) => this.publishChecklist(checklist),
+			}
+		},
+
 		/** @return {object} Which row fields CnObjectRow draws where. */
 		rowConfig() {
 			return {
@@ -438,13 +474,7 @@ export default {
 					icon: 'Pencil',
 					handler: (checklist) => this.openEditor(checklist),
 				},
-				{
-					id: 'publish',
-					label: t('dossiq', 'Publish'),
-					icon: 'Publish',
-					disabled: (checklist) => checklist.status !== 'draft',
-					handler: (checklist) => this.publishChecklist(checklist),
-				},
+				this.publishAction,
 				{
 					id: 'delete',
 					label: t('dossiq', 'Delete'),
@@ -617,21 +647,11 @@ export default {
 			}
 
 			try {
-				await axios.post(
-					generateUrl(
-						COLLECTION_URL
-							+ '/'
-							+ encodeURIComponent(checklist.id)
-							+ '/publish',
-					),
-				)
+				await axios.post(publishUrl(checklist.id))
 				showSuccess(t('dossiq', 'Checklist published'))
 				await this.loadChecklists()
 			} catch (e) {
-				showError(
-					e?.response?.data?.message
-						|| t('dossiq', 'Failed to publish checklist'),
-				)
+				showError(publishFailure(e))
 			}
 		},
 
