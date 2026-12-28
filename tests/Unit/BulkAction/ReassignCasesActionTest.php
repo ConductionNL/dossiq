@@ -93,7 +93,7 @@ class ReassignCasesActionTest extends TestCase {
 		$writer->expects($this->never())->method('newBatchId');
 		$writer->expects($this->once())
 			->method('reassignOne')
-			->with('case-1', ['id' => 'case-1'] + $case, 'handler-2', 'coordinator', 'batch-7')
+			->with('case-1', ['id' => 'case-1'] + $case, ['toUser' => 'handler-2', 'actorId' => 'coordinator', 'batchId' => 'batch-7'])
 			->willReturn(true);
 
 		$result = $this->applyTo($writer, $case, ['toUser' => ' handler-2 ', 'reason' => 'r', 'batchId' => 'batch-7'], true, $actor);
@@ -112,7 +112,7 @@ class ReassignCasesActionTest extends TestCase {
 		$writer->expects($this->once())->method('newBatchId')->willReturn('batch-new');
 		$writer->expects($this->once())
 			->method('reassignOne')
-			->with('case-1', ['id' => 'case-1'], 'handler-2', '', 'batch-new')
+			->with('case-1', ['id' => 'case-1'], ['toUser' => 'handler-2', 'actorId' => '', 'batchId' => 'batch-new'])
 			->willReturn(true);
 
 		$result = $this->applyTo($writer, [], ['toUser' => 'handler-2', 'reason' => 'r']);
