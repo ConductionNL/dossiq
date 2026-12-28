@@ -143,6 +143,7 @@ widgets that summarise the user's workload at a glance.
 covered by PHPUnit + smoke tests, not Playwright browser assertions.
 
 #### Scenario: My Tasks / Overdue widgets
+@e2e exclude covered in part by tests/Unit/Dashboard/MyOpenWorkWidgetTest.php::testSummarisesCasesAndTasks (phpunit: two open cases on the user's name and three open tasks with "1 late, 1 today", linking to My work) and ::testDeclaresTheItemApiAndTheButton (phpunit: one button to My work, "Go to My work" in English). No test asserts the red colouring of late rows, the cases in the user's queue or the archive reviews, which the Nextcloud item widget does not draw
 - GIVEN the Nextcloud dashboard is displayed
 - THEN the Dossiq "Mijn werk" widget MUST summarise the user's open work in
   one widget, as the board `DqNextcloudDashboard` draws it: open cases on the
@@ -152,6 +153,7 @@ covered by PHPUnit + smoke tests, not Playwright browser assertions.
 - AND "Naar Mijn werk" MUST navigate into the app
 
 #### Scenario: Dashboard preview panel
+@e2e exclude drift: `src/views/dashboard/MyWorkPreview.vue` is not in the repository any more, and nothing in `src/` or `tests/` names it. The summary of the user's open work on the Nextcloud dashboard is the "My work" widget (`lib/Dashboard/MyOpenWorkWidget`), covered in part by tests/Unit/Dashboard/MyOpenWorkWidgetTest.php (phpunit). This scenario should be rewritten to the app's My work page or removed
 - GIVEN the user opens the Dossiq app dashboard (home view)
 - THEN `src/views/dashboard/MyWorkPreview.vue` MUST show a summary of the
   user's assigned work
