@@ -36,6 +36,7 @@ use RuntimeException;
  *
  * @covers \OCA\Dossiq\BackgroundJob\EndedRoleAssignmentJob
  * @uses   \OCA\Dossiq\Service\Mandate\EndedRoleAssignments
+ * @uses   \OCA\Dossiq\Service\Mandate\DayRange
  */
 class EndedRoleAssignmentJobTest extends TestCase {
 
