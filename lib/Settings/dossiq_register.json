@@ -8488,101 +8488,6 @@
                     }
                 }
             },
-            "adviceResponse": {
-                "slug": "adviceResponse",
-                "icon": "CheckboxMarkedOutline",
-                "version": "1.0.2",
-                "searchable": false,
-                "title": "Advice Response",
-                "x-schema-org": "schema:Answer",
-                "description": "Formal advice response linked to a consultation, with structured conclusion and optional conditions",
-                "type": "object",
-                "required": [
-                    "consultation",
-                    "advies"
-                ],
-                "properties": {
-                    "consultation": {
-                        "type": "string",
-                        "format": "uuid",
-                        "$ref": "consultation",
-                        "description": "Reference to the parent consultation UUID",
-                        "title": "Consultation"
-                    },
-                    "advies": {
-                        "type": "string",
-                        "enum": [
-                            "positive",
-                            "positief_with_terms",
-                            "negative",
-                            "non_from_application"
-                        ],
-                        "description": "Formal advice conclusion",
-                        "title": "Advice"
-                    },
-                    "notes": {
-                        "type": "string",
-                        "description": "Explanation (mandatory except for niet_van_toepassing)",
-                        "title": "Explanation"
-                    },
-                    "terms": {
-                        "type": "array",
-                        "items": {
-                            "type": "object",
-                            "properties": {
-                                "description": {
-                                    "type": "string",
-                                    "title": "Description",
-                                    "description": "Description of this condition or requirement"
-                                },
-                                "priority": {
-                                    "type": "string",
-                                    "enum": [
-                                        "high",
-                                        "normal",
-                                        "low"
-                                    ],
-                                    "title": "Priority",
-                                    "description": "Priority level of this condition (high, normal, or low)"
-                                },
-                                "addressed": {
-                                    "type": "boolean",
-                                    "default": false,
-                                    "title": "Addressed",
-                                    "description": "Whether this condition has been addressed by the case worker"
-                                }
-                            }
-                        },
-                        "description": "Conditions (required when advies is positief_met_voorwaarden)",
-                        "title": "Conditions"
-                    },
-                    "date": {
-                        "type": "string",
-                        "format": "date",
-                        "description": "Date the advice was given",
-                        "title": "Date"
-                    },
-                    "attachments": {
-                        "type": "array",
-                        "items": {
-                            "type": "string"
-                        },
-                        "description": "Uploaded advice document UUIDs",
-                        "title": "Attachments"
-                    },
-                    "respondentUid": {
-                        "type": "string",
-                        "description": "UID of the advisor who submitted the response",
-                        "title": "Respondent UID"
-                    },
-                    "submittedAt": {
-                        "type": "string",
-                        "format": "date-time",
-                        "title": "Submitted At",
-                        "description": "Timestamp when the advice response was submitted"
-                    }
-                }
-            },
             "advisoryBody": {
                 "slug": "advisoryBody",
                 "icon": "OfficeBuildingOutline",
@@ -13221,7 +13126,6 @@
                     "supplierKpi",
                     "emailTemplate",
                     "adviceRequest",
-                    "adviceResponse",
                     "advisoryBody",
                     "aiAuditEntry",
                     "automaticAction",

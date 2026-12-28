@@ -48,7 +48,6 @@ class SlugMapOwnedKeysTest extends TestCase {
 		'case-location',
 		'obligation',
 		'consultation',
-		'adviceResponse',
 		'advisoryBody',
 		'adviesAanvraag',
 		'handhavingsactie',
