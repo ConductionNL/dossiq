@@ -59,6 +59,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ConfiguredSchemaRows::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\AdviceObligations::class)]
 class ConsultationLifecycleTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
