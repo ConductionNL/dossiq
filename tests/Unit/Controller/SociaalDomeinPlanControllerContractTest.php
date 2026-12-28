@@ -160,12 +160,12 @@ class SociaalDomeinPlanControllerContractTest extends TestCase {
 
 		$this->review = $this->createMock(CasePlanReview::class);
 		$this->review->method('record')->willReturnCallback(
-			function (string $planId, string $reviewedBy, array $changes, string $nextReviewDate) use ($refusal): array {
+			function (string $planId, string $reviewedBy, array $review) use ($refusal): array {
 				$this->seen = [
 					'planId' => $planId,
 					'reviewedBy' => $reviewedBy,
-					'changes' => $changes,
-					'nextReviewDate' => $nextReviewDate,
+					'changes' => $review['changes'],
+					'nextReviewDate' => $review['nextReviewDate'],
 				];
 				if ($refusal !== null) {
 					throw $refusal;
