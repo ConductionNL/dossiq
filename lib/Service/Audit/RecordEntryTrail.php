@@ -112,12 +112,10 @@ class RecordEntryTrail implements RecordEntryTrailInterface {
 	/**
 	 * Write one entry as a row on the audit trail of the record it describes.
 	 *
-	 * @param string               $register   The register the record lives in.
-	 * @param string               $schema     The record's schema.
-	 * @param string               $objectUuid The record's uuid.
-	 * @param string               $event      Event slug; the action is StatutoryEntryTags::ACTION_PREFIX followed by it.
-	 * @param array<string, mixed> $payload    Structured payload.
-	 * @param string               $tag        Statutory tag, or '' for an untagged entry.
+	 * @param array<string, string> $target  Where the record lives: `register`, `schema` and the record's `objectUuid`.
+	 * @param string                $event   Event slug; the action is StatutoryEntryTags::ACTION_PREFIX followed by it.
+	 * @param array<string, mixed>  $payload Structured payload.
+	 * @param string                $tag     Statutory tag, or '' for an untagged entry.
 	 *
 	 * @return void
 	 *
@@ -125,18 +123,9 @@ class RecordEntryTrail implements RecordEntryTrailInterface {
 	 *
 	 * @spec openspec/specs/bezwaar-awb-audit-trail/spec.md
 	 */
-	public function record(
-		string $register,
-		string $schema,
-		string $objectUuid,
-		string $event,
-		array $payload,
-		string $tag = '',
-	): void {
+	public function record(array $target, string $event, array $payload, string $tag = ''): void {
 		$this->write(
-			register: $register,
-			schema: $schema,
-			objectUuid: $objectUuid,
+			target: $target,
 			action: StatutoryEntryTags::ACTION_PREFIX.$event,
 			context: $this->entry(event: $event, payload: $payload, tag: $tag),
 		);
@@ -148,12 +137,10 @@ class RecordEntryTrail implements RecordEntryTrailInterface {
 	 * The repair step that copies the old arrays writes through here, with the
 	 * original entry as context, so a copied row and a live one share one path.
 	 *
-	 * @param string               $register   The register the record lives in.
-	 * @param string               $schema     The record's schema.
-	 * @param string               $objectUuid The record's uuid.
-	 * @param string               $action     The full action.
-	 * @param array<string, mixed> $context    The row's context.
-	 * @param string|null          $actorId    An explicit actor, or null for the session's.
+	 * @param array<string, string> $target  Where the record lives: `register`, `schema` and the record's `objectUuid`.
+	 * @param string                $action  The full action.
+	 * @param array<string, mixed>  $context The row's context.
+	 * @param string|null           $actorId An explicit actor, or null for the session's.
 	 *
 	 * @return void
 	 *
@@ -162,11 +149,11 @@ class RecordEntryTrail implements RecordEntryTrailInterface {
 	 * @spec openspec/specs/bezwaar-awb-audit-trail/spec.md
 	 */
 	#[Override]
-	public function write(string $register, string $schema, string $objectUuid, string $action, array $context, ?string $actorId = null): void {
+	public function write(array $target, string $action, array $context, ?string $actorId = null): void {
 		$row = [
-			'register' => $register,
-			'schema' => $schema,
-			'objectUuid' => $objectUuid,
+			'register' => $target['register'],
+			'schema' => $target['schema'],
+			'objectUuid' => $target['objectUuid'],
 			'action' => $action,
 			'context' => $context,
 			'actorId' => $actorId,
@@ -343,9 +330,7 @@ class RecordEntryTrail implements RecordEntryTrailInterface {
 	 */
 	private function recordCommand(RecordEntryCommand $command): void {
 		$this->record(
-			register: $command->register,
-			schema: $command->schema,
-			objectUuid: $command->objectUuid,
+			target: ['register' => $command->register, 'schema' => $command->schema, 'objectUuid' => $command->objectUuid],
 			event: $command->event,
 			payload: $command->payload,
 			tag: $command->tag
