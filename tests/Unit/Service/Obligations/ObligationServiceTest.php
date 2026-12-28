@@ -32,13 +32,14 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Obligations;
 
 use OCA\Dossiq\Service\Obligations\ObligationDeclaration;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Service\Obligations\ObligationDeclaration
  *
  * @spec openspec/specs/consultation-management/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Obligations\ObligationDeclaration::class)]
 class ObligationServiceTest extends TestCase {
 
 	/**

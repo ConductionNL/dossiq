@@ -13,6 +13,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Support;
 
 use OCA\Dossiq\Service\Support\ResolvesInstalledObjectService;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -20,9 +21,8 @@ use stdClass;
 
 /**
  * The object service when installed, resolvable, or neither.
- *
- * @covers \OCA\Dossiq\Service\Support\ResolvesInstalledObjectService
  */
+#[CoversClass(\OCA\Dossiq\Service\Support\ResolvesInstalledObjectService::class)]
 final class ResolvesInstalledObjectServiceTest extends TestCase {
 
 	/**

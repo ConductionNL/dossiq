@@ -29,6 +29,7 @@ use OCA\Dossiq\Service\Registrar\WozRegistrar;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\Http\Client\IClientService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -36,11 +37,11 @@ use Psr\Log\LoggerInterface;
 /**
  * The Woz seam binds the API adapter in test and live mode and the log adapter otherwise.
  *
- * @covers \OCA\Dossiq\Service\Registrar\WozRegistrar
  * @uses \OCA\Dossiq\Service\External\IntegrationMode
  * @uses \OCA\Dossiq\Service\External\Woz\WozApiAdapter
  * @uses \OCA\Dossiq\Service\External\Woz\LogWozAdapter
  */
+#[CoversClass(\OCA\Dossiq\Service\Registrar\WozRegistrar::class)]
 class WozRegistrarTest extends TestCase {
 
 	/**

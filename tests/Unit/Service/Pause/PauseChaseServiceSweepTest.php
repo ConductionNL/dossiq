@@ -35,6 +35,7 @@ use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use OCA\Dossiq\Service\WorkingDayCalculator;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -44,8 +45,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 /**
  * REQ-TERM-011: the sweep, the case projection and the unchaseable rows.
  *
- * @covers \OCA\Dossiq\Service\Pause\PauseChaseService
- * @covers \OCA\Dossiq\Service\Pause\PauseChaseSources
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  * @uses \OCA\Dossiq\Service\CaseType\CaseTypeHandling
  * @uses \OCA\Dossiq\Service\Pause\ChaseSchedule
@@ -54,6 +53,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
  * @uses \OCA\Dossiq\Service\WorkingDayCalculator
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Pause\PauseChaseService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Pause\PauseChaseSources::class)]
 class PauseChaseServiceSweepTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

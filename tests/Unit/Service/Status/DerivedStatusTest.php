@@ -33,17 +33,18 @@ use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\Status\DerivedStatusEvaluator;
 use OCA\Dossiq\Service\Status\DerivedStatusService;
 use OCA\Dossiq\Service\Status\StatusDeclaration;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Service\Status\DerivedStatusService
- * @covers \OCA\Dossiq\Service\Status\DerivedStatusEvaluator
- * @covers \OCA\Dossiq\Service\Status\StatusDeclaration
  *
  * @spec openspec/specs/status-transition-engine/spec.md
  * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  * @uses \OCA\Dossiq\Service\Support\FilledValue
  */
+#[CoversClass(\OCA\Dossiq\Service\Status\DerivedStatusService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Status\DerivedStatusEvaluator::class)]
+#[CoversClass(\OCA\Dossiq\Service\Status\StatusDeclaration::class)]
 class DerivedStatusTest extends TestCase {
 
 	/**

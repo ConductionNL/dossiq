@@ -23,15 +23,16 @@ namespace OCA\Dossiq\Tests\Unit\Service\Publication;
 use OCA\Dossiq\Service\Publication\PublicationSources;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Service\Publication\PublicationSources
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Publication\PublicationSources::class)]
 class PublicationSourcesTest extends TestCase {
 
 	/**

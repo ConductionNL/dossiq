@@ -24,6 +24,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Support;
 
 use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
 use OCA\Dossiq\Service\Support\JsonEncodedStringProperties;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -38,9 +39,9 @@ use PHPUnit\Framework\TestCase;
  * shipped register configuration and fails on any difference — a new
  * JSON-encoded property cannot ship without landing in the class.
  *
- * @covers \OCA\Dossiq\Service\Support\JsonEncodedStringProperties
  * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
  */
+#[CoversClass(\OCA\Dossiq\Service\Support\JsonEncodedStringProperties::class)]
 class JsonEncodedStringPropertiesTest extends TestCase {
 
 	/**

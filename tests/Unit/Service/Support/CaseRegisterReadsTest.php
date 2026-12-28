@@ -14,15 +14,16 @@ namespace OCA\Dossiq\Tests\Unit\Service\Support;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\CaseRegisterReads;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
- * @covers \OCA\Dossiq\Service\Support\CaseRegisterReads
  *
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  */
+#[CoversClass(\OCA\Dossiq\Service\Support\CaseRegisterReads::class)]
 class CaseRegisterReadsTest extends TestCase {
 
 	/**

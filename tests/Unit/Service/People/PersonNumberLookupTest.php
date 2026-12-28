@@ -18,13 +18,14 @@ use OCA\Dossiq\Service\People\PersonNumberLookup;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\TrustedRevealRead;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Service\People\PersonNumberLookup
  * @uses \OCA\Dossiq\Service\Support\TrustedRevealRead
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\People\PersonNumberLookup::class)]
 class PersonNumberLookupTest extends TestCase {
 
 	private const BSN = '999990627';

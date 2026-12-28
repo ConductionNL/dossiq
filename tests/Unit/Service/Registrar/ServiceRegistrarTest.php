@@ -27,12 +27,12 @@ use OCA\Dossiq\Service\Registrar\ServiceRegistrar;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\AppHost\Bootstrap;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The service registrar runs every sub-registrar, so each seam they own is bound.
  *
- * @covers \OCA\Dossiq\Service\Registrar\ServiceRegistrar
  * @uses \OCA\Dossiq\AppInfo\OpenRegisterAutoloader
  * @uses \OCA\Dossiq\Dashboard\DashboardWidgetList
  * @uses \OCA\Dossiq\Listener\Registrar\SaasServiceRegistrar
@@ -50,6 +50,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Service\Registrar\ZgwPartsRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\PreSaveBlock
  */
+#[CoversClass(\OCA\Dossiq\Service\Registrar\ServiceRegistrar::class)]
 class ServiceRegistrarTest extends TestCase {
 
 	/**

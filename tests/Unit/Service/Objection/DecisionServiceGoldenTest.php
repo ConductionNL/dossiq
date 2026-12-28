@@ -39,6 +39,7 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use ReflectionMethod;
@@ -48,7 +49,6 @@ use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
 /**
  * Golden test for the objection DecisionService.
  *
- * @covers \OCA\Dossiq\Service\Objection\DecisionService
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition
@@ -58,6 +58,7 @@ use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator
  * @uses \OCA\Dossiq\Service\Objection\DecisionStatusMoves
  */
+#[CoversClass(\OCA\Dossiq\Service\Objection\DecisionService::class)]
 class DecisionServiceGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

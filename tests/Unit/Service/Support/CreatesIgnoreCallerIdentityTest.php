@@ -39,6 +39,8 @@ use OCP\App\IAppManager;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -125,14 +127,6 @@ class ObjectNamingStore {
  * A caller who sends `id`, `uuid` or `@self` on a create gets a new object,
  * and the object those fields name is left as it was.
  *
- * @covers \OCA\Dossiq\Service\AppointmentService
- * @covers \OCA\Dossiq\Service\ConsultationService
- * @covers \OCA\Dossiq\Service\Objection\DecisionService
- * @covers \OCA\Dossiq\Service\Grant\GrantDecisionService
- * @covers \OCA\Dossiq\Service\Grant\GrantService
- * @covers \OCA\Dossiq\Service\Grant\TussenrapportageService
- * @covers \OCA\Dossiq\Service\Grant\BewijsstukService
- * @covers \OCA\Dossiq\Service\SubCase\SubCaseDeriver
  * @uses \OCA\Dossiq\Service\Support\CallerIdentity
  * @uses \OCA\Dossiq\Service\SubCase\SubCaseLink
  * @uses \OCA\Dossiq\Service\SubCase\SubCaseStore
@@ -156,6 +150,14 @@ class ObjectNamingStore {
  * @uses \OCA\Dossiq\Service\Objection\DecisionStatusMoves
  * @uses \OCA\Dossiq\Service\Grant\DecisionStatusMoves
  */
+#[CoversClass(\OCA\Dossiq\Service\AppointmentService::class)]
+#[CoversClass(\OCA\Dossiq\Service\ConsultationService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Objection\DecisionService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Grant\GrantDecisionService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Grant\GrantService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Grant\TussenrapportageService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Grant\BewijsstukService::class)]
+#[CoversClass(\OCA\Dossiq\Service\SubCase\SubCaseDeriver::class)]
 class CreatesIgnoreCallerIdentityTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
@@ -230,9 +232,8 @@ class CreatesIgnoreCallerIdentityTest extends TestCase {
 	 * @param string $path The create path.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider createPaths
 	 */
+	#[DataProvider('createPaths')]
 	public function testAForgedIdOnCreateDoesNotTouchTheNamedObject(string $path): void {
 		$this->create(path: $path);
 

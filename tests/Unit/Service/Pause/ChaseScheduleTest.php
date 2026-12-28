@@ -24,16 +24,17 @@ use OCA\Dossiq\Service\Pause\ChaseSchedule;
 use OCA\Dossiq\Service\Pause\PauseReason;
 use OCA\Dossiq\Service\WorkingDayCalculator;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * REQ-TERM-011: a pause reason carries its own reminder schedule.
  *
- * @covers \OCA\Dossiq\Service\Pause\ChaseSchedule
- * @covers \OCA\Dossiq\Service\Pause\PauseReason
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  * @uses \OCA\Dossiq\Service\WorkingDayCalculator
  */
+#[CoversClass(\OCA\Dossiq\Service\Pause\ChaseSchedule::class)]
+#[CoversClass(\OCA\Dossiq\Service\Pause\PauseReason::class)]
 class ChaseScheduleTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

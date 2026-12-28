@@ -28,19 +28,19 @@ use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\SociaalDomein\CasePlanGoals;
 use OCA\Dossiq\Service\SociaalDomein\SociaalDomeinStore;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * Unit tests for CasePlanGoals.
  *
- * @covers \OCA\Dossiq\Service\SociaalDomein\CasePlanGoals
- *
  * @uses \OCA\Dossiq\Service\SociaalDomein\SociaalDomeinStore
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Service\SettingsService
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\SociaalDomein\CasePlanGoals::class)]
 class CasePlanGoalTest extends TestCase {
 
 	/**

@@ -30,15 +30,16 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Service\SamenwerkverzoekService
  * @uses   \OCA\Dossiq\Service\Support\SavedObjectArray
  */
+#[CoversClass(\OCA\Dossiq\Service\SamenwerkverzoekService::class)]
 class SamenwerkverzoekServiceCoverageTest extends TestCase {
 
 	/**

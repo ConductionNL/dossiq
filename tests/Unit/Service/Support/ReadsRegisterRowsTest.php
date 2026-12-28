@@ -14,13 +14,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Support;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\ReadsRegisterRows;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The query asked, and no query without OpenRegister or an id.
- *
- * @covers \OCA\Dossiq\Service\Support\ReadsRegisterRows
  */
+#[CoversClass(\OCA\Dossiq\Service\Support\ReadsRegisterRows::class)]
 final class ReadsRegisterRowsTest extends TestCase {
 
 	/**

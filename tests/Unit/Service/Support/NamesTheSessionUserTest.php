@@ -14,13 +14,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Support;
 use OCA\Dossiq\Service\Support\NamesTheSessionUser;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A signed-in user answers its uid; without one 'system' or ''.
- *
- * @covers \OCA\Dossiq\Service\Support\NamesTheSessionUser
  */
+#[CoversClass(\OCA\Dossiq\Service\Support\NamesTheSessionUser::class)]
 final class NamesTheSessionUserTest extends TestCase {
 
 	/**

@@ -45,6 +45,7 @@ use OCA\Dossiq\Service\Transitions\TransitionSpecReader;
 use OCA\Dossiq\Service\WorkflowTemplateLoader;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use OCA\Dossiq\Tests\Support\MakesStatusDeclarations;
 use OCA\Dossiq\Tests\Support\MakesTransitionDeclarations;
@@ -73,10 +74,6 @@ interface RouteSeamObjectServiceStub {
 /**
  * The engine resolves the workflow through the case.
  *
- * @covers \OCA\Dossiq\Service\Transitions\GuardedMove
- * @covers \OCA\Dossiq\Service\Transitions\MoveOutcome
- * @covers \OCA\Dossiq\Service\Transitions\FreeFormMove
- * @covers \OCA\Dossiq\Service\Transitions\CaseStatusPanel
  * @uses \OCA\Dossiq\Service\Transitions\TransitionAsk
  * @uses \OCA\Dossiq\Service\Transitions\TransitionStep
  * @uses \OCA\Dossiq\Service\Transitions\CaseDeclarations
@@ -106,6 +103,10 @@ interface RouteSeamObjectServiceStub {
  * @uses \OCA\Dossiq\Service\Transitions\TransitionLabel
  * @uses \OCA\Dossiq\Service\CaseType\RowOrigins
  */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\GuardedMove::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transitions\MoveOutcome::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transitions\FreeFormMove::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transitions\CaseStatusPanel::class)]
 class StatusTransitionServiceRouteSeamTest extends TestCase {
 
 	use \OCA\Dossiq\Tests\Support\MovesThroughFakeOpenRegister;

@@ -25,14 +25,14 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Recycle;
 
 use OCA\Dossiq\Service\Recycle\CaseStoreLocation;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
 /**
  * Where a case is stored: the object service, the register and the case schema, as given.
- *
- * @covers \OCA\Dossiq\Service\Recycle\CaseStoreLocation
  */
+#[CoversClass(\OCA\Dossiq\Service\Recycle\CaseStoreLocation::class)]
 class CaseStoreLocationCoverageTest extends TestCase {
 
 	/**

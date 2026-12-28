@@ -18,6 +18,7 @@ use OCA\Dossiq\Service\Pipelinq\PartyKindConsumer;
 use OCA\Dossiq\Service\Pipelinq\PipelinqGateway;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -27,12 +28,12 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
- * @covers \OCA\Dossiq\Service\Pipelinq\PartyKindConsumer
  *
  * @uses \OCA\Dossiq\Service\Pipelinq\PipelinqGateway
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\People\PartyVocabulary
  */
+#[CoversClass(\OCA\Dossiq\Service\Pipelinq\PartyKindConsumer::class)]
 class PartyKindAcceptanceTest extends TestCase {
 
 	private SettingsService&MockObject $settings;

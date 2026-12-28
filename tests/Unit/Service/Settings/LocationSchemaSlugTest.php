@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Settings;
 
 use OCA\Dossiq\Service\Settings\SchemaSlugMap;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Without this mapping `location_schema` stays empty and the BAG check on a location save never runs.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class LocationSchemaSlugTest extends TestCase {
 
 	/**

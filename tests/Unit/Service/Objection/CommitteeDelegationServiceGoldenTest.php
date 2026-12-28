@@ -27,6 +27,7 @@ use OCA\Dossiq\Service\Objection\CommitteeDelegationService;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
@@ -34,9 +35,8 @@ use Throwable;
 
 /**
  * Golden test for CommitteeDelegationService::ensureGovernanceBody(): the answer or refusal, the command and the logs.
- *
- * @covers \OCA\Dossiq\Service\Objection\CommitteeDelegationService
  */
+#[CoversClass(\OCA\Dossiq\Service\Objection\CommitteeDelegationService::class)]
 class CommitteeDelegationServiceGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

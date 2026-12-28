@@ -64,6 +64,7 @@ use OCA\Dossiq\Service\Transitions\TransitionSpecReader;
 use OCA\Dossiq\Service\WorkflowTemplateLoader;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use OCA\Dossiq\Tests\Support\MakesStatusDeclarations;
 use OCA\Dossiq\Tests\Support\MakesTransitionDeclarations;
@@ -76,13 +77,10 @@ use OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff;
 /**
  * The role check and the side effects, asked of one execute() call.
  *
- * @covers \OCA\Dossiq\Service\Transitions\GuardedMove
- * @covers \OCA\Dossiq\Service\Transitions\MoveOutcome
  * @uses \OCA\Dossiq\Service\Transitions\TransitionAsk
  * @uses \OCA\Dossiq\Service\Transitions\TransitionStep
  * @uses \OCA\Dossiq\Service\Transitions\CaseDeclarations
  * @uses \OCA\Dossiq\Service\Transitions\CaseMoveLedger
- * @covers \OCA\Dossiq\Service\Transitions\TransitionAuthorizer
  *
  * `TransitionSpecReader` is a real collaborator here rather than a mock, so
  * `beStrictAboutCoverageMetadata` counts its execution and the test reports
@@ -107,6 +105,9 @@ use OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff;
  * @uses \OCA\Dossiq\Lifecycle\CaseMoveStamp
  * @uses \OCA\Dossiq\Service\Transitions\GuardFailedException
  */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\GuardedMove::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transitions\MoveOutcome::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transitions\TransitionAuthorizer::class)]
 class StatusTransitionServiceEnforcementTest extends TestCase {
 
 	use \OCA\Dossiq\Tests\Support\MovesThroughFakeOpenRegister;

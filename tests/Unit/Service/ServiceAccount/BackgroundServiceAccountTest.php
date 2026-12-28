@@ -33,6 +33,7 @@ use OCP\IUserManager;
 use OCP\IUserSession;
 use OCP\Notification\IManager as INotificationManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -41,10 +42,10 @@ use RuntimeException;
 /**
  * Resolving, refusing, assigning and running as the background account.
  *
- * @covers \OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount
- * @covers \OCA\Dossiq\Service\ServiceAccount\ServiceAccount
  * @uses   \OCA\Dossiq\Service\ServiceAccount\ServiceAccountUnavailableException
  */
+#[CoversClass(\OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount::class)]
+#[CoversClass(\OCA\Dossiq\Service\ServiceAccount\ServiceAccount::class)]
 class BackgroundServiceAccountTest extends TestCase {
 
 	private IAppConfig&MockObject $appConfig;

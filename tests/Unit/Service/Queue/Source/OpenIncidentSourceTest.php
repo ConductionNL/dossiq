@@ -14,13 +14,14 @@ namespace OCA\Dossiq\Tests\Unit\Service\Queue\Source;
 
 use OCA\Dossiq\Service\Cases\IncidentStore;
 use OCA\Dossiq\Service\Queue\Source\OpenIncidentSource;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Service\Queue\Source\OpenIncidentSource
  *
  * @uses \OCA\Dossiq\Service\Queue\QueueItem
  */
+#[CoversClass(\OCA\Dossiq\Service\Queue\Source\OpenIncidentSource::class)]
 class OpenIncidentSourceTest extends TestCase {
 	use PersonalSourcesL10n;
 

@@ -47,6 +47,8 @@ use OCA\Dossiq\Service\Sharing\OpenRegisterSharingGateway;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Tests\Support\RealSchemaValidator;
 use OCA\Dossiq\Tests\Unit\Service\Transitions\SourceL10n;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -123,7 +125,6 @@ final class PssShareStore {
 /**
  * No share without a scope, and no scope without a consent.
  *
- * @covers \OCA\Dossiq\Service\CaseSharingService
  * @uses \OCA\Dossiq\Service\Custody\CaseTransferConsentGate
  * @uses \OCA\Dossiq\Service\Custody\ConsentRefusal
  * @uses \OCA\Dossiq\Service\Custody\ConsentStanding
@@ -143,6 +144,7 @@ final class PssShareStore {
  * @uses \OCA\Dossiq\Service\Custody\StoredInstant
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseSharingService::class)]
 class PartnerShareScopeTest extends TestCase {
 
 	/**
@@ -387,9 +389,8 @@ class PartnerShareScopeTest extends TestCase {
 	 * @param string $key The settings key left unset.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider storeKeys
 	 */
+	#[DataProvider('storeKeys')]
 	public function testNoShareIsWrittenWithoutAConfiguredStore(string $key): void {
 		$this->seedConsent();
 		$this->unset = [$key];

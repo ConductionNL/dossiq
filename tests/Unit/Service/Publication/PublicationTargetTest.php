@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Publication;
 
 use OCA\Dossiq\Service\Publication\PublicationTarget;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for PublicationTarget.
- *
- * @covers \OCA\Dossiq\Service\Publication\PublicationTarget
  */
+#[CoversClass(\OCA\Dossiq\Service\Publication\PublicationTarget::class)]
 class PublicationTargetTest extends TestCase {
 
 	/**

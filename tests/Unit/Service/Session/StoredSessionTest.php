@@ -24,13 +24,14 @@ namespace OCA\Dossiq\Tests\Unit\Service\Session;
 
 use OCA\Dossiq\Service\Session\SessionDefinition;
 use OCA\Dossiq\Service\Session\StoredSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
 /**
- * @covers \OCA\Dossiq\Service\Session\StoredSession
  * @uses \OCA\Dossiq\Service\Session\SessionDefinition
  */
+#[CoversClass(\OCA\Dossiq\Service\Session\StoredSession::class)]
 class StoredSessionTest extends TestCase {
 
 	/**

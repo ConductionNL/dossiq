@@ -42,6 +42,8 @@ use OCA\Dossiq\Service\FormsIntakeService;
 use OCA\Dossiq\Service\Intake\CaseIntakeFiling;
 use OCA\Dossiq\Service\Intake\ChannelIntake;
 use OCA\Dossiq\Service\Transitions\CapacityGuard;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -50,20 +52,19 @@ use stdClass;
 /**
  * Every copy answers the same array for the same result.
  *
- * @covers \OCA\Dossiq\Service\Advice\AdviceRepository
- * @covers \OCA\Dossiq\Service\Bulk\CaseTypeVersionGuard
- * @covers \OCA\Dossiq\Service\CaseTypeStore
- * @covers \OCA\Dossiq\Service\SubCase\SubCaseDeriver
- * @covers \OCA\Dossiq\Service\Email\UnmatchedMailIntake
- * @covers \OCA\Dossiq\Service\Intake\IntakeSourceRecords
- * @covers \OCA\Dossiq\Service\FormsIntakeService
- * @covers \OCA\Dossiq\Service\Intake\CaseIntakeFiling
- * @covers \OCA\Dossiq\Service\Intake\ChannelIntake
- * @covers \OCA\Dossiq\Service\Transitions\CapacityGuard
- *
  * @spec openspec/specs/case-management/spec.md
  * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */
+#[CoversClass(\OCA\Dossiq\Service\Advice\AdviceRepository::class)]
+#[CoversClass(\OCA\Dossiq\Service\Bulk\CaseTypeVersionGuard::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseTypeStore::class)]
+#[CoversClass(\OCA\Dossiq\Service\SubCase\SubCaseDeriver::class)]
+#[CoversClass(\OCA\Dossiq\Service\Email\UnmatchedMailIntake::class)]
+#[CoversClass(\OCA\Dossiq\Service\Intake\IntakeSourceRecords::class)]
+#[CoversClass(\OCA\Dossiq\Service\FormsIntakeService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Intake\CaseIntakeFiling::class)]
+#[CoversClass(\OCA\Dossiq\Service\Intake\ChannelIntake::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transitions\CapacityGuard::class)]
 class ResultArrayIntakeCopiesTest extends TestCase {
 	/**
 	 * Every class carrying a copy, crossed with every kind of result.
@@ -150,10 +151,9 @@ class ResultArrayIntakeCopiesTest extends TestCase {
 	 * @param mixed        $value    The result.
 	 * @param array<mixed> $expected The array it becomes.
 	 *
-	 * @dataProvider cases
-	 *
 	 * @return void
 	 */
+	#[DataProvider('cases')]
 	public function testTheResultBecomesTheExpectedArray(string $copy, mixed $value, array $expected): void {
 		[$class, $method] = explode(separator: '::', string: $copy);
 		$subject = (new ReflectionClass($class))->newInstanceWithoutConstructor();

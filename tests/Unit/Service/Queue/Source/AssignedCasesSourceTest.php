@@ -16,13 +16,12 @@ use DateTimeImmutable;
 use OCA\Dossiq\Service\Queue\Source\AssignedCasesSource;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Term\DayCount;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Service\Queue\Source\AssignedCasesSource
- * @covers \OCA\Dossiq\Service\Queue\Source\RegisterBackedSource
  *
  * @uses \OCA\Dossiq\Service\Queue\QueueItem
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
@@ -30,6 +29,8 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Service\Term\DayCount
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Queue\Source\AssignedCasesSource::class)]
+#[CoversClass(\OCA\Dossiq\Service\Queue\Source\RegisterBackedSource::class)]
 class AssignedCasesSourceTest extends TestCase {
 	use PersonalSourcesL10n;
 

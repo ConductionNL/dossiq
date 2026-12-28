@@ -26,15 +26,16 @@ use OCA\Dossiq\Kernel\Contracts\CaseDestructionServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseRecycleServiceInterface;
 use OCA\Dossiq\Service\Recycle\CaseDestructionService;
 use OCA\Dossiq\Service\Recycle\CaseRecycleService;
+use PHPUnit\Framework\Attributes\CoversNothing;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionParameter;
 
 /**
  * A defaulted flag lets a plain call waive the recovery window or widen the
  * deleted-case lens without saying so; with no default, it cannot.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class RecycleFlagsArePassedTest extends TestCase {
 
 	/**
@@ -62,10 +63,9 @@ class RecycleFlagsArePassedTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider flags
-	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
+	#[DataProvider('flags')]
 	public function testTheArgumentHasNoDefault(string $class, string $method, string $name): void {
 		$parameter = new ReflectionParameter(function: [$class, $method], param: $name);
 

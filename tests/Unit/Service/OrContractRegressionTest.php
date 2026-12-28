@@ -43,12 +43,12 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\TermService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use TypeError;
 
 /**
- * @covers \OCA\Dossiq\Service\TermService
  *
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\Term\TermDefinitions
@@ -57,6 +57,7 @@ use TypeError;
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  * @uses \OCA\Dossiq\Service\Term\TermStarts
  */
+#[CoversClass(\OCA\Dossiq\Service\TermService::class)]
 class OrContractRegressionTest extends TestCase {
 
 	private FakeTermijnStore $objects;

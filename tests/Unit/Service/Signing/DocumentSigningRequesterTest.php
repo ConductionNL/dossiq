@@ -26,6 +26,7 @@ use OCA\Dossiq\Service\Signing\DocumentSigningRequester;
 use OCA\Filinq\Event\DocumentSigningRequestedEvent;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -33,9 +34,8 @@ use OCA\Dossiq\Tests\Support\FunctionShadow;
 
 /**
  * The level asked for, the event raised, and filinq's answer read back.
- *
- * @covers \OCA\Dossiq\Service\Signing\DocumentSigningRequester
  */
+#[CoversClass(\OCA\Dossiq\Service\Signing\DocumentSigningRequester::class)]
 class DocumentSigningRequesterTest extends TestCase {
 
 	/**

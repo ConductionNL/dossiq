@@ -18,14 +18,15 @@ namespace OCA\Dossiq\Tests\Unit\Service\Recycle;
 
 use OCA\Dossiq\Service\Recycle\DeletionWindowReader;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Service\Recycle\DeletionWindowReader
  * @uses   \OCA\Dossiq\Service\Term\DayCount
  */
+#[CoversClass(\OCA\Dossiq\Service\Recycle\DeletionWindowReader::class)]
 class DeletionWindowEngineTest extends TestCase {
 
 	/**

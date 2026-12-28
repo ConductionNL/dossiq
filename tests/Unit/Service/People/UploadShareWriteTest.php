@@ -35,15 +35,16 @@ use OCP\Files\Folder;
 use OCP\IUser;
 use OCP\Share\IManager as IShareManager;
 use OCP\Share\IShare;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Unit tests for UploadShareWrite.
  *
- * @covers \OCA\Dossiq\Service\People\UploadShareWrite
  * @uses   \OCA\Dossiq\Service\People\UploadRequest
  */
+#[CoversClass(\OCA\Dossiq\Service\People\UploadShareWrite::class)]
 final class UploadShareWriteTest extends TestCase {
 
 	/**

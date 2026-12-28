@@ -29,6 +29,7 @@ use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository;
 use OCA\Dossiq\Service\DecisionMoves;
 use OCA\Dossiq\Service\Signing\SigningConclusion;
 use OCA\Dossiq\Service\Signing\SigningConclusionRecorder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use OCA\Dossiq\Tests\Support\BuildsDecisionDocumentSteps;
 use PHPUnit\Framework\TestCase;
@@ -36,7 +37,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * A conclusion for another request, one that ends unsigned, and one signed without a readers service.
  *
- * @covers \OCA\Dossiq\Service\Signing\SigningConclusionRecorder
  * @uses   \OCA\Dossiq\Service\Signing\SigningConclusion
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition
@@ -46,6 +46,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentMove
  */
+#[CoversClass(\OCA\Dossiq\Service\Signing\SigningConclusionRecorder::class)]
 class SigningConclusionRecorderCoverageTest extends TestCase {
 	use BuildsDecisionDocumentSteps;
 

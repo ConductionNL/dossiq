@@ -14,6 +14,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Support;
 use OCA\Dossiq\Service\Custody\DossierRegister;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\DelegatesToDossierRegister;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use stdClass;
@@ -21,9 +22,9 @@ use stdClass;
 /**
  * The register's answers, and its refusals, pass through unchanged.
  *
- * @covers \OCA\Dossiq\Service\Support\DelegatesToDossierRegister
  * @uses \OCA\Dossiq\Service\Custody\DossierRegister
  */
+#[CoversClass(\OCA\Dossiq\Service\Support\DelegatesToDossierRegister::class)]
 final class DelegatesToDossierRegisterTest extends TestCase {
 
 	/**

@@ -28,6 +28,8 @@ use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -35,9 +37,6 @@ use Psr\Log\LoggerInterface;
 /**
  * Pins the writes and the refusal of SettingsService::updateSettings() per posted body.
  *
- * @covers \OCA\Dossiq\Service\SettingsService
- * @covers \OCA\Dossiq\Disclosure\DisclosureReportSwitches
- * @covers \OCA\Dossiq\Service\Settings\RenamedSettingKeys
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Service\Settings\ConfigurationImport
  * @uses \OCA\Dossiq\Service\Settings\OpenRegisterBridge
@@ -45,6 +44,9 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Settings\SchemaKeyReconciler
  * @uses \OCA\Dossiq\Service\Settings\SchemaSlugResolver
  */
+#[CoversClass(\OCA\Dossiq\Service\SettingsService::class)]
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureReportSwitches::class)]
+#[CoversClass(\OCA\Dossiq\Service\Settings\RenamedSettingKeys::class)]
 class SettingsSaveGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 
@@ -79,9 +81,8 @@ class SettingsSaveGoldenTest extends TestCase {
 	 * @param array<string, string> $stored What is stored before the save.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider saves
 	 */
+	#[DataProvider('saves')]
 	public function testTheSaveWritesAsRecorded(array $posted, array $stored): void {
 		$writes = [];
 		$appConfig = $this->createMock(IAppConfig::class);

@@ -24,13 +24,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Starter;
 
 use OCA\Dossiq\Service\Starter\InstalledSetVersions;
 use OCA\Dossiq\Service\Starter\StarterStore;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A ledger row that names no set is no version of any set.
- *
- * @covers \OCA\Dossiq\Service\Starter\InstalledSetVersions
  */
+#[CoversClass(\OCA\Dossiq\Service\Starter\InstalledSetVersions::class)]
 class InstalledSetVersionsBlankSetTest extends TestCase {
 
 	/**

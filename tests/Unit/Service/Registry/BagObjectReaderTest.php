@@ -27,6 +27,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Registry;
 use OCA\Dossiq\Service\Registry\BagObjectReader;
 use OCA\Dossiq\Support\FleetAppId;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -37,10 +38,10 @@ use RuntimeException;
  * runtime, and an integriq that is absent, too old or silent is "not
  * available", never "not found".
  *
- * @covers \OCA\Dossiq\Service\Registry\BagObjectReader
  * @uses \OCA\Dossiq\Support\FleetAppId
  * @uses \OCA\Dossiq\Service\Registry\IntegriqLeaf
  */
+#[CoversClass(\OCA\Dossiq\Service\Registry\BagObjectReader::class)]
 class BagObjectReaderTest extends TestCase {
 	/**
 	 * The class integriq ships the read under.

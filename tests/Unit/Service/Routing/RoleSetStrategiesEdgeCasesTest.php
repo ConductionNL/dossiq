@@ -17,14 +17,14 @@ namespace OCA\Dossiq\Tests\Unit\Service\Routing;
 
 use OCA\Dossiq\Service\Routing\Strategy\OrSetStrategy;
 use OCA\Dossiq\Service\Routing\Strategy\SingleRoleStrategy;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Edge cases of the role-set strategies.
- *
- * @covers \OCA\Dossiq\Service\Routing\Strategy\OrSetStrategy
- * @covers \OCA\Dossiq\Service\Routing\Strategy\SingleRoleStrategy
  */
+#[CoversClass(\OCA\Dossiq\Service\Routing\Strategy\OrSetStrategy::class)]
+#[CoversClass(\OCA\Dossiq\Service\Routing\Strategy\SingleRoleStrategy::class)]
 class RoleSetStrategiesEdgeCasesTest extends TestCase {
 	/**
 	 * Each strategy is registered under its own name.

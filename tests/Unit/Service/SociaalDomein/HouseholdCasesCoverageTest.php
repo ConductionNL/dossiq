@@ -27,13 +27,14 @@ namespace OCA\Dossiq\Tests\Unit\Service\SociaalDomein;
 use OCA\Dossiq\Service\SociaalDomein\CrossDomainExistence;
 use OCA\Dossiq\Service\SociaalDomein\HouseholdCases;
 use OCA\Dossiq\Service\SociaalDomein\SociaalDomeinStore;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Service\SociaalDomein\HouseholdCases
  * @uses   \OCA\Dossiq\Service\Support\TrustedRevealRead
  */
+#[CoversClass(\OCA\Dossiq\Service\SociaalDomein\HouseholdCases::class)]
 class HouseholdCasesCoverageTest extends TestCase {
 
 	/**

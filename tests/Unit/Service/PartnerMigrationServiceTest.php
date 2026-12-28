@@ -18,6 +18,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\PartnerMigrationService;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -43,11 +44,11 @@ interface PartnerMigrationObjectServiceStub {
 /**
  * Unit tests for PartnerMigrationService.
  *
- * @covers \OCA\Dossiq\Service\PartnerMigrationService
  * @uses \OCA\Dossiq\Service\OrganisationLookup
  * @uses \OCA\Dossiq\Service\PartnerRow
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\PartnerMigrationService::class)]
 class PartnerMigrationServiceTest extends TestCase {
 
 	/**

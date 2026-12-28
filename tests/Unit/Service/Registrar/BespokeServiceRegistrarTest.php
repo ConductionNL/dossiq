@@ -43,6 +43,7 @@ use OCP\IRequest;
 use OCP\IURLGenerator;
 use OCP\IUserSession;
 use OCP\ServerVersion;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -50,7 +51,6 @@ use Psr\Log\LoggerInterface;
 /**
  * The bespoke registrar binds its six hand-wired services, and the settings ones build.
  *
- * @covers \OCA\Dossiq\Service\Registrar\BespokeServiceRegistrar
  * @uses \OCA\Dossiq\Controller\DashboardController
  * @uses \OCA\Dossiq\Controller\SettingsController
  * @uses \OCA\Dossiq\Controller\Support\AdminCaller
@@ -67,6 +67,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Settings\AdminSettingsReads
  * @uses \OCA\Dossiq\Settings\AdminTabState
  */
+#[CoversClass(\OCA\Dossiq\Service\Registrar\BespokeServiceRegistrar::class)]
 class BespokeServiceRegistrarTest extends TestCase {
 
 	/**

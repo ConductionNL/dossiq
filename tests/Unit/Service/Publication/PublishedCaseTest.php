@@ -31,15 +31,15 @@ use JsonSerializable;
 use OCA\Dossiq\Service\Publication\PublishedCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Unit tests for PublishedCase.
- *
- * @covers \OCA\Dossiq\Service\Publication\PublishedCase
  */
+#[CoversClass(\OCA\Dossiq\Service\Publication\PublishedCase::class)]
 final class PublishedCaseTest extends TestCase {
 
 	/**

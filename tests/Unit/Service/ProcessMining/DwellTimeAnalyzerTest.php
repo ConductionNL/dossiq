@@ -37,13 +37,10 @@ use OCA\Dossiq\Service\Status\StatusDwellService;
 use OCA\Dossiq\Service\WorkingDayCalculator;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Service\ProcessMining\DwellTimeAnalyzer
- * @covers \OCA\Dossiq\Service\ProcessMining\DwellWindow
- * @covers \OCA\Dossiq\Service\ProcessMining\CaseDwell
- * @covers \OCA\Dossiq\Service\ProcessMining\StatusVisit
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  * @uses \OCA\Dossiq\Service\Status\StatusDwellService
  * @uses \OCA\Dossiq\Service\WorkingDayCalculator
@@ -51,6 +48,10 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Service\Support\TranslatedText
  * @uses \OCA\Dossiq\Service\ProcessMining\StatusLabels
  */
+#[CoversClass(\OCA\Dossiq\Service\ProcessMining\DwellTimeAnalyzer::class)]
+#[CoversClass(\OCA\Dossiq\Service\ProcessMining\DwellWindow::class)]
+#[CoversClass(\OCA\Dossiq\Service\ProcessMining\CaseDwell::class)]
+#[CoversClass(\OCA\Dossiq\Service\ProcessMining\StatusVisit::class)]
 class DwellTimeAnalyzerTest extends TestCase {
 	use MakesCaseDateNormaliser;
 	use MatchesGoldenFiles;

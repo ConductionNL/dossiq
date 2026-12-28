@@ -42,6 +42,7 @@ use OCA\Dossiq\Service\Transitions\TransitionSpecReader;
 use OCA\Dossiq\Service\WorkflowTemplateLoader;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use OCA\Dossiq\Tests\Support\MakesStatusDeclarations;
 use OCA\Dossiq\Tests\Support\MakesTransitionDeclarations;
@@ -63,7 +64,6 @@ interface ReplayObjectServiceStub {
 /**
  * Regression tests for StatusTransitionService::replay().
  *
- * @covers \OCA\Dossiq\Service\Transitions\CaseStatusPanel
  * @uses \OCA\Dossiq\Service\Transitions\TransitionAsk
  * @uses \OCA\Dossiq\Service\Transitions\TransitionStep
  * @uses \OCA\Dossiq\Service\Transitions\CaseDeclarations
@@ -88,6 +88,7 @@ interface ReplayObjectServiceStub {
  * @uses \OCA\Dossiq\Service\Transitions\GuardedMove
  * @uses \OCA\Dossiq\Service\Transitions\TransitionLabel
  */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\CaseStatusPanel::class)]
 class StatusTransitionServiceReplayRegressionTest extends TestCase {
 
 	use \OCA\Dossiq\Tests\Support\MovesThroughFakeOpenRegister;

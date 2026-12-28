@@ -14,13 +14,14 @@ namespace OCA\Dossiq\Tests\Unit\Service\Queue\Source;
 
 use OCA\Dossiq\Service\Queue\PersonalAgendaItemService;
 use OCA\Dossiq\Service\Queue\Source\PlannedItemSource;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Service\Queue\Source\PlannedItemSource
  *
  * @uses \OCA\Dossiq\Service\Queue\QueueItem
  */
+#[CoversClass(\OCA\Dossiq\Service\Queue\Source\PlannedItemSource::class)]
 class PlannedItemSourceTest extends TestCase {
 	use PersonalSourcesL10n;
 

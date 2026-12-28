@@ -14,6 +14,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Support;
 use OCA\Dossiq\Service\Support\PageAssets;
 use OCP\L10N\IFactory;
 use OCP\Util;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -29,10 +30,9 @@ require_once __DIR__ . '/../../../Support/RecordingOcUtil.php';
  * `addScript()` is not run here; the callers guard on that already. `addStyle()`
  * and `addTranslations()` run against a recording `OC_Util` and a fake server.
  *
- * @covers \OCA\Dossiq\Service\Support\PageAssets
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Support\PageAssets::class)]
 final class PageAssetsTest extends TestCase {
 
 	/**

@@ -32,6 +32,7 @@ use OCA\Dossiq\Service\SubCase\CaseObjectReader;
 use OCA\Dossiq\Service\SubCase\SubCaseDeriver;
 use OCA\Dossiq\Service\SubCaseService;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -58,7 +59,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * coverage metadata reports every case as risky even with the collaborators
  * declared.
  *
- * @covers \OCA\Dossiq\Service\SubCaseService
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses   \OCA\Dossiq\Service\SubCase\CaseObjectReader
  * @uses   \OCA\Dossiq\Service\SubCase\SubCaseDeriver
@@ -68,6 +68,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\Dossiq\Service\SubCaseUnlinkTarget
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\SubCaseService::class)]
 class SubCaseUnlinkSubCasesTest extends TestCase {
 
 	/**

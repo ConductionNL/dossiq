@@ -16,18 +16,19 @@ namespace OCA\Dossiq\Tests\Unit\Service\Queue\Source;
 use OCA\Dossiq\Service\People\CaseSeats;
 use OCA\Dossiq\Service\Queue\Source\CoordinatorSeatSource;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Service\Queue\Source\CoordinatorSeatSource
- * @covers \OCA\Dossiq\Service\Queue\Source\RegisterBackedSource
  *
  * @uses \OCA\Dossiq\Service\Queue\QueueItem
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Queue\Source\CoordinatorSeatSource::class)]
+#[CoversClass(\OCA\Dossiq\Service\Queue\Source\RegisterBackedSource::class)]
 class CoordinatorSeatSourceTest extends TestCase {
 	use PersonalSourcesL10n;
 

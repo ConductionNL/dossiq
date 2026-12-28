@@ -36,6 +36,7 @@ use OCA\Dossiq\Service\WorkflowTemplateLoader;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -45,12 +46,6 @@ use OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff;
 /**
  * Pins every collaborator call of execute(), the answer, and for which user each check runs.
  *
- * @covers \OCA\Dossiq\Service\Transitions\GuardedMove
- * @covers \OCA\Dossiq\Service\Transitions\MoveOutcome
- * @covers \OCA\Dossiq\Exception\RefusedException
- * @covers \OCA\Dossiq\Service\Transitions\GuardFailedException
- * @covers \OCA\Dossiq\Service\Transitions\TransitionAsk
- * @covers \OCA\Dossiq\Service\Transitions\TransitionStep
  * @uses \OCA\Dossiq\Lifecycle\CaseEdgeGuard
  * @uses \OCA\Dossiq\Lifecycle\CaseMoveAftermath
  * @uses \OCA\Dossiq\Lifecycle\CaseMoveNotes
@@ -65,6 +60,12 @@ use OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff;
  * @uses \OCA\Dossiq\Service\Transitions\TransitionLabel
  * @uses \OCA\Dossiq\Service\Transitions\TransitionSpecReader
  */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\GuardedMove::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transitions\MoveOutcome::class)]
+#[CoversClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transitions\GuardFailedException::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transitions\TransitionAsk::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transitions\TransitionStep::class)]
 class StatusTransitionExecuteGoldenTest extends TestCase {
 
 	use \OCA\Dossiq\Tests\Support\MovesThroughFakeOpenRegister;

@@ -34,6 +34,7 @@ use InvalidArgumentException;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -44,7 +45,6 @@ use stdClass;
 /**
  * Edge cases of the SettingsService.
  *
- * @covers \OCA\Dossiq\Service\SettingsService
  * @uses \OCA\Dossiq\Service\Settings\OpenRegisterBridge
  * @uses \OCA\Dossiq\Service\Settings\ConfigurationImport
  * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
@@ -53,6 +53,7 @@ use stdClass;
  * @uses \OCA\Dossiq\Service\Settings\SchemaSlugResolver
  * @uses \OCA\Dossiq\Service\Settings\RegisterStorageDeclaration
  */
+#[CoversClass(\OCA\Dossiq\Service\SettingsService::class)]
 class SettingsServiceEdgesTest extends TestCase {
 
 	/**

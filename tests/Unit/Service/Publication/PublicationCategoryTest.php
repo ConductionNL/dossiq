@@ -24,16 +24,16 @@ use OCA\Dossiq\Service\Publication\PublicationCategory;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Tests\Support\RealSchemaValidator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The category is read from the decision type row, with the former default as fallback.
  *
- * @covers \OCA\Dossiq\Service\Publication\PublicationCategory
- *
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
  */
+#[CoversClass(\OCA\Dossiq\Service\Publication\PublicationCategory::class)]
 class PublicationCategoryTest extends TestCase {
 
 	/**

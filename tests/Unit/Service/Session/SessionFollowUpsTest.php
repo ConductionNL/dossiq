@@ -30,15 +30,16 @@ use OCA\Dossiq\Service\Session\SessionDefinition;
 use OCA\Dossiq\Service\Session\SessionFollowUps;
 use OCA\Dossiq\Service\Session\SessionMeeting;
 use OCA\Dossiq\Service\Session\SessionWrite;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Service\Session\SessionFollowUps
  * @uses   \OCA\Dossiq\Service\Session\SessionDefinition
  * @uses   \OCA\Dossiq\Service\Session\SessionWrite
  */
+#[CoversClass(\OCA\Dossiq\Service\Session\SessionFollowUps::class)]
 class SessionFollowUpsTest extends TestCase {
 
 	/**

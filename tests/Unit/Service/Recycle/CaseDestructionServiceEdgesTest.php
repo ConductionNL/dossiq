@@ -40,6 +40,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -48,10 +49,10 @@ use RuntimeException;
 /**
  * Edge cases of CaseDestructionService.
  *
- * @covers \OCA\Dossiq\Service\Recycle\CaseDestructionService
  * @uses \OCA\Dossiq\Service\Recycle\CasePurge
  * @uses \OCA\Dossiq\Service\Support\ObjectAuditEvents
  */
+#[CoversClass(\OCA\Dossiq\Service\Recycle\CaseDestructionService::class)]
 class CaseDestructionServiceEdgesTest extends TestCase {
 
 	private const SCOPE_SERVICE = 'OCA\\OpenRegister\\Service\\Deletion\\DestructionScopeService';

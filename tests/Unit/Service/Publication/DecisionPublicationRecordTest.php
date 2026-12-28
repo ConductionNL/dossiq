@@ -22,13 +22,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Publication;
 
 use OCA\Dossiq\Service\Publication\DecisionPublicationRecord;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the published record, the withdrawn mark and the save target.
- *
- * @covers \OCA\Dossiq\Service\Publication\DecisionPublicationRecord
  */
+#[CoversClass(\OCA\Dossiq\Service\Publication\DecisionPublicationRecord::class)]
 class DecisionPublicationRecordTest extends TestCase {
 
 	/**

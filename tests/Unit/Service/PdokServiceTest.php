@@ -25,6 +25,7 @@ use OCA\Dossiq\Service\Pdok\PdokLocatieserverService;
 use OCA\Dossiq\Service\PdokService;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -43,9 +44,9 @@ use RuntimeException;
  * plain local `composer test:all` does not, so the check is silently absent
  * locally and the local green means nothing about it.
  *
- * @covers \OCA\Dossiq\Service\PdokService
  * @uses \OCA\Dossiq\Support\FleetAppId
  */
+#[CoversClass(\OCA\Dossiq\Service\PdokService::class)]
 class PdokServiceTest extends TestCase {
 	/**
 	 * The app id the mocked instance answers to, captured so the flag read can

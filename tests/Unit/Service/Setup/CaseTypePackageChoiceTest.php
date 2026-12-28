@@ -26,13 +26,13 @@ use OCA\Dossiq\Service\CaseDefinition\InstalledPackageExamples;
 use OCA\Dossiq\Service\CaseDefinition\PackageInstaller;
 use OCA\Dossiq\Service\Setup\CaseTypePackageChoice;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for CaseTypePackageChoice.
- *
- * @covers \OCA\Dossiq\Service\Setup\CaseTypePackageChoice
  */
+#[CoversClass(\OCA\Dossiq\Service\Setup\CaseTypePackageChoice::class)]
 class CaseTypePackageChoiceTest extends TestCase {
 
 	/**

@@ -46,6 +46,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\WorkQueueService;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCP\Config\IUserConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -129,9 +130,6 @@ class FakeQueueSource implements QueueSource {
 }
 
 /**
- * @covers \OCA\Dossiq\Service\Queue\PersonalQueueService
- * @covers \OCA\Dossiq\Service\Queue\QueueItem
- * @covers \OCA\Dossiq\Service\Queue\QueueOrdering
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  * @uses \OCA\Dossiq\Service\Queue\QueueSourceCatalogue
  * @uses \OCA\Dossiq\Service\Queue\QueueUrgencySettings
@@ -144,6 +142,9 @@ class FakeQueueSource implements QueueSource {
  * @uses \OCA\Dossiq\Service\Queue\PersonalQueueRun
  * @uses \OCA\Dossiq\Service\Queue\UrgencyScoreRun
  */
+#[CoversClass(\OCA\Dossiq\Service\Queue\PersonalQueueService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Queue\QueueItem::class)]
+#[CoversClass(\OCA\Dossiq\Service\Queue\QueueOrdering::class)]
 class QueueSourceContractTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

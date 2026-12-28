@@ -27,6 +27,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Onboarding;
 use OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser;
 use OCA\Dossiq\Service\Onboarding\LegacyStepRows;
 use OCA\Dossiq\Service\Task\OnboardingSteps;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -34,9 +35,9 @@ use RuntimeException;
 /**
  * Legacy onboarding rows carried with their completion fields; unknown steps and unreadable stores skipped.
  *
- * @covers \OCA\Dossiq\Service\Onboarding\LegacyStepRows
  * @uses   \OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser
  */
+#[CoversClass(\OCA\Dossiq\Service\Onboarding\LegacyStepRows::class)]
 class LegacyStepRowsCoverageTest extends TestCase {
 
 	/**

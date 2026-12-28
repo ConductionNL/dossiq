@@ -35,6 +35,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCA\OpenRegister\Service\Relation\ParentInheritance;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
@@ -44,12 +45,12 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * Golden test for SubCaseDeriver::derive().
  *
- * @covers \OCA\Dossiq\Service\SubCase\SubCaseDeriver
- * @covers \OCA\Dossiq\Service\SubCase\SubCaseStore
- * @covers \OCA\Dossiq\Service\SubCase\SubCaseLink
  * @uses \OCA\Dossiq\Service\Cases\CaseMergeStore
  * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */
+#[CoversClass(\OCA\Dossiq\Service\SubCase\SubCaseDeriver::class)]
+#[CoversClass(\OCA\Dossiq\Service\SubCase\SubCaseStore::class)]
+#[CoversClass(\OCA\Dossiq\Service\SubCase\SubCaseLink::class)]
 class SubCaseDeriverGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

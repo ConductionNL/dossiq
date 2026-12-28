@@ -52,6 +52,7 @@ use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -311,13 +312,13 @@ class OpenCatalogiApiClientFileServiceDouble {
 }//end class
 
 /**
- * @covers \OCA\Dossiq\Service\Publication\OpenCatalogiApiClient
  *
  * @uses   \OCA\Dossiq\AppInfo\Application
  * @uses   \OCA\Dossiq\Service\SettingsService
  * @uses   \OCA\Dossiq\Service\Publication\PublicationTarget
  * @uses \OCA\Dossiq\Service\Publication\FileAttachment
  */
+#[CoversClass(\OCA\Dossiq\Service\Publication\OpenCatalogiApiClient::class)]
 class OpenCatalogiApiClientTest extends TestCase {
 
 	/**

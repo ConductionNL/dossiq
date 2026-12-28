@@ -23,16 +23,16 @@ namespace OCA\Dossiq\Tests\Unit\Service\Publication;
 use OCA\Dossiq\Kernel\Contracts\PagesSeenInterface;
 use OCA\Dossiq\Service\Assessment\NothingToDisclose;
 use OCA\Dossiq\Service\Publication\PublishPreconditions;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the unseen pages and the delivery refusals, with and without the optional readers.
  *
- * @covers \OCA\Dossiq\Service\Publication\PublishPreconditions
- *
  * @uses \OCA\Dossiq\Service\Publication\DisclosableDocumentCheck
  * @uses \OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue
  */
+#[CoversClass(\OCA\Dossiq\Service\Publication\PublishPreconditions::class)]
 class PublishPreconditionsTest extends TestCase {
 
 	/**

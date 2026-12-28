@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Outbound;
 
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -31,7 +32,6 @@ use PHPUnit\Framework\TestCase;
  * drive the two callers and look at the request they make: none when the guard
  * refuses, and one that carries the guard's options when it does not.
  *
- * @covers \OCA\Dossiq\Service\ZgwRulesBase
  * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleLookups
  * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleResults
  * @uses \OCA\Dossiq\Service\Outbound\OutboundUrlGuard
@@ -41,6 +41,7 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  * @uses \OCA\Dossiq\Service\Zgw\ZgwReferenceResolver
  */
+#[CoversClass(\OCA\Dossiq\Service\ZgwRulesBase::class)]
 class OutboundCallersTest extends TestCase {
 	use OutboundFakes;
 

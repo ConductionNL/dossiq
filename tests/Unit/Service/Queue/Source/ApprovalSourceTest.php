@@ -14,19 +14,20 @@ namespace OCA\Dossiq\Tests\Unit\Service\Queue\Source;
 
 use OCA\Dossiq\Service\Queue\Source\ApprovalSource;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Service\Queue\Source\ApprovalSource
- * @covers \OCA\Dossiq\Service\Queue\Source\RegisterBackedSource
  *
  * @uses \OCA\Dossiq\Service\Queue\QueueItem
  * @uses \OCA\Dossiq\Service\Queue\Source\WaitingRequestRows
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Queue\Source\ApprovalSource::class)]
+#[CoversClass(\OCA\Dossiq\Service\Queue\Source\RegisterBackedSource::class)]
 class ApprovalSourceTest extends TestCase {
 	use PersonalSourcesL10n;
 

@@ -28,6 +28,7 @@ use OCA\Dossiq\Service\Queue\PersonalQueueService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Task\EngineTaskGateway;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,10 +39,10 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * An item the register cannot answer for is not opened and not recorded:
  * it stays untouched, so a term ending tomorrow still reaches "First thing tomorrow".
  *
- * @covers \OCA\Dossiq\Service\Queue\EndOfDayService
  * @uses   \OCA\Dossiq\Service\Queue\EndOfDayRowMeta
  * @uses \OCA\Dossiq\Service\Queue\ReaderDay
  */
+#[CoversClass(\OCA\Dossiq\Service\Queue\EndOfDayService::class)]
 class EndOfDayWithoutTheRegisterTest extends TestCase {
 
 	/**

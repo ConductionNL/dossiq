@@ -38,13 +38,11 @@ use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Tests\Support\RealSchemaValidator;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Service\Relation\RoleLinkService
- * @covers \OCA\Dossiq\Service\Relation\RoleLinkDefinition
- * @covers \OCA\Dossiq\Service\Relation\RoleLinkDefinitionReader
  * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
  * @uses \OCA\Dossiq\Service\Support\CaseRegisterReads
  * @uses \OCA\Dossiq\Service\Relation\RoleLinkRegister
@@ -52,6 +50,9 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Service\Relation\RoleLinkScope
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Relation\RoleLinkService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Relation\RoleLinkDefinition::class)]
+#[CoversClass(\OCA\Dossiq\Service\Relation\RoleLinkDefinitionReader::class)]
 class RoleLinkServiceTest extends TestCase {
 
 	/**

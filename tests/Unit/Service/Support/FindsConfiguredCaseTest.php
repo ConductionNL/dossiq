@@ -14,15 +14,15 @@ namespace OCA\Dossiq\Tests\Unit\Service\Support;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\FindsConfiguredCase;
 use OCA\Dossiq\Service\Support\ReadsConfiguredSource;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
 /**
  * The case and the configured source, with and without configuration.
- *
- * @covers \OCA\Dossiq\Service\Support\FindsConfiguredCase
- * @covers \OCA\Dossiq\Service\Support\ReadsConfiguredSource
  */
+#[CoversClass(\OCA\Dossiq\Service\Support\FindsConfiguredCase::class)]
+#[CoversClass(\OCA\Dossiq\Service\Support\ReadsConfiguredSource::class)]
 final class FindsConfiguredCaseTest extends TestCase {
 
 	/**

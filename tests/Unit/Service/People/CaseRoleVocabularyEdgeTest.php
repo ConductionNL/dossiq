@@ -26,6 +26,7 @@ use OCA\Dossiq\Service\People\CaseRoleVocabulary;
 use OCA\Dossiq\Service\People\PartyVocabulary;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -33,12 +34,12 @@ use Psr\Log\LoggerInterface;
 /**
  * Tests for CaseRoleVocabulary at its edges.
  *
- * @covers \OCA\Dossiq\Service\People\CaseRoleVocabulary
  * @uses \OCA\Dossiq\Service\People\PartyVocabulary
  * @uses \OCA\Dossiq\Service\Custody\DossierRegister
  * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\People\CaseRoleVocabulary::class)]
 class CaseRoleVocabularyEdgeTest extends TestCase {
 
 	/**

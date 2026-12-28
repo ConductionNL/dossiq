@@ -30,6 +30,7 @@ use OCA\Dossiq\Service\Obligations\ObligationService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -141,7 +142,6 @@ class SerialisedObligation implements JsonSerializable {
 /**
  * The edges of reading and writing obligations.
  *
- * @covers \OCA\Dossiq\Service\Obligations\ObligationService
  * @uses   \OCA\Dossiq\Service\Obligations\ObligationDeclaration
  * @uses   \OCA\Dossiq\Service\CaseDateNormaliser
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
@@ -149,6 +149,7 @@ class SerialisedObligation implements JsonSerializable {
  * @spec openspec/specs/consultation-management/spec.md
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Obligations\ObligationService::class)]
 class ObligationServiceEdgesTest extends TestCase {
 
 	use MakesCaseDateNormaliser;

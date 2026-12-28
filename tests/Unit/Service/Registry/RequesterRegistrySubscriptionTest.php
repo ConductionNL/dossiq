@@ -16,6 +16,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -32,14 +33,14 @@ use RuntimeException;
  * the way the real one does, and the schemas are the shipped fragment
  * 25-brp-kvk.json, so a fragment without the annotation fails here.
  *
- * @covers \OCA\Dossiq\Service\Registry\RequesterRegistrySubscription
- * @covers \OCA\Dossiq\Listener\RequesterRegistrySubscriptionListener
  * @uses \OCA\Dossiq\Service\Registry\SubscriptionRun
  * @uses \OCA\Dossiq\Service\ObjectSchemaSlugResolver
  *
  * @spec openspec/changes/archive/2026-12-07-contacts-domain/tasks.md#4-the-contact-reference-on-a-contact-moment
  * @uses \OCA\Dossiq\Service\Support\ReferenceId
  */
+#[CoversClass(\OCA\Dossiq\Service\Registry\RequesterRegistrySubscription::class)]
+#[CoversClass(\OCA\Dossiq\Listener\RequesterRegistrySubscriptionListener::class)]
 class RequesterRegistrySubscriptionTest extends TestCase {
 
 	/** @var object The registry double. */

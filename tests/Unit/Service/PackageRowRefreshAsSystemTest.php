@@ -31,15 +31,12 @@ use OCA\Dossiq\Service\Starter\ShippedConfigurationService;
 use OCA\Dossiq\Service\Starter\ShippedFingerprint;
 use OCA\Dossiq\Service\Starter\ShippedSets;
 use OCA\Dossiq\Tests\Support\StarterStoreHarness;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * Unit tests for ShippedConfigurationService::refreshRows() on a protected schema.
- *
- * @covers \OCA\Dossiq\Service\Starter\ShippedConfigurationService
- * @covers \OCA\Dossiq\Service\Starter\ShippedRowAdopter
- * @covers \OCA\Dossiq\Service\Starter\StarterStore
  *
  * @uses \OCA\Dossiq\Service\Starter\ShippedFingerprint
  * @uses \OCA\Dossiq\Service\Starter\ShippedSets
@@ -50,6 +47,9 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Starter\InstalledSetVersions
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Starter\ShippedConfigurationService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Starter\ShippedRowAdopter::class)]
+#[CoversClass(\OCA\Dossiq\Service\Starter\StarterStore::class)]
 class PackageRowRefreshAsSystemTest extends TestCase {
 
 	private const CASE_ID = 'e0b306d2-c523-5938-9b5c-3474d292dc01';

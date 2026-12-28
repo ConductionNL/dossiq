@@ -16,6 +16,7 @@ use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\Routing\RefusalOutcome;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -131,8 +132,6 @@ class FailingRefusalStore {
  * @category Test
  * @package  OCA\Dossiq\Tests\Unit\Service\Routing
  *
- * @covers \OCA\Dossiq\Service\Routing\RefusalOutcome
- *
  * @uses \OCA\Dossiq\Service\CaseFieldWriter
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\Support\RefusesWhenIndeterminate
@@ -141,6 +140,7 @@ class FailingRefusalStore {
  * @spec openspec/specs/kcc-routing/spec.md
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Routing\RefusalOutcome::class)]
 class RefusalOutcomeEdgeCasesTest extends TestCase {
 
 	/**

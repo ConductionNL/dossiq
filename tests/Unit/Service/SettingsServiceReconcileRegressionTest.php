@@ -27,6 +27,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -53,14 +54,13 @@ interface ReconcileSchemaStub {
 /**
  * Regression tests for SettingsService::reconcileSchemaConfig().
  *
- * @covers \OCA\Dossiq\Service\SettingsService
- *
  * @uses \OCA\Dossiq\Service\Settings\ConfigurationImport
  * @uses \OCA\Dossiq\Service\Settings\OpenRegisterBridge
  * @uses \OCA\Dossiq\Service\Settings\SchemaAnnotationReconciler
  * @uses \OCA\Dossiq\Service\Settings\SchemaKeyReconciler
  * @uses \OCA\Dossiq\Service\Settings\SchemaSlugResolver
  */
+#[CoversClass(\OCA\Dossiq\Service\SettingsService::class)]
 class SettingsServiceReconcileRegressionTest extends TestCase {
 
 	/**

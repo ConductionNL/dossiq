@@ -50,14 +50,12 @@ use OCP\Files\File;
 use OCP\Files\IRootFolder;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 
 /**
- * @covers \OCA\Dossiq\Service\Redaction\DocumentRedactionService
- * @covers \OCA\Dossiq\Service\Redaction\RedactedCopyRecorder
- * @covers \OCA\Dossiq\Service\Redaction\RedactionEntities
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Review\DisclosureAssessmentValidator
  * @uses \OCA\Dossiq\Review\DocumentText
@@ -83,6 +81,9 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Redaction\RedactionOriginal
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Redaction\DocumentRedactionService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Redaction\RedactedCopyRecorder::class)]
+#[CoversClass(\OCA\Dossiq\Service\Redaction\RedactionEntities::class)]
 class DocumentRedactionServiceTest extends TestCase {
 
 	/**

@@ -12,7 +12,6 @@
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  *
- * @covers \OCA\Dossiq\Service\Relation\DeletedCaseLinks
  * @uses \OCA\Dossiq\Service\Relation\CaseRelationCodec
  * @uses \OCA\Dossiq\Service\Support\ReferenceId
  */
@@ -24,8 +23,10 @@ namespace OCA\Dossiq\Tests\Unit\Service\Relation;
 use OCA\Dossiq\Service\Relation\CaseRelationCodec;
 use OCA\Dossiq\Service\Relation\CaseRelationStore;
 use OCA\Dossiq\Service\Relation\DeletedCaseLinks;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
+#[CoversClass(\OCA\Dossiq\Service\Relation\DeletedCaseLinks::class)]
 class DeletedCaseLinksTest extends TestCase {
 
 	/**

@@ -28,13 +28,12 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\Notification\IManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Service\Stuf\NeedsInputDispatcher
- */
+#[CoversClass(\OCA\Dossiq\Service\Stuf\NeedsInputDispatcher::class)]
 class NeedsInputDispatcherTest extends TestCase {
 	/**
 	 * The setter calls per notification, keyed by object id.

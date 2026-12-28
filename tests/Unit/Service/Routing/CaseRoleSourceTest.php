@@ -29,6 +29,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Routing;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\Routing\CaseRoleSource;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -36,9 +37,9 @@ use RuntimeException;
 /**
  * Unit tests for CaseRoleSource.
  *
- * @covers \OCA\Dossiq\Service\Routing\CaseRoleSource
  * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Service\Routing\CaseRoleSource::class)]
 final class CaseRoleSourceTest extends TestCase {
 
 	/**

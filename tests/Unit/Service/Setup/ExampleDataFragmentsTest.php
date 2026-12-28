@@ -31,14 +31,14 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
  * Unit tests for ExampleDataFragments.
- *
- * @covers \OCA\Dossiq\Service\Setup\ExampleDataFragments
  */
+#[CoversClass(\OCA\Dossiq\Service\Setup\ExampleDataFragments::class)]
 class ExampleDataFragmentsTest extends TestCase {
 
 	/**

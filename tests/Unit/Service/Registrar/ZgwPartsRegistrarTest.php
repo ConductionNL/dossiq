@@ -27,6 +27,7 @@ use OCA\Dossiq\Service\Zgw\ApiCredentialResolver;
 use OCA\Dossiq\Service\Zgw\ZgwCallerAuth;
 use OCA\Dossiq\Service\Zgw\ZgwFieldMapping;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -35,13 +36,13 @@ use RuntimeException;
 /**
  * The caller check and the field mapper are built by the container, with or without OpenRegister.
  *
- * @covers \OCA\Dossiq\Service\Registrar\ZgwPartsRegistrar
  * @uses \OCA\Dossiq\Service\Zgw\ZgwCallerAuth
  * @uses \OCA\Dossiq\Service\Zgw\ZgwFieldMapping
  * @uses \OCA\Dossiq\Service\CommunicationChannel
  *
  * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Registrar\ZgwPartsRegistrar::class)]
 class ZgwPartsRegistrarTest extends TestCase {
 
 	/**

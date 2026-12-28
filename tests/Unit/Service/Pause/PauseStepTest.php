@@ -21,15 +21,15 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Pause;
 
 use OCA\Dossiq\Service\Pause\PauseStep;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * What a reminder and an escalation read as, and the basis they are recorded under.
  *
- * @covers \OCA\Dossiq\Service\Pause\PauseStep
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Pause\PauseStep::class)]
 class PauseStepTest extends TestCase {
 
 	/**

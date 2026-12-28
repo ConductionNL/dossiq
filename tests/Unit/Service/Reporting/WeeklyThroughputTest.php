@@ -18,15 +18,15 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Reporting;
 
 use OCA\Dossiq\Service\Reporting\WeeklyThroughput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Records closed per ISO week.
  *
- * @covers \OCA\Dossiq\Service\Reporting\WeeklyThroughput
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Reporting\WeeklyThroughput::class)]
 class WeeklyThroughputTest extends TestCase {
 
 	/**

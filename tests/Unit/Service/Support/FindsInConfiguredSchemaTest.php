@@ -13,14 +13,14 @@ namespace OCA\Dossiq\Tests\Unit\Service\Support;
 
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\FindsInConfiguredSchema;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
 /**
  * The object, and null without OpenRegister, configuration or an id.
- *
- * @covers \OCA\Dossiq\Service\Support\FindsInConfiguredSchema
  */
+#[CoversClass(\OCA\Dossiq\Service\Support\FindsInConfiguredSchema::class)]
 final class FindsInConfiguredSchemaTest extends TestCase {
 
 	/**

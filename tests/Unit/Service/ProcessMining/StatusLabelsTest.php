@@ -19,13 +19,14 @@ namespace OCA\Dossiq\Tests\Unit\Service\ProcessMining;
 use OCA\Dossiq\Service\ProcessMining\StatusLabels;
 use OCA\Dossiq\Service\Support\TranslatedText;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Service\ProcessMining\StatusLabels
  * @uses   \OCA\Dossiq\Service\Support\TranslatedText
  * @uses   \OCA\Dossiq\Service\Support\LanguageMapText
  */
+#[CoversClass(\OCA\Dossiq\Service\ProcessMining\StatusLabels::class)]
 class StatusLabelsTest extends TestCase {
 
 	/**

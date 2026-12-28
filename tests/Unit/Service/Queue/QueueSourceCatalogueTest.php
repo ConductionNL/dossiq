@@ -25,6 +25,7 @@ use OCA\Dossiq\Service\Queue\QueueSource;
 use OCA\Dossiq\Service\Queue\QueueSourceCatalogue;
 use OCA\Dossiq\Service\Queue\Source\MentionSource;
 use OCA\Dossiq\Service\Queue\Source\OpenIncidentSource;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -33,10 +34,9 @@ use stdClass;
 /**
  * Tests for QueueSourceCatalogue.
  *
- * @covers \OCA\Dossiq\Service\Queue\QueueSourceCatalogue
- *
  * @spec openspec/specs/werkvoorraad-intelligent-queue/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Queue\QueueSourceCatalogue::class)]
 class QueueSourceCatalogueTest extends TestCase {
 
 	/**

@@ -69,6 +69,7 @@ use OCA\Dossiq\Service\Task\EngineTaskInbox;
 use OCA\Dossiq\Service\WorkQueueService;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCP\Config\IUserConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -142,7 +143,6 @@ class LifecycleFakeSource implements QueueSource {
 /**
  * The queue asks the lifecycle, and closed work is gone from what it answers.
  *
- * @covers \OCA\Dossiq\Service\Queue\PersonalQueueService
  * @uses \OCA\Dossiq\Service\Queue\QueueItem
  * @uses \OCA\Dossiq\Service\Queue\QueueItemLifecycle
  * @uses \OCA\Dossiq\Service\Queue\QueueOrdering
@@ -163,6 +163,7 @@ class LifecycleFakeSource implements QueueSource {
  *
  * @spec openspec/specs/my-work/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Queue\PersonalQueueService::class)]
 class QueueItemLifecycleIsConsultedTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

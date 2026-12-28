@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Outbound;
 
 use OCA\Dossiq\Service\Ai\AiEndpointGuard;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,8 +38,6 @@ use Psr\Log\LoggerInterface;
 /**
  * The refusal table of the three guards.
  *
- * @covers \OCA\Dossiq\Service\Outbound\OutboundUrlGuard
- * @covers \OCA\Dossiq\Service\Ai\AiEndpointGuard
  * @uses \OCA\Dossiq\Service\Outbound\HostResolver
  * @uses \OCA\Dossiq\Service\NotificatieService
  * @uses \OCA\Dossiq\Service\ZgwRulesBase
@@ -48,6 +47,8 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  * @uses \OCA\Dossiq\Service\Zgw\ZgwReferenceResolver
  */
+#[CoversClass(\OCA\Dossiq\Service\Outbound\OutboundUrlGuard::class)]
+#[CoversClass(\OCA\Dossiq\Service\Ai\AiEndpointGuard::class)]
 class OutboundRefusalCasesTest extends TestCase {
 	use OutboundFakes;
 

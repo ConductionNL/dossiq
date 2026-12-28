@@ -24,6 +24,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\People;
 
 use OCA\Dossiq\Service\People\GemachtigdeRoleTypeSeeder;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -31,10 +32,10 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * Tests for GemachtigdeRoleTypeSeeder at its edges.
  *
- * @covers \OCA\Dossiq\Service\People\GemachtigdeRoleTypeSeeder
  * @uses \OCA\Dossiq\Service\People\RoleTypeStore
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\People\GemachtigdeRoleTypeSeeder::class)]
 class GemachtigdeRoleTypeSeederEdgeTest extends TestCase {
 
 	/**

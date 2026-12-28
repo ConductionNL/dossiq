@@ -22,17 +22,17 @@ use OCA\Dossiq\Service\DeadlinePauseService;
 use OCA\Dossiq\Service\Pause\PauseReason;
 use OCA\Dossiq\Service\Pause\PauseReasonReader;
 use OCA\Dossiq\Service\TermService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * suspend-picks-a-pause-reason 4.1: a pause reason can carry the number of
  * days the applicant is usually given, which the Opschorten form fills in.
  *
- * @covers \OCA\Dossiq\Service\Pause\PauseReason
- * @covers \OCA\Dossiq\Service\DeadlinePauseService
- *
  * @spec openspec/specs/termijn-pause-extension/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Pause\PauseReason::class)]
+#[CoversClass(\OCA\Dossiq\Service\DeadlinePauseService::class)]
 class PauseReasonDefaultDaysTest extends TestCase {
 
 	/**

@@ -31,6 +31,7 @@ use OCA\Dossiq\Service\ProcessMining\DwellTimeAnalyzer;
 use OCA\Dossiq\Service\ProcessMining\WorkingClock;
 use OCA\Dossiq\Service\WorkingDayCalculator;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -38,7 +39,6 @@ use RuntimeException;
 /**
  * Two numbers per interval, and the same intervals keyed by actor.
  *
- * @covers \OCA\Dossiq\Service\ProcessMining\DwellTimeAnalyzer
  * @uses \OCA\Dossiq\Service\ProcessMining\DwellWindow
  * @uses \OCA\Dossiq\Service\ProcessMining\CaseDwell
  * @uses \OCA\Dossiq\Service\ProcessMining\StatusVisit
@@ -48,6 +48,7 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Service\Support\TranslatedText
  * @uses \OCA\Dossiq\Service\ProcessMining\StatusLabels
  */
+#[CoversClass(\OCA\Dossiq\Service\ProcessMining\DwellTimeAnalyzer::class)]
 class DwellOnTheWorkingCalendarTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

@@ -15,15 +15,16 @@ namespace OCA\Dossiq\Tests\Unit\Service\Pipelinq;
 
 use OCA\Dossiq\Service\Pipelinq\CorrespondenceLanguageConsumer;
 use OCA\Dossiq\Service\Pipelinq\PipelinqGateway;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Service\Pipelinq\CorrespondenceLanguageConsumer
  *
  * @uses \OCA\Dossiq\Service\Pipelinq\PipelinqGateway
  */
+#[CoversClass(\OCA\Dossiq\Service\Pipelinq\CorrespondenceLanguageConsumer::class)]
 class CorrespondenceLanguageSentenceTest extends TestCase {
 
 	private CorrespondenceLanguageConsumer $consumer;

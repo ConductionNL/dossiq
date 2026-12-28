@@ -14,11 +14,10 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Sharing;
 
 use OCA\Dossiq\Service\Sharing\MintedShare;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Service\Sharing\MintedShare
- */
+#[CoversClass(\OCA\Dossiq\Service\Sharing\MintedShare::class)]
 class MintedShareTest extends TestCase {
 
 	/**

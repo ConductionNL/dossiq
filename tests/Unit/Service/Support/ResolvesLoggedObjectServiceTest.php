@@ -13,6 +13,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Support;
 
 use OCA\Dossiq\Service\Support\ResolvesLoggedObjectService;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -20,9 +21,8 @@ use RuntimeException;
 
 /**
  * Without OpenRegister nothing is resolved; a failing container is logged and answers null.
- *
- * @covers \OCA\Dossiq\Service\Support\ResolvesLoggedObjectService
  */
+#[CoversClass(\OCA\Dossiq\Service\Support\ResolvesLoggedObjectService::class)]
 final class ResolvesLoggedObjectServiceTest extends TestCase {
 
 	/**

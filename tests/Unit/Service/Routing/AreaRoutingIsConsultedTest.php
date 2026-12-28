@@ -49,13 +49,13 @@ use OCA\Dossiq\Service\Routing\StrategyRegistry;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversMethod;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * A rule reaching a strategy has been through the area rewriter.
  *
- * @covers \OCA\Dossiq\Service\RoleResolverService::resolve
  * @uses \OCA\Dossiq\Service\Routing\AreaRouting
  * @uses \OCA\Dossiq\Service\Routing\RoleDelegationResolver
  * @uses \OCA\Dossiq\Service\Routing\RoleResolutionCache
@@ -67,6 +67,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/role-based-step-routing/spec.md
  * @uses \OCA\Dossiq\Service\Routing\CaseRoleSource
  */
+#[CoversMethod(\OCA\Dossiq\Service\RoleResolverService::class, 'resolve')]
 class AreaRoutingIsConsultedTest extends TestCase {
 
 	/**

@@ -29,6 +29,8 @@ use OCA\Dossiq\Service\FilinqRedactionClient;
 use OCA\Dossiq\Service\Redaction\FilinqRedaction;
 use OCA\Dossiq\Service\Redaction\RedactionRun;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -36,12 +38,12 @@ use RuntimeException;
 /**
  * Filinq's answers pass through, and every way filinq fails becomes a named refusal.
  *
- * @covers \OCA\Dossiq\Service\Redaction\FilinqRedaction
  * @uses   \OCA\Dossiq\Exception\RefusedException
  * @uses   \OCA\Dossiq\Service\Redaction\RedactionRun
  *
  * @spec openspec/specs/document-redaction/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Redaction\FilinqRedaction::class)]
 class FilinqRedactionTest extends TestCase {
 
 	/**
@@ -274,9 +276,8 @@ class FilinqRedactionTest extends TestCase {
 	 * @param int                  $status   The expected status.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider outcomesWithoutACopy
 	 */
+	#[DataProvider('outcomesWithoutACopy')]
 	public function testAnOutcomeWithoutACopyIsRefused(array $outcome, string $rule, string $sentence, int $status): void {
 		$this->client->method('anonymize')->willReturn($outcome);
 

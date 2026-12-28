@@ -25,18 +25,19 @@ namespace OCA\Dossiq\Tests\Unit\Service\Substitution;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Substitution\SubstitutedWorkResolver;
 use OCA\Dossiq\Service\Task\EngineTaskInbox;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Scope matching, final-status exclusion, de-duplication and the routing stamp.
  *
- * @covers \OCA\Dossiq\Service\Substitution\SubstitutedWorkResolver
  * @uses   \OCA\Dossiq\Service\Substitution\SubstitutionWorkRun
  *
  * @spec openspec/specs/handler-vervanging-waarneming/spec.md
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Substitution\SubstitutedWorkResolver::class)]
 final class SubstitutedWorkResolverTest extends TestCase {
 	/**
 	 * A resolver over cases per assignee, status types and tasks per assignee.
