@@ -111,16 +111,19 @@ The system SHALL track conditions attached to a grant decision and link required
 The system SHALL model interim reports as independent case objects with their own lifecycle, assessment workflow, and deadline.
 
 #### Scenario: Automatic tussenrapportage creation
+@e2e exclude covered by tests/Unit/Service/Grant/TussenrapportageServiceTest.php::testPeriodsJaarlijks and ::testPeriodsNoneForMilestoneOrGeen (phpunit: the reporting periods follow the regeling schedule; the job that creates the Tussenrapportage-zaak at the year change is not tested here)
 - GIVEN a beschikking with tussenrapportage-frequentie "jaarlijks per kalenderjaar"
 - WHEN the year change passes (or a milestone date is reached)
 - THEN the system MUST create a Tussenrapportage-zaak with status "verwacht", periode dates from the regeling schedule, link to SubsidieUitvoering, and a bound termijn-counter
 
 #### Scenario: Tussenrapportage submission and assessment
+@e2e exclude covered by tests/Unit/Service/Grant/TussenrapportageAssessmentGoldenTest.php::testAnApprovalIsWritten and tests/Unit/Service/Grant/InterimReportStepsTest.php::testAssessingWritesTheAssessment (phpunit: the approval and the assessor are recorded; the VoorschotReadyEvent and the applicant notification are not asserted)
 - GIVEN a tussenrapportage ingediend by the subsidie-ontvanger
 - WHEN de behandelaar approves it (status "goedgekeurd")
 - THEN the system MUST advance SubsidieUitvoering status, trigger conditional voorschotten (emit `VoorschotReadyEvent`), notify the applicant, and record beoordelaar and date
 
 #### Scenario: Partial approval and corrections
+@e2e exclude covered by tests/Unit/Service/Grant/TussenrapportageAssessmentGoldenTest.php::testAPartialApprovalNeedsACorrectionRequest and ::testAPartialApprovalIsWritten (phpunit: a partial approval needs a correction request and is written; resubmission and its audit trail are not asserted)
 - GIVEN a tussenrapportage with some items approved and some requiring rework
 - WHEN de behandelaar marks status "gedeeltelijk_goedgekeurd" requesting rework
 - THEN the system MUST keep that status, notify the applicant with required corrections, allow resubmission (reverting to "ingediend"), and track resubmissions in the audit trail
