@@ -28,6 +28,7 @@ use OCA\Dossiq\Listener\DeliveryConcludedListener;
 use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Integriq\Event\DeliveryConcludedEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -62,11 +63,10 @@ interface DeliveryObjectServiceStub {
 
 /**
  * Unit tests for DeliveryConcludedListener.
- *
- * @covers \OCA\Dossiq\Listener\DeliveryConcludedListener
- * @covers \OCA\Dossiq\Listener\Support\ConcludedDelivery
- * @covers \OCA\Dossiq\Listener\Support\PublicationDeliveryProjection
  */
+#[CoversClass(\OCA\Dossiq\Listener\DeliveryConcludedListener::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Support\ConcludedDelivery::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Support\PublicationDeliveryProjection::class)]
 class DeliveryConcludedListenerTest extends TestCase {
 
 	/**

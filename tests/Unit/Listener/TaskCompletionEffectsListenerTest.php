@@ -30,6 +30,7 @@ use OCA\OpenRegister\Event\TaskTerminalEvent;
 use OCP\EventDispatcher\Event;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,9 +40,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 /**
  * A completed task runs its declared effects on its case and publishes its
  * files; anything else, or an uncommitted completion, does nothing.
- *
- * @covers \OCA\Dossiq\Listener\TaskCompletionEffectsListener
  */
+#[CoversClass(\OCA\Dossiq\Listener\TaskCompletionEffectsListener::class)]
 class TaskCompletionEffectsListenerTest extends TestCase {
 
 	/**

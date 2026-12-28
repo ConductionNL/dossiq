@@ -31,13 +31,13 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for dropping the kept rights rows.
- *
- * @covers \OCA\Dossiq\Listener\CaseTypeRightsSourcesListener
  */
+#[CoversClass(\OCA\Dossiq\Listener\CaseTypeRightsSourcesListener::class)]
 class CaseTypeRightsSourcesListenerTest extends TestCase {
 
 	/**
