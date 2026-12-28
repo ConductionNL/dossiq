@@ -34,7 +34,7 @@ namespace OCA\Dossiq\Listener;
 use OCA\Dossiq\BackgroundJob\MessageMomentJob;
 use OCA\Dossiq\Kernel\Contracts\CaseTypeReaderInterface;
 use OCA\Dossiq\Kernel\Contracts\ObjectSchemaSlugResolverInterface;
-use OCA\Dossiq\Listener\Support\QuietEvent;
+use OCA\Dossiq\Listener\Support\ReadsQuietEvent;
 use OCA\Dossiq\Service\Notification\MessageMoments;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
@@ -53,6 +53,8 @@ use Override;
  * @spec openspec/specs/case-types/spec.md#requirement-a-message-template-goes-out-on-its-moment
  */
 class MessageTemplateMomentListener implements IEventListener {
+
+	use ReadsQuietEvent;
 
 	/**
 	 * Constructor.
@@ -83,7 +85,7 @@ class MessageTemplateMomentListener implements IEventListener {
 	 */
 	#[Override]
 	public function handle(Event $event): void {
-		if (($event instanceof ObjectUpdatedEvent) === false || QuietEvent::isQuiet(event: $event) === true) {
+		if (($event instanceof ObjectUpdatedEvent) === false || $this->isQuiet(event: $event) === true) {
 			return;
 		}
 

@@ -33,10 +33,8 @@ use OCP\EventDispatcher\Event;
  *
  * The check is duck-typed, so an OpenRegister that does not know quiet events
  * leaves every event audible, as before.
- *
- * @spec openspec/specs/case-types/spec.md#requirement-a-message-template-goes-out-on-its-moment
  */
-final class QuietEvent {
+trait ReadsQuietEvent {
 
 	/**
 	 * Whether the event reports itself quiet.
@@ -47,7 +45,7 @@ final class QuietEvent {
 	 *
 	 * @spec openspec/specs/case-types/spec.md#requirement-a-message-template-goes-out-on-its-moment
 	 */
-	public static function isQuiet(Event $event): bool {
+	private function isQuiet(Event $event): bool {
 		return method_exists(object_or_class: $event, method: 'isQuiet') === true && $event->isQuiet() === true;
 	}//end isQuiet()
-}//end class
+}//end trait

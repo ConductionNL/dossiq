@@ -22,13 +22,37 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Listener\Support;
 
-use OCA\Dossiq\Listener\Support\QuietEvent;
+use OCA\Dossiq\Listener\Support\ReadsQuietEvent;
 use OCP\EventDispatcher\Event;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-#[CoversClass(\OCA\Dossiq\Listener\Support\QuietEvent::class)]
-class QuietEventTest extends TestCase {
+class ReadsQuietEventTest extends TestCase {
+
+	/**
+	 * Ask a trait user about an event.
+	 *
+	 * @param Event $event The event.
+	 *
+	 * @return bool The answer.
+	 */
+	private function ask(Event $event): bool {
+		$reader = new class() {
+			use ReadsQuietEvent;
+
+			/**
+			 * Public door to the trait's check.
+			 *
+			 * @param Event $event The event.
+			 *
+			 * @return bool
+			 */
+			public function ask(Event $event): bool {
+				return $this->isQuiet(event: $event);
+			}
+		};
+
+		return $reader->ask(event: $event);
+	}//end ask()
 
 	/**
 	 * An event that reports itself quiet is quiet.
@@ -47,15 +71,15 @@ class QuietEventTest extends TestCase {
 			}
 		};
 
-		$this->assertTrue(condition: QuietEvent::isQuiet(event: $event));
+		$this->assertTrue(condition: $this->ask(event: $event));
 	}//end testAnEventThatReportsQuietIsQuiet()
 
 	/**
-	 * An event that reports it is not quiet stays audible.
+	 * An event that reports it is not quiet, or cannot say, stays audible.
 	 *
 	 * @return void
 	 */
-	public function testAnEventThatReportsNotQuietIsAudible(): void {
+	public function testAnEventThatIsNotQuietIsAudible(): void {
 		$event = new class() extends Event {
 			/**
 			 * Reports whether the write was quiet.
@@ -67,15 +91,7 @@ class QuietEventTest extends TestCase {
 			}
 		};
 
-		$this->assertFalse(condition: QuietEvent::isQuiet(event: $event));
-	}//end testAnEventThatReportsNotQuietIsAudible()
-
-	/**
-	 * An event from an OpenRegister without quiet events stays audible.
-	 *
-	 * @return void
-	 */
-	public function testAnEventWithoutTheMethodIsAudible(): void {
-		$this->assertFalse(condition: QuietEvent::isQuiet(event: new Event()));
-	}//end testAnEventWithoutTheMethodIsAudible()
+		$this->assertFalse(condition: $this->ask(event: $event));
+		$this->assertFalse(condition: $this->ask(event: new Event()));
+	}//end testAnEventThatIsNotQuietIsAudible()
 }//end class

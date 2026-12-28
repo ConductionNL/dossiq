@@ -43,7 +43,7 @@ namespace OCA\Dossiq\Listener;
 
 use OCA\Dossiq\BackgroundJob\AcknowledgementDispatchJob;
 use OCA\Dossiq\Kernel\Contracts\ObjectSchemaSlugResolverInterface;
-use OCA\Dossiq\Listener\Support\QuietEvent;
+use OCA\Dossiq\Listener\Support\ReadsQuietEvent;
 use OCA\Dossiq\Service\Intake\ReceiptMoment;
 use OCP\BackgroundJob\IJobList;
 use OCP\EventDispatcher\Event;
@@ -59,6 +59,8 @@ use Override;
  * @spec openspec/specs/burger-notifications/spec.md
  */
 class AcknowledgementOnCreateListener implements IEventListener {
+
+	use ReadsQuietEvent;
 
 	/**
 	 * Constructor.
@@ -89,7 +91,7 @@ class AcknowledgementOnCreateListener implements IEventListener {
 	#[Override]
 	public function handle(Event $event): void {
 		// A resync or backfill re-imports cases that were received long ago: no receipt goes out.
-		if (QuietEvent::isQuiet(event: $event) === true) {
+		if ($this->isQuiet(event: $event) === true) {
 			return;
 		}
 
