@@ -703,34 +703,60 @@ class ConsultationService implements ConsultationServiceInterface {
 	 * @throws \RuntimeException If decidesk is unavailable (REQ-PDRD-002)
 	 */
 	private function raiseAndPersistAdviceDecision(array $store, array $consultation): string {
-		[$objectService, $register, $schema] = [$store['objectService'], $store['register'], $store['schema']];
-		[$consultationId, $data] = [$consultation['id'], $consultation['data']];
-		$obligations = $this->records->adviceObligations(rules: $this->rules);
-		try {
-			$decisionRef = $this->raiseConsultationAdvice(register: $register, consultationId: $consultationId, data: $data);
-		} catch (\RuntimeException $e) {
-			// The row was saved first because the raise needs its id: take it back, or,
-			// when even that fails, place the obligation so the case stays held (live, 7 Dec).
-			$obligations->withdrawOrHold(consultationId: $consultationId, data: $data);
-
-			throw $this->failedClosed(error: $e);
-		}
-
-		try {
-			if ($consultationId !== '') {
-				$this->patchObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: $consultationId,
-					changes: ['decisionRef' => $decisionRef]);
-			}
-		} catch (\RuntimeException $e) {
-			// The Decision exists in decidesk, so the row stays as its subject;
-			// the obligation holds the case until the advice is settled.
-			$obligations->place(consultationId: $consultationId, data: $data);
-
-			throw $this->failedClosed(error: $e);
-		}
+		$decisionRef = $this->raiseOrWithdraw(register: $store['register'], consultation: $consultation);
+		$this->persistDecisionRef(store: $store, consultation: $consultation + ['decisionRef' => $decisionRef]);
 
 		return $decisionRef;
 	}//end raiseAndPersistAdviceDecision()
+
+	/**
+	 * Raise the advice Decision, or take the saved consultation back when decidesk refuses.
+	 *
+	 * @param string                                        $register     The register slug
+	 * @param array{id: string, data: array<string, mixed>} $consultation The freshly created consultation UUID and its data
+	 *
+	 * @return string The decidesk decision reference
+	 *
+	 * @throws \RuntimeException If decidesk is unavailable (REQ-PDRD-002)
+	 */
+	private function raiseOrWithdraw(string $register, array $consultation): string {
+		try {
+			return $this->raiseConsultationAdvice(register: $register, consultationId: $consultation['id'], data: $consultation['data']);
+		} catch (\RuntimeException $e) {
+			// The row was saved first because the raise needs its id: take it back, or,
+			// when even that fails, place the obligation so the case stays held (live, 7 Dec).
+			$this->records->adviceObligations(rules: $this->rules)->withdrawOrHold(consultationId: $consultation['id'], data: $consultation['data']);
+
+			throw $this->failedClosed(error: $e);
+		}
+	}//end raiseOrWithdraw()
+
+	/**
+	 * Write the raised Decision's ref onto the consultation, or hold the case when that fails.
+	 *
+	 * @param array{objectService: object, register: string, schema: string}         $store        The OpenRegister object service, register and schema
+	 * @param array{id: string, data: array<string, mixed>, decisionRef: string}    $consultation The consultation and the ref decidesk answered
+	 *
+	 * @return void
+	 *
+	 * @throws \RuntimeException If the ref cannot be written
+	 */
+	private function persistDecisionRef(array $store, array $consultation): void {
+		if ($consultation['id'] === '') {
+			return;
+		}
+
+		try {
+			$this->patchObjectAsArray(objectService: $store['objectService'], register: $store['register'], schema: $store['schema'],
+				id: $consultation['id'], changes: ['decisionRef' => $consultation['decisionRef']]);
+		} catch (\RuntimeException $e) {
+			// The Decision exists in decidesk, so the row stays as its subject;
+			// the obligation holds the case until the advice is settled.
+			$this->records->adviceObligations(rules: $this->rules)->place(consultationId: $consultation['id'], data: $consultation['data']);
+
+			throw $this->failedClosed(error: $e);
+		}
+	}//end persistDecisionRef()
 
 	/**
 	 * Raise the decidesk advice Decision for a consultation.
