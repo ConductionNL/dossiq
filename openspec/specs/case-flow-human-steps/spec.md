@@ -17,6 +17,7 @@ The flow SHALL be shipped with the app as a declaration on the `case` schema rat
 - **AND** the run names the case as its subject
 
 #### Scenario: The shipped flow is inert until adopted
+@e2e exclude covered in part by tests/Unit/Service/Flow/ShippedFlowAdoptionTest.php::testNoShippedFlowDeclarationClaimsAnOwnerOrEnabledState (phpunit): no shipped declaration carries an owner or an enabled state, so import cannot ship one; it fails when a declaration adds either. That the import creates the flow disabled and updates rather than copies it is SchemaFlowImportListener's, in OpenRegister, and is not asserted here
 - **WHEN** the app's register is imported or re-imported
 - **THEN** the case flow exists in the flow store
 - **AND** it is disabled and has no owner until somebody adopts it
@@ -46,6 +47,7 @@ The loop SHALL be capped. A case whose applicant never supplies what is asked SH
 - **AND** a case that is now complete proceeds to the next stage
 
 #### Scenario: The loop is bounded
+@e2e exclude covered in part by tests/Unit/Flow/CaseFlowDeclarationTest.php::testTheApplicantLoopHasAnUnconditionalExit and ::testTheLoopCounterIsIncrementedInsideTheLoop (phpunit): the completeness check has exactly one else exit and it leads to the stalled status, and the counter the cap reads is written inside the loop; each fails when its part of the declaration is changed. A run through the engine to the cap is not asserted
 - **WHEN** the applicant has been asked the capped number of times without the case becoming complete
 - **THEN** the run leaves the loop by its declared route
 - **AND** the case's status says it is stalled awaiting the applicant
