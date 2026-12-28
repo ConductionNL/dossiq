@@ -12,6 +12,7 @@ SHALL declare no shape of its own (padding, corner, size, weight, line height); 
 set `--cn-status-badge-ink` to its text colour.
 
 #### Scenario: The Cases status column in the board look
+@e2e exclude covered in part by tests/vitest/localPillsUseLibraryTag.spec.js ('declares no full-pill corner outside the non-tag pill') (vitest): no dossiq stylesheet draws its own pill corner. Not asserted: the board tag's 13px at 600, 12px corner and 21px height in the status colour, which needs a rendered Cases index.
 
 - **GIVEN** the cases index in the board look
 - **THEN** each status tag is the board tag (13px at 600, 12px corner, 21px) in its status colour
