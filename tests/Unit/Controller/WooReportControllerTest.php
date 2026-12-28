@@ -40,17 +40,13 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The throughput route through the real switches, report and read log, over an in-memory register.
  *
- * @covers \OCA\Dossiq\Controller\WooReportController
- * @covers \OCA\Dossiq\Disclosure\DisclosureReportSwitches
- * @covers \OCA\Dossiq\Disclosure\DisclosureThroughputReport
- * @covers \OCA\Dossiq\Disclosure\DisclosureReportReadLog
- * @covers \OCA\Dossiq\Service\CaseDateNormaliser
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Service\Csv\CsvWriter
  * @uses \OCA\Dossiq\Service\Support\ObjectAuditEvents
@@ -60,6 +56,11 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Controller\Support\RecordedReportRead
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Controller\WooReportController::class)]
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureReportSwitches::class)]
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureThroughputReport::class)]
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureReportReadLog::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 class WooReportControllerTest extends TestCase {
 
 	use MakesCaseDateNormaliser;

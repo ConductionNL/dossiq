@@ -33,14 +33,13 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * A document delete: refused while relations point at it, and cleaned up after it went.
- *
- * @covers \OCA\Dossiq\Controller\Support\DrcDocumentRemoval
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  * @uses \OCA\Dossiq\Controller\Support\DocumentReferenceRules
@@ -52,6 +51,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Controller\EioRelationLookup
  * @uses \OCA\Dossiq\Controller\EioDocument
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\DrcDocumentRemoval::class)]
 final class DrcDocumentRemovalCoverageTest extends TestCase {
 
 	use StubsObjectStoreBridge;

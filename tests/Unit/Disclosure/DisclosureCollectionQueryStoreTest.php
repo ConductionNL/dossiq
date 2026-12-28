@@ -30,12 +30,12 @@ use OCA\Dossiq\Disclosure\DisclosureCaseDocuments;
 use OCA\Dossiq\Disclosure\DisclosureCollectionQueries;
 use OCA\Dossiq\Disclosure\DisclosureSources;
 use OCP\Files\IRootFolder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Disclosure\DisclosureCollectionQueries
  * @uses   \OCA\Dossiq\Disclosure\DisclosureCaseDocuments
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses   \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
@@ -44,6 +44,7 @@ use RuntimeException;
  * @uses   \OCA\Dossiq\Service\Access\CaseRecordReaders
  * @uses   \OCA\Dossiq\Service\CaseTypeStore
  */
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureCollectionQueries::class)]
 class DisclosureCollectionQueryStoreTest extends TestCase {
 
 	use MakesCaseReviewerAccess;

@@ -33,13 +33,13 @@ use OCA\Dossiq\Tests\Support\MakesActiveOrganisationContext;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Middleware\MandateValidationMiddleware
  *
  * @uses \OCA\Dossiq\Middleware\MandateDeniedException
  * @uses \OCA\Dossiq\Exception\RefusedException
@@ -48,6 +48,7 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Service\TenantOrganisationResolver
  * @uses \OCA\Dossiq\Service\OrganisationLookup
  */
+#[CoversClass(\OCA\Dossiq\Middleware\MandateValidationMiddleware::class)]
 class MandateValidationMiddlewareEdgeTest extends TestCase {
 	use MakesActiveOrganisationContext;
 

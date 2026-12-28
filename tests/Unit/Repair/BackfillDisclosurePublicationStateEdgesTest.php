@@ -29,19 +29,19 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Failure tallies and the completion key.
  *
- * @covers \OCA\Dossiq\Repair\BackfillDisclosurePublicationState
- *
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\Publication\PublicationResultLink
  * @uses \OCA\Dossiq\Repair\DisclosureBackfillStore
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Repair\BackfillDisclosurePublicationState::class)]
 class BackfillDisclosurePublicationStateEdgesTest extends TestCase {
 
 	/**

@@ -21,13 +21,13 @@ use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Tests\Unit\Service\FakeTermijnStore;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Repair\RearmBeslistermijnTimers
  * @uses   \OCA\Dossiq\Service\Term\CaseDeadlineMirror
  * @uses   \OCA\Dossiq\Service\Term\TermInstanceStore
  * @uses   \OCA\Dossiq\Service\TermKind
@@ -37,6 +37,7 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Service\Term\MirroredCaseDeadline
  * @uses \OCA\Dossiq\Service\Term\StatutoryTermReading
  */
+#[CoversClass(\OCA\Dossiq\Repair\RearmBeslistermijnTimers::class)]
 class RearmBeslistermijnTimersFailuresTest extends TestCase {
 
 	/**

@@ -42,15 +42,13 @@ use OCP\App\IAppManager;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Publish a case with every kind of assessment, as the handler.
  *
- * @covers \OCA\Dossiq\Disclosure\DisclosureCaseDocuments
- * @covers \OCA\Dossiq\Service\Publication\OutcomePublisher
- * @covers \OCA\Dossiq\Service\Support\FindsFilesById
  * @uses   \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
  * @uses   \OCA\Dossiq\Service\Publication\CasePublicationState
  * @uses   \OCA\Dossiq\Service\Publication\PublicationCategory
@@ -64,6 +62,9 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Publication\DisclosableDocumentCheck
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureCaseDocuments::class)]
+#[CoversClass(\OCA\Dossiq\Service\Publication\OutcomePublisher::class)]
+#[CoversClass(\OCA\Dossiq\Service\Support\FindsFilesById::class)]
 class WooPublicationCarriesItsDocumentsTest extends TestCase {
 
 	private const CASE = 'case-r3';

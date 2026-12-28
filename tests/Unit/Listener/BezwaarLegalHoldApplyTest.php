@@ -31,6 +31,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -205,11 +207,10 @@ class BezwaarLegalHoldApplyTest extends TestCase {
 	/**
 	 * A hold is placed only when none is active, released only when one is, and a failure is logged.
 	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
-	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testHoldsArePlacedAndReleasedOnlyWhenTheyChangeSomething(): void {
 		$this->declareOpenRegisterClasses();
 		$this->held = ['case-2', 'case-3'];
@@ -246,11 +247,10 @@ class BezwaarLegalHoldApplyTest extends TestCase {
 	/**
 	 * An objection decision releases the hold on the case of its objection, when the objection can be read.
 	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
-	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testAnObjectionDecisionReleasesTheHoldOnItsObjectionsCase(): void {
 		$this->declareOpenRegisterClasses();
 		$this->held = ['case-9'];
@@ -283,13 +283,12 @@ class BezwaarLegalHoldApplyTest extends TestCase {
 	 * Withdrawn and Inadmissible proceedings produce no decision record, so their
 	 * own status is what ends the hold (decision 29 Nov 2026).
 	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
-	 *
 	 * @spec openspec/changes/archive/2026-11-29-a-finished-objection-releases-its-hold/tasks.md
 	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testAFinalStatusReleasesTheHoldAndARunningUpdateChangesNothing(): void {
 		$this->declareOpenRegisterClasses();
 		$this->held = ['case-w', 'case-i', 'case-h', 'case-r'];

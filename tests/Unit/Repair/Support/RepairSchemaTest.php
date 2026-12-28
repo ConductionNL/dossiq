@@ -14,16 +14,17 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Repair\Support;
 
 use OCA\Dossiq\Repair\Support\RepairSchema;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
- * @covers \OCA\Dossiq\Repair\Support\RepairSchema
  *
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Repair\Support\RepairSchema::class)]
 class RepairSchemaTest extends TestCase {
 
 	/**

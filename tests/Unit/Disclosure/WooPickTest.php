@@ -16,12 +16,11 @@ namespace OCA\Dossiq\Tests\Unit\Disclosure;
 use OCA\Dossiq\Disclosure\DisclosurePickedFile;
 use OCA\Dossiq\Disclosure\DisclosurePickRun;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Disclosure\DisclosurePickRun
- * @covers \OCA\Dossiq\Disclosure\DisclosurePickedFile
- */
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosurePickRun::class)]
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosurePickedFile::class)]
 class WooPickTest extends TestCase {
 
 	/**

@@ -25,6 +25,7 @@ namespace OCA\Dossiq\Tests\Unit\Repair;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Repair\ProofOfTransferExport;
 use OCA\Dossiq\Tests\Unit\Service\SubstitutionObjectServiceStub;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -32,9 +33,9 @@ use RuntimeException;
 /**
  * Proof records that cannot be read.
  *
- * @covers \OCA\Dossiq\Repair\ProofOfTransferExport
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Repair\ProofOfTransferExport::class)]
 class ProofOfTransferExportCoverageTest extends TestCase {
 
 	/**

@@ -30,6 +30,7 @@ use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Tests\Support\RefusalGroundStore;
 use OCA\Dossiq\Disclosure\DisclosureRefusalGrounds;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
@@ -81,7 +82,6 @@ interface RedactionProposalObjectServiceStub {
 /**
  * Unit tests for DocumentAssessments.
  *
- * @covers \OCA\Dossiq\Review\DocumentAssessments
  * @uses \OCA\Dossiq\Service\AssessmentBatchTarget
  * @uses \OCA\Dossiq\Service\Assessment\PartlyPublicRows
  *
@@ -100,6 +100,7 @@ interface RedactionProposalObjectServiceStub {
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  * @uses \OCA\Dossiq\Review\RelevanceReading
  */
+#[CoversClass(\OCA\Dossiq\Review\DocumentAssessments::class)]
 class DocumentAssessmentsTest extends TestCase {
 
 	/**

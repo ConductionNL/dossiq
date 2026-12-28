@@ -25,17 +25,18 @@ use OCA\Dossiq\Controller\Support\DrcLockCheck;
 use OCA\Dossiq\Service\Zgw\MappedObjectCalls;
 use OCP\AppFramework\Http;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for DrcLockCheck.
  *
- * @covers \OCA\Dossiq\Controller\Support\DrcLockCheck
  * @uses   \OCA\Dossiq\Service\Zgw\MappedObjectCalls
  * @uses   \OCA\Dossiq\Support\NormalisesObjectRows
  * @uses   \OCA\Dossiq\Controller\EioDocument
  * @uses   \OCA\Dossiq\Controller\EioUpdateRun
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\DrcLockCheck::class)]
 class DrcLockCheckTest extends TestCase {
 
 	/**

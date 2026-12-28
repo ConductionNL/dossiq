@@ -15,10 +15,10 @@ namespace OCA\Dossiq\Tests\Unit\Portal;
 
 use OCA\Dossiq\Portal\CitizenManifest;
 use OCA\Dossiq\Portal\PortalStarts;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Portal\PortalStarts
  * @uses   \OCA\Dossiq\Listener\CasePortalThemeListener
  * @uses   \OCA\Dossiq\Portal\CitizenManifest
  * @uses   \OCA\Dossiq\Portal\CitizenCaseCollection
@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Dossiq\Portal\SharedCaseCollection
  * @uses \OCA\Dossiq\Portal\CaseTypeTheme
  */
+#[CoversClass(\OCA\Dossiq\Portal\PortalStarts::class)]
 class PortalStartsTest extends TestCase {
 
 	/**

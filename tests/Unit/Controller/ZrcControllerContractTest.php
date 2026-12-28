@@ -47,6 +47,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use PHPUnit\Framework\TestCase;
@@ -57,9 +58,6 @@ use OCA\Dossiq\Tests\Support\ZrcControllerOver;
 
 /**
  * Wire-contract tests for ZrcController.
- *
- * @covers \OCA\Dossiq\Controller\ZrcController
- * @covers \OCA\Dossiq\Controller\ZrcNestedController
  *
  * The ZGW controllers inherit from ZgwController, which in turn composes the
  * NormalisesObjectRows trait, so exercising this controller necessarily runs
@@ -79,6 +77,8 @@ use OCA\Dossiq\Tests\Support\ZrcControllerOver;
  * @uses \OCA\Dossiq\Controller\Support\ZrcCaseReadAccess
  * @uses \OCA\Dossiq\Controller\Support\ZrcRelatedCases
  */
+#[CoversClass(\OCA\Dossiq\Controller\ZrcController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\ZrcNestedController::class)]
 class ZrcControllerContractTest extends TestCase {
 
 	use StubsObjectStoreBridge;

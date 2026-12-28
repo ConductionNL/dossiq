@@ -33,6 +33,7 @@ use OCA\Dossiq\Service\Zgw\ZgwSearchScope;
 use OCP\AppFramework\Http;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -40,13 +41,13 @@ use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
- * @covers \OCA\Dossiq\Controller\Support\ZrcDocumentLinkSync
  * @uses   \OCA\Dossiq\Service\Zgw\ZgwSearchScope
  * @uses   \OCA\Dossiq\Service\Zgw\ZgwSearchScopes
  * @uses \OCA\Dossiq\Service\Zgw\MappedObjectCalls
  * @uses \OCA\Dossiq\Service\Zgw\ZgwFieldMapping
  * @uses \OCA\Dossiq\Service\Zgw\ZgwInboundMapping
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\ZrcDocumentLinkSync::class)]
 class ZrcDocumentLinkSyncTest extends TestCase {
 
 	use StubsObjectStoreBridge;

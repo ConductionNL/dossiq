@@ -36,15 +36,13 @@ use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use Symfony\Component\Console\Tester\CommandTester;
 
 /**
  * REQ-WDS-003 through the route and the command.
- *
- * @covers \OCA\Dossiq\Controller\WooDeliveredSetController
- * @covers \OCA\Dossiq\Command\VerifyDisclosureDeliveredSetCommand
  *
  * @uses \OCA\Dossiq\Disclosure\DisclosureDeliveredSetVerifier
  * @uses \OCA\Dossiq\Disclosure\DisclosureDeliveredSetWriter
@@ -53,6 +51,8 @@ use Symfony\Component\Console\Tester\CommandTester;
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Controller\WooDeliveredSetController::class)]
+#[CoversClass(\OCA\Dossiq\Command\VerifyDisclosureDeliveredSetCommand::class)]
 class WooDeliveredSetControllerTest extends TestCase {
 
 	/**

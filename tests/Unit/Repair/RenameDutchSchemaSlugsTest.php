@@ -27,14 +27,15 @@ use OCP\DB\Exception;
 use OCP\DB\IResult;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Repair\RenameDutchSchemaSlugs
  * @uses   \OCA\Dossiq\Repair\RenameDutchSchemaSlugDecisions
  * @uses   \OCA\Dossiq\Repair\SlugRenamePlan
  */
+#[CoversClass(\OCA\Dossiq\Repair\RenameDutchSchemaSlugs::class)]
 class RenameDutchSchemaSlugsTest extends TestCase {
 
 	/**

@@ -28,13 +28,13 @@ use OCA\Dossiq\Repair\CarryInspectionRunsOntoTasks;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Task\EngineInboxQuery;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Tests for {@see CarryInspectionRunsOntoTasks}.
  *
- * @covers \OCA\Dossiq\Repair\CarryInspectionRunsOntoTasks
  * @uses   \OCA\Dossiq\Service\Inspection\InspectionRunCarryOver
  * @uses   \OCA\Dossiq\Service\Inspection\InspectionAnswers
  * @uses   \OCA\Dossiq\Service\Inspection\OfflineChecklistResult
@@ -42,6 +42,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Dossiq\Service\Support\ChecklistPayloadReader
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Repair\CarryInspectionRunsOntoTasks::class)]
 final class CarryInspectionRunsOntoTasksTest extends TestCase {
 
 	/**

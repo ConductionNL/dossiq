@@ -36,6 +36,8 @@ use OCA\Dossiq\Service\Workflow\WorkflowDefinitionRepository;
 use OCA\Dossiq\Service\Workflow\WorkflowLifecycleGuard;
 use OCA\Dossiq\Service\WorkflowDefinitionService;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
@@ -43,12 +45,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * What the backfill writes, and what it heals.
- *
- * @covers \OCA\Dossiq\Repair\MigrateWorkflowDefinitions
- * @covers \OCA\Dossiq\Service\Workflow\BackfillSchemas
- * @covers \OCA\Dossiq\Service\Workflow\BackfillTarget
- * @covers \OCA\Dossiq\Service\Workflow\BackfillCaseType
- * @covers \OCA\Dossiq\Service\Workflow\BackfilledTemplateLabels
  *
  * @spec openspec/changes/archive/2026-11-25-translatable-titles-read-as-text/specs/case-types/spec.md
  * @uses \OCA\Dossiq\Service\Support\LanguageMapText
@@ -58,6 +54,11 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  * @uses \OCA\Dossiq\Service\Workflow\DefaultRoute
  */
+#[CoversClass(\OCA\Dossiq\Repair\MigrateWorkflowDefinitions::class)]
+#[CoversClass(\OCA\Dossiq\Service\Workflow\BackfillSchemas::class)]
+#[CoversClass(\OCA\Dossiq\Service\Workflow\BackfillTarget::class)]
+#[CoversClass(\OCA\Dossiq\Service\Workflow\BackfillCaseType::class)]
+#[CoversClass(\OCA\Dossiq\Service\Workflow\BackfilledTemplateLabels::class)]
 class MigrateWorkflowDefinitionsLabelsTest extends TestCase {
 
 	/**
@@ -151,10 +152,9 @@ class MigrateWorkflowDefinitionsLabelsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider lifecyclesThatAreNotADraft
-	 *
 	 * @spec openspec/specs/vth-workflow-templates/spec.md
 	 */
+	#[DataProvider('lifecyclesThatAreNotADraft')]
 	public function testACaseTypeHoldingMoreThanDraftsIsLeftAlone(string $lifecycle): void {
 		$this->runStep(
 			caseType: self::caseType(),

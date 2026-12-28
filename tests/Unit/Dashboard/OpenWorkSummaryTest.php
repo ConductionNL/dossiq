@@ -35,17 +35,18 @@ use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCA\Dossiq\Service\Dashboard\WidgetAudience;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The summary rows count the queue by subject type, due date and substitution.
  *
- * @covers \OCA\Dossiq\Dashboard\OpenWorkSummary
- * @covers \OCA\Dossiq\Dashboard\MyOpenWorkWidget
  * @uses   \OCA\Dossiq\Dashboard\QueueWidgetItems
  * @uses   \OCA\Dossiq\Service\Queue\QueueItem
  * @uses   \OCA\Dossiq\Service\CaseDateNormaliser
  */
+#[CoversClass(\OCA\Dossiq\Dashboard\OpenWorkSummary::class)]
+#[CoversClass(\OCA\Dossiq\Dashboard\MyOpenWorkWidget::class)]
 class OpenWorkSummaryTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

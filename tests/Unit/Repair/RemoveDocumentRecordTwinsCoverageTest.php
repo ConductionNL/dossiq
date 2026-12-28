@@ -29,6 +29,7 @@ use OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,12 +38,11 @@ use RuntimeException;
 /**
  * The step's name, an unconfigured register and a removal the store refuses.
  *
- * @covers \OCA\Dossiq\Repair\RemoveDocumentRecordTwins
- *
  * @uses \OCA\Dossiq\Repair\Support\RepairSchema
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  */
+#[CoversClass(\OCA\Dossiq\Repair\RemoveDocumentRecordTwins::class)]
 class RemoveDocumentRecordTwinsCoverageTest extends TestCase {
 
 	/**

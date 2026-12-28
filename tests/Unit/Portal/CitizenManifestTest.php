@@ -25,12 +25,12 @@ namespace OCA\Dossiq\Tests\Unit\Portal;
 use OCA\Dossiq\Portal\CitizenManifest;
 use OCA\Dossiq\Portal\PortalContributionProvider;
 use OCA\Dossiq\Service\Intake\RequestCaseIntake;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * REQ-WDS-001 and REQ-WDS-003 through the contribution portaliq reads.
  *
- * @covers \OCA\Dossiq\Portal\CitizenManifest
  * @uses \OCA\Dossiq\Portal\CitizenCaseCollection
  *
  * @uses \OCA\Dossiq\Portal\PortalContributionProvider
@@ -48,6 +48,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Portal\PageStartAction
  * @uses \OCA\Dossiq\Middleware\Support\FoldedApiRoute
  */
+#[CoversClass(\OCA\Dossiq\Portal\CitizenManifest::class)]
 class CitizenManifestTest extends TestCase {
 
 	/**

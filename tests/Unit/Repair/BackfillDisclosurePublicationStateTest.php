@@ -29,13 +29,12 @@ use OCA\Dossiq\Tests\Support\RealSchemaValidator;
 use OCP\IAppConfig;
 use OCP\IURLGenerator;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * Design D-2 through the repair step's run().
- *
- * @covers \OCA\Dossiq\Repair\BackfillDisclosurePublicationState
  *
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\Publication\PublicationResultLink
@@ -43,6 +42,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Repair\DisclosureBackfillStore
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Repair\BackfillDisclosurePublicationState::class)]
 class BackfillDisclosurePublicationStateTest extends TestCase {
 
 	/**

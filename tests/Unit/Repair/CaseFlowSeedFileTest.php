@@ -14,11 +14,10 @@ namespace OCA\Dossiq\Tests\Unit\Repair;
 use OCA\Dossiq\Repair\CaseFlowSeedFile;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Repair\CaseFlowSeedFile
- */
+#[CoversClass(\OCA\Dossiq\Repair\CaseFlowSeedFile::class)]
 class CaseFlowSeedFileTest extends TestCase {
 
 	/**

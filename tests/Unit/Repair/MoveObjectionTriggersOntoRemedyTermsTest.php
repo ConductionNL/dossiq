@@ -26,13 +26,13 @@ use OCA\Dossiq\Service\DecisionDocument\CaseRemedy;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Active triggers are handed over and switched off; one that cannot be bound is listed and left on.
  *
- * @covers \OCA\Dossiq\Repair\MoveObjectionTriggersOntoRemedyTerms
  * @uses   \OCA\Dossiq\Repair\Support\ObjectionTriggerRebind
  * @uses   \OCA\Dossiq\Service\Support\FlowTimerEngine
  * @uses   \OCA\Dossiq\Service\TermKind
@@ -40,6 +40,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/changes/archive/2026-12-07-one-term-capability/specs/termijn-binding/spec.md#requirement-what-happens-when-a-remedy-term-expires-is-declared-req-term-one-02
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Repair\MoveObjectionTriggersOntoRemedyTerms::class)]
 final class MoveObjectionTriggersOntoRemedyTermsTest extends TestCase {
 	/**
 	 * Two triggers bind, one is reported and stays active.

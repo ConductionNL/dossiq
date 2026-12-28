@@ -27,13 +27,12 @@ use OCA\Dossiq\Review\ReviewWrites;
 use OCA\Dossiq\Service\Access\CaseReviewerAccess;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * A write that creates a review shares it with the people on the case; one that changes a review does not.
- *
- * @covers \OCA\Dossiq\Review\ReviewWrites
  *
  * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-rule-of-the-case-reads-the-whole-case-req-cra-011
  * @uses \OCA\Dossiq\Exception\RefusedException
@@ -45,6 +44,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Review\ReviewConfiguration
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Review\ReviewWrites::class)]
 class ReviewWritesTest extends TestCase {
 
 	/**

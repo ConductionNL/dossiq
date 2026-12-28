@@ -36,12 +36,11 @@ use OCA\Dossiq\Portal\PortalMessageBoxRecipient;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
- * @covers \OCA\Dossiq\Portal\PortalMessageBoxRecipient
- * @covers \OCA\Dossiq\Portal\PortalContributionProvider
  * @uses   \OCA\Dossiq\Portal\PortalPages
  * @uses \OCA\Dossiq\Portal\DeclaredRows
  * @uses   \OCA\Dossiq\Portal\CitizenManifest
@@ -56,6 +55,8 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Portal\SharedCaseCollection
  * @uses \OCA\Dossiq\Portal\PageStartAction
  */
+#[CoversClass(\OCA\Dossiq\Portal\PortalMessageBoxRecipient::class)]
+#[CoversClass(\OCA\Dossiq\Portal\PortalContributionProvider::class)]
 class PortalMessageBoxRecipientTest extends TestCase {
 	private const BSN = '999993653';
 

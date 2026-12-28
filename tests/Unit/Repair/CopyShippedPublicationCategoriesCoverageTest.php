@@ -27,6 +27,7 @@ namespace OCA\Dossiq\Tests\Unit\Repair;
 use OCA\Dossiq\Repair\CopyShippedPublicationCategories;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -34,9 +35,9 @@ use RuntimeException;
 /**
  * The repair step names itself, and a decision type that cannot be read is logged and skipped.
  *
- * @covers \OCA\Dossiq\Repair\CopyShippedPublicationCategories
  * @uses   \OCA\Dossiq\Service\Publication\PublicationCategory
  */
+#[CoversClass(\OCA\Dossiq\Repair\CopyShippedPublicationCategories::class)]
 class CopyShippedPublicationCategoriesCoverageTest extends TestCase {
 
 	/**

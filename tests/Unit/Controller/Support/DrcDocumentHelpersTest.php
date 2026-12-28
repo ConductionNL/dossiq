@@ -40,6 +40,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
@@ -48,16 +49,15 @@ use Psr\Log\LoggerInterface;
 /**
  * Each document helper on its own.
  *
- * @covers \OCA\Dossiq\Controller\Support\DrcChunkedUpload
- * @covers \OCA\Dossiq\Controller\Support\DrcDocumentCreate
- * @covers \OCA\Dossiq\Controller\Support\DrcDocumentRemoval
- * @covers \OCA\Dossiq\Controller\Support\DrcDocumentDownload
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  * @uses \OCA\Dossiq\Service\ZgwWriteCheck
  * @uses \OCA\Dossiq\Controller\Support\DocumentReferenceRules
  * @uses \OCA\Dossiq\Service\Zgw\DocumentReferences
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\DrcChunkedUpload::class)]
+#[CoversClass(\OCA\Dossiq\Controller\Support\DrcDocumentCreate::class)]
+#[CoversClass(\OCA\Dossiq\Controller\Support\DrcDocumentRemoval::class)]
+#[CoversClass(\OCA\Dossiq\Controller\Support\DrcDocumentDownload::class)]
 class DrcDocumentHelpersTest extends TestCase {
 
 	use StubsObjectStoreBridge;

@@ -31,13 +31,13 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IUserSession;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Repair\RewriteRetiredFlowNodes
  * @uses \OCA\Dossiq\Service\Flow\RetiredDocumentSteps
  * @uses \OCA\Dossiq\Service\Flow\RetiredNodeMap
  * @uses \OCA\Dossiq\Service\Flow\RetiredNodeRewriter
@@ -52,6 +52,7 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Service\Flow\RemovedStep
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Repair\RewriteRetiredFlowNodes::class)]
 class RewriteRetiredFlowNodesTest extends TestCase {
 
 	/**

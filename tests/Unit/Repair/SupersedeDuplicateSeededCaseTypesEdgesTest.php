@@ -25,6 +25,7 @@ namespace OCA\Dossiq\Tests\Unit\Repair;
 use OCA\Dossiq\Repair\SupersedeDuplicateSeededCaseTypes;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -104,10 +105,10 @@ class FailingDuplicateCaseTypeObjectService {
 }//end class
 
 /**
- * @covers \OCA\Dossiq\Repair\SupersedeDuplicateSeededCaseTypes
  * @uses \OCA\Dossiq\Repair\CaseTypeStore
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Repair\SupersedeDuplicateSeededCaseTypes::class)]
 class SupersedeDuplicateSeededCaseTypesEdgesTest extends TestCase {
 
 	/**

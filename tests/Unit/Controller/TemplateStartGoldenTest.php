@@ -32,15 +32,15 @@ use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Golden test for TemplateStartController::startFromTemplate.
- *
- * @covers \OCA\Dossiq\Controller\TemplateStartController
  */
+#[CoversClass(\OCA\Dossiq\Controller\TemplateStartController::class)]
 class TemplateStartGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

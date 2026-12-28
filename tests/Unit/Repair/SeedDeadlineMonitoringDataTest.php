@@ -20,6 +20,7 @@ use OCA\Dossiq\Repair\SeedDeadlineMonitoringData;
 use OCA\Dossiq\Service\DeadlineMonitoringSeedDataService;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -32,10 +33,10 @@ use Psr\Log\NullLogger;
  * TermijnDefinitie existed on any fresh install, so no termijn timer ever
  * armed. These tests pin both halves of the fix.
  *
- * @covers \OCA\Dossiq\Repair\SeedDeadlineMonitoringData
  * @uses \OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity
  * @uses \OCA\Dossiq\Service\DeadlineMonitoringSeedDataService
  */
+#[CoversClass(\OCA\Dossiq\Repair\SeedDeadlineMonitoringData::class)]
 class SeedDeadlineMonitoringDataTest extends TestCase {
 
 	/**

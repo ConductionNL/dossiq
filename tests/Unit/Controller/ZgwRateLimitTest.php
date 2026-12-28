@@ -26,6 +26,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Service\ZgwService;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -42,9 +43,8 @@ use ReflectionMethod;
  * every write endpoint at 30 a minute: the two VNG contract collections peak
  * at 180 writes inside one 60 second window, and 133 of 646 business-rules
  * requests came back 429.
- *
- * @covers \OCA\Dossiq\Service\ZgwService
  */
+#[CoversClass(\OCA\Dossiq\Service\ZgwService::class)]
 class ZgwRateLimitTest extends TestCase {
 
 	/**

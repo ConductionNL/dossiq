@@ -28,13 +28,13 @@ use OCA\Dossiq\Review\DocumentAssessments;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * A checked redaction is written onto the existing assessment, with its redacted copy when named.
  *
- * @covers \OCA\Dossiq\Review\DocumentAssessments
  * @uses   \OCA\Dossiq\Service\AssessmentBatchTarget
  * @uses   \OCA\Dossiq\Service\Assessment\PartlyPublicRows
  * @uses   \OCA\Dossiq\Disclosure\DisclosureRefusalGrounds
@@ -49,6 +49,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Dossiq\Service\DossierCompiler
  * @uses   \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Review\DocumentAssessments::class)]
 class DocumentAssessmentsCoverageTest extends TestCase {
 
 	/**

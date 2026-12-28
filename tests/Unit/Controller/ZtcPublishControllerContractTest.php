@@ -48,6 +48,7 @@ use OCA\Dossiq\Service\ZgwService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
@@ -89,8 +90,6 @@ interface ZtcContractObjectServiceStub {
 /**
  * Wire-contract tests for the ZtcPublishController publish endpoints.
  *
- * @covers \OCA\Dossiq\Controller\ZtcPublishController
- *
  * ZtcPublishController extends ZgwController, which composes NormalisesObjectRows, so
  * exercising it necessarily runs code declared on both. CI runs phpunit.xml
  * with beStrictAboutCoverageMetadata="true" and failOnRisky="true", which marks
@@ -101,6 +100,7 @@ interface ZtcContractObjectServiceStub {
  * @uses \OCA\Dossiq\Service\Zgw\ZgwFieldMapping
  * @uses \OCA\Dossiq\Service\Zgw\ZgwOutboundMapping
  */
+#[CoversClass(\OCA\Dossiq\Controller\ZtcPublishController::class)]
 class ZtcPublishControllerContractTest extends TestCase {
 
 	use StubsObjectStoreBridge;

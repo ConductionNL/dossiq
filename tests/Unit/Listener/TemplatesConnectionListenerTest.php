@@ -26,6 +26,7 @@ use OCP\App\Events\AppDisableEvent;
 use OCP\App\Events\AppEnableEvent;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -67,9 +68,8 @@ final class TemplatesConnectionListenerTest extends TestCase {
 	 * @param Event $event The app change.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider watchedChanges
 	 */
+	#[DataProvider('watchedChanges')]
 	public function testAWatchedAppChangeReportsTheTemplatesRow(Event $event): void {
 		$status = $this->createMock(originalClassName: IntegrationStatusService::class);
 		$status->expects($this->once())->method('recordReportedCards')->willReturn(true);

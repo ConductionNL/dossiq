@@ -24,6 +24,7 @@ use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Service\Zgw\MappedObjectCalls;
 use OCP\AppFramework\Http;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -34,7 +35,6 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 /**
  * Tests for DocumentReferenceRules: the delete refusal (drc-008a).
  *
- * @covers \OCA\Dossiq\Controller\Support\DocumentReferenceRules
  * @uses   \OCA\Dossiq\Service\Zgw\MappedObjectCalls
  * @uses   \OCA\Dossiq\Service\Zgw\DocumentReferences
  * @uses   \OCA\Dossiq\Support\NormalisesObjectRows
@@ -43,6 +43,7 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
  * @uses   \OCA\Dossiq\Service\Zgw\ZtcHelperFactory
  * @uses   \OCA\Dossiq\Service\Zgw\ZgwRuleResults
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\DocumentReferenceRules::class)]
 class DocumentReferenceRulesDeleteTest extends TestCase {
 
 	use StubsObjectStoreBridge;

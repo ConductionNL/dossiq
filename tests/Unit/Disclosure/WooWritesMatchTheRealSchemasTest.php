@@ -47,16 +47,13 @@ use OCP\App\IAppManager;
 use OCP\Files\IRootFolder;
 use OCP\IURLGenerator;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Seed rows, decision, assessment, request and publication against the real schemas.
  *
- * @covers \OCA\Dossiq\Service\DecisionDocument\AssessedDecision
- * @covers \OCA\Dossiq\Review\DocumentAssessments
- * @covers \OCA\Dossiq\Service\Intake\RequestCaseIntake
- * @covers \OCA\Dossiq\Service\Publication\OutcomePublisher
  * @uses \OCA\Dossiq\Service\AssessmentBatchTarget
  * @uses \OCA\Dossiq\Service\Assessment\PartlyPublicRows
  * @uses   \OCA\Dossiq\Disclosure\DisclosureRefusalGrounds
@@ -100,6 +97,10 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Publication\DisclosableDocumentCheck
  * @uses \OCA\Dossiq\Service\DecisionDocument\AssessedDecisionReadiness
  */
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\AssessedDecision::class)]
+#[CoversClass(\OCA\Dossiq\Review\DocumentAssessments::class)]
+#[CoversClass(\OCA\Dossiq\Service\Intake\RequestCaseIntake::class)]
+#[CoversClass(\OCA\Dossiq\Service\Publication\OutcomePublisher::class)]
 class WooWritesMatchTheRealSchemasTest extends TestCase {
 
 	private const CASE = '3c0f5a00-0000-4000-a000-0000000c0001';

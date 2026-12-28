@@ -25,13 +25,13 @@ use OCA\Dossiq\Service\Zgw\MappedObjectCalls;
 use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCP\IL10N;
 use OCP\AppFramework\Http\JSONResponse;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Tests for DocumentReferenceRules: the usage rights half (drc-006, drc-008).
  *
- * @covers \OCA\Dossiq\Controller\Support\DocumentReferenceRules
  * @uses   \OCA\Dossiq\Service\Zgw\MappedObjectCalls
  * @uses   \OCA\Dossiq\Service\Zgw\DocumentReferences
  * @uses   \OCA\Dossiq\Support\NormalisesObjectRows
@@ -39,6 +39,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Dossiq\Service\Zgw\ZgwSearchScope
  * @uses   \OCA\Dossiq\Service\Zgw\ZgwSearchScopes
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\DocumentReferenceRules::class)]
 class DocumentReferenceRulesUsageRightsTest extends TestCase {
 
 	use StubsObjectStoreBridge;

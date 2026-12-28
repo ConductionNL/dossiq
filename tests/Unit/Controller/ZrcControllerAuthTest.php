@@ -36,6 +36,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use PHPUnit\Framework\TestCase;
@@ -50,13 +51,13 @@ use OCA\Dossiq\Tests\Support\ZrcControllerOver;
  * Ensures every read endpoint that was previously @PublicPage without JWT
  * validation now enforces authentication.
  *
- * @covers \OCA\Dossiq\Controller\ZrcController
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  * @uses \OCA\Dossiq\Controller\Support\ZrcCaseParts
  * @uses \OCA\Dossiq\Controller\Support\ZrcWriteParts
  * @uses \OCA\Dossiq\Controller\Support\ZrcCaseReadAccess
  * @uses \OCA\Dossiq\Controller\Support\ZrcRelatedCases
  */
+#[CoversClass(\OCA\Dossiq\Controller\ZrcController::class)]
 class ZrcControllerAuthTest extends TestCase {
 
 	use StubsObjectStoreBridge;

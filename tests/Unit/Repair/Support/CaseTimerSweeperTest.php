@@ -17,18 +17,19 @@ namespace OCA\Dossiq\Tests\Unit\Repair\Support;
 use OCA\Dossiq\Repair\Support\CaseTimerSweep;
 use OCA\Dossiq\Repair\Support\CaseTimerSweeper;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Repair\Support\CaseTimerSweeper
  *
  * @uses \OCA\Dossiq\Repair\Support\CaseTimerSweep
  * @uses \OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Repair\Support\CaseTimerSweeper::class)]
 class CaseTimerSweeperTest extends TestCase {
 
 	/**

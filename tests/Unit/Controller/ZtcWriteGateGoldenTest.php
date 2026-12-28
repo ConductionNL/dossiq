@@ -36,6 +36,8 @@ use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use Psr\Log\LoggerInterface;
 use PHPUnit\Framework\TestCase;
@@ -43,8 +45,6 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * The catalogue endpoints' refusals and answers.
- *
- * @covers \OCA\Dossiq\Controller\ZtcController
  *
  * @spec openspec/specs/zgw-api-mapping/spec.md
  * @uses \OCA\Dossiq\Controller\ZgwController
@@ -55,6 +55,7 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
  * @uses \OCA\Dossiq\Service\Zgw\ZgwParentStateResolver
  * @uses \OCA\Dossiq\Service\Zgw\ZtcHelperFactory
  */
+#[CoversClass(\OCA\Dossiq\Controller\ZtcController::class)]
 class ZtcWriteGateGoldenTest extends TestCase {
 
 	use StubsZgwServiceParts;
@@ -102,10 +103,9 @@ class ZtcWriteGateGoldenTest extends TestCase {
 	 * @param string $endpoint The write endpoint.
 	 * @param string $store    The store call it would reach.
 	 *
-	 * @dataProvider writes
-	 *
 	 * @return void
 	 */
+	#[DataProvider('writes')]
 	public function testAJwtRefusalIsAnsweredFirst(string $endpoint, string $store): void {
 		$refusal = new JSONResponse(data: ['detail' => 'no token'], statusCode: 401);
 		$this->authOf($this->zgw)->method('refusal')->with($this->request)->willReturn($refusal);
@@ -121,10 +121,9 @@ class ZtcWriteGateGoldenTest extends TestCase {
 	 * @param string $endpoint The write endpoint.
 	 * @param string $store    The store call it would reach.
 	 *
-	 * @dataProvider writes
-	 *
 	 * @return void
 	 */
+	#[DataProvider('writes')]
 	public function testAConsumerWithoutTheWriteScopeIsRefused(string $endpoint, string $store): void {
 		$this->authOf($this->zgw)->method('refusal')->willReturn(null);
 		$this->authOf($this->zgw)->expects(self::once())->method('hasScope')->with($this->request, 'ztc', 'catalogi.schrijven')->willReturn(false);

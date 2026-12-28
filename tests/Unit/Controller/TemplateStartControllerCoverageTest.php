@@ -33,6 +33,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -40,9 +41,8 @@ use RuntimeException;
 
 /**
  * A failing template read answers 500; a case scopes the templates to its case type.
- *
- * @covers \OCA\Dossiq\Controller\TemplateStartController
  */
+#[CoversClass(\OCA\Dossiq\Controller\TemplateStartController::class)]
 class TemplateStartControllerCoverageTest extends TestCase {
 
 	/**

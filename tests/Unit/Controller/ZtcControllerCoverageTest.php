@@ -33,6 +33,7 @@ use OCA\Dossiq\Controller\ZtcController;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
@@ -42,8 +43,6 @@ use Psr\Log\LoggerInterface;
 
 /**
  * The catalogue endpoints' list, create, parent-draft and audit-trail answers.
- *
- * @covers \OCA\Dossiq\Controller\ZtcController
  *
  * @spec openspec/specs/zgw-api-mapping/spec.md
  * @uses \OCA\Dossiq\Controller\ZgwController
@@ -55,6 +54,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Zgw\ZtcUrlValidityFilter
  * @uses \OCA\Dossiq\Service\Zgw\ZtcStoredUuidUrls
  */
+#[CoversClass(\OCA\Dossiq\Controller\ZtcController::class)]
 class ZtcControllerCoverageTest extends TestCase {
 
 	use StubsZgwServiceParts;

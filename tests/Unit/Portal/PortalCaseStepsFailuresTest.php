@@ -28,16 +28,17 @@ use OCA\Dossiq\Portal\PortalCaseSteps;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Portal\PortalCaseSteps
  * @uses   \OCA\Dossiq\Portal\PortalCaseReads
  * @uses   \OCA\Dossiq\Service\Support\UnscopedObjectReader
  */
+#[CoversClass(\OCA\Dossiq\Portal\PortalCaseSteps::class)]
 class PortalCaseStepsFailuresTest extends TestCase {
 	private const CASE_ID = '22222222-2222-4222-8222-222222222222';
 

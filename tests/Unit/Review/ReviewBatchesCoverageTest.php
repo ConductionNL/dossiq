@@ -35,13 +35,13 @@ use OCP\Files\IRootFolder;
 use OCP\IL10N;
 use OCP\IUserManager;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * A refused batch whose rollback itself fails logs each failure and the refusal stands.
  *
- * @covers \OCA\Dossiq\Review\ReviewBatches
  * @uses   \OCA\Dossiq\Review\ReviewDepth
  * @uses   \OCA\Dossiq\Review\ReviewConfiguration
  * @uses   \OCA\Dossiq\Disclosure\DisclosureCaseDocuments
@@ -51,6 +51,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Dossiq\Service\Custody\DossierRegister
  * @uses   \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Review\ReviewBatches::class)]
 class ReviewBatchesCoverageTest extends TestCase {
 
 	/**

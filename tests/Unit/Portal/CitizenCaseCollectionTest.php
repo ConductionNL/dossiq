@@ -24,13 +24,14 @@ namespace OCA\Dossiq\Tests\Unit\Portal;
 
 use OCA\Dossiq\Portal\CitizenCaseCollection;
 use OCA\Dossiq\Portal\CitizenManifest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Portal\CitizenCaseCollection
  * @uses   \OCA\Dossiq\Portal\CitizenManifest
  * @uses \OCA\Dossiq\Portal\PortalConversation
  */
+#[CoversClass(\OCA\Dossiq\Portal\CitizenCaseCollection::class)]
 class CitizenCaseCollectionTest extends TestCase {
 
 	/**

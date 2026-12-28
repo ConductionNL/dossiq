@@ -39,6 +39,7 @@ use OCA\Dossiq\Service\ZgwService;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -48,7 +49,6 @@ use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\ZrcControllerOver;
 
 /**
- * @covers \OCA\Dossiq\Controller\ZrcNestedController
  * @uses   \OCA\Dossiq\Controller\ZrcController
  * @uses   \OCA\Dossiq\Controller\ZgwController
  * @uses \OCA\Dossiq\Controller\Support\ZrcCaseParts
@@ -57,6 +57,7 @@ use OCA\Dossiq\Tests\Support\ZrcControllerOver;
  * @uses \OCA\Dossiq\Middleware\Support\StandardProtocolPaths
  * @uses \OCA\Dossiq\Middleware\Support\FoldedApiRoute
  */
+#[CoversClass(\OCA\Dossiq\Controller\ZrcNestedController::class)]
 class ZrcNestedControllerTest extends TestCase {
 
 	use StubsObjectStoreBridge;

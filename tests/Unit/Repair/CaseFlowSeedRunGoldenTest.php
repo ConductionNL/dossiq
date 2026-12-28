@@ -29,6 +29,7 @@ use OCA\Dossiq\Repair\CaseFlowSeedIndex;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Transitions\StatusTypeLookup;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -38,7 +39,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * Golden tests for CaseFlowSeedDataRepairStep::run().
  *
- * @covers \OCA\Dossiq\Repair\CaseFlowSeedDataRepairStep
  * @uses \OCA\Dossiq\Repair\CaseFlowSeedCases
  * @uses \OCA\Dossiq\Repair\CaseFlowSeedFile
  * @uses \OCA\Dossiq\Repair\CaseFlowSeedIndex
@@ -48,6 +48,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\Dossiq\Repair\CaseFlowSeedLifecycle
  * @uses \OCA\Dossiq\Service\Workflow\BackfilledTemplateShape
  */
+#[CoversClass(\OCA\Dossiq\Repair\CaseFlowSeedDataRepairStep::class)]
 class CaseFlowSeedRunGoldenTest extends TestCase {
 
 	/**

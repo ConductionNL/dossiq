@@ -31,13 +31,14 @@ use OCA\Dossiq\Disclosure\DisclosureReceivedTerm;
 use OCA\Dossiq\Service\Intake\RequestCaseIntake;
 use OCA\Dossiq\Disclosure\DisclosureRequestRefused;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Every case write `start()` and `receive()` hand to the case store, and what they answer.
  *
- * @covers \OCA\Dossiq\Service\Intake\RequestCaseIntake
  * @uses \OCA\Dossiq\Disclosure\DisclosureRequestForm
  * @uses \OCA\Dossiq\Disclosure\DisclosureRequestRefused
  * @uses \OCA\Dossiq\Disclosure\DisclosureRequesterProperties
@@ -50,6 +51,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Intake\CaseTypeProperties
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Intake\RequestCaseIntake::class)]
 class WooRequestIntakeWriteGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 
@@ -107,10 +109,9 @@ class WooRequestIntakeWriteGoldenTest extends TestCase {
 	 * @param array<string, mixed>|null $written     What the store answers on the write.
 	 * @param bool                      $definitions Whether the case type declares the requester properties.
 	 *
-	 * @dataProvider starts
-	 *
 	 * @return void
 	 */
+	#[DataProvider('starts')]
 	public function testStartWritesWhatWasRecorded(array $request, array $caseType, ?array $written, bool $definitions): void {
 		$intake = $this->intake(caseType: $caseType, written: $written, definitions: $definitions);
 		try {
@@ -146,10 +147,9 @@ class WooRequestIntakeWriteGoldenTest extends TestCase {
 	 * @param array<string, mixed>|null $written  What the store answers on the write.
 	 * @param array<string, string>     $extra    More intake fields the answers reader gives.
 	 *
-	 * @dataProvider receipts
-	 *
 	 * @return void
 	 */
+	#[DataProvider('receipts')]
 	public function testReceiveWritesWhatWasRecorded(array $caseType, ?array $written, array $extra = []): void {
 		$answers = $this->createMock(originalClassName: DisclosureReceivedAnswers::class);
 		$answers->method('toRequest')->willReturn(

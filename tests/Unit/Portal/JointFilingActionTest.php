@@ -16,15 +16,16 @@ namespace OCA\Dossiq\Tests\Unit\Portal;
 use OCA\Dossiq\Portal\CitizenManifest;
 use OCA\Dossiq\Portal\JointFilingAction;
 use OCA\Dossiq\Service\People\CoApplicantSeat;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Portal\JointFilingAction
- * @covers \OCA\Dossiq\Portal\CitizenManifest
  * @uses \OCA\Dossiq\Portal\PortalConversation
  * @uses \OCA\Dossiq\Portal\SharedCaseCollection
  * @uses \OCA\Dossiq\Portal\PortalStarts
  */
+#[CoversClass(\OCA\Dossiq\Portal\JointFilingAction::class)]
+#[CoversClass(\OCA\Dossiq\Portal\CitizenManifest::class)]
 class JointFilingActionTest extends TestCase {
 
 	/**

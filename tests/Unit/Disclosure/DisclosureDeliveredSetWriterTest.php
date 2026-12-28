@@ -28,13 +28,13 @@ use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Tests\Support\RealSchemaValidator;
 use OCA\Dossiq\Disclosure\DisclosureDeliveredSetWriter;
 use OCA\OpenRegister\Service\Object\ObjectStateRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * REQ-WDS-001 and the supersede and withdraw halves of REQ-WDS-002 on the writer.
  *
- * @covers \OCA\Dossiq\Disclosure\DisclosureDeliveredSetWriter
  *
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
@@ -90,6 +90,7 @@ class FakeFrozenAwareFileService {
 	}//end addFile()
 }//end class
 
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureDeliveredSetWriter::class)]
 class DisclosureDeliveredSetWriterTest extends TestCase {
 
 	/**

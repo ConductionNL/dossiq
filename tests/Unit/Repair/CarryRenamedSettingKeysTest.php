@@ -25,12 +25,11 @@ namespace OCA\Dossiq\Tests\Unit\Repair;
 use OCA\Dossiq\Repair\CarryRenamedSettingKeys;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Dossiq\Repair\CarryRenamedSettingKeys
- */
+#[CoversClass(\OCA\Dossiq\Repair\CarryRenamedSettingKeys::class)]
 final class CarryRenamedSettingKeysTest extends TestCase {
 
 	/**

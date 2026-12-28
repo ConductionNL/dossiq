@@ -36,11 +36,10 @@ use OCA\Dossiq\Tests\Support\MakesCaseReviewerAccess;
 use OCA\Dossiq\Tests\Support\RealSchemaValidator;
 use OCA\Dossiq\Disclosure\DisclosureCorpusRefused;
 use OCA\Dossiq\Disclosure\DisclosureSearchPlans;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Disclosure\DisclosureSearchPlans
- * @covers \OCA\Dossiq\Disclosure\DisclosureCorpusRefused
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses   \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
  * @uses   \OCA\Dossiq\Disclosure\DisclosureSources
@@ -49,6 +48,8 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Dossiq\Service\CaseTypeStore
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureSearchPlans::class)]
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureCorpusRefused::class)]
 class DisclosureSearchPlansTest extends TestCase {
 
 	use MakesCaseReviewerAccess;

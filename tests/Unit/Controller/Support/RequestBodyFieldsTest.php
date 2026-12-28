@@ -25,12 +25,13 @@ namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 use OCA\Dossiq\Controller\Support\RequestBodyFields;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Controller\Support\RequestBodyFields
  * @uses \OCA\Dossiq\Controller\Support\JsonRequestBody
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\RequestBodyFields::class)]
 class RequestBodyFieldsTest extends TestCase {
 
 	/**

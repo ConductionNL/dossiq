@@ -38,11 +38,11 @@ use OCA\Dossiq\Disclosure\DisclosureSources;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Disclosure\DisclosureCollectionQueries
  * @uses   \OCA\Dossiq\Disclosure\DisclosureCorpusRefused
  * @uses   \OCA\Dossiq\Disclosure\DisclosureCaseDocuments
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
@@ -53,6 +53,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Dossiq\Service\CaseTypeStore
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureCollectionQueries::class)]
 class DisclosureCollectionQueryTest extends TestCase {
 
 	use MakesCaseReviewerAccess;

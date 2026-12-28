@@ -27,12 +27,12 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Portal;
 
 use OCA\Dossiq\Portal\PortalContributionProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The manifest of every audience, exactly.
  *
- * @covers \OCA\Dossiq\Portal\PortalContributionProvider
  * @uses \OCA\Dossiq\Portal\PortalPages
  * @uses \OCA\Dossiq\Portal\DeclaredRows
  * @uses \OCA\Dossiq\Portal\CitizenManifest
@@ -49,6 +49,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Portal\SupplierPortalContribution
  * @uses \OCA\Dossiq\Portal\PageStartAction
  */
+#[CoversClass(\OCA\Dossiq\Portal\PortalContributionProvider::class)]
 class PortalContributionManifestGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/../golden/portal-contribution-manifests.json';
 

@@ -25,6 +25,7 @@ use OCA\Dossiq\Service\Zgw\MappedObjectCalls;
 use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -33,7 +34,6 @@ use RuntimeException;
 /**
  * Tests for DocumentReferenceRules: what it does when its collaborators cannot help.
  *
- * @covers \OCA\Dossiq\Controller\Support\DocumentReferenceRules
  * @uses   \OCA\Dossiq\Service\Zgw\MappedObjectCalls
  * @uses   \OCA\Dossiq\Service\Zgw\DocumentReferences
  * @uses   \OCA\Dossiq\Support\NormalisesObjectRows
@@ -43,6 +43,7 @@ use RuntimeException;
  * @uses   \OCA\Dossiq\Service\Zgw\ZgwSearchScope
  * @uses   \OCA\Dossiq\Service\Zgw\ZgwSearchScopes
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\DocumentReferenceRules::class)]
 class DocumentReferenceRulesEdgesTest extends TestCase {
 
 	use StubsObjectStoreBridge;

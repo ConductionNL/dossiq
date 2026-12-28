@@ -23,15 +23,16 @@ namespace OCA\Dossiq\Tests\Unit\Review;
 use OCA\Dossiq\Review\OutstandingDocuments;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Review\OutstandingDocuments
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Review\CaseDocumentScope
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Review\OutstandingDocuments::class)]
 class OutstandingDocumentsTest extends TestCase {
 
 	/**

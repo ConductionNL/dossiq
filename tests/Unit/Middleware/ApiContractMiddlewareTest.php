@@ -23,6 +23,7 @@ use OCP\AppFramework\Http\DataDisplayResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 
@@ -30,10 +31,10 @@ use ReflectionProperty;
  * Pins the `API-Version` header, the deprecation of unversioned paths and the
  * problem details shape of API errors.
  *
- * @covers \OCA\Dossiq\Middleware\ApiContractMiddleware
  * @uses   \OCA\Dossiq\Middleware\Support\ApiPathAliases
  * @uses   \OCA\Dossiq\Middleware\Support\StandardProtocolPaths
  */
+#[CoversClass(\OCA\Dossiq\Middleware\ApiContractMiddleware::class)]
 class ApiContractMiddlewareTest extends TestCase {
 
 	/**

@@ -36,6 +36,7 @@ use OCA\Dossiq\Review\ReviewDepth;
 use OCP\Files\IRootFolder;
 use OCP\IL10N;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -43,11 +44,6 @@ use Psr\Log\LoggerInterface;
 /**
  * Batches through the real review store and case documents, with the engine task seam doubled.
  *
- * @covers \OCA\Dossiq\Review\ReviewBatches
- * @covers \OCA\Dossiq\Review\ReviewDepth
- * @covers \OCA\Dossiq\Review\ReviewConfiguration
- * @covers \OCA\Dossiq\Disclosure\DisclosureCaseDocuments
- * @covers \OCA\Dossiq\Review\BatchSelection
  * @uses   \OCA\Dossiq\Service\CaseDocuments\CaseDocumentProvenance
  * @uses   \OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore
  *
@@ -58,6 +54,11 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Custody\DossierRegister
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Review\ReviewBatches::class)]
+#[CoversClass(\OCA\Dossiq\Review\ReviewDepth::class)]
+#[CoversClass(\OCA\Dossiq\Review\ReviewConfiguration::class)]
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureCaseDocuments::class)]
+#[CoversClass(\OCA\Dossiq\Review\BatchSelection::class)]
 class ReviewBatchesTest extends TestCase {
 
 	/**

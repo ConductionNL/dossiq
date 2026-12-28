@@ -32,11 +32,11 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
- * @covers \OCA\Dossiq\Portal\PortalReportFacts
  * @uses   \OCA\Dossiq\Portal\CaseSteps
  * @uses   \OCA\Dossiq\Portal\PortalContributionProvider
  * @uses   \OCA\Dossiq\Service\Transitions\StatusPublicLabels
@@ -56,6 +56,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Portal\SharedCaseCollection
  * @uses \OCA\Dossiq\Portal\PageStartAction
  */
+#[CoversClass(\OCA\Dossiq\Portal\PortalReportFacts::class)]
 class PortalReportFactsTest extends TestCase {
 	private const REPORT = 'report-1';
 

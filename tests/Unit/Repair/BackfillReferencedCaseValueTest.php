@@ -18,6 +18,7 @@ namespace OCA\Dossiq\Tests\Unit\Repair;
 use OCA\Dossiq\Repair\BackfillCaseStatusRole;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
@@ -25,11 +26,11 @@ use RuntimeException;
 /**
  * Characterisation tests for BackfillReferencedCaseValue.
  *
- * @covers \OCA\Dossiq\Repair\BackfillReferencedCaseValue
- * @covers \OCA\Dossiq\Repair\BackfillCaseStatusRole
  * @uses \OCA\Dossiq\Repair\CaseValueBackfill
  * @uses \OCA\Dossiq\Repair\PendingCaseValue
  */
+#[CoversClass(\OCA\Dossiq\Repair\BackfillReferencedCaseValue::class)]
+#[CoversClass(\OCA\Dossiq\Repair\BackfillCaseStatusRole::class)]
 class BackfillReferencedCaseValueTest extends TestCase {
 
 	/**

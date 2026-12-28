@@ -28,6 +28,7 @@ use OCA\Dossiq\Repair\LoadDefaultZgwMappings;
 use OCA\Dossiq\Service\Settings\SchemaSlugMap;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\ZgwMappingService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -45,10 +46,10 @@ use Psr\Log\LoggerInterface;
  * creates a zaaktype first, so that single 400 emptied the rest of both VNG
  * contract collections.
  *
- * @covers \OCA\Dossiq\Repair\LoadDefaultZgwMappings
  * @uses \OCA\Dossiq\Repair\Support\ZgwDefaultMappings
  * @uses \OCA\Dossiq\Repair\Support\ZgwMappingFiles
  */
+#[CoversClass(\OCA\Dossiq\Repair\LoadDefaultZgwMappings::class)]
 class ZgwMappingSchemaTypeTest extends TestCase {
 
 	/**

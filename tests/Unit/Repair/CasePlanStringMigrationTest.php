@@ -33,13 +33,12 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\SociaalDomein\SociaalDomeinStore;
 use OCA\Dossiq\Tests\Unit\Service\SociaalDomein\FakeSociaalDomeinObjects;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * Unit tests for the plan-string migration.
- *
- * @covers \OCA\Dossiq\Repair\MigrateCasePlanStrings
  *
  * @uses \OCA\Dossiq\Service\SociaalDomein\SociaalDomeinStore
  * @uses \OCA\Dossiq\Service\SettingsService
@@ -47,6 +46,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Support\StoredArray
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Repair\MigrateCasePlanStrings::class)]
 class CasePlanStringMigrationTest extends TestCase {
 
 	/**

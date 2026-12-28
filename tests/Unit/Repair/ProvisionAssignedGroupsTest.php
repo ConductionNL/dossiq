@@ -21,6 +21,7 @@ use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -34,9 +35,9 @@ use Psr\Log\NullLogger;
  * does that at install, and sweep the shipped register data so a NEW group
  * assignment cannot ship without its provisioning.
  *
- * @covers \OCA\Dossiq\Repair\ProvisionAssignedGroups
  * @uses \OCA\Dossiq\Repair\MintedGroup
  */
+#[CoversClass(\OCA\Dossiq\Repair\ProvisionAssignedGroups::class)]
 class ProvisionAssignedGroupsTest extends TestCase {
 
 	/**

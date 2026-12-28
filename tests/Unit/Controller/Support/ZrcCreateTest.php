@@ -31,6 +31,7 @@ use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
@@ -39,7 +40,6 @@ use Psr\Log\LoggerInterface;
 /**
  * The rules, the save, the side effects and the answer of a create.
  *
- * @covers \OCA\Dossiq\Controller\Support\ZrcCreate
  * @uses   \OCA\Dossiq\Controller\Support\ZrcCreateStore
  * @uses   \OCA\Dossiq\Controller\Support\ZrcJoinAnswer
  * @uses   \OCA\Dossiq\Controller\ZrcCreateRun
@@ -49,6 +49,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Zgw\ZgwInboundMapping
  * @uses \OCA\Dossiq\Service\Zgw\ZgwOutboundMapping
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\ZrcCreate::class)]
 final class ZrcCreateTest extends TestCase {
 
 	use StubsObjectStoreBridge;

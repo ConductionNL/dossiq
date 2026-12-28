@@ -20,18 +20,19 @@ namespace OCA\Dossiq\Tests\Unit\Portal;
 
 use OCA\Dossiq\Portal\CollectionPages;
 use OCA\Dossiq\Portal\PortalPages;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for CollectionPages.
  *
- * @covers \OCA\Dossiq\Portal\CollectionPages
  * @uses   \OCA\Dossiq\Portal\PortalPages
  * @uses \OCA\Dossiq\Portal\DeclaredRows
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  * @uses \OCA\Dossiq\Portal\OverviewWords
  */
+#[CoversClass(\OCA\Dossiq\Portal\CollectionPages::class)]
 class CollectionPagesTest extends TestCase {
 
 	/**

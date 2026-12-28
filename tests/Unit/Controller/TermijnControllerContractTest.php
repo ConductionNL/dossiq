@@ -61,6 +61,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use PHPUnit\Framework\TestCase;
@@ -69,7 +70,6 @@ use Psr\Log\LoggerInterface;
 /**
  * Wire-contract tests for TermijnController's four lifecycle actions.
  *
- * @covers \OCA\Dossiq\Controller\TermijnController
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  * @uses \OCA\Dossiq\Service\DeadlineExtensionService
  * @uses \OCA\Dossiq\Service\TermTimerService
@@ -85,6 +85,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Term\TermTimerConfigs
  * @uses \OCA\Dossiq\Controller\Support\CaseAccessRefusal
  */
+#[CoversClass(\OCA\Dossiq\Controller\TermijnController::class)]
 class TermijnControllerContractTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
