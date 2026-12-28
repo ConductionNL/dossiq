@@ -225,7 +225,6 @@ draws them. Colours MUST come from Nextcloud CSS variables only.
 - THEN its card MUST show the pill "Kritiek" in the error tint, as the board draws it
 
 #### Scenario: Normal tier shows no chip
-@e2e exclude covered in part by tests/vitest/deadlineTierLabel.spec.js::'reads normal as Normal (Normaal)' (the neutral pill reads "Normaal" in Dutch) (vitest); that a case with no deadline shows no coloured chip has no test
 - GIVEN a case with no deadline
 - THEN its card MUST NOT show a coloured chip
 - AND its card MUST show the neutral pill "Normaal"

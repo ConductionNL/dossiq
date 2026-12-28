@@ -161,8 +161,6 @@ The system MUST enforce the CMMN PlanItem lifecycle for task status transitions,
 - THEN the status MUST change to `active`
 - AND the audit trail MUST record the status transition with timestamp and user
 
-@e2e exclude the rule that `available` may move to `active` is covered by tests/vitest/taskLifecycle.spec.js (`getAllowedTransitions`, `validateTransition`) (vitest); that the audit trail records the transition with timestamp and user is not asserted by any test yet
-
 #### Scenario: Complete a task (active to completed)
 
 - GIVEN a task "Controleer bouwtekeningen" with status `active` assigned to "jan.devries"
@@ -171,8 +169,6 @@ The system MUST enforce the CMMN PlanItem lifecycle for task status transitions,
 - AND the `completedDate` MUST be set to the current timestamp (ISO 8601)
 - AND the audit trail MUST record the completion
 
-@e2e exclude the rule that `active` may move to `completed` is covered by tests/vitest/taskLifecycle.spec.js (vitest); that `completedDate` is set and the audit trail records it is not asserted by any test yet
-
 #### Scenario: Terminate a task
 
 - GIVEN a task "Locatiebezoek plannen" with status `active`
@@ -180,8 +176,6 @@ The system MUST enforce the CMMN PlanItem lifecycle for task status transitions,
 - THEN the status MUST change to `terminated`
 - AND the task MUST remain visible in the case timeline (not deleted)
 - AND termination from status `available` MUST also be allowed
-
-@e2e exclude covered for the transition rule by tests/vitest/taskLifecycle.spec.js (`available` and `active` may both move to `terminated`, and `terminated` is terminal) (vitest); that a terminated task stays in the case timeline is not asserted by any test yet
 
 #### Scenario: Reject invalid transition - complete an available task
 
@@ -337,8 +331,6 @@ The system MUST support due dates and priority levels on tasks. Overdue tasks MU
 - THEN the task MUST be visually marked as overdue (red indicator)
 - AND the overdue duration MUST be displayed (e.g., "5 days overdue")
 
-@e2e exclude covered by tests/vitest/taskDueDateScenarios.spec.js ('marks an active task overdue and says how many days') (vitest); the red indicator itself is a style, asserted for the list in tests/vitest/simpleTaskListDeadlineTones.spec.js
-
 #### Scenario: Completed task is not marked overdue
 
 @e2e exclude covered by tests/vitest/taskOverdueScenarios.spec.js ('does not mark a completed task overdue although its due date is past') (vitest)
@@ -353,10 +345,7 @@ The system MUST support due dates and priority levels on tasks. Overdue tasks MU
 - AND the task status is `active`
 - THEN the task MUST be highlighted with an amber/yellow "Due today" indicator
 
-@e2e exclude the rule that decides a task is due today is covered by tests/vitest/taskDueDateScenarios.spec.js ('flags an active task due today and nothing else') (vitest); the amber colour is not asserted by any test yet
-
 #### Scenario: Priority affects sort order
-@e2e exclude a sort rule in a helper; covered by tests/vitest/taskDueScenarios.spec.js ('orders active tasks by priority before due date') (vitest)
 
 - GIVEN the following active tasks:
   - "Draft besluit" with priority `urgent`, dueDate Mar 5

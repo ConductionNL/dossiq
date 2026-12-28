@@ -92,7 +92,6 @@ The catalogue page SHALL list as object types the distinct `objectType` values o
 - **AND** it lists no schema such as case, task or nc-user
 
 #### Scenario: No case links an object
-@e2e exclude covered by tests/Unit/Service/Catalogue/ObjectTypeCatalogueTest.php::testNoLinksListsNothing (no links answer no object types) and tests/vitest/cataloguePage.spec.js ('lists the object types cases link, with the table widget that reads an endpoint': the Object types table then says object types appear here once cases link objects) (phpunit, vitest)
 
 - **GIVEN** no case links an object
 - **WHEN** an administrator opens the catalogue
