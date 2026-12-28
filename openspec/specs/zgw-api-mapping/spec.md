@@ -642,6 +642,7 @@ The ZGW mapping layer MUST be built on OpenRegister's generic Mapping + Endpoint
 - **AND** the response SHALL be wrapped in the HAL-style pagination envelope from `ZgwPaginationHelper`
 
 #### Scenario: Zaak with eindstatus side-effect
+@e2e exclude a status side effect with nothing to click; covered by tests/Unit/Service/Zgw/ZrcStatusEffectsTest.php::testTheHighestVolgnummerClosesTheCaseAndSettlesUsageRights (phpunit: the highest volgnummer closes the case and settles its usage rights)
 - **GIVEN** a zaak status transition resolves to a status type marked as eindstatus
 - **WHEN** `ZrcController::create('statussen')` (or patch/update on statussen) is invoked
 - **THEN** the corresponding zaak object SHALL be flagged closed and any eindstatus side effects SHALL be applied as a single atomic operation
@@ -669,11 +670,13 @@ Notes
 `OCA\Dossiq\Service\ZgwService` SHALL centralise the cross-controller ZGW pipeline: mapping configuration loading, outbound and inbound mapping construction, query-parameter translation, pagination, ZGW error shape construction, and access to the helper services (`ZgwMappingService`, `ZgwDocumentService`, `ZgwPaginationHelper`, `NotificatieService`, `ZgwBusinessRulesService`). Controllers SHALL NOT inline mapping engine calls — every translation SHALL go through `ZgwService::loadMappingConfig()`, `createOutboundMapping()`, `createInboundMapping()`, or one of the wrapper helpers.
 
 #### Scenario: Translate ZGW query parameter names to schema property names
+@e2e exclude a query translation with nothing to click; covered by tests/Unit/Service/Zgw/ZgwQueryFiltersTest.php::testAMappedParameterTakesItsFieldOperatorAndUuid and tests/Unit/Service/Zgw/ZgwFieldMappingTest.php::testQueryFiltersTranslateMappedParameters (phpunit: a mapped parameter takes its field, operator and extracted UUID; the translation now lives in ZgwQueryFilters::fromQuery behind ZgwFieldMapping::queryFilters)
 - **GIVEN** an incoming request with query parameter `zaaktype=https://example.com/api/zgw/catalogi/v1/zaaktypen/abc-def`
 - **WHEN** `ZgwService::translateQueryParams()` is called with the loaded mapping configuration
 - **THEN** the parameter SHALL be renamed to the English schema property and the UUID SHALL be extracted from the URL
 
 #### Scenario: Build an outbound mapping object
+@e2e exclude a mapping entity with nothing to click; covered by tests/Unit/Service/Zgw/ZgwFieldMappingTest.php::testTheEntitiesMapOnlyWhatTheirDirectionNames (phpunit: the outbound entity is named for its resource and maps only what its direction names; it is built by ZgwFieldMapping::outboundEntity)
 - **WHEN** `ZgwService::createOutboundMapping(array $mappingConfig)` is called
 - **THEN** the returned mapping object SHALL be ready for `MappingService::executeMapping()` consumption against an OpenRegister `case` (or sibling) object
 
@@ -682,6 +685,7 @@ Notes
 `OCA\Dossiq\Middleware\ZgwAuthMiddleware` SHALL run before every ZGW controller method, validate the inbound `Authorization: Bearer …` JWT, resolve the client's autorisaties (scope + max-vertrouwelijkheidaanduiding), and reject the request with the ZGW `403` error shape when the client's authorizations do not cover the requested resource. Confidentiality filtering SHALL use the ordered `VERTROUWELIJKHEID_LEVELS` table (openbaar=1 … zeer_geheim=8) such that a client whose maximum is `intern` (level 3) cannot read records flagged `zaakvertrouwelijk` (level 4) or higher.
 
 #### Scenario: Bearer token missing or invalid
+@e2e exclude a middleware refusal with nothing to click; covered by tests/Unit/Middleware/ZgwAuthMiddlewareTest.php::testARequestWithoutACredentialGetsTheZgwShaped401 (phpunit: no credential is refused with the ZGW-shaped 401)
 - **WHEN** a request reaches a ZGW controller without a valid `Authorization: Bearer` JWT
 - **THEN** `ZgwAuthMiddleware::beforeController()` SHALL throw a `ZgwAuthException` and `afterException()` SHALL render the ZGW-shaped 401 JSON response
 
@@ -730,6 +734,7 @@ The ZGW mapping layer SHALL translate `case.relatedCases` to the ZRC Zaak field 
 - **THEN** the request MUST be rejected with the capability's standard ZGW validation error shape identifying the offending URL
 
 #### Scenario: Empty relations map to an empty array
+@e2e exclude a response shape with nothing to click; covered by tests/Unit/Controller/ZrcRelatedCasesTest.php::testACaseWithoutRelationsAnswersAnEmptyList (phpunit: a case without relations answers an empty list)
 
 - **GIVEN** a case with no peer relations
 - **WHEN** the zaak is retrieved via the ZRC endpoint
