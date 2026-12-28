@@ -20,7 +20,6 @@ publish SHALL answer its existing failure. The set SHALL NOT be published or add
 publication payload, and SHALL be readable only with read access to the case.
 
 #### Scenario: A publish writes a frozen set
-@e2e exclude covered by tests/Unit/Service/WooPublicationDeliveredSetTest.php::testAPublishWritesAFrozenSet and ::testTheWrittenSetValidatesAgainstItsSchema (phpunit): one frozen set with the publication id and three items, the redacted item delivered as the redacted file with the hash of the redacted bytes, and a setHash equal to the rule's hash over the items
 - **GIVEN** a decided Woo case with two `openbaar` documents and one `deels_openbaar` document with a finished redaction
 - **WHEN** the handler publishes
 - **THEN** one `wooDeliveredSet` SHALL exist with status `frozen`, the publication id, and three items
@@ -104,6 +103,7 @@ the compare action SHALL say that the compare view needs filinq and SHALL offer 
 separately. It SHALL NOT render a view that looks like a comparison.
 
 #### Scenario: Side by side with filinq
+@e2e exclude covered by tests/vitest/documentCompare.spec.js::testItPassesBothFilesToTheViewer (the original and the redacted rendition are both handed to filinq's compare viewer, which lays them side by side and keeps the page in step) (vitest)
 - **GIVEN** filinq installed with the review workbench, and a frozen set with one redacted item
 - **WHEN** the officer opens Compare on that item
 - **THEN** the original SHALL be on one side and the redacted rendition on the other, on the same page number

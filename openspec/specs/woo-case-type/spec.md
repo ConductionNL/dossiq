@@ -13,6 +13,7 @@ Provides a pre-configured WOO-verzoek zaaktype template that municipalities acti
 The system MUST provide a pre-configured zaaktype template for WOO verzoeken that can be activated from a template library and customized per municipality.
 
 #### Scenario: Activate WOO zaaktype from template library
+@e2e exclude covered in part by tests/Unit/Service/TemplateLibrary/WooVerzoekTemplateTest.php::testTheEightStagesComeInTheStatutoryOrder, ::testTheIntakeRequiresTheRequesterAndTheSubjectAndHidesTheReceiptDate and ::testEachActivationCreatesItsOwnIndependentSet (the library loads the WOO Verzoek template with its eight statuses and intake properties, and each activation saves its own case type and statuses) (phpunit); the document, role, result and decision types and the redirect to the new case type have no test
 - **GIVEN** a Dossiq admin navigating to the case type settings at `CaseTypeAdmin.vue`
 - **WHEN** they open the template library and select "WOO Verzoek"
 - **THEN** the system MUST create a new zaaktype object in OpenRegister using the `caseType` schema
@@ -20,6 +21,7 @@ The system MUST provide a pre-configured zaaktype template for WOO verzoeken tha
 - **AND** redirect the admin to `CaseTypeDetail.vue` for the new zaaktype
 
 #### Scenario: Customize template before activation
+@e2e exclude covered in part by tests/Unit/Service/TemplateLibrary/WooVerzoekTemplateTest.php::testEachActivationCreatesItsOwnIndependentSet (activating the template leaves the template itself unchanged, so later activations start from the original) (phpunit); that a changed stage name or added property reaches the created case type has no test
 - **GIVEN** an admin previewing the "WOO Verzoek" template
 - **WHEN** they modify the template configuration (e.g., change a stage name, add a property)
 - **THEN** the customizations MUST be applied to the created zaaktype
@@ -147,7 +149,6 @@ follow that instance (REQ-OTE-01). The extension route MUST NOT write
 - **AND** display the deadline in the `DeadlinePanel.vue` component
 
 #### Scenario: A Woo term ending on a holiday rolls
-@e2e exclude covered by tests/Unit/Service/TermijnTimerRollTest.php::testAWooTermEndingOnAHolidayRollsToTheMonday (phpunit: 28 days from 2026-11-27 end on the closed 25 December and roll to Monday 28 December on the organisation's calendar)
 
 - **GIVEN** an organisation calendar that marks 2026-12-25 and 2026-12-26 as holidays
 - **WHEN** a Woo request received on Friday 2026-11-27 is created
@@ -171,7 +172,6 @@ follow that instance (REQ-OTE-01). The extension route MUST NOT write
 - **AND** the instance's `countExtensions` MUST be 1 and the case `deadline` MUST be 2026-11-16
 
 #### Scenario: The extension counts from the original end, unrolled
-@e2e exclude a term calculation with nothing to click; covered by tests/Unit/Service/DeadlineExtensionLimitTest.php::testTheDaysCountFromTheNamedBaseAndTheEndIsRolled (phpunit: 14 days from the named base 2026-05-30 give endDateBeforeRoll 2026-06-13, rolled to Monday 2026-06-15) and tests/Unit/Service/Term/CaseTypeTermTest.php::testTheExtensionCountsFromTheUnrolledOriginalEnd (phpunit: the Woo path names the unrolled original end as that base)
 
 - **GIVEN** a WOO request received on Saturday 2026-05-02, whose four weeks end on Saturday 2026-05-30 and roll to Monday 2026-06-01
 - **WHEN** the case worker extends it
@@ -181,7 +181,6 @@ follow that instance (REQ-OTE-01). The extension route MUST NOT write
 - **AND** the term's event list MUST hold a `verleng` event with that reason
 
 #### Scenario: Only one extension allowed
-@e2e exclude a service refusal with nothing to click; covered by tests/Unit/Service/DeadlineExtensionLimitTest.php::testASecondExtensionOfACaseTermIsAConflict and tests/Unit/Service/Term/StatutoryTermParityTest.php::testTheSecondExtensionIsRefused (phpunit: the second extension is refused with extension-ceiling-reached and status 409, the cap read from the term instance)
 
 - **GIVEN** a WOO case that has already been extended once
 - **WHEN** the case worker extends again
@@ -359,6 +358,7 @@ The system MUST support formal WOO decision recording with per-document disposit
 The system MUST support publication of WOO documents to a publicly accessible reading room.
 
 #### Scenario: Prepare publication package
+@e2e exclude covered in part by tests/Unit/Service/WooPublicationServiceTest.php::testMixedAssessmentSetDisclosesOnlySafeDocuments (phpunit: of openbaar, niet-openbaar, redacted deels-openbaar and unredacted deels-openbaar documents only the openbaar one and the redacted copy are disclosed). Not asserted: the beschikking and the inventarislijst in the package
 - **GIVEN** a completed WOO case with an approved decision
 - **WHEN** the case worker triggers "Publicatie voorbereiden"
 - **THEN** the system MUST assemble a publication package containing:
@@ -481,6 +481,7 @@ When filinq refuses to anonymise a document because no entity detector is live, 
 The Woo request's screens MUST say where the case is in words and dates the reader reads. The delivered-sets list MUST show its dates in the reader's locale and its states as words. A status after the decision MUST NOT carry the role of the handling steps, so the what-now card does not send the case back to handling. The Dutch catalogue MUST mark an optional field with one wording, the library's "(niet verplicht)".
 
 #### Scenario: The delivered sets read as dates and words
+@e2e exclude covered in part by tests/vitest/manifestWooDeliveredSets.spec.js (vitest: the delivered-sets list formats the delivery and withdrawal dates as date-times and labels every state of the schema with a translated word). Not asserted: the Dutch wording "Aangeleverd en vastgelegd" itself
 
 - **GIVEN** a published Woo request with one delivered set
 - **WHEN** a Dutch reader opens the Aangeleverde sets section
@@ -554,6 +555,7 @@ audit trail, and the case page SHALL show the plan and its history.
 - **THEN** the search SHALL be refused with 409 and the plan sentence
 
 #### Scenario: The plan is held with the request
+@e2e exclude covered by tests/Unit/Disclosure/DisclosureSearchPlansTest.php::testThePlanIsHeldWithTheRequest (phpunit: the recorded plan carries the custodians, systems, period, terms, recordedBy and recordedAt and validates against its schema)
 - **GIVEN** a handler records a plan with custodians "Wethouder Ruimte" and "Afdeling Vergunningen", systems files and sharepoint, period 2025-01-01 to 2025-12-31, and terms "Stationsweg"
 - **WHEN** the case is read afterwards
 - **THEN** the plan SHALL be on the case with those values, `recordedBy` and `recordedAt`
@@ -628,12 +630,14 @@ GET `/api/cases/{id}/woo/plan` SHALL answer `templateSchema`, the schema id the 
 under.
 
 #### Scenario: Start from the last request
+@e2e exclude covered by tests/Unit/Disclosure/DisclosureSearchPlansTest.php::testANewRequestCopiesTheLastConfigurationWithoutThePeriod (phpunit: the new case gets a draft with the custodians, systems and terms, no period, and copiedFrom names the earlier case)
 - **GIVEN** a closed Woo case with custodians A and B, systems files and sharepoint, and terms "Stationsweg"
 - **WHEN** a handler starts a new Woo case from it
 - **THEN** the new case's draft plan SHALL carry A, B, both systems and the terms, with no period
 - **AND** `copiedFrom` SHALL name the closed case
 
 #### Scenario: Start from a named template
+@e2e exclude covered in part by tests/Unit/Disclosure/DisclosureSearchPlansTest.php::testANewRequestStartsFromANamedTemplate (phpunit: the draft carries the template's custodian, system and terms without a period and copiedFrom names the template). Not asserted: the handler giving the period in the dialog and recording the plan
 - **GIVEN** a record template "Ruimtelijke verzoeken" with custodian "Wethouder Ruimte", system files and terms "Stationsweg"
 - **WHEN** a handler picks it in the search plan dialog of a new Woo case, gives the period and records the plan
 - **THEN** the plan SHALL carry the custodian, the system and the terms with the handler's period
@@ -738,6 +742,7 @@ a reload and without any API call outside the page.
 - **AND** no step SHALL have needed a call the page does not make
 
 #### Scenario: Outstanding documents block the decision
+@e2e exclude covered in part by tests/Unit/Service/DecisionDocument/AssessedDecisionReadinessTest.php::testAnOutstandingDocumentRefusesTheDecision (phpunit: a case with documents awaiting assessment refuses the decision naming the count and the document ids). Not asserted: the disabled submit button in the dialog
 - **GIVEN** a Woo case with one document outstanding
 - **WHEN** the handler opens the `Woo decision` dialog
 - **THEN** the submit button SHALL be disabled and the dialog SHALL name the outstanding document

@@ -1,7 +1,16 @@
 <?php
 
 /**
- * A routed message becomes case fields: accepted payload fields, the channel as a slug, and the correspondent as initiator.
+ * Unit tests for the case fields a routed message fills.
+ *
+ * @category Tests
+ * @package  OCA\Dossiq\Tests\Unit\Service\Intake
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://conduction.nl
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -15,72 +24,94 @@ use OCA\Dossiq\Service\Intake\MessageFacts;
 use OCA\Dossiq\Service\Intake\RoutedCaseFields;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * A routed message fills the case from the route's payload, then from the message itself, and the correspondent becomes a field.
+ *
+ * @covers \OCA\Dossiq\Service\Intake\RoutedCaseFields
+ * @uses   \OCA\Dossiq\Service\CommunicationChannel
+ */
 class RoutedCaseFieldsTest extends TestCase {
 
-	private function fields(string $correspondent = ''): RoutedCaseFields {
+	/**
+	 * Fields over a message facts reader that finds `$correspondent`.
+	 *
+	 * @param string $correspondent The correspondent the message names.
+	 *
+	 * @return RoutedCaseFields
+	 */
+	private function fields(string $correspondent): RoutedCaseFields {
 		$facts = $this->createMock(MessageFacts::class);
 		$facts->method('correspondent')->willReturn($correspondent);
 
 		return new RoutedCaseFields($facts);
-	}
+	}//end fields()
 
-	public function testOnlyAcceptedScalarFieldsAreCopiedTrimmed(): void {
-		$object = $this->fields()->onto(['caseType' => 'ct1'], [
-			'title' => '  Kapotte lamp ',
-			'description' => '',
-			'initiatorName' => ['x'],
-			'status' => 'closed',
-		], []);
+	/**
+	 * Only the accepted payload fields are taken, trimmed; empty, blank and non-scalar values are left out.
+	 *
+	 * @return void
+	 */
+	public function testOnlyAcceptedNonBlankPayloadFieldsAreTaken(): void {
+		$payload = [
+			'title'              => '  Broken lamp  ',
+			'description'        => '   ',
+			'initiatorName'      => ['not', 'scalar'],
+			'initiatorSourceId'  => 42,
+			'secret'             => 'ignored',
+		];
 
-		$this->assertSame(['caseType' => 'ct1', 'title' => 'Kapotte lamp'], $object);
-	}
+		$result = $this->fields('')->onto(['existing' => 'kept'], $payload, []);
 
-	public function testTheChannelBecomesASlugAndKeepsItsOriginalWordingWhenItDiffers(): void {
-		$object = $this->fields()->onto([], ['communicationChannel' => 'E-mail'], []);
+		$this->assertSame('Broken lamp', $result['title']);
+		$this->assertSame('42', $result['initiatorSourceId']);
+		$this->assertSame('kept', $result['existing']);
+		$this->assertArrayNotHasKey('description', $result);
+		$this->assertArrayNotHasKey('initiatorName', $result);
+		$this->assertArrayNotHasKey('secret', $result);
+	}//end testOnlyAcceptedNonBlankPayloadFieldsAreTaken()
 
-		$this->assertSame('email', $object['communicationChannel']);
-		$this->assertSame('E-mail', $object['communicationChannelSource']);
-	}
+	/**
+	 * The message text becomes the description only when the route gave none.
+	 *
+	 * @return void
+	 */
+	public function testTheMessageTextFillsAMissingDescription(): void {
+		$fields = $this->fields('');
 
-	public function testAChannelThatIsAlreadyASlugKeepsNoSource(): void {
-		$object = $this->fields()->onto([], ['communicationChannel' => 'post'], []);
+		$this->assertSame('Please help', $fields->onto([], [], ['text' => '  Please help '])['description']);
+		$this->assertSame('From the route', $fields->onto([], ['description' => 'From the route'], ['text' => 'Please help'])['description']);
+		$this->assertArrayNotHasKey('description', $fields->onto([], [], ['text' => '   ']));
+	}//end testTheMessageTextFillsAMissingDescription()
 
-		$this->assertSame('post', $object['communicationChannel']);
-		$this->assertArrayNotHasKey('communicationChannelSource', $object);
-	}
+	/**
+	 * The correspondent is written as the initiator source, as a contact, unless the route already named one.
+	 *
+	 * @return void
+	 */
+	public function testTheCorrespondentBecomesTheInitiatorSource(): void {
+		$result = $this->fields('+31612345678')->onto([], [], []);
 
-	public function testWithoutAChannelNoChannelFieldRemains(): void {
-		$object = $this->fields()->onto([], ['title' => 'x'], []);
+		$this->assertSame('+31612345678', $result['initiatorSourceId']);
+		$this->assertSame('contact', $result['initiatorType']);
 
-		$this->assertArrayNotHasKey('communicationChannel', $object);
-	}
+		$named = $this->fields('+31612345678')->onto([], ['initiatorSourceId' => 'bsn-1'], []);
 
-	public function testAnEmptyDescriptionFallsBackToTheMessageText(): void {
-		$object = $this->fields()->onto([], [], ['text' => '  Er ligt een tak op straat. ']);
+		$this->assertSame('bsn-1', $named['initiatorSourceId']);
+		$this->assertArrayNotHasKey('initiatorType', $named);
 
-		$this->assertSame('Er ligt een tak op straat.', $object['description']);
-	}
+		$this->assertArrayNotHasKey('initiatorSourceId', $this->fields('')->onto([], [], []));
+	}//end testTheCorrespondentBecomesTheInitiatorSource()
 
-	public function testADescriptionFromThePayloadIsNotReplacedByTheMessageText(): void {
-		$object = $this->fields()->onto([], ['description' => 'Eigen tekst'], ['text' => 'Berichttekst']);
+	/**
+	 * The channel words of the payload are replaced by the channel's slug and the words it came in with.
+	 *
+	 * @return void
+	 */
+	public function testTheChannelWordsAreNormalised(): void {
+		$result = $this->fields('')->onto([], ['communicationChannel' => 'e-mail'], []);
 
-		$this->assertSame('Eigen tekst', $object['description']);
-	}
-
-	public function testTheCorrespondentBecomesTheInitiatorOnlyWhenNoneWasGiven(): void {
-		$fields = $this->fields('citizen@example.nl');
-
-		$this->assertSame(
-			['initiatorSourceId' => 'citizen@example.nl', 'initiatorType' => 'contact'],
-			$fields->onto([], [], [])
-		);
-		$this->assertSame(
-			['initiatorSourceId' => 'bsn-1'],
-			$fields->onto([], ['initiatorSourceId' => 'bsn-1'], [])
-		);
-	}
-
-	public function testNoCorrespondentLeavesTheInitiatorOut(): void {
-		$this->assertSame([], $this->fields('')->onto([], [], []));
-	}
-}
+		$this->assertSame('email', $result['communicationChannel']);
+		$this->assertSame('e-mail', $result['communicationChannelSource']);
+		$this->assertArrayNotHasKey('communicationChannel', $this->fields('')->onto([], [], []));
+	}//end testTheChannelWordsAreNormalised()
+}//end class

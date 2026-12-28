@@ -24,7 +24,6 @@ A saved view's menu SHALL offer "Bewerken". The dialog "Weergave bewerken" SHALL
 - **AND** the dialog SHALL have said "Wie de weergave met u deelt, ziet de wijziging meteen."
 
 #### Scenario: A view shared with you
-@e2e exclude covered by ConductionNL/nextcloud-vue tests/components/CnSavedViewsShared.spec.js::read access hides edit, delete and share, and offers Save a copy (jest: the panel that draws Dossiq's Views tab offers Save a copy and no Edit on a view shared read-only; Edit assertion added in ConductionNL/nextcloud-vue#3705, seen failing when the access check was removed)
 
 - **GIVEN** a colleague's view that you may only use
 - **WHEN** you open its menu under "Gedeeld met mij"
@@ -54,7 +53,6 @@ The menu item "Verwijderen" SHALL say "Ook bij wie het is gedeeld". The dialog "
 The side panel tab Zoeken SHALL offer "Sorteren op" and "Richting" ("Oplopend" or "Aflopend") and say the current sort. "Weergave opslaan" SHALL store that sort with the search term and the filters. The list's card layout has no column headers, so the side panel is its only way to sort. The list of saved views itself has no control to reorder it.
 
 #### Scenario: Sort and save
-@e2e exclude covered by tests/vitest/casesSortOptionsBoard.spec.js (vitest: the Cases page offers Termijn, sorting on deadline) together with ConductionNL/nextcloud-vue tests/components/CnIndexSidebarSortNoteBoard.spec.js (jest: the panel reads "Now: by deadline, ascending.") and tests/components/CnIndexPageSavedViews.spec.js (jest: a save stores the sort with the search term and filters, and applying a view puts its stored state back on the route)
 
 - **GIVEN** the case list as cards
 - **WHEN** you pick "Termijn" and "Oplopend" and save the view

@@ -321,6 +321,7 @@ The frontend MUST use the `createObjectStore` pattern from `@conduction/nextclou
 - AND the store MUST include plugins: `filesPlugin()`, `auditTrailsPlugin()`, `relationsPlugin()`
 
 #### Scenario: Store tracks loading state
+@e2e exclude covered in part by tests/vitest/storeRequest.spec.js::'answers the work and leaves the store loaded without an error' (the store's loading flag is on while the call runs and off after it) and ::'records a failure on the store, tells the caller and answers null' (it is also cleared after a failure) (vitest); the loading indicator in the UI is not asserted
 
 - GIVEN any object fetch operation
 - WHEN the API call is in progress
@@ -329,6 +330,7 @@ The frontend MUST use the `createObjectStore` pattern from `@conduction/nextclou
 - AND the loading state MUST be cleared after the API call completes (success or failure)
 
 #### Scenario: Store tracks error state
+@e2e exclude covered in part by tests/vitest/storeRequest.spec.js::'records a failure on the store, tells the caller and answers null' (the failure is captured on the store with its reason, the loading flag is cleared and the caller is told) (vitest); a test with HTTP 500 and the message the UI shows have no test here
 
 - GIVEN an API call fails with HTTP 500
 - THEN the store MUST capture the error

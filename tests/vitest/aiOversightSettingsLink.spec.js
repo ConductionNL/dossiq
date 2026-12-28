@@ -52,4 +52,22 @@ describe('the AI oversight entry in Settings', () => {
 		const pages = manifest.pages.map((page) => page.route)
 		expect(pages).not.toContain('/settings/ai-oversight')
 	})
+
+	it('declares neither the list nor the detail page of AI oversight', () => {
+		const routes = manifest.pages.map((page) => page.route)
+		expect(routes).not.toContain('/settings/ai-oversight/:id')
+		expect(routes.filter((route) => /oversight/i.test(route))).toEqual([])
+	})
+
+	it('has exactly one entry that leaves for hermiq, gated on hermiq', () => {
+		const toHermiq = manifest.menu.filter((entry) =>
+			String(entry.href || '').includes('/apps/hermiq/ai-oversight'),
+		)
+		expect(toHermiq).toHaveLength(1)
+		expect(toHermiq[0].visibleIf).toEqual({ appInstalled: 'hermiq' })
+		const oversightRoutes = manifest.menu.filter((entry) =>
+			/oversight/i.test(String(entry.route || '')),
+		)
+		expect(oversightRoutes).toEqual([])
+	})
 })

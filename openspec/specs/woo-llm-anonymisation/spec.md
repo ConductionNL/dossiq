@@ -70,6 +70,7 @@ The system MUST NOT treat a redaction proposal's spans as approved without an ex
 
 
 #### Scenario: A proposal is generated but never reviewed
+@e2e exclude covered in part by tests/Unit/Service/Redaction/AnonymisationAssistTest.php::testFeatureGateAbsentReturnsRulesOnly and testHermiqFailureFallsBackToRulesOnly (a generated proposal comes back with status `pending_review`, and only a recorded review decision, `testApproveRecordsTheReviewedSpans` and `testRejectRecordsNoApprovedSpans`, produces approved spans) (phpunit); no test asserts that no redacted copy is written, because proposeSpans has no writer to call
 
 - **GIVEN** a `pending_review` redaction proposal exists for a document
 - **WHEN** no review decision has been recorded

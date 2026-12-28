@@ -264,6 +264,7 @@ The system SHALL provide an exportable audit-proof package containing all state 
 **Feature tier**: V1
 
 #### Scenario: Audit-pakket is exported with all evidence
+@e2e exclude covered in part by tests/Unit/Service/DecisionDocument/AuditPacketBuilderTest.php::testThePacketCarriesFiveEntriesWithTheReportLogsAndManifest and tests/Unit/Controller/BeschikkingControllerContractTest.php::testAuditPakketExportsThePacketForTheIdInThePath (phpunit): the ZIP holds the decision, the state-machine log, the validation report, a manifest and a SHA-256 signature entry, and the route exports the id from the path; the archived PDF, the mandaat regeling, delivery proofs and a real PKCS#7 signature are not in the packet, and the zip content-type and download headers are not testable because symfony/http-foundation is absent from the unit-test vendor tree
 
 - **GIVEN** a request to export an audit-pakket for a beschikking
 - **WHEN** the handler calls `GET /api/beschikkingen/{id}/audit-pakket` (download-endpoint)
@@ -279,6 +280,7 @@ The system SHALL provide an exportable audit-proof package containing all state 
 - **AND** the response SHALL include `Content-Type: application/zip` with appropriate download headers
 
 #### Scenario: eIDAS-signature is verifiable in audit-pakket
+@e2e exclude covered in part by tests/Unit/Service/DecisionDocument/AuditPacketBuilderTest.php::testWithoutASignatureTheReportIsEmpty (phpunit): the packet carries the validation report id and says no report is available; verifying the certificate chain against the Trust List needs a TSP and is not tested here
 
 - **GIVEN** an audit-pakket for a beschikking
 - **WHEN** the TSP validatierapport and the signed PDF are verified
@@ -292,6 +294,7 @@ Beschikking templates in Docudesk SHALL be versioned with an effective date (`in
 **Feature tier**: V1
 
 #### Scenario: Correct template version is selected based on known date
+@e2e exclude covered in part by tests/Unit/Service/BeschikkingServiceTest.php::testComposeAsksForTheTemplateVersionInForceOnTheDayOfComposing and ::testComposeStoresTheResolvedTemplateVersion, and tests/Unit/Service/DecisionDocument/FilinqTemplateEngineAdapterTest.php::testResolveVersionAsksFilinqForTheVersionInForceAtTheEndOfTheDate (phpunit): composing asks for the version in force on the day of composing, filinq answers from its version chain, and the answer is stored on the beschikking. Not tested: the choice between version 3 and 4 by `ingangsdatum`, which filinq owns
 
 - **GIVEN** template `tpl-wmo-toekenning-huishoudelijke-hulp` has:
   - version 3 with `ingangsdatum: 2025-01-01`
@@ -300,6 +303,7 @@ Beschikking templates in Docudesk SHALL be versioned with an effective date (`in
 - **THEN** version 4 SHALL be used (since 2026-04-01 ≥ 2026-01-01)
 
 #### Scenario: Old beschikking re-issued uses original template version
+@e2e exclude spec drift, no test can hold: `BeschikkingService::compose` always asks for the version in force on today's date; it has no `bekendmakingDatum` input, and a correction is composed as a new numbered beschikking, so a re-issue does not use the original template version. The spec needs a decision: let compose take the original bekendmakingsdatum, or drop the scenario
 
 - **GIVEN** a beschikking from 2025 is re-issued (corrected copy)
 - **WHEN** the composition occurs with the original `bekendmakingDatum: 2025-06-15`

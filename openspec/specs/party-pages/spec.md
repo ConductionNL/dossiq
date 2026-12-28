@@ -10,6 +10,7 @@ What dossiq does for party pages. The requirements were first written by the cha
 The contacts list SHALL NOT offer sorting or a header filter on the BSN column.
 
 #### Scenario: DqContacts BSN head
+@e2e exclude covered by tests/vitest/contactsBsnPlainHead.spec.js ('neither sorts nor filters': the BSN column is neither sortable nor filterable, so its head renders as a plain label) (vitest)
 
 - **THEN** the BSN head is a plain label
 
@@ -19,6 +20,7 @@ The Zaken, Tickets and Laatste contactmomenten cards of a contact or organisatio
 their first row.
 
 #### Scenario: DqContact cards rule above their first row
+@e2e exclude covered by tests/vitest/partyCardsRuleAbove.spec.js ('rules above its first row': the Zaken, Tickets and Laatste contactmomenten widgets of both party pages set ruleAbove) (vitest); the drawn hairline itself is not measured
 
 - **THEN** a line runs under "Zaken" above the first case
 
@@ -28,6 +30,7 @@ The contact and organisation pages' Zaken cards SHALL colour a finished case's s
 purple.
 
 #### Scenario: DqContact finished case pill is green
+@e2e exclude covered in part by tests/vitest/partyCasesFinalGreen.spec.js ("colours a case by its status type's colour": the pill takes its colour from the status type, not from a hard-coded variant) (vitest); that the finished status type is configured green is seed data and has no test here
 
 - **GIVEN** Sanne's finished case "Kapotte lantaarnpaal Lindelaan"
 - **THEN** its "Afgehandeld" pill is green
@@ -37,6 +40,7 @@ purple.
 The contact and organisation pages' case pills SHALL take the colour of the case's status type.
 
 #### Scenario: DqOrganisation case status pill colours
+@e2e exclude covered in part by tests/vitest/partyCasesFinalGreen.spec.js (the Zaken card and the open case side card take the pill colour from the status type) (vitest); the teal and green values themselves are seed data and have no test here
 
 - **THEN** "Besluitvorming" is teal and "Afgehandeld" green
 
@@ -45,6 +49,7 @@ The contact and organisation pages' case pills SHALL take the colour of the case
 The contacts and organisations lists SHALL show eight rows per page.
 
 #### Scenario: DqOrganisations eight rows per page
+@e2e exclude covered in part by tests/vitest/partyListsEightPerPage.spec.js ('pages by eight': the contacts and organisations lists are configured with a limit of 8) (vitest); the pager following the eighth row is the library's and has no test here
 
 - **GIVEN** 23 organisations
 - **THEN** the first page shows 8 and the pager follows the eighth row
@@ -54,6 +59,7 @@ The contacts and organisations lists SHALL show eight rows per page.
 The contact page's "Reachable via" card SHALL write the last contact and the registration note as one muted paragraph. Without a contact moment, it SHALL still show the note.
 
 #### Scenario: Sanne
+@e2e exclude covered in part by tests/vitest/reachableViaOneParagraph.spec.js ('writes the last contact as a muted line and joins the note to it') (vitest); the full Dutch sentence is assembled from catalogue strings and is not asserted as one
 
 - **THEN** it reads "Laatst contact op 14 oktober, via e-mail. Telefoon en e-mail staan niet in de basisregistratie."
 
@@ -62,10 +68,12 @@ The contact page's "Reachable via" card SHALL write the last contact and the reg
 The case rows on the contact and organisation pages SHALL end their meta line with the case's handler by display name, and drop that part when the case has no handler.
 
 #### Scenario: DqContact Zaken card
+@e2e exclude covered by tests/vitest/partyCaseRowsHandler.spec.js ('reads number, case type and handler as parts' and 'writes the handler part as "behandelaar"': the row is number, case type and handler, in Dutch) (vitest)
 
 - **THEN** a row reads "2026-0110 · Woo-verzoek · behandelaar Pieter Jansen"
 
 #### Scenario: DqOrganisation open case side card
+@e2e exclude covered by tests/vitest/partyCaseRowsHandler.spec.js ('reads number and handler as parts' and 'writes the handler part as "behandelaar"') (vitest)
 
 - **THEN** the row reads "2026-4833 · behandelaar Mehmet Yıldız"
 
@@ -117,11 +125,13 @@ A contact page SHALL offer, under Meer, "Contact verwijderen", "Gegevens exporte
 The board's sentence "hangt aan 8 zaken en 4 tickets" reads wrong at one case or one ticket ("1 zaken"); the label-and-number form says the same for every count.
 
 #### Scenario: DqContact access export
+@e2e exclude covered in part by tests/vitest/contactAvgRequests.spec.js::'contact-avg-export files a inzage case for this contact' (the Meer action files an access-request case for the contact and is hidden from anyone who may not file a case) (vitest); the exported file, its CSV form and its contents belong to the case's own export and have no test here
 
 - **WHEN** a handler with the right chooses Gegevens exporteren (inzage)
 - **THEN** one file is offered with the data, the cases, the tickets, the contact moments and the notes, also as CSV
 
 #### Scenario: DqContact erasure preview
+@e2e exclude covered in part by tests/vitest/contactAvgRequests.spec.js::'contact-avg-erasure files a verwijdering case for this contact' (the Meer action files an erasure-request case for the contact and is hidden from anyone who may not file a case) (vitest); the preview text, the anonymised name and the logged reference belong to the case's own tab and have no test here
 
 - **WHEN** a handler with the right chooses Gegevens wissen (verwijderverzoek)
 - **THEN** the preview lists what is erased and that the cases and tickets stay with the name "Geanonimiseerd"
@@ -256,6 +266,7 @@ The organisations list SHALL show a count of open cases or open tickets as a pur
 muted text "Geen", in columns wide enough for their headers.
 
 #### Scenario: DqOrganisations count pill and zero text
+@e2e exclude covered in part by tests/vitest/organisationsCountPills.spec.js ('is a purple pill with "None" as text': both count columns are purple badges and an empty count is text) (vitest); the Dutch "Geen" comes from the catalogue and has no test here
 
 - **GIVEN** Buurtvereniging Oost with 1 open case and Sportclub Zuiddrecht with none
 - **THEN** Buurtvereniging Oost's Lopende zaken reads a purple "1" pill and Sportclub's the muted "Geen"
@@ -265,6 +276,7 @@ muted text "Geen", in columns wide enough for their headers.
 The organisations list SHALL draw each row's building icon on a teal tile.
 
 #### Scenario: DqOrganisations teal tile
+@e2e exclude covered in part by tests/vitest/organisationsIconTile.spec.js ('is a building on a teal tile': the row icon is the building and its tone is teal) (vitest); the 12px gap to the name is not measured
 
 - **THEN** "Buurtvereniging Oost" has its building icon on a teal tile, the name 12px after it
 
@@ -273,6 +285,7 @@ The organisations list SHALL draw each row's building icon on a teal tile.
 The organisations list SHALL show "BV", "NV", "VOF" and "CV" for those legal forms and other legal forms as stored.
 
 #### Scenario: DqOrganisations legal form abbreviation
+@e2e exclude covered by tests/vitest/organisationsLegalFormShort.spec.js ('maps the KvK words to the board abbreviations': Besloten Vennootschap reads BV, other forms stay as they are) (vitest)
 
 - **GIVEN** Aannemersbedrijf Van Wijk B.V. with legal form "Besloten Vennootschap"
 - **THEN** its Rechtsvorm reads "BV"
@@ -302,6 +315,7 @@ The side "Historie" card on a contact page and on an organisation page SHALL end
 opens the page's sidebar on its History tab.
 
 #### Scenario: DqContact Historie bekijken
+@e2e exclude covered in part by tests/vitest/partyHistoryLink.spec.js ('links to the history tab of its own sidebar' and 'reads "Historie bekijken"') (vitest); the click opening the sidebar is the library's and has no test here
 
 - **GIVEN** the contact page of Sanne de Vries
 - **WHEN** the reader presses "Historie bekijken" in the side Historie card
@@ -313,6 +327,7 @@ The organisation page SHALL name the number of open cases the organisation reque
 zaak" or "2 lopende zaken", and SHALL show no such line when there are none.
 
 #### Scenario: DqOrganisation header open case count
+@e2e exclude covered by tests/vitest/organisationHeaderOpenCases.spec.js ('counts the open cases the organisation requested' and 'names them in the singular or plural, and nothing for none') (vitest)
 
 - **GIVEN** Buurtvereniging Oost with one open case
 - **THEN** the header line reads "Organisaties / Buurtvereniging Oost · 1 lopende zaak"
@@ -365,6 +380,7 @@ with the organisation's first open ticket: its title, type, status pill and term
 the card.
 
 #### Scenario: DqOrganisation Open tickets in the side column
+@e2e exclude covered in part by tests/vitest/organisationOpenTickets.spec.js ('lists the open tickets from dossiq, only when pipelinq is installed' and 'is part of the Overview tab') (vitest); the ticket rows read from pipelinq at run time and are not drawn here
 
 - **GIVEN** Buurtvereniging Oost with the open ticket "Aanvraag collectevergunning buurtfeest"
 - **THEN** the side column shows "Open tickets" with that ticket under "Lopende zaken"
@@ -375,6 +391,7 @@ The Tickets card on a contact page and on an organisation page SHALL carry a hea
 that opens pipelinq's ticket list on that party's tickets.
 
 #### Scenario: DqContact all tickets link
+@e2e exclude covered in part by tests/vitest/partyTicketsLink.spec.js (the link goes to the party's tickets in pipelinq by its master entity, and names the count in the singular or the plural) (vitest); that pipelinq then opens its own list is pipelinq's and has no test here
 
 - **GIVEN** Sanne de Vries with two open tickets
 - **WHEN** the reader follows "Alle 2 tickets bekijken"
@@ -400,6 +417,7 @@ Voorzitter, Secretaris, Penningmeester and Contactpersoon out of the box. A role
 only, and a role the app has no word for SHALL show the label the schema declares.
 
 #### Scenario: the shipped roles
+@e2e exclude covered by tests/Unit/Settings/OrganisationContactPersonsTest.php::testTheOrganisationTakesContactPersonsInConfiguredRoles (phpunit: kvkCompany accepts person parties in the roles chair, secretary, treasurer and contact; the schema labels are English, the Dutch Voorzitter, Secretaris, Penningmeester and Contactpersoon come from the translation catalogue)
 
 - **GIVEN** a fresh install
 - **THEN** `kvkCompany` accepts person parties in the roles `chair`, `secretary`, `treasurer` and `contact`, labelled
@@ -411,6 +429,7 @@ Linking, unlinking and replacing the main contact SHALL need the organisation's 
 on the server. A user who may only read the organisation SHALL be refused, and nothing SHALL change.
 
 #### Scenario: a reader cannot link or unlink
+@e2e exclude covered by tests/Unit/Settings/OrganisationContactPersonsTest.php::testOnlyWhoMayUpdateTheOrganisationChangesItsContactPersons (phpunit: the register authorization lets only the staff and the background account update, so OpenRegister refuses a read-only user; the 403 itself is answered by OpenRegister and tested there)
 
 - **GIVEN** a user who may read Buurtvereniging Oost but not update it
 - **WHEN** that user links a person as Penningmeester, or takes Marja off
@@ -421,6 +440,7 @@ on the server. A user who may only read the organisation SHALL be refused, and n
 A person party SHALL be valid with only a name and an address. A BSN, when given, SHALL still be checked.
 
 #### Scenario: Kees de Wit, secretary without a BSN
+@e2e exclude covered by tests/Unit/Settings/OrganisationContactPersonsTest.php::testBuurtverenigingOostHasMarjaAsMainContactAndASecretary and tests/Unit/Settings/OrganisationContactPersonsTest.php::testAContactPersonNeedsNoBsnAndCarriesOwnAddresses (phpunit: the person schema needs no BSN and the seeded organisation lists Kees de Wit as secretary)
 
 - **GIVEN** a person with a name and an address and no BSN
 - **WHEN** the person is saved and linked to Buurtvereniging Oost as Secretaris
@@ -447,6 +467,7 @@ presses Tonen, and SHALL say that showing the BSN is logged. A masked number SHA
 initiator number.
 
 #### Scenario: DqContact masked BSN with Tonen
+@e2e exclude covered in part by tests/vitest/contactsBsnMasked.spec.js (the BSN is drawn masked, *****7609 for the seeded number) (vitest) and tests/vitest/bsnRevealLogged.spec.js ('Tonen asks OpenRegister for the value and the card says it is logged'); that OpenRegister writes the one reveal record is its own and has no test here
 
 - **GIVEN** Pieter (dossiq-sensitive) opens Sanne de Vries
 - **THEN** Identiteit reads "BSN *****7609 [Tonen]" and "Het tonen van het BSN wordt gelogd."

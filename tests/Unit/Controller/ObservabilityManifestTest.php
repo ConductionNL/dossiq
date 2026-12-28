@@ -117,6 +117,41 @@ class ObservabilityManifestTest extends TestCase {
 	/**
 	 * @return void
 	 */
+	public function testOverdueCasesAreTheOnesPastTheirDeadline(): void {
+		$metric = $this->metric(name: 'cases_overdue_total');
+
+		$this->assertSame(expected: 'gauge', actual: $metric['type']);
+		$this->assertSame(expected: 'Cases past their deadline', actual: $metric['help']);
+		$this->assertSame(expected: 'case', actual: $metric['source']['schema']);
+		$this->assertSame(expected: ['uiterlijkeEinddatumAfdoening' => ['lt' => 'now']], actual: $metric['source']['filter']);
+		$this->assertArrayNotHasKey(key: 'groupBy', array: $metric['source']);
+	}//end testOverdueCasesAreTheOnesPastTheirDeadline()
+
+	/**
+	 * @return void
+	 */
+	public function testCaseCountsAreCachedSoAScrapeDoesNotRecountEveryTime(): void {
+		$this->assertSame(expected: 30, actual: $this->metric(name: 'cases_total')['cacheTtl']);
+		$this->assertSame(expected: 60, actual: $this->metric(name: 'cases_overdue_total')['cacheTtl']);
+		$this->assertSame(expected: 30, actual: $this->metric(name: 'cases_created_today')['cacheTtl']);
+	}//end testCaseCountsAreCachedSoAScrapeDoesNotRecountEveryTime()
+
+	/**
+	 * @return void
+	 */
+	public function testNoMetricCountsAnObjectSchemaThatDoesNotExist(): void {
+		$names = array_column(array: $this->observability['metrics'], column_key: 'name');
+
+		$this->assertNotContains(needle: 'tasks_total', haystack: $names);
+		$this->assertNotContains(needle: 'tasks_overdue_total', haystack: $names);
+		foreach ($this->observability['metrics'] as $metric) {
+			$this->assertSame(expected: 'case', actual: $metric['source']['schema'], message: $metric['name']);
+		}
+	}//end testNoMetricCountsAnObjectSchemaThatDoesNotExist()
+
+	/**
+	 * @return void
+	 */
 	public function testAnUnwritableFilesystemOnlyDegradesTheHealth(): void {
 		$check = $this->check(id: 'filesystem');
 
@@ -144,4 +179,22 @@ class ObservabilityManifestTest extends TestCase {
 		$this->assertSame(expected: 'openregister', actual: $check['app']);
 		$this->assertSame(expected: 'critical', actual: $check['severity']);
 	}//end testADisabledOpenRegisterIsACriticalFailure()
+
+	/**
+	 * @return void
+	 */
+	public function testTheManifestDeclaresTheThreeCaseMetricsAndNothingElse(): void {
+		$names = array_column(array: $this->observability['metrics'], column_key: 'name');
+
+		$this->assertSame(expected: ['cases_total', 'cases_overdue_total', 'cases_created_today'], actual: $names);
+		foreach ($names as $name) {
+			$this->assertStringNotContainsString(needle: 'http', haystack: $name);
+			$this->assertStringNotContainsString(needle: 'zgw', haystack: $name);
+			$this->assertStringNotContainsString(needle: 'stuf', haystack: $name);
+			$this->assertStringNotContainsString(needle: 'sla', haystack: $name);
+		}
+
+		$checks = array_column(array: $this->observability['health']['checks'], column_key: 'id');
+		$this->assertSame(expected: ['database', 'openregister', 'filesystem'], actual: $checks);
+	}//end testTheManifestDeclaresTheThreeCaseMetricsAndNothingElse()
 }//end class

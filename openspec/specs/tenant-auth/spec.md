@@ -12,6 +12,7 @@ Injects the tenant context into a signed JWT at login, including via eHerkenning
 The system SHALL inject the tenant context into the JWT at login, including via eHerkenning SAML, and SHALL sign the token with the Dossiq key.
 
 #### Scenario: eHerkenning login issues tenant-scoped JWT
+@e2e exclude REQ-006-B is superseded by tenant-organisation-boundary (Ruben, 2026-10-08, Q2): dossiq issues and validates no tenant JWT any more, and the tenant is OpenRegister's active organisation. That the token path is gone is asserted by tests/Unit/Architecture/NoRetiredTenantStoreTest.php::testNoTokenClassIsNamedAndThePortalSecretStays (phpunit)
 
 - **GIVEN** a user logs in via eHerkenning for tenant A with eherkenning_level=3, roles=[Behandelaar]
 - **WHEN** `AuthenticationService.createTokenFromSAML()` runs
@@ -23,6 +24,7 @@ The system SHALL inject the tenant context into the JWT at login, including via 
 The system SHALL validate the JWT signature and extract tenant_id before trusting any claim, rejecting forged tokens.
 
 #### Scenario: Forged JWT rejected
+@e2e exclude REQ-002-B is superseded by tenant-organisation-boundary (Ruben, 2026-10-08, Q2): dossiq issues and validates no tenant JWT any more, and the tenant is OpenRegister's active organisation. That no token class or middleware remains to accept a forged token is asserted by tests/Unit/Architecture/NoRetiredTenantStoreTest.php::testNoTokenClassIsNamedAndThePortalSecretStays (phpunit)
 
 - **GIVEN** an attacker presents a JWT claiming `tenant_id="A"` without a valid signature
 - **WHEN** `AuthenticateMiddleware` processes the request
@@ -30,6 +32,7 @@ The system SHALL validate the JWT signature and extract tenant_id before trustin
 - **AND** the forgery attempt SHALL be logged as a security incident
 
 #### Scenario: Valid token populates tenant context
+@e2e exclude REQ-002-B is superseded by tenant-organisation-boundary (Ruben, 2026-10-08, Q2): dossiq issues and validates no tenant JWT any more, and the tenant is OpenRegister's active organisation. The request's tenant comes from that organisation instead, covered by tests/Unit/Service/TenantSessionServiceTest.php::testTheActiveTenantIsOpenRegistersActiveOrganisation (phpunit)
 
 - **GIVEN** a JWT with a valid signature and `tenant_id="A"`
 - **WHEN** the middleware processes it
@@ -40,6 +43,7 @@ The system SHALL validate the JWT signature and extract tenant_id before trustin
 The system SHALL reject a valid tenant-A token used against tenant B, log the attempt, and alert after repeated failures.
 
 #### Scenario: Cross-tenant token blocked and logged
+@e2e exclude REQ-002-C is superseded by tenant-organisation-boundary (Ruben, 2026-10-08, Q2): dossiq issues and validates no tenant JWT any more, and the tenant is OpenRegister's active organisation. A user cannot act for an organisation they are not a member of, covered by tests/Unit/Service/TenantSessionServiceTest.php::testAnActiveOrganisationTheUserHasNoMembershipOfIsNotTheTenant (phpunit). The logging and the alert after five failures have no successor in dossiq.
 
 - **GIVEN** a user holds a valid JWT for tenant A
 - **WHEN** they use it against `tenantb.zaaksysteem.nl` resources
