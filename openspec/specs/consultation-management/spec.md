@@ -318,12 +318,14 @@ The system SHALL provide a dedicated inbox view for consulted departments, givin
 - **AND** the list MUST support filtering by: status, requesting department, date range, and priority
 
 #### Scenario: Claim consultation for handling
+@e2e exclude not built: no code in lib/ or src/ assigns a consultation to an individual handler or sends the "behandelt adviesaanvraag" notification, so there is no test to link. Only the Dutch strings "Oppakken" and "Could not take on the consultation." exist in l10n/source/nl.json
 - **GIVEN** consultation `ADV-2026-0015` is assigned to the Brandweer department (group)
 - **WHEN** Brandweer user "P. Jansen" clicks "Oppakken" on the consultation
 - **THEN** the consultation MUST be assigned to "P. Jansen" as the individual handler
 - **AND** the requesting case worker MUST receive a notification: "P. Jansen (Brandweer) behandelt adviesaanvraag ADV-2026-0015"
 
 #### Scenario: Reassign consultation within department
+@e2e exclude not built: no code in lib/ or src/ reassigns a consultation inside a department, notifies the two handlers or writes the move to the audit trail, so there is no test to link. CaseReassignmentService moves cases, not consultations
 - **GIVEN** consultation `ADV-2026-0015` is assigned to "P. Jansen"
 - **WHEN** the department coordinator reassigns it to "M. de Vries"
 - **THEN** the assignment MUST be updated
