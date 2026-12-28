@@ -741,12 +741,12 @@ class SubstitutionServiceTest extends TestCase {
 		$os->method('searchObjectsBySlug')->willReturn([$sub]);
 		$service = $this->makeService($os);
 
-		$cap = $service->resolveActingCapacity('marieke', 'jan', 'case-x', 'objectionProceeding', new DateTimeImmutable('2026-07-10'));
+		$cap = $service->resolveActingCapacity('marieke', 'jan', ['id' => 'case-x', 'caseType' => 'objectionProceeding'], new DateTimeImmutable('2026-07-10'));
 		$this->assertNotNull($cap);
 		$this->assertSame('sub-3', $cap['id']);
 
 		// Own work — actor equals absentee.
-		$this->assertNull($service->resolveActingCapacity('marieke', 'marieke', 'case-y', null, new DateTimeImmutable('2026-07-10')));
+		$this->assertNull($service->resolveActingCapacity('marieke', 'marieke', ['id' => 'case-y', 'caseType' => null], new DateTimeImmutable('2026-07-10')));
 	}//end testResolveActingCapacity()
 
 	/**
@@ -823,13 +823,13 @@ class SubstitutionServiceTest extends TestCase {
 		);
 		$service = $this->makeService($os);
 
-		$this->assertSame('sub-narrow', $service->resolveActingCapacity('marieke', 'jan', 'case-a', 'objection', $day)['id']);
-		$this->assertSame('sub-types', $service->resolveActingCapacity('marieke', 'jan', 'case-b', 'permit', $day)['id']);
-		$this->assertSame('sub-other', $service->resolveActingCapacity('marieke', 'kees', 'case-z', null, $day)['id']);
-		$this->assertNull($service->resolveActingCapacity('marieke', 'jan', 'case-b', 'objection', $day));
-		$this->assertNull($service->resolveActingCapacity('marieke', 'piet', 'case-a', null, $day));
-		$this->assertNull($service->resolveActingCapacity('', 'jan', 'case-a', null, $day));
-		$this->assertNull($service->resolveActingCapacity('marieke', '', 'case-a', null, $day));
-		$this->assertNull($service->resolveActingCapacity('jan', 'jan', 'case-a', null, $day));
+		$this->assertSame('sub-narrow', $service->resolveActingCapacity('marieke', 'jan', ['id' => 'case-a', 'caseType' => 'objection'], $day)['id']);
+		$this->assertSame('sub-types', $service->resolveActingCapacity('marieke', 'jan', ['id' => 'case-b', 'caseType' => 'permit'], $day)['id']);
+		$this->assertSame('sub-other', $service->resolveActingCapacity('marieke', 'kees', ['id' => 'case-z', 'caseType' => null], $day)['id']);
+		$this->assertNull($service->resolveActingCapacity('marieke', 'jan', ['id' => 'case-b', 'caseType' => 'objection'], $day));
+		$this->assertNull($service->resolveActingCapacity('marieke', 'piet', ['id' => 'case-a', 'caseType' => null], $day));
+		$this->assertNull($service->resolveActingCapacity('', 'jan', ['id' => 'case-a', 'caseType' => null], $day));
+		$this->assertNull($service->resolveActingCapacity('marieke', '', ['id' => 'case-a', 'caseType' => null], $day));
+		$this->assertNull($service->resolveActingCapacity('jan', 'jan', ['id' => 'case-a', 'caseType' => null], $day));
 	}//end testActingCapacityAllowedAndRefusedOutcomes()
 }//end class
