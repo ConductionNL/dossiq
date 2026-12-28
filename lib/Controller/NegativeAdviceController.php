@@ -136,6 +136,19 @@ class NegativeAdviceController extends Controller {
 			return new JSONResponse(['error' => 'No negative advice awaits acknowledgement'], Http::STATUS_BAD_REQUEST);
 		}
 
+		return $this->acknowledgeAll(pending: $pending);
+	}//end acknowledgeOnCase()
+
+	/**
+	 * Acknowledge each waiting request in turn, stopping at the first refusal.
+	 *
+	 * @param array<int, array<string, mixed>> $pending The waiting requests.
+	 *
+	 * @return JSONResponse Who and when for each request, or the first refusal
+	 *
+	 * @spec openspec/specs/consultation-management/spec.md#scenario-negative-advice-blocks-case-progression
+	 */
+	private function acknowledgeAll(array $pending): JSONResponse {
 		$acknowledged = [];
 		foreach ($pending as $request) {
 			$answer = $this->acknowledge(id: (string)$request['id']);
@@ -147,5 +160,5 @@ class NegativeAdviceController extends Controller {
 		}
 
 		return new JSONResponse(['results' => $acknowledged]);
-	}//end acknowledgeOnCase()
+	}//end acknowledgeAll()
 }//end class

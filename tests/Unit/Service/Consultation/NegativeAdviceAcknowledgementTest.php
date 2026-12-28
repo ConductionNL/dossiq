@@ -248,7 +248,7 @@ final class NegativeAdviceAcknowledgementTest extends TestCase {
 			->with(obligationId: 'ob-1', reason: 'The advice request was withdrawn.');
 		$this->obligations->expects(self::never())->method('meet');
 
-		$settlement->settle(consultationId: 'c1', newStatus: 'withdrawn');
-		$settlement->settle(consultationId: 'c1', newStatus: 'received');
+		$settlement->settle(consultationId: 'c1', row: ['status' => 'withdrawn']);
+		$settlement->settle(consultationId: 'c1', row: ['status' => 'received']);
 	}//end testSettlementWithdrawsOrLeavesTheObligation()
 }//end class

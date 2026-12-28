@@ -54,36 +54,38 @@ final class AdviceObligationSettlement {
 	 * Settle the obligation behind an advice request that was answered, closed or acknowledged.
 	 *
 	 * @param string               $consultationId The consultation.
-	 * @param string               $newStatus      The status it just moved to.
-	 * @param array<string, mixed> $stored         What the row already holds (advice, acknowledgement).
+	 * @param array<string, mixed> $row            What the row holds, with the `status` it just moved to.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/consultation-management/spec.md#scenario-negative-advice-blocks-case-progression
 	 */
-	public function settle(string $consultationId, string $newStatus, array $stored = []): void {
-		$row = array_merge($stored, ['mandatory' => true, 'status' => $newStatus]);
-		if ($this->rules->blocks(consultation: $row) === true) {
+	public function settle(string $consultationId, array $row): void {
+		$row['mandatory'] = true;
+		$obligationId     = $this->obligations->idForSource(source: $consultationId);
+		if ($this->rules->blocks(consultation: $row) === true || $obligationId === '') {
 			return;
 		}
 
-		$obligationId = $this->obligations->idForSource(source: $consultationId);
-		if ($obligationId === '') {
-			return;
-		}
-
-		if ($newStatus === 'withdrawn') {
-			$this->obligations->withdraw(
-				obligationId: $obligationId,
-				reason: 'The advice request was withdrawn.',
-			);
-
-			return;
-		}
-
-		$this->obligations->meet(
-			obligationId: $obligationId,
-			note: 'The advice request reached ' . $newStatus . '.',
-		);
+		$this->close(obligationId: $obligationId, status: (string)$row['status']);
 	}//end settle()
+
+	/**
+	 * Withdraw the obligation of a withdrawn request, meet the one of any other settled request.
+	 *
+	 * @param string $obligationId The obligation.
+	 * @param string $status       The status the request reached.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/consultation-management/spec.md#scenario-negative-advice-blocks-case-progression
+	 */
+	private function close(string $obligationId, string $status): void {
+		if ($status === 'withdrawn') {
+			$this->obligations->withdraw(obligationId: $obligationId, reason: 'The advice request was withdrawn.');
+			return;
+		}
+
+		$this->obligations->meet(obligationId: $obligationId, note: 'The advice request reached ' . $status . '.');
+	}//end close()
 }//end class

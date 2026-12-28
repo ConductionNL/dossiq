@@ -94,31 +94,69 @@ class RenameAnsweredConsultationStatus implements IRepairStep {
 			return;
 		}
 
+		$moved = $this->move(objectService: $objectService, output: $output);
+		if ($moved !== null) {
+			$output->info($this->summary(moved: $moved));
+		}
+	}//end run()
+
+	/**
+	 * Rewrite the old stored value under the system identity.
+	 *
+	 * @param object  $objectService OpenRegister's object service.
+	 * @param IOutput $output        Output interface for progress reporting.
+	 *
+	 * @return integer|null The rows rewritten, or null when the rewrite could not run.
+	 *
+	 * @spec exclude Data migration for the English name of the answered consultation status.
+	 */
+	private function move(object $objectService, IOutput $output): ?int {
+		$moved = 0;
+		try {
+			$rewriter = new StoredValueRewriter(objectService: $objectService);
+			$this->withSystemIdentity(objectService: $objectService, work: function () use ($rewriter, &$moved): void {
+				$moved = $rewriter->rewrite(rewrite: $this->rewrite());
+			});
+		} catch (Throwable $failure) {
+			$this->logger->error('Dossiq: answered consultation status rename failed', ['exception' => $failure->getMessage()]);
+			$output->warning('Dossiq: answered consultation status rename could not run: ' . $failure->getMessage());
+			return null;
+		}
+
+		return $moved;
+	}//end move()
+
+	/**
+	 * The one value this step moves over.
+	 *
+	 * @return ValueRewrite
+	 *
+	 * @spec exclude Data migration for the English name of the answered consultation status.
+	 */
+	private function rewrite(): ValueRewrite {
 		$rewrite           = new ValueRewrite();
 		$rewrite->schema   = 'consultation';
 		$rewrite->property = 'status';
 		$rewrite->wrong    = 'advice_uitgebracht';
 		$rewrite->right    = 'advice_given';
-		$moved             = 0;
 
-		try {
-			$this->withSystemIdentity(
-				objectService: $objectService,
-				work: static function () use ($objectService, $rewrite, &$moved): void {
-					$moved = (new StoredValueRewriter(objectService: $objectService))->rewrite(rewrite: $rewrite);
-				}
-			);
-		} catch (Throwable $failure) {
-			$this->logger->error('Dossiq: answered consultation status rename failed', ['exception' => $failure->getMessage()]);
-			$output->warning('Dossiq: answered consultation status rename could not run: ' . $failure->getMessage());
-			return;
-		}
+		return $rewrite;
+	}//end rewrite()
 
+	/**
+	 * What the step reports for the number of rows it moved.
+	 *
+	 * @param integer $moved The rows rewritten.
+	 *
+	 * @return string
+	 *
+	 * @spec exclude Data migration for the English name of the answered consultation status.
+	 */
+	private function summary(int $moved): string {
 		if ($moved === 0) {
-			$output->info('Dossiq: no rows needed the answered consultation status rename.');
-			return;
+			return 'Dossiq: no rows needed the answered consultation status rename.';
 		}
 
-		$output->info(sprintf('Dossiq: realigned the answered consultation status on %d row(s).', $moved));
-	}//end run()
+		return sprintf('Dossiq: realigned the answered consultation status on %d row(s).', $moved);
+	}//end summary()
 }//end class

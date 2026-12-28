@@ -310,21 +310,15 @@ class ConsultationService implements ConsultationServiceInterface {
 		// the same act that answers the advice request rather than on a sweep
 		// that would notice later. A status this service treats as still
 		// blocking leaves the obligation exactly as it is.
-		$this->records->settlement->settle(
-			consultationId: (string)$consultationId,
-			newStatus: $newStatus,
-			stored: ($this->getConsultation(consultationId: $consultationId) ?? [])
-		);
+		$stored = $this->getConsultation(consultationId: $consultationId) ?? [];
+		$this->records->settlement->settle(consultationId: (string)$consultationId, row: ['status' => $newStatus] + $stored);
 
 		$this->logger->info(
 			'Consultation ' . $consultationId . ' status updated to ' . $newStatus,
 			['app' => AppIdentity::APP_ID],
 		);
 
-		return [
-			'id' => $consultationId,
-			'status' => $newStatus,
-		];
+		return ['id' => $consultationId, 'status' => $newStatus];
 	}//end updateStatus()
 
 	/**
@@ -405,11 +399,7 @@ class ConsultationService implements ConsultationServiceInterface {
 		// The answer is what the obligation waits on, as for a status move: an
 		// answered mandatory advice that left its obligation open withheld the
 		// step to the decision for ever (case-type-advice-types 4.1, live).
-		$this->records->settlement->settle(
-			consultationId: (string)$consultationId,
-			newStatus: (string)$updateData['status'],
-			stored: ['advice' => $advies]
-		);
+		$this->records->settlement->settle(consultationId: (string)$consultationId, row: ['status' => $updateData['status'], 'advice' => $advies]);
 		// Advice-onto-task 4.3: the answer completes the consultation's task while both stores are written;
 		// 4.5: an answer collected from the case link is completed by dossiq.
 		$this->records->taskStore?->consultationFollower()->follow(

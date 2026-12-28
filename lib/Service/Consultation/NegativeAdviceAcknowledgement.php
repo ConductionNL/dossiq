@@ -82,32 +82,51 @@ class NegativeAdviceAcknowledgement {
 	 * @spec openspec/specs/consultation-management/spec.md#scenario-negative-advice-blocks-case-progression
 	 */
 	public function acknowledge(string $consultationId, string $userId): array {
-		$stored = $this->consultations->getConsultation(consultationId: $consultationId);
-		if ($stored === null) {
-			throw new RuntimeException('Consultation not found');
-		}
+		$stored = $this->awaiting(consultationId: $consultationId);
+		$changes = [
+			'negativeAdviceAcknowledgedBy' => $userId,
+			'negativeAdviceAcknowledgedAt' => $this->dates->nowAsMoment(),
+		];
+		$this->store(consultationId: $consultationId, changes: $changes);
+		$this->records->settlement->settle(consultationId: $consultationId, row: array_merge($stored, $changes));
 
+		return ['id' => $consultationId] + $changes;
+	}//end acknowledge()
+
+	/**
+	 * The request, which must hold a negative advice no case worker has acknowledged yet.
+	 *
+	 * @param string $consultationId The consultation UUID.
+	 *
+	 * @return array<string, mixed> The stored request.
+	 *
+	 * @throws RuntimeException If the request is unknown or holds nothing to acknowledge.
+	 *
+	 * @spec openspec/specs/consultation-management/spec.md#scenario-negative-advice-blocks-case-progression
+	 */
+	private function awaiting(string $consultationId): array {
+		$stored = $this->consultations->getConsultation(consultationId: $consultationId) ?? throw new RuntimeException('Consultation not found');
 		if ($this->rules->negativeAdviceAwaitsAcknowledgement(consultation: $stored) === false) {
 			throw new RuntimeException('No negative advice awaits acknowledgement');
 		}
 
-		$objectService = $this->requireObjectService();
-		$register      = $this->settingsService->getConfigValue('register');
-		$schema        = $this->settingsService->getConfigValue('consultation_schema');
-		$changes       = [
-			'negativeAdviceAcknowledgedBy' => $userId,
-			'negativeAdviceAcknowledgedAt' => $this->dates->nowAsMoment(),
-		];
+		return $stored;
+	}//end awaiting()
 
-		$this->patchObjectAsArrayUnscoped(objectService: $objectService, target: [$register, $schema], id: $consultationId, changes: $changes);
-		$this->records->settlement->settle(
-			consultationId: $consultationId,
-			newStatus: (string)($stored['status'] ?? ''),
-			stored: array_merge($stored, $changes)
-		);
-
-		return ['id' => $consultationId] + $changes;
-	}//end acknowledge()
+	/**
+	 * Write the acknowledgement onto the request.
+	 *
+	 * @param string               $consultationId The consultation UUID.
+	 * @param array<string, mixed> $changes        Who and when.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/consultation-management/spec.md#scenario-negative-advice-blocks-case-progression
+	 */
+	private function store(string $consultationId, array $changes): void {
+		$target = [$this->settingsService->getConfigValue('register'), $this->settingsService->getConfigValue('consultation_schema')];
+		$this->patchObjectAsArrayUnscoped(objectService: $this->requireObjectService(), target: $target, id: $consultationId, changes: $changes);
+	}//end store()
 
 	/**
 	 * The requests on a case that hold a negative advice no case worker has acknowledged yet.
