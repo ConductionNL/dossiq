@@ -88,7 +88,6 @@ is configuration of that screen.
 - **AND** the set-aside document SHALL NOT be in the list
 
 #### Scenario: Another reviewer's assessment
-@e2e exclude covered by tests/Unit/Service/Assessment/AssessedDocumentsTest.php::testAnAssessmentTheCallerMayNotReadStaysWithItsReviewer (phpunit)
 - **GIVEN** a document assessed by a reviewer whose assessment the caller may not read
 - **WHEN** the caller asks for the document assessments
 - **THEN** the document SHALL be listed with `outstanding` false and `assessment` null
@@ -112,7 +111,6 @@ server's sentence, beside the document when the answer names one, and the refuse
 stay in the list. Nothing SHALL read as saved unless the server stored it.
 
 #### Scenario: Two documents, one request
-@e2e exclude covered by tests/vitest/documentAssessDialog.spec.js ('testItPostsOneRequestForTheSelection') (vitest)
 - **GIVEN** three outstanding documents
 - **WHEN** the handler selects two, picks a classification that needs a ground, picks a ground and saves
 - **THEN** the configured assess route SHALL be called once with both documents
@@ -144,7 +142,6 @@ one. On success it SHALL ask the page to read the case again. A refusal SHALL be
 server's sentence, SHALL NOT read as decided, and the outstanding list SHALL be read again.
 
 #### Scenario: One document still waits
-@e2e exclude covered by tests/vitest/assessmentDecisionDialog.spec.js ('testOutstandingDocumentsBlockSubmit', 'names the outstanding documents in a warning note card, readable on every theme') (vitest)
 - **GIVEN** a case with one outstanding document
 - **WHEN** the handler opens the dialog
 - **THEN** the dialog SHALL name that document and SHALL offer nothing to save
@@ -164,7 +161,6 @@ server's sentence, SHALL NOT read as decided, and the outstanding list SHALL be 
 - **THEN** the decision route SHALL accept it
 
 #### Scenario: Everything is assessed
-@e2e exclude covered by tests/vitest/assessmentDecisionDialog.spec.js ('testItPostsTheDecision': one post to the decision route, then the page reads the case again) (vitest)
 - **GIVEN** a case whose documents are all assessed
 - **WHEN** the handler records the decision
 - **THEN** the configured decision route SHALL be called once

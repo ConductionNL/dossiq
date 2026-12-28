@@ -149,7 +149,6 @@ follow that instance (REQ-OTE-01). The extension route MUST NOT write
 - **AND** display the deadline in the `DeadlinePanel.vue` component
 
 #### Scenario: A Woo term ending on a holiday rolls
-@e2e exclude covered by tests/Unit/Service/TermijnTimerRollTest.php::testAWooTermEndingOnAHolidayRollsToTheMonday (phpunit: 28 days from 2026-11-27 end on the closed 25 December and roll to Monday 28 December on the organisation's calendar)
 
 - **GIVEN** an organisation calendar that marks 2026-12-25 and 2026-12-26 as holidays
 - **WHEN** a Woo request received on Friday 2026-11-27 is created
@@ -173,7 +172,6 @@ follow that instance (REQ-OTE-01). The extension route MUST NOT write
 - **AND** the instance's `countExtensions` MUST be 1 and the case `deadline` MUST be 2026-11-16
 
 #### Scenario: The extension counts from the original end, unrolled
-@e2e exclude a term calculation with nothing to click; covered by tests/Unit/Service/DeadlineExtensionLimitTest.php::testTheDaysCountFromTheNamedBaseAndTheEndIsRolled (phpunit: 14 days from the named base 2026-05-30 give endDateBeforeRoll 2026-06-13, rolled to Monday 2026-06-15) and tests/Unit/Service/Term/CaseTypeTermTest.php::testTheExtensionCountsFromTheUnrolledOriginalEnd (phpunit: the Woo path names the unrolled original end as that base)
 
 - **GIVEN** a WOO request received on Saturday 2026-05-02, whose four weeks end on Saturday 2026-05-30 and roll to Monday 2026-06-01
 - **WHEN** the case worker extends it
@@ -183,7 +181,6 @@ follow that instance (REQ-OTE-01). The extension route MUST NOT write
 - **AND** the term's event list MUST hold a `verleng` event with that reason
 
 #### Scenario: Only one extension allowed
-@e2e exclude a service refusal with nothing to click; covered by tests/Unit/Service/DeadlineExtensionLimitTest.php::testASecondExtensionOfACaseTermIsAConflict and tests/Unit/Service/Term/StatutoryTermParityTest.php::testTheSecondExtensionIsRefused (phpunit: the second extension is refused with extension-ceiling-reached and status 409, the cap read from the term instance)
 
 - **GIVEN** a WOO case that has already been extended once
 - **WHEN** the case worker extends again

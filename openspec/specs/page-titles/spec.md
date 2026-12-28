@@ -14,7 +14,6 @@ SHALL keep the rendered title unchanged. Page titles SHALL be in sentence
 case.
 
 #### Scenario: Opening the case list
-@e2e exclude covered by tests/vitest/pageTitle.spec.js::puts the page name in front of the server title (vitest)
 - **GIVEN** the server rendered the title "Dossiq - Conduction Nextcloud"
 - **WHEN** a user opens the case list
 - **THEN** the tab reads "Cases - Dossiq - Conduction Nextcloud"
@@ -41,7 +40,6 @@ changes, the title of the open route SHALL be set again.
 - **THEN** the tab reads "Woo-verzoek - Dossiq - Conduction Nextcloud", not "All cases - Dossiq - Conduction Nextcloud"
 
 #### Scenario: A case type the menu does not name
-@e2e exclude covered by tests/vitest/pageTitle.spec.js::says the list is narrowed when no menu entry names the case type (vitest)
 - **GIVEN** no menu entry opens the case list with `caseType=<id>`
 - **WHEN** a user opens `/cases?caseType=<id>`
 - **THEN** the tab reads "Cases of one case type - Dossiq - Conduction Nextcloud"

@@ -205,7 +205,6 @@ only the day it lands on SHALL be rolled.
 - **AND** the reminder a week earlier SHALL also land on an ordinary day
 
 #### Scenario: The ingebrekestelling grace ends on a Sunday
-@e2e exclude a date calculation with nothing to click; covered by tests/Unit/Service/Money/AccrualNoticeServiceTest.php::testTheGracePeriodEndingOnASundayMovesToTheMonday and ::testTheSameGracePeriodWithoutTheCalendarKeepsTheSunday (phpunit: a receipt on 7 June 2026 gives a window start of Monday 22 June on the calendar and the raw Sunday 21 June without it)
 
 - **GIVEN** a receipt date whose grace period of the regime ends on a Sunday
 - **WHEN** `AccrualNoticeService` computes the start of the dwangsom window
@@ -213,7 +212,6 @@ only the day it lands on SHALL be rolled.
 - **AND** the regime's validity rules SHALL be unchanged
 
 #### Scenario: A pause credit lands on a holiday
-@e2e exclude a date calculation with nothing to click; covered by tests/Unit/Service/DeadlinePauseExtensionServiceTest.php::testAPauseCreditLandingOnTweedeKerstdagRollsToTheNextOrdinaryDay and ::testAnUnusedRemainderAlsoLandsOnAWorkingDay (phpunit)
 
 - **GIVEN** a suspension whose credited days put `endDateCurrent` on Second Christmas Day
 - **WHEN** the pause is resolved

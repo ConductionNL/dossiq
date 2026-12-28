@@ -37,7 +37,6 @@ The system SHALL store vervanging/waarneming registrations as objects of a dedic
 - **AND** Marieke MUST receive a notification that she has been registered as waarnemer for Jan for that period
 
 #### Scenario: Coordinator registers a substitution on behalf of an absent handler
-@e2e exclude covered by tests/Unit/Controller/SubstitutionControllerWriteTest.php::testOnlyACoordinatorRegistersAnotherUsersAbsence, tests/Unit/Service/Substitution/RegisteredOnBehalfRecipientsTest.php::testACoordinatorsRegistrationReachesTheAbsentee and ::testACreatedRegistrationNotifiesTheSubstituteAndTheAbsentee (phpunit)
 
 - **GIVEN** handler Jan is unexpectedly ill and a user with the dossiq coordinator role opens the substitution admin view
 - **WHEN** the coordinator registers Marieke as Jan's waarnemer starting today with reason `ziekte`
@@ -45,7 +44,6 @@ The system SHALL store vervanging/waarneming registrations as objects of a dedic
 - **AND** both Jan and Marieke MUST be notified of the registration
 
 #### Scenario: Self-substitution is rejected
-@e2e exclude covered by tests/Unit/Service/SubstitutionServiceTest.php::testSelfSubstitutionRejected (phpunit): the same user as absentee and substitute throws and nothing is saved; it fails when the check is removed
 
 - **WHEN** a substitution is submitted with the same user as absentee and substitute
 - **THEN** the request MUST be rejected with a validation error and no object created
@@ -79,7 +77,6 @@ While a substitution is active (status `active` and today within the period), th
 - **AND** the substituted items MUST be filterable (show/hide substituted work)
 
 #### Scenario: Scope-limited substitution only routes matching items
-@e2e exclude covered by tests/Unit/Service/SubstitutionServiceTest.php::testGetSubstitutedWorkScopeFilter (phpunit): with scope `caseTypes` only the open case of that type is routed, and cases of other types and closed ones are left out; it fails when the scope filter is removed. The tasks of the routed cases are covered by ::testANarrowedSubstitutionOnlyCarriesItsOwnCasesTasks
 
 - **GIVEN** an active substitution where Marieke covers Jan with scope `caseTypes` limited to the bezwaar case type
 - **WHEN** Marieke opens My Work
