@@ -40,6 +40,7 @@ use OCA\Dossiq\Service\Transfer\InternalHandover;
 use OCA\Dossiq\Service\Transfer\TransferShareBroker;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -265,13 +266,10 @@ final class CtfFakeFederatedShareMapper {
 	}//end findByToken()
 }//end class
 
-/**
- *
- * @uses \OCA\Dossiq\Service\Transfer\TransferRegisterGateway
- * @uses \OCA\Dossiq\Service\Transfer\TransferShareBroker
- * @uses \OCA\Dossiq\Service\Transfer\FederatedIdempotency
- * @uses \OCA\Dossiq\Service\CaseTransfer\TransferStore
- */
+#[UsesClass(\OCA\Dossiq\Service\Transfer\TransferRegisterGateway::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transfer\TransferShareBroker::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transfer\FederatedIdempotency::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseTransfer\TransferStore::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseTransferService::class)]
 class CaseTransferServiceFederationTest extends TestCase {
 	private CtfFakeObjectService $objects;

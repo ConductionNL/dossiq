@@ -67,6 +67,7 @@ use OCA\Filinq\Event\DocumentSigningRequestedEvent;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -214,51 +215,50 @@ class FakeObjectService {
 
 /**
  * Unit tests for BeschikkingService.
- *
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDelivery
- * @uses \OCA\Dossiq\Service\Notification\RequesterNoticeSender
- * @uses \OCA\Dossiq\Service\Notification\CaseNoticeLog
- * @uses \OCA\Dossiq\Service\Notification\PortalInboxChannel
- * @uses \OCA\Dossiq\Service\DecisionDocument\AuditPacketBuilder
- * @uses \OCA\Dossiq\Service\DocumentSeries\DocumentSeriesNumberer
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Exception\InvalidTransitionException
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository
- * @uses \OCA\Dossiq\Service\DecisionDocument\ObjectionTermDates
- * @uses \OCA\Dossiq\Service\DecisionDocument\MandaatVerifier
- * @uses \OCA\Dossiq\Service\Mandate\DecidiqMandates
- * @uses \OCA\Dossiq\Service\Mandate\DecidiqDecisionAuthority
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSteps
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentStatuses
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentMove
- * @uses \OCA\Dossiq\Service\Signing\DocumentSigningRequester
- * @uses \OCA\Dossiq\Service\Signing\SigningConclusionRecorder
- * @uses \OCA\Dossiq\Service\Signing\SigningConclusion
- * @uses \OCA\Dossiq\Service\DecisionDocument\MockTemplateEngineAdapter
- * @uses \OCA\Dossiq\Service\DecisionDocument\OpenRegisterArchivalAdapter
- * @uses \OCA\Dossiq\Service\DecisionMoves
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Exception\InvalidTransitionException
- * @uses \OCA\Dossiq\Service\Email\CaseContactDirectory
- * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRecorder
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRun
- * @uses \OCA\Dossiq\Service\DecisionDocument\SuccessorRequest
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentArchive
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSending
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDispatch
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionObjectionTerm
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionSignatureRequest
- * @uses \OCA\Dossiq\Service\Support\SerialisedResult
- * @uses \OCA\Dossiq\Service\Notification\EmailNoticeChannel
- * @uses \OCA\Dossiq\Service\Support\DeclaredLifecycleMoves
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- * @uses \OCA\Dossiq\Service\DecisionDocument\FrozenDecisionRefusal
  */
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDelivery::class)]
+#[UsesClass(\OCA\Dossiq\Service\Notification\RequesterNoticeSender::class)]
+#[UsesClass(\OCA\Dossiq\Service\Notification\CaseNoticeLog::class)]
+#[UsesClass(\OCA\Dossiq\Service\Notification\PortalInboxChannel::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\AuditPacketBuilder::class)]
+#[UsesClass(\OCA\Dossiq\Service\DocumentSeries\DocumentSeriesNumberer::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Exception\InvalidTransitionException::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\ObjectionTermDates::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\MandaatVerifier::class)]
+#[UsesClass(\OCA\Dossiq\Service\Mandate\DecidiqMandates::class)]
+#[UsesClass(\OCA\Dossiq\Service\Mandate\DecidiqDecisionAuthority::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSteps::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentStatuses::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentMove::class)]
+#[UsesClass(\OCA\Dossiq\Service\Signing\DocumentSigningRequester::class)]
+#[UsesClass(\OCA\Dossiq\Service\Signing\SigningConclusionRecorder::class)]
+#[UsesClass(\OCA\Dossiq\Service\Signing\SigningConclusion::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\MockTemplateEngineAdapter::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\OpenRegisterArchivalAdapter::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionMoves::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Exception\InvalidTransitionException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\CaseContactDirectory::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRecorder::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\SuccessorRequest::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentArchive::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSending::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDispatch::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionObjectionTerm::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionSignatureRequest::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
+#[UsesClass(\OCA\Dossiq\Service\Notification\EmailNoticeChannel::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\DeclaredLifecycleMoves::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\FrozenDecisionRefusal::class)]
 #[CoversClass(\OCA\Dossiq\Service\BeschikkingService::class)]
 class BeschikkingServiceTest extends TestCase {
 

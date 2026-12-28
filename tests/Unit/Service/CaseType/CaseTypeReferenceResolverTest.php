@@ -32,15 +32,15 @@ use OCA\Dossiq\Service\CaseType\CaseTypeReferenceResolver;
 use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
  * Unit tests for CaseTypeReferenceResolver.
- *
- * @uses \OCA\Dossiq\Service\CaseTypeStore
- * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */
+#[UsesClass(\OCA\Dossiq\Service\CaseTypeStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseType\CaseTypeReferenceResolver::class)]
 class CaseTypeReferenceResolverTest extends TestCase {
 

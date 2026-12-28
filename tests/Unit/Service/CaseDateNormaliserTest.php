@@ -33,12 +33,11 @@ use OCA\Dossiq\Service\TenantConfigurationService;
 use OCA\Dossiq\Service\TenantContext;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @uses \OCA\Dossiq\Service\Term\DayCount
- */
+#[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 class CaseDateNormaliserTest extends TestCase {
 	// The clock is a seam, so the zone assertions below do not change

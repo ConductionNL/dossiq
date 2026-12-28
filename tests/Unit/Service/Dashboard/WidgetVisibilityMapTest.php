@@ -34,14 +34,14 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * The layout answer the page reads.
- *
- * @uses \OCA\Dossiq\Service\Dashboard\WidgetRoles
  */
+#[UsesClass(\OCA\Dossiq\Service\Dashboard\WidgetRoles::class)]
 #[CoversClass(\OCA\Dossiq\Service\Dashboard\DashboardWidgetScope::class)]
 class WidgetVisibilityMapTest extends TestCase {
 

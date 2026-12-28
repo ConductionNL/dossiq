@@ -37,6 +37,7 @@ use OCA\Dossiq\Service\Notice\CaseActNotices;
 use OCP\IL10N;
 use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -44,19 +45,18 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Unit tests for CaseRelationService.
- *
- * @uses \OCA\Dossiq\Service\Relation\CaseHierarchyOverlapGuard
- * @uses \OCA\Dossiq\Service\Relation\CaseRelationCodec
- * @uses \OCA\Dossiq\Service\Relation\CaseRelationLabels
- * @uses \OCA\Dossiq\Service\Relation\CaseRelationStore
- * @uses \OCA\Dossiq\Service\Relation\DeletedCaseLinks
- * @uses \OCA\Dossiq\Service\Notice\CaseActNotices
- * @uses \OCA\Dossiq\Service\Relation\RelationLabelRun
- * @uses \OCA\Dossiq\Service\Relation\SubjectLinkRule
- * @uses \OCA\Dossiq\Service\Cases\CaseMergeStore
- * @uses \OCA\Dossiq\Service\Support\ReferenceId
- * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */
+#[UsesClass(\OCA\Dossiq\Service\Relation\CaseHierarchyOverlapGuard::class)]
+#[UsesClass(\OCA\Dossiq\Service\Relation\CaseRelationCodec::class)]
+#[UsesClass(\OCA\Dossiq\Service\Relation\CaseRelationLabels::class)]
+#[UsesClass(\OCA\Dossiq\Service\Relation\CaseRelationStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Relation\DeletedCaseLinks::class)]
+#[UsesClass(\OCA\Dossiq\Service\Notice\CaseActNotices::class)]
+#[UsesClass(\OCA\Dossiq\Service\Relation\RelationLabelRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\Relation\SubjectLinkRule::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\CaseMergeStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReferenceId::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseRelationService::class)]
 class CaseRelationServiceTest extends TestCase {
 

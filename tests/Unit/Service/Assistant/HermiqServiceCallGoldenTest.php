@@ -35,16 +35,15 @@ use OCP\IAppConfig;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
 use Stringable;
 
-/**
- * @uses \OCA\Dossiq\Service\Assistant\HermiqAssistantException
- * @uses \OCA\Dossiq\Service\Assistant\HermiqPost
- * @uses \OCA\Dossiq\Service\Assistant\HermiqServiceCall
- */
+#[UsesClass(\OCA\Dossiq\Service\Assistant\HermiqAssistantException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Assistant\HermiqPost::class)]
+#[UsesClass(\OCA\Dossiq\Service\Assistant\HermiqServiceCall::class)]
 #[CoversClass(\OCA\Dossiq\Service\Assistant\HermiqAssistantClient::class)]
 #[CoversClass(\OCA\Dossiq\Service\Assistant\HermiqAnonymisationClient::class)]
 class HermiqServiceCallGoldenTest extends TestCase {

@@ -31,6 +31,7 @@ use OCA\Dossiq\Service\Dmn\StoredDecisionTables;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -82,9 +83,7 @@ class RecordingAdviceStore {
 	}
 }
 
-/**
- * @uses   \OCA\Dossiq\Service\DecisionAdvice\AdviceTable
- */
+#[UsesClass(\OCA\Dossiq\Service\DecisionAdvice\AdviceTable::class)]
 #[CoversClass(\OCA\Dossiq\Service\DecisionAdvice\DecisionAdviceService::class)]
 #[CoversClass(\OCA\Dossiq\Service\DecisionAdvice\DecisionAdviceRefusal::class)]
 #[CoversClass(\OCA\Dossiq\Service\DecisionAdvice\DecisionAdviceStore::class)]

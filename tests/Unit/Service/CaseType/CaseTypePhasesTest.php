@@ -33,17 +33,17 @@ use OCA\Dossiq\Service\Task\TaskDeclaration;
 use OCA\Dossiq\Service\WorkflowTemplateLoader;
 use OCP\IL10N;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for the phases a case type page shows.
- *
- * @uses \OCA\Dossiq\Service\CaseType\AlwaysAvailableActDeclaration
- * @uses \OCA\Dossiq\Service\Workflow\WorkflowJsonProperty
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses \OCA\Dossiq\Service\Support\TranslatedText
- * @uses \OCA\Dossiq\Service\Task\TaskDeclaration
  */
+#[UsesClass(\OCA\Dossiq\Service\CaseType\AlwaysAvailableActDeclaration::class)]
+#[UsesClass(\OCA\Dossiq\Service\Workflow\WorkflowJsonProperty::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Task\TaskDeclaration::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseType\CaseTypePhases::class)]
 class CaseTypePhasesTest extends TestCase {
 

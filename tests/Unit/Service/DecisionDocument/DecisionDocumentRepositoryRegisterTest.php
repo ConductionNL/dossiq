@@ -28,15 +28,14 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
 
-/**
- * @uses   \OCA\Dossiq\Service\Support\SerialisedResult
- */
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 #[CoversClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository::class)]
 class DecisionDocumentRepositoryRegisterTest extends TestCase {
 

@@ -27,15 +27,15 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\CaseModelConverter;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use UnexpectedValueException;
 
 /**
  * A malformed case model is refused with a sentence naming what is wrong.
- *
- * @uses   \OCA\Dossiq\Service\SentryConverter
- * @uses   \OCA\Dossiq\Service\PlanItemIndex
  */
+#[UsesClass(\OCA\Dossiq\Service\SentryConverter::class)]
+#[UsesClass(\OCA\Dossiq\Service\PlanItemIndex::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseModelConverter::class)]
 class CaseModelConverterCoverageTest extends TestCase {
 

@@ -17,14 +17,15 @@ use OCA\Dossiq\Service\CaseDocuments\DeclaredAccessExceptions;
 use OCA\Dossiq\Service\CaseDocuments\FileRestrictionMirror;
 use OCA\Dossiq\Service\CaseDocuments\RestrictedDocumentReaders;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @uses \OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue
  *
  * @spec openspec/specs/document-access-exception/spec.md#requirement-an-exception-written-straight-onto-a-document-is-applied-as-the-writer-applies-it
  */
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseDocuments\DeclaredAccessExceptions::class)]
 class DeclaredAccessExceptionsTest extends TestCase {
 

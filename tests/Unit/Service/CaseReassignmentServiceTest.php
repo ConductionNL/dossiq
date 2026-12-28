@@ -33,16 +33,16 @@ use OCA\Dossiq\Service\Task\EngineTaskGateway;
 use OCA\Dossiq\Service\Task\EngineTaskInbox;
 use OCP\Notification\INotification;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 
 /**
  * Unit tests for CaseReassignmentService.
- *
- * @uses \OCA\Dossiq\Service\Support\ReassignmentBatch
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[UsesClass(\OCA\Dossiq\Service\Support\ReassignmentBatch::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseReassignmentService::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseloadReleaseRun::class)]
 class CaseReassignmentServiceTest extends TestCase {

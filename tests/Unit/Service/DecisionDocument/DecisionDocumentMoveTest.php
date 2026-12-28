@@ -24,14 +24,14 @@ use DateTimeImmutable;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentMove;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every property reads back what the constructor was given.
- *
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentStatuses
  */
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentStatuses::class)]
 #[CoversClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentMove::class)]
 class DecisionDocumentMoveTest extends TestCase {
 	/**

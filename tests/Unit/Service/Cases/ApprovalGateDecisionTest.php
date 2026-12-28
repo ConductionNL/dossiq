@@ -35,6 +35,7 @@ use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\ContractDecisionDelegationService;
 use OCP\IL10N;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -43,12 +44,11 @@ use RuntimeException;
 /**
  * What the gate answers when decidiq has an answer, or was never asked.
  *
- * @uses   \OCA\Dossiq\Service\CaseType\ApprovalGateDeclaration
- * @uses   \OCA\Dossiq\Service\Cases\DecidiqAnswer
- * @uses   \OCA\Dossiq\Service\Support\RowList
- *
  * @spec openspec/specs/besluitvorming-leaf/spec.md
  */
+#[UsesClass(\OCA\Dossiq\Service\CaseType\ApprovalGateDeclaration::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\DecidiqAnswer::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\RowList::class)]
 #[CoversClass(\OCA\Dossiq\Service\Cases\ApprovalGate::class)]
 class ApprovalGateDecisionTest extends TestCase {
 

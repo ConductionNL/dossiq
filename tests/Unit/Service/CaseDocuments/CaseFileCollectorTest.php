@@ -33,14 +33,13 @@ use OCA\Dossiq\Service\CaseDocuments\MailHeaderReader;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
-/**
- * @uses   \OCA\Dossiq\Service\CaseDocuments\MailHeaderReader
- */
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\MailHeaderReader::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseDocuments\CaseFileCollector::class)]
 class CaseFileCollectorTest extends TestCase {
 

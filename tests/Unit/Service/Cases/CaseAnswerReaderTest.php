@@ -22,15 +22,15 @@ use OCA\Dossiq\Service\Cases\CaseAnswerReader;
 use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for CaseAnswerReader.
- *
- * @uses \OCA\Dossiq\Service\CaseTypeStore
- * @uses \OCA\Dossiq\Service\Cases\RebindValueConverter
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  */
+#[UsesClass(\OCA\Dossiq\Service\CaseTypeStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\RebindValueConverter::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 #[CoversClass(\OCA\Dossiq\Service\Cases\CaseAnswerReader::class)]
 class CaseAnswerReaderTest extends TestCase {
 

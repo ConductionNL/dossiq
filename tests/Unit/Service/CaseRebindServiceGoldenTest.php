@@ -41,6 +41,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\TranslatedText;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use ReflectionMethod;
@@ -114,12 +115,11 @@ final class GoldenRebindObjects {
  *
  * Set GOLDEN_RECORD=1 to rewrite the golden file; a recording run compares
  * nothing, so run once more without it.
- *
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\CaseType\WorkflowTemplateBinding
- * @uses \OCA\Dossiq\Service\CaseType\CaseTypeChangeRecords
- * @uses \OCA\Dossiq\Service\Support\CaseRecordAccess
  */
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\WorkflowTemplateBinding::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeChangeRecords::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\CaseRecordAccess::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseRebindService::class)]
 #[CoversClass(\OCA\Dossiq\Service\Cases\RebindMove::class)]
 class CaseRebindServiceGoldenTest extends TestCase {

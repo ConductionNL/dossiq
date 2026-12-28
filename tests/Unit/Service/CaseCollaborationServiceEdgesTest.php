@@ -34,6 +34,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\TenantAuditTrailService;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\AbstractLogger;
@@ -41,9 +42,8 @@ use RuntimeException;
 
 /**
  * Edge cases of CaseCollaborationService.
- *
- * @uses   \OCA\Dossiq\Service\FederatedActivityStore
  */
+#[UsesClass(\OCA\Dossiq\Service\FederatedActivityStore::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseCollaborationService::class)]
 class CaseCollaborationServiceEdgesTest extends TestCase {
 

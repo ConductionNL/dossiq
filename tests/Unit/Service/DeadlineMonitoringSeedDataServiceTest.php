@@ -31,15 +31,14 @@ use OCA\Dossiq\Service\DeadlineMonitoringSeedDataService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 require_once __DIR__ . '/../../Support/function-shadows.php';
 
-/**
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Service\DeadlineMonitoringSeedDataService::class)]
 #[CoversClass(\OCA\Dossiq\Service\DefinitionSeedRun::class)]
 class DeadlineMonitoringSeedDataServiceTest extends TestCase {

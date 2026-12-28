@@ -39,23 +39,24 @@ use OCA\OpenRegister\Service\ShippedBaseline\ShippedDefinition;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
- * @uses \OCA\Dossiq\Service\Access\CaseTeamAccessRules
- * @uses \OCA\Dossiq\Service\CaseType\CaseTypeHandling
- * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
- * @uses \OCA\Dossiq\Service\Access\CaseAuthorizationMerge
- * @uses \OCA\Dossiq\Service\Access\CaseAuthorizationEntries
  *
  * @spec openspec/specs/case-access-control/spec.md
- * @uses \OCA\Dossiq\Service\Access\CaseTeamOnlyClassification
- * @uses \OCA\Dossiq\Service\Access\CaseTeamOnlyScale
- * @uses \OCA\Dossiq\Service\Settings\ShippedAnnotationBaseline
  */
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseTeamAccessRules::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeHandling::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseAuthorizationMerge::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseAuthorizationEntries::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseTeamOnlyClassification::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseTeamOnlyScale::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\ShippedAnnotationBaseline::class)]
 #[CoversClass(\OCA\Dossiq\Service\Access\CaseTeamAccessProjector::class)]
 class CaseTeamAccessProjectorTest extends TestCase {
 

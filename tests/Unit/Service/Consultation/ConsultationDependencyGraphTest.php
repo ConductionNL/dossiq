@@ -25,6 +25,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -32,17 +33,16 @@ use OCA\Dossiq\Service\Consultation\ConsultationDependencyGraph;
 
 /**
  * Self-dependency, direct and indirect loops, and chains that end.
- *
- * @uses \OCA\Dossiq\Service\Consultation\ConsultationRepository
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\SettingsService
- * @uses \OCA\Dossiq\Service\Settings\OpenRegisterBridge
- * @uses \OCA\Dossiq\Service\Settings\ConfigurationImport
- * @uses \OCA\Dossiq\Service\Settings\SchemaAnnotationReconciler
- * @uses \OCA\Dossiq\Service\Settings\SchemaKeyReconciler
- * @uses \OCA\Dossiq\Service\Settings\SchemaSlugResolver
- * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
  */
+#[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationRepository::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\OpenRegisterBridge::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\ConfigurationImport::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\SchemaAnnotationReconciler::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\SchemaKeyReconciler::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\SchemaSlugResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ConfiguredSchemaRows::class)]
 #[CoversClass(\OCA\Dossiq\Service\Consultation\ConsultationDependencyGraph::class)]
 class ConsultationDependencyGraphTest extends TestCase {
 

@@ -26,6 +26,7 @@ use OCA\Dossiq\Service\Lifecycle\CaseArchiveState;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Service\Object\ObjectStateRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -34,9 +35,8 @@ use RuntimeException;
 
 /**
  * Reading the marker, writing it, and refusing out loud when it cannot be written.
- *
- * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[CoversClass(\OCA\Dossiq\Service\Lifecycle\CaseArchiveState::class)]
 class CaseArchiveStateTest extends TestCase {
 

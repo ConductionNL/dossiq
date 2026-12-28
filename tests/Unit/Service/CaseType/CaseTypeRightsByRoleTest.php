@@ -35,19 +35,19 @@ use OCA\Dossiq\Service\Mandate\DecidiqMandates;
 use OCA\Dossiq\Service\Mandate\RoleHolders;
 use OCP\IL10N;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The rights matrix projected per role.
  *
- * @uses \OCA\Dossiq\Service\Access\OrganisationRoles
- * @uses \OCA\Dossiq\Service\CaseType\RoleMandateCeilings
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses \OCA\Dossiq\Service\Support\TranslatedText
- * @uses \OCA\Dossiq\Exception\RefusedException
- *
  * @spec openspec/changes/archive/2026-12-04-case-type-rights-by-role/specs/case-types/spec.md
  */
+#[UsesClass(\OCA\Dossiq\Service\Access\OrganisationRoles::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\RoleMandateCeilings::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseType\CaseTypeRightsByRole::class)]
 class CaseTypeRightsByRoleTest extends TestCase {
 

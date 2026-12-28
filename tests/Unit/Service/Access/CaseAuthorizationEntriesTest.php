@@ -19,13 +19,14 @@ namespace OCA\Dossiq\Tests\Unit\Service\Access;
 use OCA\Dossiq\Service\Access\CaseAuthorizationEntries;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @uses \OCA\Dossiq\Service\Access\CaseTeamAccessRules
  *
  * @spec openspec/specs/case-access-control/spec.md
  */
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseTeamAccessRules::class)]
 #[CoversClass(\OCA\Dossiq\Service\Access\CaseAuthorizationEntries::class)]
 class CaseAuthorizationEntriesTest extends TestCase {
 

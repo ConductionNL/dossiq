@@ -33,6 +33,7 @@ use OCA\Dossiq\Service\CaseDocuments\DossierRecords;
 use OCA\Dossiq\Service\CaseDocuments\InformatieobjectStatusLifecycle;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -43,11 +44,10 @@ use stdClass;
 /**
  * Every one of these services reads the register the same way.
  *
- * @uses \OCA\Dossiq\Service\DocumentUpload
- * @uses \OCA\Dossiq\Service\Custody\DossierRegister
- *
  * @spec openspec/specs/case-management/spec.md
  */
+#[UsesClass(\OCA\Dossiq\Service\DocumentUpload::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseDocuments\InformatieobjectStatusLifecycle::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseDocuments\DossierRecords::class)]

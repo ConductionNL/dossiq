@@ -25,15 +25,14 @@ use OCA\Dossiq\Service\Audit\EntryNotWrittenException;
 use OCA\Dossiq\Service\DecisionDocument\ConcludedDecisionRecord;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses   \OCA\Dossiq\Service\Audit\EntryNotWrittenException
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Audit\EntryNotWrittenException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Service\DecisionDocument\ConcludedDecisionRecord::class)]
 class ConcludedDecisionRecordTest extends TestCase {
 

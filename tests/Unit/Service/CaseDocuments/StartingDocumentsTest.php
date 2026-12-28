@@ -35,14 +35,13 @@ use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\CaseTypeStore;
 use OCP\L10N\IFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @uses   \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses   \OCA\Dossiq\Service\CaseDocuments\StartingDocumentStyler
- * @uses \OCA\Dossiq\Service\CaseDocuments\HouseStyleColours
- */
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\StartingDocumentStyler::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\HouseStyleColours::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseDocuments\StartingDocuments::class)]
 class StartingDocumentsTest extends TestCase {
 

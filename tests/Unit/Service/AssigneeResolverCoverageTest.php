@@ -28,6 +28,7 @@ use OCA\Dossiq\Service\AssigneeResolver;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
 use OCA\OpenRegister\Service\Flow\FlowValueTemplate;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -35,9 +36,8 @@ require_once __DIR__ . '/../../Support/function-shadows.php';
 
 /**
  * The team a case is handled by: its own, else its case type's default group.
- *
- * @uses   \OCA\Dossiq\Service\CaseType\CaseTypeHandling
  */
+#[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeHandling::class)]
 #[CoversClass(\OCA\Dossiq\Service\AssigneeResolver::class)]
 class AssigneeResolverCoverageTest extends TestCase {
 

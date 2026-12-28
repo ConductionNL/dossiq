@@ -20,11 +20,10 @@ use DateTimeImmutable;
 use OCA\Dossiq\Service\Custody\ConsentStanding;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @uses \OCA\Dossiq\Service\Custody\StoredInstant
- */
+#[UsesClass(\OCA\Dossiq\Service\Custody\StoredInstant::class)]
 #[CoversClass(\OCA\Dossiq\Service\Custody\ConsentStanding::class)]
 class ConsentStandingTest extends TestCase {
 

@@ -32,14 +32,14 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The requester and the letter's envelope when no user is signed in.
- *
- * @uses   \OCA\Dossiq\Support\FleetAppId
  */
+#[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
 #[CoversClass(\OCA\Dossiq\Service\BerichtenboxAdapter\IntegriqAdapter::class)]
 #[CoversClass(\OCA\Dossiq\Service\BerichtenboxAdapter\DigitalPostLetter::class)]
 class IntegriqAdapterSystemSenderTest extends TestCase {

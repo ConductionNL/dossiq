@@ -32,6 +32,7 @@ use OCA\Dossiq\Service\Cases\CaseSplitStore;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Transitions\CaseMoveLedger;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -39,11 +40,10 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 /**
  * The case a split reads, or the refusal that stops it.
  *
- * @uses   \OCA\Dossiq\Service\Custody\DossierRegister
- * @uses   \OCA\Dossiq\Exception\RefusedException
- *
  * @spec openspec/specs/case-management/spec.md
  */
+#[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[CoversClass(\OCA\Dossiq\Service\Cases\CaseSplitStore::class)]
 class CaseSplitStoreRequireCaseTest extends TestCase {
 	/**

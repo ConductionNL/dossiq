@@ -31,16 +31,15 @@ use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Disclosure\DisclosureCaseDocuments;
 use OCP\Files\IRootFolder;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @uses   \OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore
- * @uses   \OCA\Dossiq\Disclosure\DisclosureCaseDocuments
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Custody\DossierRegister
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosureCaseDocuments::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseDocuments\MailPartiesReport::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseDocuments\CaseDocumentProvenance::class)]
 class MailPartiesReportTest extends TestCase {

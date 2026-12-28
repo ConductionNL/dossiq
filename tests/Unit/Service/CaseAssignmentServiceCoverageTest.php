@@ -29,15 +29,15 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCP\Notification\IManager;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Who holds a case, claimed, released and handed over.
- *
- * @uses \OCA\Dossiq\Service\Support\CaseReadAndPatch
  */
+#[UsesClass(\OCA\Dossiq\Service\Support\CaseReadAndPatch::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseAssignmentService::class)]
 class CaseAssignmentServiceCoverageTest extends TestCase {
 

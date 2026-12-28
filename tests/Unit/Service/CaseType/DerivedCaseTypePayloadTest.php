@@ -34,13 +34,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\CaseType;
 
 use OCA\Dossiq\Service\CaseType\DerivedCaseTypePayload;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for DerivedCaseTypePayload.
- *
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  */
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseType\DerivedCaseTypePayload::class)]
 class DerivedCaseTypePayloadTest extends TestCase {
 

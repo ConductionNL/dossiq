@@ -27,16 +27,16 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\AdvisoryBodyService;
 use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Unconfigured registers, entity results and malformed specialisations.
- *
- * @uses   \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
- * @uses   \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[UsesClass(\OCA\Dossiq\Service\Support\ConfiguredSchemaRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Service\AdvisoryBodyService::class)]
 class AdvisoryBodyServiceCoverageTest extends TestCase {
 

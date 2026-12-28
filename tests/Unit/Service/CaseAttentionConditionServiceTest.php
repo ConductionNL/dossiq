@@ -20,15 +20,15 @@ use OCA\Dossiq\Service\CaseAttentionConditionService;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\IL10N;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Reasons per condition at a fixed moment, and the advice-request context read through OpenRegister.
- *
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseAttentionConditionService::class)]
 class CaseAttentionConditionServiceTest extends TestCase {
 

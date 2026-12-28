@@ -26,6 +26,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\CaseDocuments\InformatieobjectMetadataNormaliser;
 use OCA\Dossiq\Service\CaseDocuments\InformatieobjectStatusLifecycle;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -34,10 +35,9 @@ use RuntimeException;
  * DocumentUpload::requireType(), InformatieobjectStatusLifecycle::requireEditable() and
  * InformatieobjectMetadataNormaliser::editableFields().
  *
- * @uses   \OCA\Dossiq\Service\Custody\DossierRegister
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
 #[CoversClass(\OCA\Dossiq\Service\DocumentUpload::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseDocuments\InformatieobjectStatusLifecycle::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseDocuments\InformatieobjectMetadataNormaliser::class)]

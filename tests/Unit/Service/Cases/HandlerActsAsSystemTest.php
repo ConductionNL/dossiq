@@ -31,17 +31,17 @@ use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use OCP\IUser;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Who may run the act, at which step, and as whom it runs.
  *
- * @uses   \OCA\Dossiq\Exception\RefusedException
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
- *
  * @spec openspec/specs/case-access-control/spec.md
  */
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[CoversClass(\OCA\Dossiq\Service\Cases\HandlerActsAsSystem::class)]
 class HandlerActsAsSystemTest extends TestCase {
 

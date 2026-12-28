@@ -40,6 +40,7 @@ use OCA\Dossiq\Service\CaseDocuments\InformatieobjectStatusLifecycle;
 use OCA\Dossiq\Service\CaseDocumentsService;
 use OCA\Dossiq\Service\ZgwDocumentService;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
@@ -121,26 +122,24 @@ interface DossierObjectServiceStub {
 
 /**
  * Unit tests for CaseDocumentsService.
- *
- * @uses \OCA\Dossiq\Service\DocumentUpload
- *
- * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore
- * @uses \OCA\Dossiq\Service\CaseDocuments\InformatieobjectMetadataNormaliser
- * @uses \OCA\Dossiq\Service\CaseDocuments\DeclaredClassificationLevels
- * @uses \OCA\Dossiq\Service\CaseDocuments\InformatieobjectStatusLifecycle
- * @uses \OCA\Dossiq\Service\CaseDocuments\CorrespondentWriter
- * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentListingLabels
- * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentCorrespondents
- * @uses \OCA\Dossiq\Service\CaseDocuments\CasePartyIndex
- * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentStatusMove
- * @uses \OCA\Dossiq\Service\CaseDocuments\StoredDocument
- * @uses \OCA\Dossiq\Service\Custody\DossierRegister
- * @uses \OCA\Dossiq\Service\CaseDocuments\DossierRecords
- * @uses \OCA\Dossiq\Service\CaseDocuments\UploadedDocumentWriter
- * @uses \OCA\Dossiq\Service\InformatieobjectStore
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- * @uses \OCA\Dossiq\Service\UploadedDocumentProfile
  */
+#[UsesClass(\OCA\Dossiq\Service\DocumentUpload::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\InformatieobjectMetadataNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DeclaredClassificationLevels::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\InformatieobjectStatusLifecycle::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\CorrespondentWriter::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DocumentListingLabels::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DocumentCorrespondents::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\CasePartyIndex::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DocumentStatusMove::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\StoredDocument::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DossierRecords::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\UploadedDocumentWriter::class)]
+#[UsesClass(\OCA\Dossiq\Service\InformatieobjectStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\UploadedDocumentProfile::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseDocumentsService::class)]
 class CaseDocumentsServiceTest extends TestCase {
 

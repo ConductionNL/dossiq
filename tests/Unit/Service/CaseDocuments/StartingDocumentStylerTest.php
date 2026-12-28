@@ -27,13 +27,12 @@ namespace OCA\Dossiq\Tests\Unit\Service\CaseDocuments;
 
 use OCA\Dossiq\Service\CaseDocuments\StartingDocumentStyler;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ZipArchive;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
 
-/**
- * @uses \OCA\Dossiq\Service\CaseDocuments\HouseStyleColours
- */
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\HouseStyleColours::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseDocuments\StartingDocumentStyler::class)]
 class StartingDocumentStylerTest extends TestCase {
 

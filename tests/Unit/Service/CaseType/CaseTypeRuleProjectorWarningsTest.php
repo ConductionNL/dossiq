@@ -29,6 +29,7 @@ use OCA\Dossiq\Service\CaseType\RuleConditionLogic;
 use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -38,14 +39,13 @@ use RuntimeException;
 /**
  * Publication never raises: what did not land comes back as warnings.
  *
- * @uses   \OCA\Dossiq\Service\CaseType\CaseTypeRuleSources
- * @uses   \OCA\Dossiq\Service\CaseType\CaseTypeRuleFlowDocument
- * @uses   \OCA\Dossiq\Service\CaseType\RuleConditionLogic
- * @uses   \OCA\Dossiq\Service\CaseType\RuleFlowScope
- *
  * @spec openspec/specs/case-types/spec.md#requirement-rules-are-evaluated-by-the-engines-that-own-the-actions
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  */
+#[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeRuleSources::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeRuleFlowDocument::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\RuleConditionLogic::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\RuleFlowScope::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseType\CaseTypeRuleProjector::class)]
 class CaseTypeRuleProjectorWarningsTest extends TestCase {
 

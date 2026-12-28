@@ -33,6 +33,7 @@ use OCA\Dossiq\Service\CaseDefinition\PackageWriter;
 use OCA\Dossiq\Service\CaseDefinition\WorkflowDeployer;
 use OCA\Dossiq\Service\CaseDefinitionImportService;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -41,9 +42,8 @@ use ZipArchive;
 
 /**
  * Coverage tests for CaseDefinitionImportService.
- *
- * @uses   \OCA\Dossiq\Service\CaseDefinition\PackageImport
  */
+#[UsesClass(\OCA\Dossiq\Service\CaseDefinition\PackageImport::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseDefinitionImportService::class)]
 class CaseDefinitionImportServiceCoverageTest extends TestCase {
 

@@ -33,13 +33,13 @@ use OCA\Dossiq\Tests\Unit\Service\Transitions\SourceL10n;
 use OCP\IL10N;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The declaration, and the cases it applies to.
- *
- * @uses \OCA\Dossiq\Service\CaseType\CaseTypeHandling
  */
+#[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeHandling::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseTypeAcknowledgement::class)]
 class CaseTypeAcknowledgementTest extends TestCase {
 

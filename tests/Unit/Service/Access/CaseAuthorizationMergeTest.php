@@ -18,13 +18,14 @@ namespace OCA\Dossiq\Tests\Unit\Service\Access;
 
 use OCA\Dossiq\Service\Access\CaseAuthorizationMerge;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @uses \OCA\Dossiq\Service\Access\CaseTeamAccessRules
  *
  * @spec openspec/specs/case-access-control/spec.md
  */
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseTeamAccessRules::class)]
 #[CoversClass(\OCA\Dossiq\Service\Access\CaseAuthorizationMerge::class)]
 #[CoversClass(\OCA\Dossiq\Service\Access\CaseAuthorizationEntries::class)]
 class CaseAuthorizationMergeTest extends TestCase {

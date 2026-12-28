@@ -32,21 +32,21 @@ use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
  * Tests for {@see WidgetAudience}.
- *
- * @uses   \OCA\Dossiq\Dashboard\DashboardPageWidget
- * @uses   \OCA\Dossiq\Dashboard\CasesOverviewWidget
- * @uses   \OCA\Dossiq\Dashboard\DashboardWidgetList
- * @uses \OCA\Dossiq\Dashboard\DeadlineAlertsWidget
- * @uses \OCA\Dossiq\Dashboard\MyOpenWorkWidget
- * @uses \OCA\Dossiq\Dashboard\StalledCasesWidget
- * @uses \OCA\Dossiq\Dashboard\StartCaseWidget
- * @uses \OCA\Dossiq\Dashboard\TaskRemindersWidget
  */
+#[UsesClass(\OCA\Dossiq\Dashboard\DashboardPageWidget::class)]
+#[UsesClass(\OCA\Dossiq\Dashboard\CasesOverviewWidget::class)]
+#[UsesClass(\OCA\Dossiq\Dashboard\DashboardWidgetList::class)]
+#[UsesClass(\OCA\Dossiq\Dashboard\DeadlineAlertsWidget::class)]
+#[UsesClass(\OCA\Dossiq\Dashboard\MyOpenWorkWidget::class)]
+#[UsesClass(\OCA\Dossiq\Dashboard\StalledCasesWidget::class)]
+#[UsesClass(\OCA\Dossiq\Dashboard\StartCaseWidget::class)]
+#[UsesClass(\OCA\Dossiq\Dashboard\TaskRemindersWidget::class)]
 #[CoversClass(\OCA\Dossiq\Service\Dashboard\WidgetAudience::class)]
 final class WidgetAudienceTest extends TestCase {
 

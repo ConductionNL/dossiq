@@ -37,6 +37,7 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -45,10 +46,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 
 /**
  * The destroying role, the two clocks and the open window, each a refusal.
- *
- * @uses \OCA\Dossiq\Service\Recycle\CasePurge
- * @uses \OCA\Dossiq\Service\Support\ObjectAuditEvents
  */
+#[UsesClass(\OCA\Dossiq\Service\Recycle\CasePurge::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectAuditEvents::class)]
 #[CoversClass(\OCA\Dossiq\Service\Recycle\CaseDestructionService::class)]
 class CaseDestructionTest extends TestCase {
 

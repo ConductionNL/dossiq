@@ -30,6 +30,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,9 +39,8 @@ use Throwable;
 
 /**
  * A withdrawal whose write OpenRegister refuses or fails.
- *
- * @uses   \OCA\Dossiq\Service\Custody\DossierRegister
  */
+#[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
 #[CoversClass(\OCA\Dossiq\Service\Consent\ConsentWithdrawal::class)]
 class ConsentWithdrawalCoverageTest extends TestCase {
 

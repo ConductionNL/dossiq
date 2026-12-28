@@ -35,6 +35,7 @@ use OCA\Dossiq\Service\Obligations\ObligationService;
 use OCA\Dossiq\Service\ConsultationService;
 use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use PHPUnit\Framework\TestCase;
@@ -105,17 +106,16 @@ interface ConsultationObjectServiceStub {
 
 /**
  * Unit tests for ConsultationService.
- *
- * @uses \OCA\Dossiq\Service\Consultation\ConsultationDependencyGraph
- * @uses \OCA\Dossiq\Service\Consultation\ConsultationRepository
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\Obligations\ObligationService
- * @uses   \OCA\Dossiq\Service\Obligations\ObligationDeclaration
- * @uses \OCA\Dossiq\Service\Consultation\ConsultationTerms
- * @uses \OCA\Dossiq\Service\Consultation\ConsultationStatusRules
- * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationDependencyGraph::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationRepository::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Obligations\ObligationService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Obligations\ObligationDeclaration::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationTerms::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationStatusRules::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ConfiguredSchemaRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Service\ConsultationService::class)]
 #[CoversClass(\OCA\Dossiq\Service\Consultation\ConsultationRecords::class)]
 #[CoversClass(\OCA\Dossiq\Service\Consultation\AdviceObligations::class)]

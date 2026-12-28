@@ -35,6 +35,7 @@ use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -70,11 +71,10 @@ interface AdviceGoldenSaveStub {
 /**
  * Every write, delegation and notification requestAdvice() makes, per case.
  *
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- *
  * @spec openspec/specs/remaining-decision-delegation/spec.md
- * @uses \OCA\Dossiq\Service\Advice\AdviceRequestFiling
  */
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Advice\AdviceRequestFiling::class)]
 #[CoversClass(\OCA\Dossiq\Service\AdviceService::class)]
 class AdviceServiceRequestGoldenTest extends TestCase {
 	use MakesCaseDateNormaliser;

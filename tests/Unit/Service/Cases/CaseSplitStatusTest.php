@@ -38,6 +38,7 @@ use OCA\Dossiq\Service\Transitions\StatusTypeLookup;
 use OCA\Dossiq\Service\Timeline\StatusMoveEntry;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -53,23 +54,22 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * The register below refuses a create in any other status, as OpenRegister
  * does once a lifecycle schema declares its initial state (openregister#5400).
  *
- * @uses \OCA\Dossiq\Service\Cases\CaseSplitFields
- * @uses \OCA\Dossiq\Service\Cases\CaseSplitPlan
- * @uses \OCA\Dossiq\Service\Cases\CaseSplitPolicy
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\SettingsService
- * @uses \OCA\Dossiq\Service\Transitions\CaseMoveLedger
- * @uses \OCA\Dossiq\Service\Transitions\CaseStatusStore
- * @uses \OCA\Dossiq\Service\Support\TranslatedText
- *
  * @spec openspec/specs/case-management/spec.md
- * @uses \OCA\Dossiq\Service\Custody\DossierRegister
- * @uses \OCA\Dossiq\Service\Cases\SplitCases
- * @uses \OCA\Dossiq\Service\Support\JsonEncodedStringProperties
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- * @uses \OCA\Dossiq\Service\Relation\CaseRelationCodec
  */
+#[UsesClass(\OCA\Dossiq\Service\Cases\CaseSplitFields::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\CaseSplitPlan::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\CaseSplitPolicy::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\CaseMoveLedger::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\CaseStatusStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\SplitCases::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\JsonEncodedStringProperties::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\Relation\CaseRelationCodec::class)]
 #[CoversClass(\OCA\Dossiq\Service\Cases\CaseSplitExecutor::class)]
 #[CoversClass(\OCA\Dossiq\Service\Cases\CaseSplitStore::class)]
 class CaseSplitStatusTest extends TestCase {

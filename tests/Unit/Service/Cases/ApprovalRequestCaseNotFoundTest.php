@@ -32,15 +32,15 @@ use OCA\Dossiq\Service\ContractDecisionDelegationService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A missing case is refused before anything is asked.
  *
- * @uses   \OCA\Dossiq\Exception\RefusedException
- *
  * @spec openspec/specs/besluitvorming-leaf/spec.md
  */
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[CoversClass(\OCA\Dossiq\Service\Cases\ApprovalRequest::class)]
 class ApprovalRequestCaseNotFoundTest extends TestCase {
 	/**

@@ -29,13 +29,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\CaseType;
 
 use OCA\Dossiq\Service\CaseType\ApprovalGateDeclaration;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for ApprovalGateDeclaration on a blank act.
- *
- * @uses \OCA\Dossiq\Service\Support\RowList
  */
+#[UsesClass(\OCA\Dossiq\Service\Support\RowList::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseType\ApprovalGateDeclaration::class)]
 class ApprovalGateDeclarationBlankActTest extends TestCase {
 

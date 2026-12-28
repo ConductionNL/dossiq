@@ -28,6 +28,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\EntityAnsweringRegister;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -35,10 +36,9 @@ use RuntimeException;
 /**
  * The case row is read when there is one, empty when there is none, and a failing store is not hidden.
  *
- * @uses \OCA\Dossiq\Service\Support\PortalTaskOfRequest
- *
  * @spec openspec/specs/burger-notifications/spec.md#requirement-a-requester-notice-goes-out-through-a-real-channel-or-is-recorded-as-not-sent-req-wrn-001
  */
+#[UsesClass(\OCA\Dossiq\Service\Support\PortalTaskOfRequest::class)]
 #[CoversClass(\OCA\Dossiq\Service\AanvullingsverzoekService::class)]
 final class AanvullingsverzoekCaseRowTest extends TestCase {
 

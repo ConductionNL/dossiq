@@ -30,16 +30,16 @@ use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use OCA\Dossiq\Service\Transitions\CaseTypeReader;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Tests for the pause reason on the suspend gesture.
- *
- * @uses \OCA\Dossiq\Service\Support\RowList
- * @uses \OCA\Dossiq\Service\Lifecycle\ExtensionEndDate
  */
+#[UsesClass(\OCA\Dossiq\Service\Support\RowList::class)]
+#[UsesClass(\OCA\Dossiq\Service\Lifecycle\ExtensionEndDate::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseLifecycleService::class)]
 #[CoversClass(\OCA\Dossiq\Service\DeadlinePauseService::class)]
 #[CoversClass(\OCA\Dossiq\Service\Lifecycle\CaseDeadlineServices::class)]

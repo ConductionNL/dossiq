@@ -33,6 +33,7 @@ use OCP\Notification\IManager;
 use OCP\Notification\INotification;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -40,10 +41,9 @@ use RuntimeException;
 
 /**
  * Golden tests for CaseReassignmentService::releaseCaseload().
- *
- * @uses \OCA\Dossiq\Service\CaseloadReleaseRun
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[UsesClass(\OCA\Dossiq\Service\CaseloadReleaseRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseReassignmentService::class)]
 class CaseReassignmentReleaseGoldenTest extends TestCase {
 

@@ -37,6 +37,7 @@ use OCA\Dossiq\Service\Sharing\CaseLinkShares;
 use OCA\Dossiq\Service\Sharing\OpenRegisterSharingGateway;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -61,12 +62,9 @@ final class EclFakeNoteService {
 	}//end listNotes()
 }//end class
 
-/**
- *
- * @uses \OCA\Dossiq\Service\Sharing\OpenRegisterSharingGateway
- * @uses \OCA\Dossiq\Service\Consultation\ConsultationTerms
- * @uses \OCA\Dossiq\Service\Consultation\LinkCommentCursor
- */
+#[UsesClass(\OCA\Dossiq\Service\Sharing\OpenRegisterSharingGateway::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationTerms::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\LinkCommentCursor::class)]
 #[CoversClass(\OCA\Dossiq\Service\Consultation\ExternalConsultationLinkService::class)]
 class ExternalConsultationLinkServiceTest extends TestCase {
 	/**

@@ -40,6 +40,7 @@ use OCA\Dossiq\Service\TenantAuditTrailService;
 use OCP\App\IAppManager;
 use OCP\IGroupManager;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -151,19 +152,16 @@ final class CsfFakeFederatedShare {
 	}//end getId()
 }//end class
 
-/**
- *
- * @uses \OCA\Dossiq\Service\Access\CaseAccessQuestion
- * @uses \OCA\Dossiq\Service\Sharing\AccessLinkProjection
- * @uses \OCA\Dossiq\Service\Sharing\CaseAccessLinkService
- * @uses \OCA\Dossiq\Service\Sharing\CaseLinkShares
- * @uses \OCA\Dossiq\Service\Sharing\CaseLinkShareRecord
- * @uses \OCA\Dossiq\Service\Sharing\FederatedCaseShareService
- * @uses \OCA\Dossiq\Service\Sharing\FederatedShareSnapshot
- * @uses \OCA\Dossiq\Service\Sharing\OpenRegisterSharingGateway
- * @uses \OCA\Dossiq\Service\Sharing\FederatedShareRequest
- * @uses \OCA\Dossiq\Service\Sharing\FederatedShareStore
- */
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseAccessQuestion::class)]
+#[UsesClass(\OCA\Dossiq\Service\Sharing\AccessLinkProjection::class)]
+#[UsesClass(\OCA\Dossiq\Service\Sharing\CaseAccessLinkService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Sharing\CaseLinkShares::class)]
+#[UsesClass(\OCA\Dossiq\Service\Sharing\CaseLinkShareRecord::class)]
+#[UsesClass(\OCA\Dossiq\Service\Sharing\FederatedCaseShareService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Sharing\FederatedShareSnapshot::class)]
+#[UsesClass(\OCA\Dossiq\Service\Sharing\OpenRegisterSharingGateway::class)]
+#[UsesClass(\OCA\Dossiq\Service\Sharing\FederatedShareRequest::class)]
+#[UsesClass(\OCA\Dossiq\Service\Sharing\FederatedShareStore::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseSharingService::class)]
 class CaseSharingServiceFederationTest extends TestCase {
 	private CsfFakeObjectService $objects;

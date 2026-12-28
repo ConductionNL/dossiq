@@ -28,17 +28,17 @@ use OCA\Dossiq\Service\Archival\ArchivalBaseDateResolver;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Each afleidingswijze resolves its base date, falling back to the case end date.
  *
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
- *
  * @spec openspec/specs/zgw-business-rules-compliance/spec.md
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Service\Archival\ArchivalBaseDateResolver::class)]
 #[CoversClass(\OCA\Dossiq\Service\Archival\ReadsConfiguredRows::class)]
 class ArchivalBaseDateResolverTest extends TestCase {

@@ -28,15 +28,15 @@ use OCA\Dossiq\Service\CaseType\CaseTypeChangeRecords;
 use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Reading, rebinding and writing a case whose case type changes.
- *
- * @uses   \OCA\Dossiq\Service\CaseType\WorkflowTemplateBinding
- * @uses   \OCA\Dossiq\Service\Support\CaseRecordAccess
  */
+#[UsesClass(\OCA\Dossiq\Service\CaseType\WorkflowTemplateBinding::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\CaseRecordAccess::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseType\CaseTypeChangeRecords::class)]
 class CaseTypeChangeRecordsCoverageTest extends TestCase {
 

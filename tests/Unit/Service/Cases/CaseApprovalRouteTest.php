@@ -20,15 +20,14 @@ use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
-/**
- * @uses \OCA\Dossiq\Service\Cases\CaseSignOffStep
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- * @uses \OCA\Dossiq\Support\FleetAppId
- */
+#[UsesClass(\OCA\Dossiq\Service\Cases\CaseSignOffStep::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
 #[CoversClass(\OCA\Dossiq\Service\Cases\CaseApprovalRoute::class)]
 class CaseApprovalRouteTest extends TestCase {
 

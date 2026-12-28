@@ -35,6 +35,7 @@ use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCP\IL10N;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use ReflectionMethod;
@@ -42,10 +43,9 @@ use RuntimeException;
 
 /**
  * Golden test for AdmissibilityJudgement::judge().
- *
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\Support\StoredArray
  */
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\StoredArray::class)]
 #[CoversClass(\OCA\Dossiq\Service\Intake\AdmissibilityJudgement::class)]
 class AdmissibilityJudgementGoldenTest extends TestCase {
 	use MatchesGoldenFiles;

@@ -32,6 +32,7 @@ use OCA\Dossiq\Service\AanvullingsverzoekService;
 use OCA\Dossiq\Service\InformationRequestService;
 use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -41,12 +42,11 @@ use stdClass;
 
 /**
  * Coverage tests for AanvullingsverzoekService.
- *
- * @uses   \OCA\Dossiq\Service\Support\AskedItems
- * @uses   \OCA\Dossiq\Service\Support\PortalTaskOfRequest
- * @uses   \OCA\Dossiq\Service\Term\DayCount
- * @uses   \OCA\Dossiq\Exception\RefusedException
  */
+#[UsesClass(\OCA\Dossiq\Service\Support\AskedItems::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\PortalTaskOfRequest::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[CoversClass(\OCA\Dossiq\Service\AanvullingsverzoekService::class)]
 class AanvullingsverzoekServiceCoverageTest extends TestCase {
 

@@ -28,6 +28,7 @@ use OCA\Dossiq\Service\CaseDefinition\PackageSchemaReferences;
 use OCA\Dossiq\Service\DemoDataService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -36,11 +37,10 @@ use Psr\Log\LoggerInterface;
  * A package's example rows are written only on an instance that opted into
  * example data, with the JSON-text properties of the target schema encoded,
  * and only when the package declares the examples part.
- *
- * @uses   \OCA\Dossiq\Service\CaseDefinition\PackageExampleDates
- * @uses   \OCA\Dossiq\Service\CaseDefinition\PackageInstallRun
- * @uses   \OCA\Dossiq\Service\Support\JsonEncodedStringProperties
  */
+#[UsesClass(\OCA\Dossiq\Service\CaseDefinition\PackageExampleDates::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDefinition\PackageInstallRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\JsonEncodedStringProperties::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseDefinition\PackageExamples::class)]
 class PackageExamplesTest extends TestCase {
 	/**

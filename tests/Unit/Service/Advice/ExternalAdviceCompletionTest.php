@@ -29,16 +29,16 @@ use OCA\OpenRegister\Exception\TaskValidationException;
 use OCA\OpenRegister\Service\Portal\PortalCompletion;
 use OCA\OpenRegister\Service\Portal\PortalSubject;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Tests for {@see ExternalAdviceCompletion}.
- *
- * @uses   \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Portal\PortalTaskSeam
  */
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Portal\PortalTaskSeam::class)]
 #[CoversClass(\OCA\Dossiq\Service\Advice\ExternalAdviceCompletion::class)]
 final class ExternalAdviceCompletionTest extends TestCase {
 

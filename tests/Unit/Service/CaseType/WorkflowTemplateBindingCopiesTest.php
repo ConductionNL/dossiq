@@ -24,6 +24,7 @@ use OCA\Dossiq\Service\CaseType\CaseVersionMove;
 use OCA\Dossiq\Service\CaseTypeStore;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -33,9 +34,9 @@ use ReflectionNamedType;
  * Both moves bind the same template for the same rows.
  *
  * @spec openspec/specs/zaaktype-versioning/spec.md
- * @uses \OCA\Dossiq\Service\CaseType\WorkflowTemplateBinding
- * @uses \OCA\Dossiq\Service\CaseType\CaseTypeChangeRecords
  */
+#[UsesClass(\OCA\Dossiq\Service\CaseType\WorkflowTemplateBinding::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeChangeRecords::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseRebindService::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseType\CaseVersionMove::class)]
 class WorkflowTemplateBindingCopiesTest extends TestCase {

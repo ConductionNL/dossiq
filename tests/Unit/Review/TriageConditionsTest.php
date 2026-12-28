@@ -23,13 +23,14 @@ namespace OCA\Dossiq\Tests\Unit\Review;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Review\TriageConditions;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  *
  * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
- * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[CoversClass(\OCA\Dossiq\Review\TriageConditions::class)]
 class TriageConditionsTest extends TestCase {
 

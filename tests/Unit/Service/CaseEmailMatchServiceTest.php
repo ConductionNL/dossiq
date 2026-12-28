@@ -51,6 +51,7 @@ use OCP\IUser;
 use OCP\IUserManager;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\AbstractLogger;
@@ -60,17 +61,16 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
  * Unit tests for CaseEmailMatchService.
- *
- * @uses \OCA\Dossiq\Service\CaseMergeService
- * @uses \OCA\Dossiq\Service\Cases\CaseMergeRelink
- * @uses \OCA\Dossiq\Service\Cases\CaseMergeRule
- * @uses \OCA\Dossiq\Service\Cases\CaseMergeStore
- * @uses \OCA\Dossiq\Service\CaseEmailMatchRun
- * @uses \OCA\Dossiq\Service\Email\MatchRunReadiness
- * @uses \OCA\Dossiq\Service\Support\ReferencedUuid
- * @uses \OCA\Dossiq\Service\Email\CaseSearchScope
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[UsesClass(\OCA\Dossiq\Service\CaseMergeService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\CaseMergeRelink::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\CaseMergeRule::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\CaseMergeStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseEmailMatchRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\MatchRunReadiness::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReferencedUuid::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\CaseSearchScope::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseEmailMatchService::class)]
 #[CoversClass(\OCA\Dossiq\Service\Email\CaseNumberRecognizer::class)]
 #[CoversClass(\OCA\Dossiq\Service\Email\CaseEmailMatchPreferences::class)]

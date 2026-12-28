@@ -30,13 +30,12 @@ use OCP\Files\File;
 use OCP\Files\IRootFolder;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 
-/**
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- * @uses \OCA\Dossiq\Service\Support\OwnedFileFinder
- */
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\OwnedFileFinder::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseDocuments\DocumentIntegrityVerifier::class)]
 class DocumentIntegrityVerifierTest extends TestCase {
 

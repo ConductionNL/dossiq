@@ -31,13 +31,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\CaseType;
 
 use OCA\Dossiq\Service\CaseType\PortalWithdrawalTarget;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for PortalWithdrawalTarget.
- *
- * @uses \OCA\Dossiq\Service\Support\ReferenceId
  */
+#[UsesClass(\OCA\Dossiq\Service\Support\ReferenceId::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseType\PortalWithdrawalTarget::class)]
 class PortalWithdrawalTargetTest extends TestCase {
 

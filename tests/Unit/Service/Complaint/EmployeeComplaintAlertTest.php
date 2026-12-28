@@ -31,18 +31,18 @@ use OCP\IUser;
 use OCP\Notification\IManager as INotificationManager;
 use OCP\Notification\INotification;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Tests for the employee complaint threshold alert.
  *
- * @uses   \OCA\Dossiq\Service\Complaint\EmployeeAlertAudience
- * @uses   \OCA\Dossiq\Service\Complaint\EmployeeComplaintCounts
- * @uses   \OCA\Dossiq\Service\Support\ObjectSearch
- *
  * @spec openspec/specs/complaint-management/spec.md#scenario-employee-complaint-threshold-alert
  */
+#[UsesClass(\OCA\Dossiq\Service\Complaint\EmployeeAlertAudience::class)]
+#[UsesClass(\OCA\Dossiq\Service\Complaint\EmployeeComplaintCounts::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Service\Complaint\EmployeeComplaintAlert::class)]
 class EmployeeComplaintAlertTest extends TestCase {
 

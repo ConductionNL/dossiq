@@ -25,22 +25,22 @@ use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Golden tests for CaseRebindImpact.
- *
- * @uses \OCA\Dossiq\Service\Cases\RebindValueConverter
- * @uses \OCA\Dossiq\Service\CaseTypeStore
- * @uses \OCA\Dossiq\Service\Cases\CaseAnswerReader
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\Cases\RebindAnswer
- * @uses \OCA\Dossiq\Service\Cases\RebindChoice
- * @uses \OCA\Dossiq\Service\Cases\RebindImpactRows
- * @uses \OCA\Dossiq\Service\Cases\RebindImpactRun
- * @uses \OCA\Dossiq\Service\Cases\RebindLanding
  */
+#[UsesClass(\OCA\Dossiq\Service\Cases\RebindValueConverter::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseTypeStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\CaseAnswerReader::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\RebindAnswer::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\RebindChoice::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\RebindImpactRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\RebindImpactRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\RebindLanding::class)]
 #[CoversClass(\OCA\Dossiq\Service\Cases\CaseRebindImpact::class)]
 class CaseRebindImpactGoldenTest extends TestCase {
 

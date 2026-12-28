@@ -27,13 +27,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\CaseType;
 
 use OCA\Dossiq\Service\CaseType\CaseTypeReachability;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for the reachability walk publication runs before it writes.
- *
- * @uses \OCA\Dossiq\Service\CaseType\ReachableStatuses
  */
+#[UsesClass(\OCA\Dossiq\Service\CaseType\ReachableStatuses::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseType\CaseTypeReachability::class)]
 class CaseTypeReachabilityTest extends TestCase {
 

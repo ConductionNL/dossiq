@@ -25,13 +25,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\CaseType;
 use OCA\Dossiq\Service\CaseType\AlwaysAvailableActDeclaration;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Each case was recorded on the static reader this class replaced.
- *
- * @uses \OCA\Dossiq\Service\Workflow\WorkflowJsonProperty
  */
+#[UsesClass(\OCA\Dossiq\Service\Workflow\WorkflowJsonProperty::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseType\AlwaysAvailableActDeclaration::class)]
 class AlwaysAvailableActDeclarationTest extends TestCase {
 

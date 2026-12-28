@@ -34,22 +34,22 @@ use OCA\Dossiq\Service\Transitions\StatusTypeLookup;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Finish, abort and archive.
- *
- * @uses \OCA\Dossiq\Service\Lifecycle\StatusRows
- * @uses \OCA\Dossiq\Service\Lifecycle\EndingLanding
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\Lifecycle\CaseIncompleteness
- * @uses \OCA\Dossiq\Service\Lifecycle\CaseJournal
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses \OCA\Dossiq\Service\Support\RowList
- * @uses \OCA\Dossiq\Service\Support\SessionUid
  */
+#[UsesClass(\OCA\Dossiq\Service\Lifecycle\StatusRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Lifecycle\EndingLanding::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Lifecycle\CaseIncompleteness::class)]
+#[UsesClass(\OCA\Dossiq\Service\Lifecycle\CaseJournal::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\RowList::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SessionUid::class)]
 #[CoversClass(\OCA\Dossiq\Service\Lifecycle\CaseEndingActs::class)]
 class CaseEndingActsTest extends TestCase {
 

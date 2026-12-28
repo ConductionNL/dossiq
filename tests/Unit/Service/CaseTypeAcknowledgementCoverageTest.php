@@ -28,13 +28,13 @@ use ArrayObject;
 use OCA\Dossiq\Service\CaseTypeAcknowledgement;
 use OCA\Dossiq\Tests\Unit\Service\Transitions\SourceL10n;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Covers the declarations CaseTypeAcknowledgementTest does not write.
- *
- * @uses \OCA\Dossiq\Service\CaseType\CaseTypeHandling
  */
+#[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeHandling::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseTypeAcknowledgement::class)]
 class CaseTypeAcknowledgementCoverageTest extends TestCase {
 

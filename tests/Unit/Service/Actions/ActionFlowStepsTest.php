@@ -33,6 +33,7 @@ use OCA\Dossiq\Service\Flow\RetiredNodeMap;
 use OCA\Dossiq\Service\Flow\RetiredNodeTranslator;
 use OCA\Dossiq\Service\Flow\UnmappableStep;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -40,9 +41,8 @@ use RuntimeException;
 
 /**
  * Unit tests for ActionFlowSteps.
- *
- * @uses   \OCA\Dossiq\Service\Actions\ProjectedAction
  */
+#[UsesClass(\OCA\Dossiq\Service\Actions\ProjectedAction::class)]
 #[CoversClass(\OCA\Dossiq\Service\Actions\ActionFlowSteps::class)]
 final class ActionFlowStepsTest extends TestCase {
 

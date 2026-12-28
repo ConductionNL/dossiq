@@ -27,14 +27,14 @@ use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\Search\ISearchQuery;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for CaseSearchProvider.
- *
- * @uses \OCA\Dossiq\Search\SearchOutcome
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[UsesClass(\OCA\Dossiq\Search\SearchOutcome::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Search\CaseSearchProvider::class)]
 class CaseSearchProviderTest extends TestCase {
 

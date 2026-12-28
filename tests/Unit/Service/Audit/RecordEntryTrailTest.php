@@ -27,12 +27,11 @@ use OCA\Dossiq\Service\Audit\StatutoryEntryTags;
 use OCA\Dossiq\Service\Audit\EntryNotWrittenException;
 use OCA\Dossiq\Tests\Support\MakesBezwaarAuditTrail;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @uses \OCA\Dossiq\Service\Support\ObjectAuditEvents
- */
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectAuditEvents::class)]
 #[CoversClass(\OCA\Dossiq\Service\Audit\RecordEntryTrail::class)]
 #[CoversClass(\OCA\Dossiq\Service\Audit\EntryNotWrittenException::class)]
 class RecordEntryTrailTest extends TestCase {

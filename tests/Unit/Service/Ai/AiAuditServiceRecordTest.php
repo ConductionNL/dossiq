@@ -33,13 +33,13 @@ use OCA\Dossiq\Service\Ai\AiModelIdentity;
 use OCA\Dossiq\Service\Ai\AiOversightDelegationService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for AiAuditService's write paths.
- *
- * @uses \OCA\Dossiq\Service\Ai\AiModelIdentity
  */
+#[UsesClass(\OCA\Dossiq\Service\Ai\AiModelIdentity::class)]
 #[CoversClass(\OCA\Dossiq\Service\Ai\AiAuditService::class)]
 class AiAuditServiceRecordTest extends TestCase {
 

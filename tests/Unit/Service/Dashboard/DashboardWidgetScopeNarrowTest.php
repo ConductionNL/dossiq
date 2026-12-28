@@ -21,14 +21,12 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- *
- * @uses \OCA\Dossiq\Service\Dashboard\WidgetRoles
- */
+#[UsesClass(\OCA\Dossiq\Service\Dashboard\WidgetRoles::class)]
 #[CoversClass(\OCA\Dossiq\Service\Dashboard\DashboardWidgetScope::class)]
 class DashboardWidgetScopeNarrowTest extends TestCase {
 

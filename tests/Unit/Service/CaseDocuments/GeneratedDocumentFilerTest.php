@@ -28,13 +28,12 @@ use OCP\Files\IRootFolder;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
-/**
- * @uses \OCA\Dossiq\Service\Support\OwnedFileFinder
- */
+#[UsesClass(\OCA\Dossiq\Service\Support\OwnedFileFinder::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseDocuments\GeneratedDocumentFiler::class)]
 class GeneratedDocumentFilerTest extends TestCase {
 

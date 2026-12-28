@@ -29,19 +29,18 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @uses   \OCA\Dossiq\Service\DecisionDocument\LocalDecisionRecord
- * @uses   \OCA\Dossiq\Service\DecisionDocument\DecisionRecordComposer
- * @uses   \OCA\Dossiq\Service\DecisionDocument\PublicationReadiness
- * @uses   \OCA\Dossiq\Service\Support\CaseReadAndPatch
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses   \OCA\Dossiq\Service\Assessment\DocumentSearchOutcome
- * @uses \OCA\Dossiq\Service\DecisionDocument\CaseDecisionLink
- */
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\LocalDecisionRecord::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionRecordComposer::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\PublicationReadiness::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\CaseReadAndPatch::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Assessment\DocumentSearchOutcome::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\CaseDecisionLink::class)]
 #[CoversClass(\OCA\Dossiq\Service\DecisionDocument\AssessedDecisionReadiness::class)]
 class AssessedDecisionReadinessTest extends TestCase {
 

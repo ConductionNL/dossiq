@@ -28,14 +28,13 @@ use OCA\Dossiq\Service\Access\CaseTeamOnlyClassification;
 use OCA\Dossiq\Service\Access\CaseTeamOnlyScale;
 use OCA\Dossiq\Service\Settings\ShippedAnnotationBaseline;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @uses   \OCA\Dossiq\Service\Access\CaseTeamOnlyScale
- */
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseTeamOnlyScale::class)]
 #[CoversClass(\OCA\Dossiq\Service\Access\CaseTeamOnlyClassification::class)]
 class CaseTeamOnlyClassificationCoverageTest extends TestCase {
 

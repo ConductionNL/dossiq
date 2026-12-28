@@ -27,14 +27,13 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\CaseTypeSlugResolver;
 use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
-/**
- * @uses \OCA\Dossiq\Service\StoredCaseTypeReader
- */
+#[UsesClass(\OCA\Dossiq\Service\StoredCaseTypeReader::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseTypeSlugResolver::class)]
 class CaseTypeSlugResolverReadTest extends TestCase {
 

@@ -28,15 +28,15 @@ use OCA\Dossiq\Tests\Support\StarterStoreHarness;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * Unit tests for CaseTypeRetirementService.
- *
- * @uses \OCA\Dossiq\Service\CaseType\CaseTypeLifecycleState
- * @uses \OCA\Dossiq\Service\Starter\StarterStore
  */
+#[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeLifecycleState::class)]
+#[UsesClass(\OCA\Dossiq\Service\Starter\StarterStore::class)]
 #[CoversClass(\OCA\Dossiq\Service\Starter\CaseTypeRetirementService::class)]
 class CaseTypeRetirementServiceTest extends TestCase {
 

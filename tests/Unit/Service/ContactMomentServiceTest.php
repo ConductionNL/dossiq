@@ -33,6 +33,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use PHPUnit\Framework\TestCase;
@@ -61,10 +62,9 @@ interface ContactMomentObjectServiceStub {
 
 /**
  * Unit tests for ContactMomentService::createContactMoment().
- *
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\Support\CastArray
  */
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\CastArray::class)]
 #[CoversClass(\OCA\Dossiq\Service\ContactMomentService::class)]
 class ContactMomentServiceTest extends TestCase {
 	use MakesCaseDateNormaliser;

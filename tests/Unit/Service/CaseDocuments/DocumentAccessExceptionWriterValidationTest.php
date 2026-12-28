@@ -33,15 +33,14 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @uses   \OCA\Dossiq\Service\CaseDocuments\DocumentAccessExceptionRule
- * @uses   \OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue
- */
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DocumentAccessExceptionRule::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseDocuments\DocumentAccessExceptionWriter::class)]
 class DocumentAccessExceptionWriterValidationTest extends TestCase {
 

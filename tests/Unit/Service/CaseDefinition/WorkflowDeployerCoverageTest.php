@@ -31,6 +31,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionMethod;
@@ -40,11 +41,10 @@ use ReflectionMethod;
  *
  * A real ZipArchive never answers false for an entry it lists, so the entries
  * are handed to the deployment step directly.
- *
- * @uses   \OCA\Dossiq\Service\CaseDefinition\RowTarget
- * @uses   \OCA\Dossiq\Service\CaseDefinition\WorkflowEntry
- * @uses   \OCA\Dossiq\Service\CaseDefinition\TemplateToStore
  */
+#[UsesClass(\OCA\Dossiq\Service\CaseDefinition\RowTarget::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDefinition\WorkflowEntry::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDefinition\TemplateToStore::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseDefinition\WorkflowDeployer::class)]
 class WorkflowDeployerCoverageTest extends TestCase {
 

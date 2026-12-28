@@ -40,23 +40,23 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Tests\Unit\Service\Transitions\SourceL10n;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Whether the case may be handed on, and what the consent lets the receiver see.
  *
- * @uses \OCA\Dossiq\Service\SettingsService
- * @uses \OCA\Dossiq\Tests\Support\InMemoryRegister
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Custody\ConsentStanding
- * @uses \OCA\Dossiq\Service\Custody\ConsentRefusal
- * @uses \OCA\Dossiq\Service\Custody\DossierRegister
- *
  * @spec openspec/specs/dossiq-sociaal-domein-avg-consent/spec.md
- * @uses \OCA\Dossiq\Service\Custody\StoredInstant
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Dossiq\Tests\Support\InMemoryRegister::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\ConsentStanding::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\ConsentRefusal::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\StoredInstant::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Service\Custody\CaseTransferConsentGate::class)]
 class CaseTransferConsentGateTest extends TestCase {
 

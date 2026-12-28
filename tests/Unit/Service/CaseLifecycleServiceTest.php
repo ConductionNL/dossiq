@@ -28,6 +28,7 @@ use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use OCA\Dossiq\Service\Transitions\CaseTypeReader;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,12 +39,11 @@ use OCA\Dossiq\Service\Lifecycle\CaseEndingActs;
 
 /**
  * Suspend, resume, extend and reopen.
- *
- * @uses \OCA\Dossiq\Service\Support\RowList
- * @uses \OCA\Dossiq\Service\Lifecycle\ExtensionEndDate
- * @uses \OCA\Dossiq\Service\CaseReopening
- * @uses \OCA\Dossiq\Service\TermExtension
  */
+#[UsesClass(\OCA\Dossiq\Service\Support\RowList::class)]
+#[UsesClass(\OCA\Dossiq\Service\Lifecycle\ExtensionEndDate::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseReopening::class)]
+#[UsesClass(\OCA\Dossiq\Service\TermExtension::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseLifecycleService::class)]
 #[CoversClass(\OCA\Dossiq\Service\Lifecycle\CaseDeadlineServices::class)]
 class CaseLifecycleServiceTest extends TestCase {

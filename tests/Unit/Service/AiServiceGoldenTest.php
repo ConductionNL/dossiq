@@ -35,17 +35,17 @@ use OCA\Dossiq\Service\AiService;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Golden test for the AI operations of AiService.
- *
- * @uses \OCA\Dossiq\Service\Ai\AiModelIdentity
- * @uses \OCA\Dossiq\Service\Ai\AiPiiRedactor
- * @uses \OCA\Dossiq\Service\Ai\AiPromptFactory
  */
+#[UsesClass(\OCA\Dossiq\Service\Ai\AiModelIdentity::class)]
+#[UsesClass(\OCA\Dossiq\Service\Ai\AiPiiRedactor::class)]
+#[UsesClass(\OCA\Dossiq\Service\Ai\AiPromptFactory::class)]
 #[CoversClass(\OCA\Dossiq\Service\AiService::class)]
 #[CoversClass(\OCA\Dossiq\Service\Ai\AiRequest::class)]
 class AiServiceGoldenTest extends TestCase {

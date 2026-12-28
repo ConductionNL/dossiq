@@ -29,6 +29,7 @@ use OCA\OpenRegister\Service\BulkJob\BulkJobActionCall;
 use OCA\OpenRegister\Service\BulkJob\BulkJobRequest;
 use OCA\OpenRegister\Service\BulkJob\BulkJobSelection;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -41,14 +42,13 @@ use RuntimeException;
  * refusal of an unknown action, the refusal of a selection spanning two case
  * type versions, and that the act reaches the job at all.
  *
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Support\SerialisedResult
- * @uses \OCA\Dossiq\Service\Bulk\MixedCaseTypeVersionsException
- *
  * @spec openspec/specs/case-management/spec.md
- * @uses \OCA\Dossiq\Service\People\CoordinatorRequirement
- * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
+#[UsesClass(\OCA\Dossiq\Service\Bulk\MixedCaseTypeVersionsException::class)]
+#[UsesClass(\OCA\Dossiq\Service\People\CoordinatorRequirement::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 #[CoversClass(\OCA\Dossiq\Service\Bulk\BulkJobHandoff::class)]
 class BulkHandoffTest extends TestCase {
 

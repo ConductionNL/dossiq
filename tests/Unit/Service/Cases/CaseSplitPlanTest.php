@@ -24,16 +24,16 @@ namespace OCA\Dossiq\Tests\Unit\Service\Cases;
 
 use OCA\Dossiq\Service\Cases\CaseSplitPlan;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Which picked items move, which are refused, and what the original keeps.
  *
- * @uses   \OCA\Dossiq\Service\Cases\CaseSplitPolicy
- *
  * @spec openspec/specs/case-management/spec.md
- * @uses \OCA\Dossiq\Service\Cases\SplitCases
  */
+#[UsesClass(\OCA\Dossiq\Service\Cases\CaseSplitPolicy::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\SplitCases::class)]
 #[CoversClass(\OCA\Dossiq\Service\Cases\CaseSplitPlan::class)]
 class CaseSplitPlanTest extends TestCase {
 

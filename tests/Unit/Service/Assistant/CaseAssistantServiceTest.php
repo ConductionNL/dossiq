@@ -36,6 +36,7 @@ use OCA\Dossiq\Service\Assistant\HermiqAssistantClient;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\IConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -80,9 +81,7 @@ class FakeCaseObjectService {
 	}
 }
 
-/**
- * @uses \OCA\Dossiq\Service\Assistant\AssistantTurn
- */
+#[UsesClass(\OCA\Dossiq\Service\Assistant\AssistantTurn::class)]
 #[CoversClass(\OCA\Dossiq\Service\Assistant\CaseAssistantService::class)]
 class CaseAssistantServiceTest extends TestCase {
 	/**

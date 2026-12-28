@@ -23,15 +23,15 @@ namespace OCA\Dossiq\Tests\Unit\Service\DecisionAdvice;
 use OCA\Dossiq\Service\DecisionAdvice\AdviceTable;
 use OCA\Dossiq\Service\DecisionAdvice\DecisionAdviceRefusal;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A stored decision table, read for advice on a case.
  *
- * @uses   \OCA\Dossiq\Service\DecisionAdvice\DecisionAdviceRefusal
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[UsesClass(\OCA\Dossiq\Service\DecisionAdvice\DecisionAdviceRefusal::class)]
 #[CoversClass(\OCA\Dossiq\Service\DecisionAdvice\AdviceTable::class)]
 class AdviceTableTest extends TestCase {
 

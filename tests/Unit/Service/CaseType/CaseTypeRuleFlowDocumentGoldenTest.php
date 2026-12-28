@@ -35,17 +35,17 @@ use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 
 /**
  * Golden test for CaseTypeRuleFlowDocument::build(), through CaseTypeRuleProjector::plan().
- *
- * @uses \OCA\Dossiq\Service\CaseType\CaseTypeRuleProjector
- * @uses \OCA\Dossiq\Service\CaseType\RuleConditionLogic
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  */
+#[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeRuleProjector::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\RuleConditionLogic::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseType\CaseTypeRuleFlowDocument::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseType\RuleFlowScope::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseType\CaseTypeRuleSources::class)]

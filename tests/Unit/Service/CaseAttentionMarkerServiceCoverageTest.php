@@ -27,6 +27,7 @@ use OCA\Dossiq\Service\CaseAttentionConditionService;
 use OCA\Dossiq\Service\CaseAttentionMarkerService;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
@@ -34,11 +35,10 @@ use RuntimeException;
 
 /**
  * The paths CaseAttentionMarkerTest does not walk.
- *
- * @uses \OCA\Dossiq\Service\CaseAttentionConditionService
- * @uses \OCA\Dossiq\Service\CaseUnderJudgement
- * @uses \OCA\Dossiq\Service\Support\ReferenceId
  */
+#[UsesClass(\OCA\Dossiq\Service\CaseAttentionConditionService::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseUnderJudgement::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReferenceId::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseAttentionMarkerService::class)]
 class CaseAttentionMarkerServiceCoverageTest extends TestCase {
 

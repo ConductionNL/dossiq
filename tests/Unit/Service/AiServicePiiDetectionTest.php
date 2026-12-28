@@ -34,20 +34,18 @@ use OCA\Dossiq\Service\Ai\AiPromptFactory;
 use OCA\Dossiq\Service\AiService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
-/**
- *
- * @uses \OCA\Dossiq\Service\Ai\AiAuditLog
- * @uses \OCA\Dossiq\Service\Ai\AiEndpointGuard
- * @uses \OCA\Dossiq\Service\Ai\AiModelIdentity
- * @uses \OCA\Dossiq\Service\Ai\AiPiiRedactor
- * @uses \OCA\Dossiq\Service\AiService
- * @uses   \OCA\Dossiq\Service\Ai\AiPromptFactory
- * @uses \OCA\Dossiq\Service\Outbound\OutboundUrlGuard
- */
+#[UsesClass(\OCA\Dossiq\Service\Ai\AiAuditLog::class)]
+#[UsesClass(\OCA\Dossiq\Service\Ai\AiEndpointGuard::class)]
+#[UsesClass(\OCA\Dossiq\Service\Ai\AiModelIdentity::class)]
+#[UsesClass(\OCA\Dossiq\Service\Ai\AiPiiRedactor::class)]
+#[UsesClass(\OCA\Dossiq\Service\AiService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Ai\AiPromptFactory::class)]
+#[UsesClass(\OCA\Dossiq\Service\Outbound\OutboundUrlGuard::class)]
 #[CoversMethod(\OCA\Dossiq\Service\AiService::class, 'detectDeterministicPiiSpans')]
 class AiServicePiiDetectionTest extends TestCase {
 	/**
