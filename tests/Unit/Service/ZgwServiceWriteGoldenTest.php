@@ -242,7 +242,8 @@ class ZgwServiceWriteGoldenTest extends TestCase {
 		$notifications = $this->createMock(NotificatieService::class);
 		$notifications->method('publish')->willReturnCallback(
 			function (mixed ...$values) use ($world, $trace): void {
-				$trace->append(['publish', array_slice($values, 0, 5)]);
+				// The golden records the flat channel, hoofdObject, resource, url, action sequence.
+				$trace->append(['publish', [$values[0], $values[1]['hoofdObject'], $values[1]['resource'], $values[1]['resourceUrl'], $values[2]]]);
 				if (($world['notify'] ?? '') === 'throw') {
 					throw new RuntimeException('notification channel down');
 				}
