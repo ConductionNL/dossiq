@@ -75,7 +75,6 @@ so tenant existence does not leak.
 
 #### Scenario: Cross-tenant lookup returns 404
 @e2e exclude covered by tests/Unit/Controller/CaseApprovalRouteControllerCoverageTest.php::testShowUnreadableCaseIsNotFound and tests/Unit/Controller/CaseDocumentsDownloadControllerGuardTest.php::testCallerWithoutCaseAccessIsRefusedBeforeAnyDocumentIsRead (phpunit); a case the caller's organisation row filter does not return answers 404 and nothing of it is read. The case page's controllers and the dossier download share that pattern.
-@e2e exclude covered by tests/Unit/Controller/CaseApprovalRouteControllerCoverageTest.php::testShowUnreadableCaseIsNotFound (phpunit); a case the caller's organisation row filter does not return answers 404 and the route is never read. The case page's controllers share that pattern; the download-archive controller answers 403 for a refused caller (CaseDocumentsDownloadControllerGuardTest), which is a gap this marker does not cover.
 - **GIVEN** a user whose active tenant is A and a case that belongs to tenant B
 - **WHEN** the user asks for that case
 - **THEN** OpenRegister's row filter SHALL return no row

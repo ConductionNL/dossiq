@@ -11,7 +11,6 @@ The contactmoment schema SHALL have a boolean `automatic`, true on a message the
 
 #### Scenario: the receipt
 @e2e exclude a server-side flag on a stored record; covered by tests/Unit/Service/Notification/AcknowledgementTimelineLinesTest.php (testTheReceiptContactMomentIsFlaggedAutomatic) and tests/Unit/Service/ContactMomentActivityTest.php (testTheSystemMaySetTheAutomaticFlag) (phpunit)
-@e2e exclude covered in part by tests/vitest/contactLogSkipsAutomatic.spec.js ('gives the contact moment an automatic marker') (vitest): the contactmoment schema declares `automatic` as a boolean with no default, which is what a receipt's moment carries; no code in this app writes `automatic: true` on a receipt yet, so a moment of the receipt itself is not asserted
 - GIVEN the automatic receipt on a case
 - THEN its contact moment carries `automatic: true`
 
