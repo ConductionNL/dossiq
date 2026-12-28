@@ -215,6 +215,7 @@ card title.
 - **AND** the card title row reads "Laatste contactmomenten" with "3 in totaal" at the right
 
 #### Scenario: A moment without a case
+@e2e exclude covered in part by tests/vitest/partyContactMomentsLines.spec.js ('builds the meta line from moment, channel, direction and case') (vitest); the case part being left out when the moment names no case is the library's and has no test here
 
 - **GIVEN** a contact moment that names no case
 - **THEN** its meta line ends at the direction, without "zaak"
@@ -246,6 +247,7 @@ The contacts list SHALL give its name column room for the resident's address und
 residence to their values, leave the rest of the width to the description, and let the description sort.
 
 #### Scenario: DqContacts address under the name
+@e2e exclude covered in part by tests/vitest/contactsColumnWidths.spec.js ('wraps the name cell, so the address under the name reads in full') (vitest); the address text itself is the library's cell and is not asserted here
 
 - **GIVEN** Henk Bakker, Kerkplein 3, Zuiddrecht
 - **THEN** his row reads "Kerkplein 3, Zuiddrecht" in full under his name
@@ -255,6 +257,7 @@ residence to their values, leave the rest of the width to the description, and l
 The contacts list's name column SHALL wrap (`cellClass: "cn-cell--wrap"`), so an address longer than the column reads in full over two lines instead of ending in an ellipsis. The avatar widget wraps its secondary line in such a cell from nextcloud-vue `avatar-cell-wraps` on.
 
 #### Scenario: Ans Bos on Oosthavenweg
+@e2e exclude covered in part by tests/vitest/contactsColumnWidths.spec.js (the name column is 250px and its cell wraps, so the address reads in full) (vitest)
 
 
 - **GIVEN** Ans Bos, Oosthavenweg 12, Zuiddrecht, in a 250px name column
@@ -305,6 +308,7 @@ The Historie, Identiteit and Bereikbaar via cards of a contact or organisation p
 month, with the year only outside the current year.
 
 #### Scenario: DqContact Historie last changed
+@e2e exclude covered in part by tests/vitest/partyDatesLongdate.spec.js ('Historie spells the month out': the updated date is formatted longdate on both party pages) (vitest); the Dutch month name comes from the date formatter and is not asserted
 
 - **GIVEN** Sanne's record was last changed on 3 October of this year
 - **THEN** Historie reads "Laatst gewijzigd op 3 oktober"
@@ -339,6 +343,7 @@ other residents. The BSN cell SHALL wrap, so where the board's 211px column is n
 pill together (228px in Dutch), the pill reads in full under the BSN instead of being cut off.
 
 #### Scenario: DqContacts protected resident
+@e2e exclude covered by tests/vitest/contactsSecrecyPill.spec.js ('puts "Geheimhouding" beside the BSN of a protected resident': the BSN column carries the warning pill for a protected resident, in Dutch) and tests/vitest/contactsBsnMasked.spec.js (the BSN is masked) (vitest)
 
 - **GIVEN** Bram Smit with data protection
 - **THEN** his row reads "*****4054 Geheimhouding" in the BSN column
@@ -349,6 +354,7 @@ The contact page's Contact card SHALL write the date of birth with the month in 
 history SHALL draw stacked rows: the action, then the moment and who under it.
 
 #### Scenario: DqContact date of birth written out
+@e2e exclude covered in part by tests/vitest/partyDatesLongdate.spec.js (the identity and reachable-via dates are formatted longdate) (vitest); the Contact card's date of birth field is not asserted there
 
 - **GIVEN** Sanne de Vries, born 14 March 1988
 - **THEN** the Contact card reads "14 maart 1988"
@@ -481,6 +487,7 @@ which date, and the Reachable via card SHALL say when and through which channel 
 about the person SHALL show whether or not the person has contact moments.
 
 #### Scenario: DqContact identity from the newest moment
+@e2e exclude covered in part by tests/vitest/contactSideCardsFromMoments.spec.js ("Identity reads the newest identified contact moment and keeps the person's rows") (vitest) and tests/vitest/partyDatesLongdate.spec.js (the lead's date is spelled out); the DigiD wording comes from the moment's data and is not asserted
 
 - **GIVEN** Sanne de Vries reacted through Mijn Zuiddrecht, logged in with DigiD, on 4 October
 - **THEN** Identiteit opens with "Ingelogd met DigiD" and "bij het contactmoment van 4 oktober"
@@ -512,6 +519,7 @@ The contact detail page SHALL list, beside the contact's cases, the documents li
 Rows: `5.4` (dossiq matrix).
 
 #### Scenario: A contact with a letter and a phone call
+@e2e exclude covered in part by tests/vitest/contactDocuments.spec.js (both party pages declare a documents widget scoped to this contact, with the direction on every row) (vitest); the rows drawn from real documents and moments are not asserted
 - **GIVEN** a contact with one linked document and one logged phone call
 - **WHEN** you open the contact page
 - **THEN** the documents list shows the letter and the communication list shows the phone call
