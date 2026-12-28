@@ -61,6 +61,7 @@ The complaint case type and the grant case type in the shipped register SHALL de
 - **AND** a case with no such instalment SHALL be told there is nothing left to pay in advance
 
 #### Scenario: Recording a finding keeps it on the case
+@e2e exclude covered by tests/Unit/Service/Finding/FindingRecorderTest.php::testADeclaredVerdictIsStoredAsItsOwnRecordOnTheCase (a new finding record on the case with who and when, and the case itself is not saved, so it stays open), ::testAnUndeclaredVerdictIsRefused and ::testAnEmptyMotivationIsRefused, and tests/vitest/caseTypeHeaderActsPayAdvanceRecordFinding.spec.js ('reads its rows from the newest record, never from the case': the Verdict card shows the newest finding) (phpunit, vitest)
 
 - **GIVEN** a complaint whose case type declares the verdicts upheld, partly upheld and dismissed
 - **WHEN** the handler records a finding with a verdict and a motivation

@@ -56,6 +56,7 @@ case type is not installed SHALL open nothing and SHALL be logged at debug, not
 as a warning. A reference the instance configured itself SHALL still warn.
 
 #### Scenario: a register without Woo
+@e2e exclude a log level and an empty resolver answer, no screen; covered by tests/Unit/Service/Intake/IntakeCaseTypesTest.php::testAShippedReferenceNothingAnswersToIsNoWarning (no warning, only debug lines, and no case type opened for any shipped path) (phpunit)
 - GIVEN the setting is unset and no `woo-verzoek` case type exists
 - WHEN the portal reads its contributions
 - THEN no warning is logged and no Woo path is offered

@@ -37,7 +37,6 @@ The system SHALL store vervanging/waarneming registrations as objects of a dedic
 - **AND** Marieke MUST receive a notification that she has been registered as waarnemer for Jan for that period
 
 #### Scenario: Coordinator registers a substitution on behalf of an absent handler
-@e2e exclude covered by tests/Unit/Controller/SubstitutionControllerWriteTest.php::testOnlyACoordinatorRegistersAnotherUsersAbsence, tests/Unit/Service/Substitution/RegisteredOnBehalfRecipientsTest.php::testACoordinatorsRegistrationReachesTheAbsentee and ::testACreatedRegistrationNotifiesTheSubstituteAndTheAbsentee (phpunit)
 
 - **GIVEN** handler Jan is unexpectedly ill and a user with the dossiq coordinator role opens the substitution admin view
 - **WHEN** the coordinator registers Marieke as Jan's waarnemer starting today with reason `ziekte`
@@ -93,6 +92,7 @@ While a substitution is active (status `active` and today within the period), th
 - **AND** Jan's own notification delivery MUST be unchanged
 
 #### Scenario: Routing stops automatically when the period ends
+@e2e exclude covered in part by tests/Unit/Service/SubstitutionServiceTest.php::testActiveResolutionDateBoundaries (phpunit): on the day after the end date the substitution no longer applies and is persisted as `ended`, and the end day itself still counts; it fails when the end date is not honoured. The deadline notifications named in the scenario are not asserted (see "Deadline signals fan out to the waarnemer")
 
 - **GIVEN** a substitution where Marieke covers Jan through 2026-07-21
 - **WHEN** Marieke opens My Work on 2026-07-22
@@ -113,6 +113,7 @@ While a substitution is active (status `active` and today within the period), th
 Every mutation a substitute performs on a case or task that is in their werkvoorraad by virtue of an active substitution SHALL record the acting user, the absentee on whose behalf they acted, and the substitution id, and SHALL be rendered in the case timeline as acting "namens".
 
 #### Scenario: Timeline shows the substituted capacity
+@e2e exclude covered in part by tests/Unit/Service/SubstitutionAuditServiceTest.php::testStampsSubstitutedAction (phpunit): the audit entry holds `actedOnBehalfOf` and the `substitutionId`; it fails when the stamped absentee is wrong. How the timeline words it ("namens Jan (waarneming)") is a UI rendering that no test asserts
 
 
 - **GIVEN** an active substitution where Marieke covers Jan
@@ -128,6 +129,7 @@ Every mutation a substitute performs on a case or task that is in their werkvoor
 - **THEN** the audit entry MUST NOT contain `actedOnBehalfOf`
 
 #### Scenario: All actions under a substitution are queryable
+@e2e exclude covered in part by tests/Unit/Service/SubstitutionAuditServiceTest.php::testGetActionsForSubstitution (phpunit): the service returns only the entries of that substitution, oldest first, with their case; it fails when the substitution filter is removed. The coordinator's detail view is not asserted
 
 - **GIVEN** a substitution that was active during July
 - **WHEN** a coordinator opens that substitution's detail view
@@ -156,6 +158,7 @@ Substitution SHALL grant no permissions. Resolved substituted work items SHALL b
 A user with the dossiq coordinator role SHALL be able to permanently transfer all open cases and tasks of one handler to another in a single operation, with a mandatory preview, optional case-type filter, per-item audit entries sharing a batch id, and a single digest notification to the receiving handler.
 
 #### Scenario: Preview before execution
+@e2e exclude covered in part by tests/Unit/Service/CaseReassignmentServiceTest.php::testPreviewOpenOnlyNonMutating (phpunit): the preview lists the handler's open cases and tasks, leaves out closed ones and never calls updateObject; it fails when a closed case is listed. That each row carries its next deadline is not asserted
 
 - **GIVEN** handler Jan is leaving the organisation with 34 open cases and 12 open tasks
 - **WHEN** a coordinator starts a bulk reassignment from Jan and requests the preview
@@ -179,6 +182,7 @@ A user with the dossiq coordinator role SHALL be able to permanently transfer al
 - **AND** Jan's other open work is unchanged
 
 #### Scenario: Bulk reassignment is coordinator-only
+@e2e exclude covered in part by tests/Unit/Controller/CaseReassignmentControllerContractTest.php::testANonCoordinatorIsRefusedAndTheGroupCheckNamesTheCaller and ::testTheEndpointRefusesAnAnonymousCallerWithoutTouchingTheService (phpunit), for the preview endpoint; both fail when the guard is inverted. The execute side now runs as OpenRegister's bulk job, started through SubstitutionController::releaseCaseload(), and no test here asserts that a non-coordinator is refused there. The code reads the coordinator role as membership of the admin group (`IGroupManager::isAdmin`), not a dossiq coordinator role
 
 - **GIVEN** a user without the dossiq coordinator role
 - **WHEN** they attempt to invoke the reassignment preview or execute endpoint
@@ -186,7 +190,7 @@ A user with the dossiq coordinator role SHALL be able to permanently transfer al
 
 #### Scenario: Partial failure is reported per item
 
-@e2e exclude error-path outcome — covered by CaseReassignmentServiceTest::testPartialFailureReported (unit); a concurrent-modification failure is not deterministically reproducible from a Playwright UI run
+@e2e exclude error-path outcome — CaseReassignmentServiceTest::testPartialFailureReported does not exist (checked 28 Dec 2026), and the release now runs as a job, so no test asserts the per-item report yet; a concurrent-modification failure is not deterministically reproducible from a Playwright UI run
 - **GIVEN** a bulk reassignment where one case update fails (e.g. concurrent modification)
 - **WHEN** the batch completes
 - **THEN** the response MUST report per-item success/failure

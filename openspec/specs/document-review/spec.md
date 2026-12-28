@@ -130,7 +130,6 @@ SHALL get `depth` (the mode and size that applied) and `pagesRequired`: every pa
 the depth is case-type configuration, it is versioned and copied with the case type.
 
 #### Scenario: Sampling large spreadsheet exports
-@e2e exclude covered in part by tests/Unit/Review/ReviewDepthTest.php::testASampleDrawsItsSizeWithARecordedSeed, ::testTheSameSeedDrawsTheSamePages and ::testShortAndUnknownDocuments (phpunit) and tests/Unit/Review/ReviewBatchesTest.php::testTheBatchRecordsTheDepthPerReview: a sample draws its size with a recorded seed, and a short or unknown document takes every page. Not asserted: the 200-page export and 3-page letter of the scenario
 - **GIVEN** a case type whose review depth is `sample` with size 5 for type "export", and a 200-page export in a new batch
 - **WHEN** the batch is created
 - **THEN** that review SHALL record depth `sample` 5 and five `pagesRequired` with the seed
@@ -197,13 +196,11 @@ the rule and every sample, each estimate with n, k, N, found, the confidence and
 with judgements outstanding SHALL show its progress and no estimate.
 
 #### Scenario: Few relevant documents in the null set
-@e2e exclude covered by tests/Unit/Review/RecallEstimatorTest.php::testTheFixtureWithTwoInScope and tests/Unit/Review/RecallSamplesTest.php::testTheLastJudgementEstimatesAtTheRulesConfidence (phpunit): found 400, null set 1600, sample 200 with 2 in scope gives 0.9615 and a lower bound of 0.8892, and the last judgement stores them
 - **GIVEN** found 400 and a null set of 1600, and a sample of 200 with 2 judged in scope
 - **WHEN** the last sampled document is judged
 - **THEN** `recallEstimate` SHALL be 0.9615 and `recallLowerBound` at 0.95 SHALL be 0.8892
 
 #### Scenario: More relevant documents in the null set
-@e2e exclude covered in part by tests/Unit/Review/RecallEstimatorTest.php::testTheFixtureWithTenInScope (phpunit): the same counts with 10 in scope give 0.8333 and a lower bound of 0.75. Not tested: that the last judgement of such a sample stores them, which the 2-in-scope scenario's test does
 - **GIVEN** the same counts and 10 judged in scope
 - **WHEN** the estimate is computed
 - **THEN** `recallEstimate` SHALL be 0.8333 and `recallLowerBound` SHALL be 0.7500

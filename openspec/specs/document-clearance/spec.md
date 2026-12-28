@@ -25,6 +25,7 @@ ceiling at `vertrouwelijk` and a floor read from the document type. The tenant's
 - **THEN** the document is listed, through dossiq and through OpenRegister's object API
 
 #### Scenario: a page of documents is not silently short
+@e2e exclude covered in part by tests/Unit/Service/CaseDocuments/DossierRecordsTest.php::testTwelveHiddenDocumentsLeaveTwentyEightNotAPageOfTwenty (phpunit): forty joins of which twelve resolve to no readable document list twenty-eight in one read, and the read fails when its limit drops to twenty; the dossier is not paged, so there is no page size of twenty to ask for, and which twelve OpenRegister hides by clearance is its own filter, not run here
 
 - **GIVEN** a case with forty documents of which twelve rank above the caller's clearance
 - **WHEN** the caller lists the dossier with a page size of twenty

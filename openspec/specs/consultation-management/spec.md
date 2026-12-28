@@ -134,6 +134,7 @@ The system SHALL store consultations as first-class entities in OpenRegister wit
 - **AND** the consultation number MUST be auto-generated (format: `ADV-{year}-{sequence}`)
 
 #### Scenario: Multiple consultations per case with independent lifecycles
+@e2e exclude covered in part by tests/Unit/Service/ConsultationSettingsReadersTest.php::testTheCasesConsultationsReadTheStoreTheSettingNames (phpunit): a case's consultations are read from the store the setting names. Not asserted: the "Adviezen" tab, the count badge, or two consultations of one case moving through statuses independently
 - **GIVEN** case `ZAAK-2026-000123` needs advice from both Brandweer and Welstandscommissie
 - **WHEN** the case worker creates two consultations
 - **THEN** both MUST be visible in the case's "Adviezen" tab
@@ -169,6 +170,7 @@ The system SHALL support an independent consultation lifecycle with status progr
 - **AND** backward transitions MUST NOT be allowed except by coordinator role
 
 #### Scenario: Consulted department acknowledges receipt
+@e2e exclude covered in part by tests/Unit/Service/ConsultationServiceTest.php::testAnOpenRequestIsAcknowledgedAsReceivedWithAStatusOnlyWrite and ::testAReceivedRequestCannotGoBackToOpen (phpunit): an open request moves to received with a status-only write, and a received one cannot go back to open. Spec drift: the status is stored as `received`, where the scenario says `ontvangen`. Not asserted: the inbox button, the acknowledgment timestamp and user (the write carries the status only), and the notification to the case worker
 - **GIVEN** consultation `ADV-2026-0015` has status `open`
 - **WHEN** the Brandweer department user views their consultation inbox
 - **AND** clicks "Ontvangen" on the consultation
@@ -216,6 +218,7 @@ The system SHALL support an independent consultation lifecycle with status progr
 The system SHALL support structured document exchange, allowing both the requester and the consulted party to attach and exchange documents within the consultation context.
 
 #### Scenario: Attach context documents from parent case
+@e2e exclude not built: no code in lib/ or src/ lets a case worker select case documents for a consultation or links them to it, so there is no test to link. The only trace is the `bijlagen` field named in the creation scenario
 - **GIVEN** case `ZAAK-2026-000123` has 5 documents including building plans and site photos
 - **WHEN** creating consultation `ADV-2026-0015` for fire safety advice
 - **THEN** the case worker MUST be able to select relevant documents from the case's document list
@@ -223,6 +226,7 @@ The system SHALL support structured document exchange, allowing both the request
 - **AND** the consulted department MUST be able to view those documents from the consultation detail
 
 #### Scenario: Consulted party uploads advice document
+@e2e exclude not built: no code in lib/ or src/ stores an advice document under "Adviezen/<number>/", links it to the consultation and the case, or sends the "Document ontvangen" notification, so there is no test to link
 - **GIVEN** consultation `ADV-2026-0015` is `in_behandeling`
 - **WHEN** the Brandweer user uploads their formal advice as "brandveiligheidsadvies-2026.pdf"
 - **THEN** the document MUST be stored in the case's Nextcloud folder under subfolder "Adviezen/ADV-2026-0015/"
@@ -230,6 +234,7 @@ The system SHALL support structured document exchange, allowing both the request
 - **AND** the requesting case worker MUST receive a notification: "Document ontvangen: brandveiligheidsadvies-2026.pdf van Brandweer"
 
 #### Scenario: Document version management
+@e2e exclude not built: the consultation has no document list, "Versiegeschiedenis" link or revision notification; file versions are a Nextcloud feature that dossiq does not wrap for consultations, so there is no test to link
 - **GIVEN** the Brandweer uploads an initial advice document
 - **AND** later uploads a revised version with corrections
 - **THEN** both versions MUST be preserved (Nextcloud file versioning)
@@ -237,6 +242,7 @@ The system SHALL support structured document exchange, allowing both the request
 - **AND** the case worker MUST be notified of the revision
 
 #### Scenario: Document access scoping
+@e2e exclude covered in part by tests/Unit/Service/Consultation/ExternalConsultationLinkServiceTest.php::testInviteMintsACommentLinkOnTheDeadline (phpunit): the link minted for an advisory body is created with an empty list of shared documents, so it opens none of the case's documents. Spec drift: the scenario wants the consulted party to see the linked documents only, and no linking exists yet. Not asserted: the consultation detail page and access to other cases
 - **GIVEN** consultation `ADV-2026-0015` links 3 documents from the parent case
 - **WHEN** the consulted department user views the consultation
 - **THEN** they MUST see only the 3 linked documents, NOT all parent case documents
@@ -284,11 +290,13 @@ The system SHALL support structured consultation responses with a formal conclus
 The system SHALL ensure all consultation lifecycle events are visible in the parent case's activity feed for full traceability.
 
 #### Scenario: Consultation creation event in case timeline
+@e2e exclude not built: CaseTimeline and its entries (lib/Service/Timeline/) carry status moves, term events and contact moments, and none for a consultation, so "Adviesaanvraag aangemaakt voor ..." never appears and there is no test to link. The case's advice rows are a separate list, not the activity timeline
 - **GIVEN** case `ZAAK-2026-000123` has consultation `ADV-2026-0015` created
 - **WHEN** viewing the case's ActivityTimeline component
 - **THEN** the following event MUST appear: "Adviesaanvraag aangemaakt voor Brandweer (ADV-2026-0015)" with date and requester name
 
 #### Scenario: Full consultation lifecycle in case timeline
+@e2e exclude not built: no timeline entry exists for a consultation's receipt, start, document, advice or closing (lib/Service/Timeline/ has none), so the chronological list cannot appear and there is no test to link
 - **GIVEN** consultation `ADV-2026-0015` progresses through its full lifecycle
 - **WHEN** viewing the case timeline
 - **THEN** the following events MUST appear chronologically:
@@ -300,6 +308,7 @@ The system SHALL ensure all consultation lifecycle events are visible in the par
   - "Adviesaanvraag afgesloten" (with date and closer)
 
 #### Scenario: Overdue consultation warning in case timeline
+@e2e exclude not built: no timeline entry warns that a consultation is overdue (lib/Service/Timeline/ has none), so there is no test to link. Overdue consultations are read for the queue and reports, not shown on the case timeline
 - **GIVEN** consultation `ADV-2026-0015` is 3 days overdue
 - **WHEN** viewing the case timeline
 - **THEN** a warning event MUST appear: "Adviesaanvraag ADV-2026-0015 is verlopen (3 dagen over deadline)"
@@ -316,12 +325,14 @@ The system SHALL provide a dedicated inbox view for consulted departments, givin
 - **AND** the list MUST support filtering by: status, requesting department, date range, and priority
 
 #### Scenario: Claim consultation for handling
+@e2e exclude not built: no code in lib/ or src/ assigns a consultation to an individual handler or sends the "behandelt adviesaanvraag" notification, so there is no test to link. Only the Dutch strings "Oppakken" and "Could not take on the consultation." exist in l10n/source/nl.json
 - **GIVEN** consultation `ADV-2026-0015` is assigned to the Brandweer department (group)
 - **WHEN** Brandweer user "P. Jansen" clicks "Oppakken" on the consultation
 - **THEN** the consultation MUST be assigned to "P. Jansen" as the individual handler
 - **AND** the requesting case worker MUST receive a notification: "P. Jansen (Brandweer) behandelt adviesaanvraag ADV-2026-0015"
 
 #### Scenario: Reassign consultation within department
+@e2e exclude not built: no code in lib/ or src/ reassigns a consultation inside a department, notifies the two handlers or writes the move to the audit trail, so there is no test to link. CaseReassignmentService moves cases, not consultations
 - **GIVEN** consultation `ADV-2026-0015` is assigned to "P. Jansen"
 - **WHEN** the department coordinator reassigns it to "M. de Vries"
 - **THEN** the assignment MUST be updated

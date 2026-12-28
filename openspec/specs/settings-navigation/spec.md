@@ -34,6 +34,7 @@ dossiq SHALL NOT offer a Catalogue menu entry or page. In both menu structures t
 The page `ObjectTypes` at `/settings/object-types` SHALL list the object types cases link from `/api/catalogue/object-types`, four per page, with Download as CSV, New object type and Add object type leading to OpenRegister's schemas.
 
 #### Scenario: An administrator opens Object types
+@e2e tests/e2e/settings-catalogue-bookmarks.spec.ts
 
 - **WHEN** an administrator opens Advanced, Object types
 - **THEN** the object types table, Download and New object type are there, as on the catalogue before
@@ -43,12 +44,14 @@ The page `ObjectTypes` at `/settings/object-types` SHALL list the object types c
 `/settings/catalogue` SHALL redirect: with a `category` query to the Case types page with that query, otherwise to the Object types page.
 
 #### Scenario: A bookmark to a case type folder of the catalogue
+@e2e tests/e2e/settings-catalogue-bookmarks.spec.ts
 
 - **GIVEN** a bookmark `/settings/catalogue?category=VTH`
 - **WHEN** it is opened
 - **THEN** the Case types page opens filtered on VTH
 
 #### Scenario: A bookmark to the catalogue
+@e2e tests/e2e/settings-catalogue-bookmarks.spec.ts
 
 - **GIVEN** a bookmark `/settings/catalogue`
 - **WHEN** it is opened
