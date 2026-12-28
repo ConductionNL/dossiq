@@ -68,7 +68,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
 
 **Ondersteuning:** Voor ondersteuning, neem contact op via support@conduction.nl. Voor een Service Level Agreement (SLA), neem contact op via sales@conduction.nl.
     ]]></description>
-    <version>0.5.0-beta.3</version>
+    <version>0.5.0-beta.4</version>
     <licence>EUPL-1.2</licence>
     <author mail="info@conduction.nl" homepage="https://www.conduction.nl/">Conduction</author>
     <namespace>Dossiq</namespace>
@@ -909,12 +909,13 @@ Vrij en open source onder de EUPL-1.2-licentie.
             -->
             <step>OCA\Dossiq\Repair\ShipAssistantPrompts</step>
             <!--
-                Copies dossiq's own decisionTable rows into OpenRegister's
-                decision-tables register (openregister#4572), keyed dossiq.<key>.
-                A copy: refused or disabled tables stay in dossiq, a table already
-                under its key is kept. Not on install: a fresh install has none.
+                Writes the decision tables left in the retired decisionTable
+                schema (switched-off or refused ones) to dossiq's app data,
+                retired/decision-tables.json, so none is lost now that every
+                table lives in OpenRegister (dossiq#10473). Not on install: a
+                fresh install has none.
             -->
-            <step>OCA\Dossiq\Repair\MoveDecisionTablesToOpenRegister</step>
+            <step>OCA\Dossiq\Repair\ExportRetiredDecisionTables</step>
             <!--
                 Keeps the BAG check on where dossiq's own BAG client was
                 switched on (integration.bag.mode test or live, or
@@ -1027,7 +1028,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
               CopyMessageAttachmentsIntoMessageFolders  copies existing message attachments into the message folder; a fresh install has none
               BackfillPortalParty               fills portalParty on existing portal cases; a fresh install has none
               BackfillRoleHolderUid             fills holderUid on existing role rows; a fresh install has none
-              MoveDecisionTablesToOpenRegister  copies existing dossiq decision tables into OpenRegister; a fresh install has none
+              ExportRetiredDecisionTables       exports the decision tables left in the retired schema; a fresh install has none
               MoveDocumentsIntoCaseFolders      moves existing document files into their case folders
               RemoveDocumentRecordTwins         removes second records of a file an earlier projection made; a fresh install has none
               LinkInFlight*DecisionsRepair      link IN-FLIGHT decisions; none exist yet

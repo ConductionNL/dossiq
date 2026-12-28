@@ -1,0 +1,21 @@
+{
+  "_note": "dossiq#10427. A question can be locked by a condition on the case, so a case synced from another tracker does not offer publication fields it can never use. `readOnlyWhen` is a condition on the case in the visibleWhen grammar; `readOnlyHint` is the reason shown under the locked field. A fragment, per ADR-037.",
+  "components": {
+    "schemas": {
+      "propertyDefinition": {
+        "properties": {
+          "readOnlyWhen": {
+            "type": "object",
+            "title": "Read-only when",
+            "description": "A condition on the case, such as { \"field\": \"originSystem\", \"op\": \"notEmpty\" }. While it holds, this question is read-only on the case form."
+          },
+          "readOnlyHint": {
+            "type": "string",
+            "title": "Read-only reason",
+            "description": "The reason shown under this question while the read-only condition holds."
+          }
+        }
+      }
+    }
+  }
+}

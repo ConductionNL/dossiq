@@ -27,6 +27,7 @@ use OCA\OpenRegister\Service\Flow\FlowRunSignalService;
 use OCA\OpenRegister\Service\Flow\RunSignal;
 use OCP\EventDispatcher\Event;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -34,9 +35,8 @@ use RuntimeException;
 
 /**
  * Edge paths of TaskCompletionResumeListener.
- *
- * @covers \OCA\Dossiq\Listener\TaskCompletionResumeListener
  */
+#[CoversClass(\OCA\Dossiq\Listener\TaskCompletionResumeListener::class)]
 class TaskCompletionResumeListenerEdgesTest extends TestCase {
 
 	/**

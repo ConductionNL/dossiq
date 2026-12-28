@@ -11013,7 +11013,7 @@
 				"doorlooptijd-dashboard",
 				"milestone-tracking",
 				"termijn-binding",
-				"termijn-escalation",
+				"termijnbewaking-op-engine-timers",
 				"termijn-pause-extension",
 				"termijn-verification-admin",
 				"termijnbewaking-schemas"
@@ -11381,14 +11381,11 @@
 			"specs": [
 				"multi-tenancy",
 				"tenant-billing",
-				"tenant-crud-lifecycle",
 				"tenant-lifecycle",
 				"tenant-mandate",
 				"tenant-onboarding",
 				"tenant-quotas",
-				"tenant-auth",
 				"tenant-isolation",
-				"tenant-provisioning",
 				"tenant-schemas"
 			]
 		},
@@ -11449,7 +11446,6 @@
 		"openregister-integration",
 		"ops-observability",
 		"ori-removal",
-		"parafeerroute-engine",
 		"performance-hardening",
 		"quality-gates",
 		"security-hardening",
@@ -11767,10 +11763,6 @@
 			"board": null,
 			"reason": "migration of the ORI register to decidiq, no page of its own"
 		},
-		"parafeerroute-engine": {
-			"board": null,
-			"reason": "retired: its requirements live in case-management, which is on the case boards"
-		},
 		"pdok-consumer": {
 			"board": null,
 			"reason": "backend: runs on the server without a page of its own: routes PDOK calls through OpenRegister"
@@ -11835,10 +11827,6 @@
 				"DqGrant"
 			]
 		},
-		"tenant-auth": {
-			"board": null,
-			"reason": "backend: runs on the server without a page of its own: tenant claims in the login token"
-		},
 		"tenant-billing": {
 			"board": [
 				"DqTenant"
@@ -11847,11 +11835,6 @@
 		"tenant-compliance": {
 			"board": null,
 			"reason": "engineering: tests, gates or documentation, nothing a user operates"
-		},
-		"tenant-crud-lifecycle": {
-			"board": [
-				"DqTenant"
-			]
 		},
 		"tenant-isolation": {
 			"board": null,
@@ -11871,10 +11854,6 @@
 			"board": [
 				"DqTenant"
 			]
-		},
-		"tenant-provisioning": {
-			"board": null,
-			"reason": "backend: runs on the server without a page of its own: schema per tenant and seeding"
 		},
 		"tenant-quotas": {
 			"board": [
@@ -14866,7 +14845,7 @@
 			"built": {
 				"state": "built",
 				"change": "advice-and-consultation-on-the-case",
-				"builtEvidence": "src/menu-layout.simple.json CaseDetail Decisions tab, record-list case-advice-requests (Ask for advice, Remind) over adviesAanvraag, board DqCaseDecisions; appinfo/routes.php /api/cases/{id}/advice-requests with the /api/vth/ address as advice#*LegacyPath; lib/Service/Queue/Source/ApprovalSource.php opens the case on #case-decisions-panel and drops received and expired requests",
+				"builtEvidence": "src/menu-layout.simple.json CaseDetail Decisions tab, record-list case-advice-requests (Ask for advice, Remind) over adviesAanvraag, board DqCaseDecisions; appinfo/routes.php /api/cases/{id}/advice-requests; lib/Service/Queue/Source/ApprovalSource.php opens the case on #case-decisions-panel and drops received and expired requests",
 				"evidence": "src/menu-layout.simple.json case-advice-requests (record-list over adviesAanvraag on the case's Decisions tab: Ask for advice open-form with advisor, type, deadline and questions; rows with status, deadline and received date; Remind row action); src/manifest.json#CaseDetail/advice-request (AdviceRequestDialog); lib/Service/AdviceService.php; appinfo/routes.php:436-437,743-748 (advice) and :766-779 (consultations); tests/e2e/advice-on-the-case.spec.ts",
 				"owner": "ConductionNL/dossiq",
 				"spec": [
@@ -17868,12 +17847,12 @@
 				"evidence": "lib/BackgroundJob/DeadlineNotificationDispatchJob.php; lib/Service/TermNotificationService.php",
 				"readOn": "2026-09-27",
 				"owner": "ConductionNL/dossiq",
-				"spec": "openspec/specs/termijn-escalation",
+				"spec": "openspec/specs/termijnbewaking-op-engine-timers",
 				"screen": {
 					"board": null,
 					"reason": "backend: deadline e-mails"
 				},
-				"requirement": "openspec/specs/termijn-escalation :: Pro-actieve notificaties bij naderende deadlines (REQ-TERM-004)",
+				"requirement": "openspec/specs/termijnbewaking-op-engine-timers :: REQ-TOT-003 — Escalation is the engine ladder, bookkeeping stays case data",
 				"plan": [
 					"openspec/changes/case-mail-through-the-mail-account-with-rfc-8058",
 					"openspec/changes/archive/2026-11-28-termijn-notices-send"
@@ -18199,14 +18178,13 @@
 				"evidence": "lib/Service/DeadlineEscalationService.php:58 DEFAULT_MATRIX four rungs (14d handler, 7d plus teamleader, 2d plus manager, 0d overschreden critical), fired by lib/Listener/TermTimerFiredListener.php:204 notifyThreshold(); share based rungs in lib/Service/Term/ThresholdShares.php:73 rulesFor()",
 				"reachedOn": "background timer, delivered as Nextcloud notifications; terms overview on #TermijnDashboard (menu src/manifest.json:396)",
 				"owner": "ConductionNL/dossiq",
-				"spec": "openspec/specs/termijn-escalation",
+				"spec": "openspec/specs/termijnbewaking-op-engine-timers",
 				"screen": {
 					"board": null,
 					"reason": "backend: escalation notifications"
 				},
 				"requirement": [
-					"openspec/specs/termijnbewaking-op-engine-timers :: REQ-TOT-003 — Escalation is the engine ladder, bookkeeping stays case data",
-					"openspec/specs/termijn-escalation :: Pro-actieve notificaties bij naderende deadlines (REQ-TERM-004)"
+					"openspec/specs/termijnbewaking-op-engine-timers :: REQ-TOT-003 — Escalation is the engine ladder, bookkeeping stays case data"
 				]
 			},
 			"evidence": {
@@ -22639,7 +22617,7 @@
 				"owner": "ConductionNL/dossiq",
 				"spec": [
 					"openspec/specs/multi-tenancy",
-					"openspec/specs/tenant-crud-lifecycle",
+					"openspec/specs/tenant-organisation-boundary",
 					"openspec/specs/tenant-lifecycle",
 					"openspec/specs/tenant-quotas",
 					"openspec/specs/tenant-billing",
@@ -22660,7 +22638,7 @@
 					"openspec/changes/archive/2026-12-07-tenancy-onto-openregister-organisation"
 				],
 				"requirement": [
-					"openspec/specs/tenant-crud-lifecycle :: Tenant lifecycle state machine (REQ-001-A-LIFECYCLE)",
+					"openspec/specs/tenant-organisation-boundary :: The local tenant admin store and its surface are gone (REQ-TOO-004)",
 					"openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas :: A tenant past its hard quota cannot create more (REQ-TQ-ENF-01)",
 					"openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas :: An administrator sees and runs a tenant's monthly billing (REQ-TQ-BILL-01)"
 				]

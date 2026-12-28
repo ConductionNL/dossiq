@@ -320,7 +320,7 @@ class CaseTermsControllerFailuresTest extends TestCase {
 		});
 		$this->logger->expects($this->once())->method('warning')->with('CaseTerms workload age failed: index missing');
 
-		$ok = $this->controller()->workloadAgeLegacyPath();
+		$ok = $this->controller()->workloadAge();
 		$refused = $this->controller()->workloadAge();
 		$broken = $this->controller()->workloadAge();
 

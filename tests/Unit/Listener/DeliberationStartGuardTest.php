@@ -40,6 +40,8 @@ use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Exception\HookStoppedException;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -48,22 +50,20 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Writes and creates of an advice request, through the listeners the app registers on OpenRegister's pre-save events.
- *
- * @covers \OCA\Dossiq\Listener\DeliberationStartGuard
- * @covers \OCA\Dossiq\Listener\Registrar\UnnarrowedListenerRegistrar
- *
- * @uses \OCA\Dossiq\Service\Objection\AdvisoryCommitteeService
- * @uses \OCA\Dossiq\Service\Audit\RecordEntryTrail
- * @uses \OCA\Dossiq\Service\Audit\EntryNotWrittenException
- * @uses \OCA\Dossiq\Service\Objection\PanelIndependenceChecker
- * @uses \OCA\Dossiq\Service\InternalWriteMarker
- * @uses \OCA\Dossiq\Service\Transitions\GuardFailedException
- * @uses \OCA\Dossiq\Listener\Support\SchemaMembership
- * @uses \OCA\Dossiq\Service\Support\ObjectAuditEvents
- * @uses \OCA\Dossiq\Service\Audit\RecordEntryCommand
- * @uses \OCA\Dossiq\Service\Advice\AdviceTransitionGuards
- * @uses \OCA\Dossiq\Service\Advice\AdviceTransitionWriter
  */
+#[CoversClass(\OCA\Dossiq\Listener\DeliberationStartGuard::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\UnnarrowedListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Service\Objection\AdvisoryCommitteeService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Audit\RecordEntryTrail::class)]
+#[UsesClass(\OCA\Dossiq\Service\Audit\EntryNotWrittenException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Objection\PanelIndependenceChecker::class)]
+#[UsesClass(\OCA\Dossiq\Service\InternalWriteMarker::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\GuardFailedException::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\SchemaMembership::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectAuditEvents::class)]
+#[UsesClass(\OCA\Dossiq\Service\Audit\RecordEntryCommand::class)]
+#[UsesClass(\OCA\Dossiq\Service\Advice\AdviceTransitionGuards::class)]
+#[UsesClass(\OCA\Dossiq\Service\Advice\AdviceTransitionWriter::class)]
 class DeliberationStartGuardTest extends TestCase {
 	use MakesBezwaarAuditTrail;
 

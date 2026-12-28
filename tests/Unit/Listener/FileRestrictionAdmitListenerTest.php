@@ -31,15 +31,15 @@ use OCA\Dossiq\Service\CaseDocuments\FileDocumentLookup;
 use OCP\EventDispatcher\Event;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Unit tests for the restricted-file admit answer.
- *
- * @covers \OCA\Dossiq\Listener\FileRestrictionAdmitListener
  */
+#[CoversClass(\OCA\Dossiq\Listener\FileRestrictionAdmitListener::class)]
 class FileRestrictionAdmitListenerTest extends TestCase {
 
 	/**

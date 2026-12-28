@@ -30,13 +30,13 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for withdrawing a deleted case type's field role rules.
- *
- * @covers \OCA\Dossiq\Listener\CaseTypeFieldRolesWithdrawListener
  */
+#[CoversClass(\OCA\Dossiq\Listener\CaseTypeFieldRolesWithdrawListener::class)]
 class CaseTypeFieldRolesWithdrawListenerTest extends TestCase {
 
 	/**
