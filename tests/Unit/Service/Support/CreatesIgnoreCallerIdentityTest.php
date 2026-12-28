@@ -47,6 +47,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * A store that writes to the object a payload names, as OpenRegister's saveObject() does.
+ * @uses \OCA\Dossiq\Service\Consultation\AdviceObligationSettlement
  */
 class ObjectNamingStore {
 

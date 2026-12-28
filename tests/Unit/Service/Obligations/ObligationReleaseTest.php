@@ -55,6 +55,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/consultation-management/spec.md
  * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
+ * @uses \OCA\Dossiq\Service\Consultation\AdviceObligationSettlement
  */
 class ObligationReleaseTest extends TestCase {
 	use MakesCaseDateNormaliser;

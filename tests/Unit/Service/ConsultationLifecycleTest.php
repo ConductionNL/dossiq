@@ -56,6 +56,7 @@ use RuntimeException;
  * @uses   \OCA\Dossiq\Service\CaseDateNormaliser
  * @uses   \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
  * @uses   \OCA\Dossiq\Service\Support\ObjectSearch
+ * @uses \OCA\Dossiq\Service\Consultation\AdviceObligationSettlement
  */
 class ConsultationLifecycleTest extends TestCase {
 	use MakesCaseDateNormaliser;
