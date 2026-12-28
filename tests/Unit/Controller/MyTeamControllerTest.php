@@ -108,23 +108,23 @@ class MyTeamControllerTest extends TestCase {
 	 * @spec openspec/changes/page-renders-without-openregister-reads/specs/my-team/spec.md#requirement-the-page-carries-the-teams-without-reading-openregister
 	 */
 	public function testTheAnswerIsKeptForThePage(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('pieter');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$teams = $this->createMock(originalClassName: PrimaryTeamService::class);
+		$teams = $this->createMock(PrimaryTeamService::class);
 		$teams->method('teamsOf')->willReturnOnConsecutiveCalls(
 			[['groupId' => 'woo', 'name' => 'Woo']],
 			$this->throwException(exception: new \RuntimeException('store down'))
 		);
 
-		$carried = $this->createMock(originalClassName: CarriedTeams::class);
+		$carried = $this->createMock(CarriedTeams::class);
 		$carried->expects($this->once())->method('remember')
 			->with('pieter', ['groupId' => 'woo', 'name' => 'Woo', 'groupIds' => ['woo'], 'names' => ['Woo']]);
 
 		$controller = new MyTeamController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			teams: $teams,
 			userSession: $session,
 			carried: $carried,

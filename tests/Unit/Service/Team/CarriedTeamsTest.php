@@ -41,7 +41,7 @@ final class CarriedTeamsTest extends TestCase {
 	 */
 	public function testAKeptAnswerComesBackForThatUser(): void {
 		$stored = [];
-		$cache  = $this->createMock(originalClassName: ICache::class);
+		$cache  = $this->createMock(ICache::class);
 		$cache->expects($this->once())->method('set')
 			->with('pieter', ['groupId' => 'woo'], CarriedTeams::TTL)
 			->willReturnCallback(
@@ -83,7 +83,7 @@ final class CarriedTeamsTest extends TestCase {
 	 * @return ICacheFactory The factory.
 	 */
 	private function factory(?ICache $cache): ICacheFactory {
-		$factory = $this->createMock(originalClassName: ICacheFactory::class);
+		$factory = $this->createMock(ICacheFactory::class);
 		$factory->method('isAvailable')->willReturn($cache !== null);
 		if ($cache !== null) {
 			$factory->method('createDistributed')->with('dossiq-me-team')->willReturn($cache);
