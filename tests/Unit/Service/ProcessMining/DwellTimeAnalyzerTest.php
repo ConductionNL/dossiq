@@ -88,8 +88,7 @@ class DwellTimeAnalyzerTest extends TestCase {
 			$records,
 			$cases,
 			$this->now,
-			$this->from,
-			$this->to
+			['from' => $this->from, 'to' => $this->to]
 		);
 
 	}//end intervals()
@@ -183,8 +182,7 @@ class DwellTimeAnalyzerTest extends TestCase {
 			],
 			['case-1' => ['endDate' => null]],
 			new DateTimeImmutable('2026-08-01T00:00:00+00:00'),
-			new DateTimeImmutable('2026-06-01'),
-			new DateTimeImmutable('2026-06-30')
+			['from' => new DateTimeImmutable('2026-06-01'), 'to' => new DateTimeImmutable('2026-06-30')]
 		);
 
 		self::assertCount(1, $intervals);

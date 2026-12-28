@@ -252,8 +252,7 @@ class ProcessMiningService implements ProcessMiningServiceInterface {
 			recordsByCase: $recordsForThisGroup,
 			casesById: $group['cases'],
 			now: $run['now'],
-			periodFrom: $run['from'],
-			periodTo: $run['to'],
+			period: ['from' => $run['from'], 'to' => $run['to']],
 		);
 		$transitions = $this->analysers->transitionBuilder->computeTransitionMatrix(
 			recordsByCase: $recordsForThisGroup,
@@ -315,8 +314,7 @@ class ProcessMiningService implements ProcessMiningServiceInterface {
 	 * @param array<string, array<int, array<string, mixed>>> $recordsByCase Chronologically sorted statusRecords, keyed by case id.
 	 * @param array<string, array<string, mixed>> $casesById Case rows, keyed by id.
 	 * @param DateTimeImmutable $now "Now", for open cases' current status.
-	 * @param DateTimeImmutable $periodFrom Inclusive period start.
-	 * @param DateTimeImmutable $periodTo Inclusive period end.
+	 * @param array{from: DateTimeImmutable, to: DateTimeImmutable} $period The inclusive period: its start and its end.
 	 *
 	 * @return array<int, array{caseId: string, statusId: string, hours: float}>
 	 *
@@ -326,15 +324,13 @@ class ProcessMiningService implements ProcessMiningServiceInterface {
 		array $recordsByCase,
 		array $casesById,
 		DateTimeImmutable $now,
-		DateTimeImmutable $periodFrom,
-		DateTimeImmutable $periodTo,
+		array $period,
 	): array {
 		return $this->analysers->dwellTimeAnalyzer->computeDwellIntervals(
 			recordsByCase: $recordsByCase,
 			casesById: $casesById,
 			now: $now,
-			periodFrom: $periodFrom,
-			periodTo: $periodTo,
+			period: $period,
 		);
 	}//end computeDwellIntervals()
 
