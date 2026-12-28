@@ -248,6 +248,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
              with three or more complaints in six months, by pseudonym
              (complaint-management, employee complaint threshold alert). -->
         <job>OCA\Dossiq\BackgroundJob\EmployeeComplaintAlertJob</job>
+        <job>OCA\Dossiq\BackgroundJob\EndedRoleAssignmentJob</job>
     </background-jobs>
 
     <repair-steps>
