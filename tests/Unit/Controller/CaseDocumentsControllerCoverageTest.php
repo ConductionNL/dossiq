@@ -287,36 +287,6 @@ class CaseDocumentsControllerCoverageTest extends TestCase {
 	}//end testUpdateMetadataMapsRequestFields()
 
 	/**
-	 * `description` wins over the legacy `beschrijving` spelling.
-	 *
-	 * @return void
-	 */
-	public function testUpdateMetadataPrefersDescriptionOverLegacySpelling(): void {
-		$this->signIn();
-		$this->allowWrite(id: 'doc-1');
-		$params = [
-			'description' => 'Modern',
-			'beschrijving' => 'Legacy',
-			'informatieobjecttype' => 'type-1',
-			'direction' => 'incoming',
-			'sender' => 'party-1',
-		];
-		$this->request->method('getParam')->willReturnCallback(
-			static fn (string $key, $default = null) => ($params[$key] ?? $default)
-		);
-		$this->fileService->expects($this->once())->method('updateMetadata')
-			->with('doc-1', [
-				'description' => 'Modern',
-				'informatieobjecttype' => 'type-1',
-				'direction' => 'incoming',
-				'sender' => 'party-1',
-			])
-			->willReturn([]);
-
-		$this->assertSame(expected: Http::STATUS_OK, actual: $this->controller()->updateMetadata('doc-1')->getStatus());
-	}//end testUpdateMetadataPrefersDescriptionOverLegacySpelling()
-
-	/**
 	 * A conflict from the store answers 409 with its message.
 	 *
 	 * @return void

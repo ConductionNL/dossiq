@@ -228,7 +228,7 @@ class AccrualNoticeControllerShowTest extends TestCase {
 	public function testAnEmptyRequestBodyIsIncomplete(): void {
 		$this->signIn();
 
-		$response = $this->controller()->registerLegacyPath();
+		$response = $this->controller()->register();
 
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 		$this->assertSame(
@@ -360,7 +360,7 @@ class AccrualNoticeControllerShowTest extends TestCase {
 			}
 		));
 
-		$response = $this->controller()->showLegacyPath(id: 'n-1');
+		$response = $this->controller()->show(id: 'n-1');
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertSame(['id' => 'n-1', 'notificationChannel' => 'post'], $response->getData());
