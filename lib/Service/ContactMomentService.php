@@ -178,6 +178,12 @@ class ContactMomentService implements ContactMomentServiceInterface {
 			unset($record['case']);
 		}
 
+		// Only the system sets it, on a message it sent itself (the receipt); a
+		// contact a person records leaves it absent.
+		if (($data['automatic'] ?? false) === true) {
+			$record['automatic'] = true;
+		}
+
 		$duration = $this->calculateDuration(data: $data);
 		if ($duration !== null) {
 			$record['durationSeconds'] = $duration;

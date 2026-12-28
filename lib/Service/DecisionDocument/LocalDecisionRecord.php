@@ -230,21 +230,33 @@ final class LocalDecisionRecord {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function besluitData(DisclosureDecisionSubject $subject, string $userId, array $decisionData): array {
-		$record = $subject->record;
-
 		return array_merge(
 			[
+				'title' => $subject->label,
 				'case' => $subject->caseId,
 				'decisionType' => self::DECISION_TYPE_ID,
 				'decisionDate' => date('Y-m-d'),
 				'description' => $subject->label,
-				'wooSummary' => $record['summary'],
-				'weigeringsgronden' => $record['weigeringsgronden'],
-				'groundsListVersion' => DisclosureRefusalGrounds::LIST_VERSION,
-				'assessmentCount' => $record['assessmentCount'],
 				'decidedBy' => $userId,
 			],
+			self::assessmentFields(record: $subject->record),
 			array_diff_key($decisionData, ['id' => true, 'uuid' => true, '@self' => true]),
 		);
 	}//end besluitData()
+
+	/**
+	 * The Woo summary, refusal grounds and assessment tally a decision carries.
+	 *
+	 * @param array<string, mixed> $record The composed case title and assessment tally.
+	 *
+	 * @return array<string, mixed> The decision fields taken from the record.
+	 */
+	private static function assessmentFields(array $record): array {
+		return [
+			'wooSummary' => $record['summary'],
+			'weigeringsgronden' => $record['weigeringsgronden'],
+			'groundsListVersion' => DisclosureRefusalGrounds::LIST_VERSION,
+			'assessmentCount' => $record['assessmentCount'],
+		];
+	}//end assessmentFields()
 }//end class
