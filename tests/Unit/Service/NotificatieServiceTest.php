@@ -188,9 +188,11 @@ class NotificatieServiceTest extends TestCase {
 
 		$service->publish(
 			channel: 'zaken',
-			hoofdObject: 'https://zaken.example.com/zaken/1',
-			resource: 'zaak',
-			resourceUrl: 'https://zaken.example.com/zaken/1',
+			target: [
+				'hoofdObject' => 'https://zaken.example.com/zaken/1',
+				'resource' => 'zaak',
+				'resourceUrl' => 'https://zaken.example.com/zaken/1',
+			],
 			action: 'create'
 		);
 	}//end publish()
