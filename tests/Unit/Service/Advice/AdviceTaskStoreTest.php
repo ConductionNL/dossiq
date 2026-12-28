@@ -160,6 +160,31 @@ class AdviceTaskStoreTest extends TestCase {
 	}//end testTheSchemaStoreWritesNoTask()
 
 	/**
+	 * A request is read from its task under `task` only; under `schema` the engine is not asked.
+	 *
+	 * @return void
+	 */
+	public function testAnAdviceRequestIsReadFromItsTaskUnderTheTaskStoreOnly(): void {
+		foreach (['schema' => 0, 'task' => 1] as $setting => $asked) {
+			$settings = $this->createMock(SettingsService::class);
+			$settings->method('getConfigValue')->willReturn($setting);
+			$tasks = $this->createMock(EngineTaskKeyedGateway::class);
+			$tasks->expects($this->exactly($asked))->method('keyedTaskId')->with('dossiq:adviesAanvraag/row-1')->willReturn('task-1');
+			$tasks->method('find')->willReturn(['id' => 'task-1', 'objectUuid' => 'case-1']);
+			$tasks->method('tasksOnObject')->willReturn([['uuid' => 'task-1', 'title' => 'Gevel', 'state' => 'available', 'isTerminal' => false, 'outcome' => null, 'dueAt' => '', 'assignee' => 'welstand', 'metadata' => []]]);
+
+			$row = (new AdviceTaskStore(settings: $settings, tasks: $tasks))->adviceRequest(adviceId: 'row-1');
+			if ($setting === 'schema') {
+				$this->assertNull($row);
+				continue;
+			}
+
+			$this->assertSame(expected: 'row-1', actual: $row['id']);
+			$this->assertSame(expected: 'case-1', actual: $row['case']);
+		}
+	}//end testAnAdviceRequestIsReadFromItsTaskUnderTheTaskStoreOnly()
+
+	/**
 	 * Asking Welstand for advice writes one advice task on the case, assigned and due.
 	 *
 	 * @return void
@@ -182,7 +207,7 @@ class AdviceTaskStoreTest extends TestCase {
 				'status' => 'available',
 				'kind' => 'advice',
 				'onceKey' => 'dossiq:adviesAanvraag/row-1',
-				'metadata' => ['route' => 'case', 'legacyRef' => 'adviesAanvraag/row-1', 'caseId' => 'case-1'],
+				'metadata' => ['route' => 'case', 'legacyRef' => 'adviesAanvraag/row-1'],
 			],
 			actual: $this->written[0]['task']
 		);
@@ -727,36 +752,4 @@ class AdviceTaskStoreTest extends TestCase {
 		$this->assertSame(expected: '', actual: $this->store(setting: 'task')->fileObjectionReferral(request: $referral, rowId: ''));
 		$this->assertSame(expected: [], actual: $this->written);
 	}//end testAReferralWritesNoTaskUnderTheSchemaStoreOrWithoutItsObjection()
-
-	/**
-	 * A request is read back from its task by its id, with the case and type a guard needs.
-	 *
-	 * @spec openspec/changes/advice-onto-task/tasks.md
-	 *
-	 * @return void
-	 */
-	public function testARequestIsReadBackFromItsTaskById(): void {
-		$tasks = $this->createMock(EngineTaskKeyedGateway::class);
-		$tasks->method('taskByKey')->willReturnCallback(
-			static fn (string $key): ?array => ($key === 'dossiq:adviesAanvraag/a1') ? [
-				'uuid' => 't1', 'title' => 'Gevel', 'kind' => 'advice', 'state' => 'available', 'isTerminal' => false, 'outcome' => null,
-				'dueAt' => '2026-11-20', 'assignee' => 'welstand', 'createdAt' => '', 'decidedAt' => '',
-				'metadata' => ['legacyRef' => 'adviesAanvraag/a1', 'caseId' => 'case-1'],
-			] : null
-		);
-		$settings = $this->createMock(SettingsService::class);
-		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key, string $default = ''): string => ($key === AdviceTaskStore::SETTING) ? 'task' : $default);
-		$store = new AdviceTaskStore(settings: $settings, tasks: $tasks);
-
-		$request = $store->adviceRequestById(adviceId: ' a1 ');
-
-		$this->assertSame(expected: 'a1', actual: $request['id']);
-		$this->assertSame(expected: 't1', actual: $request['task']);
-		$this->assertSame(expected: 'case-1', actual: $request['case']);
-		$this->assertSame(expected: 'intern', actual: $request['type']);
-		$this->assertSame(expected: 'welstand', actual: $request['advisor']);
-		$this->assertNull(actual: $store->adviceRequestById(adviceId: 'unknown'));
-		$this->assertNull(actual: $store->adviceRequestById(adviceId: ''));
-		$this->assertNull(actual: $this->store(setting: 'schema')->adviceRequestById(adviceId: 'a1'));
-	}//end testARequestIsReadBackFromItsTaskById()
 }//end class

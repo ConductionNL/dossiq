@@ -105,6 +105,23 @@ class AdviceRepositoryTest extends TestCase {
 		$this->assertSame([['find', ['id' => 'a1', 'register' => '5', 'schema' => '7', '_rbac' => false, '_multitenancy' => false]]], $service->calls);
 	}//end testFindReturnsTheRecordFromTheConfiguredRegisterAndSchema()
 
+	public function testFindReadsTheTaskFirstWhenTheTaskHoldsTheRequest(): void {
+		$service = $this->objectService(['find' => static fn (): array => ['id' => 'a1', 'status' => 'requested']]);
+		$tasks   = $this->createMock(AdviceTaskStore::class);
+		$tasks->method('adviceRequest')->willReturnCallback(
+			static fn (string $adviceId): ?array => $adviceId === 'a1' ? ['id' => 'a1', 'task' => 't1', 'status' => 'received'] : null
+		);
+		$repository = new AdviceRepository($this->settings($service), $this->createMock(LoggerInterface::class), $tasks);
+
+		// The task answers, and no row is read (advice-onto-task 4.10a).
+		$this->assertSame(['id' => 'a1', 'task' => 't1', 'status' => 'received'], $repository->find('a1'));
+		$this->assertSame([], $service->calls);
+
+		// A request no task holds is read from its row.
+		$repository->find('a9');
+		$this->assertSame('find', $service->calls[0][0]);
+	}//end testFindReadsTheTaskFirstWhenTheTaskHoldsTheRequest()
+
 	public function testFindSerialisesAnEntityResult(): void {
 		$entity = new class implements \JsonSerializable {
 			public function jsonSerialize(): array {
@@ -345,7 +362,7 @@ class AdviceRepositoryTest extends TestCase {
 	public function testARequestOnItsTaskIsAnsweredOnTheTaskAlone(): void {
 		$onTask = ['id' => 'a1', 'task' => 't1', 'advisor' => 'welstand', 'case' => 'c1', 'status' => 'requested'];
 		$store  = $this->createMock(AdviceTaskStore::class);
-		$store->method('adviceRequestById')->with('a1')->willReturn($onTask);
+		$store->method('adviceRequest')->with('a1')->willReturn($onTask);
 		$store->expects($this->once())->method('followAdviceRequest')
 			->with('a1', ['status' => 'received', 'adviceText' => 'Fine'], $onTask)->willReturn(true);
 		$service    = $this->objectService(answers: []);
@@ -368,7 +385,7 @@ class AdviceRepositoryTest extends TestCase {
 	 */
 	public function testATaskThatRefusesTheAnswerFailsTheTransition(): void {
 		$store = $this->createMock(AdviceTaskStore::class);
-		$store->method('adviceRequestById')->willReturn(['id' => 'a1']);
+		$store->method('adviceRequest')->willReturn(['id' => 'a1']);
 		$store->method('followAdviceRequest')->willReturn(false);
 		$service    = $this->objectService(answers: []);
 		$repository = new AdviceRepository(settingsService: $this->settings(objectService: $service), logger: $this->createMock(LoggerInterface::class), taskStore: $store);
