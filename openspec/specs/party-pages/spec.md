@@ -296,7 +296,6 @@ The Historie, Identiteit and Bereikbaar via cards of a contact or organisation p
 month, with the year only outside the current year.
 
 #### Scenario: DqContact Historie last changed
-@e2e exclude covered in part by tests/vitest/partyDatesLongdate.spec.js::Historie spells the month out (vitest: the Historie card writes @self.updated in the longdate format on both party pages). Not asserted: the sentence "Laatst gewijzigd op 3 oktober" and the year left out in the current year
 
 - **GIVEN** Sanne's record was last changed on 3 October of this year
 - **THEN** Historie reads "Laatst gewijzigd op 3 oktober"
