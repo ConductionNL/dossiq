@@ -199,6 +199,20 @@ class IntegrationStatusService implements IntegrationStatusServiceInterface {
 	}//end recordDmn()
 
 	/**
+	 * Report every card only dossiq can answer: Document templates and Decision tables.
+	 *
+	 * @return bool True when at least one report was sent.
+	 *
+	 * @spec openspec/specs/decision-tables/spec.md
+	 */
+	public function recordReportedCards(): bool {
+		$templates = $this->recordTemplates();
+		$dmn       = $this->recordDmn();
+
+		return $templates || $dmn;
+	}//end recordReportedCards()
+
+	/**
 	 * What the Document templates card should read: Live or Simulated.
 	 *
 	 * THE CARD ASKS THE SEAM'S QUESTION. An empty `beschikking_template_adapter`

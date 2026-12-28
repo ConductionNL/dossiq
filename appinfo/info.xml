@@ -68,7 +68,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
 
 **Ondersteuning:** Voor ondersteuning, neem contact op via support@conduction.nl. Voor een Service Level Agreement (SLA), neem contact op via sales@conduction.nl.
     ]]></description>
-    <version>0.5.0-beta.2</version>
+    <version>0.5.0-beta.3</version>
     <licence>EUPL-1.2</licence>
     <author mail="info@conduction.nl" homepage="https://www.conduction.nl/">Conduction</author>
     <namespace>Dossiq</namespace>
@@ -968,7 +968,6 @@ Vrij en open source onder de EUPL-1.2-licentie.
             -->
             <step>OCA\Dossiq\Repair\MoveTenantQuotaLimitsOntoOrganisation</step>
             <step>OCA\Dossiq\Repair\ReportTemplatesConnection</step>
-            <step>OCA\Dossiq\Repair\ReportDecisionTablesConnection</step>
             <!--
                 The Integrations page reads integriq's registry (adopt-connection-registry);
                 the old connection-status rows go with their schema (REQ-ADMIN-028,
@@ -1028,7 +1027,6 @@ Vrij en open source onder de EUPL-1.2-licentie.
               CopyMessageAttachmentsIntoMessageFolders  copies existing message attachments into the message folder; a fresh install has none
               BackfillPortalParty               fills portalParty on existing portal cases; a fresh install has none
               BackfillRoleHolderUid             fills holderUid on existing role rows; a fresh install has none
-              ReportDecisionTablesConnection    reports the Decision tables row integriq already holds; a fresh install reports on enable
               ExportRetiredDecisionTables       exports the decision tables left in the retired schema; a fresh install has none
               MoveDocumentsIntoCaseFolders      moves existing document files into their case folders
               RemoveDocumentRecordTwins         removes second records of a file an earlier projection made; a fresh install has none

@@ -436,4 +436,18 @@ class IntegrationStatusServiceTest extends TestCase {
 		$this->assertSame([], $this->sent);
 		$this->assertArrayNotHasKey(key: 'dmn', array: IntegrationStatusService::SAVE_REQUIRED_KEYS);
 	}//end testWithoutTheProbeTheDecisionTablesCardSendsNothing()
+
+	/**
+	 * The reported cards go out together: the Decision tables card is sent even without the template readers.
+	 *
+	 * @return void
+	 */
+	public function testTheReportedCardsIncludeTheDecisionTablesCard(): void {
+		$tables = $this->createMock(StoredDecisionTablesInterface::class);
+		$tables->method('idOf')->willReturn(null);
+		$service = new IntegrationStatusService(eventDispatcher: $this->dispatcher, logger: $this->logger, decisionTables: $tables);
+
+		$this->assertTrue($service->recordReportedCards());
+		$this->assertSame(['dmn'], array_map(static fn (object $event): string => $event->key, $this->sent));
+	}//end testTheReportedCardsIncludeTheDecisionTablesCard()
 }//end class

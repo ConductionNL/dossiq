@@ -23,7 +23,7 @@ removing the schema loses nothing.
 - The Decision tables connection card no longer reads `decision_table_schema`,
   which a fresh install would never set again. Dossiq probes OpenRegister's
   decision-tables register and reports the card, at upgrade
-  (`ReportDecisionTablesConnection`) and when dossiq or integriq is enabled.
+  (`ReportTemplatesConnection`, which now reports both cards) and when dossiq or integriq is enabled.
 
 The `decisionTable` property on `decisionAdvice` stays: it names a table in
 OpenRegister's register, not the old schema.

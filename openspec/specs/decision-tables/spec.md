@@ -86,7 +86,7 @@ The simple LHS lookup SHALL answer the intervention of the shipped grid cell for
 
 The Decision tables connection SHALL declare no required setting. The system SHALL report it to integriq from a probe of OpenRegister's decision-tables register: `configured` when the register answers, `unavailable` with the reason when it cannot be read. It SHALL report at upgrade and when dossiq or integriq is enabled.
 
-@e2e exclude no screen of its own; IntegrationStatusServiceTest, ReportDecisionTablesConnectionTest, TemplatesConnectionListenerTest
+@e2e exclude no screen of its own; IntegrationStatusServiceTest, ReportTemplatesConnectionTest, TemplatesConnectionListenerTest
 
 #### Scenario: The register answers
 

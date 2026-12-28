@@ -99,12 +99,8 @@ class ExportRetiredDecisionTables implements IRepairStep {
 	 */
 	#[Override]
 	public function run(IOutput $output): void {
-		$this->withSystemIdentity(
-			objectService: $this->settingsService->getObjectService(),
-			work: function () use ($output): void {
-				$this->export(output: $output);
-			}
-		);
+		$objects = $this->settingsService->getObjectService();
+		$this->withSystemIdentity(objectService: $objects, work: fn () => $this->export(output: $output));
 	}//end run()
 
 	/**
@@ -122,32 +118,55 @@ class ExportRetiredDecisionTables implements IRepairStep {
 		}
 
 		try {
-			$appData = $this->appDataFactory->get('dossiq');
-			try {
-				$folder = $appData->getFolder(self::FOLDER);
-			} catch (NotFoundException) {
-				$folder = $appData->newFolder(self::FOLDER);
-			}
-
-			$json = json_encode(array_values($rows), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
-			if ($folder->fileExists(self::FILE) === false) {
-				$folder->newFile(self::FILE, $json);
-				$this->reportExported(output: $output, count: count($rows));
-				return;
-			}
-
-			$folder->getFile(self::FILE)->putContent($json);
+			$this->write(rows: $rows);
 		} catch (Throwable $e) {
-			$this->logger->error(
-				'ExportRetiredDecisionTables: the remaining decision tables could not be written to app data.',
-				['count' => count($rows), 'exception' => $e->getMessage()]
-			);
-			$output->warning('ExportRetiredDecisionTables: '.count($rows).' decision table(s) could not be exported (see the log).');
+			$output->warning($this->failureMessage(count: count($rows), error: $e));
 			return;
 		}
 
 		$this->reportExported(output: $output, count: count($rows));
 	}//end export()
+
+	/**
+	 * Log that the rows could not be written, and the line the upgrade says; the upgrade goes on.
+	 *
+	 * @param int       $count The number of rows that were not written.
+	 * @param Throwable $error What went wrong.
+	 *
+	 * @return string The warning for the upgrade output.
+	 */
+	private function failureMessage(int $count, Throwable $error): string {
+		$this->logger->error(
+			'ExportRetiredDecisionTables: the remaining decision tables could not be written to app data.',
+			['count' => $count, 'exception' => $error->getMessage()]
+		);
+
+		return 'ExportRetiredDecisionTables: '.$count.' decision table(s) could not be exported (see the log).';
+	}//end failureMessage()
+
+	/**
+	 * Write the rows as JSON to `retired/decision-tables.json`, replacing an earlier export.
+	 *
+	 * @param array<int, array<string, mixed>> $rows The rows.
+	 *
+	 * @return void
+	 */
+	private function write(array $rows): void {
+		$appData = $this->appDataFactory->get('dossiq');
+		try {
+			$folder = $appData->getFolder(self::FOLDER);
+		} catch (NotFoundException) {
+			$folder = $appData->newFolder(self::FOLDER);
+		}
+
+		$json = json_encode(array_values($rows), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+		if ($folder->fileExists(self::FILE) === false) {
+			$folder->newFile(self::FILE, $json);
+			return;
+		}
+
+		$folder->getFile(self::FILE)->putContent($json);
+	}//end write()
 
 	/**
 	 * Say how many rows were written, and where.

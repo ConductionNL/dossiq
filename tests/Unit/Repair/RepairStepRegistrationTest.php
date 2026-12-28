@@ -87,7 +87,6 @@ class RepairStepRegistrationTest extends TestCase {
 		'BackfillRoleHolderUid' => 'fills holderUid on existing role rows; a fresh install has none',
 		'NormaliseCommunicationChannelValues' => 'turns existing case channels into slugs; a fresh install has none',
 		'MapLegacyArchivalActions' => 'rewrites archival actions the retired admin editor stored; a fresh install has none',
-		'ReportDecisionTablesConnection' => 'reports the Decision tables row integriq already holds; a fresh install reports on enable',
 		'ExportRetiredDecisionTables' => 'exports the decision tables left in the retired schema; a fresh install has none',
 		'CopyMessageAttachmentsIntoMessageFolders' => 'copies existing portal message attachments into the message folder; a fresh install has none',
 		'MigratePartnersToOrganisations' => 'moves existing ketenpartner rows onto Organisation',
