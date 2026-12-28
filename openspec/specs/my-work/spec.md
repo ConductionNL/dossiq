@@ -92,6 +92,7 @@ DqAssignedToMe draws it.
 rendering is data-dependent.
 
 #### Scenario: Row fields
+@e2e exclude covered in part by tests/e2e/spec-coverage/my-work.spec.ts 'a card shows the identifier and title of the case' (playwright: the card carries the identifier and the title; it is skipped as `fixme` until the view overrides are applied). No test reads the case-type name, requester, status name, deadline date, urgency, the "Te laat" heading or the stand-in line
 - GIVEN an assigned case with a caseType and a status
 - THEN the row MUST display:
   - The identifier (e.g. "2026-0118")
@@ -116,6 +117,7 @@ Opening a case from My Work MUST navigate to that case's detail view.
 
 
 #### Scenario: Open a case
+@e2e exclude covered in part by tests/e2e/case-list-next-and-previous.spec.ts 'a handler walks a filtered queue @spec REQ-CPL-02' (playwright: clicking a row link of the Cases list opens `/cases/<id>` and the case heading). "Assigned to me" is a saved view of that same list, but no test opens a case from that view, or asserts the route name `CaseDetail`
 - GIVEN case 2026-0118 appears in My Work
 - WHEN the user clicks the row
 - THEN the system MUST navigate to the `CaseDetail` route for that case id
