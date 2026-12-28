@@ -35,7 +35,7 @@ use RuntimeException;
 /**
  * The decision on a case, raised through DecisionRaiser.
  *
- * @spec openspec/changes/dossiq-decisions-to-decidiq/specs/dossiq-decisions-to-decidiq/spec.md#requirement-req-ddtd-001-no-local-decision-authoring
+ * @spec openspec/specs/dossiq-decisions-to-decidiq/spec.md#requirement-req-ddtd-001-no-local-decision-authoring
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class DecisionRaiserTest extends TestCase {

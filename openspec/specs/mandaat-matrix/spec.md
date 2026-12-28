@@ -172,6 +172,7 @@ decision and logging usage) or reject (cancelling) an open escalation, recording
 - AND SHALL notify the original initiator
 
 #### Scenario: Rejection cancels without executing
+@e2e exclude covered by tests/Unit/Service/MandaatEscalatieServiceTest.php::testRejectEscalatieRecordsReason and tests/Unit/Settings/MandateEscalationNoticesDeclaredTest.php::testTheEscalationNoticesAreDeclared (phpunit)
 
 - GIVEN an open escalation
 - WHEN the mandaathouder calls reject via `POST /api/mandate/escalatie/{id}/reject` with a reason
@@ -199,6 +200,27 @@ is replaced in a role.
 - WHEN Carol's assignment ends and "frank.kerkhof" is assigned to "Hoofd VV"
 - THEN `autoRerouteOnPersonnelChange` SHALL update those escalaties to `escalatiePadEindigtBij` = "frank.kerkhof"
 - AND SHALL notify both Frank (now responsible) and Carol (no longer responsible)
+
+#### Scenario: An assignment moves to another role
+@e2e exclude covered by tests/Unit/Listener/RoleHandoverListenerTest.php::testAMovedOrDeletedAssignmentQueuesTheRoleItLeft (phpunit)
+
+- GIVEN carol's assignment to `rol-manager` with an open escalation under one of that role's mandates, and frank holding `rol-manager` today
+- WHEN carol's assignment is changed to `rol-hoofd-vv`
+- THEN the handover of `rol-manager` SHALL be queued as well as that of `rol-hoofd-vv`, so the escalation goes to frank as it would if carol's assignment had ended
+
+#### Scenario: An assignment is deleted
+@e2e exclude covered by tests/Unit/Listener/RoleHandoverListenerTest.php::testAMovedOrDeletedAssignmentQueuesTheRoleItLeft and tests/Unit/AppInfo/NarrowedSubscriptionRegistrarTest.php::testEachListenerSubscribesNarrowedToItsSchemas (phpunit)
+
+- GIVEN the same escalation
+- WHEN carol's assignment is deleted
+- THEN the handover of `rol-manager` SHALL be queued, so the escalation goes to frank
+
+#### Scenario: An assignment's end date passes
+@e2e exclude covered by tests/Unit/Service/Mandate/EndedRoleAssignmentsTest.php::testOnlyAssignmentsEndingThatDayNameTheirRole and tests/Unit/BackgroundJob/EndedRoleAssignmentJobTest.php::testEachRoleThatEndedYesterdayIsHandedOver (phpunit)
+
+- GIVEN carol's assignment with `validUntil` yesterday and no change to it since
+- WHEN the daily sweep runs
+- THEN the handover of `rol-manager` SHALL be queued, so the escalation goes to frank
 
 ### Requirement: Decidesk Mandate Import
 

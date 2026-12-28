@@ -64354,8 +64354,8 @@
 									"pm.test(\"answers 400\", function () {",
 									"    pm.response.to.have.status(400);",
 									"});",
-									"pm.test(\"the refusal says: adviesInstantie is required\", function () {",
-									"    pm.expect(pm.response.json().error).to.eql(\"adviesInstantie is required\");",
+									"pm.test(\"the refusal says: adviceAuthority is required\", function () {",
+									"    pm.expect(pm.response.json().error).to.eql(\"adviceAuthority is required\");",
 									"});"
 								]
 							}
@@ -64425,8 +64425,8 @@
 									"pm.test(\"answers 400\", function () {",
 									"    pm.response.to.have.status(400);",
 									"});",
-									"pm.test(\"the refusal says: vraagstelling is required\", function () {",
-									"    pm.expect(pm.response.json().error).to.eql(\"vraagstelling is required\");",
+									"pm.test(\"the refusal says: questionFormulation is required\", function () {",
+									"    pm.expect(pm.response.json().error).to.eql(\"questionFormulation is required\");",
 									"});"
 								]
 							}
@@ -64496,8 +64496,8 @@
 									"pm.test(\"answers 400\", function () {",
 									"    pm.response.to.have.status(400);",
 									"});",
-									"pm.test(\"the refusal says: parentZaak is required\", function () {",
-									"    pm.expect(pm.response.json().error).to.eql(\"parentZaak is required\");",
+									"pm.test(\"the refusal says: parentCase is required\", function () {",
+									"    pm.expect(pm.response.json().error).to.eql(\"parentCase is required\");",
 									"});"
 								]
 							}
@@ -71714,7 +71714,7 @@
 			]
 		},
 		{
-			"name": "38 seeded: advice asked from a case (refusals, internal, external, the old address, received, reminded) and the next status of a case",
+			"name": "38 seeded: advice asked from a case (refusals, internal, external, a third, received, reminded) and the next status of a case",
 			"item": [
 				{
 					"name": "seed a case to ask advice on",
@@ -72364,7 +72364,7 @@
 					]
 				},
 				{
-					"name": "ask through the old VTH address",
+					"name": "ask a third advisor",
 					"protocolProfileBehavior": {
 						"disableCookies": true
 					},
@@ -72385,7 +72385,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/vth/cases/{{flow_av_case}}/advice-requests",
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/cases/{{flow_av_case}}/advice-requests",
 							"host": [
 								"{{base_url}}"
 							],
@@ -72394,7 +72394,6 @@
 								"apps",
 								"dossiq",
 								"api",
-								"vth",
 								"cases",
 								"{{flow_av_case}}",
 								"advice-requests"
@@ -72466,76 +72465,6 @@
 								"apps",
 								"dossiq",
 								"api",
-								"cases",
-								"{{flow_av_case}}",
-								"advice-requests"
-							]
-						},
-						"auth": {
-							"type": "basic",
-							"basic": [
-								{
-									"key": "username",
-									"value": "{{admin_user}}",
-									"type": "string"
-								},
-								{
-									"key": "password",
-									"value": "{{admin_token}}",
-									"type": "string"
-								}
-							]
-						}
-					},
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test(\"answers 200\", function () {",
-									"    pm.response.to.have.status(200);",
-									"});",
-									"pm.test(\"all three\", function () {",
-									"    const ids = pm.response.json().map((r) => r.id || r['@self'].id);",
-									"    pm.expect(ids).to.include(pm.collectionVariables.get('flow_av_1'));",
-									"    pm.expect(ids).to.include(pm.collectionVariables.get('flow_av_2'));",
-									"    pm.expect(ids).to.include(pm.collectionVariables.get('flow_av_3'));",
-									"    pm.expect(ids).to.have.lengthOf(3);",
-									"});"
-								]
-							}
-						}
-					]
-				},
-				{
-					"name": "the old VTH address lists the same three",
-					"protocolProfileBehavior": {
-						"disableCookies": true
-					},
-					"request": {
-						"method": "GET",
-						"header": [
-							{
-								"key": "OCS-APIRequest",
-								"value": "true"
-							},
-							{
-								"key": "Accept",
-								"value": "application/json"
-							}
-						],
-						"url": {
-							"raw": "{{base_url}}/index.php/apps/dossiq/api/vth/cases/{{flow_av_case}}/advice-requests",
-							"host": [
-								"{{base_url}}"
-							],
-							"path": [
-								"index.php",
-								"apps",
-								"dossiq",
-								"api",
-								"vth",
 								"cases",
 								"{{flow_av_case}}",
 								"advice-requests"

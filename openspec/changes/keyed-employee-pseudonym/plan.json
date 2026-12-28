@@ -1,0 +1,14 @@
+{
+  "change": "keyed-employee-pseudonym",
+  "project": "dossiq",
+  "repo": "ConductionNL/dossiq",
+  "base_branch": "main",
+  "tracking_issue": 10387,
+  "feature_branch": "feature/10387/keyed-employee-pseudonym",
+  "created": "2026-12-27",
+  "tasks": [
+    {"id": 1, "title": "Key EmployeeComplaintCounts::pseudonymOf and the signal key with the instance secret (HMAC-SHA256)", "status": "done"},
+    {"id": 2, "title": "Migrate the stored complaint_employee_alerted keys", "status": "done"},
+    {"id": 3, "title": "Tests and spec delta", "status": "done"}
+  ]
+}

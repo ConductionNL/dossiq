@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service;
 
+use OCA\Dossiq\Service\Mandate\EscalationHandover;
 use OCA\Dossiq\Service\MandaatEscalatieService;
 use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\TestCase;
@@ -30,6 +31,9 @@ use RuntimeException;
 
 /**
  * @covers \OCA\Dossiq\Service\MandaatEscalatieService
+ * @covers \OCA\Dossiq\Service\Mandate\EscalationHandover
+ * @covers \OCA\Dossiq\Service\Mandate\RoleSeat
+ * @covers \OCA\Dossiq\Service\Mandate\RegisterReader
  * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaWriter
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
@@ -38,6 +42,13 @@ class MandaatEscalatieServiceTest extends TestCase {
 	private FakeTermijnStore $objects;
 
 	private MandaatEscalatieService $service;
+
+	/**
+	 * The role handover, over the same store.
+	 *
+	 * @var EscalationHandover
+	 */
+	private EscalationHandover $handover;
 
 	protected function setUp(): void {
 		$this->objects = new FakeTermijnStore();
@@ -55,6 +66,7 @@ class MandaatEscalatieServiceTest extends TestCase {
 			},
 		);
 		$this->service = new MandaatEscalatieService($settings, $this->createMock(LoggerInterface::class));
+		$this->handover = new EscalationHandover($settings, $this->createMock(LoggerInterface::class));
 
 		// Seed mandates + assignments.
 		$this->objects->seed('mandate',
@@ -138,6 +150,74 @@ class MandaatEscalatieServiceTest extends TestCase {
 			self::assertSame('dave', $row['targetUserId']);
 		}
 	}//end testAutoRerouteOnPersonnelChange()
+	/**
+	 * When the role changes hands, its open escalations go to whoever holds it today: those under
+	 * another role's mandate, already decided, or already with a current holder stay put.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/mandaat-matrix/spec.md#requirement-escalation-rerouting-on-personnel-change
+	 */
+	public function testRerouteForRoleHandsTheOpenEscalationsToTheCurrentHolder(): void {
+		$yesterday = (new \DateTimeImmutable('-1 day'))->format('Y-m-d');
+		foreach ($this->objects->store['medewerkerRolToewijzing'] as $id => $row) {
+			$this->objects->store['medewerkerRolToewijzing'][$id]['validUntil'] = $yesterday;
+		}
+
+		$this->objects->seed('medewerkerRolToewijzing', ['userId' => 'frank', 'roleId' => 'rol-manager', 'allocationType' => 'primair', 'validFrom' => $yesterday]);
+		$this->objects->seed('medewerkerRolToewijzing', ['userId' => 'erin', 'roleId' => 'rol-manager', 'allocationType' => 'observer']);
+
+		$this->openEscalation('Z/2026/R1', 'non_competent');
+		$this->openEscalation('Z/2026/R2', 'ceiling_exceeded');
+		$decided = $this->objects->seed('mandaatEscalatie', ['caseId' => 'Z/2026/R3', 'targetMandateId' => 'm-high', 'targetUserId' => 'carol', 'status' => 'approved']);
+		$other   = $this->objects->seed('mandaatEscalatie', ['caseId' => 'Z/2026/R4', 'targetMandateId' => 'm-low', 'targetUserId' => 'carol', 'status' => 'open']);
+		$current = $this->objects->seed('mandaatEscalatie', ['caseId' => 'Z/2026/R5', 'targetMandateId' => 'm-high', 'targetUserId' => 'erin', 'status' => 'open']);
+
+		self::assertSame(2, $this->handover->rerouteForRole('rol-manager'));
+
+		$byCase = [];
+		foreach ($this->objects->store['mandaatEscalatie'] as $row) {
+			$byCase[$row['caseId']] = $row;
+		}
+
+		foreach (['Z/2026/R1', 'Z/2026/R2'] as $caseId) {
+			self::assertSame('frank', $byCase[$caseId]['targetUserId'], 'the primair holder takes it, before the observer');
+			self::assertSame('carol', $byCase[$caseId]['previousTargetUserId']);
+		}
+
+		self::assertSame('carol', $byCase[$decided['caseId']]['targetUserId']);
+		self::assertSame('carol', $byCase[$other['caseId']]['targetUserId']);
+		self::assertSame('erin', $byCase[$current['caseId']]['targetUserId']);
+		self::assertArrayNotHasKey('previousTargetUserId', $byCase[$current['caseId']]);
+
+		self::assertSame(0, $this->handover->rerouteForRole('rol-manager'), 'a second run finds nothing stale');
+	}//end testRerouteForRoleHandsTheOpenEscalationsToTheCurrentHolder()
+
+	/**
+	 * Nothing moves to an empty seat, for an unknown role, or for a role without a mandate.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/mandaat-matrix/spec.md#requirement-escalation-rerouting-on-personnel-change
+	 */
+	public function testRerouteForRoleLeavesEscalationsWithoutAHolderInPlace(): void {
+		$yesterday = (new \DateTimeImmutable('-1 day'))->format('Y-m-d');
+		foreach ($this->objects->store['medewerkerRolToewijzing'] as $id => $row) {
+			$this->objects->store['medewerkerRolToewijzing'][$id]['validUntil'] = $yesterday;
+		}
+
+		$this->openEscalation('Z/2026/R6', 'non_competent');
+		self::assertSame(0, $this->handover->rerouteForRole('rol-manager'));
+		self::assertSame(0, $this->handover->rerouteForRole(''));
+
+		$this->objects->seed('medewerkerRolToewijzing', ['userId' => 'gina', 'roleId' => 'rol-unmandated', 'allocationType' => 'primair']);
+		self::assertSame(0, $this->handover->rerouteForRole('rol-unmandated'));
+
+		foreach ($this->objects->store['mandaatEscalatie'] as $row) {
+			self::assertSame('carol', $row['targetUserId']);
+		}
+	}//end testRerouteForRoleLeavesEscalationsWithoutAHolderInPlace()
+
 	/**
 	 * The path: the highest applicable mandate whose role has a holder, a primair holder before
 	 * an observer, a role without holders skipped; no path without configuration or holder.
