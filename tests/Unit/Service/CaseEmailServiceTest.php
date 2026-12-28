@@ -200,7 +200,7 @@ class CaseEmailServiceTest extends TestCase {
 				allowlist: new RecipientAllowlist(appConfig: $this->appConfig),
 				optOut: new CaseMailOptOut(gate: $this->gate(), l10n: $this->l10n(), unsubscribeHeaders: new UnsubscribeHeaders(new NullLogger())),
 			),
-			timeline: $this->createMock(originalClassName: CaseTimeline::class),
+			timeline: $this->createMock(CaseTimeline::class),
 		);
 
 	}//end setUp()
@@ -261,7 +261,7 @@ class CaseEmailServiceTest extends TestCase {
 				optOut: new CaseMailOptOut(gate: $this->gate(), l10n: $this->l10n(), unsubscribeHeaders: new UnsubscribeHeaders(new NullLogger())),
 				firstResponse: $firstResponse,
 			),
-			timeline: ($timeline ?? $this->createMock(originalClassName: CaseTimeline::class)),
+			timeline: ($timeline ?? $this->createMock(CaseTimeline::class)),
 		);
 	}//end serviceWithCase()
 
@@ -333,7 +333,7 @@ class CaseEmailServiceTest extends TestCase {
 	 */
 	public function testASentCaseMailIsOfferedAsTheFirstResponse(): void {
 		$case = ['identifier' => '2026-0001', 'title' => 'Dakkapel', 'email' => 'aanvrager@example.nl'];
-		$firstResponse = $this->createMock(originalClassName: FirstResponseOnSend::class);
+		$firstResponse = $this->createMock(FirstResponseOnSend::class);
 		$firstResponse->expects($this->once())->method('recordIfFirst')
 			->with('case-1', $case, 'aanvrager@example.nl')
 			->willReturn(['status' => 'met', 'overrunDays' => 0]);
@@ -355,7 +355,7 @@ class CaseEmailServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusedMailIsNoFirstResponse(): void {
-		$firstResponse = $this->createMock(originalClassName: FirstResponseOnSend::class);
+		$firstResponse = $this->createMock(FirstResponseOnSend::class);
 		$firstResponse->expects($this->never())->method('recordIfFirst');
 		$service = $this->serviceWithCase(
 			fromAddress: 'zaken@gemeente.nl',
@@ -809,7 +809,7 @@ class CaseEmailServiceTest extends TestCase {
 				policy: new MailTransportPolicy(appConfig: $this->appConfig),
 				optOut: new CaseMailOptOut(gate: $this->gate(), l10n: $this->l10n(), unsubscribeHeaders: new UnsubscribeHeaders(new NullLogger())),
 			),
-			mailer: $this->createMock(originalClassName: IMailer::class),
+			mailer: $this->createMock(IMailer::class),
 			appConfig: $this->appConfig,
 			logger: new NullLogger()
 		);
@@ -1046,7 +1046,7 @@ class CaseEmailServiceTest extends TestCase {
 				allowlist: new RecipientAllowlist(appConfig: $this->appConfig),
 				optOut: new CaseMailOptOut(gate: $this->gate(), l10n: $this->l10n(), unsubscribeHeaders: new UnsubscribeHeaders(new NullLogger())),
 			),
-			timeline: $this->createMock(originalClassName: CaseTimeline::class),
+			timeline: $this->createMock(CaseTimeline::class),
 		);
 
 		$this->assertSame([['id' => 'tpl-1']], $service->getTemplatesForCaseType(caseTypeId: 'type-1'));

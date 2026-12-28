@@ -146,7 +146,7 @@ class PublicationServiceGoldenTest extends TestCase {
 		};
 
 		$config = ($world['config'] ?? []) + ['register' => 'dossiq', 'case_schema' => 'case', 'publication_template' => '', 'publication_date_rule' => ''];
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturnCallback(
 			static function () use (&$calls, $world, $store): ?object {
 				$calls[] = ['getObjectService'];
@@ -165,7 +165,7 @@ class PublicationServiceGoldenTest extends TestCase {
 		);
 
 		$request = null;
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			static function (object $event) use (&$calls, &$request, $world): void {
 				$calls[] = ['dispatchTyped', get_class($event)];

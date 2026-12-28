@@ -40,7 +40,7 @@ class PortalDrainSetupTest extends TestCase {
 	public function testPropertiesReadBack(): void {
 		$objectService = new stdClass();
 		$submitter = new stdClass();
-		$admin = $this->createMock(originalClassName: IUser::class);
+		$admin = $this->createMock(IUser::class);
 		$value = new PortalDrainSetup(
 			objectService: $objectService,
 			submitter: $submitter,

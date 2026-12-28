@@ -77,7 +77,7 @@ class ZgwDefaultMappingsTest extends TestCase {
 	public function testReimportWritesTheChangedCategoryAndRemembersEveryVersion(): void {
 		$this->config[ZgwDefaultMappings::SETTING] = '{"zaak":1,"documents":1,"besluit":0,"catalogi":1}';
 		$saved = [];
-		$store = $this->createMock(originalClassName: ZgwMappingServiceInterface::class);
+		$store = $this->createMock(ZgwMappingServiceInterface::class);
 		$store->method('saveMapping')->willReturnCallback(
 			function (string $resourceKey, array $config) use (&$saved): void {
 				$saved[$resourceKey] = $config;
@@ -118,7 +118,7 @@ class ZgwDefaultMappingsTest extends TestCase {
 	 * @return ZgwDefaultMappings
 	 */
 	private function versions(): ZgwDefaultMappings {
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			fn (string $key, string $default = ''): string => ($this->config[$key] ?? $default)
 		);

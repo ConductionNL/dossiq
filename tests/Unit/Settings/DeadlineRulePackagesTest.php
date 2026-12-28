@@ -65,7 +65,7 @@ class DeadlineRulePackagesTest extends TestCase {
 			}
 		}
 
-		$this->assertGreaterThan(expected: 0, actual: $checked);
+		$this->assertGreaterThan(0, actual: $checked);
 	}
 
 	/**

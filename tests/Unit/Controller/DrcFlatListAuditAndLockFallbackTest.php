@@ -178,7 +178,7 @@ class DrcFlatListAuditAndLockFallbackTest extends TestCase {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
-		return ['appName' => 'dossiq', 'request' => $request, 'zgwService' => $this->zgw, 'l10n' => $l10n, 'documents' => $this->createMock(originalClassName: ZgwDocumentService::class), 'mappings' => $this->createMock(originalClassName: ZgwMappingServiceInterface::class), 'logger' => $this->logger, 'openRegister' => $this->bridgeOf($this->zgw)];
+		return ['appName' => 'dossiq', 'request' => $request, 'zgwService' => $this->zgw, 'l10n' => $l10n, 'documents' => $this->createMock(ZgwDocumentService::class), 'mappings' => $this->createMock(ZgwMappingServiceInterface::class), 'logger' => $this->logger, 'openRegister' => $this->bridgeOf($this->zgw)];
 	}//end controllerArgs()
 
 	/**

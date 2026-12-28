@@ -115,7 +115,7 @@ class TermTimerConfigsTest extends TestCase {
 		$this->assertSame(expected: 'hersteltermijn_start', actual: $config['anchorEvent']);
 		$this->assertSame(expected: TermTimerServiceInterface::KIND_HERSTELTERMIJN, actual: $config['metadata']['kind']);
 		$this->assertSame(expected: 'AWB 4:5', actual: $config['metadata']['basis']);
-		$this->assertGreaterThanOrEqual(expected: 2, actual: count($config['escalationRules']));
+		$this->assertGreaterThanOrEqual(2, actual: count($config['escalationRules']));
 	}//end testAHersteltermijnIsAdvisory()
 
 	/**

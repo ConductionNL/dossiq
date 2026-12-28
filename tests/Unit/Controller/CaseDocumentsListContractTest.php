@@ -288,7 +288,7 @@ class CaseDocumentsListContractTest extends TestCase {
 				return ['overig' => $documents];
 			}
 		);
-		$reader = $this->createMock(originalClassName: InformatieobjectReader::class);
+		$reader = $this->createMock(InformatieobjectReader::class);
 		$reader->method('withScanVerdicts')->willReturnArgument(argumentIndex: 0);
 		$reader->method('withAccessExceptionNames')->willReturnArgument(argumentIndex: 0);
 		$reader->expects($this->once())->method('withReviewVerdicts')

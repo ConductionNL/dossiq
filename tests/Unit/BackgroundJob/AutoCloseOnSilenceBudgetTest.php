@@ -230,7 +230,7 @@ class AutoCloseOnSilenceBudgetTest extends TestCase {
 		$this->runSweep(store: $store);
 
 		$this->assertCount(expectedCount: 1000, haystack: $this->decided, message: 'one run evaluates at most its budget');
-		$this->assertLessThanOrEqual(expected: 100, actual: max(array_map(static fn (array $c): int => (int)($c['filters']['_limit'] ?? 0), array_slice($store->calls, 1))));
+		$this->assertLessThanOrEqual(100, actual: max(array_map(static fn (array $c): int => (int)($c['filters']['_limit'] ?? 0), array_slice($store->calls, 1))));
 		$this->assertSame(expected: ['type' => 'ct-a', 'offset' => 1000], actual: json_decode($this->config[SilenceSweepCursor::KEY_CURSOR], true));
 		$this->assertArrayNotHasKey(key: SilenceSweepCursor::KEY_DONE_AT, array: $this->config);
 

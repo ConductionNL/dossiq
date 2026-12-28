@@ -93,9 +93,9 @@ final class DrcDocumentRemovalCoverageTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->zgw = $this->createMock(originalClassName: ZgwService::class);
-		$this->documents = $this->createMock(originalClassName: ZgwDocumentService::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->zgw = $this->createMock(ZgwService::class);
+		$this->documents = $this->createMock(ZgwDocumentService::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -340,13 +340,13 @@ final class DrcDocumentRemovalCoverageTest extends TestCase {
 	 */
 	private function removal(): DrcDocumentRemoval {
 		$objects = new MappedObjectCalls();
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		return new DrcDocumentRemoval(
 			zgwService: $this->zgw,
 			documents: $this->documents,
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			referenceRules: new DocumentReferenceRules(
 				zgwService: $this->zgw,
 				l10n: $l10n,

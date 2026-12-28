@@ -135,7 +135,7 @@ class TermTimerFiredListenerTest extends TestCase {
 			escalationService: new DeadlineEscalationService(
 				termService: $this->termService,
 				priorityRaiseService: $this->createMock(
-					originalClassName: CasePriorityRaiseService::class
+					CasePriorityRaiseService::class
 				),
 				logger: $logger
 			),
@@ -409,7 +409,7 @@ class TermTimerFiredListenerTest extends TestCase {
 		);
 		$listener = new TermTimerFiredListener(
 			termService: $this->termService,
-			escalationService: $this->createMock(originalClassName: DeadlineEscalationService::class),
+			escalationService: $this->createMock(DeadlineEscalationService::class),
 			logger: $logger,
 			serviceAccount: $this->account,
 			aanvullingen: null,
@@ -435,7 +435,7 @@ class TermTimerFiredListenerTest extends TestCase {
 	private function resumingListener(CaseObjectReader $cases): TermTimerFiredListener {
 		return new TermTimerFiredListener(
 			termService: $this->termService,
-			escalationService: $this->createMock(originalClassName: DeadlineEscalationService::class),
+			escalationService: $this->createMock(DeadlineEscalationService::class),
 			logger: $this->logger,
 			serviceAccount: $this->account,
 			aanvullingen: null,

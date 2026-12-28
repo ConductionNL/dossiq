@@ -51,11 +51,11 @@ class DossierCompilerCoverageTest extends TestCase {
 		object $objectService,
 		array $config = ['register' => '1', 'case_schema' => '10', 'case_document_schema' => '11'],
 	): DossierCompiler {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key): string => ($config[$key] ?? ''));
 
-		return new DossierCompiler(settingsService: $settings, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		return new DossierCompiler(settingsService: $settings, logger: $this->createMock(LoggerInterface::class));
 	}//end compiler()
 
 	/**

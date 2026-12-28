@@ -51,21 +51,21 @@ final class SupportNoteInitialStateListenerTest extends TestCase {
 	 */
 	private function provided(?string $value, string $app='dossiq', bool $loggedIn=true): array {
 		$provided     = [];
-		$initialState = $this->createMock(originalClassName: IInitialState::class);
+		$initialState = $this->createMock(IInitialState::class);
 		$initialState->method('provideInitialState')
 			->willReturnCallback(
 				static function (string $key, mixed $data) use (&$provided): void {
 					$provided[$key] = $data;
 				}
 			);
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($value ?? $default)
 		);
 
-		$response = $this->createMock(originalClassName: TemplateResponse::class);
+		$response = $this->createMock(TemplateResponse::class);
 		$response->method('getApp')->willReturn($app);
-		$event = $this->createMock(originalClassName: BeforeTemplateRenderedEvent::class);
+		$event = $this->createMock(BeforeTemplateRenderedEvent::class);
 		$event->method('isLoggedIn')->willReturn($loggedIn);
 		$event->method('getResponse')->willReturn($response);
 
@@ -101,18 +101,18 @@ final class SupportNoteInitialStateListenerTest extends TestCase {
 	 */
 	public function testATypedBooleanIsRead(): void {
 		$provided     = [];
-		$initialState = $this->createMock(originalClassName: IInitialState::class);
+		$initialState = $this->createMock(IInitialState::class);
 		$initialState->method('provideInitialState')->willReturnCallback(
 			static function (string $key, mixed $data) use (&$provided): void {
 				$provided[$key] = $data;
 			}
 		);
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willThrowException(new AppConfigTypeConflictException('typed'));
 		$appConfig->method('getValueBool')->willReturn(false);
-		$response = $this->createMock(originalClassName: TemplateResponse::class);
+		$response = $this->createMock(TemplateResponse::class);
 		$response->method('getApp')->willReturn('dossiq');
-		$event = $this->createMock(originalClassName: BeforeTemplateRenderedEvent::class);
+		$event = $this->createMock(BeforeTemplateRenderedEvent::class);
 		$event->method('isLoggedIn')->willReturn(true);
 		$event->method('getResponse')->willReturn($response);
 
@@ -130,9 +130,9 @@ final class SupportNoteInitialStateListenerTest extends TestCase {
 		$this->assertSame(expected: [], actual: $this->provided(value: 'false', app: 'files'));
 		$this->assertSame(expected: [], actual: $this->provided(value: 'false', loggedIn: false));
 
-		$initialState = $this->createMock(originalClassName: IInitialState::class);
+		$initialState = $this->createMock(IInitialState::class);
 		$initialState->expects($this->never())->method('provideInitialState');
-		(new SupportNoteInitialStateListener(initialState: $initialState, appConfig: $this->createMock(originalClassName: IAppConfig::class)))
+		(new SupportNoteInitialStateListener(initialState: $initialState, appConfig: $this->createMock(IAppConfig::class)))
 			->handle(event: new Event());
 	}//end testOtherPagesGetNothing()
 }//end class

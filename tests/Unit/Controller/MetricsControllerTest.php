@@ -44,17 +44,17 @@ class MetricsControllerTest extends TestCase {
 	 * @return MetricsController
 	 */
 	private function controller(int $verdict): MetricsController {
-		$guard = $this->createMock(originalClassName: MetricsAccessGuard::class);
+		$guard = $this->createMock(MetricsAccessGuard::class);
 		$guard->method('decide')->willReturn($verdict);
 
-		$loader = $this->createMock(originalClassName: ManifestLoader::class);
+		$loader = $this->createMock(ManifestLoader::class);
 		$loader->method('load')->willReturn(new \stdClass());
 
-		$engine = $this->createMock(originalClassName: MetricsEngine::class);
+		$engine = $this->createMock(MetricsEngine::class);
 		$engine->method('render')->willReturn("# HELP dossiq_info Dossiq\n# TYPE dossiq_info gauge\ndossiq_info 1\n");
 
 		return new MetricsController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			manifestLoader: $loader,
 			engine: $engine,
 			accessGuard: $guard

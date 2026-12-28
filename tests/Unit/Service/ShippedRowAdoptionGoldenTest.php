@@ -82,7 +82,7 @@ class ShippedRowAdoptionGoldenTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->harness = new StarterStoreHarness(test: $this);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			function (string $message, array $context = []): void {
 				$this->warnings[] = ['message' => $message, 'context' => $context];

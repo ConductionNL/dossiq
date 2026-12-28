@@ -58,7 +58,7 @@ class TransitionPreconditionTest extends TestCase {
 	 * @return TransitionPreconditions
 	 */
 	private function preconditions(array $blocking = []): TransitionPreconditions {
-		$obligations = $this->createMock(originalClassName: ObligationService::class);
+		$obligations = $this->createMock(ObligationService::class);
 		$obligations->method('blocking')->willReturn($blocking);
 
 		$declaration = new StatusDeclaration();

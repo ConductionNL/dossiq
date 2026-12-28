@@ -396,7 +396,7 @@ class DecisionDocumentTest extends TestCase {
 		$definition = DecisionDocumentDefinition::fromCaseType(caseType: $caseType, kind: 'notice');
 		self::assertNotNull(actual: $definition);
 
-		$authority = $this->createMock(originalClassName: DecisionAuthority::class);
+		$authority = $this->createMock(DecisionAuthority::class);
 		$authority->expects(self::once())->method('assertMayDecide')
 			->with('case-1', 'reject-act', 'alice', self::anything());
 		$lifecycle = $this->lifecycle(container: $this->container(authority: $authority));
@@ -421,7 +421,7 @@ class DecisionDocumentTest extends TestCase {
 		self::assertNotNull(actual: $definition);
 		self::assertSame(expected: ['approved' => 'approved-mandate'], actual: $definition->statuses->names);
 
-		$authority = $this->createMock(originalClassName: DecisionAuthority::class);
+		$authority = $this->createMock(DecisionAuthority::class);
 		$authority->method('assertMayDecide')->willReturn('deleg-2');
 		$lifecycle = $this->lifecycle(container: $this->container(authority: $authority));
 
@@ -496,7 +496,7 @@ class DecisionDocumentTest extends TestCase {
 	 * @spec openspec/changes/procedures-are-configuration-dossiq/tasks.md#T08
 	 */
 	public function testARequiredActThatIsMissingRefuses(): void {
-		$authority = $this->createMock(originalClassName: DecisionAuthority::class);
+		$authority = $this->createMock(DecisionAuthority::class);
 		$authority->expects(self::never())->method('assertMayDecide');
 		$lifecycle = $this->lifecycle(container: $this->container(authority: $authority));
 

@@ -69,8 +69,8 @@ class CaseTypeBoundFormsListenerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->check = $this->createMock(originalClassName: BoundFormsCheckInterface::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->check = $this->createMock(BoundFormsCheckInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->listener = new CaseTypeBoundFormsListener(check: $this->check, logger: $this->logger);
 	}//end setUp()
 
@@ -186,7 +186,7 @@ class CaseTypeBoundFormsListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableObjectIsSkipped(): void {
-		$entity = $this->createMock(originalClassName: ObjectEntity::class);
+		$entity = $this->createMock(ObjectEntity::class);
 		$entity->method('jsonSerialize')->willThrowException(new RuntimeException('broken row'));
 		$this->check->expects($this->never())->method('isCaseType');
 		$this->check->expects($this->never())->method('assess');

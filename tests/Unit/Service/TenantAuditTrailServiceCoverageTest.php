@@ -58,8 +58,8 @@ class TenantAuditTrailServiceCoverageTest extends TestCase {
 	 * @return TenantAuditTrailService
 	 */
 	private function service(?object $mapper): TenantAuditTrailService {
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('getInstalledApps')->willReturn(['openregister']);
 
 		$objectService = new class {
@@ -80,7 +80,7 @@ class TenantAuditTrailServiceCoverageTest extends TestCase {
 			}
 		};
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($mapper, $objectService): object {
 				if ($id === 'OCA\\OpenRegister\\Service\\ObjectService') {

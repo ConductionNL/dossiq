@@ -55,7 +55,7 @@ final class DossierRegisterTest extends TestCase {
 	 * @return DossierRegister
 	 */
 	private function register(?object $store, array $config = ['register' => 'dossiq', 'case_schema' => 'case']): DossierRegister {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(value: $store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			callback: static fn (string $key): string => ($config[$key] ?? '')

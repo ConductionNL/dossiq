@@ -58,7 +58,7 @@ class RemoveDocumentRecordTwinsTest extends TestCase {
 				return $this->records;
 			}
 		};
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ([
@@ -66,13 +66,13 @@ class RemoveDocumentRecordTwinsTest extends TestCase {
 				'dossier_informatieobject_schema' => 'informatieobject',
 			][$key] ?? $default)
 		);
-		$this->store = $this->createMock(originalClassName: DocumentRecordStore::class);
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$this->store = $this->createMock(DocumentRecordStore::class);
+		$this->appConfig = $this->createMock(IAppConfig::class);
 		$this->step = new RemoveDocumentRecordTwins(
 			settingsService: $settings,
 			store: $this->store,
 			appConfig: $this->appConfig,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end setUp()
 
@@ -94,7 +94,7 @@ class RemoveDocumentRecordTwinsTest extends TestCase {
 		$this->store->expects($this->once())->method('deleteRecord')->with('twin');
 		$this->appConfig->expects($this->once())->method('setValueString')
 			->with(Application::APP_ID, RemoveDocumentRecordTwins::DONE_KEY, RemoveDocumentRecordTwins::DONE_VERSION);
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')->with($this->stringContains(string: 'removed 1'));
 
 		$this->step->run(output: $output);
@@ -114,7 +114,7 @@ class RemoveDocumentRecordTwinsTest extends TestCase {
 		$this->store->expects($this->never())->method('deleteJoins');
 		$this->store->expects($this->never())->method('deleteRecord');
 
-		$this->step->run(output: $this->createMock(originalClassName: IOutput::class));
+		$this->step->run(output: $this->createMock(IOutput::class));
 	}//end testALaterRecordWithItsOwnFolderStays()
 
 	/**
@@ -130,6 +130,6 @@ class RemoveDocumentRecordTwinsTest extends TestCase {
 		];
 		$this->store->expects($this->never())->method('deleteRecord');
 
-		$this->step->run(output: $this->createMock(originalClassName: IOutput::class));
+		$this->step->run(output: $this->createMock(IOutput::class));
 	}//end testASecondRunDoesNothing()
 }//end class

@@ -35,7 +35,7 @@ class WooPickTest extends TestCase {
 		return new DisclosurePickRun(
 			caseId: 'case-1',
 			terms: 'subsidie',
-			user: $this->createMock(originalClassName: IUser::class),
+			user: $this->createMock(IUser::class),
 			custodians: ['team-a'],
 			pick: $pick
 		);

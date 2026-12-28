@@ -72,7 +72,7 @@ class PublicationCategoryTest extends TestCase {
 	 * @return PublicationCategory
 	 */
 	private function categories(): PublicationCategory {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (['register' => 'dossiq', 'decision_type_schema' => 'decisionType'][$key] ?? $default)
@@ -149,7 +149,7 @@ class PublicationCategoryTest extends TestCase {
 		// OpenRegister cannot resolve an empty schema slug: a read there would throw.
 		$this->store->missingSchemas = [''];
 
-		$unconfigured = $this->createMock(originalClassName: SettingsService::class);
+		$unconfigured = $this->createMock(SettingsService::class);
 		$unconfigured->method('getObjectService')->willReturn($this->store);
 		$unconfigured->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (['register' => 'dossiq'][$key] ?? $default)
@@ -159,7 +159,7 @@ class PublicationCategoryTest extends TestCase {
 			actual: (new PublicationCategory(settingsService: $unconfigured))->forDecision(decision: ['decisionType' => 'type-1'])
 		);
 
-		$storeless = $this->createMock(originalClassName: SettingsService::class);
+		$storeless = $this->createMock(SettingsService::class);
 		$storeless->method('getObjectService')->willReturn(null);
 		$storeless->method('getConfigValue')->willReturn('decisionType');
 		$this->assertSame(
@@ -187,7 +187,7 @@ class PublicationCategoryTest extends TestCase {
 				throw new \RuntimeException(message: 'store refused');
 			}//end find()
 		};
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($failing);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (['register' => 'dossiq', 'decision_type_schema' => 'decisionType'][$key] ?? $default)

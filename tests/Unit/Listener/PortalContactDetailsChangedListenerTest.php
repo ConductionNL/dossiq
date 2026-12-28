@@ -129,19 +129,19 @@ class PortalContactDetailsChangedListenerTest extends TestCase {
 			'case-other-org' => ['id' => 'case-other-org', 'portalSubject' => 'subj-anna', 'communicationChannel' => 'email', '@self' => ['organisation' => 'org-2']],
 			'case-bob' => ['id' => 'case-bob', 'portalSubject' => 'subj-bob', 'communicationChannel' => 'email'],
 		];
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (['register' => 'dossiq', 'case_schema' => 'case'][$key] ?? $default)
 		);
-		$this->timeline = $this->createMock(originalClassName: CaseTimeline::class);
+		$this->timeline = $this->createMock(CaseTimeline::class);
 		$this->timeline->method('record')->willReturnCallback(
 			function (string $caseId, string $kind, string $message): string {
 				$this->entries[] = [$caseId, $message];
 				return 'entry';
 			}
 		);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->listener = new PortalContactDetailsChangedListener(settingsService: $settings, timeline: $this->timeline, logger: $this->logger);
 	}//end setUp()
 
@@ -286,11 +286,11 @@ class PortalContactDetailsChangedListenerTest extends TestCase {
 				};
 			}
 		};
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(IAppManager::class);
 		$apps->method('getInstalledApps')->willReturn(['openregister', 'dossiq']);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($mapper);
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (['register' => 'dossiq', 'case_schema' => 'case'][$key] ?? $default)

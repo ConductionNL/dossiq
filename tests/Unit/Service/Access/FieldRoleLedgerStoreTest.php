@@ -52,7 +52,7 @@ class FieldRoleLedgerStoreTest extends TestCase {
 	 * @return FieldRoleLedgerStore The store.
 	 */
 	private function store(array $caseTypes = []): FieldRoleLedgerStore {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($this->config[$key] ?? $default)
 		);
@@ -62,7 +62,7 @@ class FieldRoleLedgerStoreTest extends TestCase {
 				return true;
 			}
 		);
-		$store = $this->createMock(originalClassName: CaseTypeStore::class);
+		$store = $this->createMock(CaseTypeStore::class);
 		$store->method('everyCaseType')->willReturn($caseTypes);
 		$store->method('rowId')->willReturnCallback(static fn (array $row): string => (string)($row['id'] ?? ''));
 		$store->method('readCaseType')->willReturnCallback(

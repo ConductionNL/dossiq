@@ -117,7 +117,7 @@ class CaseStateFieldRuleProjectorPublishTest extends TestCase {
 				return $schema;
 			}//end update()
 		};
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -170,7 +170,7 @@ class CaseStateFieldRuleProjectorPublishTest extends TestCase {
 	private function projector(?object $schema, ?\Throwable $container = null): CaseStateFieldRuleProjector {
 		$statusTypes = self::STATUS_TYPES;
 
-		$store = $this->createMock(originalClassName: CaseTypeStore::class);
+		$store = $this->createMock(CaseTypeStore::class);
 		$store->method('readCaseType')->willReturn([]);
 		$store->method('rowsOfType')->willReturnCallback(
 			static fn (string $schemaKey, string $caseTypeId): array => match ($schemaKey) {
@@ -182,14 +182,14 @@ class CaseStateFieldRuleProjectorPublishTest extends TestCase {
 			static fn (array $row): string => (string)($row['id'] ?? '')
 		);
 
-		$containerMock = $this->createMock(originalClassName: ContainerInterface::class);
+		$containerMock = $this->createMock(ContainerInterface::class);
 		if ($container !== null) {
 			$containerMock->method('get')->willThrowException($container);
 		} else {
 			$containerMock->method('get')->with(self::MAPPER_CLASS)->willReturn($this->mapper);
 		}
 
-		$slugs = $this->createMock(originalClassName: SchemaSlugResolver::class);
+		$slugs = $this->createMock(SchemaSlugResolver::class);
 		$slugs->method('resolve')
 			->with($this->mapper, CaseStateFieldRuleProjector::CASE_SCHEMA_SLUG)
 			->willReturn($schema);
@@ -285,7 +285,7 @@ class CaseStateFieldRuleProjectorPublishTest extends TestCase {
 				'states' => ['closed-uuid' => ['fields' => ['readOnly' => [['fields' => ['besluit']]]]]],
 			],
 		]);
-		$store = $this->createMock(originalClassName: CaseTypeStore::class);
+		$store = $this->createMock(CaseTypeStore::class);
 		$store->method('readCaseType')->willReturn([]);
 		$store->method('rowsOfType')->willReturnCallback(
 			static fn (string $schemaKey, string $caseTypeId): array => match ($schemaKey) {
@@ -296,9 +296,9 @@ class CaseStateFieldRuleProjectorPublishTest extends TestCase {
 		$store->method('rowId')->willReturnCallback(
 			static fn (array $row): string => (string)($row['id'] ?? '')
 		);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($this->mapper);
-		$slugs = $this->createMock(originalClassName: SchemaSlugResolver::class);
+		$slugs = $this->createMock(SchemaSlugResolver::class);
 		$slugs->method('resolve')->willReturn($emptied);
 
 		$projector = new CaseStateFieldRuleProjector(

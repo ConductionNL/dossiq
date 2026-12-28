@@ -220,13 +220,13 @@ class CaseTypePublishServiceTest extends TestCase {
 				store: $store,
 				declarations: new CaseTypeDeclarationChecks(
 					acknowledgement: new CaseTypeAcknowledgement(l10n: new SourceL10n()),
-					admissibility: $this->createMock(originalClassName: AdmissibilityJudgement::class),
+					admissibility: $this->createMock(AdmissibilityJudgement::class),
 					remedy: new RemedyClauseDeclaration(l10n: new SourceL10n()),
 					handling: new CaseTypeHandling(),
 				),
 				unreadTriggers: new UnreadTriggerService(l10n: new SourceL10n()),
 				reachability: new CaseTypeReachability(),
-				senders: $this->createMock(originalClassName: SenderIdentity::class),
+				senders: $this->createMock(SenderIdentity::class),
 			),
 			fieldRules: new CaseStateFieldRuleProjector(
 				store: $store,

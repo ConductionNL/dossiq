@@ -69,7 +69,7 @@ class TermTimerServiceTest extends TestCase {
 			->willReturn($this->engine);
 		$this->service = new TermTimerService(
 			settingsService: $settings,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			dates: $this->caseDates(),
 		);
 	}
@@ -245,7 +245,7 @@ class TermTimerServiceTest extends TestCase {
 		$settings->method('getOpenRegisterClass')->willReturn(null);
 		$service = new TermTimerService(
 			settingsService: $settings,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			dates: $this->caseDates(),
 		);
 
@@ -290,7 +290,7 @@ class TermTimerServiceTest extends TestCase {
 		self::assertSame(expected: [7, 2, 0], actual: $offsets);
 		foreach ($config['escalationRules'] as $rule) {
 			self::assertContains(needle: $rule['priority'], haystack: ['low', 'medium', 'high', 'critical']);
-			self::assertLessThanOrEqual(expected: 10, actual: $rule['offset']);
+			self::assertLessThanOrEqual(10, actual: $rule['offset']);
 		}
 
 		self::assertSame(expected: 'slaBreached', actual: $config['escalationRules'][2]['trigger']);

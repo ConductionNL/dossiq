@@ -45,12 +45,12 @@ class ExtensionLimitsTest extends TestCase {
 	private function limits(?array $declared = null): ExtensionLimits {
 		$declarations = null;
 		if ($declared !== null) {
-			$declarations = $this->createMock(originalClassName: TermDeclarationReader::class);
+			$declarations = $this->createMock(TermDeclarationReader::class);
 			$declarations->method('forCase')->willReturn($declared);
 		}
 
 		return new ExtensionLimits(
-			termService: $this->createMock(originalClassName: TermService::class),
+			termService: $this->createMock(TermService::class),
 			dates: $this->caseDates(),
 			declarations: $declarations
 		);

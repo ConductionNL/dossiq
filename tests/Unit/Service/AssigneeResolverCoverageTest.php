@@ -46,7 +46,7 @@ class AssigneeResolverCoverageTest extends TestCase {
 	 * @return AssigneeResolver
 	 */
 	private function resolver(): AssigneeResolver {
-		return new AssigneeResolver(logger: $this->createMock(originalClassName: LoggerInterface::class));
+		return new AssigneeResolver(logger: $this->createMock(LoggerInterface::class));
 	}//end resolver()
 
 	/**

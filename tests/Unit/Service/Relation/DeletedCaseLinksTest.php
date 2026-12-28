@@ -45,7 +45,7 @@ class DeletedCaseLinksTest extends TestCase {
 	 */
 	private function links(array $cases, array $incoming = []): DeletedCaseLinks {
 		$this->written = [];
-		$store = $this->createMock(originalClassName: CaseRelationStore::class);
+		$store = $this->createMock(CaseRelationStore::class);
 		$store->method('fetchCase')->willReturnCallback(
 			static fn (string $caseUuid): ?array => ($cases[$caseUuid] ?? null)
 		);

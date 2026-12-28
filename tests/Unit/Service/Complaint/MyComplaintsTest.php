@@ -196,7 +196,7 @@ class MyComplaintsTest extends TestCase {
 		$answer = $this->service(store: $typeOnly, calendar: $this->calendar())->forReader(userId: 'u', today: new DateTimeImmutable('2026-12-08'));
 		$this->assertSame(expected: ['available' => true, 'open' => 0, 'late' => 0, 'dueSoon' => 0, 'items' => []], actual: $answer);
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(null);
 		$unset = new MyComplaints(settingsService: $settings, l10n: $this->l10n(), calendar: $this->calendar());
 		$this->assertSame(expected: ['available' => false], actual: $unset->forReader(userId: 'u', today: new DateTimeImmutable('2026-12-08')));
@@ -245,7 +245,7 @@ class MyComplaintsTest extends TestCase {
 	 */
 	private function calendar(): WorkingDayRoll {
 		$counter = $this->mondayToFriday();
-		$calendar = $this->createMock(originalClassName: WorkingDayRoll::class);
+		$calendar = $this->createMock(WorkingDayRoll::class);
 		$calendar->method('daysBetween')->willReturnCallback(
 			static fn (DateTimeImmutable $from, DateTimeImmutable $to, string $mode): ?int => $counter($from, $to)
 		);
@@ -262,7 +262,7 @@ class MyComplaintsTest extends TestCase {
 	 * @return MyComplaints The service.
 	 */
 	private function service(object $store, WorkingDayRoll $calendar): MyComplaints {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($store);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key, string $default = ''): string => [
 			'register' => '1',
@@ -279,7 +279,7 @@ class MyComplaintsTest extends TestCase {
 	 * @return IL10N The translator.
 	 */
 	private function l10n(): IL10N {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters));
 		$l10n->method('n')->willReturnCallback(
 			static function (string $one, string $many, int $count): string {
@@ -332,7 +332,7 @@ class MyComplaintsTest extends TestCase {
 		};
 		$today = new DateTimeImmutable('2026-12-08');
 
-		$silentCalendar = $this->createMock(originalClassName: WorkingDayRoll::class);
+		$silentCalendar = $this->createMock(WorkingDayRoll::class);
 		$silentCalendar->method('daysBetween')->willReturn(null);
 		$silent = array_column(
 			$this->service(store: $store, calendar: $silentCalendar)->forReader(userId: 'u', today: $today)['items'],

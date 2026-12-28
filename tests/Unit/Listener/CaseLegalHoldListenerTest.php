@@ -94,7 +94,7 @@ class CaseLegalHoldListenerTest extends TestCase {
 		);
 
 		return new CaseLegalHoldListener(
-			container: $this->createMock(originalClassName: ContainerInterface::class),
+			container: $this->createMock(ContainerInterface::class),
 			slugResolver: $resolver,
 			logger: $logger
 		);

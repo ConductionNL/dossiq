@@ -138,7 +138,7 @@ class ServiceCatchReturnsNullTest extends TestCase {
 		$live = count($this->liveSites());
 
 		self::assertLessThanOrEqual(
-			expected: (int)$allowlist['ceiling'],
+			(int)$allowlist['ceiling'],
 			actual: $live,
 			message: sprintf(
 				'%d swallowing catches against a ceiling of %d. The ceiling only goes down: '

@@ -182,7 +182,7 @@ class RepairSchemaWalkGoldenTest extends TestCase {
 	 * @return RoleHolderUid The reader.
 	 */
 	private function holderUid(): RoleHolderUid {
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(IUserManager::class);
 		$users->method('userExists')->willReturnCallback(
 			static fn (string $uid): bool => ($uid === 'coordinator' || preg_match('/^u-\\d+$/', $uid) === 1)
 		);

@@ -44,7 +44,7 @@ class ClosingResultRemoverTest extends TestCase {
 	 * @return ClosingResultRemover
 	 */
 	private function remover(?object $objectService): ClosingResultRemover {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => match ($key) {

@@ -64,8 +64,8 @@ class AanvullingsverzoekServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->act = $this->createMock(originalClassName: InformationRequestService::class);
-		$this->settings = $this->createMock(originalClassName: SettingsService::class);
+		$this->act = $this->createMock(InformationRequestService::class);
+		$this->settings = $this->createMock(SettingsService::class);
 	}//end setUp()
 
 	/**
@@ -807,7 +807,7 @@ class AanvullingsverzoekServiceTest extends TestCase {
 	public function testARefusedPortalTaskNeverRefusesTheAsk(): void {
 		$this->act->expects($this->once())->method('ask')->willReturn($this->sent());
 
-		$container = $this->createMock(originalClassName: \Psr\Container\ContainerInterface::class);
+		$container = $this->createMock(\Psr\Container\ContainerInterface::class);
 		$container->method('get')->willReturn(
 			new class {
 				/**
@@ -823,7 +823,7 @@ class AanvullingsverzoekServiceTest extends TestCase {
 				}
 			}
 		);
-		$dates = $this->createMock(originalClassName: \OCA\Dossiq\Kernel\Contracts\CaseDateNormaliserInterface::class);
+		$dates = $this->createMock(\OCA\Dossiq\Kernel\Contracts\CaseDateNormaliserInterface::class);
 		$dates->method('tryParse')->willReturnCallback(
 			static function (mixed $value): ?\DateTimeImmutable {
 				if (is_string(value: $value) === false || $value === '') {
@@ -834,7 +834,7 @@ class AanvullingsverzoekServiceTest extends TestCase {
 			}
 		);
 		$warnings = [];
-		$logger = $this->createMock(originalClassName: \Psr\Log\LoggerInterface::class);
+		$logger = $this->createMock(\Psr\Log\LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			static function (string $message) use (&$warnings): void {
 				$warnings[] = $message;
@@ -898,7 +898,7 @@ class AanvullingsverzoekServiceTest extends TestCase {
 		];
 
 		foreach ($cases as $label => [$raised, $storedId]) {
-			$portalTask = $this->createMock(originalClassName: ResidentQuestionTask::class);
+			$portalTask = $this->createMock(ResidentQuestionTask::class);
 			$portalTask->expects($this->once())->method('raise')->willReturn($raised);
 			$writes = [];
 			$service = $this->getMockBuilder(className: AanvullingsverzoekService::class)

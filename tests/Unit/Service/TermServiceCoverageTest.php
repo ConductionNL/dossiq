@@ -76,9 +76,9 @@ final class TermServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->definitions = $this->createMock(originalClassName: TermDefinitions::class);
-		$this->store       = $this->createMock(originalClassName: TermInstanceStore::class);
-		$this->timers      = $this->createMock(originalClassName: TermTimerService::class);
+		$this->definitions = $this->createMock(TermDefinitions::class);
+		$this->store       = $this->createMock(TermInstanceStore::class);
+		$this->timers      = $this->createMock(TermTimerService::class);
 		$this->store->method('save')->willReturnCallback(
 			function (string $schemaConfigKey, array $object): array {
 				$this->saved[] = [$schemaConfigKey, $object];
@@ -96,8 +96,8 @@ final class TermServiceCoverageTest extends TestCase {
 	 */
 	private function service(bool $withTimers = true): TermService {
 		return new TermService(
-			settingsService: $this->createMock(originalClassName: SettingsService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			settingsService: $this->createMock(SettingsService::class),
+			logger: $this->createMock(LoggerInterface::class),
 			timerService: ($withTimers === true ? $this->timers : null),
 			definitions: $this->definitions,
 			store: $this->store,
@@ -186,7 +186,7 @@ final class TermServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedStoreWithoutAnArmedTimerCancelsNothing(): void {
-		$store = $this->createMock(originalClassName: TermInstanceStore::class);
+		$store = $this->createMock(TermInstanceStore::class);
 		$store->method('save')->willReturn(null);
 		$this->store = $store;
 		$this->definitions->method('activeFor')->willReturn(['id' => 'def-1', 'standardDurationDays' => 10]);
@@ -206,7 +206,7 @@ final class TermServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testATimerForAnInstanceThatWasNotStoredIsCancelled(): void {
-		$store = $this->createMock(originalClassName: TermInstanceStore::class);
+		$store = $this->createMock(TermInstanceStore::class);
 		$store->method('save')->willReturn(null);
 		$this->store = $store;
 		$this->definitions->method('activeFor')->willReturn(['id' => 'def-1', 'standardDurationDays' => 10]);
