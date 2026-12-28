@@ -282,7 +282,7 @@ class AutoCloseOnSilenceJob extends TimedJob {
 		foreach ($batch as $case) {
 			$done = $this->evaluate(row: $case, today: $today);
 			$this->state['seen']++;
-			if ($done !== '') {
+			if ($done === 'warn' || $done === 'close') {
 				$this->state[$done]++;
 			}
 
