@@ -122,7 +122,7 @@ class ReviewBatchesCoverageTest extends TestCase {
 		$batches = $this->batches(store: $store, logger: $logger, tasks: $tasks);
 
 		try {
-			$batches->create(caseId: 'case-x', name: 'Derde lezing', assignee: 'reviewer-a', documents: ['doc-1', 'doc-2'], userId: 'handler-h');
+			$batches->create(caseId: 'case-x', batch: ['name' => 'Derde lezing', 'assignee' => 'reviewer-a', 'documents' => ['doc-1', 'doc-2']], userId: 'handler-h');
 			$this->fail('A batch whose reviews cannot be written must be refused.');
 		} catch (RefusedException $e) {
 			$this->assertSame('review-unavailable', $e->getRule());
