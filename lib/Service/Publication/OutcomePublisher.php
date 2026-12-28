@@ -472,10 +472,8 @@ class OutcomePublisher implements DisclosurePublicationServiceInterface {
 
 		[$case, $decision] = $this->sources->caseAndDecision(
 			objectService: $objectService,
-			register: $register,
-			decisionSchema: $decisionSchema,
-			caseId: $caseId,
-			decisionId: $decisionId,
+			from: ['register' => $register, 'decisionSchema' => $decisionSchema],
+			ids: ['case' => $caseId, 'decision' => $decisionId],
 		);
 
 		$delivery = $this->sources->delivery(objectService: $objectService, register: $register, caseId: $caseId);
