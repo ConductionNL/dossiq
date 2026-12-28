@@ -30,9 +30,11 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Notification;
 
 use OCA\Dossiq\Exception\NoticeNotSentException;
+use OCA\Dossiq\Kernel\Contracts\ContactMomentServiceInterface;
 use OCA\Dossiq\Service\CaseTypeAcknowledgement;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use OCA\Dossiq\Service\Timeline\TimelineKinds;
+use Throwable;
 
 /**
  * Writes the acknowledgement's sent and not-sent lines on the case timeline.
@@ -46,9 +48,11 @@ final class AcknowledgementTimelineLines {
 	 * Constructor.
 	 *
 	 * @param CaseTimeline $timeline The one seam that writes a timeline entry.
+	 * @param ContactMomentServiceInterface|null $contactMoments Writes the receipt's contact moment, flagged automatic; none, none is written.
 	 */
 	public function __construct(
 		private readonly CaseTimeline $timeline,
+		private readonly ?ContactMomentServiceInterface $contactMoments = null,
 	) {
 	}//end __construct()
 
@@ -76,6 +80,8 @@ final class AcknowledgementTimelineLines {
 			message: 'Ontvangstbevestiging verzonden',
 			options: ['fields' => self::sentFields(met: $met), 'visibility' => CaseTimeline::PUBLIC_ENTRY],
 		);
+
+		$this->recordContactMoment(caseId: $caseId, met: $met);
 	}//end sent()
 
 	/**
@@ -94,6 +100,59 @@ final class AcknowledgementTimelineLines {
 			'sentAt' => $met['sentAt'],
 		];
 	}//end sentFields()
+
+	/**
+	 * Write the receipt's contact moment, flagged as sent by the system.
+	 *
+	 * The flag keeps it out of the contact log while the conversation still shows it. A failure
+	 * here never undoes the receipt, which already went out.
+	 *
+	 * @param string               $caseId The case UUID.
+	 * @param array<string, mixed> $met    The met duty.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/contact-log-skips-automatic/spec.md
+	 */
+	private function recordContactMoment(string $caseId, array $met): void {
+		if ($this->contactMoments === null) {
+			return;
+		}
+
+		try {
+			$this->contactMoments->createContactMoment($this->receiptMoment(caseId: $caseId, met: $met));
+		} catch (Throwable) {
+			// The receipt is sent and on the timeline; a missing contact moment must not fail it.
+			return;
+		}
+	}//end recordContactMoment()
+
+	/**
+	 * The receipt's contact moment, flagged as sent by the system.
+	 *
+	 * @param string               $caseId The case UUID.
+	 * @param array<string, mixed> $met    The met duty.
+	 *
+	 * @return array<string, mixed> The contact moment fields.
+	 *
+	 * @spec openspec/specs/contact-log-skips-automatic/spec.md
+	 */
+	private function receiptMoment(string $caseId, array $met): array {
+		$channel = 'webformulier';
+		if ((string)$met['channel'] === RequesterNoticeSender::CHANNEL_EMAIL) {
+			$channel = 'email';
+		}
+
+		return [
+			'case' => $caseId,
+			'notificationChannel' => $channel,
+			'direction' => 'outbound',
+			'kccEmployeeId' => 'system',
+			'nature' => 'informatieverzoek',
+			'summary' => 'Ontvangstbevestiging verzonden',
+			'automatic' => true,
+		];
+	}//end receiptMoment()
 
 	/**
 	 * The internal line: the acknowledgement went out through no transport.

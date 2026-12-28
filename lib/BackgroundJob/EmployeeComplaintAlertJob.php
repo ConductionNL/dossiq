@@ -27,6 +27,7 @@ namespace OCA\Dossiq\BackgroundJob;
 use OCA\Dossiq\Service\Complaint\EmployeeComplaintAlert;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
+use OCP\IConfig;
 use Override;
 
 /**
@@ -39,19 +40,21 @@ class EmployeeComplaintAlertJob extends TimedJob {
 	/**
 	 * Constructor.
 	 *
-	 * @param ITimeFactory           $time  The clock.
-	 * @param EmployeeComplaintAlert $alert Counts and alerts.
+	 * @param ITimeFactory           $time   The clock.
+	 * @param EmployeeComplaintAlert $alert  Counts and alerts.
+	 * @param IConfig                $config Holds the instance secret (system value `secret`) the employee pseudonyms are keyed with.
 	 */
 	public function __construct(
 		ITimeFactory $time,
 		private readonly EmployeeComplaintAlert $alert,
+		private readonly IConfig $config,
 	) {
 		parent::__construct(time: $time);
 		$this->setInterval(seconds: 86400);
 	}//end __construct()
 
 	/**
-	 * Run the alert.
+	 * Run the alert, keyed with the instance secret.
 	 *
 	 * @param mixed $argument Unused.
 	 *
@@ -61,6 +64,6 @@ class EmployeeComplaintAlertJob extends TimedJob {
 	 */
 	#[Override]
 	protected function run($argument): void {
-		$this->alert->run();
+		$this->alert->run(secret: $this->config->getSystemValueString('secret', ''));
 	}//end run()
 }//end class
