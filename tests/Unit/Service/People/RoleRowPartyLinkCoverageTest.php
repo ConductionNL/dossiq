@@ -28,14 +28,14 @@ use OCA\Dossiq\Service\People\RoleRowPartyLink;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * An empty case row, a note that is not text, and the shapes a case's schema id comes in.
- *
- * @uses   \OCA\Dossiq\Service\Custody\DossierRegister
  */
+#[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
 #[CoversClass(\OCA\Dossiq\Service\People\RoleRowPartyLink::class)]
 class RoleRowPartyLinkCoverageTest extends TestCase {
 

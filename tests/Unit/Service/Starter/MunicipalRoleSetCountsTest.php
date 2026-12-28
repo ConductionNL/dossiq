@@ -33,25 +33,25 @@ use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * The grant count per role and the adopter's display name on the offer.
- *
- * @uses \OCA\Dossiq\Service\Starter\ShippedRoleSources
- * @uses \OCA\Dossiq\Service\Starter\StarterStore
- * @uses \OCA\Dossiq\Service\Starter\ShippedConfigurationService
- * @uses \OCA\Dossiq\Service\Starter\ShippedFingerprint
- * @uses \OCA\Dossiq\Service\Starter\ShippedSets
- * @uses \OCA\Dossiq\Service\Starter\ShippedLedgerTargets
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses \OCA\Dossiq\Service\Support\TranslatedText
- * @uses \OCA\Dossiq\Service\Starter\ShippedRowShape
- * @uses \OCA\Dossiq\Service\Support\JsonEncodedStringProperties
- * @uses \OCA\Dossiq\Service\Starter\InstalledSetVersions
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[UsesClass(\OCA\Dossiq\Service\Starter\ShippedRoleSources::class)]
+#[UsesClass(\OCA\Dossiq\Service\Starter\StarterStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Starter\ShippedConfigurationService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Starter\ShippedFingerprint::class)]
+#[UsesClass(\OCA\Dossiq\Service\Starter\ShippedSets::class)]
+#[UsesClass(\OCA\Dossiq\Service\Starter\ShippedLedgerTargets::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Starter\ShippedRowShape::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\JsonEncodedStringProperties::class)]
+#[UsesClass(\OCA\Dossiq\Service\Starter\InstalledSetVersions::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Service\Starter\MunicipalRoleSetService::class)]
 #[CoversClass(\OCA\Dossiq\Service\Starter\RoleSetOfferFacts::class)]
 class MunicipalRoleSetCountsTest extends TestCase {

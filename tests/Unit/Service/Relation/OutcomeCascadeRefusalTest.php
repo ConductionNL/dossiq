@@ -28,6 +28,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Transitions\GuardedMove;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -35,10 +36,9 @@ use RuntimeException;
  * No steps, no target schema, an unconfigured schema, no OpenRegister, a
  * missing target and a step that is not an object are each refused, and
  * none of them writes.
- *
- * @uses   \OCA\Dossiq\Service\Relation\CascadeRun
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  */
+#[UsesClass(\OCA\Dossiq\Service\Relation\CascadeRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[CoversClass(\OCA\Dossiq\Service\Relation\OutcomeCascade::class)]
 class OutcomeCascadeRefusalTest extends TestCase {
 

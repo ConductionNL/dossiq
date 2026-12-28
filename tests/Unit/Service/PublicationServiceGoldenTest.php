@@ -28,6 +28,7 @@ use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCA\Integriq\Event\DeliveryRequestedEvent;
 use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
@@ -38,10 +39,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * Golden test for PublicationService::publish(): the answer or the exception, every
  * settings, store and dispatch call, the dispatched delivery request and the logs.
- *
- * @uses \OCA\Dossiq\Service\Publication\PublicationDateRule
- * @uses \OCA\Dossiq\Service\Publication\PublishedCase
  */
+#[UsesClass(\OCA\Dossiq\Service\Publication\PublicationDateRule::class)]
+#[UsesClass(\OCA\Dossiq\Service\Publication\PublishedCase::class)]
 #[CoversClass(\OCA\Dossiq\Service\PublicationService::class)]
 class PublicationServiceGoldenTest extends TestCase {
 	use MatchesGoldenFiles;

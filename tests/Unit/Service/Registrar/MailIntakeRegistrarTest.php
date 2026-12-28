@@ -33,15 +33,15 @@ use OCA\Dossiq\Service\Email\NextcloudMailGateway;
 use OCA\Dossiq\Service\Registrar\MailIntakeRegistrar;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
  * The mail intake registrar binds the gateway, a filled filter pipeline and the sync listener.
- *
- * @uses \OCA\Dossiq\Service\Email\Filters\FilterPipeline
  */
+#[UsesClass(\OCA\Dossiq\Service\Email\Filters\FilterPipeline::class)]
 #[CoversClass(\OCA\Dossiq\Service\Registrar\MailIntakeRegistrar::class)]
 class MailIntakeRegistrarTest extends TestCase {
 

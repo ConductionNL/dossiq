@@ -17,14 +17,12 @@ use OCA\Dossiq\Service\Advice\AdviceTaskStore;
 use OCA\Dossiq\Service\Queue\Source\EngineTaskSource;
 use OCA\Dossiq\Service\Task\EngineTaskInbox;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- *
- * @uses \OCA\Dossiq\Service\Queue\QueueItem
- */
+#[UsesClass(\OCA\Dossiq\Service\Queue\QueueItem::class)]
 #[CoversClass(\OCA\Dossiq\Service\Queue\Source\EngineTaskSource::class)]
 class EngineTaskSourceTest extends TestCase {
 	use PersonalSourcesL10n;

@@ -26,6 +26,7 @@ use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Disclosure\DisclosureDecisionNotice;
 use OCP\Security\ISecureRandom;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -35,9 +36,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Runs the return against an in-memory register holding a C1-shaped dossier.
- *
- * @uses \OCA\Dossiq\Service\Support\UnscopedObjectReader
  */
+#[UsesClass(\OCA\Dossiq\Service\Support\UnscopedObjectReader::class)]
 #[CoversClass(\OCA\Dossiq\Service\Publication\SourceCollectionReturn::class)]
 class SourceCollectionReturnTest extends TestCase {
 

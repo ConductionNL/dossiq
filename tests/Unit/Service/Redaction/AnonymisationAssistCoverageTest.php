@@ -30,13 +30,12 @@ use OCA\Dossiq\Service\Assistant\HermiqAnonymisationClient;
 use OCA\Dossiq\Service\Redaction\AnonymisationAssist;
 use OCA\Dossiq\Review\DocumentAssessments;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @uses   \OCA\Dossiq\Service\Redaction\RulesFloorProposal
- */
+#[UsesClass(\OCA\Dossiq\Service\Redaction\RulesFloorProposal::class)]
 #[CoversClass(\OCA\Dossiq\Service\Redaction\AnonymisationAssist::class)]
 class AnonymisationAssistCoverageTest extends TestCase {
 

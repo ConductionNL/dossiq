@@ -27,6 +27,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -89,13 +90,12 @@ class AnonymousRefusingObjectService {
 
 /**
  * The two case-type reads that ran during the example-set install.
- *
- * @uses \OCA\Dossiq\Service\CaseModelConverter
- * @uses \OCA\Dossiq\Service\SentryConverter
- * @uses \OCA\Dossiq\Service\CaseModelSearchHits
- * @uses \OCA\Dossiq\Service\Session\CaseSessionMarks
- * @uses \OCA\Dossiq\Service\StoredCaseTypeReader
  */
+#[UsesClass(\OCA\Dossiq\Service\CaseModelConverter::class)]
+#[UsesClass(\OCA\Dossiq\Service\SentryConverter::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseModelSearchHits::class)]
+#[UsesClass(\OCA\Dossiq\Service\Session\CaseSessionMarks::class)]
+#[UsesClass(\OCA\Dossiq\Service\StoredCaseTypeReader::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseTypeSlugResolver::class)]
 #[CoversClass(\OCA\Dossiq\Service\CasePlanProjectionService::class)]
 class BackgroundReadsRunAsSystemTest extends TestCase {

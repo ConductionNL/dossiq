@@ -28,6 +28,7 @@ use JsonSerializable;
 use OCA\Dossiq\Service\SubCase\CaseObjectReader;
 use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -60,9 +61,9 @@ class CaseObjectReaderObjectService {
  * Cases and case types are read from the configured schemas, normalised to arrays.
  *
  * @spec openspec/specs/deelzaak-support/spec.md
- * @uses \OCA\Dossiq\Service\Cases\CaseMergeStore
- * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */
+#[UsesClass(\OCA\Dossiq\Service\Cases\CaseMergeStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 #[CoversClass(\OCA\Dossiq\Service\SubCase\CaseObjectReader::class)]
 class CaseObjectReaderTest extends TestCase {
 

@@ -58,6 +58,7 @@ use OCP\IUserSession;
 use OCP\Notification\IManager as INotificationManager;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -91,16 +92,14 @@ interface RoundTripObjectStoreStub {
 	public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): array;
 }//end interface
 
-/**
- * @uses \OCA\Dossiq\Service\Advice\AdviceAuthorizationGuard
- * @uses \OCA\Dossiq\Service\Advice\AdviceNotifier
- * @uses \OCA\Dossiq\Service\Advice\AdviceRepository
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\WorkingDayCalculator
- * @uses \OCA\Dossiq\Service\Kcc\ContactMomentPayload
- * @uses \OCA\Dossiq\Service\Support\SerialisedResult
- * @uses \OCA\Dossiq\Service\Advice\AdviceRequestFiling
- */
+#[UsesClass(\OCA\Dossiq\Service\Advice\AdviceAuthorizationGuard::class)]
+#[UsesClass(\OCA\Dossiq\Service\Advice\AdviceNotifier::class)]
+#[UsesClass(\OCA\Dossiq\Service\Advice\AdviceRepository::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\WorkingDayCalculator::class)]
+#[UsesClass(\OCA\Dossiq\Service\Kcc\ContactMomentPayload::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
+#[UsesClass(\OCA\Dossiq\Service\Advice\AdviceRequestFiling::class)]
 #[CoversClass(\OCA\Dossiq\Controller\TermijnController::class)]
 #[CoversClass(\OCA\Dossiq\Service\AdviceService::class)]
 #[CoversClass(\OCA\Dossiq\Service\Kcc\ContactMomentService::class)]

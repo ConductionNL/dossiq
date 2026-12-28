@@ -23,11 +23,10 @@ namespace OCA\Dossiq\Tests\Unit\Service\Queue;
 use OCA\Dossiq\Service\Queue\QueueCaseTypeRows;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Service\Queue\QueueCaseTypeRows::class)]
 final class QueueCaseTypeRowsTest extends TestCase {
 

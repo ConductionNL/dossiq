@@ -16,6 +16,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Unit\Service\FlowTimerEngineFake;
 use OCA\OpenRegister\Db\FlowTimer;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -52,8 +53,8 @@ class ArmRefusingTimerEngine extends FlowTimerEngineFake {
  * @package  OCA\Dossiq\Tests\Unit\Service\Routing
  *
  * @spec openspec/specs/role-based-step-routing/spec.md#requirement-work-not-taken-up-returns-to-the-pool-req-rtp-03
- * @uses \OCA\Dossiq\Service\Routing\RoutedCase
  */
+#[UsesClass(\OCA\Dossiq\Service\Routing\RoutedCase::class)]
 #[CoversClass(\OCA\Dossiq\Service\Routing\TakeBackWindow::class)]
 class TakeBackWindowArmRefusedTest extends TestCase {
 

@@ -35,6 +35,7 @@ use OCA\Dossiq\Service\DecisionDocument\AuditPacketBuilder;
 use OCA\Dossiq\Service\Bulk\BulkJobHandoff;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -44,8 +45,8 @@ use stdClass;
  * Every copy answers the same array for the same result.
  *
  * @spec openspec/specs/case-management/spec.md
- * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 #[CoversClass(\OCA\Dossiq\Service\DecisionDocument\AuditPacketBuilder::class)]
 #[CoversClass(\OCA\Dossiq\Service\Bulk\BulkJobHandoff::class)]
 class ResultArrayRemainingCopiesTest extends TestCase {

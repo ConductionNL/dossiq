@@ -30,6 +30,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -75,13 +76,12 @@ class ObligationRegister extends InMemoryRegister {
  * Obligations are placed open, settled as met or withdrawn, and read back per
  * case and per source; every failure to read or write answers empty and is logged.
  *
- * @uses   \OCA\Dossiq\Service\Obligations\ObligationDeclaration
- * @uses   \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
- *
  * @spec openspec/specs/consultation-management/spec.md
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[UsesClass(\OCA\Dossiq\Service\Obligations\ObligationDeclaration::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Service\Obligations\ObligationService::class)]
 class ObligationServiceBehaviourTest extends TestCase {
 

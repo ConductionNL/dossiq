@@ -31,6 +31,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Support;
 use OCA\Dossiq\Listener\CaseCompletedSatisfactionListener;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -40,8 +41,8 @@ use stdClass;
  * Every copy reads the same id from the same reference.
  *
  * @spec openspec/specs/case-management/spec.md
- * @uses \OCA\Dossiq\Service\Support\ReferenceId
  */
+#[UsesClass(\OCA\Dossiq\Service\Support\ReferenceId::class)]
 #[CoversClass(\OCA\Dossiq\Listener\CaseCompletedSatisfactionListener::class)]
 class ReferenceIdRemainingCopyTest extends TestCase {
 	/**

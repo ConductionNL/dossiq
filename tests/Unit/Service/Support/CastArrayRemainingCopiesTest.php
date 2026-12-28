@@ -34,6 +34,7 @@ use OCA\Dossiq\Service\BelplanRoutingService;
 use OCA\Dossiq\Service\CaseVoorbladService;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -43,8 +44,8 @@ use stdClass;
  * Every copy answers the same array for the same result.
  *
  * @spec openspec/specs/case-management/spec.md
- * @uses \OCA\Dossiq\Service\Support\CastArray
  */
+#[UsesClass(\OCA\Dossiq\Service\Support\CastArray::class)]
 #[CoversClass(\OCA\Dossiq\BackgroundJob\OpenRegisterObjects::class)]
 #[CoversClass(\OCA\Dossiq\Service\BelplanRoutingService::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseVoorbladService::class)]

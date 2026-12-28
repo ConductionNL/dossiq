@@ -17,6 +17,7 @@ use OCA\Dossiq\Service\Support\OpensInTheInitialState;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\Dossiq\Tests\Support\LifecycleRegister;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
@@ -48,9 +49,8 @@ class InitialStateHost {
 
 /**
  * The create-then-move seam behind records born past their first state.
- *
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  */
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[CoversClass(\OCA\Dossiq\Service\Support\OpensInTheInitialState::class)]
 class OpensInTheInitialStateTest extends TestCase {
 

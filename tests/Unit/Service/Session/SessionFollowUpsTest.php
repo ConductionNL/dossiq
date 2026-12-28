@@ -31,14 +31,13 @@ use OCA\Dossiq\Service\Session\SessionFollowUps;
 use OCA\Dossiq\Service\Session\SessionMeeting;
 use OCA\Dossiq\Service\Session\SessionWrite;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @uses   \OCA\Dossiq\Service\Session\SessionDefinition
- * @uses   \OCA\Dossiq\Service\Session\SessionWrite
- */
+#[UsesClass(\OCA\Dossiq\Service\Session\SessionDefinition::class)]
+#[UsesClass(\OCA\Dossiq\Service\Session\SessionWrite::class)]
 #[CoversClass(\OCA\Dossiq\Service\Session\SessionFollowUps::class)]
 class SessionFollowUpsTest extends TestCase {
 

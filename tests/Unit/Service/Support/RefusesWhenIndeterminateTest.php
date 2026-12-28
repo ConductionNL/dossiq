@@ -23,6 +23,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Support;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\Support\RefusesWhenIndeterminate;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -51,9 +52,7 @@ class IndeterminateHost {
 	}//end read()
 }//end class
 
-/**
- * @uses \OCA\Dossiq\Exception\RefusedException
- */
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[CoversClass(\OCA\Dossiq\Service\Support\RefusesWhenIndeterminate::class)]
 class RefusesWhenIndeterminateTest extends TestCase {
 

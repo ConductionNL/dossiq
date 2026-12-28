@@ -37,6 +37,7 @@ use OCA\Dossiq\Service\ProcessMining\ProcessMiningDataLoader;
 use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -46,9 +47,9 @@ use ReflectionNamedType;
  * Each loader reads its own schema, or answers an empty list.
  *
  * @spec openspec/specs/case-management/spec.md
- * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[UsesClass(\OCA\Dossiq\Service\Support\ConfiguredSchemaRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Service\Consultation\ConsultationRepository::class)]
 #[CoversClass(\OCA\Dossiq\Service\SubCaseService::class)]
 #[CoversClass(\OCA\Dossiq\Service\DoorlooptijdService::class)]

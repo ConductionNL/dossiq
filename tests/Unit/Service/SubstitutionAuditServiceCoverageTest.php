@@ -28,14 +28,14 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\SubstitutionAuditService;
 use OCA\Dossiq\Service\SubstitutionService;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The actions of a substitution: nothing without an id, a store or an absentee; stray entries skipped.
- *
- * @uses   \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Service\SubstitutionAuditService::class)]
 class SubstitutionAuditServiceCoverageTest extends TestCase {
 

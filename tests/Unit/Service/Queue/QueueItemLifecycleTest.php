@@ -33,11 +33,10 @@ namespace OCA\Dossiq\Tests\Unit\Service\Queue;
 use OCA\Dossiq\Service\Queue\QueueItem;
 use OCA\Dossiq\Service\Queue\QueueItemLifecycle;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @uses \OCA\Dossiq\Service\Queue\QueueItem
- */
+#[UsesClass(\OCA\Dossiq\Service\Queue\QueueItem::class)]
 #[CoversClass(\OCA\Dossiq\Service\Queue\QueueItemLifecycle::class)]
 class QueueItemLifecycleTest extends TestCase {
 	/**

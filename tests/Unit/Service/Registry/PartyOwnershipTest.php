@@ -21,6 +21,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Registry;
 use OCA\Dossiq\Service\Registry\PartyOwnership;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -28,9 +29,9 @@ use RuntimeException;
 /**
  * Who owns a party: integriq's answer with `sourceOwned`, or `local` without integriq.
  *
- * @uses \OCA\Dossiq\Support\FleetAppId
  * @spec openspec/specs/party-pages/spec.md#requirement-a-party-says-which-source-owns-it-and-a-source-owned-party-offers-no-plain-delete
  */
+#[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
 #[CoversClass(\OCA\Dossiq\Service\Registry\PartyOwnership::class)]
 class PartyOwnershipTest extends TestCase {
 

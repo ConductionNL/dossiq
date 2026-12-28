@@ -26,11 +26,10 @@ use InvalidArgumentException;
 use OCA\Dossiq\Service\Relation\RoleLinkDefinition;
 use OCA\Dossiq\Service\Relation\RoleLinkDefinitionReader;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @uses \OCA\Dossiq\Service\Relation\RoleLinkDefinition
- */
+#[UsesClass(\OCA\Dossiq\Service\Relation\RoleLinkDefinition::class)]
 #[CoversClass(\OCA\Dossiq\Service\Relation\RoleLinkDefinitionReader::class)]
 class RoleLinkDefinitionReaderTest extends TestCase {
 

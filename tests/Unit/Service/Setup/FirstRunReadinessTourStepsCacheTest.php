@@ -27,13 +27,13 @@ use OCP\IAppConfig;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The cache is read, filled and keyed by the manifest file; without one the steps are judged every time.
- *
- * @uses \OCA\Dossiq\Service\Setup\ShippedManifestCache
  */
+#[UsesClass(\OCA\Dossiq\Service\Setup\ShippedManifestCache::class)]
 #[CoversClass(\OCA\Dossiq\Service\Setup\FirstRunReadiness::class)]
 class FirstRunReadinessTourStepsCacheTest extends TestCase {
 

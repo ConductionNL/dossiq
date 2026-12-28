@@ -19,6 +19,7 @@ use OCA\Dossiq\Service\Obligations\IntakeObligationCase;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -26,9 +27,8 @@ use RuntimeException;
 
 /**
  * The case seam answers null, [] or false where the store or the entry is not there.
- *
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  */
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[CoversClass(\OCA\Dossiq\Service\Obligations\IntakeObligationCase::class)]
 final class IntakeObligationCaseCoverageTest extends TestCase {
 

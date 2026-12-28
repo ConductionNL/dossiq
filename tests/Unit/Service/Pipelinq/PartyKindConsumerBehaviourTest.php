@@ -16,6 +16,7 @@ use OCA\Dossiq\Service\Pipelinq\PipelinqGateway;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\IL10N;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -27,11 +28,10 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * Which party kinds a case type offers, where that answer came from, and how
  * an existing acceptance row is found before it is patched.
- *
- * @uses \OCA\Dossiq\Service\Pipelinq\PipelinqGateway
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\People\PartyVocabulary
  */
+#[UsesClass(\OCA\Dossiq\Service\Pipelinq\PipelinqGateway::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\People\PartyVocabulary::class)]
 #[CoversClass(\OCA\Dossiq\Service\Pipelinq\PartyKindConsumer::class)]
 class PartyKindConsumerBehaviourTest extends TestCase {
 

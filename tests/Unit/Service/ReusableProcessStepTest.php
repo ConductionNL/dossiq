@@ -25,16 +25,16 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\Starter\ReusableProcessStepService;
 use OCA\Dossiq\Tests\Support\StarterStoreHarness;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * Unit tests for ReusableProcessStepService.
- *
- * @uses \OCA\Dossiq\Service\Starter\StarterStore
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[UsesClass(\OCA\Dossiq\Service\Starter\StarterStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Service\Starter\ReusableProcessStepService::class)]
 class ReusableProcessStepTest extends TestCase {
 

@@ -31,14 +31,13 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @uses   \OCA\Dossiq\Service\Support\SavedObjectArray
- */
+#[UsesClass(\OCA\Dossiq\Service\Support\SavedObjectArray::class)]
 #[CoversClass(\OCA\Dossiq\Service\SamenwerkverzoekService::class)]
 class SamenwerkverzoekServiceCoverageTest extends TestCase {
 

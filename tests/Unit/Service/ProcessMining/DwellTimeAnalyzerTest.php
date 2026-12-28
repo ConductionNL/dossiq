@@ -38,16 +38,15 @@ use OCA\Dossiq\Service\WorkingDayCalculator;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\Status\StatusDwellService
- * @uses \OCA\Dossiq\Service\WorkingDayCalculator
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses \OCA\Dossiq\Service\Support\TranslatedText
- * @uses \OCA\Dossiq\Service\ProcessMining\StatusLabels
- */
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Status\StatusDwellService::class)]
+#[UsesClass(\OCA\Dossiq\Service\WorkingDayCalculator::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
+#[UsesClass(\OCA\Dossiq\Service\ProcessMining\StatusLabels::class)]
 #[CoversClass(\OCA\Dossiq\Service\ProcessMining\DwellTimeAnalyzer::class)]
 #[CoversClass(\OCA\Dossiq\Service\ProcessMining\DwellWindow::class)]
 #[CoversClass(\OCA\Dossiq\Service\ProcessMining\CaseDwell::class)]

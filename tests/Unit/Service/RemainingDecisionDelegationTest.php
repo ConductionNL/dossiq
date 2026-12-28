@@ -33,13 +33,12 @@ use OCA\Dossiq\Service\ContractDecisionDelegationService;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @uses \OCA\Dossiq\Service\DelegatedDecisionRequest
- */
+#[UsesClass(\OCA\Dossiq\Service\DelegatedDecisionRequest::class)]
 #[CoversClass(\OCA\Dossiq\Service\ContractDecisionDelegationService::class)]
 #[CoversClass(\OCA\Dossiq\Service\BezwaarDecisionDelegationService::class)]
 #[CoversClass(\OCA\Dossiq\Service\AdviceDelegationService::class)]

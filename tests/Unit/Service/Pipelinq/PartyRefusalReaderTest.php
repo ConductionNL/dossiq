@@ -17,16 +17,14 @@ use OCA\Dossiq\Service\People\PartyIndicatorReader;
 use OCA\Dossiq\Service\Pipelinq\PartyRefusalReader;
 use OCA\Dossiq\Service\Pipelinq\PipelinqGateway;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- *
- * @uses \OCA\Dossiq\Service\Pipelinq\PipelinqGateway
- */
+#[UsesClass(\OCA\Dossiq\Service\Pipelinq\PipelinqGateway::class)]
 #[CoversClass(\OCA\Dossiq\Service\Pipelinq\PartyRefusalReader::class)]
 class PartyRefusalReaderTest extends TestCase {
 

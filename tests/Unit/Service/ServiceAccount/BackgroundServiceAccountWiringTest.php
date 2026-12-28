@@ -25,13 +25,13 @@ use OCA\Dossiq\SetupCheck\BackgroundServiceAccountCheck;
 use OCP\IL10N;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Wiring of the background service account.
- *
- * @uses \OCA\Dossiq\SetupCheck\SetupOutcome
  */
+#[UsesClass(\OCA\Dossiq\SetupCheck\SetupOutcome::class)]
 #[CoversClass(\OCA\Dossiq\Repair\CreateBackgroundServiceGroup::class)]
 #[CoversClass(\OCA\Dossiq\SetupCheck\BackgroundServiceAccountCheck::class)]
 class BackgroundServiceAccountWiringTest extends TestCase {

@@ -30,22 +30,22 @@ use OCA\Dossiq\Service\DecisionMoves;
 use OCA\Dossiq\Service\Signing\SigningConclusion;
 use OCA\Dossiq\Service\Signing\SigningConclusionRecorder;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use OCA\Dossiq\Tests\Support\BuildsDecisionDocumentSteps;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A conclusion for another request, one that ends unsigned, and one signed without a readers service.
- *
- * @uses   \OCA\Dossiq\Service\Signing\SigningConclusion
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentStatuses
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSteps
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentMove
  */
+#[UsesClass(\OCA\Dossiq\Service\Signing\SigningConclusion::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentStatuses::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSteps::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentMove::class)]
 #[CoversClass(\OCA\Dossiq\Service\Signing\SigningConclusionRecorder::class)]
 class SigningConclusionRecorderCoverageTest extends TestCase {
 	use BuildsDecisionDocumentSteps;

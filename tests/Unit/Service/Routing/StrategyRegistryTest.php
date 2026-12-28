@@ -24,16 +24,14 @@ use OCA\Dossiq\Service\Routing\Strategy\SingleRoleStrategy;
 use OCA\Dossiq\Service\Routing\StrategyRegistry;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- *
- * @uses \OCA\Dossiq\Service\Routing\Strategy\SingleRoleStrategy
- * @uses \OCA\Dossiq\Service\Routing\Strategy\OrSetStrategy
- * @uses \OCA\Dossiq\Service\Routing\Strategy\HierarchicalStrategy
- * @uses \OCA\Dossiq\Service\Routing\Strategy\RoundRobinStrategy
- * @uses \OCA\Dossiq\Service\Routing\Strategy\LeastLoadedStrategy
- */
+#[UsesClass(\OCA\Dossiq\Service\Routing\Strategy\SingleRoleStrategy::class)]
+#[UsesClass(\OCA\Dossiq\Service\Routing\Strategy\OrSetStrategy::class)]
+#[UsesClass(\OCA\Dossiq\Service\Routing\Strategy\HierarchicalStrategy::class)]
+#[UsesClass(\OCA\Dossiq\Service\Routing\Strategy\RoundRobinStrategy::class)]
+#[UsesClass(\OCA\Dossiq\Service\Routing\Strategy\LeastLoadedStrategy::class)]
 #[CoversClass(\OCA\Dossiq\Service\Routing\StrategyRegistry::class)]
 class StrategyRegistryTest extends TestCase {
 

@@ -28,6 +28,7 @@ use OCA\Dossiq\Service\Registry\BagObjectReader;
 use OCA\Dossiq\Support\FleetAppId;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -37,10 +38,9 @@ use RuntimeException;
  * Dossiq holds no BAG client. It asks integriq's BAG read by class name at
  * runtime, and an integriq that is absent, too old or silent is "not
  * available", never "not found".
- *
- * @uses \OCA\Dossiq\Support\FleetAppId
- * @uses \OCA\Dossiq\Service\Registry\IntegriqLeaf
  */
+#[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
+#[UsesClass(\OCA\Dossiq\Service\Registry\IntegriqLeaf::class)]
 #[CoversClass(\OCA\Dossiq\Service\Registry\BagObjectReader::class)]
 class BagObjectReaderTest extends TestCase {
 	/**

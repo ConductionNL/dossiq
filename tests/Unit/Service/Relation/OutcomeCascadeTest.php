@@ -28,6 +28,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Relation;
 
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use RuntimeException;
 use OCA\Dossiq\Service\Relation\OutcomeCascade;
 use OCA\Dossiq\Service\SettingsService;
@@ -36,9 +37,7 @@ use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Service\Relation\OutcomeCascade::class)]
 class OutcomeCascadeTest extends TestCase {
 

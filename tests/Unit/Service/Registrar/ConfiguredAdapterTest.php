@@ -27,6 +27,7 @@ use OCA\Dossiq\Service\Registrar\ConfiguredAdapter;
 use OCP\IAppConfig;
 use OCP\IL10N;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -34,10 +35,9 @@ use RuntimeException;
 
 /**
  * A configured adapter class that implements the seam is built; one that cannot be built yields the mock.
- *
- * @uses \OCA\Dossiq\Service\Registrar\AdapterBinding
- * @uses \OCA\Dossiq\Service\BerichtenboxAdapter\MockAdapter
  */
+#[UsesClass(\OCA\Dossiq\Service\Registrar\AdapterBinding::class)]
+#[UsesClass(\OCA\Dossiq\Service\BerichtenboxAdapter\MockAdapter::class)]
 #[CoversClass(\OCA\Dossiq\Service\Registrar\ConfiguredAdapter::class)]
 class ConfiguredAdapterTest extends TestCase {
 

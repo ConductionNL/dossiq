@@ -28,11 +28,10 @@ use DateTimeImmutable;
 use OCA\Dossiq\Service\Queue\PlannedItemDefaults;
 use OCA\Dossiq\Service\WorkingDayCalculator;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @uses \OCA\Dossiq\Service\WorkingDayCalculator
- */
+#[UsesClass(\OCA\Dossiq\Service\WorkingDayCalculator::class)]
 #[CoversClass(\OCA\Dossiq\Service\Queue\PlannedItemDefaults::class)]
 class PlannedItemDefaultsTest extends TestCase {
 	/**

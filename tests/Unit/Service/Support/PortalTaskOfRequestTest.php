@@ -26,12 +26,11 @@ use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\ResidentQuestionTaskInterface;
 use OCA\Dossiq\Service\Support\PortalTaskOfRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @uses   \OCA\Dossiq\Exception\RefusedException
- */
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[CoversClass(\OCA\Dossiq\Service\Support\PortalTaskOfRequest::class)]
 class PortalTaskOfRequestTest extends TestCase {
 

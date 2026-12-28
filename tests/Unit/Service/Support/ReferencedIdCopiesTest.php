@@ -31,6 +31,7 @@ use OCA\Dossiq\Listener\TermStatusClockListener;
 use OCA\Dossiq\Service\Cases\CaseMergeStore;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -40,8 +41,8 @@ use stdClass;
  * Every copy reads the same id from the same reference.
  *
  * @spec openspec/specs/case-management/spec.md
- * @uses \OCA\Dossiq\Service\Support\ReferencedUuid
  */
+#[UsesClass(\OCA\Dossiq\Service\Support\ReferencedUuid::class)]
 #[CoversClass(\OCA\Dossiq\Listener\OneStatutoryTermPerCaseListener::class)]
 #[CoversClass(\OCA\Dossiq\Listener\TermStatusClockListener::class)]
 #[CoversClass(\OCA\Dossiq\Service\Cases\CaseMergeStore::class)]

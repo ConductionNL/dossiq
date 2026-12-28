@@ -36,15 +36,13 @@ use OCA\Dossiq\Service\Redaction\AnonymisationAssist;
 use OCA\Dossiq\Review\DocumentAssessments;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @uses \OCA\Dossiq\Service\Redaction\RulesFloorProposal
- *
- * @uses \OCA\Dossiq\Service\Assistant\HermiqAssistantException
- * @uses \OCA\Dossiq\Service\OversightDecision
- */
+#[UsesClass(\OCA\Dossiq\Service\Redaction\RulesFloorProposal::class)]
+#[UsesClass(\OCA\Dossiq\Service\Assistant\HermiqAssistantException::class)]
+#[UsesClass(\OCA\Dossiq\Service\OversightDecision::class)]
 #[CoversClass(\OCA\Dossiq\Service\Redaction\AnonymisationAssist::class)]
 class AnonymisationAssistTest extends TestCase {
 	/**

@@ -41,6 +41,7 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -48,10 +49,9 @@ use RuntimeException;
 
 /**
  * Edge cases of CaseDestructionService.
- *
- * @uses \OCA\Dossiq\Service\Recycle\CasePurge
- * @uses \OCA\Dossiq\Service\Support\ObjectAuditEvents
  */
+#[UsesClass(\OCA\Dossiq\Service\Recycle\CasePurge::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectAuditEvents::class)]
 #[CoversClass(\OCA\Dossiq\Service\Recycle\CaseDestructionService::class)]
 class CaseDestructionServiceEdgesTest extends TestCase {
 

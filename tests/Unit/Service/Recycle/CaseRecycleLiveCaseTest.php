@@ -27,17 +27,16 @@ use OCA\Dossiq\Service\Recycle\DeletionWindowReader;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @uses   \OCA\Dossiq\Service\Recycle\CaseStoreLocation
- * @uses   \OCA\Dossiq\Service\Recycle\DeletedCaseVisibility
- * @uses   \OCA\Dossiq\Service\Recycle\DeletionWindowReader
- * @uses   \OCA\Dossiq\Service\Recycle\LiveCaseReader
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
- */
+#[UsesClass(\OCA\Dossiq\Service\Recycle\CaseStoreLocation::class)]
+#[UsesClass(\OCA\Dossiq\Service\Recycle\DeletedCaseVisibility::class)]
+#[UsesClass(\OCA\Dossiq\Service\Recycle\DeletionWindowReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Recycle\LiveCaseReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[CoversClass(\OCA\Dossiq\Service\Recycle\CaseRecycleService::class)]
 class CaseRecycleLiveCaseTest extends TestCase {
 

@@ -28,11 +28,10 @@ use OCA\Dossiq\Service\Session\SessionDefinition;
 use OCA\Dossiq\Tests\Support\RealSchemaValidator;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
- */
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 #[CoversClass(\OCA\Dossiq\Service\Session\SessionDefinition::class)]
 #[CoversClass(\OCA\Dossiq\Service\Session\SessionRules::class)]
 class SessionDefinitionTest extends TestCase {

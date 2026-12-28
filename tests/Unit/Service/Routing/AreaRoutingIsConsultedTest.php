@@ -50,23 +50,23 @@ use OCA\Dossiq\Service\SettingsService;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * A rule reaching a strategy has been through the area rewriter.
  *
- * @uses \OCA\Dossiq\Service\Routing\AreaRouting
- * @uses \OCA\Dossiq\Service\Routing\RoleDelegationResolver
- * @uses \OCA\Dossiq\Service\Routing\RoleResolutionCache
- * @uses \OCA\Dossiq\Service\Routing\RoutingStrategyInterface
- * @uses \OCA\Dossiq\Service\Routing\StrategyRegistry
- * @uses \OCA\Dossiq\Service\SettingsService
- * @uses \OCA\Dossiq\Service\RoleResolverService
- *
  * @spec openspec/specs/role-based-step-routing/spec.md
- * @uses \OCA\Dossiq\Service\Routing\CaseRoleSource
  */
+#[UsesClass(\OCA\Dossiq\Service\Routing\AreaRouting::class)]
+#[UsesClass(\OCA\Dossiq\Service\Routing\RoleDelegationResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\Routing\RoleResolutionCache::class)]
+#[UsesClass(\OCA\Dossiq\Service\Routing\RoutingStrategyInterface::class)]
+#[UsesClass(\OCA\Dossiq\Service\Routing\StrategyRegistry::class)]
+#[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Dossiq\Service\RoleResolverService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Routing\CaseRoleSource::class)]
 #[CoversMethod(\OCA\Dossiq\Service\RoleResolverService::class, 'resolve')]
 class AreaRoutingIsConsultedTest extends TestCase {
 

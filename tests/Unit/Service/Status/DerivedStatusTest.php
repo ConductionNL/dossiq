@@ -34,14 +34,15 @@ use OCA\Dossiq\Service\Status\DerivedStatusEvaluator;
 use OCA\Dossiq\Service\Status\DerivedStatusService;
 use OCA\Dossiq\Service\Status\StatusDeclaration;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  *
  * @spec openspec/specs/status-transition-engine/spec.md
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses \OCA\Dossiq\Service\Support\FilledValue
  */
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\FilledValue::class)]
 #[CoversClass(\OCA\Dossiq\Service\Status\DerivedStatusService::class)]
 #[CoversClass(\OCA\Dossiq\Service\Status\DerivedStatusEvaluator::class)]
 #[CoversClass(\OCA\Dossiq\Service\Status\StatusDeclaration::class)]

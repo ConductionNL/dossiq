@@ -27,23 +27,23 @@ use OCA\Dossiq\Service\SettingsService;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
  * Which rows become entries, what each entry carries, and where its note comes from.
- *
- * @uses \OCA\Dossiq\Service\Relation\RelationLabelRun
- * @uses \OCA\Dossiq\Service\Relation\CaseRelationCodec
- * @uses \OCA\Dossiq\Service\Relation\CaseRelationStore
- * @uses \OCA\Dossiq\Service\SettingsService
- * @uses \OCA\Dossiq\Service\Settings\OpenRegisterBridge
- * @uses \OCA\Dossiq\Service\Settings\ConfigurationImport
- * @uses \OCA\Dossiq\Service\Settings\SchemaAnnotationReconciler
- * @uses \OCA\Dossiq\Service\Settings\SchemaKeyReconciler
- * @uses \OCA\Dossiq\Service\Settings\SchemaSlugResolver
  */
+#[UsesClass(\OCA\Dossiq\Service\Relation\RelationLabelRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\Relation\CaseRelationCodec::class)]
+#[UsesClass(\OCA\Dossiq\Service\Relation\CaseRelationStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\OpenRegisterBridge::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\ConfigurationImport::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\SchemaAnnotationReconciler::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\SchemaKeyReconciler::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\SchemaSlugResolver::class)]
 #[CoversClass(\OCA\Dossiq\Service\Relation\CaseRelationLabels::class)]
 class CaseRelationLabelsTest extends TestCase {
 

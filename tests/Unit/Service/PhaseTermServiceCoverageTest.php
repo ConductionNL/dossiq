@@ -31,17 +31,17 @@ use OCA\Dossiq\Service\PhaseTermService;
 use OCA\Dossiq\Service\TermDeclarationReader;
 use OCA\Dossiq\Service\TermService;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * Edges of entering a phase, stopping phase clocks and splitting a chain term.
- *
- * @uses \OCA\Dossiq\Service\ChainTermSplitter
- * @uses \OCA\Dossiq\Service\TermKind
- * @uses \OCA\Dossiq\Service\Term\DayCount
  */
+#[UsesClass(\OCA\Dossiq\Service\ChainTermSplitter::class)]
+#[UsesClass(\OCA\Dossiq\Service\TermKind::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
 #[CoversClass(\OCA\Dossiq\Service\PhaseTermService::class)]
 class PhaseTermServiceCoverageTest extends TestCase {
 

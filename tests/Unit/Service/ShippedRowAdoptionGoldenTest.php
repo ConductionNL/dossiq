@@ -29,25 +29,25 @@ use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCA\Dossiq\Tests\Support\StarterStoreHarness;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * What adopt(), adoptOverLocalChange() and refreshRows() answer, write and log, per case.
  *
- * @uses \OCA\Dossiq\Service\Starter\StarterStore
- * @uses \OCA\Dossiq\Service\Starter\ShippedSets
- * @uses \OCA\Dossiq\Service\Starter\ShippedFingerprint
- * @uses \OCA\Dossiq\Service\Starter\ShippedLedgerTargets
- * @uses \OCA\Dossiq\Service\Starter\ShippedRowShape
- * @uses \OCA\Dossiq\Service\Support\TranslatedText
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Support\JsonEncodedStringProperties
- *
  * @spec openspec/specs/case-types/spec.md
- * @uses \OCA\Dossiq\Service\Starter\InstalledSetVersions
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[UsesClass(\OCA\Dossiq\Service\Starter\StarterStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Starter\ShippedSets::class)]
+#[UsesClass(\OCA\Dossiq\Service\Starter\ShippedFingerprint::class)]
+#[UsesClass(\OCA\Dossiq\Service\Starter\ShippedLedgerTargets::class)]
+#[UsesClass(\OCA\Dossiq\Service\Starter\ShippedRowShape::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\JsonEncodedStringProperties::class)]
+#[UsesClass(\OCA\Dossiq\Service\Starter\InstalledSetVersions::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Service\Starter\ShippedConfigurationService::class)]
 #[CoversClass(\OCA\Dossiq\Service\Starter\ShippedRowAdopter::class)]
 class ShippedRowAdoptionGoldenTest extends TestCase {

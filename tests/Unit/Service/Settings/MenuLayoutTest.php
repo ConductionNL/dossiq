@@ -17,6 +17,7 @@ use OCA\Dossiq\Service\Settings\MenuStructure;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -24,9 +25,9 @@ use PHPUnit\Framework\TestCase;
  * from the stored app config.
  *
  * @spec openspec/specs/nav-dedup-and-grouping/spec.md#REQ-PNDG-007
- * @uses \OCA\Dossiq\Service\Settings\MenuOverlay
- * @uses \OCA\Dossiq\Service\Settings\MenuStructure
  */
+#[UsesClass(\OCA\Dossiq\Service\Settings\MenuOverlay::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\MenuStructure::class)]
 #[CoversClass(\OCA\Dossiq\Service\Settings\MenuLayout::class)]
 final class MenuLayoutTest extends TestCase {
 

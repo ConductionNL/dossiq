@@ -32,14 +32,14 @@ use OCA\Dossiq\Service\Redaction\RedactionOriginal;
 use OCA\Dossiq\Service\ZgwDocumentService;
 use OCP\IL10N;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Unit tests for RedactionOriginal.
- *
- * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[CoversClass(\OCA\Dossiq\Service\Redaction\RedactionOriginal::class)]
 final class RedactionOriginalTest extends TestCase {
 

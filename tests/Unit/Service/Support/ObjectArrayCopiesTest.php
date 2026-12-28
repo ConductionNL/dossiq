@@ -33,6 +33,7 @@ use OCA\Dossiq\Service\RoleResolverService;
 use OCA\Dossiq\Service\Enforcement\LhsRecommendationStore;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -42,8 +43,8 @@ use stdClass;
  * Every copy answers the same array for the same result.
  *
  * @spec openspec/specs/case-management/spec.md
- * @uses \OCA\Dossiq\Service\Support\ObjectArray
  */
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectArray::class)]
 #[CoversClass(\OCA\Dossiq\Controller\RoutingController::class)]
 #[CoversClass(\OCA\Dossiq\Service\RoleResolverService::class)]
 #[CoversClass(\OCA\Dossiq\Service\Enforcement\LhsRecommendationStore::class)]

@@ -29,6 +29,7 @@ use OCA\Dossiq\Support\FleetAppId;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -38,10 +39,9 @@ use RuntimeException;
  * Dossiq holds no BRP client. It asks integriq's relation read by class name
  * at runtime, and an integriq that is absent, too old or silent is "not
  * available", never "no relations".
- *
- * @uses \OCA\Dossiq\Support\FleetAppId
- * @uses \OCA\Dossiq\Service\Registry\IntegriqLeaf
  */
+#[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
+#[UsesClass(\OCA\Dossiq\Service\Registry\IntegriqLeaf::class)]
 #[CoversClass(\OCA\Dossiq\Service\Registry\PersonRelationReader::class)]
 class PersonRelationReaderTest extends TestCase {
 	/**

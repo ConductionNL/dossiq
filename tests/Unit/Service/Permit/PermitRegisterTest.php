@@ -26,6 +26,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Permit;
 use OCA\Dossiq\Service\Permit\PermitRegister;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -58,10 +59,9 @@ class SystemRecordingRegister extends InMemoryRegister {
 
 /**
  * The permit register reads, searches and writes the dossiq register as the system.
- *
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Service\Permit\PermitRegister::class)]
 class PermitRegisterTest extends TestCase {
 

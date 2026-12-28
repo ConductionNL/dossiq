@@ -28,12 +28,11 @@ use OCA\Dossiq\Service\Queue\QueueFoldRun;
 use OCA\Dossiq\Service\Queue\QueueScoringRun;
 use OCA\Dossiq\Service\Queue\UrgencyProfile;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @uses   \OCA\Dossiq\Service\Queue\CaseQueueSource
- * @uses   \OCA\Dossiq\Service\Queue\UrgencyProfile
- */
+#[UsesClass(\OCA\Dossiq\Service\Queue\CaseQueueSource::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\UrgencyProfile::class)]
 #[CoversClass(\OCA\Dossiq\Service\Queue\QueueFoldRun::class)]
 #[CoversClass(\OCA\Dossiq\Service\Queue\QueueScoringRun::class)]
 class QueueRunCarriersTest extends TestCase {

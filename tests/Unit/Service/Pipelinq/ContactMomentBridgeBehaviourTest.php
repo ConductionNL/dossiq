@@ -13,6 +13,7 @@ use OCA\Dossiq\Service\Pipelinq\ContactMomentBridge;
 use OCA\Dossiq\Service\Pipelinq\PipelinqGateway;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -22,9 +23,8 @@ use RuntimeException;
 /**
  * What dossiq sends pipelinq for a contact moment, and how each of pipelinq's
  * answers is read back.
- *
- * @uses \OCA\Dossiq\Service\Pipelinq\PipelinqGateway
  */
+#[UsesClass(\OCA\Dossiq\Service\Pipelinq\PipelinqGateway::class)]
 #[CoversClass(\OCA\Dossiq\Service\Pipelinq\ContactMomentBridge::class)]
 class ContactMomentBridgeBehaviourTest extends TestCase {
 

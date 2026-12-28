@@ -34,18 +34,17 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @uses   \OCA\Dossiq\Service\Recycle\DeletedCaseVisibility
- * @uses   \OCA\Dossiq\Service\Recycle\DeletionWindowReader
- * @uses   \OCA\Dossiq\Service\Recycle\LiveCaseReader
- * @uses   \OCA\Dossiq\Service\Term\DayCount
- * @uses   \OCA\Dossiq\Service\Support\ObjectAuditEvents
- * @uses   \OCA\Dossiq\Service\Recycle\CaseStoreLocation
- */
+#[UsesClass(\OCA\Dossiq\Service\Recycle\DeletedCaseVisibility::class)]
+#[UsesClass(\OCA\Dossiq\Service\Recycle\DeletionWindowReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Recycle\LiveCaseReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectAuditEvents::class)]
+#[UsesClass(\OCA\Dossiq\Service\Recycle\CaseStoreLocation::class)]
 #[CoversClass(\OCA\Dossiq\Service\Recycle\CaseRecycleService::class)]
 class CaseRecycleServiceCoverageTest extends TestCase {
 

@@ -29,13 +29,13 @@ use OCA\Dossiq\Service\Support\TrustedRevealRead;
 use OCP\IUser;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for PersonNumberLookup at its edges.
- *
- * @uses \OCA\Dossiq\Service\Support\TrustedRevealRead
  */
+#[UsesClass(\OCA\Dossiq\Service\Support\TrustedRevealRead::class)]
 #[CoversClass(\OCA\Dossiq\Service\People\PersonNumberLookup::class)]
 class PersonNumberLookupEdgeTest extends TestCase {
 

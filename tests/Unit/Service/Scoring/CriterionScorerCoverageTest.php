@@ -27,13 +27,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Scoring;
 use OCA\Dossiq\Service\Scoring\CriterionScorer;
 use OCP\IL10N;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A criterion without a key is ignored; one without a label is named by its key.
- *
- * @uses   \OCA\Dossiq\Service\Scoring\ScoringValue
  */
+#[UsesClass(\OCA\Dossiq\Service\Scoring\ScoringValue::class)]
 #[CoversClass(\OCA\Dossiq\Service\Scoring\CriterionScorer::class)]
 class CriterionScorerCoverageTest extends TestCase {
 

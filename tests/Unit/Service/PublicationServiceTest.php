@@ -30,6 +30,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Integriq\Event\DeliveryRequestedEvent;
 use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -65,10 +66,9 @@ interface PublicationObjectServiceStub {
 
 /**
  * Unit tests for PublicationService.
- *
- * @uses \OCA\Dossiq\Service\Publication\PublicationDateRule
- * @uses \OCA\Dossiq\Service\Publication\PublishedCase
  */
+#[UsesClass(\OCA\Dossiq\Service\Publication\PublicationDateRule::class)]
+#[UsesClass(\OCA\Dossiq\Service\Publication\PublishedCase::class)]
 #[CoversClass(\OCA\Dossiq\Service\PublicationService::class)]
 class PublicationServiceTest extends TestCase {
 

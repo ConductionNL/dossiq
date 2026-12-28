@@ -27,16 +27,16 @@ use OCA\Dossiq\Service\Support\ReassignedItem;
 use OCA\Dossiq\Service\Support\ReassignmentBatch;
 use OCA\Dossiq\Service\Support\WritesReassignments;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * What reassignItem writes, and what it answers when it cannot.
- *
- * @uses   \OCA\Dossiq\Service\Support\ReassignmentBatch
- * @uses \OCA\Dossiq\Service\Support\ReassignedItem
  */
+#[UsesClass(\OCA\Dossiq\Service\Support\ReassignmentBatch::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReassignedItem::class)]
 #[CoversClass(\OCA\Dossiq\Service\Support\WritesReassignments::class)]
 final class WritesReassignmentsTest extends TestCase {
 	/**

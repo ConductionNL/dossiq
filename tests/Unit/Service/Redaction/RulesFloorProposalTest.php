@@ -28,16 +28,16 @@ use OCA\Dossiq\Service\Assistant\HermiqAnonymisationClient;
 use OCA\Dossiq\Service\Assistant\HermiqAssistantException;
 use OCA\Dossiq\Service\Redaction\RulesFloorProposal;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The rules floor holds whatever the assistant answers, and its absence or failure leaves the rule spans alone.
  *
- * @uses   \OCA\Dossiq\Service\Assistant\HermiqAssistantException
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[UsesClass(\OCA\Dossiq\Service\Assistant\HermiqAssistantException::class)]
 #[CoversClass(\OCA\Dossiq\Service\Redaction\RulesFloorProposal::class)]
 final class RulesFloorProposalTest extends TestCase {
 

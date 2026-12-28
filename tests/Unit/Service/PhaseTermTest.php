@@ -30,20 +30,20 @@ use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Service\TermKind;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * REQ-TERM-061 and REQ-TERM-065: a phase clock, and the chain split behind it.
- *
- * @uses \OCA\Dossiq\Service\Term\TermDefinitionReadings
- * @uses \OCA\Dossiq\Service\Term\TermsByKind
- * @uses \OCA\Dossiq\Service\ChainTermSplitter
- * @uses \OCA\Dossiq\Service\TermKind
- * @uses \OCA\Dossiq\Service\Term\DayCount
- * @uses \OCA\Dossiq\Service\Term\TermCaseCondition
  */
+#[UsesClass(\OCA\Dossiq\Service\Term\TermDefinitionReadings::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermsByKind::class)]
+#[UsesClass(\OCA\Dossiq\Service\ChainTermSplitter::class)]
+#[UsesClass(\OCA\Dossiq\Service\TermKind::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermCaseCondition::class)]
 #[CoversClass(\OCA\Dossiq\Service\PhaseTermService::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseTermsService::class)]
 #[CoversClass(\OCA\Dossiq\Service\Term\CaseTermSources::class)]

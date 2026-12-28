@@ -28,6 +28,7 @@ use OCA\Dossiq\Service\Stuf\StufRegisterAccess;
 use OCA\Dossiq\Tests\Unit\Fixtures\SchemaAwareStufRegister;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -38,9 +39,8 @@ use PHPUnit\Framework\TestCase;
  * reproduces the two live behaviours a hand-written mock hides: a save drops
  * what the schema does not declare, and a filter on an undeclared property
  * matches zero rows rather than being ignored.
- *
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  */
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 #[CoversClass(\OCA\Dossiq\Controller\StufController::class)]
 class StufRegisterContractTest extends TestCase {
 	use MakesCaseDateNormaliser;

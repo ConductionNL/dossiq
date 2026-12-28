@@ -30,19 +30,19 @@ use OCA\Dossiq\Service\SettingsService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * The paths of PermitPlateChange the main test does not take.
- *
- * @uses   \OCA\Dossiq\Service\Permit\PermitRegister
- * @uses   \OCA\Dossiq\Service\Permit\PlateChange
- * @uses   \OCA\Dossiq\Service\Permit\PlateChangeRequest
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[UsesClass(\OCA\Dossiq\Service\Permit\PermitRegister::class)]
+#[UsesClass(\OCA\Dossiq\Service\Permit\PlateChange::class)]
+#[UsesClass(\OCA\Dossiq\Service\Permit\PlateChangeRequest::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Service\Permit\PermitPlateChange::class)]
 #[CoversClass(\OCA\Dossiq\Service\Permit\PermitChangeRefused::class)]
 class PermitPlateChangeEdgesTest extends TestCase {

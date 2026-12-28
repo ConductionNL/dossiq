@@ -14,14 +14,14 @@ namespace OCA\Dossiq\Tests\Unit\Service\Queue\Source;
 use OCA\Dossiq\Service\Queue\QueueItem;
 use OCA\Dossiq\Service\Queue\Source\WaitingRequestItems;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Rows with an id and an open status become items; closed or id-less rows do not.
- *
- * @uses \OCA\Dossiq\Service\Queue\Source\WaitingRequestRows
- * @uses \OCA\Dossiq\Service\Queue\QueueItem
  */
+#[UsesClass(\OCA\Dossiq\Service\Queue\Source\WaitingRequestRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\QueueItem::class)]
 #[CoversClass(\OCA\Dossiq\Service\Queue\Source\WaitingRequestItems::class)]
 final class WaitingRequestItemsTest extends TestCase {
 

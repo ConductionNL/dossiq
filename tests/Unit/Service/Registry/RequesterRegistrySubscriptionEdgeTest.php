@@ -25,15 +25,15 @@ namespace OCA\Dossiq\Tests\Unit\Service\Registry;
 use OCA\Dossiq\Service\Registry\RequesterRegistrySubscription;
 use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * What is answered before anything is asked of OpenRegister, and when the requester cannot be read.
- *
- * @uses \OCA\Dossiq\Service\Registry\SubscriptionRun
  */
+#[UsesClass(\OCA\Dossiq\Service\Registry\SubscriptionRun::class)]
 #[CoversClass(\OCA\Dossiq\Service\Registry\RequesterRegistrySubscription::class)]
 class RequesterRegistrySubscriptionEdgeTest extends TestCase {
 

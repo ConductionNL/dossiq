@@ -33,6 +33,7 @@ use OCA\Dossiq\Service\CaseType\ApprovalGateDeclaration;
 use OCA\Dossiq\Service\Grant\GrantService;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -42,8 +43,8 @@ use stdClass;
  * Every copy reads the same rows from the same stored value.
  *
  * @spec openspec/specs/case-management/spec.md
- * @uses \OCA\Dossiq\Service\Support\RowList
  */
+#[UsesClass(\OCA\Dossiq\Service\Support\RowList::class)]
 #[CoversClass(\OCA\Dossiq\Controller\RoutingController::class)]
 #[CoversClass(\OCA\Dossiq\Service\Actions\AutomaticActionFlowMigrator::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseType\ApprovalGateDeclaration::class)]

@@ -22,15 +22,14 @@ use OCA\Dossiq\Service\TenantAuditTrailService;
 use OCA\Shillinq\Event\BillablePeriodClosedEvent;
 use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
 
-/**
- * @uses \OCA\Dossiq\Service\InvoiceMonth
- */
+#[UsesClass(\OCA\Dossiq\Service\InvoiceMonth::class)]
 #[CoversClass(\OCA\Dossiq\Service\ShillinqIntegrationService::class)]
 class ShillinqIntegrationServiceTest extends TestCase {
 	/** @var IEventDispatcher&MockObject */

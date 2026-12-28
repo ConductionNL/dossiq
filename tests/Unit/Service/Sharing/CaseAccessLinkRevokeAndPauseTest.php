@@ -16,14 +16,13 @@ use OCA\Dossiq\Service\Sharing\AccessLinkProjection;
 use OCA\Dossiq\Service\Sharing\CaseAccessLinkService;
 use OCA\Dossiq\Service\Sharing\OpenRegisterSharingGateway;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @uses \OCA\Dossiq\Service\Sharing\AccessLinkRequest
- */
+#[UsesClass(\OCA\Dossiq\Service\Sharing\AccessLinkRequest::class)]
 #[CoversClass(\OCA\Dossiq\Service\Sharing\CaseAccessLinkService::class)]
 class CaseAccessLinkRevokeAndPauseTest extends TestCase {
 

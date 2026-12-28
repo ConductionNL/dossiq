@@ -26,6 +26,7 @@ use JsonSerializable;
 use OCA\Dossiq\Service\Relation\CaseRelationStore;
 use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -33,10 +34,9 @@ use RuntimeException;
 /**
  * Lookups answer null on any gap, writes carry the relations and typed lists
  * in one save, and relation rows degrade to none with a warning.
- *
- * @uses   \OCA\Dossiq\Service\Support\SerialisedResult
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  */
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[CoversClass(\OCA\Dossiq\Service\Relation\CaseRelationStore::class)]
 class CaseRelationStoreBehaviourTest extends TestCase {
 

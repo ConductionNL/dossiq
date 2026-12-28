@@ -38,6 +38,7 @@ use OCA\Dossiq\Service\Relation\CaseRelationCodec;
 use OCA\Dossiq\Service\Term\TermCaseTypeResolver;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -47,8 +48,8 @@ use stdClass;
  * Every copy reads the same id from the same reference.
  *
  * @spec openspec/specs/case-management/spec.md
- * @uses \OCA\Dossiq\Service\Support\ReferenceId
  */
+#[UsesClass(\OCA\Dossiq\Service\Support\ReferenceId::class)]
 #[CoversClass(\OCA\Dossiq\Listener\CaseInheritedDeadlineListener::class)]
 #[CoversClass(\OCA\Dossiq\Listener\Support\InheritedCaseDeadline::class)]
 #[CoversClass(\OCA\Dossiq\Listener\CaseTypeParentCycleListener::class)]

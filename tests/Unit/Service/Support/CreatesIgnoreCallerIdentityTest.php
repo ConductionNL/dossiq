@@ -41,6 +41,7 @@ use OCP\Http\Client\IClientService;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -126,30 +127,29 @@ class ObjectNamingStore {
 /**
  * A caller who sends `id`, `uuid` or `@self` on a create gets a new object,
  * and the object those fields name is left as it was.
- *
- * @uses \OCA\Dossiq\Service\Support\CallerIdentity
- * @uses \OCA\Dossiq\Service\SubCase\SubCaseLink
- * @uses \OCA\Dossiq\Service\SubCase\SubCaseStore
- * @uses \OCA\Dossiq\Service\AppointmentBackend\JccBackend
- * @uses \OCA\Dossiq\Service\Consultation\ConsultationRecords
- * @uses \OCA\Dossiq\Service\Consultation\AdviceObligations
- * @uses \OCA\Dossiq\Service\Consultation\ConsultationTerms
- * @uses \OCA\Dossiq\Service\Consultation\ConsultationStatusRules
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\Objection\DecisionValidator
- * @uses \OCA\Dossiq\Service\Grant\StaatssteunClassifier
- * @uses \OCA\Dossiq\Service\Grant\CofinancieringValidator
- * @uses \OCA\Dossiq\Service\AppointmentBackend\RestAppointmentBackend
- * @uses \OCA\Dossiq\Service\Grant\GrantSchemaLookup
- * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
- * @uses \OCA\Dossiq\Service\Support\RowList
- * @uses \OCA\Dossiq\Service\Support\SerialisedResult
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator
- * @uses \OCA\Dossiq\Service\Objection\DecisionStatusMoves
- * @uses \OCA\Dossiq\Service\Grant\DecisionStatusMoves
  */
+#[UsesClass(\OCA\Dossiq\Service\Support\CallerIdentity::class)]
+#[UsesClass(\OCA\Dossiq\Service\SubCase\SubCaseLink::class)]
+#[UsesClass(\OCA\Dossiq\Service\SubCase\SubCaseStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\AppointmentBackend\JccBackend::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationRecords::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\AdviceObligations::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationTerms::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationStatusRules::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Objection\DecisionValidator::class)]
+#[UsesClass(\OCA\Dossiq\Service\Grant\StaatssteunClassifier::class)]
+#[UsesClass(\OCA\Dossiq\Service\Grant\CofinancieringValidator::class)]
+#[UsesClass(\OCA\Dossiq\Service\AppointmentBackend\RestAppointmentBackend::class)]
+#[UsesClass(\OCA\Dossiq\Service\Grant\GrantSchemaLookup::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ConfiguredSchemaRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\RowList::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator::class)]
+#[UsesClass(\OCA\Dossiq\Service\Objection\DecisionStatusMoves::class)]
+#[UsesClass(\OCA\Dossiq\Service\Grant\DecisionStatusMoves::class)]
 #[CoversClass(\OCA\Dossiq\Service\AppointmentService::class)]
 #[CoversClass(\OCA\Dossiq\Service\ConsultationService::class)]
 #[CoversClass(\OCA\Dossiq\Service\Objection\DecisionService::class)]

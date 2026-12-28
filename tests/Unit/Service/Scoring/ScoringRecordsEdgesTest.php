@@ -32,15 +32,15 @@ namespace OCA\Dossiq\Tests\Unit\Service\Scoring;
 use OCA\Dossiq\Service\Scoring\ScoringRecords;
 use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Edge cases of ScoringRecords.
- *
- * @uses   \OCA\Dossiq\Service\Support\ReadsRegisterRows
- * @uses   \OCA\Dossiq\Service\Scoring\ScoringValue
- * @uses   \OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser
  */
+#[UsesClass(\OCA\Dossiq\Service\Support\ReadsRegisterRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Scoring\ScoringValue::class)]
+#[UsesClass(\OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser::class)]
 #[CoversClass(\OCA\Dossiq\Service\Scoring\ScoringRecords::class)]
 class ScoringRecordsEdgesTest extends TestCase {
 

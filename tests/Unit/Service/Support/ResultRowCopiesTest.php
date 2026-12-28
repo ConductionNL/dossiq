@@ -42,6 +42,7 @@ use OCA\Dossiq\Service\Workflow\WorkflowDefinitionRepository;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -50,11 +51,10 @@ use stdClass;
 /**
  * Every copy answers the same row for the same result.
  *
- * @uses \OCA\Dossiq\Service\Workflow\DefinitionRows
- *
  * @spec openspec/specs/case-management/spec.md
- * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */
+#[UsesClass(\OCA\Dossiq\Service\Workflow\DefinitionRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 #[CoversClass(\OCA\Dossiq\Service\DossierCompiler::class)]
 #[CoversClass(\OCA\Dossiq\Service\Starter\StarterStore::class)]
 #[CoversClass(\OCA\Dossiq\Listener\LinkMarkerListener::class)]

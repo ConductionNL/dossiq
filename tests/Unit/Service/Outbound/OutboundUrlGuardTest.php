@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Outbound;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -32,10 +33,9 @@ use Psr\Log\LoggerInterface;
  * The address table is in OutboundRefusalCasesTest. This suite is the part no
  * copy could be tested on before, because each asked DNS itself.
  *
- * @uses \OCA\Dossiq\Service\Outbound\HostResolver
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[UsesClass(\OCA\Dossiq\Service\Outbound\HostResolver::class)]
 #[CoversClass(\OCA\Dossiq\Service\Outbound\OutboundUrlGuard::class)]
 class OutboundUrlGuardTest extends TestCase {
 	use OutboundFakes;

@@ -26,12 +26,11 @@ use OCA\Dossiq\Service\Recycle\DeletedCaseVisibility;
 use OCA\Dossiq\Service\Recycle\DeletionWindowReader;
 use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @uses   \OCA\Dossiq\Service\Recycle\DeletionWindowReader
- */
+#[UsesClass(\OCA\Dossiq\Service\Recycle\DeletionWindowReader::class)]
 #[CoversClass(\OCA\Dossiq\Service\Recycle\DeletedCaseVisibility::class)]
 class DeletedCaseVisibilityTest extends TestCase {
 

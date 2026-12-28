@@ -32,6 +32,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\CaseDocuments\DocumentCaseIds;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -42,10 +43,9 @@ use stdClass;
 /**
  * Every one of these services reads the register and its schemas the same way.
  *
- * @uses \OCA\Dossiq\Service\Custody\DossierRegister
- *
  * @spec openspec/specs/case-management/spec.md
  */
+#[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
 #[CoversClass(\OCA\Dossiq\Service\People\CaseRoleVocabulary::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseDocuments\DocumentCaseIds::class)]
 class RegisterContextRemainingCopiesTest extends TestCase {

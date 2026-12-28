@@ -24,14 +24,14 @@ use DateTimeImmutable;
 use OCA\Dossiq\Service\Recycle\DeletionWindowReader;
 use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * The days a removed case has left, read off its deletion marker.
- *
- * @uses \OCA\Dossiq\Service\Term\DayCount
  */
+#[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
 #[CoversClass(\OCA\Dossiq\Service\Recycle\DeletionWindowReader::class)]
 class DeletionWindowReaderTest extends TestCase {
 	/**

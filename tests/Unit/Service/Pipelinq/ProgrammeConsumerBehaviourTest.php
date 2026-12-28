@@ -13,6 +13,7 @@ use OCA\Dossiq\Service\Pipelinq\PipelinqGateway;
 use OCA\Dossiq\Service\Pipelinq\ProgrammeConsumer;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -22,9 +23,8 @@ use RuntimeException;
 /**
  * How a case is put under a programme, how the programme above a case and its
  * progress are read, and what a completed case hands to the satisfaction loop.
- *
- * @uses \OCA\Dossiq\Service\Pipelinq\PipelinqGateway
  */
+#[UsesClass(\OCA\Dossiq\Service\Pipelinq\PipelinqGateway::class)]
 #[CoversClass(\OCA\Dossiq\Service\Pipelinq\ProgrammeConsumer::class)]
 class ProgrammeConsumerBehaviourTest extends TestCase {
 

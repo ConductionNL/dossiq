@@ -20,15 +20,15 @@ namespace OCA\Dossiq\Tests\Unit\Service\Publication;
 
 use OCA\Dossiq\Service\Publication\DisclosableDocumentCheck;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for DisclosableDocumentCheck.
  *
- * @uses   \OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue::class)]
 #[CoversClass(\OCA\Dossiq\Service\Publication\DisclosableDocumentCheck::class)]
 class DisclosableDocumentCheckTest extends TestCase {
 

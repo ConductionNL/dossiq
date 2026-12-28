@@ -30,6 +30,7 @@ use OCP\IAppConfig;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -38,12 +39,11 @@ use RuntimeException;
 /**
  * What a Locatieserver read answers, caches and asks.
  *
- * @uses \OCA\Dossiq\Service\Pdok\LocatieserverCall
- * @uses \OCA\Dossiq\Service\Pdok\OutageBreaker
- * @uses \OCA\Dossiq\Support\FleetAppId
- *
  * @spec openspec/specs/pdok-integration/spec.md
  */
+#[UsesClass(\OCA\Dossiq\Service\Pdok\LocatieserverCall::class)]
+#[UsesClass(\OCA\Dossiq\Service\Pdok\OutageBreaker::class)]
+#[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
 #[CoversClass(\OCA\Dossiq\Service\Pdok\PdokLocatieserverService::class)]
 final class PdokLocatieserverServiceTest extends TestCase {
 	/**

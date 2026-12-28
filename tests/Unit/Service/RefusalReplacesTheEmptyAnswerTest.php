@@ -44,6 +44,7 @@ use OCP\App\IAppManager;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -51,16 +52,15 @@ use RuntimeException;
 
 /**
  * A store that could not be read is a refusal, not an empty result.
- *
- * @uses \OCA\Dossiq\Service\Mandate\MandateConditions
- * @uses \OCA\Dossiq\Service\Mandate\MandateRows
- * @uses \OCA\Dossiq\Service\Tenant\MandateMatrix
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\Routing\AreaRouting
- * @uses \OCA\Dossiq\Service\Routing\RoleResolutionCache
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- * @uses \OCA\Dossiq\Service\Routing\CaseRoleSource
  */
+#[UsesClass(\OCA\Dossiq\Service\Mandate\MandateConditions::class)]
+#[UsesClass(\OCA\Dossiq\Service\Mandate\MandateRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Tenant\MandateMatrix::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Routing\AreaRouting::class)]
+#[UsesClass(\OCA\Dossiq\Service\Routing\RoleResolutionCache::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\Routing\CaseRoleSource::class)]
 #[CoversClass(\OCA\Dossiq\Service\MandaatCheckService::class)]
 #[CoversClass(\OCA\Dossiq\Service\RoleResolverService::class)]
 #[CoversClass(\OCA\Dossiq\Service\Support\RefusesWhenIndeterminate::class)]

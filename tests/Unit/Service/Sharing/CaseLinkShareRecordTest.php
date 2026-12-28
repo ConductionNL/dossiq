@@ -27,15 +27,15 @@ namespace OCA\Dossiq\Tests\Unit\Service\Sharing;
 use OCA\Dossiq\Service\Sharing\CaseLinkShareRecord;
 use OCA\Dossiq\Service\Sharing\MintedShare;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The record written for a minted link, the link ids a record holds and the anchor of a link address.
  *
- * @uses   \OCA\Dossiq\Service\Sharing\MintedShare
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[UsesClass(\OCA\Dossiq\Service\Sharing\MintedShare::class)]
 #[CoversClass(\OCA\Dossiq\Service\Sharing\CaseLinkShareRecord::class)]
 final class CaseLinkShareRecordTest extends TestCase {
 

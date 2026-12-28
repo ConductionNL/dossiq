@@ -25,6 +25,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\TermDeclarationReader;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -32,9 +33,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
  * Which pause reasons a case type declares, and which one a case or pause names.
- *
- * @uses   \OCA\Dossiq\Service\Pause\PauseReason
  */
+#[UsesClass(\OCA\Dossiq\Service\Pause\PauseReason::class)]
 #[CoversClass(\OCA\Dossiq\Service\Pause\PauseReasonReader::class)]
 class PauseReasonReaderTest extends TestCase {
 	/**

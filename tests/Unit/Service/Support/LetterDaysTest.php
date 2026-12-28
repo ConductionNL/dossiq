@@ -18,11 +18,10 @@ namespace OCA\Dossiq\Tests\Unit\Service\Support;
 
 use OCA\Dossiq\Service\Support\LetterDays;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @uses \OCA\Dossiq\Service\Support\ReadableDay
- */
+#[UsesClass(\OCA\Dossiq\Service\Support\ReadableDay::class)]
 #[CoversClass(\OCA\Dossiq\Service\Support\LetterDays::class)]
 class LetterDaysTest extends TestCase {
 
