@@ -186,7 +186,7 @@ class EngineTaskKeyedGateway extends EngineTaskGateway {
      */
     public function keyedTaskRow(string $key): ?array {
         foreach ($this->tasksWithKey(key: $key) as $task) {
-            return $this->rowOf(task: $task);
+            return $this->entityRow(task: $task);
         }
 
         return null;
@@ -224,7 +224,7 @@ class EngineTaskKeyedGateway extends EngineTaskGateway {
      *
      * @return array<string, mixed> The row.
      */
-    private function rowOf(object $task): array {
+    private function entityRow(object $task): array {
         return [
             'uuid'       => (string)$task->getUuid(),
             'title'      => (string)$task->getTitle(),
@@ -238,7 +238,7 @@ class EngineTaskKeyedGateway extends EngineTaskGateway {
             'metadata'   => (array)($task->getMetadata() ?? []),
             'objectUuid' => (string)($task->getObjectUuid() ?? ''),
         ];
-    }//end rowOf()
+    }//end entityRow()
 
     /**
      * Close an open task because its deadline passed, through the engine's timer path.
