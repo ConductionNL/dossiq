@@ -472,7 +472,7 @@ pagination, audit trails, file attachments, relation management, locking.
 
 ---
 
-## inspectieRapport
+## inspectionReport
 **Schema.org type:** `schema:Report`
 **Purpose:** A completed inspection report generated from a checklist, stored on the case
 **Primary spec:** from-register

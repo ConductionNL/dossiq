@@ -7603,8 +7603,8 @@
           }
         }
       },
-      "inspectieRapport": {
-        "slug": "inspectieRapport",
+      "inspectionReport": {
+        "slug": "inspectionReport",
         "icon": "FileDocumentCheckOutline",
         "version": "1.1.0",
         "x-schema-org": "schema:Report",
@@ -9207,7 +9207,7 @@
           "inspection": {
             "type": "string",
             "format": "uuid",
-            "$ref": "inspectieRapport",
+            "$ref": "inspectionReport",
             "description": "Optional reference to the originating inspection rapport",
             "title": "Inspection"
           },
@@ -19407,7 +19407,7 @@
       {
         "@self": {
           "register": "dossiq",
-          "schema": "inspectieRapport",
+          "schema": "inspectionReport",
           "slug": "inspectierapport-inspectierapport-1-1",
           "id": "2c7af7b8-6cc6-4d90-87db-f299a873e6fe"
         },
@@ -19439,7 +19439,7 @@
       {
         "@self": {
           "register": "dossiq",
-          "schema": "inspectieRapport",
+          "schema": "inspectionReport",
           "slug": "inspectierapport-inspectierapport-2-2",
           "id": "b3ca79c6-47ce-4f59-8e70-2e3ea6e4394a"
         },
@@ -19471,7 +19471,7 @@
       {
         "@self": {
           "register": "dossiq",
-          "schema": "inspectieRapport",
+          "schema": "inspectionReport",
           "slug": "inspectierapport-inspectierapport-3-3",
           "id": "b78dcc04-9508-4628-9c85-d022dd85292b"
         },

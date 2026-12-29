@@ -54,7 +54,7 @@ final class CarryInspectionRunsOntoTasksTest extends TestCase {
 		$store = self::store(
 			[
 				'inspectionChecklistTemplate' => [['@self' => ['id' => 't-1'], 'name' => 'Fundering', 'legacyRef' => 'inspectieChecklist/a-1', 'sections' => []]],
-				'inspectieRapport' => [['@self' => ['id' => 'r-1'], 'case' => 'case-1', 'checklist' => 'a-1', 'inspector' => 'u1', 'result' => 'conform', 'items' => []]],
+				'inspectionReport' => [['@self' => ['id' => 'r-1'], 'case' => 'case-1', 'checklist' => 'a-1', 'inspector' => 'u1', 'result' => 'conform', 'items' => []]],
 				'inspectionChecklistRun' => [['@self' => ['id' => 'b-1'], 'case' => 'case-1', 'template' => 't-1', 'status' => 'submitted', 'inspector' => 'u1', 'responses' => []]],
 				'inspectionResult' => [['@self' => ['id' => 'c-bad'], 'case' => 'case-2', 'checklist' => 'x', 'completedBy' => 'u2', 'answers' => []]],
 			]
@@ -65,7 +65,7 @@ final class CarryInspectionRunsOntoTasksTest extends TestCase {
 		$first->expects($this->once())->method('info')->with($this->stringContains('2 carried, 0 already carried, 1 failed'));
 		$this->step(store: $store, tasks: $tasks)->run($first);
 
-		$this->assertSame(['inspectieRapport/r-1', 'inspectionChecklistRun/b-1'], array_map(static fn (array $t): string => $t['metadata']['legacyRef'], $tasks->imported));
+		$this->assertSame(['inspectionReport/r-1', 'inspectionChecklistRun/b-1'], array_map(static fn (array $t): string => $t['metadata']['legacyRef'], $tasks->imported));
 		$this->assertSame('t-1', $tasks->imported[0]['templateId'], 'the report found the template folded from its checklist');
 		$this->assertSame([7, 11], [$tasks->imported[0]['registerId'], $tasks->imported[0]['schemaId']]);
 		$this->assertSame('system:dossiq', $tasks->actors[0]);

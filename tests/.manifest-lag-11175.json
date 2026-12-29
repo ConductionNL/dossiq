@@ -13659,7 +13659,7 @@
 									"path": "inspection",
 									"resolve": {
 										"register": "dossiq",
-										"schema": "inspectieRapport",
+										"schema": "inspectionReport",
 										"labelField": "location"
 									}
 								},
@@ -13789,7 +13789,7 @@
 									"path": "inspection",
 									"resolve": {
 										"register": "dossiq",
-										"schema": "inspectieRapport",
+										"schema": "inspectionReport",
 										"labelField": "location"
 									}
 								},
@@ -13908,11 +13908,11 @@
 						"type": "facts",
 						"title": "The violation",
 						"icon": "AlertOutline",
-						"_note": "DqEnforcement De overtreding: what the inspection behind this advice established, read from that inspectieRapport (`inspection`). Behaviour and consequence are in the side card Violation class.",
+						"_note": "DqEnforcement De overtreding: what the inspection behind this advice established, read from that inspectionReport (`inspection`). Behaviour and consequence are in the side card Violation class.",
 						"content": {
 							"source": {
 								"register": "dossiq",
-								"schema": "inspectieRapport",
+								"schema": "inspectionReport",
 								"id": "@object.inspection"
 							},
 							"columns": 2,
@@ -20673,7 +20673,7 @@
 		},
 		{
 			"registerSlug": "dossiq",
-			"schemaSlug": "inspectieRapport",
+			"schemaSlug": "inspectionReport",
 			"urlTemplate": "/apps/dossiq/cases/{case}",
 			"displayName": "Inspection report"
 		},

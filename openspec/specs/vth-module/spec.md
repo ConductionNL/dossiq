@@ -121,7 +121,7 @@ The system MUST support configurable inspection checklists per case type or insp
 
 - **GIVEN** an inspector performing "Bouwtoezicht fase 1" on case "2026-089"
 - **WHEN** the inspector fills in all checklist items and marks 2 items as "nee" (failed)
-- **THEN** the system MUST record an `inspectieRapport`: inspector name, date/time, location, result per item
+- **THEN** the system MUST record an `inspectionReport`: inspector name, date/time, location, result per item
 - **AND** the overall result MUST be automatically determined: "Niet-conform" (2 failed items)
 - **AND** the completed rapport MUST be stored as a document on the case
 - **AND** a summary task MUST be generated: "Opvolging vereist: 2 afwijkingen geconstateerd"
@@ -434,7 +434,7 @@ The system SHALL support mobile inspection workflows for inspectors working in t
 - **GIVEN** an inspector completing a checklist
 - **WHEN** the inspector submits the rapport
 - **THEN** the device GPS coordinates MUST be automatically captured
-- **AND** the coordinates MUST be stored on the inspectieRapport
+- **AND** the coordinates MUST be stored on the inspectionReport
 - **AND** a map pin MUST be visible in the rapport detail view
 
 ---

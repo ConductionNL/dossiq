@@ -20397,7 +20397,7 @@
 		},
 		{
 			"registerSlug": "dossiq",
-			"schemaSlug": "inspectieRapport",
+			"schemaSlug": "inspectionReport",
 			"urlTemplate": "/apps/dossiq/cases/{case}",
 			"displayName": "Inspection report"
 		},

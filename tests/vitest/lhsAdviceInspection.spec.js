@@ -23,7 +23,7 @@ const page = manifest.pages.find((p) => p.id === 'LhsRecommendationDetail')
 
 const RETIRING = [
 	'inspectieChecklist',
-	'inspectieRapport',
+	'inspectionReport',
 	'inspectionChecklistRun',
 	'inspectionChecklist',
 	'inspectionResult',

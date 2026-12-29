@@ -802,7 +802,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
                  folded; never folds a checklist half. Post-migration only: a
                  fresh install has no older checklists. -->
             <step>OCA\Dossiq\Repair\FoldInspectionChecklistTemplates</step>
-            <!-- inspection-checklists-onto-task 4.2: every inspectieRapport,
+            <!-- inspection-checklists-onto-task 4.2: every inspectionReport,
                  inspectionChecklistRun and inspectionResult becomes one
                  inspection task (OpenRegister's import path), keyed on
                  metadata.legacyRef. After the fold, so runs find their

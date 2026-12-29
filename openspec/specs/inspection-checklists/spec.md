@@ -56,7 +56,7 @@ The system SHALL provide an admin interface for creating and managing inspection
 
 ### Requirement: Inspection rapport creation
 
-The system SHALL support completing inspection checklists to generate `inspectieRapport` objects stored as case documents.
+The system SHALL support completing inspection checklists to generate `inspectionReport` objects stored as case documents.
 
 **Feature tier**: V1
 **Schema.org**: schema:Report (rapport), schema:ReviewAction (inspection)
@@ -64,7 +64,7 @@ The system SHALL support completing inspection checklists to generate `inspectie
 #### Scenario: Complete inspection checklist
 
 - **WHEN** an inspector opens a planned inspection on case "2026-089" and fills in all checklist items
-- **THEN** the system SHALL record an `inspectieRapport` with: case (reference), checklist (reference), inspector (user UID), inspectionDate (datetime), location (string), items (array of completed results per item)
+- **THEN** the system SHALL record an `inspectionReport` with: case (reference), checklist (reference), inspector (user UID), inspectionDate (datetime), location (string), items (array of completed results per item)
 - **THEN** each completed item SHALL record: itemId, result (pass/fail/nvt), comment (string), measurement (number, if type=getal), photos (array of Nextcloud file IDs)
 - **THEN** the overall result SHALL be automatically determined: "conform" (0 failed), "niet_conform" (1+ failed), "deels_conform" (some failed, some nvt)
 
@@ -81,7 +81,7 @@ The system SHALL support completing inspection checklists to generate `inspectie
 
 - **WHEN** an inspector submits a rapport with result "niet_conform" (2 failed items)
 - **THEN** the system SHALL automatically create a task on the case: "Opvolging vereist: 2 afwijkingen geconstateerd"
-- **THEN** the task SHALL reference the inspectieRapport
+- **THEN** the task SHALL reference the inspectionReport
 
 ### Requirement: Inspection panel on case dashboard
 

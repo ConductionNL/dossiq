@@ -3,7 +3,7 @@
 /**
  * An older stored run, as the fields of the task that replaces it.
  *
- * Pure. inspection-checklists-onto-task 4.2: every `inspectieRapport` (stack
+ * Pure. inspection-checklists-onto-task 4.2: every `inspectionReport` (stack
  * A), `inspectionChecklistRun` (stack B) and `inspectionResult` (stack C),
  * and (task 4.2b) every `checklistResult` the offline leaf queued, becomes one
  * inspection task, carried over once and keyed on
@@ -46,7 +46,7 @@ class InspectionRunCarryOver {
 	 * @var array<string, array{answers: string, checklist: string, templatePrefix: string}>
 	 */
 	public const SOURCES = [
-		'inspectieRapport' => ['answers' => 'items', 'checklist' => 'checklist', 'templatePrefix' => 'inspectieChecklist/'],
+		'inspectionReport' => ['answers' => 'items', 'checklist' => 'checklist', 'templatePrefix' => 'inspectieChecklist/'],
 		'inspectionChecklistRun' => ['answers' => 'responses', 'checklist' => 'template', 'templatePrefix' => ''],
 		'inspectionResult' => ['answers' => 'answers', 'checklist' => 'checklist', 'templatePrefix' => 'inspectionChecklist/'],
 		'checklistResult' => ['answers' => 'items', 'checklist' => 'checklistTemplateRef', 'templatePrefix' => 'inspectionChecklist/'],

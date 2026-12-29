@@ -109782,7 +109782,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/inspectieRapport",
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/inspectionReport",
 							"host": [
 								"{{base_url}}"
 							],
@@ -109793,7 +109793,7 @@
 								"api",
 								"objects",
 								"dossiq",
-								"inspectieRapport"
+								"inspectionReport"
 							]
 						},
 						"auth": {
@@ -123536,7 +123536,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/inspectieRapport/{{flow_p53_report}}",
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/inspectionReport/{{flow_p53_report}}",
 							"host": [
 								"{{base_url}}"
 							],
@@ -123547,7 +123547,7 @@
 								"api",
 								"objects",
 								"dossiq",
-								"inspectieRapport",
+								"inspectionReport",
 								"{{flow_p53_report}}"
 							]
 						},

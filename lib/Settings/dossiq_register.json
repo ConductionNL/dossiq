@@ -9057,7 +9057,7 @@
                     "inspection": {
                         "type": "string",
                         "format": "uuid",
-                        "$ref": "inspectieRapport",
+                        "$ref": "inspectionReport",
                         "description": "Optional reference to the originating inspection rapport",
                         "title": "Inspection"
                     },
@@ -9286,8 +9286,8 @@
                     }
                 }
             },
-            "inspectieRapport": {
-                "slug": "inspectieRapport",
+            "inspectionReport": {
+                "slug": "inspectionReport",
                 "icon": "FileDocumentCheckOutline",
                 "version": "1.1.0",
                 "x-schema-org": "schema:Report",
@@ -13192,7 +13192,7 @@
                     "appealDecision",
                     "mapLayer",
                     "case-location",
-                    "inspectieRapport",
+                    "inspectionReport",
                     "enforcementAction",
                     "lhsMatrix",
                     "lhsRecommendation",

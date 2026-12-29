@@ -3,7 +3,7 @@
 /**
  * Repair step: carry every older stored inspection run onto a task.
  *
- * Change inspection-checklists-onto-task, task 4.2. Every `inspectieRapport`,
+ * Change inspection-checklists-onto-task, task 4.2. Every `inspectionReport`,
  * `inspectionChecklistRun` and `inspectionResult`, and (task 4.2b) every
  * `checklistResult` the offline leaf queued, becomes one inspection
  * task through OpenRegister's trusted import path, carrying

@@ -55,7 +55,7 @@ class SlugMapOwnedKeysTest extends TestCase {
 		'lhsMatrix',
 		'lhsRecommendation',
 		'inspectieChecklist',
-		'inspectieRapport',
+		'inspectionReport',
 		'inspectionChecklistTemplate',
 		'inspectionChecklistRun',
 		'tenant',
