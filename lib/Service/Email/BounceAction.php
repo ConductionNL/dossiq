@@ -120,16 +120,14 @@ class BounceAction implements BounceActionInterface {
 	 */
 	private function loggedForward(InboundMessage $message, array $forwarded): string {
 		$bounce = $forwarded['bounce'];
-		$verdict = new FilterVerdict(outcome: FilterOutcome::FORWARD, filterName: self::NAME, reason: $bounce->reason, forwardTo: $bounce->recipient);
-		$noted = $this->recordedReason(bounce: $bounce, sent: $forwarded['sent']);
 		// No results are recorded as `unavailable` by the log itself, never as a pass.
 		$entryId = $this->log->record(
 			message: $message,
 			placed: [
-				'verdict' => $verdict,
+				'verdict' => new FilterVerdict(outcome: FilterOutcome::FORWARD, filterName: self::NAME, reason: $bounce->reason, forwardTo: $bounce->recipient),
 				'results' => $forwarded['results'],
 				'outcome' => IntakeLog::OUTCOME_FORWARDED,
-				'reason' => $noted,
+				'reason' => $this->recordedReason(bounce: $bounce, sent: $forwarded['sent']),
 			]
 		);
 

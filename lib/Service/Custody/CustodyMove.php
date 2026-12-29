@@ -114,9 +114,9 @@ final class CustodyMove {
 	/**
 	 * A move with every field the caller knows.
 	 *
-	 * @param string                $caseId The case that is moving.
-	 * @param array<string, string> $holder The unit taking the case as `organisationUnit`, and the person on the seat
-	 *                                      as `handler` (an empty string when nobody is named).
+	 * @param array<string, string> $holder The case that is moving as `caseId`, the unit taking it as
+	 *                                      `organisationUnit`, and the person on the seat as `handler` (an empty
+	 *                                      string when nobody is named).
 	 * @param array<string, string> $credit Why the case is moving as `reason`, who made the move as `movedBy`, and
 	 *                                      the moment of the move in ISO 8601 as `movedAt` (absent or empty for now).
 	 *
@@ -124,9 +124,9 @@ final class CustodyMove {
 	 *
 	 * @spec openspec/specs/case-management/spec.md#requirement-case-ownership-is-a-dated-chain-of-holdings-req-cus-01
 	 */
-	public static function create(string $caseId, array $holder, array $credit): self {
+	public static function create(array $holder, array $credit): self {
 		$move = new self();
-		$move->caseId = $caseId;
+		$move->caseId = $holder['caseId'];
 		$move->organisationUnit = $holder['organisationUnit'];
 		$move->handler = $holder['handler'];
 		$move->reason = $credit['reason'];
