@@ -91,6 +91,31 @@ class ConsultationTaskReader {
 	}//end consultationsOn()
 
 	/**
+	 * One consultation, read from its task by the id it was filed under.
+	 *
+	 * Null when advice is not written as tasks, when no task carries the id,
+	 * or when the task is not a consultation's.
+	 *
+	 * @param string $consultationId The consultation's id (the uuid in its task's `legacyRef`).
+	 *
+	 * @return array<string, mixed>|null The consultation, or null.
+	 *
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-cases-consultations-read-the-store-the-setting-names-req-adv-task-05
+	 */
+	public function consultationById(string $consultationId): ?array {
+		if (trim($consultationId) === '' || $this->store->writesTasks() === false) {
+			return null;
+		}
+
+		$task = $this->tasks->keyedTaskRow(key: 'dossiq:' . self::LEGACY_PREFIX . trim($consultationId));
+		if ($task === null || ($task['kind'] ?? null) !== AdviceTaskStore::KIND || $this->standsForConsultation(task: $task) === false) {
+			return null;
+		}
+
+		return $this->fromTask(task: $task, caseId: (string)($task['objectUuid'] ?? ''));
+	}//end consultationById()
+
+	/**
 	 * One consultation task as the consultation row it stands for.
 	 *
 	 * The id is the row's uuid (from `legacyRef`), so a transition or response

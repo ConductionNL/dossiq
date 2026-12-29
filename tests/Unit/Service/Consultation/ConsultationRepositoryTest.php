@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Consultation;
 
+use OCA\Dossiq\Service\Advice\ConsultationTaskReader;
 use OCA\Dossiq\Service\Consultation\ConsultationRepository;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\App\IAppManager;
@@ -50,7 +51,7 @@ class ConsultationRepositoryTest extends TestCase {
 	 *
 	 * @param array<string, string> $config App config values.
 	 */
-	private function repository(?FakeConsultationStore $objects, array $config = ['register' => '5', 'consultation_schema' => '7'], ?LoggerInterface $logger = null): ConsultationRepository {
+	private function repository(?FakeConsultationStore $objects, array $config = ['register' => '5', 'consultation_schema' => '7'], ?LoggerInterface $logger = null, ?ConsultationTaskReader $taskReader = null): ConsultationRepository {
 		$apps = $this->createMock(IAppManager::class);
 		$apps->method('isInstalled')->willReturn($objects !== null);
 		$apps->method('isEnabledForUser')->willReturn($objects !== null);
@@ -66,7 +67,7 @@ class ConsultationRepositoryTest extends TestCase {
 
 		$logger ??= $this->createMock(LoggerInterface::class);
 
-		return new ConsultationRepository(new SettingsService($appConfig, $apps, $container, $logger), $logger);
+		return new ConsultationRepository(new SettingsService($appConfig, $apps, $container, $logger), $logger, $taskReader);
 	}
 
 	public function testTheConsultationsOfACaseAreSearchedInTheConfiguredScope(): void {
@@ -87,6 +88,22 @@ class ConsultationRepositoryTest extends TestCase {
 		$this->assertSame(['id' => 'a'], $repository->getConsultation('a'));
 		$this->assertSame(['id' => 'b'], $repository->getConsultation('b'));
 		$this->assertNull($repository->getConsultation('gone'));
+	}
+
+	public function testAConsultationWithoutARowIsReadFromItsTask(): void {
+		$reader = $this->createMock(ConsultationTaskReader::class);
+		$reader->expects($this->once())->method('consultationById')->with('t-1')->willReturn(['id' => 't-1', 'status' => 'open']);
+		$objects = new FakeConsultationStore(byId: []);
+
+		$this->assertSame(['id' => 't-1', 'status' => 'open'], $this->repository($objects, taskReader: $reader)->getConsultation('t-1'));
+	}
+
+	public function testARowAnswersBeforeItsTask(): void {
+		$reader = $this->createMock(ConsultationTaskReader::class);
+		$reader->expects($this->never())->method('consultationById');
+		$objects = new FakeConsultationStore(byId: ['a' => ['id' => 'a']]);
+
+		$this->assertSame(['id' => 'a'], $this->repository($objects, taskReader: $reader)->getConsultation('a'));
 	}
 
 	public function testOneConsultationIsReadPastTheCallersReadRules(): void {
