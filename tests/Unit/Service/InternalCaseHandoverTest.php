@@ -97,7 +97,7 @@ class InternalCaseHandoverTest extends TestCase {
 			],
 		);
 
-		$this->notifier = $this->createMock(originalClassName: DoorzendingNotifier::class);
+		$this->notifier = $this->createMock(DoorzendingNotifier::class);
 		$this->notifier->method('announce')->willReturn(['announced' => false, 'reason' => 'internal-move']);
 	}//end setUp()
 
@@ -313,7 +313,7 @@ class InternalCaseHandoverTest extends TestCase {
 	 * @return InternalHandover The service under test.
 	 */
 	private function handover(array $teams): InternalHandover {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$settings = $this->settings();
 		$directory = new TeamDirectory(groups: $this->groupManager(teams: $teams));
 
@@ -335,14 +335,14 @@ class InternalCaseHandoverTest extends TestCase {
 	 * @return SettingsService&\PHPUnit\Framework\MockObject\MockObject The double.
 	 */
 	private function settings(): SettingsService {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static function (string $key, string $default = ''): string {
 				$map = [
 					'register' => 'dossiq',
 					'case_schema' => 'case',
-					'case_transfer_schema' => 'casetransfer',
+					'case_transfer_schema' => 'caseTransfer',
 					'role_schema' => 'role',
 					'role_type_schema' => 'roleType',
 				];
@@ -362,7 +362,7 @@ class InternalCaseHandoverTest extends TestCase {
 	 * @return IGroupManager&\PHPUnit\Framework\MockObject\MockObject The double.
 	 */
 	private function groupManager(array $teams): IGroupManager {
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('groupExists')->willReturnCallback(
 			static fn (string $gid): bool => array_key_exists($gid, $teams)
 		);

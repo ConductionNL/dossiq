@@ -548,6 +548,45 @@ class FilinqTemplateEngineAdapterTest extends TestCase {
 	}//end testAFilinqThatCannotSayFallsBackToTheTemplatesOwnVersion()
 
 	/**
+	 * A chain that answers version 0 or a non-integer names no version: the
+	 * template's own version is reported, and a failing chain is logged.
+	 *
+	 * @return void
+	 */
+	public function testAChainAnswerThatIsNoVersionFallsBackAndAFailureIsLogged(): void {
+		$templates = $this->templateDouble(['@self' => ['version' => '0.0.9']]);
+		$this->bindFilinq(documents: null, templates: $templates, versions: $this->versionChainDouble(answer: 0));
+		$this->assertSame(expected: '0.0.9', actual: $this->adapter()->resolveVersion('tpl-abc', '2026-03-15')['version']);
+
+		$textual = new class {
+			/**
+			 * A chain that answers the version as text.
+			 *
+			 * @param string            $templateId The template id.
+			 * @param DateTimeInterface $moment     The moment asked about.
+			 *
+			 * @return string
+			 */
+			public function versionInForceAt(string $templateId, DateTimeInterface $moment): string {
+				return '3';
+			}
+		};
+		$this->container = $this->createMock(ContainerInterface::class);
+		$this->bindFilinq(documents: null, templates: $templates, versions: $textual);
+		$this->assertSame(expected: '0.0.9', actual: $this->adapter()->resolveVersion('tpl-abc', '2026-03-15')['version']);
+
+		$this->container = $this->createMock(ContainerInterface::class);
+		$this->bindFilinq(documents: null, templates: $templates, versions: $this->versionChainDouble(answer: null, fails: true));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'Filinq could not say which version of a beschikking template was in force',
+			$this->callback(static fn (array $context): bool => $context['templateId'] === 'tpl-abc' && $context['exception'] === 'the chain cannot be read')
+		);
+		$adapter = new FilinqTemplateEngineAdapter($this->container, $this->settings, $this->userSession, $logger, $this->engines());
+		$this->assertSame(expected: '0.0.9', actual: $adapter->resolveVersion('tpl-abc', '2026-03-15')['version']);
+	}//end testAChainAnswerThatIsNoVersionFallsBackAndAFailureIsLogged()
+
+	/**
 	 * An effective date that is no calendar day is not asked about: the
 	 * template's own version is reported and filinq is never queried.
 	 *

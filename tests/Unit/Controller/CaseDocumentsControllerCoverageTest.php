@@ -108,14 +108,14 @@ class CaseDocumentsControllerCoverageTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$this->fileService = $this->createMock(originalClassName: CaseDocumentsServiceInterface::class);
-		$this->reader = $this->createMock(originalClassName: InformatieobjectReaderInterface::class);
-		$this->uploadHandler = $this->createMock(originalClassName: DossierUploadHandlerInterface::class);
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
-		$this->approvals = $this->createMock(originalClassName: DocumentApprovalClearanceInterface::class);
-		$this->writes = $this->createMock(originalClassName: DocumentWriteGateInterface::class);
-		$this->user = $this->createMock(originalClassName: IUser::class);
+		$this->request = $this->createMock(IRequest::class);
+		$this->fileService = $this->createMock(CaseDocumentsServiceInterface::class);
+		$this->reader = $this->createMock(InformatieobjectReaderInterface::class);
+		$this->uploadHandler = $this->createMock(DossierUploadHandlerInterface::class);
+		$this->userSession = $this->createMock(IUserSession::class);
+		$this->approvals = $this->createMock(DocumentApprovalClearanceInterface::class);
+		$this->writes = $this->createMock(DocumentWriteGateInterface::class);
+		$this->user = $this->createMock(IUser::class);
 		$this->user->method('getUID')->willReturn('alice');
 		$this->user->method('getDisplayName')->willReturn('Alice A');
 	}//end setUp()

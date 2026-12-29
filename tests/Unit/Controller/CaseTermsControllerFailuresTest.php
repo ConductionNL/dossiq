@@ -223,7 +223,10 @@ class CaseTermsControllerFailuresTest extends TestCase {
 	 */
 	public function testAFailingInformationRequestIsABadRequest(): void {
 		$this->aanvullingen->expects($this->once())->method('ask')
-			->with('case-1', [], '', 14, 'sofie', '', '', '', null)
+			->with(
+				['caseId' => 'case-1', 'items' => [], 'recipient' => '', 'durationDays' => 14, 'userId' => 'sofie', 'pauseReason' => '', 'rationale' => '', 'party' => ''],
+				null
+			)
 			->willThrowException(new RuntimeException('no recipient'));
 		$this->logger->expects($this->once())->method('warning')
 			->with('CaseTerms information request failed: no recipient');

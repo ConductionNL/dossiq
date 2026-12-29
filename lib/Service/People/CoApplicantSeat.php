@@ -100,32 +100,56 @@ class CoApplicantSeat {
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-co-applicant-named-on-the-portal-is-seated-on-the-case-req-portal-032
 	 */
 	public function seat(array $case): string {
-		$subject    = trim((string)($case[self::SUBJECT_FIELD] ?? ''));
-		$caseId     = $this->ids->idOf(value: $case);
-		$caseTypeId = $this->ids->idOf(value: ($case['caseType'] ?? ''));
-		$objects    = $this->settingsService->getObjectService();
-		$register   = (string)$this->settingsService->getConfigValue('register');
-		if ($subject === '' || $caseId === '' || $caseTypeId === '' || $objects === null || $register === '') {
+		$seat     = $this->seatFor(case: $case);
+		$objects  = $this->settingsService->getObjectService();
+		$register = (string)$this->settingsService->getConfigValue('register');
+		if ($seat === null || $objects === null || $register === '') {
 			return '';
 		}
 
+		return $this->seatLogged(store: ['objects' => $objects, 'register' => $register], seat: $seat);
+	}//end seat()
+
+	/**
+	 * The seat a received case asks for, or null when it names no co-applicant, has no id or no case type.
+	 *
+	 * @param array<string, mixed> $case The received case, serialised.
+	 *
+	 * @return array{case: string, caseType: string, subject: string, name: string}|null The seat.
+	 */
+	private function seatFor(array $case): ?array {
+		$subject    = trim((string)($case[self::SUBJECT_FIELD] ?? ''));
+		$caseId     = $this->ids->idOf(value: $case);
+		$caseTypeId = $this->ids->idOf(value: ($case['caseType'] ?? ''));
+		if (in_array('', [$subject, $caseId, $caseTypeId], true) === true) {
+			return null;
+		}
+
+		return ['case' => $caseId, 'caseType' => $caseTypeId, 'subject' => $subject, 'name' => $this->nameOf(case: $case)];
+	}//end seatFor()
+
+	/**
+	 * Seat the co-applicant as the system; a failure is logged and seats nobody.
+	 *
+	 * @param array{objects: object, register: string}                            $store The object service and the register.
+	 * @param array{case: string, caseType: string, subject: string, name: string} $seat  The seat.
+	 *
+	 * @return string The role row's id, '' when no seat could be written.
+	 */
+	private function seatLogged(array $store, array $seat): string {
 		try {
 			return (string)$this->runAsSystemIfAvailable(
-				objectService: $objects,
-				operation: fn (): string => $this->seatAsSystem(
-					objects: $objects,
-					register: $register,
-					seat: ['case' => $caseId, 'caseType' => $caseTypeId, 'subject' => $subject, 'name' => $this->nameOf(case: $case)]
-				)
+				objectService: $store['objects'],
+				operation: fn (): string => $this->seatAsSystem(store: $store, seat: $seat)
 			);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Dossiq: the co-applicant a portal filing named could not be seated on the case',
-				['case' => $caseId, 'exception' => $e->getMessage()]
+				['case' => $seat['case'], 'exception' => $e->getMessage()]
 			);
 			return '';
 		}
-	}//end seat()
+	}//end seatLogged()
 
 	/**
 	 * The co-applicant role type a case of this case type would be seated on, '' when it has none.
@@ -156,27 +180,18 @@ class CoApplicantSeat {
 	/**
 	 * The seat's role row id: the existing one, else a new row; '' without a co-applicant role type.
 	 *
-	 * @param object                                                         $objects  The object service.
-	 * @param string                                                         $register The register.
-	 * @param array{case: string, caseType: string, subject: string, name: string} $seat The seat.
+	 * @param array{objects: object, register: string}                            $store The object service and the register.
+	 * @param array{case: string, caseType: string, subject: string, name: string} $seat  The seat.
 	 *
 	 * @return string
 	 */
-	private function seatAsSystem(object $objects, string $register, array $seat): string {
-		$roleSchema = (string)$this->settingsService->getConfigValue('role_schema');
-		$existing   = $this->searchObjectsAsArraysUnscoped(
-			objectService: $objects,
-			register: $register,
-			schema: $roleSchema,
-			filters: ['case' => $seat['case'], 'portalSubject' => $seat['subject'], '_limit' => self::LIMIT]
-		);
-		foreach ($existing as $row) {
-			if (($row['case'] ?? null) === $seat['case'] && ($row['portalSubject'] ?? null) === $seat['subject']) {
-				return $this->ids->idOf(value: $row);
-			}
+	private function seatAsSystem(array $store, array $seat): string {
+		$existing = $this->existingSeat(store: $store, seat: $seat);
+		if ($existing !== '') {
+			return $existing;
 		}
 
-		$roleType = $this->roleTypeFor(objects: $objects, register: $register, caseTypeId: $seat['caseType']);
+		$roleType = $this->roleTypeFor(objects: $store['objects'], register: $store['register'], caseTypeId: $seat['caseType']);
 		if ($roleType === '') {
 			$this->logger->info(
 				'Dossiq: the case type declares no co-applicant role type, so the named co-applicant is not seated',
@@ -185,24 +200,74 @@ class CoApplicantSeat {
 			return '';
 		}
 
+		return $this->savedSeat(store: $store, row: $this->seatRow(roleType: $roleType, seat: $seat));
+	}//end seatAsSystem()
+
+	/**
+	 * The id of the role row already seating this co-applicant on the case, '' when there is none.
+	 *
+	 * @param array{objects: object, register: string}                            $store The object service and the register.
+	 * @param array{case: string, caseType: string, subject: string, name: string} $seat  The seat.
+	 *
+	 * @return string The role row's id.
+	 */
+	private function existingSeat(array $store, array $seat): string {
+		$existing = $this->searchObjectsAsArraysUnscoped(
+			objectService: $store['objects'],
+			register: $store['register'],
+			schema: (string)$this->settingsService->getConfigValue('role_schema'),
+			filters: ['case' => $seat['case'], 'portalSubject' => $seat['subject'], '_limit' => self::LIMIT]
+		);
+		foreach ($existing as $row) {
+			if (($row['case'] ?? null) === $seat['case'] && ($row['portalSubject'] ?? null) === $seat['subject']) {
+				return $this->ids->idOf(value: $row);
+			}
+		}
+
+		return '';
+	}//end existingSeat()
+
+	/**
+	 * Write a new role row seating the co-applicant in the co-applicant role type.
+	 *
+	 * @param array{objects: object, register: string} $store The object service and the register.
+	 * @param array<string, string>                    $row   The role row, see seatRow().
+	 *
+	 * @return string The new role row's id, '' when it cannot be read back.
+	 */
+	private function savedSeat(array $store, array $row): string {
 		// Without a bypass the portal's anonymous evaluation scope outranks
 		// runAsSystem(), and the role schema refuses an anonymous create.
 		$saved = $this->objectToArrayOrNull(
-			value: $objects->saveObject(
-				object: [
-					'name' => $seat['name'],
-					'roleType' => $roleType,
-					'case' => $seat['case'],
-					'participant' => 'subject:' . $seat['subject'],
-					'portalSubject' => $seat['subject'],
-				],
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $roleSchema)),
+			value: $store['objects']->saveObject(
+				object: $row,
+				options: new ObjectSaveOptions(
+					target: new ObjectFindTarget(register: $store['register'], schema: (string)$this->settingsService->getConfigValue('role_schema'))
+				),
 				_rbac: false
 			)
 		);
 
 		return $this->ids->idOf(value: ($saved ?? []));
-	}//end seatAsSystem()
+	}//end savedSeat()
+
+	/**
+	 * The role row that seats a co-applicant, named by the portal subject.
+	 *
+	 * @param string                                                         $roleType The co-applicant role type.
+	 * @param array{case: string, caseType: string, subject: string, name: string} $seat The seat.
+	 *
+	 * @return array<string, string> The row.
+	 */
+	private function seatRow(string $roleType, array $seat): array {
+		return [
+			'name' => $seat['name'],
+			'roleType' => $roleType,
+			'case' => $seat['case'],
+			'participant' => 'subject:' . $seat['subject'],
+			'portalSubject' => $seat['subject'],
+		];
+	}//end seatRow()
 
 	/**
 	 * The case type's co-applicant role type, else an instance-wide one, else ''.
@@ -214,15 +279,8 @@ class CoApplicantSeat {
 	 * @return string The role type id.
 	 */
 	private function roleTypeFor(object $objects, string $register, string $caseTypeId): string {
-		$rows = $this->searchObjectsAsArraysUnscoped(
-			objectService: $objects,
-			register: $register,
-			schema: (string)$this->settingsService->getConfigValue('role_type_schema'),
-			filters: ['genericRole' => self::GENERIC_ROLE, '_limit' => self::LIMIT]
-		);
-
 		$instanceWide = '';
-		foreach ($rows as $row) {
+		foreach ($this->coApplicantRoleTypes(objects: $objects, register: $register) as $row) {
 			if (($row['genericRole'] ?? null) !== self::GENERIC_ROLE) {
 				continue;
 			}
@@ -239,6 +297,23 @@ class CoApplicantSeat {
 
 		return $instanceWide;
 	}//end roleTypeFor()
+
+	/**
+	 * The role types of generic role co-applicant, read regardless of who asks.
+	 *
+	 * @param object $objects  The object service.
+	 * @param string $register The register.
+	 *
+	 * @return array<int, array<string, mixed>> The role type rows.
+	 */
+	private function coApplicantRoleTypes(object $objects, string $register): array {
+		return $this->searchObjectsAsArraysUnscoped(
+			objectService: $objects,
+			register: $register,
+			schema: (string)$this->settingsService->getConfigValue('role_type_schema'),
+			filters: ['genericRole' => self::GENERIC_ROLE, '_limit' => self::LIMIT]
+		);
+	}//end coApplicantRoleTypes()
 
 	/**
 	 * The co-applicant's name as typed, else the default.

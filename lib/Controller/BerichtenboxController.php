@@ -110,15 +110,7 @@ class BerichtenboxController extends Controller {
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
 	private function dispatch(mixed $caseId, string $category): JSONResponse {
-		$result = $this->berichtenboxService->sendMessage(
-			$caseId,
-			$this->request->getParam('bsn', ''),
-			$this->request->getParam('subject', ''),
-			$this->request->getParam('body', ''),
-			$this->request->getParam('berichtTypeCode', ''),
-			$this->request->getParam('attachmentFileId'),
-			$category
-		);
+		$result = $this->berichtenboxService->sendMessage($this->requestedMessage(caseId: $caseId, category: $category));
 
 		if (isset($result['error']) === true) {
 			return $this->notSent(result: $result);
@@ -126,6 +118,28 @@ class BerichtenboxController extends Controller {
 
 		return new JSONResponse(['success' => true, 'message' => $result]);
 	}//end dispatch()
+
+	/**
+	 * The message the request asks to send, as the service takes it.
+	 *
+	 * @param mixed  $caseId   The case the message is about.
+	 * @param string $category The message category.
+	 *
+	 * @return array<string, mixed> The case, recipient, subject, body, type code, attachment and category.
+	 *
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 */
+	private function requestedMessage(mixed $caseId, string $category): array {
+		return [
+			'caseId' => $caseId,
+			'bsn' => $this->request->getParam('bsn', ''),
+			'subject' => $this->request->getParam('subject', ''),
+			'body' => $this->request->getParam('body', ''),
+			'typeCode' => $this->request->getParam('berichtTypeCode', ''),
+			'attachmentFileId' => $this->request->getParam('attachmentFileId'),
+			'category' => $category,
+		];
+	}//end requestedMessage()
 
 	/**
 	 * Refuse a send without a case, or by a caller who may not change it.

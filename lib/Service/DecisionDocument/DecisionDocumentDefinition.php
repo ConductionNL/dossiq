@@ -315,16 +315,7 @@ final class DecisionDocumentDefinition {
 	 * @spec openspec/specs/decision-document/spec.md
 	 */
 	public function freezeDefinition(string $schema): FreezeDefinition {
-		$successor = null;
-		if ($this->series !== '') {
-			$successor = [
-				'series' => $this->series,
-				'defaultPrefix' => $this->defaultPrefix,
-				'numberField' => 'reference',
-				'supersedesField' => 'supersedes',
-				'supersededByField' => 'supersededBy',
-			];
-		}
+		$successor = $this->successorEntry();
 
 		return new FreezeDefinition(
 			entry: [
@@ -339,6 +330,27 @@ final class DecisionDocumentDefinition {
 			]
 		);
 	}//end freezeDefinition()
+
+	/**
+	 * The numbering and supersession fields of a documents series; null when this kind has no series.
+	 *
+	 * @return array<string, string>|null The successor entry.
+	 *
+	 * @spec openspec/specs/decision-document/spec.md
+	 */
+	private function successorEntry(): ?array {
+		if ($this->series === '') {
+			return null;
+		}
+
+		return [
+			'series' => $this->series,
+			'defaultPrefix' => $this->defaultPrefix,
+			'numberField' => 'reference',
+			'supersedesField' => 'supersedes',
+			'supersededByField' => 'supersededBy',
+		];
+	}//end successorEntry()
 
 	/**
 	 * The validity rules of a block, each with an id, a message and, when given, a condition.

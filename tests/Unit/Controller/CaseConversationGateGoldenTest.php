@@ -29,6 +29,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\CaseConversationController;
 use OCA\Dossiq\Service\Access\CaseAccessQuestion;
+use OCA\Dossiq\Service\Conversation\CaptureFiling;
 use OCA\Dossiq\Service\Conversation\CaseCaptureService;
 use OCA\Dossiq\Service\Conversation\CaseConversationService;
 use OCA\Dossiq\Service\Conversation\MajorCaseDeclaration;
@@ -44,6 +45,7 @@ use Psr\Log\LoggerInterface;
  * The changing endpoints' refusals and answers.
  *
  * @covers \OCA\Dossiq\Controller\CaseConversationController
+ * @uses \OCA\Dossiq\Service\Conversation\CaptureFiling
  *
  * @spec openspec/specs/case-management/spec.md
  */
@@ -89,11 +91,11 @@ class CaseConversationGateGoldenTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->conversations = $this->createMock(originalClassName: CaseConversationService::class);
-		$this->major = $this->createMock(originalClassName: MajorCaseDeclaration::class);
-		$this->captures = $this->createMock(originalClassName: CaseCaptureService::class);
-		$this->guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
-		$this->session = $this->createMock(originalClassName: IUserSession::class);
+		$this->conversations = $this->createMock(CaseConversationService::class);
+		$this->major = $this->createMock(MajorCaseDeclaration::class);
+		$this->captures = $this->createMock(CaseCaptureService::class);
+		$this->guard = $this->createMock(CaseAccessQuestion::class);
+		$this->session = $this->createMock(IUserSession::class);
 	}//end setUp()
 
 	/**
@@ -177,7 +179,10 @@ class CaseConversationGateGoldenTest extends TestCase {
 		$this->signIn();
 		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->conversations->expects(self::once())->method('startConversation')->with('c-1', null, 'sanne')->willReturn(['ok' => true]);
-		$this->captures->expects(self::once())->method('attachCapture')->with('c-1', '', '', '', null, 'sanne')->willReturn(['ok' => true]);
+		$this->captures->expects(self::once())->method('attachCapture')->with(CaptureFiling::create(
+			file: ['name' => '', 'mimeType' => '', 'content' => ''],
+			origin: ['caseId' => 'c-1', 'taskId' => null, 'author' => 'sanne'],
+		))->willReturn(['ok' => true]);
 		$this->major->expects(self::once())->method('declareMajor')->with('c-1', 'sanne')->willReturn(['ok' => true]);
 
 		foreach (['start', 'capture', 'declareMajor'] as $endpoint) {
@@ -191,7 +196,7 @@ class CaseConversationGateGoldenTest extends TestCase {
 	 * @return IUser The user.
 	 */
 	private function signIn(): IUser {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('sanne');
 		$this->session->method('getUser')->willReturn($user);
 
@@ -207,13 +212,13 @@ class CaseConversationGateGoldenTest extends TestCase {
 	 */
 	private function answer(string $endpoint): array {
 		$controller = new CaseConversationController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			conversations: $this->conversations,
 			major: $this->major,
 			captures: $this->captures,
 			caseAccessGuard: $this->guard,
 			userSession: $this->session,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 		$response = $controller->$endpoint(caseId: 'c-1');
 		self::assertInstanceOf(expected: JSONResponse::class, actual: $response);

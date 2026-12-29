@@ -27,9 +27,8 @@ const BASE_URL = generateUrl('/apps/dossiq/api/external/brk')
 /**
  * Look up a parcel by kadastrale aanduiding.
  *
- * @param {string} kadastraleGemeenteCode Kadastrale gemeentecode.
- * @param {string} sectie Sectie (1-2 uppercase letters).
- * @param {string} perceelnummer Perceelnummer.
+ * @param {{kadastraleGemeenteCode: string, sectie: string, perceelnummer: string}} aanduiding
+ *   Kadastrale gemeentecode, sectie (1-2 uppercase letters) and perceelnummer.
  * @param {object} [options] Optional extra query params.
  * @param {string} [options.appartementsrechtVolgnummer] Appartementsrecht volgnummer.
  * @return {Promise<{lookupStatus: string, parcel: object, dormant: boolean, extras: object}>}
@@ -37,12 +36,8 @@ const BASE_URL = generateUrl('/apps/dossiq/api/external/brk')
  *
  * @spec openspec/changes/archive/2026-07-14-brk-woz-register-adapters/proposal.md
  */
-export async function lookupParcel(
-	kadastraleGemeenteCode,
-	sectie,
-	perceelnummer,
-	options = {},
-) {
+export async function lookupParcel(aanduiding, options = {}) {
+	const { kadastraleGemeenteCode, sectie, perceelnummer } = aanduiding
 	const params = { kadastraleGemeenteCode, sectie, perceelnummer }
 	if (options.appartementsrechtVolgnummer) {
 		params.appartementsrechtVolgnummer = options.appartementsrechtVolgnummer

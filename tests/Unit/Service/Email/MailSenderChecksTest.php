@@ -46,7 +46,7 @@ class MailSenderChecksTest extends TestCase {
 	 * @return MailSenderChecks
 	 */
 	private function checks(array $owners, MailCollaboratorLog $log): MailSenderChecks {
-		$tables = $this->createMock(originalClassName: MailMessageSource::class);
+		$tables = $this->createMock(MailMessageSource::class);
 		$tables->method('allAccounts')->willReturn(array_map(static fn (int $id): array => ['id' => $id], array_keys($owners)));
 		$tables->method('ownerOf')->willReturnCallback(static fn (int $accountId): string => $owners[$accountId]);
 

@@ -100,7 +100,7 @@ final class MandaatMatrixControllerEscalateCreateTest extends TestCase {
 			import: $this->createMock(MandaatImportService::class),
 			settings: $this->createMock(SettingsService::class),
 			logger: $this->createMock(LoggerInterface::class),
-			decisions: $this->createMock(originalClassName: \OCA\Dossiq\Service\Mandate\MandateDecisions::class),
+			decisions: $this->createMock(\OCA\Dossiq\Service\Mandate\MandateDecisions::class),
 			held: $this->mandates,
 		);
 	}//end setUp()

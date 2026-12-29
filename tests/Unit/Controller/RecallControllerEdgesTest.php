@@ -228,7 +228,7 @@ class RecallControllerEdgesTest extends TestCase {
 		]);
 		$this->samples->expects($this->once())
 			->method('judge')
-			->with('case-1', 's-1', 'doc-1', true, 'alice')
+			->with('case-1', 's-1', ['documentRef' => 'doc-1', 'inScope' => true], 'alice')
 			->willThrowException(new RefusedException(rule: $rule, sentence: 'ignored', status: Http::STATUS_CONFLICT));
 
 		$response = $this->controller->judge('case-1', 's-1');

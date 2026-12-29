@@ -55,8 +55,8 @@ final class RunningTermCompletionTest extends TestCase {
 		);
 		$completed = [];
 		$terms->method('markTermijnCompleted')->willReturnCallback(
-			static function (string $termInstanceId) use (&$completed): array {
-				$completed[] = $termInstanceId;
+			static function (string $termInstanceId, $date = null, string $link = '', string $rationale = '') use (&$completed): array {
+				$completed[] = $termInstanceId . ':' . $rationale;
 				return [];
 			}
 		);
@@ -65,7 +65,7 @@ final class RunningTermCompletionTest extends TestCase {
 			->complete(caseId: 'case-1', kind: TermKind::REMEDY, decisionId: 'dec-1', rationale: 'In time.');
 
 		$this->assertSame(2, $count);
-		$this->assertSame(['mine', 'unnamed'], $completed);
+		$this->assertSame(['mine:In time.', 'unnamed:In time.'], $completed);
 	}//end testOnlyTheMatchingRunningTermsComplete()
 
 	/**

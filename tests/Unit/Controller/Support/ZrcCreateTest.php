@@ -129,14 +129,14 @@ final class ZrcCreateTest extends TestCase {
 			}
 		};
 
-		$this->zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
+		$this->zgw = $this->createMock(ZgwServiceInterface::class);
 		$this->partsOf($this->zgw)->method('body')->willReturnCallback(fn (): array => $this->body);
 		$this->bridgeOf($this->zgw)->method('objectService')->willReturn($store);
 		$this->mappingOf($this->zgw)->method('inbound')->willReturnArgument(0);
 		$this->mappingOf($this->zgw)->method('outbound')->willReturnArgument(0);
 		$this->partsOf($this->zgw)->method('baseUrl')->willReturn('https://h/zaken');
-		$this->checks  = $this->createMock(originalClassName: ZrcCreateChecks::class);
-		$this->effects = $this->createMock(originalClassName: ZrcCreateEffects::class);
+		$this->checks  = $this->createMock(ZrcCreateChecks::class);
+		$this->effects = $this->createMock(ZrcCreateEffects::class);
 	}//end setUp()
 
 	/**
@@ -229,10 +229,10 @@ final class ZrcCreateTest extends TestCase {
 	private function create(): ZrcCreate {
 		return new ZrcCreate(
 			zgwService: $this->zgw,
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			checks: $this->checks,
 			effects: $this->effects,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			openRegister: $this->bridgeOf($this->zgw)
 		);
 	}//end create()

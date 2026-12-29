@@ -98,29 +98,50 @@ class RaiseDecisionHandler implements RaiseDecisionHandlerInterface {
 	 */
 	private function raise(array $request, array $transitionContext): ActionResult {
 		try {
-			$decisionRef = $this->decisions->raiseDecision(
-				decisionType: $request['decisionType'],
-				externalReference: $request['caseId'],
-				subject: [
-					'subjectRegister' => 'dossiq',
-					'subjectSchema' => 'case',
-					'subjectId' => $request['caseId'],
-					'subjectLabel' => (string)$request['caseTitle'],
-				],
-				context: [
-					'actorId' => (string)($transitionContext['userId'] ?? ''),
-					'transition' => (string)($transitionContext['transitionLabel'] ?? ''),
-				]
-			);
+			$decisionRef = $this->raised(request: $request, transitionContext: $transitionContext);
 		} catch (Throwable $e) {
-			$this->logger->error(
-				'RaiseDecisionHandler: the decision could not be raised',
-				['exception' => $e->getMessage(), 'case' => $request['caseId'], 'decisionType' => $request['decisionType']]
-			);
-
-			return new ActionResult(succeeded: false, error: 'raise_decision_failed');
-		}//end try
+			return $this->notRaised(request: $request, failure: $e);
+		}
 
 		return new ActionResult(succeeded: true, data: ['decisionRef' => $decisionRef, 'decisionType' => $request['decisionType']]);
 	}//end raise()
+
+	/**
+	 * Ask the decision engine to raise the decision on the case.
+	 *
+	 * @param array{caseId: string, decisionType: string, caseTitle: mixed} $request           The case, the decision type and the case title.
+	 * @param array<string, mixed>                                         $transitionContext The acting user and the transition label.
+	 *
+	 * @return mixed The decision reference.
+	 */
+	private function raised(array $request, array $transitionContext): mixed {
+		return $this->decisions->raiseDecision(
+			decisionType: $request['decisionType'],
+			externalReference: $request['caseId'],
+			subject: [
+				'subjectRegister' => 'dossiq',
+				'subjectSchema' => 'case',
+				'subjectId' => $request['caseId'],
+				'subjectLabel' => (string)$request['caseTitle'],
+			],
+			context: ['actorId' => (string)($transitionContext['userId'] ?? ''), 'transition' => (string)($transitionContext['transitionLabel'] ?? '')]
+		);
+	}//end raised()
+
+	/**
+	 * Log a decision that could not be raised and answer it as failed.
+	 *
+	 * @param array{caseId: string, decisionType: string, caseTitle: mixed} $request The case, the decision type and the case title.
+	 * @param Throwable                                                    $failure What the decision engine threw.
+	 *
+	 * @return ActionResult
+	 */
+	private function notRaised(array $request, Throwable $failure): ActionResult {
+		$this->logger->error(
+			'RaiseDecisionHandler: the decision could not be raised',
+			['exception' => $failure->getMessage(), 'case' => $request['caseId'], 'decisionType' => $request['decisionType']]
+		);
+
+		return new ActionResult(succeeded: false, error: 'raise_decision_failed');
+	}//end notRaised()
 }//end class

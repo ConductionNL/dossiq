@@ -146,12 +146,8 @@ class ZgwWriteMapping {
 
 		// For partial updates (PATCH), merge with the existing object read above.
 		if ($ruleResult['patch'] === true) {
-			$englishData = (new ZgwPatchMerger())->merge(
-				existingData: $write->existing,
-				body: $write->body,
-				englishData: $englishData,
-				mappingConfig: $write->mapping
-			);
+			$merger = new ZgwPatchMerger();
+			$englishData = $merger->merge(existingData: $write->existing, body: $write->body, englishData: $englishData, mappingConfig: $write->mapping);
 		}
 
 		// Apply _directFields after PATCH merge to ensure they override correctly.

@@ -84,15 +84,15 @@ class LoadDefaultZgwMappingsGoldenTest extends TestCase {
 	 * @return array<string, mixed>
 	 */
 	private function mappings(?array $settings = null): array {
-		$service = $this->createMock(originalClassName: SettingsService::class);
+		$service = $this->createMock(SettingsService::class);
 		$service->method('getSettings')->willReturn(
 			($settings ?? ['register' => 'reg-1', 'case_schema' => 'case-s', 'case_type_schema' => 'ct-s', 'status_schema' => 'st-s'])
 		);
 
 		$repair = new LoadDefaultZgwMappings(
-			zgwMappingService: $this->createMock(originalClassName: ZgwMappingService::class),
+			zgwMappingService: $this->createMock(ZgwMappingService::class),
 			settingsService: $service,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 
 		return $repair->getDefaultMappings(registerId: 'reg-1');

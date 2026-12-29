@@ -132,11 +132,11 @@ class WooPublicationJourneyTest extends TestCase {
 			apiClient: $this->client,
 			publicationCategory: new PublicationCategory(),
 			appManager: $apps,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			dossierReturn: $this->return,
 			caseLedger: new CasePublicationState(
 				settingsService: $settings,
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				logger: $this->createMock(LoggerInterface::class),
 				urlGenerator: $urls
 			),
 		);
@@ -175,12 +175,9 @@ class WooPublicationJourneyTest extends TestCase {
 		);
 		$this->client->expects(self::never())->method('attachDocument');
 		$this->client->expects(self::once())->method('attachFile')->with(
-			'publication',
-			'publication',
 			'pub-1',
 			'nota.pdf',
 			base64_encode('pdf'),
-			'application/pdf',
 		);
 
 		$result = $this->service->publish(self::CASE);

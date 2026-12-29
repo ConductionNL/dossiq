@@ -144,7 +144,7 @@ class CaseDocumentsControllerContractTest extends TestCase {
 		$this->fileService = $this->createMock(CaseDocumentsService::class);
 		$this->reader = $this->createMock(InformatieobjectReader::class);
 		$this->uploadHandler = $this->createMock(DossierUploadHandler::class);
-		$store = $this->createMock(originalClassName: DocumentCaseIds::class);
+		$store = $this->createMock(DocumentCaseIds::class);
 		$store->method('caseIdsOf')->willReturnCallback(callback: fn (string $recordId): array => $this->casesOf[$recordId] ?? []);
 		$this->uploadHandler->method('hasCaseUploadAccess')->willReturnCallback(
 			callback: fn (IUser $user, string $caseId): bool => $this->mayAddToCase && in_array($caseId, $this->lockedCases, true) === false

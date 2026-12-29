@@ -276,20 +276,39 @@ class DecisionLetter implements DecisionLetterInterface {
 
 		$documents = [];
 		foreach ($this->search(schemaKey: 'dossier_zaakinformatieobject_schema', filters: ['case' => $caseId, '_limit' => 500]) as $join) {
-			$infoId = (string)($join['informatieobject'] ?? '');
-			if ($infoId === '') {
-				continue;
-			}
-
-			$document = $this->findObjectAsArray(objectService: $objectService, register: $register, schema: $infoSchema, id: $infoId);
+			$document = $this->documentOfJoin(join: $join, store: ['objectService' => $objectService, 'register' => $register, 'schema' => $infoSchema]);
 			if ($document !== null) {
-				$document['id'] = (string)($document['id'] ?? $infoId);
 				$documents[] = $document;
 			}
 		}
 
 		return $documents;
 	}//end caseDocuments()
+
+	/**
+	 * The document a zaakinformatieobject join points at, with its id filled in.
+	 *
+	 * @param array<string, mixed> $join          The join.
+	 * @param array{objectService: object, register: string, schema: string} $store The object service, the register and the informatieobject schema.
+	 *
+	 * @return array<string, mixed>|null The document, or null when the join names none or it is gone.
+	 */
+	private function documentOfJoin(array $join, array $store): ?array {
+		['objectService' => $objectService, 'register' => $register, 'schema' => $schema] = $store;
+		$infoId = (string)($join['informatieobject'] ?? '');
+		if ($infoId === '') {
+			return null;
+		}
+
+		$document = $this->findObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: $infoId);
+		if ($document === null) {
+			return null;
+		}
+
+		$document['id'] = (string)($document['id'] ?? $infoId);
+
+		return $document;
+	}//end documentOfJoin()
 
 	/**
 	 * Search one configured schema of the register.

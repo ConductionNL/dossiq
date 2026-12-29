@@ -156,17 +156,20 @@ The system SHALL provide dashboard helper functions for computing deadline proxi
 
 
 #### Scenario: getDeadlineAlerts returns at-risk and overdue cases
+@e2e exclude describes code that no longer exists: no file under src/, lib/ or tests/ defines or calls `getDeadlineAlerts`, so no test can assert it. The same results are computed by the dashboard work tables and the stalled-case widget, covered by tests/vitest/dashboardWorkTables.spec.js and tests/vitest/caseLastActivityAt.spec.js. The requirement needs a rewrite to those, tracked with ConductionNL/dossiq#10654.
 - **WHEN** called with open cases array, case types array, and warning threshold of 3
 - **THEN** the function MUST return an object with `overdue` array and `atRisk` array
 - **THEN** overdue items MUST have: id, title, identifier, caseTypeName, daysOverdue, handler
 - **THEN** atRisk items MUST have: id, title, identifier, caseTypeName, daysRemaining, handler
 
 #### Scenario: getTaskDueReminders returns urgent tasks for current user
+@e2e exclude describes code that no longer exists: no file under src/, lib/ or tests/ defines or calls `getTaskDueReminders`, so no test can assert it. The same results are computed by the dashboard work tables and the stalled-case widget, covered by tests/vitest/dashboardWorkTables.spec.js and tests/vitest/caseLastActivityAt.spec.js. The requirement needs a rewrite to those, tracked with ConductionNL/dossiq#10654.
 - **WHEN** called with user's tasks array and warning threshold of 3
 - **THEN** the function MUST return an object with `overdue` array and `dueSoon` array
 - **THEN** each item MUST have: id, title, caseReference, daysRemaining or daysOverdue, priority
 
 #### Scenario: getStalledCases returns inactive cases
+@e2e exclude describes code that no longer exists: no file under src/, lib/ or tests/ defines or calls `getStalledCases`, so no test can assert it. The same results are computed by the dashboard work tables and the stalled-case widget, covered by tests/vitest/dashboardWorkTables.spec.js and tests/vitest/caseLastActivityAt.spec.js. The requirement needs a rewrite to those, tracked with ConductionNL/dossiq#10654.
 - **WHEN** called with open cases array, case types array, and stalled threshold of 7
 - **THEN** the function MUST return an array of cases with dateModified older than 7 days
 - **THEN** each item MUST have: id, title, identifier, caseTypeName, daysSinceActivity, handler

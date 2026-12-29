@@ -52,7 +52,7 @@ final class SeriesFiringCountTest extends TestCase {
 	 * @return SeriesFiringCount The count.
 	 */
 	private function firingCount(): SeriesFiringCount {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($this->config[$app.'/'.$key] ?? $default)
 		);

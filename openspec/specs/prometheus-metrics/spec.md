@@ -28,6 +28,7 @@ The system MUST expose a Prometheus-compatible metrics endpoint that can be scra
 
 
 #### Scenario PROM-001a: Metrics endpoint returns valid Prometheus format
+@e2e exclude partly covered by tests/Unit/Controller/MetricsControllerTest.php::testAnAllowedRequestGetsTheMetrics (phpunit: an allowed request gets status 200, a text/plain content type, a body that starts with `# HELP` and contains dossiq_info). Not asserted: the exact `version=0.0.4; charset=utf-8` content type, a `# TYPE` and value line for every metric, and a run of the body through a Prometheus parser
 
 - GIVEN the Dossiq app is installed and running
 - WHEN a Prometheus scraper sends `GET /index.php/apps/dossiq/api/metrics`
@@ -52,6 +53,7 @@ The system MUST expose a Prometheus-compatible metrics endpoint that can be scra
 - AND the full metrics payload MUST be returned
 
 #### Scenario PROM-001d: Metrics endpoint response time
+@e2e exclude the 5 second bound needs 10,000 cases and 25,000 tasks in a live OpenRegister and has no test; the caching half is covered by tests/Unit/Controller/ObservabilityManifestTest.php::testCaseCountsAreCachedSoAScrapeDoesNotRecountEveryTime (phpunit: the case counts declare a 30 second cacheTtl). The task count named in the scenario is no longer a dossiq metric
 
 - GIVEN the system has 10,000 cases and 25,000 tasks in OpenRegister
 - WHEN the metrics endpoint is scraped
@@ -75,6 +77,7 @@ The system MUST expose standard application metrics following the RED method (Ra
 
 
 #### Scenario PROM-002a: App info gauge
+@e2e exclude partly covered by tests/Unit/Controller/MetricsControllerTest.php::testAnAllowedRequestGetsTheMetrics (phpunit: the served text contains dossiq_info). The engine emits the gauge, and its version, php_version and nextcloud_version labels are not asserted here
 
 - GIVEN the Dossiq app version is "1.2.3" running on PHP 8.2.15 and Nextcloud 30.0.0
 - WHEN the metrics endpoint is scraped
@@ -410,6 +413,7 @@ The system MUST provide infrastructure for collecting request-level metrics (cou
 
 
 #### Scenario PROM-007a: Middleware-based request instrumentation
+@e2e exclude spec drift, not built: no request metric is declared, so the middleware records no counter or histogram; tests/Unit/Controller/ObservabilityManifestTest.php::testTheManifestDeclaresTheThreeCaseMetricsAndNothingElse (phpunit: the manifest declares only cases_total, cases_overdue_total and cases_created_today, none with http in its name)
 
 - GIVEN the `ZgwAuthMiddleware` processes every ZGW API request
 - WHEN a request passes through the middleware
@@ -426,6 +430,7 @@ The system MUST provide infrastructure for collecting request-level metrics (cou
 - AND if APCu is cleared, counters MUST restart from 0 (Prometheus handles counter resets)
 
 #### Scenario PROM-007c: Metric label cardinality control
+@e2e exclude spec drift, not built: no request metric with an endpoint label is declared, so there is no label to normalise; tests/Unit/Controller/ObservabilityManifestTest.php::testTheManifestDeclaresTheThreeCaseMetricsAndNothingElse (phpunit: the manifest declares only the three case metrics)
 
 - GIVEN the system tracks request metrics with labels (method, endpoint, status)
 - WHEN a request has a unique URL path (e.g., `/api/v1/zaken/{uuid}`)
@@ -443,6 +448,7 @@ The system SHALL provide a Grafana dashboard definition (JSON) that visualizes t
 
 
 #### Scenario PROM-008a: Dashboard JSON export
+@e2e exclude spec drift, not built: the repository has no docs/monitoring directory, so the dashboard file the scenario names does not exist, and most of its panels would need metrics that are not declared (see PROM-002c to PROM-006d)
 
 - GIVEN all Prometheus metrics are exposed
 - WHEN an admin exports the Grafana dashboard definition
@@ -450,6 +456,7 @@ The system SHALL provide a Grafana dashboard definition (JSON) that visualizes t
 - AND the dashboard MUST include panels for: case volume over time, SLA compliance gauge, overdue cases alert, ZGW API latency, error rate, system health
 
 #### Scenario PROM-008b: Alert rules definition
+@e2e exclude spec drift, not built: the repository has no docs/monitoring directory, so the alert rules file the scenario names does not exist
 
 - GIVEN Prometheus Alertmanager is configured
 - WHEN alert rules are loaded

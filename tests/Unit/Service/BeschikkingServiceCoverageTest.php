@@ -91,21 +91,21 @@ class BeschikkingServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->moves = $this->createMock(originalClassName: DecisionMoves::class);
-		$this->templates = $this->createMock(originalClassName: TemplateEngineAdapterInterface::class);
-		$this->repository = $this->createMock(originalClassName: DecisionDocumentRepository::class);
-		$this->approval = $this->createMock(originalClassName: DecisionDocumentSteps::class);
+		$this->moves = $this->createMock(DecisionMoves::class);
+		$this->templates = $this->createMock(TemplateEngineAdapterInterface::class);
+		$this->repository = $this->createMock(DecisionDocumentRepository::class);
+		$this->approval = $this->createMock(DecisionDocumentSteps::class);
 
 		$this->service = new BeschikkingService(
 			stateMachine: $this->moves,
-			sending: $this->createMock(originalClassName: DecisionDocumentSending::class),
-			signatureRequest: $this->createMock(originalClassName: DecisionSignatureRequest::class),
-			archive: $this->createMock(originalClassName: DecisionDocumentArchive::class),
+			sending: $this->createMock(DecisionDocumentSending::class),
+			signatureRequest: $this->createMock(DecisionSignatureRequest::class),
+			archive: $this->createMock(DecisionDocumentArchive::class),
 			templateAdapter: $this->templates,
 			repository: $this->repository,
 			approval: $this->approval,
-			remedy: $this->createMock(originalClassName: CaseRemedy::class),
-			numberer: $this->createMock(originalClassName: DocumentSeriesNumberer::class),
+			remedy: $this->createMock(CaseRemedy::class),
+			numberer: $this->createMock(DocumentSeriesNumberer::class),
 		);
 	}//end setUp()
 
@@ -132,7 +132,7 @@ class BeschikkingServiceCoverageTest extends TestCase {
 	public function testARendererFailureOtherThanAnUnknownTemplateIsRethrown(): void {
 		$failure = new RuntimeException('filinq_unreachable');
 		$this->templates->expects($this->once())->method('resolveVersion')
-			->with('tpl-x', $this->isType('string'))
+			->with('tpl-x', $this->callback('is_string'))
 			->willThrowException($failure);
 		$this->repository->expects($this->never())->method('save');
 

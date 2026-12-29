@@ -47,7 +47,7 @@ class CaseArchiveStateTest extends TestCase {
 	 * @return SettingsService&MockObject The double.
 	 */
 	private function settings(string $register = 'dossiq'): SettingsService {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturnMap(
 			[
 				['register', '', $register],
@@ -66,7 +66,7 @@ class CaseArchiveStateTest extends TestCase {
 	 * @return ContainerInterface&MockObject The double.
 	 */
 	private function container(?object $handler): ContainerInterface {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		if ($handler === null) {
 			$container->method('get')->willThrowException(new RuntimeException('not found'));
 
@@ -90,7 +90,7 @@ class CaseArchiveStateTest extends TestCase {
 		return new CaseArchiveState(
 			settings: $this->settings(register: $register),
 			container: $this->container(handler: $handler),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end state()
 

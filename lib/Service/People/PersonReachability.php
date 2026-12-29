@@ -152,13 +152,24 @@ class PersonReachability implements PersonReachabilityInterface {
 			return '';
 		}
 
+		return $this->lineFor(answer: $answer);
+	}//end portalLine()
+
+	/**
+	 * The portal line for portaliq's answer: its message box when the person may use the portal and has an account there, else ''.
+	 *
+	 * @param array<string, mixed> $answer portaliq's presence answer.
+	 *
+	 * @return string
+	 */
+	private function lineFor(array $answer): string {
 		$name = trim((string)($answer['portalName'] ?? ''));
 		if (($answer['allowed'] ?? false) !== true || ($answer['hasAccount'] ?? false) !== true || $name === '') {
 			return '';
 		}
 
 		return $this->l10n->t('%s, message box', [$name]);
-	}//end portalLine()
+	}//end lineFor()
 
 	/**
 	 * portaliq's presence service, or null when portaliq is absent.

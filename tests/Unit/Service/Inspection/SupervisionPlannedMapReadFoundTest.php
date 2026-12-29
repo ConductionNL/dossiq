@@ -38,6 +38,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Dossiq\Service\Inspection\SupervisionPlannedMap
  * @uses   \OCA\Dossiq\Service\Inspection\SupervisionClusterWords
  * @uses   \OCA\Dossiq\Service\Tenant\BillingWords
+ * @uses \OCA\Dossiq\Service\Inspection\SupervisionClusterRoutes
  */
 class SupervisionPlannedMapReadFoundTest extends TestCase {
 

@@ -52,7 +52,7 @@ class DocumentAssessmentGuardGoldenTest extends TestCase {
 				return $value;
 			};
 		};
-		$assessments = $this->createMock(originalClassName: DocumentAssessments::class);
+		$assessments = $this->createMock(DocumentAssessments::class);
 		$assessments->method('getDocumentsUnderReview')->willReturnCallback($answer('underReview', $underReview));
 		$assessments->method('getOutstanding')->willReturnCallback($answer('outstanding', $outstanding));
 		$assessments->method('partlyPublicWithoutCopy')->willReturnCallback($answer('copies', $copies));

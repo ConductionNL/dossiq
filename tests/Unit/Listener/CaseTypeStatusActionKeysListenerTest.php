@@ -51,7 +51,7 @@ class CaseTypeStatusActionKeysListenerTest extends TestCase {
 	 * @return CaseTypeStatusActionKeysListener
 	 */
 	private function listener(?array $statuses, ?LoggerInterface $logger = null): CaseTypeStatusActionKeysListener {
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => match ($key) {
 				'case_type_schema' => self::SCHEMA,
@@ -59,7 +59,7 @@ class CaseTypeStatusActionKeysListenerTest extends TestCase {
 			}
 		);
 
-		$resolver = $this->createMock(originalClassName: CaseTypeResolverInterface::class);
+		$resolver = $this->createMock(CaseTypeResolverInterface::class);
 		if ($statuses === null) {
 			$resolver->method('statusTypesFor')->willThrowException(new RuntimeException('store down'));
 		} else {
@@ -74,7 +74,7 @@ class CaseTypeStatusActionKeysListenerTest extends TestCase {
 		return new CaseTypeStatusActionKeysListener(
 			settingsService: $settings,
 			resolver: $resolver,
-			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class))
+			logger: ($logger ?? $this->createMock(LoggerInterface::class))
 		);
 	}//end listener()
 
@@ -168,7 +168,7 @@ class CaseTypeStatusActionKeysListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnreadableStatusesLeaveTheSaveAsWritten(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning');
 		$event = new ObjectUpdatingEvent($this->entity(payload: ['portalStatusActions' => ['in-progress' => self::BUTTON]]));
 

@@ -28,7 +28,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ],
@@ -63,18 +63,19 @@
                 "RecordEntryTrail::recordForNewRecord",
                 {
                     "objectService": [],
-                    "register": "reg",
-                    "schema": "req",
-                    "objectUuid": "req-self",
-                    "event": "panel-member-added",
-                    "payload": {
-                        "panel": [
-                            "p1"
-                        ],
-                        "commissieId": "com-1",
-                        "objectionProceeding": "obj-1"
-                    },
-                    "tag": ""
+                    "entry": {
+                        "register": "reg",
+                        "schema": "req",
+                        "objectUuid": "req-self",
+                        "event": "panel-member-added",
+                        "payload": {
+                            "panel": [
+                                "p1"
+                            ],
+                            "commissieId": "com-1",
+                            "objectionProceeding": "obj-1"
+                        }
+                    }
                 }
             ]
         ],
@@ -106,7 +107,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ],
@@ -141,18 +142,19 @@
                 "RecordEntryTrail::recordForNewRecord",
                 {
                     "objectService": [],
-                    "register": "reg",
-                    "schema": "req",
-                    "objectUuid": "req-plain",
-                    "event": "panel-member-added",
-                    "payload": {
-                        "panel": [
-                            "p1"
-                        ],
-                        "commissieId": "com-1",
-                        "objectionProceeding": "obj-1"
-                    },
-                    "tag": ""
+                    "entry": {
+                        "register": "reg",
+                        "schema": "req",
+                        "objectUuid": "req-plain",
+                        "event": "panel-member-added",
+                        "payload": {
+                            "panel": [
+                                "p1"
+                            ],
+                            "commissieId": "com-1",
+                            "objectionProceeding": "obj-1"
+                        }
+                    }
                 }
             ]
         ],
@@ -184,7 +186,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ],
@@ -219,18 +221,19 @@
                 "RecordEntryTrail::recordForNewRecord",
                 {
                     "objectService": [],
-                    "register": "reg",
-                    "schema": "req",
-                    "objectUuid": "req-uuid",
-                    "event": "panel-member-added",
-                    "payload": {
-                        "panel": [
-                            "p1"
-                        ],
-                        "commissieId": "com-1",
-                        "objectionProceeding": "obj-1"
-                    },
-                    "tag": ""
+                    "entry": {
+                        "register": "reg",
+                        "schema": "req",
+                        "objectUuid": "req-uuid",
+                        "event": "panel-member-added",
+                        "payload": {
+                            "panel": [
+                                "p1"
+                            ],
+                            "commissieId": "com-1",
+                            "objectionProceeding": "obj-1"
+                        }
+                    }
                 }
             ]
         ],
@@ -270,7 +273,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ],
@@ -305,18 +308,19 @@
                 "RecordEntryTrail::recordForNewRecord",
                 {
                     "objectService": [],
-                    "register": "reg",
-                    "schema": "req",
-                    "objectUuid": "",
-                    "event": "panel-member-added",
-                    "payload": {
-                        "panel": [
-                            "p1"
-                        ],
-                        "commissieId": "com-1",
-                        "objectionProceeding": "obj-1"
-                    },
-                    "tag": ""
+                    "entry": {
+                        "register": "reg",
+                        "schema": "req",
+                        "objectUuid": "",
+                        "event": "panel-member-added",
+                        "payload": {
+                            "panel": [
+                                "p1"
+                            ],
+                            "commissieId": "com-1",
+                            "objectionProceeding": "obj-1"
+                        }
+                    }
                 }
             ]
         ],
@@ -349,7 +353,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ],
@@ -415,7 +419,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ],
@@ -447,16 +451,17 @@
                 "RecordEntryTrail::recordForNewRecord",
                 {
                     "objectService": [],
-                    "register": "reg",
-                    "schema": "req",
-                    "objectUuid": "r",
-                    "event": "panel-member-added",
-                    "payload": {
-                        "panel": [],
-                        "commissieId": "com-1",
-                        "objectionProceeding": "obj-1"
-                    },
-                    "tag": ""
+                    "entry": {
+                        "register": "reg",
+                        "schema": "req",
+                        "objectUuid": "r",
+                        "event": "panel-member-added",
+                        "payload": {
+                            "panel": [],
+                            "commissieId": "com-1",
+                            "objectionProceeding": "obj-1"
+                        }
+                    }
                 }
             ]
         ],
@@ -488,7 +493,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ],
@@ -520,16 +525,17 @@
                 "RecordEntryTrail::recordForNewRecord",
                 {
                     "objectService": [],
-                    "register": "reg",
-                    "schema": "req",
-                    "objectUuid": "r",
-                    "event": "panel-member-added",
-                    "payload": {
-                        "panel": [],
-                        "commissieId": "com-1",
-                        "objectionProceeding": "obj-1"
-                    },
-                    "tag": ""
+                    "entry": {
+                        "register": "reg",
+                        "schema": "req",
+                        "objectUuid": "r",
+                        "event": "panel-member-added",
+                        "payload": {
+                            "panel": [],
+                            "commissieId": "com-1",
+                            "objectionProceeding": "obj-1"
+                        }
+                    }
                 }
             ]
         ],
@@ -562,7 +568,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ],
@@ -604,7 +610,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ],
@@ -645,7 +651,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ],
@@ -680,18 +686,19 @@
                 "RecordEntryTrail::recordForNewRecord",
                 {
                     "objectService": [],
-                    "register": "reg",
-                    "schema": "req",
-                    "objectUuid": "r",
-                    "event": "panel-member-added",
-                    "payload": {
-                        "panel": [
-                            "p1"
-                        ],
-                        "commissieId": "com-1",
-                        "objectionProceeding": "obj-1"
-                    },
-                    "tag": ""
+                    "entry": {
+                        "register": "reg",
+                        "schema": "req",
+                        "objectUuid": "r",
+                        "event": "panel-member-added",
+                        "payload": {
+                            "panel": [
+                                "p1"
+                            ],
+                            "commissieId": "com-1",
+                            "objectionProceeding": "obj-1"
+                        }
+                    }
                 }
             ]
         ],
@@ -724,7 +731,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ],
@@ -774,7 +781,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ],
@@ -818,18 +825,19 @@
                 "RecordEntryTrail::recordForNewRecord",
                 {
                     "objectService": [],
-                    "register": "reg",
-                    "schema": "req",
-                    "objectUuid": "r",
-                    "event": "panel-member-added",
-                    "payload": {
-                        "panel": [
-                            "p1"
-                        ],
-                        "commissieId": "com-1",
-                        "objectionProceeding": "obj-1"
-                    },
-                    "tag": ""
+                    "entry": {
+                        "register": "reg",
+                        "schema": "req",
+                        "objectUuid": "r",
+                        "event": "panel-member-added",
+                        "payload": {
+                            "panel": [
+                                "p1"
+                            ],
+                            "commissieId": "com-1",
+                            "objectionProceeding": "obj-1"
+                        }
+                    }
                 }
             ]
         ],
@@ -862,7 +870,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ],
@@ -897,18 +905,19 @@
                 "RecordEntryTrail::recordForNewRecord",
                 {
                     "objectService": [],
-                    "register": "reg",
-                    "schema": "req",
-                    "objectUuid": "r",
-                    "event": "panel-member-added",
-                    "payload": {
-                        "panel": [
-                            "p1"
-                        ],
-                        "commissieId": "com-1",
-                        "objectionProceeding": "obj-1"
-                    },
-                    "tag": ""
+                    "entry": {
+                        "register": "reg",
+                        "schema": "req",
+                        "objectUuid": "r",
+                        "event": "panel-member-added",
+                        "payload": {
+                            "panel": [
+                                "p1"
+                            ],
+                            "commissieId": "com-1",
+                            "objectionProceeding": "obj-1"
+                        }
+                    }
                 }
             ]
         ],
@@ -954,7 +963,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ]
@@ -988,7 +997,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ]
@@ -1022,7 +1031,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ]
@@ -1844,7 +1853,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ],
@@ -1881,16 +1890,18 @@
             [
                 "RecordEntryTrail::recordThenApply",
                 {
-                    "register": "reg",
-                    "schema": "req",
-                    "objectUuid": "req-1",
-                    "event": "advice-signed-by-chair",
-                    "payload": {
-                        "chair": "chair-anna",
-                        "signatureEvidence": "sig-1",
-                        "conclusion": "ongegrond"
+                    "entry": {
+                        "register": "reg",
+                        "schema": "req",
+                        "objectUuid": "req-1",
+                        "event": "advice-signed-by-chair",
+                        "payload": {
+                            "chair": "chair-anna",
+                            "signatureEvidence": "sig-1",
+                            "conclusion": "ongegrond"
+                        },
+                        "tag": ""
                     },
-                    "tag": "",
                     "apply": "closure"
                 }
             ],
@@ -1952,7 +1963,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ],
@@ -1989,16 +2000,18 @@
             [
                 "RecordEntryTrail::recordThenApply",
                 {
-                    "register": "reg",
-                    "schema": "req",
-                    "objectUuid": "req-1",
-                    "event": "advice-signed-by-chair",
-                    "payload": {
-                        "chair": "chair-anna",
-                        "signatureEvidence": "sig-0",
-                        "conclusion": "gegrond"
+                    "entry": {
+                        "register": "reg",
+                        "schema": "req",
+                        "objectUuid": "req-1",
+                        "event": "advice-signed-by-chair",
+                        "payload": {
+                            "chair": "chair-anna",
+                            "signatureEvidence": "sig-0",
+                            "conclusion": "gegrond"
+                        },
+                        "tag": ""
                     },
-                    "tag": "",
                     "apply": "closure"
                 }
             ],
@@ -2060,7 +2073,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ],
@@ -2097,16 +2110,18 @@
             [
                 "RecordEntryTrail::recordThenApply",
                 {
-                    "register": "reg",
-                    "schema": "req",
-                    "objectUuid": "req-1",
-                    "event": "advice-signed-by-chair",
-                    "payload": {
-                        "chair": "chair-anna",
-                        "signatureEvidence": "sig-1",
-                        "conclusion": "ongegrond"
+                    "entry": {
+                        "register": "reg",
+                        "schema": "req",
+                        "objectUuid": "req-1",
+                        "event": "advice-signed-by-chair",
+                        "payload": {
+                            "chair": "chair-anna",
+                            "signatureEvidence": "sig-1",
+                            "conclusion": "ongegrond"
+                        },
+                        "tag": ""
                     },
-                    "tag": "",
                     "apply": "closure"
                 }
             ],
@@ -2168,7 +2183,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ],
@@ -2205,16 +2220,18 @@
             [
                 "RecordEntryTrail::recordThenApply",
                 {
-                    "register": "reg",
-                    "schema": "req",
-                    "objectUuid": "req-1",
-                    "event": "advice-signed-by-chair",
-                    "payload": {
-                        "chair": "chair-anna",
-                        "signatureEvidence": "sig-0",
-                        "conclusion": "gegrond"
+                    "entry": {
+                        "register": "reg",
+                        "schema": "req",
+                        "objectUuid": "req-1",
+                        "event": "advice-signed-by-chair",
+                        "payload": {
+                            "chair": "chair-anna",
+                            "signatureEvidence": "sig-0",
+                            "conclusion": "gegrond"
+                        },
+                        "tag": ""
                     },
-                    "tag": "",
                     "apply": "closure"
                 }
             ],
@@ -2269,7 +2286,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ],
@@ -2323,7 +2340,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ],
@@ -2377,7 +2394,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ],
@@ -2431,7 +2448,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ],
@@ -2508,7 +2525,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ],
@@ -2545,16 +2562,18 @@
             [
                 "RecordEntryTrail::recordThenApply",
                 {
-                    "register": "reg",
-                    "schema": "req",
-                    "objectUuid": "req-1",
-                    "event": "advice-signed-by-chair",
-                    "payload": {
-                        "chair": "chair-anna",
-                        "signatureEvidence": "sig-0",
-                        "conclusion": "gegrond"
+                    "entry": {
+                        "register": "reg",
+                        "schema": "req",
+                        "objectUuid": "req-1",
+                        "event": "advice-signed-by-chair",
+                        "payload": {
+                            "chair": "chair-anna",
+                            "signatureEvidence": "sig-0",
+                            "conclusion": "gegrond"
+                        },
+                        "tag": ""
                     },
-                    "tag": "",
                     "apply": "closure"
                 }
             ],
@@ -2608,7 +2627,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ],
@@ -2645,16 +2664,18 @@
             [
                 "RecordEntryTrail::recordThenApply",
                 {
-                    "register": "reg",
-                    "schema": "req",
-                    "objectUuid": "req-1",
-                    "event": "advice-signed-by-chair",
-                    "payload": {
-                        "chair": "chair-anna",
-                        "signatureEvidence": "sig-0",
-                        "conclusion": "gegrond"
+                    "entry": {
+                        "register": "reg",
+                        "schema": "req",
+                        "objectUuid": "req-1",
+                        "event": "advice-signed-by-chair",
+                        "payload": {
+                            "chair": "chair-anna",
+                            "signatureEvidence": "sig-0",
+                            "conclusion": "gegrond"
+                        },
+                        "tag": ""
                     },
-                    "tag": "",
                     "apply": "closure"
                 }
             ]
@@ -2706,7 +2727,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ],
@@ -2743,16 +2764,18 @@
             [
                 "RecordEntryTrail::recordThenApply",
                 {
-                    "register": "reg",
-                    "schema": "req",
-                    "objectUuid": "req-1",
-                    "event": "advice-signed-by-chair",
-                    "payload": {
-                        "chair": "chair-anna",
-                        "signatureEvidence": null,
-                        "conclusion": "gegrond"
+                    "entry": {
+                        "register": "reg",
+                        "schema": "req",
+                        "objectUuid": "req-1",
+                        "event": "advice-signed-by-chair",
+                        "payload": {
+                            "chair": "chair-anna",
+                            "signatureEvidence": null,
+                            "conclusion": "gegrond"
+                        },
+                        "tag": ""
                     },
-                    "tag": "",
                     "apply": "closure"
                 }
             ],
@@ -2817,7 +2840,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ],
@@ -2854,16 +2877,18 @@
             [
                 "RecordEntryTrail::recordThenApply",
                 {
-                    "register": "reg",
-                    "schema": "req",
-                    "objectUuid": "req-1",
-                    "event": "advice-signed-by-chair",
-                    "payload": {
-                        "chair": "chair-anna",
-                        "signatureEvidence": "sig-1",
-                        "conclusion": "ongegrond"
+                    "entry": {
+                        "register": "reg",
+                        "schema": "req",
+                        "objectUuid": "req-1",
+                        "event": "advice-signed-by-chair",
+                        "payload": {
+                            "chair": "chair-anna",
+                            "signatureEvidence": "sig-1",
+                            "conclusion": "ongegrond"
+                        },
+                        "tag": ""
                     },
-                    "tag": "",
                     "apply": "closure"
                 }
             ],
@@ -2924,7 +2949,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ],
@@ -2978,7 +3003,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ],
@@ -3063,7 +3088,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ],
@@ -3191,7 +3216,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ],
@@ -3214,16 +3239,18 @@
             [
                 "RecordEntryTrail::recordThenApply",
                 {
-                    "register": "reg",
-                    "schema": "req",
-                    "objectUuid": "req-1",
-                    "event": "advice-signed-by-chair",
-                    "payload": {
-                        "chair": "chair-anna",
-                        "signatureEvidence": "sig-0",
-                        "conclusion": "gegrond"
+                    "entry": {
+                        "register": "reg",
+                        "schema": "req",
+                        "objectUuid": "req-1",
+                        "event": "advice-signed-by-chair",
+                        "payload": {
+                            "chair": "chair-anna",
+                            "signatureEvidence": "sig-0",
+                            "conclusion": "gegrond"
+                        },
+                        "tag": ""
                     },
-                    "tag": "",
                     "apply": "closure"
                 }
             ],
@@ -3284,7 +3311,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ],
@@ -3307,16 +3334,18 @@
             [
                 "RecordEntryTrail::recordThenApply",
                 {
-                    "register": "reg",
-                    "schema": "req",
-                    "objectUuid": "req-1",
-                    "event": "advice-signed-by-chair",
-                    "payload": {
-                        "chair": "chair-anna",
-                        "signatureEvidence": "sig-0",
-                        "conclusion": "gegrond"
+                    "entry": {
+                        "register": "reg",
+                        "schema": "req",
+                        "objectUuid": "req-1",
+                        "event": "advice-signed-by-chair",
+                        "payload": {
+                            "chair": "chair-anna",
+                            "signatureEvidence": "sig-0",
+                            "conclusion": "gegrond"
+                        },
+                        "tag": ""
                     },
-                    "tag": "",
                     "apply": "closure"
                 }
             ],
@@ -3368,7 +3397,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ],
@@ -3400,16 +3429,17 @@
                 "RecordEntryTrail::recordForNewRecord",
                 {
                     "objectService": [],
-                    "register": "reg",
-                    "schema": "req",
-                    "objectUuid": "r",
-                    "event": "panel-member-added",
-                    "payload": {
-                        "panel": [],
-                        "commissieId": "com-default",
-                        "objectionProceeding": "obj-1"
-                    },
-                    "tag": ""
+                    "entry": {
+                        "register": "reg",
+                        "schema": "req",
+                        "objectUuid": "r",
+                        "event": "panel-member-added",
+                        "payload": {
+                            "panel": [],
+                            "commissieId": "com-default",
+                            "objectionProceeding": "obj-1"
+                        }
+                    }
                 }
             ]
         ],
@@ -3465,7 +3495,7 @@
             [
                 "SettingsService::getConfigValue",
                 {
-                    "key": "bezwaaradviescommissie_schema",
+                    "key": "objection_advisory_committee_schema",
                     "default": ""
                 }
             ],
@@ -3518,9 +3548,11 @@
             [
                 "RecordEntryTrail::record",
                 {
-                    "register": "reg",
-                    "schema": "req",
-                    "objectUuid": "req-1",
+                    "target": {
+                        "register": "reg",
+                        "schema": "req",
+                        "objectUuid": "req-1"
+                    },
                     "event": "council-deviation-recorded",
                     "payload": {
                         "decision": "dec-1",
@@ -3647,9 +3679,11 @@
             [
                 "RecordEntryTrail::record",
                 {
-                    "register": "reg",
-                    "schema": "req",
-                    "objectUuid": "req-1",
+                    "target": {
+                        "register": "reg",
+                        "schema": "req",
+                        "objectUuid": "req-1"
+                    },
                     "event": "council-deviation-recorded",
                     "payload": {
                         "decision": "dec-1",

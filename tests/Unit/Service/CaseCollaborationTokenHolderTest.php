@@ -248,10 +248,10 @@ class CaseCollaborationTokenHolderTest extends TestCase {
 			}//end findByToken()
 		};
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('isInstalled')->willReturn(value: true);
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			callback: static fn (string $key): string => match ($key) {
 				'register' => '1',
@@ -261,7 +261,7 @@ class CaseCollaborationTokenHolderTest extends TestCase {
 			}
 		);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			callback: fn (string $id): object => match ($id) {
 				'OCA\OpenRegister\Service\ObjectService' => $this->objects,
@@ -274,8 +274,8 @@ class CaseCollaborationTokenHolderTest extends TestCase {
 			settingsService: $settings,
 			appManager: $appManager,
 			container: $container,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			tenantAuditTrail: $this->createMock(originalClassName: TenantAuditTrailService::class),
+			logger: $this->createMock(LoggerInterface::class),
+			tenantAuditTrail: $this->createMock(TenantAuditTrailService::class),
 		);
 	}//end setUp()
 

@@ -128,7 +128,7 @@ class FormsIntakeServiceGoldenTest extends TestCase {
 		}
 
 		$config = ($world['config'] ?? []) + ['register' => 'dossiq', 'case_schema' => 'case', 'case_type_schema' => 'caseType'];
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturnCallback(
 			static function () use (&$calls, $world, $store): ?object {
 				$calls[] = ['getObjectService'];

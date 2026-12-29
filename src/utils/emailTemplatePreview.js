@@ -18,6 +18,8 @@ const PLACEHOLDER_RE = /{{\s*([a-zA-Z][a-zA-Z0-9_]*)\s*}}/g
  * @param {string}   text       Source text (subject and/or body).
  * @param {string[]} knownNames Catalog of supported variable names.
  * @return {string[]} Unique unresolved variable names in first-seen order.
+ *
+ * @spec openspec/specs/case-email-integration/spec.md
  */
 export function collectUnresolved(text, knownNames) {
 	const known = new Set(knownNames || [])
@@ -25,9 +27,9 @@ export function collectUnresolved(text, knownNames) {
 	const re = new RegExp(PLACEHOLDER_RE.source, 'g')
 	let m
 	while ((m = re.exec(String(text || ''))) !== null) {
-		if (!known.has(m[1]) && !found.includes(m[1])) {
+		if (!known.has(m[1])) {
 			found.push(m[1])
 		}
 	}
-	return found
+	return [...new Set(found)]
 }

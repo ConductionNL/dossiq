@@ -176,10 +176,10 @@ class SubstitutionServiceTest extends TestCase {
 		array $leave = [],
 		?LoggerInterface $logger = null,
 	): HumaniqLeaveReader {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('isInstalled')->willReturn($installed);
 
-		$objectService = $this->createMock(originalClassName: SubstitutionObjectServiceStub::class);
+		$objectService = $this->createMock(SubstitutionObjectServiceStub::class);
 		$objectService->method('searchObjectsBySlug')->willReturnCallback(
 			static function (string $register, string $schema, array $filters = []) use ($employees, $leave): array {
 				if ($schema === 'Employee') {
@@ -193,7 +193,7 @@ class SubstitutionServiceTest extends TestCase {
 		// A settings mock of its own: the humaniq read must not borrow the
 		// substitution store's stub, or a leave test would pass on rows the
 		// substitution schema answered.
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static function (string $key, string $default = ''): string {
@@ -208,7 +208,7 @@ class SubstitutionServiceTest extends TestCase {
 		return new HumaniqLeaveReader(
 			appManager: $appManager,
 			settingsService: $settings,
-			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class))
+			logger: ($logger ?? $this->createMock(LoggerInterface::class))
 		);
 	}//end leaveReader()
 
@@ -262,7 +262,7 @@ class SubstitutionServiceTest extends TestCase {
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessageMatches('/own waarnemer/');
-		$service->create(absentee: 'jan', substitute: 'jan', startDate: '2026-07-01', endDate: '2026-07-21');
+		$service->create(fields: ['absentee' => 'jan', 'substitute' => 'jan', 'startDate' => '2026-07-01', 'endDate' => '2026-07-21']);
 	}//end testSelfSubstitutionRejected()
 
 	/**
@@ -275,7 +275,7 @@ class SubstitutionServiceTest extends TestCase {
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('Both absentee and substitute are required');
-		$service->create(absentee: '  ', substitute: 'marieke', startDate: '2026-07-01', endDate: '2026-07-21');
+		$service->create(fields: ['absentee' => '  ', 'substitute' => 'marieke', 'startDate' => '2026-07-01', 'endDate' => '2026-07-21']);
 	}//end testEmptyIdentityRejected()
 
 	/**
@@ -288,7 +288,7 @@ class SubstitutionServiceTest extends TestCase {
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('Invalid scope; expected all, caseTypes or cases');
-		$service->create(absentee: 'jan', substitute: 'marieke', startDate: '2026-07-01', endDate: '2026-07-21', scope: 'everything');
+		$service->create(fields: ['absentee' => 'jan', 'substitute' => 'marieke', 'startDate' => '2026-07-01', 'endDate' => '2026-07-21', 'scope' => 'everything']);
 	}//end testUnknownScopeRejected()
 
 	/**
@@ -301,7 +301,7 @@ class SubstitutionServiceTest extends TestCase {
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('Invalid reason; expected verlof, ziekte or anders');
-		$service->create(absentee: 'jan', substitute: 'marieke', startDate: '2026-07-01', endDate: '2026-07-21', reason: 'vakantie');
+		$service->create(fields: ['absentee' => 'jan', 'substitute' => 'marieke', 'startDate' => '2026-07-01', 'endDate' => '2026-07-21', 'reason' => 'vakantie']);
 	}//end testUnknownReasonRejected()
 
 	/**
@@ -314,7 +314,7 @@ class SubstitutionServiceTest extends TestCase {
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessageMatches('/endDate/');
-		$service->create(absentee: 'jan', substitute: 'marieke', startDate: '2026-07-01', endDate: '');
+		$service->create(fields: ['absentee' => 'jan', 'substitute' => 'marieke', 'startDate' => '2026-07-01', 'endDate' => '']);
 	}//end testMissingEndDateRejected()
 
 	/**
@@ -327,7 +327,7 @@ class SubstitutionServiceTest extends TestCase {
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessageMatches('/before startDate/');
-		$service->create(absentee: 'jan', substitute: 'marieke', startDate: '2026-07-21', endDate: '2026-07-01');
+		$service->create(fields: ['absentee' => 'jan', 'substitute' => 'marieke', 'startDate' => '2026-07-21', 'endDate' => '2026-07-01']);
 	}//end testEndBeforeStartRejected()
 
 	/**
@@ -346,7 +346,7 @@ class SubstitutionServiceTest extends TestCase {
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessageMatches('/sub-1/');
-		$service->create(absentee: 'jan', substitute: 'marieke', startDate: '2026-07-10', endDate: '2026-07-25', scope: 'all');
+		$service->create(fields: ['absentee' => 'jan', 'substitute' => 'marieke', 'startDate' => '2026-07-10', 'endDate' => '2026-07-25', 'scope' => 'all']);
 	}//end testOverlappingFullScopeRejected()
 
 	/**
@@ -361,14 +361,7 @@ class SubstitutionServiceTest extends TestCase {
 		$os->expects($this->once())->method('saveObject')->willReturnArgument(2);
 		$service = $this->makeService($os);
 
-		$result = $service->create(
-			absentee: 'jan',
-			substitute: 'pieter',
-			startDate: '2026-07-01',
-			endDate: '2026-07-21',
-			scope: 'caseTypes',
-			scopeRefs: ['objectionProceeding']
-		);
+		$result = $service->create(fields: ['absentee' => 'jan', 'substitute' => 'pieter', 'startDate' => '2026-07-01', 'endDate' => '2026-07-21', 'scope' => 'caseTypes', 'scopeRefs' => ['objectionProceeding']]);
 
 		$this->assertSame('jan', $result['absentee']);
 		$this->assertSame('caseTypes', $result['scope']);
@@ -385,7 +378,7 @@ class SubstitutionServiceTest extends TestCase {
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessageMatches('/scopeRefs/');
-		$service->create(absentee: 'jan', substitute: 'marieke', startDate: '2026-07-01', endDate: '2026-07-21', scope: 'caseTypes', scopeRefs: []);
+		$service->create(fields: ['absentee' => 'jan', 'substitute' => 'marieke', 'startDate' => '2026-07-01', 'endDate' => '2026-07-21', 'scope' => 'caseTypes', 'scopeRefs' => []]);
 	}//end testNarrowedScopeRequiresRefs()
 
 	/**
@@ -594,7 +587,7 @@ class SubstitutionServiceTest extends TestCase {
 			'endDate' => '2026-07-21',
 		];
 
-		$readerLogger = $this->createMock(originalClassName: LoggerInterface::class);
+		$readerLogger = $this->createMock(LoggerInterface::class);
 		$readerLogger->expects($this->once())->method('info');
 
 		$inside = $this->objectServiceMock();
@@ -748,12 +741,12 @@ class SubstitutionServiceTest extends TestCase {
 		$os->method('searchObjectsBySlug')->willReturn([$sub]);
 		$service = $this->makeService($os);
 
-		$cap = $service->resolveActingCapacity('marieke', 'jan', 'case-x', 'objectionProceeding', new DateTimeImmutable('2026-07-10'));
+		$cap = $service->resolveActingCapacity('marieke', 'jan', ['id' => 'case-x', 'caseType' => 'objectionProceeding'], new DateTimeImmutable('2026-07-10'));
 		$this->assertNotNull($cap);
 		$this->assertSame('sub-3', $cap['id']);
 
 		// Own work — actor equals absentee.
-		$this->assertNull($service->resolveActingCapacity('marieke', 'marieke', 'case-y', null, new DateTimeImmutable('2026-07-10')));
+		$this->assertNull($service->resolveActingCapacity('marieke', 'marieke', ['id' => 'case-y', 'caseType' => null], new DateTimeImmutable('2026-07-10')));
 	}//end testResolveActingCapacity()
 
 	/**
@@ -789,16 +782,7 @@ class SubstitutionServiceTest extends TestCase {
 		);
 		$service = $this->makeService($os);
 
-		$result = $service->create(
-			absentee: ' jan ',
-			substitute: ' pieter ',
-			startDate: '2026-07-01',
-			endDate: '2026-07-21',
-			scope: 'caseTypes',
-			scopeRefs: [3 => 'objectionProceeding'],
-			reason: 'ziekte',
-			comment: 'griep'
-		);
+		$result = $service->create(fields: ['absentee' => ' jan ', 'substitute' => ' pieter ', 'startDate' => '2026-07-01', 'endDate' => '2026-07-21', 'scope' => 'caseTypes', 'scopeRefs' => [3 => 'objectionProceeding'], 'reason' => 'ziekte', 'comment' => 'griep']);
 		$this->assertSame(['id' => 'sub-9'], $result);
 		$this->assertSame(
 			[
@@ -816,7 +800,7 @@ class SubstitutionServiceTest extends TestCase {
 			$saved[0]['object']
 		);
 
-		$service->create(absentee: 'jan', substitute: 'pieter', startDate: '2026-07-01', endDate: '2026-07-21', scope: 'caseTypes', scopeRefs: ['x'], createdBy: 'coordinator');
+		$service->create(fields: ['absentee' => 'jan', 'substitute' => 'pieter', 'startDate' => '2026-07-01', 'endDate' => '2026-07-21', 'scope' => 'caseTypes', 'scopeRefs' => ['x'], 'createdBy' => 'coordinator']);
 		$this->assertSame('coordinator', $saved[1]['object']['createdBy']);
 	}//end testCreateStoresTheWholeRow()
 
@@ -839,13 +823,13 @@ class SubstitutionServiceTest extends TestCase {
 		);
 		$service = $this->makeService($os);
 
-		$this->assertSame('sub-narrow', $service->resolveActingCapacity('marieke', 'jan', 'case-a', 'objection', $day)['id']);
-		$this->assertSame('sub-types', $service->resolveActingCapacity('marieke', 'jan', 'case-b', 'permit', $day)['id']);
-		$this->assertSame('sub-other', $service->resolveActingCapacity('marieke', 'kees', 'case-z', null, $day)['id']);
-		$this->assertNull($service->resolveActingCapacity('marieke', 'jan', 'case-b', 'objection', $day));
-		$this->assertNull($service->resolveActingCapacity('marieke', 'piet', 'case-a', null, $day));
-		$this->assertNull($service->resolveActingCapacity('', 'jan', 'case-a', null, $day));
-		$this->assertNull($service->resolveActingCapacity('marieke', '', 'case-a', null, $day));
-		$this->assertNull($service->resolveActingCapacity('jan', 'jan', 'case-a', null, $day));
+		$this->assertSame('sub-narrow', $service->resolveActingCapacity('marieke', 'jan', ['id' => 'case-a', 'caseType' => 'objection'], $day)['id']);
+		$this->assertSame('sub-types', $service->resolveActingCapacity('marieke', 'jan', ['id' => 'case-b', 'caseType' => 'permit'], $day)['id']);
+		$this->assertSame('sub-other', $service->resolveActingCapacity('marieke', 'kees', ['id' => 'case-z', 'caseType' => null], $day)['id']);
+		$this->assertNull($service->resolveActingCapacity('marieke', 'jan', ['id' => 'case-b', 'caseType' => 'objection'], $day));
+		$this->assertNull($service->resolveActingCapacity('marieke', 'piet', ['id' => 'case-a', 'caseType' => null], $day));
+		$this->assertNull($service->resolveActingCapacity('', 'jan', ['id' => 'case-a', 'caseType' => null], $day));
+		$this->assertNull($service->resolveActingCapacity('marieke', '', ['id' => 'case-a', 'caseType' => null], $day));
+		$this->assertNull($service->resolveActingCapacity('jan', 'jan', ['id' => 'case-a', 'caseType' => null], $day));
 	}//end testActingCapacityAllowedAndRefusedOutcomes()
 }//end class

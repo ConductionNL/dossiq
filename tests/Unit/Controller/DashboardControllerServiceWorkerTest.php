@@ -66,9 +66,9 @@ class DashboardControllerServiceWorkerTest extends TestCase {
 		$request = $this->createMock(IRequest::class);
 		$this->controller = new DashboardController(
 			request: $request,
-			initialState: $this->createMock(originalClassName: IInitialState::class),
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
-			surfaces: new SurfaceLoadEvents(eventDispatcher: $this->createMock(originalClassName: IEventDispatcher::class)),
+			initialState: $this->createMock(IInitialState::class),
+			appConfig: $this->createMock(IAppConfig::class),
+			surfaces: new SurfaceLoadEvents(eventDispatcher: $this->createMock(IEventDispatcher::class)),
 		);
 	}//end setUp()
 

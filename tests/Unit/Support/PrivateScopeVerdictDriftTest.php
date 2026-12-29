@@ -255,15 +255,15 @@ final class PrivateScopeVerdictDriftTest extends TestCase {
 		if (class_exists(class: $bundle . 'PermissionCallerServices') === true) {
 			return $handler->newInstance(
 				new ($bundle . 'PermissionCallerServices')(
-					$this->createStub(originalClassName: IUserSession::class),
+					$this->createStub(IUserSession::class),
 					$userManager,
 					$groupManager,
-					$this->createStub(originalClassName: IAppConfig::class)
+					$this->createStub(IAppConfig::class)
 				),
 				new ($bundle . 'PermissionDataServices')(
-					$this->createStub(originalClassName: 'OCA\\OpenRegister\\Db\\SchemaMapperInterface'),
-					$this->createStub(originalClassName: 'OCA\\OpenRegister\\Db\\MagicMapperInterface'),
-					$this->createStub(originalClassName: ContainerInterface::class),
+					$this->createStub('OCA\\OpenRegister\\Db\\SchemaMapperInterface'),
+					$this->createStub('OCA\\OpenRegister\\Db\\MagicMapperInterface'),
+					$this->createStub(ContainerInterface::class),
 					new NullLogger()
 				),
 				$this->ruleServices(bundle: $bundle, grants: $grants),
@@ -302,7 +302,7 @@ final class PrivateScopeVerdictDriftTest extends TestCase {
 	 * @return object The PermissionRuleServices.
 	 */
 	private function ruleServices(string $bundle, object $grants): object {
-		$matcher = $this->createStub(originalClassName: 'OCA\\OpenRegister\\Service\\ConditionMatcher');
+		$matcher = $this->createStub('OCA\\OpenRegister\\Service\\ConditionMatcher');
 		if (class_exists(class: $bundle . 'PermissionScopeServices') === true) {
 			return new ($bundle . 'PermissionRuleServices')(
 				$matcher,

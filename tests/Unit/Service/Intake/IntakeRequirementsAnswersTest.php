@@ -86,4 +86,18 @@ class IntakeRequirementsAnswersTest extends TestCase {
 			(new IntakeRequirements())->sentenceFor(missing: [])
 		);
 	}//end testTheSentenceForNothingMissing()
+
+	/**
+	 * A declared list that is not a list reads as no requirement, per list.
+	 *
+	 * @return void
+	 */
+	public function testADeclaredListThatIsNotAListIsNoRequirement(): void {
+		$declared = (new IntakeRequirements())->declarationFor(
+			caseType: ['intakeRequirements' => ['requiredBeforeCreation' => 'summary', 'requiredBeforeComplete' => ['summary']]]
+		);
+
+		self::assertSame([], $declared['requiredBeforeCreation']);
+		self::assertSame(['summary'], $declared['requiredBeforeComplete']);
+	}//end testADeclaredListThatIsNotAListIsNoRequirement()
 }//end class

@@ -192,15 +192,7 @@ class TriageSleep implements TriageSleepInterface {
 	 * @throws RefusedException When it is no calendar date, or not after today.
 	 */
 	private function futureWakeDate(string $until): string {
-		$wakeDate = $this->dates->toCalendarDateOrNull(value: $until);
-		if ($wakeDate === null) {
-			throw new RefusedException(
-				rule: self::RULE_NO_DATE,
-				sentence: 'A sleeping item carries the date it comes back, as a calendar date.',
-				status: RefusedException::STATUS_UNPROCESSABLE,
-			);
-		}
-
+		$wakeDate = $this->wakeDate(until: $until);
 		if ($wakeDate <= $this->today()) {
 			throw new RefusedException(
 				rule: self::RULE_DATE_PASSED,
@@ -212,6 +204,28 @@ class TriageSleep implements TriageSleepInterface {
 
 		return $wakeDate;
 	}//end futureWakeDate()
+
+	/**
+	 * The calendar day the item wakes.
+	 *
+	 * @param string $until The wake date given.
+	 *
+	 * @return string The day (Y-m-d).
+	 *
+	 * @throws RefusedException When it is no calendar date.
+	 */
+	private function wakeDate(string $until): string {
+		$wakeDate = $this->dates->toCalendarDateOrNull(value: $until);
+		if ($wakeDate === null) {
+			throw new RefusedException(
+				rule: self::RULE_NO_DATE,
+				sentence: 'A sleeping item carries the date it comes back, as a calendar date.',
+				status: RefusedException::STATUS_UNPROCESSABLE,
+			);
+		}
+
+		return $wakeDate;
+	}//end wakeDate()
 
 	/**
 	 * The triage item, or a refusal when there is none with that number.
@@ -289,26 +303,32 @@ class TriageSleep implements TriageSleepInterface {
 	public function wakeDue(): array {
 		$woken = [];
 		foreach ($this->sleeping() as $entry) {
-			if ($this->isAsleep(entry: $entry) === true) {
-				continue;
-			}
-
-			$entryId = (string)($entry['@self']['id'] ?? ($entry['id'] ?? ''));
-			if ($entryId === '') {
-				continue;
-			}
-
-			$amended = $this->log->amend(
-				entryId: $entryId,
-				changes: [self::FIELD_UNTIL => '', 'sleptBy' => ''],
-			);
-			if ($amended === true) {
-				$woken[] = $entryId;
+			if ($this->isAsleep(entry: $entry) === false && $this->wake(entry: $entry) === true) {
+				$woken[] = (string)($entry['@self']['id'] ?? ($entry['id'] ?? ''));
 			}
 		}
 
 		return $woken;
 	}//end wakeDue()
+
+	/**
+	 * Clear one entry's sleep.
+	 *
+	 * @param array<string, mixed> $entry The intake log entry whose date has come.
+	 *
+	 * @return boolean True when the log took the change; false for an entry without an id.
+	 */
+	private function wake(array $entry): bool {
+		$entryId = (string)($entry['@self']['id'] ?? ($entry['id'] ?? ''));
+		if ($entryId === '') {
+			return false;
+		}
+
+		return $this->log->amend(
+			entryId: $entryId,
+			changes: [self::FIELD_UNTIL => '', 'sleptBy' => ''],
+		) === true;
+	}//end wake()
 
 	/**
 	 * Refuse a sleep on an item that is already an accepted case.

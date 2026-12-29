@@ -275,15 +275,8 @@ class CaseSplitAndRebindContractTest extends TestCase {
 		$received = [];
 		$service = $this->createMock(CaseRebindService::class);
 		$service->method('rebind')->willReturnCallback(
-			static function (
-				string $caseId,
-				string $targetCaseTypeId,
-				string $targetStatusId,
-				string $reason,
-				array $properties,
-				string $actorUid,
-			) use (&$received): array {
-				$received = ['caseId' => $caseId, 'targetCaseTypeId' => $targetCaseTypeId, 'actorUid' => $actorUid];
+			static function (array $request) use (&$received): array {
+				$received = ['caseId' => $request['caseId'], 'targetCaseTypeId' => $request['targetCaseTypeId'], 'actorUid' => $request['actorUid']];
 				return ['rebound' => true];
 			}
 		);

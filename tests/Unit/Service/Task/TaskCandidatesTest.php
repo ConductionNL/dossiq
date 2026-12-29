@@ -202,7 +202,7 @@ class TaskCandidatesTest extends TestCase {
 		$settings->method('getConfigValue')->willReturn('1');
 		$settings->method('isOpenRegisterAvailable')->willReturn(true);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($service);
 
 		return new class ($settings, $container, new NullLogger(), $service) extends EngineTaskGateway {

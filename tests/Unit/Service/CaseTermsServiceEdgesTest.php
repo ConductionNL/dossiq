@@ -93,16 +93,16 @@ class CaseTermsServiceEdgesTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->termService = $this->createMock(originalClassName: TermService::class);
-		$this->declarations = $this->createMock(originalClassName: TermDeclarationReader::class);
-		$this->moves = $this->createMock(originalClassName: TermMoveHistory::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->termService = $this->createMock(TermService::class);
+		$this->declarations = $this->createMock(TermDeclarationReader::class);
+		$this->moves = $this->createMock(TermMoveHistory::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->service = new CaseTermsService(
 			sources: new CaseTermSources(
 				termService: $this->termService,
 				declarations: $this->declarations,
-				timers: $this->createMock(originalClassName: TermTimerService::class),
+				timers: $this->createMock(TermTimerService::class),
 			),
 			logger: $this->logger,
 			moves: $this->moves,

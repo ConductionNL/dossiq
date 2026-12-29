@@ -70,10 +70,10 @@ class StatusTypeUniqueNameListenerTest extends TestCase {
 	 * @return StatusTypeUniqueNameListener The listener.
 	 */
 	private function listener(bool $broken = false): StatusTypeUniqueNameListener {
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getConfigValue')->willReturnMap([['status_type_schema', 'status-type-schema-id']]);
 
-		$store = $this->createMock(originalClassName: CaseTypeStore::class);
+		$store = $this->createMock(CaseTypeStore::class);
 		$store->method('rowsOfType')->willReturnCallback(
 			static function (string $schemaKey, string $caseTypeId) use ($broken): array {
 				if ($broken === true) {
@@ -86,14 +86,14 @@ class StatusTypeUniqueNameListenerTest extends TestCase {
 		$store->method('rowId')->willReturnCallback(static fn (array $row): string => (string)($row['id'] ?? ''));
 		$store->method('referenceId')->willReturnCallback(static fn (mixed $value): string => trim((string)$value));
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $params = []): string => vsprintf($text, $params));
 
 		return new StatusTypeUniqueNameListener(
 			settingsService: $settings,
 			store: $store,
 			l10n: $l10n,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end listener()
 

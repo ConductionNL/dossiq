@@ -138,14 +138,14 @@ class CoordinatorRequiredBeforeSigningTest extends TestCase {
 	 * @spec openspec/specs/people-on-the-case/spec.md#requirement-a-case-type-may-require-a-coordinator-before-signing-req-hand-06
 	 */
 	public function testAnUnreadableCaseTypeDoesNotBlockEverySigning(): void {
-		$resolver = $this->createMock(originalClassName: CaseTypeResolver::class);
+		$resolver = $this->createMock(CaseTypeResolver::class);
 		$resolver->method('effectiveCaseType')->willThrowException(new \RuntimeException('register down'));
 
 		$requirement = new CoordinatorRequirement(
 			settingsService: $this->settings(),
 			caseTypes: $resolver,
 			seats: $this->seats(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 
 		self::assertFalse($requirement->applies(caseId: 'case-bezwaar'));
@@ -159,7 +159,7 @@ class CoordinatorRequiredBeforeSigningTest extends TestCase {
 	 * @return CoordinatorRequirement The service under test.
 	 */
 	private function requirement(array $declarations): CoordinatorRequirement {
-		$resolver = $this->createMock(originalClassName: CaseTypeResolver::class);
+		$resolver = $this->createMock(CaseTypeResolver::class);
 		$resolver->method('effectiveCaseType')->willReturnCallback(
 			static fn (string $caseTypeId): array => [
 				'id' => $caseTypeId,
@@ -171,7 +171,7 @@ class CoordinatorRequiredBeforeSigningTest extends TestCase {
 			settingsService: $this->settings(),
 			caseTypes: $resolver,
 			seats: $this->seats(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end requirement()
 
@@ -183,7 +183,7 @@ class CoordinatorRequiredBeforeSigningTest extends TestCase {
 	private function seats(): CaseSeats {
 		return new CaseSeats(
 			settingsService: $this->settings(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end seats()
 
@@ -193,7 +193,7 @@ class CoordinatorRequiredBeforeSigningTest extends TestCase {
 	 * @return SettingsService&\PHPUnit\Framework\MockObject\MockObject The double.
 	 */
 	private function settings(): SettingsService {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static function (string $key, string $default = ''): string {

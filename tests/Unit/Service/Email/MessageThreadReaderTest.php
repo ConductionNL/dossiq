@@ -112,6 +112,20 @@ class MessageThreadReaderTest extends TestCase {
 	}//end testAMailWithoutThreadingHeadersIsEmpty()
 
 	/**
+	 * A header-shaped line in the body is body text: the block ends at the first empty line.
+	 *
+	 * @return void
+	 */
+	public function testAHeaderLineInTheBodyIsNotAHeader(): void {
+		$eml = "From: a@x\r\nSubject: Vraag\r\n\r\nIn-Reply-To: <eerder@voorbeeld.nl>\r\nMessage-ID: <citaat@voorbeeld.nl>\r\n";
+
+		$headers = $this->reader()->read(fileName: 'citaat.eml', bytes: $eml);
+
+		self::assertTrue($headers->isEmpty());
+		self::assertSame('', $headers->messageId);
+	}//end testAHeaderLineInTheBodyIsNotAHeader()
+
+	/**
 	 * An `.msg` is read from its message-level property streams, never from a nested attachment's.
 	 *
 	 * @return void

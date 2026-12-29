@@ -125,41 +125,40 @@ class PlannedFollowUpDocument {
 	/**
 	 * The flow document for one planned follow-up, repeating or not.
 	 *
-	 * @param string $caseId The case the follow-up belongs to.
-	 * @param string $caseTypeId The planned case's type.
-	 * @param DateTimeImmutable $due The date the first occurrence is due.
-	 * @param string $title The planned case's title.
-	 * @param string $uid The user the run acts as.
-	 * @param string $recurrence One of {@see self::RECURRENCE_MONTHS}.
-	 * @param string $until The last date the series may fire on, as `Y-m-d`, or the empty string.
-	 * @param integer $count How many occurrences the series runs for, or 0 for no count.
+	 * @param array<string, mixed> $followUp caseId (the case it follows up), caseTypeId and title (of the planned
+	 *                                       case), due (DateTimeImmutable, the first occurrence), uid (whom the run
+	 *                                       acts as) and, optionally, recurrence (one of
+	 *                                       {@see self::RECURRENCE_MONTHS}), until (`Y-m-d` or '') and count (0 for
+	 *                                       no count).
 	 *
 	 * @return array<string, mixed> The flow document.
 	 *
 	 * @spec openspec/specs/workflow-definition-engine/spec.md
 	 */
-	public function build(
-		string $caseId,
-		string $caseTypeId,
-		DateTimeImmutable $due,
-		string $title,
-		string $uid,
-		string $recurrence = self::RECURRENCE_NONE,
-		string $until = '',
-		int $count = 0,
-	): array {
-		$followUp = new PlannedFollowUp();
-		$followUp->caseId = $caseId;
-		$followUp->caseTypeId = $caseTypeId;
-		$followUp->due = $due;
-		$followUp->title = $title;
-		$followUp->uid = $uid;
-		$followUp->recurrence = $recurrence;
-		$followUp->until = $until;
-		$followUp->count = $count;
-
-		return $this->flowDocument(followUp: $followUp);
+	public function build(array $followUp): array {
+		return $this->flowDocument(followUp: $this->followUpOf(fields: $followUp));
 	}//end build()
+
+	/**
+	 * The planned follow-up the fields describe.
+	 *
+	 * @param array<string, mixed> $fields caseId, caseTypeId, due, title, uid; recurrence, until and count optional.
+	 *
+	 * @return PlannedFollowUp The planned follow-up.
+	 */
+	private function followUpOf(array $fields): PlannedFollowUp {
+		$followUp = new PlannedFollowUp();
+		$followUp->caseId = (string) $fields['caseId'];
+		$followUp->caseTypeId = (string) $fields['caseTypeId'];
+		$followUp->due = $fields['due'];
+		$followUp->title = (string) $fields['title'];
+		$followUp->uid = (string) $fields['uid'];
+		$followUp->recurrence = (string) ($fields['recurrence'] ?? self::RECURRENCE_NONE);
+		$followUp->until = (string) ($fields['until'] ?? '');
+		$followUp->count = (int) ($fields['count'] ?? 0);
+
+		return $followUp;
+	}//end followUpOf()
 
 	/**
 	 * The scheduled flow that creates the planned case.

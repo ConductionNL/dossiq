@@ -117,7 +117,7 @@ class ZrcCreateGuardsTest extends TestCase {
 		$this->authOf($zgw)->method('hasScope')->willReturnCallback(fn ($r, $c, string $scope): bool => ($this->scopes[$scope] ?? false));
 		$this->bridgeOf($zgw)->method('objectService')->willReturnCallback(fn (): ?object => $this->store);
 		$this->answersOf($zgw)->method('unavailable')->willReturn(new JSONResponse(['detail' => 'unavailable'], 503));
-		$mappings = $this->createMock(originalClassName: ZgwMappingServiceInterface::class);
+		$mappings = $this->createMock(ZgwMappingServiceInterface::class);
 		$mappings->method('getMapping')->willThrowException(new \RuntimeException('products check reached'));
 		$this->partsOf($zgw)->method('body')->willReturnCallback(
 			function (): array {

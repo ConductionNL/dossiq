@@ -64,7 +64,7 @@ class RemainingDecisionDelegationTest extends TestCase {
 		$core->raiseDecision(
 			decisionType: ContractDecisionDelegationService::DECISION_TYPE_ADVICE,
 			externalReference: 'case-1',
-			subject: ['subjectSchema' => 'adviesAanvraag', 'subjectId' => 'a-1'],
+			subject: ['subjectSchema' => 'adviceRequestRecord', 'subjectId' => 'a-1'],
 		);
 	}//end testRaiseDecisionFailsClosedWhenEventUnhandled()
 
@@ -90,7 +90,7 @@ class RemainingDecisionDelegationTest extends TestCase {
 		$ref = $core->raiseDecision(
 			decisionType: ContractDecisionDelegationService::DECISION_TYPE_ADVICE,
 			externalReference: 'case-1',
-			subject: ['subjectSchema' => 'adviesAanvraag', 'subjectId' => 'a-1'],
+			subject: ['subjectSchema' => 'adviceRequestRecord', 'subjectId' => 'a-1'],
 		);
 
 		$this->assertSame('decision-uuid-123', $ref);
@@ -106,7 +106,7 @@ class RemainingDecisionDelegationTest extends TestCase {
 			'bd-1',
 			function (DecisionRequestedEvent $event): void {
 				$this->assertSame('bezwaar-decision', $event->getDecisionType());
-				$this->assertSame('bezwaarDecision', $event->getSubjectSchema());
+				$this->assertSame('objectionDecision', $event->getSubjectSchema());
 			}
 		);
 
@@ -183,7 +183,7 @@ class RemainingDecisionDelegationTest extends TestCase {
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('Decision service unavailable');
 
-		$sibling->raiseAdviceDecision('adviesAanvraag', 'a-1', ['externalReference' => 'case-1']);
+		$sibling->raiseAdviceDecision('adviceRequestRecord', 'a-1', ['externalReference' => 'case-1']);
 	}//end testAdviceSiblingFailsClosed()
 
 	/**

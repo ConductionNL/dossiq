@@ -53,7 +53,7 @@ class CaseActsMenuTest extends TestCase {
 	 * @return LifecycleActorGate The gate.
 	 */
 	private function gate(): LifecycleActorGate {
-		$gate = $this->createMock(originalClassName: LifecycleActorGate::class);
+		$gate = $this->createMock(LifecycleActorGate::class);
 		$gate->method('may')->willReturnCallback(
 			static fn (string $act): bool => ($act !== 'archive')
 		);
@@ -71,9 +71,9 @@ class CaseActsMenuTest extends TestCase {
 	 * @return IUserSession The session.
 	 */
 	private function session(): IUserSession {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('ahmed');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return $session;
@@ -133,13 +133,13 @@ class CaseActsMenuTest extends TestCase {
 	 * @spec openspec/specs/process-step-configuration/spec.md
 	 */
 	public function testTheHalvesAreAskedForTheSignedInHandler(): void {
-		$always = $this->createMock(originalClassName: AlwaysAvailableActs::class);
+		$always = $this->createMock(AlwaysAvailableActs::class);
 		$always->expects($this->once())
 			->method('forCase')
 			->with(caseId: 'case-1', userId: 'ahmed')
 			->willReturn([['act' => 'note']]);
 
-		$approvals = $this->createMock(originalClassName: ApprovalGate::class);
+		$approvals = $this->createMock(ApprovalGate::class);
 		$approvals->expects($this->once())
 			->method('awaiting')
 			->with(case: self::CASE, userId: 'ahmed')
@@ -186,7 +186,7 @@ class CaseActsMenuTest extends TestCase {
 	 * @spec openspec/specs/process-step-configuration/spec.md
 	 */
 	public function testNoSessionAsksForTheEmptyUser(): void {
-		$always = $this->createMock(originalClassName: AlwaysAvailableActs::class);
+		$always = $this->createMock(AlwaysAvailableActs::class);
 		$always->expects($this->once())
 			->method('forCase')
 			->with(caseId: 'case-1', userId: '')
@@ -207,10 +207,10 @@ class CaseActsMenuTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testArchivingWaitsUntilTheCaseIsEnded(): void {
-		$gate = $this->createMock(originalClassName: LifecycleActorGate::class);
+		$gate = $this->createMock(LifecycleActorGate::class);
 		$gate->method('may')->willReturn(true);
 		$gate->method('roleFor')->willReturn('');
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnMap([['Only once the case is finished.', [], 'Kan pas als de zaak is afgerond.']]);
 		$menu = new CaseActsMenu(gate: $gate, l10n: $l10n);
 
@@ -234,7 +234,7 @@ class CaseActsMenuTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutATranslatorTheRefusalReadsInEnglish(): void {
-		$gate = $this->createMock(originalClassName: LifecycleActorGate::class);
+		$gate = $this->createMock(LifecycleActorGate::class);
 		$gate->method('may')->willReturn(true);
 		$gate->method('roleFor')->willReturn('');
 		$menu = new CaseActsMenu(gate: $gate);
@@ -253,7 +253,7 @@ class CaseActsMenuTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md#requirement-a-case-may-be-homed-in-another-application-req-hand-04
 	 */
 	public function testACaseHandledElsewhereGreysTheActsThatDoItsWork(): void {
-		$gate = $this->createMock(originalClassName: LifecycleActorGate::class);
+		$gate = $this->createMock(LifecycleActorGate::class);
 		$gate->method('may')->willReturn(true);
 		$gate->method('roleFor')->willReturn('');
 		$menu = new CaseActsMenu(gate: $gate, externalHome: new ExternalHome());

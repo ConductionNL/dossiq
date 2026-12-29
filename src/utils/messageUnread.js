@@ -32,13 +32,32 @@ export const MESSAGE_SCHEMA = 'contactmoment'
 function messageIdOf(args) {
 	let row = null
 	for (const arg of args) {
-		if (arg === null || typeof arg !== 'object') {
-			continue
+		if (arg !== null && typeof arg === 'object') {
+			row = rowOfArg(arg)
 		}
-		row = arg.item && typeof arg.item === 'object' ? arg.item : arg
 	}
 
+	return idOfRow(row)
+}
+
+/**
+ * A row's id: its own, else its `@self` id; '' without one.
+ *
+ * @param {object|null} row The row.
+ * @return {string} The id.
+ */
+function idOfRow(row) {
 	return String(row?.id ?? row?.['@self']?.id ?? '')
+}
+
+/**
+ * The row one handler argument carries: its `item`, else the argument itself.
+ *
+ * @param {object} arg The argument.
+ * @return {object} The row.
+ */
+function rowOfArg(arg) {
+	return arg.item && typeof arg.item === 'object' ? arg.item : arg
 }
 
 /**

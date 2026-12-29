@@ -120,7 +120,7 @@ final class PublishedCaseTest extends TestCase {
 	public function testAnArrayCaseIsReadAsIs(): void {
 		$store = $this->store(found: ['id' => 'case-1', 'title' => 'Besluit']);
 
-		$case = (new PublishedCase(logger: $this->createMock(originalClassName: LoggerInterface::class)))->load(objectService: $store, entry: self::ENTRY);
+		$case = (new PublishedCase(logger: $this->createMock(LoggerInterface::class)))->load(objectService: $store, entry: self::ENTRY);
 
 		$this->assertSame(expected: ['id' => 'case-1', 'title' => 'Besluit'], actual: $case);
 		$this->assertSame(expected: [['case-1', '23', '5']], actual: $store->finds);
@@ -143,7 +143,7 @@ final class PublishedCaseTest extends TestCase {
 			}
 		};
 
-		$case = (new PublishedCase(logger: $this->createMock(originalClassName: LoggerInterface::class)))->load(
+		$case = (new PublishedCase(logger: $this->createMock(LoggerInterface::class)))->load(
 			objectService: $this->store(found: $entity),
 			entry: self::ENTRY
 		);
@@ -157,7 +157,7 @@ final class PublishedCaseTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMissingCaseIsRefused(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('error');
 
 		$this->expectException(exception: RuntimeException::class);
@@ -172,7 +172,7 @@ final class PublishedCaseTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedReadIsLoggedAndRefused(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with(
 			'PublicationService::publish find failed',
 			['app' => 'dossiq', 'caseId' => 'case-1', 'error' => 'store down']
@@ -192,7 +192,7 @@ final class PublishedCaseTest extends TestCase {
 	public function testTheCaseIsSavedIntoItsRegisterAndSchema(): void {
 		$store = $this->store(found: null);
 
-		(new PublishedCase(logger: $this->createMock(originalClassName: LoggerInterface::class)))->save(
+		(new PublishedCase(logger: $this->createMock(LoggerInterface::class)))->save(
 			objectService: $store,
 			case: ['id' => 'case-1', 'publishedAt' => '2026-11-27T10:00:00+00:00'],
 			entry: self::ENTRY
