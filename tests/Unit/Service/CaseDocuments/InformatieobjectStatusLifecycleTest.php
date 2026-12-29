@@ -33,15 +33,17 @@ use OCA\Dossiq\Tests\Unit\Fixtures\PatchingObjectService;
 use OCA\Dossiq\Tests\Unit\Fixtures\ReplacingObjectService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Status transitions keep the document whole.
  *
- * @covers \OCA\Dossiq\Service\CaseDocuments\InformatieobjectStatusLifecycle
- * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentStatusMove
- * @uses \OCA\Dossiq\Service\CaseDocuments\StoredDocument
- * @uses \OCA\Dossiq\Service\Custody\DossierRegister
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDocuments\InformatieobjectStatusLifecycle::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DocumentStatusMove::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\StoredDocument::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
 class InformatieobjectStatusLifecycleTest extends TestCase {
 
 	/**

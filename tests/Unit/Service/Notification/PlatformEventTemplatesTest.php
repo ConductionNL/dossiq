@@ -22,10 +22,9 @@ namespace OCA\Dossiq\Tests\Unit\Service\Notification;
 
 use OCA\Dossiq\Service\Notification\PlatformEventTemplates;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Notification\PlatformEventTemplates
- */
+#[CoversClass(\OCA\Dossiq\Service\Notification\PlatformEventTemplates::class)]
 class PlatformEventTemplatesTest extends TestCase {
 
 	/**

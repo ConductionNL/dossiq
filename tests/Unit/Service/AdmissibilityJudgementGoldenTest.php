@@ -38,14 +38,16 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use ReflectionMethod;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Golden test for AdmissibilityJudgement::judge().
  *
- * @covers \OCA\Dossiq\Service\Intake\AdmissibilityJudgement
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\Support\StoredArray
  */
+#[CoversClass(\OCA\Dossiq\Service\Intake\AdmissibilityJudgement::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\StoredArray::class)]
 class AdmissibilityJudgementGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

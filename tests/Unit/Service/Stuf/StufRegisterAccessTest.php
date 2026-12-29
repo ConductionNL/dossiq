@@ -28,10 +28,9 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Stuf\StufRegisterAccess
- */
+#[CoversClass(\OCA\Dossiq\Service\Stuf\StufRegisterAccess::class)]
 class StufRegisterAccessTest extends TestCase {
 	/** @var list<array<int|string, mixed>> */
 	public array $calls = [];

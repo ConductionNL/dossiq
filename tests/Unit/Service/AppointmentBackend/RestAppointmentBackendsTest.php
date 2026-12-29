@@ -31,16 +31,16 @@ use OCP\Http\Client\IResponse;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Every call each backend makes, what it answers, and what it logs when the API fails.
  *
- * @covers \OCA\Dossiq\Service\AppointmentBackend\JccBackend
- * @covers \OCA\Dossiq\Service\AppointmentBackend\QmaticBackend
- * @covers \OCA\Dossiq\Service\AppointmentBackend\RestAppointmentBackend
- *
  * @spec openspec/specs/appointment-booking/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\AppointmentBackend\JccBackend::class)]
+#[CoversClass(\OCA\Dossiq\Service\AppointmentBackend\QmaticBackend::class)]
+#[CoversClass(\OCA\Dossiq\Service\AppointmentBackend\RestAppointmentBackend::class)]
 final class RestAppointmentBackendsTest extends TestCase {
 	/**
 	 * The HTTP calls made, in order, as [verb, url, options].

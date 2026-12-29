@@ -29,14 +29,16 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Per-case milestone progress, marking a milestone and reversing one.
  *
- * @covers \OCA\Dossiq\Service\MilestoneService
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- * @uses \OCA\Dossiq\Service\Milestone\MilestoneDurations
  */
+#[CoversClass(\OCA\Dossiq\Service\MilestoneService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Milestone\MilestoneDurations::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class MilestoneServiceProgressTest extends TestCase {
 
 	/**

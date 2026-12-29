@@ -15,10 +15,9 @@ namespace OCA\Dossiq\Tests\Unit\Service\External;
 
 use OCA\Dossiq\Service\External\RegisterValues;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\External\RegisterValues
- */
+#[CoversClass(\OCA\Dossiq\Service\External\RegisterValues::class)]
 class RegisterValuesTest extends TestCase {
 
 	public function testAStringIsAnyNonEmptyStringOrANumber(): void {

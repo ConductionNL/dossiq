@@ -16,10 +16,9 @@ use OCA\Dossiq\Service\CaseShare\ShareStore;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\CaseShare\ShareStore
- */
+#[CoversClass(\OCA\Dossiq\Service\CaseShare\ShareStore::class)]
 class ShareStoreTest extends TestCase {
 
 	/**

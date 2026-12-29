@@ -21,14 +21,14 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Template CRUD and rendering edges.
  *
- * @covers \OCA\Dossiq\Service\EmailTemplateService
- *
  * @spec openspec/changes/archive/2026-06-13-case-email-integration/tasks.md#T04
  */
+#[CoversClass(\OCA\Dossiq\Service\EmailTemplateService::class)]
 class EmailTemplateServiceCoverageTest extends TestCase {
 
 	private EmailTemplateRepository&MockObject $repository;

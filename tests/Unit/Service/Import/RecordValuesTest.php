@@ -15,10 +15,9 @@ namespace OCA\Dossiq\Tests\Unit\Service\Import;
 
 use OCA\Dossiq\Service\Import\RecordValues;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Import\RecordValues
- */
+#[CoversClass(\OCA\Dossiq\Service\Import\RecordValues::class)]
 class RecordValuesTest extends TestCase {
 
 	public function testSomethingIsStoredAsCompactUnescapedJson(): void {

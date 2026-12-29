@@ -38,16 +38,17 @@ use ReflectionClass;
 use ReflectionNamedType;
 use RuntimeException;
 use stdClass;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Both migrations answer the same empty summary for the same reason.
  *
- * @covers \OCA\Dossiq\Service\Actions\AutomaticActionFlowMigrator
- * @covers \OCA\Dossiq\Service\Workflow\WorkflowTemplateFlowMigrator
- *
  * @spec openspec/changes/archive/2026-12-05-page-topology-cleanup/tasks.md
- * @uses \OCA\Dossiq\Service\Flow\FlowMigrationSummary
  */
+#[CoversClass(\OCA\Dossiq\Service\Actions\AutomaticActionFlowMigrator::class)]
+#[CoversClass(\OCA\Dossiq\Service\Workflow\WorkflowTemplateFlowMigrator::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\FlowMigrationSummary::class)]
 class FlowMigrationSummaryCopiesTest extends TestCase {
 	/**
 	 * Both migrations.

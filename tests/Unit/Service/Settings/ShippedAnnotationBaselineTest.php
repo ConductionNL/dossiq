@@ -25,12 +25,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Settings;
 use OCA\Dossiq\Service\Settings\ShippedAnnotationBaseline;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for {@see ShippedAnnotationBaseline}.
  *
- * @covers \OCA\Dossiq\Service\Settings\ShippedAnnotationBaseline
  */
+#[CoversClass(\OCA\Dossiq\Service\Settings\ShippedAnnotationBaseline::class)]
 class ShippedAnnotationBaselineTest extends TestCase {
 
 	/**

@@ -31,15 +31,16 @@ use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 use stdClass;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Both copies read the same uuid from the same reference.
  *
- * @covers \OCA\Dossiq\Service\DossierCompiler
- *
  * @spec openspec/specs/case-management/spec.md
- * @uses \OCA\Dossiq\Service\Support\ReferencedUuid
  */
+#[CoversClass(\OCA\Dossiq\Service\DossierCompiler::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReferencedUuid::class)]
 class DossierReferenceUuidCopiesTest extends TestCase {
 	/**
 	 * Both copies, crossed with every kind of reference.

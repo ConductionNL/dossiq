@@ -13,10 +13,9 @@ namespace OCA\Dossiq\Tests\Unit\Service\Support;
 
 use OCA\Dossiq\Service\Support\FilledValue;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Support\FilledValue
- */
+#[CoversClass(\OCA\Dossiq\Service\Support\FilledValue::class)]
 class FilledValueTest extends TestCase {
 
 	/**

@@ -32,13 +32,15 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The working clock, its degraded posture, and the names of both.
  *
- * @covers \OCA\Dossiq\Service\ProcessMining\WorkingClock
- * @uses \OCA\Dossiq\Service\WorkingDayCalculator
  */
+#[CoversClass(\OCA\Dossiq\Service\ProcessMining\WorkingClock::class)]
+#[UsesClass(\OCA\Dossiq\Service\WorkingDayCalculator::class)]
 class WorkingClockTest extends TestCase {
 	/**
 	 * A container that has never heard of the engine.

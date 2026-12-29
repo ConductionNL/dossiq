@@ -32,25 +32,25 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\CaseDocumentsService
- * @uses \OCA\Dossiq\Service\DocumentUpload
- * @uses \OCA\Dossiq\Service\CaseDocuments\CorrespondentWriter
- * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentListingLabels
- * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentCorrespondents
- * @uses \OCA\Dossiq\Service\CaseDocuments\CasePartyIndex
- * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore
- * @uses \OCA\Dossiq\Service\CaseDocuments\InformatieobjectMetadataNormaliser
- * @uses \OCA\Dossiq\Service\CaseDocuments\InformatieobjectStatusLifecycle
- * @uses \OCA\Dossiq\Service\CaseDocuments\Dispatch
- * @uses \OCA\Dossiq\Service\Custody\DossierRegister
- * @uses \OCA\Dossiq\Service\CaseDocuments\DossierRecords
- * @uses \OCA\Dossiq\Service\CaseDocuments\UploadedDocumentWriter
- * @uses \OCA\Dossiq\Service\InformatieobjectStore
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- * @uses \OCA\Dossiq\Service\UploadedDocumentProfile
- */
+#[CoversClass(\OCA\Dossiq\Service\CaseDocumentsService::class)]
+#[UsesClass(\OCA\Dossiq\Service\DocumentUpload::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\CorrespondentWriter::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DocumentListingLabels::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DocumentCorrespondents::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\CasePartyIndex::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\InformatieobjectMetadataNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\InformatieobjectStatusLifecycle::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\Dispatch::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DossierRecords::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\UploadedDocumentWriter::class)]
+#[UsesClass(\OCA\Dossiq\Service\InformatieobjectStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\UploadedDocumentProfile::class)]
 class DocumentCorrespondentsWriteTest extends TestCase {
 	private const CONFIG = [
 		'register' => 'dossiq',

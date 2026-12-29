@@ -39,12 +39,13 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Publishing through mocked collaborators.
  *
- * @covers \OCA\Dossiq\Service\CaseTypePublishService
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseTypePublishService::class)]
 final class CaseTypePublishServiceCoverageTest extends TestCase {
 
 	/**

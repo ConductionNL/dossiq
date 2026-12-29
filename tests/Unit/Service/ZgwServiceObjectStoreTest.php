@@ -32,13 +32,15 @@ use OCA\Dossiq\Service\ZgwMappingService;
 use OCA\Dossiq\Service\ZgwService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The constructor's fallback when ObjectService is unavailable.
  *
- * @covers \OCA\Dossiq\Service\ZgwService
- * @uses   \OCA\Dossiq\Service\Zgw\ZgwFieldMapping
  */
+#[CoversClass(\OCA\Dossiq\Service\ZgwService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwFieldMapping::class)]
 class ZgwServiceObjectStoreTest extends TestCase {
 
 	/**

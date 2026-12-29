@@ -39,17 +39,19 @@ use OCA\Dossiq\Service\TermTimerService;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Edge cases of CaseTermsService.
  *
- * @covers \OCA\Dossiq\Service\CaseTermsService
- * @uses \OCA\Dossiq\Service\Term\CaseTermSources
- * @uses \OCA\Dossiq\Service\Term\DayCount
- * @uses \OCA\Dossiq\Service\Term\TermsByKind
- * @uses \OCA\Dossiq\Service\Term\TermCaseCondition
- * @uses \OCA\Dossiq\Service\TermKind
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseTermsService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\CaseTermSources::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermsByKind::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermCaseCondition::class)]
+#[UsesClass(\OCA\Dossiq\Service\TermKind::class)]
 class CaseTermsServiceEdgesTest extends TestCase {
 
 	/**

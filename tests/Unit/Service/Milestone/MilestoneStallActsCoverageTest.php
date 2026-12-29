@@ -30,12 +30,13 @@ use OCP\Notification\INotification;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A stall notification that cannot be sent.
  *
- * @covers \OCA\Dossiq\Service\Milestone\MilestoneStallActs
  */
+#[CoversClass(\OCA\Dossiq\Service\Milestone\MilestoneStallActs::class)]
 class MilestoneStallActsCoverageTest extends TestCase {
 
 	/**

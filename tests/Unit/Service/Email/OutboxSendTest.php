@@ -18,10 +18,9 @@ namespace OCA\Dossiq\Tests\Unit\Service\Email;
 
 use OCA\Dossiq\Service\Email\OutboxSend;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Email\OutboxSend
- */
+#[CoversClass(\OCA\Dossiq\Service\Email\OutboxSend::class)]
 class OutboxSendTest extends TestCase {
 
 	/**

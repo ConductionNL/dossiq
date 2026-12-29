@@ -14,10 +14,9 @@ namespace OCA\Dossiq\Tests\Unit\Service\Reporting;
 
 use OCA\Dossiq\Service\Reporting\ProcessingTimeCalculator;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Reporting\ProcessingTimeCalculator
- */
+#[CoversClass(\OCA\Dossiq\Service\Reporting\ProcessingTimeCalculator::class)]
 class ProcessingTimePercentTest extends TestCase {
 
 	public function testAShareIsARoundedWholePercentage(): void {

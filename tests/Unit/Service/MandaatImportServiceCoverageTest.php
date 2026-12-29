@@ -29,13 +29,15 @@ use OCA\Dossiq\Service\Mandaat\MandaatRepository;
 use OCA\Dossiq\Service\MandaatImportService;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A row without a role name and a decision the register cannot read are refused by name.
  *
- * @covers \OCA\Dossiq\Service\MandaatImportService
- * @uses   \OCA\Dossiq\Service\MandateApproval
  */
+#[CoversClass(\OCA\Dossiq\Service\MandaatImportService::class)]
+#[UsesClass(\OCA\Dossiq\Service\MandateApproval::class)]
 class MandaatImportServiceCoverageTest extends TestCase {
 
 	/**

@@ -38,12 +38,13 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Edge cases of TenantPackageStanding.
  *
- * @covers \OCA\Dossiq\Service\Tenant\TenantPackageStanding
  */
+#[CoversClass(\OCA\Dossiq\Service\Tenant\TenantPackageStanding::class)]
 class TenantPackageStandingEdgesTest extends TestCase {
 
 	/**

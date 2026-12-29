@@ -29,21 +29,21 @@ use OCA\Dossiq\Service\Money\PayoutReader;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\DeadlineReportingService
- * @uses \OCA\Dossiq\Service\Term\TermCaseTypeResolver
- * @uses \OCA\Dossiq\Service\Term\TermOutcome
- * @uses \OCA\Dossiq\Service\Term\TermDashboardFigures
- * @uses \OCA\Dossiq\Service\Reporting\AnnualPayoutStatement
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses \OCA\Dossiq\Service\Term\DayCount
- * @uses \OCA\Dossiq\Service\Money\PayoutReader
- * @uses \OCA\Dossiq\Service\Reporting\PerTypeRows
- * @uses \OCA\Dossiq\Service\Term\TermLookups
- * @uses \OCA\Dossiq\Service\Support\ReferenceId
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[CoversClass(\OCA\Dossiq\Service\DeadlineReportingService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermCaseTypeResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermOutcome::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermDashboardFigures::class)]
+#[UsesClass(\OCA\Dossiq\Service\Reporting\AnnualPayoutStatement::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
+#[UsesClass(\OCA\Dossiq\Service\Money\PayoutReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Reporting\PerTypeRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermLookups::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReferenceId::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class DeadlineReportingServiceTest extends TestCase {
 	private FakeTermijnStore $objects;
 	private DeadlineReportingService $service;

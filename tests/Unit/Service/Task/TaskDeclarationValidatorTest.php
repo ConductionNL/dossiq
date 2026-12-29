@@ -28,14 +28,14 @@ use OCA\Dossiq\Service\Transitions\ActionHandlerRegistry;
 use OCA\Dossiq\Service\Workflow\WorkflowJsonProperty;
 use OCP\IGroupManager;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Task\TaskDeclarationValidator
- * @uses \OCA\Dossiq\Service\Task\TaskDeclaration
- * @uses \OCA\Dossiq\Service\Task\TaskFormAt
- * @uses \OCA\Dossiq\Service\Workflow\WorkflowJsonProperty
- * @uses \OCA\Dossiq\Service\Task\TaskKeyAt
- */
+#[CoversClass(\OCA\Dossiq\Service\Task\TaskDeclarationValidator::class)]
+#[UsesClass(\OCA\Dossiq\Service\Task\TaskDeclaration::class)]
+#[UsesClass(\OCA\Dossiq\Service\Task\TaskFormAt::class)]
+#[UsesClass(\OCA\Dossiq\Service\Workflow\WorkflowJsonProperty::class)]
+#[UsesClass(\OCA\Dossiq\Service\Task\TaskKeyAt::class)]
 class TaskDeclarationValidatorTest extends TestCase {
 
 	/**

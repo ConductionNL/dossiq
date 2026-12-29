@@ -18,10 +18,9 @@ use OCP\ICache;
 use OCP\ICacheFactory;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Routing\RoleResolutionCache
- */
+#[CoversClass(\OCA\Dossiq\Service\Routing\RoleResolutionCache::class)]
 class RoleResolutionCacheTest extends TestCase {
 
 	private ICache&MockObject $cache;

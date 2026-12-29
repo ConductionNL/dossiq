@@ -32,13 +32,15 @@ use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for LhsLookupService.
  *
- * @covers \OCA\Dossiq\Service\LhsLookupService
- * @uses \OCA\Dossiq\Service\Dmn\StoredDecisionTables
  */
+#[CoversClass(\OCA\Dossiq\Service\LhsLookupService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Dmn\StoredDecisionTables::class)]
 class LhsLookupServiceTest extends TestCase {
 
 	/**

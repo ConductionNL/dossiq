@@ -30,12 +30,13 @@ use OCA\Dossiq\Service\Mandaat\MandaatRegistryService;
 use OCA\Dossiq\Service\Support\ConfiguredRegistryService;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Unit tests for MandaatRegistryService.
  *
- * @covers \OCA\Dossiq\Service\Mandaat\MandaatRegistryService
  */
+#[CoversClass(\OCA\Dossiq\Service\Mandaat\MandaatRegistryService::class)]
 class MandaatRegistryServiceTest extends TestCase {
 
 	/**

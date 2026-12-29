@@ -33,14 +33,14 @@ use OCA\Dossiq\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 require_once __DIR__ . '/../../Support/function-shadows.php';
 
-/**
- * @covers \OCA\Dossiq\Service\DeadlineMonitoringSeedDataService
- * @covers \OCA\Dossiq\Service\DefinitionSeedRun
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[CoversClass(\OCA\Dossiq\Service\DeadlineMonitoringSeedDataService::class)]
+#[CoversClass(\OCA\Dossiq\Service\DefinitionSeedRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class DeadlineMonitoringSeedDataServiceTest extends TestCase {
 	private FakeTermijnObjectService $objects;
 
