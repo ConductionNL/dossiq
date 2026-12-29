@@ -94,10 +94,10 @@ class CaseRelatedFacts {
 			return [];
 		}
 
+		$peers = fn (): array => $this->peers(objects: $objects, register: $register, typeId: $typeId);
 		return $this->factRows(
 			declared: $declared,
-			case: $case,
-			peers: fn (): array => $this->peers(objects: $objects, register: $register, typeId: $typeId)
+			rowOf: fn (array $fact): ?array => $this->factRow(fact: $fact, case: $case, peers: $peers)
 		);
 	}//end describe()
 
@@ -105,19 +105,18 @@ class CaseRelatedFacts {
 	 * The rows of a type's declared facts; a fact that is no array, or that has nothing to say, gives none.
 	 *
 	 * @param array<int|string, mixed> $declared The type's declared facts.
-	 * @param array<string, mixed>     $case     The case.
-	 * @param \Closure                $peers    Reads the cases of the same type, once, when a fact asks.
+	 * @param \Closure                 $rowOf    One declared fact of the case as a row, or null.
 	 *
 	 * @return array<int, array{title: string, meta: string}>
 	 */
-	private function factRows(array $declared, array $case, \Closure $peers): array {
+	private function factRows(array $declared, \Closure $rowOf): array {
 		$rows = [];
 		foreach ($declared as $fact) {
 			if (is_array($fact) === false) {
 				continue;
 			}
 
-			$row = $this->factRow(fact: $fact, case: $case, peers: $peers);
+			$row = $rowOf($fact);
 			if ($row !== null) {
 				$rows[] = $row;
 			}

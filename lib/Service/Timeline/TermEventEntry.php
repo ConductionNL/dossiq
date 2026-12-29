@@ -216,28 +216,37 @@ class TermEventEntry {
 	 * @return void
 	 */
 	private function write(TermEventLine $line): void {
-		$instance = $line->instance;
 		$this->timeline->record(
 			caseId: $line->caseId,
 			kind: TimelineKinds::TERM_EVENT,
 			message: $line->message,
-			options: [
-				'fields' => array_merge(
-				[
-					'event' => $line->event,
-					'term' => (string)($instance['kind'] ?? TermKind::STATUTORY),
-					'occurredAt' => $line->occurredAt,
-					'dueAt' => $this->dueAt(instance: $instance),
-					'startedAt' => (string)($instance['startDate'] ?? ''),
-					'basis' => $line->basis,
-					'termijnId' => (string)($instance['id'] ?? ''),
-				],
-				self::messageKey(message: $line->message, due: $this->dueAt(instance: $instance))
-			),
-				'visibility' => CaseTimeline::INTERNAL,
-			],
+			options: ['fields' => $this->fieldsOf(line: $line), 'visibility' => CaseTimeline::INTERNAL],
 		);
 	}//end write()
+
+	/**
+	 * The fields of one term-event entry, with the translatable source of its sentence.
+	 *
+	 * @param TermEventLine $line The case, sentence, term instance, event, basis and moment.
+	 *
+	 * @return array<string, mixed> The fields.
+	 *
+	 * @spec openspec/specs/case-history-surface/spec.md
+	 */
+	private function fieldsOf(TermEventLine $line): array {
+		$instance = $line->instance;
+		$dueAt    = $this->dueAt(instance: $instance);
+
+		return [
+			'event' => $line->event,
+			'term' => (string)($instance['kind'] ?? TermKind::STATUTORY),
+			'occurredAt' => $line->occurredAt,
+			'dueAt' => $dueAt,
+			'startedAt' => (string)($instance['startDate'] ?? ''),
+			'basis' => $line->basis,
+			'termijnId' => (string)($instance['id'] ?? ''),
+		] + self::messageKey(message: $line->message, due: $dueAt);
+	}//end fieldsOf()
 
 	/**
 	 * The translatable source of a fixed sentence, with the due date it names.

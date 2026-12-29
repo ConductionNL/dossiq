@@ -11,7 +11,6 @@ Een adviesaanvraag is een minizaak die aan een hoofdzaak hangt. Ze heeft een eig
 | Schema | Doel |
 |---|---|
 | `consultation` | Het object voor de adviesaanvraag (`ADV-{year}-{seq}`) |
-| `adviceResponse` | Gestructureerde adviesreactie met een formele conclusie |
 | `advisoryBody` | Register van afdelingen en externe adviesorganen |
 
 ## Levenscyclus van een adviesaanvraag

@@ -2131,6 +2131,7 @@ export default {
 		 *
 		 * @param {string} app The app id
 		 * @return {string}
+		 * @spec openspec/specs/admin-settings/spec.md
 		 */
 		appNotInstalledNote(app) {
 			return t(

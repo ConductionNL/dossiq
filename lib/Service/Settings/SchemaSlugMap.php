@@ -212,7 +212,6 @@ class SchemaSlugMap {
 		// to do (what-a-transition-declares). The advice request is the first
 		// obligation of this kind rather than a second mechanism beside it.
 		'obligation' => 'obligation_schema',
-		'adviceResponse' => 'advice_response_schema',
 		'advisoryBody' => 'advisory_body_schema',
 		// Milestone tracking (milestone-tracking spec).
 		'milestoneDefinition' => 'milestone_definition_schema',

@@ -244,17 +244,17 @@ export default {
 			if (!this.canSubmit) {
 				return
 			}
-			await this.postAndClose(
-				generateUrl(
+			await this.postAndClose({
+				url: generateUrl(
 					`/apps/dossiq/api/advice/${encodeURIComponent(this.targetAdviceId)}/transition`,
 				),
-				{
+				body: {
 					to: 'received',
 					conclusion: this.conclusion,
 					adviceText: this.summary.trim(),
 					conditionsChecked: this.checked,
 				},
-				() => {
+				done: () => {
 					emit('dossiq:advice:responded', {
 						adviceId: this.targetAdviceId,
 						caseId: this.targetCaseId,
@@ -262,7 +262,7 @@ export default {
 					})
 					this.$emit('responded', this.conclusion)
 				},
-			)
+			})
 		},
 	},
 }

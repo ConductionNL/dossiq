@@ -195,18 +195,7 @@ class CaseRebindController extends Controller {
 
 		try {
 			return new JSONResponse(
-				$this->rebind->rebind(
-					request: [
-						'caseId' => $caseId,
-						'targetCaseTypeId' => trim((string)$this->request->getParam('target', '')),
-						'targetStatusId' => trim((string)$this->request->getParam('status', '')),
-						'reason' => (string)$this->request->getParam('reason', ''),
-						'properties' => $this->arrayParam(name: 'properties'),
-						'actorUid' => $user->getUID(),
-						'remap' => $this->arrayParam(name: 'remap'),
-						'confirmDropped' => array_values($this->arrayParam(name: 'confirmDropped')),
-					]
-				)
+				$this->rebind->rebind(request: $this->rebindRequest(caseId: $caseId, actorUid: $user->getUID()))
 			);
 		} catch (RefusedException $e) {
 			return $this->refused(op: 'rebind', e: $e);
@@ -214,6 +203,29 @@ class CaseRebindController extends Controller {
 			return $this->broke(op: 'rebind', e: $e);
 		}
 	}//end rebind()
+
+	/**
+	 * The rebind as the request asks it, by this actor.
+	 *
+	 * @param string $caseId   The case uuid.
+	 * @param string $actorUid Who rebinds.
+	 *
+	 * @return array<string, mixed> The rebind request.
+	 *
+	 * @spec openspec/specs/zaaktype-versioning/spec.md#requirement-a-coordinator-may-rebind-a-running-case-with-a-mapping-and-a-reason-req-zv-07
+	 */
+	private function rebindRequest(string $caseId, string $actorUid): array {
+		return [
+			'caseId' => $caseId,
+			'targetCaseTypeId' => trim((string)$this->request->getParam('target', '')),
+			'targetStatusId' => trim((string)$this->request->getParam('status', '')),
+			'reason' => (string)$this->request->getParam('reason', ''),
+			'properties' => $this->arrayParam(name: 'properties'),
+			'actorUid' => $actorUid,
+			'remap' => $this->arrayParam(name: 'remap'),
+			'confirmDropped' => array_values($this->arrayParam(name: 'confirmDropped')),
+		];
+	}//end rebindRequest()
 
 	/**
 	 * One request parameter that must be a map or a list, or [] when it is not.

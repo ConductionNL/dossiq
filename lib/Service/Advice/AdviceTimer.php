@@ -48,6 +48,7 @@ use OCA\Dossiq\Service\CaseDateNormaliser;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\FlowTimerEngine;
 use OCA\Dossiq\Service\Term\DayCount;
+use OCA\Dossiq\Service\TermTimerFields;
 use Psr\Log\LoggerInterface;
 use Override;
 
@@ -265,16 +266,7 @@ class AdviceTimer implements AdviceTimerInterface {
 	 * @return array<string, mixed> The rule.
 	 */
 	private function breachRung(): array {
-		return [
-			'trigger'        => 'slaBreached',
-			'offset'         => 0,
-			'offsetUnit'     => 'calendarDays',
-			'notifyRole'     => [],
-			'escalateToRole' => [],
-			'priority'       => 'medium',
-			'message'        => 'advies-verlopen',
-			'openIncident'   => false,
-		];
+		return (new TermTimerFields())->breachRule(message: 'advies-verlopen');
 	}//end breachRung()
 
 	/**

@@ -76,6 +76,7 @@ export async function fetchSubCaseCounts(caseUuidArray) {
  * @param {string} params.parentCaseUuid Parent UUID.
  * @param {string} params.childCaseTypeId Child caseType id or slug.
  * @return {Promise<{ok: boolean, reason?: string}>}
+ * @spec openspec/specs/deelzaak-support/spec.md
  */
 export async function validateSubCase({ parentCaseUuid, childCaseTypeId }) {
 	return answerOf(
