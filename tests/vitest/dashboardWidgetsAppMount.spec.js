@@ -55,15 +55,18 @@ describe('dashboard widgets module', () => {
 		const a = document.createElement('div')
 		const b = document.createElement('div')
 		expect(
-			module.mountDashboardWidget(
-				'procest_cases_overview_widget',
-				a,
-				{},
-				'abc',
-			),
+			module.mountDashboardWidget('procest_cases_overview_widget', {
+				el: a,
+				context: {},
+				version: 'abc',
+			}),
 		).toBe(true)
 		expect(
-			module.mountDashboardWidget('procest_start_case_widget', b, {}, 'abc'),
+			module.mountDashboardWidget('procest_start_case_widget', {
+				el: b,
+				context: {},
+				version: 'abc',
+			}),
 		).toBe(true)
 		const links = document.querySelectorAll('link[rel="stylesheet"]')
 		expect(links).toHaveLength(1)
@@ -84,7 +87,9 @@ describe('dashboard widgets module', () => {
 
 	it('mounts nothing for an unknown id', () => {
 		expect(
-			module.mountDashboardWidget('nope', document.createElement('div')),
+			module.mountDashboardWidget('nope', {
+				el: document.createElement('div'),
+			}),
 		).toBe(false)
 	})
 })

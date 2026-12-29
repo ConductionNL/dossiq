@@ -151,8 +151,7 @@ class RecallController extends Controller {
 		try {
 			$sample = $this->samples->draw(
 				caseId: $id,
-				size: (int)$this->request->getParam('size', 0),
-				assignee: $assignee,
+				request: ['size' => (int)$this->request->getParam('size', 0), 'assignee' => $assignee],
 				userId: $user->getUID(),
 			);
 		} catch (RefusedException $e) {
@@ -192,8 +191,7 @@ class RecallController extends Controller {
 			$sample = $this->samples->judge(
 				caseId: $id,
 				sampleId: $sampleId,
-				documentRef: (string)$this->request->getParam('documentRef', ''),
-				inScope: $inScope,
+				verdict: ['documentRef' => (string)$this->request->getParam('documentRef', ''), 'inScope' => $inScope],
 				userId: $user->getUID(),
 			);
 		} catch (RefusedException $e) {

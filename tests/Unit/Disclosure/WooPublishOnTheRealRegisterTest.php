@@ -207,12 +207,9 @@ class WooPublishOnTheRealRegisterTest extends TestCase {
 		$client = $this->createMock(OpenCatalogiApiClient::class);
 		$client->method('createPublication')->willReturn(['id' => 'pub-1']);
 		$client->expects(self::once())->method('attachFile')->with(
-			'publication',
-			'publication',
 			'pub-1',
 			'nota.pdf',
 			base64_encode('%PDF nota'),
-			'application/pdf',
 		);
 		$apps = $this->createMock(IAppManager::class);
 		$apps->method('isInstalled')->willReturn(true);

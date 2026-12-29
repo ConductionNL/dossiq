@@ -141,17 +141,19 @@ class PlannedActionSource implements QueueSource {
 	 */
 	private function itemOf(array $action): QueueItem {
 		return new QueueItem(
-			source: $this->name(),
-			subjectType: 'plannedAction',
-			subjectId: (string)($action['id'] ?? ($action['uuid'] ?? '')),
-			title: self::labelOf(action: $action),
-			priority: '',
-			dueAt: self::dueDayOf(action: $action),
-			coveredFor: null,
-			// The route goes to the CASE and not to the action. There is no
-			// planned-action page, and the thing a person needs in order to
-			// do the action is the case it is on.
-			route: self::routeOf(caseId: (string)($action['case'] ?? ''))
+			fields: [
+				'source' => $this->name(),
+				'subjectType' => 'plannedAction',
+				'subjectId' => (string)($action['id'] ?? ($action['uuid'] ?? '')),
+				'title' => self::labelOf(action: $action),
+				'priority' => '',
+				'dueAt' => self::dueDayOf(action: $action),
+				'coveredFor' => null,
+				// The route goes to the CASE and not to the action. There is no
+				// planned-action page, and the thing a person needs in order to
+				// do the action is the case it is on.
+				'route' => self::routeOf(caseId: (string)($action['case'] ?? '')),
+			]
 		);
 	}//end itemOf()
 

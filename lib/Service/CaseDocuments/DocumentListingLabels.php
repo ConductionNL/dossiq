@@ -69,17 +69,27 @@ class DocumentListingLabels {
 		$names = $this->typeNames();
 		foreach ($documents as $index => $document) {
 			$reference = trim((string)($document['informatieobjecttype'] ?? ''));
-			$name = ($names[$reference] ?? $reference);
-			if (preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $name) === 1) {
-				$name = '';
-			}
-
-			$documents[$index]['documentType'] = $name;
+			$documents[$index]['documentType'] = self::readableName(name: ($names[$reference] ?? $reference));
 			$documents[$index]['partyName'] = $this->partyNameOf(document: $document);
 		}
 
 		return $documents;
 	}//end label()
+
+	/**
+	 * The type name, or '' when all there is is a bare uuid nobody can read.
+	 *
+	 * @param string $name The type's name, or its reference when the catalogue has none.
+	 *
+	 * @return string The name to show.
+	 */
+	private static function readableName(string $name): string {
+		if (preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $name) === 1) {
+			return '';
+		}
+
+		return $name;
+	}//end readableName()
 
 	/**
 	 * The other side of one document as one line.

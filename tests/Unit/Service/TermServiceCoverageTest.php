@@ -314,8 +314,8 @@ final class TermServiceCoverageTest extends TestCase {
 	 */
 	public function testAnEventCarriesItsItemsAsAList(): void {
 		$service = $this->service(withTimers: false);
-		$service->recordEvent(termInstanceId: 'inst-1', type: 'opschorting', basis: 'AWB 4:15', rationale: 'r', daysImpact: 3, items: ['k' => 'doc-1', 'j' => 'doc-2']);
-		$service->recordEvent(termInstanceId: 'inst-1', type: 'opschorting', basis: 'AWB 4:15', rationale: 'r', daysImpact: 3);
+		$service->recordEvent(event: ['termInstanceId' => 'inst-1', 'type' => 'opschorting', 'basis' => 'AWB 4:15', 'rationale' => 'r', 'daysImpact' => 3, 'items' => ['k' => 'doc-1', 'j' => 'doc-2']]);
+		$service->recordEvent(event: ['termInstanceId' => 'inst-1', 'type' => 'opschorting', 'basis' => 'AWB 4:15', 'rationale' => 'r', 'daysImpact' => 3]);
 
 		$this->assertSame(['doc-1', 'doc-2'], $this->saved[0][1]['items']);
 		$this->assertArrayNotHasKey('items', $this->saved[1][1]);

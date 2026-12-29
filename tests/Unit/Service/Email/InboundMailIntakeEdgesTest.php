@@ -209,6 +209,6 @@ class InboundMailIntakeEdgesTest extends TestCase {
 	 * @return InboundMessage
 	 */
 	private function message(int $uid, string $subject): InboundMessage {
-		return new InboundMessage(accountId: 7, mailbox: 'INBOX', uid: $uid, messageId: '<' . $uid . '@voorbeeld.nl>', subject: $subject, from: 'aanvrager@voorbeeld.nl', to: 'postbus@gemeente.nl');
+		return new InboundMessage(accountId: 7, mailbox: 'INBOX', uid: $uid, fields: ['messageId' => '<' . $uid . '@voorbeeld.nl>', 'subject' => $subject, 'from' => 'aanvrager@voorbeeld.nl', 'to' => 'postbus@gemeente.nl']);
 	}//end message()
 }//end class

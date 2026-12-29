@@ -32,6 +32,7 @@ use ReflectionProperty;
  *
  * @covers \OCA\Dossiq\Middleware\ApiContractMiddleware
  * @uses   \OCA\Dossiq\Middleware\Support\ApiPathAliases
+ * @uses   \OCA\Dossiq\Middleware\Support\RouteOrder
  * @uses   \OCA\Dossiq\Middleware\Support\StandardProtocolPaths
  */
 class ApiContractMiddlewareTest extends TestCase {

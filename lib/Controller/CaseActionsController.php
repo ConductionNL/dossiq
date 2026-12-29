@@ -163,14 +163,16 @@ class CaseActionsController extends Controller {
 			caseId: $caseId,
 			write: true,
 			run: fn (): array => $this->flowActions->plan(
-				caseId: $caseId,
-				caseTypeId: $caseType,
-				date: $date,
-				title: $title,
-				uid: $this->currentUid(),
-				recurrence: $recurrence,
-				until: $until,
-				count: $count
+				request: [
+					'caseId' => $caseId,
+					'caseTypeId' => $caseType,
+					'date' => $date,
+					'title' => $title,
+					'uid' => $this->currentUid(),
+					'recurrence' => $recurrence,
+					'until' => $until,
+					'count' => $count,
+				]
 			),
 		);
 	}//end plan()

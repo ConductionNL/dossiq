@@ -263,13 +263,7 @@
 					</span>
 				</div>
 				<NcNoteCard v-if="!ownerApps.integriq" type="info">
-					{{
-						t(
-							'dossiq',
-							'The {app} app is not installed, so there is nothing to list here.',
-							{ app: 'integriq' },
-						)
-					}}
+					{{ appNotInstalledNote('integriq') }}
 				</NcNoteCard>
 				<CnWidgetObjectTable
 					v-else
@@ -476,13 +470,7 @@
 						</NcButton>
 					</template>
 					<NcNoteCard v-if="!ownerApps.integriq" type="info">
-						{{
-							t(
-								'dossiq',
-								'The {app} app is not installed, so there is nothing to list here.',
-								{ app: 'integriq' },
-							)
-						}}
+						{{ appNotInstalledNote('integriq') }}
 					</NcNoteCard>
 					<CnWidgetObjectTable
 						v-else
@@ -525,13 +513,7 @@
 						</NcButton>
 					</template>
 					<NcNoteCard v-if="!ownerApps.shillinq" type="info">
-						{{
-							t(
-								'dossiq',
-								'The {app} app is not installed, so there is nothing to list here.',
-								{ app: 'shillinq' },
-							)
-						}}
+						{{ appNotInstalledNote('shillinq') }}
 					</NcNoteCard>
 					<CnWidgetObjectTable
 						v-else
@@ -1273,11 +1255,10 @@ export default {
 				feeRuleName: (value, row) => feeRuleName(row),
 				feeRuleBasis: (value, row) => feeRuleBasis(row),
 				feeRuleCalculation: (value, row) =>
-					feeRuleCalculation(
-						row,
-						(text, vars) => this.t('dossiq', text, vars),
-						getCanonicalLocale(),
-					),
+					feeRuleCalculation(row, {
+						t: (text, vars) => this.t('dossiq', text, vars),
+						locale: getCanonicalLocale(),
+					}),
 			},
 		}
 	},
@@ -2145,6 +2126,20 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * The note shown where a section lists another app's data and that app is missing.
+		 *
+		 * @param {string} app The app id
+		 * @return {string}
+		 */
+		appNotInstalledNote(app) {
+			return t(
+				'dossiq',
+				'The {app} app is not installed, so there is nothing to list here.',
+				{ app },
+			)
+		},
+
 		/**
 		 * How many enforcement matrices are active, read up to two: one is the
 		 * rule, two is an instance the lhs-matrix seed once gave a second one

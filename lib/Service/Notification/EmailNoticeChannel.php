@@ -32,6 +32,7 @@ namespace OCA\Dossiq\Service\Notification;
 use DateTimeImmutable;
 use OCA\Dossiq\Exception\NoticeNotSentException;
 use OCA\Dossiq\Service\Email\CaseContactDirectory;
+use OCA\Dossiq\Service\Term\TermNotice as MailedNotice;
 use OCA\Dossiq\Service\Term\TermNoticeSender;
 
 /**
@@ -75,14 +76,16 @@ final class EmailNoticeChannel {
 
 		try {
 			$dispatch = $this->email->send(
-				template: $notice['template'],
-				instanceId: $notice['instanceId'],
-				recipient: $address,
-				caseRef: (string)($case['id'] ?? ''),
-				subject: $notice['subject'],
-				body: $notice['body'],
-				dedupeKey: $notice['dedupeKey'],
-				case: $case,
+				notice: new MailedNotice(
+					template: $notice['template'],
+					instanceId: $notice['instanceId'],
+					recipient: $address,
+					caseRef: (string)($case['id'] ?? ''),
+					subject: $notice['subject'],
+					body: $notice['body'],
+					dedupeKey: $notice['dedupeKey'],
+					case: $case,
+				)
 			);
 		} catch (NoticeNotSentException $e) {
 			return ['sent' => false, 'reasonCode' => $e->getReasonCode(), 'reason' => $e->getMessage()];

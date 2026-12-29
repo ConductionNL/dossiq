@@ -192,11 +192,13 @@ class DocumentReviewController extends Controller {
 
 		$made = $this->batches->create(
 			caseId: $id,
-			name: (string)$this->request->getParam('name', ''),
-			assignee: (string)$this->request->getParam('assignee', ''),
-			documents: $documents,
+			batch: [
+				'name' => (string)$this->request->getParam('name', ''),
+				'assignee' => (string)$this->request->getParam('assignee', ''),
+				'documents' => $documents,
+				'filter' => $filter,
+			],
 			userId: $user->getUID(),
-			filter: $filter,
 		);
 
 		return new JSONResponse($made, Http::STATUS_CREATED);
@@ -259,7 +261,8 @@ class DocumentReviewController extends Controller {
 		}
 
 		try {
-			$review = $this->writes->pagesSeen(caseId: $id, documentRef: $documentRef, pages: $pages, pageCount: $pageCount, userId: $user->getUID());
+			$view   = ['pages' => $pages, 'pageCount' => $pageCount, 'by' => $user->getUID()];
+			$review = $this->writes->pagesSeen(caseId: $id, documentRef: $documentRef, view: $view);
 		} catch (RefusedException $e) {
 			return $this->refused(e: $e);
 		}

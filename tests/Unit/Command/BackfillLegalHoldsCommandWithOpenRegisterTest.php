@@ -28,6 +28,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Command;
 
 use OCA\Dossiq\Command\Backfill\AwbProceedingScanner;
+use OCA\Dossiq\Command\Backfill\HoldRun;
 use OCA\Dossiq\Command\Backfill\LegalHoldApplier;
 use OCA\Dossiq\Command\BackfillLegalHoldsCommand;
 use OCP\IGroupManager;
@@ -42,6 +43,7 @@ use Symfony\Component\Console\Tester\CommandTester;
 
 /**
  * @covers \OCA\Dossiq\Command\BackfillLegalHoldsCommand
+ * @uses \OCA\Dossiq\Command\Backfill\HoldRun
  * @runTestsInSeparateProcesses
  * @preserveGlobalState disabled
  */
@@ -147,11 +149,11 @@ class BackfillLegalHoldsCommandWithOpenRegisterTest extends TestCase {
 		$this->applier->expects($this->once())
 			->method('reportAndApply')
 			->with(
+				$this->callback(fn (HoldRun $run): bool => $run->objectMapper === $this->resolved[self::SERVICES[1]]
+					&& $run->legalHoldService === $this->resolved[self::SERVICES[2]]
+					&& $run->apply === true
+					&& $run->includeDeleted === true),
 				$candidates,
-				$this->identicalTo($this->resolved[self::SERVICES[1]]),
-				$this->identicalTo($this->resolved[self::SERVICES[2]]),
-				true,
-				true,
 				$this->anything()
 			)
 			->willReturn(Command::SUCCESS);

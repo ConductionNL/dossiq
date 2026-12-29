@@ -164,6 +164,27 @@ class DecisionService implements DecisionServiceInterface {
 		$store = $this->requireDecisionStore();
 		$this->validator->assertDraftable(payload: $payload);
 
+		$record = $this->draftRecord(objectionId: $objectionId, payload: $payload);
+
+		try {
+			return $this->saveIntoStore(store: $store, record: $record);
+		} catch (Throwable $e) {
+			$this->logger->error(
+				'Dossiq bezwaar-decision: failed to draft: ' . $e->getMessage()
+			);
+			throw new RuntimeException('Could not draft bezwaarDecision');
+		}
+	}//end draft()
+
+	/**
+	 * The record a draft decision is stored as: the payload, linked to its bezwaar, without the fields publish() owns.
+	 *
+	 * @param string               $objectionId UUID of the bezwaar.
+	 * @param array<string, mixed> $payload     The submitted draft.
+	 *
+	 * @return array<string, mixed> The record to store.
+	 */
+	private function draftRecord(string $objectionId, array $payload): array {
 		// 🔴 `bezwaar`, NOT `objectionProceeding`. The schema declares the link
 		// as `bezwaar` and REQUIRES it; `objectionProceeding` is the name of
 		// the SCHEMA it $refs, not of the property. Written under the wrong
@@ -186,15 +207,8 @@ class DecisionService implements DecisionServiceInterface {
 			unset($record[$owned]);
 		}
 
-		try {
-			return $this->saveIntoStore(store: $store, record: $record);
-		} catch (Throwable $e) {
-			$this->logger->error(
-				'Dossiq bezwaar-decision: failed to draft: ' . $e->getMessage()
-			);
-			throw new RuntimeException('Could not draft bezwaarDecision');
-		}
-	}//end draft()
+		return $record;
+	}//end draftRecord()
 
 	/**
 	 * The case a bezwaar belongs to, for the per-case guard.
@@ -301,43 +315,59 @@ class DecisionService implements DecisionServiceInterface {
 	#[Override]
 	public function publish(string $decisionId): array {
 		$store = $this->requireDecisionStore() + ['decisionId' => $decisionId];
+		$current = $this->publishableDecision(store: $store);
+		$patch = $this->publishPatch(store: $store, current: $current);
+
+		return $this->recordDelegation(store: $store, change: ['current' => $current, 'patch' => $patch]);
+	}//end publish()
+
+	/**
+	 * The decision, once it passes the Awb validity matrix.
+	 *
+	 * REQ-PDRD-004: the Awb validity matrix (7:11 disposition set, 7:12
+	 * motivering, proceskosten, replacement/appeal guards) stays in dossiq
+	 * and runs BEFORE the Decision is raised, so no Decision can ever be
+	 * raised on an Awb-invalid payload.
+	 *
+	 * @param array<string, mixed> $store The object service, register, schema and decision id.
+	 *
+	 * @return array<string, mixed> The decision.
+	 *
+	 * @throws RuntimeException When the decision is unknown or not publishable.
+	 */
+	private function publishableDecision(array $store): array {
 		$current = $this->findObjectAsArray(
 			objectService: $store['objectService'],
 			register: $store['register'],
 			schema: $store['schema'],
-			id: $decisionId
+			id: $store['decisionId']
 		);
 		if ($current === null) {
 			throw new RuntimeException('BezwaarDecision not found');
 		}
 
-		// REQ-PDRD-004: the Awb validity matrix (7:11 disposition set, 7:12
-		// motivering, proceskosten, replacement/appeal guards) stays in dossiq
-		// and runs BEFORE the Decision is raised, so no Decision can ever be
-		// raised on an Awb-invalid payload.
 		$this->validator->assertPublishable(decision: $current);
+		return $current;
+	}//end publishableDecision()
 
-		// T08 path 3: the core says whether it may be raised (only a draft may),
-		// before anything is raised, so a refusal raises nothing.
-		$raised = $this->moves->move(
-			document: $current,
-			to: 'approved',
-			actor: (string)($this->userSession->getUser()?->getUID() ?? ''),
-			now: new DateTimeImmutable()
-		);
+	/**
+	 * Move the decision to approved, raise it in decidesk, and the patch that records both.
+	 *
+	 * T08 path 3: the core says whether it may be raised (only a draft may),
+	 * before anything is raised, so a refusal raises nothing.
+	 *
+	 * @param array<string, mixed> $store   The object service, register, schema and decision id.
+	 * @param array<string, mixed> $current The decision.
+	 *
+	 * @return array<string, mixed> The patch.
+	 */
+	private function publishPatch(array $store, array $current): array {
+		$actor = (string)($this->userSession->getUser()?->getUID() ?? '');
+		$raised = $this->moves->move(document: $current, to: 'approved', actor: $actor, now: new DateTimeImmutable());
 
-		$patch = $this->moves->withLegacyStatus(
-			patch: array_merge(
-				$this->delegationPatch(
-					decision: $current,
-					decisionRef: $this->raiseDecision(store: $store, decision: $current)
-				),
-				$raised
-			)
-		);
-
-		return $this->recordDelegation(store: $store, change: ['current' => $current, 'patch' => $patch]);
-	}//end publish()
+		$delegation = $this->delegationPatch(decision: $current, decisionRef: $this->raiseDecision(store: $store, decision: $current));
+		return $this->moves->withLegacyStatus(patch: array_merge($delegation, $raised));
+	}//end publishPatch()
 
 	/**
 	 * Where decisions live, or why they cannot be written.

@@ -88,6 +88,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Email\MailAddress
  * @uses \OCA\Dossiq\Service\Email\ScreenedMessage
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
+ * @uses \OCA\Dossiq\Service\Email\IntakeLogStore
  */
 class InboundEmailJobServiceAccountTest extends TestCase {
 	use MakesBackgroundServiceAccount;

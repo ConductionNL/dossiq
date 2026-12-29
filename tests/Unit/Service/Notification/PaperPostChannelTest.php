@@ -178,6 +178,14 @@ final class PaperPostChannelTest extends TestCase {
 		self::assertSame(expected: 'Print and post: Ontvangstbevestiging van uw aanvraag', actual: $task['title']);
 		self::assertSame(expected: ['available', 'jan', 'behandelaars'], actual: [$task['status'], $task['assignee'], $task['assigneeGroup']]);
 		self::assertSame(expected: 'doc-1', actual: $task['metadata']['dossiq']['paperPost']['letter']);
+		self::assertSame(
+			expected: ['ontvangstbevestiging', 'acknowledgement', 42],
+			actual: [
+				$task['metadata']['dossiq']['paperPost']['template'],
+				$task['metadata']['dossiq']['paperPost']['moment'],
+				$task['metadata']['dossiq']['paperPost']['fileId'],
+			]
+		);
 		self::assertArrayNotHasKey(key: 'onceKey', array: $task);
 	}//end testThePostNoticeBecomesALetterAndAPrintTask()
 

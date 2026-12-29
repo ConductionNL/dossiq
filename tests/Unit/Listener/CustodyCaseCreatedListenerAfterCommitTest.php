@@ -47,8 +47,8 @@ class CustodyCaseCreatedListenerAfterCommitTest extends TestCase {
 		$begun   = [];
 		$custody = $this->createMock(CaseCustodyChainInterface::class);
 		$custody->method('begin')->willReturnCallback(
-			static function (string $caseId, string $organisationUnit, string $handler, string $from, string $reason, string $movedBy) use (&$begun): ?array {
-				$begun[] = [$caseId, $handler, $reason];
+			static function (string $caseId, array $holder, array $credit) use (&$begun): ?array {
+				$begun[] = [$caseId, $holder['handler'], $credit['reason']];
 				return [];
 			}
 		);

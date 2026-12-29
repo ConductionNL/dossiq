@@ -53,7 +53,7 @@ class JunkRulesTest extends TestCase {
 	 * @return InboundMessage
 	 */
 	private function message(string $subject, array $headers = []): InboundMessage {
-		return new InboundMessage(accountId: 1, mailbox: 'INBOX', uid: 7, subject: $subject, headers: $headers);
+		return new InboundMessage(accountId: 1, mailbox: 'INBOX', uid: 7, fields: ['subject' => $subject, 'headers' => $headers]);
 	}//end message()
 
 	public function testTheSpamFlagRuleAlwaysComesFirstThenTheAdministeredLinesNumbered(): void {

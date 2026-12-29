@@ -213,6 +213,9 @@ class CaseDocumentProvenanceTest extends TestCase {
 		self::assertFalse($plain['known']);
 		self::assertSame('', $plain['senderDomain']);
 		self::assertTrue($this->provenance->mailOf(caseId: self::CASE_ID, documentId: 'mail-u')['unreadable']);
+
+		$this->copied(id: 'mail-n', provenance: ['mail' => ['from' => 'Afdeling Post']]);
+		self::assertSame('', $this->provenance->mailOf(caseId: self::CASE_ID, documentId: 'mail-n')['senderDomain'], 'A sender without @ has no domain.');
 	}//end testADocumentWithoutMailHeadersAnswersUnknown()
 
 	/**

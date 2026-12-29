@@ -49,7 +49,8 @@ class PauseReasonDefaultDaysTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoDefaultReadsAsNull(): void {
-		foreach ([[], ['defaultDays' => 0], ['defaultDays' => -3], ['defaultDays' => 'soon']] as $extra) {
+		$nothing = [[], ['defaultDays' => 0], ['defaultDays' => -3], ['defaultDays' => 'soon'], ['defaultDays' => '14 days'], ['defaultDays' => '2.5']];
+		foreach ($nothing as $extra) {
 			$this->assertNull(actual: (new PauseReason())->normalise(row: ['key' => 'k', 'name' => 'N'] + $extra)['defaultDays']);
 		}
 	}

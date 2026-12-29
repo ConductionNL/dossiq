@@ -8,12 +8,11 @@
  * empty list when the store returns nothing.
  *
  * @param {object} objectStore The object store.
- * @param {string} schema The schema, such as `statusType`.
- * @param {string} caseTypeId The case type.
+ * @param {{schema: string, caseTypeId: string}} rows The schema, such as `statusType`, and the case type.
  * @return {Promise<Array<object>>} The rows.
  * @spec openspec/specs/workflow-definition-model/spec.md
  */
-export async function caseTypeRows(objectStore, schema, caseTypeId) {
+export async function caseTypeRows(objectStore, { schema, caseTypeId }) {
 	return (
 		(await objectStore.fetchCollection(schema, {
 			caseType: caseTypeId,
@@ -31,8 +30,17 @@ export async function caseTypeRows(objectStore, schema, caseTypeId) {
  * @spec openspec/specs/workflow-definition-model/spec.md
  */
 export async function caseTypeParts(objectStore, caseTypeId) {
-	const statusTypes = await caseTypeRows(objectStore, 'statusType', caseTypeId)
-	const roleTypes = await caseTypeRows(objectStore, 'roleType', caseTypeId)
-	const docTypes = await caseTypeRows(objectStore, 'documentType', caseTypeId)
+	const statusTypes = await caseTypeRows(objectStore, {
+		schema: 'statusType',
+		caseTypeId,
+	})
+	const roleTypes = await caseTypeRows(objectStore, {
+		schema: 'roleType',
+		caseTypeId,
+	})
+	const docTypes = await caseTypeRows(objectStore, {
+		schema: 'documentType',
+		caseTypeId,
+	})
 	return [statusTypes, roleTypes, docTypes]
 }

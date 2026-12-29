@@ -534,13 +534,15 @@ class AnonymisationAssistTest extends TestCase {
 		$this->auditService->expects($this->once())
 			->method('recordUserAction')
 			->with(
-				'case-1',
-				'extraction',
-				$expected,
-				['spans' => $spans],
-				$expected === 'modified' ? ['spans' => $edited] : null,
-				null,
-				'bob',
+				[
+					'caseId' => 'case-1',
+					'type' => 'extraction',
+					'userAction' => $expected,
+					'suggestion' => ['spans' => $spans],
+					'actualValue' => $expected === 'modified' ? ['spans' => $edited] : null,
+					'reason' => null,
+					'userId' => 'bob',
+				],
 				$this->callback(static fn (array $context): bool => $context['documentId'] === 'doc-1')
 			);
 
@@ -578,13 +580,15 @@ class AnonymisationAssistTest extends TestCase {
 		$this->auditService->expects($this->once())
 			->method('recordUserAction')
 			->with(
-				'case-1',
-				'extraction',
-				'ignored',
-				['spans' => []],
-				null,
-				null,
-				'carol',
+				[
+					'caseId' => 'case-1',
+					'type' => 'extraction',
+					'userAction' => 'ignored',
+					'suggestion' => ['spans' => []],
+					'actualValue' => null,
+					'reason' => null,
+					'userId' => 'carol',
+				],
 				$this->callback(static fn (array $context): bool => $context['unusedBecause'] === 'superseded')
 			);
 
@@ -601,13 +605,15 @@ class AnonymisationAssistTest extends TestCase {
 		$this->auditService->expects($this->once())
 			->method('recordUserAction')
 			->with(
-				'case-1',
-				'extraction',
-				'accepted',
-				['spans' => []],
-				null,
-				null,
-				'bob',
+				[
+					'caseId' => 'case-1',
+					'type' => 'extraction',
+					'userAction' => 'accepted',
+					'suggestion' => ['spans' => []],
+					'actualValue' => null,
+					'reason' => null,
+					'userId' => 'bob',
+				],
 				[
 					'unusedBecause' => '',
 					'model' => 'hermiq',
@@ -636,13 +642,15 @@ class AnonymisationAssistTest extends TestCase {
 		$this->auditService->expects($this->once())
 			->method('recordUserAction')
 			->with(
-				'case-1',
-				'extraction',
-				'ignored',
-				['spans' => [['start' => 1, 'end' => 2]]],
-				null,
-				null,
-				'dave',
+				[
+					'caseId' => 'case-1',
+					'type' => 'extraction',
+					'userAction' => 'ignored',
+					'suggestion' => ['spans' => [['start' => 1, 'end' => 2]]],
+					'actualValue' => null,
+					'reason' => null,
+					'userId' => 'dave',
+				],
 				[
 					'unusedBecause' => 'superseded',
 					'model' => 'hermiq',

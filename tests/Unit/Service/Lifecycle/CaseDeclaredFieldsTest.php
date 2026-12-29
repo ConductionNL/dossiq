@@ -107,4 +107,41 @@ class CaseDeclaredFieldsTest extends TestCase {
 		$this->assertSame(expected: ['title', 'status'], actual: $fields->namesFor(case: []));
 		$this->assertSame(expected: ['title', 'status'], actual: $fields->namesFor(case: ['caseType' => '']));
 	}//end testTheSchemaFieldsAreReadOnce()
+
+	/**
+	 * A name both the schema and the type declare is listed once, and a padded name is trimmed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-management/spec.md
+	 */
+	public function testANameDeclaredTwiceIsListedOnceAndTrimmed(): void {
+		$types = $this->createMock(originalClassName: CaseTypeResolver::class);
+		$types->method('propertyDefinitionsFor')->willReturn([['name' => 'description'], ['name' => '  padded  ']]);
+
+		$names = (new CaseDeclaredFields(fragments: new RegisterFragmentMerger(), caseTypes: $types))
+			->namesFor(case: ['caseType' => 'ct-1']);
+
+		$this->assertIsArray(actual: $names);
+		$this->assertSame(expected: 1, actual: count(array_keys($names, 'description', true)));
+		$this->assertContains(needle: 'padded', haystack: $names);
+		$this->assertNotContains(needle: '  padded  ', haystack: $names);
+	}//end testANameDeclaredTwiceIsListedOnceAndTrimmed()
+
+	/**
+	 * A case without a case type declares the schema's fields and asks no type.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-management/spec.md
+	 */
+	public function testACaseWithoutATypeAsksNoType(): void {
+		$types = $this->createMock(originalClassName: CaseTypeResolver::class);
+		$types->expects($this->never())->method('propertyDefinitionsFor');
+
+		$names = (new CaseDeclaredFields(fragments: new RegisterFragmentMerger(), caseTypes: $types))->namesFor(case: ['caseType' => '']);
+
+		$this->assertIsArray(actual: $names);
+		$this->assertContains(needle: 'description', haystack: $names);
+	}//end testACaseWithoutATypeAsksNoType()
 }//end class

@@ -182,8 +182,10 @@ class FieldEvidenceController extends Controller {
 				inspectionRef: $run->inspectionRef,
 				type: $this->capturedType(),
 				extra: $this->capturedExtra(),
-				caseAddress: $this->fallbackPositionOf(inspection: $inspection),
-				gpsReading: $this->capturedReading(),
+				position: [
+					'caseAddress' => $this->fallbackPositionOf(inspection: $inspection),
+					'gpsReading' => $this->capturedReading(),
+				],
 			);
 		} catch (InvalidArgumentException $e) {
 			// The service's own sentence. A photo over the compression target

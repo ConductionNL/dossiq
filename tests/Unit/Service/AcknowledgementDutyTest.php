@@ -440,7 +440,9 @@ class AcknowledgementDutyTest extends TestCase {
 		);
 		$entries = [];
 		$this->timeline->method('record')->willReturnCallback(
-			static function (string $caseId, string $kind, string $message, array $fields = [], string $visibility = CaseTimeline::INTERNAL) use (&$entries): string {
+			static function (string $caseId, string $kind, string $message, array $options = []) use (&$entries): string {
+				$fields = $options['fields'] ?? [];
+				$visibility = $options['visibility'] ?? CaseTimeline::INTERNAL;
 				$entries[] = ['message' => $message, 'fields' => $fields, 'visibility' => $visibility];
 				return 'entry-' . count($entries);
 			}
@@ -859,7 +861,9 @@ class AcknowledgementDutyTest extends TestCase {
 		$caseId = $this->seedCase();
 		$entries = [];
 		$this->timeline->method('record')->willReturnCallback(
-			static function (string $caseId, string $kind, string $message, array $fields = [], string $visibility = CaseTimeline::INTERNAL) use (&$entries): string {
+			static function (string $caseId, string $kind, string $message, array $options = []) use (&$entries): string {
+				$fields = $options['fields'] ?? [];
+				$visibility = $options['visibility'] ?? CaseTimeline::INTERNAL;
 				$entries[] = ['message' => $message, 'fields' => $fields, 'visibility' => $visibility];
 				return 'entry-' . count($entries);
 			}

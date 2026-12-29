@@ -290,7 +290,7 @@ class CaseFlowActionsBehaviourTest extends TestCase {
 	 * @return void
 	 */
 	public function testPlanWritesPublishesAndEnables(): void {
-		$result = $this->service()->plan('case-1', 'type-1', '2026-10-15', 'Controle', 'behandelaar');
+		$result = $this->service()->plan(request: ['caseId' => 'case-1', 'caseTypeId' => 'type-1', 'date' => '2026-10-15', 'title' => 'Controle', 'uid' => 'behandelaar']);
 
 		$this->assertSame('flow-new', $result['id']);
 		$this->assertSame('Controle', $result['title']);
@@ -319,14 +319,14 @@ class CaseFlowActionsBehaviourTest extends TestCase {
 	 */
 	public function testAPublishFailureDoesNotStopThePlan(): void {
 		$this->publishFails = true;
-		$this->service()->plan('case-1', 'type-1', '2026-10-15', 'Controle', 'behandelaar');
+		$this->service()->plan(request: ['caseId' => 'case-1', 'caseTypeId' => 'type-1', 'date' => '2026-10-15', 'title' => 'Controle', 'uid' => 'behandelaar']);
 
 		$this->assertSame(['save', [['enabled'], 'flow-new']], end($this->calls));
 		$this->assertSame('warning', $this->logged[0][0]);
 		$this->assertSame('CaseFlowActions: could not publish the planned follow-up', $this->logged[0][1]);
 
 		$this->calls = [];
-		$this->service(withVersion: false)->plan('case-1', 'type-1', '2026-10-15', 'Controle', 'behandelaar');
+		$this->service(withVersion: false)->plan(request: ['caseId' => 'case-1', 'caseTypeId' => 'type-1', 'date' => '2026-10-15', 'title' => 'Controle', 'uid' => 'behandelaar']);
 		$this->assertNotContains('publish', array_column($this->calls, 0));
 	}//end testAPublishFailureDoesNotStopThePlan()
 
@@ -339,7 +339,7 @@ class CaseFlowActionsBehaviourTest extends TestCase {
 		$this->saveFails = true;
 
 		try {
-			$this->service()->plan('case-1', 'type-1', '2026-10-15', 'Controle', 'behandelaar');
+			$this->service()->plan(request: ['caseId' => 'case-1', 'caseTypeId' => 'type-1', 'date' => '2026-10-15', 'title' => 'Controle', 'uid' => 'behandelaar']);
 			$this->fail('plan_failed expected');
 		} catch (RuntimeException $e) {
 			$this->assertSame('plan_failed', $e->getMessage());

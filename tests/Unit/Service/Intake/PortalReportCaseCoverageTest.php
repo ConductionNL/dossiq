@@ -88,4 +88,34 @@ class PortalReportCaseCoverageTest extends TestCase {
 
 		$this->assertSame(expected: 'case-new', actual: $opener->open(report: ['id' => 'report-1', 'caseType' => 'type-report']));
 	}//end testAFailedExistingCaseSearchStillOpensTheCase()
+	/**
+	 * Without an object service, a register, or a case type on the report, the case type is never even read.
+	 *
+	 * @return void
+	 */
+	public function testAMissingSourceOrCaseTypeReadsNoCaseType(): void {
+		$service = new class {
+		};
+		$reports = [
+			'no object service' => [null, 'dossiq', ['id' => 'report-1', 'caseType' => 'type-report']],
+			'no register' => [$service, '', ['id' => 'report-1', 'caseType' => 'type-report']],
+			'no case type' => [$service, 'dossiq', ['id' => 'report-1', 'caseType' => '  ']],
+		];
+		foreach ($reports as $label => [$objects, $register, $report]) {
+			$settings = $this->createMock(originalClassName: SettingsService::class);
+			$settings->method('getObjectService')->willReturn($objects);
+			$settings->method('getConfigValue')->willReturnCallback(
+				static fn (string $key, string $default = ''): string => (['register' => $register, 'case_schema' => 'case'][$key] ?? $default)
+			);
+			$cases = $this->createMock(originalClassName: SystemCaseStore::class);
+			$cases->expects($this->never())->method('currentCaseType');
+			$cases->expects($this->never())->method('write');
+			$logger = $this->createMock(originalClassName: LoggerInterface::class);
+			$logger->expects($this->never())->method('warning');
+
+			$opener = new PortalReportCase(settingsService: $settings, logger: $logger, cases: $cases);
+
+			self::assertSame(expected: '', actual: $opener->open(report: $report), message: $label);
+		}
+	}//end testAMissingSourceOrCaseTypeReadsNoCaseType()
 }//end class

@@ -107,8 +107,8 @@ describe('the substitution section', () => {
 		expect(wrapper.vm.substitutions).toEqual([])
 		expect(wrapper.vm.loading).toBe(false)
 		expect(consoleError).toHaveBeenCalledWith(
-			'[SubstitutionSettings] load failed',
-			expect.any(Error),
+			'[dossiq] [SubstitutionSettings] load failed',
+			{ error: expect.any(Error) },
 		)
 	})
 
@@ -138,8 +138,8 @@ describe('the substitution section', () => {
 		expect(axios.get).toHaveBeenCalledTimes(1)
 		expect(wrapper.vm.ownSubstitutions.map((s) => s.id)).toEqual(['s-1', 's-3'])
 		expect(consoleError).toHaveBeenCalledWith(
-			'[SubstitutionSettings] revoke failed',
-			expect.any(Error),
+			'[dossiq] [SubstitutionSettings] revoke failed',
+			{ error: expect.any(Error) },
 		)
 	})
 

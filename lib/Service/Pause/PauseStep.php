@@ -157,4 +157,38 @@ final class PauseStep {
 
 		return $basis;
 	}//end basis()
+
+	/**
+	 * The term event that records this step.
+	 *
+	 * @return array<string, mixed> The event.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+	 */
+	public function termEvent(): array {
+		return [
+			'termInstanceId' => $this->instanceId,
+			'type'           => $this->event,
+			'basis'          => $this->basis(),
+			'rationale'      => $this->sentence,
+			'daysImpact'     => 0,
+			'moment'         => $this->moment,
+		];
+	}//end termEvent()
+
+	/**
+	 * The case timeline fields of this step.
+	 *
+	 * @return array<string, string> The fields.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+	 */
+	public function timelineFields(): array {
+		return [
+			'event'     => $this->event,
+			'term'      => (string)$this->reason['name'],
+			'dueAt'     => (string)($this->instance['pauseDeadline'] ?? ''),
+			'termijnId' => $this->instanceId,
+		];
+	}//end timelineFields()
 }//end class

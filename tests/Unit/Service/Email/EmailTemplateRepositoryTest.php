@@ -193,6 +193,8 @@ class EmailTemplateRepositoryTest extends TestCase {
 		$closed = new RecordingObjectService(found: ['id' => 'c2', 'endDate' => '2026-10-01']);
 		$this->assertTrue(condition: $this->repository(objects: $closed)->findCase(caseId: 'c2')['_isFinal']);
 
-		$this->assertNull(actual: $this->repository(objects: new RecordingObjectService(), config: ['case_schema' => ''])->findCase(caseId: 'c1'));
+		$unconfigured = new RecordingObjectService(found: ['id' => 'c1', 'endDate' => '']);
+		$this->assertNull(actual: $this->repository(objects: $unconfigured, config: ['case_schema' => ''])->findCase(caseId: 'c1'));
+		$this->assertSame(expected: [], actual: $unconfigured->calls, message: 'Without a case schema nothing is read.');
 	}//end testFindCaseMarksAClosedCaseFinal()
 }//end class

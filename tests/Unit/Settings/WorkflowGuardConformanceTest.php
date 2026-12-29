@@ -96,6 +96,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Assessment\AssessmentRecords
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  * @uses \OCA\Dossiq\Service\Transitions\DateReachedGuard
+ * @uses \OCA\Dossiq\Support\CaseFieldValue
  */
 class WorkflowGuardConformanceTest extends TestCase {
 

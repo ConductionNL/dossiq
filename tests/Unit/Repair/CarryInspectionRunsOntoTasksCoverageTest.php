@@ -114,4 +114,25 @@ class CarryInspectionRunsOntoTasksCoverageTest extends TestCase {
 		$this->assertSame(expected: $expected, actual: $logged);
 		$this->assertSame(expected: 0, actual: $tasks->imports);
 	}//end testUnreadableSchemasAreSkipped()
+	/**
+	 * Without OpenRegister's task layer the step warns and carries nothing.
+	 *
+	 * @return void
+	 */
+	public function testWithoutTheTaskLayerNothingIsCarried(): void {
+		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings->method('getObjectService')->willReturn(new \stdClass());
+		$settings->method('getOpenRegisterClass')->willReturn(null);
+		$settings->method('getConfigValue')->willReturnMap([['register', '', 'dossiq']]);
+		$output = $this->createMock(originalClassName: IOutput::class);
+		$output->expects($this->once())->method('warning');
+		$output->expects($this->never())->method('info');
+
+		$step = new CarryInspectionRunsOntoTasks(
+			settingsService: $settings,
+			inbox: $this->createMock(originalClassName: EngineInboxQueryInterface::class),
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
+		);
+		$step->run(output: $output);
+	}//end testWithoutTheTaskLayerNothingIsCarried()
 }//end class

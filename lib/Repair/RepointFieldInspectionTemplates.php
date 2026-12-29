@@ -83,6 +83,27 @@ class RepointFieldInspectionTemplates implements IRepairStep {
 	private const LIMIT = 1000;
 
 	/**
+	 * OpenRegister's object service, for the current run.
+	 *
+	 * @var object
+	 */
+	private object $objects;
+
+	/**
+	 * The register, for the current run.
+	 *
+	 * @var string
+	 */
+	private string $register;
+
+	/**
+	 * Where the current run reports.
+	 *
+	 * @var IOutput
+	 */
+	private IOutput $output;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SettingsServiceInterface $settingsService Bridge to OpenRegister and config.
@@ -124,12 +145,22 @@ class RepointFieldInspectionTemplates implements IRepairStep {
 			return;
 		}
 
-		$counts = $this->runAsSystemIfAvailable(
-			objectService: $objects,
-			operation: fn (): array => $this->repointAll(objects: $objects, register: $register, output: $output)
-		);
+		$this->objects = $objects;
+		$this->register = $register;
+		$this->output = $output;
 
-		$output->info(
+		$this->report(counts: $this->runAsSystemIfAvailable(objectService: $objects, operation: fn (): array => $this->repointAll()));
+	}//end run()
+
+	/**
+	 * Report the counts of a run.
+	 *
+	 * @param array{repointed: int, already: int, left: int} $counts The counts.
+	 *
+	 * @return void
+	 */
+	private function report(array $counts): void {
+		$this->output->info(
 			sprintf(
 				'Field inspection repoint: %d repointed, %d already on a template, %d left for a person to look at.',
 				$counts['repointed'],
@@ -137,64 +168,89 @@ class RepointFieldInspectionTemplates implements IRepairStep {
 				$counts['left']
 			)
 		);
-	}//end run()
+	}//end report()
 
 	/**
 	 * Repoint every planned inspection that needs it.
 	 *
-	 * @param object  $objects  OpenRegister's object service.
-	 * @param string  $register The register.
-	 * @param IOutput $output   The output.
-	 *
 	 * @return array{repointed: int, already: int, left: int} The counts.
 	 */
-	private function repointAll(object $objects, string $register, IOutput $output): array {
+	private function repointAll(): array {
 		$counts = ['repointed' => 0, 'already' => 0, 'left' => 0];
+		$index = $this->templateIndex();
 
-		$templates = [];
-		$byLegacy = [];
-		foreach ($this->read(objects: $objects, register: $register, schema: InspectionTemplateMapper::SCHEMA) as $template) {
+		foreach ($this->read(schema: self::PLANNED_SCHEMA) as $planned) {
+			$outcome = $this->repointOne(planned: $planned, index: $index);
+			if ($outcome !== null) {
+				$counts[$outcome]++;
+			}
+		}
+
+		return $counts;
+	}//end repointAll()
+
+	/**
+	 * The known templates, and the template folded from each older checklist.
+	 *
+	 * @return array{templates: array<string, true>, byLegacy: array<string, string>} The index.
+	 */
+	private function templateIndex(): array {
+		$index = ['templates' => [], 'byLegacy' => []];
+		foreach ($this->read(schema: InspectionTemplateMapper::SCHEMA) as $template) {
 			$id = self::idOf(object: $template);
 			if ($id === '') {
 				continue;
 			}
 
-			$templates[$id] = true;
+			$index['templates'][$id] = true;
 			$legacy = trim((string)($template['legacyRef'] ?? ''));
 			if ($legacy !== '') {
-				$byLegacy[$legacy] = $id;
+				$index['byLegacy'][$legacy] = $id;
 			}
 		}
 
-		foreach ($this->read(objects: $objects, register: $register, schema: self::PLANNED_SCHEMA) as $planned) {
-			$ref = trim((string)($planned[self::REF_FIELD] ?? ''));
-			$id = self::idOf(object: $planned);
-			if ($ref === '' || $id === '') {
-				continue;
-			}
+		return $index;
+	}//end templateIndex()
 
-			if (isset($templates[$ref]) === true) {
-				$counts['already']++;
-				continue;
-			}
+	/**
+	 * Repoint one planned inspection, and say which count it adds to.
+	 *
+	 * @param array<string, mixed>                                                      $planned The planned inspection.
+	 * @param array{templates: array<string, true>, byLegacy: array<string, string>} $index   The template index.
+	 *
+	 * @return string|null 'repointed', 'already' or 'left'; null when it names no checklist.
+	 */
+	private function repointOne(array $planned, array $index): string|null {
+		$ref = trim((string)($planned[self::REF_FIELD] ?? ''));
+		$id = self::idOf(object: $planned);
+		if ($ref === '' || $id === '') {
+			return null;
+		}
 
-			$target = self::folded(byLegacy: $byLegacy, ref: $ref);
-			if ($target === null) {
-				$counts['left']++;
-				$output->warning(sprintf('Field inspection %s names checklist %s, which has no folded template; not repointed.', $id, $ref));
-				continue;
-			}
+		if (isset($index['templates'][$ref]) === true) {
+			return 'already';
+		}
 
-			if ($this->patched(objects: $objects, register: $register, id: $id, target: $target, output: $output) === true) {
-				$counts['repointed']++;
-				continue;
-			}
+		$target = self::folded(byLegacy: $index['byLegacy'], ref: $ref);
+		if ($target === null) {
+			return $this->unfolded(id: $id, ref: $ref);
+		}
 
-			$counts['left']++;
-		}//end foreach
+		return $this->patched(id: $id, target: $target);
+	}//end repointOne()
 
-		return $counts;
-	}//end repointAll()
+	/**
+	 * Report a planned inspection whose older checklist has no folded template.
+	 *
+	 * @param string $id  The planned inspection.
+	 * @param string $ref The older checklist uuid it names.
+	 *
+	 * @return string Always 'left'.
+	 */
+	private function unfolded(string $id, string $ref): string {
+		$this->output->warning(sprintf('Field inspection %s names checklist %s, which has no folded template; not repointed.', $id, $ref));
+		return 'left';
+	}//end unfolded()
 
 	/**
 	 * The template folded from an older checklist uuid, or null.
@@ -217,31 +273,40 @@ class RepointFieldInspectionTemplates implements IRepairStep {
 	/**
 	 * Write the new reference onto one planned inspection, or log and report why it was refused.
 	 *
-	 * @param object  $objects  OpenRegister's object service.
-	 * @param string  $register The register.
-	 * @param string  $id       The planned inspection.
-	 * @param string  $target   The template uuid.
-	 * @param IOutput $output   The output.
+	 * @param string $id     The planned inspection.
+	 * @param string $target The template uuid.
 	 *
-	 * @return bool Whether it was written.
+	 * @return string 'repointed' when it was written, 'left' when it was refused.
 	 */
-	private function patched(object $objects, string $register, string $id, string $target, IOutput $output): bool {
+	private function patched(string $id, string $target): string {
 		try {
 			$this->patchObjectAsArray(
-				objectService: $objects,
-				register: $register,
+				objectService: $this->objects,
+				register: $this->register,
 				schema: self::PLANNED_SCHEMA,
 				id: $id,
 				changes: [self::REF_FIELD => $target]
 			);
 		} catch (Throwable $e) {
-			$this->logger->warning('Field inspection repoint refused', ['fieldInspection' => $id, 'exception' => $e->getMessage()]);
-			$output->warning(sprintf('Field inspection %s could not be repointed: %s', $id, $e->getMessage()));
-			return false;
+			$this->refused(id: $id, error: $e);
+			return 'left';
 		}
 
-		return true;
+		return 'repointed';
 	}//end patched()
+
+	/**
+	 * Log and report a planned inspection whose repoint was refused.
+	 *
+	 * @param string    $id    The planned inspection.
+	 * @param Throwable $error Why it was refused.
+	 *
+	 * @return void
+	 */
+	private function refused(string $id, Throwable $error): void {
+		$this->logger->warning('Field inspection repoint refused', ['fieldInspection' => $id, 'exception' => $error->getMessage()]);
+		$this->output->warning(sprintf('Field inspection %s could not be repointed: %s', $id, $error->getMessage()));
+	}//end refused()
 
 	/**
 	 * The id of an object, wherever OpenRegister carries it.
@@ -257,17 +322,15 @@ class RepointFieldInspectionTemplates implements IRepairStep {
 	/**
 	 * Every object of one schema, or none when the schema is not there.
 	 *
-	 * @param object $objects  OpenRegister's object service.
-	 * @param string $register The register.
-	 * @param string $schema   The schema slug.
+	 * @param string $schema The schema slug.
 	 *
 	 * @return array<int, array<string, mixed>> The objects.
 	 */
-	private function read(object $objects, string $register, string $schema): array {
+	private function read(string $schema): array {
 		try {
 			return $this->searchObjectsAsArraysUnscoped(
-				objectService: $objects,
-				register: $register,
+				objectService: $this->objects,
+				register: $this->register,
 				schema: $schema,
 				filters: ['_limit' => self::LIMIT]
 			);

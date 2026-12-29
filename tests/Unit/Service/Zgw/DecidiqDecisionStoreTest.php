@@ -100,6 +100,7 @@ final class DecidiqDecisionStoreTest extends TestCase {
 		self::assertSame(expected: 'zgw-besluit', actual: $request->decisionType);
 		self::assertStringStartsWith(prefix: 'brc:', string: $request->externalReference);
 		self::assertSame(expected: 'case-uuid-1', actual: $request->subject['subjectId']);
+		self::assertSame(expected: 'dossiq', actual: $request->subject['subjectRegister']);
 		self::assertSame(expected: 'case', actual: $request->subject['subjectSchema']);
 		self::assertSame(expected: 'brc-client', actual: $request->actorId);
 		self::assertSame(expected: '2026-11-20T00:00:00+01:00', actual: $request->payload['decisionDate']);

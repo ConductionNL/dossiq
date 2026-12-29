@@ -72,7 +72,7 @@ class InformationRequestServiceCoverageTest extends TestCase {
 	public function testARunningInternalTermIsNotSuspended(): void {
 		try {
 			$this->service(instances: [['id' => 'i1', 'kind' => 'internal', 'status' => 'lopend']])
-				->ask(caseId: 'case-1', items: ['Plattegrond'], recipient: 'a@example.org', durationDays: 14);
+				->ask(request: ['caseId' => 'case-1', 'items' => ['Plattegrond'], 'recipient' => 'a@example.org', 'durationDays' => 14]);
 			self::fail(message: 'expected a refusal');
 		} catch (RefusedException $e) {
 			self::assertSame(expected: 'no-running-term-to-suspend', actual: $e->getRule());

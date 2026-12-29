@@ -83,6 +83,7 @@ import { translate as t } from '@nextcloud/l10n'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
 import logger from '../../logger.js'
+import { caseIdLoader } from '../../mixins/caseIdLoader.js'
 import {
 	readFailedActions,
 	readUnmetAcknowledgement,
@@ -106,13 +107,7 @@ export default {
 		NcLoadingIcon,
 	},
 
-	props: {
-		/** The case this card belongs to, bound by CnTabsWidget. */
-		objectId: {
-			type: [String, Number],
-			default: '',
-		},
-	},
+	mixins: [caseIdLoader],
 
 	data() {
 		return {
@@ -128,16 +123,6 @@ export default {
 	},
 
 	computed: {
-		/**
-		 * The case this card is about.
-		 *
-		 * @return {string} The case uuid, or the empty string.
-		 * @spec openspec/specs/automatic-actions/spec.md
-		 */
-		caseId() {
-			return String(this.objectId || this.$route?.params?.id || '')
-		},
-
 		/**
 		 * One line per failed run, then the open duty.
 		 *
@@ -187,22 +172,6 @@ export default {
 				})
 			}
 			return lines
-		},
-	},
-
-	watch: {
-		caseId: {
-			immediate: true,
-
-			/**
-			 * Read the failed actions of whichever case this card is now about.
-			 *
-			 * @return {void}
-			 * @spec openspec/specs/automatic-actions/spec.md
-			 */
-			handler() {
-				this.load()
-			},
 		},
 	},
 

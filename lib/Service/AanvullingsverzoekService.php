@@ -130,16 +130,11 @@ class AanvullingsverzoekService implements AanvullingsverzoekServiceInterface {
 	/**
 	 * Ask the applicant for what is missing, and write the request down.
 	 *
-	 * @param string             $caseId       The case UUID.
-	 * @param array<int, string> $items        What is missing, one line each.
-	 * @param string             $recipient    Who to send it to.
-	 * @param integer            $durationDays How long the applicant is given.
-	 * @param string             $userId       Who is asking.
-	 * @param string             $pauseReason  The administered reason that types it.
-	 * @param string             $rationale    Why the case cannot be decided yet.
-	 * @param string             $party        The party being asked.
-	 * @param string|null        $question     The one question of a `verduidelijking` (Woo only), as the
-	 *                                         requester reads it; null asks for documents.
+	 * @param array<string, mixed> $request  The case (caseId), what is missing (items, one line each), who to send it
+	 *                                       to (recipient), the days given (durationDays) and who asks (userId), plus
+	 *                                       optionally the pauseReason, the rationale and the party being asked.
+	 * @param string|null        $question  The one question of a `verduidelijking` (Woo only), as the
+	 *                                      requester reads it; null asks for documents.
 	 *
 	 * @return array<string, mixed> The written request.
 	 *
@@ -148,17 +143,13 @@ class AanvullingsverzoekService implements AanvullingsverzoekServiceInterface {
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 */
 	public function ask(
-		string $caseId,
-		array $items,
-		string $recipient,
-		int $durationDays,
-		string $userId,
-		string $pauseReason = '',
-		string $rationale = '',
-		string $party = '',
+		array $request,
 		?string $question = null,
 	): array {
-		$ask = compact('caseId', 'items', 'recipient', 'durationDays', 'userId', 'pauseReason', 'rationale', 'party');
+		$ask = array_intersect_key(
+			($request + ['pauseReason' => '', 'rationale' => '', 'party' => '']),
+			array_flip(['caseId', 'items', 'recipient', 'durationDays', 'userId', 'pauseReason', 'rationale', 'party'])
+		);
 		$ask += $this->kindOf(ask: $ask, question: $question);
 
 		$instance = $this->sentInstance(ask: $ask);
@@ -168,14 +159,14 @@ class AanvullingsverzoekService implements AanvullingsverzoekServiceInterface {
 		$written = $this->write(request: $request);
 		$written = $this->portalTaskOf->raise(
 			written: $written,
-			actor: $userId,
+			actor: $ask['userId'],
 			remember: fn (array $changes, string $id): array => $this->write(request: $changes, id: $id)
 		);
-		$this->markCaseWaiting(caseId: $caseId, since: $ask['now']);
+		$this->markCaseWaiting(caseId: $ask['caseId'], since: $ask['now']);
 
 		$this->logger->info(
 			'Dossiq: an aanvullingsverzoek was sent and written down',
-			['app' => AppIdentity::APP_ID, 'case' => $caseId, 'items' => count($request['missingItems'])]
+			['app' => AppIdentity::APP_ID, 'case' => $ask['caseId'], 'items' => count($request['missingItems'])]
 		);
 
 		return $written;
@@ -249,13 +240,15 @@ class AanvullingsverzoekService implements AanvullingsverzoekServiceInterface {
 		}
 
 		$outcome = $this->act->ask(
-			caseId: $ask['caseId'],
-			items: $ask['asked'],
-			recipient: $ask['recipient'],
-			durationDays: $ask['durationDays'],
-			rationale: $ask['rationale'],
-			pauseReason: $ask['pauseReason'],
-			case: $this->caseRowOf(caseId: $ask['caseId']),
+			request: [
+				'caseId' => $ask['caseId'],
+				'items' => $ask['asked'],
+				'recipient' => $ask['recipient'],
+				'durationDays' => $ask['durationDays'],
+				'rationale' => $ask['rationale'],
+				'pauseReason' => $ask['pauseReason'],
+				'case' => $this->caseRowOf(caseId: $ask['caseId']),
+			],
 		);
 
 		if (($outcome['sent'] ?? false) !== true) {
@@ -332,16 +325,12 @@ class AanvullingsverzoekService implements AanvullingsverzoekServiceInterface {
 	 * @param string $caseId The case UUID.
 	 *
 	 * @return string The case type identifier or id.
+	 *
+	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 */
 	protected function caseTypeOf(string $caseId): string {
 		try {
-			[$objectService, $register] = $this->openRegister();
-			$schema = (string)$this->settingsService->getConfigValue('case_schema');
-			if ($schema === '') {
-				return '';
-			}
-
-			$case = $this->findObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: $caseId);
+			$case = $this->caseInRegister(caseId: $caseId);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Dossiq: the case type could not be read for a request',
@@ -352,7 +341,7 @@ class AanvullingsverzoekService implements AanvullingsverzoekServiceInterface {
 
 		// The first of the two the case carries: the shared identifier, else the version's uuid.
 		$wanted = ['caseType' => true, 'caseTypeIdentifier' => true];
-		$keys = array_filter(array_map('trim', array_map('strval', array_intersect_key(($case ?? []), $wanted))));
+		$keys = array_filter(array_map('trim', array_map('strval', array_intersect_key($case, $wanted))));
 		krsort($keys);
 
 		return (string)(reset($keys));
@@ -409,18 +398,7 @@ class AanvullingsverzoekService implements AanvullingsverzoekServiceInterface {
 			// the instance has none configured, so reading the subject outside
 			// this block turned a working ask() into a refusal — the existing
 			// tests of ask() caught exactly that.
-			[$objectService, $register] = $this->openRegister();
-			$schema = (string)$this->settingsService->getConfigValue('case_schema');
-			if ($schema === '') {
-				return '';
-			}
-
-			$case = $this->findObjectAsArray(
-				objectService: $objectService,
-				register: $register,
-				schema: $schema,
-				id: $caseId
-			);
+			$case = $this->caseInRegister(caseId: $caseId);
 		} catch (Throwable $e) {
 			// A request that cannot name its reader is still a request. It is
 			// written without one and stays invisible in the portal, which is
@@ -432,8 +410,29 @@ class AanvullingsverzoekService implements AanvullingsverzoekServiceInterface {
 			return '';
 		}
 
-		return trim((string)(($case ?? [])['portalSubject'] ?? ''));
+		return trim((string)($case['portalSubject'] ?? ''));
 	}//end portalSubjectOf()
+
+	/**
+	 * The case row in the app's register; empty when no case schema is set.
+	 *
+	 * @param string $caseId The case uuid.
+	 *
+	 * @return array<string, mixed> The case, or [] when there is none to read.
+	 *
+	 * @throws Throwable When no register is configured or the read fails.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-resident-sees-what-the-organisation-still-needs-from-them-req-srpd-001
+	 */
+	private function caseInRegister(string $caseId): array {
+		[$objectService, $register] = $this->openRegister();
+		$schema = (string)$this->settingsService->getConfigValue('case_schema');
+		if ($schema === '') {
+			return [];
+		}
+
+		return ($this->findObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: $caseId) ?? []);
+	}//end caseInRegister()
 
 	/**
 	 * One text field of the case (its title or its number), or '' when it
@@ -477,12 +476,7 @@ class AanvullingsverzoekService implements AanvullingsverzoekServiceInterface {
 	 */
 	protected function portalThemeOf(string $caseId): string {
 		try {
-			[$objectService, $register] = $this->openRegister();
-			$schema = (string)$this->settingsService->getConfigValue('case_schema');
-			$case = [];
-			if ($schema !== '') {
-				$case = ($this->findObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: $caseId) ?? []);
-			}
+			$case = $this->caseInRegister(caseId: $caseId);
 		} catch (Throwable $e) {
 			// A request without a theme still reaches the resident under Mijn
 			// taken; it is only left off the theme page.
@@ -645,10 +639,7 @@ class AanvullingsverzoekService implements AanvullingsverzoekServiceInterface {
 			$this->patchObjectAsSystem(
 				source: [$objectService, $register, $schema],
 				id: $caseId,
-				changes: [
-					'waitingOnApplicant' => ($since !== null),
-					'waitingOnApplicantSince' => $since,
-				]
+				changes: ['waitingOnApplicant' => ($since !== null), 'waitingOnApplicantSince' => $since]
 			);
 		} catch (Throwable $e) {
 			// The flag is a convenience over rows that are already correct. A

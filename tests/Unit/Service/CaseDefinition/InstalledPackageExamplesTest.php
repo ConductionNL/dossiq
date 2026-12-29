@@ -297,8 +297,8 @@ class InstalledPackageExamplesTest extends TestCase {
 		);
 		$stamped = [];
 		$this->ledger->method('stamp')->willReturnCallback(
-			static function (string $set, string $targetSchema, string $targetObject, array $object, ?string $version = null, ?array $shipped = null, string $objectsKey = '') use (&$stamped): bool {
-				$stamped[] = [$set, $targetObject, $version, $objectsKey];
+			static function (array $row) use (&$stamped): bool {
+				$stamped[] = [$row['set'], $row['targetObject'], ($row['version'] ?? null), ($row['objectsKey'] ?? '')];
 				return true;
 			}
 		);
