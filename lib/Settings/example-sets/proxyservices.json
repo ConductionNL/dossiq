@@ -214,7 +214,7 @@
           {
             "propertyDefinition": "{{lookup:veld-visibleInPortal}}",
             "name": "visibleInPortal",
-            "value": true
+            "value": "true"
           },
           {
             "propertyDefinition": "{{lookup:veld-fallback}}",
@@ -426,7 +426,7 @@
           {
             "propertyDefinition": "{{lookup:veld-visibleInPortal}}",
             "name": "visibleInPortal",
-            "value": true
+            "value": "true"
           },
           {
             "propertyDefinition": "{{lookup:veld-fallback}}",
@@ -630,7 +630,7 @@
           {
             "propertyDefinition": "{{lookup:veld-visibleInPortal}}",
             "name": "visibleInPortal",
-            "value": true
+            "value": "true"
           },
           {
             "propertyDefinition": "{{lookup:veld-fallback}}",
@@ -838,7 +838,7 @@
           {
             "propertyDefinition": "{{lookup:veld-visibleInPortal}}",
             "name": "visibleInPortal",
-            "value": true
+            "value": "true"
           },
           {
             "propertyDefinition": "{{lookup:veld-fallback}}",
@@ -933,6 +933,8 @@
       "schema": "informatieobject",
       "data": {
         "title": "Wijzigingsplan CHG-2026-0412",
+        "fileName": "Wijzigingsplan CHG-2026-0412.pdf",
+        "informatieobjecttype": "Plan",
         "vertrouwelijkheidaanduiding": "zaakvertrouwelijk",
         "status": "final",
         "direction": "outgoing",
@@ -956,6 +958,8 @@
       "schema": "informatieobject",
       "data": {
         "title": "Runbook Nextcloud 32, versie 3",
+        "fileName": "Runbook Nextcloud 32 v3.md",
+        "informatieobjecttype": "Bijlage",
         "vertrouwelijkheidaanduiding": "zaakvertrouwelijk",
         "status": "final",
         "direction": "outgoing",
@@ -979,6 +983,8 @@
       "schema": "informatieobject",
       "data": {
         "title": "Testverslag acceptatie",
+        "fileName": "Testverslag acceptatie.pdf",
+        "informatieobjecttype": "Verslag",
         "vertrouwelijkheidaanduiding": "zaakvertrouwelijk",
         "status": "final",
         "direction": "incoming",
@@ -1002,6 +1008,8 @@
       "schema": "informatieobject",
       "data": {
         "title": "Concepttekst voor medewerkers",
+        "fileName": "Concepttekst voor medewerkers.docx",
+        "informatieobjecttype": "Bijlage",
         "vertrouwelijkheidaanduiding": "zaakvertrouwelijk",
         "status": "final",
         "direction": "outgoing",
