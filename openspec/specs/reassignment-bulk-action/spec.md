@@ -51,8 +51,9 @@ recording it would name the wrong person on every other row.
 @e2e exclude covered by tests/Unit/BulkAction/CaseBulkActionsTest.php::testACaseAlreadyHeldByTheReceiverIsSkipped (phpunit)
 
 - **GIVEN** a case whose assignee is already the receiving handler
-- **THEN** it MUST be counted as succeeded and MUST NOT be rewritten, because
-  an audit entry saying it moved from somebody to themselves is not true
+- **THEN** it MUST be reported as skipped (`already_assigned`), not as failed,
+  and MUST NOT be rewritten, because an audit entry saying it moved from
+  somebody to themselves is not true
 
 ### Requirement: REQ-RBA-003 The action refuses what it cannot honour
 
