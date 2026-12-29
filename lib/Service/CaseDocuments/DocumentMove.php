@@ -26,12 +26,20 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\CaseDocuments;
 
+use OCA\Dossiq\Kernel\AppIdentity;
+
 /**
  * The record as it was read, its id, the case and the file's name.
  *
  * @spec openspec/specs/document-projection/spec.md
  */
 final class DocumentMove {
+	/**
+	 * The log context of every line the document projection writes.
+	 *
+	 * @var array<string, string>
+	 */
+	public const LOG_CONTEXT = ['app' => AppIdentity::APP_ID];
 
 	/**
 	 * The record's file name, '' when it names none.

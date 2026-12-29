@@ -233,6 +233,10 @@ function systemNotificationKinds(t) {
 			'employee_complaint_threshold',
 			t('dossiq', 'Employee reached the complaint threshold'),
 		],
+		[
+			'executable_refused',
+			t('dossiq', 'An executable was removed from a case folder'),
+		],
 	]
 }
 
