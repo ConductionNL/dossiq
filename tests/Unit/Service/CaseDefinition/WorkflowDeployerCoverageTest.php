@@ -102,7 +102,7 @@ class WorkflowDeployerCoverageTest extends TestCase {
 			}//end deleteObject()
 		};
 
-		$deployer = new WorkflowDeployer(logger: new NullLogger(), settings: $this->createMock(originalClassName: SettingsService::class));
+		$deployer = new WorkflowDeployer(logger: new NullLogger(), settings: $this->createMock(SettingsService::class));
 		$target   = new RowTarget(objectService: $objects, register: 'dossiq', schema: 'workflowTemplate', strategy: 'replace');
 		$entries  = [
 			'workflows/a.json' => new WorkflowEntry(name: 'workflows/a.json', content: '{"title": "a"}'),

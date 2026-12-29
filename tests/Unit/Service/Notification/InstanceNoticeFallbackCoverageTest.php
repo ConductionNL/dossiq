@@ -77,10 +77,10 @@ class InstanceNoticeFallbackCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->caseTypes = $this->createMock(originalClassName: CaseTypeResolverInterface::class);
-		$this->messages = $this->createMock(originalClassName: ApplicantMessage::class);
-		$this->statuses = $this->createMock(originalClassName: CaseStatusStore::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->caseTypes = $this->createMock(CaseTypeResolverInterface::class);
+		$this->messages = $this->createMock(ApplicantMessage::class);
+		$this->statuses = $this->createMock(CaseStatusStore::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**

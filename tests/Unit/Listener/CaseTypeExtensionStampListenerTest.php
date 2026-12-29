@@ -56,7 +56,7 @@ class CaseTypeExtensionStampListenerTest extends TestCase {
 	 * @return CaseTypeExtensionStampListener
 	 */
 	private function listener(bool $fails = false, ?LoggerInterface $logger = null): CaseTypeExtensionStampListener {
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => match ($key) {
 				'case_schema' => self::SCHEMA,
@@ -64,7 +64,7 @@ class CaseTypeExtensionStampListenerTest extends TestCase {
 			}
 		);
 
-		$resolver = $this->createMock(originalClassName: CaseTypeResolverInterface::class);
+		$resolver = $this->createMock(CaseTypeResolverInterface::class);
 		if ($fails === true) {
 			$resolver->method('effectiveCaseType')->willThrowException(new RuntimeException('store down'));
 		} else {
@@ -74,7 +74,7 @@ class CaseTypeExtensionStampListenerTest extends TestCase {
 		return new CaseTypeExtensionStampListener(
 			settingsService: $settings,
 			resolver: $resolver,
-			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class))
+			logger: ($logger ?? $this->createMock(LoggerInterface::class))
 		);
 	}//end listener()
 
@@ -146,7 +146,7 @@ class CaseTypeExtensionStampListenerTest extends TestCase {
 		$this->listener()->handle($untyped);
 		$this->assertSame(expected: [], actual: $untyped->getModifiedData());
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning');
 		$failed = new ObjectUpdatingEvent($this->entity(payload: ['caseType' => 'ct-extend']));
 		$this->listener(fails: true, logger: $logger)->handle($failed);

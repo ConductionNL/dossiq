@@ -66,8 +66,8 @@ final class PortalFeePaymentStatusTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->cases    = $this->createMock(originalClassName: PortalFeeCases::class);
-		$this->payments = $this->createMock(originalClassName: CasePaymentReader::class);
+		$this->cases    = $this->createMock(PortalFeeCases::class);
+		$this->payments = $this->createMock(CasePaymentReader::class);
 	}//end setUp()
 
 	/**
@@ -79,7 +79,7 @@ final class PortalFeePaymentStatusTest extends TestCase {
 		return new PortalFeePayment(
 			cases: $this->cases,
 			payments: $this->payments,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end service()
 

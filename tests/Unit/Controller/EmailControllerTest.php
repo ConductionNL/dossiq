@@ -130,7 +130,7 @@ class EmailControllerTest extends TestCase {
 							l10n: $l10n
 						),
 					),
-					mailer: $this->createMock(originalClassName: IMailer::class),
+					mailer: $this->createMock(IMailer::class),
 					appConfig: $appConfig,
 					logger: new NullLogger()
 				),
@@ -146,7 +146,7 @@ class EmailControllerTest extends TestCase {
 					unsubscribeHeaders: new UnsubscribeHeaders(new NullLogger())
 				),
 			),
-			timeline: $this->createMock(originalClassName: CaseTimeline::class),
+			timeline: $this->createMock(CaseTimeline::class),
 		);
 
 		$session = $this->createMock(IUserSession::class);

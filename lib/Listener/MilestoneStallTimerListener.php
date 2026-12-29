@@ -34,6 +34,7 @@ use OCA\Dossiq\Kernel\Contracts\MilestoneStallActsInterface;
 use OCA\Dossiq\Kernel\Contracts\MilestoneStallTimerInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Listener\Support\SavedObjectPayload;
+use OCA\Dossiq\Listener\Support\QuietWrite;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
@@ -91,7 +92,13 @@ class MilestoneStallTimerListener implements IEventListener {
 			}
 
 			$case = $this->caseToSync(event: $event, saved: $saved);
-			if ($case !== null && $this->timer->sync(case: $case) === MilestoneStallTimerInterface::DUE) {
+			if ($case === null) {
+				return;
+			}
+
+			// The timer follows a resynced case too; only the stall notice stays silent.
+			$due = $this->timer->sync(case: $case) === MilestoneStallTimerInterface::DUE;
+			if ($due === true && (new QuietWrite())->silences(event: $event) === false) {
 				$this->acts->notifyIfStalled(case: $case);
 			}
 		} catch (Throwable $e) {

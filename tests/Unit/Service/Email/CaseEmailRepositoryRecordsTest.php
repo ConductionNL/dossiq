@@ -48,7 +48,7 @@ class CaseEmailRepositoryRecordsTest extends TestCase {
 	 */
 	private function repository(?RecordingObjectService $objects, array $config = []): CaseEmailRepository {
 		$config += ['register' => 'dossiq', 'case_schema' => 'case', 'email_message_schema' => 'emailMessage', 'email_template_schema' => 'emailTemplate'];
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objects);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key): string => ($config[$key] ?? ''));
 

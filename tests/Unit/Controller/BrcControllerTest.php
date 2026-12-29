@@ -448,7 +448,7 @@ final class BrcControllerTest extends TestCase {
 	 * @return DecidiqBesluitRecords
 	 */
 	private function decidiqHoldingTheBesluit(): DecidiqBesluitRecords {
-		$records = $this->createMock(originalClassName: DecidiqBesluitRecords::class);
+		$records = $this->createMock(DecidiqBesluitRecords::class);
 		$records->method('mappingFor')->willReturnCallback(
 			static function (string $uuid, array $mappingConfig): array {
 				if ($uuid !== self::BESLUIT) {
@@ -480,7 +480,7 @@ final class BrcControllerTest extends TestCase {
 		$this->assertSame(expected: [self::BESLUIT, 'decidiq', '77'], actual: $this->store->callsOf(method: 'find')[0]);
 		$this->assertSame(expected: [self::BESLUIT, true, true], actual: $this->store->callsOf(method: 'deleteObject')[0]);
 
-		$failing = $this->createMock(originalClassName: DecidiqBesluitRecords::class);
+		$failing = $this->createMock(DecidiqBesluitRecords::class);
 		$failing->method('mappingFor')->willThrowException(new \RuntimeException('decidiq down'));
 		$this->decidiq = $failing;
 		$this->assertSame(expected: 404, actual: $this->controller()->audittrailIndex(resource: 'besluiten', uuid: 'u-9')->getStatus());

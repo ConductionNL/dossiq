@@ -42,14 +42,14 @@ final class CarriedUserPreferencesTest extends TestCase {
 	 * @return CarriedUserPreferences
 	 */
 	private function listener(array $stored, bool $loggedIn=true): CarriedUserPreferences {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(IConfig::class);
 		$config->method('getUserKeys')->willReturn(array_keys($stored));
 		$config->method('getUserValue')->willReturnCallback(
 			static fn (string $userId, string $appName, string $key, mixed $default=''): string => $stored[$key] ?? (string) $default
 		);
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('pieter');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$sessionUser = null;
 		if ($loggedIn === true) {
 			$sessionUser = $user;

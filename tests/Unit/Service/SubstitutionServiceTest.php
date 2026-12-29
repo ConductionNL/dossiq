@@ -176,10 +176,10 @@ class SubstitutionServiceTest extends TestCase {
 		array $leave = [],
 		?LoggerInterface $logger = null,
 	): HumaniqLeaveReader {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('isInstalled')->willReturn($installed);
 
-		$objectService = $this->createMock(originalClassName: SubstitutionObjectServiceStub::class);
+		$objectService = $this->createMock(SubstitutionObjectServiceStub::class);
 		$objectService->method('searchObjectsBySlug')->willReturnCallback(
 			static function (string $register, string $schema, array $filters = []) use ($employees, $leave): array {
 				if ($schema === 'Employee') {
@@ -193,7 +193,7 @@ class SubstitutionServiceTest extends TestCase {
 		// A settings mock of its own: the humaniq read must not borrow the
 		// substitution store's stub, or a leave test would pass on rows the
 		// substitution schema answered.
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static function (string $key, string $default = ''): string {
@@ -208,7 +208,7 @@ class SubstitutionServiceTest extends TestCase {
 		return new HumaniqLeaveReader(
 			appManager: $appManager,
 			settingsService: $settings,
-			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class))
+			logger: ($logger ?? $this->createMock(LoggerInterface::class))
 		);
 	}//end leaveReader()
 
@@ -587,7 +587,7 @@ class SubstitutionServiceTest extends TestCase {
 			'endDate' => '2026-07-21',
 		];
 
-		$readerLogger = $this->createMock(originalClassName: LoggerInterface::class);
+		$readerLogger = $this->createMock(LoggerInterface::class);
 		$readerLogger->expects($this->once())->method('info');
 
 		$inside = $this->objectServiceMock();

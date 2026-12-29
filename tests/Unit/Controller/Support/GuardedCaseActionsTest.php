@@ -104,11 +104,11 @@ final class GuardedCaseActionsTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->repository = $this->createMock(originalClassName: DsoObjectRepositoryInterface::class);
-		$this->cases = $this->createMock(originalClassName: DsoCaseServiceInterface::class);
-		$this->samenwerk = $this->createMock(originalClassName: SamenwerkverzoekServiceInterface::class);
-		$this->decisions = $this->createMock(originalClassName: BeschikkingGenerationServiceInterface::class);
-		$this->notifier = $this->createMock(originalClassName: DsoDoorsturenNotifierInterface::class);
+		$this->repository = $this->createMock(DsoObjectRepositoryInterface::class);
+		$this->cases = $this->createMock(DsoCaseServiceInterface::class);
+		$this->samenwerk = $this->createMock(SamenwerkverzoekServiceInterface::class);
+		$this->decisions = $this->createMock(BeschikkingGenerationServiceInterface::class);
+		$this->notifier = $this->createMock(DsoDoorsturenNotifierInterface::class);
 		$this->writes = new GuardedCaseActions(
 			repository: $this->repository,
 			dsoCaseService: $this->cases,
@@ -128,7 +128,7 @@ final class GuardedCaseActionsTest extends TestCase {
 		$this->repository->method('findSamenwerkverzoek')->willReturn(null);
 		$this->cases->expects($this->never())->method('authorizeZaakMutation');
 		$this->samenwerk->expects($this->never())->method('authorizeSamenwerkMutation');
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 
 		$this->assertNull(actual: $this->writes->mutableCase(caseId: 'case-1', user: $user));
 		$this->assertNull(actual: $this->samenwerkingen->mutableSamenwerk(samenwerkId: 'sw-1', user: $user));
@@ -141,7 +141,7 @@ final class GuardedCaseActionsTest extends TestCase {
 	 */
 	public function testAnExistingCaseIsAuthorisedBeforeItIsHandedBack(): void {
 		$case = ['id' => 'case-1'];
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$this->repository->method('findZaak')->with('case-1')->willReturn($case);
 		$this->cases->expects($this->once())->method('authorizeZaakMutation')->with($case, $user);
 
@@ -225,7 +225,7 @@ final class GuardedCaseActionsTest extends TestCase {
 	 */
 	public function testAForwardIsRecordedWithItsReason(): void {
 		$messages = [];
-		$timeline = $this->createMock(originalClassName: CaseTimelineInterface::class);
+		$timeline = $this->createMock(CaseTimelineInterface::class);
 		$timeline->expects($this->exactly(2))->method('record')->willReturnCallback(
 			static function (string $caseId, string $kind, string $message, array $options = []) use (&$messages): string {
 				$fields = $options['fields'] ?? [];

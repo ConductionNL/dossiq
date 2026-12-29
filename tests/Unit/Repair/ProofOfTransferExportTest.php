@@ -66,11 +66,11 @@ final class ProofOfTransferExportTest extends TestCase {
 	 * @return ProofOfTransferExport The export.
 	 */
 	private function export(?object $store, array $config): ProofOfTransferExport {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($store);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key): string => ($config[$key] ?? ''));
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		foreach (['warning', 'error'] as $level) {
 			$logger->method($level)->willReturnCallback(
 				function (string $message, array $context = []) use ($level): void {

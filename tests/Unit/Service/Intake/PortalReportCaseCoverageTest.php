@@ -57,14 +57,14 @@ class PortalReportCaseCoverageTest extends TestCase {
 				throw new RuntimeException('index offline');
 			}
 		};
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (['register' => 'dossiq', 'case_schema' => 'case'][$key] ?? $default)
 		);
 
 		$caseType = ['id' => 'type-report', 'title' => 'Melding', 'portalReportDeclaration' => ['custodianGroup' => 'vertrouwenspersonen']];
-		$cases = $this->createMock(originalClassName: SystemCaseStore::class);
+		$cases = $this->createMock(SystemCaseStore::class);
 		$cases->method('currentCaseType')->willReturn($caseType);
 		$cases->expects($this->once())
 			->method('write')
@@ -76,7 +76,7 @@ class PortalReportCaseCoverageTest extends TestCase {
 			)
 			->willReturn(['id' => 'case-new']);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('warning')
 			->with(

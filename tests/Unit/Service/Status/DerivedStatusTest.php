@@ -82,7 +82,7 @@ class DerivedStatusTest extends TestCase {
 	 * @return DerivedStatusService
 	 */
 	private function service(): DerivedStatusService {
-		$resolver = $this->createMock(originalClassName: CaseTypeResolver::class);
+		$resolver = $this->createMock(CaseTypeResolver::class);
 		$resolver->method('statusTypesFor')->willReturn($this->statusTypes());
 
 		$declaration = new StatusDeclaration();
@@ -239,7 +239,7 @@ class DerivedStatusTest extends TestCase {
 	 * @return DerivedStatusService
 	 */
 	private function serviceOver(array $rows): DerivedStatusService {
-		$resolver = $this->createMock(originalClassName: CaseTypeResolver::class);
+		$resolver = $this->createMock(CaseTypeResolver::class);
 		$resolver->method('statusTypesFor')->willReturn($rows);
 
 		$declaration = new StatusDeclaration();
@@ -259,7 +259,7 @@ class DerivedStatusTest extends TestCase {
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
 	public function testACaseWithoutACaseTypeHasNoVerdicts(): void {
-		$resolver = $this->createMock(originalClassName: CaseTypeResolver::class);
+		$resolver = $this->createMock(CaseTypeResolver::class);
 		$resolver->expects($this->never())->method('statusTypesFor');
 
 		$declaration = new StatusDeclaration();

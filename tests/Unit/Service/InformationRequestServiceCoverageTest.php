@@ -50,17 +50,17 @@ class InformationRequestServiceCoverageTest extends TestCase {
 	 * @return InformationRequestService The service.
 	 */
 	private function service(array $instances): InformationRequestService {
-		$terms = $this->createMock(originalClassName: TermService::class);
+		$terms = $this->createMock(TermService::class);
 		$terms->method('instancesForCase')->with('case-1')->willReturn($instances);
-		$pause = $this->createMock(originalClassName: DeadlinePauseService::class);
+		$pause = $this->createMock(DeadlinePauseService::class);
 		$pause->expects($this->never())->method($this->anything());
 
 		return new InformationRequestService(
 			termService: $terms,
 			pause: $pause,
-			notifications: $this->createMock(originalClassName: TermNotificationService::class),
-			terms: $this->createMock(originalClassName: CaseTermsService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			notifications: $this->createMock(TermNotificationService::class),
+			terms: $this->createMock(CaseTermsService::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end service()
 

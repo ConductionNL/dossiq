@@ -185,7 +185,7 @@ class CaseRoleProjectionTest extends TestCase {
 			}
 		};
 
-		$this->settings = $this->createMock(originalClassName: SettingsService::class);
+		$this->settings = $this->createMock(SettingsService::class);
 		$this->settings->method('getObjectService')->willReturn($this->objects);
 		$this->settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (self::CONFIG[$key] ?? $default)
@@ -194,7 +194,7 @@ class CaseRoleProjectionTest extends TestCase {
 		$this->projection = new CaseRoleProjection(
 			settingsService: $this->settings,
 			people: new PersonLinkReader(settingsService: $this->settings),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end setUp()
 
@@ -288,7 +288,7 @@ class CaseRoleProjectionTest extends TestCase {
 	 */
 	public function testARoleThatNamesNoRoleTypeWritesNothing(): void {
 		$this->seed();
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('info')->with(
 			$this->stringContains(string: 'names no role type'),
 			$this->callback(callback: static fn (array $context): bool => ($context['role'] ?? null) === 'made-up')
@@ -413,13 +413,13 @@ class CaseRoleProjectionTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutOpenRegisterNothingIsProjected(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(null);
 		$settings->method('getConfigValue')->willReturn('');
 		$projection = new CaseRoleProjection(
 			settingsService: $settings,
 			people: new PersonLinkReader(settingsService: $settings),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 
 		$link = ['objectUuid' => 'case-1', 'contactUid' => 'user:jan', 'role' => 'rt-1'];
@@ -516,7 +516,7 @@ class CaseRoleProjectionTest extends TestCase {
 			}
 		};
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($entityService);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (self::CONFIG[$key] ?? $default)
@@ -524,7 +524,7 @@ class CaseRoleProjectionTest extends TestCase {
 		$projection = new CaseRoleProjection(
 			settingsService: $settings,
 			people: new PersonLinkReader(settingsService: $settings),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 
 		$this->assertSame(
@@ -604,7 +604,7 @@ class CaseRoleProjectionTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnconfiguredSchemaStopsTheProjection(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static function (string $key, string $default = ''): string {
@@ -618,7 +618,7 @@ class CaseRoleProjectionTest extends TestCase {
 		$projection = new CaseRoleProjection(
 			settingsService: $settings,
 			people: new PersonLinkReader(settingsService: $settings),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 
 		$this->assertSame(
@@ -635,13 +635,13 @@ class CaseRoleProjectionTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnconfiguredRegisterStopsTheProjection(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->objects);
 		$settings->method('getConfigValue')->willReturn('');
 		$projection = new CaseRoleProjection(
 			settingsService: $settings,
 			people: new PersonLinkReader(settingsService: $settings),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 
 		$this->assertSame(

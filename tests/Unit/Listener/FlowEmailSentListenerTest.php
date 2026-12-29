@@ -112,11 +112,11 @@ class FlowEmailSentListenerTest extends TestCase {
 		$emails = new CaseEmailService(
 			logger: new NullLogger(),
 			repository: $repository,
-			contactDirectory: $this->createMock(originalClassName: CaseContactDirectory::class),
+			contactDirectory: $this->createMock(CaseContactDirectory::class),
 			sending: new OutboundMailRules(
-				outbound: $this->createMock(originalClassName: OutboundCaseMail::class),
-				allowlist: $this->createMock(originalClassName: RecipientAllowlist::class),
-				optOut: $this->createMock(originalClassName: CaseMailOptOut::class),
+				outbound: $this->createMock(OutboundCaseMail::class),
+				allowlist: $this->createMock(RecipientAllowlist::class),
+				optOut: $this->createMock(CaseMailOptOut::class),
 			),
 			timeline: $timeline
 		);

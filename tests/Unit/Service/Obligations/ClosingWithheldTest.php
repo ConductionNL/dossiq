@@ -70,7 +70,7 @@ class ClosingWithheldTest extends TestCase {
 	 * @return TransitionDeclarations
 	 */
 	private function declarations(): TransitionDeclarations {
-		$obligations = $this->createMock(originalClassName: ObligationService::class);
+		$obligations = $this->createMock(ObligationService::class);
 		$obligations->method('blocking')->willReturnCallback(
 			static function (string $caseId, string $statusId, bool $isClosing): array {
 				// The obligation blocks `closing`, so what it withholds is
@@ -83,7 +83,7 @@ class ClosingWithheldTest extends TestCase {
 			},
 		);
 
-		$resultWriter = $this->createMock(originalClassName: CaseResultWriter::class);
+		$resultWriter = $this->createMock(CaseResultWriter::class);
 		$resultWriter->method('isFinalStatus')->willReturnCallback(
 			static fn (string $statusTypeId): bool => in_array($statusTypeId, self::CLOSING_STATUSES, true),
 		);
@@ -98,7 +98,7 @@ class ClosingWithheldTest extends TestCase {
 			),
 			fourEyes: new FourEyesRule(),
 			resultWriter: $resultWriter,
-			store: $this->createMock(originalClassName: CaseStatusStore::class),
+			store: $this->createMock(CaseStatusStore::class),
 		);
 	}//end declarations()
 

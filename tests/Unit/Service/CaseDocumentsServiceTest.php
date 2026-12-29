@@ -215,7 +215,7 @@ class CaseDocumentsServiceTest extends TestCase {
 				return ($this->fileWithId)($this->fileId);
 			}
 		};		$this->files->fileWithId = function (int $id): File {
-			$file = $this->createMock(originalClassName: File::class);
+			$file = $this->createMock(File::class);
 			$file->method('getId')->willReturn($id);
 			return $file;
 		};
@@ -248,7 +248,7 @@ class CaseDocumentsServiceTest extends TestCase {
 			recordStore: new DocumentRecordStore(settingsService: $this->settings),
 			correspondents: new CorrespondentWriter(
 				rules: new DocumentCorrespondents(),
-				people: $this->createMock(originalClassName: PersonLinkReader::class),
+				people: $this->createMock(PersonLinkReader::class),
 				settingsService: $this->settings,
 				store: new DocumentRecordStore(settingsService: $this->settings),
 				labels: new DocumentListingLabels(settingsService: $this->settings),

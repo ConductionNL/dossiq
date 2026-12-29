@@ -79,7 +79,7 @@ class ProcessMiningServiceGoldenTest extends TestCase {
 			}
 		}
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => match ($key) {
@@ -93,7 +93,7 @@ class ProcessMiningServiceGoldenTest extends TestCase {
 		);
 
 		$dates = $this->caseDatesFrozenAt();
-		$held = new StatusDwellService(calendar: $this->createMock(originalClassName: WorkingDayCalculator::class), dates: $dates);
+		$held = new StatusDwellService(calendar: $this->createMock(WorkingDayCalculator::class), dates: $dates);
 		$service = new ProcessMiningService(
 			dataLoader: new ProcessMiningDataLoader(settingsService: $settings),
 			analysers: new ProcessMiningAnalysers(
@@ -213,7 +213,7 @@ class ProcessMiningServiceGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testACaseWithoutAnIdIsLeftOut(): void {
-		$loader = $this->createMock(originalClassName: ProcessMiningDataLoader::class);
+		$loader = $this->createMock(ProcessMiningDataLoader::class);
 		$loader->method('loadCases')->willReturn([
 			['id' => '', 'caseType' => 'ct-1', 'endDate' => '2026-03-20T17:00:00+00:00'],
 			['caseType' => 'ct-1'],

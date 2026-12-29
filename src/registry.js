@@ -108,6 +108,7 @@ import { claimCase } from './utils/caseClaim.js'
 import { declareCaseMajor, startCaseConversation } from './utils/caseConversation.js'
 import { openCaseFileInEditor } from './utils/caseFileEditor.js'
 import { toggleCaseFollow } from './utils/caseFollow.js'
+import { caseOutsideKeySearch } from './utils/caseOutsideKeySearch.js'
 import { caseStatusTargets, moveCaseStatus } from './utils/caseStatusBoardMoves.js'
 import {
 	restoreWithdrawnCaseType,
@@ -1619,6 +1620,15 @@ const registry = {
 	// entry.
 	// @spec openspec/specs/case-management/spec.md
 	// @spec openspec/specs/dashboard/spec.md#requirement-req-dash-v1-006-workflow-board-view-v1
+	// The Cases page's `config.searchHandler`: a typed outside key (CON-1845) finds its case
+	// through integriq's contracts, because the case does not hold the key.
+	// @spec openspec/changes/case-contract-link/specs/case-contract-link/spec.md#requirement-a-case-is-found-by-its-outside-key
+	caseOutsideKeySearch: {
+		kind: 'handler',
+		handler: caseOutsideKeySearch,
+		_note: "Named by the Cases page's `searchHandler`. A term shaped like an issue key (CON-1845) is looked up on integriq's contracts (GET /apps/integriq/api/contracts/by-key/{key}, kept to the cases the reader may read) and the list is narrowed to those cases with the note 'Cases linked to CON-1845'. Any other term, a key no contract holds, a failed read or an instance without integriq sends the term as typed.",
+	},
+
 	moveCaseStatus: {
 		kind: 'handler',
 		handler: moveCaseStatus,

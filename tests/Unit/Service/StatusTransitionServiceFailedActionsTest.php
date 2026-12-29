@@ -103,7 +103,7 @@ final class StatusTransitionServiceFailedActionsTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$store = $this->createMock(originalClassName: CaseStatusStore::class);
+		$store = $this->createMock(CaseStatusStore::class);
 		$store->method('loadCase')->willReturn(
 			[
 				'id' => 'case-1',
@@ -119,7 +119,7 @@ final class StatusTransitionServiceFailedActionsTest extends TestCase {
 		$store->method('writeStatusRecord')->willReturn(['id' => 'rec-1']);
 		$store->method('updateStatusRecord')->willReturnArgument(0);
 
-		$templateLoader = $this->createMock(originalClassName: WorkflowTemplateLoader::class);
+		$templateLoader = $this->createMock(WorkflowTemplateLoader::class);
 		$templateLoader->method('getTransitionForCase')->willReturn(
 			[
 				'id' => 't1',
@@ -130,32 +130,32 @@ final class StatusTransitionServiceFailedActionsTest extends TestCase {
 			]
 		);
 
-		$guardRegistry = $this->createMock(originalClassName: GuardRegistry::class);
+		$guardRegistry = $this->createMock(GuardRegistry::class);
 		$guardRegistry->method('evaluateAll')->willReturn([]);
 
-		$specReader = $this->createMock(originalClassName: TransitionSpecReader::class);
+		$specReader = $this->createMock(TransitionSpecReader::class);
 		$specReader->method('extractGuards')->willReturn([]);
 		$specReader->method('extractActions')->willReturn([]);
 		$specReader->method('isRoleHidden')->willReturn(false);
 
-		$authorizer = $this->createMock(originalClassName: TransitionAuthorizer::class);
+		$authorizer = $this->createMock(TransitionAuthorizer::class);
 		$authorizer->method('isAdmin')->willReturn(true);
 		$authorizer->method('isTransitionGroupAuthorized')->willReturn(true);
 
-		$resultWriter = $this->createMock(originalClassName: CaseResultWriter::class);
+		$resultWriter = $this->createMock(CaseResultWriter::class);
 		$resultWriter->method('isFinalStatus')->willReturn(false);
 
-		$this->dispatcher = $this->createMock(originalClassName: SideEffectDispatcher::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->dispatcher = $this->createMock(SideEffectDispatcher::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->service = $this->fakeOpenRegister()->bindTo(new ComposedCaseMoves(
 			templateLoader: $templateLoader,
 			guardRegistry: $guardRegistry,
 			authorizer: $authorizer,
 			specReader: $specReader,
-			userSession: $this->createMock(originalClassName: IUserSession::class),
+			userSession: $this->createMock(IUserSession::class),
 			logger: $this->logger,
-			processOwnedStatus: $this->createMock(originalClassName: ProcessOwnedStatusRule::class),
+			processOwnedStatus: $this->createMock(ProcessOwnedStatusRule::class),
 			declarations: new CaseDeclarations(
 				statuses: $this->undeclaredStatuses(),
 				moves: $this->undeclaredTransitions(),
@@ -164,7 +164,7 @@ final class StatusTransitionServiceFailedActionsTest extends TestCase {
 					reader: $specReader,
 					statuses: $this->undeclaredStatuses(),
 				),
-				checklist: $this->createMock(originalClassName: StatusChecklist::class),
+				checklist: $this->createMock(StatusChecklist::class),
 				store: $store,
 			),
 			ledger: new CaseMoveLedger(

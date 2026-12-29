@@ -172,7 +172,7 @@ class SessionServiceRefusalsTest extends TestCase {
 		$clock     = $this->createMock(ITimeFactory::class);
 		$clock->method('now')->willReturnCallback(fn (): DateTimeImmutable => $this->now);
 
-		$this->logger  = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger  = $this->createMock(LoggerInterface::class);
 		$this->service = new SessionService(
 			settingsService: $settings,
 			timeFactory: $clock,

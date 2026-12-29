@@ -198,8 +198,8 @@ class DrcControllerContractTest extends TestCase {
 			zgwService: $this->zgwService,
 			l10n: $this->l10n,
 			documents: $this->documents,
-			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			mappings: $this->createMock(ZgwMappingServiceInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			openRegister: $this->bridgeOf($this->zgwService)
 		);
 		$this->files = DrcControllers::files(
@@ -208,8 +208,8 @@ class DrcControllerContractTest extends TestCase {
 			zgwService: $this->zgwService,
 			l10n: $this->l10n,
 			documents: $this->documents,
-			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			mappings: $this->createMock(ZgwMappingServiceInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			openRegister: $this->bridgeOf($this->zgwService)
 		);
 	}//end setUp()

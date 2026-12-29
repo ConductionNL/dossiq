@@ -111,13 +111,13 @@ class ConsentWithdrawalTest extends TestCase {
 			}
 		};
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (['register' => 'dossiq', 'consent_schema' => 'toestemming'][$key] ?? $default)
 		);
 
-		return new ConsentWithdrawal(settingsService: $settings, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		return new ConsentWithdrawal(settingsService: $settings, logger: $this->createMock(LoggerInterface::class));
 	}//end withdrawal()
 
 	/**
@@ -219,18 +219,18 @@ class ConsentWithdrawalTest extends TestCase {
 	 */
 	public function testWithdrawAsSignedInUserUsesTheSessionUser(): void {
 		$this->withdrawal(consents: ['k1' => ['id' => 'k1', 'caseId' => 'case-1']]);
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (['register' => 'dossiq', 'consent_schema' => 'toestemming'][$key] ?? $default)
 		);
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('pieter');
-		$signedIn = $this->createMock(originalClassName: IUserSession::class);
+		$signedIn = $this->createMock(IUserSession::class);
 		$signedIn->method('getUser')->willReturn($user);
-		$signedOut = $this->createMock(originalClassName: IUserSession::class);
+		$signedOut = $this->createMock(IUserSession::class);
 		$signedOut->method('getUser')->willReturn(null);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 
 		$anonymous = new ConsentWithdrawal(settingsService: $settings, logger: $logger, userSession: $signedOut);
 		$this->assertSame(expected: ConsentWithdrawal::FORBIDDEN, actual: $anonymous->withdrawForCurrentUser(caseId: 'case-1', consentId: 'k1')['outcome']);

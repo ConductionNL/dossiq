@@ -352,7 +352,7 @@ class QueueItemLifecycleIsConsultedTest extends TestCase {
 	private function queueOver(array $items): PersonalQueueService {
 		$source = new LifecycleFakeSource(items: $items);
 
-		$catalogue = new class($this->createMock(originalClassName: ContainerInterface::class), $source) extends QueueSourceCatalogue {
+		$catalogue = new class($this->createMock(ContainerInterface::class), $source) extends QueueSourceCatalogue {
 
 			/**
 			 * Constructor.
@@ -390,9 +390,9 @@ class QueueItemLifecycleIsConsultedTest extends TestCase {
 			ordering: new QueueOrdering(scorer: $this->scorer()),
 			preferences: new QueueViewPreferences(
 				userConfig: $this->userConfig(),
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				logger: $this->createMock(LoggerInterface::class),
 			),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end queueOver()
 
@@ -403,12 +403,12 @@ class QueueItemLifecycleIsConsultedTest extends TestCase {
 	 */
 	private function scorer(): WorkQueueService {
 		return new WorkQueueService(
-			settingsService: $this->createMock(originalClassName: SettingsService::class),
-			engineTasks: $this->createMock(originalClassName: EngineTaskInbox::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			urgencySettings: new QueueUrgencySettings(settings: $this->createMock(originalClassName: SettingsService::class)),
+			settingsService: $this->createMock(SettingsService::class),
+			engineTasks: $this->createMock(EngineTaskInbox::class),
+			logger: $this->createMock(LoggerInterface::class),
+			urgencySettings: new QueueUrgencySettings(settings: $this->createMock(SettingsService::class)),
 			scorer: new UrgencyScorer(dates: $this->caseDates(), logger: $this->createMock(LoggerInterface::class)),
-			caseFacts: new QueueCaseFacts(settingsService: $this->createMock(SettingsService::class), journal: $this->createMock(originalClassName: CaseJournal::class), dates: $this->caseDates(), logger: $this->createMock(LoggerInterface::class)),
+			caseFacts: new QueueCaseFacts(settingsService: $this->createMock(SettingsService::class), journal: $this->createMock(CaseJournal::class), dates: $this->caseDates(), logger: $this->createMock(LoggerInterface::class)),
 		);
 	}//end scorer()
 
@@ -418,7 +418,7 @@ class QueueItemLifecycleIsConsultedTest extends TestCase {
 	 * @return IUserConfig The config.
 	 */
 	private function userConfig(): IUserConfig {
-		$config = $this->createMock(originalClassName: IUserConfig::class);
+		$config = $this->createMock(IUserConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			fn (string $uid, string $app, string $key, string $default = ''): string
 				=> (string)($this->prefs[$uid . '|' . $key] ?? $default)

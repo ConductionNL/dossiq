@@ -79,8 +79,8 @@ class SignaleringWidgetsTest extends TestCase {
 	protected function setUp(): void {
 		$this->l10n = $this->createMock(IL10N::class);
 		$this->url = $this->createMock(IURLGenerator::class);
-		$this->audience = $this->createMock(originalClassName: WidgetAudience::class);
-		$this->session = $this->createMock(originalClassName: IUserSession::class);
+		$this->audience = $this->createMock(WidgetAudience::class);
+		$this->session = $this->createMock(IUserSession::class);
 
 		$this->l10n->method('t')->willReturnArgument(0);
 		$this->url->method('linkToRouteAbsolute')->willReturn('https://example.com/apps/dossiq/dashboard');

@@ -69,7 +69,7 @@ class EngineTimerCallsTest extends TestCase {
 			$engine = $this->engine;
 		}
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getOpenRegisterClass')->with(TermTimerServiceInterface::ENGINE_CLASS)->willReturn($engine);
 
 		return new EngineTimerCalls(settingsService: $settings, logger: ($logger ?? new NullLogger()));
@@ -148,7 +148,7 @@ class EngineTimerCallsTest extends TestCase {
 	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testAnAbsentEngineIsLoggedOnceNamingIt(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			$this->stringContains('timer engine unavailable'),
 			['engine' => TermTimerServiceInterface::ENGINE_CLASS]
@@ -168,7 +168,7 @@ class EngineTimerCallsTest extends TestCase {
 	 */
 	public function testARefusingEngineIsLoggedAndAnsweredAsNothingDone(): void {
 		$this->engine->refuse = true;
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->exactly(count: 5))->method('warning');
 		$calls = $this->calls(logger: $logger);
 

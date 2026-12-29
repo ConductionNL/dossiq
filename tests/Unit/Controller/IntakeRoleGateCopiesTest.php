@@ -58,18 +58,18 @@ class IntakeRoleGateCopiesTest extends TestCase {
 	private function controller(string $class, ?string $uid): object {
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$policy = $this->createMock(originalClassName: IntakePolicy::class);
+		$policy = $this->createMock(IntakePolicy::class);
 		$policy->method('mayRunIntake')->willReturnCallback(static fn (string $userId): bool => $userId === 'intaker');
 
 		$controller = (new ReflectionClass($class))->newInstanceWithoutConstructor();
-		$log = $this->createMock(originalClassName: IntakeLogInterface::class);
-		$guard = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
+		$log = $this->createMock(IntakeLogInterface::class);
+		$guard = $this->createMock(CaseAccessQuestionInterface::class);
 		(function () use ($session, $policy, $log, $guard): void {
 			if (property_exists($this, 'roleGate') === true) {
 				$this->userSession = $session;

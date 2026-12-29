@@ -66,26 +66,26 @@ class LhsControllerCoverageTest extends TestCase {
 	 * @return LhsController The controller.
 	 */
 	private function controller(array $params): LhsController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
 		);
-		$session = $this->createMock(originalClassName: IUserSession::class);
-		$session->method('getUser')->willReturn($this->createMock(originalClassName: IUser::class));
-		$guard = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($this->createMock(IUser::class));
+		$guard = $this->createMock(CaseAccessQuestionInterface::class);
 		$guard->method('allowsHandle')->willReturn(true);
-		$resolver = $this->createMock(originalClassName: OwningCaseResolver::class);
+		$resolver = $this->createMock(OwningCaseResolver::class);
 		$resolver->method('resolve')->willReturn('case-1');
-		$this->lhs    = $this->createMock(originalClassName: LhsRecommendationServiceInterface::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->lhs    = $this->createMock(LhsRecommendationServiceInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 
 		return new LhsController(
 			appName: 'dossiq',
 			request: $request,
 			lhsService: $this->lhs,
-			lhsLookupService: $this->createMock(originalClassName: LhsLookupServiceInterface::class),
+			lhsLookupService: $this->createMock(LhsLookupServiceInterface::class),
 			userSession: $session,
-			groupManager: $this->createMock(originalClassName: IGroupManager::class),
+			groupManager: $this->createMock(IGroupManager::class),
 			logger: $this->logger,
 			caseAccessGuard: $guard,
 			owningCaseResolver: $resolver,

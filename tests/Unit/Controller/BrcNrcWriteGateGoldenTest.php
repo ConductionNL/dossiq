@@ -80,8 +80,8 @@ class BrcNrcWriteGateGoldenTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$this->zgw = $this->createMock(originalClassName: ZgwService::class);
+		$this->request = $this->createMock(IRequest::class);
+		$this->zgw = $this->createMock(ZgwService::class);
 	}//end setUp()
 
 	/**
@@ -215,8 +215,8 @@ class BrcNrcWriteGateGoldenTest extends TestCase {
 				appName: 'dossiq',
 				request: $this->request,
 				zgwService: $this->zgw,
-				settingsService: $this->createMock(originalClassName: SettingsService::class),
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				settingsService: $this->createMock(SettingsService::class),
+				logger: $this->createMock(LoggerInterface::class),
 				openRegister: $this->bridgeOf($this->zgw)
 			);
 		}

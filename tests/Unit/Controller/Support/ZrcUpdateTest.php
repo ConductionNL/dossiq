@@ -76,9 +76,9 @@ final class ZrcUpdateTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
+		$this->zgw = $this->createMock(ZgwServiceInterface::class);
 		$this->zgw->method('loadMappingConfig')->willReturn(null);
-		$this->related = $this->createMock(originalClassName: ZrcRelatedCases::class);
+		$this->related = $this->createMock(ZrcRelatedCases::class);
 	}//end setUp()
 
 	/**
@@ -153,10 +153,10 @@ final class ZrcUpdateTest extends TestCase {
 	private function update(): ZrcUpdate {
 		return new ZrcUpdate(
 			zgwService: $this->zgw,
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			relatedCases: $this->related,
-			parentState: new ZgwParentStateResolver(zgwMappingService: $this->createMock(originalClassName: ZgwMappingServiceInterface::class), logger: $this->createMock(originalClassName: LoggerInterface::class)),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			parentState: new ZgwParentStateResolver(zgwMappingService: $this->createMock(ZgwMappingServiceInterface::class), logger: $this->createMock(LoggerInterface::class)),
+			logger: $this->createMock(LoggerInterface::class),
 			openRegister: $this->bridgeOf($this->zgw)
 		);
 	}//end update()

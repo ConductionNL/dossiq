@@ -168,7 +168,7 @@ class CaseOutcomeProductIssuerTest extends TestCase {
 			'permit' => [],
 		];
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (['register' => 'dossiq'][$key] ?? $default)

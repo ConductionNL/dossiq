@@ -83,24 +83,24 @@ class CarryInspectionRunsOntoTasksCoverageTest extends TestCase {
 				$this->imports++;
 			}
 		};
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getObjectService')->willReturn($objects);
 		$settings->method('getOpenRegisterClass')->willReturn($tasks);
 		$settings->method('getConfigValue')->willReturnMap([['register', '', 'dossiq']]);
 
 		$logged = [];
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('info')->willReturnCallback(
 			static function (string $message, array $context) use (&$logged): void {
 				$logged[] = [$message, $context['exception']];
 			}
 		);
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')->with('Inspection run carry-over: 0 carried, 0 already carried, 0 failed.');
 
 		$step = new CarryInspectionRunsOntoTasks(
 			settingsService: $settings,
-			inbox: $this->createMock(originalClassName: EngineInboxQueryInterface::class),
+			inbox: $this->createMock(EngineInboxQueryInterface::class),
 			logger: $logger
 		);
 		$this->assertSame(expected: 'Carry Dossiq inspection runs onto OpenRegister tasks', actual: $step->getName());

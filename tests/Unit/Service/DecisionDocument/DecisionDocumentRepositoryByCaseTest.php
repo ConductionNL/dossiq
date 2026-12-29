@@ -52,7 +52,7 @@ class DecisionDocumentRepositoryByCaseTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->settings = $this->createMock(originalClassName: SettingsService::class);
+		$this->settings = $this->createMock(SettingsService::class);
 		$this->settings->method('getConfigValue')->willReturnCallback(
 			fn (string $key, string $default = ''): string => ($this->config[$key] ?? $default)
 		);
@@ -66,7 +66,7 @@ class DecisionDocumentRepositoryByCaseTest extends TestCase {
 	private function repository(): DecisionDocumentRepository {
 		return new DecisionDocumentRepository(
 			settingsService: $this->settings,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end repository()
 

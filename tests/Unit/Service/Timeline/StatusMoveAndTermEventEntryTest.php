@@ -214,7 +214,7 @@ class StatusMoveAndTermEventEntryTest extends TestCase {
 	 * @spec openspec/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
 	 */
 	public function testAPublicLineThroughTheAssistantKeepsItsPublicWords(): void {
-		$statuses = $this->createMock(originalClassName: StatusTypeLookup::class);
+		$statuses = $this->createMock(StatusTypeLookup::class);
 		$statuses->method('announcedLabelOf')->willReturn('In behandeling');
 		$this->statuses = $statuses;
 

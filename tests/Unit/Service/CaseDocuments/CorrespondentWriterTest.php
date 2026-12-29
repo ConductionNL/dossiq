@@ -104,13 +104,13 @@ class CorrespondentWriterTest extends TestCase {
 			}
 		};
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (self::CONFIG[$key] ?? $default)
 		);
 
-		$this->people = $this->createMock(originalClassName: PersonLinkReader::class);
+		$this->people = $this->createMock(PersonLinkReader::class);
 		$this->people->method('peopleOn')->willReturn(self::PARTIES);
 
 		$this->writer = new CorrespondentWriter(
@@ -342,10 +342,10 @@ class CorrespondentWriterTest extends TestCase {
 	 * @spec openspec/specs/document-zaakdossier/spec.md#requirement-req-zak-015-the-correspondents-are-on-screen-and-can-be-filtered
 	 */
 	public function testTheListingReadsThePartiesOnce(): void {
-		$people = $this->createMock(originalClassName: PersonLinkReader::class);
+		$people = $this->createMock(PersonLinkReader::class);
 		$people->expects($this->once())->method('peopleOn')->willReturn(self::PARTIES);
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (self::CONFIG[$key] ?? $default)
@@ -378,13 +378,13 @@ class CorrespondentWriterTest extends TestCase {
 	 * @spec openspec/specs/document-zaakdossier/spec.md#requirement-req-zak-013-the-writers-set-the-correspondent-not-the-person
 	 */
 	public function testTheFirstRoleThatAnswersWinsAndTheRolesAreNotMerged(): void {
-		$people = $this->createMock(originalClassName: PersonLinkReader::class);
+		$people = $this->createMock(PersonLinkReader::class);
 		$people->method('peopleOn')->willReturn([
 			['partyUuid' => 'party-jan', 'role' => 'aanvrager'],
 			['partyUuid' => 'party-council', 'role' => 'geadresseerde'],
 		]);
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (self::CONFIG[$key] ?? $default)
@@ -457,7 +457,7 @@ class CorrespondentWriterTest extends TestCase {
 	 * @return CorrespondentWriter
 	 */
 	private function writerWithoutPartyReads(SettingsService&MockObject $settings): CorrespondentWriter {
-		$people = $this->createMock(originalClassName: PersonLinkReader::class);
+		$people = $this->createMock(PersonLinkReader::class);
 		$people->expects($this->never())->method('peopleOn');
 
 		return new CorrespondentWriter(
@@ -477,7 +477,7 @@ class CorrespondentWriterTest extends TestCase {
 	 * @return SettingsService&MockObject
 	 */
 	private function settings(bool $withObjects): SettingsService&MockObject {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($withObjects === true ? $this->objects : null);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (self::CONFIG[$key] ?? $default)

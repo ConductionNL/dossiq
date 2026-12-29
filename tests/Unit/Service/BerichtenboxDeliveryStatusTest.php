@@ -191,7 +191,7 @@ class BerichtenboxDeliveryStatusTest extends TestCase {
 	 * @return BerichtenboxService
 	 */
 	private function service(array $stored, bool $installed = true): BerichtenboxService {
-		$objects = $this->createMock(originalClassName: 'OCA\\OpenRegister\\Contract\\ObjectServiceInterface');
+		$objects = $this->createMock('OCA\\OpenRegister\\Contract\\ObjectServiceInterface');
 		$objects->method('findAll')->willReturnCallback(
 			function (array $config = [], ...$rest) use ($stored): array {
 				$this->queries[] = $config;
@@ -202,26 +202,26 @@ class BerichtenboxDeliveryStatusTest extends TestCase {
 			function (array $object, ...$rest): object {
 				$rest = array_slice(LegacyObjectArgs::positional(method: 'saveObject', args: [$object, ...$rest]), 1);
 				$this->saved[] = $object;
-				return $this->createMock(originalClassName: 'OCA\\OpenRegister\\Contract\\ObjectEntityInterface');
+				return $this->createMock('OCA\\OpenRegister\\Contract\\ObjectEntityInterface');
 			}
 		);
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => ['register' => '7', 'berichtenbox_message_schema' => '9'][$key] ?? ''
 		);
 
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(IAppManager::class);
 		$apps->method('getInstalledApps')->willReturn(['openregister']);
 		if ($installed === false) {
-			$apps = $this->createMock(originalClassName: IAppManager::class);
+			$apps = $this->createMock(IAppManager::class);
 			$apps->method('getInstalledApps')->willReturn([]);
 		}
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($objects);
 
-		$timeline = $this->createMock(originalClassName: CaseTimeline::class);
+		$timeline = $this->createMock(CaseTimeline::class);
 		$timeline->method('record')->willReturnCallback(
 			function (string $caseId, string $kind, string $message, array $options = []): string {
 				$fields = $options['fields'] ?? [];
@@ -231,15 +231,15 @@ class BerichtenboxDeliveryStatusTest extends TestCase {
 			}
 		);
 
-		$account = $this->createMock(originalClassName: BackgroundServiceAccount::class);
+		$account = $this->createMock(BackgroundServiceAccount::class);
 		$account->method('runAsWhenNobodyIsSignedIn')->willReturnCallback(static fn (callable $operation): mixed => $operation());
 
 		return new BerichtenboxService(
 			settingsService: $settings,
 			appManager: $apps,
 			container: $container,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			adapter: $this->createMock(originalClassName: BerichtenboxAdapterInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
+			adapter: $this->createMock(BerichtenboxAdapterInterface::class),
 			journal: new BerichtenboxJournal(timeline: $timeline),
 			serviceAccount: $account,
 		);

@@ -151,8 +151,8 @@ class DrcRelationSearchGoldenTest extends TestCase {
 			zgwService: $zgw,
 			l10n: $l10n,
 			documents: $this->createMock(ZgwDocumentService::class),
-			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			mappings: $this->createMock(ZgwMappingServiceInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			openRegister: $this->bridgeOf($zgw)
 		);
 	}//end controller()

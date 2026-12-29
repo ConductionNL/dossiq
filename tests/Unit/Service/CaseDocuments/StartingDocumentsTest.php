@@ -142,10 +142,10 @@ class StartingDocumentsTest extends TestCase {
 		$l10n = $this->createMock(IFactory::class);
 		$l10n->method('findLanguage')->willReturn('nl');
 
-		$folderNames = $this->createMock(originalClassName: CaseFolderNames::class);
+		$folderNames = $this->createMock(CaseFolderNames::class);
 		$folderNames->method('namesOf')->willReturnCallback(fn (): ?array => $this->inFolder);
 
-		$houseStyle = $this->createMock(originalClassName: HouseStyleSource::class);
+		$houseStyle = $this->createMock(HouseStyleSource::class);
 		$houseStyle->method('current')->willReturnCallback(fn (): ?array => $this->house);
 
 		return new StartingDocuments(

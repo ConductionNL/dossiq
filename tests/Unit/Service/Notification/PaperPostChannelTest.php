@@ -87,7 +87,7 @@ final class PaperPostChannelTest extends TestCase {
 		$this->requests = [];
 		$this->tasksWritten = [];
 		$this->filed = [];
-		$this->tasks = $this->createMock(originalClassName: EngineTaskGateway::class);
+		$this->tasks = $this->createMock(EngineTaskGateway::class);
 		$this->tasks->method('mirrorImport')->willReturnCallback(function (array $task, string $caseId): string {
 			$this->tasksWritten[] = [$task, $caseId];
 			return 'task-1';
@@ -102,7 +102,7 @@ final class PaperPostChannelTest extends TestCase {
 	 * @return PaperPostChannel
 	 */
 	private function channel(?array $filinqResult = ['fileId' => 42, 'mime' => 'application/pdf']): PaperPostChannel {
-		$events = $this->createMock(originalClassName: IEventDispatcher::class);
+		$events = $this->createMock(IEventDispatcher::class);
 		$events->method('dispatchTyped')->willReturnCallback(function (object $event) use ($filinqResult): void {
 			if ($event instanceof DocumentGenerationRequestedEvent) {
 				$this->requests[] = $event->getRequest();
@@ -111,16 +111,16 @@ final class PaperPostChannelTest extends TestCase {
 				}
 			}
 		});
-		$filer = $this->createMock(originalClassName: GeneratedDocumentFilerInterface::class);
+		$filer = $this->createMock(GeneratedDocumentFilerInterface::class);
 		$filer->method('file')->willReturnCallback(function (string $caseId, int $fileId, string $title, string $mime, array $metadata): array {
 			$this->filed[] = ['caseId' => $caseId, 'fileId' => $fileId, 'title' => $title, 'mime' => $mime, 'metadata' => $metadata];
 			return ['id' => 'doc-1'];
 		});
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => (['register' => 'dossiq', 'case_schema' => 'case'][$key] ?? '')
 		);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $params = []): string => vsprintf(format: $text, values: $params));
 
 		return new PaperPostChannel(
@@ -209,7 +209,7 @@ final class PaperPostChannelTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnwrittenTaskIsARefusal(): void {
-		$this->tasks = $this->createMock(originalClassName: EngineTaskGateway::class);
+		$this->tasks = $this->createMock(EngineTaskGateway::class);
 		$this->tasks->method('mirrorImport')->willReturn(value: '');
 		$this->tasks->method('lastError')->willReturn(value: 'engine down');
 
@@ -262,9 +262,9 @@ final class PaperPostChannelTest extends TestCase {
 	 */
 	public function testWithoutFilinqNoLetterIsMade(): void {
 		FunctionShadow::override('class_exists', static fn (string $class, bool $autoload = true): bool => ($class === PaperLetter::REQUEST_EVENT ? false : \class_exists($class, $autoload)));
-		$events = $this->createMock(originalClassName: IEventDispatcher::class);
+		$events = $this->createMock(IEventDispatcher::class);
 		$events->expects($this->never())->method('dispatchTyped');
-		$letters = new PaperLetter(events: $events, filer: $this->createMock(originalClassName: GeneratedDocumentFilerInterface::class), settings: $this->createMock(originalClassName: SettingsService::class));
+		$letters = new PaperLetter(events: $events, filer: $this->createMock(GeneratedDocumentFilerInterface::class), settings: $this->createMock(SettingsService::class));
 
 		$this->expectException(\RuntimeException::class);
 		$this->expectExceptionMessage('Filinq is not installed, so no letter for post can be made.');

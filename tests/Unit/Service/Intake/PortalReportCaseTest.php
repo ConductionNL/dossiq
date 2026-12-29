@@ -73,7 +73,7 @@ class PortalReportCaseTest extends TestCase {
 		$this->register = new InMemoryRegister();
 		$this->register->seed(schema: 'caseType', uuid: 'type-report', row: self::DECLARING);
 		$this->register->seed(schema: 'caseType', uuid: 'type-ordinary', row: ['title' => 'Omgevingsvergunning']);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -81,7 +81,7 @@ class PortalReportCaseTest extends TestCase {
 	 * @return PortalReportCase
 	 */
 	private function opener(): PortalReportCase {
-				$settings = $this->createMock(originalClassName: SettingsService::class);
+				$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->register);
 		$settings->method('getConfigValue')->willReturnCallback(
 			fn (string $key, string $default = ''): string => [

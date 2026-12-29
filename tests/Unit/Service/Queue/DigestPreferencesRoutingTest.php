@@ -52,7 +52,7 @@ class DigestPreferencesRoutingTest extends TestCase {
 	 * @return array{0: DigestPreferences, 1: NotificationRouting} The settings and the routing double.
 	 */
 	private function build(?bool $routed, bool $local = true, int $hour = 8): array {
-		$routing = $this->createMock(originalClassName: NotificationRouting::class);
+		$routing = $this->createMock(NotificationRouting::class);
 		$routing->method('digestEnabledFor')->willReturn($routed);
 		$decided = ['source' => 'group-default', 'scope' => 'global'];
 		if ($routed === null) {
@@ -61,7 +61,7 @@ class DigestPreferencesRoutingTest extends TestCase {
 
 		$routing->method('digestDecidedBy')->willReturn($decided);
 
-		$userConfig = $this->createMock(originalClassName: IUserConfig::class);
+		$userConfig = $this->createMock(IUserConfig::class);
 		$userConfig->method('getValueBool')->willReturn($local);
 		$userConfig->method('getValueInt')->willReturn($hour);
 		$userConfig->method('getValueString')->willReturn('');

@@ -55,10 +55,10 @@ class CaseSessionControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->sessions   = $this->createMock(originalClassName: SessionServiceInterface::class);
-		$this->caseAccess = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
-		$this->session    = $this->createMock(originalClassName: IUserSession::class);
-		$user = $this->createMock(originalClassName: IUser::class);
+		$this->sessions   = $this->createMock(SessionServiceInterface::class);
+		$this->caseAccess = $this->createMock(CaseAccessQuestionInterface::class);
+		$this->session    = $this->createMock(IUserSession::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('pieter');
 		$this->session->method('getUser')->willReturn($user);
 	}//end setUp()
@@ -166,7 +166,7 @@ class CaseSessionControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutAUserBothCallsAreRefused(): void {
-		$this->session = $this->createMock(originalClassName: IUserSession::class);
+		$this->session = $this->createMock(IUserSession::class);
 		$this->session->method('getUser')->willReturn(null);
 		$this->sessions->expects($this->never())->method('sessionsFor');
 		$this->sessions->expects($this->never())->method('schedule');
@@ -361,7 +361,7 @@ class CaseSessionControllerTest extends TestCase {
 	 * @return CaseSessionController
 	 */
 	private function controller(): CaseSessionController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			fn (string $key, mixed $default = null): mixed => ($this->params[$key] ?? $default)
 		);

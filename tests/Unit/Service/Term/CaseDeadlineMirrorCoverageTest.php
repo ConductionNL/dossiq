@@ -70,9 +70,9 @@ class CaseDeadlineMirrorCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->store = $this->createMock(originalClassName: TermInstanceStore::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->objects = $this->createMock(originalClassName: SubstitutionObjectServiceStub::class);
+		$this->store = $this->createMock(TermInstanceStore::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->objects = $this->createMock(SubstitutionObjectServiceStub::class);
 	}//end setUp()
 
 	/**
@@ -81,7 +81,7 @@ class CaseDeadlineMirrorCoverageTest extends TestCase {
 	 * @return CaseDeadlineMirror
 	 */
 	private function mirror(): CaseDeadlineMirror {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => ['register' => 'dossiq', 'case_schema' => 'case'][$key] ?? ''

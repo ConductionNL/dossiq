@@ -141,7 +141,7 @@ class MyOpenWorkWidgetTest extends TestCase {
 				$this->item(source: 'assigned', type: 'case', id: 'c-2', title: 'Bouwvergunning', due: '2026-10-15', route: 'CaseDetail'),
 			]
 		);
-		$queue = $this->createMock(originalClassName: PersonalQueueService::class);
+		$queue = $this->createMock(PersonalQueueService::class);
 		$queue->method('forPerson')->willReturn(['items' => $rows, 'unavailable' => [], 'total' => 5]);
 
 		$items = $this->widget(queue: $queue)->getItemsV2('handler', null, 7)->getItems();
@@ -241,7 +241,7 @@ class MyOpenWorkWidgetTest extends TestCase {
 	 * @spec openspec/specs/dashboard-widget-visibility/spec.md#requirement-req-dwv-002-a-user-outside-the-audience-never-sees-the-widget
 	 */
 	public function testAUserOutsideTheAudienceGetsNoItems(): void {
-		$queue = $this->createMock(originalClassName: PersonalQueueService::class);
+		$queue = $this->createMock(PersonalQueueService::class);
 		$queue->expects($this->never())->method('forPerson');
 
 		$widget = $this->widget(queue: $queue, admitted: false);
@@ -258,7 +258,7 @@ class MyOpenWorkWidgetTest extends TestCase {
 	 * @spec openspec/specs/dashboard-widget-visibility/spec.md#requirement-req-dwv-003-the-audience-narrows-and-never-widens
 	 */
 	public function testAUserInsideTheAudienceReadsTheQueueAsThemselves(): void {
-		$queue = $this->createMock(originalClassName: PersonalQueueService::class);
+		$queue = $this->createMock(PersonalQueueService::class);
 		$queue->expects($this->once())->method('forPerson')->with('handler')->willReturn(['items' => [], 'unavailable' => [], 'total' => 0]);
 
 		$widget = $this->widget(queue: $queue);
@@ -278,11 +278,11 @@ class MyOpenWorkWidgetTest extends TestCase {
 	private function widget(PersonalQueueService $queue, bool $admitted = true): MyOpenWorkWidget {
 		$dates = $this->caseDatesFrozenAt(instant: '2026-10-12T09:00:00+02:00');
 		$items = new QueueWidgetItems(url: $this->url, dates: $dates);
-		$audience = $this->createMock(originalClassName: WidgetAudience::class);
+		$audience = $this->createMock(WidgetAudience::class);
 		$audience->method('admits')->willReturn($admitted);
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('handler');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		return new MyOpenWorkWidget(
 			l10n: $this->l10n,

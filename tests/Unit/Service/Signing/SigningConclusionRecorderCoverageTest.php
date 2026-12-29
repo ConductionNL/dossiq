@@ -71,7 +71,7 @@ class SigningConclusionRecorderCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->repository = $this->createMock(originalClassName: DecisionDocumentRepository::class);
+		$this->repository = $this->createMock(DecisionDocumentRepository::class);
 		$this->repository->method('find')->with('decision-1')->willReturn(
 			[
 				'id'               => 'decision-1',
@@ -86,7 +86,7 @@ class SigningConclusionRecorderCoverageTest extends TestCase {
 				],
 			]
 		);
-		$this->moves = $this->createMock(originalClassName: DecisionMoves::class);
+		$this->moves = $this->createMock(DecisionMoves::class);
 	}//end setUp()
 
 	/**
@@ -201,7 +201,7 @@ class SigningConclusionRecorderCoverageTest extends TestCase {
 	 * @spec openspec/changes/procedures-are-configuration-dossiq/tasks.md#T08
 	 */
 	public function testASignatureTheCoreRefusesIsNotConcluded(): void {
-		$repository = $this->createMock(originalClassName: DecisionDocumentRepository::class);
+		$repository = $this->createMock(DecisionDocumentRepository::class);
 		$repository->method('find')->willReturn(
 			[
 				'id' => 'decision-2',
@@ -236,7 +236,7 @@ class SigningConclusionRecorderCoverageTest extends TestCase {
 	 * @spec openspec/changes/procedures-are-configuration-dossiq/tasks.md#T08
 	 */
 	public function testABeschikkingApprovedUnderMandateSigns(): void {
-		$repository = $this->createMock(originalClassName: DecisionDocumentRepository::class);
+		$repository = $this->createMock(DecisionDocumentRepository::class);
 		$repository->method('find')->willReturn(
 			[
 				'id' => 'decision-3',

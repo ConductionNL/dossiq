@@ -78,9 +78,9 @@ class TermRungActionsTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->terms = $this->createMock(originalClassName: TermServiceInterface::class);
-		$this->escalation = $this->createMock(originalClassName: DeadlineEscalationServiceInterface::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->terms = $this->createMock(TermServiceInterface::class);
+		$this->escalation = $this->createMock(DeadlineEscalationServiceInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -152,9 +152,9 @@ class TermRungActionsTest extends TestCase {
 	 */
 	public function testAHersteltermijnReminderChasesAndAResumedTermIsLeftAlone(): void {
 		$paused = ['id' => 'ti-1', 'case' => 'case-1', 'status' => 'paused'];
-		$chases = $this->createMock(originalClassName: PauseChaseServiceInterface::class);
+		$chases = $this->createMock(PauseChaseServiceInterface::class);
 		$chases->expects(self::once())->method('chaseIfDue')->with($paused);
-		$pauses = $this->createMock(originalClassName: DeadlinePauseServiceInterface::class);
+		$pauses = $this->createMock(DeadlinePauseServiceInterface::class);
 		$pauses->expects(self::never())->method('resumeAfterExpiry');
 		$this->terms->expects(self::never())->method('recordEvent');
 		$this->escalation->expects(self::never())->method('notifyThreshold');
@@ -179,10 +179,10 @@ class TermRungActionsTest extends TestCase {
 		$this->terms->expects(self::exactly(count: 2))->method('recordEvent')
 			->with(TermEventArgs::starting('ti-1', 'pause-expired', 'AWB 4:5', 'Pauzetermijn verlopen zonder aanvulling', 0));
 
-		$cases = $this->createMock(originalClassName: CaseObjectReaderInterface::class);
+		$cases = $this->createMock(CaseObjectReaderInterface::class);
 		$cases->method('fetchCaseById')->with('case-1')->willReturn(['title' => ' Dakkapel ', 'assignee' => 'handler-1']);
 
-		$pauses = $this->createMock(originalClassName: DeadlinePauseServiceInterface::class);
+		$pauses = $this->createMock(DeadlinePauseServiceInterface::class);
 		$pauses->expects(self::exactly(count: 2))->method('resumeAfterExpiry')
 			->with('ti-1', ['notify' => 'handler-1', 'caseTitle' => 'Dakkapel'])
 			->willReturnOnConsecutiveCalls([], self::throwException(exception: new RuntimeException('busy')));

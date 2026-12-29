@@ -256,7 +256,7 @@ class EvaluationMatrixTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnlabelledCriterionReadsItsKeyAndNoFormulaHasNoFootnote(): void {
-		$records = $this->createMock(originalClassName: ScoringRecords::class);
+		$records = $this->createMock(ScoringRecords::class);
 		$records->method('criteriaOf')->willReturn(value: [
 			['key' => 'prijs', 'label' => 'Prijs', 'weight' => 40, 'order' => 2],
 			['key' => ' kwaliteit ', 'label' => '  ', 'weight' => 60, 'order' => 1],
@@ -265,7 +265,7 @@ class EvaluationMatrixTest extends TestCase {
 		$records->method('evaluationsOf')->willReturn(value: []);
 		$records->method('supplierNames')->willReturn(value: []);
 		$records->expects($this->never())->method('formulaRecord');
-		$cases = $this->createMock(originalClassName: CaseObjectReaderInterface::class);
+		$cases = $this->createMock(CaseObjectReaderInterface::class);
 		$cases->method('fetchCaseById')->willReturn(value: ['properties' => []]);
 
 		$matrix = (new EvaluationMatrix(records: $records, cases: $cases))->forCase(caseId: self::BOARD_TENDER);

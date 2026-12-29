@@ -97,7 +97,7 @@ class TriageSleepTest extends TestCase {
 		$this->amended = [];
 		$this->amendLands = true;
 
-		$this->log = $this->createMock(originalClassName: IntakeLog::class);
+		$this->log = $this->createMock(IntakeLog::class);
 		$this->log->method('find')->willReturnCallback(
 			fn (string $entryId): ?array => ($this->entries[$entryId] ?? null)
 		);
@@ -133,7 +133,7 @@ class TriageSleepTest extends TestCase {
 	 * @return TriageSleep The sleep.
 	 */
 	private function sleepService(): TriageSleep {
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime(self::TODAY));
 
 		// The REAL normaliser, never a double. It is the one class allowed to

@@ -104,7 +104,7 @@ class TermCaseTypeResolverTest extends TestCase {
 	 * @return TermCaseTypeResolver
 	 */
 	private function resolver(array $unconfigured = [], ?object $store = null): TermCaseTypeResolver {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($store ?? $this->objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static function (string $key) use ($unconfigured): string {

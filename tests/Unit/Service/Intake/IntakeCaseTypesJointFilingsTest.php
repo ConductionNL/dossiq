@@ -88,12 +88,12 @@ class IntakeCaseTypesJointFilingsTest extends TestCase {
 	 * @return IntakeCaseTypes
 	 */
 	private function caseTypes(?object $objectService): IntakeCaseTypes {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (['register' => 'dossiq', 'case_type_schema' => 'caseType'][$key] ?? $default)
 		);
 
-		return new IntakeCaseTypes(settingsService: $settings, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		return new IntakeCaseTypes(settingsService: $settings, logger: $this->createMock(LoggerInterface::class));
 	}//end caseTypes()
 }//end class

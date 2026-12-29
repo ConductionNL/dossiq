@@ -74,7 +74,7 @@ class CaseTypeDefaultTest extends TestCase {
 	 */
 	private function settings(array $marked = []): SettingsServiceInterface {
 		$this->config = array_merge(['case_type_schema' => self::SCHEMA, 'register' => 'dossiq'], $this->config);
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getConfigValue')->willReturnCallback(fn (string $key): string => ($this->config[$key] ?? ''));
 		$settings->method('setConfigValue')->willReturnCallback(function (string $key, string $value): void {
 			$this->config[$key] = $value;
@@ -136,13 +136,13 @@ class CaseTypeDefaultTest extends TestCase {
 	 * @return CaseTypeDefaultGuard
 	 */
 	private function guard(): CaseTypeDefaultGuard {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		return new CaseTypeDefaultGuard(
 			settingsService: $this->settings(),
 			l10n: $l10n,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end guard()
 
@@ -156,7 +156,7 @@ class CaseTypeDefaultTest extends TestCase {
 	private function keeper(array $marked = []): CaseTypeDefaultKeeper {
 		return new CaseTypeDefaultKeeper(
 			settingsService: $this->settings(marked: $marked),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end keeper()
 
@@ -298,7 +298,7 @@ class CaseTypeDefaultTest extends TestCase {
 	 */
 	private function keeperOver(?object $objects, LoggerInterface $logger): CaseTypeDefaultKeeper {
 		$this->config = array_merge(['case_type_schema' => self::SCHEMA, 'register' => 'dossiq'], $this->config);
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getConfigValue')->willReturnCallback(fn (string $key): string => ($this->config[$key] ?? ''));
 		$settings->method('setConfigValue')->willReturnCallback(function (string $key, string $value): void {
 			$this->config[$key] = $value;
@@ -374,7 +374,7 @@ class CaseTypeDefaultTest extends TestCase {
 	 */
 	public function testWithoutARegisterOnlyTheKeyIsRecorded(): void {
 		$this->config = ['register' => ''];
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('warning');
 		$entity = $this->caseType(data: ['isDefault' => true], uuid: 'ct-new');
 
@@ -390,7 +390,7 @@ class CaseTypeDefaultTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedLookupIsLogged(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'Dossiq: the previous default case type could not be looked up',
 			['exception' => 'search down']
@@ -409,7 +409,7 @@ class CaseTypeDefaultTest extends TestCase {
 	 * @return void
 	 */
 	public function testASearchWithoutAListUnmarksNothing(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('warning');
 		$entity = $this->caseType(data: ['isDefault' => true], uuid: 'ct-new');
 
@@ -424,7 +424,7 @@ class CaseTypeDefaultTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedUnmarkIsLogged(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'Dossiq: the previous default case type kept its mark',
 			['caseType' => 'ct-old', 'exception' => 'save refused']

@@ -74,9 +74,9 @@ class CaseAttentionGateGoldenTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->flags = $this->createMock(originalClassName: CaseAttentionFlagService::class);
-		$this->guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
-		$this->session = $this->createMock(originalClassName: IUserSession::class);
+		$this->flags = $this->createMock(CaseAttentionFlagService::class);
+		$this->guard = $this->createMock(CaseAccessQuestion::class);
+		$this->session = $this->createMock(IUserSession::class);
 	}//end setUp()
 
 	/**
@@ -148,7 +148,7 @@ class CaseAttentionGateGoldenTest extends TestCase {
 	 * @return IUser The user.
 	 */
 	private function signIn(): IUser {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('sanne');
 		$this->session->method('getUser')->willReturn($user);
 
@@ -163,15 +163,15 @@ class CaseAttentionGateGoldenTest extends TestCase {
 	 * @return array{0: int, 1: mixed} Status and data.
 	 */
 	private function answer(string $endpoint): array {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 		$controller = new CaseAttentionController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			flags: $this->flags,
 			caseAccessGuard: $this->guard,
 			userSession: $this->session,
 			l10n: $l10n,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 		$response = $controller->$endpoint(caseId: 'c-1', reason: 'why');
 

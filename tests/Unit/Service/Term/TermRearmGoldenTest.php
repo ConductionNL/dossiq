@@ -59,7 +59,7 @@ class TermRearmGoldenTest extends TestCase {
 			}
 		};
 
-		$this->terms = $this->createMock(originalClassName: TermService::class);
+		$this->terms = $this->createMock(TermService::class);
 		$calls       = &$this->calls;
 		$runningFor  = &$this->runningFor;
 		$this->terms->method('instancesForCase')->willReturnCallback(

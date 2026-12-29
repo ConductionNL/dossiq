@@ -181,7 +181,7 @@ class WooPublicationDeliveredSetTest extends TestCase {
 		$this->assertSame(hash('sha256', 'gelakte versie'), $set['items'][2]['sha256']);
 		$this->assertSame(
 			expected: (
-				new DisclosureDeliveredSetWriter(settings: $this->createMock(originalClassName: SettingsService::class))
+				new DisclosureDeliveredSetWriter(settings: $this->createMock(SettingsService::class))
 			)->setHash(items: $set['items']),
 			actual: $set['setHash']
 		);

@@ -83,8 +83,8 @@ class IntegrationStatusServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->dispatcher = $this->createMock(IEventDispatcher::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->sent = [];
 		$this->dispatcher->method('dispatchTyped')->willReturnCallback(
 			function (Event $event): void {
@@ -242,7 +242,7 @@ class IntegrationStatusServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAThrowingListenerNeverEscapes(): void {
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willThrowException(new RuntimeException('registry down'));
 		$this->logger->expects($this->atLeastOnce())->method('warning')
 			->with($this->stringContains(string: 'could not send'), $this->anything());
@@ -340,12 +340,12 @@ class IntegrationStatusServiceTest extends TestCase {
 	 * @return IntegrationStatusService
 	 */
 	private function serviceForTemplates(bool $filinq, string $named): IntegrationStatusService {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('isInstalled')->willReturnCallback(
 			static fn (string $id): bool => ($filinq === true && $id === 'filinq')
 		);
 		$appManager->method('isEnabledForUser')->willReturn($filinq);
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn($named);
 
 		return new IntegrationStatusService(

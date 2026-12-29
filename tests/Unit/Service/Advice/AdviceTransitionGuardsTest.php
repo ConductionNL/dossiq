@@ -67,9 +67,9 @@ class AdviceTransitionGuardsTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->delegation   = $this->createMock(originalClassName: AdviceDelegationService::class);
-		$this->auditTrail   = $this->createMock(originalClassName: RecordEntryTrail::class);
-		$this->independence = $this->createMock(originalClassName: PanelIndependenceChecker::class);
+		$this->delegation   = $this->createMock(AdviceDelegationService::class);
+		$this->auditTrail   = $this->createMock(RecordEntryTrail::class);
+		$this->independence = $this->createMock(PanelIndependenceChecker::class);
 	}//end setUp()
 
 	/**
@@ -79,7 +79,7 @@ class AdviceTransitionGuardsTest extends TestCase {
 	 */
 	private function guards(): AdviceTransitionGuards {
 		return new AdviceTransitionGuards(
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			adviceDelegation: $this->delegation,
 			auditTrail: $this->auditTrail,
 			independence: $this->independence,

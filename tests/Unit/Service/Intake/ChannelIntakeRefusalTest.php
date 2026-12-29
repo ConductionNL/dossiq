@@ -67,8 +67,8 @@ class ChannelIntakeRefusalTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->log = $this->createMock(originalClassName: IntakeLog::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->log = $this->createMock(IntakeLog::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -80,13 +80,13 @@ class ChannelIntakeRefusalTest extends TestCase {
 	 * @return ChannelIntake The intake.
 	 */
 	private function intake(array $config = [], ?object $objectService = null): ChannelIntake {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
 		$settings->method('getObjectService')->willReturn($objectService);
 
-		$facts = $this->createMock(originalClassName: MessageFacts::class);
+		$facts = $this->createMock(MessageFacts::class);
 		$facts->method('titleFor')->willReturn('Onderwerp');
 		$facts->method('correspondent')->willReturn('jan@example.org');
 		$facts->method('receivedDate')->willReturn('2026-10-10');

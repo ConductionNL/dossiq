@@ -49,10 +49,10 @@ class IntakeLogCoverageTest extends TestCase {
 		return $this->getMockBuilder(className: IntakeLog::class)
 			->setConstructorArgs(
 				[
-					'settingsService' => $this->createMock(originalClassName: SettingsService::class),
-					'time' => $this->createMock(originalClassName: ITimeFactory::class),
-					'logger' => $this->createMock(originalClassName: LoggerInterface::class),
-					'timeline' => $this->createMock(originalClassName: CaseTimeline::class),
+					'settingsService' => $this->createMock(SettingsService::class),
+					'time' => $this->createMock(ITimeFactory::class),
+					'logger' => $this->createMock(LoggerInterface::class),
+					'timeline' => $this->createMock(CaseTimeline::class),
 				]
 			)
 			->onlyMethods(['search'])

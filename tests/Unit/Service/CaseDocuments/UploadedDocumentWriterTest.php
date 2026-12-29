@@ -73,12 +73,12 @@ class UploadedDocumentWriterTest extends TestCase {
 	 * @return UploadedDocumentWriter The writer.
 	 */
 	private function writer(DocumentRecordStore $files): UploadedDocumentWriter {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->register);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (self::CONFIG[$key] ?? $default)
 		);
-		$correspondents = $this->createMock(originalClassName: CorrespondentWriter::class);
+		$correspondents = $this->createMock(CorrespondentWriter::class);
 		$correspondents->method('resolveFor')->willReturn(self::SENDER);
 
 		return new UploadedDocumentWriter(
@@ -95,7 +95,7 @@ class UploadedDocumentWriterTest extends TestCase {
 	 * @return void
 	 */
 	public function testANewUploadGetsADraftRecord(): void {
-		$files = $this->createMock(originalClassName: DocumentRecordStore::class);
+		$files = $this->createMock(DocumentRecordStore::class);
 		$files->expects($this->once())->method('storeFileOnObject')->with('case-1', 'brief.pdf', 'bytes')->willReturn(0);
 		$files->expects($this->never())->method('findRecord');
 
@@ -166,7 +166,7 @@ class UploadedDocumentWriterTest extends TestCase {
 	 */
 	public function testARecordedFileKeepsItsRecord(): void {
 		$this->register->seed(schema: 'io', uuid: 'doc-7', row: ['fileId' => 42, 'projectedBy' => 'listener']);
-		$files = $this->createMock(originalClassName: DocumentRecordStore::class);
+		$files = $this->createMock(DocumentRecordStore::class);
 		$files->method('storeFileOnObject')->willReturn(42);
 		$files->method('findRecord')->willReturnCallback(
 			static fn (string $recordId = '', int $fileId = 0): ?array => self::recordOfFile(fileId: $fileId)
@@ -208,7 +208,7 @@ class UploadedDocumentWriterTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUploadWithoutATypeStoresNothing(): void {
-		$files = $this->createMock(originalClassName: DocumentRecordStore::class);
+		$files = $this->createMock(DocumentRecordStore::class);
 		$files->expects($this->never())->method('storeFileOnObject');
 
 		$this->expectException(exception: RuntimeException::class);

@@ -330,16 +330,16 @@ class CaseTakeoverAnswerTest extends TestCase {
 	 * @return CaseTakeoverRequest The service.
 	 */
 	private function takeovers(): CaseTakeoverRequest {
-		$engine = $this->createMock(originalClassName: EngineTaskGateway::class);
+		$engine = $this->createMock(EngineTaskGateway::class);
 		$engine->method('mirrorImport')->willReturn('engine-task-1');
 
 		return new CaseTakeoverRequest(
 			custody: $this->chain(),
 			tasks: $engine,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			// A REAL store over the SAME settings double the assertions read
 			// through. Only the wiring line moved when it was split out.
-			store: new TakeoverStore($this->settings(), $this->createMock(originalClassName: LoggerInterface::class)),
+			store: new TakeoverStore($this->settings(), $this->createMock(LoggerInterface::class)),
 		);
 	}//end takeovers()
 
@@ -351,7 +351,7 @@ class CaseTakeoverAnswerTest extends TestCase {
 	private function chain(): CaseCustodyChain {
 		return new CaseCustodyChain(
 			settingsService: $this->settings(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			dates: $this->caseDates(),
 		);
 	}//end chain()
@@ -362,7 +362,7 @@ class CaseTakeoverAnswerTest extends TestCase {
 	 * @return SettingsService The settings service.
 	 */
 	private function settings(): SettingsService {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static function (string $key, string $default = ''): string {

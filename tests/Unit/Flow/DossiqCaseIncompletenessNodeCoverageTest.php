@@ -65,9 +65,9 @@ class DossiqCaseIncompletenessNodeCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->incompleteness = $this->createMock(originalClassName: CaseIncompleteness::class);
-		$this->urls           = $this->createMock(originalClassName: IURLGenerator::class);
-		$l10n                 = $this->createMock(originalClassName: IL10N::class);
+		$this->incompleteness = $this->createMock(CaseIncompleteness::class);
+		$this->urls           = $this->createMock(IURLGenerator::class);
+		$l10n                 = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => 'T:'.$text);
 		$this->node = new DossiqCaseIncompletenessNode(
 			incompleteness: $this->incompleteness,

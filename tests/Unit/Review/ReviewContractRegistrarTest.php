@@ -77,7 +77,7 @@ class ReviewContractRegistrarTest extends TestCase {
 	 */
 	public function testRegistersEachContractAliasOnce(): void {
 		$aliases = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(IRegistrationContext::class);
 		$context->expects($this->exactly(count: count(value: self::EXPECTED)))
 			->method(constraint: 'registerServiceAlias')
 			->willReturnCallback(
@@ -101,7 +101,7 @@ class ReviewContractRegistrarTest extends TestCase {
 	 */
 	public function testThePlanRegistrarBindsItsSix(): void {
 		$aliases = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(IRegistrationContext::class);
 		$context->expects($this->exactly(count: 6))
 			->method(constraint: 'registerServiceAlias')
 			->willReturnCallback(

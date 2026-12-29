@@ -68,7 +68,7 @@ class PackageInstallerWriteGoldenTest extends TestCase {
 	 * @return object The double.
 	 */
 	private function double(string $class, array $behaviour): object {
-		$mock = $this->createMock(originalClassName: $class);
+		$mock = $this->createMock($class);
 		foreach ($behaviour as $method => $answer) {
 			$params = (new ReflectionMethod($class, $method))->getParameters();
 			$mock->method($method)->willReturnCallback(

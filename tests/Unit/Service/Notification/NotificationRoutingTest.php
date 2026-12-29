@@ -106,7 +106,7 @@ class NotificationRoutingTest extends TestCase {
 	 * @return NotificationRouting The seam.
 	 */
 	private function routing(?object $service, ?LoggerInterface $logger = null): NotificationRouting {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getOpenRegisterClass')->willReturn($service);
 
 		return new NotificationRouting(

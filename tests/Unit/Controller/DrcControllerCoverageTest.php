@@ -303,9 +303,9 @@ class DrcControllerCoverageTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->docs = $this->createMock(originalClassName: ZgwDocumentService::class);
-		$this->rules = $this->createMock(originalClassName: ZgwBusinessRulesService::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->docs = $this->createMock(ZgwDocumentService::class);
+		$this->rules = $this->createMock(ZgwBusinessRulesService::class);
 	}//end setUp()
 
 	/**
@@ -318,7 +318,7 @@ class DrcControllerCoverageTest extends TestCase {
 	 * @return ZgwService&MockObject
 	 */
 	private function zgw(?object $objects, array|callable|null $mapping = self::MAPPING, bool $scoped = true): ZgwService {
-		$zgw = $this->createMock(originalClassName: ZgwService::class);
+		$zgw = $this->createMock(ZgwService::class);
 		$this->authOf($zgw)->method('refusal')->willReturn(null);
 		$this->authOf($zgw)->method('hasScope')->willReturn($scoped);
 		$this->bridgeOf($zgw)->method('objectService')->willReturn($objects);
@@ -365,17 +365,17 @@ class DrcControllerCoverageTest extends TestCase {
 	 * @return array{appName: string, request: IRequest, zgwService: ZgwService, l10n: IL10N, documents: ZgwDocumentService, mappings: ZgwMappingService, logger: LoggerInterface, openRegister: OpenRegisterBridge}
 	 */
 	private function controllerArgs(ZgwService $zgw, array $params): array {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParams')->willReturn($params);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => $params[$key] ?? $default
 		);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters)
 		);
 
-		return ['appName' => 'dossiq', 'request' => $request, 'zgwService' => $zgw, 'l10n' => $l10n, 'documents' => $this->docs, 'mappings' => $this->mappings ?? $this->createMock(originalClassName: ZgwMappingService::class), 'logger' => $this->logger, 'openRegister' => $this->bridgeOf($zgw)];
+		return ['appName' => 'dossiq', 'request' => $request, 'zgwService' => $zgw, 'l10n' => $l10n, 'documents' => $this->docs, 'mappings' => $this->mappings ?? $this->createMock(ZgwMappingService::class), 'logger' => $this->logger, 'openRegister' => $this->bridgeOf($zgw)];
 	}//end controllerArgs()
 
 	/**
@@ -387,10 +387,10 @@ class DrcControllerCoverageTest extends TestCase {
 	 */
 	private function objects(bool $withLockInfo = false): DrcCoverageObjectServiceStub {
 		if ($withLockInfo === true) {
-			return $this->createMock(originalClassName: DrcCoverageLockInfoObjectServiceStub::class);
+			return $this->createMock(DrcCoverageLockInfoObjectServiceStub::class);
 		}
 
-		return $this->createMock(originalClassName: DrcCoverageObjectServiceStub::class);
+		return $this->createMock(DrcCoverageObjectServiceStub::class);
 	}//end objects()
 
 	/**
@@ -623,7 +623,7 @@ class DrcControllerCoverageTest extends TestCase {
 		$objects = $this->objects();
 		$objects->method('find')->willReturn(['document' => 'https://drc.example/eio/' . self::UUID]);
 		$objects->expects($this->never())->method('buildSearchQuery');
-		$zgw = $this->createMock(originalClassName: ZgwService::class);
+		$zgw = $this->createMock(ZgwService::class);
 		$this->authOf($zgw)->method('refusal')->willReturn(null);
 		$this->authOf($zgw)->method('hasScope')->willReturn(true);
 		$this->bridgeOf($zgw)->method('objectService')->willReturnOnConsecutiveCalls($objects, null);
@@ -983,7 +983,7 @@ class DrcControllerCoverageTest extends TestCase {
 		$objects = $this->objects();
 		$objects->method('find')->willReturn(['id' => self::UUID, 'fileName' => 'brief.pdf', 'format' => 'application/pdf']);
 		$zgw = $this->zgw(objects: $objects);
-		$mappings = $this->createMock(originalClassName: ZgwMappingService::class);
+		$mappings = $this->createMock(ZgwMappingService::class);
 		$mappings->method('getMapping')->with('enkelvoudiginformatieobject')->willReturn(self::MAPPING);
 		$this->mappings = $mappings;
 		$this->docs->method('fileExists')->with(self::UUID, 'brief.pdf')->willReturn(true);
@@ -1007,7 +1007,7 @@ class DrcControllerCoverageTest extends TestCase {
 		$failure = new RuntimeException('db secret');
 		$objects->method('find')->willThrowException($failure);
 		$zgw = $this->zgw(objects: $objects);
-		$mappings = $this->createMock(originalClassName: ZgwMappingService::class);
+		$mappings = $this->createMock(ZgwMappingService::class);
 		$mappings->method('getMapping')->willReturn(self::MAPPING);
 		$this->mappings = $mappings;
 		$this->logger->expects($this->once())->method('error')

@@ -64,12 +64,12 @@ class WidgetVisibilityMapTest extends TestCase {
 	 * @return DashboardWidgetScope The service.
 	 */
 	private function scope(array $exists, array $held): DashboardWidgetScope {
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('search')->willReturnCallback(
 			function (string $search) use ($exists): array {
 				return array_map(
 					function (string $gid): IGroup {
-						$group = $this->createMock(originalClassName: IGroup::class);
+						$group = $this->createMock(IGroup::class);
 						$group->method('getGID')->willReturn($gid);
 
 						return $group;
@@ -80,8 +80,8 @@ class WidgetVisibilityMapTest extends TestCase {
 		);
 		$groups->method('getUserGroupIds')->willReturn($held);
 
-		$users = $this->createMock(originalClassName: IUserManager::class);
-		$users->method('get')->willReturn($this->createMock(originalClassName: IUser::class));
+		$users = $this->createMock(IUserManager::class);
+		$users->method('get')->willReturn($this->createMock(IUser::class));
 
 		return new DashboardWidgetScope(
 			widgets: new WidgetRoles(),

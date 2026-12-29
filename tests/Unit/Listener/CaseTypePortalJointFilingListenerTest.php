@@ -203,7 +203,7 @@ class CaseTypePortalJointFilingListenerTest extends TestCase {
 	 * @return CaseTypePortalJointFilingListener
 	 */
 	private function listener(): CaseTypePortalJointFilingListener {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => match ($key) {
@@ -215,9 +215,9 @@ class CaseTypePortalJointFilingListenerTest extends TestCase {
 			}
 		);
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 
 		return new CaseTypePortalJointFilingListener(
 			settingsService: $settings,

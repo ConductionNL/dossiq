@@ -75,20 +75,20 @@ final class DecidiqBesluitRecordsTest extends TestCase {
 	private function records(string $schemaId = '77'): DecidiqBesluitRecords {
 		$this->objects ??= new FakeDecisionObjects();
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('decidiqDecisionSchemaId')->willReturn($schemaId);
 		$settings->method('getObjectService')->willReturn($this->objects);
 
-		$dates = $this->createMock(originalClassName: CaseDateNormaliser::class);
+		$dates = $this->createMock(CaseDateNormaliser::class);
 		$dates->method('toMoment')->willReturnCallback(
 			static fn (mixed $value): string => $value.'T00:00:00+01:00'
 		);
 
 		$store = new DecidiqDecisionStore(
 			settings: $settings,
-			delegation: $this->createMock(originalClassName: ContractDecisionDelegationService::class),
+			delegation: $this->createMock(ContractDecisionDelegationService::class),
 			dates: $dates,
-			userSession: $this->createMock(originalClassName: IUserSession::class)
+			userSession: $this->createMock(IUserSession::class)
 		);
 
 		return new DecidiqBesluitRecords(settings: $settings, dates: $dates, store: $store);

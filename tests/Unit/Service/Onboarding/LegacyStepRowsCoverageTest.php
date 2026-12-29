@@ -45,7 +45,7 @@ class LegacyStepRowsCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testCompletionFieldsAreCarriedAndUnknownStepsSkipped(): void {
-		$steps = $this->createMock(originalClassName: OnboardingSteps::class);
+		$steps = $this->createMock(OnboardingSteps::class);
 		$steps->expects($this->once())->method('open')->with(
 			'tenant-a',
 			'contract',
@@ -79,7 +79,7 @@ class LegacyStepRowsCoverageTest extends TestCase {
 
 		$carrier = new LegacyStepRows(
 			steps: $steps,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			rowNormaliser: new OpenRegisterRowNormaliser()
 		);
 
@@ -92,9 +92,9 @@ class LegacyStepRowsCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnreadableStoreIsLoggedAndCarriesNothing(): void {
-		$steps = $this->createMock(originalClassName: OnboardingSteps::class);
+		$steps = $this->createMock(OnboardingSteps::class);
 		$steps->expects($this->never())->method('open');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'Dossiq: could not read the legacy onboarding rows',
 			['tenantId' => 'tenant-a', 'exception' => 'register gone']

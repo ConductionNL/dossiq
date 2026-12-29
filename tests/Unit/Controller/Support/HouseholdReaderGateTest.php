@@ -49,14 +49,14 @@ final class HouseholdReaderGateTest extends TestCase {
 	 * @return HouseholdReaderGate
 	 */
 	private function gate(bool $sensitive, bool $readable, array &$asked = []): HouseholdReaderGate {
-		$caseAccess = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
+		$caseAccess = $this->createMock(CaseAccessQuestionInterface::class);
 		$caseAccess->method('allowsRead')->willReturnCallback(
 			function (string $caseId) use ($readable, &$asked): bool {
 				$asked[] = $caseId;
 				return $readable;
 			}
 		);
-		$guard = $this->createMock(originalClassName: CitizenLookupGuardInterface::class);
+		$guard = $this->createMock(CitizenLookupGuardInterface::class);
 		$guard->method('maySeeSensitiveFields')->willReturn($sensitive);
 
 		return new HouseholdReaderGate(caseAccess: $caseAccess, sensitive: $guard);
@@ -68,7 +68,7 @@ final class HouseholdReaderGateTest extends TestCase {
 	 * @return IUser
 	 */
 	private function user(): IUser {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('fatma');
 		return $user;
 	}//end user()

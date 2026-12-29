@@ -62,9 +62,9 @@ class InstanceNoticeFallbackTest extends TestCase {
 	 * @return InstanceNoticeFallback
 	 */
 	private function fallback(mixed $declared, bool $sent = true, array $extra = []): InstanceNoticeFallback {
-		$caseTypes = $this->createMock(originalClassName: CaseTypeResolverInterface::class);
+		$caseTypes = $this->createMock(CaseTypeResolverInterface::class);
 		$caseTypes->method('effectiveCaseType')->willReturn(value: ['id' => 'ct-1', 'notificationMoments' => $declared] + $extra);
-		$messages = $this->createMock(originalClassName: ApplicantMessage::class);
+		$messages = $this->createMock(ApplicantMessage::class);
 		$messages->method('declares')->willReturnCallback(
 			callback: static function (array $caseType, string $moment): bool {
 				foreach ((array)($caseType['notificationMoments'] ?? []) as $entry) {
@@ -87,7 +87,7 @@ class InstanceNoticeFallbackTest extends TestCase {
 				return ['sent' => $sent, 'reason' => $reason];
 			}
 		);
-		$statuses = $this->createMock(originalClassName: CaseStatusStore::class);
+		$statuses = $this->createMock(CaseStatusStore::class);
 		$statuses->method('lookupStatusName')->with('st-2')->willReturn(value: 'In behandeling');
 
 		return new InstanceNoticeFallback(caseTypes: $caseTypes, messages: $messages, statuses: $statuses, logger: ($this->logger ?? new NullLogger()));

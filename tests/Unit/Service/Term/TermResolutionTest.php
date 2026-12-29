@@ -327,7 +327,7 @@ class TermResolutionTest extends TestCase {
 	 * @return void
 	 */
 	public function testThePickIsReadOffTheCaseType(): void {
-		$terms = $this->createMock(originalClassName: TermService::class);
+		$terms = $this->createMock(TermService::class);
 		$terms->method('definitionsFor')->willReturn([
 			$this->definition(overrides: ['id' => 'td-committee', 'standardDurationDays' => 70, 'pickedByCaseType' => true]),
 			$this->definition(overrides: ['id' => 'td-default', 'standardDurationDays' => 42]),
@@ -349,7 +349,7 @@ class TermResolutionTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableCaseTypeFallsBackToTheDefaultTerm(): void {
-		$terms = $this->createMock(originalClassName: TermService::class);
+		$terms = $this->createMock(TermService::class);
 		$terms->method('definitionsFor')->willReturn([
 			$this->definition(overrides: ['id' => 'td-committee', 'standardDurationDays' => 70, 'pickedByCaseType' => true]),
 			$this->definition(overrides: ['id' => 'td-default', 'standardDurationDays' => 42]),
@@ -375,11 +375,11 @@ class TermResolutionTest extends TestCase {
 	 */
 	public function testADerivedCaseTypeRunsOnItsParentsTerm(): void {
 		$woo = $this->definition(['id' => 'woo', 'caseType' => 'woo-verzoek', 'standardDurationDays' => 28]);
-		$terms = $this->createMock(originalClassName: TermService::class);
+		$terms = $this->createMock(TermService::class);
 		$terms->method('definitionsFor')->willReturnCallback(
 			static fn (string $caseType): array => ($caseType === 'woo-verzoek' ? [$woo] : [])
 		);
-		$types = $this->createMock(originalClassName: CaseTypeResolverInterface::class);
+		$types = $this->createMock(CaseTypeResolverInterface::class);
 		$types->method('chainFor')->willReturnCallback(
 			static fn (string $id): array => ($id === 'site-uuid'
 				? [['id' => 'site-uuid', 'identifier' => 'woo-verzoek-site'], ['id' => 'woo-uuid', 'identifier' => ' '], ['id' => 'woo-uuid', 'identifier' => 'woo-verzoek']]
@@ -433,9 +433,9 @@ class TermResolutionTest extends TestCase {
 	 */
 	public function testAChildsOwnTermWinsOverItsParents(): void {
 		$own = $this->definition(['id' => 'own', 'standardDurationDays' => 10]);
-		$terms = $this->createMock(originalClassName: TermService::class);
+		$terms = $this->createMock(TermService::class);
 		$terms->method('definitionsFor')->willReturn([$own]);
-		$types = $this->createMock(originalClassName: CaseTypeResolverInterface::class);
+		$types = $this->createMock(CaseTypeResolverInterface::class);
 		$types->expects($this->never())->method('chainFor');
 
 		$answer = (new TermResolution(terms: $terms, types: $types))->resolve(caseType: 'child', context: ['caseTypeId' => 'child-uuid']);
@@ -537,7 +537,7 @@ class TermResolutionTest extends TestCase {
 	 * @return TermResolution The service under test.
 	 */
 	private function resolution(array $definitions): TermResolution {
-		$terms = $this->createMock(originalClassName: TermService::class);
+		$terms = $this->createMock(TermService::class);
 		$terms->method('definitionsFor')->willReturn($definitions);
 
 		return new TermResolution(terms: $terms);

@@ -459,7 +459,7 @@ class CrossAppListenerRegistrarTest extends TestCase {
 	 */
 	private function registrations(object $registrar): array {
 		$registered = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(IRegistrationContext::class);
 		$context->method('registerEventListener')->willReturnCallback(
 			static function (string $event, string $listener) use (&$registered): void {
 				$registered[ltrim($event, '\\')][] = $listener;

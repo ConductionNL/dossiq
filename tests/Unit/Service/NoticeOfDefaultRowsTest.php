@@ -248,7 +248,7 @@ class NoticeOfDefaultRowsTest extends TestCase {
 	 * @return SettingsService
 	 */
 	private function settings(FakeTermijnStore $objects, string $noticeSchema): SettingsService {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => match ($key) {

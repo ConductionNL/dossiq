@@ -80,7 +80,7 @@ final class MandateCopyToDecidiqCoverageTest extends TestCase {
 			'organisatie_rol_schema'           => '13',
 			'medewerker_rol_toewijzing_schema' => '14',
 		];
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($store);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key): string => ($config[$key] ?? ''));
 
@@ -121,7 +121,7 @@ final class MandateCopyToDecidiqCoverageTest extends TestCase {
 	 */
 	private function service(?object $store, LoggerInterface $logger = new NullLogger()): MandateCopyToDecidiq {
 		$config   = self::config();
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($store);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key): string => ($config[$key] ?? ''));
 
@@ -154,7 +154,7 @@ final class MandateCopyToDecidiqCoverageTest extends TestCase {
 			}
 		};
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'Dossiq could not read the local mandate matrix: register offline',
 			['app' => 'dossiq']

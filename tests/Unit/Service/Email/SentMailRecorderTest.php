@@ -53,14 +53,14 @@ final class SentMailRecorderTest extends TestCase {
 	 * @return SentMailRecorder
 	 */
 	private function recorder(mixed $messageId): SentMailRecorder {
-		$repository = $this->createMock(originalClassName: CaseEmailRepository::class);
+		$repository = $this->createMock(CaseEmailRepository::class);
 		$repository->method('recordSentEmail')->willReturnCallback(
 			function (array $mail) use ($messageId) {
 				$this->calls[] = ['document', ...array_values($mail)];
 				return $messageId;
 			}
 		);
-		$timeline = $this->createMock(originalClassName: CaseTimeline::class);
+		$timeline = $this->createMock(CaseTimeline::class);
 		$timeline->method('record')->willReturnCallback(
 			function (...$args): string {
 				$this->calls[] = ['timeline', ...$args];
@@ -138,9 +138,9 @@ final class SentMailRecorderTest extends TestCase {
 	 * @spec openspec/specs/case-history-surface/spec.md
 	 */
 	public function testAFailedTimelineWriteStillAnswersTheRecordedMail(): void {
-		$repository = $this->createMock(originalClassName: CaseEmailRepository::class);
+		$repository = $this->createMock(CaseEmailRepository::class);
 		$repository->method('recordSentEmail')->willReturn('msg-3');
-		$timeline = $this->createMock(originalClassName: CaseTimeline::class);
+		$timeline = $this->createMock(CaseTimeline::class);
 		$timeline->expects($this->once())->method('record')->willReturn('');
 
 		$id = (new SentMailRecorder(repository: $repository, timeline: $timeline))->record(

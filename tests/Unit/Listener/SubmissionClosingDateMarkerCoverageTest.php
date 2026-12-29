@@ -73,7 +73,7 @@ class SubmissionClosingDateMarkerCoverageTest extends TestCase {
 	 * @return SubmissionClosingDateMarker
 	 */
 	private function marker(): SubmissionClosingDateMarker {
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getConfigValue')->willReturnMap([['bid_schema', 'bid-schema-id']]);
 
 		return new SubmissionClosingDateMarker(settingsService: $settings, cases: $this->cases, dates: $this->dates, logger: $this->logger);
@@ -85,9 +85,9 @@ class SubmissionClosingDateMarkerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->cases = $this->createMock(originalClassName: CaseObjectReaderInterface::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->dates = $this->createMock(originalClassName: CaseDateNormaliserInterface::class);
+		$this->cases = $this->createMock(CaseObjectReaderInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->dates = $this->createMock(CaseDateNormaliserInterface::class);
 	}//end setUp()
 
 	/**
@@ -96,7 +96,7 @@ class SubmissionClosingDateMarkerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadablePayloadIsLetThrough(): void {
-		$entity = $this->createMock(originalClassName: ObjectEntity::class);
+		$entity = $this->createMock(ObjectEntity::class);
 		$entity->method('jsonSerialize')->willThrowException(new RuntimeException('corrupt bid'));
 		$this->cases->expects($this->never())->method('fetchCaseById');
 		$this->logger->expects($this->once())

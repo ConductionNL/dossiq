@@ -57,13 +57,13 @@ class DocumentProjectionServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->store = $this->createMock(originalClassName: DocumentRecordStore::class);
-		$this->caseTypes = $this->createMock(originalClassName: CaseTypeResolver::class);
+		$this->store = $this->createMock(DocumentRecordStore::class);
+		$this->caseTypes = $this->createMock(CaseTypeResolver::class);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('jan');
 		$user->method('getDisplayName')->willReturn('Jan de Vries');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		$this->store->method('findCase')->willReturnCallback(
@@ -114,7 +114,7 @@ class DocumentProjectionServiceTest extends TestCase {
 				return ($this->folders[(string)$objectEntity] ?? null);
 			}
 		};
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getFileService')->willReturn($fileService);
 		$settings->method('getConfigValue')->willReturn('dossiq');
 
@@ -122,7 +122,7 @@ class DocumentProjectionServiceTest extends TestCase {
 			store: $store,
 			defaults: new DocumentDefaults(store: $store, caseTypes: $this->caseTypes, userSession: $session),
 			settingsService: $settings,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end serviceOver()
 
@@ -136,7 +136,7 @@ class DocumentProjectionServiceTest extends TestCase {
 	 * @return File&MockObject The file.
 	 */
 	private function file(string $path, int $fileId = 501, string $content = 'hello'): File&MockObject {
-		$node = $this->createMock(originalClassName: File::class);
+		$node = $this->createMock(File::class);
 		$node->method('getPath')->willReturn($path);
 		$node->method('getId')->willReturn($fileId);
 		$node->method('getName')->willReturn(basename($path));
@@ -209,7 +209,7 @@ class DocumentProjectionServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheClassificationFallsBackToTheCasesOwnLevel(): void {
-		$store = $this->createMock(originalClassName: DocumentRecordStore::class);
+		$store = $this->createMock(DocumentRecordStore::class);
 		$store->method('findCase')->willReturn(['id' => self::CASE_ID, 'caseType' => '']);
 		$store->method('findRecord')->willReturn(null);
 		$store->method('findDocumentType')->willReturn([]);
@@ -220,7 +220,7 @@ class DocumentProjectionServiceTest extends TestCase {
 				return self::RECORD_ID;
 			}
 		);
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn(null);
 		$service = $this->serviceOver(store: $store, session: $session);
 
@@ -314,7 +314,7 @@ class DocumentProjectionServiceTest extends TestCase {
 		$this->assertSame(expected: 'bouwtekening', actual: $saved[0]['title'], message: 'a derived title follows the name');
 
 		$handSet = ['id' => self::RECORD_ID, 'title' => 'Bouwtekening begane grond', 'fileName' => 'scan.pdf', 'status' => 'draft', 'fileId' => 501];
-		$store = $this->createMock(originalClassName: DocumentRecordStore::class);
+		$store = $this->createMock(DocumentRecordStore::class);
 		$store->method('findRecord')->willReturn($handSet);
 		$store->expects($this->once())->method('saveRecord')->with(
 			$this->callback(
@@ -322,7 +322,7 @@ class DocumentProjectionServiceTest extends TestCase {
 					&& $record['fileName'] === 'bouwtekening.pdf'
 			)
 		)->willReturn(self::RECORD_ID);
-		$service = $this->serviceOver(store: $store, session: $this->createMock(originalClassName: IUserSession::class));
+		$service = $this->serviceOver(store: $store, session: $this->createMock(IUserSession::class));
 		$service->rehomeNode(node: $this->file(path: self::CASE_DIR . '/bouwtekening.pdf'), sourcePath: self::CASE_DIR . '/scan.pdf');
 	}//end testARenameFollowsAndAHandSetTitleSurvives()
 
@@ -395,21 +395,21 @@ class DocumentProjectionServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testACaseHasAFolderOnlyWhenTheFileServiceAnswersOne(): void {
-		$this->folders = [self::CASE_ID => $this->createMock(originalClassName: Folder::class)];
+		$this->folders = [self::CASE_ID => $this->createMock(Folder::class)];
 		$this->assertTrue(condition: $this->service->caseHasFolder(caseId: self::CASE_ID));
 		$this->assertFalse(condition: $this->service->caseHasFolder(caseId: self::OTHER_CASE_ID));
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getFileService')->willReturn(null);
 		$withoutFiles = new DocumentProjectionService(
 			store: $this->store,
 			defaults: new DocumentDefaults(
 				store: $this->store,
 				caseTypes: $this->caseTypes,
-				userSession: $this->createMock(originalClassName: IUserSession::class),
+				userSession: $this->createMock(IUserSession::class),
 			),
 			settingsService: $settings,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 		$this->assertNull(actual: $withoutFiles->folderOf(objectId: self::CASE_ID), message: 'no file service, no folder');
 	}//end testACaseHasAFolderOnlyWhenTheFileServiceAnswersOne()
@@ -419,15 +419,15 @@ class DocumentProjectionServiceTest extends TestCase {
 	 */
 	public function testTheFirstJoinMovesAnApiFirstFileIntoTheCase(): void {
 		$this->store->method('findRecord')->with(self::RECORD_ID, 0)->willReturn(['id' => self::RECORD_ID, 'fileName' => 'x.pdf', 'fileId' => 900]);
-		$moved = $this->createMock(originalClassName: File::class);
+		$moved = $this->createMock(File::class);
 		$moved->method('getId')->willReturn(901);
-		$node = $this->createMock(originalClassName: File::class);
+		$node = $this->createMock(File::class);
 		$node->method('getId')->willReturn(900);
 		$node->expects($this->once())->method('move')->with('/openregister/files/Open Registers/R/' . self::CASE_ID . '/x.pdf')->willReturn($moved);
-		$own = $this->createMock(originalClassName: Folder::class);
+		$own = $this->createMock(Folder::class);
 		$own->method('nodeExists')->with('x.pdf')->willReturn(true);
 		$own->method('get')->with('x.pdf')->willReturn($node);
-		$caseFolder = $this->createMock(originalClassName: Folder::class);
+		$caseFolder = $this->createMock(Folder::class);
 		$caseFolder->method('getPath')->willReturn('/openregister/files/Open Registers/R/' . self::CASE_ID);
 		$this->folders = [self::RECORD_ID => $own, self::CASE_ID => $caseFolder];
 		$this->store->expects($this->once())->method('saveRecord')->with(
@@ -452,9 +452,9 @@ class DocumentProjectionServiceTest extends TestCase {
 				return array_shift($reads);
 			}
 		);
-		$moved = $this->createMock(originalClassName: File::class);
+		$moved = $this->createMock(File::class);
 		$moved->method('getId')->willReturn(901);
-		$node = $this->createMock(originalClassName: File::class);
+		$node = $this->createMock(File::class);
 		$node->method('getId')->willReturn(900);
 		$node->method('move')->willReturnCallback(
 			static function (string $target) use (&$steps, $moved): File {
@@ -462,10 +462,10 @@ class DocumentProjectionServiceTest extends TestCase {
 				return $moved;
 			}
 		);
-		$own = $this->createMock(originalClassName: Folder::class);
+		$own = $this->createMock(Folder::class);
 		$own->method('nodeExists')->willReturn(true);
 		$own->method('get')->willReturn($node);
-		$caseFolder = $this->createMock(originalClassName: Folder::class);
+		$caseFolder = $this->createMock(Folder::class);
 		$caseFolder->method('getPath')->willReturn('/case');
 		$this->folders = [self::RECORD_ID => $own, self::CASE_ID => $caseFolder];
 		$this->store->method('saveRecord')->willReturnCallback(
@@ -507,7 +507,7 @@ class DocumentProjectionServiceTest extends TestCase {
 	public function testARecordNamesItsFileBeforeTheFileMoves(): void {
 		$steps = [];
 		$this->store->method('findRecord')->willReturn(['id' => self::RECORD_ID, 'fileName' => 'x.pdf']);
-		$node = $this->createMock(originalClassName: File::class);
+		$node = $this->createMock(File::class);
 		$node->method('getId')->willReturn(900);
 		$node->expects($this->once())->method('move')->willReturnCallback(
 			static function () use (&$steps, $node): File {
@@ -515,10 +515,10 @@ class DocumentProjectionServiceTest extends TestCase {
 				return $node;
 			}
 		);
-		$own = $this->createMock(originalClassName: Folder::class);
+		$own = $this->createMock(Folder::class);
 		$own->method('nodeExists')->with('x.pdf')->willReturn(true);
 		$own->method('get')->with('x.pdf')->willReturn($node);
-		$caseFolder = $this->createMock(originalClassName: Folder::class);
+		$caseFolder = $this->createMock(Folder::class);
 		$caseFolder->method('getPath')->willReturn('/openregister/files/Open Registers/R/' . self::CASE_ID);
 		$this->folders = [self::RECORD_ID => $own, self::CASE_ID => $caseFolder];
 		$this->store->expects($this->once())->method('saveRecord')->willReturnCallback(
@@ -537,7 +537,7 @@ class DocumentProjectionServiceTest extends TestCase {
 	 */
 	public function testASecondJoinLeavesTheFileWhereItIs(): void {
 		$this->store->method('findRecord')->willReturn(['id' => self::RECORD_ID, 'fileName' => 'x.pdf', 'fileId' => 900]);
-		$own = $this->createMock(originalClassName: Folder::class);
+		$own = $this->createMock(Folder::class);
 		$own->method('nodeExists')->willReturn(false);
 		$this->folders = [self::RECORD_ID => $own, self::OTHER_CASE_ID => $own];
 		$this->store->expects($this->never())->method('saveRecord');
@@ -553,7 +553,7 @@ class DocumentProjectionServiceTest extends TestCase {
 	 */
 	public function testAJoinForARecordWithoutAFileNameMovesNothing(): void {
 		$this->store->method('findRecord')->willReturn(null);
-		$own = $this->createMock(originalClassName: Folder::class);
+		$own = $this->createMock(Folder::class);
 		$own->expects($this->never())->method('nodeExists');
 		$own->expects($this->never())->method('get');
 		$this->folders = [self::RECORD_ID => $own, self::CASE_ID => $own];
@@ -567,7 +567,7 @@ class DocumentProjectionServiceTest extends TestCase {
 	 */
 	public function testAJoinToACaseWithoutAFolderIsRefusedBeforeAnythingMoves(): void {
 		$this->store->method('findRecord')->willReturn(['id' => self::RECORD_ID, 'fileName' => 'x.pdf']);
-		$own = $this->createMock(originalClassName: Folder::class);
+		$own = $this->createMock(Folder::class);
 		$own->method('nodeExists')->willReturn(true);
 		$own->expects($this->never())->method('get');
 		$this->folders = [self::RECORD_ID => $own];
@@ -603,13 +603,13 @@ class DocumentProjectionServiceTest extends TestCase {
 				}
 			}
 		};
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
 		$service = new DocumentProjectionService(
 			store: $this->store,
-			defaults: $this->createMock(originalClassName: DocumentDefaults::class),
+			defaults: $this->createMock(DocumentDefaults::class),
 			settingsService: $settings,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 
 		$this->assertTrue($service->asSystem(operation: static fn (): bool => $objectService->asSystem));

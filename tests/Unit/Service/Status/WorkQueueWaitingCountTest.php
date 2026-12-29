@@ -67,12 +67,12 @@ class WorkQueueWaitingCountTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->queue = new WorkQueueService(
-			settingsService: $this->createMock(originalClassName: SettingsService::class),
-			engineTasks: $this->createMock(originalClassName: EngineTaskInbox::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			urgencySettings: new QueueUrgencySettings(settings: $this->createMock(originalClassName: SettingsService::class)),
+			settingsService: $this->createMock(SettingsService::class),
+			engineTasks: $this->createMock(EngineTaskInbox::class),
+			logger: $this->createMock(LoggerInterface::class),
+			urgencySettings: new QueueUrgencySettings(settings: $this->createMock(SettingsService::class)),
 			scorer: new UrgencyScorer(dates: $this->caseDates(), logger: $this->createMock(LoggerInterface::class)),
-			caseFacts: new QueueCaseFacts(settingsService: $this->createMock(SettingsService::class), journal: $this->createMock(originalClassName: CaseJournal::class), dates: $this->caseDates(), logger: $this->createMock(LoggerInterface::class)),
+			caseFacts: new QueueCaseFacts(settingsService: $this->createMock(SettingsService::class), journal: $this->createMock(CaseJournal::class), dates: $this->caseDates(), logger: $this->createMock(LoggerInterface::class)),
 		);
 	}//end setUp()
 

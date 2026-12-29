@@ -46,7 +46,7 @@ class AcknowledgementTimelineLinesTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testTheSentLineIsPublic(): void {
-		$timeline = $this->createMock(originalClassName: CaseTimeline::class);
+		$timeline = $this->createMock(CaseTimeline::class);
 		$timeline->expects($this->once())->method('record')->with(
 			'c-1',
 			TimelineKinds::ACKNOWLEDGEMENT,
@@ -73,7 +73,7 @@ class AcknowledgementTimelineLinesTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testTheNotSentLineIsInternal(): void {
-		$timeline = $this->createMock(originalClassName: CaseTimeline::class);
+		$timeline = $this->createMock(CaseTimeline::class);
 		$timeline->expects($this->once())->method('record')->with(
 			'c-1',
 			TimelineKinds::ACKNOWLEDGEMENT,
@@ -100,8 +100,8 @@ class AcknowledgementTimelineLinesTest extends TestCase {
 	 * @spec openspec/specs/contact-log-skips-automatic/spec.md
 	 */
 	public function testTheReceiptContactMomentIsFlaggedAutomatic(): void {
-		$timeline = $this->createMock(originalClassName: CaseTimeline::class);
-		$moments = $this->createMock(originalClassName: \OCA\Dossiq\Kernel\Contracts\ContactMomentServiceInterface::class);
+		$timeline = $this->createMock(CaseTimeline::class);
+		$moments = $this->createMock(\OCA\Dossiq\Kernel\Contracts\ContactMomentServiceInterface::class);
 		$moments->expects($this->once())->method('createContactMoment')->with(
 			$this->callback(
 				static fn (array $data): bool => $data['automatic'] === true
@@ -125,10 +125,10 @@ class AcknowledgementTimelineLinesTest extends TestCase {
 	 * @spec openspec/specs/contact-log-skips-automatic/spec.md
 	 */
 	public function testAFailedContactMomentDoesNotFailTheReceipt(): void {
-		$moments = $this->createMock(originalClassName: \OCA\Dossiq\Kernel\Contracts\ContactMomentServiceInterface::class);
+		$moments = $this->createMock(\OCA\Dossiq\Kernel\Contracts\ContactMomentServiceInterface::class);
 		$moments->method('createContactMoment')->willThrowException(new \RuntimeException('down'));
 
-		(new AcknowledgementTimelineLines(timeline: $this->createMock(originalClassName: CaseTimeline::class), contactMoments: $moments))->sent(
+		(new AcknowledgementTimelineLines(timeline: $this->createMock(CaseTimeline::class), contactMoments: $moments))->sent(
 			caseId: 'c-1',
 			met: ['channel' => 'portal', 'recipient' => 'a@example.nl', 'sentAt' => 'x'],
 		);

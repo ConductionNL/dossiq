@@ -38,10 +38,10 @@ class ConsultationTaskFollowerTest extends TestCase {
 	private function follower(string $setting, array $keys, ?string $uid = 'welstand'): array {
 		$verbs = new ArrayObject();
 
-		$store = $this->createMock(originalClassName: AdviceTaskStore::class);
+		$store = $this->createMock(AdviceTaskStore::class);
 		$store->method('writesTasks')->willReturn($setting === 'task');
 
-		$tasks = $this->createMock(originalClassName: EngineTaskKeyedGateway::class);
+		$tasks = $this->createMock(EngineTaskKeyedGateway::class);
 		$tasks->method('keyedTaskId')->willReturnCallback(fn (string $key): string => ($keys[$key] ?? ''));
 		$tasks->method('completeWithResult')->willReturnCallback(
 			function (string $taskId, string $outcome, ?string $resultText, ?string $actor) use ($verbs): bool {
@@ -62,10 +62,10 @@ class ConsultationTaskFollowerTest extends TestCase {
 			}
 		);
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 

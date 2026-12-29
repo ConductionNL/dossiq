@@ -222,7 +222,7 @@ class PackageAdminTabsTest extends TestCase {
 		$this->package(id: 'vth', manifest: ['adminTab' => ['title' => 'VTH', 'lists' => ['caseTypes']]]);
 		$this->package(id: 'subsidie', manifest: ['adminTab' => ['title' => 'Subsidie', 'lists' => ['caseTypes']]]);
 		$this->package(id: 'woo', manifest: ['title' => 'Woo']);
-		$store = $this->createMock(originalClassName: StarterStore::class);
+		$store = $this->createMock(StarterStore::class);
 		$reads = [];
 		$store->method('rows')->willReturnCallback(
 			static function (string $configKey, array $filters) use (&$reads): array {

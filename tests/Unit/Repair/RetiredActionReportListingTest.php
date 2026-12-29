@@ -61,14 +61,14 @@ final class RetiredActionReportListingTest extends TestCase {
 		};
 
 		$warnings = [];
-		$output   = $this->createMock(originalClassName: IOutput::class);
+		$output   = $this->createMock(IOutput::class);
 		$output->method('warning')->willReturnCallback(
 			static function (string $line) use (&$warnings): void {
 				$warnings[] = $line;
 			}
 		);
 		$logged = [];
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			static function (string $message, array $context) use (&$logged): void {
 				$logged[] = [$message, $context];

@@ -81,8 +81,8 @@ class RearmBeslistermijnTimersFailuresTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->settings = $this->createMock(SettingsService::class);
-		$this->timers = $this->createMock(originalClassName: TermTimerService::class);
-		$this->terms = $this->createMock(originalClassName: TermService::class);
+		$this->timers = $this->createMock(TermTimerService::class);
+		$this->terms = $this->createMock(TermService::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->messages = [];
 	}//end setUp()

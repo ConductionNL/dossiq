@@ -70,12 +70,12 @@ class PublishedTenderFactsRecorderCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getConfigValue')->willReturnMap([['publication_notice_schema', '', 'notice-schema-id']]);
-		$rules = $this->createMock(originalClassName: MaterialChangeRules::class);
+		$rules = $this->createMock(MaterialChangeRules::class);
 		$rules->method('activeFields')->willReturn(['cpvCodes' => 'CPV-code']);
-		$this->cases    = $this->createMock(originalClassName: CaseObjectReaderInterface::class);
-		$this->logger   = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->cases    = $this->createMock(CaseObjectReaderInterface::class);
+		$this->logger   = $this->createMock(LoggerInterface::class);
 		$this->recorder = new PublishedTenderFactsRecorder(settingsService: $settings, cases: $this->cases, rules: $rules, logger: $this->logger);
 	}//end setUp()
 

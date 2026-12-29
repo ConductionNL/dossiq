@@ -226,7 +226,7 @@ class CaseStatusStoreTest extends TestCase {
 	 */
 	public function testAMoveMadeThroughTheAssistantIsRecordedAsSuch(): void {
 		$this->objects->saveResult = ['id' => 'rec-2', 'via' => 'assistant'];
-		$moveEntry = $this->createMock(originalClassName: StatusMoveEntry::class);
+		$moveEntry = $this->createMock(StatusMoveEntry::class);
 		$moveEntry->expects($this->once())->method('record')->with(
 			['caseId' => 'case-1', 'toStatus' => 's2', 'fromStatus' => 's1', 'label' => 'Approve', 'comment' => null, 'actor' => 'alice', 'via' => 'assistant'],
 			['id' => 'rec-2', 'via' => 'assistant'],
