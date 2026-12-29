@@ -55,7 +55,7 @@ final class ConcludedObjectionDecisionTest extends TestCase {
 	 *
 	 * @return ConcludedObjectionDecision
 	 */
-	private function recorder(array $config = ['register' => 'reg', 'bezwaar_decision_schema' => 'dec'], ?object $objectService = new \stdClass()): ConcludedObjectionDecision {
+	private function recorder(array $config = ['register' => 'reg', 'objection_decision_schema' => 'dec'], ?object $objectService = new \stdClass()): ConcludedObjectionDecision {
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key): string => ($config[$key] ?? ''));
 		$settings->method('getObjectService')->willReturn($objectService);
@@ -210,7 +210,7 @@ final class ConcludedObjectionDecisionTest extends TestCase {
 	public function testNothingMovesWithAPartOfTheSetUpOrTheConclusionMissing(): void {
 		$this->stored = self::raised();
 		$this->recorder(objectService: null)->record(conclusion: self::conclusion('approved'));
-		$this->recorder(config: ['bezwaar_decision_schema' => 'dec'])->record(conclusion: self::conclusion('approved'));
+		$this->recorder(config: ['objection_decision_schema' => 'dec'])->record(conclusion: self::conclusion('approved'));
 		$this->recorder(config: ['register' => 'reg'])->record(conclusion: self::conclusion('approved', ''));
 		$this->recorder()->record(conclusion: array_merge(self::conclusion('approved'), ['subjectId' => '']));
 		$this->recorder()->record(conclusion: array_merge(self::conclusion('approved'), ['decisionId' => '']));

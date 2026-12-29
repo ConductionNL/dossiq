@@ -151,7 +151,7 @@ class ConfigKeys {
 		// Beroep escalation (beroep-escalation spec) — Awb hoofdstuk 8.
 		'beroep_schema',
 		// Bezwaar decision (bezwaar-decision spec) — Awb art. 7:11/7:12.
-		'bezwaar_decision_schema',
+		'objection_decision_schema',
 		// Beschikking lifecycle (beschikking-generatie spec) — Awb besluit.
 		'beschikking_schema',
 		'state_machine_log_schema',

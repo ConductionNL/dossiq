@@ -1089,8 +1089,8 @@ $extra = [
     // whole disposition matrix since the bezwaar lifecycle shipped and no
     // route reached any of it, so a jurist could hold the hearing and had
     // nowhere to write what it decided.
-    ['name' => 'bezwaarDecision#draft',   'url' => '/api/bezwaar/{objectionId}/decision',          'verb' => 'POST'],
-    ['name' => 'bezwaarDecision#publish', 'url' => '/api/bezwaar/decisions/{decisionId}/publish',  'verb' => 'POST'],
+    ['name' => 'objectionDecision#draft',   'url' => '/api/bezwaar/{objectionId}/decision',          'verb' => 'POST'],
+    ['name' => 'objectionDecision#publish', 'url' => '/api/bezwaar/decisions/{decisionId}/publish',  'verb' => 'POST'],
 
 
         // Archief / e-Depot handover is owned by OpenRegister (migrate-archival-to-or,

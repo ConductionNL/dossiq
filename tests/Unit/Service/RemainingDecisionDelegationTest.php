@@ -106,7 +106,7 @@ class RemainingDecisionDelegationTest extends TestCase {
 			'bd-1',
 			function (DecisionRequestedEvent $event): void {
 				$this->assertSame('bezwaar-decision', $event->getDecisionType());
-				$this->assertSame('bezwaarDecision', $event->getSubjectSchema());
+				$this->assertSame('objectionDecision', $event->getSubjectSchema());
 			}
 		);
 

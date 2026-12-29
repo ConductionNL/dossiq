@@ -7351,10 +7351,10 @@
                     }
                 }
             },
-            "bezwaarDecision": {
-                "slug": "bezwaarDecision",
+            "objectionDecision": {
+                "slug": "objectionDecision",
                 "icon": "Gavel",
-                "version": "1.1.0",
+                "version": "1.2.0",
                 "x-schema-org": "schema:Action",
                 "x-zgw-equivalent": "BeslissingOpBezwaar",
                 "title": "Objection Decision",
@@ -7550,7 +7550,7 @@
                     "publishedAt": {
                         "type": "string",
                         "format": "date-time",
-                        "description": "Set on transition to published; once set the bezwaarDecision is immutable",
+                        "description": "Set on transition to published; once set the objectionDecision is immutable",
                         "title": "Published at"
                     },
                     "notifiedRecipients": {
@@ -7649,7 +7649,7 @@
                     "contestedDecision": {
                         "type": "string",
                         "format": "uuid",
-                        "$ref": "bezwaarDecision",
+                        "$ref": "objectionDecision",
                         "description": "The beslissing op bezwaar being contested: immutable after appellantFilingDate is set",
                         "title": "Contested Decision"
                     },
@@ -13227,7 +13227,7 @@
                     "automaticAction",
                     "bacAdviceRequest",
                     "beroep",
-                    "bezwaarDecision",
+                    "objectionDecision",
                     "objectionAdvisoryCommittee",
                     "caseFederatedActivity",
                     "caseFederatedShare",

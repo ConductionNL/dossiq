@@ -125,13 +125,13 @@ class AwbProceedingScanner {
 	 * @spec openspec/specs/archief-edepot-handover/spec.md
 	 */
 	private function closedProceedings(object $objectService, OutputInterface $output): array {
-		$closedObjection = $this->terminatedProceedingIds(objectService: $objectService, schema: 'bezwaarDecision');
+		$closedObjection = $this->terminatedProceedingIds(objectService: $objectService, schema: 'objectionDecision');
 		$closedAppeal = $this->terminatedProceedingIds(objectService: $objectService, schema: 'appealDecision');
 		$closed = array_merge($closedObjection, $closedAppeal);
 
 		$output->writeln(
 			'  terminal decisions found: ' . count($closed)
-			. ' (bezwaarDecision=' . count($closedObjection) . ', appealDecision=' . count($closedAppeal) . ')'
+			. ' (objectionDecision=' . count($closedObjection) . ', appealDecision=' . count($closedAppeal) . ')'
 		);
 
 		return $closed;

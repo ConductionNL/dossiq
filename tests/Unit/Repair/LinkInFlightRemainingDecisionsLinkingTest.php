@@ -217,7 +217,7 @@ class LinkInFlightRemainingDecisionsLinkingTest extends TestCase {
 	 */
 	public function testEachOpenRecordRaisesItsDecisionAndStoresTheReference(): void {
 		$store = $this->store([
-			'bezwaarDecision' => [[
+			'objectionDecision' => [[
 				'uuid' => 'bd-1',
 				'objectionProceeding' => 'op-9',
 				'title' => 'Bezwaar Jansen',
@@ -232,7 +232,7 @@ class LinkInFlightRemainingDecisionsLinkingTest extends TestCase {
 		$objection->expects($this->once())->method('raiseBezwaarDecision')->with(
 			'op-9',
 			[
-				'subjectSchema' => 'bezwaarDecision',
+				'subjectSchema' => 'objectionDecision',
 				'subjectId' => 'bd-1',
 				'subjectLabel' => 'Bezwaar Jansen',
 				'dispositionType' => 'gegrond',
@@ -258,12 +258,12 @@ class LinkInFlightRemainingDecisionsLinkingTest extends TestCase {
 		self::assertTrue($store->asSystem);
 		self::assertSame(['bd-1', 'aa-1', 'co-1'], array_column($store->saved, 'uuid'));
 		self::assertSame(['dossiq', 'dossiq', 'dossiq'], array_column($store->saved, 'register'));
-		self::assertSame(['bezwaarDecision', 'adviesAanvraag', 'consultation'], array_column($store->saved, 'schema'));
+		self::assertSame(['objectionDecision', 'adviesAanvraag', 'consultation'], array_column($store->saved, 'schema'));
 		self::assertSame('dec-1', $store->saved[0]['object']['decisionRef']);
 		self::assertSame('Bezwaar Jansen', $store->saved[0]['object']['title'], 'the stored record is merged, not replaced');
-		self::assertSame('bezwaarDecision', $store->saved[0]['object']['_schema']);
+		self::assertSame('objectionDecision', $store->saved[0]['object']['_schema']);
 		self::assertSame('dec-co-1', $store->saved[2]['object']['decisionRef']);
-		self::assertContains('info: Linked bezwaarDecision bd-1 → decidesk Decision dec-1', $this->said);
+		self::assertContains('info: Linked objectionDecision bd-1 → decidesk Decision dec-1', $this->said);
 		self::assertSame(
 			'info: Remaining-decision link complete: 3 linked, 0 skipped (already decided/historical), 0 errors (leaf unavailable).',
 			end($this->said)
@@ -277,7 +277,7 @@ class LinkInFlightRemainingDecisionsLinkingTest extends TestCase {
 	 */
 	public function testLinkedDecidedAndClosedRecordsAreLeftAlone(): void {
 		$store = $this->store([
-			'bezwaarDecision' => [
+			'objectionDecision' => [
 				['uuid' => 'a', 'decisionRef' => 'dec-old'],
 				['uuid' => 'b', 'besluitRef' => 'bes-old'],
 				['uuid' => 'c', 'status' => 'withdrawn'],
@@ -342,7 +342,7 @@ class LinkInFlightRemainingDecisionsLinkingTest extends TestCase {
 	 */
 	public function testAnUnlistableSchemaIsReportedAndTheRestStillRun(): void {
 		$store = $this->store([
-			'bezwaarDecision' => new RuntimeException('index offline'),
+			'objectionDecision' => new RuntimeException('index offline'),
 			'adviesAanvraag' => [['uuid' => 'aa']],
 		]);
 		$advice = $this->createMock(AdviceDelegationService::class);
@@ -350,13 +350,13 @@ class LinkInFlightRemainingDecisionsLinkingTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'LinkInFlightRemainingDecisionsRepair: list failed',
-			['schema' => 'bezwaarDecision', 'error' => 'index offline']
+			['schema' => 'objectionDecision', 'error' => 'index offline']
 		);
 
 		$this->step($store, $this->createMock(BezwaarDecisionDelegationService::class), $advice, $logger)
 			->run($this->recordingOutput());
 
-		self::assertContains('warning: Could not list objects for schema bezwaarDecision: index offline', $this->said);
+		self::assertContains('warning: Could not list objects for schema objectionDecision: index offline', $this->said);
 		self::assertSame(['aa'], array_column($store->saved, 'uuid'));
 	}//end testAnUnlistableSchemaIsReportedAndTheRestStillRun()
 }//end class

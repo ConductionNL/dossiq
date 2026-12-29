@@ -2,7 +2,7 @@
     "nothing on the instance": {
         "candidates": [],
         "printed": [
-            "terminal decisions found: 0 (bezwaarDecision=0, appealDecision=0)",
+            "terminal decisions found: 0 (objectionDecision=0, appealDecision=0)",
             "  scanned objectionProceeding: 0 object(s), 0 already concluded",
             "  scanned objection: 0 object(s), 0 already concluded",
             "  scanned beroep: 0 object(s), 0 already concluded"
@@ -10,7 +10,7 @@
         "errors": [],
         "queries": [
             "register dossiq",
-            "findAll bezwaarDecision [{\"limit\":null,\"filters\":{\"_includeDeleted\":true}},false,false]",
+            "findAll objectionDecision [{\"limit\":null,\"filters\":{\"_includeDeleted\":true}},false,false]",
             "register dossiq",
             "findAll appealDecision [{\"limit\":null,\"filters\":{\"_includeDeleted\":true}},false,false]",
             "register dossiq",
@@ -57,7 +57,7 @@
             }
         },
         "printed": [
-            "terminal decisions found: 0 (bezwaarDecision=0, appealDecision=0)",
+            "terminal decisions found: 0 (objectionDecision=0, appealDecision=0)",
             "  scanned objectionProceeding: 5 object(s), 0 already concluded",
             "  scanned objection: 1 object(s), 0 already concluded",
             "  scanned beroep: 2 object(s), 0 already concluded"
@@ -65,7 +65,7 @@
         "errors": [],
         "queries": [
             "register dossiq",
-            "findAll bezwaarDecision [{\"limit\":null,\"filters\":{\"_includeDeleted\":true}},false,false]",
+            "findAll objectionDecision [{\"limit\":null,\"filters\":{\"_includeDeleted\":true}},false,false]",
             "register dossiq",
             "findAll appealDecision [{\"limit\":null,\"filters\":{\"_includeDeleted\":true}},false,false]",
             "register dossiq",
@@ -104,7 +104,7 @@
             }
         },
         "printed": [
-            "terminal decisions found: 3 (bezwaarDecision=2, appealDecision=1)",
+            "terminal decisions found: 3 (objectionDecision=2, appealDecision=1)",
             "  scanned objectionProceeding: 5 object(s), 1 already concluded",
             "  scanned objection: 1 object(s), 1 already concluded",
             "  scanned beroep: 2 object(s), 1 already concluded"
@@ -112,7 +112,7 @@
         "errors": [],
         "queries": [
             "register dossiq",
-            "findAll bezwaarDecision [{\"limit\":null,\"filters\":{\"_includeDeleted\":true}},false,false]",
+            "findAll objectionDecision [{\"limit\":null,\"filters\":{\"_includeDeleted\":true}},false,false]",
             "register dossiq",
             "findAll appealDecision [{\"limit\":null,\"filters\":{\"_includeDeleted\":true}},false,false]",
             "register dossiq",
@@ -159,7 +159,7 @@
             }
         },
         "printed": [
-            "terminal decisions found: 0 (bezwaarDecision=0, appealDecision=0)",
+            "terminal decisions found: 0 (objectionDecision=0, appealDecision=0)",
             "  scanned objectionProceeding: 5 object(s), 0 already concluded",
             "  scanned objection: 1 object(s), 0 already concluded",
             "  scanned beroep: 2 object(s), 0 already concluded"
@@ -167,7 +167,7 @@
         "errors": [],
         "queries": [
             "register dossiq",
-            "findAll bezwaarDecision [{\"limit\":null,\"filters\":{\"_includeDeleted\":true}},false,false]",
+            "findAll objectionDecision [{\"limit\":null,\"filters\":{\"_includeDeleted\":true}},false,false]",
             "register dossiq",
             "findAll appealDecision [{\"limit\":null,\"filters\":{\"_includeDeleted\":true}},false,false]",
             "register dossiq",
@@ -213,7 +213,7 @@
             }
         },
         "printed": [
-            "terminal decisions found: 0 (bezwaarDecision=0, appealDecision=0)",
+            "terminal decisions found: 0 (objectionDecision=0, appealDecision=0)",
             "  scanned objectionProceeding: 5 object(s), 0 already concluded",
             "  scanned objection: 0 object(s), 0 already concluded",
             "  scanned beroep: 2 object(s), 0 already concluded"
@@ -224,7 +224,7 @@
         ],
         "queries": [
             "register dossiq",
-            "findAll bezwaarDecision [{\"limit\":null,\"filters\":{\"_includeDeleted\":true}},false,false]",
+            "findAll objectionDecision [{\"limit\":null,\"filters\":{\"_includeDeleted\":true}},false,false]",
             "register dossiq",
             "findAll appealDecision [{\"limit\":null,\"filters\":{\"_includeDeleted\":true}},false,false]",
             "register dossiq",
@@ -264,7 +264,7 @@
             }
         },
         "printed": [
-            "terminal decisions found: 0 (bezwaarDecision=0, appealDecision=0)",
+            "terminal decisions found: 0 (objectionDecision=0, appealDecision=0)",
             "  scanned objectionProceeding: 5 object(s), 0 already concluded",
             "  scanned objection: 1 object(s), 0 already concluded",
             "  scanned beroep: 0 object(s), 0 already concluded"
@@ -272,7 +272,7 @@
         "errors": [],
         "queries": [
             "register dossiq",
-            "findAll bezwaarDecision [{\"limit\":null,\"filters\":{\"_includeDeleted\":true}},false,false]",
+            "findAll objectionDecision [{\"limit\":null,\"filters\":{\"_includeDeleted\":true}},false,false]",
             "register dossiq",
             "findAll appealDecision [{\"limit\":null,\"filters\":{\"_includeDeleted\":true}},false,false]",
             "register dossiq",

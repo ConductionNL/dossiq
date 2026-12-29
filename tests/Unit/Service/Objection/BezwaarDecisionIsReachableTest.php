@@ -83,7 +83,7 @@ class BezwaarDecisionIsReachableTest extends TestCase {
 			(string)file_get_contents(__DIR__ . '/../../../../lib/Settings/dossiq_register.json'),
 			true
 		);
-		$schema = $register['components']['schemas']['bezwaarDecision'];
+		$schema = $register['components']['schemas']['objectionDecision'];
 
 		self::assertContains(
 			'bezwaar',

@@ -80,7 +80,7 @@ class LinkInFlightRemainingDecisionsRepair implements IRepairStep {
 	 * @var array<string, string>
 	 */
 	private const SURFACE_SCHEMA_SLUGS = [
-		'bezwaar_decision_schema' => 'bezwaarDecision',
+		'objection_decision_schema' => 'objectionDecision',
 		'advies_aanvraag_schema' => 'adviesAanvraag',
 		'consultation_schema' => 'consultation',
 	];
@@ -235,7 +235,7 @@ class LinkInFlightRemainingDecisionsRepair implements IRepairStep {
 	 */
 	private function buildSurfaceRaisers(): array {
 		return [
-			'bezwaar_decision_schema' => function (array $obj): string {
+			'objection_decision_schema' => function (array $obj): string {
 				return $this->raiseBezwaarDecision(obj: $obj);
 			},
 			'advies_aanvraag_schema' => function (array $obj): string {
@@ -258,7 +258,7 @@ class LinkInFlightRemainingDecisionsRepair implements IRepairStep {
 		return $this->objectionDelegation->raiseBezwaarDecision(
 			objectionId: (string)($obj['objectionProceeding'] ?? ($obj['uuid'] ?? ($obj['id'] ?? ''))),
 			payload: [
-				'subjectSchema' => 'bezwaarDecision',
+				'subjectSchema' => 'objectionDecision',
 				'subjectId' => (string)($obj['uuid'] ?? ($obj['id'] ?? '')),
 				'subjectLabel' => (string)($obj['title'] ?? ''),
 				'dispositionType' => (string)($obj['dispositionType'] ?? ''),

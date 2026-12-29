@@ -61,7 +61,7 @@ auto-advise, or fall back to a dossiq-local decision/advice authoring path. (Mir
 - **GIVEN** the `decidesk` integration leaf is not registered or returns an error
 - **WHEN** dossiq attempts to raise a `bezwaar-decision` Decision
 - **THEN** the call SHALL fail with a "decision service unavailable" error
-- **AND** no `bezwaarDecision` SHALL be authored or published locally as a fallback
+- **AND** no `objectionDecision` SHALL be authored or published locally as a fallback
 
 #### Scenario: decidesk leaf unavailable blocks an advice outcome
 @e2e exclude covered by tests/Unit/Service/ConsultationLifecycleTest.php::testCreateFailsClosedWhenDecideskIsUnavailable and tests/Unit/Service/Advice/AdviceTransitionGuardsTest.php::testAFailingDecisionServiceFailsClosed (phpunit)

@@ -1095,7 +1095,7 @@
           "contestedDecision": {
             "type": "string",
             "format": "uuid",
-            "$ref": "bezwaarDecision",
+            "$ref": "objectionDecision",
             "description": "The beslissing op bezwaar being contested: immutable after appellantFilingDate is set",
             "title": "Contested Decision"
           },
@@ -1814,10 +1814,10 @@
           }
         }
       },
-      "bezwaarDecision": {
-        "slug": "bezwaarDecision",
+      "objectionDecision": {
+        "slug": "objectionDecision",
         "icon": "Gavel",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "x-schema-org": "schema:Action",
         "x-zgw-equivalent": "BeslissingOpBezwaar",
         "title": "Objection Decision",
@@ -2013,7 +2013,7 @@
           "publishedAt": {
             "type": "string",
             "format": "date-time",
-            "description": "Set on transition to published; once set the bezwaarDecision is immutable",
+            "description": "Set on transition to published; once set the objectionDecision is immutable",
             "title": "Published At"
           },
           "notifiedRecipients": {
@@ -16375,7 +16375,7 @@
       {
         "@self": {
           "register": "dossiq",
-          "schema": "bezwaarDecision",
+          "schema": "objectionDecision",
           "slug": "bezwaardecision-bezwaardecision-1-1",
           "id": "be13946c-0b1b-43e8-baee-493225b9a3a1"
         },
@@ -16420,7 +16420,7 @@
       {
         "@self": {
           "register": "dossiq",
-          "schema": "bezwaarDecision",
+          "schema": "objectionDecision",
           "slug": "bezwaardecision-bezwaardecision-2-2",
           "id": "352c2ecc-e8c5-4c5a-ba86-67a623e33b38"
         },
@@ -16465,7 +16465,7 @@
       {
         "@self": {
           "register": "dossiq",
-          "schema": "bezwaarDecision",
+          "schema": "objectionDecision",
           "slug": "bezwaardecision-bezwaardecision-3-3",
           "id": "34061a77-3d91-4dc6-a1f6-beedcaaef929"
         },

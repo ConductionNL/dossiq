@@ -69,7 +69,7 @@ class BezwaarLegalHoldSchemaCoverageTest extends TestCase {
 	/**
 	 * The place and release sides must stay symmetric: every terminal artefact
 	 * on the closing list must correspond to a proceeding on the opening list.
-	 * `appealDecision` terminates `beroep`, `bezwaarDecision` terminates
+	 * `appealDecision` terminates `beroep`, `objectionDecision` terminates
 	 * `bezwaar`/`objection`. A closing schema with no opening counterpart is
 	 * precisely the defect this test exists to catch.
 	 *
@@ -81,7 +81,7 @@ class BezwaarLegalHoldSchemaCoverageTest extends TestCase {
 
 		$counterparts = [
 			'appealDecision' => 'beroep',
-			'bezwaarDecision' => 'objectionProceeding',
+			'objectionDecision' => 'objectionProceeding',
 		];
 
 		foreach ($closes as $closingSchema) {

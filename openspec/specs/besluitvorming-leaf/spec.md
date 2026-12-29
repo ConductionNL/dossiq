@@ -64,7 +64,7 @@ The migration of dossiq `voorstel` records into decidesk's decision model MUST b
 #### Scenario: Migration delegates to the existing repair step
 @e2e exclude covered by tests/Unit/Repair/LinkInFlightRemainingDecisionsLinkingTest.php::testEachOpenRecordRaisesItsDecisionAndStoresTheReference (phpunit)
 
-- GIVEN dossiq `bezwaarDecision`, `adviesAanvraag` and `consultation` records exist that are not yet linked to a decidesk Decision and are not in a terminal status
+- GIVEN dossiq `objectionDecision`, `adviesAanvraag` and `consultation` records exist that are not yet linked to a decidesk Decision and are not in a terminal status
 - WHEN `LinkInFlightRemainingDecisionsRepair` runs (on `occ upgrade`)
 - THEN each is linked forward to a decidesk Decision through its delegation service (`raiseBezwaarDecision` or `raiseAdviceDecision`) and its `decisionRef` is persisted, without dropping any field of the stored record
 

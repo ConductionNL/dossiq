@@ -126,8 +126,8 @@ class CaseLegalHoldListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnObjectionDecisionNeedsItsObjection(): void {
-		$this->created(slug: 'bezwaarDecision', object: ['case' => 'case-1']);
-		$this->created(slug: 'bezwaarDecision', object: ['objectionProceeding' => 'objection-1', 'case' => 'case-1']);
+		$this->created(slug: 'objectionDecision', object: ['case' => 'case-1']);
+		$this->created(slug: 'objectionDecision', object: ['objectionProceeding' => 'objection-1', 'case' => 'case-1']);
 
 		$this->assertSame([], $this->holds);
 	}//end testAnObjectionDecisionNeedsItsObjection()

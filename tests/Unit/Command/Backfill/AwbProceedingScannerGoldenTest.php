@@ -137,7 +137,7 @@ class AwbProceedingScannerGoldenTest extends TestCase {
 		$worlds = [
 			'nothing on the instance' => [[], false],
 			'open proceedings, none concluded' => [$open, false],
-			'some concluded' => [$open + ['bezwaarDecision' => [['uuid' => 'd-1', 'objectionProceeding' => 'obj-1'], ['uuid' => 'd-2', 'objection' => 'bz-1', 'beroep' => '']], 'appealDecision' => [['uuid' => 'd-3', 'appeal' => 'ber-1', 'beroep' => 7]]], false],
+			'some concluded' => [$open + ['objectionDecision' => [['uuid' => 'd-1', 'objectionProceeding' => 'obj-1'], ['uuid' => 'd-2', 'objection' => 'bz-1', 'beroep' => '']], 'appealDecision' => [['uuid' => 'd-3', 'appeal' => 'ber-1', 'beroep' => 7]]], false],
 			'deleted proceedings included' => [$open, true],
 			'a schema that fails' => [['objection' => 'schema not found', 'appealDecision' => 'register offline'] + $open, false],
 			'a schema that answers no list' => [['beroep' => null] + $open, false],
