@@ -39,8 +39,9 @@ const {
 } = await import('../../src/integrations/contractLinks.js')
 
 const ROOT = path.resolve(__dirname, '../..')
-const readJson = (file) =>
-	JSON.parse(fs.readFileSync(path.join(ROOT, 'src', file), 'utf8'))
+function readJson (file) {
+  return JSON.parse(fs.readFileSync(path.join(ROOT, 'src', file), 'utf8'))
+}
 
 const JIRA = {
 	direction: 'inbound',
