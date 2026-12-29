@@ -22,7 +22,7 @@ registered so every advice detail link keeps resolving.
 
 REPLACED 2026-09-02. The standalone `/advice` index page is retired, not hidden.
 `consume-decidesk-besluitvorming-leaf` moved decision-making to decidesk, which
-owns the `adviesAanvraag` model and the CROSS-CASE advice queue by design. dossiq
+owns the `adviceRequestRecord` model and the CROSS-CASE advice queue by design. dossiq
 keeps the per-case view and the detail route. A dossiq-side list over a model
 dossiq no longer owns is the duplication that change set out to remove.
 
@@ -37,7 +37,7 @@ dossiq no longer owns is the duplication that change set out to remove.
 
 ### Requirement: Advice request schema
 
-The system SHALL store advice requests as `adviesAanvraag` objects in OpenRegister supporting internal and external advice lifecycle with deadline tracking.
+The system SHALL store advice requests as `adviceRequestRecord` objects in OpenRegister supporting internal and external advice lifecycle with deadline tracking.
 
 
 **Feature tier**: V1
@@ -47,28 +47,28 @@ The system SHALL store advice requests as `adviesAanvraag` objects in OpenRegist
 #### Scenario: Create internal advice request
 
 - **WHEN** the behandelaar clicks "Advies aanvragen" on a case and selects an internal adviseur (e.g., welstandscommissie)
-- **THEN** the system SHALL create an `adviesAanvraag` with: case (reference), adviseur (user UID), type="intern", onderwerp (string), deadline (date), status="aangevraagd", requestedAt (datetime)
+- **THEN** the system SHALL create an `adviceRequestRecord` with: case (reference), adviseur (user UID), type="intern", onderwerp (string), deadline (date), status="aangevraagd", requestedAt (datetime)
 - **THEN** a task SHALL be created for the adviseur: "Advies uitbrengen voor [case identifier]"
 - **THEN** the case timeline SHALL record: "Advies aangevraagd bij [adviseur]"
 
 #### Scenario: Create external advice request
 
 - **WHEN** the behandelaar requests advice from an external party (e.g., Veiligheidsregio)
-- **THEN** the system SHALL create an `adviesAanvraag` with type="extern" and the external organization name as adviseur
+- **THEN** the system SHALL create an `adviceRequestRecord` with type="extern" and the external organization name as adviseur
 - **THEN** a reminder notification SHALL be generated 3 days before the deadline
 - **THEN** overdue advice SHALL trigger an escalation notification to behandelaar and teamleider
 
 #### Scenario: Receive and process advice
 
 - **WHEN** the adviseur uploads an advies document and marks the request as completed
-- **THEN** the adviesAanvraag status SHALL change to "ontvangen" and receivedAt SHALL be set
+- **THEN** the adviceRequestRecord status SHALL change to "ontvangen" and receivedAt SHALL be set
 - **THEN** the advies document SHALL be linked to the case via a document link
 - **THEN** the behandelaar SHALL be notified: "Advies ontvangen voor [case identifier]"
 
 #### Scenario: Advice timeout
 @e2e exclude background job: AdviceDeadlineJob expires the request when the deadline passes, without a user gesture
 
-- **WHEN** an adviesAanvraag deadline passes without response
+- **WHEN** an adviceRequestRecord deadline passes without response
 - **THEN** the status SHALL change to "verlopen"
 - **THEN** a task SHALL be created for the behandelaar: "Advies verlopen: beoordeel of vergunningprocedure kan doorgaan zonder dit advies"
 
@@ -106,7 +106,7 @@ The system SHALL provide a form for creating advice requests from the case dashb
 #### Scenario: Advice guard on workflow transition
 
 - **WHEN** a workflow transition has a guard requiring "all advice received"
-- **THEN** the transition SHALL be blocked if any adviesAanvraag has status "aangevraagd"
+- **THEN** the transition SHALL be blocked if any adviceRequestRecord has status "aangevraagd"
 - **THEN** the guard violation message SHALL list the pending advice requests: "[adviseur]: advies verwacht voor [deadline]"
 
 <!-- BEGIN retrofit-2026-05-24-advice-management -->

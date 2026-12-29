@@ -2,7 +2,7 @@
 
 /**
  * Only the case snapshot and the transfer record may cross to another instance: in the
- * merged register `caseFederatedShare` and `casetransfer` declare `federatable`, and
+ * merged register `caseFederatedShare` and `caseTransfer` declare `federatable`, and
  * nothing else does.
  *
  * @category Tests
@@ -67,7 +67,7 @@ class CaseShareFederatableDeclarationTest extends TestCase {
 		}
 
 		sort(array: $federatable);
-		$this->assertSame(expected: ['caseFederatedShare', 'casetransfer'], actual: $federatable);
+		$this->assertSame(expected: ['caseFederatedShare', 'caseTransfer'], actual: $federatable);
 	}//end testOnlyTheSnapshotIsFederatable()
 
 	/**
@@ -85,6 +85,6 @@ class CaseShareFederatableDeclarationTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheTransferVersionMoved(): void {
-		$this->assertTrue(condition: version_compare(version1: $this->schemas['casetransfer']['version'], version2: '1.3.0', operator: '>='));
+		$this->assertTrue(condition: version_compare(version1: $this->schemas['caseTransfer']['version'], version2: '1.3.0', operator: '>='));
 	}//end testTheTransferVersionMoved()
 }//end class

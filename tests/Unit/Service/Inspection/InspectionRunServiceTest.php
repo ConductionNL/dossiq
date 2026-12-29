@@ -189,14 +189,14 @@ final class InspectionRunServiceTest extends TestCase {
 		$inbox = $this->createMock(EngineInboxQuery::class);
 		$inbox->method('scope')->willReturn('all');
 		$inbox->method('rows')->willReturn([
-			['uuid' => 'task-1', 'objectUuid' => 'case-1', 'state' => 'completed', 'metadata' => ['legacyRef' => 'inspectieRapport/rapport-9']],
+			['uuid' => 'task-1', 'objectUuid' => 'case-1', 'state' => 'completed', 'metadata' => ['legacyRef' => 'inspectionReport/rapport-9']],
 			['uuid' => 'task-2', 'objectUuid' => 'case-1', 'state' => 'completed'],
 		]);
 		$service = new InspectionRunService(settingsService: $this->settings(templates: []), inbox: $inbox);
 
 		$this->assertSame(expected: 'task-2', actual: $service->runOfCase(caseId: 'case-1', runId: 'task-2', actor: 'jamal')['id']);
 		$this->assertSame(expected: 'task-1', actual: $service->runOfCase(caseId: 'case-1', runId: 'rapport-9', actor: 'jamal')['id']);
-		$this->assertNull(actual: $service->runOfCase(caseId: 'case-1', runId: 'inspectieRapport', actor: 'jamal'));
+		$this->assertNull(actual: $service->runOfCase(caseId: 'case-1', runId: 'inspectionReport', actor: 'jamal'));
 		$this->assertNull(actual: $service->runOfCase(caseId: 'case-1', runId: ' ', actor: 'jamal'));
 	}//end testOneRunIsFoundByTaskOrByTheReportItWasCarriedFrom()
 

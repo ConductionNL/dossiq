@@ -161,7 +161,7 @@ class AdviceServiceAuthorizationTest extends TestCase {
 			static function (string $key): string {
 				return [
 					'register' => 'dossiq',
-					'advies_aanvraag_schema' => 'adviesAanvraag',
+					'advice_request_record_schema' => 'adviceRequestRecord',
 					'case_schema' => 'case',
 				][$key] ?? '';
 			}

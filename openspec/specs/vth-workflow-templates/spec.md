@@ -60,7 +60,7 @@ The system SHALL provide a pre-built workflow template for Toezichtzaak Bouw tha
   6. Opvolging - conditional: only if non-conformities found
   7. Afgehandeld (final)
 - **THEN** each inspection step SHALL have a transition back to itself (re-inspection) if result is "niet-conform"
-- **THEN** the Opvolging step SHALL only be reachable when at least one inspectieRapport has result "niet_conform"
+- **THEN** the Opvolging step SHALL only be reachable when at least one inspectionReport has result "niet_conform"
 
 #### Scenario: Skip inspection phases
 

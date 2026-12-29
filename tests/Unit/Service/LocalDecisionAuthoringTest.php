@@ -17,7 +17,7 @@
  *
  * 1. AUTHORING. A file that performs storage work (saveObject/updateObject)
  *    AND binds a decision schema (the config keys `*decision_schema` /
- *    `*besluit_schema`, or the literals 'bezwaarDecision', 'appealDecision',
+ *    `*besluit_schema`, or the literals 'objectionDecision', 'appealDecision',
  *    schema: 'decision') must sit in ALLOWED_DECISION_WRITERS with the reason
  *    it may. Everything else raises in decidiq instead.
  * 2. EVALUATION. A file importing OpenRegister's DecisionTableEvaluator must
@@ -62,12 +62,12 @@ class LocalDecisionAuthoringTest extends TestCase {
 
 	/**
 	 * A decision schema binding. `decision_schema` also covers
-	 * `case_decision_schema` and `bezwaar_decision_schema`; `besluit_schema`
+	 * `case_decision_schema` and `objection_decision_schema`; `besluit_schema`
 	 * also covers `mandaterings_besluit_schema`.
 	 *
 	 * @var string
 	 */
-	private const DECISION_BINDING_PATTERN = "/decision_schema|besluit_schema|'bezwaarDecision'|'appealDecision'|schema: '(decision|besluit)'/";
+	private const DECISION_BINDING_PATTERN = "/decision_schema|besluit_schema|'objectionDecision'|'appealDecision'|schema: '(decision|besluit)'/";
 
 	/**
 	 * The import line for OpenRegister's shared decision-table evaluator.

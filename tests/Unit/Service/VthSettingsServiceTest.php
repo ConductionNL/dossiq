@@ -4,7 +4,7 @@
  * VTH SettingsService Unit Tests
  *
  * Tests for the VTH-specific extensions to SettingsService:
- * VTH config keys (handhavingsactie_schema, advies_aanvraag_schema,
+ * VTH config keys (enforcement_action_schema, advice_request_record_schema,
  * lhsMatrix).
  *
  * @category Tests
@@ -113,8 +113,8 @@ class VthSettingsServiceTest extends TestCase {
 		$settings = $this->service->getSettings();
 
 		$vthKeys = [
-			'handhavingsactie_schema',
-			'advies_aanvraag_schema',
+			'enforcement_action_schema',
+			'advice_request_record_schema',
 			'lhsMatrix',
 		];
 
@@ -135,8 +135,8 @@ class VthSettingsServiceTest extends TestCase {
 	 */
 	public function testUpdateSettingsPersistsVthKeys(): void {
 		$vthData = [
-			'handhavingsactie_schema' => 'schema-uuid-102',
-			'advies_aanvraag_schema' => 'schema-uuid-103',
+			'enforcement_action_schema' => 'schema-uuid-102',
+			'advice_request_record_schema' => 'schema-uuid-103',
 			'lhsMatrix' => '[[3,2],[1,4]]',
 		];
 

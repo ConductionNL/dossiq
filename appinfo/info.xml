@@ -678,7 +678,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
                  Supersedes, so a second run arms nothing twice. -->
             <step>OCA\Dossiq\Repair\ArmAdviceTimers</step>
             <!-- advice-onto-task 4.6: writes the advice task of every
-                 adviesAanvraag and consultation row that has none, only while
+                 adviceRequestRecord and consultation row that has none, only while
                  advice_store is task. Keyed on the row, so a second run
                  writes nothing. -->
             <step>OCA\Dossiq\Repair\MoveAdviceRequestsOntoTasks</step>

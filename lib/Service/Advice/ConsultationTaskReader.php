@@ -43,7 +43,7 @@ class ConsultationTaskReader {
 	 *
 	 * @var list<string>
 	 */
-	private const METADATA_FIELDS = ['consultationNumber', 'adviceAuthority', 'advisoryBodyId'];
+	private const METADATA_FIELDS = ['consultationNumber', 'adviceAuthority', 'advisoryBodyId', 'decisionRef'];
 
 	/**
 	 * Constructor.
@@ -101,6 +101,48 @@ class ConsultationTaskReader {
 
 		return $consultations;
 	}//end consultationsIn()
+
+	/**
+	 * One consultation, read from its task by the id it was filed under.
+	 *
+	 * Null when advice is not written as tasks, when no task carries the id,
+	 * or when the task is not a consultation's.
+	 *
+	 * @param string $consultationId The consultation's id (the uuid in its task's `legacyRef`).
+	 *
+	 * @return array<string, mixed>|null The consultation, or null.
+	 *
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-cases-consultations-read-the-store-the-setting-names-req-adv-task-05
+	 */
+	public function consultationById(string $consultationId): ?array {
+		$id = trim($consultationId);
+		if ($id === '' || $this->store->writesTasks() === false) {
+			return null;
+		}
+
+		$task = $this->taskOf(consultationId: $id);
+		if ($task === null) {
+			return null;
+		}
+
+		return $this->fromTask(task: $task, caseId: (string)($task['objectUuid'] ?? ''));
+	}//end consultationById()
+
+	/**
+	 * The consultation's task row, or null when there is none or it is not an advice task of a consultation.
+	 *
+	 * @param string $consultationId The consultation's id.
+	 *
+	 * @return array<string, mixed>|null The task row.
+	 */
+	private function taskOf(string $consultationId): ?array {
+		$task = $this->tasks->keyedTaskRow(key: 'dossiq:' . self::LEGACY_PREFIX . $consultationId);
+		if (($task['kind'] ?? null) !== AdviceTaskStore::KIND || $this->standsForConsultation(task: $task) === false) {
+			return null;
+		}
+
+		return $task;
+	}//end taskOf()
 
 	/**
 	 * One consultation task as the consultation row it stands for.

@@ -65,7 +65,7 @@ class InspectorPortalContributionTest extends TestCase {
 	public function testNoRetiredInspectionSchemaIsNamed(): void {
 		$text = json_encode((new InspectorPortalContribution(pages: $this->createMock(PortalPages::class)))->contribution());
 
-		foreach (['inspectieRapport', 'inspectionChecklistRun', 'submitChecklistRun'] as $retired) {
+		foreach (['inspectieRapport', 'inspectionReport', 'inspectionChecklistRun', 'submitChecklistRun'] as $retired) {
 			$this->assertStringNotContainsString($retired, (string) $text);
 		}
 	}//end testNoRetiredInspectionSchemaIsNamed()
