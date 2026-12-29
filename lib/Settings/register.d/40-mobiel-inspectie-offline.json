@@ -50,7 +50,7 @@
           "checklistTemplateRef": {
             "type": "string",
             "title": "Checklist Template Reference",
-            "description": "Reference to the inspectionChecklist template the inspector must complete for this inspection. Read off the planned item by the field-inspection leaf (offlineConfig.templateRefField) to load the checklist offline, and copied onto the resulting checklistResult"
+            "description": "Reference to the inspectionChecklistTemplate the inspector must complete for this inspection. Read off the planned item by the field-inspection leaf (offlineConfig.templateRefField) to load the checklist offline, and named by the resulting inspection task"
           },
           "scheduledAt": {
             "type": "string",
@@ -284,7 +284,7 @@
           "targetEntity": {
             "type": "string",
             "title": "Target Entity",
-            "description": "Schema slug the operation targets (e.g. checklistResult, fieldEvidence)"
+            "description": "Schema slug the operation targets (e.g. task, fieldEvidence)"
           },
           "label": {
             "type": "string",
