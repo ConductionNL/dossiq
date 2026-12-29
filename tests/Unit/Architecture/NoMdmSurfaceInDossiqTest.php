@@ -42,17 +42,25 @@ final class NoMdmSurfaceInDossiqTest extends TestCase {
 	 */
 	public function testNoPageMenuEntryOrRouteIsAnMdmSurface(): void {
 		$root = dirname(__DIR__, 3);
-		$text = (string)file_get_contents($root . '/src/manifest.json');
-		$data = json_decode($text, true);
-		self::assertIsArray(actual: $data);
+
+		// The base manifest and every fragment src/main.js merges on top of it.
+		$fragments = glob($root . '/src/manifest.d/*.json');
+		self::assertIsArray(actual: $fragments);
+		$manifests = array_merge([$root . '/src/manifest.json'], $fragments);
+		self::assertGreaterThan(expected: 1, actual: count($manifests));
 
 		$names = [];
-		foreach ((array)($data['pages'] ?? []) as $page) {
-			$names[] = (string)($page['id'] ?? '') . ' ' . (string)($page['route'] ?? '');
-		}
+		foreach ($manifests as $manifest) {
+			$data = json_decode((string)file_get_contents($manifest), true);
+			self::assertIsArray(actual: $data, message: $manifest);
 
-		foreach ((array)($data['menu'] ?? []) as $entry) {
-			$names[] = (string)($entry['id'] ?? '') . ' ' . (string)($entry['route'] ?? '');
+			foreach ((array)($data['pages'] ?? []) as $page) {
+				$names[] = (string)($page['id'] ?? '') . ' ' . (string)($page['route'] ?? '');
+			}
+
+			foreach ((array)($data['menu'] ?? []) as $entry) {
+				$names[] = (string)($entry['id'] ?? '') . ' ' . (string)($entry['route'] ?? '');
+			}
 		}
 
 		self::assertGreaterThan(expected: 10, actual: count($names));
