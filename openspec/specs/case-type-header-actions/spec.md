@@ -26,6 +26,7 @@ A case type SHALL be able to declare, in its own configuration, which of the cas
 - **THEN** the header SHALL show the page's default row (Message, Document, Record contact, Edit, More)
 
 #### Scenario: The declaration cannot widen who may act
+@e2e exclude covered in part by tests/vitest/caseTypeHeaderActions.spec.js::reads the primary button from the case type (vitest): the case page takes its primary button from the case type's `primaryAction`, and the test fails when the page stops reading it. The case type only names a key; the action keeps its own `visibleWhen` in src/manifest.json (for record-finding: the case type declares verdicts and the case is not archived), and the library's CnDetailPage keeps a named action hidden when that condition fails, tested in nextcloud-vue tests/components/CnDetailPageHeaderRowFromRecord.spec.js::keeps the stage primary when the named action is hidden by its own visibleWhen
 
 - **GIVEN** a case type that names "record-finding" as its primary action
 - **AND** a reader for whom that action's own visibility condition fails
