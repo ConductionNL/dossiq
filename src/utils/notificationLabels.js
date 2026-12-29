@@ -66,6 +66,14 @@ function notificationLabelsPart2() {
 			'dossiq',
 			'Someone else registers a substitute for me',
 		),
+		'mandateEscalation.mandateEscalationApproved': t(
+			'dossiq',
+			'A decision I escalated is approved',
+		),
+		'mandateEscalation.mandateEscalationRejected': t(
+			'dossiq',
+			'A decision I escalated is rejected',
+		),
 		'workDigest.workDigestReady': t('dossiq', 'My work digest is ready'),
 	}
 }
