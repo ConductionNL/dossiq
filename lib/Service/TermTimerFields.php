@@ -101,16 +101,10 @@ final class TermTimerFields {
 	 * @spec openspec/changes/archive/2026-11-21-termijnbewaking-op-engine-timers/tasks.md
 	 */
 	public function breachRule(string $message): array {
-		return [
-			'trigger' => 'slaBreached',
-			'offset' => 0,
-			'offsetUnit' => 'calendarDays',
-			'notifyRole' => [],
-			'escalateToRole' => [],
-			'priority' => 'medium',
-			'message' => $message,
-			'openIncident' => false,
-		];
+		return array_merge(
+			self::PAUSE_EXPIRED_RULE,
+			['notifyRole' => [], 'priority' => 'medium', 'message' => $message]
+		);
 	}//end breachRule()
 
 	/**
