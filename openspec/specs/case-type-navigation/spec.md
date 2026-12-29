@@ -31,6 +31,7 @@ dossiq SHALL NOT present dedicated navigation groups for objections/appeals or s
 - **AND** there SHALL be no "Objection decisions" or "Committee advice" menu item
 
 #### Scenario: Retired index pages stay deep-linkable
+@e2e exclude covered in part by tests/vitest/retiredListAddressesKeepTheirQuery.spec.js::/subsidies still opens default:subsidies with nothing else asked (vitest): the subsidy address opens the Cases list on its view, and fails when the redirect drops the view. Drift: `/bezwaren` and `/beroepen` have no index route any more (only the detail routes `/bezwaren/:id` and `/beroepen/:id`), and the subsidy address redirects to a view of the case list rather than rendering an index page of its own; that part wants rewording by whoever owns the spec
 
 - **GIVEN** the objection/appeal/subsidy menu leaves are gone
 - **WHEN** a user navigates directly to `/bezwaren`, `/beroepen` or the subsidy index route
@@ -41,6 +42,7 @@ dossiq SHALL NOT present dedicated navigation groups for objections/appeals or s
 The `Cases` index page SHALL offer a map view alongside table and cards (`viewModes: ["table","cards","map"]`), plotting the current filtered case rows on a map using the case `geometry` GeoJSON (`mapConfig` with `geoField: "geometry"`, `popupField: "title"`). A marker click SHALL behave like a case row click. The standalone `CaseMap` menu leaf SHALL be removed while its `/map` route stays reachable for deep links.
 
 #### Scenario: Map is a Cases view mode
+@e2e exclude covered by tests/vitest/caseLocationSurface.spec.js::offers the map view mode on the Cases page and ::still declares the geo field and the popup field (vitest): the Cases page offers the map view mode and plots `geometry`; both fail when the map mode or the geo field is removed. The map drawing itself is run by tests/e2e/spec-coverage/gis-integration.spec.ts
 
 - **GIVEN** the user opens the Cases index
 - **WHEN** the view-mode toggle is shown
@@ -48,6 +50,7 @@ The `Cases` index page SHALL offer a map view alongside table and cards (`viewMo
 - **AND** selecting it SHALL plot the filtered cases on a map by their `geometry`
 
 #### Scenario: Standalone Case Map menu retired
+@e2e exclude covered in part by tests/vitest/caseListPlace.spec.js::opens the Cases list in map view and ::is no page of its own any more (vitest): `/map` still answers and opens the Cases list in map view, and no CaseMap page is declared; the first fails when the redirect drops the map view. That no menu entry points at a map is checked by reading src/manifest.json, not yet by a test
 
 - **GIVEN** the Cases index now covers the map surface
 - **WHEN** an administrator inspects the menu
