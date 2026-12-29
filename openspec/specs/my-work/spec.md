@@ -321,6 +321,7 @@ SHALL show no time field.
 - **THEN** it SHALL be written through humaniq's hours leaf
 
 #### Scenario: no humaniq, no time field
+@e2e exclude covered by tests/vitest/endOfDayScreen.spec.js::places humaniq's hours leaf per row and offers no time field of its own (vitest): asserts the manifest declares only the leaf and no time field, so an install without humaniq registers no leaf; it does not run the screen without humaniq
 
 - **GIVEN** an instance without humaniq
 - **WHEN** the end-of-day screen is opened
