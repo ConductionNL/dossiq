@@ -160,7 +160,6 @@ a marker click opens the case detail like a row click. It MUST degrade
 gracefully when the backend or the map tiles are unavailable.
 
 #### Scenario: The case map renders the Cases index in map view
-@e2e exclude covered in part by tests/vitest/caseLocationSurface.spec.js::offers the map view mode on the Cases page and ::still declares the geo field and the popup field (vitest): the Cases index offers the map view mode and plots the `geometry` field with the title as popup; both fail when the map mode or the geo field is removed. Drawing only cases with a geometry, and staying usable on a failed read, are the library's map view and are not run here
 
 - **GIVEN** the user opens the case map
 - **WHEN** the view loads
