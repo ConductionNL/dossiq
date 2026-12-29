@@ -273,4 +273,37 @@ class ConsultationServiceTaskStoreTest extends TestCase {
 		$this->assertSame(expected: 'advice_uitgebracht', actual: $answered['status']);
 		$this->assertSame(expected: 'withdrawn', actual: $withdrawn['status']);
 	}//end testAResponseAndAStatusMoveUnderTheTaskStoreWriteOnlyTheTask()
+
+	/**
+	 * Under `task`, deleting a task-only consultation cancels its task and succeeds without a row.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	public function testDeletingATaskOnlyConsultationCancelsItsTask(): void {
+		$follower = $this->createMock(ConsultationTaskFollower::class);
+		$follower->expects($this->once())->method('follow')->with('con-1', ['status' => 'withdrawn'])->willReturn(true);
+		$this->taskStore->method('consultationFollower')->willReturn($follower);
+		$this->repository->method('deleteConsultation')->willThrowException(new \RuntimeException('no row'));
+
+		$this->assertTrue($this->service()->deleteConsultation(consultationId: 'con-1'));
+	}//end testDeletingATaskOnlyConsultationCancelsItsTask()
+
+	/**
+	 * A consultation with no task is deleted as a row, and a failing row delete still surfaces.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	public function testDeletingAConsultationWithoutATaskDeletesTheRow(): void {
+		$follower = $this->createMock(ConsultationTaskFollower::class);
+		$follower->method('follow')->willReturn(false);
+		$this->taskStore->method('consultationFollower')->willReturn($follower);
+		$this->repository->method('deleteConsultation')->willThrowException(new \RuntimeException('Consultation schema not configured'));
+
+		$this->expectException(\RuntimeException::class);
+		$this->service()->deleteConsultation(consultationId: 'con-2');
+	}//end testDeletingAConsultationWithoutATaskDeletesTheRow()
 }//end class

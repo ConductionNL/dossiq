@@ -444,7 +444,23 @@ class ConsultationService implements ConsultationServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-13-consultation-management/tasks.md#TASK-CN-02
 	 */
 	public function deleteConsultation(string $consultationId): bool {
-		return $this->records->repository->deleteConsultation(consultationId: $consultationId);
+		// Advice-onto-task: a consultation held as a task is withdrawn by cancelling that task; it has no row to delete.
+		$cancelled = $this->records->taskStore?->consultationFollower()->follow(
+			rowId: (string)$consultationId,
+			update: ['status' => 'withdrawn']
+		) === true;
+		if ($cancelled === false) {
+			return $this->records->repository->deleteConsultation(consultationId: $consultationId);
+		}
+
+		try {
+			$this->records->repository->deleteConsultation(consultationId: $consultationId);
+		} catch (\Throwable) {
+			// A task-only consultation has no row; the cancelled task is the whole delete.
+			return true;
+		}
+
+		return true;
 	}//end deleteConsultation()
 
 	/**
