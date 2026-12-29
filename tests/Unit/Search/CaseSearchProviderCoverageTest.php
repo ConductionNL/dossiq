@@ -44,9 +44,9 @@ class CaseSearchProviderCoverageTest extends TestCase {
 	 */
 	private function provider(): CaseSearchProvider {
 		return new CaseSearchProvider(
-			settingsService: $this->createMock(originalClassName: SettingsService::class),
-			l10n: $this->createMock(originalClassName: IL10N::class),
-			urls: $this->createMock(originalClassName: IURLGenerator::class)
+			settingsService: $this->createMock(SettingsService::class),
+			l10n: $this->createMock(IL10N::class),
+			urls: $this->createMock(IURLGenerator::class)
 		);
 	}//end provider()
 

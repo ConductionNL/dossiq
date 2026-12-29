@@ -112,17 +112,17 @@ final class AutorisatieHandlerTest extends TestCase {
 	 */
 	private function handler(): AutorisatieHandler {
 		$payload = rtrim(strtr(base64_encode((string) json_encode(['client_id' => 'caller-app'])), '+/', '-_'), '=');
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getHeader')->willReturn('Bearer aaa.' . $payload . '.ccc');
 
-		$zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
+		$zgw = $this->createMock(ZgwServiceInterface::class);
 		$this->authOf($zgw)->method('refusal')->willReturnCallback(fn () => $this->authError);
 		$this->authOf($zgw)->method('hasScope')->willReturnCallback(
 			fn ($req, string $component, string $scope): bool => in_array($scope, $this->heldScopes, true)
 		);
 		$this->authOf($zgw)->method('consumers')->willReturn($this->mapper);
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => $text);
 
 		return new AutorisatieHandler(zgwService: $zgw, l10n: $l10n, request: $request);

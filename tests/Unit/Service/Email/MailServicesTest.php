@@ -48,14 +48,14 @@ class MailServicesTest extends TestCase {
 	 * @return MailServices
 	 */
 	private function services(array $services, bool|RuntimeException $installed, MailCollaboratorLog $log): MailServices {
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(IAppManager::class);
 		if ($installed instanceof RuntimeException) {
 			$apps->method('isInstalled')->willThrowException($installed);
 		} else {
 			$apps->method('isInstalled')->with('mail')->willReturn($installed);
 		}
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $name) use ($services): mixed {
 				$answer = ($services[$name] ?? null);

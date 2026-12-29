@@ -81,7 +81,7 @@ class MoveAdviceRequestsOntoTasksTest extends TestCase {
 			}
 		};
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('isOpenRegisterAvailable')->willReturn($orUp);
 		$settings->method('getObjectService')->willReturn($objects);
 		$config   = ['register' => '5', 'advies_aanvraag_schema' => '7', 'consultation_schema' => '8'];
@@ -89,7 +89,7 @@ class MoveAdviceRequestsOntoTasksTest extends TestCase {
 			static fn (string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
 
-		$store = $this->createMock(originalClassName: AdviceTaskStore::class);
+		$store = $this->createMock(AdviceTaskStore::class);
 		$store->method('writesTasks')->willReturn($writesTasks);
 		$store->method('move')->willReturnCallback(
 			function (string $slug, array $row): string {
@@ -101,7 +101,7 @@ class MoveAdviceRequestsOntoTasksTest extends TestCase {
 		return new MoveAdviceRequestsOntoTasks(
 			settingsService: $settings,
 			taskStore: $store,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end step()
 
@@ -115,7 +115,7 @@ class MoveAdviceRequestsOntoTasksTest extends TestCase {
 		$advice[0]['answer'] = 'present';
 		$advice[1]['answer'] = 'failed';
 
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')->with('Advice onto tasks: 200 moved, 1 already there, 1 failed, 1 skipped.');
 
 		$this->step(rows: [7 => $advice, 8 => [['id' => 'c1'], ['id' => 'c2', 'answer' => 'skipped']]])->run(output: $output);
@@ -132,7 +132,7 @@ class MoveAdviceRequestsOntoTasksTest extends TestCase {
 	 */
 	public function testNothingMovesWithoutTheTaskStore(): void {
 		foreach ([[false, true], [true, false]] as [$writesTasks, $orUp]) {
-			$output = $this->createMock(originalClassName: IOutput::class);
+			$output = $this->createMock(IOutput::class);
 			$output->expects($this->once())->method('info')->with('advice_store is not task, or OpenRegister is not available: no advice moved.');
 
 			$this->step(rows: [7 => [['id' => 'a1']]], writesTasks: $writesTasks, orUp: $orUp)->run(output: $output);

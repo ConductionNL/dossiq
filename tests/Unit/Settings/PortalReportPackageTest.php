@@ -48,8 +48,8 @@ class PortalReportPackageTest extends TestCase {
 			actual: $declaration
 		);
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
-		$opener = new PortalReportCase(settingsService: $settings, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$settings = $this->createMock(SettingsService::class);
+		$opener = new PortalReportCase(settingsService: $settings, logger: $this->createMock(LoggerInterface::class));
 		self::assertTrue(condition: $opener->declares(caseType: $data['caseType']));
 
 		$manifest = json_decode((string)file_get_contents(self::SETTINGS . '/packages/melding-misstand/package.json'), true);

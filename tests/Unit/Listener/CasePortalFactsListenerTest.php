@@ -68,7 +68,7 @@ class CasePortalFactsListenerTest extends TestCase {
 			}
 		};
 
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getObjectService')->willReturn($store === 'none' ? null : $objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => match ($key) {
@@ -81,7 +81,7 @@ class CasePortalFactsListenerTest extends TestCase {
 
 		return new CasePortalFactsListener(
 			settingsService: $settings,
-			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class))
+			logger: ($logger ?? $this->createMock(LoggerInterface::class))
 		);
 	}//end listener()
 
@@ -163,7 +163,7 @@ class CasePortalFactsListenerTest extends TestCase {
 		$this->listener(store: 'none')->handle($noStore);
 		$this->assertSame(expected: [], actual: $noStore->getModifiedData());
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning');
 		$failed = new ObjectUpdatingEvent($this->entity(payload: ['caseType' => 'ct-woo', 'properties' => $properties]));
 		$this->listener(store: 'fails', logger: $logger)->handle($failed);

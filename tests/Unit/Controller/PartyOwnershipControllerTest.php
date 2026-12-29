@@ -47,11 +47,11 @@ class PartyOwnershipControllerTest extends TestCase {
 	 * @return PartyOwnershipController The controller.
 	 */
 	private function controller(bool $caller, bool $readable, ?object $read = null): PartyOwnershipController {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('isInstalled')->willReturnCallback(
 			static fn (string $app): bool => $read !== null && $app === 'integriq'
 		);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($read): object {
 				if ($read === null) {
@@ -62,13 +62,13 @@ class PartyOwnershipControllerTest extends TestCase {
 			}
 		);
 
-		$objects = $this->createMock(originalClassName: ReadableObjectsInterface::class);
+		$objects = $this->createMock(ReadableObjectsInterface::class);
 		$objects->method('hasCaller')->willReturn($caller);
 		$objects->method('findsAsCaller')->willReturn($readable);
 
 		return new PartyOwnershipController(
 			appName: 'dossiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			ownership: new PartyOwnership(container: $container, appManager: $appManager),
 			readable: $objects,
 		);

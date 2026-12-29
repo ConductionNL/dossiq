@@ -55,15 +55,15 @@ class MigrateRegisterApplicationIdCoverageTest extends TestCase {
 	 */
 	public function testWithoutTheMigratorItSaysItSkips(): void {
 		FunctionShadow::override('class_exists', static fn (string $class, bool $autoload = true): bool => ($class === 'OCA\\OpenRegister\\Service\\SchemaApplicationMigrator' ? false : \class_exists($class, $autoload)));
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->expects($this->never())->method('get');
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')->with(
 			'OpenRegister\'s SchemaApplicationMigrator is not available; skipping the procest -> dossiq application migration.'
 		);
 		$output->expects($this->never())->method('warning');
 
-		(new MigrateRegisterApplicationId(container: $container, logger: $this->createMock(originalClassName: LoggerInterface::class)))->run(output: $output);
+		(new MigrateRegisterApplicationId(container: $container, logger: $this->createMock(LoggerInterface::class)))->run(output: $output);
 	}//end testWithoutTheMigratorItSaysItSkips()
 
 	/**
@@ -73,8 +73,8 @@ class MigrateRegisterApplicationIdCoverageTest extends TestCase {
 	 */
 	public function testName(): void {
 		$step = new MigrateRegisterApplicationId(
-			container: $this->createMock(originalClassName: ContainerInterface::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			container: $this->createMock(ContainerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 
 		self::assertSame(expected: 'Move the Dossiq register and schemas onto the dossiq application id', actual: $step->getName());

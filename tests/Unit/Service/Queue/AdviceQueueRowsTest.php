@@ -58,7 +58,7 @@ class AdviceQueueRowsTest extends TestCase {
 			}
 		};
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objects);
 		$settings->method('getConfigValue')->willReturnMap([['register', '', 'dossiq']]);
 		return $settings;
@@ -77,7 +77,7 @@ class AdviceQueueRowsTest extends TestCase {
 				['id' => 'adv-received', 'case' => 'case-1', 'subject' => 'Verkeer', 'status' => 'received'],
 				['id' => 'adv-expired', 'case' => 'case-1', 'subject' => 'Milieu', 'status' => 'expired'],
 			]]),
-			l10n: $this->createMock(originalClassName: IL10N::class),
+			l10n: $this->createMock(IL10N::class),
 		);
 
 		$items = $source->itemsFor(userId: 'alice');
@@ -99,7 +99,7 @@ class AdviceQueueRowsTest extends TestCase {
 			settings: $this->settingsAnswering(rows: ['consultation' => [
 				['id' => 'con-1', 'parentCase' => 'case-2', 'subject' => 'Brandweer', 'status' => 'open'],
 			]]),
-			l10n: $this->createMock(originalClassName: IL10N::class),
+			l10n: $this->createMock(IL10N::class),
 		);
 
 		$items = $source->itemsFor(userId: 'alice');
@@ -129,7 +129,7 @@ class AdviceQueueRowsTest extends TestCase {
 				['status' => 'open'],
 			],
 		]);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 
 		$items = array_merge(
 			(new ApprovalSource(settings: $settings, l10n: $l10n))->itemsFor(userId: 'alice'),

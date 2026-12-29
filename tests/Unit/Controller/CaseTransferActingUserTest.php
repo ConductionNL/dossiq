@@ -49,6 +49,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Dossiq\Service\CaseTransferService
  * @covers \OCA\Dossiq\Service\CaseTransfer\TransferStore
  * @uses \OCA\Dossiq\Controller\Support\FederatedTokenCalls
+ * @uses \OCA\Dossiq\Service\Custody\CustodyMove
  */
 class CaseTransferActingUserTest extends TestCase {
 	use MakesRecordedCaseTransfers;
@@ -280,8 +281,8 @@ class CaseTransferActingUserTest extends TestCase {
 			userSession: $this->session(uid: null),
 			tokens: new FederatedTokenCalls(
 				caseTransferService: $this->recordedTransferService(behaviour: $behaviour + ['find' => ['t-1' => self::PENDING]]),
-				throttler: $this->createMock(originalClassName: IThrottler::class),
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				throttler: $this->createMock(IThrottler::class),
+				logger: $this->createMock(LoggerInterface::class),
 			),
 		);
 	}//end federation()

@@ -161,6 +161,27 @@ class MessageTemplateMomentListenerTest extends TestCase {
 	}//end testAStatusChangeQueuesOneJob()
 
 	/**
+	 * A status a resync replays queues no message.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/quiet-resync-notifies-nobody/specs/case-notifications/spec.md
+	 */
+	public function testAQuietStatusChangeQueuesNothing(): void {
+		$added = $this->recordJobs();
+		$this->caseTypes->method('isFinalStatus')->willReturn(false);
+
+		$quiet = new class($this->entity(data: ['status' => 'st-2', 'currentStatusEnteredAt' => '2026-12-07T10:00:00Z']), $this->entity(data: ['status' => 'st-1'])) extends ObjectUpdatedEvent {
+			public function isQuiet(): bool {
+				return true;
+			}
+		};
+		$this->listener()->handle(event: $quiet);
+
+		self::assertSame([], $added->getArrayCopy());
+	}//end testAQuietStatusChangeQueuesNothing()
+
+	/**
 	 * A move onto a final status with a new decision queues all three moments, in order.
 	 *
 	 * @return void

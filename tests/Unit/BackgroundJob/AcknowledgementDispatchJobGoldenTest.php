@@ -133,8 +133,8 @@ class AcknowledgementDispatchJobGoldenTest extends TestCase {
 			acknowledgement: $service,
 			jobList: $jobs,
 			logger: $logger,
-			settings: $this->createMock(originalClassName: SettingsService::class),
-			userSession: $this->createMock(originalClassName: IUserSession::class),
+			settings: $this->createMock(SettingsService::class),
+			userSession: $this->createMock(IUserSession::class),
 		);
 	}//end jobFor()
 }//end class

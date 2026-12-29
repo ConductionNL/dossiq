@@ -60,6 +60,15 @@ class PackagePartRulesTest extends TestCase {
 		$this->assertSame([], $this->rules->check(['case-type'], $files));
 	}//end testAWellFormedCaseTypePasses()
 
+	public function testAnEmptyCaseTypeListIsRefused(): void {
+		$files = $this->files(['case-type.json' => ['caseType' => []]]);
+
+		$this->assertContains(
+			'case-type.json: caseType must be one object or a non-empty list of objects.',
+			$this->rules->check(['case-type'], $files)
+		);
+	}//end testAnEmptyCaseTypeListIsRefused()
+
 	public function testCaseTypeShapeCollectionsAndIdsAreChecked(): void {
 		$files = $this->files(
 			[

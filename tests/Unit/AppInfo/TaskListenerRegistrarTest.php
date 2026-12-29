@@ -44,7 +44,7 @@ class TaskListenerRegistrarTest extends TestCase {
 	 */
 	public function testBothTaskListenersAttachToTheTerminalEvent(): void {
 		$registered = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(IRegistrationContext::class);
 		$context->method('registerEventListener')->willReturnCallback(
 			static function (string $event, string $listener) use (&$registered): void {
 				$registered[] = [$event, $listener];
@@ -77,7 +77,7 @@ class TaskListenerRegistrarTest extends TestCase {
 	 */
 	public function testTheEventIsNotAnObjectUpdate(): void {
 		$events = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(IRegistrationContext::class);
 		$context->method('registerEventListener')->willReturnCallback(
 			static function (string $event) use (&$events): void {
 				$events[] = $event;

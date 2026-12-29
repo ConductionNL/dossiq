@@ -144,11 +144,11 @@ class AssessedCaseControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->assessmentService = $this->createMock(originalClassName: DocumentAssessments::class);
-		$this->deadlineService = $this->createMock(originalClassName: CaseTypeTerm::class);
-		$this->decisionService = $this->createMock(originalClassName: AssessedDecision::class);
-		$this->publicationService = $this->createMock(originalClassName: OutcomePublisher::class);
-		$this->anonymisationAssist = $this->createMock(originalClassName: AnonymisationAssist::class);
+		$this->assessmentService = $this->createMock(DocumentAssessments::class);
+		$this->deadlineService = $this->createMock(CaseTypeTerm::class);
+		$this->decisionService = $this->createMock(AssessedDecision::class);
+		$this->publicationService = $this->createMock(OutcomePublisher::class);
+		$this->anonymisationAssist = $this->createMock(AnonymisationAssist::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->groupManager = $this->createMock(IGroupManager::class);
 		$this->request = $this->createMock(IRequest::class);

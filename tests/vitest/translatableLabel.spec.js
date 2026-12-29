@@ -39,10 +39,12 @@ describe('translatableLabel', () => {
 				'Start handling',
 			),
 		).toEqual({ nl: 'In behandeling nemen', en: 'Start handling' })
-		expect(withLabelText({ nl: 'Afwijzen' }, 'Reject', 'en')).toEqual({
+		expect(withLabelText({ nl: 'Afwijzen' }, 'Reject')).toEqual({
 			nl: 'Afwijzen',
 			en: 'Reject',
 		})
+		expect(withLabelText(['Afwijzen'], 'Reject')).toBe('Reject')
+		expect(withLabelText(null, 'Reject')).toBe('Reject')
 	})
 
 	it('replaces a plain string label with the new text', () => {

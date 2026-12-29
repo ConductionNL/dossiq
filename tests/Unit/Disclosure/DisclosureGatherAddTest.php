@@ -305,7 +305,7 @@ class DisclosureGatherAddTest extends TestCase {
 		$rootFolder = $this->createMock(IRootFolder::class);
 		$rootFolder->method('getUserFolder')->with('pjansen')->willReturn($userFolder);
 
-		$sources = $this->createMock(originalClassName: DisclosureSources::class);
+		$sources = $this->createMock(DisclosureSources::class);
 		$sources->method('fetchMicrosoft365')->willReturnCallback(
 			fn (string $handle, string $userId): ?array => ($this->fetchable[$handle] ?? null)
 		);
@@ -320,8 +320,8 @@ class DisclosureGatherAddTest extends TestCase {
 
 		$caseDocuments = new DisclosureCaseDocuments(
 			settingsService: $this->settings,
-			rootFolder: $this->createMock(originalClassName: IRootFolder::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			rootFolder: $this->createMock(IRootFolder::class),
+			logger: $this->createMock(LoggerInterface::class)
 		);
 		$access = $this->caseReviewerAccessOver($this->settings);
 		$collection = new DisclosureCollection(
@@ -331,12 +331,12 @@ class DisclosureGatherAddTest extends TestCase {
 			assessments: new DocumentAssessments(
 				settingsService: $this->settings,
 				userSession: $session,
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				logger: $this->createMock(LoggerInterface::class),
 				caseDocuments: $caseDocuments
 			),
 			plans: new DisclosureSearchPlans(
 				settingsService: $this->settings,
-				templates: $this->createMock(originalClassName: RecordTemplateReader::class),
+				templates: $this->createMock(RecordTemplateReader::class),
 				access: $access
 			),
 			provenance: new CaseDocumentProvenance(store: $store, caseDocuments: $caseDocuments),
@@ -365,8 +365,8 @@ class DisclosureGatherAddTest extends TestCase {
 	private function mailThreads(DocumentRecordStore $store): CaseMailThreads {
 		$caseDocuments = new DisclosureCaseDocuments(
 			settingsService: $this->settings,
-			rootFolder: $this->createMock(originalClassName: IRootFolder::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			rootFolder: $this->createMock(IRootFolder::class),
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 		return new CaseMailThreads(
@@ -423,8 +423,8 @@ class DisclosureGatherAddTest extends TestCase {
 		// The reader reads it back the way a report does.
 		$caseDocuments = new DisclosureCaseDocuments(
 			settingsService: $this->settings,
-			rootFolder: $this->createMock(originalClassName: IRootFolder::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			rootFolder: $this->createMock(IRootFolder::class),
+			logger: $this->createMock(LoggerInterface::class)
 		);
 		$mail = (new CaseDocumentProvenance(store: new DocumentRecordStore(settingsService: $this->settings), caseDocuments: $caseDocuments))
 			->mailOf(caseId: self::CASE_ID, documentId: $results[0]['documentId'], record: $record);
@@ -549,8 +549,8 @@ class DisclosureGatherAddTest extends TestCase {
 		$store = new DocumentRecordStore(settingsService: $this->settings);
 		$caseDocuments = new DisclosureCaseDocuments(
 			settingsService: $this->settings,
-			rootFolder: $this->createMock(originalClassName: IRootFolder::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			rootFolder: $this->createMock(IRootFolder::class),
+			logger: $this->createMock(LoggerInterface::class)
 		);
 		$access = $this->caseReviewerAccessOver($this->settings);
 
@@ -561,12 +561,12 @@ class DisclosureGatherAddTest extends TestCase {
 			assessments: new DocumentAssessments(
 				settingsService: $this->settings,
 				userSession: $session,
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				logger: $this->createMock(LoggerInterface::class),
 				caseDocuments: $caseDocuments
 			),
 			plans: new DisclosureSearchPlans(
 				settingsService: $this->settings,
-				templates: $this->createMock(originalClassName: RecordTemplateReader::class),
+				templates: $this->createMock(RecordTemplateReader::class),
 				access: $access
 			),
 			provenance: new CaseDocumentProvenance(store: $store, caseDocuments: $caseDocuments),

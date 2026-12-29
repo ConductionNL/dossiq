@@ -58,11 +58,9 @@ class PublicationSources {
 	/**
 	 * Load the case and decision objects for a publish/withdraw request.
 	 *
-	 * @param object $objectService The OpenRegister ObjectService.
-	 * @param string $register The dossiq register slug.
-	 * @param string $decisionSchema The dossiq decision schema slug.
-	 * @param string $caseId The case UUID.
-	 * @param string $decisionId The decision UUID.
+	 * @param object                                           $objectService The OpenRegister ObjectService.
+	 * @param array{register: string, decisionSchema: string} $from          The dossiq register slug and decision schema slug.
+	 * @param array{case: string, decision: string}            $ids           The case UUID and the decision UUID.
 	 *
 	 * @return array{0: array<string, mixed>, 1: array<string, mixed>} `[$case, $decision]`.
 	 *
@@ -70,15 +68,21 @@ class PublicationSources {
 	 *
 	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md
 	 */
-	public function caseAndDecision(object $objectService, string $register, string $decisionSchema, string $caseId, string $decisionId): array {
+	public function caseAndDecision(object $objectService, array $from, array $ids): array {
 		$caseSchema = $this->settingsService->getConfigValue('case_schema');
 
-		$case = $this->findObjectAsArray(objectService: $objectService, register: $register, schema: $caseSchema, id: $caseId);
+		$case = $this->findObjectAsArray(objectService: $objectService, register: $from['register'], schema: $caseSchema, id: $ids['case']);
 		if ($case === null) {
-			throw new RuntimeException('Case not found: ' . $caseId);
+			throw new RuntimeException('Case not found: ' . $ids['case']);
 		}
 
-		return [$case, $this->decision(objectService: $objectService, register: $register, decisionSchema: $decisionSchema, decisionId: $decisionId)];
+		$decision = $this->decision(
+			objectService: $objectService,
+			register: $from['register'],
+			decisionSchema: $from['decisionSchema'],
+			decisionId: $ids['decision']
+		);
+		return [$case, $decision];
 	}//end caseAndDecision()
 
 	/**

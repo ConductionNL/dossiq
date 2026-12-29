@@ -70,9 +70,9 @@ class CaseDeadlineMirrorCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->store = $this->createMock(originalClassName: TermInstanceStore::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->objects = $this->createMock(originalClassName: SubstitutionObjectServiceStub::class);
+		$this->store = $this->createMock(TermInstanceStore::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->objects = $this->createMock(SubstitutionObjectServiceStub::class);
 	}//end setUp()
 
 	/**
@@ -81,7 +81,7 @@ class CaseDeadlineMirrorCoverageTest extends TestCase {
 	 * @return CaseDeadlineMirror
 	 */
 	private function mirror(): CaseDeadlineMirror {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => ['register' => 'dossiq', 'case_schema' => 'case'][$key] ?? ''
@@ -136,4 +136,21 @@ class CaseDeadlineMirrorCoverageTest extends TestCase {
 
 		$this->assertFalse(condition: $followed);
 	}//end testAStoredRunningTermStillDecides()
+
+	/**
+	 * Following a case whose terms cannot be read says so and writes nothing.
+	 *
+	 * @return void
+	 */
+	public function testFollowLogsTermsItCannotRead(): void {
+		$this->store->method('allForCase')->with('case-1')->willThrowException(new RuntimeException('store down'));
+		$this->objects->expects($this->never())->method('saveObject');
+		$this->objects->expects($this->never())->method('updateObject');
+		$this->logger->expects($this->once())->method('warning')->with(
+			'Dossiq termijn: the case or its terms could not be read to follow its statutory term',
+			['case' => 'case-1', 'error' => 'store down']
+		);
+
+		$this->assertFalse(condition: $this->mirror()->follow(caseId: 'case-1'));
+	}//end testFollowLogsTermsItCannotRead()
 }//end class

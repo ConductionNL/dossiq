@@ -100,7 +100,7 @@ class DisclosureCollectionConversationsTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$caseDocuments = new DisclosureCaseDocuments(
 			settingsService: $settings,
-			rootFolder: $this->createMock(originalClassName: IRootFolder::class),
+			rootFolder: $this->createMock(IRootFolder::class),
 			logger: $logger
 		);
 		$access = $this->caseReviewerAccessOver($settings);
@@ -111,13 +111,13 @@ class DisclosureCollectionConversationsTest extends TestCase {
 			store: new DocumentRecordStore(settingsService: $settings),
 			assessments: new DocumentAssessments(
 				settingsService: $settings,
-				userSession: $this->createMock(originalClassName: IUserSession::class),
+				userSession: $this->createMock(IUserSession::class),
 				logger: $logger,
 				caseDocuments: $caseDocuments
 			),
 			plans: new DisclosureSearchPlans(
 				settingsService: $settings,
-				templates: $this->createMock(originalClassName: RecordTemplateReader::class),
+				templates: $this->createMock(RecordTemplateReader::class),
 				access: $access
 			),
 			provenance: new CaseDocumentProvenance(store: new DocumentRecordStore(settingsService: $settings), caseDocuments: $caseDocuments),

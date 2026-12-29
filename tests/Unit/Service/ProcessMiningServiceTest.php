@@ -114,7 +114,7 @@ class ProcessMiningServiceTest extends TestCase {
 		];
 		$cases = ['case-1' => ['endDate' => '2026-06-05T09:00:00+00:00']];
 
-		$intervals = $this->service->computeDwellIntervals($records, $cases, $now, $from, $to);
+		$intervals = $this->service->computeDwellIntervals($records, $cases, $now, ['from' => $from, 'to' => $to]);
 
 		self::assertCount(2, $intervals);
 		// intake: 2026-06-01 09:00 -> 2026-06-02 09:00 = 24h.
@@ -140,7 +140,7 @@ class ProcessMiningServiceTest extends TestCase {
 		];
 		$cases = ['case-1' => ['endDate' => null]];
 
-		$intervals = $this->service->computeDwellIntervals($records, $cases, $now, $from, $to);
+		$intervals = $this->service->computeDwellIntervals($records, $cases, $now, ['from' => $from, 'to' => $to]);
 
 		self::assertCount(1, $intervals);
 		self::assertEqualsWithDelta(48.0, $intervals[0]['hours'], 0.01);
@@ -162,7 +162,7 @@ class ProcessMiningServiceTest extends TestCase {
 		];
 		$cases = ['case-1' => ['endDate' => '2026-06-02T09:00:00+00:00']];
 
-		$intervals = $this->service->computeDwellIntervals($records, $cases, $now, $from, $to);
+		$intervals = $this->service->computeDwellIntervals($records, $cases, $now, ['from' => $from, 'to' => $to]);
 
 		self::assertEqualsWithDelta(0.0, $intervals[0]['hours'], 0.01);
 	}//end testDwellIntervalsZeroDurationWhenTimestampsMatch()
@@ -178,7 +178,7 @@ class ProcessMiningServiceTest extends TestCase {
 		$from = new DateTimeImmutable('2026-01-01');
 		$to = new DateTimeImmutable('2026-12-31');
 
-		$intervals = $this->service->computeDwellIntervals(['case-1' => []], ['case-1' => ['endDate' => null]], $now, $from, $to);
+		$intervals = $this->service->computeDwellIntervals(['case-1' => []], ['case-1' => ['endDate' => null]], $now, ['from' => $from, 'to' => $to]);
 
 		self::assertSame([], $intervals);
 	}//end testDwellIntervalsSkipCaseWithMissingHistory()
@@ -202,7 +202,7 @@ class ProcessMiningServiceTest extends TestCase {
 		];
 		$cases = ['case-1' => ['endDate' => null]];
 
-		$intervals = $this->service->computeDwellIntervals($records, $cases, $now, $from, $to);
+		$intervals = $this->service->computeDwellIntervals($records, $cases, $now, ['from' => $from, 'to' => $to]);
 
 		self::assertCount(1, $intervals);
 		self::assertSame('review', $intervals[0]['statusId']);

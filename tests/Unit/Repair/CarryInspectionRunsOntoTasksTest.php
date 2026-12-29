@@ -104,7 +104,7 @@ final class CarryInspectionRunsOntoTasksTest extends TestCase {
 			]
 		);
 
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('warning')->with(
 			'Inspection run checklistResult/cr-2 names no planned inspection with a case; not carried over.'
 		);

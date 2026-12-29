@@ -53,6 +53,16 @@ class PaperLetter {
 	public const DOCUMENT_TYPE = 'Brief';
 
 	/**
+	 * The metadata the letter is rendered and filed with.
+	 */
+	private const LETTER_METADATA = [
+		'informatieobjecttype' => self::DOCUMENT_TYPE,
+		'direction' => 'outgoing',
+		'addressees' => 'case',
+		GeneratedDocumentFilerInterface::FILED_BY_CALLER => true,
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IEventDispatcher                $events   Asks Filinq for the letter.
@@ -84,46 +94,104 @@ class PaperLetter {
 			throw new RuntimeException('Filinq is not installed, so no letter for post can be made.');
 		}
 
-		$caseId = trim((string)($case['id'] ?? ''));
-		$metadata = [
-			'informatieobjecttype' => self::DOCUMENT_TYPE,
-			'direction' => 'outgoing',
-			'addressees' => 'case',
-			GeneratedDocumentFilerInterface::FILED_BY_CALLER => true,
+		$letter = [
+			'caseId' => trim((string)($case['id'] ?? '')),
+			'body' => (string)($notice['body'] ?? ''),
+			'title' => $title,
 		];
+		$letter += $this->rendered(event: $this->render(case: $case, letter: $letter));
+		$filed = $this->fileLetter(letter: $letter);
+
+		return ['id' => (string)($filed['id'] ?? ''), 'fileId' => $letter['fileId']];
+	}//end make()
+
+	/**
+	 * Ask Filinq to render the letter as a PDF stored beside the case.
+	 *
+	 * @param array<string, mixed>  $case   The case row the template reads.
+	 * @param array<string, string> $letter The letter: caseId, body, title.
+	 *
+	 * @return DocumentGenerationRequestedEvent The dispatched request, carrying Filinq's answer.
+	 */
+	private function render(array $case, array $letter): DocumentGenerationRequestedEvent {
 		$event = new DocumentGenerationRequestedEvent(
-			request: [
-				'template' => (string)($notice['body'] ?? ''),
-				'templateName' => $title,
-				'filename' => $title,
-				'format' => 'pdf',
-				'storeFile' => true,
-				'data' => $case,
-				'object' => [
-					'register' => $this->settings->getConfigValue(key: 'register'),
-					'schema' => $this->settings->getConfigValue(key: 'case_schema'),
-					'id' => $caseId,
-				],
-				'metadata' => $metadata,
-			],
+			request: $this->letterRequest(case: $case, letter: $letter),
 			requestingApp: AppIdentity::APP_ID
 		);
 		$this->events->dispatchTyped($event);
 
+		return $event;
+	}//end render()
+
+	/**
+	 * The generation request Filinq renders: the notice body as a PDF template over the case.
+	 *
+	 * @param array<string, mixed>  $case   The case row the template reads.
+	 * @param array<string, string> $letter The letter: caseId, body, title.
+	 *
+	 * @return array<string, mixed> The request.
+	 */
+	private function letterRequest(array $case, array $letter): array {
+		return [
+			'template' => $letter['body'],
+			'templateName' => $letter['title'],
+			'filename' => $letter['title'],
+			'format' => 'pdf',
+			'storeFile' => true,
+			'data' => $case,
+			'object' => $this->caseObject(caseId: $letter['caseId']),
+			'metadata' => self::LETTER_METADATA,
+		];
+	}//end letterRequest()
+
+	/**
+	 * The OpenRegister object the letter belongs to.
+	 *
+	 * @param string $caseId The case's id.
+	 *
+	 * @return array{register: mixed, schema: mixed, id: string} The object reference.
+	 */
+	private function caseObject(string $caseId): array {
+		return [
+			'register' => $this->settings->getConfigValue(key: 'register'),
+			'schema' => $this->settings->getConfigValue(key: 'case_schema'),
+			'id' => $caseId,
+		];
+	}//end caseObject()
+
+	/**
+	 * The file Filinq made, or a refusal when it made none.
+	 *
+	 * @param DocumentGenerationRequestedEvent $event The dispatched request.
+	 *
+	 * @return array{fileId: int, mime: string} The rendered file.
+	 *
+	 * @throws RuntimeException When Filinq did not handle the request or stored no file.
+	 */
+	private function rendered(DocumentGenerationRequestedEvent $event): array {
 		$result = (array)($event->getResult() ?? []);
 		$fileId = (int)($result['fileId'] ?? 0);
 		if ($event->isHandled() === false || $fileId <= 0) {
 			throw new RuntimeException(trim('Filinq made no letter for post. ' . (string)$event->getError()));
 		}
 
-		$filed = $this->filer->file(
-			caseId: $caseId,
-			fileId: $fileId,
-			title: $title,
-			mime: (string)($result['mime'] ?? 'application/pdf'),
-			metadata: $metadata
-		);
+		return ['fileId' => $fileId, 'mime' => (string)($result['mime'] ?? 'application/pdf')];
+	}//end rendered()
 
-		return ['id' => (string)($filed['id'] ?? ''), 'fileId' => $fileId];
-	}//end make()
+	/**
+	 * File the rendered letter in the case dossier as an outgoing document.
+	 *
+	 * @param array{caseId: string, title: string, fileId: int, mime: string} $letter The rendered letter.
+	 *
+	 * @return array<string, mixed> The filed document.
+	 */
+	private function fileLetter(array $letter): array {
+		return $this->filer->file(
+			caseId: $letter['caseId'],
+			fileId: $letter['fileId'],
+			title: $letter['title'],
+			mime: $letter['mime'],
+			metadata: self::LETTER_METADATA
+		);
+	}//end fileLetter()
 }//end class

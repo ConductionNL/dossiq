@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
+use OCA\Dossiq\Tests\Unit\Support\RequestWithBody;
 use OCA\Dossiq\Controller\BeschikkingController;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\BeschikkingServiceInterface;
@@ -91,14 +92,11 @@ class BeschikkingControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->service = $this->createMock(originalClassName: BeschikkingServiceInterface::class);
+		$this->service = $this->createMock(BeschikkingServiceInterface::class);
 		// The shipped OCP IRequest stub omits getContent(); add it so the JSON body is mockable.
-		$this->request = $this->getMockBuilder(className: IRequest::class)
-			->disableOriginalConstructor()
-			->addMethods(['getContent'])
-			->getMockForAbstractClass();
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->request = $this->createMock(RequestWithBody::class);
+		$this->userSession = $this->createMock(IUserSession::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->controller = new BeschikkingController(
 			appName: 'dossiq',
@@ -106,7 +104,7 @@ class BeschikkingControllerCoverageTest extends TestCase {
 			decisionService: $this->service,
 			userSession: $this->userSession,
 			logger: $this->logger,
-			accessGuard: $this->createMock(originalClassName: CaseAccessQuestionInterface::class),
+			accessGuard: $this->createMock(CaseAccessQuestionInterface::class),
 		);
 	}//end setUp()
 
@@ -118,7 +116,7 @@ class BeschikkingControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	private function authenticate(string $uid = 'tester'): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->userSession->method('getUser')->willReturn($user);
 	}//end authenticate()

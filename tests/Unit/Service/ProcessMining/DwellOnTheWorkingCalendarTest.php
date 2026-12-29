@@ -138,8 +138,7 @@ class DwellOnTheWorkingCalendarTest extends TestCase {
 			recordsByCase: $this->fridayToMonday(),
 			casesById: ['case-1' => ['endDate' => '2026-09-14']],
 			now: $this->now,
-			periodFrom: $this->from,
-			periodTo: $this->to
+			period: ['from' => $this->from, 'to' => $this->to]
 		);
 
 		$first = $intervals[0];
@@ -165,8 +164,7 @@ class DwellOnTheWorkingCalendarTest extends TestCase {
 			recordsByCase: $this->fridayToMonday(),
 			casesById: ['case-1' => ['endDate' => '2026-09-14']],
 			now: $this->now,
-			periodFrom: $this->from,
-			periodTo: $this->to
+			period: ['from' => $this->from, 'to' => $this->to]
 		);
 
 		$stats = $analyzer->aggregateDwellStats(intervals: $intervals, statusTypeIndex: []);
@@ -195,8 +193,7 @@ class DwellOnTheWorkingCalendarTest extends TestCase {
 			recordsByCase: $this->fridayToMonday(),
 			casesById: ['case-1' => ['endDate' => '2026-09-14']],
 			now: $this->now,
-			periodFrom: $this->from,
-			periodTo: $this->to
+			period: ['from' => $this->from, 'to' => $this->to]
 		);
 
 		$byActor = $analyzer->aggregateDwellStatsByActor(intervals: $intervals);
@@ -223,8 +220,7 @@ class DwellOnTheWorkingCalendarTest extends TestCase {
 			recordsByCase: $this->fridayToMonday(actor: ''),
 			casesById: ['case-1' => ['endDate' => '2026-09-14']],
 			now: $this->now,
-			periodFrom: $this->from,
-			periodTo: $this->to
+			period: ['from' => $this->from, 'to' => $this->to]
 		);
 
 		$byActor = $analyzer->aggregateDwellStatsByActor(intervals: $intervals);

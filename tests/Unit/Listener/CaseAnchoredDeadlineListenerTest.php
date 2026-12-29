@@ -114,7 +114,7 @@ class CaseAnchoredDeadlineListenerTest extends TestCase {
 			}
 		};
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => match ($key) {
@@ -128,7 +128,7 @@ class CaseAnchoredDeadlineListenerTest extends TestCase {
 		return new CaseAnchoredDeadlineListener(
 			settingsService: $settings,
 			resolver: new CaseTypeResolver(store: new CaseTypeStore(settingsService: $settings)),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			calendar: $calendar);
 	}//end listener()
 
@@ -254,7 +254,7 @@ class CaseAnchoredDeadlineListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testARollingRuleEndsOnAWorkingDay(): void {
-		$calendar = $this->createMock(originalClassName: TermTimerServiceInterface::class);
+		$calendar = $this->createMock(TermTimerServiceInterface::class);
 		$calendar->expects($this->once())
 			->method('rollTermEndFor')
 			->with(new DateTimeImmutable('2026-12-12'), ['rollToWorkingDay' => true])
@@ -280,7 +280,7 @@ class CaseAnchoredDeadlineListenerTest extends TestCase {
 	 */
 	public function testItRunsBetweenTheInheritedDeadlineAndTheStatutoryTerm(): void {
 		$anchored = CaseTypeListenerRegistrar::ANCHORED_DEADLINE_PRIORITY;
-		$this->assertLessThan(expected: CaseTypeListenerRegistrar::INHERITED_DEADLINE_PRIORITY, actual: $anchored);
-		$this->assertGreaterThan(expected: CaseTypeListenerRegistrar::TERM_DEADLINE_PRIORITY, actual: $anchored);
+		$this->assertLessThan(CaseTypeListenerRegistrar::INHERITED_DEADLINE_PRIORITY, actual: $anchored);
+		$this->assertGreaterThan(CaseTypeListenerRegistrar::TERM_DEADLINE_PRIORITY, actual: $anchored);
 	}//end testItRunsBetweenTheInheritedDeadlineAndTheStatutoryTerm()
 }//end class

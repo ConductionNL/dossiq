@@ -37,7 +37,7 @@ class MigratedSchemeTest extends TestCase {
 	 * @return void
 	 */
 	public function testPropertiesReadBack(): void {
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$value = new MigratedScheme(
 			scheme: ['schemeName' => 'Innovatiefonds'],
 			name: 'Innovatiefonds',

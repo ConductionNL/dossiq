@@ -47,18 +47,18 @@ class WorkQueueSourcesControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testFailingReadIs500(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('jan');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$status = $this->createMock(originalClassName: QueueSourceStatusInterface::class);
+		$status = $this->createMock(QueueSourceStatusInterface::class);
 		$status->expects($this->once())->method('forReader')->with('jan')->willThrowException(new RuntimeException('down'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with('Queue source status could not be read', ['error' => 'down']);
 
 		$controller = new WorkQueueSourcesController(
 			appName: 'dossiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			userSession: $session,
 			logger: $logger,
 			status: $status,

@@ -108,6 +108,7 @@ interface ConsultationObjectServiceStub {
  * @covers \OCA\Dossiq\Service\ConsultationService
  * @covers \OCA\Dossiq\Service\Consultation\ConsultationRecords
  * @covers \OCA\Dossiq\Service\Consultation\AdviceObligations
+ * @covers \OCA\Dossiq\Service\Consultation\TaskConsultationFiling
  * @uses \OCA\Dossiq\Service\Consultation\ConsultationDependencyGraph
  * @uses \OCA\Dossiq\Service\Consultation\ConsultationRepository
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
@@ -261,7 +262,7 @@ class ConsultationServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testCreateConsultationFailsWhenTheQuestionIsMissing(): void {
-		$objectService = $this->createMock(originalClassName: ConsultationObjectServiceStub::class);
+		$objectService = $this->createMock(ConsultationObjectServiceStub::class);
 		$this->settings->method('getObjectService')->willReturn($objectService);
 		$this->settings->method('getConfigValue')->willReturn('some-id');
 
@@ -281,7 +282,7 @@ class ConsultationServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testCreateConsultationFailsWhenTheResponseDateIsEmpty(): void {
-		$objectService = $this->createMock(originalClassName: ConsultationObjectServiceStub::class);
+		$objectService = $this->createMock(ConsultationObjectServiceStub::class);
 		$objectService->expects($this->never())->method('saveObject');
 		$this->settings->method('getObjectService')->willReturn($objectService);
 		$this->settings->method('getConfigValue')->willReturn('some-id');
@@ -303,7 +304,7 @@ class ConsultationServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheOverdueReadKeepsOnlyWhatTheReaderMayRead(): void {
-		$repository = $this->createMock(originalClassName: ConsultationRepository::class);
+		$repository = $this->createMock(ConsultationRepository::class);
 		$repository->method('getOverdueConsultations')->willReturn([['id' => 'c-1'], ['id' => 'c-2']]);
 		$service = new ConsultationService(
 			settingsService: $this->settings,
@@ -312,7 +313,7 @@ class ConsultationServiceTest extends TestCase {
 			records: new ConsultationRecords(
 				repository: $repository,
 				dependencyGraph: new ConsultationDependencyGraph(repository: $repository),
-				obligations: $this->createMock(originalClassName: ObligationService::class),
+				obligations: $this->createMock(ObligationService::class),
 			),
 			dates: $this->caseDates(),
 		);
@@ -368,7 +369,7 @@ class ConsultationServiceTest extends TestCase {
 		$this->settings->method('getObjectService')->willReturn($objectService);
 		$this->settings->method('getConfigValue')->willReturn('some-id');
 		$repository  = new ConsultationRepository(settingsService: $this->settings, logger: $this->logger);
-		$obligations = $this->createMock(originalClassName: ObligationService::class);
+		$obligations = $this->createMock(ObligationService::class);
 		$obligations->method('idForSource')->willReturnMap([['con-none', ''], ['con-held', 'obl-1']]);
 		$obligations->expects($this->once())->method('meet')->with('obl-1', $this->anything());
 		$service = new ConsultationService(
@@ -419,7 +420,7 @@ class ConsultationServiceTest extends TestCase {
 		};
 		$this->settings->method('getObjectService')->willReturn($objectService);
 		$this->settings->method('getConfigValue')->willReturn('some-id');
-		$repository = $this->createMock(originalClassName: ConsultationRepository::class);
+		$repository = $this->createMock(ConsultationRepository::class);
 		$repository->method('nextConsultationNumber')->willReturn('CON-2026-001');
 		$this->adviceDelegation->expects($this->once())->method('raiseAdviceDecision')
 			->with('consultation', 'con-9', $this->anything())->willReturn('dec-1');
@@ -430,7 +431,7 @@ class ConsultationServiceTest extends TestCase {
 			records: new ConsultationRecords(
 				repository: $repository,
 				dependencyGraph: new ConsultationDependencyGraph(repository: $repository),
-				obligations: $this->createMock(originalClassName: ObligationService::class),
+				obligations: $this->createMock(ObligationService::class),
 			),
 			dates: $this->caseDates(),
 		);
@@ -523,11 +524,11 @@ class ConsultationServiceTest extends TestCase {
 	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#scenario-a-refused-consultation-writes-nothing
 	 */
 	public function testARefusedConsultationLeavesNoRowObligationOrTask(): void {
-		$repository = $this->createMock(originalClassName: ConsultationRepository::class);
+		$repository = $this->createMock(ConsultationRepository::class);
 		$repository->expects($this->once())->method('withdrawRefused')->with('con-9')->willReturn(true);
-		$obligations = $this->createMock(originalClassName: ObligationService::class);
+		$obligations = $this->createMock(ObligationService::class);
 		$obligations->expects($this->never())->method('place');
-		$taskStore = $this->createMock(originalClassName: AdviceTaskStore::class);
+		$taskStore = $this->createMock(AdviceTaskStore::class);
 		$taskStore->expects($this->never())->method('fileConsultation');
 		$service = $this->serviceOverOneRow(repository: $repository, obligations: $obligations, taskStore: $taskStore);
 
@@ -545,12 +546,12 @@ class ConsultationServiceTest extends TestCase {
 	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#scenario-a-refused-consultation-writes-nothing
 	 */
 	public function testARowThatCannotBeTakenBackStillHoldsTheCase(): void {
-		$repository = $this->createMock(originalClassName: ConsultationRepository::class);
+		$repository = $this->createMock(ConsultationRepository::class);
 		$repository->expects($this->once())->method('withdrawRefused')->with('con-9')->willReturn(false);
-		$obligations = $this->createMock(originalClassName: ObligationService::class);
+		$obligations = $this->createMock(ObligationService::class);
 		$obligations->expects($this->once())->method('place')
 			->with($this->callback(static fn (array $o): bool => $o['source'] === 'con-9' && $o['case'] === 'case-1'));
-		$taskStore = $this->createMock(originalClassName: AdviceTaskStore::class);
+		$taskStore = $this->createMock(AdviceTaskStore::class);
 		$taskStore->expects($this->never())->method('fileConsultation');
 		$service = $this->serviceOverOneRow(repository: $repository, obligations: $obligations, taskStore: $taskStore);
 
@@ -567,12 +568,12 @@ class ConsultationServiceTest extends TestCase {
 	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#scenario-a-refused-consultation-writes-nothing
 	 */
 	public function testARaisedDecisionWhoseRefCannotBeWrittenKeepsTheRowAndHoldsTheCase(): void {
-		$repository = $this->createMock(originalClassName: ConsultationRepository::class);
+		$repository = $this->createMock(ConsultationRepository::class);
 		$repository->expects($this->never())->method('withdrawRefused');
-		$obligations = $this->createMock(originalClassName: ObligationService::class);
+		$obligations = $this->createMock(ObligationService::class);
 		$obligations->expects($this->once())->method('place')
 			->with($this->callback(static fn (array $o): bool => $o['source'] === 'con-9' && $o['case'] === 'case-1'));
-		$taskStore = $this->createMock(originalClassName: AdviceTaskStore::class);
+		$taskStore = $this->createMock(AdviceTaskStore::class);
 		$taskStore->expects($this->never())->method('fileConsultation');
 		// The object service double can save but not patch, so writing the ref fails.
 		$service = $this->serviceOverOneRow(repository: $repository, obligations: $obligations, taskStore: $taskStore, decisionRef: 'dec-1');
@@ -704,7 +705,7 @@ class ConsultationServiceTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testAMoveTheStatusGraphDoesNotAllowIsRefused(): void {
-		$objectService = $this->createMock(originalClassName: ConsultationObjectServiceStub::class);
+		$objectService = $this->createMock(ConsultationObjectServiceStub::class);
 		$objectService->method('find')->willReturn(['id' => 'con-uuid', 'status' => 'closed']);
 		$objectService->expects($this->never())->method('saveObject');
 		$this->settings->method('getObjectService')->willReturn($objectService);
@@ -894,5 +895,4 @@ class ConsultationServiceTest extends TestCase {
 		$this->assertFalse(condition: $this->service->consultationBlocks(consultation: ['status' => 'open']));
 
 	}//end testOnlyAnUnansweredMandatoryRequestBlocks()
-
 }//end class

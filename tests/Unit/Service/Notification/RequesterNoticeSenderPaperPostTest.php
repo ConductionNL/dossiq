@@ -29,6 +29,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Service\Notification\NoticeDelivery
  * @uses \OCA\Dossiq\Service\Email\CaseContactDirectory
  * @uses \OCA\Dossiq\Service\Notification\EmailNoticeChannel
+ * @uses \OCA\Dossiq\Service\Term\TermNotice
  */
 final class RequesterNoticeSenderPaperPostTest extends TestCase {
 
@@ -48,7 +49,7 @@ final class RequesterNoticeSenderPaperPostTest extends TestCase {
 	 * @return RequesterNoticeSender
 	 */
 	private function sender(PaperPostChannel&MockObject $paper, int $mails): RequesterNoticeSender {
-		$email = $this->createMock(originalClassName: TermNoticeSender::class);
+		$email = $this->createMock(TermNoticeSender::class);
 		$email->expects(self::exactly(count: $mails))->method('send')
 			->willReturn(value: ['messageId' => 'mail-1', 'sentOn' => '2026-11-29T18:00:00+00:00']);
 
@@ -61,7 +62,7 @@ final class RequesterNoticeSenderPaperPostTest extends TestCase {
 	 * @return void
 	 */
 	public function testPaperGoesFirstForAPostRequester(): void {
-		$paper = $this->createMock(originalClassName: PaperPostChannel::class);
+		$paper = $this->createMock(PaperPostChannel::class);
 		$paper->expects(self::once())->method('deliver')
 			->willReturn(value: ['sent' => true, 'messageId' => 'print-task:task-1', 'sentAt' => '2026-11-29T18:00:00+00:00']);
 
@@ -84,7 +85,7 @@ final class RequesterNoticeSenderPaperPostTest extends TestCase {
 	 * @return void
 	 */
 	public function testAPaperRefusalFallsThrough(): void {
-		$paper = $this->createMock(originalClassName: PaperPostChannel::class);
+		$paper = $this->createMock(PaperPostChannel::class);
 		$paper->method('deliver')->willReturn(
 			value: ['sent' => false, 'reasonCode' => 'paper-post-no-letter', 'reason' => 'Filinq is not installed, so no letter for post can be made.']
 		);
@@ -108,7 +109,7 @@ final class RequesterNoticeSenderPaperPostTest extends TestCase {
 	 * @return void
 	 */
 	public function testALimitedSendSkipsPaper(): void {
-		$paper = $this->createMock(originalClassName: PaperPostChannel::class);
+		$paper = $this->createMock(PaperPostChannel::class);
 		$paper->expects(self::never())->method('deliver');
 
 		$result = $this->sender(paper: $paper, mails: 1)->send(

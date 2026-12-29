@@ -60,10 +60,10 @@ final class ReviewBatchStoreTest extends TestCase {
 	private function store(?LoggerInterface $logger = null): ReviewBatchStore {
 		$this->register = new InMemoryRegister();
 		$config = ['register' => 'dossiq', 'review_batch_schema' => 'reviewBatch'];
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->register);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key, string $default = ''): string => ($config[$key] ?? $default));
-		return new ReviewBatchStore(settingsService: $settings, logger: $logger ?? $this->createMock(originalClassName: LoggerInterface::class));
+		return new ReviewBatchStore(settingsService: $settings, logger: $logger ?? $this->createMock(LoggerInterface::class));
 	}//end store()
 
 	/**
@@ -93,7 +93,7 @@ final class ReviewBatchStoreTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusedWriteIsUnavailableAndLogged(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with(
 			'Dossiq: a Review batch could not be written',
 			$this->callback(callback: static fn (array $context): bool => $context['app'] === 'dossiq' && $context['case'] === 'case-x')
@@ -153,10 +153,10 @@ final class ReviewBatchStoreTest extends TestCase {
 			}
 		};
 		$config = ['register' => 'dossiq', 'review_batch_schema' => 'reviewBatch'];
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objects);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key, string $default = ''): string => ($config[$key] ?? $default));
-		$store = new ReviewBatchStore(settingsService: $settings, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$store = new ReviewBatchStore(settingsService: $settings, logger: $this->createMock(LoggerInterface::class));
 
 		$row = $store->save(batch: ['case' => 'case-x', 'documents' => ['doc-1'], '@self' => ['x' => 1]]);
 

@@ -50,9 +50,9 @@ final class ObjectionTriggerRebindCoverageTest extends TestCase {
 	 * @return ObjectionTriggerRebind
 	 */
 	private function rebind(DecisionDocumentRepository $decisions, CaseRemedy $remedies): ObjectionTriggerRebind {
-		$terms = $this->createMock(originalClassName: TermServiceInterface::class);
+		$terms = $this->createMock(TermServiceInterface::class);
 		$terms->method('instancesForCase')->willReturn([]);
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getOpenRegisterClass')->willReturn(null);
 
 		return new ObjectionTriggerRebind(
@@ -61,7 +61,7 @@ final class ObjectionTriggerRebindCoverageTest extends TestCase {
 			decisions: $decisions,
 			timers: new FlowTimerEngine(
 				settingsService: $settings,
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				logger: $this->createMock(LoggerInterface::class),
 				owner: 'test',
 				timer: 'test'
 			),
@@ -74,9 +74,9 @@ final class ObjectionTriggerRebindCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableDecisionIsUnbound(): void {
-		$decisions = $this->createMock(originalClassName: DecisionDocumentRepository::class);
+		$decisions = $this->createMock(DecisionDocumentRepository::class);
 		$decisions->method('find')->willThrowException(new RuntimeException('store down'));
-		$remedies = $this->createMock(originalClassName: CaseRemedy::class);
+		$remedies = $this->createMock(CaseRemedy::class);
 		$remedies->expects($this->never())->method('bindTerm');
 
 		$outcome = $this->rebind(decisions: $decisions, remedies: $remedies)
@@ -91,9 +91,9 @@ final class ObjectionTriggerRebindCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingBindIsUnbound(): void {
-		$decisions = $this->createMock(originalClassName: DecisionDocumentRepository::class);
+		$decisions = $this->createMock(DecisionDocumentRepository::class);
 		$decisions->method('find')->willReturn(['id' => 'dec-1', 'caseId' => 'case-1']);
-		$remedies = $this->createMock(originalClassName: CaseRemedy::class);
+		$remedies = $this->createMock(CaseRemedy::class);
 		$remedies->expects($this->once())->method('bindTerm')->willThrowException(new RuntimeException('engine down'));
 
 		$outcome = $this->rebind(decisions: $decisions, remedies: $remedies)

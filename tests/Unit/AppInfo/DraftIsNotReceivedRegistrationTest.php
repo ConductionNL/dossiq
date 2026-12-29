@@ -106,7 +106,7 @@ class DraftIsNotReceivedRegistrationTest extends TestCase {
 	 */
 	private function registeredOnce(string $listener, string $event): bool {
 		$registered = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(IRegistrationContext::class);
 		$context->method('registerEventListener')->willReturnCallback(
 			static function (string $event, string $listener, int $priority = 0) use (&$registered): void {
 				$registered[$listener][$event][] = $priority;
@@ -237,7 +237,7 @@ class DraftIsNotReceivedRegistrationTest extends TestCase {
 	 */
 	private function listenersOnBothEvents(): array {
 		$registered = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(IRegistrationContext::class);
 		$context->method('registerEventListener')->willReturnCallback(
 			static function (string $event, string $listener, int $priority = 0) use (&$registered): void {
 				$registered[$event][$listener] = true;
@@ -307,11 +307,11 @@ class DraftIsNotReceivedRegistrationTest extends TestCase {
 		$acknowledgementJobs->method('add')->with(AcknowledgementDispatchJob::class, self::anything())
 			->willReturnCallback($counter(AcknowledgementOnCreateListener::class));
 
-		$adviceJobs = $this->createMock(originalClassName: IJobList::class);
+		$adviceJobs = $this->createMock(IJobList::class);
 		$adviceJobs->method('add')->with(MandatoryAdviceJob::class, ['caseId' => self::CASE_ID, 'caseTypeId' => 'type-1'])
 			->willReturnCallback($counter(MandatoryAdviceOnReceiptListener::class));
 
-		$terms = $this->createMock(originalClassName: TermService::class);
+		$terms = $this->createMock(TermService::class);
 		$count[DeadlineCaseCreatedListener::class] = 0;
 		$terms->method('createTermijnInstance')->willReturnCallback(
 			static function () use (&$count): array {

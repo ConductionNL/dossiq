@@ -68,7 +68,7 @@ class IntakeFormBindingRegistrationTest extends TestCase {
 	 */
 	private function registeredFor(string $event): array {
 		$registered = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(IRegistrationContext::class);
 		$context->method('registerEventListener')->willReturnCallback(
 			static function (string $event, string $listener, int $priority = 0) use (&$registered): void {
 				$registered[$event][] = $listener;

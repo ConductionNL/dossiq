@@ -100,7 +100,7 @@ class NoLocalReadStateTest extends TestCase {
 	 */
 	public function testTheScannerCanFindSomething(): void {
 		$files = $this->phpFiles(dir: self::LIB_DIR);
-		$this->assertGreaterThan(expected: 200, actual: count($files), message: 'the scan root must be dossiq\'s lib/');
+		$this->assertGreaterThan(200, actual: count($files), message: 'the scan root must be dossiq\'s lib/');
 
 		$hits = 0;
 		foreach ($files as $file) {
@@ -110,7 +110,7 @@ class NoLocalReadStateTest extends TestCase {
 		}
 
 		$this->assertGreaterThan(
-			expected: 0,
+			0,
 			actual: $hits,
 			message: 'the scan must be able to see a createTable call, or its silence proves nothing'
 		);

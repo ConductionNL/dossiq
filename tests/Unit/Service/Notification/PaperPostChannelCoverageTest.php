@@ -45,7 +45,7 @@ class PaperPostChannelCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnanswerableDuplicateCheckStillHandsOver(): void {
-		$tasks = $this->createMock(originalClassName: EngineTaskGateway::class);
+		$tasks = $this->createMock(EngineTaskGateway::class);
 		$tasks->expects($this->once())
 			->method('keyTaken')
 			->with('dossiq:paper-post:case-1:ack-1')
@@ -61,18 +61,18 @@ class PaperPostChannelCoverageTest extends TestCase {
 			)
 			->willReturn('task-7');
 
-		$letters = $this->createMock(originalClassName: PaperLetter::class);
+		$letters = $this->createMock(PaperLetter::class);
 		$letters->expects($this->once())
 			->method('make')
 			->with($this->anything(), $this->anything(), 'ontvangstbevestiging')
 			->willReturn(['id' => 'doc-1', 'fileId' => 42]);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $params = []): string => vsprintf($text, $params));
 
 		$channel = new PaperPostChannel(
 			tasks: $tasks,
 			letters: $letters,
-			assignees: $this->createMock(originalClassName: AssigneeResolver::class),
+			assignees: $this->createMock(AssigneeResolver::class),
 			l10n: $l10n
 		);
 

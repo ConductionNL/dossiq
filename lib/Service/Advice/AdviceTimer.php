@@ -48,6 +48,7 @@ use OCA\Dossiq\Service\CaseDateNormaliser;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\FlowTimerEngine;
 use OCA\Dossiq\Service\Term\DayCount;
+use OCA\Dossiq\Service\TermTimerFields;
 use Psr\Log\LoggerInterface;
 use Override;
 
@@ -222,26 +223,19 @@ class AdviceTimer implements AdviceTimerInterface {
 	 * @return array<string, mixed> The config.
 	 */
 	private function timerConfig(array $advice, TimerWindow $window): array {
-		$adviceId = self::idOf(advice: $advice);
-		$anchor = $window->anchor;
-		$slaDays = $window->slaDays;
-		$rules = $this->escalationRules(slaDays: $slaDays);
-
-		$config = [
+		return [
 			'subjectType'     => 'object',
-			'subjectUuid'     => $adviceId,
+			'subjectUuid'     => self::idOf(advice: $advice),
 			'appId'           => 'dossiq',
-			'title'           => 'Adviestermijn '.(string) ($advice['subject'] ?? $adviceId),
+			'title'           => 'Adviestermijn '.(string) ($advice['subject'] ?? self::idOf(advice: $advice)),
 			'purpose'         => 'due',
 			'legalEffect'     => 'none',
-			'sla'             => ['value' => $slaDays, 'unit' => 'calendarDays'],
-			'escalationRules' => $rules,
+			'sla'             => ['value' => $window->slaDays, 'unit' => 'calendarDays'],
+			'escalationRules' => $this->escalationRules(slaDays: $window->slaDays),
 			'anchorEvent'     => 'advice_requested',
-			'anchorEventAt'   => $anchor,
+			'anchorEventAt'   => $window->anchor,
 			'metadata'        => $this->timerMetadata(advice: $advice),
 		];
-
-		return $config;
 	}//end timerConfig()
 
 	/**
@@ -272,16 +266,7 @@ class AdviceTimer implements AdviceTimerInterface {
 	 * @return array<string, mixed> The rule.
 	 */
 	private function breachRung(): array {
-		return [
-			'trigger'        => 'slaBreached',
-			'offset'         => 0,
-			'offsetUnit'     => 'calendarDays',
-			'notifyRole'     => [],
-			'escalateToRole' => [],
-			'priority'       => 'medium',
-			'message'        => 'advies-verlopen',
-			'openIncident'   => false,
-		];
+		return (new TermTimerFields())->breachRule(message: 'advies-verlopen');
 	}//end breachRung()
 
 	/**

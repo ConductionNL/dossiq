@@ -99,9 +99,9 @@ final class ZrcCreateChecksTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
-		$this->status = $this->createMock(originalClassName: ZrcStatusEffectsInterface::class);
-		$this->homing = $this->createMock(originalClassName: DocumentJoinHomingInterface::class);
+		$this->zgw = $this->createMock(ZgwServiceInterface::class);
+		$this->status = $this->createMock(ZrcStatusEffectsInterface::class);
+		$this->homing = $this->createMock(DocumentJoinHomingInterface::class);
 		$this->denied = new JSONResponse(data: ['code' => 'permission_denied'], statusCode: 403);
 	}//end setUp()
 
@@ -111,7 +111,7 @@ final class ZrcCreateChecksTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRulesKnowWhetherTheZaakIsClosed(): void {
-		$rules = $this->createMock(originalClassName: ZgwBusinessRulesServiceInterface::class);
+		$rules = $this->createMock(ZgwBusinessRulesServiceInterface::class);
 		$seen = [];
 		$rules->method('validate')->willReturnCallback(ZgwWriteCheckArguments::spread(callback:
 			static function (...$args) use (&$seen): array {
@@ -120,7 +120,7 @@ final class ZrcCreateChecksTest extends TestCase {
 			}
 		));
 		$this->resourcesOf($this->zgw)->method('rules')->willReturn($rules);
-		$parentState = $this->createMock(originalClassName: ZgwParentStateResolver::class);
+		$parentState = $this->createMock(ZgwParentStateResolver::class);
 		$parentState->method('resolveZaakClosedFromBody')->willReturnOnConsecutiveCalls(false, true);
 		$this->scopes['zaken.geforceerd-bijwerken'] = false;
 
@@ -204,7 +204,7 @@ final class ZrcCreateChecksTest extends TestCase {
 
 				return null;
 			},
-			parentState: $parentState ?? new ZgwParentStateResolver(zgwMappingService: $this->createMock(originalClassName: ZgwMappingServiceInterface::class), logger: $this->createMock(originalClassName: LoggerInterface::class)),
+			parentState: $parentState ?? new ZgwParentStateResolver(zgwMappingService: $this->createMock(ZgwMappingServiceInterface::class), logger: $this->createMock(LoggerInterface::class)),
 			openRegister: $this->bridgeOf($this->zgw)
 		);
 	}//end checks()

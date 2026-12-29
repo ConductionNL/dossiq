@@ -81,22 +81,22 @@ class AutoCloseOnSilenceJobTest extends TestCase {
 	 * @return SilenceCloseService The service under test.
 	 */
 	private function service(int $period, int $warning = 7): SilenceCloseService {
-		$rules = $this->createMock(originalClassName: LifecycleCaseTypeRules::class);
+		$rules = $this->createMock(LifecycleCaseTypeRules::class);
 		$rules->method('silenceDays')->willReturn($period);
 		$rules->method('warningDays')->willReturn($warning);
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn(null);
 
 		return new SilenceCloseService(
-			store: $this->createMock(originalClassName: CaseStatusStore::class),
+			store: $this->createMock(CaseStatusStore::class),
 			steps: new SilenceCloseSteps(
 				rules: $rules,
-				endings: $this->createMock(originalClassName: CaseEndingActs::class),
+				endings: $this->createMock(CaseEndingActs::class),
 				journal: new CaseJournal(userSession: $session),
 			),
 			dates: $this->caseDates(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end service()
 

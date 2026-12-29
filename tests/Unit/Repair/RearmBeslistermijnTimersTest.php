@@ -62,10 +62,10 @@ class RearmBeslistermijnTimersTest extends TestCase {
 		);
 		$logger = $this->createMock(LoggerInterface::class);
 
-		$timers = $this->createMock(originalClassName: TermTimerService::class);
+		$timers = $this->createMock(TermTimerService::class);
 		$timers->expects(self::once())->method('cancelForInstance')->with('old', self::anything())->willReturn(1);
 		$timers->expects(self::once())->method('armBeslistermijn')->willReturn('timer-rearmed');
-		$terms = $this->createMock(originalClassName: TermService::class);
+		$terms = $this->createMock(TermService::class);
 		$terms->expects(self::once())->method('updateTermijnInstance')
 			->with('old', ['engineTimerId' => 'timer-rearmed', 'timerBreachesAfterLastDay' => true]);
 

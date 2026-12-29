@@ -173,7 +173,7 @@ class AdminSettingsFormTest extends TestCase {
 	 */
 	public function testTheFormProvidesTheAnswersOfThePagesSettingsReads(): void {
 		$answers = ['/apps/dossiq/api/settings' => ['config' => ['register' => 'dossiq']]];
-		$reads   = $this->createMock(originalClassName: AdminSettingsReads::class);
+		$reads   = $this->createMock(AdminSettingsReads::class);
 		$reads->method('answers')->willReturn($answers);
 
 		$this->render(stored: [], reads: $reads);

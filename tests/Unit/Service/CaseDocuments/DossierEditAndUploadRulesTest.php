@@ -79,8 +79,8 @@ class DossierEditAndUploadRulesTest extends TestCase {
 	 */
 	public function testOnlyAStoredDocumentThatIsNotDefinitiefIsEditable(): void {
 		$lifecycle = new InformatieobjectStatusLifecycle(
-			settingsService: $this->createMock(originalClassName: SettingsService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			settingsService: $this->createMock(SettingsService::class),
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 		$this->assertSame(

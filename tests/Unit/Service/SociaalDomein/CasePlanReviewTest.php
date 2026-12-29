@@ -119,12 +119,14 @@ class CasePlanReviewTest extends TestCase {
 		$plan = $this->review->record(
 			planId: 'plan-1',
 			reviewedBy: 'anna',
-			changes: [
-				'Doel "Sem gaat weer naar school" afgesloten als behaald',
-				'Interventie "Weerbaarheidstraining" toegevoegd',
+			review: [
+				'changes' => [
+					'Doel "Sem gaat weer naar school" afgesloten als behaald',
+					'Interventie "Weerbaarheidstraining" toegevoegd',
+				],
+				'nextReviewDate' => '2026-12-01',
+				'onDate' => '2026-06-01',
 			],
-			nextReviewDate: '2026-12-01',
-			onDate: '2026-06-01',
 		);
 
 		self::assertCount(1, $plan['reviews']);
@@ -147,14 +149,12 @@ class CasePlanReviewTest extends TestCase {
 		$this->review->record(
 			planId: 'plan-1',
 			reviewedBy: 'anna',
-			changes: ['Eerste herziening'],
-			onDate: '2026-06-01',
+			review: ['changes' => ['Eerste herziening'], 'onDate' => '2026-06-01'],
 		);
 		$plan = $this->review->record(
 			planId: 'plan-1',
 			reviewedBy: 'bram',
-			changes: ['Tweede herziening'],
-			onDate: '2026-09-01',
+			review: ['changes' => ['Tweede herziening'], 'onDate' => '2026-09-01'],
 		);
 
 		self::assertCount(2, $plan['reviews']);
@@ -171,7 +171,7 @@ class CasePlanReviewTest extends TestCase {
 	 */
 	public function testAReviewWithNothingChangedIsRefused(): void {
 		try {
-			$this->review->record(planId: 'plan-1', reviewedBy: 'anna', changes: ['   ', '']);
+			$this->review->record(planId: 'plan-1', reviewedBy: 'anna', review: ['changes' => ['   ', '']]);
 			self::fail('A review recording no change must be refused.');
 		} catch (RefusedException $e) {
 			self::assertSame('review-needs-what-changed', $e->getRule());
@@ -190,7 +190,7 @@ class CasePlanReviewTest extends TestCase {
 		$this->expectException(RefusedException::class);
 		$this->expectExceptionMessage('plan_not_found');
 
-		$this->review->record(planId: 'plan-404', reviewedBy: 'anna', changes: ['iets']);
+		$this->review->record(planId: 'plan-404', reviewedBy: 'anna', review: ['changes' => ['iets']]);
 	}//end testAReviewOfAMissingPlanIsRefused()
 	/**
 	 * A review without a reviewer is refused, before what it changed is looked at.
@@ -199,7 +199,7 @@ class CasePlanReviewTest extends TestCase {
 	 */
 	public function testAReviewWithoutAReviewerIsRefusedFirst(): void {
 		try {
-			$this->review->record(planId: 'plan-1', reviewedBy: '  ', changes: []);
+			$this->review->record(planId: 'plan-1', reviewedBy: '  ', review: ['changes' => []]);
 			self::fail('A review without a reviewer must be refused.');
 		} catch (RefusedException $e) {
 			self::assertSame('review-needs-a-reviewer', $e->getRule());

@@ -63,10 +63,10 @@ final class RecallSampleStoreTest extends TestCase {
 	private function store(string $schema = 'recallSample', ?LoggerInterface $logger = null): RecallSampleStore {
 		$this->register = new InMemoryRegister();
 		$config = ['register' => 'dossiq', 'recall_sample_schema' => $schema];
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->register);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key, string $default = ''): string => ($config[$key] ?? $default));
-		return new RecallSampleStore(settingsService: $settings, logger: $logger ?? $this->createMock(originalClassName: LoggerInterface::class));
+		return new RecallSampleStore(settingsService: $settings, logger: $logger ?? $this->createMock(LoggerInterface::class));
 	}//end store()
 
 	/**
@@ -131,7 +131,7 @@ final class RecallSampleStoreTest extends TestCase {
 	 * @return void
 	 */
 	public function testARegisterThatWillNotStoreIsLoggedAndRefused(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with(
 			'Dossiq: a Recall sample could not be stored',
 			['exception' => 'Save refused for recallSample']
@@ -189,10 +189,10 @@ final class RecallSampleStoreTest extends TestCase {
 			}
 		};
 		$config = ['register' => 'dossiq', 'recall_sample_schema' => 'recallSample'];
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objects);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key, string $default = ''): string => ($config[$key] ?? $default));
-		$store = new RecallSampleStore(settingsService: $settings, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$store = new RecallSampleStore(settingsService: $settings, logger: $this->createMock(LoggerInterface::class));
 
 		$row = $store->save(sample: ['case' => 'case-x', 'documents' => ['doc-1']]);
 

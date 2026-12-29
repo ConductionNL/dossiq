@@ -47,15 +47,15 @@ class DossiqTxWriteObjectNodeCoverageTest extends TestCase {
 	 * @return DossiqTxWriteObjectNode
 	 */
 	private function node(): DossiqTxWriteObjectNode {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array|string $parameters = []): string => '['.vsprintf($text, (array)$parameters).']'
 		);
 
 		return new DossiqTxWriteObjectNode(
-			handler: $this->createMock(originalClassName: WriteObjectHandler::class),
+			handler: $this->createMock(WriteObjectHandler::class),
 			l10n: $l10n,
-			urls: $this->createMock(originalClassName: IURLGenerator::class)
+			urls: $this->createMock(IURLGenerator::class)
 		);
 	}//end node()
 

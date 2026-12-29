@@ -132,14 +132,14 @@ class RecallControllerTest extends TestCase {
 		$reviews = new DocumentRelevance(settingsService: $settings, logger: $logger);
 		$caseDocuments = new DisclosureCaseDocuments(
 			settingsService: $settings,
-			rootFolder: $this->createMock(originalClassName: IRootFolder::class),
+			rootFolder: $this->createMock(IRootFolder::class),
 			logger: $logger
 		);
 		$rules = new StoppingRules(
 			settingsService: $settings,
 			reviews: $reviews,
 			logger: $logger,
-			writes: $this->createMock(originalClassName: \OCA\Dossiq\Review\ReviewWrites::class)
+			writes: $this->createMock(\OCA\Dossiq\Review\ReviewWrites::class)
 		);
 		$batches = new ReviewBatches(
 			settingsService: $settings,

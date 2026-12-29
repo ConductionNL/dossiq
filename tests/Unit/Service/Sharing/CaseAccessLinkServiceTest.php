@@ -337,11 +337,13 @@ class CaseAccessLinkServiceTest extends TestCase {
 	 */
 	public function testAShareMintsALinkOverTheCase(): void {
 		$result = $this->service->createTokenShare(
-			caseId: 'case-1',
-			label: 'Brandweer',
-			createdBy: 'anja',
-			expiresAt: '2030-01-01',
-			capabilities: ['comment'],
+			request: [
+				'caseId' => 'case-1',
+				'label' => 'Brandweer',
+				'createdBy' => 'anja',
+				'expiresAt' => '2030-01-01',
+				'capabilities' => ['comment'],
+			]
 		);
 
 		self::assertArrayNotHasKey('error', $result);
@@ -370,10 +372,12 @@ class CaseAccessLinkServiceTest extends TestCase {
 	public function testAShareWithoutAnExpiryMintsWithTheDefaultTtl(): void {
 		$before = new \DateTimeImmutable(CaseAccessLinkService::DEFAULT_TTL . ' -1 second');
 		$result = $this->service->createTokenShare(
-			caseId: 'case-1',
-			label: 'Brandweer',
-			createdBy: 'anja',
-			expiresAt: '  ',
+			request: [
+				'caseId' => 'case-1',
+				'label' => 'Brandweer',
+				'createdBy' => 'anja',
+				'expiresAt' => '  ',
+			]
 		);
 		$after = new \DateTimeImmutable(CaseAccessLinkService::DEFAULT_TTL . ' +1 second');
 
@@ -393,11 +397,13 @@ class CaseAccessLinkServiceTest extends TestCase {
 	 */
 	public function testAnUnknownCapabilityRefusesTheShare(): void {
 		$result = $this->service->createTokenShare(
-			caseId: 'case-1',
-			label: '',
-			createdBy: 'anja',
-			expiresAt: '2030-01-01',
-			capabilities: ['delete'],
+			request: [
+				'caseId' => 'case-1',
+				'label' => '',
+				'createdBy' => 'anja',
+				'expiresAt' => '2030-01-01',
+				'capabilities' => ['delete'],
+			]
 		);
 
 		self::assertArrayHasKey('error', $result);
@@ -412,13 +418,15 @@ class CaseAccessLinkServiceTest extends TestCase {
 	 */
 	public function testSharedDocumentsMintFileLinks(): void {
 		$result = $this->service->createTokenShare(
-			caseId: 'case-1',
-			label: 'Brandweer',
-			createdBy: 'anja',
-			expiresAt: '2030-01-01',
-			capabilities: ['comment'],
-			password: null,
-			sharedDocuments: ['77'],
+			request: [
+				'caseId' => 'case-1',
+				'label' => 'Brandweer',
+				'createdBy' => 'anja',
+				'expiresAt' => '2030-01-01',
+				'capabilities' => ['comment'],
+				'password' => null,
+				'sharedDocuments' => ['77'],
+			]
 		);
 
 		$subjects = array_map(
@@ -441,10 +449,12 @@ class CaseAccessLinkServiceTest extends TestCase {
 	 */
 	public function testRevokeShareRevokesTheLink(): void {
 		$created = $this->service->createTokenShare(
-			caseId: 'case-1',
-			label: 'Brandweer',
-			createdBy: 'anja',
-			expiresAt: '2030-01-01',
+			request: [
+				'caseId' => 'case-1',
+				'label' => 'Brandweer',
+				'createdBy' => 'anja',
+				'expiresAt' => '2030-01-01',
+			]
 		);
 
 		$revoked = $this->service->revokeShare((string)$created['share']['id'], 'anja');
@@ -461,13 +471,15 @@ class CaseAccessLinkServiceTest extends TestCase {
 	 */
 	public function testRevokeTakesFileLinksWithIt(): void {
 		$created = $this->service->createTokenShare(
-			caseId: 'case-1',
-			label: 'Brandweer',
-			createdBy: 'anja',
-			expiresAt: '2030-01-01',
-			capabilities: ['comment'],
-			password: null,
-			sharedDocuments: ['77', '78'],
+			request: [
+				'caseId' => 'case-1',
+				'label' => 'Brandweer',
+				'createdBy' => 'anja',
+				'expiresAt' => '2030-01-01',
+				'capabilities' => ['comment'],
+				'password' => null,
+				'sharedDocuments' => ['77', '78'],
+			]
 		);
 
 		$this->service->revokeShare((string)$created['share']['id'], 'anja');
@@ -484,10 +496,12 @@ class CaseAccessLinkServiceTest extends TestCase {
 	 */
 	public function testRevokeByAnotherUserIsReported(): void {
 		$created = $this->service->createTokenShare(
-			caseId: 'case-1',
-			label: 'Brandweer',
-			createdBy: 'anja',
-			expiresAt: '2030-01-01',
+			request: [
+				'caseId' => 'case-1',
+				'label' => 'Brandweer',
+				'createdBy' => 'anja',
+				'expiresAt' => '2030-01-01',
+			]
 		);
 
 		$revoked = $this->service->revokeShare((string)$created['share']['id'], 'bram');
@@ -507,10 +521,12 @@ class CaseAccessLinkServiceTest extends TestCase {
 	 */
 	public function testALinkOnAnotherCaseDoesNotBelongToThisOne(): void {
 		$created = $this->service->createTokenShare(
-			caseId: 'case-2',
-			label: 'Brandweer',
-			createdBy: 'anja',
-			expiresAt: '2030-01-01',
+			request: [
+				'caseId' => 'case-2',
+				'label' => 'Brandweer',
+				'createdBy' => 'anja',
+				'expiresAt' => '2030-01-01',
+			]
 		);
 
 		$linkId = (int)$created['share']['accessLinkId'];
@@ -546,10 +562,12 @@ class CaseAccessLinkServiceTest extends TestCase {
 	 */
 	public function testPreviewDropsSelfInternals(): void {
 		$created = $this->service->createTokenShare(
-			caseId: 'case-1',
-			label: 'Brandweer',
-			createdBy: 'anja',
-			expiresAt: '2030-01-01',
+			request: [
+				'caseId' => 'case-1',
+				'label' => 'Brandweer',
+				'createdBy' => 'anja',
+				'expiresAt' => '2030-01-01',
+			]
 		);
 
 		$this->reader->body = [
@@ -587,10 +605,12 @@ class CaseAccessLinkServiceTest extends TestCase {
 	 */
 	public function testPreviewOfALinkOnAnotherCaseAnswersNothing(): void {
 		$created = $this->service->createTokenShare(
-			caseId: 'case-2',
-			label: 'Brandweer',
-			createdBy: 'anja',
-			expiresAt: '2030-01-01',
+			request: [
+				'caseId' => 'case-2',
+				'label' => 'Brandweer',
+				'createdBy' => 'anja',
+				'expiresAt' => '2030-01-01',
+			]
 		);
 
 		$this->reader->body = ['subject' => ['title' => 'Vergunning']];
@@ -608,10 +628,12 @@ class CaseAccessLinkServiceTest extends TestCase {
 		$this->links->throwOnMint = true;
 
 		$result = $this->service->createTokenShare(
-			caseId: 'case-1',
-			label: '',
-			createdBy: 'anja',
-			expiresAt: '2030-01-01',
+			request: [
+				'caseId' => 'case-1',
+				'label' => '',
+				'createdBy' => 'anja',
+				'expiresAt' => '2030-01-01',
+			]
 		);
 
 		self::assertArrayHasKey('error', $result);
@@ -624,11 +646,13 @@ class CaseAccessLinkServiceTest extends TestCase {
 	 */
 	public function testCapabilitiesAreNormalisedAndOneUnknownRefusesAll(): void {
 		$granted = $this->service->createTokenShare(
-			caseId: 'case-1',
-			label: '',
-			createdBy: 'anja',
-			expiresAt: '2030-01-01',
-			capabilities: [' Upload ', '', 'COMMENT', 'read', 'upload', '  '],
+			request: [
+				'caseId' => 'case-1',
+				'label' => '',
+				'createdBy' => 'anja',
+				'expiresAt' => '2030-01-01',
+				'capabilities' => [' Upload ', '', 'COMMENT', 'read', 'upload', '  '],
+			]
 		);
 		self::assertArrayNotHasKey('error', $granted);
 		$minted = $this->links->minted[array_key_first($this->links->minted)];
@@ -636,11 +660,13 @@ class CaseAccessLinkServiceTest extends TestCase {
 
 		$this->links->minted = [];
 		$refused = $this->service->createTokenShare(
-			caseId: 'case-1',
-			label: '',
-			createdBy: 'anja',
-			expiresAt: '2030-01-01',
-			capabilities: ['comment', 'Read ', 'share'],
+			request: [
+				'caseId' => 'case-1',
+				'label' => '',
+				'createdBy' => 'anja',
+				'expiresAt' => '2030-01-01',
+				'capabilities' => ['comment', 'Read ', 'share'],
+			]
 		);
 		self::assertSame('A link may grant reading, commenting or uploading, and nothing else', $refused['error'] ?? null);
 		self::assertSame([], $this->links->minted);

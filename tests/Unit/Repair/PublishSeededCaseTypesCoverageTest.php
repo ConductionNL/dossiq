@@ -46,19 +46,19 @@ class PublishSeededCaseTypesCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnavailableRegisterSkipsThePublication(): void {
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getObjectService')->willReturn(null);
 		$settings->method('getConfigValue')->willReturn('x');
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('');
 		$appConfig->expects($this->never())->method('setValueString');
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')->with('OpenRegister or the case type schema is not available; skipping.');
 
 		$step = new PublishSeededCaseTypes(
 			settingsService: $settings,
 			appConfig: $appConfig,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 		$this->assertSame(expected: 'Publish the seeded case types that were stored as drafts', actual: $step->getName());

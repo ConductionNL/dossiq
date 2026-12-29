@@ -36,6 +36,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Dossiq\Exception\RefusedException
  * @uses   \OCA\Dossiq\Service\Support\LanguageMapText
  * @uses   \OCA\Dossiq\Service\Support\RowList
+ * @uses \OCA\Dossiq\Service\Lifecycle\EndingWrite
  */
 class EndingLandingTest extends TestCase {
 
@@ -47,9 +48,9 @@ class EndingLandingTest extends TestCase {
 	 * @return EndingLanding The landing.
 	 */
 	private function landing(array $rows): EndingLanding {
-		$results = $this->createMock(originalClassName: CaseResultWriter::class);
+		$results = $this->createMock(CaseResultWriter::class);
 		$results->method('resolveClosingResult')->willReturn(value: 'result-1');
-		$statuses = $this->createMock(originalClassName: StatusTypeLookup::class);
+		$statuses = $this->createMock(StatusTypeLookup::class);
 		$statuses->method('rowsOf')->willReturn(value: $rows);
 
 		return new EndingLanding(results: $results, statuses: $statuses, rows: new StatusRows(text: new LanguageMapText()));

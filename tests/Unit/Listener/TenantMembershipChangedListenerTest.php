@@ -61,7 +61,7 @@ class TenantMembershipChangedListenerTest extends TestCase {
 	 */
 	public function testATenantUserChangeDropsTheUsersItNames(): void {
 		$forgotten = [];
-		$cache = $this->createMock(originalClassName: TenantMembershipCache::class);
+		$cache = $this->createMock(TenantMembershipCache::class);
 		$cache->method('forget')->willReturnCallback(static function (string $userId) use (&$forgotten): void {
 			$forgotten[] = $userId;
 		});
@@ -86,7 +86,7 @@ class TenantMembershipChangedListenerTest extends TestCase {
 	 */
 	public function testAnUpdateWithoutAnOldRowDropsTheNewUserOnly(): void {
 		$forgotten = [];
-		$cache = $this->createMock(originalClassName: TenantMembershipCache::class);
+		$cache = $this->createMock(TenantMembershipCache::class);
 		$cache->method('forget')->willReturnCallback(static function (string $userId) use (&$forgotten): void {
 			$forgotten[] = $userId;
 		});
@@ -103,7 +103,7 @@ class TenantMembershipChangedListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnyOtherChangeDropsNothing(): void {
-		$cache = $this->createMock(originalClassName: TenantMembershipCache::class);
+		$cache = $this->createMock(TenantMembershipCache::class);
 		$cache->expects($this->never())->method('forget');
 		$listener = new TenantMembershipChangedListener(memberships: $cache);
 

@@ -42,7 +42,7 @@ class OverviewWordsCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableTimelineAnswersNoEntries(): void {
-		$timeline = $this->createMock(originalClassName: CaseTimelineInterface::class);
+		$timeline = $this->createMock(CaseTimelineInterface::class);
 		$timeline->expects($this->once())
 			->method('publicEntries')
 			->with('case-1')

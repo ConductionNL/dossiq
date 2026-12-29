@@ -1,0 +1,10 @@
+{
+	"$comment": "The permits team (pieter, marieke and sanne) works the customer side too: in dossiq's klantcontact group they look up the resident behind a contact moment and read the KCC records. Replaces the `occ group:adduser klantcontact` step of workspace-demo's zuiddrecht seed; the cast already puts the three in dossiq-medewerkers, behandelaars and sales. Removing the set takes them out of the group again.",
+	"groups": [
+		{
+			"group": "klantcontact",
+			"displayName": "Klantcontact",
+			"members": ["pieter", "mariekejansen", "sannecollega"]
+		}
+	]
+}

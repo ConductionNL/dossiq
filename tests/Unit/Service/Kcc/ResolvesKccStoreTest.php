@@ -32,7 +32,7 @@ final class ResolvesKccStoreTest extends TestCase {
 	 * @return object
 	 */
 	private function subject(?object $objectService, string $schema): object {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
 		$settings->method('getConfigValue')->willReturnMap([['register', '', 'reg'], ['callback_request_schema', '', $schema]]);
 

@@ -65,10 +65,10 @@ class DashboardWidgetListTest extends TestCase {
 
 		$orders = array_map(
 			fn (string $class): int => (new $class(
-				l10n: $this->createMock(originalClassName: IL10N::class),
-				url: $this->createMock(originalClassName: IURLGenerator::class),
-				audience: $this->createMock(originalClassName: WidgetAudience::class),
-				userSession: $this->createMock(originalClassName: IUserSession::class)
+				l10n: $this->createMock(IL10N::class),
+				url: $this->createMock(IURLGenerator::class),
+				audience: $this->createMock(WidgetAudience::class),
+				userSession: $this->createMock(IUserSession::class)
 			))->getOrder(),
 			$listed
 		);

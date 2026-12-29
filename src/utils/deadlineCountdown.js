@@ -29,14 +29,22 @@ function localMidnight(value) {
 		return null
 	}
 
-	if (typeof value === 'string') {
-		const dateOnly = /^(\d{4})-(\d{2})-(\d{2})/.exec(value)
-		if (dateOnly) {
-			const [, year, month, day] = dateOnly
-			return new Date(Number(year), Number(month) - 1, Number(day)).getTime()
-		}
+	const dateOnly = typeof value === 'string' ? /^(\d{4})-(\d{2})-(\d{2})/.exec(value) : null
+	if (dateOnly) {
+		const [, year, month, day] = dateOnly
+		return new Date(Number(year), Number(month) - 1, Number(day)).getTime()
 	}
 
+	return midnightOfMoment(value)
+}
+
+/**
+ * Local midnight of the day a moment falls on.
+ *
+ * @param {Date|string|number} value The moment.
+ * @return {number|null} Epoch milliseconds, or null when it is no date.
+ */
+function midnightOfMoment(value) {
 	const parsed = value instanceof Date ? value : new Date(value)
 	if (Number.isNaN(parsed.getTime())) {
 		return null

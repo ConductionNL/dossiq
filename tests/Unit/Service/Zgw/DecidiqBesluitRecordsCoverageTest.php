@@ -44,16 +44,16 @@ final class DecidiqBesluitRecordsCoverageTest extends TestCase {
 	 * @return DecidiqBesluitRecords
 	 */
 	private function records(?object $objects): DecidiqBesluitRecords {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('decidiqDecisionSchemaId')->willReturn('77');
 		$settings->method('getObjectService')->willReturn($objects);
 
-		$dates = $this->createMock(originalClassName: CaseDateNormaliser::class);
+		$dates = $this->createMock(CaseDateNormaliser::class);
 		$store = new DecidiqDecisionStore(
 			settings: $settings,
-			delegation: $this->createMock(originalClassName: ContractDecisionDelegationService::class),
+			delegation: $this->createMock(ContractDecisionDelegationService::class),
 			dates: $dates,
-			userSession: $this->createMock(originalClassName: IUserSession::class)
+			userSession: $this->createMock(IUserSession::class)
 		);
 
 		return new DecidiqBesluitRecords(settings: $settings, dates: $dates, store: $store);

@@ -178,12 +178,7 @@ export function isPlanComplete(plan, earliest) {
 		return false
 	}
 
-	const recurrence = String(read.recurrence ?? 'none')
-	if (recurrence === 'none') {
-		return true
-	}
-
-	return seriesEndIsComplete(read, date)
+	return String(read.recurrence ?? 'none') === 'none' || seriesEndIsComplete(read, date)
 }
 
 /**
@@ -209,11 +204,22 @@ function hasPlanBasics(plan) {
 function seriesEndIsComplete(plan, date) {
 	const end = String(plan.end ?? 'open')
 	if (end === 'until') {
-		const until = String(plan.until ?? '').trim()
-		return until !== '' && until >= date
+		return untilIsComplete(plan, date)
 	}
 	if (end === 'count') {
 		return Number(plan.count ?? 0) >= 1
 	}
 	return true
+}
+
+/**
+ * Whether a series that ends on a date ends on or after its first date.
+ *
+ * @param {object} plan The plan.
+ * @param {string} date The first date.
+ * @return {boolean} True when the end date is filled in and not before it.
+ */
+function untilIsComplete(plan, date) {
+	const until = String(plan.until ?? '').trim()
+	return until !== '' && until >= date
 }

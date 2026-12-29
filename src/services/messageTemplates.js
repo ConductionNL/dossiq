@@ -17,16 +17,27 @@ import { generateUrl } from '@nextcloud/router'
  * @param {object} template The template.
  * @param {Array<string>} channels The surface's channels.
  * @return {boolean} Whether it fits.
+ *
+ * @spec openspec/specs/case-messages/spec.md#requirement-choosing-a-message-template-fills-the-message
  */
 export function fitsChannel(template, channels) {
-	const channel =
-		template && typeof template.channel === 'string' ? template.channel : ''
+	const channel = channelOf(template)
 	return (
 		channel === ''
 		|| !Array.isArray(channels)
 		|| channels.length === 0
 		|| channels.includes(channel)
 	)
+}
+
+/**
+ * The channel a template is written for; '' when it names none.
+ *
+ * @param {object|null} template The template.
+ * @return {string} The channel.
+ */
+function channelOf(template) {
+	return template && typeof template.channel === 'string' ? template.channel : ''
 }
 
 /**

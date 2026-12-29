@@ -419,36 +419,65 @@ class FilinqTemplateEngineAdapter implements TemplateEngineAdapterInterface {
 	 * @spec openspec/specs/beschikking-generatie/spec.md
 	 */
 	private function versionInForce(string $templateId, string $effectiveDate): ?string {
-		$versionService = FleetAppId::getService($this->container, 'filinq', self::TEMPLATE_VERSION_SERVICE);
-		if ($versionService === null) {
+		$day = self::isoDay(date: $effectiveDate);
+		if ($day === null) {
 			return null;
 		}
 
-		$day = substr($effectiveDate, 0, 10);
+		$number = $this->versionNumberAt(templateId: $templateId, day: $day);
+		if ($number === null || $number < 1) {
+			return null;
+		}
+
+		return 'v' . $number;
+	}//end versionInForce()
+
+	/**
+	 * The effective date's ISO day, or null when the date does not start with a real one.
+	 *
+	 * @param string $date The ISO date the beschikking is effective.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 */
+	private static function isoDay(string $date): ?string {
+		$day = substr($date, 0, 10);
 		if (preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $day, $parts) !== 1
 			|| checkdate((int)$parts[2], (int)$parts[3], (int)$parts[1]) === false
 		) {
 			return null;
 		}
 
-		$moment = new DateTimeImmutable($day . ' 23:59:59');
+		return $day;
+	}//end isoDay()
 
+	/**
+	 * Filinq's chain version number that was the head at the end of the day; null when filinq is absent, fails or answers no int.
+	 *
+	 * @param string $templateId The filinq template UUID.
+	 * @param string $day        The effective ISO day.
+	 *
+	 * @return int|null
+	 *
+	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 */
+	private function versionNumberAt(string $templateId, string $day): ?int {
+		$versionService = FleetAppId::getService($this->container, 'filinq', self::TEMPLATE_VERSION_SERVICE);
 		try {
-			$number = $versionService->versionInForceAt($templateId, $moment);
+			$number = $versionService?->versionInForceAt($templateId, new DateTimeImmutable($day . ' 23:59:59'));
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				'Filinq could not say which version of a beschikking template was in force',
-				['app' => AppIdentity::APP_ID, 'templateId' => $templateId, 'exception' => $e->getMessage()]
-			);
+			$context = ['app' => AppIdentity::APP_ID, 'templateId' => $templateId, 'exception' => $e->getMessage()];
+			$this->logger->warning('Filinq could not say which version of a beschikking template was in force', $context);
 			return null;
 		}
 
-		if (is_int($number) === false || $number < 1) {
+		if (is_int($number) === false) {
 			return null;
 		}
 
-		return 'v' . $number;
-	}//end versionInForce()
+		return $number;
+	}//end versionNumberAt()
 
 	/**
 	 * The template object's own OpenRegister version, if it carries one.

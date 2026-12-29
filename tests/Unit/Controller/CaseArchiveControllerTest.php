@@ -38,6 +38,7 @@ use ReflectionMethod;
  * @uses \OCA\Dossiq\Middleware\Support\ApiPathAliases
  * @uses \OCA\Dossiq\Middleware\Support\StandardProtocolPaths
  * @uses \OCA\Dossiq\Middleware\Support\FoldedApiRoute
+ * @uses \OCA\Dossiq\Middleware\Support\RouteOrder
  */
 class CaseArchiveControllerTest extends TestCase {
 
@@ -100,7 +101,7 @@ class CaseArchiveControllerTest extends TestCase {
 		sort($acts);
 		$this->assertSame(expected: $acts, actual: $this->routable(class: CaseActsController::class));
 		$this->assertLessThanOrEqual(
-			expected: 9,
+			9,
 			actual: count($acts),
 			message: 'nine routed methods and the constructor are the ten phpmd allows without a suppression'
 		);

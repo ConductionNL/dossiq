@@ -29,6 +29,11 @@ const DEFAULT_MESSAGES = {
 	generic: 'That did not work. Try again, or ask an administrator.',
 }
 
+/**
+ * The message for each refusal status the dialog explains on its own.
+ */
+const REFUSAL_KEYS = Object.freeze({ 401: 'signIn', 403: 'forbidden', 404: 'missing' })
+
 /** The English fallbacks for the import strategies. */
 const DEFAULT_STRATEGY_LABELS = {
 	skip: 'Keep what is already here',
@@ -48,22 +53,10 @@ const DEFAULT_STRATEGY_LABELS = {
  */
 export function publishRefusalMessage(error, messages = {}) {
 	const text = { ...DEFAULT_MESSAGES, ...messages }
-	const status = Number(error?.response?.status ?? 0)
-
-	if (status === 401) {
-		return text.signIn
-	}
-
-	if (status === 403) {
-		return text.forbidden
-	}
-
-	if (status === 404) {
-		return text.missing
-	}
+	const key = REFUSAL_KEYS[Number(error?.response?.status ?? 0)]
 
 	// Never the server's own message: it carries paths and driver text.
-	return text.generic
+	return key ? text[key] : text.generic
 }
 
 /**

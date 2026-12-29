@@ -1047,7 +1047,7 @@ class DocumentAssessmentsTest extends TestCase {
 
 		$config = ['register' => 'dossiq', 'woo_assessment_schema' => 'wooDocumentAssessment'];
 		$service = function (?object $objects, array $config): DocumentAssessments {
-			$settings = $this->createMock(originalClassName: SettingsService::class);
+			$settings = $this->createMock(SettingsService::class);
 			$settings->method('getObjectService')->willReturn($objects);
 			$settings->method('getConfigValue')->willReturnCallback(
 				static fn (string $key, string $default = ''): string => ($config[$key] ?? $default)

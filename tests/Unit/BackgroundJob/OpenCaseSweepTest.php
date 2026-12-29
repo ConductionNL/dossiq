@@ -43,7 +43,7 @@ class OpenCaseSweepTest extends TestCase {
 	 * @return SettingsService The settings.
 	 */
 	private function settings(?object $objectService, array $config): SettingsService {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static function (string $key) use ($config): string {

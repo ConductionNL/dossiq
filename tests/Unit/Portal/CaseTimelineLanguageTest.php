@@ -67,16 +67,16 @@ class CaseTimelineLanguageTest extends TestCase {
 	 * @return PortalContributionProvider The provider.
 	 */
 	private function provider(?string $language): PortalContributionProvider {
-		$reader = $this->createMock(originalClassName: CaseTimeline::class);
+		$reader = $this->createMock(CaseTimeline::class);
 		$reader->method('publicEntries')->willReturn($this->entries());
 		if ($language === null) {
 			return new PortalContributionProvider(timeline: $reader);
 		}
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('getLanguageCode')->willReturn($language);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => $text);
-		$factory = $this->createMock(originalClassName: IFactory::class);
+		$factory = $this->createMock(IFactory::class);
 		$factory->method('get')->willReturn($l10n);
 
 		return new PortalContributionProvider(timeline: $reader, l10n: $factory);

@@ -63,10 +63,10 @@ class ZgwRulesBaseCoverageTest extends TestCase {
 	 * @return ZgwRulesBase
 	 */
 	private function rules(?OutboundUrlGuard $guard = null): ZgwRulesBase {
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 		$rules        = new class(
 			logger: $this->logger,
-			settingsService: $this->createMock(originalClassName: SettingsService::class),
+			settingsService: $this->createMock(SettingsService::class),
 			fieldValidator: new FieldValidator()
 		) extends ZgwRulesBase {
 			/**

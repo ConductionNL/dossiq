@@ -41,17 +41,17 @@ final class PublicationActsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAPublishRunsAtItsStepsAndARefusalIs409(): void {
-		$handlerActs = $this->createMock(originalClassName: HandlerActsAsSystemInterface::class);
+		$handlerActs = $this->createMock(HandlerActsAsSystemInterface::class);
 		$handlerActs->expects($this->once())->method('run')
 			->with('c-1', $this->anything(), 'wooPublicationStatus', ['ready', 'published'], $this->anything())
 			->willReturnCallback(static fn (string $caseId, IUser $user, string $field, array $stepIn, callable $operation): mixed => $operation());
-		$publications = $this->createMock(originalClassName: DisclosurePublicationServiceInterface::class);
+		$publications = $this->createMock(DisclosurePublicationServiceInterface::class);
 		$publications->method('publish')->with('c-1', 'd-1')->willReturn(['available' => false, 'reason' => 'no_woo_decision']);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		$response = (new PublicationActs(handlerActs: $handlerActs, publicationService: $publications, l10n: $l10n))
-			->requireHandlerToPublish(caseId: 'c-1', user: $this->createMock(originalClassName: IUser::class), decisionId: 'd-1');
+			->requireHandlerToPublish(caseId: 'c-1', user: $this->createMock(IUser::class), decisionId: 'd-1');
 
 		self::assertSame(expected: Http::STATUS_CONFLICT, actual: $response->getStatus());
 		self::assertSame(expected: 'This case has no Woo decision yet. Assemble the decision first.', actual: $response->getData()['message']);

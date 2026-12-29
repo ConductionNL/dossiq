@@ -131,9 +131,9 @@ class PortalPagesTest extends TestCase {
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-overview-reads-in-the-portals-language
 	 */
 	public function testTheOverviewReadsInTheLanguageOfTheCall(): void {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $key): string => 'EN '.$key);
-		$factory = $this->createMock(originalClassName: IFactory::class);
+		$factory = $this->createMock(IFactory::class);
 		$factory->method('get')->with('dossiq')->willReturn($l10n);
 
 		$collections = [
@@ -174,9 +174,9 @@ class PortalPagesTest extends TestCase {
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-overview-reads-in-the-portals-language
 	 */
 	public function testTheCompanysLabelsReadInTheLanguageOfTheCall(): void {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $key): string => 'EN '.$key);
-		$factory = $this->createMock(originalClassName: IFactory::class);
+		$factory = $this->createMock(IFactory::class);
 		$factory->method('get')->with('dossiq')->willReturn($l10n);
 		$collections = [
 			['id' => 'mijnZaken', 'schema' => 'case'],

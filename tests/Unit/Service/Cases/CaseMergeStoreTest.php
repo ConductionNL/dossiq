@@ -68,7 +68,7 @@ class CaseMergeStoreTest extends TestCase {
 	protected function setUp(): void {
 		$this->register = new InMemoryRegister();
 		$this->register->seed(schema: 'case', uuid: 'c-1', row: ['title' => 'Kerkstraat 12', 'mergeState' => 'active']);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -242,7 +242,7 @@ class CaseMergeStoreTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownSlugHasNoSchemaId(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->expects($this->never())->method('getConfigValue');
 		$store = new CaseMergeStore(settingsService: $settings, logger: $this->logger);
 
@@ -273,7 +273,7 @@ class CaseMergeStoreTest extends TestCase {
 	 * @return CaseMergeStore The store.
 	 */
 	private function store(?object $service, array $config = ['register' => 'dossiq', 'case_schema' => 'case']): CaseMergeStore {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($service);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ($config[$key] ?? $default)

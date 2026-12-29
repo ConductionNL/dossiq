@@ -48,21 +48,21 @@ class ApprovalRequestCaseNotFoundTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMissingCaseIsRefusedBeforeDecidiqIsAsked(): void {
-		$store = $this->createMock(originalClassName: CaseStatusStore::class);
+		$store = $this->createMock(CaseStatusStore::class);
 		$store->expects(self::once())->method('loadCase')->with('case-gone')->willReturn(null);
 		$store->expects(self::never())->method('saveCase');
 
-		$caseTypes = $this->createMock(originalClassName: CaseTypeResolver::class);
+		$caseTypes = $this->createMock(CaseTypeResolver::class);
 		$caseTypes->expects(self::never())->method('effectiveCaseType');
 
-		$decisions = $this->createMock(originalClassName: ContractDecisionDelegationService::class);
+		$decisions = $this->createMock(ContractDecisionDelegationService::class);
 		$decisions->expects(self::never())->method('raiseDecision');
 
 		$request = new ApprovalRequest(
 			store: $store,
 			caseTypes: $caseTypes,
 			decisions: $decisions,
-			settings: $this->createMock(originalClassName: SettingsService::class),
+			settings: $this->createMock(SettingsService::class),
 		);
 
 		try {

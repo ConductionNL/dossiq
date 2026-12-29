@@ -2392,6 +2392,8 @@
 				"addLabel": "New case",
 				"_addLabelNote": "Decision of 30 Nov 2026 (coordinator, option a): the add button says 'New case', the words the dashboard and queue header action and REQ-FCF-001 use for the same act, instead of the library's generic 'Add Case'. One act, one label.",
 				"searchPlaceholder": "Search by case, number or requester",
+				"searchHandler": "caseOutsideKeySearch",
+				"_searchHandlerNote": "case-contract-link: a case does not hold its Jira key (integriq holds it on the contract), so a typed key (CON-1845) is read by `caseOutsideKeySearch`, which asks integriq for the cases linked to it and narrows the list to them. Any other term is sent as typed.",
 				"searchRefusal": {},
 				"_searchRefusalNote": "#5320, board DqZaken: a search term OpenRegister cannot read (an unclosed bracket or quote) keeps the rows and says so in an alert under the search field, instead of replacing the whole list. The empty object takes nextcloud-vue's own words ('Search term not understood at position {position}:' / 'The list is not filtered; adjust the term.'), translated in its catalogue.",
 				"searchPlaceholderByView": { "board": "Search by case or requester", "map": "Filter by case or applicant" },
@@ -4023,7 +4025,7 @@
 						"title": "Linked",
 						"_note": "DqCase Gekoppeld in the FULL profile, which has no side column: the same card the simple profile places after Handling (side-linked), here in the grid cell the standalone Projects widget had, so no profile loses the projects. nextcloud-vue linked-integrations-card mounts each leaf out of sight and lists the linked ones' rows, then one \"...: nothing linked\" line with the rest's actions. The simple profile drops this cell (`full-linked: null`) because its side column carries the card.",
 						"content": {
-							"leaves": ["filinq-documents", { "id": "pipelinq-requests", "register": "pipelinq", "schema": "ticket", "filter": { "caseReference": "@objectId", "ticketType": "request" }, "requiredApp": "pipelinq", "noun": "", "label": "Question in pipelinq", "href": "/apps/pipelinq/tickets/{id}", "icon": "MessageQuestionOutline" }, { "id": "shillinq-financial-documents-panel", "noun": "fees and payments" }, "shillinq-contracts-panel", "planninq-projects"]
+							"leaves": ["filinq-documents", { "id": "pipelinq-requests", "register": "pipelinq", "schema": "ticket", "filter": { "caseReference": "@objectId", "ticketType": "request" }, "requiredApp": "pipelinq", "noun": "", "label": "Question in pipelinq", "href": "/apps/pipelinq/tickets/{id}", "icon": "MessageQuestionOutline" }, { "id": "shillinq-financial-documents-panel", "noun": "fees and payments" }, "shillinq-contracts-panel", "planninq-projects", "dossiq-contract-links"]
 						}
 					},
 					{
@@ -20236,12 +20238,6 @@
 			"schemaSlug": "aanvullingsverzoek",
 			"urlTemplate": "/apps/dossiq/cases/{case}",
 			"displayName": "Request for more information"
-		},
-		{
-			"registerSlug": "dossiq",
-			"schemaSlug": "adviceRequest",
-			"urlTemplate": "/apps/dossiq/cases/{case}",
-			"displayName": "Advice request"
 		},
 		{
 			"registerSlug": "dossiq",

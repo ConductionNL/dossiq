@@ -28,14 +28,14 @@ class RunUpgradeRecordImportsTest extends TestCase {
 	 * @return RunUpgradeRecordImports
 	 */
 	private function step(array|RuntimeException $answers, bool $openRegister = true): RunUpgradeRecordImports {
-		$import = $this->createMock(originalClassName: CaseRecordImport::class);
+		$import = $this->createMock(CaseRecordImport::class);
 		if ($answers instanceof RuntimeException) {
 			$import->method('runOnUpgrade')->willThrowException($answers);
 		} else {
 			$import->method('runOnUpgrade')->willReturn($answers);
 		}
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('isOpenRegisterAvailable')->willReturn($openRegister);
 
 		return new RunUpgradeRecordImports(import: $import, settings: $settings);
@@ -47,7 +47,7 @@ class RunUpgradeRecordImportsTest extends TestCase {
 	 * @return void
 	 */
 	public function testItReportsTheCountsAndWarnsPerFailure(): void {
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects(self::once())->method('info')->with(
 			'Record import trajectories (case type type-1): 2 imported, 1 already imported, 1 not moved.'
 		);
@@ -72,7 +72,7 @@ class RunUpgradeRecordImportsTest extends TestCase {
 	 */
 	public function testItNeverAbortsTheUpgrade(): void {
 		foreach ([[[], false], [new RuntimeException('boom'), true]] as [$answers, $openRegister]) {
-			$output = $this->createMock(originalClassName: IOutput::class);
+			$output = $this->createMock(IOutput::class);
 			$output->expects(self::once())->method('warning');
 			$this->step(answers: $answers, openRegister: $openRegister)->run($output);
 		}
@@ -84,7 +84,7 @@ class RunUpgradeRecordImportsTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoUpgradeImportIsReportedAsSuch(): void {
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects(self::once())->method('info')->with('No case type imports records on upgrade.');
 		$output->expects(self::never())->method('warning');
 

@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\CaseDefinition;
 
 use OCA\Dossiq\Service\CaseDefinition\ExistingRowMatcher;
+use OCA\Dossiq\Service\CaseDefinition\RowMatchRun;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 
@@ -161,11 +162,11 @@ class ExistingRowMatcherTest extends TestCase {
 	public function testCaseTypeIsFoundByIdentifier(): void {
 		$store = $this->store([['id' => 'a', 'identifier' => 'X'], ['id' => 'b', 'identifier' => 'Y']]);
 		$found = $this->matcher()->find(
-			objectService: $store,
+			run: new RowMatchRun(objectService: $store,
 			register: 'reg',
 			schema: 'ct',
 			schemaKey: ExistingRowMatcher::CASE_TYPE_KEY,
-			row: ['identifier' => ' Y ', 'title' => 'T'],
+			row: ['identifier' => ' Y ', 'title' => 'T']),
 			caseTypes: [],
 		);
 
@@ -188,11 +189,11 @@ class ExistingRowMatcherTest extends TestCase {
 			]
 		);
 		$found = $this->matcher()->find(
-			objectService: $store,
+			run: new RowMatchRun(objectService: $store,
 			register: 'reg',
 			schema: 'ct',
 			schemaKey: ExistingRowMatcher::CASE_TYPE_KEY,
-			row: ['identifier' => 'NEW', 'title' => ' Permit '],
+			row: ['identifier' => 'NEW', 'title' => ' Permit ']),
 			caseTypes: [],
 		);
 
@@ -213,9 +214,9 @@ class ExistingRowMatcherTest extends TestCase {
 		$store = $this->store([['id' => 'a', 'title' => 'T']]);
 		$matcher = $this->matcher();
 
-		self::assertNull($matcher->find(objectService: $store, register: 'reg', schema: 'ct', schemaKey: ExistingRowMatcher::CASE_TYPE_KEY, row: ['title' => 'T'], caseTypes: []));
+		self::assertNull($matcher->find(run: new RowMatchRun(objectService: $store, register: 'reg', schema: 'ct', schemaKey: ExistingRowMatcher::CASE_TYPE_KEY, row: ['title' => 'T']), caseTypes: []));
 		self::assertSame([], $this->searches);
-		self::assertNull($matcher->find(objectService: $store, register: 'reg', schema: 'ct', schemaKey: ExistingRowMatcher::CASE_TYPE_KEY, row: ['identifier' => 'Q', 'title' => ' '], caseTypes: []));
+		self::assertNull($matcher->find(run: new RowMatchRun(objectService: $store, register: 'reg', schema: 'ct', schemaKey: ExistingRowMatcher::CASE_TYPE_KEY, row: ['identifier' => 'Q', 'title' => ' ']), caseTypes: []));
 		self::assertCount(1, $this->searches);
 	}//end testCaseTypeWithoutIdentifierOrTitleIsNotMatched()
 
@@ -232,11 +233,11 @@ class ExistingRowMatcherTest extends TestCase {
 			]
 		);
 		$found = $this->matcher()->find(
-			objectService: $store,
+			run: new RowMatchRun(objectService: $store,
 			register: 'reg',
 			schema: 'status',
 			schemaKey: 'status_schema',
-			row: ['caseType' => 'ct2', 'identifier' => '  ', 'name' => 'Received', 'title' => 'Ignored'],
+			row: ['caseType' => 'ct2', 'identifier' => '  ', 'name' => 'Received', 'title' => 'Ignored']),
 			caseTypes: ['ct1', 'ct2'],
 		);
 
@@ -253,14 +254,14 @@ class ExistingRowMatcherTest extends TestCase {
 		$store = $this->store([['id' => 's1', 'caseType' => 'ct1', 'key' => 'k']]);
 		$matcher = $this->matcher();
 
-		self::assertNull($matcher->find(objectService: $store, register: 'reg', schema: 'status', schemaKey: 'status_schema', row: ['caseType' => 'ct9', 'key' => 'k'], caseTypes: ['ct1']));
-		self::assertNull($matcher->find(objectService: $store, register: 'reg', schema: 'status', schemaKey: 'status_schema', row: ['caseType' => ['ct1'], 'key' => 'k'], caseTypes: ['ct1']));
-		self::assertNull($matcher->find(objectService: $store, register: 'reg', schema: 'status', schemaKey: 'status_schema', row: ['caseType' => 'ct1', 'key' => 5], caseTypes: ['ct1']));
+		self::assertNull($matcher->find(run: new RowMatchRun(objectService: $store, register: 'reg', schema: 'status', schemaKey: 'status_schema', row: ['caseType' => 'ct9', 'key' => 'k']), caseTypes: ['ct1']));
+		self::assertNull($matcher->find(run: new RowMatchRun(objectService: $store, register: 'reg', schema: 'status', schemaKey: 'status_schema', row: ['caseType' => ['ct1'], 'key' => 'k']), caseTypes: ['ct1']));
+		self::assertNull($matcher->find(run: new RowMatchRun(objectService: $store, register: 'reg', schema: 'status', schemaKey: 'status_schema', row: ['caseType' => 'ct1', 'key' => 5]), caseTypes: ['ct1']));
 		self::assertSame([], $this->searches);
 
-		$found = $matcher->find(objectService: $store, register: 'reg', schema: 'status', schemaKey: 'status_schema', row: ['caseType' => 'ct1', 'key' => 'k'], caseTypes: ['ct1']);
+		$found = $matcher->find(run: new RowMatchRun(objectService: $store, register: 'reg', schema: 'status', schemaKey: 'status_schema', row: ['caseType' => 'ct1', 'key' => 'k']), caseTypes: ['ct1']);
 		self::assertSame('s1', $found['id']);
-		self::assertNull($matcher->find(objectService: $store, register: 'reg', schema: 'status', schemaKey: 'status_schema', row: ['caseType' => 'ct1', 'key' => 'zz'], caseTypes: ['ct1']));
+		self::assertNull($matcher->find(run: new RowMatchRun(objectService: $store, register: 'reg', schema: 'status', schemaKey: 'status_schema', row: ['caseType' => 'ct1', 'key' => 'zz']), caseTypes: ['ct1']));
 	}//end testRowOutsideAdoptedCaseTypeOrUnnamedIsNotSearched()
 
 	/**
@@ -279,11 +280,11 @@ class ExistingRowMatcherTest extends TestCase {
 			]
 		);
 		$found = $this->matcher()->find(
-			objectService: $store,
+			run: new RowMatchRun(objectService: $store,
 			register: 'reg',
 			schema: 'tpl',
 			schemaKey: 'whatever',
-			row: ['code' => 'A', 'default' => true, 'rank' => 2],
+			row: ['code' => 'A', 'default' => true, 'rank' => 2]),
 			caseTypes: [],
 			match: ['code', 'default', 'rank'],
 		);
@@ -304,12 +305,12 @@ class ExistingRowMatcherTest extends TestCase {
 		$store = $this->store([['id' => 'r1', 'code' => 'A']]);
 		$matcher = $this->matcher();
 
-		self::assertNull($matcher->find(objectService: $store, register: 'reg', schema: 'tpl', schemaKey: 'k', row: ['code' => ' '], caseTypes: [], match: ['code']));
-		self::assertNull($matcher->find(objectService: $store, register: 'reg', schema: 'tpl', schemaKey: 'k', row: ['code' => 'A', 'flag' => 1.5], caseTypes: [], match: ['code', 'flag']));
+		self::assertNull($matcher->find(run: new RowMatchRun(objectService: $store, register: 'reg', schema: 'tpl', schemaKey: 'k', row: ['code' => ' ']), caseTypes: [], match: ['code']));
+		self::assertNull($matcher->find(run: new RowMatchRun(objectService: $store, register: 'reg', schema: 'tpl', schemaKey: 'k', row: ['code' => 'A', 'flag' => 1.5]), caseTypes: [], match: ['code', 'flag']));
 		self::assertSame([], $this->searches);
 
-		self::assertSame('r1', $matcher->find(objectService: $store, register: 'reg', schema: 'tpl', schemaKey: 'k', row: ['code' => 'A'], caseTypes: [], match: ['code'])['id']);
-		self::assertNull($matcher->find(objectService: $store, register: 'reg', schema: 'tpl', schemaKey: 'k', row: ['code' => 'B'], caseTypes: [], match: ['code']));
+		self::assertSame('r1', $matcher->find(run: new RowMatchRun(objectService: $store, register: 'reg', schema: 'tpl', schemaKey: 'k', row: ['code' => 'A']), caseTypes: [], match: ['code'])['id']);
+		self::assertNull($matcher->find(run: new RowMatchRun(objectService: $store, register: 'reg', schema: 'tpl', schemaKey: 'k', row: ['code' => 'B']), caseTypes: [], match: ['code']));
 		self::assertSame([], $this->warnings);
 	}//end testMatchOnTextIsStrictAndUnmatchableValueMatchesNothing()
 }//end class

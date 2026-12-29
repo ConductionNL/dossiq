@@ -352,14 +352,43 @@ export function tableOf(table, caseObject, sources = {}) {
  * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#3.3
  */
 function pillTone(pill, entry) {
+	const value = pillValue(pill, entry)
+
+	return value === '' ? '' : toneOf(pill.tones, value)
+}
+
+/**
+ * The entry's value of the field a pill names, or '' without one.
+ *
+ * @param {object|undefined} pill The column's pill.
+ * @param {object} entry The list entry.
+ *
+ * @return {string} The value.
+ *
+ * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#3.3
+ */
+function pillValue(pill, entry) {
 	if (!pill || typeof pill.field !== 'string') {
 		return ''
 	}
 	const value = entry?.[pill.field]
-	if (typeof value !== 'string' || value === '') {
-		return ''
-	}
-	const tone = pill.tones?.[value] ?? pill.tones?.default ?? 'neutral'
+
+	return typeof value === 'string' ? value : ''
+}
+
+/**
+ * The tone a pill declares for a value, its `default` for the rest; an
+ * unknown tone reads as neutral.
+ *
+ * @param {object|undefined} tones The pill's tones, by value.
+ * @param {string} value The entry's value.
+ *
+ * @return {string} `success`, `warning`, `error` or `neutral`.
+ *
+ * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#3.3
+ */
+function toneOf(tones, value) {
+	const tone = tones?.[value] ?? tones?.default
 
 	return PILL_TONES.includes(tone) ? tone : 'neutral'
 }
@@ -381,16 +410,44 @@ export function labelIn(value, language = getLanguage()) {
 	if (typeof value === 'string') {
 		return value
 	}
-	if (!value || typeof value !== 'object') {
-		return ''
-	}
+	return stringOr(
+		value && typeof value === 'object'
+			? languagePick(value, language)
+			: undefined,
+	)
+}
+
+/**
+ * A value when it is a string, else ''.
+ *
+ * @param {unknown} value The value.
+ *
+ * @return {string} The string.
+ * @spec openspec/specs/case-page/spec.md#requirement-a-case-type-declares-its-overview-cards
+ */
+function stringOr(value) {
+	return typeof value === 'string' ? value : ''
+}
+
+/**
+ * The entry of a per-language label for a language: the language itself,
+ * its base language, Dutch, then the first string the map holds.
+ *
+ * @param {object} value The label per language.
+ * @param {string} language The reader's language.
+ *
+ * @return {unknown} The entry, or undefined.
+ *
+ * @spec openspec/specs/case-page/spec.md#requirement-a-case-type-declares-its-overview-cards
+ */
+function languagePick(value, language) {
 	const base = String(language || '').split(/[-_]/)[0]
-	const pick =
+	return (
 		value[language]
 		?? value[base]
 		?? value.nl
 		?? Object.values(value).find((entry) => typeof entry === 'string')
-	return typeof pick === 'string' ? pick : ''
+	)
 }
 
 /**

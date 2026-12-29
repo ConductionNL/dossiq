@@ -110,20 +110,20 @@ class ReviewBatchesCoverageTest extends TestCase {
 		$store->seed(schema: 'documentReview', uuid: 'review-2', row: ['case' => 'case-x', 'documentRef' => 'doc-2', 'relevance' => 'in-scope']);
 
 		$warnings = [];
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			static function (string $message, array $context = []) use (&$warnings): void {
 				$warnings[] = ['message' => $message, 'context' => $context];
 			}
 		);
 
-		$tasks = $this->createMock(originalClassName: EngineTaskGateway::class);
+		$tasks = $this->createMock(EngineTaskGateway::class);
 		$tasks->expects($this->never())->method('mirrorImport');
 
 		$batches = $this->batches(store: $store, logger: $logger, tasks: $tasks);
 
 		try {
-			$batches->create(caseId: 'case-x', name: 'Derde lezing', assignee: 'reviewer-a', documents: ['doc-1', 'doc-2'], userId: 'handler-h');
+			$batches->create(caseId: 'case-x', batch: ['name' => 'Derde lezing', 'assignee' => 'reviewer-a', 'documents' => ['doc-1', 'doc-2']], userId: 'handler-h');
 			$this->fail('A batch whose reviews cannot be written must be refused.');
 		} catch (RefusedException $e) {
 			$this->assertSame('review-unavailable', $e->getRule());
@@ -160,15 +160,15 @@ class ReviewBatchesCoverageTest extends TestCase {
 	 */
 	private function batches(InMemoryRegister $store, LoggerInterface $logger, EngineTaskGateway $tasks): ReviewBatches {
 		$config = ['register' => 'dossiq', 'document_schema' => 'document', 'document_review_schema' => 'documentReview', 'review_batch_schema' => 'reviewBatch', 'case_schema' => 'case', 'case_type_schema' => 'caseType', 'dossier_informatieobject_schema' => 'informatieobject', 'dossier_zaakinformatieobject_schema' => 'zaakinformatieobject'];
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($store);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key, string $default = ''): string => ($config[$key] ?? $default));
-		$userManager = $this->createMock(originalClassName: IUserManager::class);
+		$userManager = $this->createMock(IUserManager::class);
 		$userManager->method('userExists')->willReturn(true);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters));
 		$l10n->method('n')->willReturnCallback(static fn (string $one, string $many, int $count): string => ($count === 1 ? $one : $many));
-		$access = $this->createMock(originalClassName: CaseReviewerAccess::class);
+		$access = $this->createMock(CaseReviewerAccess::class);
 		$access->method('isAdmittedReader')->willReturn(true);
 
 		return new ReviewBatches(
@@ -176,7 +176,7 @@ class ReviewBatchesCoverageTest extends TestCase {
 			reviews: new DocumentRelevance(settingsService: $settings, logger: $logger),
 			caseDocuments: new DisclosureCaseDocuments(
 				settingsService: $settings,
-				rootFolder: $this->createMock(originalClassName: IRootFolder::class),
+				rootFolder: $this->createMock(IRootFolder::class),
 				logger: $logger
 			),
 			configuration: new ReviewConfiguration(settingsService: $settings),

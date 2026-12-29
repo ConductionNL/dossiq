@@ -120,6 +120,19 @@ class OutOfOfficeFilter implements InboundMailFilter {
 			return new FilterVerdict(outcome: FilterOutcome::PASS, filterName: self::NAME);
 		}
 
+		return $this->subjectVerdict(subject: $subject);
+	}//end decide()
+
+	/**
+	 * Reject a subject that opens like an absence notice, pass any other.
+	 *
+	 * @param string $subject The lower-cased subject without reply or forward prefixes.
+	 *
+	 * @return FilterVerdict The verdict.
+	 *
+	 * @spec openspec/specs/inbound-mail-filters/spec.md
+	 */
+	private function subjectVerdict(string $subject): FilterVerdict {
 		foreach (self::SUBJECT_OPENINGS as $opening) {
 			if (str_starts_with($subject, $opening) === true) {
 				return new FilterVerdict(
@@ -131,5 +144,5 @@ class OutOfOfficeFilter implements InboundMailFilter {
 		}
 
 		return new FilterVerdict(outcome: FilterOutcome::PASS, filterName: self::NAME);
-	}//end decide()
+	}//end subjectVerdict()
 }//end class

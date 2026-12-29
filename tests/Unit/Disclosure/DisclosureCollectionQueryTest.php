@@ -112,7 +112,7 @@ class DisclosureCollectionQueryTest extends TestCase {
 			caseDocuments: new DisclosureCaseDocuments(
 				settingsService: $settings,
 				rootFolder: $root,
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				logger: $this->createMock(LoggerInterface::class)
 			),
 			access: $this->caseReviewerAccessOver($settings),
 		);
@@ -120,7 +120,7 @@ class DisclosureCollectionQueryTest extends TestCase {
 
 	protected function setUp(): void {
 		$this->register = new InMemoryRegister();
-		$this->sources = $this->createMock(originalClassName: DisclosureSources::class);
+		$this->sources = $this->createMock(DisclosureSources::class);
 	}//end setUp()
 
 	/**

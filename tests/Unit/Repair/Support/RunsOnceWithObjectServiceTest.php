@@ -37,9 +37,9 @@ final class RunsOnceWithObjectServiceTest extends TestCase {
 	 * @return object
 	 */
 	private function subject(string $done, ?object $objectService): object {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn($done);
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
 
 		return new class($appConfig, $settings) {
@@ -76,7 +76,7 @@ final class RunsOnceWithObjectServiceTest extends TestCase {
 	public function testDoneStepRunsNothing(): void {
 		$ran = false;
 		$this->subject(done: '2', objectService: new \stdClass())->onceWithObjectService(
-			output: $this->createMock(originalClassName: IOutput::class),
+			output: $this->createMock(IOutput::class),
 			work: function () use (&$ran): void {
 				$ran = true;
 			}
@@ -91,7 +91,7 @@ final class RunsOnceWithObjectServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testMissingObjectServiceIsReported(): void {
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')->with('unavailable');
 		$ran = false;
 		$this->subject(done: '', objectService: null)->onceWithObjectService(
@@ -113,7 +113,7 @@ final class RunsOnceWithObjectServiceTest extends TestCase {
 		$service = new \stdClass();
 		$received = null;
 		$this->subject(done: '1', objectService: $service)->onceWithObjectService(
-			output: $this->createMock(originalClassName: IOutput::class),
+			output: $this->createMock(IOutput::class),
 			work: function (object $objectService) use (&$received): void {
 				$received = $objectService;
 			}

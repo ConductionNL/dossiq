@@ -124,6 +124,7 @@ class PortalStartsTest extends TestCase {
 		$this->assertArrayNotHasKey(key: 'theme', array: $actions[0]);
 		$this->assertArrayNotHasKey(key: 'iconPath', array: $actions[0]);
 		$this->assertSame(expected: 'Waar gaat het over?', actual: $actions[0]['fieldConfigs']['title']['label']);
+		$this->assertSame(expected: 'Vertel ons meer', actual: $actions[0]['fieldConfigs']['description']['label']);
 	}//end testOnlyACompleteStartIsOffered()
 
 	/**

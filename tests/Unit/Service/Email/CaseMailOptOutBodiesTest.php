@@ -84,18 +84,18 @@ class CaseMailOptOutBodiesTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheLinkLineIsInTheInstanceLanguageNotTheHandlers(): void {
-		$handler = $this->createMock(originalClassName: IL10N::class);
+		$handler = $this->createMock(IL10N::class);
 		$handler->method('t')->willReturnCallback(static fn (string $text): string => 'EN:' . $text);
-		$citizen = $this->createMock(originalClassName: IL10N::class);
+		$citizen = $this->createMock(IL10N::class);
 		$citizen->method('t')->willReturnCallback(static fn (string $text): string => 'NL:' . $text);
-		$factory = $this->createMock(originalClassName: IFactory::class);
+		$factory = $this->createMock(IFactory::class);
 		$factory->method('findGenericLanguage')->with('dossiq')->willReturn('nl');
 		$factory->method('get')->with('dossiq', 'nl')->willReturn($citizen);
 
 		$optOut = new CaseMailOptOut(
 			gate: new OptOutGate(
-				dispatcher: $this->createMock(originalClassName: IEventDispatcher::class),
-				appConfig: $this->createMock(originalClassName: IAppConfig::class),
+				dispatcher: $this->createMock(IEventDispatcher::class),
+				appConfig: $this->createMock(IAppConfig::class),
 				logger: new NullLogger(),
 			),
 			l10n: $handler,

@@ -86,12 +86,8 @@ interface LhsRecommendationServiceInterface {
 	 * carrying the lookup result. Identity is always derived from the
 	 * session — never from caller-supplied data.
 	 *
-	 * @param string $caseId The parent case UUID
-	 * @param string $severity Severity axis value
-	 * @param string $behaviour Behaviour axis value
-	 * @param string $actorType Actor-type axis value
+	 * @param array<string, string|null> $question caseId, severity, behaviour, actorType and optionally inspection (the rapport UUID for traceability)
 	 * @param int|null $lhsVersion Optional explicit matrix version; null = active
-	 * @param string|null $inspection Optional inspection rapport UUID for traceability
 	 *
 	 * @return array<string, mixed> The persisted recommendation row
 	 *
@@ -100,12 +96,5 @@ interface LhsRecommendationServiceInterface {
 	 *
 	 * @spec openspec/specs/enforcement-lhs/spec.md
 	 */
-	public function recommend(
-		string $caseId,
-		string $severity,
-		string $behaviour,
-		string $actorType,
-		?int $lhsVersion = null,
-		?string $inspection = null,
-	): array;
+	public function recommend(array $question, ?int $lhsVersion = null): array;
 }//end interface

@@ -43,34 +43,67 @@ final class AdviceTaskRow {
 	 */
 	public function fromTask(array $task): array {
 		$metadata = (array)($task['metadata'] ?? []);
-		$legacy   = (string)($metadata['legacyRef'] ?? '');
 		$status   = $this->status(task: $task);
-		$rowId    = (string)$task['uuid'];
-		if (str_starts_with($legacy, 'adviesAanvraag/') === true) {
-			$rowId = substr($legacy, strlen('adviesAanvraag/'));
-		}
-
-		$received = null;
-		if ($status === 'received' && (string)($task['decidedAt'] ?? '') !== '') {
-			$received = (string)$task['decidedAt'];
-		}
-
-		$requested = null;
-		if ((string)($task['createdAt'] ?? '') !== '') {
-			$requested = (string)$task['createdAt'];
-		}
 
 		return [
-			'id'          => $rowId,
+			'id'          => self::rowIdOf(task: $task, metadata: $metadata),
 			'task'        => (string)$task['uuid'],
 			'subject'     => $task['title'],
 			'advisor'     => (string)($metadata['externalParty'] ?? $task['assignee'] ?? ''),
-			'requestedAt' => $requested,
+			'requestedAt' => self::filledOrNull(value: $task['createdAt'] ?? ''),
 			'deadline'    => $task['dueAt'],
-			'receivedAt'  => $received,
+			'receivedAt'  => self::receivedAt(task: $task, status: $status),
 			'status'      => $status,
 		];
 	}//end fromTask()
+
+	/**
+	 * The legacy advice request row id the task stands for, or the task's own id when it has none.
+	 *
+	 * @param array<string, mixed> $task     The task.
+	 * @param array<mixed>         $metadata The task metadata.
+	 *
+	 * @return string
+	 */
+	private static function rowIdOf(array $task, array $metadata): string {
+		$legacy = (string)($metadata['legacyRef'] ?? '');
+		if (str_starts_with($legacy, 'adviesAanvraag/') === true) {
+			return substr($legacy, strlen('adviesAanvraag/'));
+		}
+
+		return (string)$task['uuid'];
+	}//end rowIdOf()
+
+	/**
+	 * When the advice was received: the decision date of a received request, null otherwise.
+	 *
+	 * @param array<string, mixed> $task   The task.
+	 * @param string               $status The request status.
+	 *
+	 * @return string|null
+	 */
+	private static function receivedAt(array $task, string $status): ?string {
+		if ($status !== 'received') {
+			return null;
+		}
+
+		return self::filledOrNull(value: $task['decidedAt'] ?? '');
+	}//end receivedAt()
+
+	/**
+	 * The value as a string, or null when it is empty.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return string|null
+	 */
+	private static function filledOrNull(mixed $value): ?string {
+		if ((string)$value === '') {
+			return null;
+		}
+
+		return (string)$value;
+	}//end filledOrNull()
 
 	/**
 	 * The `adviesAanvraag` status an advice task stands for.

@@ -213,35 +213,47 @@ class DossiqEnsureCommitteeNode implements ICallFlowNode {
 
         $out = [];
         foreach ($items as $item) {
-            if (is_array($item) === false) {
-                $out[] = $item;
-                continue;
-            }
-
-            $json = (array) ($item['json'] ?? []);
-
-            $committeeId = $this->referenceOf(value: ($json[$field] ?? null));
-            if ($committeeId === '') {
-                // Not every objection goes to a committee. One that names none
-                // passes through untouched rather than failing the run, so a
-                // single flow can serve both routes.
-                $out[] = $item;
-                continue;
-            }
-
-            // The committee READ and the mapping WRITE run under the flow
-            // run's `runAs` identity: the engine's RegistryStepDispatcher
-            // executes every contributed node inside `ObjectService::runAs()`
-            // (openregister#3332), so no local wrap is needed.
-            $json[$outputKey] = $this->resolveBodyId(committeeId: $committeeId);
-            $item['json']     = $json;
-            $out[]            = $item;
+            $out[] = $this->withBodyId(item: $item, fields: [$field, $outputKey]);
         }//end foreach
 
         return $out;
 
     }//end execute()
 
+
+    /**
+     * The item with its committee's governance-body id under the output key.
+     *
+     * An item that is not an object, or names no committee, passes through
+     * untouched, so a single flow can serve both objection routes.
+     *
+     * @param mixed         $item   The flow item.
+     * @param array<string> $fields The committee field, then the output key.
+     *
+     * @return mixed The item, with the governance-body id when it names a committee.
+     *
+     * @throws RuntimeException When the committee cannot be resolved or raised.
+     */
+    private function withBodyId(mixed $item, array $fields): mixed {
+        if (is_array($item) === false) {
+            return $item;
+        }
+
+        $json        = (array) ($item['json'] ?? []);
+        $committeeId = $this->referenceOf(value: ($json[$fields[0]] ?? null));
+        if ($committeeId === '') {
+            return $item;
+        }
+
+        // The committee READ and the mapping WRITE run under the flow run's
+        // `runAs` identity: the engine's RegistryStepDispatcher executes every
+        // contributed node inside `ObjectService::runAs()` (openregister#3332),
+        // so no local wrap is needed.
+        $json[$fields[1]] = $this->resolveBodyId(committeeId: $committeeId);
+        $item['json']     = $json;
+
+        return $item;
+    }//end withBodyId()
 
     /**
      * The governance-body id for one local committee, raising it if needed.
@@ -284,18 +296,29 @@ class DossiqEnsureCommitteeNode implements ICallFlowNode {
             throw new RuntimeException('OpenRegister is not available');
         }
 
-        $register = $this->settings->getConfigValue(key: 'register');
-        $schema   = $this->settings->getConfigValue(key: 'bezwaaradviescommissie_schema');
-        if ($register === '' || $schema === '') {
-            throw new RuntimeException('The committee register/schema is not configured');
-        }
-
+        $options = $this->committeeFindOptions();
         try {
-            $committee = $objectService->find($committeeId, new ObjectFindOptions(register: $register, schema: $schema));
+            $committee = $objectService->find($committeeId, $options);
         } catch (Throwable $e) {
             throw new RuntimeException('Could not read committee ' . $committeeId . ': ' . $e->getMessage(), 0, $e);
         }
 
+        return $this->committeeRow(committee: $committee, committeeId: $committeeId);
+
+    }//end loadCommittee()
+
+
+    /**
+     * The committee as an array.
+     *
+     * @param mixed  $committee   What the object service found.
+     * @param string $committeeId The local committee id.
+     *
+     * @return array The committee row.
+     *
+     * @throws RuntimeException When nothing usable was found.
+     */
+    private function committeeRow(mixed $committee, string $committeeId): array {
         if (is_object($committee) === true && method_exists($committee, 'jsonSerialize') === true) {
             $committee = $committee->jsonSerialize();
         }
@@ -305,8 +328,25 @@ class DossiqEnsureCommitteeNode implements ICallFlowNode {
         }
 
         return (array) $committee;
+    }//end committeeRow()
 
-    }//end loadCommittee()
+
+    /**
+     * The register and schema the committees live in.
+     *
+     * @return ObjectFindOptions The find options.
+     *
+     * @throws RuntimeException When the committee register or schema is not configured.
+     */
+    private function committeeFindOptions(): ObjectFindOptions {
+        $register = $this->settings->getConfigValue(key: 'register');
+        $schema   = $this->settings->getConfigValue(key: 'bezwaaradviescommissie_schema');
+        if ($register === '' || $schema === '') {
+            throw new RuntimeException('The committee register/schema is not configured');
+        }
+
+        return new ObjectFindOptions(register: $register, schema: $schema);
+    }//end committeeFindOptions()
 
 
     /**
@@ -331,10 +371,7 @@ class DossiqEnsureCommitteeNode implements ICallFlowNode {
         [$objectService, $register, $schema, $id] = $target;
         try {
             $object = array_merge($committee, ['governanceBodyId' => $bodyId]);
-            $objectService->saveObject(
-            	object: $object,
-            	options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema), uuid: $id)
-            );
+            $objectService->saveObject(object: $object, options: $this->saveOptions(target: $target));
         } catch (Throwable $e) {
             $this->logger->warning(
                 'Dossiq ensureCommittee: could not record the governance-body id; the next run will re-resolve it',
@@ -343,6 +380,20 @@ class DossiqEnsureCommitteeNode implements ICallFlowNode {
         }
 
     }//end recordMapping()
+
+
+    /**
+     * The save options for one committee row.
+     *
+     * @param array $target The object service, register, schema and id of the row.
+     *
+     * @return ObjectSaveOptions The options.
+     */
+    private function saveOptions(array $target): ObjectSaveOptions {
+        [, $register, $schema, $id] = $target;
+
+        return new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema), uuid: $id);
+    }//end saveOptions()
 
 
     /**

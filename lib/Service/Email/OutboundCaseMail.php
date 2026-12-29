@@ -94,6 +94,19 @@ class OutboundCaseMail {
 			return ['transport' => $transport, 'from' => (string)$account['email'], 'account' => $account];
 		}
 
+		return ['transport' => $transport, 'from' => $this->mailerSender(), 'account' => null];
+	}//end senderFor()
+
+	/**
+	 * The sender address Nextcloud's mailer sends case mail from.
+	 *
+	 * @return string The configured address.
+	 *
+	 * @throws RefusedException mail-sender-not-configured when none is set, or only the example placeholder.
+	 *
+	 * @spec openspec/specs/inbound-mail-filters/spec.md#requirement-a-teams-mail-carries-that-teams-sender-identity-req-imf-12
+	 */
+	private function mailerSender(): string {
 		$from = trim($this->appConfig->getValueString(AppIdentity::APP_ID, 'email_from_address', ''));
 		if ($from === '' || str_ends_with($from, '@example.nl') === true) {
 			throw new RefusedException(
@@ -103,19 +116,18 @@ class OutboundCaseMail {
 			);
 		}
 
-		return ['transport' => $transport, 'from' => $from, 'account' => null];
-	}//end senderFor()
+		return $from;
+	}//end mailerSender()
 
 	/**
 	 * Send one message from a sender senderFor() answered.
 	 *
-	 * @param array<string, mixed>     $sender      From senderFor().
-	 * @param string                   $to          The recipient.
-	 * @param string                   $subject     The subject.
-	 * @param string                   $body        The HTML body as written.
-	 * @param array<string,mixed>|null $unsubscribe integriq's link material, or null for an exempt mail.
-	 * @param array<int, string>       $attachments Paths in the sending user's own files.
-	 * @param string|null              $plain       The plain body as written, when the mail has one; else the HTML without tags.
+	 * @param array<string, mixed> $sender From senderFor().
+	 * @param array<string, mixed> $mail   The mail: `to` (the recipient), `subject`, `body` (the HTML body as
+	 *                                     written), `unsubscribe` (integriq's link material, or null for an exempt
+	 *                                     mail) and, optionally, `attachments` (paths in the sending user's own
+	 *                                     files) and `plain` (the plain body as written, when the mail has one;
+	 *                                     else the HTML without tags).
 	 *
 	 * @return array{state: string, outboxId: int|null} SENT, SENT_NOT_FILED or QUEUED.
 	 *
@@ -123,16 +135,8 @@ class OutboundCaseMail {
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md#requirement-outbound-mail-leaves-through-the-same-account-with-no-dossiq-credential-req-imf-11
 	 */
-	public function send(
-		array $sender,
-		string $to,
-		string $subject,
-		string $body,
-		?array $unsubscribe,
-		array $attachments = [],
-		?string $plain = null,
-	): array {
-		$mail = ['to' => $to, 'subject' => $subject, 'body' => $body, 'unsubscribe' => $unsubscribe, 'attachments' => $attachments, 'plain' => $plain];
+	public function send(array $sender, array $mail): array {
+		$mail += ['unsubscribe' => null, 'attachments' => [], 'plain' => null];
 		if ($sender['transport'] === MailTransportPolicy::TRANSPORT_MAIL_ACCOUNT) {
 			return $this->viaAccount(sender: $sender, mail: $mail);
 		}
@@ -237,14 +241,25 @@ class OutboundCaseMail {
 				'Dossiq: Nextcloud\'s mailer refused a case message',
 				['app' => AppIdentity::APP_ID, 'exception' => $e]
 			);
-			throw new RefusedException(
-				rule: 'mail-transport-unavailable',
-				sentence: 'The mail server did not take the message, so it was not sent. Try again later.',
-				status: RefusedException::STATUS_INDETERMINATE,
-				previous: $e
-			);
+			throw self::transportRefused(previous: $e);
 		}
 	}//end sendThroughMailer()
+
+	/**
+	 * The refusal a mailer that did not take the message answers; the server's text stays out of it.
+	 *
+	 * @param Throwable $previous What the mailer threw.
+	 *
+	 * @return RefusedException mail-transport-unavailable.
+	 */
+	private static function transportRefused(Throwable $previous): RefusedException {
+		return new RefusedException(
+			rule: 'mail-transport-unavailable',
+			sentence: 'The mail server did not take the message, so it was not sent. Try again later.',
+			status: RefusedException::STATUS_INDETERMINATE,
+			previous: $previous
+		);
+	}//end transportRefused()
 
 	/**
 	 * Hand one message to the Mail account.

@@ -48,6 +48,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\Dossiq\Middleware\Support\StandardProtocolPaths::class)]
 #[UsesClass(\OCA\Dossiq\Portal\PageStartAction::class)]
 #[UsesClass(\OCA\Dossiq\Middleware\Support\FoldedApiRoute::class)]
+#[UsesClass(\OCA\Dossiq\Middleware\Support\RouteOrder::class)]
 class CitizenManifestTest extends TestCase {
 
 	/**

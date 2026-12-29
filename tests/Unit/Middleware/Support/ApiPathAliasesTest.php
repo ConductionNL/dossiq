@@ -30,6 +30,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\Dossiq\Middleware\Support\ApiPathAliases::class)]
 #[UsesClass(\OCA\Dossiq\Middleware\Support\StandardProtocolPaths::class)]
 #[UsesClass(\OCA\Dossiq\Middleware\Support\FoldedApiRoute::class)]
+#[UsesClass(\OCA\Dossiq\Middleware\Support\RouteOrder::class)]
 class ApiPathAliasesTest extends TestCase {
 
 	/**
@@ -147,7 +148,7 @@ class ApiPathAliasesTest extends TestCase {
 			$twins++;
 		}
 
-		$this->assertGreaterThan(expected: 0, actual: $twins);
+		$this->assertGreaterThan(0, actual: $twins);
 		$this->assertSame(expected: count($names), actual: count(array_unique($names)), message: 'a route name is registered twice');
 	}//end testEveryDeprecatedRouteHasAReachableTwin()
 

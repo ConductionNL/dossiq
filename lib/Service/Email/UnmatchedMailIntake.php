@@ -132,14 +132,9 @@ class UnmatchedMailIntake implements UnmatchedMailIntakeInterface {
 		}
 
 		$caseId = $this->file(store: $store, payload: $this->payloadFor(message: $message, caseTypeId: $caseTypeId));
-		if ($caseId === null) {
-			return null;
+		if ($caseId !== null) {
+			$this->logger->info('UnmatchedMailIntake: filed an unmatched mail as case {case}', ['case' => $caseId, 'caseType' => $caseTypeId]);
 		}
-
-		$this->logger->info(
-			'UnmatchedMailIntake: filed an unmatched mail as case {case}',
-			['case' => $caseId, 'caseType' => $caseTypeId]
-		);
 
 		return $caseId;
 	}//end caseFor()
@@ -218,13 +213,22 @@ class UnmatchedMailIntake implements UnmatchedMailIntakeInterface {
 				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $store['register'], schema: $store['schema']))
 			);
 		} catch (Throwable $e) {
-			$this->logger->error(
-				'UnmatchedMailIntake: could not file the mail as a case',
-				['caseType' => $store['caseType'], 'error' => $e->getMessage()]
-			);
+			$this->logger->error('UnmatchedMailIntake: could not file the mail as a case', ['caseType' => $store['caseType'], 'error' => $e->getMessage()]);
 			return null;
 		}
 
+		return $this->createdCaseId(store: $store, created: $created);
+	}//end file()
+
+	/**
+	 * The id of the case the store answered, or null, logged, when it answered none.
+	 *
+	 * @param array<string, mixed> $store   Where the case was written, and its case type.
+	 * @param mixed                $created What the store answered.
+	 *
+	 * @return string|null The case id.
+	 */
+	private function createdCaseId(array $store, mixed $created): ?string {
 		$caseId = $this->assignees->caseId(case: $this->normaliseObjectRow(row: $created));
 		if ($caseId === '') {
 			$this->logger->error(
@@ -235,7 +239,7 @@ class UnmatchedMailIntake implements UnmatchedMailIntakeInterface {
 		}
 
 		return $caseId;
-	}//end file()
+	}//end createdCaseId()
 
 	/**
 	 * The address this mail came from, when it is one.
@@ -329,10 +333,7 @@ class UnmatchedMailIntake implements UnmatchedMailIntakeInterface {
 		try {
 			$caseType = $objectService->find($caseTypeId, new ObjectFindOptions(register: $register, schema: $schema));
 		} catch (Throwable $e) {
-			$this->logger->debug(
-				'UnmatchedMailIntake: could not read the fallback case type',
-				['caseType' => $caseTypeId, 'error' => $e->getMessage()]
-			);
+			$this->logger->debug('UnmatchedMailIntake: could not read the fallback case type', ['caseType' => $caseTypeId, 'error' => $e->getMessage()]);
 			return '';
 		}
 

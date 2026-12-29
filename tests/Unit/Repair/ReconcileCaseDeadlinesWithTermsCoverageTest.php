@@ -65,8 +65,8 @@ class ReconcileCaseDeadlinesWithTermsCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->mirror = $this->createMock(originalClassName: CaseDeadlineMirrorInterface::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->mirror = $this->createMock(CaseDeadlineMirrorInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -78,9 +78,9 @@ class ReconcileCaseDeadlinesWithTermsCoverageTest extends TestCase {
 	 * @return ReconcileCaseDeadlinesWithTerms
 	 */
 	private function step(array $rows, string $termSchema = 'deadlineInstance'): ReconcileCaseDeadlinesWithTerms {
-		$store = $this->createMock(originalClassName: SubstitutionObjectServiceStub::class);
+		$store = $this->createMock(SubstitutionObjectServiceStub::class);
 		$store->method('searchObjectsBySlug')->willReturn($rows);
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('isOpenRegisterAvailable')->willReturn(true);
 		$settings->method('getObjectService')->willReturn($store);
 		$settings->method('getConfigValue')->willReturnCallback(
@@ -119,7 +119,7 @@ class ReconcileCaseDeadlinesWithTermsCoverageTest extends TestCase {
 			'Dossiq case deadline repair: a case could not be reconciled',
 			['case' => 'broken', 'error' => 'store refused']
 		);
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')
 			->with('Case deadlines from their statutory terms: 1 written, 0 already right, 1 failed.');
 
@@ -133,7 +133,7 @@ class ReconcileCaseDeadlinesWithTermsCoverageTest extends TestCase {
 	 */
 	public function testUnconfiguredTermSchemaSkips(): void {
 		$this->mirror->expects($this->never())->method('follow');
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('warning')
 			->with('Term instances not readable (schemas unconfigured, or the read was refused). Skipping the case deadline repair.');
 		$output->expects($this->never())->method('info');

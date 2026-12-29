@@ -194,11 +194,7 @@ class DocumentAssessmentGuard implements GuardEvaluatorInterface {
 	 */
 	private function countVerdict(string $require, DocumentCounts $counts): GuardResult {
 		if ($counts->documents === 0) {
-			return new GuardResult(
-				passed: false,
-				failureMessage: $this->l10n->t('No documents have been collected yet. Found nothing? Record that with an explanation'),
-				details: ['require' => $require, 'documents' => 0],
-			);
+			return $this->nothingCollected(require: $require);
 		}
 
 		if ($counts->outstanding > 0) {
@@ -210,6 +206,21 @@ class DocumentAssessmentGuard implements GuardEvaluatorInterface {
 			details: ['require' => $require, 'documents' => $counts->documents],
 		);
 	}//end countVerdict()
+
+	/**
+	 * The refusal while no document has been collected yet.
+	 *
+	 * @param string $require The requirement.
+	 *
+	 * @return GuardResult
+	 */
+	private function nothingCollected(string $require): GuardResult {
+		return new GuardResult(
+			passed: false,
+			failureMessage: $this->l10n->t('No documents have been collected yet. Found nothing? Record that with an explanation'),
+			details: ['require' => $require, 'documents' => 0],
+		);
+	}//end nothingCollected()
 
 	/**
 	 * The refusal while documents still wait for an assessment.

@@ -95,27 +95,33 @@ final class OpenCaseSweep {
 	/**
 	 * The open, non-draft cases, at most `$limit` of them.
 	 *
-	 * @param int                  $limit  How many cases one read returns.
-	 * @param array<string, mixed> $where  Further object-field filters, such as one `caseType`.
-	 * @param int                  $offset How many matching cases to skip, for a read in batches.
+	 * @param int $limit How many cases one sweep looks at.
 	 *
 	 * @return array<int, array<string, mixed>> The rows.
 	 *
 	 * @spec openspec/specs/case-status-machinery/spec.md
 	 */
-	public function openCases(int $limit, array $where=[], int $offset=0): array {
-		$filters = array_merge(['isFinalStatus' => 0, 'isDraft' => 0], $where, ['_limit' => $limit]);
-		if ($offset > 0) {
-			$filters['_offset'] = $offset;
-		}
+	public function openCases(int $limit): array {
+		return $this->openCasesMatching(filters: ['_limit' => $limit]);
+	}//end openCases()
 
+	/**
+	 * The open, non-draft cases that also match `$filters`.
+	 *
+	 * @param array<string, mixed> $filters Further filters, such as one `caseType`, `_limit` and `_offset`.
+	 *
+	 * @return array<int, array<string, mixed>> The rows.
+	 *
+	 * @spec openspec/specs/case-status-machinery/spec.md
+	 */
+	public function openCasesMatching(array $filters): array {
 		return $this->searchObjectsAsArrays(
 			objectService: $this->objectService,
 			register: $this->register,
 			schema: $this->schema,
-			filters: $filters,
+			filters: array_merge(['isFinalStatus' => 0, 'isDraft' => 0], $filters),
 		);
-	}//end openCases()
+	}//end openCasesMatching()
 
 	/**
 	 * The case types, at most `$limit` of them; empty when no case type schema is given.

@@ -56,14 +56,14 @@ class WooRequestIntakeCoverageTest extends TestCase {
 	 * @return RequestCaseIntake
 	 */
 	private function intake(?DisclosureReceivedAnswers $answers): RequestCaseIntake {
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getObjectService')->willReturn(null);
 		$settings->method('getConfigValue')->willReturn('dossiq');
 
 		return new RequestCaseIntake(
 			settingsService: $settings,
-			urlGenerator: $this->createMock(originalClassName: IURLGenerator::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			urlGenerator: $this->createMock(IURLGenerator::class),
+			logger: $this->createMock(LoggerInterface::class),
 			receivedAnswers: $answers,
 		);
 	}//end intake()
@@ -101,7 +101,7 @@ class WooRequestIntakeCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testReceiveWithoutOpenRegisterIsUnavailable(): void {
-		$answers = $this->createMock(originalClassName: DisclosureReceivedAnswers::class);
+		$answers = $this->createMock(DisclosureReceivedAnswers::class);
 		$answers->method('toRequest')->willReturn(self::REQUEST);
 		$answers->method('intake')->willReturn([]);
 

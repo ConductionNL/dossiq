@@ -317,12 +317,12 @@ final class BackfillCaseStatusStageTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutItsSchemasItSaysWhichAndSkips(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(new \stdClass());
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ['register' => '23', 'case_schema' => '5'][$key] ?? $default
 		);
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')
 			->with('statusStage backfill: the case or status type schema is not configured, skipped.');
 

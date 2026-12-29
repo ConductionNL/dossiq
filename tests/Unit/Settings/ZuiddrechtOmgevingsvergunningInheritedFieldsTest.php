@@ -111,7 +111,7 @@ class ZuiddrechtOmgevingsvergunningInheritedFieldsTest extends TestCase {
 			}
 
 			$cases++;
-			$this->assertGreaterThan(expected: $last, actual: $position, message: $object['key']);
+			$this->assertGreaterThan($last, actual: $position, message: $object['key']);
 			$answers = array_column($object['data']['properties'] ?? [], null, 'name');
 			$this->assertArrayHasKey(key: 'locatie', array: $answers, message: $object['key']);
 			$this->assertNotSame(expected: '', actual: $answers['locatie']['value']);

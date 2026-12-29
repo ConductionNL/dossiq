@@ -133,8 +133,8 @@ class ReviewWritesTest extends TestCase {
 	 * @return void
 	 */
 	public function testPagesSeenAnswerWhatIsUnseenAndShareANewReview(): void {
-		$known = $this->writes->pagesSeen(caseId: 'case-x', documentRef: 'doc-1', pages: [1], pageCount: null, userId: 'p.bakker');
-		$fresh = $this->writes->pagesSeen(caseId: 'case-x', documentRef: 'doc-3', pages: [1], pageCount: 2, userId: 'p.bakker');
+		$known = $this->writes->pagesSeen(caseId: 'case-x', documentRef: 'doc-1', view: ['pages' => [1], 'pageCount' => null, 'by' => 'p.bakker']);
+		$fresh = $this->writes->pagesSeen(caseId: 'case-x', documentRef: 'doc-3', view: ['pages' => [1], 'pageCount' => 2, 'by' => 'p.bakker']);
 
 		$this->assertSame([2], $known['unseen']);
 		$this->assertSame([1], array_column($known['pagesSeen'], 'page'));
@@ -156,7 +156,7 @@ class ReviewWritesTest extends TestCase {
 		}
 
 		try {
-			$this->writes->pagesSeen(caseId: 'case-x', documentRef: 'doc-2', pages: [], pageCount: null, userId: 'p.bakker');
+			$this->writes->pagesSeen(caseId: 'case-x', documentRef: 'doc-2', view: ['pages' => [], 'pageCount' => null, 'by' => 'p.bakker']);
 			$this->fail('Pages seen without a page were stored.');
 		} catch (RefusedException $e) {
 			$this->assertSame('review-pages-required', $e->getRule());

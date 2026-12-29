@@ -41,7 +41,7 @@ class CaseAccessListenerRegistrarTest extends TestCase {
 	 */
 	public function testTheGuardHearsTheUpdateBeforeAndAfterTheSave(): void {
 		$registered = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(IRegistrationContext::class);
 		$context->method('registerEventListener')->willReturnCallback(
 			static function (string $event, string $listener) use (&$registered): void {
 				$registered[] = [$event, $listener];
