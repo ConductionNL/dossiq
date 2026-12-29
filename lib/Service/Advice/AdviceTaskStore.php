@@ -477,7 +477,7 @@ class AdviceTaskStore {
 	 */
 	private function consultationTask(array $consultation, string $rowId): array {
 		$metadata = $this->metadata(route: self::ROUTE_CONSULTATION, legacyRef: 'consultation/' . $rowId);
-		foreach (['consultationNumber', 'adviceAuthority', 'advisoryBodyId'] as $field) {
+		foreach (['consultationNumber', 'adviceAuthority', 'advisoryBodyId', 'decisionRef'] as $field) {
 			$value = trim((string)($consultation[$field] ?? ''));
 			if ($value !== '') {
 				$metadata[$field] = $value;

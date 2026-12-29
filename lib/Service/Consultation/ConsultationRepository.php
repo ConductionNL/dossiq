@@ -367,6 +367,8 @@ class ConsultationRepository {
 	 * filter found nothing and every request was numbered 0001 (dossiq NOTE
 	 * cov-newman-5, 10 Dec). The read is past the caller's read rules (within
 	 * the organisation), since a number seen by one user only would repeat.
+	 * The highest number given out is kept in the app config (`consultation_sequence_{year}`),
+	 * so a consultation filed only as a task, with no row, is still counted.
 	 *
 	 * @param object $objectService The OpenRegister object service
 	 * @param string $register The register slug
@@ -387,9 +389,12 @@ class ConsultationRepository {
 			filters: ['_limit' => 10000]
 		);
 
-		$maxSeq = self::maxSequence(existing: $existing, prefix: $prefix);
+		// The last number given out is kept as well: a consultation filed only as a task leaves no row to count.
+		$counterKey = 'consultation_sequence_' . $year;
+		$next = (max(self::maxSequence(existing: $existing, prefix: $prefix), (int)$this->settingsService->getConfigValue($counterKey, '0')) + 1);
+		$this->settingsService->setConfigValue($counterKey, (string)$next);
 
-		return $prefix . str_pad((string)($maxSeq + 1), 4, '0', STR_PAD_LEFT);
+		return $prefix . str_pad((string)$next, 4, '0', STR_PAD_LEFT);
 	}//end nextConsultationNumber()
 
 	/**

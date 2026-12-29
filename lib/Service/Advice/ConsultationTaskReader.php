@@ -43,7 +43,7 @@ class ConsultationTaskReader {
 	 *
 	 * @var list<string>
 	 */
-	private const METADATA_FIELDS = ['consultationNumber', 'adviceAuthority', 'advisoryBodyId'];
+	private const METADATA_FIELDS = ['consultationNumber', 'adviceAuthority', 'advisoryBodyId', 'decisionRef'];
 
 	/**
 	 * Constructor.

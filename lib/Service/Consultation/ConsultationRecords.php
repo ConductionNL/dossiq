@@ -50,6 +50,30 @@ final class ConsultationRecords {
 	}//end __construct()
 
 	/**
+	 * Whether advice is written as tasks (`advice_store` is `task`).
+	 *
+	 * @return boolean True when the task store is the only record.
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	public function writesTasks(): bool {
+		return $this->taskStore?->writesTasks() === true;
+	}//end writesTasks()
+
+	/**
+	 * Files a new consultation as its advice task only.
+	 *
+	 * @param ConsultationStatusRules $rules Builds the obligation a consultation mirrors.
+	 *
+	 * @return TaskConsultationFiling
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	public function taskFiling(ConsultationStatusRules $rules): TaskConsultationFiling {
+		return new TaskConsultationFiling(records: $this, rules: $rules);
+	}//end taskFiling()
+
+	/**
 	 * The obligations of advice requests, over these records.
 	 *
 	 * @param ConsultationStatusRules $rules Builds the obligation a consultation mirrors.

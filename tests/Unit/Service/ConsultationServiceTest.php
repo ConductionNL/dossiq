@@ -895,4 +895,204 @@ class ConsultationServiceTest extends TestCase {
 
 	}//end testOnlyAnUnansweredMandatoryRequestBlocks()
 
+	/**
+	 * A service under `advice_store: task`, whose object service counts every row it is asked to write.
+	 *
+	 * @param ConsultationRepository $repository  The repository double.
+	 * @param ObligationService      $obligations The obligations double.
+	 * @param AdviceTaskStore        $taskStore   The task store double.
+	 * @param object                 $rows        Receives `$rows->writes` for each row write.
+	 * @param string|null            $decisionRef The ref decidesk answers, or null when it refuses.
+	 *
+	 * @return ConsultationService
+	 */
+	private function taskOnlyService(
+		ConsultationRepository $repository,
+		ObligationService $obligations,
+		AdviceTaskStore $taskStore,
+		object $rows,
+		?string $decisionRef = 'dec-1',
+	): ConsultationService {
+		$objectService = new class ($rows) {
+			/**
+			 * Constructor.
+			 *
+			 * @param object $rows The write counter.
+			 */
+			public function __construct(private readonly object $rows) {
+			}
+
+			/**
+			 * Count a save.
+			 *
+			 * @param array<string, mixed> $object  The data.
+			 * @param mixed                $options Ignored.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function saveObject(array $object, mixed $options = null, bool $_rbac = true): array {
+				$this->rows->writes++;
+
+				return ['id' => 'row'] + $object;
+			}
+
+			/**
+			 * Count a patch.
+			 *
+			 * @param ObjectPatch $patch The patch.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function patchObject(ObjectPatch $patch): array {
+				$this->rows->writes++;
+
+				return ['id' => $patch->objectId] + $patch->data;
+			}
+		};
+		$this->settings->method('getObjectService')->willReturn($objectService);
+		$this->settings->method('getConfigValue')->willReturn('some-id');
+		$taskStore->method('writesTasks')->willReturn(true);
+		$repository->method('nextConsultationNumber')->willReturn('CON-2026-001');
+		if ($decisionRef === null) {
+			$this->adviceDelegation->method('raiseAdviceDecision')->willThrowException(new \RuntimeException('decidesk is not installed'));
+		} else {
+			$this->adviceDelegation->method('raiseAdviceDecision')->willReturn($decisionRef);
+		}
+
+		return new ConsultationService(
+			settingsService: $this->settings,
+			logger: $this->logger,
+			adviceDelegation: $this->adviceDelegation,
+			records: new ConsultationRecords(
+				repository: $repository,
+				dependencyGraph: new ConsultationDependencyGraph(repository: $repository),
+				obligations: $obligations,
+				taskStore: $taskStore,
+			),
+			dates: $this->caseDates(),
+		);
+	}//end taskOnlyService()
+
+	/**
+	 * Under `task`, opening a consultation files one task and writes no consultation row.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	public function testOpeningAConsultationUnderTheTaskStoreWritesOnlyATask(): void {
+		$rows = (object)['writes' => 0];
+		$filed = [];
+		$taskStore = $this->createMock(AdviceTaskStore::class);
+		$taskStore->expects($this->once())->method('fileConsultation')->willReturnCallback(
+			static function (array $consultation, string $rowId) use (&$filed): string {
+				$filed = ['consultation' => $consultation, 'rowId' => $rowId];
+
+				return 'task-1';
+			}
+		);
+		$service = $this->taskOnlyService(
+			repository: $this->createMock(ConsultationRepository::class),
+			obligations: $this->createMock(ObligationService::class),
+			taskStore: $taskStore,
+			rows: $rows
+		);
+
+		$created = $service->createConsultation(data: $this->mandatoryRequest());
+
+		$this->assertSame(expected: 0, actual: $rows->writes);
+		$this->assertMatchesRegularExpression(pattern: '/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/', string: $created['id']);
+		$this->assertSame(expected: $created['id'], actual: $filed['rowId']);
+		$this->assertSame(expected: 'dec-1', actual: $filed['consultation']['decisionRef']);
+		$this->assertSame(expected: 'CON-2026-001', actual: $filed['consultation']['consultationNumber']);
+		$this->assertSame(expected: 'dec-1', actual: $created['decisionRef']);
+	}//end testOpeningAConsultationUnderTheTaskStoreWritesOnlyATask()
+
+	/**
+	 * Under `task`, a refused Decision writes no task and places no obligation.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#scenario-a-refused-consultation-writes-nothing
+	 */
+	public function testARefusedDecisionUnderTheTaskStoreWritesNothing(): void {
+		$rows = (object)['writes' => 0];
+		$taskStore = $this->createMock(AdviceTaskStore::class);
+		$taskStore->expects($this->never())->method('fileConsultation');
+		$obligations = $this->createMock(ObligationService::class);
+		$obligations->expects($this->never())->method('place');
+		$service = $this->taskOnlyService(
+			repository: $this->createMock(ConsultationRepository::class),
+			obligations: $obligations,
+			taskStore: $taskStore,
+			rows: $rows,
+			decisionRef: null
+		);
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('Decision service unavailable: decidesk is not installed');
+
+		try {
+			$service->createConsultation(data: $this->mandatoryRequest());
+		} finally {
+			$this->assertSame(expected: 0, actual: $rows->writes);
+		}
+	}//end testARefusedDecisionUnderTheTaskStoreWritesNothing()
+
+	/**
+	 * Under `task`, a Decision raised but a task that cannot be written holds the case and fails.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#scenario-a-refused-consultation-writes-nothing
+	 */
+	public function testATaskThatCannotBeWrittenHoldsTheCase(): void {
+		$rows = (object)['writes' => 0];
+		$taskStore = $this->createMock(AdviceTaskStore::class);
+		$taskStore->expects($this->once())->method('fileConsultation')->willReturn('');
+		$obligations = $this->createMock(ObligationService::class);
+		$obligations->expects($this->once())->method('place')
+			->with($this->callback(static fn (array $o): bool => $o['case'] === 'case-1'));
+		$service = $this->taskOnlyService(
+			repository: $this->createMock(ConsultationRepository::class),
+			obligations: $obligations,
+			taskStore: $taskStore,
+			rows: $rows
+		);
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('The advice task could not be written');
+
+		$service->createConsultation(data: $this->mandatoryRequest());
+	}//end testATaskThatCannotBeWrittenHoldsTheCase()
+
+	/**
+	 * Under `task`, a response completes the task and a status move follows it, and neither writes a row.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	public function testAResponseAndAStatusMoveUnderTheTaskStoreWriteOnlyTheTask(): void {
+		$rows = (object)['writes' => 0];
+		$repository = $this->createMock(ConsultationRepository::class);
+		$repository->method('getConsultation')->willReturn(['id' => 'con-1', 'status' => 'open']);
+		$follower = $this->createMock(\OCA\Dossiq\Service\Advice\ConsultationTaskFollower::class);
+		$follower->expects($this->exactly(2))->method('follow')->willReturn(true);
+		$taskStore = $this->createMock(AdviceTaskStore::class);
+		$taskStore->method('consultationFollower')->willReturn($follower);
+		$service = $this->taskOnlyService(
+			repository: $repository,
+			obligations: $this->createMock(ObligationService::class),
+			taskStore: $taskStore,
+			rows: $rows
+		);
+
+		$answered = $service->submitResponse(consultationId: 'con-1', response: ['advice' => 'positive', 'notes' => 'Akkoord']);
+		$withdrawn = $service->updateStatus(consultationId: 'con-1', newStatus: 'withdrawn');
+
+		$this->assertSame(expected: 0, actual: $rows->writes);
+		$this->assertSame(expected: 'advice_uitgebracht', actual: $answered['status']);
+		$this->assertSame(expected: 'withdrawn', actual: $withdrawn['status']);
+	}//end testAResponseAndAStatusMoveUnderTheTaskStoreWriteOnlyTheTask()
 }//end class

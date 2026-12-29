@@ -108,6 +108,7 @@ class ConsultationTaskReaderTest extends TestCase {
 				'consultationNumber' => 'CN-7',
 				'adviceAuthority'    => 'Brandweer',
 				'advisoryBodyId'     => 'body-1',
+				'decisionRef'        => null,
 			],
 			actual: $row
 		);

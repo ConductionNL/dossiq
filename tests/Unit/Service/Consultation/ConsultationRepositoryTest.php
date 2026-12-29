@@ -47,6 +47,13 @@ use RuntimeException;
 class ConsultationRepositoryTest extends TestCase {
 
 	/**
+	 * The app config of the repository last built.
+	 *
+	 * @var IAppConfig|null
+	 */
+	private ?IAppConfig $appConfig = null;
+
+	/**
 	 * A repository over the given stand-in, or over no OpenRegister at all.
 	 *
 	 * @param array<string, string> $config App config values.
@@ -57,6 +64,7 @@ class ConsultationRepositoryTest extends TestCase {
 		$apps->method('isEnabledForUser')->willReturn($objects !== null);
 
 		$appConfig = $this->createMock(IAppConfig::class);
+		$this->appConfig = $appConfig;
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
@@ -215,5 +223,15 @@ class ConsultationRepositoryTest extends TestCase {
 		$this->assertSame(['_limit' => 10000, '@self' => ['register' => 5, 'schema' => 7]], $objects->calls[0][1]);
 		$this->assertSame(['_rbac' => false], $objects->scopes[0]);
 		$this->assertSame($prefix.'0001', $this->repository($objects)->nextConsultationNumber(new FakeConsultationStore(), '5', '7'));
+	}
+
+	public function testTheNumberKeepsCountingWhenNoRowCarriesIt(): void {
+		// A consultation filed only as a task leaves no row: the kept counter holds the last number given out.
+		$year = date('Y');
+		$objects = new FakeConsultationStore([['consultationNumber' => 'ADV-' . $year . '-0003']]);
+		$repository = $this->repository($objects, ['register' => '5', 'consultation_schema' => '7', 'consultation_sequence_' . $year => '12']);
+		$this->appConfig->expects($this->once())->method('setValueString')->with('dossiq', 'consultation_sequence_' . $year, '13');
+
+		$this->assertSame('ADV-' . $year . '-0013', $repository->nextConsultationNumber($objects, '5', '7'));
 	}
 }
