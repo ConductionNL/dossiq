@@ -10,7 +10,7 @@
 import { describe, expect, it } from 'vitest'
 import manifest from '../../src/manifest.json'
 
-function findPreset (node) {
+function findPreset(node) {
 	if (Array.isArray(node)) {
 		for (const item of node) {
 			const hit = findPreset(item)
@@ -19,7 +19,8 @@ function findPreset (node) {
 		return null
 	}
 	if (node && typeof node === 'object') {
-		if (node.id === 'your-teams-queue' && node.kind === 'object-list') return node.widget
+		if (node.id === 'your-teams-queue' && node.kind === 'object-list')
+			return node.widget
 		for (const value of Object.values(node)) {
 			const hit = findPreset(value)
 			if (hit) return hit
