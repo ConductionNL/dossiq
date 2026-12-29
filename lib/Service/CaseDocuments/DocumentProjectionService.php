@@ -139,20 +139,31 @@ class DocumentProjectionService implements DocumentProjectionServiceInterface {
 			return null;
 		}
 
-		$record = $this->store->findRecord(fileId: $node->getId());
-		if ($record === null) {
-			$record = $this->defaults->forNewFile(node: $node, case: $case);
-		}
-
-		if (isset($record['id']) === true) {
-			$record = $this->defaults->refreshed(record: $record, node: $node);
-		}
-
+		$record       = $this->recordFor(node: $node, case: $case);
 		$record['id'] = $this->store->saveRecord(record: $record);
 		$this->store->ensureJoin(caseId: $caseId, recordId: (string)$record['id']);
 
 		return $record;
 	}//end projectNode()
+
+	/**
+	 * The file's record to save: the stored one refreshed from the file, or a new one with derived defaults.
+	 *
+	 * @param File $node The file in the case's folder.
+	 * @param array<string, mixed> $case The case whose folder holds it.
+	 *
+	 * @return array<string, mixed> The record, not yet saved.
+	 *
+	 * @spec openspec/specs/document-projection/spec.md
+	 */
+	private function recordFor(File $node, array $case): array {
+		$record = $this->store->findRecord(fileId: $node->getId());
+		if ($record === null) {
+			return $this->defaults->forNewFile(node: $node, case: $case);
+		}
+
+		return $this->defaults->refreshed(record: $record, node: $node);
+	}//end recordFor()
 
 	/**
 	 * The file is gone: retire its record and every join to it.

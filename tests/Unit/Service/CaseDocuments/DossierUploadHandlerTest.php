@@ -32,6 +32,7 @@ use OCA\Dossiq\Tests\Support\FunctionShadow;
 
 /**
  * @covers \OCA\Dossiq\Service\CaseDocuments\DossierUploadHandler
+ * @uses \OCA\Dossiq\Service\CaseDocuments\ExecutableContentCheck
  */
 class DossierUploadHandlerTest extends TestCase {
 

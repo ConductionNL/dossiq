@@ -233,6 +233,17 @@ function systemNotificationKinds(t) {
 			'employee_complaint_threshold',
 			t('dossiq', 'Employee reached the complaint threshold'),
 		],
+	]
+}
+
+/**
+ * The notification kinds about files in a case dossier.
+ *
+ * @param {(app: string, text: string) => string} t The app's translate.
+ * @return {Array<Array<string>>} The [subject, label] pairs.
+ */
+function documentNotificationKinds(t) {
+	return [
 		[
 			'executable_refused',
 			t('dossiq', 'An executable was removed from a case folder'),
@@ -257,6 +268,7 @@ export function notificationTextFields(t) {
 		...adviceNotificationKinds(t),
 		...termNotificationKinds(t),
 		...systemNotificationKinds(t),
+		...documentNotificationKinds(t),
 	]
 	return [
 		notificationTextsNote(t),

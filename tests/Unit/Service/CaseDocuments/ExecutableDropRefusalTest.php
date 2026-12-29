@@ -29,12 +29,14 @@ use OCP\IUserSession;
 use OCP\Notification\IManager as INotificationManager;
 use OCP\Notification\INotification;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 #[CoversClass(ExecutableDropRefusal::class)]
+#[UsesClass(ExecutableContentCheck::class)]
 class ExecutableDropRefusalTest extends TestCase {
 	private const CASE_ID = '11111111-1111-4111-8111-111111111111';
 

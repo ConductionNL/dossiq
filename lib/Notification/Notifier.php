@@ -386,7 +386,6 @@ class Notifier implements INotifier, NotifierInterface {
 	 * @spec openspec/specs/ncvue-w2-leaves-adoption/spec.md
 	 */
 	private function systemWording(NotificationText $text): array {
-		$subjectRaw = $text->parameters;
 		$l = $text->l;
 
 		return match ($text->subjectKey) {
@@ -396,10 +395,10 @@ class Notifier implements INotifier, NotifierInterface {
 			self::SUBJECT_APPLICANT_RESPONDED,
 			self::SUBJECT_APPLICANT_WITHDREW => $this->applicantText(text: $text),
 			self::SUBJECT_BACKGROUND_ACCOUNT_MISSING => $this->backgroundAccountText(l: $l),
-			self::SUBJECT_QUOTA_SOFT_LIMIT => $this->quotaSoftLimitText(subjectRaw: $subjectRaw, l: $l),
-			self::SUBJECT_EMPLOYEE_COMPLAINT_THRESHOLD => $this->employeeComplaintText(subjectRaw: $subjectRaw, l: $l),
-			self::SUBJECT_EXECUTABLE_REFUSED => $this->executableRefusedText(subjectRaw: $subjectRaw, l: $l),
-			default => $this->noteMentionText(subjectRaw: $subjectRaw, l: $l),
+			self::SUBJECT_QUOTA_SOFT_LIMIT => $this->quotaSoftLimitText(subjectRaw: $text->parameters, l: $l),
+			self::SUBJECT_EMPLOYEE_COMPLAINT_THRESHOLD => $this->employeeComplaintText(subjectRaw: $text->parameters, l: $l),
+			self::SUBJECT_EXECUTABLE_REFUSED => $this->executableRefusedText(subjectRaw: $text->parameters, l: $l),
+			default => $this->noteMentionText(subjectRaw: $text->parameters, l: $l),
 		};
 	}//end systemWording()
 

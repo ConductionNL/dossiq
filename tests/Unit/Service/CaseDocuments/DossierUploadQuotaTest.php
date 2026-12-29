@@ -29,6 +29,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Dossiq\Service\CaseDocuments\DossierUploadHandler
  * @covers \OCA\Dossiq\Service\QuotaLimitLabel
+ * @uses \OCA\Dossiq\Service\CaseDocuments\ExecutableContentCheck
  */
 class DossierUploadQuotaTest extends TestCase {
 

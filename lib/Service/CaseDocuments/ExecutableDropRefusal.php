@@ -35,6 +35,7 @@ use OCA\Dossiq\Notification\Notifier;
 use OCP\Files\File;
 use OCP\IUserSession;
 use OCP\Notification\IManager as INotificationManager;
+use OCP\Notification\INotification;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -103,13 +104,7 @@ class ExecutableDropRefusal {
 		}
 
 		try {
-			$notification = $this->notifications->createNotification();
-			$notification->setApp(AppIdentity::APP_ID)
-				->setUser($user->getUID())
-				->setDateTime(new DateTime())
-				->setObject('case', $caseId)
-				->setSubject(Notifier::SUBJECT_EXECUTABLE_REFUSED, ['caseId' => $caseId, 'fileName' => $fileName]);
-			$this->notifications->notify($notification);
+			$this->notifications->notify($this->notice(uid: $user->getUID(), fileName: $fileName, caseId: $caseId));
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'Dossiq: the notice about a removed executable failed: {error}',
@@ -117,4 +112,22 @@ class ExecutableDropRefusal {
 			);
 		}
 	}//end tell()
+
+	/**
+	 * The notification naming the removed file and why.
+	 *
+	 * @param string $uid The recipient.
+	 * @param string $fileName The removed file's name.
+	 * @param string $caseId The case.
+	 *
+	 * @return INotification The notification, not yet sent.
+	 */
+	private function notice(string $uid, string $fileName, string $caseId): INotification {
+		return $this->notifications->createNotification()
+			->setApp(AppIdentity::APP_ID)
+			->setUser($uid)
+			->setDateTime(new DateTime())
+			->setObject('case', $caseId)
+			->setSubject(Notifier::SUBJECT_EXECUTABLE_REFUSED, ['caseId' => $caseId, 'fileName' => $fileName]);
+	}//end notice()
 }//end class

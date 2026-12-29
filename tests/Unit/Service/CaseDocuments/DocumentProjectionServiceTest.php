@@ -268,9 +268,6 @@ class DocumentProjectionServiceTest extends TestCase {
 	}//end testASecondWriteRefreshesTheRecordAndCreatesNothing()
 
 	/**
-	 * @return void
-	 */
-	/**
 	 * REQ-ZAK-005c: an executable dropped into the case folder is removed and never projected.
 	 *
 	 * The refusal is the real one over the real executable check, so this fails when the check is removed.
@@ -308,6 +305,9 @@ class DocumentProjectionServiceTest extends TestCase {
 		$this->assertNull(actual: $service->projectNode(node: $exe));
 	}//end testAnExecutableDroppedIntoTheCaseFolderIsRemovedAndNotProjected()
 
+	/**
+	 * @return void
+	 */
 	public function testAFileOutsideAnyCaseFolderIsLeftAlone(): void {
 		$this->store->expects($this->never())->method('saveRecord');
 		$this->store->expects($this->never())->method('ensureJoin');
