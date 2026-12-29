@@ -35,16 +35,17 @@ use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 use stdClass;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Both read the same journal from the same case.
  *
- * @covers \OCA\Dossiq\Service\CaseLifecycleService
- * @covers \OCA\Dossiq\Service\Lifecycle\CaseJournal
- *
  * @spec openspec/specs/case-management/spec.md
- * @uses \OCA\Dossiq\Service\Support\RowList
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseLifecycleService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Lifecycle\CaseJournal::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\RowList::class)]
 class CaseJournalReadingCopiesTest extends TestCase {
 	/**
 	 * Both readers, crossed with every kind of stored journal.

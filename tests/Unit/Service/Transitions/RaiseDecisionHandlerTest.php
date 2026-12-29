@@ -19,14 +19,15 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
- * @covers \OCA\Dossiq\Service\Transitions\RaiseDecisionHandler
- *
- * @uses \OCA\Dossiq\Service\Transitions\ActionResult
  *
  * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\RaiseDecisionHandler::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\ActionResult::class)]
 class RaiseDecisionHandlerTest extends TestCase {
 
 	private ContractDecisionDelegationService&MockObject $decisions;

@@ -22,12 +22,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 
 use OCA\Dossiq\Service\Zgw\MappedObjects;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Every property reads back what the constructor was given.
  *
- * @covers \OCA\Dossiq\Service\Zgw\MappedObjects
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\MappedObjects::class)]
 class MappedObjectsTest extends TestCase {
 	/**
 	 * Each property reads back unchanged.

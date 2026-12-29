@@ -40,20 +40,22 @@ use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Golden test for CaseRecordImport.
  *
- * @covers \OCA\Dossiq\Service\Import\CaseRecordImport
- * @uses \OCA\Dossiq\Service\Import\RecordImportAnswer
- * @uses \OCA\Dossiq\Service\Term\PeriodDays
- * @covers \OCA\Dossiq\Service\Import\RecordImportSteps
- * @uses \OCA\Dossiq\Service\Import\RecordImportReferences
- * @uses \OCA\Dossiq\Service\Term\DayCount
- * @uses \OCA\Dossiq\Service\Import\RecordImportStore
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Import\RecordImportRequest
  */
+#[CoversClass(\OCA\Dossiq\Service\Import\CaseRecordImport::class)]
+#[UsesClass(\OCA\Dossiq\Service\Import\RecordImportAnswer::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\PeriodDays::class)]
+#[CoversClass(\OCA\Dossiq\Service\Import\RecordImportSteps::class)]
+#[UsesClass(\OCA\Dossiq\Service\Import\RecordImportReferences::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
+#[UsesClass(\OCA\Dossiq\Service\Import\RecordImportStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Import\RecordImportRequest::class)]
 class CaseRecordImportGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

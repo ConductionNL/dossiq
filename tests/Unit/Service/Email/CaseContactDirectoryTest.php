@@ -18,10 +18,9 @@ namespace OCA\Dossiq\Tests\Unit\Service\Email;
 
 use OCA\Dossiq\Service\Email\CaseContactDirectory;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Email\CaseContactDirectory
- */
+#[CoversClass(\OCA\Dossiq\Service\Email\CaseContactDirectory::class)]
 class CaseContactDirectoryTest extends TestCase {
 
 	/**

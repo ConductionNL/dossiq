@@ -28,11 +28,11 @@ use OCA\Dossiq\Service\FilinqMergeClient;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\FilinqMergeClient
- * @uses   \OCA\Dossiq\Support\FleetAppId
- */
+#[CoversClass(\OCA\Dossiq\Service\FilinqMergeClient::class)]
+#[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
 class FilinqMergeClientCoverageTest extends TestCase {
 
 	/**

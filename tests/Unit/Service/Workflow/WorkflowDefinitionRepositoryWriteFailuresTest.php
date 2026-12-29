@@ -23,14 +23,16 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A write that cannot land answers null (or nothing) and is logged; it never
  * writes a fragment over a stored row.
  *
- * @covers \OCA\Dossiq\Service\Workflow\WorkflowDefinitionRepository
- * @uses \OCA\Dossiq\Service\Workflow\DefinitionRows
  */
+#[CoversClass(\OCA\Dossiq\Service\Workflow\WorkflowDefinitionRepository::class)]
+#[UsesClass(\OCA\Dossiq\Service\Workflow\DefinitionRows::class)]
 class WorkflowDefinitionRepositoryWriteFailuresTest extends TestCase {
 
 	/**

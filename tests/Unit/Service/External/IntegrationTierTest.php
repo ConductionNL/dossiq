@@ -26,10 +26,9 @@ namespace OCA\Dossiq\Tests\Unit\Service\External;
 use OCA\Dossiq\Service\External\IntegrationMode;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\External\IntegrationMode
- */
+#[CoversClass(\OCA\Dossiq\Service\External\IntegrationMode::class)]
 class IntegrationTierTest extends TestCase {
 	/**
 	 * Build an IntegrationMode over a config map.

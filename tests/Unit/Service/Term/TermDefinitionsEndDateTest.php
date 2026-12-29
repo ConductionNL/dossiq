@@ -28,15 +28,16 @@ use OCA\Dossiq\Service\Term\TermDefinitions;
 use OCA\Dossiq\Service\Term\WorkingDayRoll;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The calendar-day count behind a term's end date.
  *
- * @covers \OCA\Dossiq\Service\Term\TermDefinitions
- * @uses \OCA\Dossiq\Service\Term\TermDefinitionReadings
- *
- * @uses \OCA\Dossiq\Service\Term\WorkingDayRoll
  */
+#[CoversClass(\OCA\Dossiq\Service\Term\TermDefinitions::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermDefinitionReadings::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\WorkingDayRoll::class)]
 class TermDefinitionsEndDateTest extends TestCase {
 
 	/**

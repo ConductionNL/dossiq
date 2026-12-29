@@ -34,15 +34,15 @@ use OCA\Dossiq\Disclosure\DisclosureCaseDocuments;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Redaction\DocumentRedactionService
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\Redaction\FilinqRedaction
- * @uses \OCA\Dossiq\Service\Redaction\RedactedUpload
- * @uses \OCA\Dossiq\Service\Redaction\RedactionRun
- * @uses \OCA\Dossiq\Service\Redaction\RedactionOriginal
- */
+#[CoversClass(\OCA\Dossiq\Service\Redaction\DocumentRedactionService::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Redaction\FilinqRedaction::class)]
+#[UsesClass(\OCA\Dossiq\Service\Redaction\RedactedUpload::class)]
+#[UsesClass(\OCA\Dossiq\Service\Redaction\RedactionRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\Redaction\RedactionOriginal::class)]
 class DocumentRedactionStepsGoldenTest extends TestCase {
 
 	/**

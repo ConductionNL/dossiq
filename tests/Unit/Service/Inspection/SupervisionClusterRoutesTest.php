@@ -26,13 +26,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Inspection;
 
 use OCA\Dossiq\Service\Inspection\SupervisionClusterRoutes;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 
 /**
  * Clusters numbered on from each other, with a summary and route length each.
- *
- * @covers \OCA\Dossiq\Service\Inspection\SupervisionClusterRoutes
  */
+#[CoversClass(\OCA\Dossiq\Service\Inspection\SupervisionClusterRoutes::class)]
 class SupervisionClusterRoutesTest extends TestCase {
 
 	/**

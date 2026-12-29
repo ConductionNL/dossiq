@@ -30,13 +30,15 @@ use OCA\Dossiq\Service\CaseDocuments\DossierUploadHandler;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Refusals, metadata and upload handling of the document filer.
  *
- * @covers \OCA\Dossiq\Service\Cases\ConnectedSystemDocumentFiler
- * @uses \OCA\Dossiq\Service\Cases\ConnectedDocumentUpload
  */
+#[CoversClass(\OCA\Dossiq\Service\Cases\ConnectedSystemDocumentFiler::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\ConnectedDocumentUpload::class)]
 class ConnectedSystemDocumentFilerTest extends TestCase {
 
 	/**

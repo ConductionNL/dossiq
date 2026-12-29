@@ -18,10 +18,9 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\SociaalDomein\FamilyPlanAccess
- */
+#[CoversClass(\OCA\Dossiq\Service\SociaalDomein\FamilyPlanAccess::class)]
 class FamilyPlanAccessTest extends TestCase {
 
 	/**

@@ -39,13 +39,12 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Service\Flow\ICallFlowNode;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Transitions\SideEffectDispatcher
- *
- * @uses \OCA\Dossiq\Service\Transitions\ActionResult
- * @uses \OCA\Dossiq\Service\Transitions\TransitionedCase
- */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\SideEffectDispatcher::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\ActionResult::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\TransitionedCase::class)]
 class SideEffectDispatcherFallbackTest extends TestCase {
 
 	/**

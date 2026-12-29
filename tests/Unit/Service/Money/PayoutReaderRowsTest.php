@@ -29,10 +29,9 @@ namespace OCA\Dossiq\Tests\Unit\Service\Money;
 use OCA\Dossiq\Service\Money\PayoutReader;
 use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Money\PayoutReader
- */
+#[CoversClass(\OCA\Dossiq\Service\Money\PayoutReader::class)]
 class PayoutReaderRowsTest extends TestCase {
 
 	/**

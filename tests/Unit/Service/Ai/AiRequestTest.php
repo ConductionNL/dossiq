@@ -15,10 +15,9 @@ namespace OCA\Dossiq\Tests\Unit\Service\Ai;
 
 use OCA\Dossiq\Service\Ai\AiRequest;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Ai\AiRequest
- */
+#[CoversClass(\OCA\Dossiq\Service\Ai\AiRequest::class)]
 class AiRequestTest extends TestCase {
 
 	public function testTheHeadIsTypeSubjectModelAndPromptInThatOrder(): void {

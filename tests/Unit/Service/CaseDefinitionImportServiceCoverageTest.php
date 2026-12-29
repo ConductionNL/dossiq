@@ -37,13 +37,15 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use ZipArchive;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Coverage tests for CaseDefinitionImportService.
  *
- * @covers \OCA\Dossiq\Service\CaseDefinitionImportService
- * @uses   \OCA\Dossiq\Service\CaseDefinition\PackageImport
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinitionImportService::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDefinition\PackageImport::class)]
 class CaseDefinitionImportServiceCoverageTest extends TestCase {
 
 	private LoggerInterface&MockObject $logger;

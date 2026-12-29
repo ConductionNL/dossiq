@@ -35,14 +35,16 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Golden tests for CaseReassignmentService::releaseCaseload().
  *
- * @covers \OCA\Dossiq\Service\CaseReassignmentService
- * @uses \OCA\Dossiq\Service\CaseloadReleaseRun
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseReassignmentService::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseloadReleaseRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class CaseReassignmentReleaseGoldenTest extends TestCase {
 
 	/**

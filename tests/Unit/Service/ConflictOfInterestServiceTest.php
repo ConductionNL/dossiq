@@ -38,10 +38,9 @@ use OCA\Dossiq\Service\MedewerkerIdentityResolverInterface;
 use OCA\Dossiq\Service\Registry\PersonRelationReader;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\ConflictOfInterestService
- */
+#[CoversClass(\OCA\Dossiq\Service\ConflictOfInterestService::class)]
 class ConflictOfInterestServiceTest extends TestCase {
 
 	/**

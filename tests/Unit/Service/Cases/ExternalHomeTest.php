@@ -25,14 +25,14 @@ namespace OCA\Dossiq\Tests\Unit\Service\Cases;
 
 use OCA\Dossiq\Service\Cases\ExternalHome;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The application is the test; the sentence names where the work is.
  *
- * @covers \OCA\Dossiq\Service\Cases\ExternalHome
- *
  * @spec openspec/specs/case-management/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Cases\ExternalHome::class)]
 class ExternalHomeTest extends TestCase {
 
 	/**

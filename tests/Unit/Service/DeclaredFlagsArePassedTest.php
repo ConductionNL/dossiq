@@ -31,14 +31,15 @@ use OCA\Dossiq\Service\CaseTransferService;
 use OCA\Dossiq\Service\Transfer\InternalHandover;
 use PHPUnit\Framework\TestCase;
 use ReflectionParameter;
+use PHPUnit\Framework\Attributes\CoversNothing;
 
 /**
  * A defaulted flag lets a plain call commit a caseload release, drop the Awb
  * 2:3 doorzending declaration or record a simulated letter as real without
  * saying so; with no default, every caller says which.
  *
- * @coversNothing
  */
+#[CoversNothing]
 class DeclaredFlagsArePassedTest extends TestCase {
 
 	/**

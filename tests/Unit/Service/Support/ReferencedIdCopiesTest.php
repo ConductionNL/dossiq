@@ -33,17 +33,18 @@ use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 use stdClass;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Every copy reads the same id from the same reference.
  *
- * @covers \OCA\Dossiq\Listener\OneStatutoryTermPerCaseListener
- * @covers \OCA\Dossiq\Listener\TermStatusClockListener
- * @covers \OCA\Dossiq\Service\Cases\CaseMergeStore
- *
  * @spec openspec/specs/case-management/spec.md
- * @uses \OCA\Dossiq\Service\Support\ReferencedUuid
  */
+#[CoversClass(\OCA\Dossiq\Listener\OneStatutoryTermPerCaseListener::class)]
+#[CoversClass(\OCA\Dossiq\Listener\TermStatusClockListener::class)]
+#[CoversClass(\OCA\Dossiq\Service\Cases\CaseMergeStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReferencedUuid::class)]
 class ReferencedIdCopiesTest extends TestCase {
 	/**
 	 * Every copy, crossed with every kind of reference.

@@ -33,10 +33,9 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\RecordTemplate\RecordTemplateReader
- */
+#[CoversClass(\OCA\Dossiq\Service\RecordTemplate\RecordTemplateReader::class)]
 class RecordTemplateReaderTest extends TestCase {
 
 	private const TEMPLATE = '77777777-7777-4777-8777-777777777777';

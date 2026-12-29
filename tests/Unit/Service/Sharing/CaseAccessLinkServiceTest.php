@@ -46,6 +46,8 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Fake of OpenRegister's AccessLinkService.
@@ -225,21 +227,18 @@ final class CalFakeObjectService {
 	}//end findAll()
 }//end class
 
-/**
- * @covers \OCA\Dossiq\Service\Sharing\CaseAccessLinkService
- *
- * @uses \OCA\Dossiq\Service\CaseSharingService
- * @uses \OCA\Dossiq\Service\Sharing\AccessLinkProjection
- * @uses \OCA\Dossiq\Service\Access\CaseAccessQuestion
- * @uses \OCA\Dossiq\Service\Sharing\CaseLinkShares
- * @uses \OCA\Dossiq\Service\Sharing\CaseLinkShareRecord
- * @uses \OCA\Dossiq\Service\Sharing\FederatedCaseShareService
- * @uses \OCA\Dossiq\Service\Sharing\FederatedShareSnapshot
- * @uses \OCA\Dossiq\Service\Sharing\OpenRegisterSharingGateway
- * @uses \OCA\Dossiq\Service\CaseShare\ShareStore
- * @uses \OCA\Dossiq\Service\Sharing\AccessLinkRequest
- * @uses \OCA\Dossiq\Service\Sharing\MintedShare
- */
+#[CoversClass(\OCA\Dossiq\Service\Sharing\CaseAccessLinkService::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseSharingService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Sharing\AccessLinkProjection::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseAccessQuestion::class)]
+#[UsesClass(\OCA\Dossiq\Service\Sharing\CaseLinkShares::class)]
+#[UsesClass(\OCA\Dossiq\Service\Sharing\CaseLinkShareRecord::class)]
+#[UsesClass(\OCA\Dossiq\Service\Sharing\FederatedCaseShareService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Sharing\FederatedShareSnapshot::class)]
+#[UsesClass(\OCA\Dossiq\Service\Sharing\OpenRegisterSharingGateway::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseShare\ShareStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Sharing\AccessLinkRequest::class)]
+#[UsesClass(\OCA\Dossiq\Service\Sharing\MintedShare::class)]
 class CaseAccessLinkServiceTest extends TestCase {
 	private CalFakeAccessLinkService $links;
 

@@ -41,22 +41,23 @@ use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 use stdClass;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Every copy answers the same array for the same result.
  *
- * @covers \OCA\Dossiq\Controller\SubsidieRegisterController
- * @covers \OCA\Dossiq\Service\Kcc\CallbackService
- * @covers \OCA\Dossiq\Service\Kcc\ContactMomentService
- * @covers \OCA\Dossiq\Service\Kcc\RoutingRuleService
- * @covers \OCA\Dossiq\Service\DecisionMoves
- * @covers \OCA\Dossiq\Service\Transitions\CaseResultWriter
- * @covers \OCA\Dossiq\Service\Transitions\CaseTypeReader
- *
  * @spec openspec/specs/case-management/spec.md
- * @uses \OCA\Dossiq\Service\Queue\QueueCaseFacts
- * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */
+#[CoversClass(\OCA\Dossiq\Controller\SubsidieRegisterController::class)]
+#[CoversClass(\OCA\Dossiq\Service\Kcc\CallbackService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Kcc\ContactMomentService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Kcc\RoutingRuleService::class)]
+#[CoversClass(\OCA\Dossiq\Service\DecisionMoves::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transitions\CaseResultWriter::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transitions\CaseTypeReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\QueueCaseFacts::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 class ResultArrayContactCopiesTest extends TestCase {
 	/**
 	 * Every class carrying a copy, crossed with every kind of result.

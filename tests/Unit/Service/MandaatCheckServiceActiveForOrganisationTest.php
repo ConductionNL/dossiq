@@ -28,15 +28,17 @@ use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Whether an organisation holds a mandate active on a date.
  *
- * @covers \OCA\Dossiq\Service\MandaatCheckService
- * @uses \OCA\Dossiq\Service\Mandate\MandateConditions
- * @uses \OCA\Dossiq\Service\Mandate\MandateRows
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\MandaatCheckService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Mandate\MandateConditions::class)]
+#[UsesClass(\OCA\Dossiq\Service\Mandate\MandateRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class MandaatCheckServiceActiveForOrganisationTest extends TestCase {
 	/**
 	 * The calls the fake object service received.

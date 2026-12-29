@@ -16,14 +16,14 @@ use OCA\Dossiq\Service\Task\EngineTaskKeyedGateway;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A consultation's answer and withdrawal follow onto its advice task.
  *
- * @covers \OCA\Dossiq\Service\Advice\ConsultationTaskFollower
- *
  * @spec openspec/changes/advice-onto-task/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Advice\ConsultationTaskFollower::class)]
 class ConsultationTaskFollowerTest extends TestCase {
 
 	/**

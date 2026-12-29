@@ -43,21 +43,23 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for the ConsultationService lifecycle paths.
  *
- * @covers \OCA\Dossiq\Service\ConsultationService
- * @uses   \OCA\Dossiq\Service\Consultation\ConsultationRecords
- * @uses   \OCA\Dossiq\Service\Consultation\AdviceObligations
- * @uses   \OCA\Dossiq\Service\Consultation\ConsultationDependencyGraph
- * @uses   \OCA\Dossiq\Service\Consultation\ConsultationRepository
- * @uses   \OCA\Dossiq\Service\Consultation\ConsultationTerms
- * @uses   \OCA\Dossiq\Service\Consultation\ConsultationStatusRules
- * @uses   \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses   \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
- * @uses   \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\ConsultationService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationRecords::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationDependencyGraph::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationRepository::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationTerms::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationStatusRules::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ConfiguredSchemaRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\AdviceObligations::class)]
 class ConsultationLifecycleTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

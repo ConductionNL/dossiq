@@ -31,11 +31,11 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Access\CaseTeamOnlyClassification
- * @uses   \OCA\Dossiq\Service\Access\CaseTeamOnlyScale
- */
+#[CoversClass(\OCA\Dossiq\Service\Access\CaseTeamOnlyClassification::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseTeamOnlyScale::class)]
 class CaseTeamOnlyClassificationCoverageTest extends TestCase {
 
 	/**

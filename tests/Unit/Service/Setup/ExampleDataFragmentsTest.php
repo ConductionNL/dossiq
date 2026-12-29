@@ -33,12 +33,13 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Unit tests for ExampleDataFragments.
  *
- * @covers \OCA\Dossiq\Service\Setup\ExampleDataFragments
  */
+#[CoversClass(\OCA\Dossiq\Service\Setup\ExampleDataFragments::class)]
 class ExampleDataFragmentsTest extends TestCase {
 
 	/**
