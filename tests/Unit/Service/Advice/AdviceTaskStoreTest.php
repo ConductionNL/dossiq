@@ -173,7 +173,7 @@ class AdviceTaskStoreTest extends TestCase {
 			$tasks->method('find')->willReturn(['id' => 'task-1', 'objectUuid' => 'case-1']);
 			$tasks->method('tasksOnObject')->willReturn([['uuid' => 'task-1', 'title' => 'Gevel', 'state' => 'available', 'isTerminal' => false, 'outcome' => null, 'dueAt' => '', 'assignee' => 'welstand', 'metadata' => []]]);
 
-			$row = (new AdviceTaskStore(settings: $settings, tasks: $tasks))->adviceRequest(adviceId: 'row-1');
+			$row = (new AdviceTaskStore(settings: $settings, tasks: $tasks))->lookup()?->find(adviceId: 'row-1');
 			if ($setting === 'schema') {
 				$this->assertNull($row);
 				continue;
@@ -659,7 +659,7 @@ class AdviceTaskStoreTest extends TestCase {
 			]
 		);
 
-		$requests = $store->adviceRequestsOn(caseId: 'case-1');
+		$requests = $store->lookup()?->onCase(caseId: 'case-1');
 
 		$this->assertSame(expected: ['1', '2', '3', '4'], actual: array_column($requests, 'id'));
 		$this->assertSame(expected: ['requested', 'received', 'expired', 'withdrawn'], actual: array_column($requests, 'status'));
@@ -696,7 +696,7 @@ class AdviceTaskStoreTest extends TestCase {
 			]
 		);
 
-		$requests = $store->adviceRequestsOn(caseId: 'case-1');
+		$requests = $store->lookup()?->onCase(caseId: 'case-1');
 
 		$this->assertSame(expected: ['row-1', 'row-2', 'task-3'], actual: array_column($requests, 'id'));
 		$this->assertSame(expected: ['task-1', 'task-2', 'task-3'], actual: array_column($requests, 'task'));
@@ -712,9 +712,9 @@ class AdviceTaskStoreTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoAdviceRequestsReadWhenNotAsked(): void {
-		$this->assertNull(actual: $this->storeListing(setting: 'schema', tasks: [])->adviceRequestsOn(caseId: 'case-1'));
-		$this->assertNull(actual: $this->storeListing(setting: 'task', tasks: null)->adviceRequestsOn(caseId: 'case-1'));
-		$this->assertSame(expected: [], actual: $this->storeListing(setting: 'task', tasks: [])->adviceRequestsOn(caseId: 'case-1'));
+		$this->assertNull(actual: $this->storeListing(setting: 'schema', tasks: [])->lookup()?->onCase(caseId: 'case-1'));
+		$this->assertNull(actual: $this->storeListing(setting: 'task', tasks: null)->lookup()?->onCase(caseId: 'case-1'));
+		$this->assertSame(expected: [], actual: $this->storeListing(setting: 'task', tasks: [])->lookup()?->onCase(caseId: 'case-1'));
 	}//end testNoAdviceRequestsReadWhenNotAsked()
 
 	/**
@@ -773,7 +773,7 @@ class AdviceTaskStoreTest extends TestCase {
 				[['uuid' => 'task-1', 'title' => 'Gevel', 'state' => 'available', 'isTerminal' => false, 'outcome' => null, 'dueAt' => '', 'assignee' => 'welstand', 'metadata' => ['legacyRef' => 'adviesAanvraag/row-1'], 'objectUuid' => 'case-1']]
 			);
 
-			$rows = (new AdviceTaskStore(settings: $settings, tasks: $tasks))->openAdviceRequests();
+			$rows = (new AdviceTaskStore(settings: $settings, tasks: $tasks))->lookup()?->findOpen();
 			if ($setting === 'schema') {
 				$this->assertNull($rows);
 				continue;

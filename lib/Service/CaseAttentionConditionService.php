@@ -146,7 +146,7 @@ class CaseAttentionConditionService {
 		$caseId = trim($caseId);
 		if ($caseId !== '' && $this->adviceTasks?->writesTasks() === true) {
 			// The task store answers; null is "not asked", never "no advice".
-			$requests = $this->adviceTasks->adviceRequestsOn(caseId: $caseId);
+			$requests = $this->adviceTasks->lookup()?->onCase(caseId: $caseId);
 			if ($requests === null) {
 				return [];
 			}

@@ -108,7 +108,7 @@ class AdviceRepositoryTest extends TestCase {
 	public function testFindReadsTheTaskFirstWhenTheTaskHoldsTheRequest(): void {
 		$service = $this->objectService(['find' => static fn (): array => ['id' => 'a1', 'status' => 'requested']]);
 		$tasks   = $this->createMock(AdviceTaskStore::class);
-		$tasks->method('adviceRequest')->willReturnCallback(
+		$this->lookupOf($tasks)->method('find')->willReturnCallback(
 			static fn (string $adviceId): ?array => $adviceId === 'a1' ? ['id' => 'a1', 'task' => 't1', 'status' => 'received'] : null
 		);
 		$repository = new AdviceRepository($this->settings($service), $this->createMock(LoggerInterface::class), $tasks);
@@ -240,7 +240,7 @@ class AdviceRepositoryTest extends TestCase {
 	 */
 	public function testOpenAdviceIsTheOpenTasksAndTheRowsNoTaskHolds(): void {
 		$store = $this->createMock(AdviceTaskStore::class);
-		$store->method('openAdviceRequests')->willReturn([['id' => 'a1', 'task' => 't1'], ['id' => 'a2', 'task' => 't2']]);
+		$this->lookupOf($store)->method('findOpen')->willReturn([['id' => 'a1', 'task' => 't1'], ['id' => 'a2', 'task' => 't2']]);
 		$service    = $this->objectService(['searchObjectsBySlug' => static fn (): array => [['id' => 'a2'], ['id' => 'a3']]]);
 		$repository = new AdviceRepository(
 			settingsService: $this->settings($service, ['register' => 'dossiq', 'advies_aanvraag_schema' => 'advies']),
@@ -261,7 +261,7 @@ class AdviceRepositoryTest extends TestCase {
 	 */
 	public function testOpenAdviceFallsBackToTheRowsWhenTheTasksCannotBeRead(): void {
 		$store = $this->createMock(AdviceTaskStore::class);
-		$store->method('openAdviceRequests')->willReturn(null);
+		$this->lookupOf($store)->method('findOpen')->willReturn(null);
 		$service    = $this->objectService(['searchObjectsBySlug' => static fn (): array => [['id' => 'a3']]]);
 		$repository = new AdviceRepository(
 			settingsService: $this->settings($service, ['register' => 'dossiq', 'advies_aanvraag_schema' => 'advies']),
@@ -401,7 +401,7 @@ class AdviceRepositoryTest extends TestCase {
 	public function testARequestOnItsTaskIsAnsweredOnTheTaskAlone(): void {
 		$onTask = ['id' => 'a1', 'task' => 't1', 'advisor' => 'welstand', 'case' => 'c1', 'status' => 'requested'];
 		$store  = $this->createMock(AdviceTaskStore::class);
-		$store->method('adviceRequest')->with('a1')->willReturn($onTask);
+		$this->lookupOf($store)->method('find')->with('a1')->willReturn($onTask);
 		$store->expects($this->once())->method('followAdviceRequest')
 			->with('a1', ['status' => 'received', 'adviceText' => 'Fine'], $onTask)->willReturn(true);
 		$service    = $this->objectService(answers: []);
@@ -424,7 +424,7 @@ class AdviceRepositoryTest extends TestCase {
 	 */
 	public function testATaskThatRefusesTheAnswerFailsTheTransition(): void {
 		$store = $this->createMock(AdviceTaskStore::class);
-		$store->method('adviceRequest')->willReturn(['id' => 'a1']);
+		$this->lookupOf($store)->method('find')->willReturn(['id' => 'a1']);
 		$store->method('followAdviceRequest')->willReturn(false);
 		$service    = $this->objectService(answers: []);
 		$repository = new AdviceRepository(settingsService: $this->settings(objectService: $service), logger: $this->createMock(LoggerInterface::class), taskStore: $store);
@@ -437,4 +437,18 @@ class AdviceRepositoryTest extends TestCase {
 			$this->assertSame(expected: [], actual: $service->calls);
 		}
 	}//end testATaskThatRefusesTheAnswerFailsTheTransition()
+
+	/**
+	 * A task-reads double wired as the store's lookup.
+	 *
+	 * @param \PHPUnit\Framework\MockObject\MockObject $store The store double.
+	 *
+	 * @return \PHPUnit\Framework\MockObject\MockObject The lookup double.
+	 */
+	private function lookupOf(\PHPUnit\Framework\MockObject\MockObject $store): \PHPUnit\Framework\MockObject\MockObject {
+		$lookup = $this->createMock(\OCA\Dossiq\Service\Advice\AdviceTaskLookup::class);
+		$store->method('lookup')->willReturn($lookup);
+
+		return $lookup;
+	}//end lookupOf()
 }//end class

@@ -32,7 +32,7 @@ use OCA\Dossiq\Service\Task\EngineTaskKeyedGateway;
  *
  * @spec openspec/changes/advice-onto-task/tasks.md
  */
-final class AdviceTaskLookup {
+class AdviceTaskLookup {
 
 	/**
 	 * The key prefix every advice request task carries.
@@ -94,6 +94,37 @@ final class AdviceTaskLookup {
 
 		return null;
 	}//end find()
+
+	/**
+	 * The advice requests on a case, read from its advice tasks.
+	 *
+	 * Rows in the shape a reader of `adviesAanvraag` knows: `id`, `subject`,
+	 * `deadline` and `status`. Null when the engine cannot be asked: the
+	 * caller then knows nothing, which is not the same as no advice.
+	 *
+	 * @param string $caseId The case.
+	 *
+	 * @return array<int, array<string, mixed>>|null The advice requests, or null.
+	 *
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-overdue-advice-marker-reads-the-advice-the-case-holds-req-adv-task-03
+	 */
+	public function onCase(string $caseId): ?array {
+		$tasks = $this->tasks->tasksOnObject(objectUuid: $caseId);
+		if ($tasks === null) {
+			return null;
+		}
+
+		$requests = [];
+		foreach ($tasks as $task) {
+			if (($task['kind'] ?? null) !== AdviceTaskStore::KIND) {
+				continue;
+			}
+
+			$requests[] = $this->rows->fromTask(task: $task);
+		}
+
+		return $requests;
+	}//end onCase()
 
 	/**
 	 * Every open advice request across the system, read from its open advice tasks.

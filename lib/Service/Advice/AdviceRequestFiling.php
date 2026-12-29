@@ -168,7 +168,7 @@ final class AdviceRequestFiling {
 		}
 
 		try {
-			$row = $this->taskStore?->adviceRequest(adviceId: $requestId);
+			$row = $this->taskStore?->lookup()?->find(adviceId: $requestId);
 			if ($row === null) {
 				return;
 			}
@@ -213,7 +213,7 @@ final class AdviceRequestFiling {
 	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-case-advice-card-reads-the-store-the-setting-names-req-adv-task-04
 	 */
 	public function requestsOnCase(string $caseId): ?array {
-		$rows = $this->taskStore?->adviceRequestsOn(caseId: $caseId);
+		$rows = $this->taskStore?->lookup()?->onCase(caseId: $caseId);
 		if ($rows === null) {
 			return null;
 		}

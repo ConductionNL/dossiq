@@ -257,7 +257,7 @@ class CaseAttentionConditionServiceTest extends TestCase {
 
 		$tasks = $this->createMock(AdviceTaskStore::class);
 		$tasks->method('writesTasks')->willReturn(true);
-		$tasks->method('adviceRequestsOn')->willReturnOnConsecutiveCalls($overdue, null);
+		$this->lookupOf($tasks)->method('onCase')->willReturnOnConsecutiveCalls($overdue, null);
 		$service = new CaseAttentionConditionService(
 			logger: $this->createMock(LoggerInterface::class),
 			settingsService: $settings,
@@ -271,4 +271,18 @@ class CaseAttentionConditionServiceTest extends TestCase {
 		$this->assertSame(expected: [], actual: $service->contextFor('case-1'), message: 'not asked keeps the marker as it stood');
 		$this->assertSame(expected: [], actual: $objects->calls);
 	}//end testTheTaskStoreAnswersTheContext()
+
+	/**
+	 * A task-reads double wired as the store's lookup.
+	 *
+	 * @param \PHPUnit\Framework\MockObject\MockObject $store The store double.
+	 *
+	 * @return \PHPUnit\Framework\MockObject\MockObject The lookup double.
+	 */
+	private function lookupOf(\PHPUnit\Framework\MockObject\MockObject $store): \PHPUnit\Framework\MockObject\MockObject {
+		$lookup = $this->createMock(\OCA\Dossiq\Service\Advice\AdviceTaskLookup::class);
+		$store->method('lookup')->willReturn($lookup);
+
+		return $lookup;
+	}//end lookupOf()
 }//end class

@@ -302,7 +302,7 @@ final class AdviceRequestFilingTest extends TestCase {
 	 */
 	public function testTheCasesAdviceRequestsComeFromTheTaskStore(): void {
 		$store = $this->createMock(AdviceTaskStore::class);
-		$store->method('adviceRequestsOn')->with('case-1')->willReturn(
+		$this->lookupOf($store)->method('onCase')->with('case-1')->willReturn(
 			[
 				['id' => 'row-1', 'task' => 'task-1', 'status' => 'requested'],
 				['id' => 'task-2', 'task' => 'task-2', 'status' => 'requested'],
@@ -327,7 +327,7 @@ final class AdviceRequestFilingTest extends TestCase {
 	 */
 	public function testTheCasesAdviceRequestsComeNewestFirst(): void {
 		$store = $this->createMock(AdviceTaskStore::class);
-		$store->method('adviceRequestsOn')->willReturn(
+		$this->lookupOf($store)->method('onCase')->willReturn(
 			[
 				['id' => 'row-1', 'task' => 'task-1', 'requestedAt' => '2026-11-01T09:00:00+00:00'],
 				['id' => 'row-2', 'task' => 'task-2', 'requestedAt' => '2026-11-20T09:00:00+00:00'],
@@ -354,7 +354,7 @@ final class AdviceRequestFilingTest extends TestCase {
 		$this->assertNull(actual: $filing->requestsOnCase(caseId: 'case-1'));
 
 		$store = $this->createMock(AdviceTaskStore::class);
-		$store->method('adviceRequestsOn')->willReturn(null);
+		$this->lookupOf($store)->method('onCase')->willReturn(null);
 		$filing = new AdviceRequestFiling(
 			delegation: $this->createMock(AdviceDelegationService::class),
 			settingsService: $this->createMock(SettingsService::class),
@@ -591,7 +591,7 @@ final class AdviceRequestFilingTest extends TestCase {
 	 */
 	public function testTheTimerReadsTheTasksDueDate(): void {
 		$tasks = $this->createMock(AdviceTaskStore::class);
-		$tasks->method('adviceRequest')->willReturn(['id' => 'x', 'status' => 'requested', 'deadline' => '2027-01-12']);
+		$this->lookupOf($tasks)->method('find')->willReturn(['id' => 'x', 'status' => 'requested', 'deadline' => '2027-01-12']);
 		$tasks->expects($this->never())->method('followAdviceRequest');
 		$timer = $this->createMock(AdviceTimerInterface::class);
 		$timer->expects($this->once())->method('sync')
@@ -613,7 +613,7 @@ final class AdviceRequestFilingTest extends TestCase {
 	public function testAnOverdueRequestExpiresItsTask(): void {
 		$row   = ['id' => 'x', 'status' => 'requested', 'deadline' => '2020-01-01'];
 		$tasks = $this->createMock(AdviceTaskStore::class);
-		$tasks->method('adviceRequest')->willReturn($row);
+		$this->lookupOf($tasks)->method('find')->willReturn($row);
 		$tasks->expects($this->once())->method('followAdviceRequest')
 			->with($this->callback(static fn (string $id): bool => $id !== ''), ['status' => 'expired'], $row)
 			->willReturn(true);
@@ -632,7 +632,7 @@ final class AdviceRequestFilingTest extends TestCase {
 	 */
 	public function testATimerThatFailsKeepsTheRequest(): void {
 		$tasks = $this->createMock(AdviceTaskStore::class);
-		$tasks->method('adviceRequest')->willReturn(['id' => 'x', 'status' => 'requested', 'deadline' => '2027-01-12']);
+		$this->lookupOf($tasks)->method('find')->willReturn(['id' => 'x', 'status' => 'requested', 'deadline' => '2027-01-12']);
 		$timer = $this->createMock(AdviceTimerInterface::class);
 		$timer->method('sync')->willThrowException(new RuntimeException('engine down'));
 
@@ -640,4 +640,18 @@ final class AdviceRequestFilingTest extends TestCase {
 
 		self::assertSame(expected: 'task-1', actual: $saved['task']);
 	}//end testATimerThatFailsKeepsTheRequest()
+
+	/**
+	 * A task-reads double wired as the store's lookup.
+	 *
+	 * @param \PHPUnit\Framework\MockObject\MockObject $store The store double.
+	 *
+	 * @return \PHPUnit\Framework\MockObject\MockObject The lookup double.
+	 */
+	private function lookupOf(\PHPUnit\Framework\MockObject\MockObject $store): \PHPUnit\Framework\MockObject\MockObject {
+		$lookup = $this->createMock(\OCA\Dossiq\Service\Advice\AdviceTaskLookup::class);
+		$store->method('lookup')->willReturn($lookup);
+
+		return $lookup;
+	}//end lookupOf()
 }//end class

@@ -178,44 +178,6 @@ class AdviceTaskStore {
 	}//end writesTasks()
 
 	/**
-	 * The advice requests on a case, read from its advice tasks (advice-onto-task 4.3).
-	 *
-	 * Rows in the shape a reader of `adviesAanvraag` knows: `id`, `subject`,
-	 * `deadline` and `status` (`requested` while open; once finished
-	 * `expired`, `withdrawn` for a cancelled task, else `received`). Null
-	 * when the schemas are the store or the engine cannot be asked: the
-	 * caller then knows nothing, which is not the same as no advice.
-	 *
-	 * @param string $caseId The case.
-	 *
-	 * @return array<int, array<string, mixed>>|null The advice requests, or null.
-	 *
-	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-overdue-advice-marker-reads-the-advice-the-case-holds-req-adv-task-03
-	 */
-	public function adviceRequestsOn(string $caseId): ?array {
-		if ($this->writesTasks() === false) {
-			return null;
-		}
-
-		$tasks = $this->tasks->tasksOnObject(objectUuid: $caseId);
-		if ($tasks === null) {
-			return null;
-		}
-
-		$requests = [];
-		$rows     = new AdviceTaskRow();
-		foreach ($tasks as $task) {
-			if (($task['kind'] ?? null) !== self::KIND) {
-				continue;
-			}
-
-			$requests[] = $rows->fromTask(task: $task);
-		}
-
-		return $requests;
-	}//end adviceRequestsOn()
-
-	/**
 	 * Write the task for an advice request on the case (`adviesAanvraag`, design D2 stack A).
 	 *
 	 * @param array<string, mixed> $request The saved adviesAanvraag payload.
@@ -302,43 +264,21 @@ class AdviceTaskStore {
 	}//end followAdviceRequest()
 
 	/**
-	 * The advice request with this id, read from its task, or null when the schemas answer.
+	 * The reads of the advice tasks, or null when the schemas are the store.
 	 *
-	 * Null under `schema`, and when no task carries the request's key or the
-	 * engine cannot be asked, so the caller reads the row instead
-	 * (advice-onto-task 4.10a).
+	 * Null under `schema`, so a caller reads the rows instead (advice-onto-task 4.10a, 4.10b).
 	 *
-	 * @param string $adviceId The advice request id.
-	 *
-	 * @return array<string, mixed>|null The request row, or null.
+	 * @return AdviceTaskLookup|null The task reads, or null.
 	 *
 	 * @spec openspec/changes/advice-onto-task/tasks.md
 	 */
-	public function adviceRequest(string $adviceId): ?array {
+	public function lookup(): ?AdviceTaskLookup {
 		if ($this->writesTasks() === false) {
 			return null;
 		}
 
-		return (new AdviceTaskLookup(tasks: $this->tasks))->find(adviceId: $adviceId);
-	}//end adviceRequest()
-
-	/**
-	 * Every open advice request across the system, read from its open advice tasks.
-	 *
-	 * Null under `schema`, and when the engine cannot be asked, so the caller
-	 * reads the rows instead (advice-onto-task 4.10b).
-	 *
-	 * @return array<int, array<string, mixed>>|null The open request rows, or null.
-	 *
-	 * @spec openspec/changes/advice-onto-task/tasks.md
-	 */
-	public function openAdviceRequests(): ?array {
-		if ($this->writesTasks() === false) {
-			return null;
-		}
-
-		return (new AdviceTaskLookup(tasks: $this->tasks))->findOpen();
-	}//end openAdviceRequests()
+		return new AdviceTaskLookup(tasks: $this->tasks);
+	}//end lookup()
 
 	/**
 	 * The follower that ends a consultation's task as its row ends (advice-onto-task 4.3).

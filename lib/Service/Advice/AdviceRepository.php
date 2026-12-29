@@ -89,7 +89,7 @@ class AdviceRepository {
 	 */
 	public function find(string $adviceId): ?array {
 		// The task is the store under `task` (advice-onto-task 4.10a); a request it does not hold is read from its row.
-		$fromTask = $this->taskStore?->adviceRequest(adviceId: $adviceId);
+		$fromTask = $this->taskStore?->lookup()?->find(adviceId: $adviceId);
 		if ($fromTask !== null) {
 			return $fromTask;
 		}
@@ -166,7 +166,7 @@ class AdviceRepository {
 			);
 
 			// Under `task` the open advice tasks lead (advice-onto-task 4.10b); a row no task holds yet stays.
-			$fromTasks = $this->taskStore?->openAdviceRequests();
+			$fromTasks = $this->taskStore?->lookup()?->findOpen();
 			if ($fromTasks === null) {
 				return $rows;
 			}
@@ -203,7 +203,7 @@ class AdviceRepository {
 	 */
 	public function save(array $update, string $adviceId): array {
 		// The task is the only write: a request that lives on its task is never saved as a row (advice-onto-task 4.10a).
-		$onTask = $this->taskStore?->adviceRequest(adviceId: $adviceId);
+		$onTask = $this->taskStore?->lookup()?->find(adviceId: $adviceId);
 		if ($onTask !== null) {
 			if ($this->taskStore->followAdviceRequest(rowId: $adviceId, update: $update, row: $onTask) === false) {
 				$this->logTransitionFailed(error: new RuntimeException('The advice task refused the transition'));

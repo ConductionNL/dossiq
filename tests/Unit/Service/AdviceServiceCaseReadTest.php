@@ -49,7 +49,7 @@ final class AdviceServiceCaseReadTest extends TestCase {
 	 */
 	private function service(?array $tasks, ?array $rows=null): AdviceService {
 		$store = $this->createMock(AdviceTaskStore::class);
-		$store->method('adviceRequestsOn')->with('case-1')->willReturn($tasks);
+		$this->lookupOf($store)->method('onCase')->with('case-1')->willReturn($tasks);
 		$settings   = $this->createMock(SettingsService::class);
 		$repository = $this->createMock(AdviceRepository::class);
 		$rows ??= [['id' => 'row-1', 'status' => 'requested'], ['id' => 'row-2', 'status' => 'received']];
@@ -122,4 +122,18 @@ final class AdviceServiceCaseReadTest extends TestCase {
 
 		$this->assertSame(expected: ['row-1'], actual: array_column($pending, 'id'));
 	}//end testTheGuardReadsTheRows()
+
+	/**
+	 * A task-reads double wired as the store's lookup.
+	 *
+	 * @param \PHPUnit\Framework\MockObject\MockObject $store The store double.
+	 *
+	 * @return \PHPUnit\Framework\MockObject\MockObject The lookup double.
+	 */
+	private function lookupOf(\PHPUnit\Framework\MockObject\MockObject $store): \PHPUnit\Framework\MockObject\MockObject {
+		$lookup = $this->createMock(\OCA\Dossiq\Service\Advice\AdviceTaskLookup::class);
+		$store->method('lookup')->willReturn($lookup);
+
+		return $lookup;
+	}//end lookupOf()
 }//end class
