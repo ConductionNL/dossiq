@@ -1447,7 +1447,7 @@
 					{
 						"id": "side-advice-requested",
 						"type": "banner",
-						"_note": "DqCase Advies gevraagd: the notice at the top of the side column while advice is still asked on this case. It shows while an open advice request (adviesAanvraag, status requested) points at this case, and names the first one, the soonest due. Needs nextcloud-vue notice-scoped-to-the-record (the @objectId token in a banner source); on an older release the token stays unresolved, the query finds nothing and the notice stays hidden.",
+						"_note": "DqCase Advies gevraagd: the notice at the top of the side column while advice is still asked on this case. It shows while an open advice request (adviceRequestRecord, status requested) points at this case, and names the first one, the soonest due. Needs nextcloud-vue notice-scoped-to-the-record (the @objectId token in a banner source); on an older release the token stays unresolved, the query finds nothing and the notice stays hidden.",
 						"content": {
 							"variant": "warning",
 							"lead": "Advice requested",
@@ -1455,7 +1455,7 @@
 							"visibleWhen": {
 								"source": {
 									"register": "dossiq",
-									"schema": "adviesAanvraag",
+									"schema": "adviceRequestRecord",
 									"filter": {
 										"case": "@objectId",
 										"status": "requested"
@@ -8658,7 +8658,7 @@
 									"action": {
 										"type": "open-form",
 										"register": "dossiq",
-										"schema": "adviesAanvraag",
+										"schema": "adviceRequestRecord",
 										"includeFields": [
 											"subject",
 											"advisor",

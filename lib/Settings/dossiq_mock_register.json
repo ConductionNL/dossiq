@@ -218,8 +218,8 @@
           }
         }
       },
-      "adviesAanvraag": {
-        "slug": "adviesAanvraag",
+      "adviceRequestRecord": {
+        "slug": "adviceRequestRecord",
         "icon": "CommentQuestionOutline",
         "version": "1.1.0",
         "x-schema-org": "schema:AskAction",
@@ -15412,7 +15412,7 @@
       {
         "@self": {
           "register": "dossiq",
-          "schema": "adviesAanvraag",
+          "schema": "adviceRequestRecord",
           "slug": "adviesaanvraag-adviesaanvraag-1-1",
           "id": "2416f85b-5f6f-4183-aaed-38917fe81e46"
         },
@@ -15430,7 +15430,7 @@
       {
         "@self": {
           "register": "dossiq",
-          "schema": "adviesAanvraag",
+          "schema": "adviceRequestRecord",
           "slug": "adviesaanvraag-adviesaanvraag-2-2",
           "id": "9dc91da0-0a9a-4e6b-9083-05ce74f1e2f8"
         },
@@ -15448,7 +15448,7 @@
       {
         "@self": {
           "register": "dossiq",
-          "schema": "adviesAanvraag",
+          "schema": "adviceRequestRecord",
           "slug": "adviesaanvraag-adviesaanvraag-3-3",
           "id": "1a051754-ecf3-45eb-9ca1-97e8efa38a6b"
         },

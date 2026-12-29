@@ -5,7 +5,7 @@
  *
  * Delegates advice/consultation decisions to decidesk via the decidesk
  * `DecisionRequestedEvent` (IEventDispatcher). Reused by three dossiq advice surfaces — the
- * BAC (bezwaarschriftencommissie) advice, the general adviesAanvraag, and the
+ * BAC (bezwaarschriftencommissie) advice, the general adviceRequestRecord, and the
  * consultatie/zienswijze — each of which maps to a decidesk `advice`
  * decisionType (ADR-005). dossiq keeps its domain rules (BAC
  * panel-independence, advice IDOR gate) and receives the outcome as a
@@ -58,13 +58,13 @@ class AdviceDelegationService implements AdviceDelegationServiceInterface {
 	}//end __construct()
 
 	/**
-	 * Raise a decidesk `advice` Decision for a BAC / adviesAanvraag / consultatie request.
+	 * Raise a decidesk `advice` Decision for a BAC / adviceRequestRecord / consultatie request.
 	 *
 	 * The caller MUST have run its dossiq domain rule (BAC panel-independence,
 	 * the advice IDOR gate) BEFORE invoking this. FAILS CLOSED when the
 	 * decidesk leaf is unavailable.
 	 *
-	 * @param string $subjectSchema The dossiq subject schema (bacAdviceRequest, adviesAanvraag, consultation).
+	 * @param string $subjectSchema The dossiq subject schema (bacAdviceRequest, adviceRequestRecord, consultation).
 	 * @param string $subjectId The subject object UUID.
 	 * @param array<string,mixed> $payload Advice context + provenance: subjectRegister,
 	 *                                     subjectLabel, externalReference, question,

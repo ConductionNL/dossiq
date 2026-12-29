@@ -50,7 +50,7 @@ class SlugMapOwnedKeysTest extends TestCase {
 		'consultation',
 		'adviceResponse',
 		'advisoryBody',
-		'adviesAanvraag',
+		'adviceRequestRecord',
 		'enforcementAction',
 		'lhsMatrix',
 		'lhsRecommendation',

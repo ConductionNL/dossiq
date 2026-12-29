@@ -120710,7 +120710,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/adviesAanvraag/{{flow_av_1}}",
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/adviceRequestRecord/{{flow_av_1}}",
 							"host": [
 								"{{base_url}}"
 							],
@@ -120721,7 +120721,7 @@
 								"api",
 								"objects",
 								"dossiq",
-								"adviesAanvraag",
+								"adviceRequestRecord",
 								"{{flow_av_1}}"
 							]
 						},
@@ -120777,7 +120777,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/adviesAanvraag/{{flow_av_2}}",
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/adviceRequestRecord/{{flow_av_2}}",
 							"host": [
 								"{{base_url}}"
 							],
@@ -120788,7 +120788,7 @@
 								"api",
 								"objects",
 								"dossiq",
-								"adviesAanvraag",
+								"adviceRequestRecord",
 								"{{flow_av_2}}"
 							]
 						},
@@ -120844,7 +120844,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/adviesAanvraag/{{flow_av_3}}",
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/adviceRequestRecord/{{flow_av_3}}",
 							"host": [
 								"{{base_url}}"
 							],
@@ -120855,7 +120855,7 @@
 								"api",
 								"objects",
 								"dossiq",
-								"adviesAanvraag",
+								"adviceRequestRecord",
 								"{{flow_av_3}}"
 							]
 						},

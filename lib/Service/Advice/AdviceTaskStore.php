@@ -114,7 +114,7 @@ class AdviceTaskStore {
 	 * @var array<string, array<string, array{0: string, 1: string|null}>>
 	 */
 	private const MOVED_STATES = [
-		'adviesAanvraag' => [
+		'adviceRequestRecord' => [
 			'requested' => ['available', null],
 			'received' => ['done', 'received'],
 			'expired' => ['done', 'expired'],
@@ -180,7 +180,7 @@ class AdviceTaskStore {
 	/**
 	 * The advice requests on a case, read from its advice tasks (advice-onto-task 4.3).
 	 *
-	 * Rows in the shape a reader of `adviesAanvraag` knows: `id`, `subject`,
+	 * Rows in the shape a reader of `adviceRequestRecord` knows: `id`, `subject`,
 	 * `deadline` and `status` (`requested` while open; once finished
 	 * `expired`, `withdrawn` for a cancelled task, else `received`). Null
 	 * when the schemas are the store or the engine cannot be asked: the
@@ -227,9 +227,9 @@ class AdviceTaskStore {
 	}//end adviceRequestsIn()
 
 	/**
-	 * Write the task for an advice request on the case (`adviesAanvraag`, design D2 stack A).
+	 * Write the task for an advice request on the case (`adviceRequestRecord`, design D2 stack A).
 	 *
-	 * @param array<string, mixed> $request The saved adviesAanvraag payload.
+	 * @param array<string, mixed> $request The saved adviceRequestRecord payload.
 	 * @param string               $rowId   The saved row's uuid.
 	 *
 	 * @return string The task uuid, or '' when none was written.
@@ -242,7 +242,7 @@ class AdviceTaskStore {
 		}
 
 		// In the row's state: a request whose deadline had already passed was expired on its first save.
-		return $this->write(...$this->inRowState(slug: 'adviesAanvraag', built: $this->adviceRequestTask(request: $request, rowId: $rowId), row: $request));
+		return $this->write(...$this->inRowState(slug: 'adviceRequestRecord', built: $this->adviceRequestTask(request: $request, rowId: $rowId), row: $request));
 	}//end fileAdviceRequest()
 
 	/**
@@ -258,7 +258,7 @@ class AdviceTaskStore {
 	 * the schema store, or a row written before `advice_store` was `task`
 	 * (no keyed task) leaves the engine alone.
 	 *
-	 * @param string               $rowId  The adviesAanvraag uuid.
+	 * @param string               $rowId  The adviceRequestRecord uuid.
 	 * @param array<string, mixed> $update The patch the transition wrote on the row.
 	 * @param array<string, mixed> $row    The row as saved; `type: extern` asks an external advisor.
 	 *
@@ -370,7 +370,7 @@ class AdviceTaskStore {
 	 * task is written in the state the row is in, through the engine's
 	 * trusted import, which accepts a task born completed.
 	 *
-	 * @param string               $slug `adviesAanvraag` or `consultation`.
+	 * @param string               $slug `adviceRequestRecord` or `consultation`.
 	 * @param array<string, mixed> $row  The stored row.
 	 *
 	 * @return string `moved`, `present`, `failed`, or `skipped` (unknown slug, no id or no case).
@@ -383,12 +383,14 @@ class AdviceTaskStore {
 			return 'skipped';
 		}
 
-		if ($this->tasks->keyedTaskId(key: 'dossiq:' . $slug . '/' . $rowId) !== '') {
+		// Tasks already moved are keyed by the schema's old Dutch name, which is stored data.
+		$keyName = ($slug === 'adviceRequestRecord') ? 'adviesAanvraag' : $slug;
+		if ($this->tasks->keyedTaskId(key: 'dossiq:' . $keyName . '/' . $rowId) !== '') {
 			return 'present';
 		}
 
 		$built = $this->consultationTask(consultation: $row, rowId: $rowId);
-		if ($slug === 'adviesAanvraag') {
+		if ($slug === 'adviceRequestRecord') {
 			$built = $this->adviceRequestTask(request: $row, rowId: $rowId);
 		}
 
@@ -411,7 +413,7 @@ class AdviceTaskStore {
 	/**
 	 * A built task set to the state and outcome its row's status maps to (design D2, D4).
 	 *
-	 * @param string                                                                                         $slug  `adviesAanvraag` or `consultation`.
+	 * @param string                                                                                         $slug  `adviceRequestRecord` or `consultation`.
 	 * @param array{task: array<string, mixed>, metadata: array<string, mixed>, caseId: string, rowId: string} $built The built task.
 	 * @param array<string, mixed>                                                                           $row   The row, with its status.
 	 *
@@ -428,9 +430,9 @@ class AdviceTaskStore {
 	}//end inRowState()
 
 	/**
-	 * The task an adviesAanvraag row becomes (design D2 stack A), its metadata and its case.
+	 * The task an adviceRequestRecord row becomes (design D2 stack A), its metadata and its case.
 	 *
-	 * @param array<string, mixed> $request The adviesAanvraag row or payload.
+	 * @param array<string, mixed> $request The adviceRequestRecord row or payload.
 	 * @param string               $rowId   The row's uuid.
 	 *
 	 * @return array{task: array<string, mixed>, metadata: array<string, mixed>, caseId: string, rowId: string}

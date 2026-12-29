@@ -62,7 +62,7 @@ class VthSchemaTest extends TestCase {
 			'inspectionChecklistForm',
 			'inspectionReport',
 			'enforcementAction',
-			'adviesAanvraag',
+			'adviceRequestRecord',
 		];
 
 		foreach ($vthSchemas as $schemaName) {

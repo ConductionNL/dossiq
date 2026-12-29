@@ -101,7 +101,7 @@ class SchemaSlugMap {
 		'inspectionChecklistTemplate' => 'inspection_checklist_template_schema',
 		'inspectionChecklistRun' => 'inspection_checklist_run_schema',
 		'enforcementAction' => 'enforcement_action_schema',
-		'adviesAanvraag' => 'advies_aanvraag_schema',
+		'adviceRequestRecord' => 'advice_request_record_schema',
 		'mapLayer' => 'map_layer_schema',
 		'wmsLayer' => 'wms_layer_schema',
 		'workflowTemplate' => 'workflow_template_schema',

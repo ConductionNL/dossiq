@@ -225,7 +225,7 @@ class LinkInFlightRemainingDecisionsLinkingTest extends TestCase {
 				'reasoning' => 'r',
 				'legalBasis' => 'Awb 7:11',
 			]],
-			'adviesAanvraag' => [['id' => 'aa-1', 'caseRef' => 'case-1', 'question' => 'Mag dit?']],
+			'adviceRequestRecord' => [['id' => 'aa-1', 'caseRef' => 'case-1', 'question' => 'Mag dit?']],
 			'consultation' => [['uuid' => 'co-1', 'parentCase' => 'case-2', 'consultationNumber' => 'C-7', 'questionFormulation' => 'Wat vindt u?']],
 		]);
 		$objection = $this->createMock(BezwaarDecisionDelegationService::class);
@@ -244,7 +244,7 @@ class LinkInFlightRemainingDecisionsLinkingTest extends TestCase {
 		$advice->expects($this->exactly(2))->method('raiseAdviceDecision')->willReturnCallback(
 			static function (string $subjectSchema, string $subjectId, array $payload): string {
 				$expected = [
-					'adviesAanvraag' => ['aa-1', ['externalReference' => 'case-1', 'subjectLabel' => 'Mag dit?', 'question' => 'Mag dit?']],
+					'adviceRequestRecord' => ['aa-1', ['externalReference' => 'case-1', 'subjectLabel' => 'Mag dit?', 'question' => 'Mag dit?']],
 					'consultation' => ['co-1', ['externalReference' => 'case-2', 'subjectLabel' => 'C-7', 'question' => 'Wat vindt u?']],
 				];
 				self::assertSame($expected[$subjectSchema], [$subjectId, $payload]);
@@ -258,7 +258,7 @@ class LinkInFlightRemainingDecisionsLinkingTest extends TestCase {
 		self::assertTrue($store->asSystem);
 		self::assertSame(['bd-1', 'aa-1', 'co-1'], array_column($store->saved, 'uuid'));
 		self::assertSame(['dossiq', 'dossiq', 'dossiq'], array_column($store->saved, 'register'));
-		self::assertSame(['objectionDecision', 'adviesAanvraag', 'consultation'], array_column($store->saved, 'schema'));
+		self::assertSame(['objectionDecision', 'adviceRequestRecord', 'consultation'], array_column($store->saved, 'schema'));
 		self::assertSame('dec-1', $store->saved[0]['object']['decisionRef']);
 		self::assertSame('Bezwaar Jansen', $store->saved[0]['object']['title'], 'the stored record is merged, not replaced');
 		self::assertSame('objectionDecision', $store->saved[0]['object']['_schema']);
@@ -283,7 +283,7 @@ class LinkInFlightRemainingDecisionsLinkingTest extends TestCase {
 				['uuid' => 'c', 'status' => 'withdrawn'],
 				['title' => 'no id'],
 			],
-			'adviesAanvraag' => [['uuid' => 'd', 'status' => 'archived']],
+			'adviceRequestRecord' => [['uuid' => 'd', 'status' => 'archived']],
 		]);
 		$objection = $this->createMock(BezwaarDecisionDelegationService::class);
 		$objection->expects($this->never())->method('raiseBezwaarDecision');
@@ -343,7 +343,7 @@ class LinkInFlightRemainingDecisionsLinkingTest extends TestCase {
 	public function testAnUnlistableSchemaIsReportedAndTheRestStillRun(): void {
 		$store = $this->store([
 			'objectionDecision' => new RuntimeException('index offline'),
-			'adviesAanvraag' => [['uuid' => 'aa']],
+			'adviceRequestRecord' => [['uuid' => 'aa']],
 		]);
 		$advice = $this->createMock(AdviceDelegationService::class);
 		$advice->method('raiseAdviceDecision')->willReturn('dec-aa');

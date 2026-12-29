@@ -39,7 +39,7 @@ pagination, audit trails, file attachments, relation management, locking.
 
 ---
 
-## adviesAanvraag
+## adviceRequestRecord
 **Schema.org type:** `schema:AskAction`
 **Purpose:** A request for internal or external advice on a case, with deadline tracking
 **Primary spec:** from-register

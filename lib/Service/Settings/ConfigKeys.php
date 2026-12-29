@@ -113,7 +113,7 @@ class ConfigKeys {
 		'inspection_checklist_form_schema',
 		'inspection_report_schema',
 		'enforcement_action_schema',
-		'advies_aanvraag_schema',
+		'advice_request_record_schema',
 		'advice_reminder_days',
 		// The complaint targets the process analysis page holds a quarter against
 		// (ComplaintPatterns); empty reads the default.

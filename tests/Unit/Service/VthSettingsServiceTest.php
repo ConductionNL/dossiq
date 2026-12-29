@@ -5,7 +5,7 @@
  *
  * Tests for the VTH-specific extensions to SettingsService:
  * VTH config keys (inspection_checklist_form_schema, inspection_report_schema,
- * enforcement_action_schema, advies_aanvraag_schema, lhsMatrix).
+ * enforcement_action_schema, advice_request_record_schema, lhsMatrix).
  *
  * @category Tests
  * @package  OCA\Dossiq\Tests\Unit\Service
@@ -116,7 +116,7 @@ class VthSettingsServiceTest extends TestCase {
 			'inspection_checklist_form_schema',
 			'inspection_report_schema',
 			'enforcement_action_schema',
-			'advies_aanvraag_schema',
+			'advice_request_record_schema',
 			'lhsMatrix',
 		];
 
@@ -140,7 +140,7 @@ class VthSettingsServiceTest extends TestCase {
 			'inspection_checklist_form_schema' => 'schema-uuid-100',
 			'inspection_report_schema' => 'schema-uuid-101',
 			'enforcement_action_schema' => 'schema-uuid-102',
-			'advies_aanvraag_schema' => 'schema-uuid-103',
+			'advice_request_record_schema' => 'schema-uuid-103',
 			'lhsMatrix' => '[[3,2],[1,4]]',
 		];
 

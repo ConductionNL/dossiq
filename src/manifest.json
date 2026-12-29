@@ -10404,7 +10404,7 @@
 			"title": "Advice request",
 			"config": {
 				"register": "dossiq",
-				"schema": "adviesAanvraag",
+				"schema": "adviceRequestRecord",
 				"headerActions": [
 					{
 						"id": "advice-respond",
@@ -10422,7 +10422,7 @@
 						}
 					}
 				],
-				"_note": "ADVICE-REQUEST archetype (adviesAanvraag on a case). No comms linkedTypes and no child schemas point at it, so it stays lean: the Data widget carries the request and its clock (case, adviseur, type, onderwerp, deadline, requestedAt, receivedAt, the questions[] and the returned adviesDocument), a Related panel exposes the parent case and adviser links, and lifecycleActions drive the status (aangevraagd → ontvangen / verlopen) — deadline-vs-received being the primary at-a-glance signal. No files/notes/contacts/calendar leaves: the advice document is a plain field and comms live on the parent case. Audit history is a sidebar tab.",
+				"_note": "ADVICE-REQUEST archetype (adviceRequestRecord on a case). No comms linkedTypes and no child schemas point at it, so it stays lean: the Data widget carries the request and its clock (case, adviseur, type, onderwerp, deadline, requestedAt, receivedAt, the questions[] and the returned adviesDocument), a Related panel exposes the parent case and adviser links, and lifecycleActions drive the status (aangevraagd → ontvangen / verlopen) — deadline-vs-received being the primary at-a-glance signal. No files/notes/contacts/calendar leaves: the advice document is a plain field and comms live on the parent case. Audit history is a sidebar tab.",
 				"documentationUrl": "https://dossiq.conduction.nl",
 				"widgets": [
 					{
@@ -20187,7 +20187,7 @@
 		},
 		{
 			"registerSlug": "dossiq",
-			"schemaSlug": "adviesAanvraag",
+			"schemaSlug": "adviceRequestRecord",
 			"urlTemplate": "/apps/dossiq/advice/{uuid}",
 			"displayName": "Advice request"
 		},

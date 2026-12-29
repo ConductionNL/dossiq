@@ -271,7 +271,7 @@ describe('advice store', () => {
 		const store = useAdviceStore()
 		objectStore.fetchCollection.mockResolvedValueOnce(null)
 		expect(await store.fetchRequests('c1')).toEqual([])
-		expect(objectStore.fetchCollection).toHaveBeenCalledWith('adviesAanvraag', {
+		expect(objectStore.fetchCollection).toHaveBeenCalledWith('adviceRequestRecord', {
 			case: 'c1',
 			limit: 100,
 		})

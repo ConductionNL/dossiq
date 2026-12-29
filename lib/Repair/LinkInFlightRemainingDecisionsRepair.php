@@ -81,7 +81,7 @@ class LinkInFlightRemainingDecisionsRepair implements IRepairStep {
 	 */
 	private const SURFACE_SCHEMA_SLUGS = [
 		'objection_decision_schema' => 'objectionDecision',
-		'advies_aanvraag_schema' => 'adviesAanvraag',
+		'advice_request_record_schema' => 'adviceRequestRecord',
 		'consultation_schema' => 'consultation',
 	];
 
@@ -238,7 +238,7 @@ class LinkInFlightRemainingDecisionsRepair implements IRepairStep {
 			'objection_decision_schema' => function (array $obj): string {
 				return $this->raiseBezwaarDecision(obj: $obj);
 			},
-			'advies_aanvraag_schema' => function (array $obj): string {
+			'advice_request_record_schema' => function (array $obj): string {
 				return $this->raiseAdviesAanvraagDecision(obj: $obj);
 			},
 			'consultation_schema' => function (array $obj): string {
@@ -277,7 +277,7 @@ class LinkInFlightRemainingDecisionsRepair implements IRepairStep {
 	 */
 	private function raiseAdviesAanvraagDecision(array $obj): string {
 		return $this->adviceDelegation->raiseAdviceDecision(
-			subjectSchema: 'adviesAanvraag',
+			subjectSchema: 'adviceRequestRecord',
 			subjectId: (string)($obj['uuid'] ?? ($obj['id'] ?? '')),
 			payload: [
 				'externalReference' => (string)($obj['caseRef'] ?? ($obj['case'] ?? '')),

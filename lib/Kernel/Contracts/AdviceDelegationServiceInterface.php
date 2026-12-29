@@ -36,13 +36,13 @@ namespace OCA\Dossiq\Kernel\Contracts;
 interface AdviceDelegationServiceInterface {
 
 	/**
-	 * Raise a decidesk `advice` Decision for a BAC / adviesAanvraag / consultatie request.
+	 * Raise a decidesk `advice` Decision for a BAC / adviceRequestRecord / consultatie request.
 	 *
 	 * The caller MUST have run its dossiq domain rule (BAC panel-independence,
 	 * the advice IDOR gate) BEFORE invoking this. FAILS CLOSED when the
 	 * decidesk leaf is unavailable.
 	 *
-	 * @param string $subjectSchema The dossiq subject schema (bacAdviceRequest, adviesAanvraag, consultation).
+	 * @param string $subjectSchema The dossiq subject schema (bacAdviceRequest, adviceRequestRecord, consultation).
 	 * @param string $subjectId The subject object UUID.
 	 * @param array<string,mixed> $payload Advice context + provenance: subjectRegister,
 	 *                                     subjectLabel, externalReference, question,
