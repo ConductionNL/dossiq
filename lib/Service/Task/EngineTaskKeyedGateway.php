@@ -348,30 +348,26 @@ class EngineTaskKeyedGateway extends EngineTaskGateway {
     /**
      * Move a task's due date through the engine's own edit verb.
      *
-     * @param string      $taskId  The task to edit.
-     * @param string      $dueDate The new due date (Y-m-d).
-     * @param string|null $actor   The identity editing it.
+     * @param TaskActorRef $task    The task to edit, and the identity editing it.
+     * @param string       $dueDate The new due date (Y-m-d).
      *
      * @return boolean Whether the engine accepted it.
      *
      * @spec openspec/changes/advice-onto-task/tasks.md
      */
-    public function editDueDate(string $taskId, string $dueDate, ?string $actor): bool {
-        $id = trim($taskId);
+    public function editDueDate(TaskActorRef $task, string $dueDate): bool {
+        $id      = trim($task->uuid);
         $service = null;
         if ($id !== '') {
             $service = $this->resolveService();
         }
 
-        if ($service === null) {
-            return $this->engineRefused(
-                sentence: 'Dossiq: the engine cannot edit a task on this instance',
-                context: ['exception' => 'The task engine cannot edit a task on this instance.', 'task' => $id]
-            );
-        }
-
         try {
-            $service->edit(ref: new TaskActorRef(uuid: $id, actor: $actor), changes: ['dueAt' => $dueDate]);
+            if ($service === null) {
+                throw new RuntimeException('The task engine cannot edit a task on this instance.');
+            }
+
+            $service->edit(ref: new TaskActorRef(uuid: $id, actor: $task->actor), changes: ['dueAt' => $dueDate]);
 
             return true;
         } catch (Throwable $e) {

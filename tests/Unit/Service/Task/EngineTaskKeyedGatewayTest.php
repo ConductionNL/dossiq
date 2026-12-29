@@ -25,6 +25,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Task;
 use DateTimeImmutable;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Task\EngineTaskKeyedGateway;
+use OCA\OpenRegister\Kernel\Contracts\Value\TaskActorRef;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -263,9 +264,9 @@ class EngineTaskKeyedGatewayTest extends TestCase {
 			}
 		};
 
-		$this->assertTrue(condition: $this->gatewayWith(service: $engine)->editDueDate(taskId: ' task-1 ', dueDate: '2027-02-01', actor: 'welstand'));
+		$this->assertTrue(condition: $this->gatewayWith(service: $engine)->editDueDate(task: new TaskActorRef(uuid: ' task-1 ', actor: 'welstand'), dueDate: '2027-02-01'));
 		$this->assertSame(expected: [['dueAt' => '2027-02-01']], actual: $engine->edits);
-		$this->assertFalse(condition: $this->gatewayWith(service: $engine)->editDueDate(taskId: ' ', dueDate: '2027-02-01', actor: 'welstand'));
+		$this->assertFalse(condition: $this->gatewayWith(service: $engine)->editDueDate(task: new TaskActorRef(uuid: ' ', actor: 'welstand'), dueDate: '2027-02-01'));
 		$this->assertCount(expectedCount: 1, haystack: $engine->edits);
 	}//end testADueDateIsEditedUnderTheEnginesOwnFieldName()
 
