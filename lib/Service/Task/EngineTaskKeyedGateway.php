@@ -357,6 +357,41 @@ class EngineTaskKeyedGateway extends EngineTaskGateway {
      * @spec openspec/changes/advice-onto-task/tasks.md
      */
     public function editDueDate(string $taskId, string $dueDate, ?string $actor): bool {
+        return $this->edit(taskId: $taskId, changes: ['dueAt' => $dueDate], actor: $actor);
+    }//end editDueDate()
+
+    /**
+     * Set or remove metadata keys on a task through the engine's own edit verb.
+     *
+     * The engine merges the keys into the task's metadata and removes a key
+     * whose value is null; the keys not named stay as they are.
+     *
+     * @param string               $taskId   The task to edit.
+     * @param array<string, mixed> $metadata The keys to set, null to remove one.
+     * @param string|null          $actor    The identity editing it.
+     *
+     * @return boolean Whether the engine accepted it.
+     *
+     * @spec openspec/changes/advice-onto-task/tasks.md
+     */
+    public function editMetadata(string $taskId, array $metadata, ?string $actor): bool {
+        if ($metadata === []) {
+            return true;
+        }
+
+        return $this->edit(taskId: $taskId, changes: ['metadata' => $metadata], actor: $actor);
+    }//end editMetadata()
+
+    /**
+     * Apply changes to a task through the engine's edit verb.
+     *
+     * @param string               $taskId  The task to edit.
+     * @param array<string, mixed> $changes The new values by engine field.
+     * @param string|null          $actor   The identity editing it.
+     *
+     * @return boolean Whether the engine accepted it.
+     */
+    private function edit(string $taskId, array $changes, ?string $actor): bool {
         $id = trim($taskId);
         $service = null;
         if ($id !== '') {
@@ -371,7 +406,7 @@ class EngineTaskKeyedGateway extends EngineTaskGateway {
         }
 
         try {
-            $service->edit(ref: new TaskActorRef(uuid: $id, actor: $actor), changes: ['dueAt' => $dueDate]);
+            $service->edit(ref: new TaskActorRef(uuid: $id, actor: $actor), changes: $changes);
 
             return true;
         } catch (Throwable $e) {
@@ -380,5 +415,5 @@ class EngineTaskKeyedGateway extends EngineTaskGateway {
                 context: ['exception' => $e->getMessage(), 'task' => $id]
             );
         }
-    }//end editDueDate()
+    }//end edit()
 }//end class

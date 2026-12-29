@@ -61,6 +61,12 @@ class ConsultationTaskFollowerTest extends TestCase {
 				return true;
 			}
 		);
+		$tasks->method('editMetadata')->willReturnCallback(
+			function (string $taskId, array $metadata, ?string $actor) use ($verbs): bool {
+				$verbs[] = ['editMetadata' => compact('taskId', 'metadata', 'actor')];
+				return true;
+			}
+		);
 		$tasks->method('closeBySystem')->willReturnCallback(
 			function (string $taskId, string $outcome, string $reason) use ($verbs): bool {
 				$verbs[] = ['closeBySystem' => compact('taskId', 'outcome')];
@@ -198,4 +204,45 @@ class ConsultationTaskFollowerTest extends TestCase {
 		$this->assertFalse(condition: $task->extend(rowId: 'cn-1', newDeadline: '2027-02-01'));
 		$this->assertSame(expected: [], actual: array_merge($schemaVerbs->getArrayCopy(), $taskVerbs->getArrayCopy()));
 	}//end testAnExtensionLeavesTasksAloneWithoutATaskStoreOrATask()
+
+	/**
+	 * A requested extension is recorded on the task's metadata under the keys the row holds, by the acting user.
+	 *
+	 * @return void
+	 */
+	public function testARequestedExtensionIsRecordedOnTheTasksMetadata(): void {
+		[$follower, $verbs] = $this->follower(setting: 'task', keys: ['dossiq:consultation/cn-1' => 'task-1']);
+
+		$requested = $follower->requestExtension(rowId: ' cn-1 ', requestedAt: '2026-12-29T10:00:00+00:00', justification: 'Site visit needed');
+
+		$this->assertTrue(condition: $requested);
+		$this->assertSame(
+			expected: [[
+				'editMetadata' => [
+					'taskId'   => 'task-1',
+					'metadata' => [
+						'extensionRequestedAt'   => '2026-12-29T10:00:00+00:00',
+						'extensionJustification' => 'Site visit needed',
+						'extensionApproved'      => false,
+					],
+					'actor'    => 'welstand',
+				],
+			]],
+			actual: $verbs->getArrayCopy()
+		);
+	}//end testARequestedExtensionIsRecordedOnTheTasksMetadata()
+
+	/**
+	 * A requested extension touches no task while advice is still written as rows, or when no task carries the key.
+	 *
+	 * @return void
+	 */
+	public function testARequestedExtensionLeavesTasksAloneWithoutATaskStoreOrATask(): void {
+		[$schema, $schemaVerbs] = $this->follower(setting: 'schema', keys: ['dossiq:consultation/cn-1' => 'task-1']);
+		[$task, $taskVerbs] = $this->follower(setting: 'task', keys: []);
+
+		$this->assertFalse(condition: $schema->requestExtension(rowId: 'cn-1', requestedAt: '2026-12-29T10:00:00+00:00', justification: 'why'));
+		$this->assertFalse(condition: $task->requestExtension(rowId: 'cn-1', requestedAt: '2026-12-29T10:00:00+00:00', justification: 'why'));
+		$this->assertSame(expected: [], actual: array_merge($schemaVerbs->getArrayCopy(), $taskVerbs->getArrayCopy()));
+	}//end testARequestedExtensionLeavesTasksAloneWithoutATaskStoreOrATask()
 }//end class

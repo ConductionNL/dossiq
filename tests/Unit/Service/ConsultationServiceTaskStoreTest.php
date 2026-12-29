@@ -291,6 +291,28 @@ class ConsultationServiceTaskStoreTest extends TestCase {
 	}//end testDeletingATaskOnlyConsultationCancelsItsTask()
 
 	/**
+	 * Under `task`, an extension request on a task-only consultation is recorded on the task and writes no row.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	public function testAnExtensionRequestOnATaskOnlyConsultationWritesOnlyTheTask(): void {
+		$this->repository->method('findRow')->willReturn(null);
+		$follower = $this->createMock(originalClassName: ConsultationTaskFollower::class);
+		$follower->expects($this->once())->method('requestExtension')
+			->with('con-1', $this->isType(type: 'string'), 'Site visit needed')
+			->willReturn(true);
+		$this->taskStore->method('consultationFollower')->willReturn($follower);
+
+		$result = $this->service()->requestExtension(consultationId: 'con-1', justification: 'Site visit needed');
+
+		$this->assertSame(expected: 0, actual: $this->rows->writes);
+		$this->assertSame(expected: 'Site visit needed', actual: $result['extensionJustification']);
+		$this->assertNotSame(expected: '', actual: $result['extensionRequestedAt']);
+	}//end testAnExtensionRequestOnATaskOnlyConsultationWritesOnlyTheTask()
+
+	/**
 	 * Under `task` the blocking guard reads the consultations from their tasks, not the rows.
 	 *
 	 * @return void

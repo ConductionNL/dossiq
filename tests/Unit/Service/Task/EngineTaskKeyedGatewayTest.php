@@ -270,6 +270,82 @@ class EngineTaskKeyedGatewayTest extends TestCase {
 	}//end testADueDateIsEditedUnderTheEnginesOwnFieldName()
 
 	/**
+	 * Metadata keys go to the engine's edit verb under `metadata`; an empty set edits nothing.
+	 *
+	 * @return void
+	 */
+	public function testMetadataKeysAreEditedUnderTheEnginesMetadataField(): void {
+		if (class_exists(\OCA\OpenRegister\Kernel\Contracts\Value\TaskActorRef::class) === false) {
+			$this->markTestSkipped(message: 'The OpenRegister task contracts are not installed.');
+		}
+
+		$engine = new class {
+
+			/**
+			 * The edits asked for: the task, the actor and the changes of each.
+			 *
+			 * @var list<array<string, mixed>>
+			 */
+			public array $edits = [];
+
+			/**
+			 * Record an edit.
+			 *
+			 * @param object               $ref     The task and the actor.
+			 * @param array<string, mixed> $changes The new values by field.
+			 *
+			 * @return object The task.
+			 */
+			public function edit(object $ref, array $changes): object {
+				$this->edits[] = ['task' => $ref->uuid, 'actor' => $ref->actor, 'changes' => $changes];
+
+				return $this;
+			}
+		};
+		$gateway = $this->gatewayWith(service: $engine);
+		$metadata = ['extensionRequestedAt' => '2026-12-29T10:00:00+00:00', 'processedAt' => null];
+
+		$this->assertTrue(condition: $gateway->editMetadata(taskId: ' task-1 ', metadata: $metadata, actor: 'welstand'));
+		$this->assertSame(
+			expected: [['task' => 'task-1', 'actor' => 'welstand', 'changes' => ['metadata' => $metadata]]],
+			actual: $engine->edits
+		);
+		$this->assertTrue(condition: $gateway->editMetadata(taskId: 'task-1', metadata: [], actor: 'welstand'));
+		$this->assertFalse(condition: $gateway->editMetadata(taskId: ' ', metadata: $metadata, actor: 'welstand'));
+		$this->assertCount(expectedCount: 1, haystack: $engine->edits);
+	}//end testMetadataKeysAreEditedUnderTheEnginesMetadataField()
+
+	/**
+	 * A metadata edit the engine refuses is false, with the engine's reason kept.
+	 *
+	 * @return void
+	 */
+	public function testARefusedMetadataEditIsFalseWithItsReason(): void {
+		if (class_exists(\OCA\OpenRegister\Kernel\Contracts\Value\TaskActorRef::class) === false) {
+			$this->markTestSkipped(message: 'The OpenRegister task contracts are not installed.');
+		}
+
+		$engine = new class {
+
+			/**
+			 * Refuse every edit.
+			 *
+			 * @param object               $ref     The task and the actor.
+			 * @param array<string, mixed> $changes The new values by field.
+			 *
+			 * @return object Never returns.
+			 */
+			public function edit(object $ref, array $changes): object {
+				throw new \RuntimeException('metadata key outcomes is set by the engine');
+			}
+		};
+		$gateway = $this->gatewayWith(service: $engine);
+
+		$this->assertFalse(condition: $gateway->editMetadata(taskId: 'task-1', metadata: ['outcomes' => []], actor: null));
+		$this->assertSame(expected: 'metadata key outcomes is set by the engine', actual: $gateway->lastError());
+	}//end testARefusedMetadataEditIsFalseWithItsReason()
+
+	/**
 	 * No task, no engine, or a refusal: false, with the reason kept.
 	 *
 	 * @return void
