@@ -108,6 +108,7 @@ interface ConsultationObjectServiceStub {
  * @covers \OCA\Dossiq\Service\ConsultationService
  * @covers \OCA\Dossiq\Service\Consultation\ConsultationRecords
  * @covers \OCA\Dossiq\Service\Consultation\AdviceObligations
+ * @covers \OCA\Dossiq\Service\Consultation\TaskConsultationFiling
  * @uses \OCA\Dossiq\Service\Consultation\ConsultationDependencyGraph
  * @uses \OCA\Dossiq\Service\Consultation\ConsultationRepository
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
