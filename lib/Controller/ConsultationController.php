@@ -129,8 +129,7 @@ class ConsultationController extends Controller {
 		}
 
 		try {
-			$data = $this->accessGuard->requestBody();
-			$data['applicant'] = $this->accessGuard->currentUid();
+			$data = array_merge($this->accessGuard->requestBody(), ['applicant' => $this->accessGuard->currentUid()]);
 
 			$refusal = ($this->accessGuard->requireCaseHandler(caseId: (string)($data['parentCase'] ?? ''))
 				?? $this->accessGuard->dependencyCycleError(data: $data));
