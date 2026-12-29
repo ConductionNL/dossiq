@@ -59,8 +59,8 @@ final class InspectionRunCarryOverTest extends TestCase {
 		];
 		$template = ['@self' => ['id' => 't-1'], 'name' => 'Fundering', 'version' => 1, 'sections' => []];
 
-		$this->assertSame('inspectieChecklist/a-1', $carry->templateRef(schema: 'inspectieRapport', object: $report));
-		$data = $carry->taskData(schema: 'inspectieRapport', object: $report, template: $template);
+		$this->assertSame('inspectieChecklist/a-1', $carry->templateRef(schema: 'inspectionReport', object: $report));
+		$data = $carry->taskData(schema: 'inspectionReport', object: $report, template: $template);
 
 		$this->assertSame('inspection', $data['kind']);
 		$this->assertSame('case-1', $data['objectUuid']);
@@ -71,7 +71,7 @@ final class InspectionRunCarryOverTest extends TestCase {
 		$this->assertSame('nee', $data['responses'][0]['value']);
 		$this->assertSame(['5', '6'], $data['evidence']);
 		$this->assertSame('scheur', $data['comment']);
-		$this->assertSame('inspectieRapport/r-1', $data['metadata']['legacyRef']);
+		$this->assertSame('inspectionReport/r-1', $data['metadata']['legacyRef']);
 		$this->assertSame('2026-09-01T10:00:00+02:00', $data['metadata']['legacyCompletedAt']);
 		$this->assertSame(['address' => 'Dorpsstraat 1', 'source' => 'manual'], $data['metadata']['location']);
 	}//end testAStackAReportBecomesACompletedTask()
@@ -173,4 +173,16 @@ final class InspectionRunCarryOverTest extends TestCase {
 		$this->assertSame('t-3', $data['templateId']);
 		$this->assertSame('2026-09-03T09:00:00Z', $data['metadata']['legacyCompletedAt']);
 	}//end testAStackCResultWithoutAnOutcomeGetsTheRulesVerdict()
+
+	/**
+	 * A renamed source schema still answers the reference its runs were carried under.
+	 *
+	 * @return void
+	 */
+	public function testARenamedSchemaAnswersItsEarlierReference(): void {
+		$carry = new InspectionRunCarryOver();
+
+		$this->assertSame('inspectieRapport/r-1', $carry->earlierLegacyRef(schema: 'inspectionReport', object: ['@self' => ['id' => 'r-1']]));
+		$this->assertSame('', $carry->earlierLegacyRef(schema: 'inspectionChecklistRun', object: ['@self' => ['id' => 'b-1']]));
+	}//end testARenamedSchemaAnswersItsEarlierReference()
 }//end class

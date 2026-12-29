@@ -72,7 +72,7 @@ class AdviceQueueRowsTest extends TestCase {
 	 */
 	public function testAnOpenAdviceRequestOpensTheAdviceTabAndAnAnsweredOneIsGone(): void {
 		$source = new ApprovalSource(
-			settings: $this->settingsAnswering(rows: ['adviesAanvraag' => [
+			settings: $this->settingsAnswering(rows: ['adviceRequestRecord' => [
 				['id' => 'adv-open', 'case' => 'case-1', 'subject' => 'Welstand', 'status' => 'requested'],
 				['id' => 'adv-received', 'case' => 'case-1', 'subject' => 'Verkeer', 'status' => 'received'],
 				['id' => 'adv-expired', 'case' => 'case-1', 'subject' => 'Milieu', 'status' => 'expired'],
@@ -116,7 +116,7 @@ class AdviceQueueRowsTest extends TestCase {
 	 */
 	public function testEveryFieldOfBothSourcesItems(): void {
 		$settings = $this->settingsAnswering(rows: [
-			'adviesAanvraag' => [
+			'adviceRequestRecord' => [
 				['id' => 'adv-1', 'case' => ' case-1 ', 'subject' => 'Welstand', 'status' => 'requested', 'deadline' => '2026-12-01'],
 				['id' => 'adv-2', 'status' => ' Ontvangen '],
 				['id' => 'adv-3', 'case' => '', 'priority' => 'high'],

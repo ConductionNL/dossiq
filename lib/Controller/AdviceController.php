@@ -3,7 +3,7 @@
 /**
  * Dossiq Advice Controller.
  *
- * Workflow endpoints for advice requests (adviesAanvraag). CRUD is delegated
+ * Workflow endpoints for advice requests (adviceRequestRecord). CRUD is delegated
  * to the manifest renderer (OpenRegister); this controller exposes only the
  * domain operations that need server-side side-effects: status transitions
  * (which trigger notifications) and manual reminder dispatch.

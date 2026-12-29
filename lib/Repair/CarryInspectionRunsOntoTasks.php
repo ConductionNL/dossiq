@@ -3,7 +3,7 @@
 /**
  * Repair step: carry every older stored inspection run onto a task.
  *
- * Change inspection-checklists-onto-task, task 4.2. Every `inspectieRapport`,
+ * Change inspection-checklists-onto-task, task 4.2. Every `inspectionReport`,
  * `inspectionChecklistRun` and `inspectionResult`, and (task 4.2b) every
  * `checklistResult` the offline leaf queued, becomes one inspection
  * task through OpenRegister's trusted import path, carrying
@@ -207,7 +207,9 @@ class CarryInspectionRunsOntoTasks implements IRepairStep {
 			$output->warning(sprintf('Inspection run %s names no planned inspection with a case; not carried over.', $ref));
 			return 'failed';
 		}
-		if (isset($this->carriedFor(caseId: $caseId)[$ref]) === true) {
+		$carried = $this->carriedFor(caseId: $caseId);
+		$earlier = $this->carry->earlierLegacyRef(schema: $schema, object: $object);
+		if (isset($carried[$ref]) === true || ($earlier !== '' && isset($carried[$earlier]) === true)) {
 			return 'already';
 		}
 

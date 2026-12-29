@@ -131,7 +131,7 @@ class BezwaarLegalHoldResolveTest extends TestCase {
 		$container = $this->container(mapper: $mapper, active: true);
 
 		$resolver = $this->createMock(ObjectSchemaSlugResolver::class);
-		$resolver->method('resolveFromPayload')->willReturn('bezwaarDecision');
+		$resolver->method('resolveFromPayload')->willReturn('objectionDecision');
 		$decision = new ObjectEntity();
 		$decision->setObject(object: ['bezwaar' => 'proceeding-1', 'dispositionType' => 'dismissed']);
 

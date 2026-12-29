@@ -33,7 +33,7 @@ The dossiq `CaseDetail` page MUST surface decidesk's decision-making via the sha
 
 ### Requirement: REQ-BVL-002 — The standalone Besluitvorming nav and its agenda pages MUST be retired
 
-The `Voorstellen`, `Advies` (`Advice`) and `Agenda` (`BesluitvormingAgenda`) top-level navigation entries and the `BesluitvormingGroup` group MUST NOT appear in the dossiq left navigation. The agenda compiler (`/besluitvorming/agenda`) and the meeting detail (`/besluitvorming/vergaderingen/:id`) are not routed: decidiq owns agenda-building and meetings and surfaces them on the case through the `decidesk-decisions` leaf (`decision-making-surface`, "Procest hosts no decision-making pages"). The `voorstel` / `adviesAanvraag` schemas and their data MUST remain intact; an advice request keeps its detail page (`/advice/:id`), which links and notifications open.
+The `Voorstellen`, `Advies` (`Advice`) and `Agenda` (`BesluitvormingAgenda`) top-level navigation entries and the `BesluitvormingGroup` group MUST NOT appear in the dossiq left navigation. The agenda compiler (`/besluitvorming/agenda`) and the meeting detail (`/besluitvorming/vergaderingen/:id`) are not routed: decidiq owns agenda-building and meetings and surfaces them on the case through the `decidesk-decisions` leaf (`decision-making-surface`, "Procest hosts no decision-making pages"). The `voorstel` / `adviceRequestRecord` schemas and their data MUST remain intact; an advice request keeps its detail page (`/advice/:id`), which links and notifications open.
 
 This replaces the earlier wording ("while its pages stay routable"), which D1 of the archived `page-topology-cleanup` change superseded when it deleted the agenda routes.
 
@@ -53,7 +53,7 @@ This replaces the earlier wording ("while its pages stay routable"), which D1 of
 #### Scenario: An advice request still opens by deep link
 @e2e exclude covered by tests/Unit/Architecture/RetiredNavEntriesStayGoneTest.php::testTheAdviceDeepLinkStillOpensTheAdviceRequestDetail (phpunit)
 
-- GIVEN an `adviesAanvraag` record exists
+- GIVEN an `adviceRequestRecord` record exists
 - WHEN the user opens `/advice/{id}`
 - THEN the advice request detail page renders
 
@@ -64,7 +64,7 @@ The migration of dossiq `voorstel` records into decidesk's decision model MUST b
 #### Scenario: Migration delegates to the existing repair step
 @e2e exclude covered by tests/Unit/Repair/LinkInFlightRemainingDecisionsLinkingTest.php::testEachOpenRecordRaisesItsDecisionAndStoresTheReference (phpunit)
 
-- GIVEN dossiq `bezwaarDecision`, `adviesAanvraag` and `consultation` records exist that are not yet linked to a decidesk Decision and are not in a terminal status
+- GIVEN dossiq `objectionDecision`, `adviceRequestRecord` and `consultation` records exist that are not yet linked to a decidesk Decision and are not in a terminal status
 - WHEN `LinkInFlightRemainingDecisionsRepair` runs (on `occ upgrade`)
 - THEN each is linked forward to a decidesk Decision through its delegation service (`raiseBezwaarDecision` or `raiseAdviceDecision`) and its `decisionRef` is persisted, without dropping any field of the stored record
 

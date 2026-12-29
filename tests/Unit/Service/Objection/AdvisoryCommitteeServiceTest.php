@@ -56,7 +56,7 @@ class AdvisoryCommitteeServiceTest extends TestCase {
 	 * @return void
 	 */
 	private function seedDeliberation(string $uuid): void {
-		$this->store->seed('bezwaaradviescommissie', 'committee-1', ['chair' => 'chair-1', 'active' => true]);
+		$this->store->seed('objectionAdvisoryCommittee', 'committee-1', ['chair' => 'chair-1', 'active' => true]);
 		$this->store->seed('bacAdviceRequest', $uuid, [
 			'bezwaar' => 'bezwaar-1',
 			'committee' => 'committee-1',
@@ -121,7 +121,7 @@ class AdvisoryCommitteeServiceTest extends TestCase {
 	 */
 	public function testOnlyTheCommitteeChairSignsTheAdvice(): void {
 		$this->seedDeliberation(uuid: 'req-1');
-		$this->store->seed('bezwaaradviescommissie', 'committee-2', ['active' => true]);
+		$this->store->seed('objectionAdvisoryCommittee', 'committee-2', ['active' => true]);
 		$this->store->seed('bacAdviceRequest', 'req-2', ['committee' => 'committee-2'] + $this->store->row('bacAdviceRequest', 'req-1'));
 
 		foreach ([['req-1', 'member-1', 'advice-issued'], ['req-1', 'member-1', 'inadmissible'], ['req-2', 'chair-1', 'advice-issued']] as [$request, $uid, $status]) {

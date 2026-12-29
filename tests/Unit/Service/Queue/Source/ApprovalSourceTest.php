@@ -83,7 +83,7 @@ class ApprovalSourceTest extends TestCase {
 
 		$items = $this->source()->itemsFor('alice');
 
-		$this->assertSame([['dossiq', 'adviesAanvraag', ['advisor' => 'alice', '_limit' => 100]]], $store->searches);
+		$this->assertSame([['dossiq', 'adviceRequestRecord', ['advisor' => 'alice', '_limit' => 100]]], $store->searches);
 		$this->assertSame(['approvals:advice:adv-1', 'approvals:advice:adv-4'], array_map(static fn ($item): string => $item->identity(), $items));
 		$this->assertSame(['Advies bouwplan', '', '2026-12-01'], [$items[0]->title, $items[0]->priority, $items[0]->dueAt]);
 		$this->assertSame(['name' => 'CaseDetail', 'params' => ['id' => 'case-1'], 'hash' => '#case-decisions-panel'], $items[0]->route);
@@ -126,14 +126,14 @@ class ApprovalSourceTest extends TestCase {
 	}//end testWithoutOpenRegisterTheSourceFails()
 
 	public function testAFailedReadIsRaisedAsARuntimeExceptionKeepingItsCause(): void {
-		$cause = new \LogicException('schema adviesAanvraag not found');
+		$cause = new \LogicException('schema adviceRequestRecord not found');
 		$this->store([], 'dossiq', $cause);
 
 		try {
 			$this->source()->itemsFor('alice');
 			$this->fail('a failed read must not answer an empty queue');
 		} catch (RuntimeException $e) {
-			$this->assertSame('schema adviesAanvraag not found', $e->getMessage());
+			$this->assertSame('schema adviceRequestRecord not found', $e->getMessage());
 			$this->assertSame($cause, $e->getPrevious());
 		}
 	}//end testAFailedReadIsRaisedAsARuntimeExceptionKeepingItsCause()

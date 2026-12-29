@@ -215,7 +215,7 @@ class CaseAttentionConditionServiceTest extends TestCase {
 	/**
 	 * The context is the case's advice requests, searched by slug with the case filter and a limit.
 	 *
-	 * The slug is `adviesAanvraag`, where every advice writer files; the old `adviceRequest` slug has no rows.
+	 * The slug is `adviceRequestRecord`, where every advice writer files; the old `adviceRequest` slug has no rows.
 	 *
 	 * @return void
 	 */
@@ -223,7 +223,7 @@ class CaseAttentionConditionServiceTest extends TestCase {
 		$objects = self::objectService([['status' => 'open'], 'skipped']);
 
 		$this->assertSame(['adviceRequests' => [['status' => 'open']]], $this->service($objects)->contextFor(' case-1 '));
-		$this->assertSame([['dossiq', 'adviesAanvraag', ['case' => 'case-1', '_limit' => 100]]], $objects->calls);
+		$this->assertSame([['dossiq', 'adviceRequestRecord', ['case' => 'case-1', '_limit' => 100]]], $objects->calls);
 	}//end testTheContextIsTheCasesAdviceRequests()
 
 	/**

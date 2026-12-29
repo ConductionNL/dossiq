@@ -45,7 +45,7 @@ class AdviceRepositoryTest extends TestCase {
 	 *
 	 * @return SettingsService
 	 */
-	private function settings(?object $objectService, array $config = ['register' => '5', 'advies_aanvraag_schema' => '7']): SettingsService {
+	private function settings(?object $objectService, array $config = ['register' => '5', 'advice_request_record_schema' => '7']): SettingsService {
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
 		$settings->method('getConfigValue')->willReturnCallback(
@@ -139,7 +139,7 @@ class AdviceRepositoryTest extends TestCase {
 	 */
 	public static function incompleteConfig(): array {
 		return [
-			'no register' => [['advies_aanvraag_schema' => '7']],
+			'no register' => [['advice_request_record_schema' => '7']],
 			'no schema' => [['register' => '5']],
 			'neither' => [[]],
 		];
@@ -205,7 +205,7 @@ class AdviceRepositoryTest extends TestCase {
 	public function testFindOpenSearchesRequestedAdviceOnTheSlugPath(): void {
 		$service = $this->objectService(['searchObjectsBySlug' => static fn (): array => [['id' => 'a3']]]);
 		$repository = new AdviceRepository(
-			$this->settings($service, ['register' => 'dossiq', 'advies_aanvraag_schema' => 'advies']),
+			$this->settings($service, ['register' => 'dossiq', 'advice_request_record_schema' => 'advies']),
 			$this->createMock(LoggerInterface::class)
 		);
 

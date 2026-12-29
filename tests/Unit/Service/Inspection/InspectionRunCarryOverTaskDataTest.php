@@ -24,12 +24,12 @@ class InspectionRunCarryOverTaskDataTest extends TestCase {
 	 */
 	public function testAFinishedReport(): void {
 		$data = (new InspectionRunCarryOver())->taskData(
-			schema: 'inspectieRapport',
+			schema: 'inspectionReport',
 			object: ['@self' => ['id' => 'r-1'], 'case' => 'case-1', 'checklist' => 'a-1', 'inspector' => 'insp', 'inspectionDate' => '2026-09-01T10:00:00+02:00', 'result' => 'conform', 'items' => [['itemId' => 'Maat', 'result' => 'pass']], 'remarks' => '  scheur  '],
 			template: ['@self' => ['id' => 't-1'], 'name' => 'Fundering', 'version' => 2, 'sections' => []],
 		);
 
-		self::assertSame(json_decode('{"title":"Inspectie: Fundering","kind":"inspection","appId":"dossiq","objectUuid":"case-1","state":"completed","outcome":"conform","responses":[{"itemId":"Maat","value":"ja"}],"evidence":[],"templateId":"t-1","metadata":{"legacyRef":"inspectieRapport/r-1","legacyCompletedAt":"2026-09-01T10:00:00+02:00"},"templateSnapshot":{"@self":{"id":"t-1"},"name":"Fundering","version":2,"sections":[]},"templateVersion":2,"startAt":"2026-09-01T10:00:00+02:00","comment":"scheur","assignee":"insp"}', true), $data);
+		self::assertSame(json_decode('{"title":"Inspectie: Fundering","kind":"inspection","appId":"dossiq","objectUuid":"case-1","state":"completed","outcome":"conform","responses":[{"itemId":"Maat","value":"ja"}],"evidence":[],"templateId":"t-1","metadata":{"legacyRef":"inspectionReport/r-1","legacyCompletedAt":"2026-09-01T10:00:00+02:00"},"templateSnapshot":{"@self":{"id":"t-1"},"name":"Fundering","version":2,"sections":[]},"templateVersion":2,"startAt":"2026-09-01T10:00:00+02:00","comment":"scheur","assignee":"insp"}', true), $data);
 	}//end testAFinishedReport()
 
 	/**

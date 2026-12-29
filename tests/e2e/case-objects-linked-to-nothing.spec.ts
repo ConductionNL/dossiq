@@ -37,7 +37,7 @@ import { PAGE_LOAD } from './helpers/nav.ts'
 const OBJECTS = `/index.php/apps/openregister/api/objects/${REGISTER}`
 
 /** A dossiq schema whose `name` the caseObject lens reads (see case-objects-hinge). */
-const TARGET_SCHEMA = 'inspectieChecklist'
+const TARGET_SCHEMA = 'inspectionChecklistForm'
 
 /** A uuid no record carries. */
 const NOBODY = '00000000-0000-4000-8000-00000000dead'

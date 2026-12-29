@@ -127,7 +127,7 @@ class AdvisoryCommitteeReferralTaskTest extends TestCase {
 			}
 		};
 
-		$config = ['register' => 'reg', 'bac_advice_request_schema' => 'req', 'bezwaaradviescommissie_schema' => 'com'];
+		$config = ['register' => 'reg', 'bac_advice_request_schema' => 'req', 'objection_advisory_committee_schema' => 'com'];
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($store);
 		$settings->method('getConfigValue')->willReturnCallback(
