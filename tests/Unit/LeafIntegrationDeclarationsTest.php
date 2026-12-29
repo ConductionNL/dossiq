@@ -317,7 +317,7 @@ class LeafIntegrationDeclarationsTest extends TestCase {
 	}//end testEveryLinkedTypeResolves()
 
 	/**
-	 * The case, the checklist run and the field inspection carry their leaves.
+	 * The case and the field inspection carry their leaves.
 	 *
 	 * @return void
 	 */
@@ -326,7 +326,6 @@ class LeafIntegrationDeclarationsTest extends TestCase {
 
 		$this->assertContains('talk', $declared['case']);
 		$this->assertContains('deck', $declared['case']);
-		$this->assertContains('maps', $declared['inspectionChecklistRun']);
 		// The inspection is the most location-bound record dossiq owns, and its
 		// fragment carried no `configuration` object at all until now.
 		$this->assertContains('maps', $declared['fieldInspection']);

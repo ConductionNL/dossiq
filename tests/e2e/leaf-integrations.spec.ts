@@ -172,16 +172,13 @@ test.describe('The leaf declarations, as Open Register stored them', () => {
 	})
 
 	// @e2e openspec/specs/leaf-integrations/spec.md#scenario-inspection-location-on-the-map
-	test('the two inspection surfaces carry the maps leaf', async ({ request }) => {
+	test('the field inspection carries the maps leaf', async ({ request }) => {
 		const schemas = await storedSchemas(request)
 
-		expect(linkedTypes(schemas, 'inspectionChecklistRun')).toContain('maps')
 		// fieldInspection had no `configuration` object at all, so this is the
 		// one that proves a block CREATED by this change survived the import.
+		// The checklist run schema retired with inspection-checklists-onto-task 5.
 		expect(linkedTypes(schemas, 'fieldInspection')).toContain('maps')
-		// And the checklist run kept what it already had.
-		expect(linkedTypes(schemas, 'inspectionChecklistRun')).toContain('forms')
-		expect(linkedTypes(schemas, 'inspectionChecklistRun')).toContain('photos')
 	})
 
 	// @e2e openspec/specs/leaf-integrations/spec.md#scenario-forms-app-absent

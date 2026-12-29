@@ -131,10 +131,6 @@
         "version": "1.0.0",
         "digest": "ca759a7e473dd6597e3050aa4b4031251a482057749c76e2917f640b35425cdc"
     },
-    "lib/Settings/dossiq_mock_register.json::checklistItem": {
-        "version": "1.0.0",
-        "digest": "cfcef99e4a6ce4dde7bb7dce981f8ae7c9474598261255b951aa28c980d3c732"
-    },
     "lib/Settings/dossiq_mock_register.json::complaint": {
         "version": "1.0.0",
         "digest": "6b74a305cc52ab6075ecfbb01893a5748f7611e7539e21fbb41fa6b1a94e9cb3"
@@ -243,29 +239,9 @@
         "version": "1.0.0",
         "digest": "5d2f6f6d3852e160c8f9cee236806007decd36a3ce5b0d1d5e9176ec9a3f73bd"
     },
-    "lib/Settings/dossiq_mock_register.json::inspectieChecklist": {
-        "version": "1.1.0",
-        "digest": "01c345b3465030f94e6fc850163d83d7d3ff100cbcd66ca2c188b26507352e79"
-    },
-    "lib/Settings/dossiq_mock_register.json::inspectieRapport": {
-        "version": "1.1.0",
-        "digest": "adafe392b7fc5042aa2ab297b65ebdde7eb6e99bcaa0d0ebc10b1bcdcbe47d01"
-    },
-    "lib/Settings/dossiq_mock_register.json::inspectionChecklist": {
-        "version": "1.0.0",
-        "digest": "dd17a55cabf688ee94cdde2afa4f740621409681a4df6a16a27028e722d44024"
-    },
-    "lib/Settings/dossiq_mock_register.json::inspectionChecklistRun": {
-        "version": "1.1.0",
-        "digest": "4bf27b7713504dbce72d6a6685b739ed961697f8901d22b25e74e533800f4010"
-    },
     "lib/Settings/dossiq_mock_register.json::inspectionChecklistTemplate": {
         "version": "1.1.0",
         "digest": "f03fa2aeb05ffb13c1b132c05d69ba02dc31f12681647949bfe52f02514fbb1b"
-    },
-    "lib/Settings/dossiq_mock_register.json::inspectionResult": {
-        "version": "1.0.0",
-        "digest": "64425b2c0915554519c825ccde78fb445b8888a40b4f3ae84629cc6eaff971db"
     },
     "lib/Settings/dossiq_mock_register.json::interimReport": {
         "version": "1.0.0",
@@ -659,10 +635,6 @@
         "version": "1.2.0",
         "digest": "04f5dced3feb46a84c08827545040a7f1d4427a6bd4fbcb805da9777483eb35f"
     },
-    "lib/Settings/dossiq_register.json::checklistItem": {
-        "version": "1.1.2",
-        "digest": "3dc914c2be93af5d11b108cd3f0af084120183ba980c6d56eea28c3c5b5f7bfc"
-    },
     "lib/Settings/dossiq_register.json::complaint": {
         "version": "1.3.0",
         "digest": "c741bfdf3e091d786c7a41af2c1e5c9cae241bd9c949d1675b3b8475e2aecbd8"
@@ -727,29 +699,9 @@
         "version": "1.3.0",
         "digest": "eb07f4e4dad1d9ac8e47633ff6234e4b866ba71445151a23c8c34c2221e0593e"
     },
-    "lib/Settings/dossiq_register.json::inspectieChecklist": {
-        "version": "1.1.1",
-        "digest": "f9ca9372850dbee6905db12a80e963a20a2d9d4bac68c68ea7765bf3e841c85d"
-    },
-    "lib/Settings/dossiq_register.json::inspectieRapport": {
-        "version": "1.1.0",
-        "digest": "adafe392b7fc5042aa2ab297b65ebdde7eb6e99bcaa0d0ebc10b1bcdcbe47d01"
-    },
-    "lib/Settings/dossiq_register.json::inspectionChecklist": {
-        "version": "1.0.2",
-        "digest": "0a0059309a2c1eda85b02fa5f262068f9878dcac11cb2d75d85b7cdb9130c088"
-    },
-    "lib/Settings/dossiq_register.json::inspectionChecklistRun": {
-        "version": "1.3.0",
-        "digest": "e59229d368c3f0b7f26ea2b8231ceffdca394b7ee0a9fd14012ad35db72628a2"
-    },
     "lib/Settings/dossiq_register.json::inspectionChecklistTemplate": {
         "version": "1.1.0",
         "digest": "20b3e5128838eae562d952ec88f48161e80421c5b8523e8c2cbad9c7b9e9d091"
-    },
-    "lib/Settings/dossiq_register.json::inspectionResult": {
-        "version": "1.0.1",
-        "digest": "7c55424c1ca56616f368aabffa6148672e4d242726865266712ba4a1c44e7b08"
     },
     "lib/Settings/dossiq_register.json::lhsMatrix": {
         "version": "1.0.1",
@@ -1042,10 +994,6 @@
     "lib/Settings/register.d/40-kcc-werkplek.json::specialistBeschikbaarheid": {
         "version": "1.0.1",
         "digest": "4944e755bc04240bbcc8cd0606aeebe8de061e07538a597f7b2d85d4955da5a6"
-    },
-    "lib/Settings/register.d/40-mobiel-inspectie-offline.json::checklistResult": {
-        "version": "1.0.1",
-        "digest": "ff3be2dd7a8840aba06cbf57225d0bca40eb4a2f16bddefa7ee745f1d96aa667"
     },
     "lib/Settings/register.d/40-mobiel-inspectie-offline.json::conflictRecord": {
         "version": "1.1.0",
