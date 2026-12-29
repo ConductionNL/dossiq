@@ -51,7 +51,9 @@ class EngineTaskKeyedGatewayRowTest extends TestCase {
 		$settings = $this->getMockBuilder(className: SettingsService::class)->disableOriginalConstructor()->getMock();
 		$settings->method('isOpenRegisterAvailable')->willReturn(true);
 
-		return new class ($settings, $this->createMock(className: ContainerInterface::class), new NullLogger(), $service) extends EngineTaskKeyedGateway {
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+
+		return new class ($settings, $container, new NullLogger(), $service) extends EngineTaskKeyedGateway {
 
 			/**
 			 * Constructor.
