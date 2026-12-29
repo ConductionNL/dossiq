@@ -88,6 +88,12 @@ class AdviceRepository {
 	 * @spec openspec/specs/advice-management/spec.md
 	 */
 	public function find(string $adviceId): ?array {
+		// The task is the store under `task` (advice-onto-task 4.10a); a request it does not hold is read from its row.
+		$fromTask = $this->taskStore?->adviceRequest(adviceId: $adviceId);
+		if ($fromTask !== null) {
+			return $fromTask;
+		}
+
 		$objectService = $this->settingsService->getObjectService();
 		if ($objectService === null) {
 			return null;
@@ -154,10 +160,25 @@ class AdviceRepository {
 	 */
 	public function findOpen(): array {
 		try {
-			return (new ConfiguredSchemaRows(settingsService: $this->settingsService))->search(
+			$rows = (new ConfiguredSchemaRows(settingsService: $this->settingsService))->search(
 				schemaKey: 'advies_aanvraag_schema',
 				filters: ['status' => 'requested', '_limit' => 500],
 			);
+
+			// Under `task` the open advice tasks lead (advice-onto-task 4.10b); a row no task holds yet stays.
+			$fromTasks = $this->taskStore?->openAdviceRequests();
+			if ($fromTasks === null) {
+				return $rows;
+			}
+
+			$held = array_column($fromTasks, 'id');
+			foreach ($rows as $row) {
+				if (in_array(($row['id'] ?? null), $held, true) === false) {
+					$fromTasks[] = $row;
+				}
+			}
+
+			return $fromTasks;
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'Dossiq: failed to load open advice: ' . $e->getMessage(),
@@ -181,6 +202,17 @@ class AdviceRepository {
 	 * @spec openspec/changes/advice-onto-task/tasks.md
 	 */
 	public function save(array $update, string $adviceId): array {
+		// The task is the only write: a request that lives on its task is never saved as a row (advice-onto-task 4.10a).
+		$onTask = $this->taskStore?->adviceRequest(adviceId: $adviceId);
+		if ($onTask !== null) {
+			if ($this->taskStore->followAdviceRequest(rowId: $adviceId, update: $update, row: $onTask) === false) {
+				$this->logTransitionFailed(error: new RuntimeException('The advice task refused the transition'));
+				throw new RuntimeException('Could not update advice request');
+			}
+
+			return array_merge($onTask, $update);
+		}
+
 		[$objectService, $register, $schema] = $this->adviceStore();
 
 		// Read and saved whole past the caller's rules: the guard already let

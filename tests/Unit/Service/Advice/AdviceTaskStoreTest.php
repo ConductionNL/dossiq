@@ -160,6 +160,31 @@ class AdviceTaskStoreTest extends TestCase {
 	}//end testTheSchemaStoreWritesNoTask()
 
 	/**
+	 * A request is read from its task under `task` only; under `schema` the engine is not asked.
+	 *
+	 * @return void
+	 */
+	public function testAnAdviceRequestIsReadFromItsTaskUnderTheTaskStoreOnly(): void {
+		foreach (['schema' => 0, 'task' => 1] as $setting => $asked) {
+			$settings = $this->createMock(SettingsService::class);
+			$settings->method('getConfigValue')->willReturn($setting);
+			$tasks = $this->createMock(EngineTaskKeyedGateway::class);
+			$tasks->expects($this->exactly($asked))->method('keyedTaskId')->with('dossiq:adviesAanvraag/row-1')->willReturn('task-1');
+			$tasks->method('find')->willReturn(['id' => 'task-1', 'objectUuid' => 'case-1']);
+			$tasks->method('tasksOnObject')->willReturn([['uuid' => 'task-1', 'title' => 'Gevel', 'state' => 'available', 'isTerminal' => false, 'outcome' => null, 'dueAt' => '', 'assignee' => 'welstand', 'metadata' => []]]);
+
+			$row = (new AdviceTaskStore(settings: $settings, tasks: $tasks))->adviceRequest(adviceId: 'row-1');
+			if ($setting === 'schema') {
+				$this->assertNull($row);
+				continue;
+			}
+
+			$this->assertSame(expected: 'row-1', actual: $row['id']);
+			$this->assertSame(expected: 'case-1', actual: $row['case']);
+		}
+	}//end testAnAdviceRequestIsReadFromItsTaskUnderTheTaskStoreOnly()
+
+	/**
 	 * Asking Welstand for advice writes one advice task on the case, assigned and due.
 	 *
 	 * @return void
@@ -379,6 +404,12 @@ class AdviceTaskStoreTest extends TestCase {
 		$tasks->method('completeWithResult')->willReturnCallback(
 			function (string $taskId, string $outcome, ?string $resultText, ?string $actor) use ($verbs): bool {
 				$verbs[] = ['complete' => compact('taskId', 'outcome', 'resultText', 'actor')];
+				return true;
+			}
+		);
+		$tasks->method('completeLateWithResult')->willReturnCallback(
+			function (string $taskId, ?string $resultText, ?string $actor) use ($verbs): bool {
+				$verbs[] = ['completeLate' => compact('taskId', 'resultText', 'actor')];
 				return true;
 			}
 		);
@@ -727,4 +758,49 @@ class AdviceTaskStoreTest extends TestCase {
 		$this->assertSame(expected: '', actual: $this->store(setting: 'task')->fileObjectionReferral(request: $referral, rowId: ''));
 		$this->assertSame(expected: [], actual: $this->written);
 	}//end testAReferralWritesNoTaskUnderTheSchemaStoreOrWithoutItsObjection()
+
+	/**
+	 * The open requests are read from the open advice tasks under `task` only; under `schema` the engine is not asked.
+	 *
+	 * @return void
+	 */
+	public function testTheOpenRequestsAreReadFromTasksUnderTheTaskStoreOnly(): void {
+		foreach (['schema' => 0, 'task' => 1] as $setting => $asked) {
+			$settings = $this->createMock(SettingsService::class);
+			$settings->method('getConfigValue')->willReturn($setting);
+			$tasks = $this->createMock(EngineTaskKeyedGateway::class);
+			$tasks->expects($this->exactly($asked))->method('openTasksOfKind')->with('advice')->willReturn(
+				[['uuid' => 'task-1', 'title' => 'Gevel', 'state' => 'available', 'isTerminal' => false, 'outcome' => null, 'dueAt' => '', 'assignee' => 'welstand', 'metadata' => ['legacyRef' => 'adviesAanvraag/row-1'], 'objectUuid' => 'case-1']]
+			);
+
+			$rows = (new AdviceTaskStore(settings: $settings, tasks: $tasks))->openAdviceRequests();
+			if ($setting === 'schema') {
+				$this->assertNull($rows);
+				continue;
+			}
+
+			$this->assertSame(expected: ['row-1'], actual: array_column($rows, 'id'));
+		}
+	}//end testTheOpenRequestsAreReadFromTasksUnderTheTaskStoreOnly()
+
+	/**
+	 * An answer to a request whose task ended expired goes through the late-answer verb, not the plain completion.
+	 *
+	 * @return void
+	 */
+	public function testALateAnswerOnAnExpiredRequestReopensItsTask(): void {
+		[$store, $verbs] = $this->following(setting: 'task', keys: ['dossiq:adviesAanvraag/row-1' => 'task-1']);
+
+		$followed = $store->followAdviceRequest(
+			rowId: 'row-1',
+			update: ['status' => 'received', 'adviceText' => 'Akkoord'],
+			row: ['status' => 'expired']
+		);
+
+		$this->assertTrue(condition: $followed);
+		$this->assertSame(
+			expected: [['completeLate' => ['taskId' => 'task-1', 'resultText' => 'Akkoord', 'actor' => 'welstand']]],
+			actual: $verbs->getArrayCopy()
+		);
+	}//end testALateAnswerOnAnExpiredRequestReopensItsTask()
 }//end class

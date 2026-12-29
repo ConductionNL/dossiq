@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Advice;
 
+use OCA\Dossiq\Kernel\Contracts\AdviceTimerInterface;
 use OCA\Dossiq\Service\Advice\AdviceRequestFiling;
 use OCA\Dossiq\Service\Advice\AdviceTaskStore;
 use OCA\Dossiq\Service\AdviceDelegationService;
@@ -480,4 +481,163 @@ final class AdviceRequestFilingTest extends TestCase {
 
 		self::assertSame(expected: ['id' => 'advice-2', 'status' => 'requested'], actual: $saved);
 	}//end testAPatchWithoutAStatusKeepsTheSavedStatus()
+
+	/**
+	 * Under the task store a request is filed as its task alone: no row is saved, the decision names the new id.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	public function testUnderTheTaskStoreOnlyTheTaskIsWritten(): void {
+		$raisedOn   = null;
+		$delegation = $this->createMock(AdviceDelegationService::class);
+		$delegation->expects($this->once())->method('raiseAdviceDecision')->willReturnCallback(
+			static function (string $subjectSchema, string $subjectId) use (&$raisedOn): string {
+				$raisedOn = $subjectId;
+				return 'decision-1';
+			}
+		);
+		$payload = ['case' => 'case-1', 'advisor' => 'alice', 'status' => 'requested'];
+		$tasks   = $this->createMock(AdviceTaskStore::class);
+		$tasks->method('writesTasks')->willReturn(true);
+		$tasks->expects($this->once())->method('fileAdviceRequest')
+			->with($payload, $this->callback(static fn (string $id): bool => $id !== ''))
+			->willReturn('task-1');
+		$settings = $this->createMock(SettingsService::class);
+		$filing   = new AdviceRequestFiling(delegation: $delegation, settingsService: $settings, logger: new NullLogger(), taskStore: $tasks);
+
+		$saved = $filing->file(
+			advice: ['objectService' => $this->store(answer: ['id' => 'row']), 'register' => 'reg', 'data' => [], 'payload' => $payload]
+		);
+
+		self::assertSame(expected: [], actual: $this->saves);
+		self::assertSame(expected: 'task-1', actual: $saved['task']);
+		self::assertSame(expected: $raisedOn, actual: $saved['id']);
+		self::assertMatchesRegularExpression(pattern: '/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/', string: $saved['id']);
+		self::assertSame(expected: 'case-1', actual: $saved['case']);
+	}//end testUnderTheTaskStoreOnlyTheTaskIsWritten()
+
+	/**
+	 * A decidesk that does not answer leaves no task behind; an engine that refuses the task fails the request.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	public function testUnderTheTaskStoreARefusalStoresNothing(): void {
+		$payload  = ['case' => 'case-1', 'advisor' => 'alice'];
+		$settings = $this->createMock(SettingsService::class);
+		$advice   = ['objectService' => $this->store(answer: []), 'register' => 'reg', 'data' => [], 'payload' => $payload];
+
+		$silent = $this->createMock(AdviceDelegationService::class);
+		$silent->method('raiseAdviceDecision')->willThrowException(new RuntimeException('down'));
+		$tasks = $this->createMock(AdviceTaskStore::class);
+		$tasks->method('writesTasks')->willReturn(true);
+		$tasks->expects($this->never())->method('fileAdviceRequest');
+		try {
+			(new AdviceRequestFiling(delegation: $silent, settingsService: $settings, logger: new NullLogger(), taskStore: $tasks))->file(advice: $advice);
+			self::fail('The filing should have failed closed.');
+		} catch (RuntimeException $e) {
+			self::assertStringContainsString(needle: 'Decision service unavailable', haystack: $e->getMessage());
+		}
+
+		$delegation = $this->createMock(AdviceDelegationService::class);
+		$delegation->method('raiseAdviceDecision')->willReturn('decision-1');
+		$refusing = $this->createMock(AdviceTaskStore::class);
+		$refusing->method('writesTasks')->willReturn(true);
+		$refusing->method('fileAdviceRequest')->willReturn('');
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('could not be saved as a task');
+		try {
+			(new AdviceRequestFiling(delegation: $delegation, settingsService: $settings, logger: new NullLogger(), taskStore: $refusing))->file(advice: $advice);
+		} finally {
+			self::assertSame(expected: [], actual: $this->saves);
+		}
+	}//end testUnderTheTaskStoreARefusalStoresNothing()
+
+	/**
+	 * Builds a filing under the task store whose task answers $row, with $timer.
+	 *
+	 * @param AdviceTimerInterface $timer The timer.
+	 * @param AdviceTaskStore      $tasks The mocked task store.
+	 *
+	 * @return array<string, mixed> The saved request.
+	 */
+	private function fileWithTimer(AdviceTimerInterface $timer, AdviceTaskStore $tasks): array {
+		$delegation = $this->createMock(AdviceDelegationService::class);
+		$delegation->method('raiseAdviceDecision')->willReturn('decision-1');
+		$tasks->method('writesTasks')->willReturn(true);
+		$tasks->method('fileAdviceRequest')->willReturn('task-1');
+		$filing = new AdviceRequestFiling(
+			delegation: $delegation,
+			settingsService: $this->createMock(SettingsService::class),
+			logger: new NullLogger(),
+			taskStore: $tasks,
+			timer: $timer
+		);
+
+		return $filing->file(
+			advice: ['objectService' => $this->store(answer: []), 'register' => 'reg', 'data' => [], 'payload' => ['case' => 'case-1', 'deadline' => '2027-01-10']]
+		);
+	}//end fileWithTimer()
+
+	/**
+	 * The timer is armed from the task's due date and no row is written.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	public function testTheTimerReadsTheTasksDueDate(): void {
+		$tasks = $this->createMock(AdviceTaskStore::class);
+		$tasks->method('adviceRequest')->willReturn(['id' => 'x', 'status' => 'requested', 'deadline' => '2027-01-12']);
+		$tasks->expects($this->never())->method('followAdviceRequest');
+		$timer = $this->createMock(AdviceTimerInterface::class);
+		$timer->expects($this->once())->method('sync')
+			->with($this->callback(static fn (array $advice): bool => $advice['deadline'] === '2027-01-12'))
+			->willReturn(AdviceTimerInterface::ARMED);
+
+		$this->fileWithTimer(timer: $timer, tasks: $tasks);
+
+		self::assertSame(expected: [], actual: $this->saves);
+	}//end testTheTimerReadsTheTasksDueDate()
+
+	/**
+	 * A request filed past its deadline ends through the timer path with outcome expired.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	public function testAnOverdueRequestExpiresItsTask(): void {
+		$row   = ['id' => 'x', 'status' => 'requested', 'deadline' => '2020-01-01'];
+		$tasks = $this->createMock(AdviceTaskStore::class);
+		$tasks->method('adviceRequest')->willReturn($row);
+		$tasks->expects($this->once())->method('followAdviceRequest')
+			->with($this->callback(static fn (string $id): bool => $id !== ''), ['status' => 'expired'], $row)
+			->willReturn(true);
+		$timer = $this->createMock(AdviceTimerInterface::class);
+		$timer->method('sync')->willReturn(AdviceTimerInterface::OVERDUE);
+
+		$this->fileWithTimer(timer: $timer, tasks: $tasks);
+	}//end testAnOverdueRequestExpiresItsTask()
+
+	/**
+	 * A timer that fails never fails the filing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	public function testATimerThatFailsKeepsTheRequest(): void {
+		$tasks = $this->createMock(AdviceTaskStore::class);
+		$tasks->method('adviceRequest')->willReturn(['id' => 'x', 'status' => 'requested', 'deadline' => '2027-01-12']);
+		$timer = $this->createMock(AdviceTimerInterface::class);
+		$timer->method('sync')->willThrowException(new RuntimeException('engine down'));
+
+		$saved = $this->fileWithTimer(timer: $timer, tasks: $tasks);
+
+		self::assertSame(expected: 'task-1', actual: $saved['task']);
+	}//end testATimerThatFailsKeepsTheRequest()
 }//end class

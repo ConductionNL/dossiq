@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Advice;
 
 use OCA\Dossiq\Kernel\AppIdentity;
+use OCA\Dossiq\Kernel\Contracts\AdviceTimerInterface;
 use OCA\Dossiq\Service\AdviceDelegationService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
@@ -52,16 +53,18 @@ final class AdviceRequestFiling {
 	/**
 	 * Constructor.
 	 *
-	 * @param AdviceDelegationService $delegation      Advice delegation to decidesk (ADR-019).
-	 * @param SettingsService         $settingsService Names the adviceRequest schema.
-	 * @param LoggerInterface         $logger          The logger.
-	 * @param AdviceTaskStore|null    $taskStore       The advice_store gateway (advice-onto-task 4.1).
+	 * @param AdviceDelegationService   $delegation      Advice delegation to decidesk (ADR-019).
+	 * @param SettingsService           $settingsService Names the adviceRequest schema.
+	 * @param LoggerInterface           $logger          The logger.
+	 * @param AdviceTaskStore|null      $taskStore       The advice_store gateway (advice-onto-task 4.1).
+	 * @param AdviceTimerInterface|null $timer           Arms the deadline timer of a request filed on a task.
 	 */
 	public function __construct(
 		private readonly AdviceDelegationService $delegation,
 		private readonly SettingsService $settingsService,
 		private readonly LoggerInterface $logger,
 		private readonly ?AdviceTaskStore $taskStore = null,
+		private readonly ?AdviceTimerInterface $timer = null,
 	) {
 	}//end __construct()
 
@@ -80,6 +83,10 @@ final class AdviceRequestFiling {
 	 * @spec openspec/changes/advice-onto-task/tasks.md
 	 */
 	public function file(array $advice): array {
+		if ($this->taskStore?->writesTasks() === true) {
+			return $this->fileOnTask(advice: $advice);
+		}
+
 		$savedRecord     = $this->savedAdvice(advice: $advice);
 		$advice['saved'] = $savedRecord;
 
@@ -98,6 +105,97 @@ final class AdviceRequestFiling {
 
 		return $savedRecord;
 	}//end file()
+
+	/**
+	 * File an advice request as its task alone, with no row beside it.
+	 *
+	 * The decidesk Decision is raised first, on the id the request is filed under, so a
+	 * decidesk that does not answer leaves nothing behind. A task the engine does not
+	 * accept fails the request: the task is the only record, not a mirror that may lag.
+	 *
+	 * @param array<string, mixed> $advice The request: `payload`, `data`, `register`.
+	 *
+	 * @return array<string, mixed> The request as filed, with its `id` and its `task`.
+	 *
+	 * @throws RuntimeException When decidesk does not answer, or the engine does not accept the task.
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	private function fileOnTask(array $advice): array {
+		$requestId = $this->newRequestId();
+
+		try {
+			$this->delegation->raiseAdviceDecision(
+				subjectSchema: 'adviesAanvraag',
+				subjectId: $requestId,
+				payload: $this->decisionPayload(advice: $advice),
+			);
+		} catch (RuntimeException $e) {
+			$this->logger->error(
+				'Dossiq: requestAdvice: decidesk advice Decision raise failed, failing closed: ' . $e->getMessage(),
+				['app' => AppIdentity::APP_ID]
+			);
+			throw new RuntimeException('Decision service unavailable: ' . $e->getMessage(), 0, $e);
+		}
+
+		$taskId = $this->taskStore->fileAdviceRequest(request: $advice['payload'], rowId: $requestId);
+		if ($taskId === '') {
+			throw new RuntimeException('The advice request could not be saved as a task');
+		}
+
+		$this->armTimer(requestId: $requestId);
+
+		return array_merge($advice['payload'], ['id' => $requestId, 'task' => $taskId]);
+	}//end fileOnTask()
+
+	/**
+	 * Arm the deadline timer of a request filed as a task, from the task's due date.
+	 *
+	 * No row is saved under the task store, so the row listener never fires: the
+	 * filing arms the timer itself. A request already past its deadline ends
+	 * through the engine's timer path (outcome `expired`). A timer that cannot be
+	 * armed never fails the filing; the repair step arms it later.
+	 *
+	 * @param string $requestId The new request's id.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	private function armTimer(string $requestId): void {
+		if ($this->timer === null) {
+			return;
+		}
+
+		try {
+			$row = $this->taskStore?->adviceRequest(adviceId: $requestId);
+			if ($row === null) {
+				return;
+			}
+
+			if ($this->timer->sync(advice: $row) === AdviceTimerInterface::OVERDUE) {
+				$this->taskStore?->followAdviceRequest(rowId: $requestId, update: ['status' => 'expired'], row: $row);
+			}
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'Dossiq advice: the deadline timer of a new request could not be armed: ' . $e->getMessage(),
+				['app' => AppIdentity::APP_ID]
+			);
+		}
+	}//end armTimer()
+
+	/**
+	 * A fresh id for a request that has no row to take one from.
+	 *
+	 * @return string A random version 4 UUID.
+	 */
+	private function newRequestId(): string {
+		$bytes    = random_bytes(16);
+		$bytes[6] = chr((ord($bytes[6]) & 0x0f) | 0x40);
+		$bytes[8] = chr((ord($bytes[8]) & 0x3f) | 0x80);
+
+		return vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex($bytes), 4));
+	}//end newRequestId()
 
 	/**
 	 * The case's advice requests from the task store, or null when the schema store answers.

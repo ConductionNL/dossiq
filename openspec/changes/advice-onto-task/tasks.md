@@ -389,6 +389,19 @@ task 3.1. The five steps of `tenancy-onto-openregister-organisation`.
 
 ## 5. Remove
 
+- [x] 4.10a Create and answer write the task only (Ruben, 28 Dec, dossiq#10467 option a):
+      under `advice_store: task`, `AdviceRequestFiling::file` raises the decidesk Decision on a
+      fresh id and then writes the advice task keyed on it, with no `adviesAanvraag` row; a
+      refused decision or task fails the request and stores nothing. `AdviceRepository::find`
+      reads the request from its task and `save` (the `received` transition) only follows onto the
+      task, failing the transition when the engine refuses. A request filed before the flip, which
+      has only a row, keeps the row path. The task keeps its case in `metadata.caseId`.
+- [x] 4.10b Timer and expiry on the task. The request is armed from its task
+      (`AdviceRequestFiling`), and `AdviceRepository::findOpen` reads every open advice task
+      (`EngineTaskKeyedGateway::openTasksOfKind` over the engine's `findOpenByKind`, `AdviceTaskLookup::findOpen`,
+      `AdviceTaskStore::openAdviceRequests`), so `ArmAdviceTimers` re-arms open tasks under `task`; a row no task
+      holds yet stays in the list. A late answer on an expired task goes through the engine's late-answer verb
+      (`EngineTaskKeyedGateway::completeLateWithResult`, openregister#21089); an engine without the verb refuses it.
 - [ ] 5.1 After one release with `task` as default: `adviceRequest`,
       `adviceResponse`, `adviesAanvraag` and `consultation` leave the
       register; `git grep -w` on each slug in `lib/ src/ tests/` returns

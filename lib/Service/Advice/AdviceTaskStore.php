@@ -287,13 +287,58 @@ class AdviceTaskStore {
 			$resultText = $update['adviceText'];
 		}
 
+		$actor = $this->session?->getUser()?->getUID();
+		// An answer that comes after the deadline reopens the expired task and completes it (advice-onto-task 4.10b).
+		if (($row['status'] ?? '') === 'expired') {
+			return $this->tasks->completeLateWithResult(taskId: $taskId, resultText: $resultText, actor: $actor);
+		}
+
 		return $this->tasks->completeWithResult(
 			taskId: $taskId,
 			outcome: 'received',
 			resultText: $resultText,
-			actor: $this->session?->getUser()?->getUID()
+			actor: $actor
 		);
 	}//end followAdviceRequest()
+
+	/**
+	 * The advice request with this id, read from its task, or null when the schemas answer.
+	 *
+	 * Null under `schema`, and when no task carries the request's key or the
+	 * engine cannot be asked, so the caller reads the row instead
+	 * (advice-onto-task 4.10a).
+	 *
+	 * @param string $adviceId The advice request id.
+	 *
+	 * @return array<string, mixed>|null The request row, or null.
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	public function adviceRequest(string $adviceId): ?array {
+		if ($this->writesTasks() === false) {
+			return null;
+		}
+
+		return (new AdviceTaskLookup(tasks: $this->tasks))->find(adviceId: $adviceId);
+	}//end adviceRequest()
+
+	/**
+	 * Every open advice request across the system, read from its open advice tasks.
+	 *
+	 * Null under `schema`, and when the engine cannot be asked, so the caller
+	 * reads the rows instead (advice-onto-task 4.10b).
+	 *
+	 * @return array<int, array<string, mixed>>|null The open request rows, or null.
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	public function openAdviceRequests(): ?array {
+		if ($this->writesTasks() === false) {
+			return null;
+		}
+
+		return (new AdviceTaskLookup(tasks: $this->tasks))->findOpen();
+	}//end openAdviceRequests()
 
 	/**
 	 * The follower that ends a consultation's task as its row ends (advice-onto-task 4.3).

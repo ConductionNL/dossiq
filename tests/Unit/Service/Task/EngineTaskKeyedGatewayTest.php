@@ -292,4 +292,54 @@ class EngineTaskKeyedGatewayTest extends TestCase {
 		$unreachable = $this->gatewayWith(service: null);
 		$this->assertFalse(condition: $unreachable->completeWithResult(taskId: 'task-1', outcome: 'received', resultText: null, actor: 'x'));
 	}//end testCompletingWithAResultUsesTheEnginesAnswerVerb()
+
+	/**
+	 * A late answer asks the engine's completeLate with a received answer; an engine without the verb, a refusal and a blank task answer false.
+	 *
+	 * @return void
+	 */
+	public function testALateAnswerUsesTheEnginesLateVerb(): void {
+		$engine = new class {
+
+			/**
+			 * The late answers asked for.
+			 *
+			 * @var list<array<string, mixed>>
+			 */
+			public array $answered = [];
+
+			/**
+			 * Record a late answer; `refused` is refused.
+			 *
+			 * @param string      $uuid   The task.
+			 * @param object      $answer The answer.
+			 * @param string|null $actor  The actor.
+			 *
+			 * @return object The task.
+			 */
+			public function completeLate(string $uuid, object $answer, ?string $actor): object {
+				if ($uuid === 'refused') {
+					throw new RuntimeException('The task did not end expired.');
+				}
+
+				$this->answered[] = ['uuid' => $uuid, 'outcome' => $answer->outcome, 'resultText' => $answer->resultText, 'actor' => $actor];
+
+				return $this;
+			}
+		};
+
+		$gateway = $this->gatewayWith(service: $engine);
+		$this->assertTrue(condition: $gateway->completeLateWithResult(taskId: ' task-1 ', resultText: 'Akkoord', actor: 'welstand'));
+		$this->assertSame(
+			expected: [['uuid' => 'task-1', 'outcome' => 'received', 'resultText' => 'Akkoord', 'actor' => 'welstand']],
+			actual: $engine->answered
+		);
+
+		$this->assertFalse(condition: $gateway->completeLateWithResult(taskId: 'refused', resultText: null, actor: 'x'));
+		$this->assertSame(expected: 'The task did not end expired.', actual: $gateway->lastError());
+		$this->assertFalse(condition: $gateway->completeLateWithResult(taskId: ' ', resultText: null, actor: 'x'));
+		$this->assertFalse(condition: $this->gatewayWith(service: null)->completeLateWithResult(taskId: 'task-1', resultText: null, actor: 'x'));
+		$this->assertFalse(condition: $this->gatewayWith(service: new class {
+		})->completeLateWithResult(taskId: 'task-1', resultText: null, actor: 'x'));
+	}//end testALateAnswerUsesTheEnginesLateVerb()
 }//end class
