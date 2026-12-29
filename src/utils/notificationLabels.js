@@ -29,6 +29,7 @@ export function notificationLabels() {
 		...notificationLabelsPart3(),
 		...notificationLabelsPart4(),
 		...notificationLabelsPart5(),
+		...notificationLabelsPart6(),
 	}
 }
 
@@ -65,14 +66,6 @@ function notificationLabelsPart2() {
 		'substitution.substitutionRegisteredForAbsentee': t(
 			'dossiq',
 			'Someone else registers a substitute for me',
-		),
-		'mandateEscalation.mandateEscalationApproved': t(
-			'dossiq',
-			'A decision I escalated is approved',
-		),
-		'mandateEscalation.mandateEscalationRejected': t(
-			'dossiq',
-			'A decision I escalated is rejected',
 		),
 		'workDigest.workDigestReady': t('dossiq', 'My work digest is ready'),
 	}
@@ -132,5 +125,23 @@ function notificationLabelsPart5() {
 		),
 		// Listed on instances that still carry a task schema with this rule.
 		taskAssigned: t('dossiq', 'A task is assigned to me'),
+	}
+}
+
+/**
+ * Part of what notificationLabels returns.
+ *
+ * @return {object} The part.
+ */
+function notificationLabelsPart6() {
+	return {
+		'mandateEscalation.mandateEscalationApproved': t(
+			'dossiq',
+			'A decision I escalated is approved',
+		),
+		'mandateEscalation.mandateEscalationRejected': t(
+			'dossiq',
+			'A decision I escalated is rejected',
+		),
 	}
 }
