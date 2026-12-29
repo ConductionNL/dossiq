@@ -443,20 +443,20 @@ class EngineTaskKeyedGatewayTest extends TestCase {
 					}
 
 					/**
-					 * The task's getCreatedAt.
+					 * The task's getCreated.
 					 *
 					 * @return DateTimeImmutable
 					 */
-					public function getCreatedAt(): DateTimeImmutable {
+					public function getCreated(): DateTimeImmutable {
 						return new DateTimeImmutable('2026-11-01T09:00:00+00:00');
 					}
 
 					/**
-					 * The task's getDecidedAt.
+					 * The task's getCompletedAt.
 					 *
 					 * @return ?DateTimeImmutable
 					 */
-					public function getDecidedAt(): ?DateTimeImmutable {
+					public function getCompletedAt(): ?DateTimeImmutable {
 						return null;
 					}
 
@@ -501,6 +501,7 @@ class EngineTaskKeyedGatewayTest extends TestCase {
 				'dueAt'      => '2026-11-20',
 				'assignee'   => null,
 				'createdAt'  => '2026-11-01T09:00:00+00:00',
+				'decidedAt'  => '',
 				'metadata'   => ['legacyRef' => 'consultation/row-1'],
 				'objectUuid' => 'case-9',
 			],

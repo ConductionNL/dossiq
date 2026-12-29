@@ -235,7 +235,8 @@ class EngineTaskKeyedGateway extends EngineTaskGateway {
             'outcome'    => $task->getOutcome(),
             'dueAt'      => (string)$task->getDueAt()?->format('Y-m-d'),
             'assignee'   => $task->getAssignee(),
-            'createdAt'  => (string)$task->getCreatedAt()?->format('c'),
+            'createdAt'  => (string)$task->getCreated()?->format('c'),
+            'decidedAt'  => (string)$task->getCompletedAt()?->format('c'),
             'metadata'   => (array)($task->getMetadata() ?? []),
             'objectUuid' => (string)($task->getObjectUuid() ?? ''),
         ];
