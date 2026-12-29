@@ -110,7 +110,8 @@ final class ConsultationRecords {
 	}//end savedId()
 
 	/**
-	 * Write a change onto the consultation's row, unless advice is written as tasks (the task is then the only record).
+	 * Write a change onto the consultation's row. Under the task store only a consultation that
+	 * still has its row from before is written; a task-only one has none.
 	 *
 	 * @param string               $consultationId The consultation UUID.
 	 * @param array<string, mixed> $changes        The fields to write.
@@ -120,7 +121,9 @@ final class ConsultationRecords {
 	 * @spec openspec/changes/advice-onto-task/tasks.md
 	 */
 	public function writeRow(string $consultationId, array $changes): void {
-		if ($this->writesTasks() === false) {
+		// A consultation opened while the row was still written beside its task keeps that row current,
+		// because reads answer from the row first.
+		if ($this->writesTasks() === false || $this->repository->findRow(consultationId: $consultationId) !== null) {
 			$this->repository->patchRow(consultationId: $consultationId, changes: $changes);
 		}
 	}//end writeRow()
@@ -140,11 +143,12 @@ final class ConsultationRecords {
 	 * @spec openspec/changes/archive/2026-06-13-consultation-management/tasks.md#TASK-CN-02
 	 */
 	public function writeAnswer(string $consultationId, array $changes): void {
-		if ($this->writesTasks() === true) {
+		$stored = $this->repository->findRow(consultationId: $consultationId);
+		if ($this->writesTasks() === true && $stored === null) {
+			// A task-only consultation: the answer follows onto its task alone.
 			return;
 		}
 
-		$stored = $this->repository->getConsultation(consultationId: $consultationId);
 		foreach ((new ConsultationStatusRules())->stepsBeforeAnswer(current: (string)($stored['status'] ?? '')) as $step) {
 			$this->writeRow(consultationId: $consultationId, changes: ['status' => $step]);
 		}

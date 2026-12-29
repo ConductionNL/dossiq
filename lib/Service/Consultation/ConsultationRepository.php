@@ -155,6 +155,19 @@ class ConsultationRepository {
 	 * @spec openspec/changes/archive/2026-06-13-consultation-management/tasks.md#TASK-CN-02
 	 */
 	public function getConsultation(string $consultationId): ?array {
+		return ($this->findRow(consultationId: $consultationId) ?? $this->taskReader?->consultationById(consultationId: $consultationId));
+	}//end getConsultation()
+
+	/**
+	 * The consultation's own row, or null when it has none (a task-only consultation) or OpenRegister cannot be read.
+	 *
+	 * @param string $consultationId The consultation UUID
+	 *
+	 * @return array<string, mixed>|null The row, or null.
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	public function findRow(string $consultationId): ?array {
 		$objectService = $this->settingsService->getObjectService();
 		if ($objectService === null) {
 			return null;
@@ -170,13 +183,13 @@ class ConsultationRepository {
 		// Past the caller's read rules: every caller is behind
 		// ConsultationAccessGuard (aanvrager, assignee or admin) or a system
 		// path, and the assignee is often outside the row's organisation.
-		return ($this->findObjectAsArrayUnscoped(
+		return $this->findObjectAsArrayUnscoped(
 			objectService: $objectService,
 			register: $register,
 			schema: $schema,
 			id: $consultationId,
-		) ?? $this->taskReader?->consultationById(consultationId: $consultationId));
-	}//end getConsultation()
+		);
+	}//end findRow()
 
 	/**
 	 * The case number (identifier) of a case, or an empty string when it cannot be read.
