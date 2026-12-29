@@ -243,9 +243,8 @@ class CaseConversationControllerTest extends TestCase {
 		$this->captures->expects(self::once())
 			->method('attachCapture')
 			->with(CaptureFiling::create(
-				caseId: 'case-1',
 				file: ['name' => 'note.ogg', 'mimeType' => 'audio/ogg', 'content' => 'AAAA'],
-				origin: ['taskId' => 'task-9', 'author' => 'jan'],
+				origin: ['caseId' => 'case-1', 'taskId' => 'task-9', 'author' => 'jan'],
 			))
 			->willReturn(['ok' => true, 'id' => 'cap-1']);
 

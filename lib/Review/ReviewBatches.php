@@ -166,19 +166,35 @@ class ReviewBatches implements ReviewBatchesInterface {
 
 		$fields = ['case' => $caseId, 'name' => $name, 'documents' => $documents];
 		$fields += ['filter' => ($batch['filter'] ?? []), 'assignee' => $assignee, 'status' => 'open'];
-		$stored = $this->store->save(batch: $fields);
-		try {
-			$this->stampReviews(caseId: $caseId, batchId: $this->batchIdOf(batch: $stored), documents: $documents);
-		} catch (Throwable $e) {
-			$this->withdraw(batch: $stored);
-			throw $e;
-		}
-
+		$stored = $this->storeStamped(fields: $fields);
 		$assigned = $this->assign(batch: $stored, written: ['userId' => $userId] + $fields);
 
 		$progress = ['assessed' => 0, 'total' => count($documents)];
 		return ['batch' => $assigned['batch'], 'taskCreated' => $assigned['taskId'] !== '', 'progress' => $progress, 'access' => $assigned['access']];
 	}//end create()
+
+	/**
+	 * Store a batch and write it on each of its reviews; a batch whose reviews cannot be written is withdrawn.
+	 *
+	 * @param array{case: string, documents: list<string>} $fields The batch as written.
+	 *
+	 * @return array<string, mixed> The stored batch.
+	 *
+	 * @throws Throwable When the reviews cannot be written.
+	 *
+	 * @spec openspec/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
+	 */
+	private function storeStamped(array $fields): array {
+		$stored = $this->store->save(batch: $fields);
+		try {
+			$this->stampReviews(caseId: $fields['case'], batchId: $this->batchIdOf(batch: $stored), documents: $fields['documents']);
+		} catch (Throwable $e) {
+			$this->withdraw(batch: $stored);
+			throw $e;
+		}
+
+		return $stored;
+	}//end storeStamped()
 
 	/**
 	 * The id of a stored batch.

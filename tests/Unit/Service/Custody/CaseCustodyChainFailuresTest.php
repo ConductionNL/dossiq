@@ -163,8 +163,7 @@ class CaseCustodyChainFailuresTest extends TestCase {
 	 */
 	private function move(string $movedAt='2026-04-12T14:30:00+02:00'): array {
 		return $this->chain()->move(CustodyMove::create(
-			caseId: 'case-1',
-			holder: ['organisationUnit' => 'toezicht', 'handler' => 'sofie'],
+			holder: ['caseId' => 'case-1', 'organisationUnit' => 'toezicht', 'handler' => 'sofie'],
 			credit: ['reason' => 'Handhaving', 'movedBy' => 'jan', 'movedAt' => $movedAt],
 		));
 	}//end move()
