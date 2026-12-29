@@ -1,4 +1,4 @@
-/**
+/*!
  * OpenRegister's calculation endpoints, for the case type field editor
  * (dossiq#2751). Both are reads: the catalogue lists the operators the engine
  * accepts, and a trial evaluates an unsaved declaration and writes nothing.
@@ -8,6 +8,7 @@
  *
  * @spec openspec/specs/property-definition-management/spec.md#requirement-a-computed-field-declares-a-json-expression-not-a-template-req-pdm-13
  */
+
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 

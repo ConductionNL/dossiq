@@ -1,4 +1,4 @@
-/**
+/*!
  * The pure decisions the personal queue makes on the client.
  *
  * Kept out of the views so each one is checkable on its own. One of them is

@@ -1,4 +1,4 @@
-/**
+/*!
  * What a case type asks for before a case of it exists, read on the client.
  *
  * Pure functions over the declaration `GET /api/intake/case-types/{id}/requirements`

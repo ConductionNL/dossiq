@@ -1,4 +1,4 @@
-/**
+/*!
  * The read and the in-place update the case-panel stores (advice,
  * enforcement, inspection) share for the objects they list.
  *

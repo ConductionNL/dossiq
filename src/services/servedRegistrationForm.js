@@ -1,4 +1,4 @@
-/**
+/*!
  * The registration form buildiq serves for a case type, and what a create writes from it.
  *
  * buildiq answers the app-local leaf `buildiq-registration-form` on the case

@@ -1,4 +1,4 @@
-/**
+/*!
  * Case-relation (typed peer / relevanteAndereZaken) API service for Dossiq.
  *
  * Wraps the typed peer-relation endpoints exposed by
@@ -16,6 +16,7 @@
  *
  * @spec openspec/specs/related-case-linking/spec.md
  */
+
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import { answerOf } from './refusalAnswer.js'
