@@ -69,19 +69,11 @@ final class MailMessageCalls {
 	 */
 	public function source(ThreadingLookup $call, Closure $clientFactory, array $message): string {
 		[$accountId, $mailbox, $uid] = $message;
+		$reader = new MailSourceReader();
 		try {
-			$source = (new MailSourceReader())->read(
-				manager: $call->manager,
-				clientFactory: $clientFactory,
-				account: $call->account,
-				mailbox: $mailbox,
-				uid: $uid
-			);
+			$source = $reader->read(manager: $call->manager, clientFactory: $clientFactory, account: $call->account, mailbox: $mailbox, uid: $uid);
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				'Dossiq: reading a message source failed',
-				['account' => $accountId, 'uid' => $uid, 'error' => $e->getMessage()]
-			);
+			$this->logger->warning('Dossiq: reading a message source failed', ['account' => $accountId, 'uid' => $uid, 'error' => $e->getMessage()]);
 			return '';
 		}
 

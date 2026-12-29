@@ -204,27 +204,65 @@ class ReceiptMoment {
 	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-draft-case-must-not-be-treated-as-received
 	 */
 	public function receivedObject(Event $event, string $for): ?array {
-		$isCreate = ($event instanceof ObjectCreatedEvent);
-		if ($isCreate === false && $this->isActivation(event: $event) === false) {
+		if ($this->isReceipt(event: $event) === false) {
 			return null;
 		}
 
+		$object = $this->receivedFrom(event: $event);
+		if ($object === null) {
+			return null;
+		}
+
+		return $this->firstPayload(object: $object, for: $for);
+	}//end receivedObject()
+
+	/**
+	 * Whether an event can be a receipt: a create or an activation.
+	 *
+	 * @param Event $event The event.
+	 *
+	 * @return bool True when it can.
+	 */
+	private function isReceipt(Event $event): bool {
+		return $event instanceof ObjectCreatedEvent || $this->isActivation(event: $event) === true;
+	}//end isReceipt()
+
+	/**
+	 * The object a receipt event carries; null when it carries none or creates a draft.
+	 *
+	 * @param Event $event A create or an activation.
+	 *
+	 * @return mixed The object, or null.
+	 */
+	private function receivedFrom(Event $event): mixed {
 		if (method_exists($event, 'getObject') === false) {
 			return null;
 		}
 
 		$object = $event->getObject();
-		if ($isCreate === true && $this->isDraft(object: $object) === true) {
+		if ($event instanceof ObjectCreatedEvent && $this->isDraft(object: $object) === true) {
 			return null;
 		}
 
+		return $object;
+	}//end receivedFrom()
+
+	/**
+	 * The serialised object, when this is the listener's first receipt of it.
+	 *
+	 * @param mixed  $object The object the event carries.
+	 * @param string $for    The listener asking, by class name.
+	 *
+	 * @return array<string, mixed>|null The serialised object, or null when it cannot be read or was received before.
+	 */
+	private function firstPayload(mixed $object, string $for): array|null {
 		$payload = $this->serialised(object: $object);
 		if ($payload === null || $this->firstReceipt(payload: $payload, for: $for) === false) {
 			return null;
 		}
 
 		return $payload;
-	}//end receivedObject()
+	}//end firstPayload()
 
 	/**
 	 * Whether this listener sees this object's receipt for the first time, and remember it.

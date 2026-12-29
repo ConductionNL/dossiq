@@ -94,7 +94,7 @@ import { translate as t } from '@nextcloud/l10n'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcEmptyContent from '@nextcloud/vue/components/NcEmptyContent'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
-import { caseTypeWidget } from '../../mixins/caseTypeWidget.js'
+import { caseTypeReader, caseTypeSaver } from '../../mixins/caseTypeWidget.js'
 import {
 	declareCaseTypePartyKinds,
 	fetchCaseTypePartyKinds,
@@ -107,19 +107,14 @@ export default {
 
 	components: { CnOrderedListField, NcButton, NcEmptyContent, NcLoadingIcon },
 
-	mixins: [caseTypeWidget],
+	mixins: [caseTypeReader, caseTypeSaver],
 
 	data() {
 		return {
-			loading: true,
-			failed: false,
 			source: 'dossiq',
 			available: false,
 			kinds: [],
 			accepted: [],
-			busy: false,
-			error: '',
-			savedNote: '',
 		}
 	},
 
@@ -144,16 +139,6 @@ export default {
 		},
 	},
 
-	watch: {
-		caseTypeId: {
-			immediate: true,
-			/** @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-case-type-declares-which-party-kinds-it-accepts-and-dossiq-ships-no-vocabulary-of-its-own-once-pipelinq-answers-req-plq-04 */
-			handler() {
-				this.load()
-			},
-		},
-	},
-
 	methods: {
 		t,
 
@@ -163,30 +148,17 @@ export default {
 		 * @return {Promise<void>}
 		 * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-case-type-declares-which-party-kinds-it-accepts-and-dossiq-ships-no-vocabulary-of-its-own-once-pipelinq-answers-req-plq-04
 		 */
-		async load() {
-			if (this.caseTypeId === '') {
-				this.loading = false
-				return
-			}
-
-			this.loading = true
-			this.failed = false
-			try {
-				const answer = await fetchCaseTypePartyKinds(this.caseTypeId)
-				this.source = String(answer?.source || 'dossiq')
-				this.available = answer?.available === true
-				this.kinds = (
-					Array.isArray(answer?.kinds) ? answer.kinds : []
-				).filter((kind) => kindCode(kind) !== '')
-				// Nothing declared: every kind is offered today, so every kind starts ticked.
-				this.accepted = Array.isArray(answer?.accepted)
-					? answer.accepted.map(String)
-					: this.kinds.map(kindCode)
-			} catch {
-				this.failed = true
-			} finally {
-				this.loading = false
-			}
+		async read() {
+			const answer = await fetchCaseTypePartyKinds(this.caseTypeId)
+			this.source = String(answer?.source || 'dossiq')
+			this.available = answer?.available === true
+			this.kinds = (Array.isArray(answer?.kinds) ? answer.kinds : []).filter(
+				(kind) => kindCode(kind) !== '',
+			)
+			// Nothing declared: every kind is offered today, so every kind starts ticked.
+			this.accepted = Array.isArray(answer?.accepted)
+				? answer.accepted.map(String)
+				: this.kinds.map(kindCode)
 		},
 
 		/**
@@ -208,26 +180,23 @@ export default {
 		 * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-case-type-declares-which-party-kinds-it-accepts-and-dossiq-ships-no-vocabulary-of-its-own-once-pipelinq-answers-req-plq-04
 		 */
 		async save() {
-			this.busy = true
-			this.error = ''
-			this.savedNote = ''
-			try {
-				const answer = await declareCaseTypePartyKinds(
-					this.caseTypeId,
-					this.accepted,
-				)
-				if (Array.isArray(answer?.accepted)) {
-					this.accepted = answer.accepted.map(String)
-				}
-				this.savedNote = t('dossiq', 'Saved in pipelinq.')
-			} catch (error) {
-				this.error = refusalOf(
-					error,
-					t('dossiq', 'The party kinds could not be saved.'),
-				)
-			} finally {
-				this.busy = false
-			}
+			await this.saveWith(
+				async () => {
+					const answer = await declareCaseTypePartyKinds(
+						this.caseTypeId,
+						this.accepted,
+					)
+					if (Array.isArray(answer?.accepted)) {
+						this.accepted = answer.accepted.map(String)
+					}
+				},
+				t('dossiq', 'Saved in pipelinq.'),
+				(error) =>
+					refusalOf(
+						error,
+						t('dossiq', 'The party kinds could not be saved.'),
+					),
+			)
 		},
 	},
 }

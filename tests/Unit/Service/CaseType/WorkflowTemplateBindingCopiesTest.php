@@ -88,7 +88,7 @@ class WorkflowTemplateBindingCopiesTest extends TestCase {
 	 */
 	#[DataProvider('cases')]
 	public function testTheExpectedTemplateIsBound(string $class, array $templates, array $expected): void {
-		$store = $this->createMock(originalClassName: CaseTypeStore::class);
+		$store = $this->createMock(CaseTypeStore::class);
 		$store->expects(self::once())->method('rowsOfType')->with('workflow_template_schema', 'ct-2')->willReturn($templates);
 		$store->method('rowId')->willReturnCallback(static fn (array $row): string => (string)$row['id']);
 		$subject = $this->build(class: $class, store: $store);
@@ -131,9 +131,9 @@ class WorkflowTemplateBindingCopiesTest extends TestCase {
 		}
 
 		if ($type === CaseTypeChangeRecords::class) {
-			return new CaseTypeChangeRecords(settingsService: $this->createMock(originalClassName: SettingsService::class), store: $store);
+			return new CaseTypeChangeRecords(settingsService: $this->createMock(SettingsService::class), store: $store);
 		}
 
-		return $this->createMock(originalClassName: $type);
+		return $this->createMock($type);
 	}//end argument()
 }//end class

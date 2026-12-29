@@ -147,14 +147,16 @@ class ExternalConsultationLinkServiceTest extends TestCase {
 		$shares->expects($this->once())
 			->method('createTokenShare')
 			->with(
-				'case-1',
-				'Brandweer Midden-Nederland',
-				'anja',
-				'2030-03-01',
-				['read', 'comment'],
-				null,
-				[],
-				['advisoryBody' => 'Brandweer Midden-Nederland', 'consultationId' => 'cn-1']
+				[
+					'caseId' => 'case-1',
+					'label' => 'Brandweer Midden-Nederland',
+					'createdBy' => 'anja',
+					'expiresAt' => '2030-03-01',
+					'capabilities' => ['read', 'comment'],
+					'password' => null,
+					'sharedDocuments' => [],
+					'extra' => ['advisoryBody' => 'Brandweer Midden-Nederland', 'consultationId' => 'cn-1'],
+				]
 			)
 			->willReturn(['share' => $this->share(), 'url' => 'https://example.test/l/abc']);
 

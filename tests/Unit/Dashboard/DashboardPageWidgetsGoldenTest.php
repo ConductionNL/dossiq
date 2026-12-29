@@ -72,16 +72,16 @@ class DashboardPageWidgetsGoldenTest extends TestCase {
 	 */
 	#[DataProvider('widgets')]
 	public function testTheWidgetAnswersTheDashboard(string $class, array $expected): void {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => $text);
-		$url = $this->createMock(originalClassName: IURLGenerator::class);
+		$url = $this->createMock(IURLGenerator::class);
 		$url->expects($this->once())->method('linkToRouteAbsolute')->with('dossiq.dashboard.page')->willReturn('https://x/apps/dossiq/');
 
 		$widget = new $class(
 			l10n: $l10n,
 			url: $url,
-			audience: $this->createMock(originalClassName: WidgetAudience::class),
-			userSession: $this->createMock(originalClassName: IUserSession::class)
+			audience: $this->createMock(WidgetAudience::class),
+			userSession: $this->createMock(IUserSession::class)
 		);
 
 		self::assertSame(

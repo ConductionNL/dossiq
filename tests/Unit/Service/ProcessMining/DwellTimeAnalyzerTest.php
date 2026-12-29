@@ -88,8 +88,7 @@ class DwellTimeAnalyzerTest extends TestCase {
 			$records,
 			$cases,
 			$this->now,
-			$this->from,
-			$this->to
+			['from' => $this->from, 'to' => $this->to]
 		);
 
 	}//end intervals()
@@ -183,8 +182,7 @@ class DwellTimeAnalyzerTest extends TestCase {
 			],
 			['case-1' => ['endDate' => null]],
 			new DateTimeImmutable('2026-08-01T00:00:00+00:00'),
-			new DateTimeImmutable('2026-06-01'),
-			new DateTimeImmutable('2026-06-30')
+			['from' => new DateTimeImmutable('2026-06-01'), 'to' => new DateTimeImmutable('2026-06-30')]
 		);
 
 		self::assertCount(1, $intervals);
@@ -436,6 +434,25 @@ class DwellTimeAnalyzerTest extends TestCase {
 		);
 
 	}//end testACaseHoldingNoDwellContributesNothing()
+
+	/**
+	 * An entry that is not a case is skipped, not read.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/doorlooptijd-dashboard/spec.md
+	 */
+	public function testAnEntryThatIsNoCaseIsSkipped(): void {
+		$analyzer = new DwellTimeAnalyzer(
+			dates: $this->caseDates(),
+			held: new StatusDwellService(calendar: new WorkingDayCalculator(), dates: $this->caseDates()),
+		);
+
+		self::assertSame(
+			expected: [],
+			actual: $analyzer->heldTotalsByStatus(casesById: ['case-1' => 'not a case'], now: $this->now)
+		);
+	}//end testAnEntryThatIsNoCaseIsSkipped()
 
 	/**
 	 * An analyzer built without the held reader answers nothing, not something

@@ -60,7 +60,7 @@ class LinkedDocumentsReaderTest extends TestCase {
 				return $this->joins;
 			}
 		};
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ([
@@ -68,9 +68,9 @@ class LinkedDocumentsReaderTest extends TestCase {
 				'dossier_zaakinformatieobject_schema' => 'zaakinformatieobject',
 			][$key] ?? $default)
 		);
-		$this->store = $this->createMock(originalClassName: DocumentRecordStore::class);
-		$this->projection = $this->createMock(originalClassName: DocumentProjectionService::class);
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$this->store = $this->createMock(DocumentRecordStore::class);
+		$this->projection = $this->createMock(DocumentProjectionService::class);
+		$urls = $this->createMock(IURLGenerator::class);
 		$urls->method('linkToRoute')->willReturnCallback(
 			static fn (string $route, array $params = []): string => '/r/' . $route . '/' . implode('/', array_map('strval', $params))
 		);
@@ -90,11 +90,11 @@ class LinkedDocumentsReaderTest extends TestCase {
 	 * @return Folder&MockObject The folder.
 	 */
 	private function folderHolding(array $fileIds): Folder&MockObject {
-		$folder = $this->createMock(originalClassName: Folder::class);
+		$folder = $this->createMock(Folder::class);
 		$folder->method('getById')->willReturnCallback(
 			function (int $fileId) use ($fileIds): array {
 				if (in_array($fileId, $fileIds, true) === true) {
-					return [$this->createMock(originalClassName: Node::class)];
+					return [$this->createMock(Node::class)];
 				}
 
 				return [];
@@ -168,13 +168,13 @@ class LinkedDocumentsReaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testNothingIsReadWithoutOpenRegister(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(null);
 		$reader = new LinkedDocumentsReader(
 			settingsService: $settings,
 			store: $this->store,
 			projection: $this->projection,
-			urlGenerator: $this->createMock(originalClassName: IURLGenerator::class),
+			urlGenerator: $this->createMock(IURLGenerator::class),
 		);
 
 		$this->assertSame(expected: [], actual: $reader->linkedDocuments(caseId: self::CASE_B));
@@ -187,7 +187,7 @@ class LinkedDocumentsReaderTest extends TestCase {
 	 */
 	public function testAnUnreadableCaseFolderStillListsTheDocument(): void {
 		$this->objects->joins = [['informatieobject' => 'rec-linked', 'case' => self::CASE_B]];
-		$folder = $this->createMock(originalClassName: Folder::class);
+		$folder = $this->createMock(Folder::class);
 		$folder->expects($this->once())->method('getById')->with(200)->willThrowException(new NotFoundException('gone'));
 		$this->projection->method('folderOf')->willReturn($folder);
 		$this->store->method('findRecord')->willReturn(['id' => 'rec-linked', 'fileName' => 'besluit.pdf', 'fileId' => 200]);

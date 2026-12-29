@@ -83,7 +83,7 @@ class ShippedRowAdoptionGoldenTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->harness = new StarterStoreHarness(test: $this);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			function (string $message, array $context = []): void {
 				$this->warnings[] = ['message' => $message, 'context' => $context];
@@ -102,20 +102,24 @@ class ShippedRowAdoptionGoldenTest extends TestCase {
 
 		foreach (['untouched', 'changed', 'same'] as $id) {
 			$this->shipped->stamp(
-				set: self::SET,
-				targetSchema: 'caseType',
-				targetObject: $id,
-				object: ['id' => $id, 'title' => 'Type ' . $id, 'processingDeadline' => 'P6W', 'note' => 'kept'],
-				version: '1.0.0'
+				row: [
+					'set' => self::SET,
+					'targetSchema' => 'caseType',
+					'targetObject' => $id,
+					'object' => ['id' => $id, 'title' => 'Type ' . $id, 'processingDeadline' => 'P6W', 'note' => 'kept'],
+					'version' => '1.0.0',
+				]
 			);
 		}
 
 		$this->shipped->stamp(
-			set: 'another-set',
-			targetSchema: 'caseType',
-			targetObject: 'foreign',
-			object: ['id' => 'foreign', 'title' => 'Type foreign', 'processingDeadline' => 'P6W', 'note' => 'kept'],
-			version: '2.0.0'
+			row: [
+				'set' => 'another-set',
+				'targetSchema' => 'caseType',
+				'targetObject' => 'foreign',
+				'object' => ['id' => 'foreign', 'title' => 'Type foreign', 'processingDeadline' => 'P6W', 'note' => 'kept'],
+				'version' => '2.0.0',
+			]
 		);
 		$this->harness->seed(schema: 'caseType', uuid: 'changed', row: ['title' => 'Type changed', 'processingDeadline' => 'P8W', 'note' => 'kept']);
 		$this->harness->seed(

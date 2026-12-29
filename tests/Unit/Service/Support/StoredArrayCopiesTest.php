@@ -109,7 +109,7 @@ class StoredArrayCopiesTest extends TestCase {
 	 * @return mixed The items.
 	 */
 	private function checklist(mixed $stored): mixed {
-		$lookup = $this->createMock(originalClassName: StatusTypeLookup::class);
+		$lookup = $this->createMock(StatusTypeLookup::class);
 		$lookup->method('rowFor')->willReturn(['checklist' => $stored]);
 		$checklist = $this->bare(class: StatusChecklist::class);
 		(function () use ($lookup): void {

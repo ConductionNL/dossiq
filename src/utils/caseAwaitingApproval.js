@@ -40,17 +40,26 @@ export function awaitingApprovals(acts) {
 	return rows
 		.filter((row) => row && typeof row === 'object')
 		.map((row) => ({
-			act: String(row.act ?? '').trim(),
-			label: String(row.label ?? '').trim(),
-			sentence: String(row.sentence ?? '').trim(),
+			act: textOf(row.act),
+			label: textOf(row.label),
+			sentence: textOf(row.sentence),
 			approvers: Array.isArray(row.approvers)
-				? row.approvers
-						.map((name) => String(name ?? '').trim())
-						.filter(Boolean)
+				? row.approvers.map(textOf).filter(Boolean)
 				: [],
-			decisionRef: String(row.decisionRef ?? '').trim(),
+			decisionRef: textOf(row.decisionRef),
 		}))
 		.filter((row) => row.act !== '')
+}
+
+/**
+ * A field of the `/acts` answer as trimmed text, '' when absent.
+ *
+ * @param {string|number|null|undefined} value The field.
+ * @return {string} The text.
+ * @spec openspec/specs/besluitvorming-leaf/spec.md
+ */
+function textOf(value) {
+	return String(value ?? '').trim()
 }
 
 /**

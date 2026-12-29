@@ -192,7 +192,7 @@ class CaseRoleVocabularyTest extends TestCase {
 			}
 		};
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (self::CONFIG[$key] ?? $default)
@@ -203,7 +203,7 @@ class CaseRoleVocabularyTest extends TestCase {
 		$this->vocabulary = new CaseRoleVocabulary(
 			settingsService: $settings,
 			parties: $this->partyVocabulary(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end setUp()
 
@@ -214,7 +214,7 @@ class CaseRoleVocabularyTest extends TestCase {
 	 * @return PartyVocabulary The vocabulary.
 	 */
 	private function partyVocabulary(): PartyVocabulary {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => $text);
 
 		return new PartyVocabulary(l10n: $l10n);
@@ -296,7 +296,7 @@ class CaseRoleVocabularyTest extends TestCase {
 		$entries = $this->vocabulary->roleEntries();
 
 		$this->assertCount(expectedCount: 200, haystack: $entries);
-		$this->assertLessThanOrEqual(expected: 2, actual: count($this->objects->reads));
+		$this->assertLessThanOrEqual(2, actual: count($this->objects->reads));
 	}//end testAServiceIgnoringTheOffsetEndsTheRead()
 
 	/**
@@ -546,7 +546,7 @@ class CaseRoleVocabularyTest extends TestCase {
 	 * @return CaseRoleVocabulary The service.
 	 */
 	private function vocabularyOn(object $mapper): CaseRoleVocabulary {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->objects);
 		$settings->method('getOpenRegisterClass')->willReturn($mapper);
 		$settings->method('getConfigValue')->willReturnCallback(
@@ -556,7 +556,7 @@ class CaseRoleVocabularyTest extends TestCase {
 		return new CaseRoleVocabulary(
 			settingsService: $settings,
 			parties: $this->partyVocabulary(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end vocabularyOn()
 
@@ -582,14 +582,14 @@ class CaseRoleVocabularyTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutOpenRegisterTheSyncSaysSo(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(null);
 		$settings->method('getConfigValue')->willReturn('');
 		$settings->method('getOpenRegisterClass')->willReturn(null);
 		$vocabulary = new CaseRoleVocabulary(
 			settingsService: $settings,
 			parties: $this->partyVocabulary(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 
 		$this->assertSame(expected: -1, actual: $vocabulary->sync());
@@ -621,7 +621,7 @@ class CaseRoleVocabularyTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMissingSchemaStopsTheSync(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->objects);
 		$settings->method('getOpenRegisterClass')->willReturn(null);
 		$settings->method('getConfigValue')->willReturnCallback(
@@ -637,7 +637,7 @@ class CaseRoleVocabularyTest extends TestCase {
 		$vocabulary = new CaseRoleVocabulary(
 			settingsService: $settings,
 			parties: $this->partyVocabulary(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 
 		$this->assertSame(expected: -1, actual: $vocabulary->sync());
@@ -683,7 +683,7 @@ class CaseRoleVocabularyTest extends TestCase {
 				throw new RuntimeException('no such schema');
 			}
 		};
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->objects);
 		$settings->method('getOpenRegisterClass')->willReturn($blindMapper);
 		$settings->method('getConfigValue')->willReturnCallback(
@@ -692,7 +692,7 @@ class CaseRoleVocabularyTest extends TestCase {
 		$vocabulary = new CaseRoleVocabulary(
 			settingsService: $settings,
 			parties: $this->partyVocabulary(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 
 		$this->assertSame(expected: -1, actual: $vocabulary->sync());
@@ -705,7 +705,7 @@ class CaseRoleVocabularyTest extends TestCase {
 	 */
 	public function testWithoutASchemaMapperTheSyncWritesNothing(): void {
 		$this->objects->answers['roleType'] = [['@self' => ['id' => 'rt-1'], 'name' => 'Adviseur']];
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->objects);
 		$settings->method('getOpenRegisterClass')->willReturn(null);
 		$settings->method('getConfigValue')->willReturnCallback(
@@ -714,7 +714,7 @@ class CaseRoleVocabularyTest extends TestCase {
 		$vocabulary = new CaseRoleVocabulary(
 			settingsService: $settings,
 			parties: $this->partyVocabulary(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 
 		$this->assertSame(expected: -1, actual: $vocabulary->sync());
@@ -727,13 +727,13 @@ class CaseRoleVocabularyTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnconfiguredRegisterStopsTheSync(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->objects);
 		$settings->method('getConfigValue')->willReturn('');
 		$vocabulary = new CaseRoleVocabulary(
 			settingsService: $settings,
 			parties: $this->partyVocabulary(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 
 		$this->assertSame(expected: -1, actual: $vocabulary->sync());

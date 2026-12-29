@@ -74,14 +74,14 @@ class SupervisionPlanReaderCoverageTest extends TestCase {
 	private function reader(?object $objectService, string $schema='location', ?LoggerInterface $logger=null): SupervisionPlanReader {
 		$config = ['register' => 'dossiq', 'location_schema' => $schema];
 
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getObjectService')->willReturn($objectService);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key): string => ($config[$key] ?? ''));
 
 		return new SupervisionPlanReader(
 			settings: $settings,
 			progress: new SupervisionPlanProgress(),
-			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class))
+			logger: ($logger ?? $this->createMock(LoggerInterface::class))
 		);
 	}//end reader()
 
@@ -92,7 +92,7 @@ class SupervisionPlanReaderCoverageTest extends TestCase {
 	 */
 	public function testTheLocationsOfEachCaseAreRead(): void {
 		$objects = $this->objectService();
-		$logger  = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger  = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'dossiq: the location of a case could not be read',
 			$this->callback(static fn (array $context): bool => $context['case'] === 'broken' && $context['exception'] instanceof RuntimeException)

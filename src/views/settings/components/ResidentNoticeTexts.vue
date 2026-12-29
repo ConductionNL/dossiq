@@ -434,11 +434,10 @@ export default {
 		 */
 		async showPreview(notice) {
 			try {
-				this.preview = await previewNoticeText(
-					notice.key,
-					this.draft,
-					this.caseNumber,
-				)
+				this.preview = await previewNoticeText(notice.key, {
+					...this.draft,
+					caseNumber: this.caseNumber,
+				})
 			} catch {
 				showError(t('dossiq', 'The preview could not be made.'))
 			}

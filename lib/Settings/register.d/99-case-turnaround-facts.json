@@ -1,0 +1,120 @@
+{
+  "_note": "A completed case carries its turnaround in days and whether it was decided within its term, so a dashboard can average the one and count the other (launchpad board LpManagement, the Vergunningen deze maand tiles; dossiq#10846). Both are stored calculations: neither depends on today once the case has ended. case moves to 1.98.0 so an existing instance re-imports the schema.",
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V."
+  },
+  "components": {
+    "schemas": {
+      "case": {
+        "version": "1.98.0",
+        "properties": {
+          "turnaroundDays": {
+            "type": "integer",
+            "readOnly": true,
+            "description": "Calendar days from the start date to the end date of a completed case; empty while the case is open. Calculated by OpenRegister (x-openregister-calculations.turnaroundDays) and stored, so a dashboard can average it.",
+            "title": "Turnaround (days)",
+            "facetable": false
+          },
+          "decidedWithinTerm": {
+            "type": "boolean",
+            "readOnly": true,
+            "description": "Whether a completed case ended on or before its deadline; empty while the case is open or has no deadline. Calculated by OpenRegister (x-openregister-calculations.decidedWithinTerm) and stored, so a dashboard can count the cases decided on time.",
+            "title": "Decided within the term",
+            "facetable": true,
+            "inputControl": "boolean"
+          }
+        },
+        "configuration": {
+          "x-openregister-calculations": {
+            "turnaroundDays": {
+              "type": "integer",
+              "materialise": true,
+              "description": "Days from startDate to endDate. Not time-dependent, so materialised and aggregatable; empty until the case has an end date.",
+              "expression": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "prop": "startDate"
+                      },
+                      {
+                        "prop": "endDate"
+                      }
+                    ]
+                  },
+                  {
+                    "dateDiff": {
+                      "from": {
+                        "formatDate": [
+                          {
+                            "prop": "startDate"
+                          },
+                          "Y-m-d"
+                        ]
+                      },
+                      "to": {
+                        "formatDate": [
+                          {
+                            "prop": "endDate"
+                          },
+                          "Y-m-d"
+                        ]
+                      },
+                      "unit": "days"
+                    }
+                  }
+                ]
+              }
+            },
+            "decidedWithinTerm": {
+              "type": "boolean",
+              "materialise": true,
+              "description": "True when endDate is on or before deadline. Not time-dependent once the case has ended, so materialised and filterable; empty without an end date or a deadline.",
+              "expression": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "prop": "endDate"
+                      },
+                      {
+                        "prop": "deadline"
+                      }
+                    ]
+                  },
+                  {
+                    "gte": [
+                      {
+                        "dateDiff": {
+                          "from": {
+                            "formatDate": [
+                              {
+                                "prop": "endDate"
+                              },
+                              "Y-m-d"
+                            ]
+                          },
+                          "to": {
+                            "formatDate": [
+                              {
+                                "prop": "deadline"
+                              },
+                              "Y-m-d"
+                            ]
+                          },
+                          "unit": "days"
+                        }
+                      },
+                      0
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

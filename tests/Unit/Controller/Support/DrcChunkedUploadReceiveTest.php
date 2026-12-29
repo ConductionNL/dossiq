@@ -115,21 +115,21 @@ class DrcChunkedUploadReceiveTest extends TestCase {
 		parent::setUp();
 
 		$this->store      = new DrcFakeObjectService();
-		$this->zgwService = $this->createMock(originalClassName: ZgwServiceInterface::class);
-		$this->documents  = $this->createMock(originalClassName: ZgwDocumentServiceInterface::class);
-		$this->request    = $this->createMock(originalClassName: IRequest::class);
-		$this->logger     = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->zgwService = $this->createMock(ZgwServiceInterface::class);
+		$this->documents  = $this->createMock(ZgwDocumentServiceInterface::class);
+		$this->request    = $this->createMock(IRequest::class);
+		$this->logger     = $this->createMock(LoggerInterface::class);
 
 		$this->partsOf($this->zgwService)->method('baseUrl')->willReturnCallback(
 			static fn (IRequest $request, string $api, string $resource): string => 'https://nc/api/' . $api . '/v1/' . $resource
 		);
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $params=[]): string => vsprintf($text, $params)
 		);
 
-		$openRegister = $this->createMock(originalClassName: OpenRegisterBridge::class);
+		$openRegister = $this->createMock(OpenRegisterBridge::class);
 		$openRegister->method('objectService')->willReturn(value: $this->store);
 
 		$this->upload = new DrcChunkedUpload(

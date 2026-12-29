@@ -79,7 +79,7 @@ class DraftCaseTest extends TestCase {
 			'plannedEndDate' => '2026-10-13',
 		];
 
-		$this->store = $this->createMock(originalClassName: CaseStatusStore::class);
+		$this->store = $this->createMock(CaseStatusStore::class);
 		$this->store->method('loadCase')->willReturnCallback(fn (): array => $this->case);
 		$this->store->method('saveCase')->willReturnCallback(
 			function (array $case): array {
@@ -88,9 +88,9 @@ class DraftCaseTest extends TestCase {
 			}
 		);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('ahmed');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		$this->drafts = new DraftCaseActs(

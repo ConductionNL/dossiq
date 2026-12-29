@@ -197,7 +197,7 @@ class CaseTypeRightsEnforcedAccessTest extends TestCase {
 		$sources = new CaseRightsRowSources(
 			caseTypes: new CaseTypeRightsMatrixRows(),
 			assignedGroup: new AssignedGroupReadRows(session: $session, groups: $groups),
-			kept: $this->createMock(originalClassName: CaseTypeRightsRowsCache::class),
+			kept: $this->createMock(CaseTypeRightsRowsCache::class),
 		);
 
 		return new CaseTypeRightsRowsListener(store: $store, roles: $roles, sources: $sources, logger: new NullLogger());

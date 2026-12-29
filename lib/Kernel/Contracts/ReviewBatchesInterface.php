@@ -40,12 +40,12 @@ interface ReviewBatchesInterface {
 	/**
 	 * Create a batch: write it, write it on each review, and give its reviewer a task.
 	 *
-	 * @param string $caseId The case UUID.
-	 * @param string $name The batch's name.
-	 * @param string $assignee The reviewer, a Nextcloud user.
-	 * @param list<string> $documents The documents, as `BatchSelection::select()` answered them.
-	 * @param string $userId Who creates the batch.
-	 * @param array<string, string> $filter The filter the documents were taken by, recorded on the batch.
+	 * @param string                                                                                         $caseId The case UUID.
+	 * @param array{name: string, assignee: string, documents: list<string>, filter?: array<string, string>} $batch  The batch's name, the reviewer
+	 *                                                                                                          (a Nextcloud user), the documents as
+	 *                                                                                                          `BatchSelection::select()` answered them,
+	 *                                                                                                          and the filter they were taken by.
+	 * @param string                                                                                         $userId Who creates the batch.
 	 *
 	 * @return array{
 	 *     batch: array<string, mixed>,
@@ -58,7 +58,7 @@ interface ReviewBatchesInterface {
 	 *
 	 * @spec openspec/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
 	 */
-	public function create(string $caseId, string $name, string $assignee, array $documents, string $userId, array $filter = []): array;
+	public function create(string $caseId, array $batch, string $userId): array;
 
 	/**
 	 * The case's batches, each with its progress: assessed of total.

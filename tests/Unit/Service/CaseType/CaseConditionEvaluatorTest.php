@@ -123,7 +123,7 @@ class CaseConditionEvaluatorTest extends TestCase {
 		);
 		$expressions = self::EXPRESSIONS;
 		$service = new $expressions();
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->with(self::EXPRESSIONS)->willReturn(value: $service);
 		$condition = ['>' => [['var' => 'json.bouwkosten'], 100000]];
 
@@ -140,7 +140,7 @@ class CaseConditionEvaluatorTest extends TestCase {
 	#[PreserveGlobalState(false)]
 	public function testAContainerFailureAnswersNull(): void {
 		eval('namespace OCA\OpenRegister\Service\Flow; class FlowExpression {}');
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willThrowException(exception: new class extends \Exception implements ContainerExceptionInterface {});
 
 		self::assertNull(actual: (new CaseConditionEvaluator(container: $container))->holds(condition: ['==' => [1, 1]], case: []));

@@ -154,11 +154,11 @@ class AssessedCaseControllerAuthorizationTest extends TestCase {
 		$this->groupManager = $this->createMock(IGroupManager::class);
 		$this->settingsService = $this->createMock(SettingsService::class);
 		$this->objectService = $this->createMock(WooCaseObjectServiceStub::class);
-		$this->assessmentService = $this->createMock(originalClassName: DocumentAssessments::class);
-		$this->deadlineService = $this->createMock(originalClassName: CaseTypeTerm::class);
-		$this->decisionService = $this->createMock(originalClassName: AssessedDecision::class);
-		$this->publicationService = $this->createMock(originalClassName: OutcomePublisher::class);
-		$this->anonymisationAssist = $this->createMock(originalClassName: AnonymisationAssist::class);
+		$this->assessmentService = $this->createMock(DocumentAssessments::class);
+		$this->deadlineService = $this->createMock(CaseTypeTerm::class);
+		$this->decisionService = $this->createMock(AssessedDecision::class);
+		$this->publicationService = $this->createMock(OutcomePublisher::class);
+		$this->anonymisationAssist = $this->createMock(AnonymisationAssist::class);
 
 		$this->settingsService->method('getObjectService')->willReturn($this->objectService);
 		$this->settingsService->method('getConfigValue')->willReturnCallback(
@@ -195,7 +195,7 @@ class AssessedCaseControllerAuthorizationTest extends TestCase {
 		return $this->wire(
 			c: [
 				'appName' => 'dossiq',
-				'request' => $this->createMock(originalClassName: IRequest::class),
+				'request' => $this->createMock(IRequest::class),
 				'assessmentService' => $this->assessmentService,
 				'deadlineService' => $this->deadlineService,
 				'decisionService' => $this->decisionService,
@@ -203,8 +203,8 @@ class AssessedCaseControllerAuthorizationTest extends TestCase {
 				'anonymisationAssist' => $this->anonymisationAssist,
 				'userSession' => $this->userSession,
 				'caseAccessGuard' => $guard,
-				'logger' => $this->createMock(originalClassName: LoggerInterface::class),
-				'l10n' => $this->createMock(originalClassName: IL10N::class),
+				'logger' => $this->createMock(LoggerInterface::class),
+				'l10n' => $this->createMock(IL10N::class),
 				'handlerActs' => new HandlerActsAsSystem(guard: $guard, store: $store, settings: $this->settingsService),
 			]
 		);

@@ -133,7 +133,6 @@
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
-import { emit } from '@nextcloud/event-bus'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import NcButton from '@nextcloud/vue/components/NcButton'
@@ -141,15 +140,13 @@ import NcSelect from '@nextcloud/vue/components/NcSelect'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
 import LabelledDatePicker from '../components/dialog/LabelledDatePicker.vue'
 import { caseDialogFromRoute } from '../mixins/caseDialog.js'
+import { postCaseAction } from '../utils/caseActionPost.js'
 import {
-	caseActionRefusalOf,
 	earliestFollowUpDate,
 	endOptions,
 	isPlanComplete,
 	recurrenceOptions,
 } from '../utils/caseActionsHelpers.js'
-
-const PAGE_REFRESH = 'cn:page:refresh'
 
 export default {
 	name: 'CasePlanFollowUpDialog',
@@ -304,29 +301,20 @@ export default {
 			if (!this.canConfirm || !this.targetCaseId) {
 				return
 			}
-			this.busy = true
-			this.error = ''
-			try {
-				await axios.post(
-					generateUrl(
-						`/apps/dossiq/api/case/${encodeURIComponent(this.targetCaseId)}/plan`,
-					),
-					{
-						caseType: this.plan.caseType,
-						date: this.plan.date,
-						title: this.title.trim(),
-						recurrence: this.plan.recurrence,
-						until: this.plan.until,
-						count: this.plan.count,
-					},
-				)
-				emit(PAGE_REFRESH)
-				this.$emit('close')
-			} catch (err) {
-				this.error = caseActionRefusalOf(err)
-			} finally {
-				this.busy = false
-			}
+			await postCaseAction(
+				this,
+				generateUrl(
+					`/apps/dossiq/api/case/${encodeURIComponent(this.targetCaseId)}/plan`,
+				),
+				{
+					caseType: this.plan.caseType,
+					date: this.plan.date,
+					title: this.title.trim(),
+					recurrence: this.plan.recurrence,
+					until: this.plan.until,
+					count: this.plan.count,
+				},
+			)
 		},
 	},
 }

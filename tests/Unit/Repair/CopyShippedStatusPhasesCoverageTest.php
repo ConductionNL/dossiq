@@ -46,8 +46,8 @@ class CopyShippedStatusPhasesCoverageTest extends TestCase {
 	 */
 	public function testName(): void {
 		$step = new CopyShippedStatusPhases(
-			settingsService: $this->createMock(originalClassName: SettingsService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			settingsService: $this->createMock(SettingsService::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 
 		$this->assertSame(expected: 'Copy the shipped status phases onto stored status types', actual: $step->getName());
@@ -81,17 +81,17 @@ class CopyShippedStatusPhasesCoverageTest extends TestCase {
 				throw new RuntimeException('store offline');
 			}//end runAsSystem()
 		};
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (['register' => 'dossiq', 'status_type_schema' => 'statusType'][$key] ?? $default)
 		);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'CopyShippedStatusPhases: a status type kept its row without a phase',
 			['statusType' => 'held', 'error' => 'store offline']
 		);
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')->with('Copied the phase onto 0 stored status type(s).');
 
 		try {

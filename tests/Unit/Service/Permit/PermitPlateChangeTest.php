@@ -127,7 +127,7 @@ class PermitPlateChangeTest extends TestCase {
 				'5e7a1000-0000-4000-a000-00000000aa02' => ['id' => '5e7a1000-0000-4000-a000-00000000aa02', 'initialStatus' => '5e7a1000-0000-4000-a000-00000000ab01'],
 			],
 		];
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (['register' => 'dossiq', 'case_schema' => 'case', 'property_definition_schema' => 'propertyDefinition'][$key] ?? $default)

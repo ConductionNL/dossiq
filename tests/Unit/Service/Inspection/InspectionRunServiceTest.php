@@ -186,7 +186,7 @@ final class InspectionRunServiceTest extends TestCase {
 	 * @spec openspec/changes/inspection-checklists-onto-task/tasks.md
 	 */
 	public function testOneRunIsFoundByTaskOrByTheReportItWasCarriedFrom(): void {
-		$inbox = $this->createMock(originalClassName: EngineInboxQuery::class);
+		$inbox = $this->createMock(EngineInboxQuery::class);
 		$inbox->method('scope')->willReturn('all');
 		$inbox->method('rows')->willReturn([
 			['uuid' => 'task-1', 'objectUuid' => 'case-1', 'state' => 'completed', 'metadata' => ['legacyRef' => 'inspectieRapport/rapport-9']],
@@ -262,7 +262,7 @@ final class InspectionRunServiceTest extends TestCase {
 	 */
 	public function testTheTemplateIsReadWithoutTheCallersRights(): void {
 		$settings = $this->settings(templates: [], folded: ['inspectieChecklist/old-3' => self::template()]);
-		$service = new InspectionRunService(settingsService: $settings, inbox: $this->createMock(originalClassName: EngineInboxQuery::class));
+		$service = new InspectionRunService(settingsService: $settings, inbox: $this->createMock(EngineInboxQuery::class));
 
 		$service->templateFor(templateId: 'old-3');
 

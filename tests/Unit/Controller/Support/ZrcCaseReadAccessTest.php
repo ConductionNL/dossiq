@@ -155,9 +155,9 @@ final class ZrcCaseReadAccessTest extends TestCase {
 	private function gate(ZgwServiceInterface $zgw): ZrcCaseReadAccess {
 		return new ZrcCaseReadAccess(
 			zgwService: $zgw,
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			denied: fn (): JSONResponse => $this->denied,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			openRegister: $this->bridgeOf($zgw)
 		);
 	}//end gate()
@@ -171,7 +171,7 @@ final class ZrcCaseReadAccessTest extends TestCase {
 	 * @return ZgwServiceInterface&\PHPUnit\Framework\MockObject\MockObject
 	 */
 	private function zgw(?array $autorisaties, mixed $row): ZgwServiceInterface {
-		$zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
+		$zgw = $this->createMock(ZgwServiceInterface::class);
 		$this->authOf($zgw)->method('authorisaties')->willReturn($autorisaties);
 		$zgw->method('loadMappingConfig')->willReturn(['sourceRegister' => '7', 'sourceSchema' => '8']);
 		$this->bridgeOf($zgw)->method('objectService')->willReturn($this->store(row: $row));

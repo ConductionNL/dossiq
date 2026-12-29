@@ -281,7 +281,7 @@ class ConsultationSettingsReadersTest extends TestCase {
 	 */
 	public function testACreatedConsultationReachesTheTaskStore(): void {
 		$handed = [];
-		$taskStore = $this->createMock(originalClassName: AdviceTaskStore::class);
+		$taskStore = $this->createMock(AdviceTaskStore::class);
 		$taskStore->expects($this->once())->method('fileConsultation')->willReturnCallback(
 			function (array $consultation, string $rowId) use (&$handed): string {
 				$handed = ['consultation' => $consultation, 'rowId' => $rowId];
@@ -315,7 +315,7 @@ class ConsultationSettingsReadersTest extends TestCase {
 	 */
 	public function testAnAnswerAndAWithdrawalReachTheTaskStore(): void {
 		$handed = [];
-		$follower = $this->createMock(originalClassName: ConsultationTaskFollower::class);
+		$follower = $this->createMock(ConsultationTaskFollower::class);
 		$follower->expects($this->exactly(count: 3))->method('follow')->willReturnCallback(
 			function (string $rowId, array $update, array $response = []) use (&$handed): bool {
 				$handed[] = ['rowId' => $rowId, 'status' => $update['status'], 'notes' => ($update['notes'] ?? null), 'outside' => (($response['answeredOutside'] ?? false) === true)];
@@ -325,7 +325,7 @@ class ConsultationSettingsReadersTest extends TestCase {
 
 		$store = new SettingsReadersObjectStore();
 		$store->rows = [['id' => 'cn-1', 'status' => 'open'], ['id' => 'cn-2', 'status' => 'open'], ['id' => 'cn-3', 'status' => 'open']];
-		$taskStore = $this->createMock(originalClassName: AdviceTaskStore::class);
+		$taskStore = $this->createMock(AdviceTaskStore::class);
 		$taskStore->method('consultationFollower')->willReturn($follower);
 		$service = $this->service(store: $store, taskStore: $taskStore);
 		$service->submitResponse(consultationId: 'cn-1', response: ['advice' => 'positive', 'notes' => 'Akkoord']);
@@ -355,15 +355,15 @@ class ConsultationSettingsReadersTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnAnswerSettlesTheAdviceObligation(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$store = new SettingsReadersObjectStore();
 		$store->rows = [['id' => 'cn-1', 'status' => 'open']];
 		$settings->method('getObjectService')->willReturn($store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (['register' => 'dossiq', 'consultation_schema' => 'consultation'][$key] ?? $default)
 		);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$obligations = $this->createMock(originalClassName: ObligationService::class);
+		$logger = $this->createMock(LoggerInterface::class);
+		$obligations = $this->createMock(ObligationService::class);
 		$obligations->method('idForSource')->willReturnMap([['cn-1', 'obligation-1']]);
 		$obligations->expects($this->once())->method('meet')->with('obligation-1', $this->stringContains(string: 'advice_uitgebracht'))->willReturn(true);
 		$obligations->expects($this->never())->method('withdraw');
@@ -371,7 +371,7 @@ class ConsultationSettingsReadersTest extends TestCase {
 		$service = new ConsultationService(
 			settingsService: $settings,
 			logger: $logger,
-			adviceDelegation: $this->createMock(originalClassName: AdviceDelegationService::class),
+			adviceDelegation: $this->createMock(AdviceDelegationService::class),
 			records: new ConsultationRecords(
 				repository: $repository,
 				dependencyGraph: new ConsultationDependencyGraph(repository: $repository),
@@ -393,7 +393,7 @@ class ConsultationSettingsReadersTest extends TestCase {
 	 */
 	public function testAnsweredInPortalIsTheTaskReadersAnswer(): void {
 		$store  = new SettingsReadersObjectStore();
-		$reader = $this->createMock(originalClassName: ConsultationTaskReader::class);
+		$reader = $this->createMock(ConsultationTaskReader::class);
 		$reader->expects($this->once())->method('answeredInPortal')->with('case-1', 'cn-1')->willReturn(true);
 
 		self::assertTrue($this->service(store: $store, taskReader: $reader)->isAnsweredInPortal(caseId: 'case-1', consultationId: 'cn-1'));
@@ -412,11 +412,11 @@ class ConsultationSettingsReadersTest extends TestCase {
 		$store->rows = [['id' => 'cn-row', 'mandatory' => true, 'status' => 'open']];
 		$fromTasks = [['id' => 'cn-task', 'task' => 'task-1', 'mandatory' => true, 'status' => 'open']];
 
-		$reader = $this->createMock(originalClassName: ConsultationTaskReader::class);
+		$reader = $this->createMock(ConsultationTaskReader::class);
 		$reader->method('consultationsOn')->with('case-1')->willReturn($fromTasks);
 		self::assertSame(expected: $fromTasks, actual: $this->service(store: $store, taskReader: $reader)->getConsultationsForCase(caseId: 'case-1'));
 
-		$notAsked = $this->createMock(originalClassName: ConsultationTaskReader::class);
+		$notAsked = $this->createMock(ConsultationTaskReader::class);
 		$notAsked->method('consultationsOn')->willReturn(null);
 		$rows = $this->service(store: $store, taskReader: $notAsked)->getConsultationsForCase(caseId: 'case-1');
 		self::assertSame(expected: ['cn-row'], actual: array_column($rows, 'id'));
@@ -433,7 +433,7 @@ class ConsultationSettingsReadersTest extends TestCase {
 	public function testTheBlockingGuardKeepsReadingTheRows(): void {
 		$store = new SettingsReadersObjectStore();
 		$store->rows = [['id' => 'cn-row', 'mandatory' => true, 'status' => 'open']];
-		$reader = $this->createMock(originalClassName: ConsultationTaskReader::class);
+		$reader = $this->createMock(ConsultationTaskReader::class);
 		$reader->method('consultationsOn')->willReturn([['id' => 'cn-task', 'mandatory' => true, 'status' => 'in_handling']]);
 
 		$blocking = $this->service(store: $store, taskReader: $reader)->getBlockingConsultations(caseId: 'case-1');

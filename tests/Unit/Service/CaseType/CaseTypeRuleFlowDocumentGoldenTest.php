@@ -59,16 +59,16 @@ class CaseTypeRuleFlowDocumentGoldenTest extends TestCase {
 	 * @return array<string, mixed> The plan.
 	 */
 	private function observe(array $world): array {
-		$store = $this->createMock(originalClassName: CaseTypeStore::class);
+		$store = $this->createMock(CaseTypeStore::class);
 		$store->method('readCaseType')->willReturn($world['caseType']);
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$config = (($world['config'] ?? []) + ['register' => 'cases', 'case_schema' => 'case']);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
 
-		$resolver = $this->createMock(originalClassName: CaseTypeResolver::class);
+		$resolver = $this->createMock(CaseTypeResolver::class);
 		$resolver->method('blueprintFor')->willReturn(['propertyDefinitions' => [['name' => 'bouwkosten'], ['name' => 'gebied']]]);
 
 		$projector = new CaseTypeRuleProjector(
@@ -78,7 +78,7 @@ class CaseTypeRuleFlowDocumentGoldenTest extends TestCase {
 				documents: new CaseTypeRuleFlowDocument(logic: new RuleConditionLogic()),
 				resolver: $resolver,
 			),
-			container: $this->createMock(originalClassName: ContainerInterface::class),
+			container: $this->createMock(ContainerInterface::class),
 			logger: new NullLogger(),
 		);
 

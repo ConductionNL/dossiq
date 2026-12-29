@@ -48,6 +48,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Dossiq\Controller\DoorlooptijdController
  * @uses \OCA\Dossiq\Service\Csv\CsvWriter
+ * @uses \OCA\Dossiq\Controller\Support\QueryRefusal
  */
 class DoorlooptijdControllerContractTest extends TestCase {
 
@@ -314,6 +315,22 @@ class DoorlooptijdControllerContractTest extends TestCase {
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 		$this->assertSame(['message' => 'period must look like 12m'], $response->getData());
 	}//end testMetricsRejectsAMalformedPeriodWithItsOwnMessage()
+
+	/**
+	 * A period with anything after its months is rejected: the whole value must be a count of months.
+	 *
+	 * @return void
+	 */
+	public function testMetricsRejectsAPeriodWithTrailingText(): void {
+		$this->signIn();
+		$this->withQuery(['period' => '12mx']);
+		$this->leadTimeService->expects($this->never())->method('getMetrics');
+
+		$response = $this->controller->metrics();
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$this->assertSame(['message' => 'period must look like 12m'], $response->getData());
+	}//end testMetricsRejectsAPeriodWithTrailingText()
 
 	/**
 	 * A non-numeric atRiskDays is rejected with its own message.

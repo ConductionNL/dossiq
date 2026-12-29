@@ -47,7 +47,7 @@ class CaseConsentControllerTest extends TestCase {
 	private function controller(ConsentWithdrawal $withdrawal): CaseConsentController {
 		return new CaseConsentController(
 			appName: 'dossiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			withdrawal: $withdrawal,
 		);
 	}//end controller()
@@ -60,7 +60,7 @@ class CaseConsentControllerTest extends TestCase {
 	 * @return int The HTTP status.
 	 */
 	private function statusFor(string $outcome): int {
-		$withdrawal = $this->createMock(originalClassName: ConsentWithdrawal::class);
+		$withdrawal = $this->createMock(ConsentWithdrawal::class);
 		$withdrawal->method('withdrawForCurrentUser')->willReturn(['outcome' => $outcome, 'consent' => ['id' => 'k1']]);
 
 		return $this->controller(withdrawal: $withdrawal)->withdraw(caseId: 'c', consentId: 'k')->getStatus();
@@ -72,7 +72,7 @@ class CaseConsentControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAWithdrawnConsentAnswers200(): void {
-		$withdrawal = $this->createMock(originalClassName: ConsentWithdrawal::class);
+		$withdrawal = $this->createMock(ConsentWithdrawal::class);
 		$withdrawal->expects($this->once())->method('withdrawForCurrentUser')
 			->with('case-1', 'k1')
 			->willReturn(['outcome' => ConsentWithdrawal::WITHDRAWN, 'consent' => ['id' => 'k1', 'withdrawn' => true]]);
@@ -100,7 +100,7 @@ class CaseConsentControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnconfiguredRegisterAnswers503(): void {
-		$withdrawal = $this->createMock(originalClassName: ConsentWithdrawal::class);
+		$withdrawal = $this->createMock(ConsentWithdrawal::class);
 		$withdrawal->method('withdrawForCurrentUser')->willThrowException(new RuntimeException('Dossier register not configured'));
 
 		$response = $this->controller(withdrawal: $withdrawal)->withdraw(caseId: 'c', consentId: 'k');
@@ -115,7 +115,7 @@ class CaseConsentControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnexpectedFailureAnswers500(): void {
-		$withdrawal = $this->createMock(originalClassName: ConsentWithdrawal::class);
+		$withdrawal = $this->createMock(ConsentWithdrawal::class);
 		$withdrawal->method('withdrawForCurrentUser')->willThrowException(new \LogicException('db password wrong'));
 
 		$response = $this->controller(withdrawal: $withdrawal)->withdraw(caseId: 'c', consentId: 'k');

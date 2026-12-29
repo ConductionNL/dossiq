@@ -104,6 +104,18 @@ class CasePaymentReaderLeafTest extends TestCase {
 	}//end testAServiceWithoutListIsNoLeaf()
 
 	/**
+	 * A container that answers no object (here an array) gives no leaf, and is never asked for `list()`.
+	 *
+	 * @return void
+	 */
+	public function testAnAnswerThatIsNoObjectIsNoLeaf(): void {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn(['list' => 'not a service']);
+
+		self::assertNull($this->reader(container: $container)->paymentLeaf());
+	}//end testAnAnswerThatIsNoObjectIsNoLeaf()
+
+	/**
 	 * The resolved leaf is handed back as is.
 	 *
 	 * @return void

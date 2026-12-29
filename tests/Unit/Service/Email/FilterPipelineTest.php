@@ -121,8 +121,10 @@ class FilterPipelineTest extends TestCase {
 			accountId: 7,
 			mailbox: 'INBOX',
 			uid: 1,
-			subject: $subject,
-			from: $from,
+			fields: [
+				'subject' => $subject,
+				'from' => $from,
+			],
 		))->withSource(source: $source);
 	}//end message()
 

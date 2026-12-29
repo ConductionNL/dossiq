@@ -39,11 +39,11 @@ final class IntakeLogViewTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnnarrowedPageAsksOnlyForThePageSize(): void {
-		$log = $this->createMock(originalClassName: IntakeLogInterface::class);
+		$log = $this->createMock(IntakeLogInterface::class);
 		$log->expects($this->once())->method('search')->with(['_limit' => 100])->willReturn([]);
-		$pipeline = $this->createMock(originalClassName: FilterPipelineInterface::class);
+		$pipeline = $this->createMock(FilterPipelineInterface::class);
 		$pipeline->method('declaredOrder')->willReturn(['auth']);
-		$junkRules = $this->createMock(originalClassName: JunkRulesInterface::class);
+		$junkRules = $this->createMock(JunkRulesInterface::class);
 		$junkRules->method('rules')->willReturn([]);
 
 		$page = (new IntakeLogView(log: $log, pipeline: $pipeline, junkRules: $junkRules))->page(sender: '', outcome: '');
@@ -57,13 +57,13 @@ final class IntakeLogViewTest extends TestCase {
 	 * @return void
 	 */
 	public function testASenderAndAnOutcomeNarrowTheSearch(): void {
-		$log = $this->createMock(originalClassName: IntakeLogInterface::class);
+		$log = $this->createMock(IntakeLogInterface::class);
 		$log->expects($this->once())->method('search')
 			->with(['_limit' => 100, 'sender' => 'jan@example.nl', 'outcome' => 'junk'])
 			->willReturn([['id' => 'm-1']]);
-		$pipeline = $this->createMock(originalClassName: FilterPipelineInterface::class);
+		$pipeline = $this->createMock(FilterPipelineInterface::class);
 		$pipeline->method('declaredOrder')->willReturn([]);
-		$junkRules = $this->createMock(originalClassName: JunkRulesInterface::class);
+		$junkRules = $this->createMock(JunkRulesInterface::class);
 		$junkRules->method('rules')->willReturn([]);
 
 		$page = (new IntakeLogView(log: $log, pipeline: $pipeline, junkRules: $junkRules))

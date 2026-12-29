@@ -48,15 +48,15 @@ class CaseCreationActivityStampListenerTest extends TestCase {
 	 * @return CaseCreationActivityStampListener
 	 */
 	private function listener(): CaseCreationActivityStampListener {
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getConfigValue')->willReturnMap([['case_schema', '', self::SCHEMA]]);
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(ITimeFactory::class);
 		$time->method('now')->willReturn(new DateTimeImmutable('2026-11-23T09:30:00+00:00'));
 
 		return new CaseCreationActivityStampListener(
 			settingsService: $settings,
 			time: $time,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end listener()
 

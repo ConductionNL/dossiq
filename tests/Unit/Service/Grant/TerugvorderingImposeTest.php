@@ -61,7 +61,7 @@ class TerugvorderingImposeTest extends TestCase {
 	 * @return TerugvorderingService
 	 */
 	private function service(?LoggerInterface $logger = null): TerugvorderingService {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(value: $this->store);
 		$config   = ['register' => 'dossiq', 'terugvordering_schema' => 'terugvordering'];
 		$settings->method('getConfigValue')->willReturnCallback(
@@ -148,7 +148,7 @@ class TerugvorderingImposeTest extends TestCase {
 	public function testAFailedSaveIsABadRequest(): void {
 		$this->seedRecovery();
 		$this->store->refusedSchemas = ['terugvordering'];
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects(matcher: $this->once())->method('error')->with('Dossiq subsidie: impose recovery failed: Save refused for terugvordering');
 
 		$this->expectException(exception: OCSBadRequestException::class);

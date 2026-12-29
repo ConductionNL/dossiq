@@ -73,11 +73,7 @@ class DecidiqDecisionAuthority implements DecisionAuthority {
 	public function assertMayDecide(string $caseId, string $act, string $actor, array $document): string {
 		$answer = $this->mandates->check(actor: $actor, act: $act, amountCents: $this->amountCents(document: $document));
 		if ($answer === null) {
-			throw new RefusedException(
-				rule: 'decision-authority-unreadable',
-				sentence: 'The mandate register could not be asked, so this decision cannot be checked right now.',
-				status: RefusedException::STATUS_INDETERMINATE,
-			);
+			throw self::unreadable();
 		}
 
 		if ($answer['authorised'] !== true) {
@@ -90,6 +86,19 @@ class DecidiqDecisionAuthority implements DecisionAuthority {
 
 		return $answer['allocation'];
 	}//end assertMayDecide()
+
+	/**
+	 * The refusal when the mandate register could not be asked.
+	 *
+	 * @return RefusedException
+	 */
+	private static function unreadable(): RefusedException {
+		return new RefusedException(
+			rule: 'decision-authority-unreadable',
+			sentence: 'The mandate register could not be asked, so this decision cannot be checked right now.',
+			status: RefusedException::STATUS_INDETERMINATE,
+		);
+	}//end unreadable()
 
 	/**
 	 * The document's amount in whole euro cents; null when it names none.

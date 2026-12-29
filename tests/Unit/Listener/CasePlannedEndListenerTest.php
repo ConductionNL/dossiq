@@ -35,11 +35,11 @@ class CasePlannedEndListenerTest extends TestCase {
 	 * @return CasePlannedEndListener The listener.
 	 */
 	private function listener(): CasePlannedEndListener {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturnMap([['case_schema', '', 'case-schema-id']]);
 
 		return new CasePlannedEndListener(
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			settings: $settings
 		);
 	}//end listener()
@@ -161,7 +161,7 @@ class CasePlannedEndListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testItRunsBetweenTheTermDeadlineAndTheTermNote(): void {
-		$this->assertLessThan(expected: CaseTypeListenerRegistrar::TERM_DEADLINE_PRIORITY, actual: CaseTypeListenerRegistrar::PLANNED_END_PRIORITY);
-		$this->assertGreaterThan(expected: CaseTypeListenerRegistrar::TERM_NOTE_PRIORITY, actual: CaseTypeListenerRegistrar::PLANNED_END_PRIORITY);
+		$this->assertLessThan(CaseTypeListenerRegistrar::TERM_DEADLINE_PRIORITY, actual: CaseTypeListenerRegistrar::PLANNED_END_PRIORITY);
+		$this->assertGreaterThan(CaseTypeListenerRegistrar::TERM_NOTE_PRIORITY, actual: CaseTypeListenerRegistrar::PLANNED_END_PRIORITY);
 	}//end testItRunsBetweenTheTermDeadlineAndTheTermNote()
 }//end class

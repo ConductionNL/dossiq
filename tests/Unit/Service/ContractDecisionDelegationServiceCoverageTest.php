@@ -66,7 +66,7 @@ class ContractDecisionDelegationServiceCoverageTest extends TestCase {
 	 * @return ContractDecisionDelegationService
 	 */
 	private function service(bool $handled, ?string $decisionId, array &$seen): ContractDecisionDelegationService {
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			static function (object $event) use ($handled, $decisionId, &$seen): void {
 				$seen[] = $event;
@@ -75,7 +75,7 @@ class ContractDecisionDelegationServiceCoverageTest extends TestCase {
 			}
 		);
 
-		return new ContractDecisionDelegationService($dispatcher, $this->createMock(originalClassName: LoggerInterface::class));
+		return new ContractDecisionDelegationService($dispatcher, $this->createMock(LoggerInterface::class));
 	}//end service()
 
 	/**
@@ -119,9 +119,9 @@ class ContractDecisionDelegationServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testARaiseWithoutTheDecisionAppFailsClosedAndDispatchesNothing(): void {
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->expects($this->never())->method('dispatchTyped');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with(
 			$this->stringContains('the decision app is not installed'),
 			[
@@ -147,9 +147,9 @@ class ContractDecisionDelegationServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAReadWithoutTheReadSeamIsUnreadable(): void {
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->expects($this->never())->method('dispatchTyped');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'ContractDecisionDelegationService: cannot read a decision state',
 			['decisionRef' => 'd-42', 'hasActor' => true, 'reason' => 'the read seam is not installed']

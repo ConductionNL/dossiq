@@ -45,9 +45,9 @@ class ConsultationTaskReaderTest extends TestCase {
 	 * @return ConsultationTaskReader
 	 */
 	private function reader(bool $writesTasks = true, ?array $tasks = []): ConsultationTaskReader {
-		$store = $this->createMock(originalClassName: AdviceTaskStore::class);
+		$store = $this->createMock(AdviceTaskStore::class);
 		$store->method('writesTasks')->willReturn($writesTasks);
-		$gateway = $this->createMock(originalClassName: EngineTaskKeyedGateway::class);
+		$gateway = $this->createMock(EngineTaskKeyedGateway::class);
 		$gateway->method('tasksOnObject')->with('case-1')->willReturn($tasks);
 
 		return new ConsultationTaskReader(store: $store, tasks: $gateway);

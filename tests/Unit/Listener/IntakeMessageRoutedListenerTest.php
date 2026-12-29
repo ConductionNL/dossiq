@@ -115,6 +115,7 @@ interface ChannelIntakeObjectServiceStub {
 #[UsesClass(\OCA\Dossiq\Service\Intake\RoutedMessage::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[UsesClass(\OCA\Dossiq\Service\Intake\RoutedCaseFields::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\IntakeLogStore::class)]
 class IntakeMessageRoutedListenerTest extends TestCase {
 
 	/**
@@ -170,7 +171,7 @@ class IntakeMessageRoutedListenerTest extends TestCase {
 	 * @return ChannelIntakeObjectServiceStub The double.
 	 */
 	private function objectService(): ChannelIntakeObjectServiceStub {
-		$service = $this->createMock(originalClassName: ChannelIntakeObjectServiceStub::class);
+		$service = $this->createMock(ChannelIntakeObjectServiceStub::class);
 
 		$service->method('runAsSystem')->willReturnCallback(
 			function (callable $operation) {
@@ -257,7 +258,7 @@ class IntakeMessageRoutedListenerTest extends TestCase {
 		?LoggerInterface $logger = null,
 	): ChannelIntake {
 		$service = ($service ?? $this->objectService());
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($service);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static function (string $key, string $default = ''): string {
@@ -271,10 +272,10 @@ class IntakeMessageRoutedListenerTest extends TestCase {
 			}
 		);
 
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new \DateTime('2026-09-18T09:00:00+00:00'));
 
-		$timeline = $this->createMock(originalClassName: CaseTimeline::class);
+		$timeline = $this->createMock(CaseTimeline::class);
 		// The channel path writes no timeline entry, deliberately: the only
 		// declared inbound kind is `mail-inkomend` and a Teams post is not an
 		// e-mail. A call here would be that lie.
@@ -283,11 +284,11 @@ class IntakeMessageRoutedListenerTest extends TestCase {
 		$log = new IntakeLog(
 			settingsService: $settings,
 			time: $time,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			timeline: $timeline,
 		);
 
-		$dates = $this->createMock(originalClassName: CaseDateNormaliser::class);
+		$dates = $this->createMock(CaseDateNormaliser::class);
 		$dates->method('toCalendarDateOrNull')->willReturnCallback(
 			static function (mixed $value): ?string {
 				$text = trim((string)(is_scalar($value) === true ? $value : ''));
@@ -315,7 +316,7 @@ class IntakeMessageRoutedListenerTest extends TestCase {
 		return new ChannelIntake(
 			settingsService: $settings,
 			log: $log,
-			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class)),
+			logger: ($logger ?? $this->createMock(LoggerInterface::class)),
 			// REAL facts over the SAME date double the assertions read through.
 			// Only the wiring line moved when they were split out.
 			facts: new MessageFacts($dates),
@@ -362,7 +363,7 @@ class IntakeMessageRoutedListenerTest extends TestCase {
 	private function listener(ChannelIntake $intake): IntakeMessageRoutedListener {
 		return new IntakeMessageRoutedListener(
 			intake: $intake,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			serviceAccount: $this->passThroughAccount(),
 		);
 	}//end listener()
@@ -551,7 +552,7 @@ class IntakeMessageRoutedListenerTest extends TestCase {
 		$this->caseTypeExists = false;
 
 		$logged = [];
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			static function (string|\Stringable $message, array $context = []) use (&$logged): void {
 				$logged[] = $context;
@@ -599,7 +600,7 @@ class IntakeMessageRoutedListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheListenerNeverThrows(): void {
-		$service = $this->createMock(originalClassName: ChannelIntakeObjectServiceStub::class);
+		$service = $this->createMock(ChannelIntakeObjectServiceStub::class);
 		$service->method('runAsSystem')->willThrowException(new \RuntimeException('the register is on fire'));
 		$service->method('saveObject')->willThrowException(new \RuntimeException('the register is on fire'));
 		$service->method('searchObjectsBySlug')->willReturn([]);
@@ -618,7 +619,7 @@ class IntakeMessageRoutedListenerTest extends TestCase {
 	 * @return RoutedFilesFiling The filer.
 	 */
 	private function filer(array &$uploads): RoutedFilesFiling {
-		$documents = $this->createMock(originalClassName: CaseDocumentsService::class);
+		$documents = $this->createMock(CaseDocumentsService::class);
 		$documents->method('uploadDocument')->willReturnCallback(
 			static function (string $caseId, string $fileName, string $content, array $metadata) use (&$uploads): array {
 				$uploads[] = ['case' => $caseId, 'name' => $fileName, 'content' => $content, 'metadata' => $metadata];
@@ -626,13 +627,13 @@ class IntakeMessageRoutedListenerTest extends TestCase {
 				return ['id' => 'doc-' . count($uploads)];
 			}
 		);
-		$types = $this->createMock(originalClassName: DocumentTypeResolver::class);
+		$types = $this->createMock(DocumentTypeResolver::class);
 		$types->method('resolve')->willReturn('');
 
 		return new RoutedFilesFiling(
 			documents: $documents,
 			types: $types,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end filer()
 

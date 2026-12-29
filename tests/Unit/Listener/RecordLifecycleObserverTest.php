@@ -58,7 +58,7 @@ class RecordLifecycleObserverTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -156,8 +156,8 @@ class RecordLifecycleObserverTest extends TestCase {
 	private function listener(): RecordLifecycleObserver {
 		return new RecordLifecycleObserver(
 			slugResolver: new ObjectSchemaSlugResolver(
-				container: $this->createMock(originalClassName: ContainerInterface::class),
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				container: $this->createMock(ContainerInterface::class),
+				logger: $this->createMock(LoggerInterface::class)
 			),
 			logger: $this->logger,
 		);
@@ -217,12 +217,12 @@ class RecordLifecycleObserverTest extends TestCase {
 			}//end find()
 		};
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($schemaMapper);
 
 		$resolver = new ObjectSchemaSlugResolver(
 			container: $container,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 
 		return new RecordLifecycleObserver(slugResolver: $resolver, logger: $logger);
@@ -254,7 +254,7 @@ class RecordLifecycleObserverTest extends TestCase {
 	 * @return void
 	 */
 	public function testACreatedObjectionRunsTheHandlerBody(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('debug')
 			->with(
@@ -277,7 +277,7 @@ class RecordLifecycleObserverTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUpdatedHearingSessionRunsTheHandlerBody(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('debug')
 			->with($this->stringContains(string: 'observed hearingSession'));
@@ -295,7 +295,7 @@ class RecordLifecycleObserverTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnrelatedSchemaIsLeftAlone(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('debug');
 
 		$this->resolvingListener(slugsById: ['9' => 'case'], logger: $logger)->handle(
@@ -309,7 +309,7 @@ class RecordLifecycleObserverTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnresolvableSchemaIsLeftAlone(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('debug');
 
 		$this->resolvingListener(slugsById: [], logger: $logger)->handle(

@@ -128,23 +128,23 @@ final class MoveTenantQuotaLimitsOntoOrganisationEdgesTest extends TestCase {
 	 * @return MoveTenantQuotaLimitsOntoOrganisation The step.
 	 */
 	private function step(?object $store, LoggerInterface $logger): MoveTenantQuotaLimitsOntoOrganisation {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($store);
 
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(fn (): string => (string)$this->done);
 		$config->method('setValueString')->willReturnCallback(function (string $app, string $key, string $value): bool {
 			$this->done = $value;
 			return true;
 		});
 
-		$quotas = $this->createMock(originalClassName: TenantQuotaServiceInterface::class);
+		$quotas = $this->createMock(TenantQuotaServiceInterface::class);
 		$quotas->method('quotaRowAsArray')->willReturnCallback(static fn (mixed $row): ?array => $row);
 
 		return new MoveTenantQuotaLimitsOntoOrganisation(
 			settings: $settings,
 			appConfig: $config,
-			organisationLimits: $this->createMock(originalClassName: OrganisationQuotaLimitsInterface::class),
+			organisationLimits: $this->createMock(OrganisationQuotaLimitsInterface::class),
 			quotas: $quotas,
 			logger: $logger
 		);
@@ -158,7 +158,7 @@ final class MoveTenantQuotaLimitsOntoOrganisationEdgesTest extends TestCase {
 	 * @return void
 	 */
 	private function runStep(MoveTenantQuotaLimitsOntoOrganisation $step): void {
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->method('info')->willReturnCallback(function (string $line): void {
 			$this->said[] = $line;
 		});
@@ -172,7 +172,7 @@ final class MoveTenantQuotaLimitsOntoOrganisationEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutOpenRegisterItSkipsAndStaysUnmarked(): void {
-		$this->runStep(step: $this->step(store: null, logger: $this->createMock(originalClassName: LoggerInterface::class)));
+		$this->runStep(step: $this->step(store: null, logger: $this->createMock(LoggerInterface::class)));
 
 		$this->assertSame(expected: ['Tenant quotas: OpenRegister is not available, skipped.'], actual: $this->said);
 		$this->assertNull(actual: $this->done);
@@ -184,7 +184,7 @@ final class MoveTenantQuotaLimitsOntoOrganisationEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnreadableRowsAreLoggedAndTheStepStaysUnmarked(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'Dossiq: tenant quota rows could not be read',
 			['error' => 'quota table is locked']
@@ -209,7 +209,7 @@ final class MoveTenantQuotaLimitsOntoOrganisationEdgesTest extends TestCase {
 				['tenantRef' => 'refused', 'uuid' => 'q-2', 'quotaType' => 'storage_gb', 'currentUsage' => 1, 'limit' => 5],
 			]
 		);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'Dossiq: a tenant quota row was not rewritten',
 			['tenantId' => 'refused', 'error' => 'validation failed']
@@ -233,7 +233,7 @@ final class MoveTenantQuotaLimitsOntoOrganisationEdgesTest extends TestCase {
 	public function testTheStepNamesItself(): void {
 		$this->assertSame(
 			expected: 'Count tenant storage in megabytes and move user limits onto the organisation',
-			actual: $this->step(store: null, logger: $this->createMock(originalClassName: LoggerInterface::class))->getName()
+			actual: $this->step(store: null, logger: $this->createMock(LoggerInterface::class))->getName()
 		);
 	}//end testTheStepNamesItself()
 }//end class

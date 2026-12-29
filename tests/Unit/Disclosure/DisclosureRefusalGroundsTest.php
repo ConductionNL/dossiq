@@ -133,7 +133,7 @@ class DisclosureRefusalGroundsTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutOpenRegisterTheListThrows(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(null);
 		$grounds = new DisclosureRefusalGrounds(settingsService: $settings, logger: new NullLogger());
 

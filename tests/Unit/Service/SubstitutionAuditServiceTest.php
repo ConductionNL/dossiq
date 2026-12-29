@@ -231,7 +231,7 @@ class SubstitutionAuditServiceTest extends TestCase {
 		);
 		$this->settingsService->method('getObjectService')->willReturn($os);
 		$this->substitutionService->expects($this->exactly(2))->method('resolveActingCapacity')
-			->with('marieke', 'jan', 'case-1', 'permit')->willReturn(['uuid' => 'sub-u']);
+			->with('marieke', 'jan', ['id' => 'case-1', 'caseType' => 'permit'])->willReturn(['uuid' => 'sub-u']);
 
 		$service = new SubstitutionAuditService($this->settingsService, $this->substitutionService, $this->logger);
 		$entry = $service->stampIfSubstituted('case-1', 'marieke', 'edit');

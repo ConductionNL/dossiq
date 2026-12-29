@@ -47,21 +47,21 @@ class TenantConfigurationServiceCoverageTest extends TestCase {
 	 * @return TenantConfigurationService The service.
 	 */
 	private function service(?object $objectService): TenantConfigurationService {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(IAppManager::class);
 		$installed  = ['openregister'];
 		if ($objectService === null) {
 			$installed = ['files'];
 		}
 
 		$appManager->method('getInstalledApps')->willReturn($installed);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($objectService);
 
 		return new TenantConfigurationService(
 			appManager: $appManager,
 			container: $container,
 			sanitiser: new TenantBrandingSanitiser(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end service()
 

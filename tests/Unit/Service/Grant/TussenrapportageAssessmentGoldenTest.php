@@ -98,7 +98,7 @@ class TussenrapportageAssessmentGoldenTest extends TestCase {
 			}
 		};
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturnCallback(
 			function () use ($store, $objects): ?object {
 				$this->storeAsked = true;
@@ -109,9 +109,9 @@ class TussenrapportageAssessmentGoldenTest extends TestCase {
 			static fn (string $key): string => ($store === 'unconfigured' ? '' : ($key === 'register' ? 'dossiq' : 'tussenrapportage'))
 		);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('beoordelaar');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($signedIn === true ? $user : null);
 
 		$logger = new class ($test) extends AbstractLogger {

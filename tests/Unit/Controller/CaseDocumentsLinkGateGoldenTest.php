@@ -86,10 +86,10 @@ class CaseDocumentsLinkGateGoldenTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->files = $this->createMock(originalClassName: CaseDocumentsService::class);
-		$this->reader = $this->createMock(originalClassName: InformatieobjectReader::class);
-		$this->uploads = $this->createMock(originalClassName: DossierUploadHandler::class);
-		$this->session = $this->createMock(originalClassName: IUserSession::class);
+		$this->files = $this->createMock(CaseDocumentsService::class);
+		$this->reader = $this->createMock(InformatieobjectReader::class);
+		$this->uploads = $this->createMock(DossierUploadHandler::class);
+		$this->session = $this->createMock(IUserSession::class);
 	}//end setUp()
 
 	/**
@@ -215,7 +215,7 @@ class CaseDocumentsLinkGateGoldenTest extends TestCase {
 	 * @return IUser The user.
 	 */
 	private function signIn(): IUser {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$this->session->method('getUser')->willReturn($user);
 
 		return $user;
@@ -244,13 +244,13 @@ class CaseDocumentsLinkGateGoldenTest extends TestCase {
 	private function call(string $endpoint): JSONResponse {
 		$controller = new CaseDocumentsController(
 			'dossiq',
-			$this->createMock(originalClassName: IRequest::class),
+			$this->createMock(IRequest::class),
 			$this->files,
 			$this->reader,
 			$this->uploads,
 			$this->session,
-			$this->createMock(originalClassName: DocumentApprovalClearance::class),
-			$this->createMock(originalClassName: DocumentWriteGate::class),
+			$this->createMock(DocumentApprovalClearance::class),
+			$this->createMock(DocumentWriteGate::class),
 		);
 
 		return $controller->$endpoint(caseId: 'c-1', infoObjectId: 'd-1');

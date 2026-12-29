@@ -201,9 +201,9 @@ class ConnectedSystemDocumentFilerTest extends TestCase {
 	#[RunInSeparateProcess]
 	#[PreserveGlobalState(false)]
 	public function testNoTemporaryFileFailsBeforeTheUpload(): void {
-		$uploads = $this->createMock(originalClassName: DossierUploadHandler::class);
+		$uploads = $this->createMock(DossierUploadHandler::class);
 		$uploads->expects($this->never())->method('uploadOne');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('warning');
 		$filer = new ConnectedSystemDocumentFiler(uploads: $uploads, logger: $logger);
 

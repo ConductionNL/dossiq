@@ -82,29 +82,25 @@ class RemoveRetiredIntegrationRows implements IRepairStep {
 			return;
 		}
 
-		$objects = $this->settingsService->getObjectService();
-		$register = $this->settingsService->getConfigValue('register');
-		if ($objects === null || $register === '') {
+		$source = $this->source();
+		if ($source === null) {
 			$output->info('Dossiq integrations: OpenRegister or the register is unavailable; the old connection-status rows wait for the next repair.');
 			return;
 		}
 
-		$tally = ['removed' => 0, 'kept' => 0];
-		$this->withSystemIdentity(
-			objectService: $objects,
-			work: function () use ($objects, $register, $schema, &$tally): void {
-				$target = new ObjectFindTarget(register: $register, schema: $schema);
-				foreach ($this->rowIds(source: new RepairSchema(objectService: $objects, register: $register), schema: $schema) as $id) {
-					$outcome = 'kept';
-					if ($this->deleted(objects: $objects, deletion: new ObjectDeletion(uuid: $id, target: $target)) === true) {
-						$outcome = 'removed';
-					}
+		$source->schema = $schema;
+		$this->report(output: $output, tally: $this->removeAll(source: $source));
+	}//end run()
 
-					$tally[$outcome]++;
-				}
-			}
-		);
-
+	/**
+	 * Drop the schema key when no row stayed, and say what happened.
+	 *
+	 * @param IOutput $output The repair output.
+	 * @param array{removed: int, kept: int} $tally How many rows went and how many stayed.
+	 *
+	 * @return void
+	 */
+	private function report(IOutput $output, array $tally): void {
 		if ($tally['kept'] === 0) {
 			$this->appConfig->deleteKey(AppIdentity::APP_ID, self::SCHEMA_KEY);
 		}
@@ -112,7 +108,7 @@ class RemoveRetiredIntegrationRows implements IRepairStep {
 		$output->info(
 			sprintf('Dossiq integrations: removed %d old connection-status row(s), kept %d named in the log.', $tally['removed'], $tally['kept'])
 		);
-	}//end run()
+	}//end report()
 
 	/**
 	 * @return string The step's name.
@@ -123,6 +119,62 @@ class RemoveRetiredIntegrationRows implements IRepairStep {
 	public function getName(): string {
 		return 'Delete the connection-status rows Dossiq no longer uses';
 	}//end getName()
+
+	/**
+	 * The register to read, or null when OpenRegister or the register is missing.
+	 *
+	 * @return RepairSchema|null The register, its schema not yet set.
+	 */
+	private function source(): RepairSchema|null {
+		$objects = $this->settingsService->getObjectService();
+		$register = $this->settingsService->getConfigValue('register');
+		if ($objects === null || $register === '') {
+			return null;
+		}
+
+		return new RepairSchema(objectService: $objects, register: $register);
+	}//end source()
+
+	/**
+	 * Delete every row of the schema as the system user, and count the outcomes.
+	 *
+	 * @param RepairSchema $source The register, its schema set to the retired one.
+	 *
+	 * @return array{removed: int, kept: int} How many rows went and how many stayed.
+	 */
+	private function removeAll(RepairSchema $source): array {
+		$tally = ['removed' => 0, 'kept' => 0];
+		$this->withSystemIdentity(
+			objectService: $source->objectService,
+			work: function () use ($source, &$tally): void {
+				$tally = $this->removeRows(source: $source);
+			}
+		);
+
+		return $tally;
+	}//end removeAll()
+
+	/**
+	 * Delete every row of the schema, each on its own; a refusal keeps that row.
+	 *
+	 * @param RepairSchema $source The register, its schema set to the retired one.
+	 *
+	 * @return array{removed: int, kept: int} How many rows went and how many stayed.
+	 */
+	private function removeRows(RepairSchema $source): array {
+		$tally = ['removed' => 0, 'kept' => 0];
+		$target = new ObjectFindTarget(register: $source->register, schema: $source->schema);
+		foreach ($this->rowIds(source: $source, schema: $source->schema) as $id) {
+			$outcome = 'kept';
+			if ($this->deleted(objects: $source->objectService, deletion: new ObjectDeletion(uuid: $id, target: $target)) === true) {
+				$outcome = 'removed';
+			}
+
+			$tally[$outcome]++;
+		}
+
+		return $tally;
+	}//end removeRows()
 
 	/**
 	 * The ids of every row of the schema, all read before any is deleted.

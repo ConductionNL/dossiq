@@ -54,7 +54,7 @@ class CaseFederationShareGateGoldenTest extends TestCase {
 	 * @return CaseFederationController The controller.
 	 */
 	private function controller(?string $uid, ?string $caseId, bool $reaches = true, string $message = 'Hallo', bool $fails = false): CaseFederationController {
-		$sharing = $this->createMock(originalClassName: CaseSharingService::class);
+		$sharing = $this->createMock(CaseSharingService::class);
 		$sharing->method('getCaseIdForFederatedShare')->willReturnCallback(
 			function (string $shareId) use ($caseId): ?string {
 				$this->calls[] = 'case of ' . $shareId;
@@ -78,7 +78,7 @@ class CaseFederationShareGateGoldenTest extends TestCase {
 			}
 		);
 
-		$collab = $this->createMock(originalClassName: CaseCollaborationService::class);
+		$collab = $this->createMock(CaseCollaborationService::class);
 		$collab->method('postLocalActivity')->willReturnCallback(
 			function (string $shareId, string $user, string $text) use ($fails): array {
 				$this->calls[] = 'post ' . $text . ' on ' . $shareId . ' as ' . $user;
@@ -94,13 +94,13 @@ class CaseFederationShareGateGoldenTest extends TestCase {
 
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default = null): mixed => ($key === 'message' ? $message : $default));
 
 		return new CaseFederationController(
@@ -109,9 +109,9 @@ class CaseFederationShareGateGoldenTest extends TestCase {
 			collabService: $collab,
 			userSession: $session,
 			tokens: new FederatedTokenCalls(
-				caseTransferService: $this->createMock(originalClassName: CaseTransferService::class),
-				throttler: $this->createMock(originalClassName: IThrottler::class),
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				caseTransferService: $this->createMock(CaseTransferService::class),
+				throttler: $this->createMock(IThrottler::class),
+				logger: $this->createMock(LoggerInterface::class),
 			),
 		);
 	}//end controller()

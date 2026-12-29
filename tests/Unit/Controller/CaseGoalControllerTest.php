@@ -83,14 +83,14 @@ class CaseGoalControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$this->goals = $this->createMock(originalClassName: CasePlanGoals::class);
-		$this->guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
-		$this->caseTypes = $this->createMock(originalClassName: PauseReasonReader::class);
+		$this->request = $this->createMock(IRequest::class);
+		$this->goals = $this->createMock(CasePlanGoals::class);
+		$this->guard = $this->createMock(CaseAccessQuestion::class);
+		$this->caseTypes = $this->createMock(PauseReasonReader::class);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('pieter');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		$this->controller = new CaseGoalController(

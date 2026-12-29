@@ -63,7 +63,7 @@ class AdminSettingsPrerequisitesTest extends TestCase {
 			tabState: new AdminTabState(
 				settingsService: $settingsService,
 				queueUrgency: new QueueUrgencySettings(settings: $settingsService),
-				packageTabs: $this->createMock(originalClassName: PackageAdminTabs::class),
+				packageTabs: $this->createMock(PackageAdminTabs::class),
 			),
 		);
 		$settings->getForm();
@@ -81,7 +81,7 @@ class AdminSettingsPrerequisitesTest extends TestCase {
 	 */
 	public function testTheFormSaysWhichOwningAppsAreInstalled(): void {
 		$provided = [];
-		$initialState = $this->createMock(originalClassName: IInitialState::class);
+		$initialState = $this->createMock(IInitialState::class);
 		$initialState->method('provideInitialState')
 			->willReturnCallback(
 				static function (string $key, mixed $data) use (&$provided): void {
@@ -89,12 +89,12 @@ class AdminSettingsPrerequisitesTest extends TestCase {
 				}
 			);
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('isInstalled')->willReturnCallback(
 			static fn (string $appId): bool => $appId === 'integriq'
 		);
 
-		$settingsService = $this->createMock(originalClassName: SettingsService::class);
+		$settingsService = $this->createMock(SettingsService::class);
 		$settings = new AdminSettings(
 			appManager: $appManager,
 			initialState: $initialState,
@@ -102,7 +102,7 @@ class AdminSettingsPrerequisitesTest extends TestCase {
 			tabState: new AdminTabState(
 				settingsService: $settingsService,
 				queueUrgency: new QueueUrgencySettings(settings: $settingsService),
-				packageTabs: $this->createMock(originalClassName: PackageAdminTabs::class),
+				packageTabs: $this->createMock(PackageAdminTabs::class),
 			),
 		);
 		$settings->getForm();

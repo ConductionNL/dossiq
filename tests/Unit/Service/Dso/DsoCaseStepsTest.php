@@ -45,14 +45,14 @@ class DsoCaseStepsTest extends TestCase {
 	 * @return DsoCaseSteps The steps.
 	 */
 	private function steps(): DsoCaseSteps {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('handler-1');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new DsoCaseSteps(
-			notifier: $this->createMock(originalClassName: DsoStatusChangeNotifier::class),
-			intakeCases: $this->createMock(originalClassName: DsoIntakeCasePayload::class),
+			notifier: $this->createMock(DsoStatusChangeNotifier::class),
+			intakeCases: $this->createMock(DsoIntakeCasePayload::class),
 			journal: new CaseJournal(userSession: $session),
 		);
 	}//end steps()
