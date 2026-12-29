@@ -162,10 +162,10 @@
     },
     {
       "file": "lib/Service/Cases/PublicSurvivorView.php",
-      "method": "linkTo",
+      "method": "resolved",
       "occurrence": 1,
       "class": "read-miss",
-      "reason": "`linkTo()` answers `return null` when OpenRegister's AccessLinkService cannot resolve the anchor. The public survivor endpoint tries every token that is not a case token as a link anchor, so an anchor that is not a link is the ordinary miss, not a failure; it is deliberately not logged, and the controller answers not found."
+      "reason": "`resolved()` (split out of `linkTo()`) answers `return null` when OpenRegister's AccessLinkService cannot resolve the anchor. The public survivor endpoint tries every token that is not a case token as a link anchor, so an anchor that is not a link is the ordinary miss, not a failure; it is deliberately not logged, and the controller answers not found."
     },
     {
       "file": "lib/Service/Cases/PublicSurvivorView.php",
