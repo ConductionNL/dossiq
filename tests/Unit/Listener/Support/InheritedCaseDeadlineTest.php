@@ -31,14 +31,14 @@ use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\CaseTypeResolverInterface;
 use OCA\Dossiq\Kernel\Contracts\TermTimerServiceInterface;
 use OCA\Dossiq\Listener\Support\InheritedCaseDeadline;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Unit tests for InheritedCaseDeadline.
- *
- * @covers \OCA\Dossiq\Listener\Support\InheritedCaseDeadline
  */
+#[CoversClass(\OCA\Dossiq\Listener\Support\InheritedCaseDeadline::class)]
 class InheritedCaseDeadlineTest extends TestCase {
 
 	/**

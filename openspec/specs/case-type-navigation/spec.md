@@ -1,30 +1,22 @@
 # case-type-navigation Specification
 
 ## Purpose
-Model objections, appeals and subsidies as case TYPES rather than standalone navigation areas: the "Cases" group carries one navigation child per case type, resolved from live OpenRegister data via a backend `/api/manifest` delta, and the Cases index offers a map view.
+Model objections, appeals and subsidies as case TYPES rather than standalone navigation areas: each case type a user pinned is a view of the Cases list, added by a backend `/api/manifest` delta, and the Cases index offers a map view.
 
 ## Requirements
 
-### Requirement: REQ-CTN-001 — One Navigation Child Per Case Type Via /api/manifest Delta
+### Requirement: REQ-CTN-001 — The /api/manifest Delta Never Breaks The Shell
 
-dossiq SHALL expose `GET /api/manifest` (authenticated, `#[NoAdminRequired]`) returning a `mergeStrategy: 'delta'` menu payload that adds one navigation child per `caseType` object the current user may see under the existing `CasesGroup`. Each child SHALL carry `id: 'ct-<uuid>'`, `label: <case-type name>`, `route: 'Cases'` and `query: { caseType: <uuid> }`, sorted deterministically by name. The frontend SHALL consume this delta through `useAppManifest('dossiq', builtManifest, { mergeStrategy: 'delta' })` so the resolved manifest — and thus the navigation — updates reactively when the delta lands.
-
-#### Scenario: Case types appear as Cases children
-@e2e exclude not asserted: the delta no longer adds menu children, it adds a view per pinned case type and an empty menu (see tests/Unit/Controller/ManifestControllerTest.php::testManifestReturnsAViewPerPinnedCaseTypeAndNoMenuEntries and the requirement "A pinned case type is a view of the case list"); this scenario describes the earlier menu and needs rewording in a separate change (phpunit)
-
-- **GIVEN** the user may see two case types "Aanvraag" and "Bezwaar"
-- **WHEN** the app shell loads and fetches `/api/manifest`
-- **THEN** the `CasesGroup` menu group SHALL gain two children `ct-<uuid>` labelled "Aanvraag" and "Bezwaar"
-- **AND** each child SHALL navigate to the `Cases` route with `query.caseType` set to its case-type uuid
-- **AND** the children SHALL be ordered by name
+dossiq SHALL expose `GET /api/manifest` (authenticated, `#[NoAdminRequired]`), consumed by the frontend through `useAppManifest('dossiq', builtManifest, { mergeStrategy: 'delta' })`. Its menu payload SHALL always be empty: the case types a user pinned reach the shell as views of the Cases page (see "A pinned case type is a view of the case list"), never as navigation children. When there is nothing to add, the endpoint SHALL answer a no-op delta, and an anonymous caller SHALL be refused.
 
 #### Scenario: Delta never breaks the shell
 @e2e exclude covered in part by tests/Unit/Controller/ManifestControllerTest.php::testManifestReturnsEmptyWhenNoObjectService and ::testManifestReturnsEmptyWhenNoCaseTypes (both answer 200 with `{ menu: [] }`) and tests/Unit/Service/MenuCaseTypesServiceTest.php::testNoCaseTypesWhenTheRegisterIsNotConfigured; an anonymous caller is answered 401 with an empty body (::testManifestAnonymousReturnsUnauthorized), not the no-op delta this scenario words (phpunit)
 
-- **GIVEN** OpenRegister is unavailable, the register/schema is unconfigured, the user is anonymous, or no case types exist
+- **GIVEN** OpenRegister is unavailable, no case types exist, or the user pinned no case type that needs a view
 - **WHEN** the app shell fetches `/api/manifest`
 - **THEN** the endpoint SHALL return a no-op delta `{ "menu": [] }`
 - **AND** the app navigation SHALL render from the built manifest unchanged
+- **AND** an anonymous caller SHALL be answered 401 with an empty body
 
 ### Requirement: REQ-CTN-002 — Objections, Appeals And Subsidies Have No Dedicated Menu Group
 

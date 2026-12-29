@@ -29,13 +29,12 @@ use OCA\Dossiq\Kernel\Contracts\BewijsstukServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectDeletingEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Listener\BewijsstukImmutabilityListener
- */
+#[CoversClass(\OCA\Dossiq\Listener\BewijsstukImmutabilityListener::class)]
 class BewijsstukImmutabilityListenerCoverageTest extends TestCase {
 
 	/**

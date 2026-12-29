@@ -80,6 +80,23 @@ class ConfigKeys {
 		'usage_rights_schema',
 		'kanaal_schema',
 		'abonnement_schema',
+		// Schemas SchemaSlugMap writes a key for; the allowlist carries them so
+		// the settings read and write them too (openregister-integration).
+		'inspection_schema',
+		'inspection_checklist_template_schema',
+		'inspection_checklist_run_schema',
+		'notice_template_schema',
+		'milestone_definition_schema',
+		'milestone_record_schema',
+		'woo_refusal_ground_schema',
+		'woo_search_plan_schema',
+		'woo_request_configuration_schema',
+		'woo_exclusion_schema',
+		'woo_collection_query_schema',
+		'woo_delivered_set_schema',
+		'case_model_schema',
+		'supervision_plan_schema',
+		'supervision_plan_category_schema',
 		'map_layer_schema',
 		// WMS/WFS overlay layers (wms-wfs-layers spec REQ-WMS-1).
 		'wms_layer_schema',

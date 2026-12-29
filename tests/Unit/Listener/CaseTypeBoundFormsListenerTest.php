@@ -30,6 +30,7 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,9 +38,8 @@ use RuntimeException;
 
 /**
  * A case type save is refused, or its broken forms unpublished, as the check decides.
- *
- * @covers \OCA\Dossiq\Listener\CaseTypeBoundFormsListener
  */
+#[CoversClass(\OCA\Dossiq\Listener\CaseTypeBoundFormsListener::class)]
 class CaseTypeBoundFormsListenerTest extends TestCase {
 
 	/**

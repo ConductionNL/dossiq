@@ -33,15 +33,15 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\Event;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * The listener writes one row when a case gains or changes its special categories.
- *
- * @covers \OCA\Dossiq\Listener\SpecialCategoryProcessingLogListener
  */
+#[CoversClass(\OCA\Dossiq\Listener\SpecialCategoryProcessingLogListener::class)]
 class SpecialCategoryProcessingLogListenerTest extends TestCase {
 
 	/**
