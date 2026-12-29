@@ -227,33 +227,14 @@ class ConflictResolutionService implements ConflictResolutionServiceInterface {
 	 */
 	private function recordResolved(ConflictResolutionRequest $request, array $resolved): bool {
 		try {
-			$this->patchConflict(request: $request, changes: $resolved);
+			$where = ['objectService' => $request->objectService, 'register' => $request->register, 'id' => $request->id];
+			$this->patchObjectAsArray(...$where, schema: self::CONFLICT_SCHEMA, changes: $resolved);
 			return true;
 		} catch (Throwable $e) {
 			$this->logger->error('Dossiq: the conflict record could not be marked resolved', ['exception' => $e->getMessage(), 'id' => $request->id]);
 			return false;
 		}
 	}//end recordResolved()
-
-	/**
-	 * Patch the conflict record.
-	 *
-	 * @param ConflictResolutionRequest $request The conflict record.
-	 * @param array<string, mixed>      $changes The fields to write.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/archive/2026-11-24-inspection-conflict-card/tasks.md
-	 */
-	private function patchConflict(ConflictResolutionRequest $request, array $changes): void {
-		$this->patchObjectAsArray(
-			objectService: $request->objectService,
-			register: $request->register,
-			schema: self::CONFLICT_SCHEMA,
-			id: $request->id,
-			changes: $changes
-		);
-	}//end patchConflict()
 
 	/**
 	 * Write the device's values onto the target, after every check.
@@ -384,7 +365,8 @@ class ConflictResolutionService implements ConflictResolutionServiceInterface {
 	 */
 	private function storeServerVersion(ConflictResolutionRequest $request, array $refreshed): void {
 		try {
-			$this->patchConflict(request: $request, changes: ['serverVersion' => $refreshed]);
+			$where = ['objectService' => $request->objectService, 'register' => $request->register, 'id' => $request->id];
+			$this->patchObjectAsArray(...$where, schema: self::CONFLICT_SCHEMA, changes: ['serverVersion' => $refreshed]);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Dossiq: the newest office value could not be stored on the conflict record',

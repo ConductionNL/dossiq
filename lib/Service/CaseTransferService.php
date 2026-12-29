@@ -467,7 +467,8 @@ class CaseTransferService implements CaseTransferServiceInterface {
 
 		try {
 			$this->custody->move(CustodyMove::create(
-				holder: self::transferHolder(transferData: $transferData),
+				holder: ['caseId' => (string)($transferData['caseId'] ?? ''), 'organisationUnit' => (string)($transferData['targetOrganization'] ?? '')]
+					+ ['handler' => ''],
 				credit: ['reason' => (string)($transferData['reason'] ?? ''), 'movedBy' => $outcome['actor']],
 			));
 		} catch (RefusedException $e) {
@@ -476,23 +477,6 @@ class CaseTransferService implements CaseTransferServiceInterface {
 
 		return null;
 	}//end custodyRefusal()
-
-	/**
-	 * The organisation an accepted transfer hands the case to, with nobody on the seat yet.
-	 *
-	 * @param array<string, mixed> $transferData The transfer as it stands.
-	 *
-	 * @return array{caseId: string, organisationUnit: string, handler: string} The holder.
-	 *
-	 * @spec openspec/specs/case-management/spec.md
-	 */
-	private static function transferHolder(array $transferData): array {
-		return [
-			'caseId' => (string)($transferData['caseId'] ?? ''),
-			'organisationUnit' => (string)($transferData['targetOrganization'] ?? ''),
-			'handler' => '',
-		];
-	}//end transferHolder()
 
 	/**
 	 * Resolve the custody-audit actor type for a completion event.

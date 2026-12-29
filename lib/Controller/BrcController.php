@@ -415,8 +415,9 @@ class BrcController extends ZgwController {
 		);
 
 		// Brc-006: If created successfully and has a zaak, sync to ZRC.
-		if ($response->getStatus() === Http::STATUS_CREATED) {
-			$this->syncDecisionToCase(data: $response->getData());
+		$data = $response->getData();
+		if ($response->getStatus() === Http::STATUS_CREATED && is_array($data) === true) {
+			$this->syncDecisionToCase(data: $data);
 		}
 
 		return $response;
@@ -425,17 +426,13 @@ class BrcController extends ZgwController {
 	/**
 	 * Record a created besluit on its zaak in the ZRC register, when it names both.
 	 *
-	 * @param mixed $data The created besluit.
+	 * @param array<string, mixed> $data The created besluit.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
-	private function syncDecisionToCase(mixed $data): void {
-		if (is_array($data) === false) {
-			return;
-		}
-
+	private function syncDecisionToCase(array $data): void {
 		$caseUrl = $data['case'] ?? '';
 		$decisionUrl = $data['url'] ?? '';
 		if ($caseUrl !== '' && $decisionUrl !== '') {
