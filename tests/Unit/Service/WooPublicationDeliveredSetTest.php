@@ -105,7 +105,7 @@ class WooPublicationDeliveredSetTest extends TestCase {
 		$this->api = $this->createMock(OpenCatalogiApiClient::class);
 		$this->attached = [];
 		$this->api->method('attachFile')->willReturnCallback(
-			function (string $register, string $schema, string $objectId, string $fileName, string $base64Content, string $mimeType): array {
+			function (string $objectId, string $fileName, string $base64Content): array {
 				$this->attached[] = [$fileName, base64_decode($base64Content)];
 				return ['id' => count($this->attached)];
 			}
@@ -181,7 +181,7 @@ class WooPublicationDeliveredSetTest extends TestCase {
 		$this->assertSame(hash('sha256', 'gelakte versie'), $set['items'][2]['sha256']);
 		$this->assertSame(
 			expected: (
-				new DisclosureDeliveredSetWriter(settings: $this->createMock(originalClassName: SettingsService::class))
+				new DisclosureDeliveredSetWriter(settings: $this->createMock(SettingsService::class))
 			)->setHash(items: $set['items']),
 			actual: $set['setHash']
 		);

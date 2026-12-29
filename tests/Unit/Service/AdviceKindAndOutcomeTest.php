@@ -100,7 +100,7 @@ class AdviceKindAndOutcomeTest extends TestCase {
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($store);
 		$settings->method('getConfigValue')->willReturnCallback(
-			static fn (string $key): string => ['register' => 'dossiq', 'advies_aanvraag_schema' => 'adviesAanvraag'][$key] ?? ''
+			static fn (string $key): string => ['register' => 'dossiq', 'advice_request_record_schema' => 'adviceRequestRecord'][$key] ?? ''
 		);
 		$delegation = $this->createMock(AdviceDelegationService::class);
 		$delegation->method('raiseAdviceDecision')->willReturn('decision-1');
@@ -114,7 +114,7 @@ class AdviceKindAndOutcomeTest extends TestCase {
 			filing: new AdviceRequestFiling(
 				delegation: $delegation,
 				settingsService: $settings,
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				logger: $this->createMock(LoggerInterface::class),
 			),
 			repository: $this->repository,
 			guard: $this->createMock(AdviceAuthorizationGuard::class),
@@ -140,7 +140,7 @@ class AdviceKindAndOutcomeTest extends TestCase {
 			requestedBy: 'pieter'
 		);
 
-		self::assertSame('adviesAanvraag', $this->saved[0]['schema']);
+		self::assertSame('adviceRequestRecord', $this->saved[0]['schema']);
 		self::assertSame('extern', $this->saved[0]['object']['type']);
 		self::assertSame('Brandveiligheid', $this->saved[0]['object']['subject']);
 		self::assertSame('Veiligheidsregio Zuid', $this->saved[0]['object']['advisor']);

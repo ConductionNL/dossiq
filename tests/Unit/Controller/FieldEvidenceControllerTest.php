@@ -158,7 +158,7 @@ class FieldEvidenceControllerTest extends TestCase {
 	 */
 	public function testTagsTravelWithTheCapture(): void {
 		$this->metadata->expects($this->once())->method('buildEvidencePayload')
-			->with('insp-1', 'photo', ['byteSize' => 1200, 'tags' => ['gevel', 'scheur']], null, null)
+			->with('insp-1', 'photo', ['byteSize' => 1200, 'tags' => ['gevel', 'scheur']], ['caseAddress' => null, 'gpsReading' => null])
 			->willReturn(['type' => 'photo', 'inspectionRef' => 'insp-1']);
 		$this->transcription->expects($this->never())->method('queue');
 
@@ -175,7 +175,7 @@ class FieldEvidenceControllerTest extends TestCase {
 	 */
 	public function testTagsThatAreNotAListAreLeftOut(): void {
 		$this->metadata->expects($this->once())->method('buildEvidencePayload')
-			->with('insp-1', 'photo', [], null, null)
+			->with('insp-1', 'photo', [], ['caseAddress' => null, 'gpsReading' => null])
 			->willReturn(['type' => 'photo']);
 
 		$this->controller(params: ['type' => 'photo', 'tags' => 'gevel'])->capture('insp-1');

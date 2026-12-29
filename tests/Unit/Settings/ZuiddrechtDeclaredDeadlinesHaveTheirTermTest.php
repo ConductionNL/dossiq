@@ -66,7 +66,7 @@ class ZuiddrechtDeclaredDeadlinesHaveTheirTermTest extends TestCase {
 			$this->assertSame(expected: 'statutory', actual: $term['data']['kind'], message: $case);
 			$this->assertNotSame(expected: 'completed', actual: $term['data']['status'], message: $case);
 			$this->assertSame(expected: $byKey[$case]['data']['deadline'], actual: $term['data']['endDateCurrent'], message: $case);
-			$this->assertGreaterThan(expected: array_search($case, $keys, true), actual: array_search($term['key'], $keys, true), message: $case);
+			$this->assertGreaterThan(array_search($case, $keys, true), actual: array_search($term['key'], $keys, true), message: $case);
 		}
 	}//end testEachDeclaredDeadlineIsTheEndOfAStatutoryTerm()
 
@@ -107,6 +107,6 @@ class ZuiddrechtDeclaredDeadlinesHaveTheirTermTest extends TestCase {
 			$checked++;
 		}
 
-		$this->assertGreaterThan(expected: 5, actual: $checked);
+		$this->assertGreaterThan(5, actual: $checked);
 	}//end testEveryOpenStatutoryTermEndsOnItsCasesDeadline()
 }//end class

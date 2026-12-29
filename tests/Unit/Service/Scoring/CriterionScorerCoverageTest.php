@@ -42,7 +42,7 @@ class CriterionScorerCoverageTest extends TestCase {
 	 * @return CriterionScorer
 	 */
 	private function scorer(): CriterionScorer {
-		return new CriterionScorer(l10n: $this->createMock(originalClassName: IL10N::class));
+		return new CriterionScorer(l10n: $this->createMock(IL10N::class));
 	}//end scorer()
 
 	/**

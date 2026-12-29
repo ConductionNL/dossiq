@@ -75,17 +75,30 @@ export function fillFromMail(template, values) {
 export function questionAnswersFromMail(questions, values) {
 	const answers = {}
 	for (const question of questions || []) {
-		if (
-			typeof question?.mailValue !== 'string'
-			|| question.mailValue === ''
-			|| !question.id
-		) {
-			continue
-		}
-		const answer = fillFromMail(question.mailValue, values).trim()
-		if (answer !== '' && !/\{\{\w+\}\}/.test(answer)) {
+		const answer = mailAnswerOf(question, values)
+		if (answer !== '') {
 			answers[DYNAMIC_KEY_PREFIX + question.id] = answer
 		}
 	}
 	return answers
+}
+
+/**
+ * What the mail answers one question: its `mailValue` filled from the mail,
+ * or '' when the question takes nothing from the mail or a placeholder stayed.
+ *
+ * @param {object} question The question record.
+ * @param {object} values The mail's placeholder values.
+ * @return {string} The answer, or ''.
+ */
+function mailAnswerOf(question, values) {
+	if (
+		typeof question?.mailValue !== 'string'
+		|| question.mailValue === ''
+		|| !question.id
+	) {
+		return ''
+	}
+	const answer = fillFromMail(question.mailValue, values).trim()
+	return /\{\{\w+\}\}/.test(answer) ? '' : answer
 }

@@ -89,13 +89,8 @@ class ZgwStoredObject {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function findSerialized(string $uuid, array $mappingConfig): ?array {
-		$existingObj = $this->objectService->find(
-			$uuid,
-			new ObjectFindOptions(
-				register: $mappingConfig['sourceRegister'],
-				schema: $mappingConfig['sourceSchema']
-			)
-		);
+		$options = new ObjectFindOptions(register: $mappingConfig['sourceRegister'], schema: $mappingConfig['sourceSchema']);
+		$existingObj = $this->objectService->find($uuid, $options);
 		if ($existingObj === null) {
 			return null;
 		}

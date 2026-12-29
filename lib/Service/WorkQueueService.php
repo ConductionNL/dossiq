@@ -513,6 +513,25 @@ class WorkQueueService implements WorkQueueServiceInterface {
 			array_filter($cases, fn (array $case): bool => $this->isClosed(row: $case) === false)
 		);
 
+		$this->primeReads(run: $run, open: $open);
+		try {
+			$items = $this->itemsFor(run: $run, open: $open);
+		} finally {
+			$this->caseFacts->forgetTermDeadlines();
+		}
+
+		return $items;
+	}//end scoreCases()
+
+	/**
+	 * Prime the term deadlines and the case types of the open cases, one read each.
+	 *
+	 * @param QueueScoringRun                  $run  The source, instant and instance profile.
+	 * @param array<int, array<string, mixed>> $open The open cases.
+	 *
+	 * @return void
+	 */
+	private function primeReads(QueueScoringRun $run, array $open): void {
 		// One batched term read for the whole queue instead of one per case.
 		$this->caseFacts->primeTermDeadlines(
 			objectService: $run->source->objectService,
@@ -526,24 +545,30 @@ class WorkQueueService implements WorkQueueServiceInterface {
 			register: $run->source->register,
 			caseTypeIds: array_map(fn (array $case): string => $this->caseFacts->caseTypeIdOf($case), $open)
 		);
+	}//end primeReads()
 
-		try {
-			$profilesByType = [];
-			$items = [];
-			foreach ($open as $case) {
-				$caseTypeId = $this->caseFacts->caseTypeIdOf($case);
-				if (array_key_exists($caseTypeId, $profilesByType) === false) {
-					$profilesByType[$caseTypeId] = $this->caseTypeProfile(run: $run, caseTypeId: $caseTypeId);
-				}
-
-				$items[] = $this->caseItem(run: $run->withProfile(profile: $profilesByType[$caseTypeId]), row: $case);
+	/**
+	 * One queue item per open case, reading each case type's profile once.
+	 *
+	 * @param QueueScoringRun                  $run  The source, instant and instance profile.
+	 * @param array<int, array<string, mixed>> $open The open cases.
+	 *
+	 * @return array<int, array<string, mixed>> The items.
+	 */
+	private function itemsFor(QueueScoringRun $run, array $open): array {
+		$profilesByType = [];
+		$items = [];
+		foreach ($open as $case) {
+			$caseTypeId = $this->caseFacts->caseTypeIdOf($case);
+			if (array_key_exists($caseTypeId, $profilesByType) === false) {
+				$profilesByType[$caseTypeId] = $this->caseTypeProfile(run: $run, caseTypeId: $caseTypeId);
 			}
-		} finally {
-			$this->caseFacts->forgetTermDeadlines();
+
+			$items[] = $this->caseItem(run: $run->withProfile(profile: $profilesByType[$caseTypeId]), row: $case);
 		}
 
 		return $items;
-	}//end scoreCases()
+	}//end itemsFor()
 
 	/**
 	 * The profile one case type scores with: its own thresholds over the instance profile.

@@ -103,7 +103,7 @@ The system MUST support a structured completeness check for permit applications,
 
 ### Requirement: REQ-VTH-03 — Inspection Checklists
 
-The system MUST support configurable inspection checklists per case type or inspection type, stored as `inspectieChecklist` objects in OpenRegister.
+The system MUST support configurable inspection checklists per case type or inspection type, stored as `inspectionChecklistForm` objects in OpenRegister.
 
 **Feature tier**: V1
 
@@ -125,7 +125,7 @@ The system MUST support configurable inspection checklists per case type or insp
 
 - **GIVEN** an inspector performing "Bouwtoezicht fase 1" on case "2026-089"
 - **WHEN** the inspector fills in all checklist items and marks 2 items as "nee" (failed)
-- **THEN** the system MUST record an `inspectieRapport`: inspector name, date/time, location, result per item
+- **THEN** the system MUST record an `inspectionReport`: inspector name, date/time, location, result per item
 - **AND** the overall result MUST be automatically determined: "Niet-conform" (2 failed items)
 - **AND** the completed rapport MUST be stored as a document on the case
 - **AND** a summary task MUST be generated: "Opvolging vereist: 2 afwijkingen geconstateerd"
@@ -268,7 +268,7 @@ The system MUST support requesting and tracking internal and external advice on 
 
 - **GIVEN** a case "Omgevingsvergunning Bouw" requiring welstandsadvies
 - **WHEN** the behandelaar clicks "Advies aanvragen" and selects the welstandscommissie (internal)
-- **THEN** an `adviesAanvraag` MUST be created: type=intern, adviseur=welstandscommissie, deadline=[configured default]
+- **THEN** an `adviceRequestRecord` MUST be created: type=intern, adviseur=welstandscommissie, deadline=[configured default]
 - **AND** a task MUST be created for the welstandscommissie: "Welstandsadvies uitbrengen voor [case identifier]"
 - **AND** the task MUST include: deadline, relevant case documents, specific questions
 - **AND** the case timeline MUST show: "Advies aangevraagd bij Welstandscommissie"
@@ -279,16 +279,16 @@ The system MUST support requesting and tracking internal and external advice on 
 - **GIVEN** a case requiring advice from the brandweer (Veiligheidsregio)
 - **WHEN** the behandelaar requests external advice
 - **THEN** the system MUST support sending the request via email (with case documents attached) or ZGW API
-- **AND** the adviesAanvraag MUST be created with type=extern and a deadline
+- **AND** the adviceRequestRecord MUST be created with type=extern and a deadline
 - **AND** a reminder notification MUST be generated 3 days before the deadline
 - **AND** late advice MUST trigger an escalation notification to the behandelaar and teamleider
 
 #### Scenario: Receive and process advice
 @e2e exclude partly covered by tests/Unit/Service/Advice/AdviceAuthorizationGuardTest.php::testOnlyTheAdvisorMarksAdviceReceived, tests/Unit/Service/Advice/ExternalAdviceCompletionTest.php::testTheAdviceDocumentIsTheCompletionsUpload and tests/Unit/Service/Advice/AdviceNotifierTest.php::testTransitionsNotifyTheRightPerson (phpunit: only the advisor marks it received, the upload is the advice document, and the transition notifies the right person). Not covered: the timeline entry with its document link.
 
-- **GIVEN** an adviesAanvraag is pending for the welstandscommissie
+- **GIVEN** an adviceRequestRecord is pending for the welstandscommissie
 - **WHEN** the adviseur uploads the advies document and marks the request as "Ontvangen"
-- **THEN** the adviesAanvraag status MUST change to "Ontvangen"
+- **THEN** the adviceRequestRecord status MUST change to "Ontvangen"
 - **AND** the advies document MUST be linked to the case
 - **AND** the behandelaar MUST be notified: "Welstandsadvies ontvangen voor [case identifier]"
 - **AND** the case timeline MUST show: "Welstandsadvies ontvangen" with a link to the document
@@ -454,7 +454,7 @@ The system SHALL support mobile inspection workflows for inspectors working in t
 - **GIVEN** an inspector completing a checklist
 - **WHEN** the inspector submits the rapport
 - **THEN** the device GPS coordinates MUST be automatically captured
-- **AND** the coordinates MUST be stored on the inspectieRapport
+- **AND** the coordinates MUST be stored on the inspectionReport
 - **AND** a map pin MUST be visible in the rapport detail view
 
 ---

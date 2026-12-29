@@ -89,12 +89,12 @@ class AutomaticActionFlowMigratorUnavailableTest extends TestCase {
 				translator: new RetiredNodeTranslator(
 					settingsService: $settings,
 					container: $container,
-					l10n: $this->createMock(originalClassName: IL10N::class),
+					l10n: $this->createMock(IL10N::class),
 					syntax: $syntax,
 					documents: new RetiredDocumentSteps(syntax: $syntax),
 					webhooks: new RetiredWebhookSteps(
-						dispatcher: $this->createMock(originalClassName: IEventDispatcher::class),
-						userSession: $this->createMock(originalClassName: IUserSession::class),
+						dispatcher: $this->createMock(IEventDispatcher::class),
+						userSession: $this->createMock(IUserSession::class),
 						syntax: $syntax
 					)
 				),

@@ -300,7 +300,7 @@ class CaseTransferConsentGateTest extends TestCase {
 	private function gate(): CaseTransferConsentGate {
 		return new CaseTransferConsentGate(
 			settingsService: $this->settings(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			refusals: new ConsentRefusal(l10n: new SourceL10n()),
 		);
 	}//end gate()
@@ -311,7 +311,7 @@ class CaseTransferConsentGateTest extends TestCase {
 	 * @return SettingsService The settings service.
 	 */
 	private function settings(): SettingsService {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static function (string $key, string $default = ''): string {

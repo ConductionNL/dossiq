@@ -89,7 +89,7 @@ class BackgroundServiceAccountWiringTest extends TestCase {
 		);
 
 		$written = [
-			'adviesAanvraag',
+			'adviceRequestRecord',
 			'aanvullingsverzoek',
 			'beschikking',
 			'caseBerichtenboxMessage',

@@ -36,7 +36,7 @@ export function csvCell(value) {
 		return ''
 	}
 	const text = typeof value === 'object' ? JSON.stringify(value) : String(value)
-	return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text
+	return /[\u0022,\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text
 }
 
 /**
@@ -54,14 +54,7 @@ export function anonymisedCsv(cases) {
 	if (rows.length === 0) {
 		return ''
 	}
-	const columns = []
-	for (const row of rows) {
-		for (const key of Object.keys(row)) {
-			if (!columns.includes(key)) {
-				columns.push(key)
-			}
-		}
-	}
+	const columns = [...new Set(rows.flatMap((row) => Object.keys(row)))]
 	const lines = [columns.map(csvCell).join(',')]
 	for (const row of rows) {
 		lines.push(columns.map((key) => csvCell(row[key])).join(','))
@@ -104,31 +97,67 @@ export async function exportCasesAnonymised(selectedIds) {
 	if (caseIds.length === 0) {
 		return false
 	}
-	let cases
-	try {
-		const { data } = await axios.post(generateUrl(ANONYMISED_EXPORT_URL), {
-			caseIds,
-		})
-		cases = Array.isArray(data?.cases) ? data.cases : []
-	} catch (e) {
-		showError(
-			e?.response?.data?.error || t('dossiq', 'The anonymised export failed'),
-		)
-		return false
-	}
+	const cases = await readAnonymisedCases(caseIds)
+	return cases === null ? false : saveAnonymisedCsv(cases)
+}
+
+/**
+ * Hand the cases to the browser as a dated CSV file, and say how many.
+ *
+ * @param {Array<object>} cases The anonymised cases.
+ * @return {boolean} True when a file was saved, false when no case could be written.
+ */
+function saveAnonymisedCsv(cases) {
 	const csv = anonymisedCsv(cases)
 	if (csv === '') {
 		showError(t('dossiq', 'None of the selected cases could be exported'))
 		return false
 	}
-	saveFile(csv, `cases-anonymised-${new Date().toISOString().slice(0, 10)}.csv`)
-	showSuccess(
-		n(
-			'dossiq',
-			'Exported %n case anonymised',
-			'Exported %n cases anonymised',
-			cases.length,
-		),
-	)
+	saveFile(csv, anonymisedFileName())
+	showSuccess(exportedMessage(cases.length))
 	return true
+}
+
+/**
+ * The dated file name of the anonymised export.
+ *
+ * @return {string} The file name.
+ */
+function anonymisedFileName() {
+	return `cases-anonymised-${new Date().toISOString().slice(0, 10)}.csv`
+}
+
+/**
+ * The success message naming how many cases were exported.
+ *
+ * @param {number} count The number of cases saved.
+ * @return {string} The message.
+ */
+function exportedMessage(count) {
+	return n(
+		'dossiq',
+		'Exported %n case anonymised',
+		'Exported %n cases anonymised',
+		count,
+	)
+}
+
+/**
+ * Ask the server for the selected cases, anonymised. A refusal says why.
+ *
+ * @param {Array<string>} caseIds The selected case ids.
+ * @return {Promise<Array<object>|null>} The cases, or null when the request failed.
+ */
+async function readAnonymisedCases(caseIds) {
+	try {
+		const { data } = await axios.post(generateUrl(ANONYMISED_EXPORT_URL), {
+			caseIds,
+		})
+		return Array.isArray(data?.cases) ? data.cases : []
+	} catch (e) {
+		showError(
+			e?.response?.data?.error || t('dossiq', 'The anonymised export failed'),
+		)
+		return null
+	}
 }

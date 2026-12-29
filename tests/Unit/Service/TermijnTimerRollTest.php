@@ -108,7 +108,7 @@ class TermijnTimerRollTest extends TestCase {
 
 		return new TermTimerService(
 			settingsService: $settings,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			dates: $this->caseDates(),
 			fallbackCalendar: new WorkingDayCalculator(),
 		);
@@ -125,7 +125,7 @@ class TermijnTimerRollTest extends TestCase {
 	private function ends(): TermEndRoll {
 		return new TermEndRoll(
 			settingsService: $this->createMock(SettingsService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			fallbackCalendar: new WorkingDayCalculator(),
 		);
 	}//end ends()
@@ -182,7 +182,7 @@ class TermijnTimerRollTest extends TestCase {
 		);
 		$service = new TermTimerService(
 			settingsService: $settings,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			dates: $this->caseDates(),
 			fallbackCalendar: new WorkingDayCalculator(),
 		);

@@ -49,15 +49,15 @@ class ObligationServiceCoverageTest extends TestCase {
 	 * @return ObligationService The service.
 	 */
 	private function service(object $objectService, LoggerInterface $logger): ObligationService {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
 		$config = ['register' => '3', 'obligation_schema' => '9'];
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key): string => ($config[$key] ?? ''));
 
 		return new ObligationService(
 			settingsService: $settings,
-			declaration: $this->createMock(originalClassName: ObligationDeclaration::class),
-			dates: $this->createMock(originalClassName: CaseDateNormaliser::class),
+			declaration: $this->createMock(ObligationDeclaration::class),
+			dates: $this->createMock(CaseDateNormaliser::class),
 			logger: $logger,
 		);
 	}//end service()
@@ -90,7 +90,7 @@ class ObligationServiceCoverageTest extends TestCase {
 			}
 		};
 
-		$rows = $this->service(objectService: $objects, logger: $this->createMock(originalClassName: LoggerInterface::class))->openRows(limit: 25);
+		$rows = $this->service(objectService: $objects, logger: $this->createMock(LoggerInterface::class))->openRows(limit: 25);
 
 		self::assertSame(expected: [['id' => 'ob-1', 'state' => 'open']], actual: $rows);
 		self::assertSame(expected: [['state' => 'open', '_limit' => 25, '@self' => ['register' => 3, 'schema' => 9]]], actual: $objects->queries);
@@ -114,7 +114,7 @@ class ObligationServiceCoverageTest extends TestCase {
 				throw new RuntimeException('index rebuilding');
 			}
 		};
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')
 			->with('Dossiq obligations: the open obligations could not be read', ['error' => 'index rebuilding']);
 

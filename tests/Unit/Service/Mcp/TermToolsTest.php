@@ -63,7 +63,7 @@ class TermToolsTest extends TestCase {
 	protected function setUp(): void {
 		$this->session = $this->createMock(IUserSession::class);
 		$this->guard = $this->createMock(CaseAccessQuestion::class);
-		$this->terms = $this->createMock(originalClassName: TermService::class);
+		$this->terms = $this->createMock(TermService::class);
 		$this->extension = $this->createMock(DeadlineExtensionService::class);
 		$this->pause = $this->createMock(DeadlinePauseService::class);
 		$this->tools = new TermTools(

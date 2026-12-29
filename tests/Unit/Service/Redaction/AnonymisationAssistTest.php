@@ -79,7 +79,7 @@ class AnonymisationAssistTest extends TestCase {
 		$this->aiService = $this->createMock(AiService::class);
 		$this->auditService = $this->createMock(AiAuditService::class);
 		$this->hermiqClient = $this->createMock(HermiqAnonymisationClient::class);
-		$this->assessmentService = $this->createMock(originalClassName: DocumentAssessments::class);
+		$this->assessmentService = $this->createMock(DocumentAssessments::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 
 		// findAssessment()/saveRedactionProposal() must see an existing,
@@ -157,7 +157,7 @@ class AnonymisationAssistTest extends TestCase {
 		// (DocumentAssessmentsTest::testSaveRedactionProposalThrowsWhenNotYetAssessed
 		// covers its real logic); here we assert the orchestrating service
 		// propagates that failure rather than swallowing it.
-		$this->assessmentService = $this->createMock(originalClassName: DocumentAssessments::class);
+		$this->assessmentService = $this->createMock(DocumentAssessments::class);
 		$this->assessmentService->method('findAssessment')->willReturn(null);
 		$this->assessmentService->method('saveRedactionProposal')->willThrowException(
 			new \RuntimeException('Document doc-1 must be assessed before requesting redaction assistance')
@@ -455,7 +455,7 @@ class AnonymisationAssistTest extends TestCase {
 	 * @return void
 	 */
 	public function testReviewProposalThrowsWhenNoPendingProposal(): void {
-		$this->assessmentService = $this->createMock(originalClassName: DocumentAssessments::class);
+		$this->assessmentService = $this->createMock(DocumentAssessments::class);
 		$this->assessmentService->method('findAssessment')->willReturn([
 			'id' => 'assessment-1',
 		]);
@@ -476,7 +476,7 @@ class AnonymisationAssistTest extends TestCase {
 	 * @return void
 	 */
 	public function testAReviewedProposalIsNotReviewedAgain(): void {
-		$this->assessmentService = $this->createMock(originalClassName: DocumentAssessments::class);
+		$this->assessmentService = $this->createMock(DocumentAssessments::class);
 		$this->assessmentService->method('findAssessment')->willReturn([
 			'id' => 'assessment-1',
 			'redactionProposal' => ['status' => 'approved', 'spans' => []],
@@ -496,7 +496,7 @@ class AnonymisationAssistTest extends TestCase {
 	 * @return void
 	 */
 	public function testApproveRecordsTheReviewedSpans(): void {
-		$this->assessmentService = $this->createMock(originalClassName: DocumentAssessments::class);
+		$this->assessmentService = $this->createMock(DocumentAssessments::class);
 		$this->assessmentService->method('findAssessment')->willReturn([
 			'id' => 'assessment-1',
 			'documentRef' => 'doc-1',
@@ -531,7 +531,7 @@ class AnonymisationAssistTest extends TestCase {
 	 * @return void
 	 */
 	public function testRejectRecordsNoApprovedSpans(): void {
-		$this->assessmentService = $this->createMock(originalClassName: DocumentAssessments::class);
+		$this->assessmentService = $this->createMock(DocumentAssessments::class);
 		$this->assessmentService->method('findAssessment')->willReturn([
 			'id' => 'assessment-1',
 			'documentRef' => 'doc-1',
@@ -563,7 +563,7 @@ class AnonymisationAssistTest extends TestCase {
 	 * @return void
 	 */
 	private function withPendingProposal(array $spans): void {
-		$this->assessmentService = $this->createMock(originalClassName: DocumentAssessments::class);
+		$this->assessmentService = $this->createMock(DocumentAssessments::class);
 		$this->assessmentService->method('findAssessment')->willReturn([
 			'id' => 'assessment-1',
 			'documentRef' => 'doc-1',
@@ -600,13 +600,15 @@ class AnonymisationAssistTest extends TestCase {
 		$this->auditService->expects($this->once())
 			->method('recordUserAction')
 			->with(
-				'case-1',
-				'extraction',
-				$expected,
-				['spans' => $spans],
-				$expected === 'modified' ? ['spans' => $edited] : null,
-				null,
-				'bob',
+				[
+					'caseId' => 'case-1',
+					'type' => 'extraction',
+					'userAction' => $expected,
+					'suggestion' => ['spans' => $spans],
+					'actualValue' => $expected === 'modified' ? ['spans' => $edited] : null,
+					'reason' => null,
+					'userId' => 'bob',
+				],
 				$this->callback(static fn (array $context): bool => $context['documentId'] === 'doc-1')
 			);
 
@@ -644,13 +646,15 @@ class AnonymisationAssistTest extends TestCase {
 		$this->auditService->expects($this->once())
 			->method('recordUserAction')
 			->with(
-				'case-1',
-				'extraction',
-				'ignored',
-				['spans' => []],
-				null,
-				null,
-				'carol',
+				[
+					'caseId' => 'case-1',
+					'type' => 'extraction',
+					'userAction' => 'ignored',
+					'suggestion' => ['spans' => []],
+					'actualValue' => null,
+					'reason' => null,
+					'userId' => 'carol',
+				],
 				$this->callback(static fn (array $context): bool => $context['unusedBecause'] === 'superseded')
 			);
 
@@ -667,13 +671,15 @@ class AnonymisationAssistTest extends TestCase {
 		$this->auditService->expects($this->once())
 			->method('recordUserAction')
 			->with(
-				'case-1',
-				'extraction',
-				'accepted',
-				['spans' => []],
-				null,
-				null,
-				'bob',
+				[
+					'caseId' => 'case-1',
+					'type' => 'extraction',
+					'userAction' => 'accepted',
+					'suggestion' => ['spans' => []],
+					'actualValue' => null,
+					'reason' => null,
+					'userId' => 'bob',
+				],
 				[
 					'unusedBecause' => '',
 					'model' => 'hermiq',
@@ -691,7 +697,7 @@ class AnonymisationAssistTest extends TestCase {
 	 * @return void
 	 */
 	public function testASupersededProposalWithoutAProposerIsReportedForTheAsker(): void {
-		$this->assessmentService = $this->createMock(originalClassName: DocumentAssessments::class);
+		$this->assessmentService = $this->createMock(DocumentAssessments::class);
 		$this->assessmentService->method('findAssessment')->willReturn([
 			'id' => 'assessment-1',
 			'documentRef' => 'doc-1',
@@ -702,13 +708,15 @@ class AnonymisationAssistTest extends TestCase {
 		$this->auditService->expects($this->once())
 			->method('recordUserAction')
 			->with(
-				'case-1',
-				'extraction',
-				'ignored',
-				['spans' => [['start' => 1, 'end' => 2]]],
-				null,
-				null,
-				'dave',
+				[
+					'caseId' => 'case-1',
+					'type' => 'extraction',
+					'userAction' => 'ignored',
+					'suggestion' => ['spans' => [['start' => 1, 'end' => 2]]],
+					'actualValue' => null,
+					'reason' => null,
+					'userId' => 'dave',
+				],
 				[
 					'unusedBecause' => 'superseded',
 					'model' => 'hermiq',

@@ -198,7 +198,7 @@ class WooReportControllerTest extends TestCase {
 			throughputReport: $report,
 			reads: new RecordedReportRead(
 				report: $report,
-				readLog: new DisclosureReportReadLog(settingsService: $settings, logger: $this->createMock(originalClassName: LoggerInterface::class)),
+				readLog: new DisclosureReportReadLog(settingsService: $settings, logger: $this->createMock(LoggerInterface::class)),
 				dates: $this->caseDates(),
 			),
 			userSession: $session,

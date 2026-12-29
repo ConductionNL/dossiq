@@ -60,7 +60,7 @@ class SubsidieCofinancieringIntakeTest extends TestCase {
 	 * @return GrantService
 	 */
 	private function service(): GrantService {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => match ($key) {

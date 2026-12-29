@@ -89,12 +89,7 @@ class RecipientAllowlist {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function entriesFor(string $fromAddress): array {
-		$configured = $this->appConfig->getValueString(
-			AppIdentity::APP_ID,
-			self::CONFIG_KEY,
-			'',
-		);
-
+		$configured = $this->appConfig->getValueString(AppIdentity::APP_ID, self::CONFIG_KEY, '');
 		$entries = $this->normalizeEntries(raw: $configured);
 		if ($entries !== []) {
 			return $entries;
@@ -194,25 +189,36 @@ class RecipientAllowlist {
 
 		$entries = [];
 		foreach ($parts as $part) {
-			$entry = trim($part);
-			if ($entry === '') {
-				continue;
+			$entry = $this->entryOf(part: $part);
+			if ($entry !== '') {
+				$entries[] = $entry;
 			}
-
-			if ($entry === self::WILDCARD) {
-				$entries[] = self::WILDCARD;
-				continue;
-			}
-
-			if (str_starts_with($entry, '@') === false && str_contains($entry, '@') === false) {
-				$entry = '@' . $entry;
-			}
-
-			$entries[] = $entry;
 		}
 
 		return array_values(array_unique($entries));
 	}//end normalizeEntries()
+
+	/**
+	 * One allowlist entry: the wildcard, a full address, or a bare domain as `@domain`.
+	 *
+	 * @param string $part One lower-cased piece of the configured list.
+	 *
+	 * @return string The entry, or '' for an empty piece.
+	 *
+	 * @spec openspec/specs/case-management/spec.md
+	 */
+	private function entryOf(string $part): string {
+		$entry = trim($part);
+		if ($entry === '' || $entry === self::WILDCARD) {
+			return $entry;
+		}
+
+		if (str_starts_with($entry, '@') === false && str_contains($entry, '@') === false) {
+			return '@' . $entry;
+		}
+
+		return $entry;
+	}//end entryOf()
 
 	/**
 	 * Extract the domain part of an address.

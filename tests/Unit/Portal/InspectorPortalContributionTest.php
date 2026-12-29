@@ -69,7 +69,7 @@ class InspectorPortalContributionTest extends TestCase {
 			[
 				'id' => 'inspectieRapporten',
 				'register' => 'dossiq',
-				'schema' => 'inspectieRapport',
+				'schema' => 'inspectionReport',
 				'scopeField' => 'assignedInspectorRef',
 				'label' => 'Mijn inspecties',
 				'listable' => true,

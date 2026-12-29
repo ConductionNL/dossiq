@@ -257,17 +257,30 @@ class DocumentDefaults {
 				return [];
 			}
 
-			$context = hash_init('sha256');
-			hash_update_stream($context, $stream);
-			fclose($stream);
-
-			return [
-				'algorithm' => 'sha256',
-				'value' => hash_final($context),
-				'date' => date('Y-m-d\TH:i:s'),
-			];
+			return self::sha256Block(stream: $stream);
 		} catch (Throwable) {
 			return [];
 		}
 	}//end integrityOf()
+
+	/**
+	 * Hash an open stream with sha256 and close it.
+	 *
+	 * @param resource $stream The file's content stream.
+	 *
+	 * @return array<string, string> Algorithm, value and date.
+	 *
+	 * @spec openspec/specs/document-projection/spec.md
+	 */
+	private static function sha256Block($stream): array {
+		$context = hash_init('sha256');
+		hash_update_stream($context, $stream);
+		fclose($stream);
+
+		return [
+			'algorithm' => 'sha256',
+			'value' => hash_final($context),
+			'date' => date('Y-m-d\TH:i:s'),
+		];
+	}//end sha256Block()
 }//end class

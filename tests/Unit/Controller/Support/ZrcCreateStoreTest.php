@@ -63,9 +63,9 @@ class ZrcCreateStoreTest extends TestCase {
 		};
 		$store->answers = [['id' => 'u-1', 'name' => 'a'], ['@self' => ['id' => 'u-2']], ['name' => 'c']];
 
-		$zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
+		$zgw = $this->createMock(ZgwServiceInterface::class);
 		$this->bridgeOf($zgw)->method('objectService')->willReturn($store);
-		$create = new ZrcCreateStore(zgwService: $zgw, logger: $this->createMock(originalClassName: LoggerInterface::class), openRegister: $this->bridgeOf($zgw));
+		$create = new ZrcCreateStore(zgwService: $zgw, logger: $this->createMock(LoggerInterface::class), openRegister: $this->bridgeOf($zgw));
 		$mapping = ['sourceRegister' => '12', 'sourceSchema' => '34'];
 
 		$this->assertSame(
@@ -88,7 +88,7 @@ class ZrcCreateStoreTest extends TestCase {
 		$mapping = ['sourceRegister' => '12', 'sourceSchema' => '34'];
 		$inbound = new \stdClass();
 		$outbound = new \stdClass();
-		$zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
+		$zgw = $this->createMock(ZgwServiceInterface::class);
 		$this->mappingOf($zgw)->method('inboundEntity')->with($mapping)->willReturn($inbound);
 		$this->mappingOf($zgw)->method('outboundEntity')->with($mapping)->willReturn($outbound);
 		$this->mappingOf($zgw)->expects($this->once())->method('inbound')
@@ -105,7 +105,7 @@ class ZrcCreateStoreTest extends TestCase {
 				)
 			)
 			->willReturn(['omschrijving' => 'x', 'url' => 'https://h/zaken/u-1']);
-		$create = new ZrcCreateStore(zgwService: $zgw, logger: $this->createMock(originalClassName: LoggerInterface::class), openRegister: $this->bridgeOf($zgw));
+		$create = new ZrcCreateStore(zgwService: $zgw, logger: $this->createMock(LoggerInterface::class), openRegister: $this->bridgeOf($zgw));
 
 		$this->assertSame(expected: ['description' => 'x'], actual: $create->inboundCreateData(body: ['omschrijving' => 'x'], mappingConfig: $mapping));
 		$this->assertSame(

@@ -53,18 +53,18 @@ final class IntakeEntriesTest extends TestCase {
 	 * @return IntakeEntries
 	 */
 	private function entries(IntakeLogInterface $log): IntakeEntries {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('intaker');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$policy = $this->createMock(originalClassName: IntakePolicyInterface::class);
+		$policy = $this->createMock(IntakePolicyInterface::class);
 		$policy->method('mayRunIntake')->willReturn(true);
 
 		return new IntakeEntries(
 			log: $log,
 			roleGate: new IntakeRoleGate(userSession: $session, policy: $policy),
 			userSession: $session,
-			caseAccessGuard: $this->caseAccessGuard ?? $this->createMock(originalClassName: CaseAccessQuestionInterface::class),
+			caseAccessGuard: $this->caseAccessGuard ?? $this->createMock(CaseAccessQuestionInterface::class),
 		);
 	}//end entries()
 
@@ -74,7 +74,7 @@ final class IntakeEntriesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingLogFindsNothing(): void {
-		$log = $this->createMock(originalClassName: IntakeLogInterface::class);
+		$log = $this->createMock(IntakeLogInterface::class);
 		$log->method('find')->willThrowException(new RuntimeException('down'));
 		$entries = $this->entries(log: $log);
 
@@ -88,7 +88,7 @@ final class IntakeEntriesTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheResultsOfAnEntryAreRead(): void {
-		$entries = $this->entries(log: $this->createMock(originalClassName: IntakeLogInterface::class));
+		$entries = $this->entries(log: $this->createMock(IntakeLogInterface::class));
 
 		self::assertSame(
 			expected: ['spf' => 'pass', 'dkim' => '', 'dmarc' => '', 'threading' => ''],

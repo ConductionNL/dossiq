@@ -41,7 +41,7 @@ typed `*RequestedEvent` / `*ConcludedEvent` contracts (ADR-041).
 
 ### Requirement: Objection advisory committees and approval routes live in decidesk
 
-The `bezwaaradviescommissie` (objection advisory committee) and `parafeerroute`
+The `objectionAdvisoryCommittee` (objection advisory committee) and `parafeerroute`
 (approval route) surfaces SHALL be administered in decidesk, alongside its
 governance-body and routed-document models. Procest SHALL NOT declare index or
 detail pages for either.

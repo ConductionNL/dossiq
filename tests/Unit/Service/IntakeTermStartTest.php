@@ -142,7 +142,7 @@ class IntakeTermStartTest extends TestCase {
 	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-case-records-when-it-arrived-and-when-its-clock-starts-req-term-040
 	 */
 	public function testAnUnreachableCalendarStampsNothing(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getOpenRegisterClass')->willReturn(null);
 
 		$intake = new IntakeTermStart(calendar: new WorkingDayRoll(settings: $settings));
@@ -260,7 +260,7 @@ class IntakeTermStartTest extends TestCase {
 	 * @spec openspec/specs/termijn-binding/spec.md
 	 */
 	public function testWithoutACalendarTheTermStartsAtArrival(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getOpenRegisterClass')->willReturn(null);
 		$intake = new IntakeTermStart(calendar: new WorkingDayRoll(settings: $settings));
 
@@ -384,7 +384,7 @@ class IntakeTermStartTest extends TestCase {
 			class_alias(FakeIntakeCalendars::class, WorkingDayRoll::ENGINE_CALENDARS);
 		}
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getOpenRegisterClass')->willReturnCallback(
 			static function (string $class) use ($answering): object {
 				if ($class === WorkingDayRoll::ENGINE_CALCULATOR) {

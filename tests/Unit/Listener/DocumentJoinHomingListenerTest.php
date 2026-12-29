@@ -57,7 +57,7 @@ class DocumentJoinHomingListenerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$homing = $this->createMock(originalClassName: DocumentJoinHoming::class);
+		$homing = $this->createMock(DocumentJoinHoming::class);
 		$homing->method('home')->willReturnCallback(
 			function (string $caseUrl, string $informatieobjectUrl): bool {
 				$this->homed[] = [$caseUrl, $informatieobjectUrl];
@@ -65,12 +65,12 @@ class DocumentJoinHomingListenerTest extends TestCase {
 			}
 		);
 
-		$resolver = $this->createMock(originalClassName: ObjectSchemaSlugResolver::class);
+		$resolver = $this->createMock(ObjectSchemaSlugResolver::class);
 		$resolver->method('resolveFromPayload')->willReturnCallback(
 			static fn (array $payload): string => (string)($payload['@self']['schema'] ?? '')
 		);
 
-		$store = $this->createMock(originalClassName: DocumentRecordStoreInterface::class);
+		$store = $this->createMock(DocumentRecordStoreInterface::class);
 		$store->method('joinsFor')->willReturnCallback(
 			static fn (string $recordId): array => $recordId === 'doc-1'
 				? [
@@ -162,7 +162,7 @@ class DocumentJoinHomingListenerTest extends TestCase {
 	}//end testARecordWhoseFileDidNotChangeHomesNothing()
 
 	private function entity(array $record, string $schema = 'zaakinformatieobject'): ObjectEntity {
-		$entity = $this->createMock(originalClassName: ObjectEntity::class);
+		$entity = $this->createMock(ObjectEntity::class);
 		$entity->method('jsonSerialize')->willReturn(array_merge(['@self' => ['id' => 'join-1', 'schema' => $schema]], $record));
 
 		return $entity;

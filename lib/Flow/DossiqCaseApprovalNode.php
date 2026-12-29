@@ -130,17 +130,7 @@ class DossiqCaseApprovalNode implements ICallFlowNode {
 		$out = [];
 		foreach ($call->items as $item) {
 			$case   = (array)($item['json'] ?? []);
-			$caseId = trim((string)($case['id'] ?? ($case['uuid'] ?? '')));
-			if ($caseId === '') {
-				throw new UnexpectedValueException($this->l10n->t('The step needs a case.'));
-			}
-
-			try {
-				$answer = $this->approvals->raise(caseId: $caseId, act: $act, userId: $user->getUID());
-			} catch (RefusedException $e) {
-				throw new UnexpectedValueException($this->refusal(e: $e), 0, $e);
-			}
-
+			$answer = $this->answer(case: $case, request: ['act' => $act, 'userId' => $user->getUID()]);
 			$item['json'] = array_merge($case, ['approval' => $answer]);
 			$out[]        = $item;
 		}
@@ -149,18 +139,21 @@ class DossiqCaseApprovalNode implements ICallFlowNode {
 	}//end execute()
 
 	/**
-	 * The refusal's sentence in the reader's language, or its code when it has none.
+	 * Raises one approval request, turning a refusal into the step's failure.
 	 *
-	 * @param RefusedException $e The refusal.
+	 * @param array<string, mixed>              $case    The item's case.
+	 * @param array{act: string, userId: string} $request The act to approve, and the signed-in user.
 	 *
-	 * @return string The sentence.
+	 * @return array<string, mixed> The recorded link.
+	 *
+	 * @throws UnexpectedValueException When the case has no id or the request is refused.
 	 */
-	private function refusal(RefusedException $e): string {
-		$sentence = $e->getSentence();
-		if ($sentence === '') {
-			return $e->getMessage();
+	private function answer(array $case, array $request): array {
+		$caseId = (new FlowItemCaseId(l10n: $this->l10n))->caseIdOf(case: $case);
+		try {
+			return $this->approvals->raise(...$request, caseId: $caseId);
+		} catch (RefusedException $e) {
+			throw (new FlowStepRefusal(l10n: $this->l10n))->failureOf(e: $e);
 		}
-
-		return $this->l10n->t($sentence);
-	}//end refusal()
+	}//end answer()
 }//end class

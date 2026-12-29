@@ -115,7 +115,7 @@ final class TermNotExceededGuardTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheCaseIsReadFromTheObject(): void {
-		$terms = $this->createMock(originalClassName: TermServiceInterface::class);
+		$terms = $this->createMock(TermServiceInterface::class);
 		$terms->expects($this->exactly(3))->method('instancesForCase')
 			->willReturnCallback(fn (string $caseId): array => ($caseId === 'case-1') ? [['kind' => TermKind::STATUTORY, 'status' => 'exceeded']] : []);
 		$guard = $this->guard(instances: [], terms: $terms);
@@ -132,7 +132,7 @@ final class TermNotExceededGuardTest extends TestCase {
 	 * @return void
 	 */
 	public function testANonTextIdNamesNoCase(): void {
-		$terms = $this->createMock(originalClassName: TermServiceInterface::class);
+		$terms = $this->createMock(TermServiceInterface::class);
 		$terms->expects($this->never())->method('instancesForCase');
 
 		$this->assertTrue($this->guard(instances: [], terms: $terms)->check(['id' => 42], 'beslissen', 'bob')->isAllowed());
@@ -144,11 +144,11 @@ final class TermNotExceededGuardTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRealTodayIsTheMeasure(): void {
-		$terms = $this->createMock(originalClassName: TermServiceInterface::class);
+		$terms = $this->createMock(TermServiceInterface::class);
 		$terms->method('instancesForCase')->willReturnCallback(
 			static fn (string $caseId): array => [['kind' => TermKind::STATUTORY, 'status' => 'lopend', 'endDateCurrent' => ($caseId === 'past' ? '2000-01-01' : '2999-12-31')]]
 		);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 		$guard = new TermNotExceededGuard(terms: $terms, l10n: $l10n);
 
@@ -167,11 +167,11 @@ final class TermNotExceededGuardTest extends TestCase {
 	 */
 	private function guard(array $instances, string $kind = TermKind::STATUTORY, ?TermServiceInterface $terms = null): TermNotExceededGuard {
 		if ($terms === null) {
-			$terms = $this->createMock(originalClassName: TermServiceInterface::class);
+			$terms = $this->createMock(TermServiceInterface::class);
 			$terms->method('instancesForCase')->willReturn($instances);
 		}
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		return new class($terms, $l10n, $kind) extends TermNotExceededGuard {

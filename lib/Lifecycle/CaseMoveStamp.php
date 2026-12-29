@@ -100,19 +100,17 @@ class CaseMoveStamp implements ContextLifecycleActionInterface {
 	#[Override]
 	public function execute(LifecycleActionContext $context): array {
 		$case = $context->objectData;
-		$resultTypeId = $this->inputOf(case: $case, input: self::RESULT_TYPE_INPUT);
-		$comment = $this->inputOf(case: $case, input: self::COMMENT_INPUT);
-		unset($case[self::RESULT_TYPE_INPUT], $case[self::COMMENT_INPUT]);
+		[$case, $resultTypeId, $comment] = $this->withoutInputs(case: $case);
 
 		$toStatus = (string)($case['status'] ?? '');
-		if ($toStatus === '' || $toStatus === (string)($context->previousData['status'] ?? '')) {
+		if (self::moves(toStatus: $toStatus, previous: $context->previousData) === false) {
 			return $case;
 		}
 
 		$caseId = $this->caseIdOf(case: $case, previous: $context->previousData);
 		$this->notes->keep(caseId: $caseId, comment: ($comment ?? ''));
 
-		if ($resultTypeId === null && self::endedWithResult(previous: $context->previousData) === true) {
+		if (self::endedAlready(resultTypeId: $resultTypeId, previous: $context->previousData) === true) {
 			// An ending act (finish, abort, an inadmissible verdict) already
 			// wrote the result and end date, then moves the status off the
 			// edges with no result input. Asking for the result again refused
@@ -120,23 +118,70 @@ class CaseMoveStamp implements ContextLifecycleActionInterface {
 			return $this->declarations->stamp(case: $case, toStatus: $toStatus);
 		}
 
+		return $this->stopped(work: fn (): array => $this->stamp(case: $case, caseId: $caseId, toStatus: $toStatus, resultTypeId: $resultTypeId));
+	}//end execute()
+
+	/**
+	 * Run the stamp; a refusal stops the hook with its status and reason.
+	 *
+	 * OpenRegister answers a stopped hook with its status and reason; any other
+	 * exception out of a lifecycle action reaches the caller as a 500 (live 7 Dec 2026:
+	 * a PATCH closing a case without its result answered 'Internal server error').
+	 *
+	 * @param callable(): array<string, mixed> $work The stamp.
+	 *
+	 * @return array<string, mixed> The payload to save
+	 *
+	 * @throws HookStoppedException When the stamp is refused.
+	 */
+	private function stopped(callable $work): array {
 		try {
-			return $this->stamp(
-				case: $case,
-				caseId: $caseId,
-				toStatus: $toStatus,
-				resultTypeId: $resultTypeId
-			);
+			return $work();
 		} catch (RefusedException $refusal) {
-			// OpenRegister answers a stopped hook with its status and reason; any other
-			// exception out of a lifecycle action reaches the caller as a 500 (live 7 Dec 2026:
-			// a PATCH closing a case without its result answered 'Internal server error').
 			throw new HookStoppedException(
 				message: $refusal->getSentence(),
 				errors: ['code' => $refusal->getRule(), 'status' => $refusal->getStatus()]
 			);
 		}
-	}//end execute()
+	}//end stopped()
+
+	/**
+	 * The case without the move's own inputs, and those inputs.
+	 *
+	 * @param array<string, mixed> $case The payload after the move.
+	 *
+	 * @return array{0: array<string, mixed>, 1: string|null, 2: string|null} The case, the result type input and the comment.
+	 */
+	private function withoutInputs(array $case): array {
+		$resultTypeId = $this->inputOf(case: $case, input: self::RESULT_TYPE_INPUT);
+		$comment = $this->inputOf(case: $case, input: self::COMMENT_INPUT);
+		unset($case[self::RESULT_TYPE_INPUT], $case[self::COMMENT_INPUT]);
+		return [$case, $resultTypeId, $comment];
+	}//end withoutInputs()
+
+	/**
+	 * Whether the save moves the case to another, named status.
+	 *
+	 * @param string               $toStatus The status after the save.
+	 * @param array<string, mixed> $previous The case before the save.
+	 *
+	 * @return bool
+	 */
+	private static function moves(string $toStatus, array $previous): bool {
+		return $toStatus !== '' && $toStatus !== (string)($previous['status'] ?? '');
+	}//end moves()
+
+	/**
+	 * Whether an ending act already wrote the result, so a move without a result input is not asked for one.
+	 *
+	 * @param string|null          $resultTypeId The result type input, null when none was given.
+	 * @param array<string, mixed> $previous     The case before the save.
+	 *
+	 * @return bool
+	 */
+	private static function endedAlready(string|null $resultTypeId, array $previous): bool {
+		return $resultTypeId === null && self::endedWithResult(previous: $previous) === true;
+	}//end endedAlready()
 
 	/**
 	 * Close the case when the target closes it, and stamp the entered status's declared fields.

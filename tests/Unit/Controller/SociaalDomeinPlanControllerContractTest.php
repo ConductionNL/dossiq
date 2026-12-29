@@ -160,12 +160,12 @@ class SociaalDomeinPlanControllerContractTest extends TestCase {
 
 		$this->review = $this->createMock(CasePlanReview::class);
 		$this->review->method('record')->willReturnCallback(
-			function (string $planId, string $reviewedBy, array $changes, string $nextReviewDate) use ($refusal): array {
+			function (string $planId, string $reviewedBy, array $review) use ($refusal): array {
 				$this->seen = [
 					'planId' => $planId,
 					'reviewedBy' => $reviewedBy,
-					'changes' => $changes,
-					'nextReviewDate' => $nextReviewDate,
+					'changes' => $review['changes'],
+					'nextReviewDate' => $review['nextReviewDate'],
 				];
 				if ($refusal !== null) {
 					throw $refusal;
@@ -176,11 +176,11 @@ class SociaalDomeinPlanControllerContractTest extends TestCase {
 
 		// The plan and goal belong to a case the caller may change; the
 		// refusals are SociaalDomeinPlanWriteAccessTest's.
-		$store = $this->createMock(originalClassName: SociaalDomeinStore::class);
+		$store = $this->createMock(SociaalDomeinStore::class);
 		$store->method('read')->willReturnCallback(
 			static fn (string $schema, string $id): array => ['id' => $id, 'plan' => self::PLAN_ID, 'caseId' => 'case-1']
 		);
-		$guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
+		$guard = $this->createMock(CaseAccessQuestion::class);
 		$guard->method('allowsHandle')->willReturn(true);
 
 		return new SociaalDomeinPlanController(

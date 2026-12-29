@@ -42,12 +42,12 @@ class PartyOwnershipTest extends TestCase {
 	 * @return PartyOwnership The read.
 	 */
 	private function ownership(bool $installed, ?object $read = null): PartyOwnership {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('isInstalled')->willReturnCallback(
 			static fn (string $app): bool => $installed === true && $app === 'integriq'
 		);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($read): object {
 				if ($read === null || str_ends_with(haystack: $id, needle: PartyOwnership::READ) === false) {

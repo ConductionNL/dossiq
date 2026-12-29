@@ -79,9 +79,9 @@ class BurgerIdentificationServiceEdgesTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->settingsService = $this->createMock(originalClassName: SettingsService::class);
-		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->settingsService = $this->createMock(SettingsService::class);
+		$this->container = $this->createMock(ContainerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->service = new BurgerIdentificationService(
 			settingsService: $this->settingsService,
@@ -147,7 +147,7 @@ class BurgerIdentificationServiceEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testEmailIsSearchedInEmailFieldAndFirstUidWins(): void {
-		$manager = $this->createMock(originalClassName: IContactsManager::class);
+		$manager = $this->createMock(IContactsManager::class);
 		$manager->expects($this->once())
 			->method('search')
 			->with('jan@example.nl', ['EMAIL'])
@@ -170,7 +170,7 @@ class BurgerIdentificationServiceEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testPhoneIsSearchedInTelField(): void {
-		$manager = $this->createMock(originalClassName: IContactsManager::class);
+		$manager = $this->createMock(IContactsManager::class);
 		$manager->expects($this->once())
 			->method('search')
 			->with('+31612345678', ['TEL'])
@@ -186,7 +186,7 @@ class BurgerIdentificationServiceEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testMatchesWithoutUidAnswerEmpty(): void {
-		$manager = $this->createMock(originalClassName: IContactsManager::class);
+		$manager = $this->createMock(IContactsManager::class);
 		$manager->method('search')->willReturnOnConsecutiveCalls([['FN' => 'Nobody'], ['UID' => '']], []);
 		$this->container->method('get')->willReturn($manager);
 
@@ -200,7 +200,7 @@ class BurgerIdentificationServiceEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testFailingSearchLogsWarningAndAnswersEmpty(): void {
-		$manager = $this->createMock(originalClassName: IContactsManager::class);
+		$manager = $this->createMock(IContactsManager::class);
 		$manager->method('search')->willThrowException(new RuntimeException('carddav down'));
 		$this->containerAnswers(manager: $manager);
 		$this->logger->expects($this->once())

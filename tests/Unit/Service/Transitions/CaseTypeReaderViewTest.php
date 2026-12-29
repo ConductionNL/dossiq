@@ -65,7 +65,7 @@ final class CaseTypeReaderViewTest extends TestCase {
 			}//end find()
 		};
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(value: $objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			callback: static fn (string $key): string => ['register' => '5', 'status_type_schema' => '12'][$key] ?? ''
@@ -104,7 +104,7 @@ final class CaseTypeReaderViewTest extends TestCase {
 			}//end find()
 		};
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(value: $objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			callback: static fn (string $key): string => ['register' => '5', 'status_type_schema' => '12'][$key] ?? ''

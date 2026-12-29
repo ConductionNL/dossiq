@@ -87,24 +87,24 @@ final class AdviceServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->repository = $this->createMock(originalClassName: AdviceRepository::class);
-		$this->guard      = $this->createMock(originalClassName: AdviceAuthorizationGuard::class);
-		$this->notifier   = $this->createMock(originalClassName: AdviceNotifier::class);
-		$this->logger     = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->repository = $this->createMock(AdviceRepository::class);
+		$this->guard      = $this->createMock(AdviceAuthorizationGuard::class);
+		$this->notifier   = $this->createMock(AdviceNotifier::class);
+		$this->logger     = $this->createMock(LoggerInterface::class);
 
 		$this->service = new AdviceService(
-			settingsService: $this->createMock(originalClassName: SettingsService::class),
-			userSession: $this->createMock(originalClassName: IUserSession::class),
+			settingsService: $this->createMock(SettingsService::class),
+			userSession: $this->createMock(IUserSession::class),
 			logger: $this->logger,
 			filing: new AdviceRequestFiling(
-				delegation: $this->createMock(originalClassName: AdviceDelegationService::class),
-				settingsService: $this->createMock(originalClassName: SettingsService::class),
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				delegation: $this->createMock(AdviceDelegationService::class),
+				settingsService: $this->createMock(SettingsService::class),
+				logger: $this->createMock(LoggerInterface::class),
 			),
 			repository: $this->repository,
 			guard: $this->guard,
 			notifier: $this->notifier,
-			dates: $this->createMock(originalClassName: CaseDateNormaliser::class),
+			dates: $this->createMock(CaseDateNormaliser::class),
 		);
 	}//end setUp()
 

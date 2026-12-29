@@ -83,10 +83,10 @@ class AanvullingsverzoekServiceAskGoldenTest extends TestCase {
 			}
 		};
 
-		$act = $this->createMock(originalClassName: InformationRequestService::class);
+		$act = $this->createMock(InformationRequestService::class);
 		$act->method('ask')->willReturnCallback(
-			function (string $caseId, array $items, string $recipient, int $durationDays, string $rationale = '', string $pauseReason = '') use ($world): array {
-				$this->calls[] = ['act::ask', compact('caseId', 'items', 'recipient', 'durationDays', 'rationale', 'pauseReason')];
+			function (array $request) use ($world): array {
+				$this->calls[] = ['act::ask', array_intersect_key($request, array_flip(['caseId', 'items', 'recipient', 'durationDays', 'rationale', 'pauseReason']))];
 				if (($world['act'] ?? null) === 'throw') {
 					throw new RuntimeException('term unreadable');
 				}
@@ -97,7 +97,7 @@ class AanvullingsverzoekServiceAskGoldenTest extends TestCase {
 
 		$task = null;
 		if (array_key_exists('task', $world) === true) {
-			$task = $this->createMock(originalClassName: ResidentQuestionTask::class);
+			$task = $this->createMock(ResidentQuestionTask::class);
 			$task->method('raise')->willReturnCallback(
 				function (array $question, string $actor) use ($world): ?string {
 					$this->calls[] = ['task::raise', compact('question', 'actor')];
@@ -107,7 +107,7 @@ class AanvullingsverzoekServiceAskGoldenTest extends TestCase {
 		}
 
 		$service = $this->getMockBuilder(className: AanvullingsverzoekService::class)
-			->setConstructorArgs(['act' => $act, 'settingsService' => $this->createMock(originalClassName: SettingsService::class), 'logger' => $logger, 'portalTask' => $task])
+			->setConstructorArgs(['act' => $act, 'settingsService' => $this->createMock(SettingsService::class), 'logger' => $logger, 'portalTask' => $task])
 			->onlyMethods(['openFor', 'write', 'markCaseWaiting', 'portalSubjectOf', 'caseTypeOf'])
 			->getMock();
 		$service->method('openFor')->willReturnCallback(
@@ -147,7 +147,7 @@ class AanvullingsverzoekServiceAskGoldenTest extends TestCase {
 		);
 
 		try {
-			$answer = ['written' => $service->ask(...$world['ask'])];
+			$answer = ['written' => $service->ask(request: array_diff_key($world['ask'], ['question' => true]), question: $world['ask']['question'] ?? null)];
 		} catch (Throwable $e) {
 			$answer = ['throws' => get_class($e), 'message' => $e->getMessage()];
 			if ($e instanceof RefusedException === true) {

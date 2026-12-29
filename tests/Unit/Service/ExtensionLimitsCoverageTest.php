@@ -186,7 +186,7 @@ class ExtensionLimitsCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoUsableCacheLeavesTheCeilingAtOne(): void {
-		foreach ([$this->createMock(originalClassName: TermService::class), $this->termServiceWith(cache: 'not-a-list')] as $termService) {
+		foreach ([$this->createMock(TermService::class), $this->termServiceWith(cache: 'not-a-list')] as $termService) {
 			try {
 				$this->limits(termService: $termService)->assertAllowed(run: $this->extension(extensions: 1));
 				$this->fail(message: 'A second extension passed the default ceiling.');

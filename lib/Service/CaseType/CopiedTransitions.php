@@ -50,25 +50,14 @@ final class CopiedTransitions {
 	 * @spec openspec/specs/zaaktype-versioning/spec.md#requirement-a-new-version-carries-the-workflow-of-the-version-it-succeeds-req-zv-07
 	 */
 	public function onNewStatuses(array $payload, array $statusMap): array {
-		$transitions = ($payload['transitions'] ?? null);
-		if (is_string($transitions) === true) {
-			$transitions = json_decode($transitions, true);
-		}
-
-		if (is_array($transitions) === false) {
+		$transitions = $this->decoded(transitions: ($payload['transitions'] ?? null));
+		if ($transitions === null) {
 			return $payload;
 		}
 
 		foreach ($transitions as $index => $transition) {
-			if (is_array($transition) === false) {
-				continue;
-			}
-
-			foreach (['fromStatus', 'toStatus'] as $end) {
-				$status = ($transition[$end] ?? null);
-				if (is_string($status) === true && isset($statusMap[$status]) === true) {
-					$transitions[$index][$end] = $statusMap[$status];
-				}
+			if (is_array($transition) === true) {
+				$transitions[$index] = $this->repointed(transition: $transition, statusMap: $statusMap);
 			}
 		}
 
@@ -76,4 +65,46 @@ final class CopiedTransitions {
 
 		return $payload;
 	}//end onNewStatuses()
+
+	/**
+	 * The stored transitions as an array: decoded when the payload holds the JSON string, null when there are none.
+	 *
+	 * @param mixed $transitions The payload's `transitions`, decoded or as a JSON string.
+	 *
+	 * @return array<array-key, mixed>|null
+	 *
+	 * @spec openspec/specs/zaaktype-versioning/spec.md#requirement-a-new-version-carries-the-workflow-of-the-version-it-succeeds-req-zv-07
+	 */
+	private function decoded(mixed $transitions): array|null {
+		if (is_string($transitions) === true) {
+			$transitions = json_decode($transitions, true);
+		}
+
+		if (is_array($transitions) === false) {
+			return null;
+		}
+
+		return $transitions;
+	}//end decoded()
+
+	/**
+	 * One move with both ends pointed at the new version's statuses; an end the map does not know is kept.
+	 *
+	 * @param array<array-key, mixed> $transition The move.
+	 * @param array<string, string>   $statusMap  Old status id to new status id.
+	 *
+	 * @return array<array-key, mixed>
+	 *
+	 * @spec openspec/specs/zaaktype-versioning/spec.md#requirement-a-new-version-carries-the-workflow-of-the-version-it-succeeds-req-zv-07
+	 */
+	private function repointed(array $transition, array $statusMap): array {
+		foreach (['fromStatus', 'toStatus'] as $end) {
+			$status = ($transition[$end] ?? null);
+			if (is_string($status) === true && isset($statusMap[$status]) === true) {
+				$transition[$end] = $statusMap[$status];
+			}
+		}
+
+		return $transition;
+	}//end repointed()
 }//end class

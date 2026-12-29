@@ -195,10 +195,13 @@ The system SHALL support reaching milestones automatically or manually with audi
 - **AND** reversing a milestone that was never reached MUST answer `success: false` and delete nothing
 
 #### Scenario: Non-coordinator cannot reverse milestones
-@e2e exclude spec drift, no test can hold: neither MilestoneController nor MilestoneService checks a coordinator role or has the message "Alleen een coordinator kan mijlpalen terugdraaien"; a reversal is refused on case access instead (tests/Unit/Controller/MilestoneControllerContractTest.php::testAnOutsiderIsRefusedWith403, phpunit). The spec needs a decision: add the role rule or drop the scenario
-- **GIVEN** a case worker with behandelaar role
+- **GIVEN** a case type whose `milestoneReversalGroup` names a group, and a case worker who is not in it
 - **WHEN** they attempt to reverse a reached milestone
-- **THEN** the system MUST deny the action with message "Alleen een coordinator kan mijlpalen terugdraaien"
+- **THEN** the system MUST deny the action with a 403 and the message "Alleen een coordinator kan mijlpalen terugdraaien"
+- **AND** a case type that names no group MUST let anyone with write access to the case reverse
+- **AND** a case type that cannot be read MUST refuse with a 503, never allow
+
+@e2e exclude no screen offers reversal; MilestoneControllerContractTest (testReverseRefusesACallerOutsideTheCaseTypesGroupWith403, testReverseLetsAMemberOfTheCaseTypesGroupThrough, testReverseWithoutAGroupSettingNeedsNoMembership, testReverseRefusesWith503WhenTheCaseTypeCannotBeRead) and MilestoneRepositoryTest::testReversalGroupIsReadFromTheCaseType (phpunit)
 
 ### Requirement: Cases MUST display visual milestone progress indicators
 The system SHALL display visual milestone progress indicators, showing milestone progress as a step indicator in both list and detail views.
@@ -322,8 +325,10 @@ The system SHALL make milestone progress available in the API, as external syste
 - **WHEN** `GET /api/cases/{zaak-1}/milestones` is called by an authenticated case worker
 - **THEN** the response MUST include:
   - Array of milestones with `identifier`, `label`, `order`, `reached` (boolean), `reachedAt` (ISO timestamp or null), `triggerSource`, `triggeredBy`
-  - `progress`: `{"reached": 3, "total": 6, "percentage": 50}`
-  - `durations`: array of phase durations between consecutive reached milestones
+  - `reached`, `total` and `percentage` at the top of the answer, for example `3`, `6` and `50`
+  - `durations`: one entry per pair of consecutive reached milestones, in the order they were reached, each with `from`, `to` (milestone identifiers), `seconds` and whole `days`
+
+@e2e exclude no screen, service answer; MilestoneServiceProgressTest::testProgressCarriesTheTriggerAndTheDurationsBetweenReachedMilestones and ::testAMilestoneWithoutAReadableTimeAddsNoDuration (phpunit)
 
 #### Scenario: Citizen-friendly progress for portal strips internal details
 - **GIVEN** the citizen portal queries milestone data for a citizen's case via a public share token

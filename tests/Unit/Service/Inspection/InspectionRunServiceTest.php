@@ -186,17 +186,17 @@ final class InspectionRunServiceTest extends TestCase {
 	 * @spec openspec/changes/inspection-checklists-onto-task/tasks.md
 	 */
 	public function testOneRunIsFoundByTaskOrByTheReportItWasCarriedFrom(): void {
-		$inbox = $this->createMock(originalClassName: EngineInboxQuery::class);
+		$inbox = $this->createMock(EngineInboxQuery::class);
 		$inbox->method('scope')->willReturn('all');
 		$inbox->method('rows')->willReturn([
-			['uuid' => 'task-1', 'objectUuid' => 'case-1', 'state' => 'completed', 'metadata' => ['legacyRef' => 'inspectieRapport/rapport-9']],
+			['uuid' => 'task-1', 'objectUuid' => 'case-1', 'state' => 'completed', 'metadata' => ['legacyRef' => 'inspectionReport/rapport-9']],
 			['uuid' => 'task-2', 'objectUuid' => 'case-1', 'state' => 'completed'],
 		]);
 		$service = new InspectionRunService(settingsService: $this->settings(templates: []), inbox: $inbox);
 
 		$this->assertSame(expected: 'task-2', actual: $service->runOfCase(caseId: 'case-1', runId: 'task-2', actor: 'jamal')['id']);
 		$this->assertSame(expected: 'task-1', actual: $service->runOfCase(caseId: 'case-1', runId: 'rapport-9', actor: 'jamal')['id']);
-		$this->assertNull(actual: $service->runOfCase(caseId: 'case-1', runId: 'inspectieRapport', actor: 'jamal'));
+		$this->assertNull(actual: $service->runOfCase(caseId: 'case-1', runId: 'inspectionReport', actor: 'jamal'));
 		$this->assertNull(actual: $service->runOfCase(caseId: 'case-1', runId: ' ', actor: 'jamal'));
 	}//end testOneRunIsFoundByTaskOrByTheReportItWasCarriedFrom()
 
@@ -262,7 +262,7 @@ final class InspectionRunServiceTest extends TestCase {
 	 */
 	public function testTheTemplateIsReadWithoutTheCallersRights(): void {
 		$settings = $this->settings(templates: [], folded: ['inspectieChecklist/old-3' => self::template()]);
-		$service = new InspectionRunService(settingsService: $settings, inbox: $this->createMock(originalClassName: EngineInboxQuery::class));
+		$service = new InspectionRunService(settingsService: $settings, inbox: $this->createMock(EngineInboxQuery::class));
 
 		$service->templateFor(templateId: 'old-3');
 

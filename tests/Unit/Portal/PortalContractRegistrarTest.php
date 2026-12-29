@@ -106,7 +106,7 @@ class PortalContractRegistrarTest extends TestCase {
 	 */
 	private function aliasesOf(PortalContractRegistrar|PortalResidentActsContractRegistrar $registrar): array {
 		$aliases = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(IRegistrationContext::class);
 		$context->expects($this->any())->method(constraint: 'registerServiceAlias')->willReturnCallback(
 			callback: function (string $alias, string $target) use (&$aliases): void {
 				$aliases[] = [$alias, $target];

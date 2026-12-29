@@ -17,7 +17,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/specs/multi-tenancy/spec.md#req-005-tenant-membership-and-status-helpers-for-middleware
+ * @spec openspec/specs/multi-tenancy/spec.md#req-005-tenant-membership-and-platform-administrator-helpers
  */
 
 declare(strict_types=1);
@@ -57,8 +57,8 @@ class TenantMembershipCacheCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->cache = $this->createMock(originalClassName: ICache::class);
-		$factory = $this->createMock(originalClassName: ICacheFactory::class);
+		$this->cache = $this->createMock(ICache::class);
+		$factory = $this->createMock(ICacheFactory::class);
 		$factory->expects($this->once())
 			->method('createDistributed')
 			->with('dossiq_tenant_members')

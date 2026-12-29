@@ -215,32 +215,62 @@ class MailHeaderReader {
 	 * @param mixed $value One header value or a list of address tokens.
 	 *
 	 * @return list<string>
+	 *
+	 * @spec openspec/specs/woo-review-reports/spec.md#requirement-collected-mail-keeps-its-header-fields-req-wrr-003
 	 */
 	private function addresses(mixed $value): array {
-		$tokens = [];
-		if (is_array($value) === true) {
-			$tokens = $value;
-		} elseif (is_string($value) === true) {
-			$tokens = [$value];
-		}
-
 		$addresses = [];
-		foreach ($tokens as $token) {
-			if (is_string($token) === false) {
-				continue;
-			}
-
-			$address = $token;
-			if (preg_match('/<([^<>]+)>/', $token, $match) === 1) {
-				$address = $match[1];
-			}
-
-			$address = strtolower(trim($address));
-			if (filter_var($address, FILTER_VALIDATE_EMAIL) !== false) {
+		foreach ($this->tokensOf(value: $value) as $token) {
+			$address = $this->bareAddress(token: $token);
+			if ($address !== '') {
 				$addresses[] = $address;
 			}
 		}
 
 		return array_values(array_unique($addresses));
 	}//end addresses()
+
+	/**
+	 * The string tokens of a header value or a list of them.
+	 *
+	 * @param mixed $value One header value or a list of address tokens.
+	 *
+	 * @return list<string>
+	 *
+	 * @spec openspec/specs/woo-review-reports/spec.md#requirement-collected-mail-keeps-its-header-fields-req-wrr-003
+	 */
+	private function tokensOf(mixed $value): array {
+		if (is_string($value) === true) {
+			return [$value];
+		}
+
+		if (is_array($value) === false) {
+			return [];
+		}
+
+		return array_values(array_filter($value, 'is_string'));
+	}//end tokensOf()
+
+	/**
+	 * The bare, lower-cased address in one token, or '' when it holds none.
+	 *
+	 * @param string $token An address token, `"Name" <address>` or a bare address.
+	 *
+	 * @return string The address, or ''.
+	 *
+	 * @spec openspec/specs/woo-review-reports/spec.md#requirement-collected-mail-keeps-its-header-fields-req-wrr-003
+	 */
+	private function bareAddress(string $token): string {
+		$address = $token;
+		if (preg_match('/<([^<>]+)>/', $token, $match) === 1) {
+			$address = $match[1];
+		}
+
+		$address = strtolower(trim($address));
+		if (filter_var($address, FILTER_VALIDATE_EMAIL) === false) {
+			return '';
+		}
+
+		return $address;
+	}//end bareAddress()
 }//end class

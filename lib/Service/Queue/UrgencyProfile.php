@@ -198,25 +198,33 @@ final class UrgencyProfile {
 	 * @spec openspec/specs/werkvoorraad-intelligent-queue/spec.md
 	 */
 	public function withCaseTypeThresholds(mixed $criticalDays, mixed $warningDays): self {
-		$critical = $this->criticalDays;
-		if (self::isSet(raw: $criticalDays) === true) {
-			$critical = $criticalDays;
-		}
-
-		$warning = $this->warningDays;
-		if (self::isSet(raw: $warningDays) === true) {
-			$warning = $warningDays;
-		}
-
 		$typed = new self(
-			criticalDays: $critical,
-			warningDays: $warning,
+			criticalDays: self::overriding(raw: $criticalDays, current: $this->criticalDays),
+			warningDays: self::overriding(raw: $warningDays, current: $this->warningDays),
 			priorityWeight: $this->priorityWeight,
 			idleWeight: $this->idleWeight,
 		);
 
 		return $typed->withQueueExtras(inSightDays: $this->inSight, residentWaitWeight: $this->residentWait);
 	}//end withCaseTypeThresholds()
+
+	/**
+	 * The case type's value when it sets one, else the current one.
+	 *
+	 * @param mixed $raw     The case type's raw value.
+	 * @param mixed $current The value in force.
+	 *
+	 * @return mixed The value to use.
+	 *
+	 * @spec openspec/specs/werkvoorraad-intelligent-queue/spec.md
+	 */
+	private static function overriding(mixed $raw, mixed $current): mixed {
+		if (self::isSet(raw: $raw) === true) {
+			return $raw;
+		}
+
+		return $current;
+	}//end overriding()
 
 	/**
 	 * The profile as the admin settings page reads it.
@@ -272,19 +280,42 @@ final class UrgencyProfile {
 			return $default;
 		}
 
-		if (is_string($raw) === true) {
-			$raw = trim($raw);
-		}
-
-		$value = (float)$raw;
+		$value = self::wholeIf(value: self::numberOf(raw: $raw), whole: $range['whole']);
 		if (is_finite($value) === false) {
 			return $default;
 		}
 
-		if ($range['whole'] === true) {
-			$value = floor($value);
-		}
-
 		return min(max($value, 0.0), (float)$range['max']);
 	}//end bounded()
+
+	/**
+	 * A stored value as a number, a string read without its surrounding space.
+	 *
+	 * @param mixed $raw The stored value.
+	 *
+	 * @return float The number.
+	 */
+	private static function numberOf(mixed $raw): float {
+		if (is_string($raw) === true) {
+			return (float)trim($raw);
+		}
+
+		return (float)$raw;
+	}//end numberOf()
+
+	/**
+	 * The value rounded down to a whole number when the setting counts whole days.
+	 *
+	 * @param float $value The value.
+	 * @param bool  $whole Whether it is a whole number of days.
+	 *
+	 * @return float The value.
+	 */
+	private static function wholeIf(float $value, bool $whole): float {
+		if ($whole === true) {
+			return floor($value);
+		}
+
+		return $value;
+	}//end wholeIf()
 }//end class

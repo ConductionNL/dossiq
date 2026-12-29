@@ -45,7 +45,7 @@ class AdviceRepositoryTest extends TestCase {
 	 *
 	 * @return SettingsService
 	 */
-	private function settings(?object $objectService, array $config = ['register' => '5', 'advies_aanvraag_schema' => '7']): SettingsService {
+	private function settings(?object $objectService, array $config = ['register' => '5', 'advice_request_record_schema' => '7']): SettingsService {
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
 		$settings->method('getConfigValue')->willReturnCallback(
@@ -139,7 +139,7 @@ class AdviceRepositoryTest extends TestCase {
 	 */
 	public static function incompleteConfig(): array {
 		return [
-			'no register' => [['advies_aanvraag_schema' => '7']],
+			'no register' => [['advice_request_record_schema' => '7']],
 			'no schema' => [['register' => '5']],
 			'neither' => [[]],
 		];
@@ -205,7 +205,7 @@ class AdviceRepositoryTest extends TestCase {
 	public function testFindOpenSearchesRequestedAdviceOnTheSlugPath(): void {
 		$service = $this->objectService(['searchObjectsBySlug' => static fn (): array => [['id' => 'a3']]]);
 		$repository = new AdviceRepository(
-			$this->settings($service, ['register' => 'dossiq', 'advies_aanvraag_schema' => 'advies']),
+			$this->settings($service, ['register' => 'dossiq', 'advice_request_record_schema' => 'advies']),
 			$this->createMock(LoggerInterface::class)
 		);
 
@@ -258,11 +258,11 @@ class AdviceRepositoryTest extends TestCase {
 	 * @return void
 	 */
 	public function testASavedTransitionFollowsOntoTheTask(): void {
-		$store = $this->createMock(originalClassName: AdviceTaskStore::class);
+		$store = $this->createMock(AdviceTaskStore::class);
 		$store->expects($this->once())->method('followAdviceRequest')->with('a1', ['status' => 'received'], ['id' => 'a1', 'status' => 'received'])->willReturn(true);
 
 		$service = $this->objectService(answers: ['find' => static fn (): array => ['id' => 'a1'], 'saveObject' => static fn (): array => ['id' => 'a1', 'status' => 'received']]);
-		$logger  = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger  = $this->createMock(LoggerInterface::class);
 		(new AdviceRepository(settingsService: $this->settings(objectService: $service), logger: $logger, taskStore: $store))
 			->save(update: ['status' => 'received'], adviceId: 'a1');
 
@@ -271,7 +271,7 @@ class AdviceRepositoryTest extends TestCase {
 				throw new RuntimeException('constraint violated');
 			}]
 		);
-		$untouched = $this->createMock(originalClassName: AdviceTaskStore::class);
+		$untouched = $this->createMock(AdviceTaskStore::class);
 		$untouched->expects($this->never())->method('followAdviceRequest');
 		try {
 			(new AdviceRepository(settingsService: $this->settings(objectService: $refusing), logger: $logger, taskStore: $untouched))
@@ -287,11 +287,11 @@ class AdviceRepositoryTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnExternalRowFollowsAsExternal(): void {
-		$store = $this->createMock(originalClassName: AdviceTaskStore::class);
+		$store = $this->createMock(AdviceTaskStore::class);
 		$store->expects($this->once())->method('followAdviceRequest')->with('a1', ['status' => 'received'], ['id' => 'a1', 'type' => 'extern', 'status' => 'received'])->willReturn(true);
 
 		$service = $this->objectService(answers: ['find' => static fn (): array => ['id' => 'a1'], 'saveObject' => static fn (): array => ['id' => 'a1', 'type' => 'extern', 'status' => 'received']]);
-		$logger  = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger  = $this->createMock(LoggerInterface::class);
 		$saved   = (new AdviceRepository(settingsService: $this->settings(objectService: $service), logger: $logger, taskStore: $store))
 			->save(update: ['status' => 'received'], adviceId: 'a1');
 

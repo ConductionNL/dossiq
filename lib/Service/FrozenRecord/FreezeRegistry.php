@@ -96,25 +96,47 @@ class FreezeRegistry implements FreezeRegistryInterface {
 	 */
 	#[Override]
 	public function forRecord(array $record): ?FreezeDefinition {
-		$self = ($record['@self'] ?? []);
-		$candidate = '';
-		if (is_array($self) === true && is_scalar(($self['schema'] ?? null)) === true) {
-			$candidate = (string)$self['schema'];
-		}
-
+		$candidate = $this->schemaOf(record: $record);
 		if ($candidate === '') {
 			return null;
 		}
 
 		foreach ($this->definitions() as $definition) {
-			$expected = $this->resolve(schema: $definition->schema);
-			if ($expected !== '' && ($candidate === $expected || str_ends_with($candidate, '/' . $expected) === true)) {
+			if ($this->names(candidate: $candidate, expected: $this->resolve(schema: $definition->schema)) === true) {
 				return $definition;
 			}
 		}
 
 		return null;
 	}//end forRecord()
+
+	/**
+	 * The schema a record payload names in its `@self`, or ''.
+	 *
+	 * @param array<string, mixed> $record The record payload.
+	 *
+	 * @return string The schema reference, or ''.
+	 */
+	private function schemaOf(array $record): string {
+		$self = ($record['@self'] ?? []);
+		if (is_array($self) === true && is_scalar(($self['schema'] ?? null)) === true) {
+			return (string)$self['schema'];
+		}
+
+		return '';
+	}//end schemaOf()
+
+	/**
+	 * Whether a record's schema reference is the expected schema, bare or as a path ending in it.
+	 *
+	 * @param string $candidate The record's schema reference.
+	 * @param string $expected  The resolved schema; '' matches nothing.
+	 *
+	 * @return bool True when it names it.
+	 */
+	private function names(string $candidate, string $expected): bool {
+		return $expected !== '' && ($candidate === $expected || str_ends_with($candidate, '/' . $expected) === true);
+	}//end names()
 
 	/**
 	 * Every valid configured entry.

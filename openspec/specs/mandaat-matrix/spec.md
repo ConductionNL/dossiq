@@ -225,6 +225,22 @@ is replaced in a role.
 - WHEN the daily sweep runs
 - THEN the handover of `rol-manager` SHALL be queued, so the escalation goes to frank
 
+#### Scenario: A skipped night is caught up
+@e2e exclude covered by tests/Unit/Service/Mandate/EndedRoleAssignmentsTest.php::testARangeOfDaysPicksEveryRoleThatEndedInIt and tests/Unit/BackgroundJob/EndedRoleAssignmentJobTest.php::testASkippedNightIsCaughtUpFromTheLastSweptDay (phpunit)
+
+The sweep SHALL keep the last day it covered and SHALL cover every day after it up to yesterday, so a night the background jobs did not run is not lost. On its first run it covers yesterday only, and a single sweep covers at most 31 days.
+
+- GIVEN carol's assignment to `rol-manager` ended two days ago, an open escalation under that role, frank holding `rol-manager` today, and the sweep last ran three days ago
+- WHEN the sweep runs
+- THEN the handover of `rol-manager` SHALL be queued, so the escalation goes to frank
+
+#### Scenario: A day is swept once
+@e2e exclude covered by tests/Unit/Service/Mandate/EndedRoleAssignmentsTest.php::testADayAlreadySweptIsNotPickedAgain and tests/Unit/BackgroundJob/EndedRoleAssignmentJobTest.php::testADaySweptYesterdayIsSweptOnce (phpunit)
+
+- GIVEN the sweep ran yesterday and handed over the roles that ended the day before
+- WHEN it runs today
+- THEN it SHALL queue only the roles whose assignment ended yesterday
+
 ### Requirement: Decidesk Mandate Import
 
 The `DecideskImportService` SHALL fetch a besluit and its attached mandate table from decidesk,

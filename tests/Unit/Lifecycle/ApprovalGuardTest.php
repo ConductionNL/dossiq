@@ -107,10 +107,10 @@ class ApprovalGuardTest extends TestCase {
 			];
 		}
 
-		$resolver = $this->createMock(originalClassName: CaseTypeResolver::class);
+		$resolver = $this->createMock(CaseTypeResolver::class);
 		$resolver->method('effectiveCaseType')->willReturn($caseType);
 
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			static function (Event $event) use ($answer): void {
 				if ($answer !== null && $event instanceof DecisionStateRequestedEvent) {
@@ -300,22 +300,22 @@ class ApprovalGuardTest extends TestCase {
 	 * @return GuardRegistry The registry.
 	 */
 	private function registryWith(?ApprovalGuard $approvals): GuardRegistry {
-		$checklist = $this->createMock(originalClassName: StatusChecklistGuard::class);
+		$checklist = $this->createMock(StatusChecklistGuard::class);
 		$checklist->method('evaluate')->willReturn(new GuardResult(passed: true));
 
-		$capacity = $this->createMock(originalClassName: CapacityGuard::class);
+		$capacity = $this->createMock(CapacityGuard::class);
 		$capacity->method('evaluate')->willReturn(new GuardResult(passed: true));
 
 		return new GuardRegistry(
 			caseContent: new CaseContentGuards(
-				checklist: $this->createMock(originalClassName: ChecklistGuard::class),
-				requiredField: $this->createMock(originalClassName: RequiredFieldGuard::class),
-				requiredDocument: $this->createMock(originalClassName: RequiredDocumentGuard::class),
+				checklist: $this->createMock(ChecklistGuard::class),
+				requiredField: $this->createMock(RequiredFieldGuard::class),
+				requiredDocument: $this->createMock(RequiredDocumentGuard::class),
 				statusChecklist: $checklist,
 			),
 			actor: new ActorGuards(
-				roleGuard: $this->createMock(originalClassName: RoleGuard::class),
-				authority: $this->createMock(originalClassName: DelegatedAuthorityGuard::class),
+				roleGuard: $this->createMock(RoleGuard::class),
+				authority: $this->createMock(DelegatedAuthorityGuard::class),
 			),
 			statusEntry: new StatusEntryGuards(
 				// `status-capacity-limit` (#2932) landed beside this change and made
@@ -436,13 +436,13 @@ class ApprovalGuardTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableCaseTypeRefusesRatherThanAllowing(): void {
-		$resolver = $this->createMock(originalClassName: CaseTypeResolver::class);
+		$resolver = $this->createMock(CaseTypeResolver::class);
 		$resolver->method('effectiveCaseType')->willThrowException(new \RuntimeException('register down'));
 
 		$gate = new ApprovalGate(
 			caseTypes: $resolver,
 			decisions: new ContractDecisionDelegationService(
-				eventDispatcher: $this->createMock(originalClassName: IEventDispatcher::class),
+				eventDispatcher: $this->createMock(IEventDispatcher::class),
 				logger: new NullLogger(),
 			),
 			logger: new NullLogger(),

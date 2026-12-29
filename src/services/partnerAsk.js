@@ -55,21 +55,48 @@ export function askRefusal(form, caseId) {
 	if (String(caseId || '') === '') {
 		return t('dossiq', 'Open a case first.')
 	}
+	return askFieldRefusal(form)
+}
+
+/**
+ * The sentence for the first field of the ask form that is missing or malformed, or ''.
+ *
+ * @param {object} form The ask form.
+ * @return {string} The sentence.
+ */
+function askFieldRefusal(form) {
 	if (String(form.title || '').trim() === '') {
 		return t('dossiq', 'Say what the partner is asked for.')
 	}
-	if (/^\d{8}$/.test(String(form.kvk || '').trim()) === false) {
+	if (!/^\d{8}$/.test(String(form.kvk || '').trim())) {
 		return t('dossiq', "Enter the partner's KvK number of eight digits.")
 	}
-	if (
-		/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(form.email || '').trim()) === false
-	) {
+	return contactRefusal(form)
+}
+
+/**
+ * The sentence for a malformed e-mail address or wanted-by date of the ask form, or ''.
+ *
+ * @param {object} form The ask form.
+ * @return {string} The sentence.
+ */
+function contactRefusal(form) {
+	if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(form.email || '').trim())) {
 		return t('dossiq', "Enter the partner's e-mail address.")
 	}
-	if (form.dueAt && /^\d{4}-\d{2}-\d{2}$/.test(String(form.dueAt)) === false) {
-		return t('dossiq', 'Choose the date the answer is wanted by.')
-	}
-	return ''
+	return dueDateRefusal(form.dueAt)
+}
+
+/**
+ * The sentence for a wanted-by date that is not a calendar day, or '' (none given is fine).
+ *
+ * @param {unknown} dueAt The wanted-by date.
+ * @return {string} The sentence.
+ */
+function dueDateRefusal(dueAt) {
+	return dueAt && !/^\d{4}-\d{2}-\d{2}$/.test(String(dueAt))
+		? t('dossiq', 'Choose the date the answer is wanted by.')
+		: ''
 }
 
 /**

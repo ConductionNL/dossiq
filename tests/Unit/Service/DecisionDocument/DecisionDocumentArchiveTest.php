@@ -88,10 +88,10 @@ class DecisionDocumentArchiveTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->stateMachine = $this->createMock(originalClassName: DecisionMoves::class);
-		$this->repository = $this->createMock(originalClassName: DecisionDocumentRepository::class);
-		$this->adapter = $this->createMock(originalClassName: ArchivalAdapterInterface::class);
-		$this->packet = $this->createMock(originalClassName: AuditPacketBuilder::class);
+		$this->stateMachine = $this->createMock(DecisionMoves::class);
+		$this->repository = $this->createMock(DecisionDocumentRepository::class);
+		$this->adapter = $this->createMock(ArchivalAdapterInterface::class);
+		$this->packet = $this->createMock(AuditPacketBuilder::class);
 	}//end setUp()
 
 	/**
@@ -100,12 +100,12 @@ class DecisionDocumentArchiveTest extends TestCase {
 	 * @return DecisionDocumentArchive
 	 */
 	private function archive(): DecisionDocumentArchive {
-		$kinds = $this->createMock(originalClassName: MandaatVerifier::class);
+		$kinds = $this->createMock(MandaatVerifier::class);
 		$kinds->method('definitionFor')->willReturn(new DecisionDocumentDefinition(kind: 'beschikking', block: MandaatVerifier::DEFAULTS));
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$lifecycle = new DecisionDocumentLifecycle(
 			validator: new DecisionDocumentValidator(container: $container),
-			numberer: $this->createMock(originalClassName: DocumentSeriesNumberer::class),
+			numberer: $this->createMock(DocumentSeriesNumberer::class),
 			container: $container,
 		);
 

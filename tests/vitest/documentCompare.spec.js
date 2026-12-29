@@ -247,6 +247,20 @@ describe('loadFilinqCompare', () => {
 		loadFilinqCompare({ roots })
 		expect(document.head.querySelectorAll('script')).toHaveLength(2)
 	})
+
+	it('loads into the window and document it is given, with the request token as nonce', async () => {
+		resetFilinqCompare()
+		const doc = document.implementation.createHTMLDocument('host')
+		const mountCompare = vi.fn()
+		const win = { OC: { requestToken: 'tok-1' }, OCA: {} }
+		const loaded = loadFilinqCompare({ roots: { filinq: '/apps/filinq' }, win, doc })
+
+		const script = doc.head.querySelector('script')
+		expect(script.nonce).toBe(btoa('tok-1'))
+		win.OCA.Filinq = { mountCompare }
+		script.onload()
+		expect(await loaded).toBe(mountCompare)
+	})
 })
 
 describe('the items of a delivered set', () => {

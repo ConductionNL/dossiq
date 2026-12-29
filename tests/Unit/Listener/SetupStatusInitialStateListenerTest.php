@@ -57,7 +57,7 @@ final class SetupStatusInitialStateListenerTest extends TestCase {
 	 */
 	private function provided(Event $event, ?bool $isAdmin, array $delegated=[], array $memberOf=[]): array {
 		$provided     = [];
-		$initialState = $this->createMock(originalClassName: IInitialState::class);
+		$initialState = $this->createMock(IInitialState::class);
 		$initialState->method('provideInitialState')->willReturnCallback(
 			static function (string $key, mixed $data) use (&$provided): void {
 				$provided[$key] = $data;
@@ -66,13 +66,13 @@ final class SetupStatusInitialStateListenerTest extends TestCase {
 
 		$user = null;
 		if ($isAdmin !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn('sanne');
 		}
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isAdmin')->willReturnMap([['sanne', $isAdmin === true]]);
 		$groups->method('isInGroup')->willReturnCallback(
 			static fn (string $userId, string $group): bool => $userId === 'sanne' && in_array($group, $memberOf, true)
@@ -100,13 +100,13 @@ final class SetupStatusInitialStateListenerTest extends TestCase {
 		$rows = array_map(static fn (string $group): array => ['group_id' => $group], $groups);
 		$rows[] = false;
 
-		$result = $this->createMock(originalClassName: IResult::class);
+		$result = $this->createMock(IResult::class);
 		$result->method('fetch')->willReturnOnConsecutiveCalls(...$rows);
 
-		$expr = $this->createMock(originalClassName: IExpressionBuilder::class);
+		$expr = $this->createMock(IExpressionBuilder::class);
 		$expr->method('eq')->willReturn('class = :class');
 
-		$query = $this->createMock(originalClassName: IQueryBuilder::class);
+		$query = $this->createMock(IQueryBuilder::class);
 		$query->method('select')->willReturnSelf();
 		$query->method('from')->willReturnSelf();
 		$query->method('where')->willReturnSelf();
@@ -114,7 +114,7 @@ final class SetupStatusInitialStateListenerTest extends TestCase {
 		$query->method('createNamedParameter')->willReturn(':class');
 		$query->method('executeQuery')->willReturn($result);
 
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturn($query);
 
 		return $db;
@@ -129,9 +129,9 @@ final class SetupStatusInitialStateListenerTest extends TestCase {
 	 * @return BeforeTemplateRenderedEvent
 	 */
 	private function rendered(string $app, bool $loggedIn): BeforeTemplateRenderedEvent {
-		$response = $this->createMock(originalClassName: TemplateResponse::class);
+		$response = $this->createMock(TemplateResponse::class);
 		$response->method('getApp')->willReturn($app);
-		$event = $this->createMock(originalClassName: BeforeTemplateRenderedEvent::class);
+		$event = $this->createMock(BeforeTemplateRenderedEvent::class);
 		$event->method('isLoggedIn')->willReturn($loggedIn);
 		$event->method('getResponse')->willReturn($response);
 

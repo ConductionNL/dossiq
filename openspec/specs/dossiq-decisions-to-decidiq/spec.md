@@ -41,7 +41,7 @@ dossiq SHALL NOT ship UI that creates, edits or deletes decision or proposal rec
 
 ### Requirement: REQ-DDTD-003 — No new local DMN evaluation
 
-dossiq's own decision-table stack (service, controller, transition handler, flow node, admin tab) is retired: its tables live in OpenRegister's `decision-tables` register and are evaluated through OpenRegister's `DecisionTableStore` (decision-tables-live-in-openregister). No new consumer of `DecisionTableEvaluator` may appear in dossiq: the set of referencing files is closed and reason-bearing, and holds only sanctioned consumers. The old `decisionTable` schema stays only for rows the move left behind, and retires once none is left (dossiq#10473).
+dossiq's own decision-table stack (service, controller, transition handler, flow node, admin tab) is retired: its tables live in OpenRegister's `decision-tables` register and are evaluated through OpenRegister's `DecisionTableStore` (decision-tables-live-in-openregister). No new consumer of `DecisionTableEvaluator` may appear in dossiq: the set of referencing files is closed and reason-bearing, and holds only sanctioned consumers. The old `decisionTable` schema is retired: the rows the move left behind are exported to `retired/decision-tables.json` in dossiq's app data (dossiq#10473).
 
 #### Scenario: A new evaluator consumer fails the structural test
 

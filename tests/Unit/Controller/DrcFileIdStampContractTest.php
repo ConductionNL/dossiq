@@ -150,8 +150,8 @@ class DrcFileIdStampContractTest extends TestCase {
 			zgwService: $this->zgwService,
 			l10n: $l10n,
 			documents: $this->documents,
-			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			mappings: $this->createMock(ZgwMappingServiceInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			openRegister: $this->bridgeOf($this->zgwService)
 		);
 	}//end setUp()
@@ -329,7 +329,7 @@ class DrcFileIdStampContractTest extends TestCase {
 
 		$this->assertInstanceOf(JSONResponse::class, $response);
 		$this->assertLessThan(
-			expected: 400,
+			400,
 			actual: $response->getStatus(),
 			message: 'An unresolvable file id must not turn a written document into an error response.'
 		);

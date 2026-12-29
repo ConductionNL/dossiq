@@ -128,6 +128,15 @@ describe('the handlers write the message read state and nowhere else', () => {
 		)
 	})
 
+	it('takes the row from the argument itself when its item is no row, and skips arguments that are no object', async () => {
+		axios.delete.mockResolvedValue({ data: { unread: true } })
+
+		await markMessageUnread({ actionId: 'mark-unread', item: 'msg-9', id: 'msg-3' }, 'row-click')
+
+		expect(axios.delete).toHaveBeenCalledTimes(1)
+		expect(axios.delete.mock.calls[0][0]).toBe(URL)
+	})
+
 	it('marks a message read with a PUT carrying no sub-resource', async () => {
 		axios.put.mockResolvedValue({
 			data: { unread: false, notificationsCleared: 1 },

@@ -66,6 +66,13 @@ class PhaseTermService implements PhaseTermServiceInterface {
 	public const STATUS_COMPLETED = 'completed';
 
 	/**
+	 * Counts the days between two moments.
+	 *
+	 * @var DayCount
+	 */
+	private readonly DayCount $days;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param TermService $termService The one writer of a term instance.
@@ -73,7 +80,6 @@ class PhaseTermService implements PhaseTermServiceInterface {
 	 * @param TermDeclarationReader $declarations What the case type and its phases declare.
 	 * @param ChainTermSplitter $splitter Splitting one chain term over its steps.
 	 * @param LoggerInterface $logger Logger.
-	 * @param DayCount $days Counts the days between two moments.
 	 */
 	public function __construct(
 		private readonly TermService $termService,
@@ -81,8 +87,8 @@ class PhaseTermService implements PhaseTermServiceInterface {
 		private readonly TermDeclarationReader $declarations,
 		private readonly ChainTermSplitter $splitter,
 		private readonly LoggerInterface $logger,
-		private readonly DayCount $days = new DayCount(),
 	) {
+		$this->days = new DayCount();
 	}//end __construct()
 
 	/**
@@ -147,11 +153,13 @@ class PhaseTermService implements PhaseTermServiceInterface {
 	 */
 	private function startPhaseClock(array $clock, DateTimeImmutable $moment): ?array {
 		$instance = $this->terms->bindLeadTime(
-			caseId: $clock['case'],
-			kind: TermKind::PHASE,
-			days: $clock['days'],
-			start: $moment,
-			extra: ['statusType' => $clock['phase']],
+			clock: new LeadTimeClock(
+				caseId: $clock['case'],
+				kind: TermKind::PHASE,
+				days: $clock['days'],
+				start: $moment,
+				extra: ['statusType' => $clock['phase']],
+			)
 		);
 
 		$this->logger->info('Dossiq phase term: a phase clock started', $clock);

@@ -177,8 +177,6 @@ class CollectionCaseLinks {
 	 * @return void
 	 */
 	private function writeCaseObjects(CollectionLink $link): void {
-		$objectService = $link->objectService;
-		$register = $link->register;
 		$schema = $this->settingsService->getConfigValue('case_object_schema');
 		foreach ((array)($link->collection['items'] ?? []) as $item) {
 			$publication = $this->publicationOf(item: $item);
@@ -187,25 +185,32 @@ class CollectionCaseLinks {
 			}
 
 			$object = $this->caseObjectFor(link: $link, item: $item);
-
-			try {
-				$this->runAsSystemIfAvailable(
-					objectService: $objectService,
-					operation: fn (): mixed => $objectService->saveObject(
-						object: $object,
-						options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema)),
-						_rbac: false,
-						_multitenancy: false
-					)
-				);
-			} catch (Throwable $e) {
-				$this->logger->error(
-					'CollectionCaseLinks: a collection item could not be linked to the case',
-					['case' => $link->caseId, 'publication' => $publication, 'error' => $e->getMessage()]
-				);
-			}
-		}//end foreach
+			$this->saveCaseObject(link: $link, write: ['object' => $object, 'schema' => $schema, 'publication' => $publication]);
+		}
 	}//end writeCaseObjects()
+
+	/**
+	 * Store one case object as the system; a failure is logged and the other
+	 * items still go in.
+	 *
+	 * @param CollectionLink       $link  The collection being linked.
+	 * @param array<string, mixed> $write The case object (object), its schema (schema) and the publication it names (publication).
+	 *
+	 * @return void
+	 */
+	private function saveCaseObject(CollectionLink $link, array $write): void {
+		$objectService = $link->objectService;
+		$options = new ObjectSaveOptions(target: new ObjectFindTarget(register: $link->register, schema: $write['schema']));
+		try {
+			$this->runAsSystemIfAvailable(
+				objectService: $objectService,
+				operation: fn (): mixed => $objectService->saveObject(object: $write['object'], options: $options, _rbac: false, _multitenancy: false)
+			);
+		} catch (Throwable $e) {
+			$context = ['case' => $link->caseId, 'publication' => $write['publication'], 'error' => $e->getMessage()];
+			$this->logger->error('CollectionCaseLinks: a collection item could not be linked to the case', $context);
+		}
+	}//end saveCaseObject()
 
 	/**
 	 * The publication a collection item names, or '' for an item that is not one.
@@ -271,7 +276,20 @@ class CollectionCaseLinks {
 			$title = '';
 		}
 
-		$note = trim($note);
+		return self::joined(title: $title, note: trim($note));
+	}//end describe()
+
+	/**
+	 * The publication's title and the note joined, or whichever of them there is.
+	 *
+	 * @param string $title The publication's title, or ''.
+	 * @param string $note  The note, or ''.
+	 *
+	 * @return string The description.
+	 *
+	 * @spec openspec/specs/woo-request-intake/spec.md#requirement-one-service-creates-every-woo-request-req-wri-002
+	 */
+	private static function joined(string $title, string $note): string {
 		if ($title !== '' && $note !== '') {
 			return $title . ': ' . $note;
 		}
@@ -281,7 +299,7 @@ class CollectionCaseLinks {
 		}
 
 		return $note;
-	}//end describe()
+	}//end joined()
 
 	/**
 	 * Append the case to the collection's `sourceOf`, once, leaving its items alone.
