@@ -242,7 +242,8 @@ class AdviceTaskStore {
 		}
 
 		// In the row's state: a request whose deadline had already passed was expired on its first save.
-		return $this->write(...$this->inRowState(slug: 'adviceRequestRecord', built: $this->adviceRequestTask(request: $request, rowId: $rowId), row: $request));
+		$built = $this->adviceRequestTask(request: $request, rowId: $rowId);
+		return $this->write(...$this->inRowState(slug: 'adviceRequestRecord', built: $built, row: $request));
 	}//end fileAdviceRequest()
 
 	/**
@@ -384,7 +385,11 @@ class AdviceTaskStore {
 		}
 
 		// Tasks already moved are keyed by the schema's old Dutch name, which is stored data.
-		$keyName = ($slug === 'adviceRequestRecord') ? 'adviesAanvraag' : $slug;
+		$keyName = $slug;
+		if ($slug === 'adviceRequestRecord') {
+			$keyName = 'adviesAanvraag';
+		}
+
 		if ($this->tasks->keyedTaskId(key: 'dossiq:' . $keyName . '/' . $rowId) !== '') {
 			return 'present';
 		}
@@ -413,7 +418,7 @@ class AdviceTaskStore {
 	/**
 	 * A built task set to the state and outcome its row's status maps to (design D2, D4).
 	 *
-	 * @param string                                                                                         $slug  `adviceRequestRecord` or `consultation`.
+	 * @param string $slug  `adviceRequestRecord` or `consultation`.
 	 * @param array{task: array<string, mixed>, metadata: array<string, mixed>, caseId: string, rowId: string} $built The built task.
 	 * @param array<string, mixed>                                                                           $row   The row, with its status.
 	 *
