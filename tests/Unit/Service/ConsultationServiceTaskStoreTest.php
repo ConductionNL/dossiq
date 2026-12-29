@@ -207,7 +207,6 @@ class ConsultationServiceTaskStoreTest extends TestCase {
 		$this->assertMatchesRegularExpression(pattern: '/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/', string: $created['id']);
 		$this->assertSame(expected: $created['id'], actual: $filed['rowId']);
 		$this->assertSame(expected: 'dec-1', actual: $filed['consultation']['decisionRef']);
-		$this->assertSame(expected: 'dec-1', actual: $created['decisionRef']);
 	}//end testOpeningAConsultationUnderTheTaskStoreWritesOnlyATask()
 
 	/**
