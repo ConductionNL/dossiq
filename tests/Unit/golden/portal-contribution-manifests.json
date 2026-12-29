@@ -5189,69 +5189,8 @@
     },
     "inspector": {
         "label": "Inspecties",
-        "collections": [
-            {
-                "id": "inspectieRapporten",
-                "register": "dossiq",
-                "schema": "inspectieRapport",
-                "scopeField": "assignedInspectorRef",
-                "label": "Mijn inspecties",
-                "listable": true,
-                "minTrust": "low",
-                "fields": [
-                    "case",
-                    "checklist",
-                    "inspectionDate",
-                    "location",
-                    "result",
-                    "failedItems",
-                    "remarks",
-                    "followUpRequired"
-                ]
-            },
-            {
-                "id": "checklistRuns",
-                "register": "dossiq",
-                "schema": "inspectionChecklistRun",
-                "scopeField": "assignedInspectorRef",
-                "label": "Mijn checklists",
-                "listable": true,
-                "minTrust": "low",
-                "fields": [
-                    "case",
-                    "template",
-                    "templateVersion",
-                    "startedAt",
-                    "completedAt",
-                    "submittedAt",
-                    "status",
-                    "overallResult",
-                    "followUpType",
-                    "syncState"
-                ]
-            }
-        ],
+        "collections": [],
         "actions": [
-            {
-                "id": "submitChecklistRun",
-                "type": "update",
-                "label": "Checklist indienen",
-                "register": "dossiq",
-                "schema": "inspectionChecklistRun",
-                "scopeField": "assignedInspectorRef",
-                "minTrust": "low",
-                "fields": [
-                    "responses",
-                    "overallResult",
-                    "followUpType",
-                    "photos",
-                    "completedAt",
-                    "status"
-                ],
-                "set": {
-                    "status": "submitted"
-                }
-            },
             {
                 "id": "completeChecklistTask",
                 "label": "Checklist invullen",
@@ -5281,38 +5220,7 @@
             }
         ],
         "notifications": [],
-        "pages": [
-            {
-                "id": "inspectieRapporten",
-                "label": "Mijn inspecties",
-                "group": "Inspecties",
-                "blocks": [
-                    {
-                        "type": "collection",
-                        "collection": "inspectieRapporten"
-                    },
-                    {
-                        "type": "detail",
-                        "collection": "inspectieRapporten"
-                    }
-                ]
-            },
-            {
-                "id": "checklistRuns",
-                "label": "Mijn checklists",
-                "group": "Inspecties",
-                "blocks": [
-                    {
-                        "type": "collection",
-                        "collection": "checklistRuns"
-                    },
-                    {
-                        "type": "detail",
-                        "collection": "checklistRuns"
-                    }
-                ]
-            }
-        ]
+        "pages": []
     },
     "employee": null,
     "(no audience)": null

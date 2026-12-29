@@ -3,9 +3,9 @@
 /**
  * Dossiq immutability listener registrar.
  *
- * The pre-persist immutability guards: REQ-SUB-007 (a bewijsstuk linked to a
- * vaststelling is frozen) and REQ-IC-8 (a submitted inspectionChecklistRun is
- * append-only). They live in their own registrar because
+ * The pre-persist immutability guards, such as REQ-SUB-007 (a bewijsstuk
+ * linked to a vaststelling is frozen). A completed inspection task stays final
+ * through OpenRegister's own task rules. They live in their own registrar because
  * `ObjectListenerRegistrar` is explicitly the home of the listeners that are
  * NOT scoped to a single subsystem, and because keeping them here holds that
  * class's object coupling inside the phpmd threshold.
@@ -38,7 +38,6 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Listener\Registrar;
 
 use OCA\Dossiq\Listener\BewijsstukImmutabilityListener;
-use OCA\Dossiq\Listener\ChecklistRunImmutabilityListener;
 use OCA\Dossiq\Listener\DisclosureDeliveredSetGuard;
 use OCA\OpenRegister\Event\ObjectDeletingEvent;
 use OCA\OpenRegister\Event\ObjectLeavingEvent;
@@ -65,7 +64,6 @@ class ImmutabilityListenerRegistrar {
 	public function register(IRegistrationContext $context): void {
 		$this->registerFrozenRecordGuards(context: $context);
 		$this->registerBewijsstukGuards(context: $context);
-		$this->registerChecklistRunGuards(context: $context);
 		// The beschikking's freeze and delete refusal are declared on its schema
 		// (x-openregister-lifecycle) and enforced by OpenRegister: no dossiq guard.
 		$this->registerWooDeliveredSetGuards(context: $context);
@@ -131,31 +129,6 @@ class ImmutabilityListenerRegistrar {
 			listener: BewijsstukImmutabilityListener::class
 		);
 	}//end registerBewijsstukGuards()
-
-	/**
-	 * Register the checklist run guard (REQ-IC-8).
-	 *
-	 * @param IRegistrationContext $context The registration context.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/subsidieverlening-keten/spec.md
-	 */
-	private function registerChecklistRunGuards(IRegistrationContext $context): void {
-		// REQ-IC-8: a submitted inspectionChecklistRun is append-only. The
-		// listener existed but was never referenced by any registrar, so the
-		// rule was not enforced by anything.
-		(new PreSaveBlock())->register(
-			context: $context,
-			event: ObjectUpdatingEvent::class,
-			listener: ChecklistRunImmutabilityListener::class
-		);
-		(new PreSaveBlock())->register(
-			context: $context,
-			event: ObjectLeavingEvent::class,
-			listener: ChecklistRunImmutabilityListener::class
-		);
-	}//end registerChecklistRunGuards()
 
 	/**
 	 * Register the Woo delivered set guard (REQ-WDS-002).
