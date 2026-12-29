@@ -27,10 +27,9 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Email\MailMessageSource
- */
+#[CoversClass(\OCA\Dossiq\Service\Email\MailMessageSource::class)]
 class MailMessageSourceTest extends TestCase {
 
 	/**

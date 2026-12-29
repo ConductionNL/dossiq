@@ -31,16 +31,18 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Begin a draft, and promote it.
  *
- * @covers \OCA\Dossiq\Service\Lifecycle\DraftCaseActs
- * @uses \OCA\Dossiq\Service\Lifecycle\CaseJournal
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\Support\RowList
- * @uses \OCA\Dossiq\Service\Support\SessionUid
  */
+#[CoversClass(\OCA\Dossiq\Service\Lifecycle\DraftCaseActs::class)]
+#[UsesClass(\OCA\Dossiq\Service\Lifecycle\CaseJournal::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\RowList::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SessionUid::class)]
 class DraftCaseTest extends TestCase {
 
 	/**
@@ -78,7 +80,7 @@ class DraftCaseTest extends TestCase {
 			'plannedEndDate' => '2026-10-13',
 		];
 
-		$this->store = $this->createMock(originalClassName: CaseStatusStore::class);
+		$this->store = $this->createMock(CaseStatusStore::class);
 		$this->store->method('loadCase')->willReturnCallback(fn (): array => $this->case);
 		$this->store->method('saveCase')->willReturnCallback(
 			function (array $case): array {
@@ -87,9 +89,9 @@ class DraftCaseTest extends TestCase {
 			}
 		);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('ahmed');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		$this->drafts = new DraftCaseActs(

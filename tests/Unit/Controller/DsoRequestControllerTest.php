@@ -49,35 +49,35 @@ class DsoRequestControllerTest extends TestCase {
 	 * @return DsoRequestController
 	 */
 	private function controller(?array $case, array $records = [], bool $loggedIn = true): DsoRequestController {
-		$repository = $this->createMock(originalClassName: DsoObjectRepositoryInterface::class);
+		$repository = $this->createMock(DsoObjectRepositoryInterface::class);
 		$repository->method('findZaak')->willReturn($case);
 
-		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objectService = $this->createMock(ObjectServiceInterface::class);
 		$objectService->method('find')->willReturnCallback(
 			function (int|string $id, mixed ...$rest) use ($records): ?ObjectEntityInterface {
 				if (isset($records[$id]) === false) {
 					return null;
 				}
 
-				$entity = $this->createMock(originalClassName: ObjectEntityInterface::class);
+				$entity = $this->createMock(ObjectEntityInterface::class);
 				$entity->method('jsonSerialize')->willReturn($records[$id]);
 				return $entity;
 			}
 		);
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('verzoek');
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
-		$session->method('getUser')->willReturn($loggedIn === true ? $this->createMock(originalClassName: IUser::class) : null);
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($loggedIn === true ? $this->createMock(IUser::class) : null);
 
 		return new DsoRequestController(
 			appName: 'dossiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			repository: $repository,
 			records: new IntakeSourceRecords(
 				objectService: $objectService,
 				appConfig: $appConfig,
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				logger: $this->createMock(LoggerInterface::class)
 			),
 			userSession: $session
 		);

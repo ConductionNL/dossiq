@@ -47,16 +47,16 @@ class ConsultationLinkControllerCoverageTest extends TestCase {
 	 * @return integer The response status.
 	 */
 	private function invite(array $body, ?string $password): int {
-		$guard = $this->createMock(originalClassName: ConsultationAccessGuardInterface::class);
+		$guard = $this->createMock(ConsultationAccessGuardInterface::class);
 		$guard->method('authorize')->willReturn(new ConsultationAccess());
 		$guard->method('requestBody')->willReturn($body);
 		$guard->method('currentUid')->willReturn('jan');
-		$links = $this->createMock(originalClassName: ExternalConsultationLinkServiceInterface::class);
+		$links = $this->createMock(ExternalConsultationLinkServiceInterface::class);
 		$links->expects($this->once())->method('invite')->with('cons-1', 'jan', $this->identicalTo(value: $password))->willReturn(['token' => 't']);
 
 		$controller = new ConsultationLinkController(
 			appName: 'dossiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			accessGuard: $guard,
 			externalLinks: $links,
 		);

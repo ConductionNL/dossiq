@@ -27,13 +27,15 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for EngineRunMigration.
  *
- * @covers \OCA\Dossiq\Service\CaseType\EngineRunMigration
- * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseType\EngineRunMigration::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class EngineRunMigrationTest extends TestCase {
 
 	/**

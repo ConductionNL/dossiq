@@ -90,12 +90,10 @@ class CaseTypeIntake {
 		$changes = [];
 		$answers = $this->answersOf(case: $case, config: $config);
 
-		if ($config['answersAt'] !== '') {
-			$kept = $this->keptAnswers(case: $case, config: $config, answers: $answers);
-			if ($kept !== $answers) {
-				$answers = $kept;
-				$changes[$config['answersAt']] = $answers;
-			}
+		$kept = $this->keptAnswers(case: $case, config: $config, answers: $answers);
+		if ($kept !== $answers) {
+			$answers = $kept;
+			$changes[$config['answersAt']] = $answers;
 		}
 
 		$changes = array_merge($changes, $this->fieldChanges(case: $case, config: $config, answers: $answers));
@@ -104,15 +102,35 @@ class CaseTypeIntake {
 
 		$changes = array_merge($changes, $this->partyChange(case: $case, config: $config));
 
-		if ($config['properties'] === true) {
-			$entries = $this->newEntries(case: $case, entries: $propertiesOf($answers));
-			if ($entries !== []) {
-				$changes['properties'] = array_merge($this->entriesOf(case: $case), $entries);
-			}
+		$intake = $config + ['added' => static fn (): array => $propertiesOf($answers)];
+
+		return array_merge($changes, $this->propertiesChange(case: $case, intake: $intake));
+	}//end changesFor()
+
+	/**
+	 * The case's property entries with those the answers add, when the intake
+	 * writes properties and the answers bring new ones; else [].
+	 *
+	 * @param array<string, mixed> $case   The case as received.
+	 * @param array<string, mixed> $intake The case type's intake (configOf()), with `added`: a callable answering
+	 *                                     the property entries the completed answers bring.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/case-intake-destination/spec.md#requirement-a-case-type-may-say-what-its-intake-does-to-a-received-case
+	 */
+	private function propertiesChange(array $case, array $intake): array {
+		if ($intake['properties'] !== true) {
+			return [];
 		}
 
-		return $changes;
-	}//end changesFor()
+		$entries = $this->newEntries(case: $case, entries: $intake['added']());
+		if ($entries === []) {
+			return [];
+		}
+
+		return ['properties' => array_merge($this->entriesOf(case: $case), $entries)];
+	}//end propertiesChange()
 
 	/**
 	 * The case fields `fieldsFrom` fills from a sent answer.
@@ -133,7 +151,7 @@ class CaseTypeIntake {
 		$changes = [];
 		foreach (($config['fieldsFrom'] ?? []) as $field => $answer) {
 			$value = ($answers[$answer] ?? null);
-			if (is_scalar($value) === false || trim((string)$value) === '' || ($case[$field] ?? null) === $value) {
+			if ($this->textOf(value: $value) === '' || ($case[$field] ?? null) === $value) {
 				continue;
 			}
 
@@ -208,18 +226,13 @@ class CaseTypeIntake {
 			return '';
 		}
 
-		$value = ($this->answersOf(case: $case, config: $config)[$config['dossierAnswer']] ?? '');
-
-		if (is_scalar($value) === false) {
-			return '';
-		}
-
-		return trim((string)$value);
+		return $this->textOf(value: ($this->answersOf(case: $case, config: $config)[$config['dossierAnswer']] ?? ''));
 	}//end dossierOf()
 
 	/**
 	 * The answers as sent, completed: the origin when they name none, and each
 	 * `copy` answer from the case field it landed on (`onderwerp` from `title`).
+	 * An intake that keeps no answers (`answersAt` empty) leaves them as sent.
 	 *
 	 * @param array<string, mixed> $case    The case.
 	 * @param array<string, mixed> $config  The case type's intake.
@@ -228,10 +241,11 @@ class CaseTypeIntake {
 	 * @return array<string, mixed>
 	 */
 	private function keptAnswers(array $case, array $config, array $answers): array {
-		if ($config['origin'] !== '' && trim((string)($answers['origin'] ?? '')) === '') {
-			$answers['origin'] = $config['origin'];
+		if ($config['answersAt'] === '') {
+			return $answers;
 		}
 
+		$answers = $this->withOrigin(origin: (string)$config['origin'], answers: $answers);
 		foreach ($config['copy'] as $answer => $field) {
 			if (array_key_exists($answer, $answers) === false && is_scalar($case[$field] ?? null) === true) {
 				$answers[$answer] = $case[$field];
@@ -240,6 +254,22 @@ class CaseTypeIntake {
 
 		return $answers;
 	}//end keptAnswers()
+
+	/**
+	 * The answers with the case type's origin when they name none.
+	 *
+	 * @param string               $origin  The case type's origin; '' sets none.
+	 * @param array<string, mixed> $answers The answers as sent.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function withOrigin(string $origin, array $answers): array {
+		if ($origin !== '' && trim((string)($answers['origin'] ?? '')) === '') {
+			$answers['origin'] = $origin;
+		}
+
+		return $answers;
+	}//end withOrigin()
 
 	/**
 	 * The `copy` map: answer name to case field, plain names only.
@@ -329,15 +359,26 @@ class CaseTypeIntake {
 	 * @return string
 	 */
 	private function name(mixed $value): string {
-		if (is_scalar($value) === false) {
-			return '';
-		}
-
-		$name = trim((string)$value);
+		$name = $this->textOf(value: $value);
 		if (preg_match(self::NAME, $name) !== 1) {
 			return '';
 		}
 
 		return $name;
 	}//end name()
+
+	/**
+	 * A scalar value as trimmed text; anything else is ''.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return string
+	 */
+	private function textOf(mixed $value): string {
+		if (is_scalar($value) === false) {
+			return '';
+		}
+
+		return trim((string)$value);
+	}//end textOf()
 }//end class

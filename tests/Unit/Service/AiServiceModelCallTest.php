@@ -35,14 +35,16 @@ use OCA\Dossiq\Service\AiService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Model call and health check of AiService.
  *
- * @covers \OCA\Dossiq\Service\AiService
- * @uses \OCA\Dossiq\Service\Ai\AiModelIdentity
- * @uses \OCA\Dossiq\Service\Ai\AiModelRequest
  */
+#[CoversClass(\OCA\Dossiq\Service\AiService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Ai\AiModelIdentity::class)]
+#[UsesClass(\OCA\Dossiq\Service\Ai\AiModelRequest::class)]
 class AiServiceModelCallTest extends TestCase {
 
 	/**

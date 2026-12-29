@@ -23,10 +23,9 @@ namespace OCA\Dossiq\Tests\Unit\Service\Support;
 use OCA\Dossiq\Service\Support\ObjectAuditEvents;
 use OCA\OpenRegister\Db\ObjectEntity;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Support\ObjectAuditEvents
- */
+#[CoversClass(\OCA\Dossiq\Service\Support\ObjectAuditEvents::class)]
 class ObjectAuditEventsTest extends TestCase {
 
 	/**

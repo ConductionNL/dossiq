@@ -181,8 +181,8 @@ class VoorbeeldzakenCaseHistoryTest extends TestCase {
 		$this->assertFileExists(filename: self::DIR.'/'.$document['files'][0]['path']);
 
 		$documents = new PortalCaseDocuments(
-			settingsService: $this->createMock(originalClassName: SettingsServiceInterface::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			settingsService: $this->createMock(SettingsServiceInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 		$this->assertTrue(condition: $documents->isPublished(document: $document['data'], isDecision: false));
 

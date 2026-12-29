@@ -48,7 +48,7 @@ final class SurfaceLoadEventsTest extends TestCase {
 	 */
 	public function testEachPageDispatchesItsOwnInstalledEvents(): void {
 		$dispatched = [];
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->expects($this->any())->method('dispatchTyped')->willReturnCallback(
 			callback: static function (Event $event) use (&$dispatched): void {
 				$dispatched[] = $event::class;

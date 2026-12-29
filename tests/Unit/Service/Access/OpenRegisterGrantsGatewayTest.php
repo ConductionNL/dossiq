@@ -46,14 +46,14 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Drives the gateway over a container we dictate.
  *
- * @covers \OCA\Dossiq\Service\Access\OpenRegisterGrantsGateway
- *
  * @spec openspec/specs/case-management/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Access\OpenRegisterGrantsGateway::class)]
 class OpenRegisterGrantsGatewayTest extends TestCase {
 
 	/**

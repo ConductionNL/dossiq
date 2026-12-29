@@ -16,15 +16,16 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * What dossiq sends pipelinq for a contact moment, and how each of pipelinq's
  * answers is read back.
  *
- * @covers \OCA\Dossiq\Service\Pipelinq\ContactMomentBridge
- *
- * @uses \OCA\Dossiq\Service\Pipelinq\PipelinqGateway
  */
+#[CoversClass(\OCA\Dossiq\Service\Pipelinq\ContactMomentBridge::class)]
+#[UsesClass(\OCA\Dossiq\Service\Pipelinq\PipelinqGateway::class)]
 class ContactMomentBridgeBehaviourTest extends TestCase {
 
 	private LoggerInterface&MockObject $logger;

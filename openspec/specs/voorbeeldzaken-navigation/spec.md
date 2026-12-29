@@ -36,6 +36,7 @@ MUST list only `case-overview-sections` and `case-documents-list` in its overvie
 - AND it MUST NOT show the generic case data, priority, locations, case plan, term and flows cards
 
 #### Scenario: Other case types keep the generic Overview cards
+@e2e exclude partly covered by tests/vitest/overviewCardsPerCaseType.spec.js ('shows every generic Overview card while the case type lists no cards of its own, or where it lists that card') (vitest: each generic card is visible while the case type lists no cards). Not asserted: a real case of another type opened in a browser
 - GIVEN a case type that declares no overview cards
 - WHEN a user opens a case of that type
 - THEN its Overview tab MUST show the generic cards as before
@@ -76,6 +77,7 @@ is not the person on an open step, including a step whose stage names nobody but
 it MUST answer 404 for a case the reader may not read. The case MUST keep its status; the route walks on.
 
 #### Scenario: The director initials the note
+@e2e exclude partly covered by tests/Unit/Service/Cases/CaseApprovalRouteTest.php::testSignRecordsTheStagesVerb (phpunit: initialling an endorsement step records `endorsed` by the reader at that step and announces it). Not asserted: that Parafen then shows her step signed and the director-general's waiting, and that the note keeps its status
 - GIVEN Annemiek on turn at step 3 (endorsement) of MVZ-2026-4021
 - WHEN she presses Paraaf zetten
 - THEN decidiq MUST record an endorsed action by her at step 3
@@ -135,6 +137,7 @@ enabled before decidiq (workspace-demo's ministry order).
 - AND another reader MUST see Annemiek's step as waiting, not as theirs
 
 #### Scenario: No decidiq or no route
+@e2e exclude partly covered by tests/Unit/Service/Cases/CaseApprovalRouteTest.php::testNotRouted (phpunit: without decidiq, or for a case decidiq holds no route for, the service answers not routed). Not asserted: the endpoint's `routed: false` body, the card's wording, and the example set installing without the route
 - GIVEN an instance without decidiq, or a case decidiq holds no route for
 - WHEN a user opens a case whose type lists `case-approval-route`
 - THEN the endpoint MUST answer `routed: false` with no steps and the card MUST say the case is not on a sign-off route

@@ -28,10 +28,9 @@ use OCA\Dossiq\Service\CaseDocuments\FileRestrictionMirror;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\CaseDocuments\FileRestrictionMirror
- */
+#[CoversClass(\OCA\Dossiq\Service\CaseDocuments\FileRestrictionMirror::class)]
 class FileRestrictionMirrorTest extends TestCase {
 
 	/**
@@ -77,7 +76,7 @@ class FileRestrictionMirrorTest extends TestCase {
 	 * @return ContainerInterface The container.
 	 */
 	private function container(mixed $answer): ContainerInterface {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$get       = $container->method('get')->with(FileRestrictionMirror::SERVICE);
 		if ($answer instanceof \Throwable) {
 			$get->willThrowException($answer);
@@ -98,7 +97,7 @@ class FileRestrictionMirrorTest extends TestCase {
 	 */
 	public function testWithoutOpenRegisterTheMirrorIsUnavailableAndRefuses(): void {
 		$this->assertFalse(class_exists(FileRestrictionMirror::SERVICE));
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->expects($this->never())->method('get');
 		$mirror = new FileRestrictionMirror(container: $container);
 

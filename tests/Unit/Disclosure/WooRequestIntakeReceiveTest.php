@@ -214,7 +214,7 @@ class WooRequestIntakeReceiveTest extends TestCase {
 
 		$terms = null;
 		if ($withTerms === true) {
-			$terms = $this->createMock(originalClassName: TermService::class);
+			$terms = $this->createMock(TermService::class);
 			$terms->method('instancesForCase')->willReturnCallback(fn (string $caseId): array => $this->instances);
 		}
 
@@ -465,8 +465,7 @@ class WooRequestIntakeReceiveTest extends TestCase {
 			'generated-1',
 			'termijngebeurtenis',
 			self::stringContains('timer'),
-			['event' => 'not-started', 'term' => 'statutory'],
-			'internal'
+			['fields' => ['event' => 'not-started', 'term' => 'statutory'], 'visibility' => 'internal'],
 		);
 
 		$answer = $this->intake()->receive($this->answers(), '2026-11-27T10:15:00+01:00');

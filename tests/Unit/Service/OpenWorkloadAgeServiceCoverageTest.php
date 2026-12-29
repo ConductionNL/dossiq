@@ -30,14 +30,16 @@ use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Covers the rows OpenWorkloadAgeTest does not seed.
  *
- * @covers \OCA\Dossiq\Service\OpenWorkloadAgeService
- * @uses \OCA\Dossiq\Service\Term\DayCount
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\OpenWorkloadAgeService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class OpenWorkloadAgeServiceCoverageTest extends TestCase {
 
 	/**
@@ -53,7 +55,7 @@ class OpenWorkloadAgeServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -66,11 +68,11 @@ class OpenWorkloadAgeServiceCoverageTest extends TestCase {
 	private function service(?array $rows): OpenWorkloadAgeService {
 		$store = null;
 		if ($rows !== null) {
-			$store = $this->createMock(originalClassName: SubstitutionObjectServiceStub::class);
+			$store = $this->createMock(SubstitutionObjectServiceStub::class);
 			$store->method('searchObjectsBySlug')->willReturn($rows);
 		}
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => ['register' => 'dossiq', 'case_schema' => 'case'][$key] ?? ''

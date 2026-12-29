@@ -38,17 +38,17 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Access\CaseRecordGrantsBackfill
- * @uses   \OCA\Dossiq\Service\Access\CaseRecordLookup
- * @uses   \OCA\Dossiq\Service\CaseTypeStore
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses   \OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount
- * @uses   \OCA\Dossiq\Service\ServiceAccount\ServiceAccount
- * @uses   \OCA\Dossiq\Service\ServiceAccount\ServiceAccountUnavailableException
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[CoversClass(\OCA\Dossiq\Service\Access\CaseRecordGrantsBackfill::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseRecordLookup::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseTypeStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount::class)]
+#[UsesClass(\OCA\Dossiq\Service\ServiceAccount\ServiceAccount::class)]
+#[UsesClass(\OCA\Dossiq\Service\ServiceAccount\ServiceAccountUnavailableException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class CaseRecordGrantsBackfillTest extends TestCase {
 
 	private InMemoryRegister $register;

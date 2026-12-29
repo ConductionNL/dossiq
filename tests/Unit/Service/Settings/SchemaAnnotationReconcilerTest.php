@@ -32,14 +32,16 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for SchemaAnnotationReconciler.
  *
- * @covers \OCA\Dossiq\Service\Settings\SchemaAnnotationReconciler
- * @uses \OCA\Dossiq\Service\Status\CaseStateFieldRuleProjector
- * @uses \OCA\Dossiq\Service\Support\SystemOperation
  */
+#[CoversClass(\OCA\Dossiq\Service\Settings\SchemaAnnotationReconciler::class)]
+#[UsesClass(\OCA\Dossiq\Service\Status\CaseStateFieldRuleProjector::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SystemOperation::class)]
 class SchemaAnnotationReconcilerTest extends TestCase {
 	/**
 	 * Error messages logged.

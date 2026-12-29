@@ -275,7 +275,7 @@ class UnreadTriggerServiceTest extends TestCase {
 	 * @return IL10N The translator.
 	 */
 	private function markingL10n(): IL10N {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $parameters = []): string => 'NL: ' . vsprintf($text, $parameters)
 		);

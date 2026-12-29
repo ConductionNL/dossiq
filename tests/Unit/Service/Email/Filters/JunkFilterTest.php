@@ -30,16 +30,18 @@ use OCA\Dossiq\Service\Email\InboundMessage;
 use OCA\Dossiq\Service\Email\JunkRules;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Junk is quarantined, naming the rule that matched; the rest passes.
  *
- * @covers \OCA\Dossiq\Service\Email\Filters\JunkFilter
- * @uses \OCA\Dossiq\Service\Email\Filters\FilterOutcome
- * @uses \OCA\Dossiq\Service\Email\Filters\FilterVerdict
- * @uses \OCA\Dossiq\Service\Email\InboundMessage
- * @uses \OCA\Dossiq\Service\Email\JunkRules
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\Filters\JunkFilter::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\Filters\FilterOutcome::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\Filters\FilterVerdict::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\InboundMessage::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\JunkRules::class)]
 class JunkFilterTest extends TestCase {
 
 	/**
@@ -74,9 +76,11 @@ class JunkFilterTest extends TestCase {
 			accountId: 1,
 			mailbox: 'INBOX',
 			uid: 1,
-			subject: $subject,
-			from: $from,
-			headers: $headers,
+			fields: [
+				'subject' => $subject,
+				'from' => $from,
+				'headers' => $headers,
+			],
 		);
 	}//end message()
 

@@ -35,21 +35,23 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 require_once __DIR__ . '/../../../Support/Mail/LocalMessage.php';
 
 /**
  * Characterisation tests for the threading lookup and the outbox.
  *
- * @covers \OCA\Dossiq\Service\Email\NextcloudMailGateway
- * @uses \OCA\Dossiq\Service\Email\MailServices
- * @uses \OCA\Dossiq\Service\Email\MailEntityValues
- * @uses \OCA\Dossiq\Service\Email\MailMessageCalls
- * @uses \OCA\Dossiq\Service\Email\MailSenderChecks
- * @uses \OCA\Dossiq\Service\Email\MailOutboxDelivery
- * @uses \OCA\Dossiq\Service\Email\ThreadingLookup
- * @uses \OCA\Dossiq\Service\Email\MailDraftHandoff
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\NextcloudMailGateway::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\MailServices::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\MailEntityValues::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\MailMessageCalls::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\MailSenderChecks::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\MailOutboxDelivery::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\ThreadingLookup::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\MailDraftHandoff::class)]
 class NextcloudMailGatewayThreadingTest extends TestCase {
 
 	private const ACCOUNTS = 'OCA\\Mail\\Service\\AccountService';

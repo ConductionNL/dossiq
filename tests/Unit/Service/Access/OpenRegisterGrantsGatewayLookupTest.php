@@ -34,12 +34,13 @@ use RuntimeException;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The schema and object lookups behind a provenance question, and their failures.
  *
- * @covers \OCA\Dossiq\Service\Access\OpenRegisterGrantsGateway
  */
+#[CoversClass(\OCA\Dossiq\Service\Access\OpenRegisterGrantsGateway::class)]
 class OpenRegisterGrantsGatewayLookupTest extends TestCase {
 
 	/**

@@ -33,10 +33,9 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Transitions\TransitionAuthorizer
- */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\TransitionAuthorizer::class)]
 class TransitionAuthorizerTest extends TestCase {
 
 	/**

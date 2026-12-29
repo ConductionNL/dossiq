@@ -416,6 +416,8 @@ class WorkflowTemplateFlowMigratorTest extends TestCase {
 		$this->assertSame(1, $summary['created']);
 		$this->assertSame([], $this->written);
 		$this->assertStringContainsString('node(s)', $summary['rows'][0]['detail']);
+		$this->assertSame('3 node(s), 2 edge(s)', $summary['rows'][0]['detail']);
+		$this->assertStringEndsWith('wt-1', $summary['rows'][0]['marker']);
 
 	}//end testADryRunWritesNothing()
 

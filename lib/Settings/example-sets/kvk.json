@@ -23,6 +23,13 @@
 			"members": [
 				"ruud"
 			]
+		},
+		{
+			"group": "controllers",
+			"displayName": "Controllers",
+			"members": [
+				"ruud"
+			]
 		}
 	],
 	"userPreferences": [

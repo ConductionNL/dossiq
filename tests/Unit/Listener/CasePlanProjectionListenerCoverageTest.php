@@ -50,11 +50,11 @@ class CasePlanProjectionListenerCoverageTest extends TestCase {
 		$entity = new ObjectEntity();
 		$entity->setUuid('c1');
 		$entity->setObject(['id' => 'c1', 'caseType' => 'ct-1']);
-		$projection = $this->createMock(originalClassName: CasePlanProjectionServiceInterface::class);
+		$projection = $this->createMock(CasePlanProjectionServiceInterface::class);
 		$projection->method('projectForCase')->with('c1', 'ct-1')->willReturn(['projected' => false, 'reason' => 'case_model_missing']);
-		$resolver = $this->createMock(originalClassName: ObjectSchemaSlugResolverInterface::class);
+		$resolver = $this->createMock(ObjectSchemaSlugResolverInterface::class);
 		$resolver->method('resolveFromPayload')->willReturn('case');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'Dossiq case plan: a new case started without an OpenRegister case plan',
 			['case' => 'c1', 'caseType' => 'ct-1', 'reason' => 'case_model_missing']

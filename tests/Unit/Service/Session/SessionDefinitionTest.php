@@ -27,12 +27,12 @@ use InvalidArgumentException;
 use OCA\Dossiq\Service\Session\SessionDefinition;
 use OCA\Dossiq\Tests\Support\RealSchemaValidator;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Session\SessionDefinition
- * @covers \OCA\Dossiq\Service\Session\SessionRules
- * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
- */
+#[CoversClass(\OCA\Dossiq\Service\Session\SessionDefinition::class)]
+#[CoversClass(\OCA\Dossiq\Service\Session\SessionRules::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 class SessionDefinitionTest extends TestCase {
 
 	/**

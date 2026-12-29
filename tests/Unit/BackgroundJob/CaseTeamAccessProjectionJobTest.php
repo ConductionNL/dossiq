@@ -41,10 +41,10 @@ class CaseTeamAccessProjectionJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testARunReappliesTheProjection(): void {
-		$projector = $this->createMock(originalClassName: CaseTeamAccessProjectorInterface::class);
+		$projector = $this->createMock(CaseTeamAccessProjectorInterface::class);
 		$projector->expects($this->once())->method('reapply')->willReturn(true);
 
-		$job = new CaseTeamAccessProjectionJob(time: $this->createMock(originalClassName: ITimeFactory::class), projector: $projector);
+		$job = new CaseTeamAccessProjectionJob(time: $this->createMock(ITimeFactory::class), projector: $projector);
 		$run = new ReflectionMethod(objectOrMethod: $job, method: 'run');
 		$run->invoke($job, null); // phpcs:ignore
 	}//end testARunReappliesTheProjection()
@@ -55,10 +55,10 @@ class CaseTeamAccessProjectionJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testARunWithNothingToWriteEndsQuietly(): void {
-		$projector = $this->createMock(originalClassName: CaseTeamAccessProjectorInterface::class);
+		$projector = $this->createMock(CaseTeamAccessProjectorInterface::class);
 		$projector->expects($this->once())->method('reapply')->willReturn(false);
 
-		$job = new CaseTeamAccessProjectionJob(time: $this->createMock(originalClassName: ITimeFactory::class), projector: $projector);
+		$job = new CaseTeamAccessProjectionJob(time: $this->createMock(ITimeFactory::class), projector: $projector);
 		$run = new ReflectionMethod(objectOrMethod: $job, method: 'run');
 		$run->invoke($job, null); // phpcs:ignore
 	}//end testARunWithNothingToWriteEndsQuietly()
@@ -70,8 +70,8 @@ class CaseTeamAccessProjectionJobTest extends TestCase {
 	 */
 	public function testItRunsEveryQuarterOfAnHourAndIsRegistered(): void {
 		$job = new CaseTeamAccessProjectionJob(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
-			projector: $this->createMock(originalClassName: CaseTeamAccessProjectorInterface::class)
+			time: $this->createMock(ITimeFactory::class),
+			projector: $this->createMock(CaseTeamAccessProjectorInterface::class)
 		);
 		$this->assertSame(expected: 900, actual: $job->getInterval());
 

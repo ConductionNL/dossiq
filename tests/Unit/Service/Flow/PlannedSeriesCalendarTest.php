@@ -18,10 +18,9 @@ use DateTimeImmutable;
 use OCA\Dossiq\Service\Flow\PlannedSeriesCalendar;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Flow\PlannedSeriesCalendar
- */
+#[CoversClass(\OCA\Dossiq\Service\Flow\PlannedSeriesCalendar::class)]
 class PlannedSeriesCalendarTest extends TestCase {
 
 	private PlannedSeriesCalendar $calendar;

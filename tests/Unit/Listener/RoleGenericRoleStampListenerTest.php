@@ -107,12 +107,12 @@ class RoleGenericRoleStampListenerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$config = ['register' => '7', 'role_schema' => self::ROLE_SCHEMA, 'role_type_schema' => '13'];
-		$this->settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$this->settings = $this->createMock(SettingsServiceInterface::class);
 		$this->settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
 		$this->settings->method('getObjectService')->willReturn($this->store());
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -252,6 +252,27 @@ class RoleGenericRoleStampListenerTest extends TestCase {
 		$this->assertSame(expected: ['genericRole' => null], actual: $withoutGeneric->getModifiedData());
 		$this->assertSame(expected: ['genericRole' => null], actual: $withoutType->getModifiedData());
 	}//end testNoGenericRoleClearsTheField()
+
+	/**
+	 * Without a configured role type schema nothing is read and nothing is reported: no generic role.
+	 *
+	 * @return void
+	 */
+	public function testAnUnconfiguredRoleTypeSchemaIsNotReadAndNotReported(): void {
+		$config = ['register' => '7', 'role_schema' => self::ROLE_SCHEMA];
+		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings->method('getConfigValue')->willReturnCallback(
+			static fn (string $key, string $default = ''): string => ($config[$key] ?? $default)
+		);
+		$settings->method('getObjectService')->willReturn($this->store());
+		$this->readThrows = true;
+		$this->logger->expects($this->never())->method('warning');
+		$event = new ObjectCreatingEvent($this->entity(payload: ['case' => 'case-1', 'roleType' => 'rt-co', 'genericRole' => 'co_initiator']));
+
+		(new RoleGenericRoleStampListener(settingsService: $settings, logger: $this->logger))->handle($event);
+
+		$this->assertSame(expected: ['genericRole' => null], actual: $event->getModifiedData());
+	}//end testAnUnconfiguredRoleTypeSchemaIsNotReadAndNotReported()
 
 	/**
 	 * A role type that cannot be read fails closed and says so.

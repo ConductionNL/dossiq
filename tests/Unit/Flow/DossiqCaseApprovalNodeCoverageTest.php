@@ -38,6 +38,8 @@ use UnexpectedValueException;
 /**
  * @covers \OCA\Dossiq\Flow\DossiqCaseApprovalNode
  * @uses   \OCA\Dossiq\Exception\RefusedException
+ * @uses \OCA\Dossiq\Flow\FlowItemCaseId
+ * @uses \OCA\Dossiq\Flow\FlowStepRefusal
  */
 class DossiqCaseApprovalNodeCoverageTest extends TestCase {
 
@@ -75,10 +77,10 @@ class DossiqCaseApprovalNodeCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->approvals = $this->createMock(originalClassName: ApprovalRequestInterface::class);
-		$this->session   = $this->createMock(originalClassName: IUserSession::class);
-		$this->urls      = $this->createMock(originalClassName: IURLGenerator::class);
-		$l10n            = $this->createMock(originalClassName: IL10N::class);
+		$this->approvals = $this->createMock(ApprovalRequestInterface::class);
+		$this->session   = $this->createMock(IUserSession::class);
+		$this->urls      = $this->createMock(IURLGenerator::class);
+		$l10n            = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => 'T:'.$text);
 		$this->node = new DossiqCaseApprovalNode(
 			approvals: $this->approvals,
@@ -94,7 +96,7 @@ class DossiqCaseApprovalNodeCoverageTest extends TestCase {
 	 * @return void
 	 */
 	private function signIn(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('anna');
 		$this->session->method('getUser')->willReturn($user);
 	}//end signIn()

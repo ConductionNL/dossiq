@@ -74,11 +74,11 @@ class DeadlineEscalationServiceTest extends TestCase {
 	 * @return DeadlineEscalationService The service.
 	 */
 	private function service(LoggerInterface $logger, string $casePriority = 'normal'): DeadlineEscalationService {
-		$raiser = $this->createMock(originalClassName: CasePriorityRaiseService::class);
+		$raiser = $this->createMock(CasePriorityRaiseService::class);
 		$raiser->method('raiseForThreshold')->willReturn($casePriority);
 
 		return new DeadlineEscalationService(
-			termService: $this->createMock(originalClassName: TermService::class),
+			termService: $this->createMock(TermService::class),
 			priorityRaiseService: $raiser,
 			logger: $logger
 		);
@@ -133,14 +133,14 @@ class DeadlineEscalationServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRuleIsAskedForTheCaseAndThresholdThatFired(): void {
-		$raiser = $this->createMock(originalClassName: CasePriorityRaiseService::class);
+		$raiser = $this->createMock(CasePriorityRaiseService::class);
 		$raiser->expects(self::once())
 			->method('raiseForThreshold')
 			->with('case-42', 0)
 			->willReturn('urgent');
 
 		$service = new DeadlineEscalationService(
-			termService: $this->createMock(originalClassName: TermService::class),
+			termService: $this->createMock(TermService::class),
 			priorityRaiseService: $raiser,
 			logger: $this->recordingLogger()
 		);
@@ -156,11 +156,11 @@ class DeadlineEscalationServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testADuplicateThresholdDoesNotRunTheRule(): void {
-		$raiser = $this->createMock(originalClassName: CasePriorityRaiseService::class);
+		$raiser = $this->createMock(CasePriorityRaiseService::class);
 		$raiser->expects(self::never())->method('raiseForThreshold');
 
 		$service = new DeadlineEscalationService(
-			termService: $this->createMock(originalClassName: TermService::class),
+			termService: $this->createMock(TermService::class),
 			priorityRaiseService: $raiser,
 			logger: $this->recordingLogger()
 		);
@@ -219,11 +219,11 @@ class DeadlineEscalationServiceTest extends TestCase {
 	 */
 	public function testTheNotificationStillGoesOutWhenTheCaseCannotBeRead(): void {
 		$logger = $this->recordingLogger();
-		$raiser = $this->createMock(originalClassName: CasePriorityRaiseService::class);
+		$raiser = $this->createMock(CasePriorityRaiseService::class);
 		$raiser->method('raiseForThreshold')->willThrowException(new RuntimeException('store down'));
 
 		$service = new DeadlineEscalationService(
-			termService: $this->createMock(originalClassName: TermService::class),
+			termService: $this->createMock(TermService::class),
 			priorityRaiseService: $raiser,
 			logger: $logger
 		);
@@ -268,16 +268,16 @@ class DeadlineEscalationServiceTest extends TestCase {
 	public function testANotificationLogsRecordsAndTellsInOrder(): void {
 		$order = [];
 		$logger = $this->recordingLogger();
-		$raiser = $this->createMock(originalClassName: CasePriorityRaiseService::class);
+		$raiser = $this->createMock(CasePriorityRaiseService::class);
 		$raiser->method('raiseForThreshold')->willReturn('urgent');
-		$terms = $this->createMock(originalClassName: TermService::class);
+		$terms = $this->createMock(TermService::class);
 		$terms->expects($this->once())->method('updateTermijnInstance')
 			->with('ti-1', ['notificatiesVerstuurd' => [14, 7]])
 			->willReturnCallback(static function () use (&$order) {
 				$order[] = 'recorded';
 				return [];
 			});
-		$notice = $this->createMock(originalClassName: TermHandlerNotice::class);
+		$notice = $this->createMock(TermHandlerNotice::class);
 		$instance = ['id' => 'ti-1', 'case' => 'case-1', 'endDateCurrent' => '2026-10-01', 'notificatiesVerstuurd' => ['14']];
 		$notice->expects($this->once())->method('tell')->with($instance, 7)
 			->willReturnCallback(static function () use (&$order): bool {
@@ -310,9 +310,9 @@ class DeadlineEscalationServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAThresholdOutsideTheMatrixSendsNothing(): void {
-		$raiser = $this->createMock(originalClassName: CasePriorityRaiseService::class);
+		$raiser = $this->createMock(CasePriorityRaiseService::class);
 		$raiser->expects($this->never())->method('raiseForThreshold');
-		$terms = $this->createMock(originalClassName: TermService::class);
+		$terms = $this->createMock(TermService::class);
 		$terms->expects($this->never())->method('updateTermijnInstance');
 		$logger = $this->recordingLogger();
 

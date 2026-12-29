@@ -34,16 +34,17 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use stdClass;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Both stores read the register and their schemas the same way.
  *
- * @covers \OCA\Dossiq\Service\Cases\CaseSplitStore
- * @covers \OCA\Dossiq\Service\Custody\TakeoverStore
- *
  * @spec openspec/specs/case-management/spec.md
- * @uses \OCA\Dossiq\Service\Custody\DossierRegister
  */
+#[CoversClass(\OCA\Dossiq\Service\Cases\CaseSplitStore::class)]
+#[CoversClass(\OCA\Dossiq\Service\Custody\TakeoverStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
 class StoreRegisterContextTest extends TestCase {
 	/**
 	 * Both stores, built over the given settings.
@@ -83,7 +84,7 @@ class StoreRegisterContextTest extends TestCase {
 	 * @return void
 	 */
 	public function testContextRefusesWithoutOpenRegister(string $which): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(null);
 		$settings->expects(self::never())->method('getConfigValue');
 		$store = $this->store(which: $which, settings: $settings);
@@ -151,7 +152,7 @@ class StoreRegisterContextTest extends TestCase {
 	 * @return SettingsService The settings double.
 	 */
 	private function settings(?object $service, array $config): SettingsService {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($service);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ($config[$key] ?? $default)
@@ -170,9 +171,9 @@ class StoreRegisterContextTest extends TestCase {
 	 */
 	private function store(string $which, SettingsService $settings): CaseSplitStore|TakeoverStore {
 		if ($which === 'split') {
-			return new CaseSplitStore(settingsService: $settings, ledger: $this->createMock(originalClassName: CaseMoveLedger::class));
+			return new CaseSplitStore(settingsService: $settings, ledger: $this->createMock(CaseMoveLedger::class));
 		}
 
-		return new TakeoverStore($settings, $this->createMock(originalClassName: LoggerInterface::class));
+		return new TakeoverStore($settings, $this->createMock(LoggerInterface::class));
 	}//end store()
 }//end class

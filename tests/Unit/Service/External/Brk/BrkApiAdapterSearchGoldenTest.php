@@ -33,17 +33,19 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Golden test for BrkApiAdapter::lookupByKadastraleAanduiding(): every answer, request and log line.
  *
- * @covers \OCA\Dossiq\Service\External\Brk\BrkApiAdapter
- * @uses \OCA\Dossiq\Service\External\Brk\BrkLookupResult
- * @uses \OCA\Dossiq\Service\External\Brk\BrkResponseMapper
- * @uses \OCA\Dossiq\Service\External\IntegrationMode
- * @uses \OCA\Dossiq\Service\External\RegisterValues
- * @uses \OCA\Dossiq\Service\External\HalResponseBody
  */
+#[CoversClass(\OCA\Dossiq\Service\External\Brk\BrkApiAdapter::class)]
+#[UsesClass(\OCA\Dossiq\Service\External\Brk\BrkLookupResult::class)]
+#[UsesClass(\OCA\Dossiq\Service\External\Brk\BrkResponseMapper::class)]
+#[UsesClass(\OCA\Dossiq\Service\External\IntegrationMode::class)]
+#[UsesClass(\OCA\Dossiq\Service\External\RegisterValues::class)]
+#[UsesClass(\OCA\Dossiq\Service\External\HalResponseBody::class)]
 class BrkApiAdapterSearchGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 
@@ -86,12 +88,12 @@ class BrkApiAdapterSearchGoldenTest extends TestCase {
 		};
 
 		$config = ($world['config'] ?? ['integration.brk.mode' => 'test', 'integration.brk.apiKey' => 'key-1']);
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => (string)($config[$key] ?? $default)
 		);
 
-		$response = $this->createMock(originalClassName: IResponse::class);
+		$response = $this->createMock(IResponse::class);
 		if (($world['response'] ?? null) === 'throw') {
 			$response->method('getStatusCode')->willThrowException(new RuntimeException('status unreadable'));
 		} else {
@@ -100,7 +102,7 @@ class BrkApiAdapterSearchGoldenTest extends TestCase {
 
 		$response->method('getBody')->willReturn(($world['body'] ?? '{"_embedded":{"kadastraalOnroerendeZaken":[]}}'));
 
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(IClient::class);
 		$client->method('get')->willReturnCallback(
 			function (string $uri, array $options = []) use ($world, $response): IResponse {
 				$this->requests[] = ['uri' => $uri, 'options' => $options];
@@ -112,7 +114,7 @@ class BrkApiAdapterSearchGoldenTest extends TestCase {
 			}
 		);
 
-		$clients = $this->createMock(originalClassName: IClientService::class);
+		$clients = $this->createMock(IClientService::class);
 		$clients->method('newClient')->willReturn($client);
 
 		$adapter = new BrkApiAdapter(

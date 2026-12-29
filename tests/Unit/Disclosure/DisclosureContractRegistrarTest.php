@@ -97,7 +97,7 @@ class DisclosureContractRegistrarTest extends TestCase {
 	 */
 	private function aliasesOf(object $registrar, int $expected): array {
 		$aliases = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(IRegistrationContext::class);
 		$context->expects(self::exactly(count: $expected))->method(constraint: 'registerServiceAlias')->willReturnCallback(
 			callback: static function (string $alias, string $target) use (&$aliases): void {
 				$aliases[] = [$alias, $target];

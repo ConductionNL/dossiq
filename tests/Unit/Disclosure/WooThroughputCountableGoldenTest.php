@@ -58,7 +58,7 @@ class WooThroughputCountableGoldenTest extends TestCase {
 		return new DisclosureThroughputReport(
 			settingsService: $settings,
 			caseDates: $this->caseDates(zone: 'UTC'),
-			userManager: $this->createMock(originalClassName: IUserManager::class)
+			userManager: $this->createMock(IUserManager::class)
 		);
 	}//end report()
 

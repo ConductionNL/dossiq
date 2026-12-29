@@ -27,11 +27,11 @@ use OCA\Dossiq\Service\CaseDateNormaliser;
 use OCA\Dossiq\Service\ProcessMining\ReportRequest;
 use OCA\Dossiq\Service\Reporting\ReportPeriod;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\ProcessMining\ReportRequest
- * @uses \OCA\Dossiq\Service\Reporting\ReportPeriod
- */
+#[CoversClass(\OCA\Dossiq\Service\ProcessMining\ReportRequest::class)]
+#[UsesClass(\OCA\Dossiq\Service\Reporting\ReportPeriod::class)]
 class ReportRequestPresetsTest extends TestCase {
 
 	/**

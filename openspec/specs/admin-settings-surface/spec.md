@@ -24,6 +24,7 @@ server-side access checks the settings framework applies (ADR-004).
 - **AND** `AdminRootView` is not registered in `src/registry.js` or `src/customComponents.js`
 
 #### Scenario: The admin-router gate is green
+@e2e exclude not a test of this repository: the gate `hydra-gate-admin-router` runs in the quality workflow on every pull request, so a red gate fails CI there. The scenario still says "procest repository"; the repository is dossiq.
 
 - **GIVEN** the procest repository
 - **WHEN** `hydra-gate-admin-router` runs

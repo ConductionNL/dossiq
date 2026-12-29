@@ -67,7 +67,7 @@ class ZuiddrechtCaseObjectsTest extends TestCase {
 			$this->assertStringEndsWith(suffix: '/{{lookup:object}}', string: $link['data']['objectUrl'], message: $link['key']);
 
 			$case = substr($link['data']['case'], strlen('{{object:'), -strlen('.id}}'));
-			$this->assertLessThan(expected: array_search($link['key'], $keys, true), actual: array_search($case, $keys, true), message: $link['key']);
+			$this->assertLessThan(array_search($link['key'], $keys, true), actual: array_search($case, $keys, true), message: $link['key']);
 		}
 	}//end testEveryLinkFindsItsObject()
 

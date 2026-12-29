@@ -77,10 +77,10 @@ final class PublicationActsEdgesTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->handlerActs = $this->createMock(originalClassName: HandlerActsAsSystemInterface::class);
-		$this->publications = $this->createMock(originalClassName: DisclosurePublicationServiceInterface::class);
-		$this->user = $this->createMock(originalClassName: IUser::class);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$this->handlerActs = $this->createMock(HandlerActsAsSystemInterface::class);
+		$this->publications = $this->createMock(DisclosurePublicationServiceInterface::class);
+		$this->user = $this->createMock(IUser::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => 'T:' . $text);
 
 		$this->acts = new PublicationActs(handlerActs: $this->handlerActs, publicationService: $this->publications, l10n: $l10n);

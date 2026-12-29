@@ -75,15 +75,15 @@ class CaseFederationControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->collab = $this->createMock(originalClassName: CaseCollaborationServiceInterface::class);
-		$this->tokens = $this->createMock(originalClassName: FederatedTokenCalls::class);
-		$this->request = $this->createMock(originalClassName: IRequest::class);
+		$this->collab = $this->createMock(CaseCollaborationServiceInterface::class);
+		$this->tokens = $this->createMock(FederatedTokenCalls::class);
+		$this->request = $this->createMock(IRequest::class);
 
 		$this->controller = new CaseFederationController(
 			request: $this->request,
-			caseSharingService: $this->createMock(originalClassName: CaseSharingServiceInterface::class),
+			caseSharingService: $this->createMock(CaseSharingServiceInterface::class),
 			collabService: $this->collab,
-			userSession: $this->createMock(originalClassName: IUserSession::class),
+			userSession: $this->createMock(IUserSession::class),
 			tokens: $this->tokens,
 		);
 	}//end setUp()

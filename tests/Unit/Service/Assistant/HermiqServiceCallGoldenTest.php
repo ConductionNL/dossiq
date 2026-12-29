@@ -37,14 +37,14 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
 use Stringable;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Assistant\HermiqAssistantClient
- * @covers \OCA\Dossiq\Service\Assistant\HermiqAnonymisationClient
- * @uses \OCA\Dossiq\Service\Assistant\HermiqAssistantException
- * @uses \OCA\Dossiq\Service\Assistant\HermiqPost
- * @uses \OCA\Dossiq\Service\Assistant\HermiqServiceCall
- */
+#[CoversClass(\OCA\Dossiq\Service\Assistant\HermiqAssistantClient::class)]
+#[CoversClass(\OCA\Dossiq\Service\Assistant\HermiqAnonymisationClient::class)]
+#[UsesClass(\OCA\Dossiq\Service\Assistant\HermiqAssistantException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Assistant\HermiqPost::class)]
+#[UsesClass(\OCA\Dossiq\Service\Assistant\HermiqServiceCall::class)]
 class HermiqServiceCallGoldenTest extends TestCase {
 
 	/**

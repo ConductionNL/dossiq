@@ -28,15 +28,17 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Covers the unconfigured store, failing searches/finds/saves, the refusals of approve and reject,
  * and the holder ranking past primair.
  *
- * @covers \OCA\Dossiq\Service\MandaatEscalatieService
- * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaWriter
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\MandaatEscalatieService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ConfiguredSchemaWriter::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class MandaatEscalatieServiceCoverageTest extends TestCase {
 
 	/**
@@ -107,10 +109,10 @@ class MandaatEscalatieServiceCoverageTest extends TestCase {
 			'medewerker_rol_toewijzing_schema' => 'assignment',
 			'mandaat_escalatie_schema' => 'escalation',
 		];
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($hasObjectService === true ? $this->objects : null);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key): string => $config[$key] ?? '');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			function (string $message, array $context = []): void {
 				$this->warnings[] = [$message, $context];

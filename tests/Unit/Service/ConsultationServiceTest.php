@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service;
 
+use OCA\Dossiq\Service\Advice\AdviceTaskStore;
 use OCA\Dossiq\Service\Consultation\ConsultationRecords;
 use OCA\Dossiq\Service\AdviceDelegationService;
 use OCA\Dossiq\Service\Consultation\ConsultationDependencyGraph;
@@ -40,6 +41,8 @@ use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * ObjectService stub matching the named-arg signatures used in ConsultationService.
@@ -103,19 +106,20 @@ interface ConsultationObjectServiceStub {
 
 /**
  * Unit tests for ConsultationService.
- *
- * @covers \OCA\Dossiq\Service\ConsultationService
- * @covers \OCA\Dossiq\Service\Consultation\ConsultationRecords
- * @uses \OCA\Dossiq\Service\Consultation\ConsultationDependencyGraph
- * @uses \OCA\Dossiq\Service\Consultation\ConsultationRepository
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\Obligations\ObligationService
- * @uses   \OCA\Dossiq\Service\Obligations\ObligationDeclaration
- * @uses \OCA\Dossiq\Service\Consultation\ConsultationTerms
- * @uses \OCA\Dossiq\Service\Consultation\ConsultationStatusRules
- * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\ConsultationService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Consultation\ConsultationRecords::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationDependencyGraph::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationRepository::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Obligations\ObligationService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Obligations\ObligationDeclaration::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationTerms::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationStatusRules::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ConfiguredSchemaRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[CoversClass(\OCA\Dossiq\Service\Consultation\AdviceObligations::class)]
+#[CoversClass(\OCA\Dossiq\Service\Consultation\TaskConsultationFiling::class)]
 class ConsultationServiceTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
@@ -259,7 +263,7 @@ class ConsultationServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testCreateConsultationFailsWhenTheQuestionIsMissing(): void {
-		$objectService = $this->createMock(originalClassName: ConsultationObjectServiceStub::class);
+		$objectService = $this->createMock(ConsultationObjectServiceStub::class);
 		$this->settings->method('getObjectService')->willReturn($objectService);
 		$this->settings->method('getConfigValue')->willReturn('some-id');
 
@@ -279,7 +283,7 @@ class ConsultationServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testCreateConsultationFailsWhenTheResponseDateIsEmpty(): void {
-		$objectService = $this->createMock(originalClassName: ConsultationObjectServiceStub::class);
+		$objectService = $this->createMock(ConsultationObjectServiceStub::class);
 		$objectService->expects($this->never())->method('saveObject');
 		$this->settings->method('getObjectService')->willReturn($objectService);
 		$this->settings->method('getConfigValue')->willReturn('some-id');
@@ -301,7 +305,7 @@ class ConsultationServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheOverdueReadKeepsOnlyWhatTheReaderMayRead(): void {
-		$repository = $this->createMock(originalClassName: ConsultationRepository::class);
+		$repository = $this->createMock(ConsultationRepository::class);
 		$repository->method('getOverdueConsultations')->willReturn([['id' => 'c-1'], ['id' => 'c-2']]);
 		$service = new ConsultationService(
 			settingsService: $this->settings,
@@ -310,7 +314,7 @@ class ConsultationServiceTest extends TestCase {
 			records: new ConsultationRecords(
 				repository: $repository,
 				dependencyGraph: new ConsultationDependencyGraph(repository: $repository),
-				obligations: $this->createMock(originalClassName: ObligationService::class),
+				obligations: $this->createMock(ObligationService::class),
 			),
 			dates: $this->caseDates(),
 		);
@@ -366,7 +370,7 @@ class ConsultationServiceTest extends TestCase {
 		$this->settings->method('getObjectService')->willReturn($objectService);
 		$this->settings->method('getConfigValue')->willReturn('some-id');
 		$repository  = new ConsultationRepository(settingsService: $this->settings, logger: $this->logger);
-		$obligations = $this->createMock(originalClassName: ObligationService::class);
+		$obligations = $this->createMock(ObligationService::class);
 		$obligations->method('idForSource')->willReturnMap([['con-none', ''], ['con-held', 'obl-1']]);
 		$obligations->expects($this->once())->method('meet')->with('obl-1', $this->anything());
 		$service = new ConsultationService(
@@ -417,7 +421,7 @@ class ConsultationServiceTest extends TestCase {
 		};
 		$this->settings->method('getObjectService')->willReturn($objectService);
 		$this->settings->method('getConfigValue')->willReturn('some-id');
-		$repository = $this->createMock(originalClassName: ConsultationRepository::class);
+		$repository = $this->createMock(ConsultationRepository::class);
 		$repository->method('nextConsultationNumber')->willReturn('CON-2026-001');
 		$this->adviceDelegation->expects($this->once())->method('raiseAdviceDecision')
 			->with('consultation', 'con-9', $this->anything())->willReturn('dec-1');
@@ -428,7 +432,7 @@ class ConsultationServiceTest extends TestCase {
 			records: new ConsultationRecords(
 				repository: $repository,
 				dependencyGraph: new ConsultationDependencyGraph(repository: $repository),
-				obligations: $this->createMock(originalClassName: ObligationService::class),
+				obligations: $this->createMock(ObligationService::class),
 			),
 			dates: $this->caseDates(),
 		);
@@ -444,6 +448,142 @@ class ConsultationServiceTest extends TestCase {
 
 		$this->assertSame(expected: 'con-9', actual: $created['id']);
 	}//end testASavedArrayNamesTheConsultation()
+
+	/**
+	 * A consultation service over a stored row 'con-9', with the given repository, obligations and task store.
+	 *
+	 * @param ConsultationRepository $repository  The repository double.
+	 * @param ObligationService      $obligations The obligations double.
+	 * @param AdviceTaskStore        $taskStore   The task store double.
+	 * @param string|null            $decisionRef The ref decidesk answers, or null when it refuses.
+	 *
+	 * @return ConsultationService
+	 */
+	private function serviceOverOneRow(
+		ConsultationRepository $repository,
+		ObligationService $obligations,
+		AdviceTaskStore $taskStore,
+		?string $decisionRef = null,
+	): ConsultationService {
+		$objectService = new class {
+			/**
+			 * Store the consultation under a new id.
+			 *
+			 * @param array<string, mixed> $object  The data.
+			 * @param mixed                $options Ignored.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function saveObject(array $object, mixed $options = null, bool $_rbac = true): array {
+				return ['id' => 'con-9'] + $object;
+			}
+		};
+		$this->settings->method('getObjectService')->willReturn($objectService);
+		$this->settings->method('getConfigValue')->willReturn('some-id');
+		$repository->method('nextConsultationNumber')->willReturn('CON-2026-001');
+		if ($decisionRef === null) {
+			$this->adviceDelegation->method('raiseAdviceDecision')
+				->willThrowException(new \RuntimeException('decidesk is not installed'));
+		} else {
+			$this->adviceDelegation->method('raiseAdviceDecision')->willReturn($decisionRef);
+		}
+
+		return new ConsultationService(
+			settingsService: $this->settings,
+			logger: $this->logger,
+			adviceDelegation: $this->adviceDelegation,
+			records: new ConsultationRecords(
+				repository: $repository,
+				dependencyGraph: new ConsultationDependencyGraph(repository: $repository),
+				obligations: $obligations,
+				taskStore: $taskStore,
+			),
+			dates: $this->caseDates(),
+		);
+	}//end serviceOverOneRow()
+
+	/**
+	 * A mandatory consultation decidesk refuses.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function mandatoryRequest(): array {
+		return [
+			'parentCase' => 'case-1',
+			'adviceAuthority' => 'Brandweer',
+			'questionFormulation' => 'Is het brandveilig?',
+			'latestResponseDate' => '2026-07-01',
+			'mandatory' => true,
+		];
+	}//end mandatoryRequest()
+
+	/**
+	 * A refused raise deletes the saved row and places no obligation and no task.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#scenario-a-refused-consultation-writes-nothing
+	 */
+	public function testARefusedConsultationLeavesNoRowObligationOrTask(): void {
+		$repository = $this->createMock(ConsultationRepository::class);
+		$repository->expects($this->once())->method('withdrawRefused')->with('con-9')->willReturn(true);
+		$obligations = $this->createMock(ObligationService::class);
+		$obligations->expects($this->never())->method('place');
+		$taskStore = $this->createMock(AdviceTaskStore::class);
+		$taskStore->expects($this->never())->method('fileConsultation');
+		$service = $this->serviceOverOneRow(repository: $repository, obligations: $obligations, taskStore: $taskStore);
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('Decision service unavailable: decidesk is not installed');
+
+		$service->createConsultation(data: $this->mandatoryRequest());
+	}//end testARefusedConsultationLeavesNoRowObligationOrTask()
+
+	/**
+	 * When the refused row cannot be deleted, its obligation still holds the case.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#scenario-a-refused-consultation-writes-nothing
+	 */
+	public function testARowThatCannotBeTakenBackStillHoldsTheCase(): void {
+		$repository = $this->createMock(ConsultationRepository::class);
+		$repository->expects($this->once())->method('withdrawRefused')->with('con-9')->willReturn(false);
+		$obligations = $this->createMock(ObligationService::class);
+		$obligations->expects($this->once())->method('place')
+			->with($this->callback(static fn (array $o): bool => $o['source'] === 'con-9' && $o['case'] === 'case-1'));
+		$taskStore = $this->createMock(AdviceTaskStore::class);
+		$taskStore->expects($this->never())->method('fileConsultation');
+		$service = $this->serviceOverOneRow(repository: $repository, obligations: $obligations, taskStore: $taskStore);
+
+		$this->expectException(\RuntimeException::class);
+
+		$service->createConsultation(data: $this->mandatoryRequest());
+	}//end testARowThatCannotBeTakenBackStillHoldsTheCase()
+
+	/**
+	 * When decidesk raised the Decision but its ref cannot be written, the row stays as its subject and the case is held.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#scenario-a-refused-consultation-writes-nothing
+	 */
+	public function testARaisedDecisionWhoseRefCannotBeWrittenKeepsTheRowAndHoldsTheCase(): void {
+		$repository = $this->createMock(ConsultationRepository::class);
+		$repository->expects($this->never())->method('withdrawRefused');
+		$obligations = $this->createMock(ObligationService::class);
+		$obligations->expects($this->once())->method('place')
+			->with($this->callback(static fn (array $o): bool => $o['source'] === 'con-9' && $o['case'] === 'case-1'));
+		$taskStore = $this->createMock(AdviceTaskStore::class);
+		$taskStore->expects($this->never())->method('fileConsultation');
+		// The object service double can save but not patch, so writing the ref fails.
+		$service = $this->serviceOverOneRow(repository: $repository, obligations: $obligations, taskStore: $taskStore, decisionRef: 'dec-1');
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('Decision service unavailable: object_service_cannot_write_partially');
+
+		$service->createConsultation(data: $this->mandatoryRequest());
+	}//end testARaisedDecisionWhoseRefCannotBeWrittenKeepsTheRowAndHoldsTheCase()
 
 	/**
 	 * updateStatus throws RuntimeException for an unrecognized status.
@@ -566,7 +706,7 @@ class ConsultationServiceTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testAMoveTheStatusGraphDoesNotAllowIsRefused(): void {
-		$objectService = $this->createMock(originalClassName: ConsultationObjectServiceStub::class);
+		$objectService = $this->createMock(ConsultationObjectServiceStub::class);
 		$objectService->method('find')->willReturn(['id' => 'con-uuid', 'status' => 'closed']);
 		$objectService->expects($this->never())->method('saveObject');
 		$this->settings->method('getObjectService')->willReturn($objectService);
@@ -854,5 +994,4 @@ class ConsultationServiceTest extends TestCase {
 		$this->assertFalse(condition: $this->service->consultationBlocks(consultation: ['status' => 'open']));
 
 	}//end testOnlyAnUnansweredMandatoryRequestBlocks()
-
 }//end class

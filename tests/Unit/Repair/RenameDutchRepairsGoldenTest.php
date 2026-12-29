@@ -102,14 +102,14 @@ class RenameDutchRepairsGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRepairMatchesTheRecording(string $repair, array $world): void {
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->method('info')->willReturnCallback(
 			function (string $message): void {
 				$this->log[] = ['output' => $message];
 			}
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			function (string $message, array $context = []): void {
 				$this->log[] = ['warning' => $message, 'context' => $context];
@@ -130,7 +130,7 @@ class RenameDutchRepairsGoldenTest extends TestCase {
 	public function testEachStepNamesItself(): void {
 		$names = [];
 		foreach ([RenameDutchColumns::class, RenameDutchDeadlineColumns::class, RenameDutchDirectionValues::class] as $repair) {
-			$names[] = (new $repair($this->database(world: []), $this->createMock(originalClassName: LoggerInterface::class)))->getName();
+			$names[] = (new $repair($this->database(world: []), $this->createMock(LoggerInterface::class)))->getName();
 		}
 
 		$this->assertMatchesGolden(name: 'rename-dutch-repairs/names', value: $names);
@@ -144,7 +144,7 @@ class RenameDutchRepairsGoldenTest extends TestCase {
 	 * @return IDBConnection
 	 */
 	private function database(array $world): IDBConnection {
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(IDBConnection::class);
 		$db->method('executeQuery')->willReturnCallback(
 			function (string $sql, array $params = []) use ($world): IResult {
 				$this->log[] = ['executeQuery' => $sql, 'params' => $params];
@@ -152,7 +152,7 @@ class RenameDutchRepairsGoldenTest extends TestCase {
 					throw new Exception('registers unreadable');
 				}
 
-				$result = $this->createMock(originalClassName: IResult::class);
+				$result = $this->createMock(IResult::class);
 				$result->method('fetchAll')->willReturn($world['ids']);
 				return $result;
 			}
@@ -198,7 +198,7 @@ class RenameDutchRepairsGoldenTest extends TestCase {
 		$this->log[] = ['prepare' => $sql];
 		$bound = [];
 		$rows = null;
-		$statement = $this->createMock(originalClassName: IPreparedStatement::class);
+		$statement = $this->createMock(IPreparedStatement::class);
 		$statement->method('bindValue')->willReturnCallback(
 			function (mixed $param, mixed $value) use (&$bound): bool {
 				$this->log[] = ['bindValue' => [$param, $value]];
@@ -210,7 +210,7 @@ class RenameDutchRepairsGoldenTest extends TestCase {
 			function () use ($sql, $world, &$bound, &$rows): IResult {
 				$this->log[] = ['execute' => $bound];
 				$rows = $this->rowsFor(sql: $sql, world: $world + ['bound' => $bound]);
-				return $this->createMock(originalClassName: IResult::class);
+				return $this->createMock(IResult::class);
 			}
 		);
 		$statement->method('fetch')->willReturnCallback(

@@ -39,21 +39,22 @@ use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 use ReflectionNamedType;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Each loader reads its own schema, or answers an empty list.
  *
- * @covers \OCA\Dossiq\Service\Consultation\ConsultationRepository
- * @covers \OCA\Dossiq\Service\SubCaseService
- * @covers \OCA\Dossiq\Service\DoorlooptijdService
- * @covers \OCA\Dossiq\Service\Email\CaseEmailRepository
- * @covers \OCA\Dossiq\Service\Milestone\MilestoneRepository
- * @covers \OCA\Dossiq\Service\ProcessMining\ProcessMiningDataLoader
- *
  * @spec openspec/specs/case-management/spec.md
- * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Consultation\ConsultationRepository::class)]
+#[CoversClass(\OCA\Dossiq\Service\SubCaseService::class)]
+#[CoversClass(\OCA\Dossiq\Service\DoorlooptijdService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Email\CaseEmailRepository::class)]
+#[CoversClass(\OCA\Dossiq\Service\Milestone\MilestoneRepository::class)]
+#[CoversClass(\OCA\Dossiq\Service\ProcessMining\ProcessMiningDataLoader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ConfiguredSchemaRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class ConfiguredSchemaReadsTest extends TestCase {
 	/**
 	 * Each loader, its arguments, the schema key it reads and the filters it sends.
@@ -105,7 +106,7 @@ class ConfiguredSchemaReadsTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutOpenRegisterTheListIsEmpty(string $loader, array $arguments): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(null);
 		$settings->expects(self::never())->method('getConfigValue');
 
@@ -137,7 +138,7 @@ class ConfiguredSchemaReadsTest extends TestCase {
 	 * @return void
 	 */
 	public function testSubCasesOfNoParentAreNone(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->expects(self::never())->method('getObjectService');
 
 		self::assertSame(expected: [], actual: $this->load(loader: SubCaseService::class . '::listSubCases', arguments: [''], settings: $settings));
@@ -183,7 +184,7 @@ class ConfiguredSchemaReadsTest extends TestCase {
 	 * @return SettingsService The settings double.
 	 */
 	private function settings(?object $service, array $config): SettingsService {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($service);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ($config[$key] ?? $default)
@@ -232,6 +233,6 @@ class ConfiguredSchemaReadsTest extends TestCase {
 			return $settings;
 		}
 
-		return $this->createMock(originalClassName: $type);
+		return $this->createMock($type);
 	}//end argument()
 }//end class

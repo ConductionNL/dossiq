@@ -51,7 +51,7 @@ class CaseAttentionFlagTest extends TestCase {
 	 * @return CaseAttentionFlagService The service.
 	 */
 	private function service(): CaseAttentionFlagService {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 
 		return new CaseAttentionFlagService(settingsService: $settings, logger: new NullLogger());
 	}//end service()

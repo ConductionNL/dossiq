@@ -24,12 +24,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Advice;
 
 use OCA\Dossiq\Service\Advice\AdviceTaskRow;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * An advice task read back as the consultation row the case page shows.
  *
- * @covers \OCA\Dossiq\Service\Advice\AdviceTaskRow
  */
+#[CoversClass(\OCA\Dossiq\Service\Advice\AdviceTaskRow::class)]
 class AdviceTaskRowTest extends TestCase {
 
 	/**

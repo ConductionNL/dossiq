@@ -31,20 +31,22 @@ use OCP\IGroupManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Pins the writes and the refusal of SettingsService::updateSettings() per posted body.
  *
- * @covers \OCA\Dossiq\Service\SettingsService
- * @covers \OCA\Dossiq\Disclosure\DisclosureReportSwitches
- * @covers \OCA\Dossiq\Service\Settings\RenamedSettingKeys
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\Settings\ConfigurationImport
- * @uses \OCA\Dossiq\Service\Settings\OpenRegisterBridge
- * @uses \OCA\Dossiq\Service\Settings\SchemaAnnotationReconciler
- * @uses \OCA\Dossiq\Service\Settings\SchemaKeyReconciler
- * @uses \OCA\Dossiq\Service\Settings\SchemaSlugResolver
  */
+#[CoversClass(\OCA\Dossiq\Service\SettingsService::class)]
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureReportSwitches::class)]
+#[CoversClass(\OCA\Dossiq\Service\Settings\RenamedSettingKeys::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\ConfigurationImport::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\OpenRegisterBridge::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\SchemaAnnotationReconciler::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\SchemaKeyReconciler::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\SchemaSlugResolver::class)]
 class SettingsSaveGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

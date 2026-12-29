@@ -98,6 +98,18 @@ class CaseRoleVocabulary implements CaseRoleVocabularyInterface {
 			return -1;
 		}
 
+		return $this->synced(schema: $schema, roles: $roles);
+	}//end sync()
+
+	/**
+	 * Write the vocabulary onto the case schema unless it already carries it.
+	 *
+	 * @param object                            $schema The case schema entity.
+	 * @param array<int, array<string, string>> $roles  The vocabulary.
+	 *
+	 * @return int How many roles the vocabulary now holds, -1 when it could not be written.
+	 */
+	private function synced(object $schema, array $roles): int {
 		$configuration = $this->configurationOf(stored: $schema);
 		$kinds = $this->parties->kinds();
 		if ($this->alreadyCarries(configuration: $configuration, roles: $roles, kinds: $kinds) === true) {
@@ -106,13 +118,26 @@ class CaseRoleVocabulary implements CaseRoleVocabularyInterface {
 
 		$configuration['linkRoles'] = $roles;
 		$configuration['partyKinds'] = $kinds;
+
+		return $this->written(schema: $schema, configuration: $configuration);
+	}//end synced()
+
+	/**
+	 * Store the schema with its new configuration and say what the write achieved.
+	 *
+	 * @param object               $schema        The case schema entity.
+	 * @param array<string, mixed> $configuration The configuration with the vocabulary in it.
+	 *
+	 * @return int How many roles the vocabulary holds, -1 when the roles were dropped.
+	 */
+	private function written(object $schema, array $configuration): int {
 		$schema->setConfiguration($configuration);
 
 		return $this->verdictOn(
 			stored: $this->configurationOf(stored: $this->schemaMapper()->update($schema)),
-			roles: $roles
+			roles: $configuration['linkRoles']
 		);
-	}//end sync()
+	}//end written()
 
 	/**
 	 * The configuration a stored schema came back with, [] when it answers none.
@@ -173,6 +198,19 @@ class CaseRoleVocabulary implements CaseRoleVocabularyInterface {
 			return -1;
 		}
 
+		$this->warnOnDroppedKinds(stored: $stored);
+
+		return count($roles);
+	}//end verdictOn()
+
+	/**
+	 * Warn when the stored configuration lost its party kinds; that is not fatal to the sync.
+	 *
+	 * @param array<string, mixed> $stored The configuration as stored.
+	 *
+	 * @return void
+	 */
+	private function warnOnDroppedKinds(array $stored): void {
 		if ((array)($stored['partyKinds'] ?? []) === []) {
 			$this->logger->warning(
 				'Dossiq people: the case schema did not keep its party kinds. This OpenRegister does '
@@ -180,9 +218,7 @@ class CaseRoleVocabulary implements CaseRoleVocabularyInterface {
 				. 'widget falls back to the role keys.'
 			);
 		}
-
-		return count($roles);
-	}//end verdictOn()
+	}//end warnOnDroppedKinds()
 
 	/**
 	 * The whole link vocabulary: this instance's role types first, then the
@@ -222,26 +258,28 @@ class CaseRoleVocabulary implements CaseRoleVocabularyInterface {
 	 * @spec openspec/specs/people-on-the-case/spec.md#requirement-req-poc-002-the-case-schema-shall-declare-the-instances-role-types-as-its-link-vocabulary
 	 */
 	public function roleEntries(): array {
+		$entries = array_values($this->pagedEntries());
+		usort($entries, static fn (array $a, array $b): int => strcasecmp($a['label'], $b['label']));
+
+		return $entries;
+	}//end roleEntries()
+
+	/**
+	 * Every role type as a vocabulary entry keyed by uuid, read page by page.
+	 *
+	 * @return array<string, array<string, string>> The entries.
+	 */
+	private function pagedEntries(): array {
 		[$objectService, $register] = $this->requireRegister();
-		$schema = $this->schema(key: 'role_type_schema');
+		$source = [$objectService, $register, $this->schema(key: 'role_type_schema')];
 
 		$entries = [];
 		$offset = 0;
 		do {
-			$rows = $this->searchObjectsAsArraysUnscoped(
-				objectService: $objectService,
-				register: $register,
-				schema: $schema,
-				filters: ['_limit' => self::PAGE_SIZE, '_offset' => $offset],
-			);
+			$rows    = $this->rolePage(source: $source, offset: $offset);
 			$before  = count($entries);
 			$fetched = count($rows);
-			foreach ($rows as $row) {
-				$entry = $this->entryOf(row: $row);
-				if ($entry !== []) {
-					$entries[$entry['key']] = $entry;
-				}
-			}
+			$entries = $this->withEntries(entries: $entries, rows: $rows);
 
 			$offset += self::PAGE_SIZE;
 			// A full page that added nothing new is a service ignoring the
@@ -249,11 +287,44 @@ class CaseRoleVocabulary implements CaseRoleVocabularyInterface {
 			$grew = count($entries) > $before;
 		} while ($fetched >= self::PAGE_SIZE && $grew === true);
 
-		$entries = array_values($entries);
-		usort($entries, static fn (array $a, array $b): int => strcasecmp($a['label'], $b['label']));
+		return $entries;
+	}//end pagedEntries()
+
+	/**
+	 * One page of role type rows, read regardless of who asks.
+	 *
+	 * @param array{0: object, 1: string, 2: string} $source The object service, register and role type schema.
+	 * @param int                                    $offset Where the page starts.
+	 *
+	 * @return array<int, array<string, mixed>> The rows.
+	 */
+	private function rolePage(array $source, int $offset): array {
+		return $this->searchObjectsAsArraysUnscoped(
+			objectService: $source[0],
+			register: $source[1],
+			schema: $source[2],
+			filters: ['_limit' => self::PAGE_SIZE, '_offset' => $offset],
+		);
+	}//end rolePage()
+
+	/**
+	 * The entries with one page of role type rows added, keyed by uuid.
+	 *
+	 * @param array<string, array<string, string>> $entries The entries so far.
+	 * @param array<int, array<string, mixed>>     $rows    One page of role type rows.
+	 *
+	 * @return array<string, array<string, string>> The entries.
+	 */
+	private function withEntries(array $entries, array $rows): array {
+		foreach ($rows as $row) {
+			$entry = $this->entryOf(row: $row);
+			if ($entry !== []) {
+				$entries[$entry['key']] = $entry;
+			}
+		}
 
 		return $entries;
-	}//end roleEntries()
+	}//end withEntries()
 
 	/**
 	 * One role type as a vocabulary entry.
@@ -269,12 +340,7 @@ class CaseRoleVocabulary implements CaseRoleVocabularyInterface {
 			return [];
 		}
 
-		$label = $this->text->textOf(value: ($row['name'] ?? null));
-		if ($label === '') {
-			$label = $key;
-		}
-
-		$entry = ['key' => $key, 'label' => $label];
+		$entry = ['key' => $key, 'label' => $this->labelOf(row: $row, key: $key)];
 		$description = $this->text->textOf(value: ($row['description'] ?? null));
 		if ($description !== '') {
 			$entry['description'] = $description;
@@ -282,6 +348,23 @@ class CaseRoleVocabulary implements CaseRoleVocabularyInterface {
 
 		return $entry;
 	}//end entryOf()
+
+	/**
+	 * A role type's label: its name, or its uuid when it has none.
+	 *
+	 * @param array<string, mixed> $row The role type row.
+	 * @param string               $key Its uuid.
+	 *
+	 * @return string The label.
+	 */
+	private function labelOf(array $row, string $key): string {
+		$label = $this->text->textOf(value: ($row['name'] ?? null));
+		if ($label === '') {
+			return $key;
+		}
+
+		return $label;
+	}//end labelOf()
 
 	/**
 	 * The case schema entity as stored, or null when it cannot be read.

@@ -223,7 +223,7 @@ class DailyDigestJobTest extends TestCase {
 			settings: new DigestPreferences(
 				userConfig: $this->userConfig(),
 				routing: $this->unrouted(),
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				logger: $this->createMock(LoggerInterface::class)
 			),
 			composer: new DailyDigestComposer(queue: $queue),
 			dispatcher: $dispatcher,
@@ -363,7 +363,7 @@ class DailyDigestJobTest extends TestCase {
 			settings: new DigestPreferences(
 				userConfig: $this->userConfig(),
 				routing: $this->unrouted(),
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				logger: $this->createMock(LoggerInterface::class)
 			),
 			composer: new DailyDigestComposer(queue: $this->createMock(PersonalQueueService::class)),
 			dispatcher: $this->createMock(DigestDispatcher::class),
@@ -407,7 +407,7 @@ class DailyDigestJobTest extends TestCase {
 	 * @return NotificationRouting The seam.
 	 */
 	private function unrouted(): NotificationRouting {
-		$routing = $this->createMock(originalClassName: NotificationRouting::class);
+		$routing = $this->createMock(NotificationRouting::class);
 		$routing->method('digestEnabledFor')->willReturn(null);
 		$routing->method('digestDecidedBy')->willReturn(null);
 

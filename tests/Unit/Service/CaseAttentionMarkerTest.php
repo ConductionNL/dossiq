@@ -63,7 +63,7 @@ class CaseAttentionMarkerTest extends TestCase {
 	 * @return CaseAttentionMarkerService The service.
 	 */
 	private function service(array $caseType = []): CaseAttentionMarkerService {
-		$resolver = $this->createMock(originalClassName: CaseTypeResolver::class);
+		$resolver = $this->createMock(CaseTypeResolver::class);
 		$resolver->method('effectiveCaseType')->willReturn($caseType);
 
 		// The condition service is REAL rather than a double, and deliberately

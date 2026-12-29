@@ -30,6 +30,8 @@ use OCA\Dossiq\Service\WorkflowTemplateLoader;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Minimal OpenRegister ObjectService shape used by WorkflowTemplateLoader.
@@ -47,10 +49,10 @@ interface WorkflowTemplateObjectServiceStub {
 /**
  * Regression tests for WorkflowTemplateLoader::getActiveTemplate().
  *
- * @covers \OCA\Dossiq\Service\WorkflowTemplateLoader
- * @uses \OCA\Dossiq\Service\Workflow\WorkflowLifecycleGuard
- * @uses \OCA\Dossiq\Service\Workflow\DefaultRoute
  */
+#[CoversClass(\OCA\Dossiq\Service\WorkflowTemplateLoader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Workflow\WorkflowLifecycleGuard::class)]
+#[UsesClass(\OCA\Dossiq\Service\Workflow\DefaultRoute::class)]
 class WorkflowTemplateLoaderRegressionTest extends TestCase {
 
 	/**

@@ -35,18 +35,19 @@ use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 use stdClass;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Every copy reads the same rows from the same stored value.
  *
- * @covers \OCA\Dossiq\Controller\RoutingController
- * @covers \OCA\Dossiq\Service\Actions\AutomaticActionFlowMigrator
- * @covers \OCA\Dossiq\Service\CaseType\ApprovalGateDeclaration
- * @covers \OCA\Dossiq\Service\Grant\GrantService
- *
  * @spec openspec/specs/case-management/spec.md
- * @uses \OCA\Dossiq\Service\Support\RowList
  */
+#[CoversClass(\OCA\Dossiq\Controller\RoutingController::class)]
+#[CoversClass(\OCA\Dossiq\Service\Actions\AutomaticActionFlowMigrator::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseType\ApprovalGateDeclaration::class)]
+#[CoversClass(\OCA\Dossiq\Service\Grant\GrantService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\RowList::class)]
 class RowListCopiesTest extends TestCase {
 	/**
 	 * Every copy, crossed with every kind of stored value.

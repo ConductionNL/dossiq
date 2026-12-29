@@ -28,13 +28,15 @@ use OCA\Dossiq\Service\FrozenRecord\FreezeRegistry;
 use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Which record an entry covers, and how often the configuration is read.
  *
- * @covers \OCA\Dossiq\Service\FrozenRecord\FreezeRegistry
- * @uses   \OCA\Dossiq\Service\FrozenRecord\FreezeDefinition
  */
+#[CoversClass(\OCA\Dossiq\Service\FrozenRecord\FreezeRegistry::class)]
+#[UsesClass(\OCA\Dossiq\Service\FrozenRecord\FreezeDefinition::class)]
 class FreezeRegistryEdgeTest extends TestCase {
 
 	/**
@@ -53,7 +55,7 @@ class FreezeRegistryEdgeTest extends TestCase {
 	 * @return FreezeRegistry The registry.
 	 */
 	private function registry(array $config, ?LoggerInterface $logger = null): FreezeRegistry {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			function (string $key) use ($config): string {
 				$this->reads[] = $key;
@@ -61,7 +63,7 @@ class FreezeRegistryEdgeTest extends TestCase {
 			}
 		);
 
-		return new FreezeRegistry(settingsService: $settings, logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class)));
+		return new FreezeRegistry(settingsService: $settings, logger: ($logger ?? $this->createMock(LoggerInterface::class)));
 	}//end registry()
 
 	/**
@@ -164,7 +166,7 @@ class FreezeRegistryEdgeTest extends TestCase {
 	 * @return void
 	 */
 	public function testASkippedEntryIsLoggedWithItsIndexAndReason(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('error')
 			->with(

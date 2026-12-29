@@ -16,12 +16,16 @@ as a single act.
 
 #### Scenario: The selected cases move
 
+@e2e exclude partly covered by tests/Unit/BulkAction/ReassignCasesActionTest.php::testACommittedReassignmentReachesTheWriter (phpunit: a committed step hands the case, the trimmed receiver, the actor and the job's batch id to the writer and is applied). The "two requested, two succeeded" summary is OpenRegister's bulk job, tested in openregister.
+
 - **GIVEN** two cases and a receiving handler
 - **WHEN** the selection is reassigned
 - **THEN** both cases MUST carry the new assignee, and the summary MUST report
   two requested and two succeeded
 
 #### Scenario: One failure does not abort the rest
+
+@e2e exclude partly covered by tests/Unit/BulkAction/ReassignCasesActionTest.php::testWriterFailuresAreFailed (phpunit: a case whose write fails is reported as failed for that case and nothing is raised). That the job goes on to the next case is OpenRegister's bulk job, tested in openregister.
 
 - **GIVEN** a selection whose first case cannot be written
 - **THEN** the remaining cases MUST still be attempted, and the failure MUST be
@@ -44,28 +48,33 @@ recording it would name the wrong person on every other row.
 
 #### Scenario: A case already assigned to the receiver is left alone
 
+@e2e exclude covered by tests/Unit/BulkAction/CaseBulkActionsTest.php::testACaseAlreadyHeldByTheReceiverIsSkipped (phpunit)
+
 - **GIVEN** a case whose assignee is already the receiving handler
-- **THEN** it MUST be counted as succeeded and MUST NOT be rewritten, because
-  an audit entry saying it moved from somebody to themselves is not true
+- **THEN** it MUST be reported as skipped (`already_assigned`), not as failed,
+  and MUST NOT be rewritten, because an audit entry saying it moved from
+  somebody to themselves is not true
 
-### Requirement: REQ-RBA-003 The endpoint refuses what it cannot honour
+### Requirement: REQ-RBA-003 The action refuses what it cannot honour
 
-The system SHALL answer 400 when the selection is empty, when no receiving
-handler is named, or when `caseIds` is not an array.
+The `dossiq:reassign-cases` bulk action SHALL refuse a job that names no
+receiving handler or gives no written reason, before any case is touched. The
+dedicated endpoint that used to answer 400 and 500 is gone: the selection and
+its outcome are carried by OpenRegister's bulk job.
 
-`caseIds` arrives off the wire, so a caller can send a string; that is a bad
-request, not a crash.
+#### Scenario: A reassignment needs a receiver and a reason
 
-#### Scenario: A non-array selection is a bad request
+- **GIVEN** parameters without `toUser`, or without `reason`
+- **THEN** validating them MUST raise an invalid-argument error naming the missing field
 
-- **GIVEN** a request whose `caseIds` is a string
-- **THEN** the response MUST be 400 and the service MUST NOT be called
+@e2e exclude covered by tests/Unit/BulkAction/ReassignCasesActionTest.php::testAReassignmentNeedsAReceiver and tests/Unit/BulkAction/CaseBulkActionsTest.php::testARedistributionWithoutAWrittenReasonIsRefused (phpunit)
 
-#### Scenario: An unexpected failure is a logged 500
+#### Scenario: An unexpected failure is reported for that case
 
-- **GIVEN** the service raises an unexpected error
-- **THEN** the response MUST be 500 and the failure MUST be logged, because a
-  selection that half moved must not be reported as a clean 200
+- **GIVEN** the writer raises an unexpected error for a case
+- **THEN** the step MUST be reported as failed with the error message, and MUST NOT be reported as applied
+
+@e2e exclude covered by tests/Unit/BulkAction/ReassignCasesActionTest.php::testWriterFailuresAreFailed (phpunit)
 
 ### Requirement: REQ-RBA-004 Reassignment is reachable from the cases
 
@@ -76,6 +85,8 @@ navigation.
 The page remains routable for deep links and e2e specs.
 
 #### Scenario: The bulk action is declared
+
+@e2e exclude the declaration is covered by tests/Unit/Controller/ReassignBulkActionDeclarationTest.php::testTheCasesPageDeclaresTheReassignBulkAction (phpunit); the dialog it opens is a Playwright matter that needs a running stack.
 
 - **GIVEN** the Cases page
 - **THEN** its config MUST declare a bulk action whose handler opens the

@@ -104,11 +104,11 @@ class ObjectionGuardListenersGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheListenerMatchesTheRecording(string $listener, string $kind, array $new, ?array $old, bool $store): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			function (string $key): string {
 				$this->log[] = ['getConfigValue' => $key];
-				return ['register' => 'reg', 'bezwaar_schema' => 'objection', 'beroep_schema' => 'appeal', 'bezwaar_decision_schema' => 'decision'][$key] ?? $key;
+				return ['register' => 'reg', 'bezwaar_schema' => 'objection', 'appeal_schema' => 'appeal', 'objection_decision_schema' => 'decision'][$key] ?? $key;
 			}
 		);
 		$objects = null;
@@ -118,7 +118,7 @@ class ObjectionGuardListenersGoldenTest extends TestCase {
 
 		$settings->method('getObjectService')->willReturn($objects);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		foreach (['debug', 'warning', 'error', 'info'] as $level) {
 			$logger->method($level)->willReturnCallback(
 				function (string $message, array $context = []) use ($level): void {
@@ -145,7 +145,7 @@ class ObjectionGuardListenersGoldenTest extends TestCase {
 	 * @return Event
 	 */
 	private function event(string $kind, array $new, ?array $old): Event {
-		$entity = $this->createMock(originalClassName: ObjectEntity::class);
+		$entity = $this->createMock(ObjectEntity::class);
 		$entity->method('jsonSerialize')->willReturn($new);
 		if ($kind === 'plain') {
 			return new Event();
@@ -157,7 +157,7 @@ class ObjectionGuardListenersGoldenTest extends TestCase {
 
 		$oldEntity = null;
 		if ($old !== null) {
-			$oldEntity = $this->createMock(originalClassName: ObjectEntity::class);
+			$oldEntity = $this->createMock(ObjectEntity::class);
 			$oldEntity->method('jsonSerialize')->willReturn($old);
 		}
 

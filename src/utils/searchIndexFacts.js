@@ -77,14 +77,14 @@ export function durationText(seconds) {
  */
 export function indexedText(indexed) {
 	const parts = []
-	if (indexed && Number.isFinite(Number(indexed.case))) {
+	if (hasCount(indexed, 'case')) {
 		parts.push(
 			n('dossiq', '{count} case', '{count} cases', Number(indexed.case), {
 				count: formatCount(indexed.case),
 			}),
 		)
 	}
-	if (indexed && Number.isFinite(Number(indexed.document))) {
+	if (hasCount(indexed, 'document')) {
 		parts.push(
 			n(
 				'dossiq',
@@ -96,6 +96,17 @@ export function indexedText(indexed) {
 		)
 	}
 	return parts.length > 0 ? parts.join(', ') : t('dossiq', 'nothing yet')
+}
+
+/**
+ * Whether the index answer carries a number for one kind.
+ *
+ * @param {object|null} indexed The index answer.
+ * @param {string} kind `case` or `document`.
+ * @return {boolean} True for a finite number.
+ */
+function hasCount(indexed, kind) {
+	return Boolean(indexed) && Number.isFinite(Number(indexed[kind]))
 }
 
 /**

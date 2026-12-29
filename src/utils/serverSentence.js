@@ -16,17 +16,29 @@
  * @param {object} failure An axios error, or a response body already unpacked.
  * @param {string} fallback What to say when the server said nothing usable.
  * @return {string} One sentence.
+ *
+ * @spec openspec/specs/case-management/spec.md
  */
 export function serverSentence(failure, fallback) {
 	// An Error's own message ("Network Error") is never the server's sentence.
 	const body =
 		failure?.response?.data ?? (failure instanceof Error ? {} : failure) ?? {}
-	for (const candidate of [body?.message, body?.error]) {
-		if (typeof candidate === 'string' && /\s/.test(candidate.trim())) {
-			return candidate.trim()
-		}
-	}
-	return fallback
+	return (
+		[body?.message, body?.error]
+			.map(sentenceOf)
+			.find((sentence) => sentence !== '') ?? fallback
+	)
+}
+
+/**
+ * A candidate as a sentence: trimmed text with a space in it, else ''.
+ *
+ * @param {unknown} candidate A message the server sent.
+ * @return {string} The sentence, or ''.
+ */
+function sentenceOf(candidate) {
+	const text = typeof candidate === 'string' ? candidate.trim() : ''
+	return /\s/.test(text) ? text : ''
 }
 
 /**

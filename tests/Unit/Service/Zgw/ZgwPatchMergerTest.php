@@ -24,14 +24,16 @@ namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 
 use OCA\Dossiq\Service\Zgw\ZgwPatchMerger;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for laying a ZGW PATCH over the stored object.
  *
- * @covers \OCA\Dossiq\Service\Zgw\ZgwPatchMerger
- * @uses \OCA\Dossiq\Repair\Support\ZgwMappingFiles
- * @uses \OCA\Dossiq\Service\Zgw\ZgwStoredStringFields
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwPatchMerger::class)]
+#[UsesClass(\OCA\Dossiq\Repair\Support\ZgwMappingFiles::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwStoredStringFields::class)]
 class ZgwPatchMergerTest extends TestCase {
 
 	/**

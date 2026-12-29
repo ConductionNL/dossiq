@@ -36,20 +36,22 @@ use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Finish, abort and archive.
- *
- * @covers \OCA\Dossiq\Service\Lifecycle\CaseEndingActs
- * @uses \OCA\Dossiq\Service\Lifecycle\StatusRows
- * @uses \OCA\Dossiq\Service\Lifecycle\EndingLanding
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\Lifecycle\CaseIncompleteness
- * @uses \OCA\Dossiq\Service\Lifecycle\CaseJournal
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses \OCA\Dossiq\Service\Support\RowList
- * @uses \OCA\Dossiq\Service\Support\SessionUid
  */
+#[CoversClass(\OCA\Dossiq\Service\Lifecycle\CaseEndingActs::class)]
+#[UsesClass(\OCA\Dossiq\Service\Lifecycle\StatusRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Lifecycle\EndingLanding::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Lifecycle\CaseIncompleteness::class)]
+#[UsesClass(\OCA\Dossiq\Service\Lifecycle\CaseJournal::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\RowList::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SessionUid::class)]
+#[UsesClass(\OCA\Dossiq\Service\Lifecycle\EndingWrite::class)]
 class CaseEndingActsTest extends TestCase {
 
 	/**
@@ -130,7 +132,7 @@ class CaseEndingActsTest extends TestCase {
 			'status' => 'st-2',
 		];
 
-		$this->store = $this->createMock(originalClassName: CaseStatusStore::class);
+		$this->store = $this->createMock(CaseStatusStore::class);
 		$this->store->method('loadCase')->willReturnCallback(fn (): array => $this->case);
 		$this->store->method('saveCase')->willReturnCallback(
 			function (array $case): array {
@@ -139,13 +141,13 @@ class CaseEndingActsTest extends TestCase {
 			}
 		);
 
-		$this->results = $this->createMock(originalClassName: CaseResultWriter::class);
+		$this->results = $this->createMock(CaseResultWriter::class);
 		$this->results->method('resolveClosingResult')->willReturn('result-1');
 		$this->results->method('archivalFuture')->willReturn(
 			['archiveNomination' => 'vernietigen', 'archiveActionDate' => '2031-09-15']
 		);
 
-		$this->statuses = $this->createMock(originalClassName: StatusTypeLookup::class);
+		$this->statuses = $this->createMock(StatusTypeLookup::class);
 		$this->statuses->method('rowsOf')->willReturn(
 			[
 				['id' => 'st-1', 'name' => 'Ontvangen', 'order' => 1],
@@ -156,7 +158,7 @@ class CaseEndingActsTest extends TestCase {
 			]
 		);
 
-		$this->gate = $this->createMock(originalClassName: LifecycleActorGate::class);
+		$this->gate = $this->createMock(LifecycleActorGate::class);
 		$this->gate->method('may')->willReturn(true);
 
 		$this->acts = new CaseEndingActs(
@@ -166,7 +168,7 @@ class CaseEndingActsTest extends TestCase {
 			gate: $this->gate,
 			incompleteness: $this->incompleteness(),
 			journal: new CaseJournal(userSession: $this->session(uid: 'ahmed')),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			archiveState: $this->archiveState(),
 		);
 	}//end setUp()
@@ -179,9 +181,9 @@ class CaseEndingActsTest extends TestCase {
 	 * @return IUserSession&MockObject The session.
 	 */
 	private function session(string $uid): IUserSession {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($uid);
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return $session;
@@ -201,7 +203,7 @@ class CaseEndingActsTest extends TestCase {
 			return $this->archive;
 		}
 
-		$this->archive = $this->createMock(originalClassName: CaseArchiveState::class);
+		$this->archive = $this->createMock(CaseArchiveState::class);
 		$this->archive->method('mark')->willReturnCallback(
 			function (string $caseId, string $reason): array {
 				$this->marked[] = ['caseId' => $caseId, 'reason' => $reason];
@@ -339,7 +341,7 @@ class CaseEndingActsTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testTheResultGuardStillRunsOnAnEarlyClose(): void {
-		$results = $this->createMock(originalClassName: CaseResultWriter::class);
+		$results = $this->createMock(CaseResultWriter::class);
 		$results->method('resolveClosingResult')->willThrowException(
 			new RefusedException(
 				rule: 'result-type-required',
@@ -355,7 +357,7 @@ class CaseEndingActsTest extends TestCase {
 			gate: $this->gate,
 			incompleteness: $this->incompleteness(),
 			journal: new CaseJournal(userSession: $this->session(uid: 'ahmed')),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			archiveState: $this->archiveState(),
 		);
 
@@ -375,7 +377,7 @@ class CaseEndingActsTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnActTheRoleForbidsNamesTheRole(): void {
-		$gate = $this->createMock(originalClassName: LifecycleActorGate::class);
+		$gate = $this->createMock(LifecycleActorGate::class);
 		$gate->method('may')->willReturn(false);
 		$gate->method('roleFor')->willReturn('archivaris');
 		$gate->method('refusalSentence')->willReturn('This act needs the archivaris group.');
@@ -394,7 +396,7 @@ class CaseEndingActsTest extends TestCase {
 			gate: $gate,
 			incompleteness: $this->incompleteness(),
 			journal: new CaseJournal(userSession: $this->session(uid: 'ahmed')),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			archiveState: $this->archiveState(),
 		);
 
@@ -543,7 +545,7 @@ class CaseEndingActsTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnUnderivableRetentionDateIsSaidOutLoud(): void {
-		$results = $this->createMock(originalClassName: CaseResultWriter::class);
+		$results = $this->createMock(CaseResultWriter::class);
 		$results->method('resolveClosingResult')->willReturn('result-1');
 		$results->method('archivalFuture')->willReturn(['archiveNomination' => 'blijvend_bewaren']);
 
@@ -554,7 +556,7 @@ class CaseEndingActsTest extends TestCase {
 			gate: $this->gate,
 			incompleteness: $this->incompleteness(),
 			journal: new CaseJournal(userSession: $this->session(uid: 'ahmed')),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			archiveState: $this->archiveState(),
 		);
 
@@ -573,7 +575,7 @@ class CaseEndingActsTest extends TestCase {
 	 */
 	public function testACaseClosedAsInadmissibleTakesItsRetentionFromThatResultType(): void {
 		$asked = [];
-		$results = $this->createMock(originalClassName: CaseResultWriter::class);
+		$results = $this->createMock(CaseResultWriter::class);
 		$results->method('resolveClosingResult')->willReturn('result-1');
 		$results->method('archivalFuture')->willReturnCallback(
 			static function (array $case, string $resultTypeId, string $endDate) use (&$asked): array {
@@ -590,7 +592,7 @@ class CaseEndingActsTest extends TestCase {
 			gate: $this->gate,
 			incompleteness: $this->incompleteness(),
 			journal: new CaseJournal(userSession: $this->session(uid: 'ahmed')),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			archiveState: $this->archiveState(),
 		);
 
@@ -715,7 +717,7 @@ class CaseEndingActsTest extends TestCase {
 				return $case;
 			}
 		);
-		$moves = $this->createMock(originalClassName: OpenRegisterCaseMovesInterface::class);
+		$moves = $this->createMock(OpenRegisterCaseMovesInterface::class);
 		$moves->expects($this->once())
 			->method('moveOffTheEdges')
 			->with('case-1', 'st-5', 'Finish: Vergunning verleend')
@@ -728,7 +730,7 @@ class CaseEndingActsTest extends TestCase {
 			gate: $this->gate,
 			incompleteness: $this->incompleteness(),
 			journal: new CaseJournal(userSession: $this->session(uid: 'ahmed')),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			archiveState: $this->archiveState(),
 			moves: $moves,
 		);
@@ -749,7 +751,7 @@ class CaseEndingActsTest extends TestCase {
 	public function testUnderTheEdgesACaseWithoutStatusIsRefusedByName(): void {
 		$this->case['status'] = '';
 		$this->store->expects($this->never())->method('saveCase');
-		$moves = $this->createMock(originalClassName: OpenRegisterCaseMovesInterface::class);
+		$moves = $this->createMock(OpenRegisterCaseMovesInterface::class);
 		$moves->expects($this->never())->method('moveOffTheEdges');
 
 		$acts = new CaseEndingActs(
@@ -759,7 +761,7 @@ class CaseEndingActsTest extends TestCase {
 			gate: $this->gate,
 			incompleteness: $this->incompleteness(),
 			journal: new CaseJournal(userSession: $this->session(uid: 'ahmed')),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			archiveState: $this->archiveState(),
 			moves: $moves,
 		);
@@ -779,7 +781,7 @@ class CaseEndingActsTest extends TestCase {
 	 */
 	public function testARefusedOffEdgeMoveLeavesTheCaseAsItWas(): void {
 		$before = $this->case;
-		$moves  = $this->createMock(originalClassName: OpenRegisterCaseMovesInterface::class);
+		$moves  = $this->createMock(OpenRegisterCaseMovesInterface::class);
 		$moves->method('moveOffTheEdges')->willThrowException(new \RuntimeException('off-edge-refused: no lifecycle'));
 		$this->store->expects($this->never())->method('writeStatusRecord');
 
@@ -790,7 +792,7 @@ class CaseEndingActsTest extends TestCase {
 			gate: $this->gate,
 			incompleteness: $this->incompleteness(),
 			journal: new CaseJournal(userSession: $this->session(uid: 'ahmed')),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			archiveState: $this->archiveState(),
 			moves: $moves,
 		);
@@ -821,7 +823,7 @@ class CaseEndingActsTest extends TestCase {
 		$this->case['portalTurn'] = 'us';
 		$this->case['endDate'] = null;
 		$this->case['endingAct'] = null;
-		$store = $this->createMock(originalClassName: CaseStatusStore::class);
+		$store = $this->createMock(CaseStatusStore::class);
 		$store->method('loadCase')->willReturnCallback(fn (): array => $this->case);
 		$store->method('saveCase')->willReturnCallback(
 			function (array $case): array {
@@ -838,7 +840,7 @@ class CaseEndingActsTest extends TestCase {
 				return $case;
 			}
 		);
-		$moves = $this->createMock(originalClassName: OpenRegisterCaseMovesInterface::class);
+		$moves = $this->createMock(OpenRegisterCaseMovesInterface::class);
 		$moves->method('moveOffTheEdges')->willThrowException(
 			new RefusedException(rule: 'lifecycle-off-edge-refused', sentence: 'No lifecycle.', status: RefusedException::STATUS_REFUSED)
 		);
@@ -850,7 +852,7 @@ class CaseEndingActsTest extends TestCase {
 			gate: $this->gate,
 			incompleteness: $this->incompleteness(),
 			journal: new CaseJournal(userSession: $this->session(uid: 'ahmed')),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			archiveState: $this->archiveState(),
 			moves: $moves,
 		);

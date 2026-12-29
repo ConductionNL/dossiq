@@ -208,7 +208,7 @@ class DisclosureCollectionControllerTest extends TestCase {
 			queries: new DisclosureCollectionQueries(
 				settingsService: $settings,
 				rootFolder: $root,
-				sources: $this->createMock(originalClassName: DisclosureSources::class),
+				sources: $this->createMock(DisclosureSources::class),
 				caseDocuments: $caseDocuments,
 				access: $access
 			),

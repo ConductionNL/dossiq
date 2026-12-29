@@ -19,11 +19,11 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Sharing\CaseAccessLinkService
- * @uses \OCA\Dossiq\Service\Sharing\AccessLinkRequest
- */
+#[CoversClass(\OCA\Dossiq\Service\Sharing\CaseAccessLinkService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Sharing\AccessLinkRequest::class)]
 class CaseAccessLinkRevokeAndPauseTest extends TestCase {
 
 	/**
@@ -119,6 +119,32 @@ class CaseAccessLinkRevokeAndPauseTest extends TestCase {
 			$service->mintFileLink(caseId: 'case-1', fileId: 'f-1', userId: 'els')
 		);
 	}//end testFileLinksNeedACaseAFileAndTheService()
+
+	/**
+	 * The optional terms of a case link and of a file link reach the request that is minted.
+	 *
+	 * @return void
+	 */
+	public function testTermsReachTheMintRequest(): void {
+		$service = $this->service(links: null);
+		$build   = new \ReflectionMethod($service, 'linkRequest');
+		$terms   = ['capabilities' => ['read'], 'expiresAt' => '2026-12-31', 'password' => 'pw', 'label' => 'For els'];
+
+		$request = $build->invoke($service, ['userId' => 'els', 'type' => 'object', 'id' => 'case-1'], $terms);
+
+		$this->assertSame(['els', 'object', 'case-1', ['read'], '2026-12-31', 'pw', 'For els'], [
+			$request->userId,
+			$request->subjectType,
+			$request->subjectId,
+			$request->capabilities,
+			$request->expiresAt,
+			$request->password,
+			$request->label,
+		]);
+
+		$bare = $build->invoke($service, ['userId' => 'els', 'type' => 'file', 'id' => 'case-1/f-1'], ['capabilities' => ['read']]);
+		$this->assertSame([null, null, null], [$bare->expiresAt, $bare->password, $bare->label]);
+	}//end testTermsReachTheMintRequest()
 
 	/**
 	 * The service over the given access link service, or none.

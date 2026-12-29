@@ -26,17 +26,18 @@ use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 use ReflectionNamedType;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Both moves bind the same template for the same rows.
  *
- * @covers \OCA\Dossiq\Service\CaseRebindService
- * @covers \OCA\Dossiq\Service\CaseType\CaseVersionMove
- *
  * @spec openspec/specs/zaaktype-versioning/spec.md
- * @uses \OCA\Dossiq\Service\CaseType\WorkflowTemplateBinding
- * @uses \OCA\Dossiq\Service\CaseType\CaseTypeChangeRecords
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseRebindService::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseType\CaseVersionMove::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\WorkflowTemplateBinding::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeChangeRecords::class)]
 class WorkflowTemplateBindingCopiesTest extends TestCase {
 	/**
 	 * Both classes, crossed with every shape of template rows.
@@ -88,7 +89,7 @@ class WorkflowTemplateBindingCopiesTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheExpectedTemplateIsBound(string $class, array $templates, array $expected): void {
-		$store = $this->createMock(originalClassName: CaseTypeStore::class);
+		$store = $this->createMock(CaseTypeStore::class);
 		$store->expects(self::once())->method('rowsOfType')->with('workflow_template_schema', 'ct-2')->willReturn($templates);
 		$store->method('rowId')->willReturnCallback(static fn (array $row): string => (string)$row['id']);
 		$subject = $this->build(class: $class, store: $store);
@@ -131,9 +132,9 @@ class WorkflowTemplateBindingCopiesTest extends TestCase {
 		}
 
 		if ($type === CaseTypeChangeRecords::class) {
-			return new CaseTypeChangeRecords(settingsService: $this->createMock(originalClassName: SettingsService::class), store: $store);
+			return new CaseTypeChangeRecords(settingsService: $this->createMock(SettingsService::class), store: $store);
 		}
 
-		return $this->createMock(originalClassName: $type);
+		return $this->createMock($type);
 	}//end argument()
 }//end class

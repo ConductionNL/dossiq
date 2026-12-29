@@ -27,10 +27,9 @@ use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Queue\DigestDispatcher
- */
+#[CoversClass(\OCA\Dossiq\Service\Queue\DigestDispatcher::class)]
 class DigestDispatcherTest extends TestCase {
 	/**
 	 * The digest the composer hands over.

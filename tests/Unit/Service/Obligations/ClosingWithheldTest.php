@@ -41,20 +41,22 @@ use OCA\Dossiq\Service\Transitions\FourEyesRule;
 use OCA\Dossiq\Service\Transitions\TransitionDeclarations;
 use OCA\Dossiq\Service\Transitions\TransitionPreconditions;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
- * @covers \OCA\Dossiq\Service\Transitions\TransitionDeclarations
- * @uses \OCA\Dossiq\Service\Status\DerivedStatusEvaluator
- * @uses \OCA\Dossiq\Service\Transitions\TransitionPreconditions
- * @uses   \OCA\Dossiq\Service\Obligations\ObligationDeclaration
- * @uses   \OCA\Dossiq\Service\Status\StatusDeclaration
- * @uses   \OCA\Dossiq\Service\Transitions\FourEyesRule
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses \OCA\Dossiq\Service\Support\TranslatedText
  *
  * @spec openspec/specs/status-transition-engine/spec.md
- * @uses \OCA\Dossiq\Service\Transitions\TransitionDestination
  */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\TransitionDeclarations::class)]
+#[UsesClass(\OCA\Dossiq\Service\Status\DerivedStatusEvaluator::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\TransitionPreconditions::class)]
+#[UsesClass(\OCA\Dossiq\Service\Obligations\ObligationDeclaration::class)]
+#[UsesClass(\OCA\Dossiq\Service\Status\StatusDeclaration::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\FourEyesRule::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\TransitionDestination::class)]
 class ClosingWithheldTest extends TestCase {
 
 	/**
@@ -70,7 +72,7 @@ class ClosingWithheldTest extends TestCase {
 	 * @return TransitionDeclarations
 	 */
 	private function declarations(): TransitionDeclarations {
-		$obligations = $this->createMock(originalClassName: ObligationService::class);
+		$obligations = $this->createMock(ObligationService::class);
 		$obligations->method('blocking')->willReturnCallback(
 			static function (string $caseId, string $statusId, bool $isClosing): array {
 				// The obligation blocks `closing`, so what it withholds is
@@ -83,7 +85,7 @@ class ClosingWithheldTest extends TestCase {
 			},
 		);
 
-		$resultWriter = $this->createMock(originalClassName: CaseResultWriter::class);
+		$resultWriter = $this->createMock(CaseResultWriter::class);
 		$resultWriter->method('isFinalStatus')->willReturnCallback(
 			static fn (string $statusTypeId): bool => in_array($statusTypeId, self::CLOSING_STATUSES, true),
 		);
@@ -98,7 +100,7 @@ class ClosingWithheldTest extends TestCase {
 			),
 			fourEyes: new FourEyesRule(),
 			resultWriter: $resultWriter,
-			store: $this->createMock(originalClassName: CaseStatusStore::class),
+			store: $this->createMock(CaseStatusStore::class),
 		);
 	}//end declarations()
 

@@ -25,6 +25,8 @@ use OCA\Dossiq\Service\Zgw\MappedObjectCalls;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * An object service that answers each search from a table keyed by register, schema and parameters.
@@ -90,16 +92,14 @@ final class SearchTableObjectService {
 	}
 }//end class
 
-/**
- * @covers \OCA\Dossiq\Service\Zgw\DocumentReferences
- * @uses \OCA\Dossiq\Controller\EioRelationLookup
- * @uses \OCA\Dossiq\Service\Zgw\MappedObjectCalls
- * @uses \OCA\Dossiq\Service\Zgw\RelationSearch
- * @uses \OCA\Dossiq\Service\Zgw\ZgwSearchScope
- * @uses \OCA\Dossiq\Service\Zgw\ZgwSearchScopes
- * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleResults
- * @uses \OCA\Dossiq\Service\Zgw\ZtcHelperFactory
- */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\DocumentReferences::class)]
+#[UsesClass(\OCA\Dossiq\Controller\EioRelationLookup::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\MappedObjectCalls::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\RelationSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwSearchScope::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwSearchScopes::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRuleResults::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZtcHelperFactory::class)]
 final class DocumentReferencesTest extends TestCase {
 	private const DOC = '11111111-2222-3333-4444-555555555555';
 
@@ -209,7 +209,7 @@ final class DocumentReferencesTest extends TestCase {
 		$refusal = $this->references()->relationCheckRefusal(uuid: self::DOC, cause: 'search down');
 
 		self::assertFalse(condition: $refusal['valid']);
-		self::assertGreaterThanOrEqual(expected: 400, actual: $refusal['status']);
+		self::assertGreaterThanOrEqual(400, actual: $refusal['status']);
 		self::assertStringContainsString(needle: 'drc-008a', haystack: $refusal['detail']);
 	}//end testAnUncheckedDeleteIsRefusedAsNotVerified()
 

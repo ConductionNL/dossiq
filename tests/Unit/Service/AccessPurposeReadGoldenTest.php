@@ -40,15 +40,16 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The shared read of record() and check(), and its refusals.
  *
- * @covers \OCA\Dossiq\Service\CaseAccessPurposeService
- *
  * @spec openspec/specs/case-access-purpose/spec.md#requirement-opening-a-sensitive-case-records-its-purpose
- * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseAccessPurposeService::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class AccessPurposeReadGoldenTest extends TestCase {
 	/**
 	 * The audit events written.
@@ -250,11 +251,11 @@ class AccessPurposeReadGoldenTest extends TestCase {
 		};
 		$config = ['register' => 'dossiq', 'case_schema' => 'case', 'case_type_schema' => 'caseType'];
 		unset($config[$missing]);
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($missing === 'objectService' ? null : $objectService);
 		$settings->method('getOpenRegisterClass')->willReturn($missing === 'mapper' ? null : $mapper);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key, string $default = ''): string => ($config[$key] ?? $default));
 
-		return new CaseAccessPurposeService(settingsService: $settings, logger: new NullLogger(), roles: $this->createMock(originalClassName: CaseRoleHolder::class));
+		return new CaseAccessPurposeService(settingsService: $settings, logger: new NullLogger(), roles: $this->createMock(CaseRoleHolder::class));
 	}//end service()
 }//end class

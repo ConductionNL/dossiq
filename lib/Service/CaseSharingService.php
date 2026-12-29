@@ -133,40 +133,33 @@ class CaseSharingService implements CaseSharingServiceInterface {
 	 * Each document named on the share mints its own `file` link, so an
 	 * outsider who needs one report does not receive the dossier.
 	 *
-	 * @param string $caseId The UUID of the case to share
-	 * @param string $label Human-readable label for the link
-	 * @param string $createdBy User ID of the creator
-	 * @param string|null $expiresAt ISO 8601 date the share stops opening
-	 * @param array<int, string> $capabilities What the holder may do
-	 * @param string|null $password An optional password, checked at use
-	 * @param array<int, string> $sharedDocuments File ids to share beside the case
-	 * @param array<string, mixed> $extra Extra fields to record on the share
+	 * @param array<string, mixed> $request The share: `caseId` (the UUID of the case), `label` (human-readable),
+	 *                                      `createdBy` (the creator's user id), and optionally `expiresAt` (ISO 8601
+	 *                                      date the share stops opening), `capabilities` (what the holder may do,
+	 *                                      default DEFAULT_CAPABILITIES), `password` (checked at use),
+	 *                                      `sharedDocuments` (file ids shared beside the case) and `extra` (fields
+	 *                                      recorded on the share).
 	 *
 	 * @return array The stored share plus the link, or an error array.
 	 *
 	 * @spec openspec/specs/case-share-via-shares-leaf/spec.md#requirement-a-case-share-mints-an-openregister-access-link-req-cal-01
 	 */
 	#[Override]
-	public function createTokenShare(
-		string $caseId,
-		string $label,
-		string $createdBy,
-		?string $expiresAt = null,
-		array $capabilities = CaseAccessLinkService::DEFAULT_CAPABILITIES,
-		?string $password = null,
-		array $sharedDocuments = [],
-		array $extra = [],
-	): array {
+	public function createTokenShare(array $request): array {
 		$share = [
-			'caseId' => $caseId,
-			'label' => $label,
-			'createdBy' => $createdBy,
-			'expiresAt' => $expiresAt,
-			'password' => $password,
-			'extra' => $extra,
+			'caseId' => $request['caseId'],
+			'label' => $request['label'],
+			'createdBy' => $request['createdBy'],
+			'expiresAt' => ($request['expiresAt'] ?? null),
+			'password' => ($request['password'] ?? null),
+			'extra' => ($request['extra'] ?? []),
+		];
+		$grant = [
+			'capabilities' => ($request['capabilities'] ?? CaseAccessLinkService::DEFAULT_CAPABILITIES),
+			'documents' => ($request['sharedDocuments'] ?? []),
 		];
 
-		return $this->mintTokenShare(share: $share, grant: ['capabilities' => $capabilities, 'documents' => $sharedDocuments]);
+		return $this->mintTokenShare(share: $share, grant: $grant);
 	}//end createTokenShare()
 
 	/**
@@ -204,9 +197,7 @@ class CaseSharingService implements CaseSharingServiceInterface {
 			caseId: $share['caseId'],
 			userId: $share['createdBy'],
 			capabilities: $capabilities,
-			expiresAt: $share['expiresAt'],
-			password: $share['password'],
-			label: $this->linkLabel(share: $share)
+			terms: ['expiresAt' => $share['expiresAt'], 'password' => $share['password'], 'label' => $this->linkLabel(share: $share)]
 		);
 	}//end mintCaseLink()
 
@@ -255,20 +246,10 @@ class CaseSharingService implements CaseSharingServiceInterface {
 	 * @return array<string, mixed>|null The document link, or null.
 	 */
 	private function documentLink(array $share, mixed $fileId): ?array {
-		$fileLink = $this->accessLinks->mintFileLink(
-			caseId: $share['caseId'],
-			fileId: (string)$fileId,
-			userId: $share['createdBy'],
-			expiresAt: ($share['link']['expiresAt'] ?? $share['expiresAt']),
-			password: $share['password'],
-			label: $this->linkLabel(share: $share)
-		);
-
+		$fileLink = $this->mintDocumentLink(share: $share, fileId: (string)$fileId);
 		if (isset($fileLink['error']) === true) {
-			$this->logger->warning(
-				'Dossiq: a document named on a case share did not get a link',
-				['caseId' => $share['caseId'], 'fileId' => $fileId, 'error' => $fileLink['error']]
-			);
+			$context = ['caseId' => $share['caseId'], 'fileId' => $fileId, 'error' => $fileLink['error']];
+			$this->logger->warning('Dossiq: a document named on a case share did not get a link', $context);
 			return null;
 		}
 
@@ -281,6 +262,28 @@ class CaseSharingService implements CaseSharingServiceInterface {
 	}//end documentLink()
 
 	/**
+	 * Mint the file link for one document named on a share, under the share's
+	 * expiry (the case link's own when it has one), password and label.
+	 *
+	 * @param array<string, mixed> $share  The share being minted.
+	 * @param string               $fileId The document's file id.
+	 *
+	 * @return array<string, mixed> The minted link, or `{error}`.
+	 */
+	private function mintDocumentLink(array $share, string $fileId): array {
+		return $this->accessLinks->mintFileLink(
+			caseId: $share['caseId'],
+			fileId: $fileId,
+			userId: $share['createdBy'],
+			terms: [
+				'expiresAt' => ($share['link']['expiresAt'] ?? $share['expiresAt']),
+				'password'  => $share['password'],
+				'label'     => $this->linkLabel(share: $share),
+			]
+		);
+	}//end mintDocumentLink()
+
+	/**
 	 * Record the share with its links, or withdraw the links when it cannot be recorded.
 	 *
 	 * @param array<string, mixed> $share The share, with its case link and document links.
@@ -288,14 +291,7 @@ class CaseSharingService implements CaseSharingServiceInterface {
 	 * @return array The stored share plus the link, or an error array.
 	 */
 	private function recordTokenShare(array $share): array {
-		$stored = $this->linkShares->store(
-			caseId: $share['caseId'],
-			label: $share['label'],
-			createdBy: $share['createdBy'],
-			link: $share['link'],
-			documents: $share['documents'],
-			extra: $share['extra']
-		);
+		$stored = $this->linkShares->store(record: $share);
 
 		if (isset($stored['error']) === true) {
 			return $this->withdrawUnrecorded(share: $share, stored: $stored);
@@ -323,19 +319,10 @@ class CaseSharingService implements CaseSharingServiceInterface {
 	 * @return array<string, mixed> The refusal, naming any link left live.
 	 */
 	private function withdrawUnrecorded(array $share, array $stored): array {
-		$refused = $this->linkShares->revokeMinted(
-			link: $share['link'],
-			documents: $share['documents'],
-			userId: $share['createdBy']
-		);
-
+		$refused = $this->linkShares->revokeMinted(link: $share['link'], documents: $share['documents'], userId: $share['createdBy']);
 		$this->logger->error(
 			'Dossiq: a case share could not be recorded, so its links were withdrawn',
-			[
-				'caseId' => $share['caseId'],
-				'error' => $stored['error'],
-				'linksNotRevoked' => $refused,
-			]
+			['caseId' => $share['caseId'], 'error' => $stored['error'], 'linksNotRevoked' => $refused]
 		);
 
 		if ($refused !== []) {
@@ -431,26 +418,15 @@ class CaseSharingService implements CaseSharingServiceInterface {
 	 * @return array The created share data, or an error array.
 	 */
 	private function sharePartner(ShareStore $store, array $request): array {
-		$verdict = $this->consent->assess(
-			caseId: $request['caseId'],
-			sourceOrganisation: '',
-			receivingOrg: $request['partnerId'],
-		);
+		$verdict = $this->consent->assess(caseId: $request['caseId'], sourceOrganisation: '', receivingOrg: $request['partnerId']);
 		if ($verdict['allowed'] === false) {
 			return ['error' => $verdict['sentence'], 'rule' => $verdict['rule']];
 		}
 
-		$result = $store->save(
-			share: $this->partnerShareFields(request: $request, verdict: $verdict)
-		);
-
+		$result = $store->save(share: $this->partnerShareFields(request: $request, verdict: $verdict));
 		$this->logger->info(
 			'Dossiq: Partner share created',
-			[
-				'caseId' => $request['caseId'],
-				'partnerId' => $request['partnerId'],
-				'shareId' => $result->getUuid(),
-			]
+			['caseId' => $request['caseId'], 'partnerId' => $request['partnerId'], 'shareId' => $result->getUuid()]
 		);
 
 		return $result->jsonSerialize();
@@ -480,16 +456,30 @@ class CaseSharingService implements CaseSharingServiceInterface {
 			'consentScope' => $verdict['scope'],
 			'consentUntil' => $verdict['until'],
 		];
+
+		return ($shareData + self::optionalShareFields(request: $request));
+	}//end partnerShareFields()
+
+	/**
+	 * The partner share's optional fields: a message when one was written, and
+	 * the excluded fields when any are.
+	 *
+	 * @param array<string, mixed> $request The partner share request.
+	 *
+	 * @return array<string, string> The optional fields set.
+	 */
+	private static function optionalShareFields(array $request): array {
+		$fields = [];
 		if (trim($request['message']) !== '') {
-			$shareData['message'] = trim($request['message']);
+			$fields['message'] = trim($request['message']);
 		}
 
 		if ($request['excluded'] !== []) {
-			$shareData['fieldExclusions'] = json_encode($request['excluded']);
+			$fields['fieldExclusions'] = json_encode($request['excluded']);
 		}
 
-		return $shareData;
-	}//end partnerShareFields()
+		return $fields;
+	}//end optionalShareFields()
 
 	/**
 	 * The share register and schema as configured, bound to the object service.
@@ -521,22 +511,15 @@ class CaseSharingService implements CaseSharingServiceInterface {
 	#[Override]
 	public function getCaseIdForShare(string $shareId): ?string {
 		$store = $this->configuredStore();
-		if ($store === null) {
-			return null;
-		}
-
 		try {
-			$shareData = $store->read(shareId: $shareId);
+			$shareData = ($store?->read(shareId: $shareId) ?? []);
 			if (isset($shareData['caseId']) === true) {
 				return (string)$shareData['caseId'];
 			}
 
 			return null;
 		} catch (\Throwable $e) {
-			$this->logger->debug(
-				'CaseSharingService: getCaseIdForShare failed',
-				['shareId' => $shareId, 'exception' => $e->getMessage()]
-			);
+			$this->logger->debug('CaseSharingService: getCaseIdForShare failed', ['shareId' => $shareId, 'exception' => $e->getMessage()]);
 			return null;
 		}//end try
 	}//end getCaseIdForShare()
@@ -603,10 +586,7 @@ class CaseSharingService implements CaseSharingServiceInterface {
 
 		$result = $store->save(share: $shareData);
 
-		$this->logger->info(
-			'Dossiq: Case share revoked',
-			['shareId' => $revocation['shareId'], 'revokedBy' => $revocation['userId']]
-		);
+		$this->logger->info('Dossiq: Case share revoked', ['shareId' => $revocation['shareId'], 'revokedBy' => $revocation['userId']]);
 
 		$revoked = $this->gateway->toArray($result);
 		if ($refused !== []) {
@@ -621,12 +601,11 @@ class CaseSharingService implements CaseSharingServiceInterface {
 	 * of the case shared with a remote org over OpenRegister's OCM
 	 * federation leaf.
 	 *
-	 * @param string $caseId The UUID of the case to share
-	 * @param string $remoteCloudId The federated target (slug@host)
-	 * @param array<string> $sharedFields Requested case field names
-	 * @param array<string> $sharedDocuments Requested document references
-	 * @param string $permissionLevel Permission level slug (informational; the OR grant is always 'read')
-	 * @param string $createdBy User ID of the share creator
+	 * @param array<string, mixed> $share The share asked for: caseId (the UUID of the case to share),
+	 *                                    remoteCloudId (the federated target, slug@host), sharedFields
+	 *                                    (requested case field names), sharedDocuments (requested document
+	 *                                    references), permissionLevel (informational; the OR grant is always
+	 *                                    'read') and createdBy (the user ID of the share creator).
 	 *
 	 * @return array The created federated share data, or an error array
 	 *
@@ -634,29 +613,15 @@ class CaseSharingService implements CaseSharingServiceInterface {
 	 * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/tasks.md
 	 */
 	#[Override]
-	public function createFederatedShare(
-		string $caseId,
-		string $remoteCloudId,
-		array $sharedFields,
-		array $sharedDocuments,
-		string $permissionLevel,
-		string $createdBy,
-	): array {
+	public function createFederatedShare(array $share): array {
 		// A case type that requires consent for sharing lets the case reach
 		// another organisation only when a valid consent names that receiver.
-		$verdict = $this->consent->assessSharing(caseId: $caseId, party: $remoteCloudId);
+		$verdict = $this->consent->assessSharing(caseId: $share['caseId'], party: $share['remoteCloudId']);
 		if ($verdict['allowed'] === false) {
 			return ['error' => $verdict['sentence'], 'rule' => $verdict['rule']];
 		}
 
-		return $this->federatedShares->createFederatedShare(
-			caseId: $caseId,
-			remoteCloudId: $remoteCloudId,
-			sharedFields: $sharedFields,
-			sharedDocuments: $sharedDocuments,
-			permissionLevel: $permissionLevel,
-			createdBy: $createdBy
-		);
+		return $this->federatedShares->createFederatedShare(share: $share);
 	}//end createFederatedShare()
 
 	/**

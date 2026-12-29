@@ -14,10 +14,9 @@ namespace OCA\Dossiq\Tests\Unit\Service\Ai;
 
 use OCA\Dossiq\Service\Ai\AiPromptFactory;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Ai\AiPromptFactory
- */
+#[CoversClass(\OCA\Dossiq\Service\Ai\AiPromptFactory::class)]
 class AiPromptFactoryTest extends TestCase {
 
 	public function testClassificationNamesCaseAndDocument(): void {

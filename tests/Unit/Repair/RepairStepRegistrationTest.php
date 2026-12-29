@@ -87,7 +87,7 @@ class RepairStepRegistrationTest extends TestCase {
 		'BackfillRoleHolderUid' => 'fills holderUid on existing role rows; a fresh install has none',
 		'NormaliseCommunicationChannelValues' => 'turns existing case channels into slugs; a fresh install has none',
 		'MapLegacyArchivalActions' => 'rewrites archival actions the retired admin editor stored; a fresh install has none',
-		'MoveDecisionTablesToOpenRegister' => 'copies existing dossiq decision tables into OpenRegister; a fresh install has none',
+		'ExportRetiredDecisionTables' => 'exports the decision tables left in the retired schema; a fresh install has none',
 		'CopyMessageAttachmentsIntoMessageFolders' => 'copies existing portal message attachments into the message folder; a fresh install has none',
 		'MigratePartnersToOrganisations' => 'moves existing ketenpartner rows onto Organisation',
 		'MigrateGrantSchemeToCaseType' => 'moves existing subsidieRegeling rows onto case types',
@@ -122,7 +122,7 @@ class RepairStepRegistrationTest extends TestCase {
 		'BackfillCaseTypeIdentifier' => 'fills caseTypeIdentifier on existing cases; a fresh install has none',
 		'BackfillCaseLastActivity' => 'dates the last activity of existing cases; a fresh install has none',
 		'CarryInspectionRunsOntoTasks' => 'carries existing inspection reports, runs and results onto tasks; a fresh install has none',
-		'FoldInspectionChecklistTemplates' => 'folds existing inspectieChecklist and inspectionChecklist rows into the one template schema; a fresh install has none',
+		'FoldInspectionChecklistTemplates' => 'folds existing inspectionChecklistForm and inspectionChecklist rows into the one template schema; a fresh install has none',
 		'RepointFieldInspectionTemplates' => 'points existing planned field inspections at their folded template; a fresh install has none',
 		// INHERITED from the family-plan lane, which shipped this step with no
 		// entry on either side. Named here rather than left red: it rewrites

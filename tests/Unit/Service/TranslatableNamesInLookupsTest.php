@@ -41,25 +41,27 @@ use OCA\Dossiq\Service\ZgwService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for translatable fields read in the lookups.
  *
- * @covers \OCA\Dossiq\Service\Transitions\StatusTypeLookup
- * @covers \OCA\Dossiq\Service\Transitions\CaseStatusStore
- * @covers \OCA\Dossiq\Service\Transitions\TransitionPreconditions
- * @covers \OCA\Dossiq\Service\ZgwBrcRulesService
- * @covers \OCA\Dossiq\Service\Zgw\BrcDocumentLinkRules
- * @covers \OCA\Dossiq\Service\Zgw\ZtcRelatedTypeLookup
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses \OCA\Dossiq\Service\Support\TranslatedText
- * @uses \OCA\Dossiq\Service\ZgwRulesBase
- * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleLookups
- * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleResults
- * @uses \OCA\Dossiq\Service\Transitions\TransitionDestination
- * @uses \OCA\Dossiq\Service\Zgw\ZgwReferenceResolver
- * @uses \OCA\Dossiq\Service\Zgw\MappedObjects
  */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\StatusTypeLookup::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transitions\CaseStatusStore::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transitions\TransitionPreconditions::class)]
+#[CoversClass(\OCA\Dossiq\Service\ZgwBrcRulesService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Zgw\BrcDocumentLinkRules::class)]
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZtcRelatedTypeLookup::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
+#[UsesClass(\OCA\Dossiq\Service\ZgwRulesBase::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRuleLookups::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRuleResults::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\TransitionDestination::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwReferenceResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\MappedObjects::class)]
 class TranslatableNamesInLookupsTest extends TestCase {
 
 	/**

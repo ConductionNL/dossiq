@@ -18,11 +18,11 @@ use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Zgw\ZgwNotifications
- * @uses \OCA\Dossiq\Service\Zgw\ZgwRequestParts
- */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwNotifications::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRequestParts::class)]
 class ZgwNotificationsTest extends TestCase {
 
 	/**
@@ -35,7 +35,7 @@ class ZgwNotificationsTest extends TestCase {
 		$service   = $this->createMock(NotificatieService::class);
 		$service->method('publish')->willReturnCallback(
 			static function (...$arguments) use (&$published): void {
-				$published[] = array_slice($arguments, 0, 5);
+				$published[] = [$arguments[0], $arguments[1]['hoofdObject'], $arguments[1]['resource'], $arguments[1]['resourceUrl'], $arguments[2]];
 			}
 		);
 
@@ -65,9 +65,11 @@ class ZgwNotificationsTest extends TestCase {
 		$service = $this->createMock(NotificatieService::class);
 		$service->expects($this->once())->method('publish')->with(
 			'besluiten',
-			'https://nc.example/index.php/apps/dossiq/api/zgw/besluiten/v1/besluiten/b-1',
-			'decision',
-			'https://nc.example/index.php/apps/dossiq/api/zgw/besluiten/v1/besluiten/b-1',
+			[
+				'hoofdObject' => 'https://nc.example/index.php/apps/dossiq/api/zgw/besluiten/v1/besluiten/b-1',
+				'resource' => 'decision',
+				'resourceUrl' => 'https://nc.example/index.php/apps/dossiq/api/zgw/besluiten/v1/besluiten/b-1',
+			],
 			'destroy'
 		);
 

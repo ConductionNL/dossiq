@@ -28,6 +28,8 @@ use OCA\Dossiq\Service\Stuf\StufRegisterAccess;
 use OCA\Dossiq\Tests\Unit\Fixtures\SchemaAwareStufRegister;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Pins the StUF services to the shipped schema.
@@ -38,9 +40,9 @@ use PHPUnit\Framework\TestCase;
  * what the schema does not declare, and a filter on an undeclared property
  * matches zero rows rather than being ignored.
  *
- * @covers \OCA\Dossiq\Controller\StufController
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  */
+#[CoversClass(\OCA\Dossiq\Controller\StufController::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 class StufRegisterContractTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
@@ -125,7 +127,7 @@ class StufRegisterContractTest extends TestCase {
 		);
 
 		$params  = ['endpointId' => 'ep-1', 'messageKind' => 'vrijBericht', 'status' => 'sent', 'limit' => 10];
-		$request = $this->createMock(originalClassName: \OCP\IRequest::class);
+		$request = $this->createMock(\OCP\IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
 		);
@@ -133,9 +135,9 @@ class StufRegisterContractTest extends TestCase {
 		$controller = new \OCA\Dossiq\Controller\StufController(
 			request: $request,
 			register: $this->register,
-			bridge: $this->createMock(originalClassName: \OCA\Dossiq\Kernel\Contracts\StufIntegriqBridgeInterface::class),
-			l10n: $this->createMock(originalClassName: \OCP\IL10N::class),
-			integrationStatus: $this->createMock(originalClassName: \OCA\Dossiq\Kernel\Contracts\IntegrationStatusServiceInterface::class),
+			bridge: $this->createMock(\OCA\Dossiq\Kernel\Contracts\StufIntegriqBridgeInterface::class),
+			l10n: $this->createMock(\OCP\IL10N::class),
+			integrationStatus: $this->createMock(\OCA\Dossiq\Kernel\Contracts\IntegrationStatusServiceInterface::class),
 		);
 		$controller->endpoints();
 		$controller->messages();

@@ -150,3 +150,35 @@ describe('packageWorkflows', () => {
 		expect(previewQuestions(null)).toEqual([])
 	})
 })
+
+describe('previewChecklist by status', () => {
+	it('takes a checklist whose status is active over an earlier inactive one', () => {
+		const objects = [
+			{ id: 'c1', active: false },
+			{ id: 'c2', status: 'active' },
+		]
+		expect(previewChecklist([{ id: 'c1' }, { id: 'c2' }], objects)?.id).toBe(
+			'c2',
+		)
+	})
+})
+
+describe('workflowRows on untidy input', () => {
+	it('finds an object by its @self id, titles it from the listing, and shows no version it cannot read', () => {
+		const rows = workflowRows(
+			[{ id: 'f-x', title: 'Listed title' }],
+			[{ '@self': { id: 'f-x' }, version: 'draft', lifecycleStatus: 'draft' }],
+		)
+
+		expect(rows).toEqual([
+			{
+				id: 'f-x',
+				title: 'Listed title',
+				version: '',
+				active: false,
+				state: 'Not active',
+				act: 'activate',
+			},
+		])
+	})
+})

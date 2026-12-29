@@ -120,6 +120,17 @@ class IntakeSourceSeeder implements IntakeSourceSeederInterface {
 			return [];
 		}
 
+		return $this->sourcesIn(content: $content);
+	}//end catalogue()
+
+	/**
+	 * The channel definitions in a catalogue's JSON: every entry with a slug.
+	 *
+	 * @param string $content The catalogue file's contents.
+	 *
+	 * @return array<int, array<string, mixed>> The channel definitions.
+	 */
+	private function sourcesIn(string $content): array {
 		$decoded = json_decode($content, true);
 		if (is_array($decoded) === false || is_array($decoded['sources'] ?? null) === false) {
 			return [];
@@ -133,7 +144,7 @@ class IntakeSourceSeeder implements IntakeSourceSeederInterface {
 					&& $source['slug'] !== ''
 			)
 		);
-	}//end catalogue()
+	}//end sourcesIn()
 
 	/**
 	 * Seed every declared channel, creating what is missing and refreshing the rest.
@@ -279,27 +290,32 @@ class IntakeSourceSeeder implements IntakeSourceSeederInterface {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	private function writeSource(IntakeSourceRegister $target, array $source): string {
-		$objectService = $target->objectService;
-		$register = $target->register;
 		$existing = $this->findBySlug(target: $target, slug: (string)$source['slug']);
-
 		if ($existing === null) {
-			$objectService->saveObject(
+			$target->objectService->saveObject(
 				object: $this->newRow(source: $source),
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: self::SCHEMA_SLUG))
+				options: new ObjectSaveOptions(target: $this->findTarget(target: $target))
 			);
 			return 'created';
 		}
 
-		$objectService->saveObject(
+		$target->objectService->saveObject(
 			object: $this->refreshedRow(existing: $this->dataOf(object: $existing), source: $source),
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: $register, schema: self::SCHEMA_SLUG),
-				uuid: $this->uuidOf(object: $existing)
-			)
+			options: new ObjectSaveOptions(target: $this->findTarget(target: $target), uuid: $this->uuidOf(object: $existing))
 		);
 		return 'updated';
 	}//end writeSource()
+
+	/**
+	 * Where an intake source is written: the intake-sources register and schema.
+	 *
+	 * @param IntakeSourceRegister $target OpenRegister's ObjectService and the intake-sources register id.
+	 *
+	 * @return ObjectFindTarget The register and schema.
+	 */
+	private function findTarget(IntakeSourceRegister $target): ObjectFindTarget {
+		return new ObjectFindTarget(register: $target->register, schema: self::SCHEMA_SLUG);
+	}//end findTarget()
 
 	/**
 	 * A new row: the catalogue's own fields, switched off.
@@ -368,6 +384,17 @@ class IntakeSourceSeeder implements IntakeSourceSeederInterface {
 			]
 		);
 
+		return $this->firstRow(results: $results);
+	}//end findBySlug()
+
+	/**
+	 * The first row of a read, in its paginated or plain list shape.
+	 *
+	 * @param mixed $results What the read answered.
+	 *
+	 * @return object|array|null The first row, or null when there is none.
+	 */
+	private function firstRow(mixed $results): object|array|null {
 		if (is_array($results) === false) {
 			return null;
 		}
@@ -385,7 +412,7 @@ class IntakeSourceSeeder implements IntakeSourceSeederInterface {
 		}
 
 		return null;
-	}//end findBySlug()
+	}//end firstRow()
 
 	/**
 	 * The stored data of a row, whatever shape the read came back in.
@@ -400,25 +427,30 @@ class IntakeSourceSeeder implements IntakeSourceSeederInterface {
 		}
 
 		if (method_exists($object, 'getObject') === true) {
-			$data = $object->getObject();
-			if (is_array($data) === true) {
-				return $data;
-			}
-
-			return [];
+			return $this->arrayOrEmpty(value: $object->getObject());
 		}
 
 		if (method_exists($object, 'jsonSerialize') === true) {
-			$data = $object->jsonSerialize();
-			if (is_array($data) === true) {
-				return $data;
-			}
-
-			return [];
+			return $this->arrayOrEmpty(value: $object->jsonSerialize());
 		}
 
 		return [];
 	}//end dataOf()
+
+	/**
+	 * A value when it is an array, an empty array otherwise.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return array<string, mixed> The array.
+	 */
+	private function arrayOrEmpty(mixed $value): array {
+		if (is_array($value) === true) {
+			return $value;
+		}
+
+		return [];
+	}//end arrayOrEmpty()
 
 	/**
 	 * The uuid of a row, whatever shape the read came back in.
@@ -429,25 +461,30 @@ class IntakeSourceSeeder implements IntakeSourceSeederInterface {
 	 */
 	private function uuidOf(object|array $object): ?string {
 		if (is_array($object) === true) {
-			$uuid = ($object['id'] ?? ($object['uuid'] ?? null));
-			if (is_string($uuid) === true) {
-				return $uuid;
-			}
-
-			return null;
+			return $this->stringOrNull(value: ($object['id'] ?? ($object['uuid'] ?? null)));
 		}
 
 		if (method_exists($object, 'getUuid') === true) {
-			$uuid = $object->getUuid();
-			if (is_string($uuid) === true) {
-				return $uuid;
-			}
-
-			return null;
+			return $this->stringOrNull(value: $object->getUuid());
 		}
 
 		return null;
 	}//end uuidOf()
+
+	/**
+	 * A value when it is a string, null otherwise.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return string|null The string.
+	 */
+	private function stringOrNull(mixed $value): ?string {
+		if (is_string($value) === true) {
+			return $value;
+		}
+
+		return null;
+	}//end stringOrNull()
 
 	/**
 	 * Resolve one OpenRegister service, or nothing.

@@ -23,11 +23,10 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Obligations;
 
 use OCA\Dossiq\Kernel\Contracts\PauseReasonReaderInterface;
-use OCA\Dossiq\Service\AdviceDelegationService;
 use OCA\Dossiq\Service\Consultation\ConsultationDependencyGraph;
 use OCA\Dossiq\Service\Consultation\ConsultationRecords;
+use OCA\Dossiq\Service\Consultation\ConsultationStatusRules;
 use OCA\Dossiq\Service\Consultation\ConsultationRepository;
-use OCA\Dossiq\Service\ConsultationService;
 use OCA\Dossiq\Service\Obligations\DeclaredObligationBlocks;
 use OCA\Dossiq\Service\Obligations\ObligationDeclaration;
 use OCA\Dossiq\Service\Obligations\ObligationService;
@@ -35,7 +34,6 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use ReflectionMethod;
 use RuntimeException;
 
 /**
@@ -65,13 +63,13 @@ class DeclaredObligationBlocksTest extends TestCase {
 	 * @return DeclaredObligationBlocks
 	 */
 	private function blocksOver(array $caseType): DeclaredObligationBlocks {
-		$caseTypes = $this->createMock(originalClassName: PauseReasonReaderInterface::class);
+		$caseTypes = $this->createMock(PauseReasonReaderInterface::class);
 		$caseTypes->method('caseTypeForCase')->willReturn($caseType);
 
 		return new DeclaredObligationBlocks(
 			caseTypes: $caseTypes,
 			declaration: new ObligationDeclaration(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end blocksOver()
 
@@ -117,12 +115,12 @@ class DeclaredObligationBlocksTest extends TestCase {
 	 * @spec openspec/specs/consultation-management/spec.md
 	 */
 	public function testAnUnreadableCaseTypeGivesNothing(): void {
-		$caseTypes = $this->createMock(originalClassName: PauseReasonReaderInterface::class);
+		$caseTypes = $this->createMock(PauseReasonReaderInterface::class);
 		$caseTypes->method('caseTypeForCase')->willThrowException(new RuntimeException(message: 'store down'));
 		$blocks = new DeclaredObligationBlocks(
 			caseTypes: $caseTypes,
 			declaration: new ObligationDeclaration(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 
 		self::assertSame(expected: [], actual: $blocks->forCase(caseId: 'case-1', kind: 'advice'));
@@ -149,18 +147,18 @@ class DeclaredObligationBlocksTest extends TestCase {
 	}//end testTheAdviceObligationCarriesTheDeclaredBlocks()
 
 	/**
-	 * The obligation the consultation service places for one mandatory advice request.
+	 * The obligation placed for one mandatory advice request.
 	 *
 	 * @param DeclaredObligationBlocks|null $declared The declared blocks, or none wired.
 	 *
 	 * @return array<string, mixed> What was handed to ObligationService::place().
 	 */
 	private function placedFor(?DeclaredObligationBlocks $declared): array {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$settings = $this->createMock(SettingsService::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$repository = new ConsultationRepository(settingsService: $settings, logger: $logger, declaredBlocks: $declared);
 		$placed = [];
-		$obligations = $this->createMock(originalClassName: ObligationService::class);
+		$obligations = $this->createMock(ObligationService::class);
 		$obligations->method('place')->willReturnCallback(
 			static function (array $obligation) use (&$placed): string {
 				$placed = $obligation;
@@ -168,23 +166,14 @@ class DeclaredObligationBlocksTest extends TestCase {
 			}
 		);
 
-		$service = new ConsultationService(
-			settingsService: $settings,
-			logger: $logger,
-			adviceDelegation: $this->createMock(originalClassName: AdviceDelegationService::class),
-			records: new ConsultationRecords(
-				repository: $repository,
-				dependencyGraph: new ConsultationDependencyGraph(repository: $repository),
-				obligations: $obligations,
-			),
-			dates: $this->caseDates(),
+		$records = new ConsultationRecords(
+			repository: $repository,
+			dependencyGraph: new ConsultationDependencyGraph(repository: $repository),
+			obligations: $obligations,
 		);
-
-		$method = new ReflectionMethod(objectOrMethod: $service, method: 'placeAdviceObligation');
-		$method->invoke(
-			$service,
-			'consultation-1',
-			[
+		$records->adviceObligations(rules: new ConsultationStatusRules())->place(
+			consultationId: 'consultation-1',
+			data: [
 				'parentCase' => 'case-1',
 				'subject' => 'Brandveiligheid',
 				'adviceAuthority' => 'Brandweer',
@@ -201,12 +190,12 @@ class DeclaredObligationBlocksTest extends TestCase {
 	 * @return void
 	 */
 	public function testABlankCaseOrKindBlocksNothing(): void {
-		$caseTypes = $this->createMock(originalClassName: PauseReasonReaderInterface::class);
+		$caseTypes = $this->createMock(PauseReasonReaderInterface::class);
 		$caseTypes->expects($this->never())->method('caseTypeForCase');
 		$blocks = new DeclaredObligationBlocks(
 			caseTypes: $caseTypes,
 			declaration: new ObligationDeclaration(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 
 		self::assertSame(expected: [], actual: $blocks->forCase(caseId: ' ', kind: 'advice'));

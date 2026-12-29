@@ -96,7 +96,7 @@ class CaseFolderLockTest extends TestCase {
 	 * @return SettingsService The settings double.
 	 */
 	private function settingsWith(object $fileService): SettingsService {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getFileService')->willReturn($fileService);
 		$settings->method('getObjectService')->willReturn(
 			new class {
@@ -139,17 +139,17 @@ class CaseFolderLockTest extends TestCase {
 	 * @return DocumentProjectionService The service.
 	 */
 	private function projectionOver(SettingsService $settings): DocumentProjectionService {
-		$store = $this->createMock(originalClassName: DocumentRecordStore::class);
+		$store = $this->createMock(DocumentRecordStore::class);
 
 		return new DocumentProjectionService(
 			store: $store,
 			defaults: new DocumentDefaults(
 				store: $store,
-				caseTypes: $this->createMock(originalClassName: CaseTypeResolver::class),
-				userSession: $this->createMock(originalClassName: IUserSession::class),
+				caseTypes: $this->createMock(CaseTypeResolver::class),
+				userSession: $this->createMock(IUserSession::class),
 			),
 			settingsService: $settings,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end projectionOver()
 
@@ -159,7 +159,7 @@ class CaseFolderLockTest extends TestCase {
 	 * @return void
 	 */
 	public function testALockThatLiftsFindsTheFolder(): void {
-		$folder = $this->createMock(originalClassName: Folder::class);
+		$folder = $this->createMock(Folder::class);
 		$files = $this->fileServiceLockedFor(locked: 1, folder: $folder);
 
 		$found = $this->projectionOver(settings: $this->settingsWith(fileService: $files))->folderOf(objectId: self::CASE_ID);
@@ -196,18 +196,18 @@ class CaseFolderLockTest extends TestCase {
 		$settings = $this->settingsWith(fileService: $this->fileServiceLockedFor(locked: 99, folder: null));
 		$reader = new LinkedDocumentsReader(
 			settingsService: $settings,
-			store: $this->createMock(originalClassName: DocumentRecordStore::class),
+			store: $this->createMock(DocumentRecordStore::class),
 			projection: $this->projectionOver(settings: $settings),
-			urlGenerator: $this->createMock(originalClassName: IURLGenerator::class),
+			urlGenerator: $this->createMock(IURLGenerator::class),
 		);
-		$session = $this->createMock(originalClassName: IUserSession::class);
-		$session->method('getUser')->willReturn($this->createMock(originalClassName: IUser::class));
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($this->createMock(IUser::class));
 
 		$controller = new LinkedDocumentsController(
 			appName: 'dossiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			linkedDocuments: $reader,
-			reader: $this->createMock(originalClassName: InformatieobjectReader::class),
+			reader: $this->createMock(InformatieobjectReader::class),
 			userSession: $session,
 		);
 
@@ -223,22 +223,22 @@ class CaseFolderLockTest extends TestCase {
 	 */
 	public function testTheLinkedDocumentsEndpointAnswers200WhenTheLockLifts(): void {
 		$settings = $this->settingsWith(
-			fileService: $this->fileServiceLockedFor(locked: 1, folder: $this->createMock(originalClassName: Folder::class))
+			fileService: $this->fileServiceLockedFor(locked: 1, folder: $this->createMock(Folder::class))
 		);
 		$reader = new LinkedDocumentsReader(
 			settingsService: $settings,
-			store: $this->createMock(originalClassName: DocumentRecordStore::class),
+			store: $this->createMock(DocumentRecordStore::class),
 			projection: $this->projectionOver(settings: $settings),
-			urlGenerator: $this->createMock(originalClassName: IURLGenerator::class),
+			urlGenerator: $this->createMock(IURLGenerator::class),
 		);
-		$session = $this->createMock(originalClassName: IUserSession::class);
-		$session->method('getUser')->willReturn($this->createMock(originalClassName: IUser::class));
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($this->createMock(IUser::class));
 
 		$controller = new LinkedDocumentsController(
 			appName: 'dossiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			linkedDocuments: $reader,
-			reader: $this->createMock(originalClassName: InformatieobjectReader::class),
+			reader: $this->createMock(InformatieobjectReader::class),
 			userSession: $session,
 		);
 

@@ -119,7 +119,7 @@ class StatusEntryRequirementsGuardTest extends TestCase {
 	public function testTheEvaluatorReadsTheCaseAsTheFilterDoes(): void {
 		require_once SiblingOpenRegister::path(relative: 'vendor/autoload.php');
 		require_once SiblingOpenRegister::path(relative: 'lib/Service/Flow/FlowExpression.php');
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn(value: new \OCA\OpenRegister\Service\Flow\FlowExpression());
 		$evaluator = new CaseConditionEvaluator(container: $container);
 		$condition = ['>' => [['var' => 'json.bouwkosten'], 100000]];

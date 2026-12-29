@@ -24,10 +24,9 @@ use DateTimeImmutable;
 use OCA\Dossiq\Service\Intake\IntakeTermStart;
 use OCA\Dossiq\Service\Term\WorkingDayRoll;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Intake\IntakeTermStart
- */
+#[CoversClass(\OCA\Dossiq\Service\Intake\IntakeTermStart::class)]
 class IntakeTermStartReceiptTest extends TestCase {
 
 	/**

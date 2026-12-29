@@ -36,7 +36,7 @@ class SurfaceLinkTest extends TestCase {
 	 */
 	public function testEveryPropertyReadsBack(): void {
 		$objectService = new \stdClass();
-		$output = $this->createMock(originalClassName: \OCP\Migration\IOutput::class);
+		$output = $this->createMock(\OCP\Migration\IOutput::class);
 		$schemaSlug = 'schemaSlug-value';
 		$raise = static fn (array $obj): string => 'ref';
 

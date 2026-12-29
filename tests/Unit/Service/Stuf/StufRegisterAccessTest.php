@@ -28,10 +28,9 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Stuf\StufRegisterAccess
- */
+#[CoversClass(\OCA\Dossiq\Service\Stuf\StufRegisterAccess::class)]
 class StufRegisterAccessTest extends TestCase {
 	/** @var list<array<int|string, mixed>> */
 	public array $calls = [];
@@ -239,7 +238,7 @@ class StufRegisterAccessTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutAnObjectServiceASourceHasNoEndpoint(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with('Dossiq StUF: could not resolve OpenRegister ObjectService: no ObjectService');
 
 		$this->assertNull(actual: $this->access(service: null, logger: $logger)->endpointOfSource(sourceId: 'src-9'));
@@ -253,7 +252,7 @@ class StufRegisterAccessTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testAFailingListReadIsLoggedAndReadsAsEmpty(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'StUF register findAll failed: {err}',
 			['err' => 'down', 'schema' => 'zaaksysteemMapping']
