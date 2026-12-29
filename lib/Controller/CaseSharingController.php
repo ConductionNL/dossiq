@@ -5,7 +5,7 @@
  *
  * Controller for case share creation/revocation and case transfer workflow.
  *
- * Pure CRUD over the caseShare / partnerOrganization / casetransfer schemas
+ * Pure CRUD over the caseShare / partnerOrganization / caseTransfer schemas
  * is handled by the OpenRegister manifest renderer; this controller only
  * owns the domain-specific endpoints (token generation, audit logging,
  * transfer accept/reject).

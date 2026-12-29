@@ -342,7 +342,7 @@ class InternalCaseHandoverTest extends TestCase {
 				$map = [
 					'register' => 'dossiq',
 					'case_schema' => 'case',
-					'case_transfer_schema' => 'casetransfer',
+					'case_transfer_schema' => 'caseTransfer',
 					'role_schema' => 'role',
 					'role_type_schema' => 'roleType',
 				];

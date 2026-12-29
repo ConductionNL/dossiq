@@ -109714,7 +109714,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/inspectieChecklist",
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/inspectionChecklistForm",
 							"host": [
 								"{{base_url}}"
 							],
@@ -109725,7 +109725,7 @@
 								"api",
 								"objects",
 								"dossiq",
-								"inspectieChecklist"
+								"inspectionChecklistForm"
 							]
 						},
 						"auth": {
@@ -109787,7 +109787,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/inspectieRapport",
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/inspectionReport",
 							"host": [
 								"{{base_url}}"
 							],
@@ -109798,7 +109798,7 @@
 								"api",
 								"objects",
 								"dossiq",
-								"inspectieRapport"
+								"inspectionReport"
 							]
 						},
 						"auth": {
@@ -120648,7 +120648,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/adviesAanvraag/{{flow_av_1}}",
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/adviceRequestRecord/{{flow_av_1}}",
 							"host": [
 								"{{base_url}}"
 							],
@@ -120659,7 +120659,7 @@
 								"api",
 								"objects",
 								"dossiq",
-								"adviesAanvraag",
+								"adviceRequestRecord",
 								"{{flow_av_1}}"
 							]
 						},
@@ -120715,7 +120715,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/adviesAanvraag/{{flow_av_2}}",
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/adviceRequestRecord/{{flow_av_2}}",
 							"host": [
 								"{{base_url}}"
 							],
@@ -120726,7 +120726,7 @@
 								"api",
 								"objects",
 								"dossiq",
-								"adviesAanvraag",
+								"adviceRequestRecord",
 								"{{flow_av_2}}"
 							]
 						},
@@ -120782,7 +120782,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/adviesAanvraag/{{flow_av_3}}",
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/adviceRequestRecord/{{flow_av_3}}",
 							"host": [
 								"{{base_url}}"
 							],
@@ -120793,7 +120793,7 @@
 								"api",
 								"objects",
 								"dossiq",
-								"adviesAanvraag",
+								"adviceRequestRecord",
 								"{{flow_av_3}}"
 							]
 						},
@@ -123474,7 +123474,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/inspectieRapport/{{flow_p53_report}}",
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/inspectionReport/{{flow_p53_report}}",
 							"host": [
 								"{{base_url}}"
 							],
@@ -123485,7 +123485,7 @@
 								"api",
 								"objects",
 								"dossiq",
-								"inspectieRapport",
+								"inspectionReport",
 								"{{flow_p53_report}}"
 							]
 						},
@@ -123541,7 +123541,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/inspectieChecklist/{{flow_p53_checklist}}",
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/inspectionChecklistForm/{{flow_p53_checklist}}",
 							"host": [
 								"{{base_url}}"
 							],
@@ -123552,7 +123552,7 @@
 								"api",
 								"objects",
 								"dossiq",
-								"inspectieChecklist",
+								"inspectionChecklistForm",
 								"{{flow_p53_checklist}}"
 							]
 						},

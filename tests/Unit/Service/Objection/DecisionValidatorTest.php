@@ -3,7 +3,7 @@
 /**
  * DecisionValidator tests
  *
- * Pins every draft-time and publication-time refusal of a bezwaarDecision
+ * Pins every draft-time and publication-time refusal of a objectionDecision
  * payload, with its exact message, and the payloads that pass.
  *
  * @category Tests

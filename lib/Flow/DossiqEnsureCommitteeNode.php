@@ -340,7 +340,7 @@ class DossiqEnsureCommitteeNode implements ICallFlowNode {
      */
     private function committeeFindOptions(): ObjectFindOptions {
         $register = $this->settings->getConfigValue(key: 'register');
-        $schema   = $this->settings->getConfigValue(key: 'bezwaaradviescommissie_schema');
+        $schema   = $this->settings->getConfigValue(key: 'objection_advisory_committee_schema');
         if ($register === '' || $schema === '') {
             throw new RuntimeException('The committee register/schema is not configured');
         }
@@ -410,7 +410,7 @@ class DossiqEnsureCommitteeNode implements ICallFlowNode {
         }
 
         $register = $this->settings->getConfigValue(key: 'register');
-        $schema   = $this->settings->getConfigValue(key: 'bezwaaradviescommissie_schema');
+        $schema   = $this->settings->getConfigValue(key: 'objection_advisory_committee_schema');
         $id       = $this->referenceOf(value: ($committee['id'] ?? ($committee['@self']['id'] ?? null)));
         if ($register === '' || $schema === '' || $id === '') {
             return null;

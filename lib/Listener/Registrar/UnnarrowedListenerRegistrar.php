@@ -114,7 +114,7 @@ class UnnarrowedListenerRegistrar {
 		// (case-session-with-parties-and-minutes 2.3); nothing seeds one here.
 
 		// Bezwaar-decision guard: a bezwaar may only enter status
-		// "Decision on objection" when a published bezwaarDecision
+		// "Decision on objection" when a published objectionDecision
 		// exists for it. The listener reverts illegal transitions
 		// without bypassing the status-transition-engine.
 		$context->registerEventListener(

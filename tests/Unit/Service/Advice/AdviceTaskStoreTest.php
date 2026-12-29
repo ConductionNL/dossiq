@@ -93,7 +93,7 @@ class AdviceTaskStoreTest extends TestCase {
 	}//end store()
 
 	/**
-	 * An adviesAanvraag payload as AdviceService saves it.
+	 * An adviceRequestRecord payload as AdviceService saves it.
 	 *
 	 * @param string $type intern or extern.
 	 *
@@ -538,9 +538,9 @@ class AdviceTaskStoreTest extends TestCase {
 
 		$received = ['id' => 'row-1', 'status' => 'received'] + self::request();
 		$expired  = ['uuid' => 'row-2', 'status' => 'expired'] + self::request();
-		$this->assertSame(expected: 'moved', actual: $store->move(slug: 'adviesAanvraag', row: $received));
-		$this->assertSame(expected: 'moved', actual: $store->move(slug: 'adviesAanvraag', row: $expired));
-		$this->assertSame(expected: 'moved', actual: $store->move(slug: 'adviesAanvraag', row: ['id' => 'row-3'] + self::request()));
+		$this->assertSame(expected: 'moved', actual: $store->move(slug: 'adviceRequestRecord', row: $received));
+		$this->assertSame(expected: 'moved', actual: $store->move(slug: 'adviceRequestRecord', row: $expired));
+		$this->assertSame(expected: 'moved', actual: $store->move(slug: 'adviceRequestRecord', row: ['id' => 'row-3'] + self::request()));
 		$this->assertSame(
 			expected: 'moved',
 			actual: $store->move(slug: 'consultation', row: ['id' => 'row-4', 'parentCase' => 'case-1', 'status' => 'closed', 'closedAt' => '2026-11-30'])
@@ -581,9 +581,9 @@ class AdviceTaskStoreTest extends TestCase {
 	public function testARowIsMovedOnce(): void {
 		$store = $this->moving(keys: ['dossiq:adviesAanvraag/row-1' => 'task-9']);
 
-		$this->assertSame(expected: 'present', actual: $store->move(slug: 'adviesAanvraag', row: ['id' => 'row-1'] + self::request()));
-		$this->assertSame(expected: 'skipped', actual: $store->move(slug: 'adviesAanvraag', row: self::request()));
-		$this->assertSame(expected: 'skipped', actual: $store->move(slug: 'adviesAanvraag', row: ['id' => 'row-2', 'case' => ''] + self::request()));
+		$this->assertSame(expected: 'present', actual: $store->move(slug: 'adviceRequestRecord', row: ['id' => 'row-1'] + self::request()));
+		$this->assertSame(expected: 'skipped', actual: $store->move(slug: 'adviceRequestRecord', row: self::request()));
+		$this->assertSame(expected: 'skipped', actual: $store->move(slug: 'adviceRequestRecord', row: ['id' => 'row-2', 'case' => ''] + self::request()));
 		$this->assertSame(expected: 'skipped', actual: $store->move(slug: 'adviceRequest', row: ['id' => 'row-3'] + self::request()));
 		$this->assertSame(expected: [], actual: $this->written);
 
@@ -608,7 +608,7 @@ class AdviceTaskStoreTest extends TestCase {
 	}//end storeListing()
 
 	/**
-	 * The case's advice tasks read as advice requests, in the status a reader of adviesAanvraag knows.
+	 * The case's advice tasks read as advice requests, in the status a reader of adviceRequestRecord knows.
 	 *
 	 * @return void
 	 *

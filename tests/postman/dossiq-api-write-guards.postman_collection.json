@@ -36704,7 +36704,7 @@
 			]
 		},
 		{
-			"name": "bezwaarDecision",
+			"name": "objectionDecision",
 			"item": [
 				{
 					"name": "POST /api/bezwaar/{objectionId}/decision (missing id)",
