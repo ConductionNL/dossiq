@@ -20,13 +20,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Milestone;
 
 use OCA\Dossiq\Service\Milestone\MilestoneDurations;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The time between consecutive reached milestones.
- *
- * @covers \OCA\Dossiq\Service\Milestone\MilestoneDurations
  */
+#[CoversClass(MilestoneDurations::class)]
 class MilestoneDurationsTest extends TestCase {
 
 	/**
