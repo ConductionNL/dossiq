@@ -99,7 +99,7 @@
       "name": "windowStart",
       "definition": "Venster begint",
       "description": "Begin van het onderhoudsvenster.",
-      "propertyType": "datetime",
+      "propertyType": "string",
       "caseType": "3370f7b1-fd1d-5ec2-83a5-7a0d585c5c3b"
     },
     {
@@ -107,7 +107,7 @@
       "name": "windowEnd",
       "definition": "Venster eindigt",
       "description": "Einde van het onderhoudsvenster.",
-      "propertyType": "datetime",
+      "propertyType": "string",
       "caseType": "3370f7b1-fd1d-5ec2-83a5-7a0d585c5c3b"
     },
     {
@@ -160,7 +160,7 @@
       "isFinal": false,
       "caseType": "3370f7b1-fd1d-5ec2-83a5-7a0d585c5c3b",
       "colour": "blue",
-      "role": "handling"
+      "role": "in-progress"
     },
     {
       "id": "48d7dbf0-5036-52aa-a1a0-a285f0a2372b",
@@ -177,7 +177,7 @@
       "isFinal": false,
       "caseType": "3370f7b1-fd1d-5ec2-83a5-7a0d585c5c3b",
       "colour": "blue",
-      "role": "handling"
+      "role": "in-progress"
     },
     {
       "id": "abc22fa9-de5c-524b-9e82-d6314973ce93",
@@ -194,7 +194,7 @@
       "isFinal": false,
       "caseType": "3370f7b1-fd1d-5ec2-83a5-7a0d585c5c3b",
       "colour": "blue",
-      "role": "handling"
+      "role": "in-progress"
     },
     {
       "id": "b36935d9-7b90-5cbd-819b-ab8cb7b28a09",
@@ -210,8 +210,8 @@
       "order": 5,
       "isFinal": false,
       "caseType": "3370f7b1-fd1d-5ec2-83a5-7a0d585c5c3b",
-      "colour": "yellow",
-      "role": "handling"
+      "colour": "orange",
+      "role": "in-progress"
     },
     {
       "id": "b0c620db-aa9d-5453-9b1c-4864c724fef5",
@@ -228,7 +228,7 @@
       "isFinal": true,
       "caseType": "3370f7b1-fd1d-5ec2-83a5-7a0d585c5c3b",
       "colour": "green",
-      "role": "closure"
+      "role": "closed"
     }
   ],
   "roleTypes": [
