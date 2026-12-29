@@ -189,6 +189,19 @@ class BrcController extends ZgwController {
 			return $refusal;
 		}
 
+		return $this->createResource(resource: $resource);
+	}//end create()
+
+	/**
+	 * Create a resource once the write scope is granted.
+	 *
+	 * @param string $resource The ZGW resource name.
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 */
+	private function createResource(string $resource): JSONResponse {
 		// For besluitinformatieobjecten: use custom create with OIO sync.
 		if ($resource === 'besluitinformatieobjecten') {
 			return $this->documentLinks->create(request: $this->request);
@@ -200,11 +213,11 @@ class BrcController extends ZgwController {
 		}
 
 		return $this->zgwService->resources()->create(
-			$this->zgwRoute(api: self::ZGW_API, resource: $resource),
+			$this->zgwRoute(resource: $resource),
 			null,
 			true
 		);
-	}//end create()
+	}//end createResource()
 
 	/**
 	 * Retrieve a single resource by UUID.
@@ -391,32 +404,41 @@ class BrcController extends ZgwController {
 	 * zaakbesluit relation in the ZRC register.
 	 *
 	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
 	private function createDecisionWithCaseSync(): JSONResponse {
 		$response = $this->zgwService->resources()->create(
-			$this->zgwRoute(api: self::ZGW_API, resource: 'besluiten'),
+			$this->zgwRoute(resource: 'besluiten'),
 			null,
 			true
 		);
 
 		// Brc-006: If created successfully and has a zaak, sync to ZRC.
-		if ($response->getStatus() === Http::STATUS_CREATED) {
-			$data = $response->getData();
-			$caseUrl = '';
-			if (is_array($data) === true) {
-				$caseUrl = $data['case'] ?? '';
-
-				if ($caseUrl !== '') {
-					$decisionUrl = $data['url'] ?? '';
-					if ($decisionUrl !== '') {
-						$this->sync->syncCaseDecisionToZrc(caseUrl: $caseUrl, decisionUrl: $decisionUrl);
-					}
-				}
-			}
+		$data = $response->getData();
+		if ($response->getStatus() === Http::STATUS_CREATED && is_array($data) === true) {
+			$this->syncDecisionToCase(data: $data);
 		}
 
 		return $response;
-	}//end createBesluitWithZaakSync()
+	}//end createDecisionWithCaseSync()
+
+	/**
+	 * Record a created besluit on its zaak in the ZRC register, when it names both.
+	 *
+	 * @param array<string, mixed> $data The created besluit.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 */
+	private function syncDecisionToCase(array $data): void {
+		$caseUrl = $data['case'] ?? '';
+		$decisionUrl = $data['url'] ?? '';
+		if ($caseUrl !== '' && $decisionUrl !== '') {
+			$this->sync->syncCaseDecisionToZrc(caseUrl: $caseUrl, decisionUrl: $decisionUrl);
+		}
+	}//end syncDecisionToCase()
 
 	/**
 	 * Delete a besluit with cascade to BIOs and OIOs (brc-009).

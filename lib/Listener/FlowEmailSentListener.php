@@ -103,23 +103,47 @@ class FlowEmailSentListener implements IEventListener {
 			return;
 		}
 
+		$this->recordOn(caseId: $caseId, event: $event);
+	}//end handle()
+
+	/**
+	 * Record the mail on the case; a failure is logged, not thrown.
+	 *
+	 * @param string             $caseId The case.
+	 * @param FlowEmailSentEvent $event  The event.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-nodes-to-their-owners/spec.md
+	 */
+	private function recordOn(string $caseId, FlowEmailSentEvent $event): void {
 		try {
-			$this->emails->recordSentEmail(
-				caseId: $caseId,
-				sent: [
-					'fromAddress' => $this->appConfig->getValueString(AppIdentity::APP_ID, 'email_from_address', ''),
-					'to' => $this->recipientAddress(event: $event),
-					'subject' => $event->getSubject(),
-					'body' => $event->getBody(),
-				],
-			);
+			$this->emails->recordSentEmail(caseId: $caseId, sent: $this->sentOf(event: $event));
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'Dossiq: a mail a flow sent about a case could not be recorded on the case',
 				['case' => $caseId, 'flow' => $event->getFlowId(), 'step' => $event->getStepName(), 'error' => $e->getMessage()]
 			);
 		}
-	}//end handle()
+	}//end recordOn()
+
+	/**
+	 * The mail as the case records it: sender, recipient, subject and body.
+	 *
+	 * @param FlowEmailSentEvent $event The event.
+	 *
+	 * @return array<string, mixed> The sent mail.
+	 *
+	 * @spec openspec/specs/flow-nodes-to-their-owners/spec.md
+	 */
+	private function sentOf(FlowEmailSentEvent $event): array {
+		return [
+			'fromAddress' => $this->appConfig->getValueString(AppIdentity::APP_ID, 'email_from_address', ''),
+			'to' => $this->recipientAddress(event: $event),
+			'subject' => $event->getSubject(),
+			'body' => $event->getBody(),
+		];
+	}//end sentOf()
 
 	/**
 	 * The address the mail went to.

@@ -103,18 +103,18 @@ final class CaptureFiling {
 	/**
 	 * A filing with every field the caller knows.
 	 *
-	 * @param string                     $caseId Case UUID.
 	 * @param array<string, string>      $file   The file the recorder produced as `name`, its media type as
 	 *                                           `mimeType` and its bytes, base64 encoded, as `content`.
-	 * @param array<string, string|null> $origin The task it was captured for as `taskId`, when there is one,
-	 *                                           and the user that captured it as `author`.
+	 * @param array<string, string|null> $origin The case it was captured on as `caseId`, the task it was captured
+	 *                                           for as `taskId`, when there is one, and the user that captured
+	 *                                           it as `author`.
 	 *
 	 * @return self The filing.
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
-	public static function create(string $caseId, array $file, array $origin = []): self {
-		$filing = new self(caseId: $caseId, fileName: $file['name']);
+	public static function create(array $file, array $origin): self {
+		$filing = new self(caseId: (string)$origin['caseId'], fileName: $file['name']);
 		$filing->mimeType = ($file['mimeType'] ?? '');
 		$filing->content = ($file['content'] ?? '');
 		$filing->taskId = ($origin['taskId'] ?? null);

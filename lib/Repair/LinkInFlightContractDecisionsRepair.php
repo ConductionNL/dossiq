@@ -288,25 +288,12 @@ class LinkInFlightContractDecisionsRepair implements IRepairStep {
 	 * @return string The new decision reference.
 	 *
 	 * @throws RuntimeException When the decidesk leaf is unavailable.
+	 *
+	 * @spec openspec/specs/contract-decision-delegation/spec.md
 	 */
 	private function raiseAndPersistDecision(object $objectService, array $target): string {
 		$case = $target['case'];
-		$caseTypeSlug = $target['caseTypeSlug'];
-		$caseUuid = (string)($case['uuid'] ?? $case['id'] ?? '');
-		$newDecisionRef = $this->delegationService->raiseContractDecision(
-			refs: [
-				'caseRef' => $caseUuid,
-				'contractRef' => (string)($case['contractRef'] ?? ''),
-				'decisionType' => $this->mapCaseTypeToDecisionType(caseTypeSlug: $caseTypeSlug),
-			],
-			subject: [
-				'subjectRegister' => AppIdentity::REGISTER_SLUG,
-				'subjectSchema' => 'case',
-				'subjectId' => $caseUuid,
-				'subjectLabel' => (string)($case['title'] ?? $caseTypeSlug),
-			],
-			mandateContext: [],
-		);
+		$newDecisionRef = $this->raiseDecisionFor(target: $target);
 
 		// Persist the decisionRef on the case (does not alter the case outcome).
 		// A loaded case carries `statusHistory`, `activity`, `geometry`
@@ -319,14 +306,86 @@ class LinkInFlightContractDecisionsRepair implements IRepairStep {
 				updates: ['decisionRef' => $newDecisionRef],
 				schemaSlug: 'case',
 			),
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: AppIdentity::REGISTER_SLUG, schema: 'case'),
-				uuid: $caseUuid
-			)
+			options: $this->caseSaveOptions(case: $case)
 		);
 
 		return $newDecisionRef;
 	}//end raiseAndPersistDecision()
+
+	/**
+	 * Where a case row is saved back: its own uuid in the case schema.
+	 *
+	 * @param array<string, mixed> $case The case row.
+	 *
+	 * @return ObjectSaveOptions The save options.
+	 *
+	 * @spec openspec/specs/contract-decision-delegation/spec.md
+	 */
+	private function caseSaveOptions(array $case): ObjectSaveOptions {
+		return new ObjectSaveOptions(
+			target: new ObjectFindTarget(register: AppIdentity::REGISTER_SLUG, schema: 'case'),
+			uuid: (string)($case['uuid'] ?? $case['id'] ?? '')
+		);
+	}//end caseSaveOptions()
+
+	/**
+	 * Raise the decidesk Decision for a case.
+	 *
+	 * @param array{case: array<string, mixed>, caseTypeSlug: string} $target The case row and the dossiq case type slug.
+	 *
+	 * @return string The new decision reference.
+	 *
+	 * @throws RuntimeException When the decidesk leaf is unavailable.
+	 *
+	 * @spec openspec/specs/contract-decision-delegation/spec.md
+	 */
+	private function raiseDecisionFor(array $target): string {
+		$case = $target['case'];
+		$caseTypeSlug = $target['caseTypeSlug'];
+
+		return $this->delegationService->raiseContractDecision(
+			refs: $this->decisionRefsOf(case: $case, caseTypeSlug: $caseTypeSlug),
+			subject: $this->decisionSubjectOf(case: $case, caseTypeSlug: $caseTypeSlug),
+			mandateContext: [],
+		);
+	}//end raiseDecisionFor()
+
+	/**
+	 * The references a contract decision carries for a case: the case, its contract and the decision type.
+	 *
+	 * @param array<string, mixed> $case         The case row.
+	 * @param string               $caseTypeSlug The dossiq case type slug.
+	 *
+	 * @return array<string, string> The references.
+	 *
+	 * @spec openspec/specs/contract-decision-delegation/spec.md
+	 */
+	private function decisionRefsOf(array $case, string $caseTypeSlug): array {
+		return [
+			'caseRef' => (string)($case['uuid'] ?? $case['id'] ?? ''),
+			'contractRef' => (string)($case['contractRef'] ?? ''),
+			'decisionType' => $this->mapCaseTypeToDecisionType(caseTypeSlug: $caseTypeSlug),
+		];
+	}//end decisionRefsOf()
+
+	/**
+	 * The subject of a contract decision: the case it is about.
+	 *
+	 * @param array<string, mixed> $case         The case row.
+	 * @param string               $caseTypeSlug The dossiq case type slug, the label when the case has no title.
+	 *
+	 * @return array<string, string> The subject.
+	 *
+	 * @spec openspec/specs/contract-decision-delegation/spec.md
+	 */
+	private function decisionSubjectOf(array $case, string $caseTypeSlug): array {
+		return [
+			'subjectRegister' => AppIdentity::REGISTER_SLUG,
+			'subjectSchema' => 'case',
+			'subjectId' => (string)($case['uuid'] ?? $case['id'] ?? ''),
+			'subjectLabel' => (string)($case['title'] ?? $caseTypeSlug),
+		];
+	}//end decisionSubjectOf()
 
 	/**
 	 * Map a dossiq case type slug to a decidesk decisionType.

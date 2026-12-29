@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/specs/multi-tenancy/spec.md#req-005-tenant-membership-and-status-helpers-for-middleware
+ * @spec openspec/specs/multi-tenancy/spec.md#req-005-tenant-membership-and-platform-administrator-helpers
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use Override;
  *
  * @template-implements IEventListener<Event>
  *
- * @spec openspec/specs/multi-tenancy/spec.md#req-005-tenant-membership-and-status-helpers-for-middleware
+ * @spec openspec/specs/multi-tenancy/spec.md#req-005-tenant-membership-and-platform-administrator-helpers
  */
 class TenantMembershipChangedListener implements IEventListener {
 	/**
@@ -69,7 +69,7 @@ class TenantMembershipChangedListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/multi-tenancy/spec.md#req-005-tenant-membership-and-status-helpers-for-middleware
+	 * @spec openspec/specs/multi-tenancy/spec.md#req-005-tenant-membership-and-platform-administrator-helpers
 	 */
 	#[Override]
 	public function handle(Event $event): void {

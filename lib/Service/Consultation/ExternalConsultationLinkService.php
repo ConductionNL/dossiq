@@ -144,12 +144,33 @@ class ExternalConsultationLinkService implements ExternalConsultationLinkService
 			'capabilities' => ['read', 'comment'],
 			'password' => $minter['password'],
 			'sharedDocuments' => [],
-			'extra' => [
-				'advisoryBody' => $invite['body'],
-				'consultationId' => $invite['consultationId'],
-			],
+			'extra' => $this->linkExtra(invite: $invite),
 		];
 	}//end linkRequest()
+
+	/**
+	 * The consultation fields the share record carries: the advisory body, the consultation and, under the task store, its task.
+	 *
+	 * @param array<string, mixed> $invite The `consultation`, its `consultationId` and the advisory `body`.
+	 *
+	 * @return array<string, string> The extra share fields.
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	private function linkExtra(array $invite): array {
+		$extra = [
+			'advisoryBody' => $invite['body'],
+			'consultationId' => $invite['consultationId'],
+		];
+
+		// A consultation read from its advice task names that task (advice-onto-task 4.10d).
+		$task = trim((string)($invite['consultation']['task'] ?? ''));
+		if ($task !== '') {
+			$extra['adviceTask'] = $task;
+		}
+
+		return $extra;
+	}//end linkExtra()
 
 	/**
 	 * The minted link with where it goes, refusing when the share could not be minted.

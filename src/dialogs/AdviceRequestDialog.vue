@@ -233,25 +233,25 @@ export default {
 			if (!this.canSubmit) {
 				return
 			}
-			await this.postAndClose(
-				generateUrl(
+			await this.postAndClose({
+				url: generateUrl(
 					`/apps/dossiq/api/cases/${encodeURIComponent(this.targetCaseId)}/advice-requests`,
 				),
-				{
+				body: {
 					kind: this.adviceKind,
 					advisor: this.adviserId,
 					subject: this.subject.trim(),
 					deadline: calendarDate(this.deadline),
 					question: this.question.trim(),
 				},
-				(data) => {
+				done: (data) => {
 					emit('dossiq:advice:requested', {
 						caseId: this.targetCaseId,
 						advice: data,
 					})
 					this.$emit('requested', data)
 				},
-			)
+			})
 		},
 	},
 }

@@ -163,7 +163,7 @@ class CaseMeetingPanel {
 
 		$participants = self::participantsOf(meeting: $meeting);
 		$panel['meeting'][] = self::meetingRow(meeting: $meeting, participantsLine: self::participantsLine(participants: $participants, l10n: $l10n));
-		$panel = array_merge($panel, self::externalParties(participants: $participants, l10n: $l10n, consents: $consents));
+		$panel = array_merge($panel, self::externalParties(parties: ['participants' => $participants, 'consents' => $consents], l10n: $l10n));
 
 		$minutes = trim((string)($meeting['minutes'] ?? ''));
 		if ($minutes !== '') {
@@ -238,17 +238,17 @@ class CaseMeetingPanel {
 	/**
 	 * The external parties of a meeting, split by whether the client consented to their taking part.
 	 *
-	 * @param array<int, mixed>                $participants The meeting's participants.
-	 * @param IL10N                            $l10n         The translator.
-	 * @param array<int, array<string, mixed>> $consents     The case's consents.
+	 * @param array{participants: array<int, mixed>, consents: array<int, array<string, mixed>>} $parties The meeting's
+	 *                                                                                                   participants and the case's consents.
+	 * @param IL10N                                                                             $l10n    The translator.
 	 *
 	 * @return array{withoutConsent: list<array<string, mixed>>, withConsent: list<array<string, mixed>>} The two lists.
 	 *
 	 * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/tasks.md#5.2
 	 */
-	private static function externalParties(array $participants, IL10N $l10n, array $consents): array {
+	private static function externalParties(array $parties, IL10N $l10n): array {
 		$lists = ['withoutConsent' => [], 'withConsent' => []];
-		$external = array_filter($participants, static fn ($party): bool => is_array($party) === true && ($party['extern'] ?? false) === true);
+		$external = array_filter($parties['participants'], static fn ($party): bool => is_array($party) === true && ($party['extern'] ?? false) === true);
 		foreach ($external as $participant) {
 			$organisation = self::organisationOf(participant: $participant);
 			if (($participant['consentParticipationByClient'] ?? false) !== true) {
@@ -256,7 +256,7 @@ class CaseMeetingPanel {
 				continue;
 			}
 
-			$consent = self::consentFor(party: $organisation, consents: $consents);
+			$consent = self::consentFor(party: $organisation, consents: $parties['consents']);
 			$lists['withConsent'][] = self::withConsent(organisation: $organisation, consent: $consent, l10n: $l10n);
 		}
 
