@@ -40,6 +40,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Consultation;
 
 use OCA\Dossiq\Kernel\AppIdentity;
+use OCA\Dossiq\Service\Advice\ConsultationTaskListing;
 use OCA\Dossiq\Service\Advice\ConsultationTaskReader;
 use OCA\Dossiq\Service\Obligations\DeclaredObligationBlocks;
 use OCA\Dossiq\Service\SettingsService;
@@ -75,12 +76,14 @@ class ConsultationRepository {
 	 * @param LoggerInterface             $logger          Logger
 	 * @param ConsultationTaskReader|null   $taskReader      The case's consultations from their tasks (advice-onto-task 4.3).
 	 * @param DeclaredObligationBlocks|null $declaredBlocks  What the case type declares an obligation blocks (case-type-advice-types 4.1).
+	 * @param ConsultationTaskListing|null  $taskListing     The waiting consultations from their tasks (advice-onto-task 4.10d).
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
 		private readonly LoggerInterface $logger,
 		private readonly ?ConsultationTaskReader $taskReader = null,
 		private readonly ?DeclaredObligationBlocks $declaredBlocks = null,
+		private readonly ?ConsultationTaskListing $taskListing = null,
 	) {
 		$this->rows = new ConfiguredSchemaRows(settingsService: $settingsService);
 	}//end __construct()
@@ -271,32 +274,25 @@ class ConsultationRepository {
 	}//end withdrawRefused()
 
 	/**
-	 * Get overdue consultations (past deadline with open/in_behandeling status).
+	 * Get overdue consultations (past deadline, still waiting for their answer).
+	 *
+	 * Read from the advice tasks when `advice_store` is `task`, where no
+	 * consultation row is written; from the rows otherwise or when the engine
+	 * cannot be asked (advice-onto-task 4.10d).
 	 *
 	 * @return array<int, array<string, mixed>> List of overdue consultations
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-consultation-management/tasks.md#TASK-CN-02
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-department-reports-read-the-store-the-setting-names-req-adv-task-06
 	 */
 	public function getOverdueConsultations(): array {
-		$objectService = $this->settingsService->getObjectService();
-		if ($objectService === null) {
-			return [];
-		}
-
-		$register = $this->settingsService->getConfigValue('register');
-		$schema = $this->settingsService->getConfigValue('consultation_schema');
-
-		if (empty($register) === true || empty($schema) === true) {
-			return [];
-		}
-
-		$all = $this->getWaitingConsultations();
-		$today = date('Y-m-d');
+		$waiting = ($this->taskListing?->waiting() ?? $this->getWaitingConsultations());
+		$today   = date('Y-m-d');
 		$overdue = [];
 
-		foreach ($all as $consultation) {
-			$deadline = $consultation['latestResponseDate'] ?? '';
-			if ($deadline !== '' && $deadline < $today) {
+		foreach ($waiting as $consultation) {
+			$deadline = (string)($consultation['latestResponseDate'] ?? '');
+			if ($deadline !== '' && substr($deadline, 0, 10) < $today) {
 				$overdue[] = $consultation;
 			}
 		}

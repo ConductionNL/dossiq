@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Consultation;
 
+use OCA\Dossiq\Service\Advice\ConsultationTaskListing;
 use OCA\Dossiq\Service\Advice\ConsultationTaskReader;
 use OCA\Dossiq\Service\Consultation\ConsultationRepository;
 use OCA\Dossiq\Service\SettingsService;
@@ -58,7 +59,7 @@ class ConsultationRepositoryTest extends TestCase {
 	 *
 	 * @param array<string, string> $config App config values.
 	 */
-	private function repository(?FakeConsultationStore $objects, array $config = ['register' => '5', 'consultation_schema' => '7'], ?LoggerInterface $logger = null, ?ConsultationTaskReader $taskReader = null): ConsultationRepository {
+	private function repository(?FakeConsultationStore $objects, array $config = ['register' => '5', 'consultation_schema' => '7'], ?LoggerInterface $logger = null, ?ConsultationTaskReader $taskReader = null, ?ConsultationTaskListing $taskListing = null): ConsultationRepository {
 		$apps = $this->createMock(IAppManager::class);
 		$apps->method('isInstalled')->willReturn($objects !== null);
 		$apps->method('isEnabledForUser')->willReturn($objects !== null);
@@ -75,7 +76,7 @@ class ConsultationRepositoryTest extends TestCase {
 
 		$logger ??= $this->createMock(LoggerInterface::class);
 
-		return new ConsultationRepository(new SettingsService($appConfig, $apps, $container, $logger), $logger, $taskReader);
+		return new ConsultationRepository(new SettingsService($appConfig, $apps, $container, $logger), $logger, $taskReader, null, $taskListing);
 	}
 
 	public function testTheConsultationsOfACaseAreSearchedInTheConfiguredScope(): void {
@@ -191,6 +192,31 @@ class ConsultationRepositoryTest extends TestCase {
 		);
 
 		$this->assertSame(['late'], array_column($this->repository($objects)->getOverdueConsultations(), 'id'));
+	}
+
+	public function testOverdueIsReadFromTheTasksWhenTheTaskStoreAnswers(): void {
+		$listing = $this->createMock(ConsultationTaskListing::class);
+		$listing->method('waiting')->willReturn(
+			[
+				['id' => 'late-task', 'status' => 'open', 'latestResponseDate' => date('Y-m-d', strtotime('-3 days')) . 'T09:00:00+00:00'],
+				['id' => 'due-today', 'status' => 'in_handling', 'latestResponseDate' => date('Y-m-d') . 'T23:59:00+00:00'],
+				['id' => 'no-deadline', 'status' => 'open', 'latestResponseDate' => null],
+			]
+		);
+		$objects = new FakeConsultationStore([['id' => 'late-row', 'status' => 'open', 'latestResponseDate' => '2000-01-01']]);
+
+		$overdue = $this->repository($objects, taskListing: $listing)->getOverdueConsultations();
+
+		$this->assertSame(['late-task'], array_column($overdue, 'id'));
+		$this->assertSame([], $objects->calls, 'Under the task store no consultation row is read.');
+	}
+
+	public function testOverdueFallsBackToTheRowsWhenTheTaskStoreDoesNotAnswer(): void {
+		$listing = $this->createMock(ConsultationTaskListing::class);
+		$listing->method('waiting')->willReturn(null);
+		$objects = new FakeConsultationStore([['id' => 'late-row', 'status' => 'open', 'latestResponseDate' => '2000-01-01']]);
+
+		$this->assertSame(['late-row'], array_column($this->repository($objects, taskListing: $listing)->getOverdueConsultations(), 'id'));
 	}
 
 	public function testRecentKeepsTheRequestsCreatedWithinTheWindow(): void {
