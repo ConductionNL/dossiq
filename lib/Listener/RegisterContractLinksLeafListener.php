@@ -115,10 +115,19 @@ class RegisterContractLinksLeafListener implements IEventListener {
 			),
 			kinds: [LeafDescriptor::KIND_RENDER_SURFACE],
 			availability: new LeafAvailability(requiredApp: 'integriq'),
-			rendering: new LeafRendering(
-				surfaces: ['detail-page'],
-				renderMode: LeafDescriptor::RENDER_MODE_MOUNT,
-			),
+			rendering: $this->rendering(),
 		);
 	}//end descriptor()
+
+	/**
+	 * How the leaf renders: a mount hand-off on the case's detail page.
+	 *
+	 * @return LeafRendering The rendering.
+	 */
+	private function rendering(): LeafRendering {
+		return new LeafRendering(
+			surfaces: ['detail-page'],
+			renderMode: LeafDescriptor::RENDER_MODE_MOUNT,
+		);
+	}//end rendering()
 }//end class
