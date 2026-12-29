@@ -13,6 +13,7 @@ use ArrayObject;
 use OCA\Dossiq\Service\Advice\AdviceTaskStore;
 use OCA\Dossiq\Service\Advice\ConsultationTaskFollower;
 use OCA\Dossiq\Service\Task\EngineTaskKeyedGateway;
+use OCA\OpenRegister\Kernel\Contracts\Value\TaskActorRef;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
@@ -56,8 +57,8 @@ class ConsultationTaskFollowerTest extends TestCase {
 			}
 		);
 		$tasks->method('editDueDate')->willReturnCallback(
-			function (string $taskId, string $dueDate, ?string $actor) use ($verbs): bool {
-				$verbs[] = ['editDueDate' => compact('taskId', 'dueDate', 'actor')];
+			function (TaskActorRef $task, string $dueDate) use ($verbs): bool {
+				$verbs[] = ['editDueDate' => ['taskId' => $task->uuid, 'dueDate' => $dueDate, 'actor' => $task->actor]];
 				return true;
 			}
 		);

@@ -111,4 +111,15 @@ interface ConsultationAccessGuardInterface {
 	 * @spec openspec/changes/archive/2026-06-13-consultation-management/tasks.md#TASK-CN-04
 	 */
 	public function requireUser(): ?JSONResponse;
+
+	/**
+	 * Refuse a caller who may not act on the case a new consultation is asked on.
+	 *
+	 * @param string $caseId The case the consultation is asked on; '' is left to the field validation.
+	 *
+	 * @return JSONResponse|null Null when allowed, a 401 or 403 response otherwise.
+	 *
+	 * @spec openspec/specs/consultation-management/spec.md#requirement-consultations-must-be-first-class-entities-linked-to-parent-cases
+	 */
+	public function requireCaseHandler(string $caseId): ?JSONResponse;
 }//end interface
