@@ -495,11 +495,9 @@ class ConsultationService implements ConsultationServiceInterface {
 	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-cases-consultations-read-the-store-the-setting-names-req-adv-task-05
 	 */
 	public function getBlockingConsultations(string $caseId): array {
-		// The blocking guard keeps reading the rows: the obligations it settles are kept on them (advice-onto-task 4.3).
-		$all = $this->records->repository->getConsultationsForCase(caseId: $caseId);
 		$blocking = [];
 
-		foreach ($all as $consultation) {
+		foreach ($this->guardedConsultations(caseId: $caseId) as $consultation) {
 			if ($this->consultationBlocks(consultation: $consultation) === true) {
 				$blocking[] = $consultation;
 			}
@@ -507,6 +505,25 @@ class ConsultationService implements ConsultationServiceInterface {
 
 		return $blocking;
 	}//end getBlockingConsultations()
+
+	/**
+	 * The case's consultations the blocking guard reads.
+	 *
+	 * Under `task` no row is written, so they come from their tasks
+	 * (advice-onto-task 4.10d); under `schema` the guard keeps reading the
+	 * rows, which hold the obligations it settles (4.3).
+	 *
+	 * @param string $caseId The parent case UUID
+	 *
+	 * @return array<int, array<string, mixed>> The consultations.
+	 */
+	private function guardedConsultations(string $caseId): array {
+		if ($this->records->writesTasks() === true) {
+			return $this->records->repository->consultationsOnCase(caseId: $caseId);
+		}
+
+		return $this->records->repository->getConsultationsForCase(caseId: $caseId);
+	}//end guardedConsultations()
 
 	/**
 	 * Whether one consultation is holding its case.

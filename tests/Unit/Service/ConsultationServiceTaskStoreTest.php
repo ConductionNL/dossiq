@@ -291,6 +291,28 @@ class ConsultationServiceTaskStoreTest extends TestCase {
 	}//end testDeletingATaskOnlyConsultationCancelsItsTask()
 
 	/**
+	 * Under `task` the blocking guard reads the consultations from their tasks, not the rows.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	public function testTheBlockingConsultationsAreReadFromTheTasks(): void {
+		$this->repository->expects($this->never())->method('getConsultationsForCase');
+		$this->repository->method('consultationsOnCase')->with('case-1')->willReturn(
+			[
+				['id' => 'open-mandatory', 'mandatory' => true, 'status' => 'open'],
+				['id' => 'answered', 'mandatory' => true, 'status' => 'advice_uitgebracht'],
+				['id' => 'optional', 'mandatory' => false, 'status' => 'open'],
+			]
+		);
+
+		$blocking = $this->service()->getBlockingConsultations(caseId: 'case-1');
+
+		$this->assertSame(['open-mandatory'], array_column($blocking, 'id'));
+	}//end testTheBlockingConsultationsAreReadFromTheTasks()
+
+	/**
 	 * A consultation with no task is deleted as a row, and a failing row delete still surfaces.
 	 *
 	 * @return void
