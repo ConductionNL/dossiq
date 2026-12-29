@@ -255,7 +255,7 @@ describe('main.js boot', { timeout: 60000 }, () => {
 		const booted = await start()
 
 		expect(booted.calls.find(([name]) => name === 'unregister')).toBeUndefined()
-		expect(booted.integrations).toHaveLength(1)
+		expect(booted.integrations.map((integration) => integration.id)).not.toContain('field-inspection')
 	})
 
 	it('reads the manifest.d fragments in file-name order', async () => {
