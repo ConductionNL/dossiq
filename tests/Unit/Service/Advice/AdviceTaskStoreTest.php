@@ -752,4 +752,28 @@ class AdviceTaskStoreTest extends TestCase {
 		$this->assertSame(expected: '', actual: $this->store(setting: 'task')->fileObjectionReferral(request: $referral, rowId: ''));
 		$this->assertSame(expected: [], actual: $this->written);
 	}//end testAReferralWritesNoTaskUnderTheSchemaStoreOrWithoutItsObjection()
+
+	/**
+	 * The open requests are read from the open advice tasks under `task` only; under `schema` the engine is not asked.
+	 *
+	 * @return void
+	 */
+	public function testTheOpenRequestsAreReadFromTasksUnderTheTaskStoreOnly(): void {
+		foreach (['schema' => 0, 'task' => 1] as $setting => $asked) {
+			$settings = $this->createMock(SettingsService::class);
+			$settings->method('getConfigValue')->willReturn($setting);
+			$tasks = $this->createMock(EngineTaskKeyedGateway::class);
+			$tasks->expects($this->exactly($asked))->method('openTasksOfKind')->with('advice')->willReturn(
+				[['uuid' => 'task-1', 'title' => 'Gevel', 'state' => 'available', 'isTerminal' => false, 'outcome' => null, 'dueAt' => '', 'assignee' => 'welstand', 'metadata' => ['legacyRef' => 'adviesAanvraag/row-1'], 'objectUuid' => 'case-1']]
+			);
+
+			$rows = (new AdviceTaskStore(settings: $settings, tasks: $tasks))->openAdviceRequests();
+			if ($setting === 'schema') {
+				$this->assertNull($rows);
+				continue;
+			}
+
+			$this->assertSame(expected: ['row-1'], actual: array_column($rows, 'id'));
+		}
+	}//end testTheOpenRequestsAreReadFromTasksUnderTheTaskStoreOnly()
 }//end class

@@ -131,4 +131,39 @@ final class AdviceTaskLookupTest extends TestCase {
 		$listed->method('tasksOnObject')->willReturn(null);
 		$this->assertNull((new AdviceTaskLookup(tasks: $listed))->find(adviceId: 'adv-1'));
 	}//end testATaskOffItsCaseIsNoRequest()
+
+	/**
+	 * Every open advice task becomes a request row on the case it is on; a task on no case is left out.
+	 *
+	 * @return void
+	 */
+	public function testTheOpenRequestsAreReadFromTheOpenAdviceTasks(): void {
+		$tasks = $this->createMock(EngineTaskKeyedGateway::class);
+		$tasks->expects($this->once())->method('openTasksOfKind')->with('advice')->willReturn(
+			[
+				['uuid' => 'task-1', 'title' => 'Fire safety', 'state' => 'available', 'isTerminal' => false, 'outcome' => null, 'dueAt' => '2027-01-31', 'assignee' => 'adviseur', 'metadata' => ['legacyRef' => 'adviesAanvraag/adv-1', 'requestedBy' => 'handler'], 'objectUuid' => 'case-1'],
+				['uuid' => 'task-2', 'title' => 'Loose', 'state' => 'available', 'isTerminal' => false, 'outcome' => null, 'dueAt' => '', 'assignee' => 'x', 'metadata' => [], 'objectUuid' => ''],
+			]
+		);
+
+		$rows = (new AdviceTaskLookup(tasks: $tasks))->findOpen();
+
+		$this->assertCount(expectedCount: 1, haystack: $rows);
+		$this->assertSame(expected: 'adv-1', actual: $rows[0]['id']);
+		$this->assertSame(expected: 'case-1', actual: $rows[0]['case']);
+		$this->assertSame(expected: 'requested', actual: $rows[0]['status']);
+		$this->assertSame(expected: 'handler', actual: $rows[0]['requestedBy']);
+	}//end testTheOpenRequestsAreReadFromTheOpenAdviceTasks()
+
+	/**
+	 * An engine that cannot be asked gives null, so the caller keeps reading its rows.
+	 *
+	 * @return void
+	 */
+	public function testNoOpenRequestsAreInventedWhenTheEngineCannotBeAsked(): void {
+		$tasks = $this->createMock(EngineTaskKeyedGateway::class);
+		$tasks->method('openTasksOfKind')->willReturn(null);
+
+		$this->assertNull((new AdviceTaskLookup(tasks: $tasks))->findOpen());
+	}//end testNoOpenRequestsAreInventedWhenTheEngineCannotBeAsked()
 }//end class

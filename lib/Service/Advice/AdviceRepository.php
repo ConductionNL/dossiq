@@ -160,10 +160,25 @@ class AdviceRepository {
 	 */
 	public function findOpen(): array {
 		try {
-			return (new ConfiguredSchemaRows(settingsService: $this->settingsService))->search(
+			$rows = (new ConfiguredSchemaRows(settingsService: $this->settingsService))->search(
 				schemaKey: 'advies_aanvraag_schema',
 				filters: ['status' => 'requested', '_limit' => 500],
 			);
+
+			// Under `task` the open advice tasks lead (advice-onto-task 4.10b); a row no task holds yet stays.
+			$fromTasks = $this->taskStore?->openAdviceRequests();
+			if ($fromTasks === null) {
+				return $rows;
+			}
+
+			$held = array_column($fromTasks, 'id');
+			foreach ($rows as $row) {
+				if (in_array(($row['id'] ?? null), $held, true) === false) {
+					$fromTasks[] = $row;
+				}
+			}
+
+			return $fromTasks;
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'Dossiq: failed to load open advice: ' . $e->getMessage(),

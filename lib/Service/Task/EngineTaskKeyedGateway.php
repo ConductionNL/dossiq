@@ -118,6 +118,57 @@ class EngineTaskKeyedGateway extends EngineTaskGateway {
     }//end tasksOnObject()
 
     /**
+     * The open tasks of one kind across the system, as plain rows, or null when OpenRegister cannot be asked.
+     *
+     * Each row has the shape of {@see tasksOnObject()} plus `objectUuid`, the
+     * object the task is on. Oldest first, at most `$limit` (the engine caps it
+     * at 500). Null when the engine has no such read, so the caller falls back
+     * to its own rows.
+     *
+     * @param string $kind  The kind, as the creator named it.
+     * @param int    $limit The most tasks to return.
+     *
+     * @return array<int, array<string, mixed>>|null The rows, or null when not asked.
+     *
+     * @spec openspec/changes/advice-onto-task/tasks.md
+     */
+    public function openTasksOfKind(string $kind, int $limit=500): ?array {
+        $service = $this->resolveService();
+        if (trim($kind) === '' || $service === null || method_exists($service, 'findOpenByKind') === false) {
+            return null;
+        }
+
+        try {
+            $rows = [];
+            foreach ($service->findOpenByKind(trim($kind), $limit) as $task) {
+                $rows[] = [
+                    'uuid'       => (string)$task->getUuid(),
+                    'title'      => (string)$task->getTitle(),
+                    'kind'       => $task->getKind(),
+                    'state'      => (string)$task->getState(),
+                    'isTerminal' => false,
+                    'outcome'    => null,
+                    'dueAt'      => (string)$task->getDueAt()?->format('Y-m-d'),
+                    'assignee'   => $task->getAssignee(),
+                    'createdAt'  => (string)$task->getCreatedAt()?->format('c'),
+                    'decidedAt'  => '',
+                    'metadata'   => (array)($task->getMetadata() ?? []),
+                    'objectUuid' => (string)$task->getObjectUuid(),
+                ];
+            }
+
+            return $rows;
+        } catch (Throwable $e) {
+            $this->engineRefused(
+                sentence: 'Dossiq: the engine could not list the open tasks of a kind',
+                context: ['exception' => $e->getMessage(), 'task' => 'kind ' . $kind]
+            );
+        }
+
+        return null;
+    }//end openTasksOfKind()
+
+    /**
      * The uuid of the task carrying this external key, or '' when there is none.
      *
      * The first one the engine answers: a key written once per thing (a

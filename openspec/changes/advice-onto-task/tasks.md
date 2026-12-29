@@ -396,6 +396,12 @@ task 3.1. The five steps of `tenancy-onto-openregister-organisation`.
       reads the request from its task and `save` (the `received` transition) only follows onto the
       task, failing the transition when the engine refuses. A request filed before the flip, which
       has only a row, keeps the row path. The task keeps its case in `metadata.caseId`.
+- [ ] 4.10b Timer and expiry on the task. Done: the request is armed from its task
+      (`AdviceRequestFiling`), and `AdviceRepository::findOpen` now reads every open advice task
+      (`EngineTaskKeyedGateway::openTasksOfKind` over the engine's `findOpenByKind`, `AdviceTaskLookup::findOpen`,
+      `AdviceTaskStore::openAdviceRequests`), so `ArmAdviceTimers` re-arms open tasks under `task`; a row no task
+      holds yet stays in the list. Still open: a late answer on an expired task (scenario 3), which waits on
+      openregister#21089.
 - [ ] 5.1 After one release with `task` as default: `adviceRequest`,
       `adviceResponse`, `adviesAanvraag` and `consultation` leave the
       register; `git grep -w` on each slug in `lib/ src/ tests/` returns

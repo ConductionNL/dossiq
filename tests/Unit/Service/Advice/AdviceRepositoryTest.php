@@ -233,6 +233,45 @@ class AdviceRepositoryTest extends TestCase {
 		);
 	}//end testFindOpenSearchesRequestedAdviceOnTheSlugPath()
 
+	/**
+	 * Under the task store the open advice tasks lead, and a row no task holds yet stays in the list.
+	 *
+	 * @return void
+	 */
+	public function testOpenAdviceIsTheOpenTasksAndTheRowsNoTaskHolds(): void {
+		$store = $this->createMock(AdviceTaskStore::class);
+		$store->method('openAdviceRequests')->willReturn([['id' => 'a1', 'task' => 't1'], ['id' => 'a2', 'task' => 't2']]);
+		$service    = $this->objectService(['searchObjectsBySlug' => static fn (): array => [['id' => 'a2'], ['id' => 'a3']]]);
+		$repository = new AdviceRepository(
+			settingsService: $this->settings($service, ['register' => 'dossiq', 'advies_aanvraag_schema' => 'advies']),
+			logger: $this->createMock(LoggerInterface::class),
+			taskStore: $store
+		);
+
+		$this->assertSame(
+			expected: [['id' => 'a1', 'task' => 't1'], ['id' => 'a2', 'task' => 't2'], ['id' => 'a3']],
+			actual: $repository->findOpen()
+		);
+	}//end testOpenAdviceIsTheOpenTasksAndTheRowsNoTaskHolds()
+
+	/**
+	 * A task store that cannot be asked leaves the open list to the rows.
+	 *
+	 * @return void
+	 */
+	public function testOpenAdviceFallsBackToTheRowsWhenTheTasksCannotBeRead(): void {
+		$store = $this->createMock(AdviceTaskStore::class);
+		$store->method('openAdviceRequests')->willReturn(null);
+		$service    = $this->objectService(['searchObjectsBySlug' => static fn (): array => [['id' => 'a3']]]);
+		$repository = new AdviceRepository(
+			settingsService: $this->settings($service, ['register' => 'dossiq', 'advies_aanvraag_schema' => 'advies']),
+			logger: $this->createMock(LoggerInterface::class),
+			taskStore: $store
+		);
+
+		$this->assertSame(expected: [['id' => 'a3']], actual: $repository->findOpen());
+	}//end testOpenAdviceFallsBackToTheRowsWhenTheTasksCannotBeRead()
+
 	public function testFailingSearchesAreLoggedAndEmpty(): void {
 		$throw = static function (): never {
 			throw new RuntimeException('timeout');

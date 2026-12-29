@@ -96,6 +96,37 @@ final class AdviceTaskLookup {
 	}//end find()
 
 	/**
+	 * Every open advice request across the system, read from its open advice tasks.
+	 *
+	 * Rows as {@see find()} gives them. Null when the engine cannot be asked,
+	 * so the caller reads the schema rows instead; a task on no case is left
+	 * out, as `find()` refuses one.
+	 *
+	 * @return array<int, array<string, mixed>>|null The open request rows, or null.
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	public function findOpen(): ?array {
+		$tasks = $this->tasks->openTasksOfKind(kind: 'advice');
+		if ($tasks === null) {
+			return null;
+		}
+
+		$requests = [];
+		foreach ($tasks as $task) {
+			$caseId = (string)($task['objectUuid'] ?? '');
+			if ($caseId === '') {
+				continue;
+			}
+
+			$adviceId = (string)$this->rows->fromTask(task: $task)['id'];
+			$requests[] = $this->requestRow(task: $task, adviceId: $adviceId, caseId: $caseId);
+		}
+
+		return $requests;
+	}//end findOpen()
+
+	/**
 	 * The request row for one task on the case.
 	 *
 	 * @param array<string, mixed> $task     The task as the case lists it.

@@ -317,6 +317,24 @@ class AdviceTaskStore {
 	}//end adviceRequest()
 
 	/**
+	 * Every open advice request across the system, read from its open advice tasks.
+	 *
+	 * Null under `schema`, and when the engine cannot be asked, so the caller
+	 * reads the rows instead (advice-onto-task 4.10b).
+	 *
+	 * @return array<int, array<string, mixed>>|null The open request rows, or null.
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	public function openAdviceRequests(): ?array {
+		if ($this->writesTasks() === false) {
+			return null;
+		}
+
+		return (new AdviceTaskLookup(tasks: $this->tasks))->findOpen();
+	}//end openAdviceRequests()
+
+	/**
 	 * The follower that ends a consultation's task as its row ends (advice-onto-task 4.3).
 	 *
 	 * @return ConsultationTaskFollower
