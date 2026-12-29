@@ -287,11 +287,17 @@ class AdviceTaskStore {
 			$resultText = $update['adviceText'];
 		}
 
+		$actor = $this->session?->getUser()?->getUID();
+		// An answer that comes after the deadline reopens the expired task and completes it (advice-onto-task 4.10b).
+		if (($row['status'] ?? '') === 'expired') {
+			return $this->tasks->completeLateWithResult(taskId: $taskId, resultText: $resultText, actor: $actor);
+		}
+
 		return $this->tasks->completeWithResult(
 			taskId: $taskId,
 			outcome: 'received',
 			resultText: $resultText,
-			actor: $this->session?->getUser()?->getUID()
+			actor: $actor
 		);
 	}//end followAdviceRequest()
 

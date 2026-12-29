@@ -407,6 +407,12 @@ class AdviceTaskStoreTest extends TestCase {
 				return true;
 			}
 		);
+		$tasks->method('completeLateWithResult')->willReturnCallback(
+			function (string $taskId, ?string $resultText, ?string $actor) use ($verbs): bool {
+				$verbs[] = ['completeLate' => compact('taskId', 'resultText', 'actor')];
+				return true;
+			}
+		);
 		$tasks->method('closeBySystem')->willReturnCallback(
 			function (string $taskId, string $outcome, string $reason) use ($verbs): bool {
 				$verbs[] = ['closeBySystem' => compact('taskId', 'outcome')];
@@ -776,4 +782,25 @@ class AdviceTaskStoreTest extends TestCase {
 			$this->assertSame(expected: ['row-1'], actual: array_column($rows, 'id'));
 		}
 	}//end testTheOpenRequestsAreReadFromTasksUnderTheTaskStoreOnly()
+
+	/**
+	 * An answer to a request whose task ended expired goes through the late-answer verb, not the plain completion.
+	 *
+	 * @return void
+	 */
+	public function testALateAnswerOnAnExpiredRequestReopensItsTask(): void {
+		[$store, $verbs] = $this->following(setting: 'task', keys: ['dossiq:adviesAanvraag/row-1' => 'task-1']);
+
+		$followed = $store->followAdviceRequest(
+			rowId: 'row-1',
+			update: ['status' => 'received', 'adviceText' => 'Akkoord'],
+			row: ['status' => 'expired']
+		);
+
+		$this->assertTrue(condition: $followed);
+		$this->assertSame(
+			expected: [['completeLate' => ['taskId' => 'task-1', 'resultText' => 'Akkoord', 'actor' => 'welstand']]],
+			actual: $verbs->getArrayCopy()
+		);
+	}//end testALateAnswerOnAnExpiredRequestReopensItsTask()
 }//end class

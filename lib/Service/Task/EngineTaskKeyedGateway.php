@@ -303,4 +303,43 @@ class EngineTaskKeyedGateway extends EngineTaskGateway {
             );
         }
     }//end completeWithResult()
+
+    /**
+     * Complete a task that ended `expired` with a late answer, as `received`.
+     *
+     * The engine reopens the task and completes it in one step, so the task
+     * stays the only record; a task that did not end expired stays closed, and
+     * the caller needs the rights `completeWithResult` needs. An engine
+     * without the verb refuses, as it does any other act it cannot do.
+     *
+     * @param string      $taskId     The expired task.
+     * @param string|null $resultText The free-text result, or null.
+     * @param string|null $actor      The identity answering, who must be the assignee.
+     *
+     * @return boolean Whether the engine accepted it.
+     *
+     * @spec openspec/changes/advice-onto-task/tasks.md
+     */
+    public function completeLateWithResult(string $taskId, ?string $resultText, ?string $actor): bool {
+        $id      = trim($taskId);
+        $service = null;
+        if ($id !== '') {
+            $service = $this->resolveService();
+        }
+
+        try {
+            if ($service === null || method_exists($service, 'completeLate') === false) {
+                throw new RuntimeException('The task engine cannot accept a late answer on this instance.');
+            }
+
+            $service->completeLate(uuid: $id, answer: new TaskAnswer(outcome: 'received', resultText: $resultText), actor: $actor);
+
+            return true;
+        } catch (Throwable $e) {
+            return $this->engineRefused(
+                sentence: 'Dossiq: the engine refused a late answer on an expired task',
+                context: ['exception' => $e->getMessage(), 'task' => $id]
+            );
+        }
+    }//end completeLateWithResult()
 }//end class
