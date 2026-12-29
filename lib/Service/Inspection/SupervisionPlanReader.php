@@ -307,12 +307,7 @@ class SupervisionPlanReader {
 	 * @throws Throwable When the read fails.
 	 */
 	private function locationsOfCase(array $store, string $caseId): array {
-		return $this->searchObjectsAsArrays(
-			objectService: $store['objectService'],
-			register: $store['register'],
-			schema: $store['schema'],
-			filters: ['case' => $caseId]
-		);
+		return $this->searchStoreAsArrays(store: $store, filters: ['case' => $caseId]);
 	}//end locationsOfCase()
 
 	/**
