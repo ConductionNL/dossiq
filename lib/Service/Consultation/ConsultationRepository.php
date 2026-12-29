@@ -386,13 +386,28 @@ class ConsultationRepository {
 			filters: ['_limit' => 10000]
 		);
 
-		// The last number given out is kept as well: a consultation filed only as a task leaves no row to count.
-		$counterKey = 'consultation_sequence_' . $year;
-		$next = (max(self::maxSequence(existing: $existing, prefix: $prefix), (int)$this->settingsService->getConfigValue($counterKey, '0')) + 1);
-		$this->settingsService->setConfigValue($counterKey, (string)$next);
+		$next = $this->takeSequence(year: $year, rowMax: self::maxSequence(existing: $existing, prefix: $prefix));
 
 		return $prefix . str_pad((string)$next, 4, '0', STR_PAD_LEFT);
 	}//end nextConsultationNumber()
+
+	/**
+	 * The next sequence of the year: one above the larger of the rows' highest and the last number given out.
+	 *
+	 * The last number is kept in the app config, so a consultation filed only as a task, with no row, is still counted.
+	 *
+	 * @param integer $year   The year.
+	 * @param integer $rowMax The highest sequence among the stored rows.
+	 *
+	 * @return integer The sequence, already kept as the last given out.
+	 */
+	private function takeSequence(int $year, int $rowMax): int {
+		$key = 'consultation_sequence_' . $year;
+		$next = (max($rowMax, (int)$this->settingsService->getConfigValue($key, '0')) + 1);
+		$this->settingsService->setConfigValue($key, (string)$next);
+
+		return $next;
+	}//end takeSequence()
 
 	/**
 	 * The highest sequence number among this year's consultation numbers.
@@ -416,4 +431,30 @@ class ConsultationRepository {
 
 		return $maxSeq;
 	}//end maxSequence()
+
+	/**
+	 * Patch fields onto a consultation row, past the caller's read rules.
+	 *
+	 * @param string               $consultationId The consultation UUID.
+	 * @param array<string, mixed> $changes        The fields to write.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When OpenRegister is not available.
+	 *
+	 * @spec openspec/changes/archive/2026-06-13-consultation-management/tasks.md#TASK-CN-02
+	 */
+	public function patchRow(string $consultationId, array $changes): void {
+		$objectService = $this->settingsService->getObjectService();
+		if ($objectService === null) {
+			throw new RuntimeException('OpenRegister is not available');
+		}
+
+		$this->patchObjectAsArrayUnscoped(
+			objectService: $objectService,
+			target: [$this->settingsService->getConfigValue('register'), $this->settingsService->getConfigValue('consultation_schema')],
+			id: $consultationId,
+			changes: $changes
+		);
+	}//end patchRow()
 }//end class

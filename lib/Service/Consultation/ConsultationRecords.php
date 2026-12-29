@@ -108,4 +108,62 @@ final class ConsultationRecords {
 
 		return $consultationId;
 	}//end savedId()
+
+	/**
+	 * Write a change onto the consultation's row, unless advice is written as tasks (the task is then the only record).
+	 *
+	 * @param string               $consultationId The consultation UUID.
+	 * @param array<string, mixed> $changes        The fields to write.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	public function writeRow(string $consultationId, array $changes): void {
+		if ($this->writesTasks() === false) {
+			$this->repository->patchRow(consultationId: $consultationId, changes: $changes);
+		}
+	}//end writeRow()
+
+	/**
+	 * Write an answer onto the consultation's row, walking the declared steps first.
+	 *
+	 * The lifecycle takes an answer from in_handling only: a request still
+	 * open or received first walks the declared steps, one write each, so
+	 * OpenRegister's lifecycle check passes and the trail shows them.
+	 *
+	 * @param string                  $consultationId The consultation UUID.
+	 * @param array<string, mixed>    $changes        The answer's fields.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-06-13-consultation-management/tasks.md#TASK-CN-02
+	 */
+	public function writeAnswer(string $consultationId, array $changes): void {
+		if ($this->writesTasks() === true) {
+			return;
+		}
+
+		$stored = $this->repository->getConsultation(consultationId: $consultationId);
+		foreach ((new ConsultationStatusRules())->stepsBeforeAnswer(current: (string)($stored['status'] ?? '')) as $step) {
+			$this->writeRow(consultationId: $consultationId, changes: ['status' => $step]);
+		}
+
+		$this->writeRow(consultationId: $consultationId, changes: $changes);
+	}//end writeAnswer()
+
+	/**
+	 * After a row is saved: place the advice request's obligation and file the task beside the row.
+	 *
+	 * @param string                  $consultationId The saved consultation's id.
+	 * @param array<string, mixed>    $data           The consultation data.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	public function followRow(string $consultationId, array $data): void {
+		$this->adviceObligations(rules: new ConsultationStatusRules())->place(consultationId: $consultationId, data: $data);
+		$this->taskStore?->fileConsultation(consultation: $data, rowId: $consultationId);
+	}//end followRow()
 }//end class
