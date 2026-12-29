@@ -193,6 +193,30 @@ final class RenameDutchSchemaSlugDecisionsTest extends TestCase {
 
 	}//end testShippedMapTargetsAreDistinctAndDoNotCollideWithSources()
 	/**
+	 * An install still holding the Dutch enforcement and transfer slugs gets them renamed.
+	 *
+	 * Objects stay bound to the schema row, so renaming the slug in place moves
+	 * them with it; the import that follows then finds the English slug.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude No canonical spec covers the Dutch-to-English vocabulary
+	 *  migration. Pointing this at an existing spec would report conformance to a
+	 *  requirement that says nothing about it.
+	 */
+	public function testEnforcementAndTransferSlugsAreRenamedInPlace(): void {
+		$plan = $this->decisions->plan(
+			RenameDutchSchemaSlugs::SLUG_MAP,
+			['handhavingsactie', 'casetransfer', 'case']
+		);
+
+		self::assertSame('enforcementAction', $plan['renames']['handhavingsactie']);
+		self::assertSame('caseTransfer', $plan['renames']['casetransfer']);
+		self::assertSame([], $plan['refused']);
+
+	}//end testEnforcementAndTransferSlugsAreRenamedInPlace()
+
+	/**
 	 * The IN-clause placeholder list matches the parameter count.
 	 *
 	 * A mismatch between placeholders and bound parameters only shows up at

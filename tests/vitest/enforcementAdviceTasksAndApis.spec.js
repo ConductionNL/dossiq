@@ -158,7 +158,7 @@ describe('enforcement store', () => {
 		objectStore.fetchCollection.mockResolvedValueOnce({ results: [{ id: 1 }] })
 		expect(await store.fetchActions('c1')).toEqual([{ id: 1 }])
 		expect(objectStore.fetchCollection).toHaveBeenCalledWith(
-			'handhavingsactie',
+			'enforcementAction',
 			{ case: 'c1', limit: 100 },
 		)
 		objectStore.fetchCollection.mockResolvedValueOnce([{ id: 2 }])
@@ -178,7 +178,7 @@ describe('enforcement store', () => {
 			severity: 'gering',
 			behaviour: 'crimineel',
 		})
-		expect(objectStore.saveObject).toHaveBeenCalledWith('handhavingsactie', {
+		expect(objectStore.saveObject).toHaveBeenCalledWith('enforcementAction', {
 			severity: 'gering',
 			behaviour: 'crimineel',
 			intervention: 'PV + Last',

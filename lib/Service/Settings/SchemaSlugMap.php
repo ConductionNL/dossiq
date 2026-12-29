@@ -100,7 +100,7 @@ class SchemaSlugMap {
 		'inspection' => 'inspection_schema',
 		'inspectionChecklistTemplate' => 'inspection_checklist_template_schema',
 		'inspectionChecklistRun' => 'inspection_checklist_run_schema',
-		'handhavingsactie' => 'handhavingsactie_schema',
+		'enforcementAction' => 'enforcement_action_schema',
 		'adviesAanvraag' => 'advies_aanvraag_schema',
 		'mapLayer' => 'map_layer_schema',
 		'wmsLayer' => 'wms_layer_schema',
@@ -117,7 +117,7 @@ class SchemaSlugMap {
 		'caseShare' => 'case_share_schema',
 		'partnerOrganization' => 'partner_organization_schema',
 		'sharePermissionLevel' => 'share_permission_level_schema',
-		'casetransfer' => 'case_transfer_schema',
+		'caseTransfer' => 'case_transfer_schema',
 		// The dated chain of holdings, and the pull that asks for one. Both are
 		// custody-and-handover-of-a-case: the chain answers who held the case
 		// in March, which the transfer record cannot, and the takeover is the

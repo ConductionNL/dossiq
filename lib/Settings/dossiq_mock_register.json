@@ -4283,10 +4283,10 @@
           }
         }
       },
-      "casetransfer": {
-        "slug": "casetransfer",
+      "caseTransfer": {
+        "slug": "caseTransfer",
         "icon": "SwapHorizontal",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "x-schema-org": "schema:Action",
         "title": "Case transfer",
         "description": "Hand-off of a case from one organisation to another (initiate / accept / reject)",
@@ -6736,10 +6736,10 @@
           }
         }
       },
-      "handhavingsactie": {
-        "slug": "handhavingsactie",
+      "enforcementAction": {
+        "slug": "enforcementAction",
         "icon": "Gavel",
-        "version": "1.1.0",
+        "version": "1.2.0",
         "x-schema-org": "schema:LegalForceStatus",
         "title": "Enforcement Action",
         "description": "An enforcement action (handhavingsactie) on a case, classified per the Landelijke Handhavingsstrategie (LHS)",
@@ -17320,7 +17320,7 @@
       {
         "@self": {
           "register": "dossiq",
-          "schema": "casetransfer",
+          "schema": "caseTransfer",
           "slug": "casetransfer-casetransfer-1-1",
           "id": "50d6932d-707a-4023-b6f1-0532d782b4de"
         },
@@ -17349,7 +17349,7 @@
       {
         "@self": {
           "register": "dossiq",
-          "schema": "casetransfer",
+          "schema": "caseTransfer",
           "slug": "casetransfer-casetransfer-2-2",
           "id": "a2097fc2-c712-4a2d-bfdd-16a4944175c8"
         },
@@ -17378,7 +17378,7 @@
       {
         "@self": {
           "register": "dossiq",
-          "schema": "casetransfer",
+          "schema": "caseTransfer",
           "slug": "casetransfer-casetransfer-3-3",
           "id": "b6bff547-5ba6-4e74-8111-f82312085b67"
         },
@@ -18903,7 +18903,7 @@
       {
         "@self": {
           "register": "dossiq",
-          "schema": "handhavingsactie",
+          "schema": "enforcementAction",
           "slug": "handhavingsactie-handhavingsactie-1-1",
           "id": "f20c28d6-c887-4206-bc08-641b90b1730f"
         },
@@ -18922,7 +18922,7 @@
       {
         "@self": {
           "register": "dossiq",
-          "schema": "handhavingsactie",
+          "schema": "enforcementAction",
           "slug": "handhavingsactie-handhavingsactie-2-2",
           "id": "f0255246-c811-466c-9cfc-ec11c13b44fa"
         },
@@ -18941,7 +18941,7 @@
       {
         "@self": {
           "register": "dossiq",
-          "schema": "handhavingsactie",
+          "schema": "enforcementAction",
           "slug": "handhavingsactie-handhavingsactie-3-3",
           "id": "0f624899-5eaa-4577-9e8b-04964cf80bd9"
         },

@@ -86,7 +86,9 @@ class RenameDutchSchemaSlugs implements IRepairStep {
 		// schema ships under, so an instance that still carries 'catalogus'
 		// lands on that one rather than acquiring a second catalogue.
 		'catalogus' => 'zgwCatalogus',
+		'casetransfer' => 'caseTransfer',
 		'dwangsomBerekening' => 'penaltyPaymentCalculation',
+		'handhavingsactie' => 'enforcementAction',
 		'ingebrekestelling' => 'noticeOfDefault',
 		'kanaal' => 'notificationChannel',
 		'termijnDefinitie' => 'deadlineDefinition',

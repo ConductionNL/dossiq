@@ -112,7 +112,7 @@ class ConfigKeys {
 		'portal_filing_case_types',
 		'inspectie_checklist_schema',
 		'inspectie_rapport_schema',
-		'handhavingsactie_schema',
+		'enforcement_action_schema',
 		'advies_aanvraag_schema',
 		'advice_reminder_days',
 		// The complaint targets the process analysis page holds a quarter against

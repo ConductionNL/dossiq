@@ -61,7 +61,7 @@ class VthSchemaTest extends TestCase {
 		$vthSchemas = [
 			'inspectieChecklist',
 			'inspectieRapport',
-			'handhavingsactie',
+			'enforcementAction',
 			'adviesAanvraag',
 		];
 
