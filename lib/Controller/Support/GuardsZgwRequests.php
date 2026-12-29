@@ -31,6 +31,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller\Support;
 
+use OCA\Dossiq\Service\Zgw\ResourceRoute;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -157,7 +158,7 @@ trait GuardsZgwRequests {
 	 * @spec openspec/specs/zgw-api-mapping/spec.md
 	 */
 	private function forcedResourceUpdate(string $resource, string $uuid): JSONResponse {
-		$route = $this->zgwRoute(api: self::ZGW_API, resource: $resource, uuid: $uuid);
+		$route = $this->zgwRoute(resource: $resource, uuid: $uuid);
 		return $this->zgwService->resources()->update($route, false, null, null, true);
 	}//end forcedResourceUpdate()
 
@@ -172,7 +173,7 @@ trait GuardsZgwRequests {
 	 * @spec openspec/specs/zgw-api-mapping/spec.md
 	 */
 	private function forcedResourcePatch(string $resource, string $uuid): JSONResponse {
-		$route = $this->zgwRoute(api: self::ZGW_API, resource: $resource, uuid: $uuid);
+		$route = $this->zgwRoute(resource: $resource, uuid: $uuid);
 		return $this->zgwService->resources()->update($route, true, null, null, true);
 	}//end forcedResourcePatch()
 
@@ -187,7 +188,21 @@ trait GuardsZgwRequests {
 	 * @spec openspec/specs/zgw-api-mapping/spec.md
 	 */
 	private function forcedResourceDestroy(string $resource, string $uuid): JSONResponse {
-		$route = $this->zgwRoute(api: self::ZGW_API, resource: $resource, uuid: $uuid);
+		$route = $this->zgwRoute(resource: $resource, uuid: $uuid);
 		return $this->zgwService->resources()->destroy($route, null, null, true);
 	}//end forcedResourceDestroy()
+
+	/**
+	 * The route of the current request over one resource of this register's ZGW API.
+	 *
+	 * @param string $resource The ZGW resource name.
+	 * @param string $uuid     The resource UUID, empty for a collection.
+	 *
+	 * @return ResourceRoute The route.
+	 *
+	 * @spec openspec/specs/zgw-api-mapping/spec.md
+	 */
+	protected function zgwRoute(string $resource, string $uuid = ''): ResourceRoute {
+		return new ResourceRoute(request: $this->request, api: self::ZGW_API, resource: $resource, uuid: $uuid);
+	}//end zgwRoute()
 }//end trait
