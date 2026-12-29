@@ -14,7 +14,7 @@ Provide VTH inspection (toezicht) checklist support in Dossiq: a versioned inspe
 
 ### Requirement: Inspection checklist schema
 
-The system SHALL store inspection checklists as `inspectieChecklist` objects in OpenRegister with versioning, linked to case types.
+The system SHALL store inspection checklists as `inspectionChecklistForm` objects in OpenRegister with versioning, linked to case types.
 
 **Feature tier**: V1
 **ZGW mapping**: Custom extension (no ZGW equivalent)
@@ -23,7 +23,7 @@ The system SHALL store inspection checklists as `inspectieChecklist` objects in 
 #### Scenario: Create inspection checklist
 
 - **WHEN** an admin creates a new checklist "Bouwtoezicht fase 1 - Fundering" linked to case type "Toezichtzaak Bouw"
-- **THEN** the system SHALL create an `inspectieChecklist` object with: name, caseType (reference), version (integer, starting at 1), status (draft), items (array of checklistItem)
+- **THEN** the system SHALL create an `inspectionChecklistForm` object with: name, caseType (reference), version (integer, starting at 1), status (draft), items (array of checklistItem)
 - **THEN** each checklistItem SHALL support: order (integer), label (string), type (enum: ja_nee_nvt / tekst / getal / foto / meerkeuze), required (boolean), fotoRequired (boolean), options (array for meerkeuze), helpText (string)
 
 #### Scenario: Version checklist

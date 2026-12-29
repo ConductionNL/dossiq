@@ -83,6 +83,7 @@ class RenameDutchSchemaSlugs implements IRepairStep {
 		'bezwaaradviescommissie' => 'objectionAdvisoryCommittee',
 		'bezwaarDecision' => 'objectionDecision',
 		'beroep' => 'appeal',
+		'inspectieChecklist' => 'inspectionChecklistForm',
 		'inspectieRapport' => 'inspectionReport',
 		// NOT 'catalog'. opencatalogi owns that slug and slugs are global on a
 		// shared OpenRegister, so this rename would have minted a name another

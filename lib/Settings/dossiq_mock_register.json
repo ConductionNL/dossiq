@@ -7476,8 +7476,8 @@
           }
         }
       },
-      "inspectieChecklist": {
-        "slug": "inspectieChecklist",
+      "inspectionChecklistForm": {
+        "slug": "inspectionChecklistForm",
         "icon": "ClipboardCheckOutline",
         "version": "1.1.0",
         "x-schema-org": "schema:HowTo",
@@ -7628,7 +7628,7 @@
           "checklist": {
             "type": "string",
             "format": "uuid",
-            "$ref": "inspectieChecklist",
+            "$ref": "inspectionChecklistForm",
             "description": "Reference to the inspectieChecklist used",
             "title": "Checklist"
           },
@@ -19332,7 +19332,7 @@
       {
         "@self": {
           "register": "dossiq",
-          "schema": "inspectieChecklist",
+          "schema": "inspectionChecklistForm",
           "slug": "inspectiechecklist-voorbeeld-name-1-1",
           "id": "b7734824-86b4-44ce-aadf-958498b7cdcd"
         },
@@ -19357,7 +19357,7 @@
       {
         "@self": {
           "register": "dossiq",
-          "schema": "inspectieChecklist",
+          "schema": "inspectionChecklistForm",
           "slug": "inspectiechecklist-voorbeeld-name-2-2",
           "id": "cccc40a9-23fd-4b63-8448-732c0e7470ff"
         },
@@ -19382,7 +19382,7 @@
       {
         "@self": {
           "register": "dossiq",
-          "schema": "inspectieChecklist",
+          "schema": "inspectionChecklistForm",
           "slug": "inspectiechecklist-voorbeeld-name-3-3",
           "id": "f316dd56-6753-4b7c-9636-af4dfd06b397"
         },

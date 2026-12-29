@@ -110,7 +110,7 @@ class ConfigKeys {
 		'advisory_report_schema',
 		'appeal_decision_schema',
 		'portal_filing_case_types',
-		'inspectie_checklist_schema',
+		'inspection_checklist_form_schema',
 		'inspection_report_schema',
 		'enforcement_action_schema',
 		'advies_aanvraag_schema',

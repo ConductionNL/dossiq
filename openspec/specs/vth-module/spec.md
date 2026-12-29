@@ -100,7 +100,7 @@ The system MUST support a structured completeness check for permit applications,
 
 ### Requirement: REQ-VTH-03 — Inspection Checklists
 
-The system MUST support configurable inspection checklists per case type or inspection type, stored as `inspectieChecklist` objects in OpenRegister.
+The system MUST support configurable inspection checklists per case type or inspection type, stored as `inspectionChecklistForm` objects in OpenRegister.
 
 **Feature tier**: V1
 

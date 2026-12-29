@@ -95,7 +95,7 @@ class SchemaSlugMap {
 		'usageRights' => 'usage_rights_schema',
 		'notificationChannel' => 'kanaal_schema',
 		'abonnement' => 'abonnement_schema',
-		'inspectieChecklist' => 'inspectie_checklist_schema',
+		'inspectionChecklistForm' => 'inspection_checklist_form_schema',
 		'inspectionReport' => 'inspection_report_schema',
 		'inspection' => 'inspection_schema',
 		'inspectionChecklistTemplate' => 'inspection_checklist_template_schema',

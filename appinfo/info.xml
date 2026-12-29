@@ -796,7 +796,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
                  existed gets the Nextcloud uid its participant names, once, so
                  the person it binds reads the case. -->
             <step>OCA\Dossiq\Repair\BackfillRoleHolderUid</step>
-            <!-- inspection-checklists-onto-task 4.1: every inspectieChecklist and
+            <!-- inspection-checklists-onto-task 4.1: every inspectionChecklistForm and
                  inspectionChecklist (with its checklistItem rows) becomes one
                  inspectionChecklistTemplate carrying legacyRef. Skips what is
                  folded; never folds a checklist half. Post-migration only: a

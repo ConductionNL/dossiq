@@ -50,7 +50,7 @@ final class FoldInspectionChecklistTemplatesTest extends TestCase {
 	public function testEachSourceFoldsOnceAndAHalfReadableOneIsLeft(): void {
 		$store = self::store(
 			[
-				'inspectieChecklist' => [['@self' => ['id' => 'a-1'], 'name' => 'Fundering', 'status' => 'active', 'items' => [['label' => 'Wapening']]]],
+				'inspectionChecklistForm' => [['@self' => ['id' => 'a-1'], 'name' => 'Fundering', 'status' => 'active', 'items' => [['label' => 'Wapening']]]],
 				'checklistItem' => [['@self' => ['id' => 'i-1'], 'question' => 'Nooduitgang vrij?', 'type' => 'boolean']],
 				'inspectionChecklist' => [
 					['@self' => ['id' => 'c-1'], 'name' => 'Brand', 'active' => true, 'items' => ['i-1']],
@@ -84,7 +84,7 @@ final class FoldInspectionChecklistTemplatesTest extends TestCase {
 	public function testARefusedSaveIsLeftAndTheNextStillFolds(): void {
 		$store = self::store(
 			[
-				'inspectieChecklist' => [
+				'inspectionChecklistForm' => [
 					['@self' => ['id' => 'a-1'], 'name' => 'Weigeren', 'status' => 'active', 'items' => []],
 					['@self' => ['id' => 'a-2'], 'name' => 'Fundering', 'status' => 'active', 'items' => []],
 				],

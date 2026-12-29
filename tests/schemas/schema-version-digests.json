@@ -235,13 +235,13 @@
         "version": "1.0.0",
         "digest": "5d2f6f6d3852e160c8f9cee236806007decd36a3ce5b0d1d5e9176ec9a3f73bd"
     },
-    "lib/Settings/dossiq_mock_register.json::inspectieChecklist": {
-        "version": "1.1.0",
-        "digest": "01c345b3465030f94e6fc850163d83d7d3ff100cbcd66ca2c188b26507352e79"
-    },
     "lib/Settings/dossiq_mock_register.json::inspectionChecklist": {
         "version": "1.0.0",
         "digest": "dd17a55cabf688ee94cdde2afa4f740621409681a4df6a16a27028e722d44024"
+    },
+    "lib/Settings/dossiq_mock_register.json::inspectionChecklistForm": {
+        "version": "1.1.0",
+        "digest": "1af5fba4b0b96b3ee9936d6d4a11fbb958ffa8fb5ba1a2de89cd7f42c2f9ff7a"
     },
     "lib/Settings/dossiq_mock_register.json::inspectionChecklistRun": {
         "version": "1.1.0",
@@ -719,13 +719,13 @@
         "version": "1.3.0",
         "digest": "eb07f4e4dad1d9ac8e47633ff6234e4b866ba71445151a23c8c34c2221e0593e"
     },
-    "lib/Settings/dossiq_register.json::inspectieChecklist": {
-        "version": "1.1.1",
-        "digest": "f9ca9372850dbee6905db12a80e963a20a2d9d4bac68c68ea7765bf3e841c85d"
-    },
     "lib/Settings/dossiq_register.json::inspectionChecklist": {
         "version": "1.0.2",
         "digest": "0a0059309a2c1eda85b02fa5f262068f9878dcac11cb2d75d85b7cdb9130c088"
+    },
+    "lib/Settings/dossiq_register.json::inspectionChecklistForm": {
+        "version": "1.1.1",
+        "digest": "9e481ec9d5500536d1bbb4e92df105188477626890207842616516fd15591a0e"
     },
     "lib/Settings/dossiq_register.json::inspectionChecklistRun": {
         "version": "1.3.0",

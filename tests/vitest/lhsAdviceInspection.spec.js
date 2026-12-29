@@ -22,7 +22,7 @@ const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/manifest.json')
 const page = manifest.pages.find((p) => p.id === 'LhsRecommendationDetail')
 
 const RETIRING = [
-	'inspectieChecklist',
+	'inspectionChecklistForm',
 	'inspectionReport',
 	'inspectionChecklistRun',
 	'inspectionChecklist',

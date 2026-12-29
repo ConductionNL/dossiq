@@ -9158,8 +9158,8 @@
                     }
                 }
             },
-            "inspectieChecklist": {
-                "slug": "inspectieChecklist",
+            "inspectionChecklistForm": {
+                "slug": "inspectionChecklistForm",
                 "icon": "ClipboardCheckOutline",
                 "version": "1.1.1",
                 "searchable": false,
@@ -9311,7 +9311,7 @@
                     "checklist": {
                         "type": "string",
                         "format": "uuid",
-                        "$ref": "inspectieChecklist",
+                        "$ref": "inspectionChecklistForm",
                         "description": "Reference to the inspectieChecklist used",
                         "title": "Checklist"
                     },
@@ -13196,7 +13196,7 @@
                     "enforcementAction",
                     "lhsMatrix",
                     "lhsRecommendation",
-                    "inspectieChecklist",
+                    "inspectionChecklistForm",
                     "inspectionChecklistTemplate",
                     "inspectionChecklistRun",
                     "adviesAanvraag",

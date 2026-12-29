@@ -109709,7 +109709,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/inspectieChecklist",
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/inspectionChecklistForm",
 							"host": [
 								"{{base_url}}"
 							],
@@ -109720,7 +109720,7 @@
 								"api",
 								"objects",
 								"dossiq",
-								"inspectieChecklist"
+								"inspectionChecklistForm"
 							]
 						},
 						"auth": {
@@ -123603,7 +123603,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/inspectieChecklist/{{flow_p53_checklist}}",
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/dossiq/inspectionChecklistForm/{{flow_p53_checklist}}",
 							"host": [
 								"{{base_url}}"
 							],
@@ -123614,7 +123614,7 @@
 								"api",
 								"objects",
 								"dossiq",
-								"inspectieChecklist",
+								"inspectionChecklistForm",
 								"{{flow_p53_checklist}}"
 							]
 						},

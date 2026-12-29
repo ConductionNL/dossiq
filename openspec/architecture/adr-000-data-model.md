@@ -573,7 +573,7 @@ pagination, audit trails, file attachments, relation management, locking.
 
 ---
 
-## inspectieChecklist
+## inspectionChecklistForm
 **Schema.org type:** `schema:HowTo`
 **Purpose:** Configurable inspection checklist template linked to a case type, with versioning support
 **Primary spec:** from-register
