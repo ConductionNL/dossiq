@@ -53,7 +53,10 @@ function sourceFiles(dir) {
 describe('translation calls use the @nextcloud/l10n 4 signatures', () => {
 	it('passes the no-escape option of a refusal as the fourth argument', () => {
 		calls.length = 0
-		const text = deleteRefusalText({ reason: 'in_use', usedBy: 'Bouw & Wonen' }, 'Check A & B')
+		const text = deleteRefusalText(
+			{ reason: 'in_use', usedBy: 'Bouw & Wonen' },
+			'Check A & B',
+		)
 
 		expect(text).toContain('Check A & B')
 		const call = calls.find((args) => String(args[1]).startsWith('Not deleted:'))
