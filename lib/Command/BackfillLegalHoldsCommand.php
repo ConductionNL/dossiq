@@ -46,6 +46,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Command;
 
 use OCA\Dossiq\Command\Backfill\AwbProceedingScanner;
+use OCA\Dossiq\Command\Backfill\HoldRun;
 use OCA\Dossiq\Command\Backfill\LegalHoldApplier;
 use OCP\IGroupManager;
 use OCP\IUserSession;
@@ -161,11 +162,8 @@ class BackfillLegalHoldsCommand extends Command {
 		}
 
 		return $this->applier->reportAndApply(
+			run: new HoldRun(objectMapper: $objectMapper, legalHoldService: $legalHoldService, apply: $apply, includeDeleted: $includeDeleted),
 			candidates: $candidates,
-			objectMapper: $objectMapper,
-			legalHoldService: $legalHoldService,
-			apply: $apply,
-			includeDeleted: $includeDeleted,
 			output: $output
 		);
 	}//end execute()

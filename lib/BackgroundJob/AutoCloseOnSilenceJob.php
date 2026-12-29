@@ -92,20 +92,6 @@ class AutoCloseOnSilenceJob extends TimedJob {
 	private const CASE_TYPE_LIMIT = 500;
 
 	/**
-	 * Where this run reads its cases, set at the start of a sweep.
-	 *
-	 * @var OpenCaseSweep|null
-	 */
-	private ?OpenCaseSweep $cases = null;
-
-	/**
-	 * This run's tally and time limit.
-	 *
-	 * @var array{warn: int, close: int, seen: int, until: int}
-	 */
-	private array $state = ['warn' => 0, 'close' => 0, 'seen' => 0, 'until' => 0];
-
-	/**
 	 * Constructor.
 	 *
 	 * @param ITimeFactory $time The time factory.
@@ -152,67 +138,83 @@ class AutoCloseOnSilenceJob extends TimedJob {
 	 * @spec openspec/specs/case-status-machinery/spec.md
 	 */
 	private function sweep(): void {
-		$cursor = new SilenceSweepCursor(settings: $this->settingsService);
-		$now = $this->time->getTime();
-		$types = $this->dueTypes(cursor: $cursor, now: $now);
-		if ($types === []) {
+		$scope = $this->sweepScope();
+		if ($scope === null) {
 			return;
 		}
 
-		$this->state = ['warn' => 0, 'close' => 0, 'seen' => 0, 'until' => ($now + self::TIME_BUDGET)];
-		$finished = $this->sweepTypes(types: $types, cursor: $cursor);
+		$now = $scope[3];
+		$state = ['warn' => 0, 'close' => 0, 'seen' => 0, 'until' => ($now + self::TIME_BUDGET)];
+		$finished = $this->sweepTypes(scope: $scope, state: $state);
 		if ($finished === true) {
-			$cursor->finish(now: $now);
+			$scope[2]->finish(now: $now);
 		}
 
-		$this->reportSweep(state: $this->state, finished: $finished);
+		$this->reportSweep(state: $state, finished: $finished);
 	}//end sweep()
 
 	/**
-	 * The opted-in case types when a pass is due, else none; sets where the cases are read.
+	 * Where the cases live, which case types opted in and where the last run stopped, or null when there is nothing to sweep now.
 	 *
-	 * One read of the case types; when none opted in, no case is read.
-	 *
-	 * @param SilenceSweepCursor $cursor Where the last pass stopped.
-	 * @param int                $now    The time of this run.
-	 *
-	 * @return list<string> The case types, empty when nothing is to be swept.
+	 * @return array{0: OpenCaseSweep, 1: list<string>, 2: SilenceSweepCursor, 3: int}|null Null without OpenRegister,
+	 *         without an opted-in type, or when the next sweep is not due yet.
 	 *
 	 * @spec openspec/specs/case-status-machinery/spec.md
 	 */
-	private function dueTypes(SilenceSweepCursor $cursor, int $now): array {
-		$this->cases = $this->caseSweep();
-		if ($this->cases === null) {
-			return [];
+	private function sweepScope(): ?array {
+		$sweep = $this->caseSweep();
+		if ($sweep === null) {
+			return null;
 		}
 
-		$types = $this->optedInTypes(sweep: $this->cases);
-		if ($types === [] || $cursor->due(now: $now) === false) {
-			return [];
+		// One read of the case types; when none opted in, no case is read.
+		$types = $this->optedInTypes(sweep: $sweep);
+		if ($types === []) {
+			return null;
 		}
 
-		return $types;
-	}//end dueTypes()
+		$due = $this->dueCursor();
+		if ($due === null) {
+			return null;
+		}
+
+		return [$sweep, $types, $due[0], $due[1]];
+	}//end sweepScope()
 
 	/**
-	 * Walk the opted-in case types from where the cursor stopped, until done or out of budget.
+	 * Where the last run stopped and the time now, or null when the next sweep is not due yet.
 	 *
-	 * @param list<string>       $types  The opted-in case types, sorted.
-	 * @param SilenceSweepCursor $cursor Where the last pass stopped.
-	 *
-	 * @return bool True when the pass ended, false when the budget stopped it.
+	 * @return array{0: SilenceSweepCursor, 1: int}|null
 	 *
 	 * @spec openspec/specs/case-status-machinery/spec.md
 	 */
-	private function sweepTypes(array $types, SilenceSweepCursor $cursor): bool {
+	private function dueCursor(): ?array {
+		$cursor = new SilenceSweepCursor(settings: $this->settingsService);
+		$now = $this->time->getTime();
+		if ($cursor->due(now: $now) === false) {
+			return null;
+		}
+
+		return [$cursor, $now];
+	}//end dueCursor()
+
+	/**
+	 * Sweep the opted-in case types from where the last run stopped, until done or out of budget.
+	 *
+	 * @param array{0: OpenCaseSweep, 1: list<string>, 2: SilenceSweepCursor, 3: int} $scope The sweep, the opted-in
+	 *                                                                                      types, the cursor and now.
+	 * @param array{warn: int, close: int, seen: int, until: int}                       $state The run's tally and time limit.
+	 *
+	 * @return bool True when every type was swept, false when the budget ran out (the cursor then holds the stop).
+	 *
+	 * @spec openspec/specs/case-status-machinery/spec.md
+	 */
+	private function sweepTypes(array $scope, array &$state): bool {
+		[$sweep, $types, $cursor] = $scope;
 		$start = $cursor->start();
 		foreach ($this->typesFrom(types: $types, first: $start['type']) as $type) {
-			$offset = 0;
-			if ($type === $start['type']) {
-				$offset = $start['offset'];
-			}
-
-			$stoppedAt = $this->sweepType(type: $type, offset: $offset);
+			$offset = $this->offsetFor(start: $start, type: $type);
+			$stoppedAt = $this->sweepType(sweep: $sweep, type: $type, offset: $offset, state: $state);
 			if ($stoppedAt >= 0) {
 				$cursor->stopAt(type: $type, offset: $stoppedAt);
 				return false;
@@ -223,74 +225,62 @@ class AutoCloseOnSilenceJob extends TimedJob {
 	}//end sweepTypes()
 
 	/**
+	 * How many open cases of a type to skip: the stop of the last run for its type, none for the others.
+	 *
+	 * @param array{type: string, offset: int} $start Where the last run stopped.
+	 * @param string                           $type  The case type about to be swept.
+	 *
+	 * @return int
+	 *
+	 * @spec openspec/specs/case-status-machinery/spec.md
+	 */
+	private function offsetFor(array $start, string $type): int {
+		if ($type === $start['type']) {
+			return $start['offset'];
+		}
+
+		return 0;
+	}//end offsetFor()
+
+	/**
 	 * Read and evaluate one case type's open cases in batches, until done or out of budget.
 	 *
 	 * The offset moves past the cases that stayed open only: a closed case
 	 * leaves the open set, so counting it would skip a case.
 	 *
-	 * @param string $type   The case type.
-	 * @param int    $offset How many of its open cases to skip.
+	 * @param OpenCaseSweep                                                 $sweep  Where the cases live.
+	 * @param string                                                        $type   The case type.
+	 * @param int                                                           $offset How many of its open cases to skip.
+	 * @param array{warn: int, close: int, seen: int, until: int} $state  The run's tally and time limit.
 	 *
 	 * @return int The offset to continue from when the budget ran out, -1 when the type is done.
 	 *
 	 * @spec openspec/specs/case-status-machinery/spec.md
 	 */
-	private function sweepType(string $type, int $offset): int {
+	private function sweepType(OpenCaseSweep $sweep, string $type, int $offset, array &$state): int {
 		$today = new DateTimeImmutable('today');
-		while ($this->budgetSpent(state: $this->state) === false) {
-			$batch = $this->cases?->openCasesMatching(filters: $this->batchFilters(type: $type, offset: $offset)) ?? [];
-			$closed = $this->evaluateBatch(batch: $batch, today: $today);
+		while ($this->budgetSpent(state: $state) === false) {
+			$batch = $sweep->openCases(limit: self::BATCH, where: ['caseType' => $type], offset: $offset);
+			$closed = 0;
+			foreach ($batch as $case) {
+				$done = $this->evaluate(row: $case, today: $today);
+				$state['seen']++;
+				if ($done === 'warn' || $done === 'close') {
+					$state[$done]++;
+				}
+
+				$closed += (int)($done === 'close');
+			}
+
 			if (count($batch) < self::BATCH) {
 				return -1;
 			}
 
 			$offset += (count($batch) - $closed);
-		}
+		}//end while
 
 		return $offset;
 	}//end sweepType()
-
-	/**
-	 * The filters of one batch read of a case type's open cases.
-	 *
-	 * @param string $type   The case type.
-	 * @param int    $offset How many of its open cases to skip.
-	 *
-	 * @return array<string, mixed> The filters.
-	 */
-	private function batchFilters(string $type, int $offset): array {
-		$filters = ['caseType' => $type, '_limit' => self::BATCH];
-		if ($offset > 0) {
-			$filters['_offset'] = $offset;
-		}
-
-		return $filters;
-	}//end batchFilters()
-
-	/**
-	 * Evaluate one batch of cases and count what was done in the run's tally.
-	 *
-	 * @param array<int, array<string, mixed>> $batch The cases read.
-	 * @param DateTimeImmutable                $today The day of the sweep.
-	 *
-	 * @return int How many of the cases were closed.
-	 *
-	 * @spec openspec/specs/case-status-machinery/spec.md
-	 */
-	private function evaluateBatch(array $batch, DateTimeImmutable $today): int {
-		$closed = 0;
-		foreach ($batch as $case) {
-			$done = $this->evaluate(row: $case, today: $today);
-			$this->state['seen']++;
-			if ($done === 'warn' || $done === 'close') {
-				$this->state[$done]++;
-			}
-
-			$closed += (int)($done === 'close');
-		}
-
-		return $closed;
-	}//end evaluateBatch()
 
 	/**
 	 * Whether this run has evaluated enough cases or read for long enough.

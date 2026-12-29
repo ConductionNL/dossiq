@@ -98,11 +98,7 @@ class StatusEntryRequirementsGuard implements GuardEvaluatorInterface {
 				continue;
 			}
 
-			$result = $this->documents->evaluate(
-				guardConfig: ['type' => 'requiredDocument', 'documentType' => $documentType],
-				case: $case,
-				userId: $subject['userId']
-			);
+			$result = $this->documentResult(documentType: $documentType, subject: $subject);
 			if ($result->passed === false) {
 				return $result;
 			}
@@ -110,6 +106,22 @@ class StatusEntryRequirementsGuard implements GuardEvaluatorInterface {
 
 		return new GuardResult(passed: true);
 	}//end firstUnmet()
+
+	/**
+	 * Whether the case holds a document of the required type, as the required-document guard answers it.
+	 *
+	 * @param string               $documentType The required document type.
+	 * @param array{case: array<string, mixed>, userId: string} $subject      The case and the acting user.
+	 *
+	 * @return GuardResult
+	 */
+	private function documentResult(string $documentType, array $subject): GuardResult {
+		return $this->documents->evaluate(
+			guardConfig: ['type' => 'requiredDocument', 'documentType' => $documentType],
+			case: $subject['case'],
+			userId: $subject['userId']
+		);
+	}//end documentResult()
 
 	/**
 	 * Whether a requirement applies to the case: no condition, or one that holds or cannot be evaluated.

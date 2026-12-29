@@ -85,8 +85,22 @@ class ZtcTypeNameResolver implements ZtcTypeNameResolverInterface {
 			return;
 		}
 
+		$this->replaceIotByOmschrijving(lookup: $lookup, omschrijving: $iotValue);
+	}//end resolveInformatieobjecttype()
+
+	/**
+	 * Replace the informatieobjecttype field with the uuid found for this omschrijving; a failure is only logged.
+	 *
+	 * @param array{0: object, 1: array} $lookup       The OpenRegister ObjectService and the informatieobjecttypen mapping.
+	 * @param string                    $omschrijving The omschrijving.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/zgw-api-mapping/spec.md
+	 */
+	private function replaceIotByOmschrijving(array $lookup, string $omschrijving): void {
 		try {
-			$iotUuid = $this->findIotUuidByOmschrijving(lookup: $lookup, omschrijving: $iotValue);
+			$iotUuid = $this->findIotUuidByOmschrijving(lookup: $lookup, omschrijving: $omschrijving);
 			if ($iotUuid !== '') {
 				$this->zgwService->requestParts()->replaceField('informatieobjecttype', $iotUuid);
 			}
@@ -95,7 +109,7 @@ class ZtcTypeNameResolver implements ZtcTypeNameResolverInterface {
 				'ztc-010m: Failed to resolve IOT by omschrijving: ' . $e->getMessage()
 			);
 		}//end try
-	}//end resolveInformatieobjecttype()
+	}//end replaceIotByOmschrijving()
 
 	/**
 	 * Whether a reference is already a UUID or URL, so needs no resolution.
@@ -146,24 +160,7 @@ class ZtcTypeNameResolver implements ZtcTypeNameResolverInterface {
 	 * @return string The uuid, or '' when nothing matches.
 	 */
 	private function findIotUuidByOmschrijving(array $lookup, string $omschrijving): string {
-		[$objectService, $iotMapping] = $lookup;
-		$result = ['total' => 0];
-		foreach ([['name' => $omschrijving, '_limit' => 1], ['_search' => $omschrijving, '_limit' => 1]] as $params) {
-			$query = $objectService->buildSearchQuery(
-				requestParams: $params,
-				register: $iotMapping['sourceRegister'],
-				schema: $iotMapping['sourceSchema']
-			);
-			$result = $objectService->searchObjectsPaginated(
-				query: $query,
-				_rbac: false,
-				_multitenancy: false
-			);
-			if (($result['total'] ?? 0) !== 0) {
-				break;
-			}
-		}
-
+		$result = $this->searchIot(lookup: $lookup, omschrijving: $omschrijving);
 		if (($result['total'] ?? 0) <= 0) {
 			return '';
 		}
@@ -172,4 +169,47 @@ class ZtcTypeNameResolver implements ZtcTypeNameResolverInterface {
 
 		return $iotData['id'] ?? ($iotData['@self']['id'] ?? '');
 	}//end findIotUuidByOmschrijving()
+
+	/**
+	 * Search the informatieobjecttypen by name and, when that finds nothing, by full text.
+	 *
+	 * @param array{0: object, 1: array} $lookup       The OpenRegister ObjectService and the informatieobjecttypen mapping.
+	 * @param string                    $omschrijving The omschrijving.
+	 *
+	 * @return array The last paginated search result.
+	 */
+	private function searchIot(array $lookup, string $omschrijving): array {
+		$result = ['total' => 0];
+		foreach ([['name' => $omschrijving, '_limit' => 1], ['_search' => $omschrijving, '_limit' => 1]] as $params) {
+			$result = $this->searchIotOnce(lookup: $lookup, params: $params);
+			if (($result['total'] ?? 0) !== 0) {
+				break;
+			}
+		}
+
+		return $result;
+	}//end searchIot()
+
+	/**
+	 * One paginated informatieobjecttypen search.
+	 *
+	 * @param array{0: object, 1: array} $lookup The OpenRegister ObjectService and the informatieobjecttypen mapping.
+	 * @param array                      $params The search request parameters.
+	 *
+	 * @return array The paginated search result.
+	 */
+	private function searchIotOnce(array $lookup, array $params): array {
+		[$objectService, $iotMapping] = $lookup;
+		$query = $objectService->buildSearchQuery(
+			requestParams: $params,
+			register: $iotMapping['sourceRegister'],
+			schema: $iotMapping['sourceSchema']
+		);
+
+		return $objectService->searchObjectsPaginated(
+			query: $query,
+			_rbac: false,
+			_multitenancy: false
+		);
+	}//end searchIotOnce()
 }//end class

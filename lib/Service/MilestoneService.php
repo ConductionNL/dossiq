@@ -306,40 +306,70 @@ class MilestoneService implements MilestoneServiceInterface {
 		string $userId,
 		string $trigger = 'manual',
 	): array {
-		[$objectService, $register, $schema] = $this->milestoneRecordStore();
+		$store = $this->milestoneRecordStore();
 
 		// A milestone is reached once. Marking it again answers the record
 		// that is already there, so a repeated click or a second trigger does
 		// not write a duplicate that a later reverse would have to delete too.
-		$existing = $this->searchObjectsAsArrays(
-			objectService: $objectService,
-			register: $register,
-			schema: $schema,
-			filters: ['case' => $caseId, 'milestoneDefinition' => $definitionId],
-		);
-		if (empty($existing) === false) {
-			$first = reset($existing);
-			return [
-				'id' => (string) ($first['id'] ?? $first['uuid'] ?? ''),
-				'reachedAt' => (string) ($first['reachedAt'] ?? ''),
-				'reachedBy' => (string) ($first['reachedBy'] ?? ''),
-			];
+		$reached = $this->reachedRecord(store: $store, filters: ['case' => $caseId, 'milestoneDefinition' => $definitionId]);
+		if ($reached !== null) {
+			return $reached;
 		}
 
 		$recordData = $this->milestoneRecord(caseId: $caseId, definitionId: $definitionId, userId: $userId, trigger: $trigger);
 
-		$record = $objectService->saveObject(
-			object: $recordData,
+		return ['id' => $this->saveMilestone(store: $store, record: $recordData), 'reachedAt' => $recordData['reachedAt'], 'reachedBy' => $userId];
+	}//end markMilestone()
+
+	/**
+	 * The record of a milestone already reached on the case, if any.
+	 *
+	 * @param array{0: object, 1: mixed, 2: mixed} $store   The object service, register and milestone record schema.
+	 * @param array<string, string>                $filters The case and the milestone definition.
+	 *
+	 * @return array{id: string, reachedAt: string, reachedBy: string}|null The reached record, or null.
+	 *
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 */
+	private function reachedRecord(array $store, array $filters): ?array {
+		[$objectService, $register, $schema] = $store;
+		$existing = $this->searchObjectsAsArrays(objectService: $objectService, register: $register, schema: $schema, filters: $filters);
+		if (empty($existing) === true) {
+			return null;
+		}
+
+		$first = reset($existing);
+		return [
+			'id' => (string) ($first['id'] ?? $first['uuid'] ?? ''),
+			'reachedAt' => (string) ($first['reachedAt'] ?? ''),
+			'reachedBy' => (string) ($first['reachedBy'] ?? ''),
+		];
+	}//end reachedRecord()
+
+	/**
+	 * Save a milestone record and log it, and answer its uuid.
+	 *
+	 * @param array{0: object, 1: mixed, 2: mixed} $store  The object service, register and milestone record schema.
+	 * @param array<string, string>                $record The milestone record.
+	 *
+	 * @return string The saved record's uuid.
+	 *
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 */
+	private function saveMilestone(array $store, array $record): string {
+		[$objectService, $register, $schema] = $store;
+		$saved = $objectService->saveObject(
+			object: $record,
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema))
 		);
 
 		$this->logger->info(
-			'Milestone marked: ' . $definitionId . ' on case ' . $caseId,
+			'Milestone marked: ' . $record['milestoneDefinition'] . ' on case ' . $record['case'],
 			['app' => AppIdentity::APP_ID],
 		);
 
-		return ['id' => $record->getUuid(), 'reachedAt' => $recordData['reachedAt'], 'reachedBy' => $userId];
-	}//end markMilestone()
+		return $saved->getUuid();
+	}//end saveMilestone()
 
 	/**
 	 * The object service, register and milestone record schema a milestone is written to.

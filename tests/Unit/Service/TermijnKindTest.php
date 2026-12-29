@@ -22,6 +22,7 @@ use OCA\Dossiq\Service\Term\CaseTermSources;
 use DateTimeImmutable;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\CaseTermsService;
+use OCA\Dossiq\Service\LeadTimeClock;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\TermCalendarGuard;
 use OCA\Dossiq\Service\TermDeclarationReader;
@@ -54,6 +55,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Term\EngineTimerCalls
  * @uses \OCA\Dossiq\Service\Term\TermCaseCondition
  * @uses \OCA\Dossiq\Service\Term\TermTimerConfigs
+ * @uses \OCA\Dossiq\Service\LeadTimeClock
  */
 class TermijnKindTest extends TestCase {
 	use MakesCaseDateNormaliser;
@@ -266,10 +268,12 @@ class TermijnKindTest extends TestCase {
 		);
 
 		$service->bindLeadTime(
-			caseId: 'c1',
-			kind: TermKind::PLANNED,
-			days: 30,
-			start: new DateTimeImmutable('2026-09-15'),
+			clock: new LeadTimeClock(
+				caseId: 'c1',
+				kind: TermKind::PLANNED,
+				days: 30,
+				start: new DateTimeImmutable('2026-09-15'),
+			)
 		);
 	}//end testEveryBoundClockReachesTheCalendar()
 
@@ -283,10 +287,12 @@ class TermijnKindTest extends TestCase {
 
 		self::assertNull(
 			$this->service->bindLeadTime(
-				caseId: 'c1',
-				kind: TermKind::INTERNAL,
-				days: 0,
-				start: new DateTimeImmutable('2026-09-15'),
+				clock: new LeadTimeClock(
+					caseId: 'c1',
+					kind: TermKind::INTERNAL,
+					days: 0,
+					start: new DateTimeImmutable('2026-09-15'),
+				)
 			)
 		);
 	}//end testAnUndeclaredClockIsNotBound()

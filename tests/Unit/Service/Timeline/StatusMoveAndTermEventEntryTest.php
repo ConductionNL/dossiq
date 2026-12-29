@@ -85,10 +85,11 @@ class StatusMoveAndTermEventEntryTest extends TestCase {
 				string $caseId,
 				string $kind,
 				string $message,
-				array $fields = [],
-				string $visibility = 'internal',
-				array $relatedCaseIds = [],
+					array $options = [],
 			): string {
+					$fields         = $options['fields'] ?? [];
+					$visibility     = $options['visibility'] ?? 'internal';
+					$relatedCaseIds = $options['relatedCaseIds'] ?? [];
 				$this->calls[] = compact('caseId', 'kind', 'message', 'fields', 'visibility', 'relatedCaseIds');
 
 				return 'entry-1';
@@ -128,8 +129,8 @@ class StatusMoveAndTermEventEntryTest extends TestCase {
 		$this->statuses->expects($this->never())->method('nameFor');
 		$entry = $this->statusEntry();
 
-		$entry->record(caseId: '', toStatus: 'st-b', fromStatus: 'st-a', label: 'Door', comment: null, record: []);
-		$entry->record(caseId: 'case-1', toStatus: '', fromStatus: 'st-a', label: 'Door', comment: null, record: []);
+		$entry->record(move: ['caseId' => '', 'toStatus' => 'st-b', 'fromStatus' => 'st-a', 'label' => 'Door', 'comment' => null], record: []);
+		$entry->record(move: ['caseId' => 'case-1', 'toStatus' => '', 'fromStatus' => 'st-a', 'label' => 'Door', 'comment' => null], record: []);
 
 		self::assertSame([], $this->calls);
 	}//end testAMoveWithoutACaseOrTargetWritesNothing()
@@ -143,11 +144,13 @@ class StatusMoveAndTermEventEntryTest extends TestCase {
 		$this->statuses->method('nameFor')->willReturnMap([['st-intake', 'Intake']]);
 
 		$this->statusEntry()->record(
-			caseId: 'case-1',
-			toStatus: 'st-intake',
-			fromStatus: '',
-			label: 'Start',
-			comment: null,
+			move: [
+				'caseId' => 'case-1',
+				'toStatus' => 'st-intake',
+				'fromStatus' => '',
+				'label' => 'Start',
+				'comment' => null,
+			],
 			record: ['@self' => ['id' => 'record-9']],
 		);
 
@@ -171,22 +174,26 @@ class StatusMoveAndTermEventEntryTest extends TestCase {
 		$this->statuses->method('nameFor')->willReturnMap([['st-new', 'Nieuw'], ['st-busy', 'In behandeling']]);
 
 		$this->statusEntry()->record(
-			caseId: 'case-1',
-			toStatus: 'st-busy',
-			fromStatus: 'st-new',
-			label: 'Oppakken',
-			comment: null,
+			move: [
+				'caseId' => 'case-1',
+				'toStatus' => 'st-busy',
+				'fromStatus' => 'st-new',
+				'label' => 'Oppakken',
+				'comment' => null,
+				'actor' => 'henk',
+			],
 			record: ['id' => 'record-1', 'via' => TransitionAsk::VIA_ASSISTANT],
-			actor: 'henk',
 		);
 		$this->statusEntry()->record(
-			caseId: 'case-1',
-			toStatus: 'st-busy',
-			fromStatus: 'st-new',
-			label: 'Oppakken',
-			comment: null,
+			move: [
+				'caseId' => 'case-1',
+				'toStatus' => 'st-busy',
+				'fromStatus' => 'st-new',
+				'label' => 'Oppakken',
+				'comment' => null,
+				'actor' => 'henk',
+			],
 			record: ['id' => 'record-2'],
-			actor: 'henk',
 		);
 
 		self::assertSame(
@@ -212,13 +219,15 @@ class StatusMoveAndTermEventEntryTest extends TestCase {
 		$this->statuses = $statuses;
 
 		$this->statusEntry()->record(
-			caseId: 'case-1',
-			toStatus: 'st-busy',
-			fromStatus: '',
-			label: 'Oppakken',
-			comment: null,
+			move: [
+				'caseId' => 'case-1',
+				'toStatus' => 'st-busy',
+				'fromStatus' => '',
+				'label' => 'Oppakken',
+				'comment' => null,
+				'actor' => 'henk',
+			],
 			record: ['id' => 'record-1', 'via' => TransitionAsk::VIA_ASSISTANT],
-			actor: 'henk',
 		);
 
 		self::assertSame(expected: 'Status: In behandeling', actual: $this->calls[0]['message']);
@@ -244,11 +253,13 @@ class StatusMoveAndTermEventEntryTest extends TestCase {
 		);
 
 		$this->statusEntry()->record(
-			caseId: 'case-1',
-			toStatus: 'st-b',
-			fromStatus: 'st-a',
-			label: 'Door',
-			comment: 'Klaar',
+			move: [
+				'caseId' => 'case-1',
+				'toStatus' => 'st-b',
+				'fromStatus' => 'st-a',
+				'label' => 'Door',
+				'comment' => 'Klaar',
+			],
 			record: ['id' => 'record-1'],
 		);
 
@@ -266,28 +277,34 @@ class StatusMoveAndTermEventEntryTest extends TestCase {
 		$this->statuses->method('nameFor')->willReturn('Naam');
 
 		$this->statusEntry(sessionUid: 'session-user')->record(
-			caseId: 'case-1',
-			toStatus: 'st-b',
-			fromStatus: 'st-a',
-			label: 'Door',
-			comment: null,
+			move: [
+				'caseId' => 'case-1',
+				'toStatus' => 'st-b',
+				'fromStatus' => 'st-a',
+				'label' => 'Door',
+				'comment' => null,
+				'actor' => '  named-user  ',
+			],
 			record: [],
-			actor: '  named-user  ',
 		);
 		$this->statusEntry(sessionUid: 'session-user')->record(
-			caseId: 'case-1',
-			toStatus: 'st-b',
-			fromStatus: 'st-a',
-			label: 'Door',
-			comment: null,
+			move: [
+				'caseId' => 'case-1',
+				'toStatus' => 'st-b',
+				'fromStatus' => 'st-a',
+				'label' => 'Door',
+				'comment' => null,
+			],
 			record: [],
 		);
 		$this->statusEntry()->record(
-			caseId: 'case-1',
-			toStatus: 'st-b',
-			fromStatus: 'st-a',
-			label: 'Door',
-			comment: null,
+			move: [
+				'caseId' => 'case-1',
+				'toStatus' => 'st-b',
+				'fromStatus' => 'st-a',
+				'label' => 'Door',
+				'comment' => null,
+			],
 			record: [],
 		);
 

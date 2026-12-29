@@ -64,11 +64,29 @@ class DocumentTypeResolver {
 			return '';
 		}
 
+		$id = $this->catalogueIdOf(name: $name);
+		if ($id !== '') {
+			return $id;
+		}
+
+		return $name;
+	}//end resolve()
+
+	/**
+	 * The id of the catalogue row described by the name, '' when there is none or no catalogue is configured.
+	 *
+	 * @param string $name The type name.
+	 *
+	 * @return string The catalogue row id, or ''.
+	 *
+	 * @spec openspec/specs/template-library/spec.md
+	 */
+	private function catalogueIdOf(string $name): string {
 		$objectService = $this->settingsService->getObjectService();
 		$register = $this->settingsService->getConfigValue(key: 'register');
 		$schema = $this->settingsService->getConfigValue(key: 'dossier_informatieobjecttype_schema');
 		if ($objectService === null || $register === '' || $schema === '') {
-			return $name;
+			return '';
 		}
 
 		$rows = $this->searchObjectsAsArrays(
@@ -78,11 +96,6 @@ class DocumentTypeResolver {
 			filters: ['description' => $name, '_limit' => 1],
 		);
 
-		$id = (string)(($rows[0]['id'] ?? ($rows[0]['uuid'] ?? '')));
-		if ($id !== '') {
-			return $id;
-		}
-
-		return $name;
-	}//end resolve()
+		return (string)(($rows[0]['id'] ?? ($rows[0]['uuid'] ?? '')));
+	}//end catalogueIdOf()
 }//end class

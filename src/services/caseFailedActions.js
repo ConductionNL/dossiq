@@ -29,16 +29,35 @@ export const FAILED_STATUSES = ['failed', 'dead_letter']
 export function failureReason(run) {
 	const log = Array.isArray(run?.log) ? run.log : []
 	for (let index = log.length - 1; index >= 0; index--) {
-		const entry = log[index]
-		if (entry?.status !== 'failed') {
-			continue
-		}
-		const reason = entry.error ?? entry.reason ?? entry.message ?? ''
-		if (typeof reason === 'string' && reason.trim() !== '') {
-			return reason.trim()
+		const reason = failedStepReason(log[index])
+		if (reason !== '') {
+			return reason
 		}
 	}
 	return typeof run?.error === 'string' ? run.error.trim() : ''
+}
+
+/**
+ * The reason a failed log entry gives, or the empty string.
+ *
+ * @param {object} entry A log entry.
+ * @return {string} The trimmed reason.
+ */
+function failedStepReason(entry) {
+	if (entry?.status !== 'failed') {
+		return ''
+	}
+	return trimmedText(entry.error ?? entry.reason ?? entry.message)
+}
+
+/**
+ * A value as trimmed text: the empty string when it is not a string.
+ *
+ * @param {unknown} value The value.
+ * @return {string} The trimmed text.
+ */
+function trimmedText(value) {
+	return typeof value === 'string' ? value.trim() : ''
 }
 
 /**

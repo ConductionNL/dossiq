@@ -80,6 +80,18 @@ class ConsultationTaskReader {
 			return null;
 		}
 
+		return $this->consultationsIn(tasks: $tasks, caseId: $caseId);
+	}//end consultationsOn()
+
+	/**
+	 * The consultations among a case's tasks.
+	 *
+	 * @param array<int, array<string, mixed>> $tasks  The tasks on the case.
+	 * @param string                           $caseId The case UUID.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function consultationsIn(array $tasks, string $caseId): array {
 		$consultations = [];
 		foreach ($tasks as $task) {
 			if (($task['kind'] ?? null) === AdviceTaskStore::KIND && $this->standsForConsultation(task: $task) === true) {
@@ -88,7 +100,7 @@ class ConsultationTaskReader {
 		}
 
 		return $consultations;
-	}//end consultationsOn()
+	}//end consultationsIn()
 
 	/**
 	 * One consultation task as the consultation row it stands for.
@@ -107,19 +119,7 @@ class ConsultationTaskReader {
 	public function fromTask(array $task, string $caseId): array {
 		$metadata = (array)($task['metadata'] ?? []);
 		$status   = $this->status(task: $task);
-
-		$row = [
-			'id'                 => substr((string)($metadata['legacyRef'] ?? ''), strlen(self::LEGACY_PREFIX)),
-			'task'               => (string)$task['uuid'],
-			'parentCase'         => $caseId,
-			'subject'            => (string)($task['title'] ?? ''),
-			'mandatory'          => (($metadata['mandatory'] ?? false) === true),
-			'assignee'           => (string)($task['assignee'] ?? ''),
-			'latestResponseDate' => $this->orNull(value: $task['dueAt'] ?? null),
-			'createdAt'          => $this->orNull(value: $task['createdAt'] ?? null),
-			'closedAt'           => null,
-			'status'             => $status,
-		];
+		$row      = $this->taskRow(task: $task, of: ['caseId' => $caseId, 'status' => $status]);
 		foreach (self::METADATA_FIELDS as $field) {
 			$row[$field] = $this->orNull(value: $metadata[$field] ?? null);
 		}
@@ -130,6 +130,30 @@ class ConsultationTaskReader {
 
 		return $row;
 	}//end fromTask()
+
+	/**
+	 * The consultation row a task reads as, before its metadata fields and close date.
+	 *
+	 * @param array<string, mixed>                  $task The task.
+	 * @param array{caseId: string, status: string} $of   The case UUID, and the consultation status.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function taskRow(array $task, array $of): array {
+		$metadata = (array)($task['metadata'] ?? []);
+		return [
+			'id'                 => substr((string)($metadata['legacyRef'] ?? ''), strlen(self::LEGACY_PREFIX)),
+			'task'               => (string)$task['uuid'],
+			'parentCase'         => $of['caseId'],
+			'subject'            => (string)($task['title'] ?? ''),
+			'mandatory'          => (($metadata['mandatory'] ?? false) === true),
+			'assignee'           => (string)($task['assignee'] ?? ''),
+			'latestResponseDate' => $this->orNull(value: $task['dueAt'] ?? null),
+			'createdAt'          => $this->orNull(value: $task['createdAt'] ?? null),
+			'closedAt'           => null,
+			'status'             => $of['status'],
+		];
+	}//end taskRow()
 
 	/**
 	 * The consultation status a task stands for.

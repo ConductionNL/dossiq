@@ -100,13 +100,8 @@ class ZgwResourceShow {
 	private function findShown(ResourceRoute $route, array $mappingConfig, ?DecidiqBesluitRecords $records): mixed {
 		try {
 			$object = $records?->find(uuid: $route->uuid);
-			$object ??= $this->objectService->find(
-				id: $route->uuid,
-				options: new ObjectFindOptions(
-					register: $mappingConfig['sourceRegister'],
-					schema: $mappingConfig['sourceSchema']
-				)
-			);
+			$options = new ObjectFindOptions(register: $mappingConfig['sourceRegister'], schema: $mappingConfig['sourceSchema']);
+			$object ??= $this->objectService->find(id: $route->uuid, options: $options);
 		} catch (\Throwable $e) {
 			return $this->zgw->errorAnswers()->storeFailure(error: $e, operation: 'ZGW show', object: $route->objectLabel());
 		}

@@ -68,12 +68,12 @@ class SessionFollowUpsTest extends TestCase {
 			'case-1',
 			TimelineKindsInterface::SESSION,
 			'hearing planned for 2026-10-20 10:00',
-			[
+			['fields' => [
 				'act'           => 'planned',
 				'sessionId'     => 's-9',
 				'sessionKey'    => 'hearing',
 				'scheduledDate' => '2026-10-20T10:00:00+00:00',
-			],
+			]],
 		)->willReturn('entry-1');
 
 		(new SessionFollowUps(timeline: $timeline))->recordPlanned(write: $this->write(label: ''), session: ['@self' => ['id' => 's-9']]);

@@ -49,6 +49,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  * @uses \OCA\Dossiq\Service\Support\RowList
  * @uses \OCA\Dossiq\Service\Support\SessionUid
+ * @uses \OCA\Dossiq\Service\Lifecycle\EndingWrite
  */
 class CaseEndingActsTest extends TestCase {
 

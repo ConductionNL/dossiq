@@ -495,9 +495,11 @@ class NotificatieServiceEdgesTest extends TestCase {
 	private function publishOn(NotificatieService $service, array $characteristics = []): void {
 		$service->publish(
 			channel: 'zaken',
-			hoofdObject: 'https://zaken.example.com/zaken/1',
-			resource: 'status',
-			resourceUrl: 'https://zaken.example.com/zaken/1/status',
+			target: [
+				'hoofdObject' => 'https://zaken.example.com/zaken/1',
+				'resource' => 'status',
+				'resourceUrl' => 'https://zaken.example.com/zaken/1/status',
+			],
 			action: 'create',
 			characteristics: $characteristics
 		);

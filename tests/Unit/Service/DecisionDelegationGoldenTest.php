@@ -59,9 +59,7 @@ class DecisionDelegationGoldenTest extends TestCase {
 	 */
 	public function testAContractDecisionRaisesTheFullEvent(): void {
 		$ref = $this->service(answer: ['handled' => true, 'id' => 'd-1'])->raiseContractDecision(
-			caseRef: 'case-1',
-			contractRef: 'contract-1',
-			decisionType: 'contract-renewal',
+			refs: ['caseRef' => 'case-1', 'contractRef' => 'contract-1', 'decisionType' => 'contract-renewal'],
 			subject: ['subjectRegister' => 'r', 'subjectSchema' => 's', 'subjectLabel' => 'L'],
 			mandateContext: ['requestedBy' => 'u1', 'mandateRole' => 'm'],
 		);

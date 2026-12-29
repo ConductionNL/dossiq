@@ -65,6 +65,23 @@ class RegistryPropertySource {
 	 * @spec openspec/changes/archive/2026-12-10-registry-backed-fields-take-over-the-fixed-slots/tasks.md
 	 */
 	public function record(string $provider, string $identifier): ?array {
+		$resolved = $this->resolved(provider: $provider, identifier: $identifier);
+		if ($resolved === null) {
+			return null;
+		}
+
+		return $this->valueOf(resolved: $resolved);
+	}//end record()
+
+	/**
+	 * Ask integriq's resolver for the record; null when integriq is absent, fails or cannot reach the registry.
+	 *
+	 * @param string $provider   integriq's provider id.
+	 * @param string $identifier The registry's own identifier.
+	 *
+	 * @return object|null
+	 */
+	private function resolved(string $provider, string $identifier): object|null {
 		// No has() gate: an app container answers false for a service another app
 		// registers (Nextcloud's DIContainer::has() does not look in other apps'
 		// containers), while get() does resolve it. The gate kept integriq out.
@@ -72,8 +89,25 @@ class RegistryPropertySource {
 			return null;
 		}
 
+		$resolved = $this->asked(provider: $provider, identifier: $identifier);
+		if ($resolved === null || (method_exists($resolved, 'isUnreachable') === true && $resolved->isUnreachable() === true)) {
+			return null;
+		}
+
+		return $resolved;
+	}//end resolved()
+
+	/**
+	 * Call the resolver; null when it throws.
+	 *
+	 * @param string $provider   integriq's provider id.
+	 * @param string $identifier The registry's own identifier.
+	 *
+	 * @return object|null
+	 */
+	private function asked(string $provider, string $identifier): object|null {
 		try {
-			$resolved = $this->container->get(self::RESOLVER)->resolve($provider, $identifier);
+			return $this->container->get(self::RESOLVER)->resolve($provider, $identifier);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Dossiq: integriq could not resolve a registry record, so the lookup answers without it',
@@ -81,11 +115,16 @@ class RegistryPropertySource {
 			);
 			return null;
 		}
+	}//end asked()
 
-		if (method_exists($resolved, 'isUnreachable') === true && $resolved->isUnreachable() === true) {
-			return null;
-		}
-
+	/**
+	 * The non-empty record value a resolved answer carries.
+	 *
+	 * @param object $resolved The resolver's answer.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function valueOf(object $resolved): array|null {
 		if (method_exists($resolved, 'toArray') === false) {
 			return null;
 		}
@@ -96,5 +135,5 @@ class RegistryPropertySource {
 		}
 
 		return $value;
-	}//end record()
+	}//end valueOf()
 }//end class

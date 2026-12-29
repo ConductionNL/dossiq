@@ -148,38 +148,28 @@ class SubstitutableAdapterRegistrar {
 		// forgetting.
 		self::resolveBerichtenboxAlias(container: $container);
 
-		return self::berichtenboxResolver(container: $container)->resolve(
+		return (new ConfiguredAdapter())->resolve(
 			container: $container,
-			configKey: self::BERICHTENBOX_CONFIG_KEY,
-			interface: BerichtenboxAdapterInterface::class,
-			mockClass: IntegriqAdapter::class,
-			fallbackReason: $container->get(IL10N::class)->t(
-				'No Berichtenbox adapter is configured, so digital post goes through '
-				. 'integriq. An instance without integriq refuses each send and says so, '
-				. 'rather than simulating one. Set berichtenbox_adapter to mock to go '
-				. 'back to simulating.'
-			),
+			seam: [
+				'configKey' => self::BERICHTENBOX_CONFIG_KEY,
+				'interface' => BerichtenboxAdapterInterface::class,
+				'mockClass' => IntegriqAdapter::class,
+				'fallbackReason' => $container->get(IL10N::class)->t(
+					'No Berichtenbox adapter is configured, so digital post goes through '
+					. 'integriq. An instance without integriq refuses each send and says so, '
+					. 'rather than simulating one. Set berichtenbox_adapter to mock to go '
+					. 'back to simulating.'
+				),
+				'simulated' => [
+					'class' => MockAdapter::class,
+					'reason' => $container->get(IL10N::class)->t(
+						'berichtenbox_adapter names the mock, so Berichtenbox messages are simulated '
+						. 'and nothing reaches Mijn Overheid. Clear berichtenbox_adapter to send through integriq.'
+					),
+				],
+			],
 		);
 	}//end berichtenboxAdapter()
-
-	/**
-	 * The resolver of the Berichtenbox seam, which logs that messages are simulated when the key names the mock.
-	 *
-	 * @param ContainerInterface $container The DI container.
-	 *
-	 * @return ConfiguredAdapter The resolver.
-	 *
-	 * @spec openspec/specs/berichtenbox-integration/spec.md
-	 */
-	private static function berichtenboxResolver(ContainerInterface $container): ConfiguredAdapter {
-		return (new ConfiguredAdapter())->withSimulated(
-			class: MockAdapter::class,
-			reason: $container->get(IL10N::class)->t(
-				'berichtenbox_adapter names the mock, so Berichtenbox messages are simulated '
-				. 'and nothing reaches Mijn Overheid. Clear berichtenbox_adapter to send through integriq.'
-			),
-		);
-	}//end berichtenboxResolver()
 
 	/**
 	 * The template adapter the admin named, filinq's when it is installed, or the mock.
@@ -195,15 +185,17 @@ class SubstitutableAdapterRegistrar {
 
 		return (new ConfiguredAdapter())->resolve(
 			container: $container,
-			configKey: self::TEMPLATE_CONFIG_KEY,
-			interface: TemplateEngineAdapterInterface::class,
-			mockClass: MockTemplateEngineAdapter::class,
-			fallbackReason: $l10n->t(
-				'Filinq is not installed, so every beschikking is rendered by a mock. '
-				. 'Install filinq to render through it.'
-			),
-			defaultClass: self::defaultTemplateAdapter(container: $container),
-			chosenMockReason: self::chosenTemplateMockReason(l10n: $l10n),
+			seam: [
+				'configKey' => self::TEMPLATE_CONFIG_KEY,
+				'interface' => TemplateEngineAdapterInterface::class,
+				'mockClass' => MockTemplateEngineAdapter::class,
+				'fallbackReason' => $l10n->t(
+					'Filinq is not installed, so every beschikking is rendered by a mock. '
+					. 'Install filinq to render through it.'
+				),
+				'defaultClass' => self::defaultTemplateAdapter(container: $container),
+				'chosenMockReason' => self::chosenTemplateMockReason(l10n: $l10n),
+			],
 		);
 	}//end templateAdapter()
 

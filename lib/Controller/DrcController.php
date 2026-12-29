@@ -213,7 +213,11 @@ class DrcController extends ZgwController {
 
 		// Drc-006 (VNG): Gebruiksrechten create — set indicatieGebruiksrecht to true on EIO.
 		if ($resource === 'gebruiksrechten') {
-			$response = $this->zgwService->resources()->create($this->request, self::ZGW_API, $resource, null, true);
+			$response = $this->zgwService->resources()->create(
+				$this->zgwRoute(api: self::ZGW_API, resource: $resource),
+				null,
+				true
+			);
 			if ($response->getStatus() === Http::STATUS_CREATED) {
 				$this->acts->referenceRules()->markFromCreated(response: $response);
 			}
@@ -223,7 +227,11 @@ class DrcController extends ZgwController {
 
 		// For non-EIO resources, use generic create.
 		if ($resource !== self::EIO_RESOURCE) {
-			return $this->zgwService->resources()->create($this->request, self::ZGW_API, $resource, null, true);
+			return $this->zgwService->resources()->create(
+				$this->zgwRoute(api: self::ZGW_API, resource: $resource),
+				null,
+				true
+			);
 		}
 
 		return $this->createEio(resource: $resource);
@@ -324,7 +332,7 @@ class DrcController extends ZgwController {
 			return $this->acts->update()->update(resource: $resource, uuid: $uuid, partial: false);
 		}
 
-		return $this->zgwService->resources()->update($this->request, self::ZGW_API, $resource, $uuid, false, null, null, true);
+		return $this->forcedResourceUpdate(resource: $resource, uuid: $uuid);
 	}//end update()
 
 	/**
@@ -355,7 +363,7 @@ class DrcController extends ZgwController {
 			return $this->acts->update()->update(resource: $resource, uuid: $uuid, partial: true);
 		}
 
-		return $this->zgwService->resources()->update($this->request, self::ZGW_API, $resource, $uuid, true, null, null, true);
+		return $this->forcedResourcePatch(resource: $resource, uuid: $uuid);
 	}//end patch()
 
 	/**
@@ -391,7 +399,7 @@ class DrcController extends ZgwController {
 			return $this->acts->removal()->destroyEio(uuid: $uuid);
 		}
 
-		return $this->zgwService->resources()->destroy($this->request, self::ZGW_API, $resource, $uuid, null, null, true);
+		return $this->forcedResourceDestroy(resource: $resource, uuid: $uuid);
 	}//end destroy()
 
 	/**

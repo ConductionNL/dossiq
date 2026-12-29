@@ -36,6 +36,7 @@ use Psr\Log\LoggerInterface;
  * Coverage tests for IntakeLog::findMailEntry().
  *
  * @covers \OCA\Dossiq\Service\Email\IntakeLog
+ * @uses \OCA\Dossiq\Service\Email\IntakeLogStore
  */
 class IntakeLogCoverageTest extends TestCase {
 

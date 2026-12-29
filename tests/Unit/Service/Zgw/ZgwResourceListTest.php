@@ -123,9 +123,9 @@ final class ZgwResourceListTest extends TestCase {
 
 		$pagination = $this->createMock(ZgwPaginationHelper::class);
 		$pagination->method('wrapResults')->willReturnCallback(
-			static function (array $mappedObjects, int $totalCount, int $page, int $pageSize) use (&$windows): array {
-				$windows[] = [$page, $pageSize];
-				return ['count' => $totalCount, 'results' => $mappedObjects];
+			static function (array $mappedObjects, array $window) use (&$windows): array {
+				$windows[] = [$window['page'], $window['pageSize']];
+				return ['count' => $window['totalCount'], 'results' => $mappedObjects];
 			}
 		);
 

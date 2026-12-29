@@ -40,7 +40,13 @@ describe('computeKpis', () => {
 			{ dueDate: '2026-03-11T00:00:00Z' },
 			{},
 		]
-		expect(computeKpis(open, completed, tasks)).toEqual({
+		expect(
+			computeKpis({
+				openCases: open,
+				completedCases: completed,
+				myTasks: tasks,
+			}),
+		).toEqual({
 			openCount: 4,
 			newToday: 1,
 			overdueCount: 2,
@@ -52,7 +58,9 @@ describe('computeKpis', () => {
 	})
 
 	it('has no average without completed cases', () => {
-		expect(computeKpis([], [], [])).toEqual({
+		expect(
+			computeKpis({ openCases: [], completedCases: [], myTasks: [] }),
+		).toEqual({
 			openCount: 0,
 			newToday: 0,
 			overdueCount: 0,
@@ -68,6 +76,9 @@ describe('computeKpis', () => {
 			{ startDate: '2026-03-01', endDate: '2026-03-02' },
 			{ startDate: '2026-03-01', endDate: '2026-03-03' },
 		]
-		expect(computeKpis([], completed, []).avgDays).toBe(2)
+		expect(
+			computeKpis({ openCases: [], completedCases: completed, myTasks: [] })
+				.avgDays,
+		).toBe(2)
 	})
 })

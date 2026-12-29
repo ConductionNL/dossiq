@@ -24,9 +24,18 @@ export function contentTemplateOption(item) {
 		id: String(item.id),
 		name: String(item.name || item.id),
 		body: String(item.body || ''),
-		presets:
-			item.presets && typeof item.presets === 'object' ? item.presets : {},
+		presets: presetsOf(item),
 	}
+}
+
+/**
+ * The presets a template carries; none when it carries no object.
+ *
+ * @param {object} item The template.
+ * @return {object} The presets.
+ */
+function presetsOf(item) {
+	return item.presets && typeof item.presets === 'object' ? item.presets : {}
 }
 
 export default { contentTemplateOption }

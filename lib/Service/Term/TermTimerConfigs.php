@@ -112,23 +112,34 @@ final class TermTimerConfigs {
 				'value' => $days,
 				'unit' => 'calendarDays',
 			],
-			'escalationRules' => [
-				[
-					'trigger' => 'slaBreached',
-					'offset' => 0,
-					'offsetUnit' => 'calendarDays',
-					'notifyRole' => [],
-					'escalateToRole' => [],
-					'priority' => 'medium',
-					'message' => 'rechtsmiddeltermijn-verlopen',
-					'openIncident' => false,
-				],
-			],
+			'escalationRules' => $this->breachEscalation(message: 'rechtsmiddeltermijn-verlopen'),
 			'anchorEvent' => 'decision_sent',
 			'anchorEventAt' => $this->anchorFor(start: $start),
 			'metadata' => (new TermTimerFields())->metadata(instance: $instance, kind: TermTimerServiceInterface::KIND_REMEDY),
 		];
 	}//end remedy()
+
+	/**
+	 * The one escalation of a term that only says so when it is breached.
+	 *
+	 * @param string $message The message key of the escalation.
+	 *
+	 * @return array<int, array<string, mixed>> The escalation rules.
+	 */
+	private function breachEscalation(string $message): array {
+		return [
+			[
+				'trigger' => 'slaBreached',
+				'offset' => 0,
+				'offsetUnit' => 'calendarDays',
+				'notifyRole' => [],
+				'escalateToRole' => [],
+				'priority' => 'medium',
+				'message' => $message,
+				'openIncident' => false,
+			],
+		];
+	}//end breachEscalation()
 
 	/**
 	 * The engine arm configuration of a hersteltermijn (AWB 4:5).

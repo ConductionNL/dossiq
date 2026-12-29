@@ -84,7 +84,7 @@ class PublicationSourcesTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheCaseAndTheDecisionAreLoaded(): void {
-		[$case, $decision] = $this->sources->caseAndDecision(objectService: $this->store, register: 'dossiq', decisionSchema: 'decision', caseId: 'case-1', decisionId: 'dec-1');
+		[$case, $decision] = $this->sources->caseAndDecision(objectService: $this->store, from: ['register' => 'dossiq', 'decisionSchema' => 'decision'], ids: ['case' => 'case-1', 'decision' => 'dec-1']);
 
 		self::assertSame('Speeltuinen', $case['title']);
 		self::assertSame('case-1', $decision['case']);
@@ -101,7 +101,7 @@ class PublicationSourcesTest extends TestCase {
 	 */
 	public function testAMissingCaseRefuses(): void {
 		$this->expectExceptionMessage('Case not found: case-missing');
-		$this->sources->caseAndDecision(objectService: $this->store, register: 'dossiq', decisionSchema: 'decision', caseId: 'case-missing', decisionId: 'dec-1');
+		$this->sources->caseAndDecision(objectService: $this->store, from: ['register' => 'dossiq', 'decisionSchema' => 'decision'], ids: ['case' => 'case-missing', 'decision' => 'dec-1']);
 	}//end testAMissingCaseRefuses()
 
 	/**

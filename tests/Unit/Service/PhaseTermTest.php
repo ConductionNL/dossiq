@@ -45,6 +45,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\TermKind
  * @uses \OCA\Dossiq\Service\Term\DayCount
  * @uses \OCA\Dossiq\Service\Term\TermCaseCondition
+ * @uses \OCA\Dossiq\Service\LeadTimeClock
  */
 class PhaseTermTest extends TestCase {
 	use BindsTermFixtures;

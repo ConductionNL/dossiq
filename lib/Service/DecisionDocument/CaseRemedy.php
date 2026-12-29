@@ -40,6 +40,7 @@ namespace OCA\Dossiq\Service\DecisionDocument;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Service\CaseTermsService;
+use OCA\Dossiq\Service\LeadTimeClock;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\CaseReadAndPatch;
@@ -167,14 +168,16 @@ class CaseRemedy {
 		}
 
 		$bound = $this->terms->bindLeadTime(
-			caseId: $caseId,
-			kind: TermKind::REMEDY,
-			days: $days,
-			start: ($sentOn ?? new DateTimeImmutable()),
-			// The decision the clock belongs to. A case can carry several, and
-			// a remedy term that named none would answer "still open" without
-			// saying open against what.
-			extra: ['decision' => $decisionId],
+			clock: new LeadTimeClock(
+				caseId: $caseId,
+				kind: TermKind::REMEDY,
+				days: $days,
+				start: ($sentOn ?? new DateTimeImmutable()),
+				// The decision the clock belongs to. A case can carry several, and
+				// a remedy term that named none would answer "still open" without
+				// saying open against what.
+				extra: ['decision' => $decisionId],
+			)
 		);
 		if ($bound === null || $this->timer === null) {
 			return $bound;

@@ -113,14 +113,16 @@ class ContactMomentTimelineListener implements IEventListener {
 			caseId: $caseId,
 			kind: TimelineKindsInterface::CONTACTMOMENT,
 			message: $this->message(payload: $payload),
-			fields: [
-				'channel' => (string)($payload['notificationChannel'] ?? ''),
-				'direction' => (string)($payload['direction'] ?? 'inbound'),
-				'nature' => (string)($payload['nature'] ?? ''),
-				'contactmomentId' => $this->identifier(payload: $payload),
+			options: [
+				'fields' => [
+					'channel' => (string)($payload['notificationChannel'] ?? ''),
+					'direction' => (string)($payload['direction'] ?? 'inbound'),
+					'nature' => (string)($payload['nature'] ?? ''),
+					'contactmomentId' => $this->identifier(payload: $payload),
+				],
+				'visibility' => $this->visibility(payload: $payload),
+				'relatedCaseIds' => $this->relatedCaseIds(payload: $payload, caseId: $caseId),
 			],
-			visibility: $this->visibility(payload: $payload),
-			relatedCaseIds: $this->relatedCaseIds(payload: $payload, caseId: $caseId),
 		);
 	}//end handle()
 

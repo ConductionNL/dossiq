@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Repair\Support;
 
 use DateTimeImmutable;
+use OCA\Dossiq\Tests\Support\TermEventArgs;
 use OCA\Dossiq\Exception\NoTermDefinitionException;
 use OCA\Dossiq\Kernel\Contracts\CaseTypeSlugResolverInterface;
 use OCA\Dossiq\Kernel\Contracts\IntakeTermStartInterface;
@@ -108,11 +109,13 @@ final class CaseClockRebindTest extends TestCase {
 			->with('case-1', 'omgevingsvergunning', $this->isInstanceOf(DateTimeImmutable::class), $this->arrayHasKey('definition'))
 			->willReturn(['id' => 'inst-1', 'endDateCurrent' => '2027-04-27']);
 		$this->terms->expects($this->once())->method('recordEvent')->with(
+			TermEventArgs::starting(
 			'inst-1',
 			'rebound',
 			'one-term-capability',
 			"The case's own deadline 2027-04-01 is now the statutory term's end 2027-04-27.",
 			26
+			)
 		);
 
 		$answer = $this->rebind()->rebind(

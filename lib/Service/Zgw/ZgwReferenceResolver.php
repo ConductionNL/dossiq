@@ -164,10 +164,8 @@ class ZgwReferenceResolver {
 		}
 
 		try {
-			$typeObject = $this->lookups->objectService()->find(
-				id: $type['uuid'],
-				options: new ObjectFindOptions(register: $register, schema: $schema)
-			);
+			$options = new ObjectFindOptions(register: $register, schema: $schema);
+			$typeObject = $this->lookups->objectService()->find(id: $type['uuid'], options: $options);
 		} catch (\Throwable $e) {
 			return $this->badTypeUrlError(fieldName: $fieldName);
 		}
