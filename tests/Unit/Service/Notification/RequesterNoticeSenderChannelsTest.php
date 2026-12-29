@@ -29,17 +29,17 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Notification\RequesterNoticeSender
- * @uses \OCA\Dossiq\Service\Notification\CaseNoticeLog
- * @uses \OCA\Dossiq\Service\Notification\PortalInboxChannel
- * @uses \OCA\Dossiq\Service\Notification\NoticeDelivery
- * @uses \OCA\Dossiq\Service\Email\CaseContactDirectory
- * @uses \OCA\Dossiq\Exception\NoticeNotSentException
- * @uses \OCA\Dossiq\Service\Notification\EmailNoticeChannel
- * @uses \OCA\Dossiq\Service\Term\TermNotice
- */
+#[CoversClass(\OCA\Dossiq\Service\Notification\RequesterNoticeSender::class)]
+#[UsesClass(\OCA\Dossiq\Service\Notification\CaseNoticeLog::class)]
+#[UsesClass(\OCA\Dossiq\Service\Notification\PortalInboxChannel::class)]
+#[UsesClass(\OCA\Dossiq\Service\Notification\NoticeDelivery::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\CaseContactDirectory::class)]
+#[UsesClass(\OCA\Dossiq\Exception\NoticeNotSentException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Notification\EmailNoticeChannel::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermNotice::class)]
 final class RequesterNoticeSenderChannelsTest extends TestCase {
 	/**
 	 * The store calls, as [method, arguments].

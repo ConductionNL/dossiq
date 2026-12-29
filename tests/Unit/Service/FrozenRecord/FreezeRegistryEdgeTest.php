@@ -28,13 +28,15 @@ use OCA\Dossiq\Service\FrozenRecord\FreezeRegistry;
 use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Which record an entry covers, and how often the configuration is read.
  *
- * @covers \OCA\Dossiq\Service\FrozenRecord\FreezeRegistry
- * @uses   \OCA\Dossiq\Service\FrozenRecord\FreezeDefinition
  */
+#[CoversClass(\OCA\Dossiq\Service\FrozenRecord\FreezeRegistry::class)]
+#[UsesClass(\OCA\Dossiq\Service\FrozenRecord\FreezeDefinition::class)]
 class FreezeRegistryEdgeTest extends TestCase {
 
 	/**

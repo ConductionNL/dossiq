@@ -24,16 +24,16 @@ use OCA\Dossiq\Service\CaseDocuments\DocumentListingLabels;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\EmailArchivalService
- * @uses \OCA\Dossiq\Service\CaseDocuments\CorrespondentWriter
- * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentListingLabels
- * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentCorrespondents
- * @uses \OCA\Dossiq\Service\CaseDocuments\CasePartyIndex
- * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore
- * @uses \OCA\Dossiq\Service\Custody\DossierRegister
- */
+#[CoversClass(\OCA\Dossiq\Service\EmailArchivalService::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\CorrespondentWriter::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DocumentListingLabels::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DocumentCorrespondents::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\CasePartyIndex::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
 class InboundSenderIsAPartyTest extends TestCase {
 	private const PARTIES = [
 		['partyUuid' => 'party-jan', 'displayName' => 'Jan Jansen', 'email' => 'jan@example.org'],

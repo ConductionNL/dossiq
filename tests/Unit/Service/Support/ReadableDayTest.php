@@ -22,10 +22,9 @@ namespace OCA\Dossiq\Tests\Unit\Service\Support;
 
 use OCA\Dossiq\Service\Support\ReadableDay;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Support\ReadableDay
- */
+#[CoversClass(\OCA\Dossiq\Service\Support\ReadableDay::class)]
 class ReadableDayTest extends TestCase {
 
 	/**

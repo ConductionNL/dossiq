@@ -28,14 +28,14 @@ use JsonSerializable;
 use OCA\Dossiq\Service\Flow\OccurrenceRows;
 use PHPUnit\Framework\TestCase;
 use stdClass;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A store answer of any shape reads as the id and title of every row with an id.
  *
- * @covers \OCA\Dossiq\Service\Flow\OccurrenceRows
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Flow\OccurrenceRows::class)]
 final class OccurrenceRowsTest extends TestCase {
 
 	/**

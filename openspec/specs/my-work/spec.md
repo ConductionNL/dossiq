@@ -152,12 +152,6 @@ covered by PHPUnit + smoke tests, not Playwright browser assertions.
 - AND late cases and tasks MUST be shown in red
 - AND "Naar Mijn werk" MUST navigate into the app
 
-#### Scenario: Dashboard preview panel
-@e2e exclude drift: `src/views/dashboard/MyWorkPreview.vue` is not in the repository any more, and nothing in `src/` or `tests/` names it. The summary of the user's open work on the Nextcloud dashboard is the "My work" widget (`lib/Dashboard/MyOpenWorkWidget`), covered in part by tests/Unit/Dashboard/MyOpenWorkWidgetTest.php (phpunit). This scenario should be rewritten to the app's My work page or removed
-- GIVEN the user opens the Dossiq app dashboard (home view)
-- THEN `src/views/dashboard/MyWorkPreview.vue` MUST show a summary of the
-  user's assigned work
-
 ### Requirement: Lenses on the Cases index [V1]
 
 You switch between your cases, unclaimed cases and all cases on one list.
@@ -520,9 +514,8 @@ component SHALL subtract dates for this itself.
   urgency chip, sourced from `GET /api/work-queue`. This is deliberately
   narrower than the retired board below — the list itself stays a plain
   `CnIndexPage`; only the ordering signal and the chip are new.
-- **Dashboard widgets** (unchanged, still present): `lib/Dashboard/MyTasksWidget.php`,
-  `lib/Dashboard/OverdueCasesWidget.php`, `lib/Dashboard/CasesOverviewWidget.php`
-  + `src/views/dashboard/MyWorkPreview.vue`.
+- **Dashboard widgets**: `lib/Dashboard/MyOpenWorkWidget.php` (the "Mijn werk" summary) and
+  `lib/Dashboard/CasesOverviewWidget.php`.
 
 **Deliberately dropped (was the old werkvoorraad board):**
 - Task aggregation, All/Cases/Tasks filter tabs, client-side urgency grouping

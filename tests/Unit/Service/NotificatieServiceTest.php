@@ -29,10 +29,9 @@ use OCA\Integriq\Event\SourceRequestedEvent;
 use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\NotificatieService
- */
+#[CoversClass(\OCA\Dossiq\Service\NotificatieService::class)]
 class NotificatieServiceTest extends TestCase {
 
 	/**

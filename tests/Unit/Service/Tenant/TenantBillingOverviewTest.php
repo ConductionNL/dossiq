@@ -33,13 +33,13 @@ use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Tenant\TenantBillingOverview
- * @covers \OCA\Dossiq\Service\Tenant\BillingWords
- * @covers \OCA\Dossiq\Service\Tenant\TenantPackageStanding
- * @uses \OCA\Dossiq\Service\TenantBillingService
- */
+#[CoversClass(\OCA\Dossiq\Service\Tenant\TenantBillingOverview::class)]
+#[CoversClass(\OCA\Dossiq\Service\Tenant\BillingWords::class)]
+#[CoversClass(\OCA\Dossiq\Service\Tenant\TenantPackageStanding::class)]
+#[UsesClass(\OCA\Dossiq\Service\TenantBillingService::class)]
 class TenantBillingOverviewTest extends TestCase {
 	/**
 	 * Board DqTenant's Waterland events: September and October fees, a case and its refund on 13 October.

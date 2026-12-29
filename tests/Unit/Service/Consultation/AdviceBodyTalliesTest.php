@@ -19,11 +19,11 @@ namespace OCA\Dossiq\Tests\Unit\Service\Consultation;
 use OCA\Dossiq\Service\Consultation\AdviceBodyTallies;
 use OCA\Dossiq\Service\Term\DayCount;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Consultation\AdviceBodyTallies
- * @uses \OCA\Dossiq\Service\Term\DayCount
- */
+#[CoversClass(\OCA\Dossiq\Service\Consultation\AdviceBodyTallies::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
 class AdviceBodyTalliesTest extends TestCase {
 
 	/**

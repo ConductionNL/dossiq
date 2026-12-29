@@ -36,14 +36,16 @@ use DateTimeImmutable;
 use OCA\Dossiq\Service\Flow\PlannedFollowUpDocument;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A planned follow-up that repeats.
  *
- * @covers \OCA\Dossiq\Service\Flow\PlannedFollowUpDocument
- * @covers \OCA\Dossiq\Service\Flow\PlannedSeriesCalendar
- * @uses \OCA\Dossiq\Service\Flow\PlannedCaseTypeCheck
  */
+#[CoversClass(\OCA\Dossiq\Service\Flow\PlannedFollowUpDocument::class)]
+#[CoversClass(\OCA\Dossiq\Service\Flow\PlannedSeriesCalendar::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\PlannedCaseTypeCheck::class)]
 class PlannedFollowUpSeriesTest extends TestCase {
 
 	/**

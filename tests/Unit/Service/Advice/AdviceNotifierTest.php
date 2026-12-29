@@ -28,10 +28,9 @@ use OCP\Notification\INotification;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Advice\AdviceNotifier
- */
+#[CoversClass(\OCA\Dossiq\Service\Advice\AdviceNotifier::class)]
 class AdviceNotifierTest extends TestCase {
 	/**
 	 * The notifications sent, each as the setter calls made on it.

@@ -37,17 +37,18 @@ use ReflectionClass;
 use ReflectionMethod;
 use ReflectionNamedType;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Both timeline writers show the same name for the same status.
  *
- * @covers \OCA\Dossiq\Listener\DerivedStatusTimelineListener
- * @covers \OCA\Dossiq\Service\Timeline\StatusMoveEntry
- * @uses \OCA\Dossiq\Service\Timeline\StatusDisplayName
- *
  * @spec openspec/specs/case-management/spec.md
- * @uses \OCA\Dossiq\Service\Timeline\StatusDisplayName
  */
+#[CoversClass(\OCA\Dossiq\Listener\DerivedStatusTimelineListener::class)]
+#[CoversClass(\OCA\Dossiq\Service\Timeline\StatusMoveEntry::class)]
+#[UsesClass(\OCA\Dossiq\Service\Timeline\StatusDisplayName::class)]
+#[UsesClass(\OCA\Dossiq\Service\Timeline\StatusDisplayName::class)]
 class StatusDisplayNameCopiesTest extends TestCase {
 	/**
 	 * Both writers.

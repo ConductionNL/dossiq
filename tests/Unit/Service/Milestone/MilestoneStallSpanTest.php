@@ -23,12 +23,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Milestone;
 use DateTimeImmutable;
 use OCA\Dossiq\Service\Milestone\MilestoneStallSpan;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for MilestoneStallSpan.
  *
- * @covers \OCA\Dossiq\Service\Milestone\MilestoneStallSpan
  */
+#[CoversClass(\OCA\Dossiq\Service\Milestone\MilestoneStallSpan::class)]
 class MilestoneStallSpanTest extends TestCase {
 
 	/**

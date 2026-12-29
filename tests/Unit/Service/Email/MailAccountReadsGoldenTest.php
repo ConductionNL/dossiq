@@ -36,14 +36,14 @@ use OCP\IDBConnection;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The account reads, their queries and their answers.
  *
- * @covers \OCA\Dossiq\Service\Email\MailMessageSource
- *
  * @spec openspec/specs/case-management/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\MailMessageSource::class)]
 class MailAccountReadsGoldenTest extends TestCase {
 	/**
 	 * The query calls made, in order.

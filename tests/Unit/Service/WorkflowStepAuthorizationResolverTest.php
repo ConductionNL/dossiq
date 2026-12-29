@@ -30,6 +30,8 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Minimal OpenRegister ObjectService shape used by the resolver.
@@ -54,12 +56,11 @@ interface AuthResolverObjectServiceStub {
 /**
  * Tests for WorkflowStepAuthorizationResolver::resolveGroupIds().
  *
- * @covers \OCA\Dossiq\Service\WorkflowStepAuthorizationResolver
- *
  * @spec openspec/changes/archive/2026-06-15-migrate-role-routing-to-or-rbac/tasks.md#P-6.1
- * @uses \OCA\Dossiq\Service\Queue\QueueCaseFacts
- * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */
+#[CoversClass(\OCA\Dossiq\Service\WorkflowStepAuthorizationResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\QueueCaseFacts::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 final class WorkflowStepAuthorizationResolverTest extends TestCase {
 
 	/**

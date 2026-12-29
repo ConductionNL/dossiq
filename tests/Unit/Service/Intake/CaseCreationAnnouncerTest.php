@@ -35,12 +35,13 @@ use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The created-event dispatch for intake-written cases.
  *
- * @covers \OCA\Dossiq\Service\Intake\CaseCreationAnnouncer
  */
+#[CoversClass(\OCA\Dossiq\Service\Intake\CaseCreationAnnouncer::class)]
 class CaseCreationAnnouncerTest extends TestCase {
 
 	/**

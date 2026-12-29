@@ -17,12 +17,11 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Support\CaseRegisterReads
- *
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- */
+#[CoversClass(\OCA\Dossiq\Service\Support\CaseRegisterReads::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 class CaseRegisterReadsTest extends TestCase {
 
 	/**

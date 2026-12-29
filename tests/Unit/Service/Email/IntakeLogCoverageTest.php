@@ -31,13 +31,14 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Coverage tests for IntakeLog::findMailEntry().
- *
- * @covers \OCA\Dossiq\Service\Email\IntakeLog
- * @uses \OCA\Dossiq\Service\Email\IntakeLogStore
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\IntakeLog::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\IntakeLogStore::class)]
 class IntakeLogCoverageTest extends TestCase {
 
 	/**

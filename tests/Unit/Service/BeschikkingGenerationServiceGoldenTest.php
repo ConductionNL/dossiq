@@ -36,13 +36,15 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Golden test for BeschikkingGenerationService::generateBeschikking().
  *
- * @covers \OCA\Dossiq\Service\BeschikkingGenerationService
- * @uses \OCA\Dossiq\Support\FleetAppId
  */
+#[CoversClass(\OCA\Dossiq\Service\BeschikkingGenerationService::class)]
+#[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
 class BeschikkingGenerationServiceGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

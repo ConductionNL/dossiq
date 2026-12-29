@@ -26,12 +26,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Transitions;
 
 use OCA\Dossiq\Service\Transitions\CaseTypeOfCase;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The case type uuid read off a case, in every shape a case carries it.
  *
- * @covers \OCA\Dossiq\Service\Transitions\CaseTypeOfCase
  */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\CaseTypeOfCase::class)]
 class CaseTypeOfCaseCoverageTest extends TestCase {
 
 	/**

@@ -37,18 +37,19 @@ use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 use stdClass;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Every copy answers the same array for the same result.
  *
- * @covers \OCA\Dossiq\Controller\BelplanController
- * @covers \OCA\Dossiq\Service\ContactMomentService
- * @covers \OCA\Dossiq\Service\DoorverbindingService
- * @covers \OCA\Dossiq\Service\QuickActionService
- *
  * @spec openspec/specs/case-management/spec.md
- * @uses \OCA\Dossiq\Service\Support\CastArray
  */
+#[CoversClass(\OCA\Dossiq\Controller\BelplanController::class)]
+#[CoversClass(\OCA\Dossiq\Service\ContactMomentService::class)]
+#[CoversClass(\OCA\Dossiq\Service\DoorverbindingService::class)]
+#[CoversClass(\OCA\Dossiq\Service\QuickActionService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\CastArray::class)]
 class CastArrayCopiesTest extends TestCase {
 	/**
 	 * Every copy, crossed with every kind of result.

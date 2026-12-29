@@ -35,6 +35,8 @@ use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 if (interface_exists(SubstitutionObjectServiceStub::class) === false) {
 	/**
@@ -74,13 +76,12 @@ if (interface_exists(SubstitutionObjectServiceStub::class) === false) {
 /**
  * Unit tests for SubstitutionService.
  *
- * @covers \OCA\Dossiq\Service\SubstitutionService
- *
- * @uses \OCA\Dossiq\Service\Substitution\SubstitutedWorkResolver
- * @uses \OCA\Dossiq\Service\Substitution\SubstitutionValidator
- * @uses \OCA\Dossiq\Service\Substitution\HumaniqLeaveReader
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\SubstitutionService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Substitution\SubstitutedWorkResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\Substitution\SubstitutionValidator::class)]
+#[UsesClass(\OCA\Dossiq\Service\Substitution\HumaniqLeaveReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class SubstitutionServiceTest extends TestCase {
 
 	/**

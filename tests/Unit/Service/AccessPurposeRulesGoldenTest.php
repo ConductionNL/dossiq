@@ -26,12 +26,13 @@ use OCA\Dossiq\Service\AccessPurposeRules;
 use OCA\Dossiq\Service\CaseAccessPurposeService;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Pins the rules each configured JSON yields: who skips the dialog, as which purpose, and who becomes what.
  *
- * @covers \OCA\Dossiq\Service\AccessPurposeRules
  */
+#[CoversClass(\OCA\Dossiq\Service\AccessPurposeRules::class)]
 class AccessPurposeRulesGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

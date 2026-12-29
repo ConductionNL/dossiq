@@ -26,17 +26,18 @@ use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 use ReflectionNamedType;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Both moves bind the same template for the same rows.
  *
- * @covers \OCA\Dossiq\Service\CaseRebindService
- * @covers \OCA\Dossiq\Service\CaseType\CaseVersionMove
- *
  * @spec openspec/specs/zaaktype-versioning/spec.md
- * @uses \OCA\Dossiq\Service\CaseType\WorkflowTemplateBinding
- * @uses \OCA\Dossiq\Service\CaseType\CaseTypeChangeRecords
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseRebindService::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseType\CaseVersionMove::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\WorkflowTemplateBinding::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeChangeRecords::class)]
 class WorkflowTemplateBindingCopiesTest extends TestCase {
 	/**
 	 * Both classes, crossed with every shape of template rows.

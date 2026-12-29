@@ -25,13 +25,14 @@ use OCA\Dossiq\Service\Transfer\FederatedIdempotency;
 use OCA\Dossiq\Service\Transfer\TransferRegisterGateway;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * When a key is made, and which earlier transfer answers for it.
- *
- * @covers \OCA\Dossiq\Service\Transfer\FederatedIdempotency
- * @uses \OCA\Dossiq\Service\CaseTransfer\TransferStore
  */
+#[CoversClass(\OCA\Dossiq\Service\Transfer\FederatedIdempotency::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseTransfer\TransferStore::class)]
 class FederatedIdempotencyTest extends TestCase {
 
 	private function idempotency(bool $federation = true): FederatedIdempotency {

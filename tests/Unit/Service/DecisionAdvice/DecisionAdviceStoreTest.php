@@ -26,14 +26,16 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * OpenRegister's find() and saveObject() answer ObjectEntity, not arrays: the
  * store reads both through jsonSerialize().
  *
- * @covers \OCA\Dossiq\Service\DecisionAdvice\DecisionAdviceStore
- * @uses   \OCA\Dossiq\Service\DecisionAdvice\DecisionAdviceRefusal
  */
+#[CoversClass(\OCA\Dossiq\Service\DecisionAdvice\DecisionAdviceStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionAdvice\DecisionAdviceRefusal::class)]
 class DecisionAdviceStoreTest extends TestCase {
 
 	/**

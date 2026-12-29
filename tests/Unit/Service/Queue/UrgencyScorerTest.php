@@ -29,18 +29,19 @@ use OCA\Dossiq\Service\Term\WorkingDayRoll;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The urgency score of one item, asked of the scorer itself.
  *
- * @covers \OCA\Dossiq\Service\Queue\UrgencyScorer
- * @uses \OCA\Dossiq\Service\Queue\UrgencyProfile
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\Term\DayCount
- * @uses \OCA\Dossiq\Service\Queue\UrgencyScoreRun
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Queue\UrgencyScorer::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\UrgencyProfile::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\UrgencyScoreRun::class)]
 class UrgencyScorerTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

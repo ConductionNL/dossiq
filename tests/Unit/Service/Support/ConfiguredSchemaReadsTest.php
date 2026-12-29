@@ -39,21 +39,22 @@ use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 use ReflectionNamedType;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Each loader reads its own schema, or answers an empty list.
  *
- * @covers \OCA\Dossiq\Service\Consultation\ConsultationRepository
- * @covers \OCA\Dossiq\Service\SubCaseService
- * @covers \OCA\Dossiq\Service\DoorlooptijdService
- * @covers \OCA\Dossiq\Service\Email\CaseEmailRepository
- * @covers \OCA\Dossiq\Service\Milestone\MilestoneRepository
- * @covers \OCA\Dossiq\Service\ProcessMining\ProcessMiningDataLoader
- *
  * @spec openspec/specs/case-management/spec.md
- * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Consultation\ConsultationRepository::class)]
+#[CoversClass(\OCA\Dossiq\Service\SubCaseService::class)]
+#[CoversClass(\OCA\Dossiq\Service\DoorlooptijdService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Email\CaseEmailRepository::class)]
+#[CoversClass(\OCA\Dossiq\Service\Milestone\MilestoneRepository::class)]
+#[CoversClass(\OCA\Dossiq\Service\ProcessMining\ProcessMiningDataLoader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ConfiguredSchemaRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class ConfiguredSchemaReadsTest extends TestCase {
 	/**
 	 * Each loader, its arguments, the schema key it reads and the filters it sends.

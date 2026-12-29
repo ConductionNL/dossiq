@@ -32,12 +32,11 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Assistant\HermiqServiceCall
- * @covers \OCA\Dossiq\Service\Assistant\HermiqAssistantException
- * @covers \OCA\Dossiq\Service\Assistant\HermiqPost
- */
+#[CoversClass(\OCA\Dossiq\Service\Assistant\HermiqServiceCall::class)]
+#[CoversClass(\OCA\Dossiq\Service\Assistant\HermiqAssistantException::class)]
+#[CoversClass(\OCA\Dossiq\Service\Assistant\HermiqPost::class)]
 class HermiqServiceCallTest extends TestCase {
 	/**
 	 * A response with a status and a raw body.

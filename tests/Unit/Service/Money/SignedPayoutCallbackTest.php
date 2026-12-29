@@ -28,13 +28,14 @@ use OCP\IAppConfig;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A callback is signed only by the configured secret in one of the two headers,
  * and its body is read onto the stored payout vocabulary.
  *
- * @covers \OCA\Dossiq\Service\Money\SignedPayoutCallback
  */
+#[CoversClass(\OCA\Dossiq\Service\Money\SignedPayoutCallback::class)]
 class SignedPayoutCallbackTest extends TestCase {
 
 	/**

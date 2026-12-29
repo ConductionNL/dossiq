@@ -22,12 +22,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Term;
 
 use OCA\Dossiq\Service\Term\TermMove;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * How the case that moved the term is named.
  *
- * @covers \OCA\Dossiq\Service\Term\TermMove
  */
+#[CoversClass(\OCA\Dossiq\Service\Term\TermMove::class)]
 class TermMoveTest extends TestCase {
 
 	public function testTheSourceIsNamedByItsTitle(): void {

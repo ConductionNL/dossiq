@@ -29,10 +29,9 @@ namespace OCA\Dossiq\Tests\Unit\Service\Transitions;
 
 use OCA\Dossiq\Service\Transitions\RequiredFieldGuard;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversNothing;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 class RegisterAMoveGuardsTheAddressTest extends TestCase {
 	/**
 	 * The shipped flow of the move.

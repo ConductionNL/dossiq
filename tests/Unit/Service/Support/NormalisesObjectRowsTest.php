@@ -14,12 +14,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Support;
 use JsonSerializable;
 use OCA\Dossiq\Service\Support\NormalisesObjectRows;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Arrays, entities, serialisables and anything else.
  *
- * @covers \OCA\Dossiq\Service\Support\NormalisesObjectRows
  */
+#[CoversClass(\OCA\Dossiq\Service\Support\NormalisesObjectRows::class)]
 final class NormalisesObjectRowsTest extends TestCase {
 
 	/**

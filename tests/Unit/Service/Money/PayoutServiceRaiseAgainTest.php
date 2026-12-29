@@ -36,17 +36,17 @@ use OCA\Dossiq\Tests\Unit\Service\FakeTermijnStore;
 use OCA\Shillinq\Event\PayableRaisedEvent;
 use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Money\PayoutService
- * @uses \OCA\Dossiq\Service\Money\PayoutStore
- * @uses \OCA\Dossiq\Service\Money\PayoutRequester
- * @uses \OCA\Dossiq\Service\Money\PayoutRequest
- * @uses \OCA\Dossiq\Service\Money\MoneyStore
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- */
+#[CoversClass(\OCA\Dossiq\Service\Money\PayoutService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Money\PayoutStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Money\PayoutRequester::class)]
+#[UsesClass(\OCA\Dossiq\Service\Money\PayoutRequest::class)]
+#[UsesClass(\OCA\Dossiq\Service\Money\MoneyStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 class PayoutServiceRaiseAgainTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

@@ -44,16 +44,18 @@ use OCA\Dossiq\Service\Milestone\MilestoneSchedule;
 use OCA\Dossiq\Service\WorkingDayCalculator;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for the milestone timeline.
  *
- * @covers \OCA\Dossiq\Service\Milestone\MilestoneSchedule
- * @covers \OCA\Dossiq\Service\Milestone\MilestoneProjection
- * @covers \OCA\Dossiq\Service\Milestone\ChainStep
- * @covers \OCA\Dossiq\Service\Milestone\CycleSearch
- * @uses \OCA\Dossiq\Service\WorkingDayCalculator
  */
+#[CoversClass(\OCA\Dossiq\Service\Milestone\MilestoneSchedule::class)]
+#[CoversClass(\OCA\Dossiq\Service\Milestone\MilestoneProjection::class)]
+#[CoversClass(\OCA\Dossiq\Service\Milestone\ChainStep::class)]
+#[CoversClass(\OCA\Dossiq\Service\Milestone\CycleSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\WorkingDayCalculator::class)]
 class MilestoneScheduleTest extends TestCase {
 	use MatchesGoldenFiles;
 

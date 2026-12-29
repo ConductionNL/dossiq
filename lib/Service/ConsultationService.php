@@ -661,21 +661,7 @@ class ConsultationService implements ConsultationServiceInterface {
 			throw new RuntimeException('Invalid date format; expected Y-m-d');
 		}
 
-		$objectService = $this->requireObjectService();
-
-		$register = $this->settingsService->getConfigValue('register');
-		$schema = $this->settingsService->getConfigValue('consultation_schema');
-
-		$updateData = [
-			'latestResponseDate' => $newDeadline,
-			'extensionApproved' => true,
-		];
-
-		// Under the task store a consultation opened there has no row; its task carries the deadline.
-		if ($this->records->writesTasks() === false || $this->records->repository->findRow(consultationId: (string)$consultationId) !== null) {
-			$this->patchObjectAsArrayUnscoped(objectService: $objectService, target: [$register, $schema], id: (string)$consultationId, changes: $updateData);
-		}
-
+		$this->patchExtendedRow(consultationId: (string)$consultationId, newDeadline: $newDeadline);
 		$this->records->taskStore?->consultationFollower()->extend(rowId: (string)$consultationId, newDeadline: $newDeadline);
 
 		$this->logger->info(
@@ -689,6 +675,32 @@ class ConsultationService implements ConsultationServiceInterface {
 			'extensionApproved' => true,
 		];
 	}//end approveExtension()
+
+	/**
+	 * Store the approved deadline on the consultation's row, when it has one.
+	 *
+	 * Under the task store a consultation opened there has no row; its task carries the deadline.
+	 *
+	 * @param string $consultationId The consultation UUID
+	 * @param string $newDeadline    The new deadline date (Y-m-d)
+	 *
+	 * @return void
+	 *
+	 * @throws \RuntimeException If OpenRegister is unavailable
+	 */
+	private function patchExtendedRow(string $consultationId, string $newDeadline): void {
+		$objectService = $this->requireObjectService();
+		if ($this->records->writesTasks() === true && $this->records->repository->findRow(consultationId: $consultationId) === null) {
+			return;
+		}
+
+		$this->patchObjectAsArrayUnscoped(
+			objectService: $objectService,
+			target: [$this->settingsService->getConfigValue('register'), $this->settingsService->getConfigValue('consultation_schema')],
+			id: $consultationId,
+			changes: ['latestResponseDate' => $newDeadline, 'extensionApproved' => true]
+		);
+	}//end patchExtendedRow()
 
 	/**
 	 * Raise the decidesk advice Decision for a consultation and persist its ref.

@@ -34,14 +34,16 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for the filinq-backed template adapter.
  *
- * @covers \OCA\Dossiq\Service\DecisionDocument\FilinqTemplateEngineAdapter
- * @uses \OCA\Dossiq\Support\FleetAppId
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionTemplateEngine
  */
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\FilinqTemplateEngineAdapter::class)]
+#[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionTemplateEngine::class)]
 class FilinqTemplateEngineAdapterTest extends TestCase {
 
 	/**

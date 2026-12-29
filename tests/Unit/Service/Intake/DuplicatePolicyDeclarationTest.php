@@ -36,14 +36,14 @@ use OCP\IUser;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The duplicate declaration and the candidate sent to the check.
  *
- * @covers \OCA\Dossiq\Service\Intake\DuplicatePolicy
- *
  * @spec openspec/specs/friendly-case-create-form/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Intake\DuplicatePolicy::class)]
 class DuplicatePolicyDeclarationTest extends TestCase {
 
 	/**

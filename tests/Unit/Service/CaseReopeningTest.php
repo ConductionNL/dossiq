@@ -15,10 +15,9 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\CaseReopening;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\CaseReopening
- */
+#[CoversClass(\OCA\Dossiq\Service\CaseReopening::class)]
 class CaseReopeningTest extends TestCase {
 
 	/**

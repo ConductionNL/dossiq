@@ -24,14 +24,14 @@ namespace OCA\Dossiq\Tests\Unit\Service\Cases;
 
 use OCA\Dossiq\Service\Cases\RebindMove;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * What a rebind writes to the case's journal and reports back.
  *
- * @covers \OCA\Dossiq\Service\Cases\RebindMove
- *
  * @spec openspec/specs/zaaktype-versioning/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Cases\RebindMove::class)]
 class RebindMoveTest extends TestCase {
 
 	/**

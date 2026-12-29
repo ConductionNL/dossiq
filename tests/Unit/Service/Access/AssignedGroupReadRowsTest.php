@@ -21,12 +21,13 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
- * @covers \OCA\Dossiq\Service\Access\AssignedGroupReadRows
  *
  * @spec openspec/specs/case-access-control/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Access\AssignedGroupReadRows::class)]
 class AssignedGroupReadRowsTest extends TestCase {
 
 	/**

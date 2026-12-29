@@ -28,12 +28,11 @@ namespace OCA\Dossiq\Tests\Unit\Service\Transitions;
 
 use OCA\Dossiq\Service\Transitions\RequiredDocumentGuard;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Transitions\RequiredDocumentGuard
- *
- * @uses \OCA\Dossiq\Service\Transitions\GuardResult
- */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\RequiredDocumentGuard::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\GuardResult::class)]
 class RequiredDocumentGuardTest extends TestCase {
 	/**
 	 * @return void

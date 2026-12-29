@@ -30,16 +30,17 @@ use OCA\Dossiq\Service\Flow\RetiredDocumentSteps;
 use OCA\Dossiq\Service\Flow\RetiredTemplateSyntax;
 use OCA\Dossiq\Service\Flow\UnmappableStep;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Retired document steps as generate-document steps.
  *
- * @covers \OCA\Dossiq\Service\Flow\RetiredDocumentSteps
- * @uses   \OCA\Dossiq\Service\Flow\RetiredTemplateSyntax
- * @uses   \OCA\Dossiq\Service\Flow\UnmappableStep
- *
  * @spec openspec/specs/flow-nodes-to-their-owners/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Flow\RetiredDocumentSteps::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\RetiredTemplateSyntax::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\UnmappableStep::class)]
 class RetiredDocumentStepsTest extends TestCase {
 
 	/**

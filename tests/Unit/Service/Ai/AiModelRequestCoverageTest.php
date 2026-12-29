@@ -29,6 +29,7 @@ use OCA\Dossiq\Service\Ai\AiModelRequest;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A cloud model gets the stored API key as a bearer token, and a 2xx answer comes back as its body.
@@ -36,8 +37,8 @@ use OCA\Dossiq\Tests\Support\FunctionShadow;
  * The request goes to PHP's built-in server on the loopback interface, which echoes the
  * Authorization header it received.
  *
- * @covers \OCA\Dossiq\Service\Ai\AiModelRequest
  */
+#[CoversClass(\OCA\Dossiq\Service\Ai\AiModelRequest::class)]
 class AiModelRequestCoverageTest extends TestCase {
 
 	/**

@@ -32,18 +32,19 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 use ZipArchive;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 require_once __DIR__ . '/../../Support/function-shadows.php';
 
 /**
  * The slug a package is named after, and the manifest of a first export.
  *
- * @covers \OCA\Dossiq\Service\CaseDefinitionExportService
- *
- * @uses \OCA\Dossiq\Service\CaseDefinitionContents
- * @uses \OCA\Dossiq\Service\CaseDefinitionExport
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinitionExportService::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDefinitionContents::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDefinitionExport::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
 class CaseDefinitionExportServiceCoverageTest extends TestCase {
 
 	/**
