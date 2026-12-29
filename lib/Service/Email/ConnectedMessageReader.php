@@ -70,7 +70,7 @@ final class ConnectedMessageReader {
 			return null;
 		}
 
-		$source      = self::sourceOf(call: $call, clientFactory: $clientFactory, subject: ['mailbox' => $mailbox, 'message' => $message]);
+		$source      = self::sourceOf(call: $call, subject: ['mailbox' => $mailbox, 'message' => $message, 'clientFactory' => $clientFactory]);
 		$attachments = $call->manager->getMailAttachments($call->account, $mailbox, $message);
 
 		return array_merge(self::headers(source: $source), ['source' => $source, 'attachments' => self::attachmentFiles(found: $attachments)]);
@@ -79,14 +79,14 @@ final class ConnectedMessageReader {
 	/**
 	 * The raw source of a message, '' when Mail answers none.
 	 *
-	 * @param ThreadingLookup $call          Mail's manager and the account.
-	 * @param Closure         $clientFactory Opens an IMAP client for the account.
-	 * @param array{mailbox: object, message: object} $subject Mail's mailbox and the message in it.
+	 * @param ThreadingLookup                                                $call    Mail's manager and the account.
+	 * @param array{mailbox: object, message: object, clientFactory: Closure} $subject Mail's mailbox, the message in it
+	 *                                                                                and what opens an IMAP client for the account.
 	 *
 	 * @return string The source.
 	 */
-	private static function sourceOf(ThreadingLookup $call, Closure $clientFactory, array $subject): string {
-		['mailbox' => $mailbox, 'message' => $message] = $subject;
+	private static function sourceOf(ThreadingLookup $call, array $subject): string {
+		['mailbox' => $mailbox, 'message' => $message, 'clientFactory' => $clientFactory] = $subject;
 		$source = (new MailSourceReader())->read(
 			manager: $call->manager,
 			clientFactory: $clientFactory,
