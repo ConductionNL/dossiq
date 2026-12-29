@@ -77,6 +77,25 @@ final class CarryInspectionRunsOntoTasksTest extends TestCase {
 	}//end testEachRunIsCarriedOnceAndARefusalIsCounted()
 
 	/**
+	 * A report carried before its schema was renamed is not carried again under the new slug.
+	 *
+	 * @return void
+	 */
+	public function testAReportCarriedUnderItsDutchSlugIsNotCarriedAgain(): void {
+		$tasks = self::taskLayer(refuse: '');
+		$tasks->imported[] = ['objectUuid' => 'case-1', 'kind' => 'inspection', 'metadata' => ['legacyRef' => 'inspectieRapport/r-1']];
+		$store = self::store(
+			['inspectionReport' => [['@self' => ['id' => 'r-1'], 'case' => 'case-1', 'checklist' => 'a-1', 'inspector' => 'u1', 'result' => 'conform', 'items' => []]]]
+		);
+
+		$output = $this->createMock(IOutput::class);
+		$output->expects($this->once())->method('info')->with($this->stringContains('0 carried, 1 already carried, 0 failed'));
+		$this->step(store: $store, tasks: $tasks)->run($output);
+
+		$this->assertCount(1, $tasks->imported);
+	}//end testAReportCarriedUnderItsDutchSlugIsNotCarriedAgain()
+
+	/**
 	 * An offline leaf result is carried onto the case and inspector of its
 	 * planned inspection; one whose planned inspection names no case is not.
 	 *

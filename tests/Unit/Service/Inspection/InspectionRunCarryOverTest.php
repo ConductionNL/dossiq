@@ -173,4 +173,16 @@ final class InspectionRunCarryOverTest extends TestCase {
 		$this->assertSame('t-3', $data['templateId']);
 		$this->assertSame('2026-09-03T09:00:00Z', $data['metadata']['legacyCompletedAt']);
 	}//end testAStackCResultWithoutAnOutcomeGetsTheRulesVerdict()
+
+	/**
+	 * A renamed source schema still answers the reference its runs were carried under.
+	 *
+	 * @return void
+	 */
+	public function testARenamedSchemaAnswersItsEarlierReference(): void {
+		$carry = new InspectionRunCarryOver();
+
+		$this->assertSame('inspectieRapport/r-1', $carry->earlierLegacyRef(schema: 'inspectionReport', object: ['@self' => ['id' => 'r-1']]));
+		$this->assertSame('', $carry->earlierLegacyRef(schema: 'inspectionChecklistRun', object: ['@self' => ['id' => 'b-1']]));
+	}//end testARenamedSchemaAnswersItsEarlierReference()
 }//end class
