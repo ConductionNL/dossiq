@@ -125,7 +125,7 @@ class UploadedDocumentWriterTest extends TestCase {
 	 * @return void
 	 */
 	public function testASubmittedUploadCarriesItsMetadataOntoTheRecord(): void {
-		$files = $this->createMock(originalClassName: DocumentRecordStore::class);
+		$files = $this->createMock(DocumentRecordStore::class);
 		$files->method('storeFileOnObject')->willReturn(0);
 		$metadata = [
 			'informatieobjecttype' => 'type-1',

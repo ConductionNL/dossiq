@@ -195,7 +195,7 @@ class FreeFormMoveRefusalTest extends TestCase {
 	 */
 	public function testTheListenerIsHandedTheMoveFromTheCasesStatus(): void {
 		$kept  = [];
-		$notes = $this->createMock(originalClassName: CaseMoveNotes::class);
+		$notes = $this->createMock(CaseMoveNotes::class);
 		$notes->method('keepMove')->willReturnCallback(
 			static function (string $caseId, array $move) use (&$kept): void {
 				$kept[] = [$caseId, $move];

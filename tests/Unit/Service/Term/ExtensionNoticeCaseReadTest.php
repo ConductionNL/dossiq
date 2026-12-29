@@ -160,7 +160,7 @@ class ExtensionNoticeCaseReadTest extends TestCase {
 			}
 		);
 
-		$notifications = $this->createMock(originalClassName: TermNotificationService::class);
+		$notifications = $this->createMock(TermNotificationService::class);
 		$notifications->expects(self::once())->method('sendTermijnNotification')
 			->with(
 				'extension',

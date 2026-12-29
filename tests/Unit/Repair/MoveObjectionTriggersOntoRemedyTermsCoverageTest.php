@@ -155,20 +155,20 @@ class MoveObjectionTriggersOntoRemedyTermsCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutATriggerSchemaNothingIsRead(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('isOpenRegisterAvailable')->willReturn(true);
 		$settings->method('getObjectService')->willReturn(new \stdClass());
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key): string => (['register' => 'dossiq'][$key] ?? ''));
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('warning');
 		$output->expects($this->never())->method('info');
 
 		$step = new MoveObjectionTriggersOntoRemedyTerms(
 			settingsService: $settings,
-			terms: $this->createMock(originalClassName: TermServiceInterface::class),
-			remedies: $this->createMock(originalClassName: CaseRemedy::class),
-			decisions: $this->createMock(originalClassName: DecisionDocumentRepository::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			terms: $this->createMock(TermServiceInterface::class),
+			remedies: $this->createMock(CaseRemedy::class),
+			decisions: $this->createMock(DecisionDocumentRepository::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 		$step->run(output: $output);
 	}//end testWithoutATriggerSchemaNothingIsRead()

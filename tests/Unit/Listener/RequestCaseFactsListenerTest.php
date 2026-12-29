@@ -198,7 +198,7 @@ class RequestCaseFactsListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testACompleteRequestDoesNotReadItsCase(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('warning');
 
 		$event = new ObjectCreatingEvent(

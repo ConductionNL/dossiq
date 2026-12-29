@@ -130,10 +130,10 @@ class DigestPreferencesRoutingTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md#requirement-the-daily-digest-switch-is-a-notification-preference-req-urs-06
 	 */
 	public function testARoutedValueWithoutADecidingLayerKeepsTheLocalSource(): void {
-		$routing = $this->createMock(originalClassName: NotificationRouting::class);
+		$routing = $this->createMock(NotificationRouting::class);
 		$routing->method('digestEnabledFor')->willReturn(false);
 		$routing->method('digestDecidedBy')->willReturn(null);
-		$userConfig = $this->createMock(originalClassName: IUserConfig::class);
+		$userConfig = $this->createMock(IUserConfig::class);
 		$userConfig->method('getValueBool')->willReturn(true);
 		$userConfig->method('getValueInt')->willReturn(8);
 
@@ -168,10 +168,10 @@ class DigestPreferencesRoutingTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md#requirement-the-daily-digest-switch-is-a-notification-preference-req-urs-06
 	 */
 	public function testTheDecidingScopeTravelsWithTheValue(): void {
-		$routing = $this->createMock(originalClassName: NotificationRouting::class);
+		$routing = $this->createMock(NotificationRouting::class);
 		$routing->method('digestEnabledFor')->willReturn(false);
 		$routing->method('digestDecidedBy')->willReturn(['source' => 'group-default', 'scope' => 'team']);
-		$userConfig = $this->createMock(originalClassName: IUserConfig::class);
+		$userConfig = $this->createMock(IUserConfig::class);
 		$userConfig->method('getValueBool')->willReturn(true);
 		$userConfig->method('getValueInt')->willReturn(8);
 		$settings = new DigestPreferences(userConfig: $userConfig, routing: $routing, logger: new NullLogger());

@@ -124,7 +124,7 @@ class EndOfDayReadStatesTest extends TestCase {
 	 * @return EndOfDayReadStates
 	 */
 	private function service(?object $mapper, ?array $task = null, ?\Throwable $failure = null): EndOfDayReadStates {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		if ($failure !== null) {
 			$settings->method('getOpenRegisterClass')->willThrowException($failure);
 		} else {
@@ -132,10 +132,10 @@ class EndOfDayReadStatesTest extends TestCase {
 		}
 
 		$settings->method('getObjectService')->willReturn(null);
-		$tasks = $this->createMock(originalClassName: EngineTaskGateway::class);
+		$tasks = $this->createMock(EngineTaskGateway::class);
 		$tasks->method('find')->willReturn($task);
 
-		return new EndOfDayReadStates(settings: $settings, tasks: $tasks, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		return new EndOfDayReadStates(settings: $settings, tasks: $tasks, logger: $this->createMock(LoggerInterface::class));
 	}//end service()
 
 	/**

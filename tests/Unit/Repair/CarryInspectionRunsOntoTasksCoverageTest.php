@@ -120,18 +120,18 @@ class CarryInspectionRunsOntoTasksCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutTheTaskLayerNothingIsCarried(): void {
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getObjectService')->willReturn(new \stdClass());
 		$settings->method('getOpenRegisterClass')->willReturn(null);
 		$settings->method('getConfigValue')->willReturnMap([['register', '', 'dossiq']]);
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('warning');
 		$output->expects($this->never())->method('info');
 
 		$step = new CarryInspectionRunsOntoTasks(
 			settingsService: $settings,
-			inbox: $this->createMock(originalClassName: EngineInboxQueryInterface::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			inbox: $this->createMock(EngineInboxQueryInterface::class),
+			logger: $this->createMock(LoggerInterface::class)
 		);
 		$step->run(output: $output);
 	}//end testWithoutTheTaskLayerNothingIsCarried()
