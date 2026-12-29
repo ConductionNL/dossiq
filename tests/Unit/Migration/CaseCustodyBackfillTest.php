@@ -218,8 +218,7 @@ class CaseCustodyBackfillTest extends TestCase {
 			credit: ['from' => '2026-03-03T09:00:00+01:00', 'reason' => 'Registered', 'movedBy' => 'jan'],
 		);
 		$chain->move(CustodyMove::create(
-			caseId: 'case-1',
-			holder: ['organisationUnit' => 'toezicht', 'handler' => 'sofie'],
+			holder: ['caseId' => 'case-1', 'organisationUnit' => 'toezicht', 'handler' => 'sofie'],
 			credit: ['reason' => 'Handhaving', 'movedBy' => 'jan', 'movedAt' => '2026-04-12T14:30:00+02:00'],
 		));
 

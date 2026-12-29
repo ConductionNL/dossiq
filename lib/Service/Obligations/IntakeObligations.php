@@ -374,22 +374,21 @@ class IntakeObligations {
 			return ($refusal ?? ['status' => 404, 'body' => ['error' => 'not_found']]);
 		}
 
-		return $this->recordAnswer(case: $case, caseId: $caseId, kind: $kind, answer: ['answer' => $answer, 'holder' => $holder]);
+		return $this->recordAnswer(target: ['case' => $case, 'caseId' => $caseId, 'kind' => $kind], answer: ['answer' => $answer, 'holder' => $holder]);
 	}//end settleAs()
 
 	/**
 	 * Settle the obligation and write the answer onto the case entry, see settleAs().
 	 *
-	 * @param array<string, mixed>                                                                 $case   The case.
-	 * @param string                                                                               $caseId The case id.
-	 * @param string                                                                               $kind   The obligation kind.
+	 * @param array{case: array<string, mixed>, caseId: string, kind: string}                    $target The case, its id and the obligation kind.
 	 * @param array{answer: string, holder: array{subject: string, trust: string, code: string}} $answer The answer, and the holder who gave it.
 	 *
 	 * @return array{status: int, body: array<string, mixed>}
 	 *
 	 * @spec exclude one step of settleAs(), which carries the requirement
 	 */
-	private function recordAnswer(array $case, string $caseId, string $kind, array $answer): array {
+	private function recordAnswer(array $target, array $answer): array {
+		['case' => $case, 'caseId' => $caseId, 'kind' => $kind] = $target;
 		$obligationId = $this->obligations->idForSource(source: self::sourceFor(caseId: $caseId, kind: $kind));
 		if ($obligationId === '') {
 			return ['status' => 503, 'body' => ['error' => 'try_again_later']];

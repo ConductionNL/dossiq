@@ -167,10 +167,5 @@ export function createPagesSeenReporter({
 		}, delay)
 	}
 
-	return {
-		displayed,
-		flush,
-		settle,
-		reported: () => [...reported].sort((a, b) => a - b),
-	}
+	return { displayed, flush, settle, reported: () => [...reported].sort((a, b) => a - b) }
 }
