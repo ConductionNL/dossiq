@@ -60,7 +60,7 @@ class BezwaarLegalHoldSchemaCoverageTest extends TestCase {
 		$this->assertContains(needle: 'objectionProceeding', haystack: $opens);
 		$this->assertContains(needle: 'objection', haystack: $opens);
 		$this->assertContains(
-			needle: 'beroep',
+			needle: 'appeal',
 			haystack: $opens,
 			message: 'An open beroep must place a legal hold; without it a case under appeal is destruction-eligible.'
 		);
@@ -80,7 +80,7 @@ class BezwaarLegalHoldSchemaCoverageTest extends TestCase {
 		$closes = $this->constant(name: 'CLOSING_SCHEMAS');
 
 		$counterparts = [
-			'appealDecision' => 'beroep',
+			'appealDecision' => 'appeal',
 			'objectionDecision' => 'objectionProceeding',
 		];
 

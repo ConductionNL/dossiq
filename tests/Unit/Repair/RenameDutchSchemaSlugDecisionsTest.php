@@ -207,13 +207,14 @@ final class RenameDutchSchemaSlugDecisionsTest extends TestCase {
 	public function testEnforcementAndTransferSlugsAreRenamedInPlace(): void {
 		$plan = $this->decisions->plan(
 			RenameDutchSchemaSlugs::SLUG_MAP,
-			['handhavingsactie', 'casetransfer', 'bezwaaradviescommissie', 'bezwaarDecision', 'case']
+			['handhavingsactie', 'casetransfer', 'bezwaaradviescommissie', 'bezwaarDecision', 'beroep', 'case']
 		);
 
 		self::assertSame('enforcementAction', $plan['renames']['handhavingsactie']);
 		self::assertSame('caseTransfer', $plan['renames']['casetransfer']);
 		self::assertSame('objectionAdvisoryCommittee', $plan['renames']['bezwaaradviescommissie']);
 		self::assertSame('objectionDecision', $plan['renames']['bezwaarDecision']);
+		self::assertSame('appeal', $plan['renames']['beroep']);
 		self::assertSame([], $plan['refused']);
 
 	}//end testEnforcementAndTransferSlugsAreRenamedInPlace()

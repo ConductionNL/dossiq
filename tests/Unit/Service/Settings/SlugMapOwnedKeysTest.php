@@ -42,7 +42,7 @@ class SlugMapOwnedKeysTest extends TestCase {
 		'caseIncident',
 		'workflowTemplate',
 		'automaticAction',
-		'beroep',
+		'appeal',
 		'mapLayer',
 		'wmsLayer',
 		'case-location',

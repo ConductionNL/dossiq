@@ -108,11 +108,11 @@ class CaseLegalHoldListenerTest extends TestCase {
 	public function testProceedingsPlaceAndReleaseHoldsOnTheirCase(): void {
 		$this->created(slug: 'objection', object: ['case' => 'case-1']);
 		$this->created(slug: 'objectionProceeding', object: ['case' => 'case-2']);
-		$this->created(slug: 'beroep', object: ['case' => 'case-3']);
+		$this->created(slug: 'appeal', object: ['case' => 'case-3']);
 		$this->created(slug: 'appealDecision', object: ['case' => 'case-4']);
 		$this->created(slug: 'hearing', object: ['case' => 'case-5']);
-		$this->created(slug: 'beroep', object: ['case' => '']);
-		$this->created(slug: 'beroep', object: []);
+		$this->created(slug: 'appeal', object: ['case' => '']);
+		$this->created(slug: 'appeal', object: []);
 
 		$this->assertSame(
 			[['case-1', true], ['case-2', true], ['case-3', true], ['case-4', false]],

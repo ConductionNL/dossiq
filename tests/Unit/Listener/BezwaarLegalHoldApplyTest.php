@@ -215,7 +215,7 @@ class BezwaarLegalHoldApplyTest extends TestCase {
 		$this->held = ['case-2', 'case-3'];
 
 		$this->created(slug: 'objection', object: ['case' => 'case-1']);
-		$this->created(slug: 'beroep', object: ['case' => 'case-2']);
+		$this->created(slug: 'appeal', object: ['case' => 'case-2']);
 		$this->created(slug: 'appealDecision', object: ['case' => 'case-3']);
 		$this->created(slug: 'appealDecision', object: ['case' => 'case-4']);
 		$this->created(slug: 'objection', object: ['case' => 'case-boom']);

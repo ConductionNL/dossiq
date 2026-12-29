@@ -42,13 +42,13 @@ final class HeldCaseRecords {
 	/**
 	 * Schemas whose creation opens a proceeding against a case (places a hold).
 	 *
-	 * An appeal (`beroep`) opens a proceeding exactly as an objection does, and
+	 * An appeal (`appeal`) opens a proceeding exactly as an objection does, and
 	 * its closing record `appealDecision` is in {@see CLOSING_SCHEMAS}; without
 	 * it a case under appeal stayed destruction-eligible.
 	 *
 	 * @var array<int, string>
 	 */
-	public const OPENING_SCHEMAS = ['objection', 'objectionProceeding', 'beroep'];
+	public const OPENING_SCHEMAS = ['objection', 'objectionProceeding', 'appeal'];
 
 	/**
 	 * Schemas whose creation closes a proceeding (releases the hold).

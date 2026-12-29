@@ -82,6 +82,7 @@ class RenameDutchSchemaSlugs implements IRepairStep {
 		'bezwaar' => 'objectionProceeding',
 		'bezwaaradviescommissie' => 'objectionAdvisoryCommittee',
 		'bezwaarDecision' => 'objectionDecision',
+		'beroep' => 'appeal',
 		// NOT 'catalog'. opencatalogi owns that slug and slugs are global on a
 		// shared OpenRegister, so this rename would have minted a name another
 		// app answers to. 'zgwCatalogus' is the slug dossiq's own ZGW catalogue

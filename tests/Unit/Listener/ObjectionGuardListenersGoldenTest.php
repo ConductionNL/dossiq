@@ -108,7 +108,7 @@ class ObjectionGuardListenersGoldenTest extends TestCase {
 		$settings->method('getConfigValue')->willReturnCallback(
 			function (string $key): string {
 				$this->log[] = ['getConfigValue' => $key];
-				return ['register' => 'reg', 'bezwaar_schema' => 'objection', 'beroep_schema' => 'appeal', 'objection_decision_schema' => 'decision'][$key] ?? $key;
+				return ['register' => 'reg', 'bezwaar_schema' => 'objection', 'appeal_schema' => 'appeal', 'objection_decision_schema' => 'decision'][$key] ?? $key;
 			}
 		);
 		$objects = null;

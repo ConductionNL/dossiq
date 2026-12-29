@@ -27,6 +27,10 @@
         "version": "1.1.0",
         "digest": "8c76bd3091e4ad1036449d947f087c766d0a26cb5d7f054d377d47585e0a77b1"
     },
+    "lib/Settings/dossiq_mock_register.json::appeal": {
+        "version": "1.1.0",
+        "digest": "007a199515b0d570e73a0feaccd04ad4d6b9bd35eb92903518a6cf56038e7a2a"
+    },
     "lib/Settings/dossiq_mock_register.json::appealDecision": {
         "version": "1.0.0",
         "digest": "0254438aa49ba0beab7fbd50e9eddfb60235960bf622415697fc6c8b52503409"
@@ -46,10 +50,6 @@
     "lib/Settings/dossiq_mock_register.json::belplan": {
         "version": "1.1.0",
         "digest": "f22029bb8d4130c983f4310f41a86ceb23cd49c7affbfbe218654f517248fbb9"
-    },
-    "lib/Settings/dossiq_mock_register.json::beroep": {
-        "version": "1.0.2",
-        "digest": "961d32bffd59a5bd06c30d04582202704f0faca8a56da757e136b9c4652322b9"
     },
     "lib/Settings/dossiq_mock_register.json::beschikking": {
         "version": "1.2.0",
@@ -575,6 +575,10 @@
         "version": "1.2.0",
         "digest": "83e64b321b8668783907ce01391f6a7c4ff7c5d90749c507569d027da86eaba8"
     },
+    "lib/Settings/dossiq_register.json::appeal": {
+        "version": "1.1.0",
+        "digest": "007a199515b0d570e73a0feaccd04ad4d6b9bd35eb92903518a6cf56038e7a2a"
+    },
     "lib/Settings/dossiq_register.json::appealDecision": {
         "version": "1.0.0",
         "digest": "0254438aa49ba0beab7fbd50e9eddfb60235960bf622415697fc6c8b52503409"
@@ -586,10 +590,6 @@
     "lib/Settings/dossiq_register.json::bacAdviceRequest": {
         "version": "1.0.3",
         "digest": "84df72b37f1ce5bfc66db77981e756c338f266cf245fd16bd4a62bde32f09b2c"
-    },
-    "lib/Settings/dossiq_register.json::beroep": {
-        "version": "1.0.2",
-        "digest": "961d32bffd59a5bd06c30d04582202704f0faca8a56da757e136b9c4652322b9"
     },
     "lib/Settings/dossiq_register.json::case": {
         "version": "1.56.1",

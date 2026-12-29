@@ -1062,10 +1062,10 @@
           }
         }
       },
-      "beroep": {
-        "slug": "beroep",
+      "appeal": {
+        "slug": "appeal",
         "icon": "ScaleBalance",
-        "version": "1.0.2",
+        "version": "1.1.0",
         "x-schema-org": "schema:LegalAction",
         "title": "Appeal",
         "description": "Beroep escalation envelope: the municipality's tracking record around a citizen's appeal of a beslissing op bezwaar at the administrative court (rechtbank, Awb hoofdstuk 8). Dossiq does NOT run the court process; this schema captures filing window, court reference, chamber, file-inspection requests (Awb 8:42), judgment outcome, and cascade back into the bezwaar workflow. OpenRegister provides the per-save audit trail; the dwingend marker on the source bezwaar is set by the link marker rule the bezwaar-beroep package declares (link_marker_rules).",
@@ -15979,7 +15979,7 @@
       {
         "@self": {
           "register": "dossiq",
-          "schema": "beroep",
+          "schema": "appeal",
           "slug": "beroep-beroep-1-1",
           "id": "1c593e34-e17b-41dd-a054-304b1e6e2316"
         },
@@ -16010,7 +16010,7 @@
       {
         "@self": {
           "register": "dossiq",
-          "schema": "beroep",
+          "schema": "appeal",
           "slug": "beroep-beroep-2-2",
           "id": "08f58c1d-affb-4322-a484-9dd1f468ad2c"
         },
@@ -16041,7 +16041,7 @@
       {
         "@self": {
           "register": "dossiq",
-          "schema": "beroep",
+          "schema": "appeal",
           "slug": "beroep-beroep-3-3",
           "id": "87b24b33-0c8c-4476-ab4d-33fc64f00376"
         },

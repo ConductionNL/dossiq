@@ -41,7 +41,7 @@ use Psr\Log\LoggerInterface;
 class NarrowedSubscriptionRegistrarTest extends TestCase {
 
 	private const LIFECYCLE = ['objectionProceeding', 'objection', 'hearingSession', 'advisoryReport', 'decision'];
-	private const LEGAL_HOLD = ['objection', 'objectionProceeding', 'beroep', 'objectionDecision', 'appealDecision'];
+	private const LEGAL_HOLD = ['objection', 'objectionProceeding', 'appeal', 'objectionDecision', 'appealDecision'];
 
 	#[RunInSeparateProcess]
 	public function testEachListenerSubscribesNarrowedToItsSchemas(): void {

@@ -139,7 +139,7 @@ class SchemaSlugMap {
 		'objectionProceeding' => 'bezwaar_schema',
 		'objectionAdvisoryCommittee' => 'objection_advisory_committee_schema',
 		'bacAdviceRequest' => 'bac_advice_request_schema',
-		'beroep' => 'beroep_schema',
+		'appeal' => 'appeal_schema',
 		'objectionDecision' => 'objection_decision_schema',
 		// Beschikking lifecycle (beschikking-generatie spec) — Awb besluit.
 		// These four were imported by `register.d/30-beschikking.json` but never

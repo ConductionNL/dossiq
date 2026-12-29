@@ -62,7 +62,7 @@ class AwbProceedingScanner {
 	 *
 	 * @var array<int, string>
 	 */
-	private const OPENING_SCHEMAS = ['objectionProceeding', 'objection', 'beroep'];
+	private const OPENING_SCHEMAS = ['objectionProceeding', 'objection', 'appeal'];
 
 	/**
 	 * Scan failures collected while listing objects, reported by the caller.
