@@ -201,8 +201,8 @@ export default {
 		 * @spec openspec/specs/beschikking-generatie/spec.md#requirement-a-decision-template-may-render-through-a-document-vendor-req-bg-vendor-01
 		 */
 		async save() {
-			await this.saveWith(
-				async () => {
+			await this.saveWith({
+				write: async () => {
 					this.caseType = await saveDecisionEngines(
 						this.caseTypeId,
 						this.caseType,
@@ -210,11 +210,11 @@ export default {
 					)
 					this.rows = decisionRowsFrom(this.caseType)
 				},
-				t('dossiq', 'Decisions saved.'),
-				(error) =>
+				saved: t('dossiq', 'Decisions saved.'),
+				refusal: (error) =>
 					refusalSentence(error)
 					|| t('dossiq', 'The decisions could not be saved.'),
-			)
+			})
 		},
 	},
 }
