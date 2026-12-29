@@ -638,7 +638,12 @@ class ConsultationService implements ConsultationServiceInterface {
 			'extensionApproved' => true,
 		];
 
-		$this->patchObjectAsArrayUnscoped(objectService: $objectService, target: [$register, $schema], id: (string)$consultationId, changes: $updateData);
+		// Under the task store a consultation opened there has no row; its task carries the deadline.
+		if ($this->records->writesTasks() === false || $this->records->repository->findRow(consultationId: (string)$consultationId) !== null) {
+			$this->patchObjectAsArrayUnscoped(objectService: $objectService, target: [$register, $schema], id: (string)$consultationId, changes: $updateData);
+		}
+
+		$this->records->taskStore?->consultationFollower()->extend(rowId: (string)$consultationId, newDeadline: $newDeadline);
 
 		$this->logger->info(
 			'Extension approved for consultation ' . $consultationId . ', new deadline: ' . $newDeadline,

@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Task;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\TaskActorRef;
 use OCA\OpenRegister\Service\Task\TaskAnswer;
 use OCA\Dossiq\Service\SettingsService;
 use Psr\Container\ContainerInterface;
@@ -343,4 +344,41 @@ class EngineTaskKeyedGateway extends EngineTaskGateway {
             );
         }
     }//end completeWithResult()
+
+    /**
+     * Move a task's due date through the engine's own edit verb.
+     *
+     * @param string      $taskId  The task to edit.
+     * @param string      $dueDate The new due date (Y-m-d).
+     * @param string|null $actor   The identity editing it.
+     *
+     * @return boolean Whether the engine accepted it.
+     *
+     * @spec openspec/changes/advice-onto-task/tasks.md
+     */
+    public function editDueDate(string $taskId, string $dueDate, ?string $actor): bool {
+        $id = trim($taskId);
+        $service = null;
+        if ($id !== '') {
+            $service = $this->resolveService();
+        }
+
+        if ($service === null) {
+            return $this->engineRefused(
+                sentence: 'Dossiq: the engine cannot edit a task on this instance',
+                context: ['exception' => 'The task engine cannot edit a task on this instance.', 'task' => $id]
+            );
+        }
+
+        try {
+            $service->edit(ref: new TaskActorRef(uuid: $id, actor: $actor), changes: ['dueDate' => $dueDate]);
+
+            return true;
+        } catch (Throwable $e) {
+            return $this->engineRefused(
+                sentence: 'Dossiq: the engine refused a task edit',
+                context: ['exception' => $e->getMessage(), 'task' => $id]
+            );
+        }
+    }//end editDueDate()
 }//end class

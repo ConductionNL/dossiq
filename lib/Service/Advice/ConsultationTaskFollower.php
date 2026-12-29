@@ -90,6 +90,29 @@ class ConsultationTaskFollower {
 	}//end follow()
 
 	/**
+	 * Follow an approved deadline extension onto the consultation's task as its new due date.
+	 *
+	 * @param string $rowId       The consultation uuid.
+	 * @param string $newDeadline The approved deadline (Y-m-d).
+	 *
+	 * @return boolean Whether the task's due date moved.
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	public function extend(string $rowId, string $newDeadline): bool {
+		if ($this->store->writesTasks() === false) {
+			return false;
+		}
+
+		$taskId = $this->tasks->keyedTaskId(key: 'dossiq:consultation/' . trim($rowId));
+		if ($taskId === '') {
+			return false;
+		}
+
+		return $this->tasks->editDueDate(taskId: $taskId, dueDate: $newDeadline, actor: $this->actor());
+	}//end extend()
+
+	/**
 	 * The engine task a transition follows; empty when the status leaves the task as it is or no task exists.
 	 *
 	 * @param string               $rowId  The consultation uuid.
