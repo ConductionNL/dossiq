@@ -160,11 +160,8 @@ class CustodyCaseCreatedListener implements IEventListener {
 		try {
 			$this->custody->begin(
 				caseId: $caseId,
-				organisationUnit: trim((string)($payload['assignedGroup'] ?? '')),
-				handler: trim((string)($payload['assignee'] ?? '')),
-				from: $this->startOf(payload: $payload),
-				reason: self::REASON,
-				movedBy: trim((string)($payload['createdBy'] ?? '')),
+				holder: ['organisationUnit' => trim((string)($payload['assignedGroup'] ?? '')), 'handler' => trim((string)($payload['assignee'] ?? ''))],
+				credit: ['from' => $this->startOf(payload: $payload), 'reason' => self::REASON, 'movedBy' => trim((string)($payload['createdBy'] ?? ''))],
 			);
 		} catch (Throwable $e) {
 			// NOT debug. A case whose chain never started is a case whose

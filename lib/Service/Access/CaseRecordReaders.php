@@ -127,20 +127,20 @@ class CaseRecordReaders {
 	/**
 	 * The user ids that must read one record.
 	 *
-	 * @param array<string, string>       $rule       The record's rule, as ruleOf() answers it.
-	 * @param array<string, mixed>        $record     The record row.
-	 * @param string                      $assignee   The case assignee, '' when none.
-	 * @param array<string, list<string>> $reviewers  The reviewers of the case, by the id of the row that names them.
-	 * @param bool                        $hideOthers Whether reviewers are hidden from each other.
+	 * @param array<string, string>                                                            $rule   The record's rule, as ruleOf() answers it.
+	 * @param array<string, mixed>                                                             $record The record row.
+	 * @param array{assignee: string, reviewers: array<string, list<string>>, hideOthers: bool} $people The case assignee ('' when none), the reviewers
+	 *                                                                                                 of the case by the id of the row that names them,
+	 *                                                                                                 and whether reviewers are hidden from each other.
 	 *
 	 * @return list<string>
 	 *
 	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-case-type-says-per-record-who-on-the-case-reads-it-req-cra-008
 	 */
-	public function readersFor(array $rule, array $record, string $assignee, array $reviewers, bool $hideOthers): array {
-		$readers = array_merge([$assignee], $this->reviewersReading(
+	public function readersFor(array $rule, array $record, array $people): array {
+		$readers = array_merge([$people['assignee']], $this->reviewersReading(
 			ruled: ['rule' => $rule, 'record' => $record],
-			reviewing: ['reviewers' => $reviewers, 'hideOthers' => $hideOthers]
+			reviewing: ['reviewers' => $people['reviewers'], 'hideOthers' => $people['hideOthers']]
 		));
 
 		return $this->cleaned(users: $readers);
@@ -158,23 +158,23 @@ class CaseRecordReaders {
 	 * This is what dossiq asks OpenRegister to grant, from the case type's
 	 * declaration. Whether somebody may read a record stays OpenRegister's answer.
 	 *
-	 * @param array<string, string>       $rule       The record's rule, as ruleOf() answers it.
-	 * @param array<string, mixed>        $record     The record row.
-	 * @param string                      $assignee   The case assignee, '' when none.
-	 * @param array<string, list<string>> $reviewers  The reviewers of the case, by the id of the row that names them.
-	 * @param bool                        $hideOthers Whether reviewers are hidden from each other.
+	 * @param array<string, string>                                                            $rule   The record's rule, as ruleOf() answers it.
+	 * @param array<string, mixed>                                                             $record The record row.
+	 * @param array{assignee: string, reviewers: array<string, list<string>>, hideOthers: bool} $people The case assignee ('' when none), the reviewers
+	 *                                                                                                 of the case by the id of the row that names them,
+	 *                                                                                                 and whether reviewers are hidden from each other.
 	 *
 	 * @return array<string, int> Permission bits by user id; a numeric user id comes back as an integer key.
 	 *
 	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-case-type-says-per-record-who-on-the-case-may-update-it-req-cra-010
 	 */
-	public function toGrant(array $rule, array $record, string $assignee, array $reviewers, bool $hideOthers): array {
+	public function toGrant(array $rule, array $record, array $people): array {
 		$reading = $this->cleaned(users: $this->reviewersReading(
 			ruled: ['rule' => $rule, 'record' => $record],
-			reviewing: ['reviewers' => $reviewers, 'hideOthers' => $hideOthers]
+			reviewing: ['reviewers' => $people['reviewers'], 'hideOthers' => $people['hideOthers']]
 		));
 
-		return $this->grantsOf(rule: $rule, readers: ['assignee' => $assignee, 'reading' => $reading]);
+		return $this->grantsOf(rule: $rule, readers: ['assignee' => $people['assignee'], 'reading' => $reading]);
 	}//end toGrant()
 
 	/**

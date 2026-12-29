@@ -56,11 +56,10 @@ interface ReviewWritesInterface {
 	/**
 	 * Record the pages this person displayed, and say which required pages nobody has seen yet.
 	 *
-	 * @param string    $caseId      The case UUID.
-	 * @param string    $documentRef The document.
-	 * @param list<int> $pages       The pages displayed.
-	 * @param int|null  $pageCount   The document's page count, when the viewer reports it.
-	 * @param string    $userId      The person.
+	 * @param string                                                 $caseId      The case UUID.
+	 * @param string                                                 $documentRef The document.
+	 * @param array{pages: list<int>, pageCount: int|null, by: string} $view        The pages displayed, the document's page
+	 *                                                                            count when the viewer reports it, and the person.
 	 *
 	 * @return array<string, mixed> The saved review, with `unseen`.
 	 *
@@ -68,7 +67,7 @@ interface ReviewWritesInterface {
 	 *
 	 * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
 	 */
-	public function pagesSeen(string $caseId, string $documentRef, array $pages, ?int $pageCount, string $userId): array;
+	public function pagesSeen(string $caseId, string $documentRef, array $view): array;
 
 	/**
 	 * Open an unmarked review for each document just added to a case, then share the new reviews.

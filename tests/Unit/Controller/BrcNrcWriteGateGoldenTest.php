@@ -31,6 +31,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 use OCA\Dossiq\Controller\BrcController;
 use OCA\Dossiq\Controller\NrcController;
 use OCA\Dossiq\Service\SettingsService;
+use OCA\Dossiq\Service\Zgw\ResourceRoute;
 use OCA\Dossiq\Service\ZgwService;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -52,6 +53,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Zgw\BrcDocumentLinkHandler
  * @uses \OCA\Dossiq\Service\Zgw\BrcDecisionDeletion
  * @uses \OCA\Dossiq\Service\Zgw\BrcHelperFactory
+ * @uses \OCA\Dossiq\Service\Zgw\ResourceRoute
  */
 class BrcNrcWriteGateGoldenTest extends TestCase {
 
@@ -170,10 +172,10 @@ class BrcNrcWriteGateGoldenTest extends TestCase {
 	public function testAnAllowedWriteReachesTheStore(string $component, string $endpoint, string $scope, string $store): void {
 		$api = ['brc' => 'besluiten', 'nrc' => 'notificaties'][$component];
 		$arguments = [
-			'create' => [$this->request, $api, 'others'],
-			'update' => [$this->request, $api, 'others', 'u-1', false],
-			'patch' => [$this->request, $api, 'others', 'u-1', true],
-			'destroy' => [$this->request, $api, 'others', 'u-1'],
+			'create' => [new ResourceRoute(request: $this->request, api: $api, resource: 'others')],
+			'update' => [new ResourceRoute(request: $this->request, api: $api, resource: 'others', uuid: 'u-1'), false],
+			'patch' => [new ResourceRoute(request: $this->request, api: $api, resource: 'others', uuid: 'u-1'), true],
+			'destroy' => [new ResourceRoute(request: $this->request, api: $api, resource: 'others', uuid: 'u-1')],
 		][$endpoint];
 		$answer = new JSONResponse(data: ['url' => 'x'], statusCode: 200);
 		$this->authOf($this->zgw)->method('refusal')->willReturn(null);

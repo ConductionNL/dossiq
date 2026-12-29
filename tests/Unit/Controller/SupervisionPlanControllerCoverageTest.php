@@ -43,6 +43,8 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Dossiq\Service\Inspection\SupervisionPlannedMap
  * @uses   \OCA\Dossiq\Service\Csv\CsvWriter
  * @uses   \OCA\Dossiq\Service\Inspection\SupervisionScheduleProposal
+ * @uses \OCA\Dossiq\Service\Inspection\SupervisionClusterRoutes
+ * @uses \OCA\Dossiq\Service\Inspection\SupervisionPlanProgress
  */
 class SupervisionPlanControllerCoverageTest extends TestCase {
 

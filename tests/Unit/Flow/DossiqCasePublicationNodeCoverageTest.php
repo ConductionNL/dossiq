@@ -36,6 +36,7 @@ use UnexpectedValueException;
 
 /**
  * @covers \OCA\Dossiq\Flow\DossiqCasePublicationNode
+ * @uses \OCA\Dossiq\Flow\FlowItemCaseId
  */
 class DossiqCasePublicationNodeCoverageTest extends TestCase {
 

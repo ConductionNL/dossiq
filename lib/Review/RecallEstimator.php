@@ -60,9 +60,7 @@ class RecallEstimator {
 	 * @spec openspec/changes/archive/2026-11-29-woo-review-recall-and-stopping/proposal.md
 	 */
 	public function upperBound(int $k, int $n, float $confidence): float {
-		if ($n < 1 || $k < 0 || $k > $n || $confidence <= 0.0 || $confidence >= 1.0) {
-			throw new InvalidArgumentException('A bound needs 0 <= k <= n, n >= 1 and a confidence between 0 and 1.');
-		}
+		self::assertSample(k: $k, n: $n, confidence: $confidence);
 
 		if ($k === $n) {
 			return 1.0;
@@ -86,13 +84,52 @@ class RecallEstimator {
 	}//end upperBound()
 
 	/**
+	 * Refuse inputs that describe no sample.
+	 *
+	 * @param int $k The successes in the sample.
+	 * @param int $n The sample size.
+	 * @param float $confidence The confidence, strictly between 0 and 1.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the inputs describe no sample.
+	 */
+	private static function assertSample(int $k, int $n, float $confidence): void {
+		if (self::describesNoSample(k: $k, n: $n) === true || self::isNoConfidence(confidence: $confidence) === true) {
+			throw new InvalidArgumentException('A bound needs 0 <= k <= n, n >= 1 and a confidence between 0 and 1.');
+		}
+	}//end assertSample()
+
+	/**
+	 * Whether the successes and the sample size cannot describe a sample.
+	 *
+	 * @param int $k The successes in the sample.
+	 * @param int $n The sample size.
+	 *
+	 * @return bool
+	 */
+	private static function describesNoSample(int $k, int $n): bool {
+		return $n < 1 || $k < 0 || $k > $n;
+	}//end describesNoSample()
+
+	/**
+	 * Whether a confidence is outside the open interval between 0 and 1.
+	 *
+	 * @param float $confidence The confidence.
+	 *
+	 * @return bool
+	 */
+	private static function isNoConfidence(float $confidence): bool {
+		return $confidence <= 0.0 || $confidence >= 1.0;
+	}//end isNoConfidence()
+
+	/**
 	 * The recall estimate and its lower bound.
 	 *
-	 * @param int $found Documents marked in scope.
-	 * @param int $nullSetSize Documents out of scope or unmarked (N).
-	 * @param int $k Sampled documents judged in scope.
-	 * @param int $n The sample size.
-	 * @param float $confidence The confidence of the bound.
+	 * @param array{found: int, nullSetSize: int} $population Documents marked in scope (`found`), and documents out of scope
+	 *                                                        or unmarked (`nullSetSize`, N).
+	 * @param array{k: int, n: int}                $sample     Sampled documents judged in scope (`k`), and the sample size (`n`).
+	 * @param float                                $confidence The confidence of the bound.
 	 *
 	 * @return array<string, int|float> The inputs, `elusion`, `elusionUpper`, `estimate` and `lowerBound`.
 	 *
@@ -100,8 +137,14 @@ class RecallEstimator {
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-woo-review-recall-and-stopping/proposal.md
 	 */
-	public function estimate(int $found, int $nullSetSize, int $k, int $n, float $confidence): array {
-		$inputs = ['found' => $found, 'nullSetSize' => $nullSetSize, 'k' => $k, 'n' => $n, 'confidence' => $confidence];
+	public function estimate(array $population, array $sample, float $confidence): array {
+		$inputs = [
+			'found' => $population['found'],
+			'nullSetSize' => $population['nullSetSize'],
+			'k' => $sample['k'],
+			'n' => $sample['n'],
+			'confidence' => $confidence,
+		];
 
 		return $inputs + $this->bounds(inputs: $inputs);
 	}//end estimate()

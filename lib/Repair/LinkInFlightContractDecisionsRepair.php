@@ -294,9 +294,11 @@ class LinkInFlightContractDecisionsRepair implements IRepairStep {
 		$caseTypeSlug = $target['caseTypeSlug'];
 		$caseUuid = (string)($case['uuid'] ?? $case['id'] ?? '');
 		$newDecisionRef = $this->delegationService->raiseContractDecision(
-			caseRef: $caseUuid,
-			contractRef: (string)($case['contractRef'] ?? ''),
-			decisionType: $this->mapCaseTypeToDecisionType(caseTypeSlug: $caseTypeSlug),
+			refs: [
+				'caseRef' => $caseUuid,
+				'contractRef' => (string)($case['contractRef'] ?? ''),
+				'decisionType' => $this->mapCaseTypeToDecisionType(caseTypeSlug: $caseTypeSlug),
+			],
 			subject: [
 				'subjectRegister' => AppIdentity::REGISTER_SLUG,
 				'subjectSchema' => 'case',

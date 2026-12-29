@@ -116,12 +116,7 @@ class ConsultationTaskListing {
 		}
 
 		$rows = $this->inbox->rows(
-			criteria: ([
-				'uid'     => self::READER,
-				'isAdmin' => true,
-				'scope'   => $this->inbox->scope('SCOPE_ALL'),
-				'kind'    => AdviceTaskStore::KIND,
-			] + $criteria),
+			criteria: ($this->adviceTaskCriteria() + $criteria),
 			limit: self::LIMIT,
 			failure: ['Dossiq: could not read the advice tasks for the consultation reports', []]
 		);
@@ -129,6 +124,31 @@ class ConsultationTaskListing {
 			return null;
 		}
 
+		return $this->consultationsIn(rows: $rows);
+	}//end consultations()
+
+	/**
+	 * Read every advice task, as the reports' reader, across all scopes.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function adviceTaskCriteria(): array {
+		return [
+			'uid'     => self::READER,
+			'isAdmin' => true,
+			'scope'   => $this->inbox->scope('SCOPE_ALL'),
+			'kind'    => AdviceTaskStore::KIND,
+		];
+	}//end adviceTaskCriteria()
+
+	/**
+	 * The consultations among the inbox rows.
+	 *
+	 * @param iterable<mixed> $rows The inbox rows.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function consultationsIn(iterable $rows): array {
 		$consultations = [];
 		foreach ($rows as $row) {
 			$task = $this->task(row: (array)$row);
@@ -138,7 +158,7 @@ class ConsultationTaskListing {
 		}
 
 		return $consultations;
-	}//end consultations()
+	}//end consultationsIn()
 
 	/**
 	 * An inbox row in the shape the reader knows from the tasks on an object.

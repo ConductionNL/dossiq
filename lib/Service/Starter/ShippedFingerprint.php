@@ -150,13 +150,24 @@ class ShippedFingerprint {
 	public function matchesShipped(array $object, string $fingerprint, array $shippedKeys): bool {
 		$projected = [];
 		foreach ($shippedKeys as $key) {
-			if (array_key_exists($key, $object) === true && $object[$key] !== null && $object[$key] !== '' && $object[$key] !== []) {
+			if ($this->isFilled(value: ($object[$key] ?? null)) === true) {
 				$projected[$key] = $object[$key];
 			}
 		}
 
 		return $this->matches(object: $projected, fingerprint: $fingerprint);
 	}//end matchesShipped()
+
+	/**
+	 * Whether a value is set: not null, not the empty string, not an empty list.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool True when it is set.
+	 */
+	private function isFilled(mixed $value): bool {
+		return $value !== null && $value !== '' && $value !== [];
+	}//end isFilled()
 
 	/**
 	 * Whether the store has not saved an object since a moment, read from the

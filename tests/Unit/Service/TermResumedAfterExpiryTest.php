@@ -174,14 +174,16 @@ class TermResumedAfterExpiryTest extends TestCase {
 		$id = $this->seed(['status' => 'lopend']);
 
 		$this->terms->recordEvent(
-			termInstanceId: $id,
-			type: 'verleng',
-			basis: 'AWB 4:14',
-			rationale: 'r',
-			daysImpact: 7,
-			notice: ['notify' => ' pieter ', 'caseTitle' => '', 'type' => 'hervat', 'actor' => 'mallory'],
+			event: [
+				'termInstanceId' => $id,
+				'type' => 'verleng',
+				'basis' => 'AWB 4:14',
+				'rationale' => 'r',
+				'daysImpact' => 7,
+				'notice' => ['notify' => ' pieter ', 'caseTitle' => '', 'type' => 'hervat', 'actor' => 'mallory'],
+			]
 		);
-		$this->terms->recordEvent(termInstanceId: $id, type: 'pause', basis: 'AWB 4:5', rationale: 'r', daysImpact: 3);
+		$this->terms->recordEvent(event: ['termInstanceId' => $id, 'type' => 'pause', 'basis' => 'AWB 4:5', 'rationale' => 'r', 'daysImpact' => 3]);
 
 		[$told, $plain] = $this->events();
 		self::assertSame('pieter', $told['notify']);

@@ -123,9 +123,7 @@ final class UpdateObjectCallShapeTest extends TestCase {
 		$written = $writer->reassignOne(
 			caseId: 'case-2',
 			case: ['assignee' => 'jan', 'activity' => '[]'],
-			toUser: 'marieke',
-			actorId: 'coord',
-			batchId: 'batch-1',
+			act: ['toUser' => 'marieke', 'actorId' => 'coord', 'batchId' => 'batch-1'],
 		);
 
 		$this->assertTrue(condition: $written);

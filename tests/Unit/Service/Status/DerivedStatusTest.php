@@ -318,6 +318,24 @@ class DerivedStatusTest extends TestCase {
 	}//end testVerdictsSkipMalformedRowsAndFollowTheDeclaredOrder()
 
 	/**
+	 * When two derived statuses both hold, the case moves to the furthest of them.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/status-transition-engine/spec.md
+	 */
+	public function testTheFurthestSatisfiedStatusWins(): void {
+		$service = $this->serviceOver(
+			rows: [
+				['id' => 'early', 'name' => 'Early', 'order' => 2, 'derivedWhen' => [['kind' => 'fieldPresent', 'field' => 'a', 'label' => 'a']]],
+				['id' => 'late', 'name' => 'Late', 'order' => 5, 'derivedWhen' => [['kind' => 'fieldPresent', 'field' => 'a', 'label' => 'a']]],
+			]
+		);
+
+		self::assertSame(expected: 'late', actual: $service->statusFor(case: ['caseType' => 'ct', 'status' => 'start', 'a' => 'set']));
+	}//end testTheFurthestSatisfiedStatusWins()
+
+	/**
 	 * An empty argument, an unknown status and a malformed row all answer
 	 * "not derived", so the engine keeps offering the status.
 	 *

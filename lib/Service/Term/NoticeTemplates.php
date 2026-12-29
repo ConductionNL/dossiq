@@ -104,17 +104,29 @@ final class NoticeTemplates {
 				$stored = [];
 			}
 
-			foreach (self::index(rows: $stored) as $key => $byLanguage) {
-				foreach ($byLanguage as $language => $row) {
-					$rows[$key][$language] = $row;
-				}
-			}
-
-			$this->rows = $rows;
+			$this->rows = self::overlay(rows: $rows, stored: self::index(rows: $stored));
 		}
 
 		return $this->rows;
 	}//end rows()
+
+	/**
+	 * The indexed rows with the stored rows written over them, per key and language.
+	 *
+	 * @param array<string, array<string, array{subject: string, body: string}>> $rows   The shipped rows.
+	 * @param array<string, array<string, array{subject: string, body: string}>> $stored The register's rows.
+	 *
+	 * @return array<string, array<string, array{subject: string, body: string}>>
+	 */
+	private static function overlay(array $rows, array $stored): array {
+		foreach ($stored as $key => $byLanguage) {
+			foreach ($byLanguage as $language => $row) {
+				$rows[$key][$language] = $row;
+			}
+		}
+
+		return $rows;
+	}//end overlay()
 
 	/**
 	 * The rows the fragment ships.

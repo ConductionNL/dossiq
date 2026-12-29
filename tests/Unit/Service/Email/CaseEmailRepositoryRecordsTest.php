@@ -147,12 +147,14 @@ class CaseEmailRepositoryRecordsTest extends TestCase {
 		$objects = new RecordingObjectService();
 
 		$messageId = $this->repository(objects: $objects)->recordReceivedEmail(
-			caseId: 'c1',
-			from: 'jan@example.test',
-			recipient: 'zaken@gemeente.test',
-			subject: 'Re: Z-1',
-			body: 'Dank',
-			inReplyTo: 'msg-abc'
+			email: [
+				'caseId' => 'c1',
+				'from' => 'jan@example.test',
+				'recipient' => 'zaken@gemeente.test',
+				'subject' => 'Re: Z-1',
+				'body' => 'Dank',
+				'inReplyTo' => 'msg-abc',
+			]
 		);
 
 		$this->assertMatchesRegularExpression(pattern: '/^msg-[0-9a-f]{13}$/', string: $messageId);
@@ -171,15 +173,15 @@ class CaseEmailRepositoryRecordsTest extends TestCase {
 
 		$this->assertStringStartsWith(
 			prefix: 'msg-',
-			string: $repository->recordReceivedEmail(caseId: 'c', from: 'f', recipient: 't', subject: 's', body: 'b', inReplyTo: '')
+			string: $repository->recordReceivedEmail(email: ['caseId' => 'c', 'from' => 'f', 'recipient' => 't', 'subject' => 's', 'body' => 'b', 'inReplyTo' => ''])
 		);
 		$this->assertStringStartsWith(
 			prefix: 'msg-',
-			string: $repository->recordSentEmail(caseId: 'c', fromAddress: 'f', to: 't', subject: 's', body: 'b')
+			string: $repository->recordSentEmail(mail: ['caseId' => 'c', 'fromAddress' => 'f', 'to' => 't', 'subject' => 's', 'body' => 'b'])
 		);
 		$this->assertStringStartsWith(
 			prefix: 'msg-',
-			string: $this->repository(objects: null)->recordReceivedEmail(caseId: 'c', from: 'f', recipient: 't', subject: 's', body: 'b', inReplyTo: '')
+			string: $this->repository(objects: null)->recordReceivedEmail(email: ['caseId' => 'c', 'from' => 'f', 'recipient' => 't', 'subject' => 's', 'body' => 'b', 'inReplyTo' => ''])
 		);
 		$this->assertSame(expected: [], actual: $objects->calls);
 	}//end testNothingIsStoredWithoutStoreOrSchema()

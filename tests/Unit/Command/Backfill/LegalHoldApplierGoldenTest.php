@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Command\Backfill;
 
 use ArrayObject;
+use OCA\Dossiq\Command\Backfill\HoldRun;
 use OCA\Dossiq\Command\Backfill\LegalHoldApplier;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCA\OpenRegister\Service\HoldOrder;
@@ -132,11 +133,8 @@ class LegalHoldApplierGoldenTest extends TestCase {
 			$lines->append($message);
 		});
 		$code = (new LegalHoldApplier())->reportAndApply(
+			run: new HoldRun(objectMapper: $mapper, legalHoldService: $holds, apply: $apply, includeDeleted: $includeDeleted),
 			candidates: $candidates,
-			objectMapper: $mapper,
-			legalHoldService: $holds,
-			apply: $apply,
-			includeDeleted: $includeDeleted,
 			output: $output
 		);
 

@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Import;
 
 use OCA\Dossiq\Service\Import\RecordImportSteps;
+use OCA\Dossiq\Tests\Support\TermEventArgs;
 use DateTime;
 use DateTimeImmutable;
 use OCA\Dossiq\Service\SettingsService;
@@ -314,7 +315,8 @@ class CaseRecordImportTest extends TestCase {
 			}
 		);
 		$terms->method('recordEvent')->willReturnCallback(
-			function (string $termInstanceId, string $type, string $basis = '', string $rationale = '', ?int $daysImpact = null): array {
+			function (array $event): array {
+				[, , , $rationale, $daysImpact] = TermEventArgs::list(event: $event);
 				$this->extensionDays[] = $daysImpact;
 				$this->extensionReasons[] = $rationale;
 				return [];

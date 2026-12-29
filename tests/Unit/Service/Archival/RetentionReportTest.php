@@ -79,6 +79,24 @@ class RetentionReportTest extends TestCase {
 	}//end testTheYearsDestroyedAndTransferredCases()
 
 	/**
+	 * A waiting case whose action date is today is not overdue yet; one a day past it is.
+	 *
+	 * @return void
+	 */
+	public function testACaseDueTodayIsNotOverdue(): void {
+		$figures = (new RetentionFigures())->compute(
+			cases: [
+				$this->closed(id: 'today', nomination: 'vernietigen', date: '2026-12-08', status: 'nog_te_archiveren'),
+				$this->closed(id: 'yesterday', nomination: 'vernietigen', date: '2026-12-07', status: 'nog_te_archiveren'),
+			],
+			year: 2026,
+			today: '2026-12-08'
+		);
+
+		$this->assertSame(expected: 1, actual: $figures['overdue']);
+	}//end testACaseDueTodayIsNotOverdue()
+
+	/**
 	 * The service reads the closed cases; without OpenRegister the report is empty.
 	 *
 	 * @return void

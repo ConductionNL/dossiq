@@ -208,39 +208,78 @@ class ZtcController extends ZgwController {
 	 */
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
 	public function create(string $resource): JSONResponse {
-		$refusal = $this->requireWriteScope();
-		if ($refusal !== null) {
-			return $refusal;
-		}
+		return $this->requireWriteScope() ?? $this->createdResource(resource: $resource);
+	}//end create()
 
+	/**
+	 * Create one resource once the write scope is granted.
+	 *
+	 * @param string $resource The ZGW resource name.
+	 *
+	 * @return JSONResponse
+	 */
+	private function createdResource(string $resource): JSONResponse {
 		// Ztc-010: Resolve parent zaaktype draft status for sub-resource creation.
 		$body = $this->zgwService->requestParts()->body($this->request);
-		$parentCaseTypeDraft = $this->parentState->resolveParentZaaktypeDraftFromBody(
-			objectService: $this->openRegister->objectService(),
-			resource: $resource,
-			body: $body
-		);
+		$parentCaseTypeDraft = $this->parentDraftOf(resource: $resource, body: $body);
 
-		// Ztc-010m: For ZIOT, resolve informatieobjecttype by omschrijving if not a UUID/URL.
-		if ($resource === 'zaaktype-informatieobjecttypen') {
-			(new ZtcHelperFactory())->ztcTypeNameResolver(
-				zgwService: $this->zgwService,
-				openRegister: $this->openRegister,
-				logger: $this->logger
-			)->resolveInformatieobjecttype(body: $body);
-		}
+		$this->resolveDocumentTypeName(resource: $resource, body: $body);
 
-		$response = $this->zgwService->resources()->create(
-			$this->request,
-			self::ZGW_API,
-			$resource,
+		$resources = $this->zgwService->resources();
+		$response = $resources->create(
+			$this->zgwRoute(api: self::ZGW_API, resource: $resource),
 			caseClosed: null,
 			hasForceer: true,
 			parentCaseTypeDraft: $parentCaseTypeDraft
 		);
 
-		// Enrich cross-references on create response (without validity filtering
-		// since referenced types may not yet be published at creation time).
+		return $this->createdAnswer(resource: $resource, response: $response);
+	}//end createdResource()
+
+	/**
+	 * The parent zaaktype's draft status for a sub-resource named in the body.
+	 *
+	 * @param string               $resource The ZGW resource name.
+	 * @param array<string, mixed> $body     The request body.
+	 *
+	 * @return bool|null The draft status, or null if not applicable.
+	 */
+	private function parentDraftOf(string $resource, array $body): bool|null {
+		$objects = $this->openRegister->objectService();
+		return $this->parentState->resolveParentZaaktypeDraftFromBody(objectService: $objects, resource: $resource, body: $body);
+	}//end parentDraftOf()
+
+	/**
+	 * Ztc-010m: for a ZIOT, resolve the informatieobjecttype by omschrijving if not a UUID/URL.
+	 *
+	 * @param string               $resource The ZGW resource name; any other than a ZIOT is left alone.
+	 * @param array<string, mixed> $body     The request body.
+	 *
+	 * @return void
+	 */
+	private function resolveDocumentTypeName(string $resource, array $body): void {
+		if ($resource !== 'zaaktype-informatieobjecttypen') {
+			return;
+		}
+
+		(new ZtcHelperFactory())->ztcTypeNameResolver(
+			zgwService: $this->zgwService,
+			openRegister: $this->openRegister,
+			logger: $this->logger
+		)->resolveInformatieobjecttype(body: $body);
+	}//end resolveDocumentTypeName()
+
+	/**
+	 * The create answer, its cross-references enriched when the resource was created.
+	 *
+	 * Without validity filtering: referenced types may not yet be published at creation time.
+	 *
+	 * @param string       $resource The ZGW resource name.
+	 * @param JSONResponse $response The create answer.
+	 *
+	 * @return JSONResponse
+	 */
+	private function createdAnswer(string $resource, JSONResponse $response): JSONResponse {
 		if (isset(self::URL_FILTER_FIELDS[$resource]) === true
 			&& $response->getStatus() === Http::STATUS_CREATED
 		) {
@@ -251,7 +290,7 @@ class ZtcController extends ZgwController {
 		}
 
 		return $response;
-	}//end create()
+	}//end createdAnswer()
 
 	/**
 	 * Retrieve a single resource by UUID.
@@ -376,10 +415,7 @@ class ZtcController extends ZgwController {
 		$parentZtDraft = $this->resolveParentDraft(resource: $resource, uuid: $uuid);
 
 		$response = $this->zgwService->resources()->update(
-			$this->request,
-			self::ZGW_API,
-			$resource,
-			$uuid,
+			$this->zgwRoute(api: self::ZGW_API, resource: $resource, uuid: $uuid),
 			$isPatch,
 			$parentZtDraft,
 			null,
@@ -415,10 +451,7 @@ class ZtcController extends ZgwController {
 		$parentZtDraft = $this->resolveParentDraft(resource: $resource, uuid: $uuid);
 
 		return $this->zgwService->resources()->destroy(
-			$this->request,
-			self::ZGW_API,
-			$resource,
-			$uuid,
+			$this->zgwRoute(api: self::ZGW_API, resource: $resource, uuid: $uuid),
 			$parentZtDraft,
 			null,
 			true

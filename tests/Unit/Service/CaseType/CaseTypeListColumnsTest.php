@@ -105,6 +105,41 @@ class CaseTypeListColumnsTest extends TestCase {
 	}//end testSetShownSavesTheCaseTypeAndAnswersIt()
 
 	/**
+	 * Hiding through setShown writes the columns without the field.
+	 *
+	 * @return void
+	 */
+	public function testSetShownHidingWritesTheColumnsWithoutTheField(): void {
+		$objects = new class {
+			/** @var array<int, array<string, mixed>> */
+			public array $saved = [];
+
+			/**
+			 * Record a save.
+			 *
+			 * @param array<string, mixed> $object  The object.
+			 * @param mixed                $options The options.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function saveObject(array $object, mixed $options=null): array {
+				$this->saved[] = $object;
+				return $object;
+			}//end saveObject()
+		};
+		$store = $this->createMock(originalClassName: CaseTypeStore::class);
+		$store->method('readCaseType')->willReturn(['id' => 'ct-1', 'x-index' => ['columns' => ['identifier', 'wijk']]]);
+		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings->method('getObjectService')->willReturn(value: $objects);
+		$settings->method('getConfigValue')->willReturn(value: 'x');
+
+		$service = new CaseTypeListColumns(store: $store, settingsService: $settings, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$service->setShown(caseTypeId: 'ct-1', name: 'wijk', shown: false);
+
+		$this->assertSame(expected: ['identifier'], actual: $objects->saved[0]['x-index']['columns']);
+	}//end testSetShownHidingWritesTheColumnsWithoutTheField()
+
+	/**
 	 * An unreadable case type or a failed save answers null.
 	 *
 	 * @return void

@@ -161,6 +161,7 @@ class FilingFollowUpsTest extends TestCase {
 		}
 
 		$notification->expects($this->once())->method('setUser')->with('anouk');
+		$notification->expects($this->once())->method('setObject')->with('case', 'case-1');
 		$notification->expects($this->once())->method('setSubject')->with(
 			'case_role_notified',
 			['message' => 'A message from Henk Bakker was linked to this case: Vraag 2026-0206']

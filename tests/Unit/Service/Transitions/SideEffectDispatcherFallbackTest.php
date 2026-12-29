@@ -29,6 +29,7 @@ use OCA\Dossiq\Service\Transitions\ActionHandlerInterface;
 use OCA\Dossiq\Service\Transitions\ActionHandlerRegistry;
 use OCA\Dossiq\Service\Transitions\ActionResult;
 use OCA\Dossiq\Service\Transitions\SideEffectDispatcher;
+use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\FlowNodeRegistry;
 use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -169,6 +170,61 @@ class SideEffectDispatcherFallbackTest extends TestCase {
 			$dispatcher->dispatch([['type' => 'createTask']], ['id' => 'case-1'], [])
 		);
 	}//end testANodeThrowingWithoutAMessageReportsActionFailed()
+
+	/**
+	 * A node is handed the case as its item, the action as its config and the transition context.
+	 *
+	 * @return void
+	 */
+	public function testANodeIsHandedTheCaseTheActionAndTheContext(): void {
+		$seen = [];
+		$node = $this->createMock(ICallFlowNode::class);
+		$node->method('getId')->willReturn('dossiq.createTask');
+		$node->expects($this->once())->method('execute')->willReturnCallback(
+			static function (FlowNodeCall $call) use (&$seen): array {
+				$seen = [$call->items, $call->config, $call->context];
+				return [];
+			}
+		);
+
+		$nodes = new FlowNodeRegistry($this->createMock(IEventDispatcher::class), $this->createMock(LoggerInterface::class));
+		$nodes->register($node);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($nodes);
+
+		$dispatcher = new SideEffectDispatcher($this->createMock(ActionHandlerRegistry::class), $container, $this->createMock(LoggerInterface::class));
+		$results = $dispatcher->dispatch([['type' => 'createTask', 'title' => 'x']], ['id' => 'case-1'], ['userId' => 'jan']);
+
+		$this->assertSame([['type' => 'createTask', 'ok' => true]], $results);
+		$this->assertSame([[['json' => ['id' => 'case-1']]], ['type' => 'createTask', 'title' => 'x'], ['userId' => 'jan']], $seen);
+	}//end testANodeIsHandedTheCaseTheActionAndTheContext()
+
+	/**
+	 * A container that cannot give the catalogue is logged, and the local handlers run.
+	 *
+	 * @return void
+	 */
+	public function testAnUnavailableCatalogueIsLoggedAndTheLocalHandlersRun(): void {
+		$handler = $this->createMock(ActionHandlerInterface::class);
+		$handler->expects($this->once())->method('handle')->willReturn(new ActionResult(true));
+		$registry = $this->createMock(ActionHandlerRegistry::class);
+		$registry->method('getHandler')->with('createTask')->willReturn($handler);
+
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willThrowException(new RuntimeException('not wired'));
+
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())
+			->method('warning')
+			->with(
+				'SideEffectDispatcher: OpenRegister node catalogue unavailable; using the local handlers',
+				['error' => 'not wired']
+			);
+
+		$results = (new SideEffectDispatcher($registry, $container, $logger))->dispatch([['type' => 'createTask']], ['id' => 'case-1'], []);
+
+		$this->assertSame([['type' => 'createTask', 'ok' => true]], $results);
+	}//end testAnUnavailableCatalogueIsLoggedAndTheLocalHandlersRun()
 
 	/**
 	 * Drop the function overrides a test put in place.

@@ -89,15 +89,25 @@ function boundsMessage(spec) {
  */
 export function checkQueueValue(raw, spec) {
 	const value = readNumber(raw)
-	if (
-		value === null
-		|| value < 0
-		|| value > spec.max
-		|| (spec.whole && !Number.isInteger(value))
-	) {
+	if (!withinBounds(value, spec)) {
 		return { value: null, error: boundsMessage(spec) }
 	}
 	return { value, error: '' }
+}
+
+/**
+ * Whether a read number fits the setting: from 0 to its maximum, and whole
+ * when the setting counts whole units.
+ *
+ * @param {number|null} value The number, null when none was read.
+ * @param {{max: number, whole: boolean}} spec The setting.
+ * @return {boolean} True when it fits.
+ */
+function withinBounds(value, spec) {
+	if (value === null || value < 0 || value > spec.max) {
+		return false
+	}
+	return !spec.whole || Number.isInteger(value)
 }
 
 /**

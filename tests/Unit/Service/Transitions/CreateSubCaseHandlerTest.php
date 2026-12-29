@@ -135,6 +135,43 @@ class CreateSubCaseHandlerTest extends TestCase {
 	}//end testLinksSubCaseToParentViaHoofdzaak()
 
 	/**
+	 * Without a configured title the sub-case is named after the transition that fired.
+	 *
+	 * @return void
+	 */
+	public function testTitlesTheSubCaseAfterTheTransitionWhenNoTitleIsConfigured(): void {
+		$recorded = null;
+		$objectService = new class($recorded) {
+			/** @var mixed */
+			public $recorded;
+
+			public function __construct(&$recorded) {
+				$this->recorded = &$recorded;
+			}
+
+			public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): array {
+				$this->recorded = $object;
+				return ['id' => 'sub-uuid'];
+			}
+		};
+
+		$settings = $this->createMock(SettingsService::class);
+		$settings->method('getObjectService')->willReturn($objectService);
+		$settings->method('getConfigValue')->willReturnCallback(
+			static fn (string $key): string => ['register' => 'reg-1', 'case_schema' => 'case-schema'][$key] ?? ''
+		);
+
+		$handler = new CreateSubCaseHandler($settings, new NullLogger());
+		$handler->handle(
+			actionConfig: ['type' => 'createSubCase', 'caseType' => 'ct-9'],
+			case: ['id' => 'parent-42'],
+			transitionContext: ['transitionLabel' => 'In Behandeling'],
+		);
+
+		self::assertSame(expected: 'Deelzaak na In Behandeling', actual: $recorded['title']);
+	}//end testTitlesTheSubCaseAfterTheTransitionWhenNoTitleIsConfigured()
+
+	/**
 	 * A recurring follow-up's series lands on the sub-case as its
 	 * provenance, trimmed, alongside the parent link.
 	 *

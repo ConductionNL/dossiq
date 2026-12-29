@@ -46,6 +46,13 @@ use Override;
 class ProcessingTimeReportService implements ProcessingTimeReportServiceInterface {
 
 	/**
+	 * Reads multilingual titles.
+	 *
+	 * @var LanguageMapText
+	 */
+	private readonly LanguageMapText $text;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ProcessMiningDataLoader     $loader     Reads records, types and statuses.
@@ -53,7 +60,6 @@ class ProcessingTimeReportService implements ProcessingTimeReportServiceInterfac
 	 * @param CaseDateNormaliser          $dates      Reads stored dates in the tenant's zone.
 	 * @param ReportPeriod                $periods    Resolves the period preset.
 	 * @param IL10N                       $l10n       Words the labels in the reader's language.
-	 * @param LanguageMapText             $text       Reads multilingual titles.
 	 */
 	public function __construct(
 		private readonly ProcessMiningDataLoader $loader,
@@ -61,8 +67,8 @@ class ProcessingTimeReportService implements ProcessingTimeReportServiceInterfac
 		private readonly CaseDateNormaliser $dates,
 		private readonly ReportPeriod $periods,
 		private readonly IL10N $l10n,
-		private readonly LanguageMapText $text = new LanguageMapText(),
 	) {
+		$this->text = new LanguageMapText();
 	}//end __construct()
 
 	/**
@@ -148,12 +154,7 @@ class ProcessingTimeReportService implements ProcessingTimeReportServiceInterfac
 	 * @return array<string, mixed>
 	 */
 	private function context(ProcessingTimeRun $run, array $scoped): array {
-		$completed = array_values(
-			array_filter(
-				$scoped,
-				static fn (array $record): bool => $record['isFinal'] === true && $record['endDate'] !== null
-			)
-		);
+		$completed = array_values(array_filter($scoped, static fn (array $record): bool => $record['isFinal'] === true && $record['endDate'] !== null));
 
 		return [
 			'today'     => $run->today,
@@ -248,12 +249,10 @@ class ProcessingTimeReportService implements ProcessingTimeReportServiceInterfac
 		}
 
 		$target = null;
-		if ($histogram['slaTargetDays'] !== null) {
-			$target = [
-				'days'  => $histogram['slaTargetDays'],
-				'bin'   => $histogram['targetBin'],
-				'label' => str_replace('{days}', (string)$histogram['slaTargetDays'], $this->l10n->t('SLA Target: {days}d')),
-			];
+		$days   = $histogram['slaTargetDays'];
+		if ($days !== null) {
+			$label  = str_replace('{days}', (string)$days, $this->l10n->t('SLA Target: {days}d'));
+			$target = ['days' => $days, 'bin' => $histogram['targetBin'], 'label' => $label];
 		}
 
 		return ['distribution' => $bins, 'distributionTarget' => $target];
@@ -276,22 +275,32 @@ class ProcessingTimeReportService implements ProcessingTimeReportServiceInterfac
 		];
 
 		foreach ($rows as $index => $row) {
-			$remaining = (int)$row['remainingDays'];
-			$label     = $this->l10n->n('%n day remaining', '%n days remaining', $remaining);
-			if ($remaining < 0) {
-				$label = $this->l10n->n('%n day late', '%n days late', abs($remaining));
-			}
-
-			if ($remaining === 0) {
-				$label = $this->l10n->t('Due today');
-			}
-
 			$rows[$index]['severityLabel']  = $severities[$row['severity']];
-			$rows[$index]['remainingLabel'] = $label;
+			$rows[$index]['remainingLabel'] = $this->remainingLabel(remaining: (int)$row['remainingDays']);
 		}
 
 		return $rows;
 	}//end labelAtRisk()
+
+	/**
+	 * The days left on an open case in words: remaining, due today, or late.
+	 *
+	 * @param int $remaining Days left; negative when late.
+	 *
+	 * @return string The label.
+	 */
+	private function remainingLabel(int $remaining): string {
+		$label = $this->l10n->n('%n day remaining', '%n days remaining', $remaining);
+		if ($remaining < 0) {
+			$label = $this->l10n->n('%n day late', '%n days late', abs($remaining));
+		}
+
+		if ($remaining === 0) {
+			$label = $this->l10n->t('Due today');
+		}
+
+		return $label;
+	}//end remainingLabel()
 
 	/**
 	 * Add the status word to breakdown rows, so the status dot is not the only
@@ -331,23 +340,35 @@ class ProcessingTimeReportService implements ProcessingTimeReportServiceInterfac
 				continue;
 			}
 
-			$name = $this->text->textOf(value: ($row['title'] ?? null));
-			if ($name === '') {
-				$name = $this->text->textOr(value: ($row['name'] ?? null), fallback: $this->l10n->t('Unknown'));
-			}
-
-			$types[$typeId] = [
-				'id'         => $typeId,
-				'slug'       => (string)($row['slug'] ?? ''),
-				'keys'       => $this->typeKeys(row: $row),
-				'family'     => $this->typeFamily(row: $row, typeId: $typeId),
-				'name'       => $name,
-				'targetDays' => $this->steps->calculator->durationToDays(duration: ($row['processingDeadline'] ?? null)),
-			];
-		}//end foreach
+			$types[$typeId] = $this->typeEntry(row: $row, typeId: $typeId);
+		}
 
 		return $types;
 	}//end prepareTypes()
+
+	/**
+	 * One case type as the report keys it: ids, family, display name and target.
+	 *
+	 * @param array<string, mixed> $row    The case type row.
+	 * @param string               $typeId Its id.
+	 *
+	 * @return array<string, mixed> The entry.
+	 */
+	private function typeEntry(array $row, string $typeId): array {
+		$name = $this->text->textOf(value: ($row['title'] ?? null));
+		if ($name === '') {
+			$name = $this->text->textOr(value: ($row['name'] ?? null), fallback: $this->l10n->t('Unknown'));
+		}
+
+		return [
+			'id'         => $typeId,
+			'slug'       => (string)($row['slug'] ?? ''),
+			'keys'       => $this->typeKeys(row: $row),
+			'family'     => $this->typeFamily(row: $row, typeId: $typeId),
+			'name'       => $name,
+			'targetDays' => $this->steps->calculator->durationToDays(duration: ($row['processingDeadline'] ?? null)),
+		];
+	}//end typeEntry()
 
 	/**
 	 * The id of the record type a filter names by id or slug.
@@ -392,12 +413,7 @@ class ProcessingTimeReportService implements ProcessingTimeReportServiceInterfac
 			return [$key];
 		}
 
-		$ids = [];
-		foreach ($types as $typeId => $type) {
-			if (in_array($key, $type['keys'], true) === true) {
-				$ids[] = (string)$typeId;
-			}
-		}
+		$ids = array_map('strval', array_keys(array_filter($types, static fn (array $type): bool => in_array($key, $type['keys'], true))));
 
 		if ($ids === []) {
 			return [$key];

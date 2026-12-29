@@ -77,7 +77,7 @@ class ReportGroupFoldTest extends TestCase {
 			$subject['reportGroupId'] = $group;
 		}
 
-		return new QueueItem(source: 'assignedCases', subjectType: 'case', subjectId: $id, title: 'Melding '.$id, subject: $subject);
+		return new QueueItem(fields: ['source' => 'assignedCases', 'subjectType' => 'case', 'subjectId' => $id, 'title' => 'Melding '.$id, 'subject' => $subject]);
 	}//end report()
 
 	/**
@@ -114,7 +114,7 @@ class ReportGroupFoldTest extends TestCase {
 	 * @return void
 	 */
 	public function testOnlyACaseIsGrouped(): void {
-		$mention = new QueueItem(source: 'mentions', subjectType: 'note', subjectId: 'n-1', title: 'Mention', subject: ['reportGroupId' => 'g']);
+		$mention = new QueueItem(fields: ['source' => 'mentions', 'subjectType' => 'note', 'subjectId' => 'n-1', 'title' => 'Mention', 'subject' => ['reportGroupId' => 'g']]);
 
 		$this->assertSame(expected: [], actual: $this->fold()->groupsOf(items: [$mention, self::report(id: 'c-1', group: '')]));
 	}//end testOnlyACaseIsGrouped()
@@ -162,8 +162,8 @@ class ReportGroupFoldTest extends TestCase {
 	 */
 	public function testAGroupThatIsNoTextIsNoGroup(): void {
 		$items = [
-			new QueueItem(source: 'assignedCases', subjectType: 'case', subjectId: 'c1', title: 'Melding c1', subject: ['id' => 'c1', 'reportGroupId' => ['group-lamp']]),
-			new QueueItem(source: 'assignedCases', subjectType: 'case', subjectId: 'c2', title: 'Melding c2', subject: ['id' => 'c2', 'reportGroupId' => ' group-lamp ']),
+			new QueueItem(fields: ['source' => 'assignedCases', 'subjectType' => 'case', 'subjectId' => 'c1', 'title' => 'Melding c1', 'subject' => ['id' => 'c1', 'reportGroupId' => ['group-lamp']]]),
+			new QueueItem(fields: ['source' => 'assignedCases', 'subjectType' => 'case', 'subjectId' => 'c2', 'title' => 'Melding c2', 'subject' => ['id' => 'c2', 'reportGroupId' => ' group-lamp ']]),
 		];
 
 		$this->assertSame(expected: ['assignedCases:case:c2' => 'group-lamp'], actual: $this->fold()->groupsOf(items: $items));

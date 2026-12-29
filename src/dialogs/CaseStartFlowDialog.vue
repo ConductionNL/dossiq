@@ -94,7 +94,6 @@
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
-import { emit } from '@nextcloud/event-bus'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import NcButton from '@nextcloud/vue/components/NcButton'
@@ -102,9 +101,8 @@ import NcCheckboxRadioSwitch from '@nextcloud/vue/components/NcCheckboxRadioSwit
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
 import { caseDialogFromRoute } from '../mixins/caseDialog.js'
 import { loadOnMount } from '../mixins/loadOnMount.js'
+import { postCaseAction } from '../utils/caseActionPost.js'
 import { caseActionRefusalOf } from '../utils/caseActionsHelpers.js'
-
-const PAGE_REFRESH = 'cn:page:refresh'
 
 export default {
 	name: 'CaseStartFlowDialog',
@@ -176,31 +174,21 @@ export default {
 			if (!this.canRun) {
 				return
 			}
-			this.busy = true
-			this.error = ''
-			try {
-				await axios.post(
-					generateUrl(
-						`/apps/openregister/api/flows/${encodeURIComponent(this.chosen)}/run`,
-					),
-					{
-						subject: {
-							uuid: this.targetCaseId,
-							register: 'dossiq',
-							schema: 'case',
-						},
+			// The page refresh shows a run started by hand the moment it is
+			// queued, not when the Flow runs widget next polls.
+			await postCaseAction(
+				this,
+				generateUrl(
+					`/apps/openregister/api/flows/${encodeURIComponent(this.chosen)}/run`,
+				),
+				{
+					subject: {
+						uuid: this.targetCaseId,
+						register: 'dossiq',
+						schema: 'case',
 					},
-				)
-				// The Flow runs widget on this page polls, but a run started by
-				// hand should show up the moment it is queued rather than up to
-				// fifteen seconds later.
-				emit(PAGE_REFRESH)
-				this.$emit('close')
-			} catch (err) {
-				this.error = caseActionRefusalOf(err)
-			} finally {
-				this.busy = false
-			}
+				},
+			)
 		},
 	},
 }

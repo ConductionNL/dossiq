@@ -435,10 +435,11 @@ class CaseEmailServiceTest extends TestCase {
 				string $caseId,
 				string $kind,
 				string $message,
-				array $fields = [],
-				string $visibility = 'internal',
-				array $relatedCaseIds = [],
+					array $options = [],
 			) use (&$seen): string {
+					$fields         = $options['fields'] ?? [];
+					$visibility     = $options['visibility'] ?? 'internal';
+					$relatedCaseIds = $options['relatedCaseIds'] ?? [];
 				$seen = compact('caseId', 'kind', 'fields', 'visibility');
 
 				return 'entry-1';
@@ -663,7 +664,8 @@ class CaseEmailServiceTest extends TestCase {
 		$seen = [];
 		$timeline = $this->createMock(CaseTimeline::class);
 		$timeline->method('record')->willReturnCallback(
-			static function (string $caseId, string $kind, string $message, array $fields = []) use (&$seen): string {
+			static function (string $caseId, string $kind, string $message, array $options = []) use (&$seen): string {
+				$fields = $options['fields'] ?? [];
 				$seen = $fields;
 
 				return 'entry-1';
@@ -759,6 +761,18 @@ class CaseEmailServiceTest extends TestCase {
 		$this->assertStringContainsString('Henk', $result);
 
 	}//end testResolveVariablesLeavesUnresolvedUnchanged()
+
+	/**
+	 * Non-scalar data never resolves a variable, while scalar values do, escaped or raw.
+	 *
+	 * @return void
+	 */
+	public function testResolveVariablesLeavesNonScalarValuesAsWritten(): void {
+		$data = ['list' => ['a', 'b'], 'null' => null, 'count' => 3, 'html' => '<b>'];
+
+		$this->assertSame('{{list}} {{null}} 3 &lt;b&gt;', $this->service->resolveVariables('{{list}} {{null}} {{count}} {{html}}', $data));
+		$this->assertSame('{{list}} {{null}} 3 <b>', $this->service->resolveVariablesRaw('{{list}} {{null}} {{count}} {{html}}', $data));
+	}//end testResolveVariablesLeavesNonScalarValuesAsWritten()
 
 	/**
 	 * The opt-out gate, asking through the test dispatcher with the check on.

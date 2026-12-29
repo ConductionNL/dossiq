@@ -79,7 +79,7 @@ final class WaitingRequestItemsTest extends TestCase {
 		$items = $subject->waitingItems(
 			schema: 'consultation',
 			filters: ['assignee' => 'alice'],
-			itemOf: static fn (array $row, string $id): QueueItem => new QueueItem(source: 'test', subjectType: 'request', subjectId: $id, title: $id)
+			itemOf: static fn (array $row, string $id): QueueItem => new QueueItem(fields: ['source' => 'test', 'subjectType' => 'request', 'subjectId' => $id, 'title' => $id])
 		);
 
 		self::assertSame(expected: ['consultation', ['assignee' => 'alice']], actual: $subject->asked);

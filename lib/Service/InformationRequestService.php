@@ -109,17 +109,11 @@ class InformationRequestService {
 	/**
 	 * Ask the applicant for what is missing, and stop the clock.
 	 *
-	 * @param string $caseId The case UUID.
-	 * @param array<int, string> $items What is missing, one line each.
-	 * @param string $recipient Who to send it to.
-	 * @param int $durationDays How long the applicant is given.
-	 * @param string $rationale Why the case cannot be decided yet.
-	 * @param string $pauseReason The declared reason the suspension is registered
-	 *        under. It is what carries the reminder schedule, so an ask that names
-	 *        one gets chased and an ask that names none behaves as it always did.
-	 * @param array<string, mixed> $case The case row, handed to the sender so the
-	 *        letter is offered to the requester's portal inbox, digital post and
-	 *        paper as well as e-mail; [] sends on the case id alone.
+	 * @param array<string, mixed> $request The case (caseId), what is missing (items, one line each), who to send
+	 *        it to (recipient) and the days given (durationDays); optionally the rationale, the declared
+	 *        pauseReason it is registered under (it carries the reminder schedule, so an ask that names one
+	 *        gets chased) and the case row, handed to the sender so the letter is offered to the requester's
+	 *        portal inbox, digital post and paper as well as e-mail; [] sends on the case id alone.
 	 *
 	 * @return array{sent: bool, suspended: bool, instance: array<string, mixed>,
 	 *               record: array<string, mixed>|null, error: string}
@@ -130,23 +124,21 @@ class InformationRequestService {
 	 *
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 */
-	public function ask(
-		string $caseId,
-		array $items,
-		string $recipient,
-		int $durationDays,
-		string $rationale = '',
-		string $pauseReason = '',
-		array $case = [],
-	): array {
+	public function ask(array $request): array {
+		$caseId = (string)$request['caseId'];
 		$run = new InformationRequestRun(caseId: $caseId, instance: $this->runningTermFor(caseId: $caseId));
-		$run->items = $this->cleanItems(items: $items);
-		$run->case = $case;
+		$run->items = $this->cleanItems(items: (array)$request['items']);
+		$run->case = (array)($request['case'] ?? []);
 		$this->refuseEmptyRequest(run: $run);
 
 		return $this->sendAndSuspend(
 			run: $run,
-			request: ['recipient' => $recipient, 'days' => max(1, $durationDays), 'rationale' => $rationale, 'pauseReason' => $pauseReason]
+			request: [
+				'recipient' => (string)$request['recipient'],
+				'days' => max(1, (int)$request['durationDays']),
+				'rationale' => (string)($request['rationale'] ?? ''),
+				'pauseReason' => (string)($request['pauseReason'] ?? ''),
+			]
 		);
 	}//end ask()
 
@@ -221,16 +213,11 @@ class InformationRequestService {
 		$due = $this->terms->endAfter(start: $run->moment, days: $run->days);
 
 		try {
-			$this->notifications->sendTermijnNotification(
-				self::TEMPLATE,
-				$run->instanceId,
-				$run->recipient,
-				['items' => $run->items, 'pauseDeadline' => $due, 'case' => $run->caseId],
-				// The case row, so the sender also offers the portal inbox,
-				// digital post and paper; without it only an e-mail address
-				// given as the recipient could ever be reached.
-				$run->case,
-			);
+			$data = ['items' => $run->items, 'pauseDeadline' => $due, 'case' => $run->caseId];
+			// The case row, so the sender also offers the portal inbox,
+			// digital post and paper; without it only an e-mail address
+			// given as the recipient could ever be reached.
+			$this->notifications->sendTermijnNotification(self::TEMPLATE, $run->instanceId, $run->recipient, $data, $run->case);
 		} catch (\Throwable $e) {
 			// Nothing went out, so nothing is suspended (Awb 4:15 lid 1 sub a,
 			// REQ-WRN-004). The sender's not-sent result travels to the handler.
@@ -252,12 +239,7 @@ class InformationRequestService {
 	 */
 	private function suspendTerm(InformationRequestRun $run): array {
 		$why = $this->suspensionReason(rationale: $run->rationale);
-		$suspended = $this->pause->registerPauze(
-			termInstanceId: $run->instanceId,
-			durationDays: $run->days,
-			rationale: ($why . ' (Awb 4:5)'),
-			pauseReason: $run->pauseReason,
-		);
+		$suspended = $this->pauseFor(run: $run, why: $why);
 		$record = $this->recordRequested(run: $run, why: $why);
 
 		return [
@@ -268,6 +250,45 @@ class InformationRequestService {
 			'error' => '',
 		];
 	}//end suspendTerm()
+
+	/**
+	 * Record one event of the request on its term instance.
+	 *
+	 * @param InformationRequestRun $run   The request being made.
+	 * @param array{type: string, rationale: string, daysImpact: int} $event The event's type, rationale and the days it moves.
+	 *
+	 * @return array<string, mixed>|null The recorded event.
+	 */
+	private function recordEvent(InformationRequestRun $run, array $event): ?array {
+		return $this->termService->recordEvent(
+			event: [
+				'termInstanceId' => $run->instanceId,
+				'type' => $event['type'],
+				'basis' => 'Awb 4:5',
+				'rationale' => $event['rationale'],
+				'daysImpact' => $event['daysImpact'],
+				'moment' => $run->moment,
+				'items' => $run->items,
+			]
+		);
+	}//end recordEvent()
+
+	/**
+	 * Register the pause the letter asked for.
+	 *
+	 * @param InformationRequestRun $run The request whose letter went out.
+	 * @param string                $why The reason the suspension carries.
+	 *
+	 * @return array<string, mixed> The suspended instance.
+	 */
+	private function pauseFor(InformationRequestRun $run, string $why): array {
+		return $this->pause->registerPauze(
+			termInstanceId: $run->instanceId,
+			durationDays: $run->days,
+			rationale: ($why . ' (Awb 4:5)'),
+			pauseReason: $run->pauseReason,
+		);
+	}//end pauseFor()
 
 	/**
 	 * The reason a suspension is registered with: the handler's own, or the
@@ -294,20 +315,10 @@ class InformationRequestService {
 	 * @return array<string, mixed>|null The recorded event.
 	 */
 	private function recordRequested(InformationRequestRun $run, string $why): ?array {
-		$record = $this->termService->recordEvent(
-			termInstanceId: $run->instanceId,
-			type: self::EVENT_REQUESTED,
-			basis: 'Awb 4:5',
-			rationale: $why,
-			daysImpact: $run->days,
-			moment: $run->moment,
-			items: $run->items,
-		);
+		$record = $this->recordEvent(run: $run, event: ['type' => self::EVENT_REQUESTED, 'rationale' => $why, 'daysImpact' => $run->days]);
 
-		$this->logger->info(
-			'Dossiq term: the applicant was asked and the term was suspended in one act',
-			['case' => $run->caseId, 'instance' => $run->instanceId, 'items' => count($run->items)]
-		);
+		$context = ['case' => $run->caseId, 'instance' => $run->instanceId, 'items' => count($run->items)];
+		$this->logger->info('Dossiq term: the applicant was asked and the term was suspended in one act', $context);
 
 		return $record;
 	}//end recordRequested()
@@ -341,17 +352,18 @@ class InformationRequestService {
 	 * @return array{resumed: bool, instance: array<string, mixed>, record: array<string, mixed>|null}
 	 */
 	private function resumeOn(string $instanceId, array $arrival): array {
-		$moment = $arrival['moment'];
-		$resumed = $this->pause->resumeAfterPauze(termInstanceId: $instanceId, aanvullingDatum: $moment);
+		$resumed = $this->pause->resumeAfterPauze(termInstanceId: $instanceId, aanvullingDatum: $arrival['moment']);
 
 		$record = $this->termService->recordEvent(
-			termInstanceId: $instanceId,
-			type: self::EVENT_RECEIVED,
-			basis: 'Awb 4:15',
-			rationale: 'Aanvulling ontvangen',
-			daysImpact: 0,
-			moment: $moment,
-			items: $this->cleanItems(items: $arrival['items']),
+			event: [
+				'termInstanceId' => $instanceId,
+				'type' => self::EVENT_RECEIVED,
+				'basis' => 'Awb 4:15',
+				'rationale' => 'Aanvulling ontvangen',
+				'daysImpact' => 0,
+				'moment' => $arrival['moment'],
+				'items' => $this->cleanItems(items: $arrival['items']),
+			]
 		);
 
 		return ['resumed' => true, 'instance' => $resumed, 'record' => $record];
@@ -409,20 +421,11 @@ class InformationRequestService {
 	 * @return array<string, mixed>|null The recorded event.
 	 */
 	private function recordNotSent(InformationRequestRun $run, string $error): ?array {
-		$record = $this->termService->recordEvent(
-			termInstanceId: $run->instanceId,
-			type: self::EVENT_FAILED,
-			basis: 'Awb 4:5',
-			rationale: 'De aanvraag om aanvulling kon niet worden verzonden, dus de termijn loopt door.',
-			daysImpact: 0,
-			moment: $run->moment,
-			items: $run->items,
-		);
+		$rationale = 'De aanvraag om aanvulling kon niet worden verzonden, dus de termijn loopt door.';
+		$record = $this->recordEvent(run: $run, event: ['type' => self::EVENT_FAILED, 'rationale' => $rationale, 'daysImpact' => 0]);
 
-		$this->logger->warning(
-			'Dossiq term: a request for information could not be sent, so the term was NOT suspended',
-			['instance' => $run->instanceId, 'error' => $error]
-		);
+		$context = ['instance' => $run->instanceId, 'error' => $error];
+		$this->logger->warning('Dossiq term: a request for information could not be sent, so the term was NOT suspended', $context);
 
 		return $record;
 	}//end recordNotSent()

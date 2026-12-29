@@ -19,6 +19,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use DateTimeImmutable;
+use OCA\Dossiq\Tests\Support\TermEventArgs;
 use OCA\Dossiq\Service\CaseTermsService;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\DeadlinePauseService;
@@ -84,12 +85,14 @@ class InformationRequestAskFlowTest extends TestCase {
 	 */
 	public function testASentRequestHandsEachCollaboratorItsPart(): void {
 		$result = $this->service()->ask(
-			caseId: 'c1',
-			items: [' Bankafschrift ', ''],
-			recipient: 'burger1',
-			durationDays: 0,
-			rationale: 'Stukken ontbreken',
-			pauseReason: 'missing-documents',
+			request: [
+				'caseId' => 'c1',
+				'items' => [' Bankafschrift ', ''],
+				'recipient' => 'burger1',
+				'durationDays' => 0,
+				'rationale' => 'Stukken ontbreken',
+				'pauseReason' => 'missing-documents',
+			],
 		);
 
 		self::assertSame(['send', 'pause', 'event', 'log'], array_map(static fn (array $call): string => $call[0], $this->calls));
@@ -112,8 +115,8 @@ class InformationRequestAskFlowTest extends TestCase {
 	 */
 	public function testTheCaseRowReachesTheSender(): void {
 		$row = ['id' => 'c1', 'portalSubject' => 'person:bsn-hash-1'];
-		$this->service()->ask(caseId: 'c1', items: ['Bankafschrift'], recipient: '', durationDays: 14, case: $row);
-		$this->service()->ask(caseId: 'c1', items: ['Bankafschrift'], recipient: 'burger1', durationDays: 14);
+		$this->service()->ask(request: ['caseId' => 'c1', 'items' => ['Bankafschrift'], 'recipient' => '', 'durationDays' => 14, 'case' => $row]);
+		$this->service()->ask(request: ['caseId' => 'c1', 'items' => ['Bankafschrift'], 'recipient' => 'burger1', 'durationDays' => 14]);
 
 		self::assertSame([$row, []], $this->requesters);
 	}//end testTheCaseRowReachesTheSender()
@@ -124,7 +127,7 @@ class InformationRequestAskFlowTest extends TestCase {
 	 * @return void
 	 */
 	public function testARequestWithoutRationaleUsesTheStandardReason(): void {
-		$this->service()->ask(caseId: 'c1', items: ['Bankafschrift'], recipient: 'burger1', durationDays: 21);
+		$this->service()->ask(request: ['caseId' => 'c1', 'items' => ['Bankafschrift'], 'recipient' => 'burger1', 'durationDays' => 21]);
 
 		self::assertSame(['pause', 't1', 21, 'Aanvulling gevraagd (Awb 4:5)', ''], $this->calls[1]);
 		self::assertSame('Aanvulling gevraagd', $this->calls[2][4]);
@@ -139,7 +142,7 @@ class InformationRequestAskFlowTest extends TestCase {
 	public function testAFailedLetterIsRecordedLoggedAndReported(): void {
 		$this->sendFails = true;
 
-		$result = $this->service()->ask(caseId: 'c1', items: ['Bankafschrift'], recipient: 'burger1', durationDays: 14);
+		$result = $this->service()->ask(request: ['caseId' => 'c1', 'items' => ['Bankafschrift'], 'recipient' => 'burger1', 'durationDays' => 14]);
 
 		self::assertSame(['send', 'event', 'log'], array_map(static fn (array $call): string => $call[0], $this->calls));
 		self::assertSame(['event', 't1', InformationRequestService::EVENT_FAILED, 'Awb 4:5', 'De aanvraag om aanvulling kon niet worden verzonden, dus de termijn loopt door.', 0, ['Bankafschrift']], array_slice($this->calls[1], 0, 7));
@@ -165,7 +168,7 @@ class InformationRequestAskFlowTest extends TestCase {
 		$this->pauseRefused = true;
 
 		try {
-			$this->service()->ask(caseId: 'c1', items: ['Bankafschrift'], recipient: 'burger1', durationDays: 14, pauseReason: 'missing-documents');
+			$this->service()->ask(request: ['caseId' => 'c1', 'items' => ['Bankafschrift'], 'recipient' => 'burger1', 'durationDays' => 14, 'pauseReason' => 'missing-documents']);
 			self::fail(message: 'the ask must be refused');
 		} catch (RefusedException $e) {
 			self::assertSame(expected: 'suspension-not-allowed', actual: $e->getRule());
@@ -186,7 +189,8 @@ class InformationRequestAskFlowTest extends TestCase {
 			[array_merge($this->instanceOf(kind: TermKind::STATUTORY, end: '2026-11-01'), ['id' => 't1'])]
 		);
 		$termService->method('recordEvent')->willReturnCallback(
-			function (string $instanceId, string $type, string $basis, string $rationale, int $daysImpact, ?DateTimeImmutable $moment = null, string $documentLink = '', string $actor = 'system', array $items = []): array {
+			function (array $event): array {
+				[$instanceId, $type, $basis, $rationale, $daysImpact, $moment, , , $items] = TermEventArgs::list(event: $event);
 				$this->calls[] = ['event', $instanceId, $type, $basis, $rationale, $daysImpact, $items, $moment];
 				return ['recorded' => $type];
 			}

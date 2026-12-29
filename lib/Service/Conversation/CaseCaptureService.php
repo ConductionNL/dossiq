@@ -89,12 +89,7 @@ class CaseCaptureService implements CaseCaptureServiceInterface {
 	/**
 	 * Attach a capture to a case, optionally carried by a task.
 	 *
-	 * @param string      $caseId   Case UUID.
-	 * @param string      $fileName The file the recorder produced.
-	 * @param string      $mimeType Its media type.
-	 * @param string      $content  Its bytes, base64 encoded.
-	 * @param string|null $taskId   The task it was captured for, when there is one.
-	 * @param string|null $author   The user that captured it.
+	 * @param CaptureFiling $capture The capture: case, file, media type, bytes and, when known, the task and the author.
 	 *
 	 * @return array{ok: bool, reason?: string, document?: array<string, mixed>}
 	 *         The case document, or a refusal naming its reason.
@@ -104,20 +99,7 @@ class CaseCaptureService implements CaseCaptureServiceInterface {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	#[Override]
-	public function attachCapture(
-		string $caseId,
-		string $fileName,
-		string $mimeType,
-		string $content,
-		?string $taskId = null,
-		?string $author = null,
-	): array {
-		$capture = new CaptureFiling(caseId: $caseId, fileName: $fileName);
-		$capture->mimeType = $mimeType;
-		$capture->content = $content;
-		$capture->taskId = $taskId;
-		$capture->author = $author;
-
+	public function attachCapture(CaptureFiling $capture): array {
 		return $this->attach(capture: $capture);
 	}//end attachCapture()
 

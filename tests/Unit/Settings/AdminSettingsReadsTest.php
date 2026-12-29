@@ -41,6 +41,7 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Middleware\Support\ApiPathAliases
  * @uses \OCA\Dossiq\Middleware\Support\StandardProtocolPaths
  * @uses \OCA\Dossiq\Middleware\Support\FoldedApiRoute
+ * @uses \OCA\Dossiq\Middleware\Support\RouteOrder
  */
 class AdminSettingsReadsTest extends TestCase {
 

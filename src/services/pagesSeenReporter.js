@@ -31,6 +31,16 @@ export function pagesSeenUrl(caseId, documentRef) {
 }
 
 /**
+ * Whether a number is a whole number of at least 1.
+ *
+ * @param {number} value The number.
+ * @return {boolean} True for 1, 2, 3...
+ */
+function isPositiveInteger(value) {
+	return Number.isInteger(value) && value > 0
+}
+
+/**
  * A reporter for one document in one viewing.
  *
  * @param {object}   options             The options.
@@ -123,21 +133,29 @@ export function createPagesSeenReporter({
 	}
 
 	/**
+	 * Whether a page is already reported or waiting to be.
+	 *
+	 * @param {number} number The page number.
+	 * @return {boolean} True when nothing more is needed for it.
+	 */
+	function isKnown(number) {
+		return reported.has(number) || pending.has(number)
+	}
+
+	/**
 	 * A page came into view.
 	 *
 	 * @param {number}      page    The page number, from 1.
 	 * @param {number|null} [count] The document's page count, when the viewer knows it.
 	 * @return {void}
 	 */
-	function displayed(page, count = null) {
+	function displayed(page, count) {
 		const number = Number(page)
-		if (!Number.isInteger(number) || number < 1) {
+		if (!isPositiveInteger(number)) {
 			return
 		}
-		if (Number.isInteger(Number(count)) && Number(count) > 0) {
-			pageCount = Number(count)
-		}
-		if (reported.has(number) || pending.has(number)) {
+		pageCount = isPositiveInteger(Number(count)) ? Number(count) : pageCount
+		if (isKnown(number)) {
 			return
 		}
 		pending.add(number)

@@ -161,51 +161,107 @@ class CaseMeetingPanel {
 			return $panel;
 		}
 
-		$participants = [];
-		if (is_array($meeting['participants'] ?? null) === true) {
-			$participants = $meeting['participants'];
-		}
-
-		$panel['meeting'][] = [
-			'id'               => (string)($meeting['id'] ?? ''),
-			'consultationDate' => self::when(meeting: $meeting),
-			'participantsLine' => self::participantsLine(participants: $participants, l10n: $l10n),
-		];
-
-		foreach ($participants as $participant) {
-			if (is_array($participant) === false || ($participant['extern'] ?? false) !== true) {
-				continue;
-			}
-
-			$organisation = trim((string)($participant['organisation'] ?? ''));
-			if ($organisation === '') {
-				$organisation = trim((string)($participant['name'] ?? ''));
-			}
-
-			if (($participant['consentParticipationByClient'] ?? false) !== true) {
-				$panel['withoutConsent'][] = ['organisation' => $organisation];
-				continue;
-			}
-
-			$panel['withConsent'][] = self::withConsent(
-				organisation: $organisation,
-				consent: self::consentFor(party: $organisation, consents: $consents),
-				l10n: $l10n
-			);
-		}
+		$participants = self::participantsOf(meeting: $meeting);
+		$panel['meeting'][] = self::meetingRow(meeting: $meeting, participantsLine: self::participantsLine(participants: $participants, l10n: $l10n));
+		$panel = array_merge($panel, self::externalParties(participants: $participants, l10n: $l10n, consents: $consents));
 
 		$minutes = trim((string)($meeting['minutes'] ?? ''));
 		if ($minutes !== '') {
-			$key = 'report';
-			if (($meeting['gedeeldeGegevens'] ?? '') === self::ANONYMISED) {
-				$key = 'anonymisedReport';
-			}
-
-			$panel[$key][] = ['minutes' => $minutes];
+			$panel[self::minutesKey(meeting: $meeting)][] = ['minutes' => $minutes];
 		}
 
 		return $panel;
 	}//end panel()
+
+	/**
+	 * The participants of a meeting.
+	 *
+	 * @param array<string, mixed> $meeting The meeting.
+	 *
+	 * @return array<int, mixed> The participants, none when the meeting lists none.
+	 */
+	private static function participantsOf(array $meeting): array {
+		if (is_array($meeting['participants'] ?? null) === true) {
+			return $meeting['participants'];
+		}
+
+		return [];
+	}//end participantsOf()
+
+	/**
+	 * The meeting entry of the panel.
+	 *
+	 * @param array<string, mixed> $meeting          The meeting.
+	 * @param string               $participantsLine Its participants, as one line.
+	 *
+	 * @return array<string, string> The entry.
+	 */
+	private static function meetingRow(array $meeting, string $participantsLine): array {
+		return [
+			'id'               => (string)($meeting['id'] ?? ''),
+			'consultationDate' => self::when(meeting: $meeting),
+			'participantsLine' => $participantsLine,
+		];
+	}//end meetingRow()
+
+	/**
+	 * The panel list a meeting's minutes belong in.
+	 *
+	 * @param array<string, mixed> $meeting The meeting.
+	 *
+	 * @return string 'anonymisedReport' when only anonymised data was shared, else 'report'.
+	 */
+	private static function minutesKey(array $meeting): string {
+		if (($meeting['gedeeldeGegevens'] ?? '') === self::ANONYMISED) {
+			return 'anonymisedReport';
+		}
+
+		return 'report';
+	}//end minutesKey()
+
+	/**
+	 * The organisation an external participant stands for, falling back to their name.
+	 *
+	 * @param array<string, mixed> $participant The participant.
+	 *
+	 * @return string The organisation.
+	 */
+	private static function organisationOf(array $participant): string {
+		$organisation = trim((string)($participant['organisation'] ?? ''));
+		if ($organisation === '') {
+			return trim((string)($participant['name'] ?? ''));
+		}
+
+		return $organisation;
+	}//end organisationOf()
+
+	/**
+	 * The external parties of a meeting, split by whether the client consented to their taking part.
+	 *
+	 * @param array<int, mixed>                $participants The meeting's participants.
+	 * @param IL10N                            $l10n         The translator.
+	 * @param array<int, array<string, mixed>> $consents     The case's consents.
+	 *
+	 * @return array{withoutConsent: list<array<string, mixed>>, withConsent: list<array<string, mixed>>} The two lists.
+	 *
+	 * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/tasks.md#5.2
+	 */
+	private static function externalParties(array $participants, IL10N $l10n, array $consents): array {
+		$lists = ['withoutConsent' => [], 'withConsent' => []];
+		$external = array_filter($participants, static fn ($party): bool => is_array($party) === true && ($party['extern'] ?? false) === true);
+		foreach ($external as $participant) {
+			$organisation = self::organisationOf(participant: $participant);
+			if (($participant['consentParticipationByClient'] ?? false) !== true) {
+				$lists['withoutConsent'][] = ['organisation' => $organisation];
+				continue;
+			}
+
+			$consent = self::consentFor(party: $organisation, consents: $consents);
+			$lists['withConsent'][] = self::withConsent(organisation: $organisation, consent: $consent, l10n: $l10n);
+		}
+
+		return $lists;
+	}//end externalParties()
 
 	/**
 	 * A party that has the client's consent, as the panel says it: until when the consent holds and what was shared.
@@ -244,22 +300,16 @@ class CaseMeetingPanel {
 	 *
 	 * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/tasks.md#5.2
 	 */
-	public static function consentFor(string $party, array $consents): ?array {
+	public static function consentFor(string $party, array $consents): array|null {
 		$wanted = mb_strtolower(trim($party));
 		if ($wanted === '') {
 			return null;
 		}
 
+		$recipients = new ConsentRecipients();
 		foreach ($consents as $consent) {
-			if (is_array($consent) === false || ($consent['withdrawn'] ?? false) === true) {
-				continue;
-			}
-
-			foreach ((array)($consent['recipientParties'] ?? []) as $recipient) {
-				$named = mb_strtolower(trim((string)$recipient));
-				if ($named !== '' && (str_contains($named, $wanted) === true || str_contains($wanted, $named) === true)) {
-					return $consent;
-				}
+			if ($recipients->isStandingFor(consent: $consent, wanted: $wanted) === true) {
+				return $consent;
 			}
 		}
 

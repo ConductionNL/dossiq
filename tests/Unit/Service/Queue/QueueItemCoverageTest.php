@@ -38,7 +38,7 @@ class QueueItemCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithCoverNamesTheAbsentColleague(): void {
-		$item = new QueueItem(source: 'cases', subjectType: 'case', subjectId: 'c-1', title: 'Case', coveredFor: 'piet');
+		$item = new QueueItem(fields: ['source' => 'cases', 'subjectType' => 'case', 'subjectId' => 'c-1', 'title' => 'Case', 'coveredFor' => 'piet']);
 		$copy = $item->withCover(name: 'Piet Jansen', until: '2026-12-31');
 
 		$this->assertNotSame(expected: $item, actual: $copy);
@@ -59,7 +59,7 @@ class QueueItemCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testOwnWorkHasNoCover(): void {
-		$item = (new QueueItem(source: 'cases', subjectType: 'case', subjectId: 'c-1', title: 'Case', coveredFor: '  '))
+		$item = (new QueueItem(fields: ['source' => 'cases', 'subjectType' => 'case', 'subjectId' => 'c-1', 'title' => 'Case', 'coveredFor' => '  ']))
 			->withCover(name: 'Piet', until: '2026-12-31');
 
 		$this->assertFalse(condition: $item->isCovered());
