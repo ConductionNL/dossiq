@@ -138,6 +138,7 @@ class BackfillLegalHoldsCommand extends Command {
 	 * @param OutputInterface $output Console output.
 	 *
 	 * @return int Symfony command exit code.
+	 * @spec openspec/specs/archief-edepot-handover/spec.md#requirement-legal-proceedings-must-suspend-archival-via-or-legal-holds
 	 */
 	#[Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {

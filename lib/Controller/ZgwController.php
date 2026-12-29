@@ -73,6 +73,7 @@ abstract class ZgwController extends Controller {
 	 * @param string $uuid     The resource UUID, empty for a collection.
 	 *
 	 * @return ResourceRoute The route.
+	 * @spec openspec/specs/zgw-api-mapping/spec.md
 	 */
 	protected function zgwRoute(string $api, string $resource, string $uuid = ''): ResourceRoute {
 		return new ResourceRoute(request: $this->request, api: $api, resource: $resource, uuid: $uuid);
