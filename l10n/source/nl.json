@@ -2403,6 +2403,7 @@
         "Cases closed": "Afgesloten zaken",
         "Cases could not be reached. The next check tries again.": "Zaken waren niet bereikbaar. De volgende controle probeert het opnieuw.",
         "Cases from %1$s: %2$s. Open your case list to see them.": "Zaken van %1$s: %2$s. Open je zakenlijst om ze te zien.",
+        "Cases linked to {key}": "Zaken gekoppeld aan {key}",
         "Cases of one case type": "Zaken van één zaaktype",
         "Cases of this type mark each document in or out of scope, in batches for named reviewers, before a verdict.": "Zaken van dit type markeren elk document als binnen of buiten de reikwijdte, in partijen voor benoemde beoordelaars, voordat er een oordeel komt.",
         "Cases on the map": "Zaken op de kaart",
@@ -7818,6 +7819,8 @@
         "Open in OpenRegister": "Openen in OpenRegister",
         "Open in Shillinq": "Openen in Shillinq",
         "Open in these statuses": "Open in deze statussen",
+        "Open in {system}": "Openen in {system}",
+        "Open in {system} ({key})": "Openen in {system} ({key})",
         "Open incident": "Open",
         "Open my work": "Open mijn werk",
         "Open My work in the menu": "Open Mijn werk in het menu",
@@ -8029,6 +8032,7 @@
         "Output Name": "Naam van de uitvoer",
         "Output Type": "Soort uitvoer",
         "Outputs": "Uitvoer",
+        "Outside links": "Koppelingen buiten",
         "Outstanding": "Openstaand",
         "Outstanding Advances": "Openstaande voorschotten",
         "Outstanding pause deadline for the daily scan to watch": "Openstaande pauzetermijn waar de dagelijkse scan op let",
@@ -15539,10 +15543,6 @@
         "{who} changed them afterwards, on {date}.": "{who} heeft ze daarna gewijzigd, op {date}.",
         "{who} set these rights.": "{who} heeft deze rechten ingesteld.",
         "{years} years": "{years} jaar",
-        "{year}": "{year}",
-        "Cases linked to {key}": "Zaken gekoppeld aan {key}",
-        "Open in {system}": "Openen in {system}",
-        "Open in {system} ({key})": "Openen in {system} ({key})",
-        "Outside links": "Koppelingen buiten"
+        "{year}": "{year}"
     }
 }
