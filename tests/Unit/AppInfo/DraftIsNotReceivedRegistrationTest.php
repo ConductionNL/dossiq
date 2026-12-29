@@ -90,6 +90,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Term\NewCaseTermContext
  * @uses \OCA\Dossiq\Listener\Registrar\DecisionListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\PreSaveBlock
+ * @uses \OCA\Dossiq\Listener\Support\QuietWrite
  */
 class DraftIsNotReceivedRegistrationTest extends TestCase {
 
