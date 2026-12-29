@@ -104,7 +104,7 @@ class ExecutableDropRefusal {
 		}
 
 		try {
-			$this->notifications->notify($this->notice(uid: $user->getUID(), fileName: $fileName, caseId: $caseId));
+			$this->notifications->notify($this->notice(uid: $user->getUID(), parameters: ['caseId' => $caseId, 'fileName' => $fileName]));
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'Dossiq: the notice about a removed executable failed: {error}',
@@ -117,17 +117,16 @@ class ExecutableDropRefusal {
 	 * The notification naming the removed file and why.
 	 *
 	 * @param string $uid The recipient.
-	 * @param string $fileName The removed file's name.
-	 * @param string $caseId The case.
+	 * @param array{caseId: string, fileName: string} $parameters The case and the removed file's name.
 	 *
 	 * @return INotification The notification, not yet sent.
 	 */
-	private function notice(string $uid, string $fileName, string $caseId): INotification {
+	private function notice(string $uid, array $parameters): INotification {
 		return $this->notifications->createNotification()
 			->setApp(AppIdentity::APP_ID)
 			->setUser($uid)
 			->setDateTime(new DateTime())
-			->setObject('case', $caseId)
-			->setSubject(Notifier::SUBJECT_EXECUTABLE_REFUSED, ['caseId' => $caseId, 'fileName' => $fileName]);
+			->setObject('case', $parameters['caseId'])
+			->setSubject(Notifier::SUBJECT_EXECUTABLE_REFUSED, $parameters);
 	}//end notice()
 }//end class
