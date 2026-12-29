@@ -272,17 +272,29 @@ class TenantBillingService implements TenantBillingServiceInterface {
 			return null;
 		}
 
+		$event = ['tenantRef' => $tenantId, 'eventType' => $eventType] + $this->amountFields(amount: $amount);
+
+		return $this->insertEvent(objectService: $objectService, event: $event);
+	}//end emitEvent()
+
+	/**
+	 * The quantity, unit price and currency of an event, defaulted to 1, 0 and EUR.
+	 *
+	 * @param array{quantity?: float, unitPrice?: float, currency?: string} $amount The given amount.
+	 *
+	 * @return array{quantity: float, unitPrice: float, currency: string}
+	 *
+	 * @spec openspec/specs/tenant-billing/spec.md#requirement-billing-event-emission-on-case-lifecycle-req-007-a
+	 */
+	private function amountFields(array $amount): array {
 		$amount = $amount + ['quantity' => 1.0, 'unitPrice' => 0.0, 'currency' => 'EUR'];
-		$event  = [
-			'tenantRef' => $tenantId,
-			'eventType' => $eventType,
+
+		return [
 			'quantity' => (float)$amount['quantity'],
 			'unitPrice' => (float)$amount['unitPrice'],
 			'currency' => (string)$amount['currency'],
 		];
-
-		return $this->insertEvent(objectService: $objectService, event: $event);
-	}//end emitEvent()
+	}//end amountFields()
 
 	/**
 	 * Insert one billing event row, stamped now and not yet invoiced.
