@@ -43,7 +43,7 @@ Bulk execution SHALL call `StatusTransitionService::execute()` once per case —
 The workflow board SHALL offer a selection mode where cases can be multi-selected within a single column; selecting a case in a different column SHALL clear the previous selection. When one or more cases are selected, a bulk-actions bar SHALL offer "Change status…" opening the bulk-transition dialog scoped to that column's available transitions.
 
 #### Scenario: Cross-column selection resets
-@e2e exclude no test pins this yet: the board's selection state belongs to the component library, and tests/vitest/caseListBulkNoun.spec.js only proves the bulk noun the list passes it. Needs a browser run of the board, or a test in @conduction/nextcloud-vue.
+@e2e exclude covered in part by tests/vitest/workflowBoardSelectionEntry.spec.js::opens the Cases page in its board view (vitest): the board is the Cases page in its board view and that entry is asserted; that a selection holds one column is the library board's behaviour and is not run here
 
 - **GIVEN** two cases selected in the "Ontvangen" column
 - **WHEN** the user selects a case in "In behandeling"
