@@ -2390,6 +2390,8 @@
 				"_quickFilterPlacementByViewNote": "Board DqCasesSort (cards view, Filter side panel open) draws the chips, the 'Nog 18 filters' overflow chip, Weergave opslaan, Filter and the view switch in ONE row, the search on the row under it. The page placement wrapped them onto three rows in the column the panel leaves (live-dossiq-3, 7 Dec); `toolbar` folds the chips that do not fit into the overflow chip instead. The table view (DqCases) keeps its chips on their own row.",
 				"allowExport": true,
 				"addLabel": "New case",
+				"createQueryFields": ["caseType"],
+				"_createQueryFieldsNote": "dossiq#10919: `/cases?new=1&caseTypeIdentifier=<identifier>` opens the New case dialog with that case type. The `?new=1` router guard (src/utils/newCaseDeepLink.js) looks up the version of the case type offered today and passes its uuid as `caseType`, which this key lets the address seed into the dialog. An identifier with no such version adds nothing, so the dialog opens without a preset.",
 				"_addLabelNote": "Decision of 30 Nov 2026 (coordinator, option a): the add button says 'New case', the words the dashboard and queue header action and REQ-FCF-001 use for the same act, instead of the library's generic 'Add Case'. One act, one label.",
 				"searchPlaceholder": "Search by case, number or requester",
 				"searchHandler": "caseOutsideKeySearch",
