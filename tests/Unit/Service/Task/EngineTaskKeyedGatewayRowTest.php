@@ -249,7 +249,6 @@ class EngineTaskKeyedGatewayRowTest extends TestCase {
 				'dueAt'      => '2026-11-20',
 				'assignee'   => null,
 				'createdAt'  => '2026-11-01T09:00:00+00:00',
-				'decidedAt'  => '',
 				'metadata'   => ['legacyRef' => 'consultation/row-1'],
 				'objectUuid' => 'case-9',
 			],

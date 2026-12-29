@@ -170,15 +170,12 @@ class ConsultationRepository {
 		// Past the caller's read rules: every caller is behind
 		// ConsultationAccessGuard (aanvrager, assignee or admin) or a system
 		// path, and the assignee is often outside the row's organisation.
-		$row = $this->findObjectAsArrayUnscoped(
+		return ($this->findObjectAsArrayUnscoped(
 			objectService: $objectService,
 			register: $register,
 			schema: $schema,
 			id: $consultationId,
-		);
-
-		// A consultation that was filed as a task only has no row: its task answers.
-		return ($row ?? $this->taskReader?->consultationById(consultationId: $consultationId));
+		) ?? $this->taskReader?->consultationById(consultationId: $consultationId));
 	}//end getConsultation()
 
 	/**

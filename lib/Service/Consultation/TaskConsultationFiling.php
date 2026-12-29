@@ -53,8 +53,7 @@ final class TaskConsultationFiling {
 	 * Raise the Decision, file the task and place the obligation.
 	 *
 	 * @param array<string, mixed> $data  The validated consultation data, with number and defaults.
-	 * @param Closure              $raise  Raises the advice Decision for a consultation id and answers its reference; throws when refused.
-	 * @param Closure              $refuse Turns a refused raise into the exception to throw.
+	 * @param array{raise: Closure, refuse: Closure} $hooks `raise` raises the advice Decision for a consultation id and answers its reference, throwing when refused; `refuse` turns that refusal into the exception to throw.
 	 *
 	 * @return array{id: string, decisionRef: string} The new consultation's id and Decision reference.
 	 *
@@ -62,12 +61,12 @@ final class TaskConsultationFiling {
 	 *
 	 * @spec openspec/changes/advice-onto-task/tasks.md
 	 */
-	public function file(array $data, Closure $raise, Closure $refuse): array {
+	public function file(array $data, array $hooks): array {
 		$consultationId = $this->newId();
 		try {
-			$decisionRef = (string)$raise($consultationId);
+			$decisionRef = (string)$hooks['raise']($consultationId);
 		} catch (RuntimeException $error) {
-			throw $refuse($error);
+			throw $hooks['refuse']($error);
 		}
 
 		$taskId = $this->records->taskStore?->fileConsultation(consultation: $data + ['decisionRef' => $decisionRef], rowId: $consultationId);

@@ -149,7 +149,7 @@ class ConsultationService implements ConsultationServiceInterface {
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema))
 		);
 
-		$consultationId = $this->idOf(consultation: $consultation, data: $data);
+		$consultationId = $this->records->savedId(consultation: $consultation, data: $data);
 
 		// REQ-PDRD-001 / REQ-PDRD-002: a consultatie is an advice request that
 		// is *decided* in decidesk. Raise a decidesk `advice` Decision and
@@ -187,8 +187,10 @@ class ConsultationService implements ConsultationServiceInterface {
 		$register = (string)$this->settingsService->getConfigValue('register');
 		$filed = $this->records->taskFiling(rules: $this->rules)->file(
 			data: $data,
-			raise: fn (string $consultationId): string => $this->raiseConsultationAdvice(register: $register, consultationId: $consultationId, data: $data),
-			refuse: fn (\RuntimeException $error): RuntimeException => $this->failedClosed(error: $error)
+			hooks: [
+				'raise'  => fn (string $id): string => $this->raiseConsultationAdvice(register: $register, consultationId: $id, data: $data),
+				'refuse' => fn (\RuntimeException $error): RuntimeException => $this->failedClosed(error: $error),
+			]
 		);
 
 		return $this->createdSummary(consultationId: $filed['id'], data: $data, decisionRef: $filed['decisionRef']);
@@ -213,29 +215,6 @@ class ConsultationService implements ConsultationServiceInterface {
 
 		return [$register, $schema];
 	}//end requireConsultationSchema()
-
-	/**
-	 * The id of a saved consultation: the stored object's uuid, else the id it was given.
-	 *
-	 * @param mixed                $consultation What the save answered
-	 * @param array<string, mixed> $data         The consultation data
-	 *
-	 * @return mixed The consultation id
-	 *
-	 * @spec openspec/changes/archive/2026-06-13-consultation-management/tasks.md#TASK-CN-02
-	 * @spec openspec/changes/advice-onto-task/tasks.md
-	 */
-	private function idOf(mixed $consultation, array $data): mixed {
-		$consultationId = ($data['id'] ?? '');
-		if (is_object($consultation) === true) {
-			$consultationId = $consultation->getUuid();
-		} else if (is_array($consultation) === true && (string)($consultation['id'] ?? '') !== '') {
-			// A save that answers the stored array carries the id it was stored under.
-			$consultationId = $consultation['id'];
-		}
-
-		return $consultationId;
-	}//end idOf()
 
 	/**
 	 * Log the created consultation and answer its summary.

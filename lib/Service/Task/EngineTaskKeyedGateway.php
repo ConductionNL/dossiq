@@ -163,28 +163,28 @@ class EngineTaskKeyedGateway extends EngineTaskGateway {
      * @spec openspec/changes/advice-onto-task/tasks.md
      */
     public function keyedTaskRow(string $key): ?array {
+        foreach ($this->tasksWithKey(key: $key) as $task) {
+            return $this->rowOf(task: $task);
+        }
+
+        return null;
+    }//end keyedTaskRow()
+
+    /**
+     * The task entities carrying a key, or none when the key is blank or the engine cannot be asked.
+     *
+     * @param string $key The engine task key.
+     *
+     * @return array<int, object> The tasks.
+     */
+    private function tasksWithKey(string $key): array {
         $service = $this->resolveService();
         if (trim($key) === '' || $service === null || method_exists($service, 'findByKey') === false) {
-            return null;
+            return [];
         }
 
         try {
-            foreach ($service->findByKey(trim($key)) as $task) {
-                return [
-                    'uuid'       => (string)$task->getUuid(),
-                    'title'      => (string)$task->getTitle(),
-                    'kind'       => $task->getKind(),
-                    'state'      => (string)$task->getState(),
-                    'isTerminal' => ($task->isInTerminalState() === true),
-                    'outcome'    => $task->getOutcome(),
-                    'dueAt'      => (string)$task->getDueAt()?->format('Y-m-d'),
-                    'assignee'   => $task->getAssignee(),
-                    'createdAt'  => (string)$task->getCreatedAt()?->format('c'),
-                    'decidedAt'  => (string)$task->getDecidedAt()?->format('c'),
-                    'metadata'   => (array)($task->getMetadata() ?? []),
-                    'objectUuid' => (string)($task->getObjectUuid() ?? ''),
-                ];
-            }
+            return $service->findByKey(trim($key));
         } catch (Throwable $e) {
             $this->engineRefused(
                 sentence: 'Dossiq: the engine could not read a task by its key',
@@ -192,8 +192,31 @@ class EngineTaskKeyedGateway extends EngineTaskGateway {
             );
         }
 
-        return null;
-    }//end keyedTaskRow()
+        return [];
+    }//end tasksWithKey()
+
+    /**
+     * A task entity as the plain row `tasksOnObject` answers, plus its case.
+     *
+     * @param object $task The engine's task entity.
+     *
+     * @return array<string, mixed> The row.
+     */
+    private function rowOf(object $task): array {
+        return [
+            'uuid'       => (string)$task->getUuid(),
+            'title'      => (string)$task->getTitle(),
+            'kind'       => $task->getKind(),
+            'state'      => (string)$task->getState(),
+            'isTerminal' => ($task->isInTerminalState() === true),
+            'outcome'    => $task->getOutcome(),
+            'dueAt'      => (string)$task->getDueAt()?->format('Y-m-d'),
+            'assignee'   => $task->getAssignee(),
+            'createdAt'  => (string)$task->getCreatedAt()?->format('c'),
+            'metadata'   => (array)($task->getMetadata() ?? []),
+            'objectUuid' => (string)($task->getObjectUuid() ?? ''),
+        ];
+    }//end rowOf()
 
     /**
      * Close an open task because its deadline passed, through the engine's timer path.

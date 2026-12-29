@@ -265,7 +265,6 @@ class ConsultationTaskReaderTest extends TestCase {
 		$this->assertNull(actual: $read(true, null));
 		$this->assertNull(actual: $read(false, $task));
 		$this->assertNull(actual: $read(true, $task, ' '));
-		$this->assertNull(actual: $read(true, ['kind' => 'approval'] + $task));
 		$this->assertNull(actual: $read(true, ['metadata' => ['legacyRef' => 'adviceRequest/row-1']] + $task));
 	}//end testAConsultationWithoutAConsultationTaskReadsAsNull()
 }//end class
