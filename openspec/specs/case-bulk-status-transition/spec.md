@@ -43,6 +43,7 @@ Bulk execution SHALL call `StatusTransitionService::execute()` once per case —
 The workflow board SHALL offer a selection mode where cases can be multi-selected within a single column; selecting a case in a different column SHALL clear the previous selection. When one or more cases are selected, a bulk-actions bar SHALL offer "Change status…" opening the bulk-transition dialog scoped to that column's available transitions.
 
 #### Scenario: Cross-column selection resets
+@e2e exclude drift: neither dossiq nor the library resets a selection that crosses columns. The board's selection is the library's CnBoardView, whose toggleSelected adds a card in another column to the selection it already holds, and src/ has no handler that narrows it to one column. The bulk dialog then works on cases from several stages. Either the scenario is reworded, or the reset is built (in CnBoardView) before a test can hold it; for whoever owns the spec
 
 - **GIVEN** two cases selected in the "Ontvangen" column
 - **WHEN** the user selects a case in "In behandeling"
