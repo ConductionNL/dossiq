@@ -89,10 +89,9 @@ final class TaskConsultationFiling {
 	 * @return string The uuid.
 	 */
 	private function newId(): string {
-		$bytes = random_bytes(16);
-		$bytes[6] = chr((ord($bytes[6]) & 0x0f) | 0x40);
-		$bytes[8] = chr((ord($bytes[8]) & 0x3f) | 0x80);
+		$hex = bin2hex(random_bytes(16));
+		$variant = dechex((hexdec($hex[16]) & 3) | 8);
 
-		return vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex($bytes), 4));
+		return implode('-', [substr($hex, 0, 8), substr($hex, 8, 4), '4' . substr($hex, 13, 3), $variant . substr($hex, 17, 3), substr($hex, 20, 12)]);
 	}//end newId()
 }//end class
