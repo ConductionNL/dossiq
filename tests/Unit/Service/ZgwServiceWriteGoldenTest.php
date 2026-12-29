@@ -26,6 +26,7 @@ use ArrayObject;
 use OCA\Dossiq\Service\NotificatieService;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwMappingService;
+use OCA\Dossiq\Service\Zgw\ResourceRoute;
 use OCA\Dossiq\Service\ZgwService;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
@@ -243,7 +244,8 @@ class ZgwServiceWriteGoldenTest extends TestCase {
 		$notifications = $this->createMock(NotificatieService::class);
 		$notifications->method('publish')->willReturnCallback(
 			function (mixed ...$values) use ($world, $trace): void {
-				$trace->append(['publish', array_slice($values, 0, 5)]);
+				// The golden records the flat channel, hoofdObject, resource, url, action sequence.
+				$trace->append(['publish', [$values[0], $values[1]['hoofdObject'], $values[1]['resource'], $values[1]['resourceUrl'], $values[2]]]);
 				if (($world['notify'] ?? '') === 'throw') {
 					throw new RuntimeException('notification channel down');
 				}
@@ -293,10 +295,13 @@ class ZgwServiceWriteGoldenTest extends TestCase {
 			'destroy' => ['parentZtDraft' => null, 'caseClosed' => null, 'hasForceer' => true],
 		};
 
+		$route = new ResourceRoute(request: $request, api: $args['zgwApi'], resource: $args['resource'], uuid: (string)($args['uuid'] ?? ''));
+		unset($args['zgwApi'], $args['resource'], $args['uuid']);
+
 		$response = match ($handler) {
-			'create' => $service->resources()->create($request, ...$args),
-			'update' => $service->resources()->update($request, ...$args),
-			'destroy' => $service->resources()->destroy($request, ...$args),
+			'create' => $service->resources()->create($route, ...$args),
+			'update' => $service->resources()->update($route, ...$args),
+			'destroy' => $service->resources()->destroy($route, ...$args),
 		};
 
 		return ['status' => $response->getStatus(), 'data' => $response->getData(), 'calls' => $trace->getArrayCopy()];

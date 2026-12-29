@@ -138,7 +138,7 @@ class IntakeCaseTypesTest extends TestCase {
 	 * @spec openspec/specs/woo-request-intake/spec.md#requirement-a-request-is-filed-on-the-current-version-of-the-case-type
 	 */
 	public function testTheCurrentVersionOfAnIdentifierIsOpened(): void {
-		$settingsService = $this->createMock(originalClassName: SettingsService::class);
+		$settingsService = $this->createMock(SettingsService::class);
 		$settingsService->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (['register' => '3', 'case_type_schema' => '7'][$key] ?? $default)
 		);
@@ -165,7 +165,7 @@ class IntakeCaseTypesTest extends TestCase {
 				}
 			}
 		);
-		$resolver = new IntakeCaseTypes(settingsService: $settingsService, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$resolver = new IntakeCaseTypes(settingsService: $settingsService, logger: $this->createMock(LoggerInterface::class));
 
 		$this->assertSame(expected: 'v2-0000-4000-a000-000000000002', actual: $resolver->caseTypeFor(path: 'startWooVerzoekAlgemeen'));
 	}//end testTheCurrentVersionOfAnIdentifierIsOpened()

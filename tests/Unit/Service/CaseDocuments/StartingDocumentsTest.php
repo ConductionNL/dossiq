@@ -142,10 +142,10 @@ class StartingDocumentsTest extends TestCase {
 		$l10n = $this->createMock(IFactory::class);
 		$l10n->method('findLanguage')->willReturn('nl');
 
-		$folderNames = $this->createMock(originalClassName: CaseFolderNames::class);
+		$folderNames = $this->createMock(CaseFolderNames::class);
 		$folderNames->method('namesOf')->willReturnCallback(fn (): ?array => $this->inFolder);
 
-		$houseStyle = $this->createMock(originalClassName: HouseStyleSource::class);
+		$houseStyle = $this->createMock(HouseStyleSource::class);
 		$houseStyle->method('current')->willReturnCallback(fn (): ?array => $this->house);
 
 		return new StartingDocuments(
@@ -197,6 +197,20 @@ class StartingDocumentsTest extends TestCase {
 
 		self::assertSame([], $offered);
 	}//end testAPathOutsideTheShippedSettingsIsNeverOffered()
+
+	public function testAnExistingFileOutsideTheShippedSettingsIsNeverOffered(): void {
+		$outside = (string)tempnam(sys_get_temp_dir(), 'dq-start');
+		rename($outside, $outside . '.docx');
+		try {
+			$offered = $this->service(types: [
+				['id' => 'doc-out', 'name' => 'Out', 'startingFile' => str_repeat('../', 20) . ltrim($outside . '.docx', '/')],
+			])->forCase(caseId: self::CASE_ID);
+		} finally {
+			unlink($outside . '.docx');
+		}
+
+		self::assertSame([], $offered);
+	}//end testAnExistingFileOutsideTheShippedSettingsIsNeverOffered()
 
 	public function testMakingOneFilesTheStartingFileOnTheCaseUnderItsType(): void {
 		$fileId = $this->service(types: [self::advice()])->file(caseId: self::CASE_ID, documentTypeId: self::ADVICE);

@@ -55,13 +55,13 @@ class KccWerkplekSeedDataServiceCoverageTest extends TestCase {
 	 * @return KccWerkplekSeedDataService
 	 */
 	private function service(?object $objects, array $config, ?LoggerInterface $logger = null): KccWerkplekSeedDataService {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => ($config[$key] ?? '')
 		);
 
-		return new KccWerkplekSeedDataService($settings, $logger ?? $this->createMock(originalClassName: LoggerInterface::class));
+		return new KccWerkplekSeedDataService($settings, $logger ?? $this->createMock(LoggerInterface::class));
 	}
 
 	/**
@@ -130,7 +130,7 @@ class KccWerkplekSeedDataServiceCoverageTest extends TestCase {
 			}
 		};
 		$warned = [];
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			static function (string $message, array $context) use (&$warned): void {
 				$warned[] = [$message, $context];

@@ -73,7 +73,7 @@ class DoorzendingNotificationTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md#requirement-a-doorzending-tells-the-applicant-where-the-case-went-req-hand-03
 	 */
 	public function testADoorzendingTellsTheApplicant(): void {
-		$notifications = $this->createMock(originalClassName: TermNotificationService::class);
+		$notifications = $this->createMock(TermNotificationService::class);
 		$notifications->expects(self::once())
 			->method('sendTermijnNotification')
 			->with(
@@ -103,7 +103,7 @@ class DoorzendingNotificationTest extends TestCase {
 	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-requester-notice-goes-out-through-a-real-channel-or-is-recorded-as-not-sent-req-wrn-001
 	 */
 	public function testANotSentNoticeIsNotRecordedAsSent(): void {
-		$notifications = $this->createMock(originalClassName: TermNotificationService::class);
+		$notifications = $this->createMock(TermNotificationService::class);
 		$notifications->method('sendTermijnNotification')->willThrowException(
 			new NoticeNotSentException(reasonCode: 'mail-failed', reason: 'The mail server did not accept the notice.')
 		);
@@ -126,7 +126,7 @@ class DoorzendingNotificationTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md#requirement-a-doorzending-tells-the-applicant-where-the-case-went-req-hand-03
 	 */
 	public function testAnInternalMoveIsNotAnnounced(): void {
-		$notifications = $this->createMock(originalClassName: TermNotificationService::class);
+		$notifications = $this->createMock(TermNotificationService::class);
 		$notifications->expects(self::never())->method('sendTermijnNotification');
 
 		$result = $this->notifier(notifications: $notifications)->announce(
@@ -146,16 +146,16 @@ class DoorzendingNotificationTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md#requirement-a-doorzending-tells-the-applicant-where-the-case-went-req-hand-03
 	 */
 	public function testACaseWithNoAddressReportsThatNobodyWasTold(): void {
-		$notifications = $this->createMock(originalClassName: TermNotificationService::class);
+		$notifications = $this->createMock(TermNotificationService::class);
 		$notifications->expects(self::never())->method('sendTermijnNotification');
 
-		$contacts = $this->createMock(originalClassName: CaseContactDirectory::class);
+		$contacts = $this->createMock(CaseContactDirectory::class);
 		$contacts->method('collectAddresses')->willReturn([]);
 
 		$notifier = new DoorzendingNotifier(
 			notifications: $notifications,
 			contacts: $contacts,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 
 		$result = $notifier->announce(
@@ -177,10 +177,10 @@ class DoorzendingNotificationTest extends TestCase {
 	public function testTheWordingNamesTheDestinationInBothLanguages(): void {
 		$service = new TermNotificationService(
 			notices: new TermNoticeSources(
-				termService: $this->createMock(originalClassName: \OCA\Dossiq\Service\TermService::class),
-				sender: $this->createMock(originalClassName: \OCA\Dossiq\Service\Term\TermNoticeSender::class),
+				termService: $this->createMock(\OCA\Dossiq\Service\TermService::class),
+				sender: $this->createMock(\OCA\Dossiq\Service\Term\TermNoticeSender::class),
 			),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 
 		$dutch = $service->renderTemplate(
@@ -212,13 +212,13 @@ class DoorzendingNotificationTest extends TestCase {
 	 * @return DoorzendingNotifier The service under test.
 	 */
 	private function notifier(TermNotificationService $notifications): DoorzendingNotifier {
-		$contacts = $this->createMock(originalClassName: CaseContactDirectory::class);
+		$contacts = $this->createMock(CaseContactDirectory::class);
 		$contacts->method('collectAddresses')->willReturn(['aanvrager@example.org']);
 
 		return new DoorzendingNotifier(
 			notifications: $notifications,
 			contacts: $contacts,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end notifier()
 }//end class

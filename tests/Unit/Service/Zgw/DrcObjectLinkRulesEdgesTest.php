@@ -65,12 +65,12 @@ class DrcObjectLinkRulesEdgesTest extends TestCase {
 	 * @return DrcObjectLinkRules
 	 */
 	private function rules(): DrcObjectLinkRules {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key): string => 'schema-' . $key);
 		$lookups = new ZgwRuleLookups(settingsService: $settings);
 		$parts = [
 			'lookups' => $lookups,
-			'results' => new ZgwRuleResults(logger: $this->createMock(originalClassName: LoggerInterface::class)),
+			'results' => new ZgwRuleResults(logger: $this->createMock(LoggerInterface::class)),
 			'settingsService' => $settings,
 			'fieldValidator' => new FieldValidator(),
 		];

@@ -371,10 +371,11 @@ class BeschikkingServiceTest extends TestCase {
 				string $caseId,
 				string $kind,
 				string $message,
-				array $fields = [],
-				string $visibility = 'internal',
-				array $relatedCaseIds = [],
+					array $options = [],
 			): string {
+					$fields         = $options['fields'] ?? [];
+					$visibility     = $options['visibility'] ?? 'internal';
+					$relatedCaseIds = $options['relatedCaseIds'] ?? [];
 				$this->entries[] = compact('caseId', 'kind', 'message', 'fields', 'visibility');
 
 				return 'entry-' . count($this->entries);
@@ -382,7 +383,7 @@ class BeschikkingServiceTest extends TestCase {
 		);
 
 		$this->objects = new FakeObjectService();
-		$this->remedy = $this->createMock(originalClassName: CaseRemedy::class);
+		$this->remedy = $this->createMock(CaseRemedy::class);
 
 		$settings = $this->createMock(SettingsService::class);
 		$this->settings = $settings;
@@ -416,8 +417,8 @@ class BeschikkingServiceTest extends TestCase {
 		$this->postAnswer = ['externalMessageId' => 'mijnoverheid-msg-1', 'sentAt' => '2026-10-10T09:00:00+02:00'];
 		$post = $this->createMock(BerichtenboxService::class);
 		$post->method('sendMessage')->willReturnCallback(
-			function (string $caseId, string $bsn, string $subject, string $body, string $typeCode, ?string $attachmentFileId = null, string $category = 'case-update'): array {
-				$this->posted[] = compact('caseId', 'bsn', 'subject', 'body', 'typeCode', 'category');
+			function (array $letter): array {
+				$this->posted[] = array_intersect_key($letter, array_flip(['caseId', 'bsn', 'subject', 'body', 'typeCode', 'category']));
 
 				return $this->postAnswer;
 			}
@@ -425,7 +426,7 @@ class BeschikkingServiceTest extends TestCase {
 		$cases = $this->createMock(CaseStatusStore::class);
 		$cases->method('loadCase')->willReturn(['id' => 'zaak-2026-wmo-1', 'identifier' => 'ZAAK-2026-1']);
 		$delivery = new DecisionDocumentDelivery(
-			sender: new RequesterNoticeSender(email: $this->createMock(originalClassName: TermNoticeSender::class), digitalPost: $post),
+			sender: new RequesterNoticeSender(email: $this->createMock(TermNoticeSender::class), digitalPost: $post),
 			cases: $cases,
 		);
 
@@ -471,14 +472,14 @@ class BeschikkingServiceTest extends TestCase {
 			new DecisionSignatureRequest(
 				stateMachine: $stateMachine,
 				repository: $this->repository,
-				coordinator: $this->createMock(originalClassName: CoordinatorRequirement::class),
+				coordinator: $this->createMock(CoordinatorRequirement::class),
 				signingRequester: new DocumentSigningRequester(dispatcher: $dispatcher, appConfig: $appConfig, logger: $logger),
 			),
 			new DecisionDocumentArchive(
 				steps: $steps,
 				repository: $this->repository,
 				archivalAdapter: new OpenRegisterArchivalAdapter(
-					container: $this->createMock(originalClassName: ContainerInterface::class),
+					container: $this->createMock(ContainerInterface::class),
 					logger: $logger,
 				),
 				auditPacket: new AuditPacketBuilder(settingsService: $settings, logger: $logger),
@@ -529,9 +530,9 @@ class BeschikkingServiceTest extends TestCase {
 	 * @return MandaatVerifier
 	 */
 	private function mandateVerifier(LoggerInterface $logger): MandaatVerifier {
-		$cases = $this->createMock(originalClassName: CaseStatusStore::class);
+		$cases = $this->createMock(CaseStatusStore::class);
 		$cases->method('loadCase')->willReturn(['caseType' => 'ct-wmo']);
-		$caseTypes = $this->createMock(originalClassName: CaseTypeResolver::class);
+		$caseTypes = $this->createMock(CaseTypeResolver::class);
 		$caseTypes->method('effectiveCaseType')->willReturn(
 			['decisionActs' => ['toekenning' => 'wmo-toekennen', 'rejection' => 'wmo-weigeren']]
 		);
@@ -570,7 +571,7 @@ class BeschikkingServiceTest extends TestCase {
 			}
 		};
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('has')->willReturnCallback(static fn (string $id): bool => $id === DecisionAuthority::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($register): object {
@@ -584,7 +585,7 @@ class BeschikkingServiceTest extends TestCase {
 
 		return new DecisionDocumentLifecycle(
 			validator: new DecisionDocumentValidator(container: $container),
-			numberer: $this->createMock(originalClassName: DocumentSeriesNumberer::class),
+			numberer: $this->createMock(DocumentSeriesNumberer::class),
 			container: $container,
 		);
 	}//end lifecycle()
@@ -839,7 +840,7 @@ class BeschikkingServiceTest extends TestCase {
 		$this->remedy->method('termDaysFor')->willReturn(28);
 		$this->remedy->expects($this->once())->method('bindTerm')->with(
 			'zaak-2026-wmo-1',
-			$this->isType(type: 'string'),
+			$this->callback('is_string'),
 			$this->isInstanceOf(className: \DateTimeImmutable::class),
 		);
 

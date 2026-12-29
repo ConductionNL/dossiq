@@ -58,8 +58,8 @@ class DecidiqMandatesCoverageTest extends TestCase {
 	 * @return DecidiqMandates
 	 */
 	private function mandates(array $services): DecidiqMandates {
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($services): object {
 				foreach ($services as $relative => $service) {

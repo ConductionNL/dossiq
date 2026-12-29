@@ -71,13 +71,13 @@ class ClosingChoiceTest extends TestCase {
 	private function declarations(CaseResultWriter $resultWriter): TransitionDeclarations {
 		return new TransitionDeclarations(
 			preconditions: new TransitionPreconditions(
-				obligations: $this->createMock(originalClassName: ObligationService::class),
+				obligations: $this->createMock(ObligationService::class),
 				declaration: new ObligationDeclaration(),
 				evaluator: new DerivedStatusEvaluator(declaration: new StatusDeclaration()),
 			),
 			fourEyes: new FourEyesRule(),
 			resultWriter: $resultWriter,
-			store: $this->createMock(originalClassName: CaseStatusStore::class),
+			store: $this->createMock(CaseStatusStore::class),
 		);
 	}//end declarations()
 
@@ -87,7 +87,7 @@ class ClosingChoiceTest extends TestCase {
 	 * @return CaseResultWriter
 	 */
 	private function resultWriter(): CaseResultWriter {
-		$resolver = $this->createMock(originalClassName: CaseTypeResolver::class);
+		$resolver = $this->createMock(CaseTypeResolver::class);
 		$resolver->method('resultTypesFor')->willReturnMap(
 			[
 				[
@@ -102,14 +102,14 @@ class ClosingChoiceTest extends TestCase {
 			]
 		);
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 
 		$writer = $this->getMockBuilder(className: CaseResultWriter::class)
 			->setConstructorArgs(
 				[
 					$settings,
 					$resolver,
-					$this->createMock(originalClassName: ArchivalNominationDeriver::class),
+					$this->createMock(ArchivalNominationDeriver::class),
 				]
 			)
 			->onlyMethods(methods: ['isFinalStatus'])

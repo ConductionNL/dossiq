@@ -284,9 +284,9 @@ class PerTaskConfigurationTest extends TestCase {
 	 * @return TaskDeclarationReader The reader.
 	 */
 	private function reader(): TaskDeclarationReader {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn(
-			$this->createMock(originalClassName: WorkflowDefinitionService::class)
+			$this->createMock(WorkflowDefinitionService::class)
 		);
 
 		return new TaskDeclarationReader(
@@ -304,10 +304,10 @@ class PerTaskConfigurationTest extends TestCase {
 	 * @return TaskDeclarationValidator The validator.
 	 */
 	private function validator(array $groups = []): TaskDeclarationValidator {
-		$registry = $this->createMock(originalClassName: ActionHandlerRegistry::class);
+		$registry = $this->createMock(ActionHandlerRegistry::class);
 		$registry->method('getRegisteredTypes')->willReturn(['sendEmail', 'createTask']);
 
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(IGroupManager::class);
 		$groupManager->method('groupExists')->willReturnCallback(
 			static fn (string $group): bool => in_array($group, $groups, true)
 		);

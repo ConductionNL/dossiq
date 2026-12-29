@@ -91,7 +91,7 @@ final class ZgwStoredObjectTest extends TestCase {
 			}
 		};
 
-		$zgw = $this->createMock(originalClassName: ZgwService::class);
+		$zgw = $this->createMock(ZgwService::class);
 		$this->answersOf($zgw)->method('notFound')->willReturn(new JSONResponse(data: ['marker' => 'not found'], statusCode: 404));
 		$this->answersOf($zgw)->method('storeFailure')->willReturnCallback(
 			static fn (\Throwable $error, string $operation, string $object): JSONResponse => new JSONResponse(
@@ -111,7 +111,7 @@ final class ZgwStoredObjectTest extends TestCase {
 	 * @return array|JSONResponse The object, or the answer.
 	 */
 	private function read(string $uuid): array|JSONResponse {
-		$route = new ResourceRoute(request: $this->createMock(originalClassName: IRequest::class), api: 'zaken', resource: 'zaken', uuid: $uuid);
+		$route = new ResourceRoute(request: $this->createMock(IRequest::class), api: 'zaken', resource: 'zaken', uuid: $uuid);
 		return $this->reader()->read(
 			route: $route,
 			mappingConfig: ['sourceRegister' => 'r', 'sourceSchema' => 's'],
@@ -147,8 +147,8 @@ final class ZgwStoredObjectTest extends TestCase {
 	 * @return void
 	 */
 	public function testDecidiqIsReadFirst(): void {
-		$route   = new ResourceRoute(request: $this->createMock(originalClassName: IRequest::class), api: 'besluiten', resource: 'besluiten', uuid: 'b1');
-		$records = $this->createMock(originalClassName: DecidiqBesluitRecords::class);
+		$route   = new ResourceRoute(request: $this->createMock(IRequest::class), api: 'besluiten', resource: 'besluiten', uuid: 'b1');
+		$records = $this->createMock(DecidiqBesluitRecords::class);
 		$records->method('find')->willReturn(['id' => 'b1', 'heldBy' => 'decidiq']);
 		$mapping = ['sourceRegister' => 'r', 'sourceSchema' => 's'];
 

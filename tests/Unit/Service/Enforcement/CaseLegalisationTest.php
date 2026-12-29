@@ -242,7 +242,7 @@ class CaseLegalisationTest extends TestCase {
 		$this->objects->store['lhsRecommendation']['adv-2'] = ['id' => 'adv-2', 'case' => 'enf', 'inspection' => 'insp-old'];
 		$this->objects->store['inspectieRapport']['insp-old'] = ['id' => 'insp-old', 'remarks' => 'Never carried'];
 		$run  = $this->shedRun(id: 'task-1');
-		$runs = $this->createMock(originalClassName: InspectionRunService::class);
+		$runs = $this->createMock(InspectionRunService::class);
 		$runs->method('runOfCase')->willReturnMap([['enf', 'rapport-9', 'jamal', $run]]);
 
 		$facts = new ViolationFacts(settingsService: $this->settings, legalisation: $this->legalisation, runs: $runs);
@@ -269,7 +269,7 @@ class CaseLegalisationTest extends TestCase {
 		$this->objects->store['lhsRecommendation']['adv-2'] = ['id' => 'adv-2', 'case' => 'quiet'];
 		$older  = ['id' => 'task-1', 'remarks' => 'Older', 'inspector' => 'jamal'];
 		$latest = $this->shedRun(id: 'task-2');
-		$runs   = $this->createMock(originalClassName: InspectionRunService::class);
+		$runs   = $this->createMock(InspectionRunService::class);
 		$runs->method('runsForCase')->willReturnMap([['enf', 'jamal', [$older, $latest]], ['quiet', 'jamal', []]]);
 
 		$facts = new ViolationFacts(settingsService: $this->settings, legalisation: $this->legalisation, runs: $runs);

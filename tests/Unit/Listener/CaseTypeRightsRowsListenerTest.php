@@ -104,7 +104,7 @@ class CaseTypeRightsRowsListenerTest extends TestCase {
 		$this->assignedRows = $this->createMock(AssignedGroupReadRows::class);
 		$this->assignedRows->method('rows')->willReturn([['group' => 'team-a', 'actions' => ['read']]]);
 		$this->logger = $this->createMock(LoggerInterface::class);
-		$this->cache = $this->createMock(originalClassName: CaseTypeRightsRowsCache::class);
+		$this->cache = $this->createMock(CaseTypeRightsRowsCache::class);
 	}//end setUp()
 
 	/**
@@ -179,11 +179,11 @@ class CaseTypeRightsRowsListenerTest extends TestCase {
 
 		$this->listener()->handle($this->rowsEvent(provider: CaseTypeRightsRowsListener::PROVIDER));
 
-		$kept = $this->createMock(originalClassName: CaseTypeRightsRowsCache::class);
+		$kept = $this->createMock(CaseTypeRightsRowsCache::class);
 		$kept->method('get')->willReturn([['group' => 'kept', 'actions' => ['read']]]);
 		$kept->expects($this->never())->method('remember');
 		$this->cache = $kept;
-		$store = $this->createPartialMock(originalClassName: CaseTypeStore::class, methods: ['everyCaseType']);
+		$store = $this->createPartialMock(CaseTypeStore::class, methods: ['everyCaseType']);
 		$store->expects($this->never())->method('everyCaseType');
 		$this->store = $store;
 

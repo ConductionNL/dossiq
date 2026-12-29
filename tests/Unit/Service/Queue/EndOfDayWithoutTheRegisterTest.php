@@ -39,11 +39,11 @@ use PHPUnit\Framework\Attributes\UsesClass;
 /**
  * An item the register cannot answer for is not opened and not recorded:
  * it stays untouched, so a term ending tomorrow still reaches "First thing tomorrow".
- *
  */
 #[CoversClass(\OCA\Dossiq\Service\Queue\EndOfDayService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Queue\EndOfDayRowMeta::class)]
 #[UsesClass(\OCA\Dossiq\Service\Queue\ReaderDay::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\EndOfDayReadStates::class)]
 class EndOfDayWithoutTheRegisterTest extends TestCase {
 
 	/**

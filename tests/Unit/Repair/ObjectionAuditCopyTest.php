@@ -30,7 +30,7 @@ class ObjectionAuditCopyTest extends TestCase {
 	public function testEveryPropertyReadsBack(): void {
 		$register = 'value-1';
 		$schema = 'value-2';
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 
 		$value = new ObjectionAuditCopy(
 			register: $register,

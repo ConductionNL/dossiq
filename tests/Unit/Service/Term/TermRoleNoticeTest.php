@@ -78,6 +78,8 @@ class TermRoleNoticeTest extends TestCase {
 			public function find(string $id, mixed $options = null): ?array {
 				return [
 					'case-1' => $this->case,
+					'case-2' => ['id' => 'case-2'] + $this->case,
+					'rt-deputy' => ['id' => 'rt-deputy', 'genericRole' => 'coordinator', 'name' => 'Plaatsvervanger'],
 					'type-1' => $this->caseType,
 					'rt-coordinator' => ['id' => 'rt-coordinator', 'genericRole' => 'coordinator', 'name' => 'Klachtencoördinator'],
 					'rt-complainant' => ['id' => 'rt-complainant', 'genericRole' => 'initiator'],
@@ -92,6 +94,13 @@ class TermRoleNoticeTest extends TestCase {
 			 * @return array<int, array<string, mixed>> The roles.
 			 */
 			public function searchObjects(array $query): array {
+				if (($query['case'] ?? '') === 'case-2') {
+					return [
+						['roleType' => 'rt-deputy', 'participant' => 'second.user'],
+						['roleType' => 'rt-coordinator', 'participant' => 'joris.vink'],
+					];
+				}
+
 				if (($query['case'] ?? '') !== 'case-1') {
 					return [];
 				}
@@ -105,22 +114,22 @@ class TermRoleNoticeTest extends TestCase {
 			}
 		};
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objects);
 		$config = ['register' => '1', 'case_schema' => '2', 'case_type_schema' => '3', 'role_schema' => '4', 'role_type_schema' => '5'];
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key): string => ($config[$key] ?? ''));
 
-		$writer = $this->createMock(originalClassName: CaseFieldWriter::class);
+		$writer = $this->createMock(CaseFieldWriter::class);
 		$writer->method('write')->willReturnCallback(
 			function (object $objectService, string $register, string $schema, array $case, array $changes): void {
 				$this->written[] = $changes;
 			}
 		);
 
-		$notifications = $this->createMock(originalClassName: INotificationManager::class);
+		$notifications = $this->createMock(INotificationManager::class);
 		$notifications->method('createNotification')->willReturnCallback(
 			function (): INotification {
-				$notification = $this->createMock(originalClassName: INotification::class);
+				$notification = $this->createMock(INotification::class);
 				foreach (['setApp', 'setDateTime', 'setObject', 'setSubject'] as $setter) {
 					$notification->method($setter)->willReturnSelf();
 				}
@@ -137,15 +146,15 @@ class TermRoleNoticeTest extends TestCase {
 			}
 		);
 
-		$users = $this->createMock(originalClassName: IUserManager::class);
-		$users->method('userExists')->willReturnCallback(static fn (string $uid): bool => $uid === 'joris.vink');
+		$users = $this->createMock(IUserManager::class);
+		$users->method('userExists')->willReturnCallback(static fn (string $uid): bool => in_array(needle: $uid, haystack: ['joris.vink', 'second.user'], strict: true));
 
 		return new TermRoleNotice(
 			settingsService: $settings,
 			writer: $writer,
 			notifications: $notifications,
 			users: $users,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end notice()
 
@@ -174,6 +183,20 @@ class TermRoleNoticeTest extends TestCase {
 		self::assertMatchesRegularExpression(pattern: '/^\d{4}-\d{2}-\d{2}T/', string: $this->written[0]['overdueEscalatedAt']);
 		self::assertSame(expected: 'Klachtencoördinator', actual: $this->written[0]['overdueEscalatedRole'], message: 'names its role');
 	}//end testTheCoordinatorIsToldWhenTheTermRunsOut()
+
+	/**
+	 * Every coordinator is told once, in role order, and the notice names the first one's role.
+	 *
+	 * @return void
+	 */
+	public function testTheFirstCoordinatorsRoleNamesTheNotice(): void {
+		$case = ['id' => 'case-2', 'caseType' => 'type-1', 'deadline' => '2026-10-28'];
+
+		self::assertTrue(condition: $this->notice(case: $case, caseType: self::complaintType())->tell(instance: ['case' => 'case-2'], threshold: 0));
+
+		self::assertSame(expected: ['second.user', 'joris.vink'], actual: $this->told);
+		self::assertSame(expected: 'Plaatsvervanger', actual: $this->written[0]['overdueEscalatedRole']);
+	}//end testTheFirstCoordinatorsRoleNamesTheNotice()
 
 	/**
 	 * An earlier rung, a case already escalated, or a type without the declaration tells nobody.

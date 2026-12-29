@@ -45,13 +45,13 @@ use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Golden test for CaseEndingActs.
- *
  */
 #[CoversClass(\OCA\Dossiq\Service\Lifecycle\CaseEndingActs::class)]
 #[UsesClass(\OCA\Dossiq\Service\Lifecycle\StatusRows::class)]
 #[UsesClass(\OCA\Dossiq\Service\Lifecycle\EndingLanding::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Lifecycle\EndingWrite::class)]
 class CaseEndingActsGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

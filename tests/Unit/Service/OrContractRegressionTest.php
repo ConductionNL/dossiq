@@ -83,7 +83,7 @@ class OrContractRegressionTest extends TestCase {
 			},
 		);
 
-		$this->service = new TermService(settingsService: $settings, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$this->service = new TermService(settingsService: $settings, logger: $this->createMock(LoggerInterface::class));
 
 		$this->objects->seed('deadlineDefinition', [
 			'id' => 'td-omgevingsvergunning-regulier',

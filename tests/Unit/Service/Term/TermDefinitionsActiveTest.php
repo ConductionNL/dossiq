@@ -57,7 +57,7 @@ class TermDefinitionsActiveTest extends TestCase {
 	 * @return TermDefinitions The definitions.
 	 */
 	private function definitions(?object $objectService, array $config): TermDefinitions {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static function (string $key) use ($config): string {
@@ -65,7 +65,7 @@ class TermDefinitionsActiveTest extends TestCase {
 			}
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			function (string $message, array $context = []): void {
 				$this->warnings[] = [$message, $context];

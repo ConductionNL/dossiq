@@ -38,7 +38,7 @@ class DecisionPublicationRecordTest extends TestCase {
 	 * @return DecisionPublicationRecord
 	 */
 	private function record(): DecisionPublicationRecord {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturnMap([
 			['register', '', 'reg-1'],
 			['decision_schema', '', 'decision'],

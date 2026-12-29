@@ -129,12 +129,12 @@ class StatusTransitionServiceReplayRegressionTest extends TestCase {
 			specReader: new TransitionSpecReader(),
 			userSession: $this->createMock(IUserSession::class),
 			logger: $this->logger,
-			processOwnedStatus: $this->createMock(originalClassName: ProcessOwnedStatusRule::class),
+			processOwnedStatus: $this->createMock(ProcessOwnedStatusRule::class),
 			declarations: new CaseDeclarations(
 				statuses: $this->undeclaredStatuses(),
 				moves: $this->undeclaredTransitions(),
 				offered: $this->offeredTransitions(
-					guards: $this->createMock(originalClassName: GuardRegistry::class),
+					guards: $this->createMock(GuardRegistry::class),
 					reader: new TransitionSpecReader(),
 					statuses: $this->undeclaredStatuses(),
 				),

@@ -70,7 +70,7 @@ class PackageInstallerWriteGoldenTest extends TestCase {
 	 * @return object The double.
 	 */
 	private function double(string $class, array $behaviour): object {
-		$mock = $this->createMock(originalClassName: $class);
+		$mock = $this->createMock($class);
 		foreach ($behaviour as $method => $answer) {
 			$params = (new ReflectionMethod($class, $method))->getParameters();
 			$mock->method($method)->willReturnCallback(
@@ -217,7 +217,7 @@ class PackageInstallerWriteGoldenTest extends TestCase {
 				behaviour: [
 					'isPackageCurrent' => false,
 					'ledgerAvailable' => ($world['ledger'] ?? true),
-					'stamp' => static fn (mixed ...$named): bool => in_array($named['targetObject'], ($world['stampFails'] ?? []), true) === false,
+					'stamp' => static fn (mixed ...$named): bool => in_array($named['row']['targetObject'], ($world['stampFails'] ?? []), true) === false,
 					'stateOf' => static fn (mixed ...$named): array => ['set' => ($world['stateSets'][$named['targetObject']] ?? 'other')],
 					'recordPackage' => ($world['recordPackage'] ?? true),
 					'refreshRows' => ($world['refresh'] ?? ['refreshed' => ['h1'], 'kept' => ['h2', 'h3']]),

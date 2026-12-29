@@ -99,9 +99,9 @@ class SubjectTagTest extends TestCase {
 			policy: $this->createMock(IntakePolicy::class),
 			log: $this->createMock(IntakeLog::class),
 			filing: new InboundMailFiling(
-				cases: $this->createMock(originalClassName: CaseEmailRepository::class),
-				unmatched: $this->createMock(originalClassName: UnmatchedMailIntake::class),
-				archival: $this->createMock(originalClassName: EmailArchivalService::class),
+				cases: $this->createMock(CaseEmailRepository::class),
+				unmatched: $this->createMock(UnmatchedMailIntake::class),
+				archival: $this->createMock(EmailArchivalService::class),
 			),
 			logger: new NullLogger()
 		);

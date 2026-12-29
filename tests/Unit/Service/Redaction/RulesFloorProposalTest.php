@@ -58,7 +58,7 @@ final class RulesFloorProposalTest extends TestCase {
 	 * @return RulesFloorProposal The proposal builder.
 	 */
 	private function proposal(bool $available, array|\Throwable|null $answer = null, ?LoggerInterface $logger = null): RulesFloorProposal {
-		$client = $this->createMock(originalClassName: HermiqAnonymisationClient::class);
+		$client = $this->createMock(HermiqAnonymisationClient::class);
 		$client->method('isAvailable')->willReturn($available);
 		if ($answer instanceof \Throwable) {
 			$client->method('detectPii')->willThrowException($answer);
@@ -68,7 +68,7 @@ final class RulesFloorProposalTest extends TestCase {
 
 		return new RulesFloorProposal(
 			hermiqClient: $client,
-			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class))
+			logger: ($logger ?? $this->createMock(LoggerInterface::class))
 		);
 	}//end proposal()
 
@@ -124,7 +124,7 @@ final class RulesFloorProposalTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingAssistantFallsBackToTheRules(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'AnonymisationAssist: LLM-assisted detection failed, falling back to rules-only',
 			['app' => 'dossiq', 'error' => 'down']

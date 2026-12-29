@@ -249,7 +249,7 @@ class StatusTransitionServiceEnforcementTest extends TestCase {
 			specReader: new TransitionSpecReader(),
 			userSession: $userSession,
 			logger: $this->createMock(LoggerInterface::class),
-			processOwnedStatus: $this->createMock(originalClassName: ProcessOwnedStatusRule::class),
+			processOwnedStatus: $this->createMock(ProcessOwnedStatusRule::class),
 			declarations: new CaseDeclarations(
 				statuses: $this->undeclaredStatuses(),
 				moves: $this->undeclaredTransitions(),

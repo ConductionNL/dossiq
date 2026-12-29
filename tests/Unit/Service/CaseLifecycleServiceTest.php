@@ -144,7 +144,7 @@ class CaseLifecycleServiceTest extends TestCase {
 		);
 		$this->caseTypes->method('statusBelongsTo')->willReturn(true);
 
-		$this->termService = $this->createMock(originalClassName: TermService::class);
+		$this->termService = $this->createMock(TermService::class);
 		$this->termService->method('getTermijnInstanceForZaak')->willReturn(null);
 		$this->pauseService = $this->createMock(DeadlinePauseService::class);
 		$this->extensionService = $this->createMock(DeadlineExtensionService::class);
@@ -158,7 +158,7 @@ class CaseLifecycleServiceTest extends TestCase {
 				extensionService: $this->extensionService,
 			),
 			logger: $this->createMock(LoggerInterface::class),
-			endings: $this->createMock(originalClassName: CaseEndingActs::class),
+			endings: $this->createMock(CaseEndingActs::class),
 		);
 	}//end setUp()
 
@@ -204,7 +204,7 @@ class CaseLifecycleServiceTest extends TestCase {
 				extensionService: $this->extensionService,
 			),
 			logger: $this->createMock(LoggerInterface::class),
-			endings: $this->createMock(originalClassName: CaseEndingActs::class),
+			endings: $this->createMock(CaseEndingActs::class),
 		);
 
 		$this->expectException(RuntimeException::class);
@@ -252,7 +252,7 @@ class CaseLifecycleServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testSuspendPausesTheStatutoryClockWhenThereIsOne(): void {
-		$termService = $this->createMock(originalClassName: TermService::class);
+		$termService = $this->createMock(TermService::class);
 		$termService->method('getTermijnInstanceForZaak')->willReturn(['id' => 'ti-1']);
 
 		$pauseService = $this->createMock(DeadlinePauseService::class);
@@ -270,7 +270,7 @@ class CaseLifecycleServiceTest extends TestCase {
 				extensionService: $this->extensionService,
 			),
 			logger: $this->createMock(LoggerInterface::class),
-			endings: $this->createMock(originalClassName: CaseEndingActs::class),
+			endings: $this->createMock(CaseEndingActs::class),
 		);
 
 		$service->suspend(caseId: 'case-1', reason: 'Aanvulling gevraagd', days: 14);
@@ -371,7 +371,7 @@ class CaseLifecycleServiceTest extends TestCase {
 				extensionService: $this->extensionService,
 			),
 			logger: $this->createMock(LoggerInterface::class),
-			endings: $this->createMock(originalClassName: CaseEndingActs::class),
+			endings: $this->createMock(CaseEndingActs::class),
 		);
 
 		$this->expectException(RuntimeException::class);
@@ -444,7 +444,7 @@ class CaseLifecycleServiceTest extends TestCase {
 				extensionService: $this->extensionService,
 			),
 			logger: $this->createMock(LoggerInterface::class),
-			endings: $this->createMock(originalClassName: CaseEndingActs::class),
+			endings: $this->createMock(CaseEndingActs::class),
 			moves: $moves,
 		);
 
@@ -550,7 +550,7 @@ class CaseLifecycleServiceTest extends TestCase {
 			return ['id' => 'ti-1', 'endDateCurrent' => $end];
 		};
 
-		$termService = $this->createMock(originalClassName: TermService::class);
+		$termService = $this->createMock(TermService::class);
 		$termService->method('getTermijnInstanceForZaak')->willReturn(['id' => 'ti-1']);
 
 		$pauseService = $this->createMock(DeadlinePauseService::class);
@@ -575,7 +575,7 @@ class CaseLifecycleServiceTest extends TestCase {
 				timerService: $timer,
 			),
 			logger: $this->createMock(LoggerInterface::class),
-			endings: $this->createMock(originalClassName: CaseEndingActs::class),
+			endings: $this->createMock(CaseEndingActs::class),
 		);
 	}//end serviceWithTheDeadlineMirror()
 
@@ -634,7 +634,7 @@ class CaseLifecycleServiceTest extends TestCase {
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 */
 	public function testTheTermIsAskedForTheDateBeforeTheRoll(): void {
-		$timer = $this->createMock(originalClassName: TermTimerService::class);
+		$timer = $this->createMock(TermTimerService::class);
 		// The calendar moves the Sunday end to the Monday.
 		$timer->expects($this->once())
 			->method('rollTermEndFor')
@@ -800,7 +800,7 @@ class CaseLifecycleServiceTest extends TestCase {
 				extensionService: $this->extensionService,
 			),
 			logger: $this->createMock(LoggerInterface::class),
-			endings: $this->createMock(originalClassName: CaseEndingActs::class),
+			endings: $this->createMock(CaseEndingActs::class),
 		);
 	}//end serviceLimitedTo()
 }//end class

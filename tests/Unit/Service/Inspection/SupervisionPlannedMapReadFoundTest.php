@@ -35,12 +35,12 @@ use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A plan that reads, placed on the month's map.
- *
  */
 #[CoversClass(\OCA\Dossiq\Service\Inspection\SupervisionPlannedMapRead::class)]
 #[UsesClass(\OCA\Dossiq\Service\Inspection\SupervisionPlannedMap::class)]
 #[UsesClass(\OCA\Dossiq\Service\Inspection\SupervisionClusterWords::class)]
 #[UsesClass(\OCA\Dossiq\Service\Tenant\BillingWords::class)]
+#[UsesClass(\OCA\Dossiq\Service\Inspection\SupervisionClusterRoutes::class)]
 class SupervisionPlannedMapReadFoundTest extends TestCase {
 
 	/**

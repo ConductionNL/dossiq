@@ -201,8 +201,8 @@ class ApiCredentialResolverTest extends TestCase {
 			ipFactory: $this->ipFactory(),
 			userManager: $users,
 			userSession: $session,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			container: $this->createMock(originalClassName: \Psr\Container\ContainerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
+			container: $this->createMock(\Psr\Container\ContainerInterface::class),
 			consumerMapper: $mapper,
 		);
 	}

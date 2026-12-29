@@ -43,6 +43,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Dossiq\Service\TermKind::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\TermDefinitions::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseTermBinding::class)]
+#[UsesClass(\OCA\Dossiq\Service\LeadTimeClock::class)]
 class CaseTermsServicePlannedDefinitionTest extends TestCase {
 	use BindsTermFixtures;
 
@@ -76,9 +77,9 @@ class CaseTermsServicePlannedDefinitionTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$termService = $this->createMock(originalClassName: TermService::class);
+		$termService = $this->createMock(TermService::class);
 		$this->declarations = $this->createMock(TermDeclarationReader::class);
-		$timers = $this->createMock(originalClassName: TermTimerService::class);
+		$timers = $this->createMock(TermTimerService::class);
 		$timers->method('rollTermEndFor')->willReturnArgument(0);
 
 		$calendar = $this->createMock(WorkingDayRoll::class);

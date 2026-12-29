@@ -88,11 +88,11 @@ class TranslatableTypeNamesReadAsTextTest extends TestCase {
 			openRegister: new KpiOpenRegisterServices(
 				appManager: $appManager,
 				container: $container,
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				logger: $this->createMock(LoggerInterface::class)
 			),
 			sources: new KpiSources(
-				engineTasks: $this->createMock(originalClassName: EngineTaskInbox::class),
-				queueFigures: $this->createMock(originalClassName: QueueFigures::class),
+				engineTasks: $this->createMock(EngineTaskInbox::class),
+				queueFigures: $this->createMock(QueueFigures::class),
 			),
 			l10n: $l10n,
 			logger: $this->createMock(LoggerInterface::class),
@@ -112,9 +112,9 @@ class TranslatableTypeNamesReadAsTextTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheQueueFiguresNameACaseTypeInTheReadersLanguage(): void {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('5');
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('isInstalled')->willReturn(true);
 		$language = new class {
 			/**
@@ -169,7 +169,7 @@ class TranslatableTypeNamesReadAsTextTest extends TestCase {
 				return ['results' => [['id' => 'ct-1', 'title' => $title]]];
 			}
 		};
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('has')->willReturn(true);
 		$container->method('get')->willReturnMap(
 			[
@@ -177,7 +177,7 @@ class TranslatableTypeNamesReadAsTextTest extends TestCase {
 				['OCA\OpenRegister\Service\ObjectService', $objectService],
 			]
 		);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('getLanguageCode')->willReturn('en');
 
 		$service = new KpiAggregationService(
@@ -185,14 +185,14 @@ class TranslatableTypeNamesReadAsTextTest extends TestCase {
 			openRegister: new KpiOpenRegisterServices(
 				appManager: $appManager,
 				container: $container,
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				logger: $this->createMock(LoggerInterface::class)
 			),
 			sources: new KpiSources(
-				engineTasks: $this->createMock(originalClassName: EngineTaskInbox::class),
-				queueFigures: $this->createMock(originalClassName: QueueFigures::class),
+				engineTasks: $this->createMock(EngineTaskInbox::class),
+				queueFigures: $this->createMock(QueueFigures::class),
 			),
 			l10n: $l10n,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 
 		$titles = (new ReflectionMethod(objectOrMethod: $service, method: 'caseTypeTitles'))->invoke($service, ['register' => '1']);

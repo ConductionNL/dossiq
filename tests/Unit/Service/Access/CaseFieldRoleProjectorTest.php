@@ -65,7 +65,7 @@ class CaseFieldRoleProjectorTest extends TestCase {
 	private function projector(): CaseFieldRoleProjector {
 		return new CaseFieldRoleProjector(
 			ledger: new FieldRoleLedger(declaration: new FieldRoleRuleDeclaration()),
-			records: $this->createMock(originalClassName: FieldRoleLedgerStore::class),
+			records: $this->createMock(FieldRoleLedgerStore::class),
 			slugs: $this->createMock(SchemaSlugResolver::class),
 			fragments: new RegisterFragmentMerger(),
 			container: $this->createMock(ContainerInterface::class),

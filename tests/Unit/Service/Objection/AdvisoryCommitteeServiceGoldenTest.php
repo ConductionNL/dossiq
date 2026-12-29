@@ -29,6 +29,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Objection;
 use DateTimeImmutable;
 use OCA\Dossiq\Service\AdviceDelegationService;
 use OCA\Dossiq\Service\Objection\AdvisoryCommitteeService;
+use OCA\Dossiq\Service\Audit\RecordEntryCommand;
 use OCA\Dossiq\Service\Audit\RecordEntryTrail;
 use OCA\Dossiq\Service\Objection\PanelIndependenceChecker;
 use OCA\Dossiq\Service\Governance\GovernanceBodyReader;
@@ -46,7 +47,6 @@ use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Golden test for AdvisoryCommitteeService.
- *
  */
 #[CoversClass(\OCA\Dossiq\Service\Objection\AdvisoryCommitteeService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
@@ -55,6 +55,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Dossiq\Service\Advice\AdviceTransitionGuards::class)]
 #[UsesClass(\OCA\Dossiq\Service\Advice\AdviceTransitionWriter::class)]
 #[UsesClass(\OCA\Dossiq\Service\Objection\ReadsPanelMembers::class)]
+#[UsesClass(\OCA\Dossiq\Service\Audit\RecordEntryCommand::class)]
 class AdvisoryCommitteeServiceGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 
@@ -85,6 +86,18 @@ class AdvisoryCommitteeServiceGoldenTest extends TestCase {
 					$named = [];
 					foreach ($args as $index => $value) {
 						$named[$names[$index]] = $value;
+					}
+
+					if (($named['command'] ?? null) instanceof RecordEntryCommand) {
+						$command = $named['command'];
+						$named = [
+							'register' => $command->register,
+							'schema' => $command->schema,
+							'objectUuid' => $command->objectUuid,
+							'event' => $command->event,
+							'payload' => $command->payload,
+							'tag' => $command->tag,
+						];
 					}
 
 					$short = substr($class, (strrpos($class, '\\') + 1));
@@ -186,7 +199,7 @@ class AdvisoryCommitteeServiceGoldenTest extends TestCase {
 				'record' => null,
 				'recordRefusal' => true,
 				'resolveActor' => 'chair-anna',
-				'recordThenApply' => static fn (string $register, string $schema, string $objectUuid, string $event, array $payload, string $tag, callable $apply): mixed => $apply(),
+				'recordThenApply' => static fn (array $entry, callable $apply): mixed => $apply(),
 			]
 		);
 		$independence = $this->double(PanelIndependenceChecker::class, ['check' => ($world['independence'] ?? ['ok' => true, 'member' => null, 'reason' => ''])]);

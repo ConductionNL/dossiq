@@ -44,13 +44,13 @@ class MailHeaderReaderCoverageTest extends TestCase {
 	 * @return array<string, mixed>
 	 */
 	private function read(mixed $extraction): array {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('has')->willReturn(true);
 		$container->method('get')->willReturn($extraction);
-		$file = $this->createMock(originalClassName: File::class);
+		$file = $this->createMock(File::class);
 		$file->method('getName')->willReturn('mail.eml');
 
-		return (new MailHeaderReader(container: $container, logger: $this->createMock(originalClassName: LoggerInterface::class)))->read(file: $file);
+		return (new MailHeaderReader(container: $container, logger: $this->createMock(LoggerInterface::class)))->read(file: $file);
 	}//end read()
 
 	/**

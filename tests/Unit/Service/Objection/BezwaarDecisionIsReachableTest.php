@@ -120,11 +120,11 @@ class BezwaarDecisionIsReachableTest extends TestCase {
 	 * @spec openspec/specs/bezwaar-decision/spec.md
 	 */
 	public function testSomebodyElsesObjectionIsRefused(): void {
-		$decisions = $this->createMock(originalClassName: DecisionService::class);
+		$decisions = $this->createMock(DecisionService::class);
 		$decisions->method('caseIdForObjection')->willReturn('case-1');
 		$decisions->expects(self::never())->method('draft');
 
-		$guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
+		$guard = $this->createMock(CaseAccessQuestion::class);
 		$guard->method('allowsHandle')->willReturn(false);
 
 		$response = $this->controller(decisions: $decisions, guard: $guard)->draft(objectionId: 'bezwaar-1');
@@ -144,11 +144,11 @@ class BezwaarDecisionIsReachableTest extends TestCase {
 	 * @spec openspec/specs/bezwaar-decision/spec.md
 	 */
 	public function testAnUnresolvableObjectionDenies(): void {
-		$decisions = $this->createMock(originalClassName: DecisionService::class);
+		$decisions = $this->createMock(DecisionService::class);
 		$decisions->method('caseIdForObjection')->willReturn(null);
 		$decisions->expects(self::never())->method('draft');
 
-		$guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
+		$guard = $this->createMock(CaseAccessQuestion::class);
 		$guard->method('allowsHandle')->willReturn(true);
 
 		$response = $this->controller(decisions: $decisions, guard: $guard)->draft(objectionId: 'nonsense');
@@ -164,14 +164,14 @@ class BezwaarDecisionIsReachableTest extends TestCase {
 	 * @spec openspec/specs/bezwaar-decision/spec.md
 	 */
 	public function testAHandlerDraftsTheDecision(): void {
-		$decisions = $this->createMock(originalClassName: DecisionService::class);
+		$decisions = $this->createMock(DecisionService::class);
 		$decisions->method('caseIdForObjection')->willReturn('case-1');
 		$decisions->expects(self::once())
 			->method('draft')
 			->with('bezwaar-1', ['dispositionType' => 'gegrond', 'reasoning' => 'Omdat'])
 			->willReturn(['id' => 'decision-1', 'status' => 'draft']);
 
-		$guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
+		$guard = $this->createMock(CaseAccessQuestion::class);
 		$guard->method('allowsHandle')->willReturn(true);
 
 		$response = $this->controller(
@@ -192,11 +192,11 @@ class BezwaarDecisionIsReachableTest extends TestCase {
 	 * @spec openspec/specs/bezwaar-decision/spec.md
 	 */
 	public function testADraftWithNoDecisionBodyIsRefused(): void {
-		$decisions = $this->createMock(originalClassName: DecisionService::class);
+		$decisions = $this->createMock(DecisionService::class);
 		$decisions->method('caseIdForObjection')->willReturn('case-1');
 		$decisions->expects(self::never())->method('draft');
 
-		$guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
+		$guard = $this->createMock(CaseAccessQuestion::class);
 		$guard->method('allowsHandle')->willReturn(true);
 
 		$response = $this->controller(decisions: $decisions, guard: $guard, param: null)
@@ -213,14 +213,14 @@ class BezwaarDecisionIsReachableTest extends TestCase {
 	 * @spec openspec/specs/bezwaar-decision/spec.md
 	 */
 	public function testPublishingIsGuardedThroughTheDecisionsObjection(): void {
-		$decisions = $this->createMock(originalClassName: DecisionService::class);
+		$decisions = $this->createMock(DecisionService::class);
 		$decisions->method('caseIdForDecision')->willReturn('case-1');
 		$decisions->expects(self::once())
 			->method('publish')
 			->with('decision-1')
 			->willReturn(['id' => 'decision-1', 'decisionRef' => 'decidiq-7']);
 
-		$guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
+		$guard = $this->createMock(CaseAccessQuestion::class);
 		$guard->method('allowsHandle')->willReturn(true);
 
 		$response = $this->controller(decisions: $decisions, guard: $guard)->publish(decisionId: 'decision-1');
@@ -247,12 +247,12 @@ class BezwaarDecisionIsReachableTest extends TestCase {
 		CaseAccessQuestion $guard,
 		mixed $param = ['dispositionType' => 'gegrond'],
 	): BezwaarDecisionController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturn($param);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('jurist');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new BezwaarDecisionController(

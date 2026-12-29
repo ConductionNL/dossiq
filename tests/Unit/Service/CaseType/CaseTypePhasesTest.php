@@ -64,7 +64,7 @@ class CaseTypePhasesTest extends TestCase {
 		$resolver->method('effectiveCaseType')->willReturn($caseType);
 		$resolver->method('statusTypesFor')->willReturn($statuses);
 		$resolver->method('chainFor')->willReturn([['id' => 'ct']]);
-		$store = $this->createMock(originalClassName: CaseTypeStore::class);
+		$store = $this->createMock(CaseTypeStore::class);
 		$store->method('rowsOfType')->willReturnMap([['role_type_schema', 'ct', $roles]]);
 		$store->method('rowId')->willReturnCallback(
 			static fn (array $row): string => (string) ($row['id'] ?? ($row['@self']['id'] ?? ''))

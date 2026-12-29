@@ -246,7 +246,7 @@ class WooPublicationCarriesItsDocumentsTest extends TestCase {
 		$client = $this->createMock(OpenCatalogiApiClient::class);
 		$client->method('createPublication')->willReturn(['id' => 'pub-1']);
 		$client->method('attachFile')->willReturnCallback(
-			function (string $register, string $schema, string $objectId, string $fileName, string $base64Content): array {
+			function (string $objectId, string $fileName, string $base64Content): array {
 				$this->attached[] = [$fileName, (string)base64_decode($base64Content, true)];
 				return [];
 			}

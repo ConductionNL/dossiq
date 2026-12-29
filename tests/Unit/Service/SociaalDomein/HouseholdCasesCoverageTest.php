@@ -56,8 +56,8 @@ class HouseholdCasesCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->store = $this->createMock(originalClassName: SociaalDomeinStore::class);
-		$this->cases = new HouseholdCases(store: $this->store, existence: $this->createMock(originalClassName: CrossDomainExistence::class));
+		$this->store = $this->createMock(SociaalDomeinStore::class);
+		$this->cases = new HouseholdCases(store: $this->store, existence: $this->createMock(CrossDomainExistence::class));
 	}//end setUp()
 
 	/**

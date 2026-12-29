@@ -65,7 +65,7 @@ class RemedyLodgingFailuresTest extends TestCase {
 		$remedy = $this->createMock(CaseRemedy::class);
 		$remedy->method('declarationOf')->willReturn(['kind' => 'bezwaar', 'termDays' => $termDays, 'body' => 'het college', 'enabled' => true, 'caseType' => 'bezwaar-type']);
 
-		$this->links   = $this->createMock(originalClassName: RoleLinkServiceInterface::class);
+		$this->links   = $this->createMock(RoleLinkServiceInterface::class);
 		$this->links->method('roleTo')->willReturn('contests');
 		$this->logger = $this->createMock(LoggerInterface::class);
 

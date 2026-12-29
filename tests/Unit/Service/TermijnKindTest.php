@@ -22,6 +22,7 @@ use OCA\Dossiq\Service\Term\CaseTermSources;
 use DateTimeImmutable;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\CaseTermsService;
+use OCA\Dossiq\Service\LeadTimeClock;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\TermCalendarGuard;
 use OCA\Dossiq\Service\TermDeclarationReader;
@@ -38,7 +39,6 @@ use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * REQ-TERM-060: every clock on a case is a term instance with a kind.
- *
  */
 #[CoversClass(\OCA\Dossiq\Service\TermKind::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseTermsService::class)]
@@ -57,6 +57,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Dossiq\Service\Term\EngineTimerCalls::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\TermCaseCondition::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\TermTimerConfigs::class)]
+#[UsesClass(\OCA\Dossiq\Service\LeadTimeClock::class)]
 class TermijnKindTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
@@ -101,9 +102,9 @@ class TermijnKindTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->termService = $this->createMock(originalClassName: TermService::class);
+		$this->termService = $this->createMock(TermService::class);
 		$this->declarations = $this->createMock(TermDeclarationReader::class);
-		$this->timers = $this->createMock(originalClassName: TermTimerService::class);
+		$this->timers = $this->createMock(TermTimerService::class);
 
 		$this->termService->method('instancesForCase')->willReturnCallback(
 			fn (string $caseId): array => $this->instances
@@ -253,7 +254,7 @@ class TermijnKindTest extends TestCase {
 	 * @return void
 	 */
 	public function testEveryBoundClockReachesTheCalendar(): void {
-		$timers = $this->createMock(originalClassName: TermTimerService::class);
+		$timers = $this->createMock(TermTimerService::class);
 		$timers->expects(self::once())
 			->method('rollTermEndFor')
 			->willReturnArgument(0);
@@ -268,10 +269,12 @@ class TermijnKindTest extends TestCase {
 		);
 
 		$service->bindLeadTime(
-			caseId: 'c1',
-			kind: TermKind::PLANNED,
-			days: 30,
-			start: new DateTimeImmutable('2026-09-15'),
+			clock: new LeadTimeClock(
+				caseId: 'c1',
+				kind: TermKind::PLANNED,
+				days: 30,
+				start: new DateTimeImmutable('2026-09-15'),
+			)
 		);
 	}//end testEveryBoundClockReachesTheCalendar()
 
@@ -285,10 +288,12 @@ class TermijnKindTest extends TestCase {
 
 		self::assertNull(
 			$this->service->bindLeadTime(
-				caseId: 'c1',
-				kind: TermKind::INTERNAL,
-				days: 0,
-				start: new DateTimeImmutable('2026-09-15'),
+				clock: new LeadTimeClock(
+					caseId: 'c1',
+					kind: TermKind::INTERNAL,
+					days: 0,
+					start: new DateTimeImmutable('2026-09-15'),
+				)
 			)
 		);
 	}//end testAnUndeclaredClockIsNotBound()

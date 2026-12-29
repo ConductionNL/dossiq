@@ -81,7 +81,7 @@ class PrivateCopiesOfPublicReadsTest extends TestCase {
 		};
 
 		$listener = new DigitalPostDeliveredListener(
-			berichtenbox: $this->createMock(originalClassName: BerichtenboxService::class),
+			berichtenbox: $this->createMock(BerichtenboxService::class),
 			logger: new NullLogger(),
 		);
 		$copy = new ReflectionMethod($listener, 'stringFrom');
@@ -120,22 +120,22 @@ class PrivateCopiesOfPublicReadsTest extends TestCase {
 		};
 
 		foreach ([[true, 'dossiq', 'case'], [false, 'dossiq', 'case'], [true, '', 'case'], [true, 'dossiq', '']] as [$available, $register, $schema]) {
-			$settings = $this->createMock(originalClassName: SettingsService::class);
+			$settings = $this->createMock(SettingsService::class);
 			$settings->method('getObjectService')->willReturn($available === true ? $objects : null);
 			$settings->method('getConfigValue')->willReturnCallback(
 				static fn (string $key): string => ($key === 'register' ? $register : ($key === 'case_schema' ? $schema : ''))
 			);
-			$caseTypes = $this->createMock(originalClassName: CaseTypeStore::class);
-			$resolver = $this->createMock(originalClassName: CaseTypeResolver::class);
+			$caseTypes = $this->createMock(CaseTypeStore::class);
+			$resolver = $this->createMock(CaseTypeResolver::class);
 
 			$lookup = new CaseRecordLookup(settingsService: $settings, caseTypes: $caseTypes, resolver: $resolver);
 			$drafts = new CaseDocumentDrafts(
 				settingsService: $settings,
 				caseTypes: $caseTypes,
 				resolver: $resolver,
-				draftData: $this->createMock(originalClassName: CaseDraftData::class),
-				events: $this->createMock(originalClassName: IEventDispatcher::class),
-				filer: $this->createMock(originalClassName: GeneratedDocumentFiler::class),
+				draftData: $this->createMock(CaseDraftData::class),
+				events: $this->createMock(IEventDispatcher::class),
+				filer: $this->createMock(GeneratedDocumentFiler::class),
 			);
 			$copy = new ReflectionMethod($drafts, 'caseRow');
 			foreach (['c-1', 'c-2', ''] as $caseId) {
@@ -146,8 +146,8 @@ class PrivateCopiesOfPublicReadsTest extends TestCase {
 		// The comparison above is not between two empty answers: a configured store reads the case.
 		$lookup = new CaseRecordLookup(
 			settingsService: $this->settings(objects: $objects),
-			caseTypes: $this->createMock(originalClassName: CaseTypeStore::class),
-			resolver: $this->createMock(originalClassName: CaseTypeResolver::class),
+			caseTypes: $this->createMock(CaseTypeStore::class),
+			resolver: $this->createMock(CaseTypeResolver::class),
 		);
 		self::assertSame(['id' => 'c-1', 'register' => 'dossiq', 'schema' => 'case'], $lookup->caseRow(caseId: 'c-1'));
 	}//end testTheDraftsCaseRowIsCaseRecordLookup()
@@ -160,7 +160,7 @@ class PrivateCopiesOfPublicReadsTest extends TestCase {
 	 * @return SettingsService The settings.
 	 */
 	private function settings(object $objects): SettingsService {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => ($key === 'register' ? 'dossiq' : ($key === 'case_schema' ? 'case' : ''))

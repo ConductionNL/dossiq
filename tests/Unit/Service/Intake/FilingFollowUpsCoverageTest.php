@@ -116,15 +116,15 @@ class FilingFollowUpsCoverageTest extends TestCase {
 			}
 		};
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($store);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key): string => ($config[$key] ?? ''));
 
 		return new FilingFollowUps(
 			settingsService: $settings,
-			notifications: $this->createMock(originalClassName: IManager::class),
-			l10nFactory: $this->createMock(originalClassName: IFactory::class),
-			users: $this->createMock(originalClassName: IUserManager::class),
+			notifications: $this->createMock(IManager::class),
+			l10nFactory: $this->createMock(IFactory::class),
+			users: $this->createMock(IUserManager::class),
 		);
 	}//end followUps()
 

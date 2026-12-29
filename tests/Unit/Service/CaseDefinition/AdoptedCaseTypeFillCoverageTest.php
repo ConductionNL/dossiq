@@ -66,8 +66,8 @@ class AdoptedCaseTypeFillCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->settings = $this->createMock(originalClassName: SettingsService::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->settings = $this->createMock(SettingsService::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->fill = new AdoptedCaseTypeFill(settings: $this->settings, logger: $this->logger);
 	}//end setUp()
 

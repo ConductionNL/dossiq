@@ -137,7 +137,7 @@ class InformatieobjectMetadataWriteTest extends TestCase {
 			new DocumentRecordStore(settingsService: $settings),
 			new CorrespondentWriter(
 				rules: new DocumentCorrespondents(),
-				people: $this->createMock(originalClassName: PersonLinkReader::class),
+				people: $this->createMock(PersonLinkReader::class),
 				settingsService: $settings,
 				store: new DocumentRecordStore(settingsService: $settings),
 				labels: new DocumentListingLabels(settingsService: $settings),

@@ -58,7 +58,7 @@ class PaymentFirstRuleTest extends TestCase {
 			$declared = ['paymentRequiredBeforeHandling' => $required];
 		}
 
-		$caseTypes = $this->createMock(originalClassName: CaseTypeReaderInterface::class);
+		$caseTypes = $this->createMock(CaseTypeReaderInterface::class);
 		$caseTypes->method('paymentRule')->with('type-1')->willReturn($declared);
 
 		$reads = $this->never();
@@ -66,7 +66,7 @@ class PaymentFirstRuleTest extends TestCase {
 			$reads = $this->atMost(allowedInvocations: 1);
 		}
 
-		$payments = $this->createMock(originalClassName: CasePaymentReaderInterface::class);
+		$payments = $this->createMock(CasePaymentReaderInterface::class);
 		$payments->expects($reads)->method('stateOf')->with('case-1')->willReturn($state);
 
 		return new PaymentFirstRule(

@@ -311,7 +311,7 @@ class IncidentStoreTest extends TestCase {
 	 * @return IncidentStore The store.
 	 */
 	private function incidents(): IncidentStore {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static function (string $key, string $default = ''): string {
@@ -324,7 +324,7 @@ class IncidentStoreTest extends TestCase {
 		return new IncidentStore(
 			settingsService: $settings,
 			record: new IncidentRecord(dates: $this->caseDates()),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end incidents()
 

@@ -72,7 +72,7 @@ class CommitteeDelegationServiceGoldenTest extends TestCase {
 		};
 
 		$commands = [];
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			static function (Event $event) use (&$commands, $world): void {
 				$commands[] = $event;

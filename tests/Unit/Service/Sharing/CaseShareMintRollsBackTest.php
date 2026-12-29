@@ -143,9 +143,11 @@ class CaseShareMintRollsBackTest extends TestCase {
 			);
 
 		$result = $this->service->createTokenShare(
-			caseId: 'case-1',
-			label: 'Inzage',
-			createdBy: 'alice',
+			request: [
+				'caseId' => 'case-1',
+				'label' => 'Inzage',
+				'createdBy' => 'alice',
+			]
 		);
 
 		$this->assertSame(4711, $revoked['link']['id']);
@@ -167,9 +169,11 @@ class CaseShareMintRollsBackTest extends TestCase {
 		$this->linkShares->method('revokeMinted')->willReturn([4711]);
 
 		$result = $this->service->createTokenShare(
-			caseId: 'case-1',
-			label: 'Inzage',
-			createdBy: 'alice',
+			request: [
+				'caseId' => 'case-1',
+				'label' => 'Inzage',
+				'createdBy' => 'alice',
+			]
 		);
 
 		$this->assertSame([4711], $result['linksNotRevoked']);
@@ -190,9 +194,11 @@ class CaseShareMintRollsBackTest extends TestCase {
 		$this->linkShares->expects($this->never())->method('revokeMinted');
 
 		$result = $this->service->createTokenShare(
-			caseId: 'case-1',
-			label: 'Inzage',
-			createdBy: 'alice',
+			request: [
+				'caseId' => 'case-1',
+				'label' => 'Inzage',
+				'createdBy' => 'alice',
+			]
 		);
 
 		$this->assertSame('https://example.test/s/anchor', $result['url']);

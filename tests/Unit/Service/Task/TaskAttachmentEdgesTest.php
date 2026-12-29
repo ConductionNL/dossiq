@@ -247,7 +247,7 @@ class TaskAttachmentEdgesTest extends TestCase {
 			['task' => 't-1', 'file' => '44', 'title' => 'Kapot.pdf', 'link' => 'not a url'],
 		];
 
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(IURLGenerator::class);
 		$urls->method('linkToRouteAbsolute')->willReturnCallback(
 			callback: static fn (string $route, array $params): string => 'https://cloud.example/index.php/f/' . $params['fileid'] . '#' . $route
 		);

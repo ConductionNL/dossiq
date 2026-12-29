@@ -146,14 +146,16 @@ class ExternalConsultationLinkServiceTest extends TestCase {
 		$shares->expects($this->once())
 			->method('createTokenShare')
 			->with(
-				'case-1',
-				'Brandweer Midden-Nederland',
-				'anja',
-				'2030-03-01',
-				['read', 'comment'],
-				null,
-				[],
-				['advisoryBody' => 'Brandweer Midden-Nederland', 'consultationId' => 'cn-1']
+				[
+					'caseId' => 'case-1',
+					'label' => 'Brandweer Midden-Nederland',
+					'createdBy' => 'anja',
+					'expiresAt' => '2030-03-01',
+					'capabilities' => ['read', 'comment'],
+					'password' => null,
+					'sharedDocuments' => [],
+					'extra' => ['advisoryBody' => 'Brandweer Midden-Nederland', 'consultationId' => 'cn-1'],
+				]
 			)
 			->willReturn(['share' => $this->share(), 'url' => 'https://example.test/l/abc']);
 
@@ -163,6 +165,43 @@ class ExternalConsultationLinkServiceTest extends TestCase {
 
 		self::assertSame('https://example.test/l/abc', $invited['url']);
 	}//end testInviteMintsACommentLinkOnTheDeadline()
+
+	/**
+	 * A consultation written on its advice task names that task on the share,
+	 * so the link answers the task and not a consultation row.
+	 *
+	 * @return void
+	 */
+	public function testInviteNamesTheAdviceTaskOnTheShare(): void {
+		$consultations = $this->createMock(ConsultationService::class);
+		$consultations->method('getConsultation')->willReturn(
+			[
+				'id' => 'cn-1',
+				'task' => 'task-9',
+				'parentCase' => 'case-1',
+				'adviceAuthority' => 'Brandweer Midden-Nederland',
+				'latestResponseDate' => '2030-03-01T00:00:00+00:00',
+			]
+		);
+
+		$shares = $this->createMock(CaseSharingService::class);
+		$shares->expects($this->once())
+			->method('createTokenShare')
+			->with(
+				$this->callback(
+					static fn (array $request): bool => $request['extra'] === [
+						'advisoryBody' => 'Brandweer Midden-Nederland',
+						'consultationId' => 'cn-1',
+						'adviceTask' => 'task-9',
+					]
+				)
+			)
+			->willReturn(['share' => $this->share(), 'url' => 'https://example.test/l/abc']);
+
+		$service = $this->makeService([], $consultations, $shares);
+
+		self::assertSame('https://example.test/l/abc', $service->invite(consultationId: 'cn-1', userId: 'anja')['url']);
+	}//end testInviteNamesTheAdviceTaskOnTheShare()
 
 	/**
 	 * With a response address set in Adviseringsbeheer, the invitation sends

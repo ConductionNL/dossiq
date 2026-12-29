@@ -50,7 +50,7 @@ final class BackfillTargetTest extends TestCase {
 	 * @return BackfillTarget
 	 */
 	private function target(object $store): BackfillTarget {
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => ['register' => 'dossiq', 'case_schema' => 'case'][$key] ?? ($key . '-schema')
 		);

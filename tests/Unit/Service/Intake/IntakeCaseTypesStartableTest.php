@@ -34,7 +34,7 @@ class IntakeCaseTypesStartableTest extends TestCase {
 	 */
 	private function resolver(?array $rows): IntakeCaseTypes {
 		$settings = ['register' => '3', 'case_type_schema' => '7'];
-		$settingsService = $this->createMock(originalClassName: SettingsService::class);
+		$settingsService = $this->createMock(SettingsService::class);
 		$settingsService->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ($settings[$key] ?? $default)
 		);
@@ -63,7 +63,7 @@ class IntakeCaseTypesStartableTest extends TestCase {
 		};
 		$settingsService->method('getObjectService')->willReturn($objects);
 
-		return new IntakeCaseTypes(settingsService: $settingsService, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		return new IntakeCaseTypes(settingsService: $settingsService, logger: $this->createMock(LoggerInterface::class));
 	}//end resolver()
 
 	/**

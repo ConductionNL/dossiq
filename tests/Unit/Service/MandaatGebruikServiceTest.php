@@ -168,8 +168,7 @@ class MandaatGebruikServiceTest extends TestCase {
 			decisionId: 'dec-1',
 			mandateId: 'man-1',
 			userId: 'alice',
-			roleSnapshot: ['role' => 'behandelaar'],
-			conditionsApplied: ['max' => 5000]
+			snapshots: ['roleSnapshot' => ['role' => 'behandelaar'], 'conditionsApplied' => ['max' => 5000]]
 		);
 
 		$this->assertSame(['id' => 'mg-1'], $result);

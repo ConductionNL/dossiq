@@ -88,12 +88,12 @@ class BrkApiAdapterSearchGoldenTest extends TestCase {
 		};
 
 		$config = ($world['config'] ?? ['integration.brk.mode' => 'test', 'integration.brk.apiKey' => 'key-1']);
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => (string)($config[$key] ?? $default)
 		);
 
-		$response = $this->createMock(originalClassName: IResponse::class);
+		$response = $this->createMock(IResponse::class);
 		if (($world['response'] ?? null) === 'throw') {
 			$response->method('getStatusCode')->willThrowException(new RuntimeException('status unreadable'));
 		} else {
@@ -102,7 +102,7 @@ class BrkApiAdapterSearchGoldenTest extends TestCase {
 
 		$response->method('getBody')->willReturn(($world['body'] ?? '{"_embedded":{"kadastraalOnroerendeZaken":[]}}'));
 
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(IClient::class);
 		$client->method('get')->willReturnCallback(
 			function (string $uri, array $options = []) use ($world, $response): IResponse {
 				$this->requests[] = ['uri' => $uri, 'options' => $options];
@@ -114,7 +114,7 @@ class BrkApiAdapterSearchGoldenTest extends TestCase {
 			}
 		);
 
-		$clients = $this->createMock(originalClassName: IClientService::class);
+		$clients = $this->createMock(IClientService::class);
 		$clients->method('newClient')->willReturn($client);
 
 		$adapter = new BrkApiAdapter(

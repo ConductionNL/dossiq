@@ -64,11 +64,11 @@ class WorkflowTemplateLoaderCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->settingsService = $this->createMock(originalClassName: SettingsService::class);
-		$this->repository      = $this->createMock(originalClassName: WorkflowDefinitionRepository::class);
-		$this->guard           = $this->createMock(originalClassName: WorkflowLifecycleGuard::class);
-		$this->logger          = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->objectService   = $this->createMock(originalClassName: LoaderCoverageObjectServiceStub::class);
+		$this->settingsService = $this->createMock(SettingsService::class);
+		$this->repository      = $this->createMock(WorkflowDefinitionRepository::class);
+		$this->guard           = $this->createMock(WorkflowLifecycleGuard::class);
+		$this->logger          = $this->createMock(LoggerInterface::class);
+		$this->objectService   = $this->createMock(LoaderCoverageObjectServiceStub::class);
 
 		$this->settingsService->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => match ($key) {

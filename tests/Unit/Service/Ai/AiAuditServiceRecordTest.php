@@ -92,13 +92,15 @@ class AiAuditServiceRecordTest extends TestCase {
 			);
 
 		$result = $this->service($audit)->recordUserAction(
-			caseId: 'case-1',
-			type: 'classification',
-			userAction: 'modified',
-			suggestion: ['documentType' => 'request'],
-			actualValue: ['documentType' => 'objectionProceeding'],
-			reason: 'misread the header',
-			userId: 'alice',
+			action: [
+				'caseId' => 'case-1',
+				'type' => 'classification',
+				'userAction' => 'modified',
+				'suggestion' => ['documentType' => 'request'],
+				'actualValue' => ['documentType' => 'objectionProceeding'],
+				'reason' => 'misread the header',
+				'userId' => 'alice',
+			],
 		);
 
 		// The response gained a `delegated` flag: the caller needs to be able to
@@ -135,13 +137,15 @@ class AiAuditServiceRecordTest extends TestCase {
 		);
 
 		$this->service($audit)->recordUserAction(
-			caseId: 'case-2',
-			type: 'routing',
-			userAction: 'accepted',
-			suggestion: [],
-			actualValue: null,
-			reason: null,
-			userId: 'bob',
+			action: [
+				'caseId' => 'case-2',
+				'type' => 'routing',
+				'userAction' => 'accepted',
+				'suggestion' => [],
+				'actualValue' => null,
+				'reason' => null,
+				'userId' => 'bob',
+			],
 		);
 
 		$this->assertSame([], $captured['actualValue']);
@@ -201,13 +205,15 @@ class AiAuditServiceRecordTest extends TestCase {
 		);
 
 		$result = $service->recordUserAction(
-			caseId: 'case-1',
-			type: 'qa',
-			userAction: 'ignored',
-			suggestion: ['text' => 'Binnen de termijn.'],
-			actualValue: null,
-			reason: null,
-			userId: 'alice',
+			action: [
+				'caseId' => 'case-1',
+				'type' => 'qa',
+				'userAction' => 'ignored',
+				'suggestion' => ['text' => 'Binnen de termijn.'],
+				'actualValue' => null,
+				'reason' => null,
+				'userId' => 'alice',
+			],
 			context: ['unusedBecause' => 'closed', 'prompt' => 'Termijn?', 'model' => 'hermiq/qwen', 'suggestionId' => 's-9'],
 		);
 

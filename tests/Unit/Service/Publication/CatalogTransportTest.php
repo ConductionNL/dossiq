@@ -82,21 +82,20 @@ class CatalogTransportTest extends TestCase {
 		$this->api->expects(self::never())->method('updatePublication');
 		$this->api->expects(self::once())->method('createPublication')->willReturn(['id' => 'pub-1']);
 		$this->api->expects(self::once())->method('attachFile')->with(
-			'publication',
-			'publication',
 			'pub-1',
 			'a.pdf',
 			'Ynl0ZXM=',
-			'application/pdf'
 		)->willReturn([]);
 
 		$delivered = $this->transport->deliver(
 			caseId: 'case-1',
 			decisionId: 'dec-1',
 			items: [],
-			payload: ['title' => 'Besluit'],
-			disclosable: [['fileName' => 'a.pdf', 'format' => 'application/pdf', 'content' => 'Ynl0ZXM='], ['fileName' => 'empty.pdf', 'content' => '']],
-			existingId: ''
+			publication: [
+				'payload' => ['title' => 'Besluit'],
+				'disclosable' => [['fileName' => 'a.pdf', 'format' => 'application/pdf', 'content' => 'Ynl0ZXM='], ['fileName' => 'empty.pdf', 'content' => '']],
+				'existingId' => '',
+			]
 		);
 
 		self::assertSame(['publicationId' => 'pub-1', 'setId' => 'set-1'], $delivered);
@@ -114,7 +113,7 @@ class CatalogTransportTest extends TestCase {
 		$this->api->expects(self::once())->method('updatePublication')->willReturn(['id' => 'pub-1']);
 		$this->api->expects(self::never())->method('createPublication');
 
-		$delivered = $this->transport->deliver(caseId: 'case-1', decisionId: 'dec-1', items: [], payload: [], disclosable: [], existingId: 'pub-1');
+		$delivered = $this->transport->deliver(caseId: 'case-1', decisionId: 'dec-1', items: [], publication: ['payload' => [], 'disclosable' => [], 'existingId' => 'pub-1']);
 
 		self::assertSame('pub-1', $delivered['publicationId'] ?? null);
 	}//end testARepublishUpdatesTheExistingPublication()
@@ -132,8 +131,8 @@ class CatalogTransportTest extends TestCase {
 			}
 		);
 
-		self::assertSame(['reason' => 'opencatalogi_api_error'], $this->transport->deliver(caseId: 'c', decisionId: 'd', items: [], payload: [], disclosable: [], existingId: ''));
-		self::assertSame(['reason' => 'delivered_set_not_written'], $this->transport->deliver(caseId: 'c', decisionId: 'd', items: [], payload: [], disclosable: [], existingId: ''));
+		self::assertSame(['reason' => 'opencatalogi_api_error'], $this->transport->deliver(caseId: 'c', decisionId: 'd', items: [], publication: ['payload' => [], 'disclosable' => [], 'existingId' => '']));
+		self::assertSame(['reason' => 'delivered_set_not_written'], $this->transport->deliver(caseId: 'c', decisionId: 'd', items: [], publication: ['payload' => [], 'disclosable' => [], 'existingId' => '']));
 	}//end testAFailedDeliveryAnswersItsReason()
 
 	/**
@@ -176,21 +175,16 @@ class CatalogTransportTest extends TestCase {
 		$this->api->method('updatePublication')->willReturn($answer);
 		$this->api->method('createPublication')->willReturn($answer);
 		$this->api->expects(self::once())->method('attachFile')->with(
-			'publication',
-			'publication',
 			$expected,
 			'a.pdf',
 			'Ynl0ZXM=',
-			'application/octet-stream'
 		)->willReturn([]);
 
 		$delivered = $this->transport->deliver(
 			caseId: 'c',
 			decisionId: 'd',
 			items: [],
-			payload: [],
-			disclosable: [['fileName' => 'a.pdf', 'content' => 'Ynl0ZXM=']],
-			existingId: $existingId
+			publication: ['payload' => [], 'disclosable' => [['fileName' => 'a.pdf', 'content' => 'Ynl0ZXM=']], 'existingId' => $existingId]
 		);
 
 		self::assertSame($expected, $delivered['publicationId']);
@@ -225,8 +219,8 @@ class CatalogTransportTest extends TestCase {
 
 		$attached = [];
 		$this->api->method('attachFile')->willReturnCallback(
-			static function (string $register, string $schema, string $objectId, string $fileName, string $base64Content, string $mimeType) use (&$attached): array {
-				$attached[] = [$fileName, $mimeType];
+			static function (string $objectId, string $fileName, string $base64Content) use (&$attached): array {
+				$attached[] = $fileName;
 				return [];
 			}
 		);
@@ -235,23 +229,21 @@ class CatalogTransportTest extends TestCase {
 			caseId: 'c',
 			decisionId: 'd',
 			items: [],
-			payload: [],
-			disclosable: [
-				['fileName' => 'besluit.pdf', 'title' => 'Het besluit', 'format' => 'application/pdf', 'content' => 'Ynl0ZXM='],
-				['title' => 'Bijlage zonder bestandsnaam', 'content' => 'Ynl0ZXM='],
-				['content' => 'Ynl0ZXM='],
-				['title' => 'Niets bijgevoegd'],
-				['title' => 'Leeg', 'content' => ''],
-			],
-			existingId: ''
+			publication: [
+				'payload' => [],
+				'disclosable' => [
+					['fileName' => 'besluit.pdf', 'title' => 'Het besluit', 'format' => 'application/pdf', 'content' => 'Ynl0ZXM='],
+					['title' => 'Bijlage zonder bestandsnaam', 'content' => 'Ynl0ZXM='],
+					['content' => 'Ynl0ZXM='],
+					['title' => 'Niets bijgevoegd'],
+					['title' => 'Leeg', 'content' => ''],
+				],
+				'existingId' => '',
+			]
 		);
 
 		self::assertSame(
-			[
-				['besluit.pdf', 'application/pdf'],
-				['Bijlage zonder bestandsnaam', 'application/octet-stream'],
-				['document', 'application/octet-stream'],
-			],
+			['besluit.pdf', 'Bijlage zonder bestandsnaam', 'document'],
 			$attached
 		);
 	}//end testAFileIsNamedByTheDocumentAndFallsBackToItsTitle()
@@ -274,7 +266,7 @@ class CatalogTransportTest extends TestCase {
 
 		self::assertSame(
 			['publicationId' => 'pub-1', 'setId' => 'set-1', 'setHash' => 'abc'],
-			$this->transport->deliver(caseId: 'case-7', decisionId: 'dec-9', items: $items, payload: [], disclosable: [], existingId: '')
+			$this->transport->deliver(caseId: 'case-7', decisionId: 'dec-9', items: $items, publication: ['payload' => [], 'disclosable' => [], 'existingId' => ''])
 		);
 	}//end testTheLedgerIsAskedWithTheCaseAndItsItems()
 }//end class

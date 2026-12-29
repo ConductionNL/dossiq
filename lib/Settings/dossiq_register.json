@@ -4188,9 +4188,9 @@
                         "inputControl": "date-range",
                         "type": "string",
                         "format": "date-time",
-                        "readOnly": true,
+                        "immutable": true,
                         "title": "First response sent",
-                        "description": "When the first response actually went out. Written once, by the act that sent it.",
+                        "description": "When the first response actually went out. Written once, by the act that sent it or by an import; once set it never changes.",
                         "order": 30
                     },
                     "mergedInto": {
@@ -8488,101 +8488,6 @@
                     }
                 }
             },
-            "adviceResponse": {
-                "slug": "adviceResponse",
-                "icon": "CheckboxMarkedOutline",
-                "version": "1.0.2",
-                "searchable": false,
-                "title": "Advice Response",
-                "x-schema-org": "schema:Answer",
-                "description": "Formal advice response linked to a consultation, with structured conclusion and optional conditions",
-                "type": "object",
-                "required": [
-                    "consultation",
-                    "advies"
-                ],
-                "properties": {
-                    "consultation": {
-                        "type": "string",
-                        "format": "uuid",
-                        "$ref": "consultation",
-                        "description": "Reference to the parent consultation UUID",
-                        "title": "Consultation"
-                    },
-                    "advies": {
-                        "type": "string",
-                        "enum": [
-                            "positive",
-                            "positief_with_terms",
-                            "negative",
-                            "non_from_application"
-                        ],
-                        "description": "Formal advice conclusion",
-                        "title": "Advice"
-                    },
-                    "notes": {
-                        "type": "string",
-                        "description": "Explanation (mandatory except for niet_van_toepassing)",
-                        "title": "Explanation"
-                    },
-                    "terms": {
-                        "type": "array",
-                        "items": {
-                            "type": "object",
-                            "properties": {
-                                "description": {
-                                    "type": "string",
-                                    "title": "Description",
-                                    "description": "Description of this condition or requirement"
-                                },
-                                "priority": {
-                                    "type": "string",
-                                    "enum": [
-                                        "high",
-                                        "normal",
-                                        "low"
-                                    ],
-                                    "title": "Priority",
-                                    "description": "Priority level of this condition (high, normal, or low)"
-                                },
-                                "addressed": {
-                                    "type": "boolean",
-                                    "default": false,
-                                    "title": "Addressed",
-                                    "description": "Whether this condition has been addressed by the case worker"
-                                }
-                            }
-                        },
-                        "description": "Conditions (required when advies is positief_met_voorwaarden)",
-                        "title": "Conditions"
-                    },
-                    "date": {
-                        "type": "string",
-                        "format": "date",
-                        "description": "Date the advice was given",
-                        "title": "Date"
-                    },
-                    "attachments": {
-                        "type": "array",
-                        "items": {
-                            "type": "string"
-                        },
-                        "description": "Uploaded advice document UUIDs",
-                        "title": "Attachments"
-                    },
-                    "respondentUid": {
-                        "type": "string",
-                        "description": "UID of the advisor who submitted the response",
-                        "title": "Respondent UID"
-                    },
-                    "submittedAt": {
-                        "type": "string",
-                        "format": "date-time",
-                        "title": "Submitted At",
-                        "description": "Timestamp when the advice response was submitted"
-                    }
-                }
-            },
             "advisoryBody": {
                 "slug": "advisoryBody",
                 "icon": "OfficeBuildingOutline",
@@ -12718,77 +12623,6 @@
                     }
                 }
             },
-            "adviceRequest": {
-                "slug": "adviceRequest",
-                "icon": "MessageTextOutline",
-                "version": "1.1.1",
-                "title": "Advice request",
-                "x-schema-org": "schema:AskAction",
-                "description": "A request for advice from an internal or external adviser on a specific case. Tracks the full lifecycle from open to received or cancelled.",
-                "type": "object",
-                "required": [
-                    "case",
-                    "requestedBy",
-                    "advisor",
-                    "deadline",
-                    "status",
-                    "question"
-                ],
-                "properties": {
-                    "case": {
-                        "type": "string",
-                        "format": "uuid",
-                        "$ref": "case",
-                        "description": "The case for which advice is requested.",
-                        "title": "Case"
-                    },
-                    "requestedBy": {
-                        "type": "string",
-                        "description": "UID of the user who submitted the advice request.",
-                        "title": "Requested by"
-                    },
-                    "advisor": {
-                        "type": "string",
-                        "description": "Name or UID of the adviser (person, team, or external party) being consulted.",
-                        "title": "Advisor"
-                    },
-                    "deadline": {
-                        "type": "string",
-                        "format": "date",
-                        "description": "Date by which the advice must be received.",
-                        "title": "Deadline"
-                    },
-                    "status": {
-                        "type": "string",
-                        "enum": [
-                            "open",
-                            "reminded",
-                            "received",
-                            "overdue",
-                            "cancelled"
-                        ],
-                        "default": "open",
-                        "description": "Lifecycle status of the advice request.",
-                        "title": "Status"
-                    },
-                    "question": {
-                        "type": "string",
-                        "description": "The question(s) put to the adviser.",
-                        "title": "Question"
-                    },
-                    "adviceText": {
-                        "type": "string",
-                        "description": "The advice text returned by the adviser once received.",
-                        "title": "Advice Text"
-                    },
-                    "addedToFile": {
-                        "type": "boolean",
-                        "default": false,
-                        "description": "Whether the received advice has been added to the case dossier.",
-                        "title": "Added to File"
-                    }
-                }
-            },
             "checklistItem": {
                 "slug": "checklistItem",
                 "icon": "CheckboxOutline",
@@ -13220,8 +13054,6 @@
                     "caseBerichtenboxMessage",
                     "supplierKpi",
                     "emailTemplate",
-                    "adviceRequest",
-                    "adviceResponse",
                     "advisoryBody",
                     "aiAuditEntry",
                     "automaticAction",

@@ -95,7 +95,7 @@ class FederatedShareNeedsConsentTest extends TestCase {
 	 * @return array<string, mixed>
 	 */
 	private function share(CaseSharingService $sharing): array {
-		return $sharing->createFederatedShare('case-1', 'zorgpartner@cloud.example.nl', ['title'], [], 'bekijken', 'pieter');
+		return $sharing->createFederatedShare(['caseId' => 'case-1', 'remoteCloudId' => 'zorgpartner@cloud.example.nl', 'sharedFields' => ['title'], 'sharedDocuments' => [], 'permissionLevel' => 'bekijken', 'createdBy' => 'pieter']);
 	}//end share()
 
 	/**
@@ -121,7 +121,7 @@ class FederatedShareNeedsConsentTest extends TestCase {
 	public function testAnAllowedShareIsMade(): void {
 		$sharing = $this->sharing(['allowed' => true, 'rule' => '', 'sentence' => '']);
 		$this->federated->expects($this->once())->method('createFederatedShare')
-			->with('case-1', 'zorgpartner@cloud.example.nl', ['title'], [], 'bekijken', 'pieter')
+			->with(['caseId' => 'case-1', 'remoteCloudId' => 'zorgpartner@cloud.example.nl', 'sharedFields' => ['title'], 'sharedDocuments' => [], 'permissionLevel' => 'bekijken', 'createdBy' => 'pieter'])
 			->willReturn(['id' => 'fed-1']);
 
 		$this->assertSame(['id' => 'fed-1'], $this->share($sharing));
@@ -153,8 +153,8 @@ class FederatedShareNeedsConsentTest extends TestCase {
 			collabService: $this->createMock(CaseCollaborationServiceInterface::class),
 			userSession: $session,
 			tokens: new FederatedTokenCalls(
-				caseTransferService: $this->createMock(originalClassName: CaseTransferServiceInterface::class),
-				throttler: $this->createMock(originalClassName: IThrottler::class),
+				caseTransferService: $this->createMock(CaseTransferServiceInterface::class),
+				throttler: $this->createMock(IThrottler::class),
 				logger: new NullLogger(),
 			),
 		);

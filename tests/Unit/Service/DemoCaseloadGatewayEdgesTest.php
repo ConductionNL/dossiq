@@ -88,10 +88,10 @@ final class DemoCaseloadGatewayEdgesTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->appManager = $this->createMock(originalClassName: IAppManager::class);
+		$this->appConfig = $this->createMock(IAppConfig::class);
+		$this->container = $this->createMock(ContainerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->appManager = $this->createMock(IAppManager::class);
 
 		$this->gateway = new DemoCaseloadGateway(
 			appConfig: $this->appConfig,

@@ -140,10 +140,10 @@ class WorkQueueServiceTest extends TestCase {
 		$this->service = new WorkQueueService(
 			settingsService: $settings,
 			engineTasks: $engineTasks,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			urgencySettings: new QueueUrgencySettings(settings: $settings),
-			scorer: new UrgencyScorer(dates: $this->caseDates(), logger: $this->createMock(originalClassName: LoggerInterface::class)),
-			caseFacts: new QueueCaseFacts(settingsService: $settings, journal: new CaseJournal(userSession: $this->createMock(IUserSession::class)), dates: $this->caseDates(), logger: $this->createMock(originalClassName: LoggerInterface::class)),
+			scorer: new UrgencyScorer(dates: $this->caseDates(), logger: $this->createMock(LoggerInterface::class)),
+			caseFacts: new QueueCaseFacts(settingsService: $settings, journal: new CaseJournal(userSession: $this->createMock(IUserSession::class)), dates: $this->caseDates(), logger: $this->createMock(LoggerInterface::class)),
 		);
 	}//end setUp()
 

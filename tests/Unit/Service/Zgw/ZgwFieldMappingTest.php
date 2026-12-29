@@ -85,7 +85,7 @@ class ZgwFieldMappingTest extends TestCase {
 			}
 		};
 
-		$channels = $this->createMock(originalClassName: CommunicationChannel::class);
+		$channels = $this->createMock(CommunicationChannel::class);
 		$channels->method('outbound')->willReturnCallback(function (array $case, array $mapped): array {
 			$this->channelCalls[] = 'outbound';
 			return $mapped + ['communicatiekanaal' => 'https://channel/' . ($case['communicationChannel'] ?? '')];

@@ -68,23 +68,23 @@ final class DecidiqDecisionStoreTest extends TestCase {
 	 * @return DecidiqDecisionStore
 	 */
 	private function store(?ContractDecisionDelegationService $delegation = null, ?object $objects = null): DecidiqDecisionStore {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('decidiqDecisionSchemaId')->willReturn('77');
 		$settings->method('getObjectService')->willReturn($objects);
 
-		$dates = $this->createMock(originalClassName: CaseDateNormaliser::class);
+		$dates = $this->createMock(CaseDateNormaliser::class);
 		$dates->method('toMoment')->willReturnCallback(
 			static fn (mixed $value): string => $value.'T00:00:00+01:00'
 		);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('brc-client');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new DecidiqDecisionStore(
 			settings: $settings,
-			delegation: ($delegation ?? $this->createMock(originalClassName: ContractDecisionDelegationService::class)),
+			delegation: ($delegation ?? $this->createMock(ContractDecisionDelegationService::class)),
 			dates: $dates,
 			userSession: $session
 		);
@@ -101,6 +101,7 @@ final class DecidiqDecisionStoreTest extends TestCase {
 		self::assertSame(expected: 'zgw-besluit', actual: $request->decisionType);
 		self::assertStringStartsWith(prefix: 'brc:', string: $request->externalReference);
 		self::assertSame(expected: 'case-uuid-1', actual: $request->subject['subjectId']);
+		self::assertSame(expected: 'dossiq', actual: $request->subject['subjectRegister']);
 		self::assertSame(expected: 'case', actual: $request->subject['subjectSchema']);
 		self::assertSame(expected: 'brc-client', actual: $request->actorId);
 		self::assertSame(expected: '2026-11-20T00:00:00+01:00', actual: $request->payload['decisionDate']);
@@ -137,7 +138,7 @@ final class DecidiqDecisionStoreTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRaisedDecisionIsReadBackAsABesluit(): void {
-		$delegation = $this->createMock(originalClassName: ContractDecisionDelegationService::class);
+		$delegation = $this->createMock(ContractDecisionDelegationService::class);
 		$delegation->expects(self::once())->method('raiseRecordedDecision')
 			->with(self::isInstanceOf(className: DelegatedDecisionRequest::class))
 			->willReturn('dec-1');
@@ -187,7 +188,7 @@ final class DecidiqDecisionStoreTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusedDelegationFailsClosed(): void {
-		$delegation = $this->createMock(originalClassName: ContractDecisionDelegationService::class);
+		$delegation = $this->createMock(ContractDecisionDelegationService::class);
 		$delegation->method('raiseRecordedDecision')->willThrowException(new RuntimeException('decidesk did not handle the decision request'));
 
 		$this->expectException(exception: RuntimeException::class);

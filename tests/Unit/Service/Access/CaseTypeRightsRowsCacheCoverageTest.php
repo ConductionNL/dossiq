@@ -56,8 +56,8 @@ class CaseTypeRightsRowsCacheCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->cache = $this->createMock(originalClassName: ICache::class);
-		$factory = $this->createMock(originalClassName: ICacheFactory::class);
+		$this->cache = $this->createMock(ICache::class);
+		$factory = $this->createMock(ICacheFactory::class);
 		$factory->expects($this->once())->method('createDistributed')->with('dossiq_rights')->willReturn($this->cache);
 		$this->rows = new CaseTypeRightsRowsCache(cacheFactory: $factory);
 	}//end setUp()

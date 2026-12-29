@@ -184,7 +184,7 @@ class CaseCoordinatorSeatTest extends TestCase {
 	 * @return CaseSeats The service under test.
 	 */
 	private function seats(): CaseSeats {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static function (string $key, string $default = ''): string {
@@ -201,7 +201,7 @@ class CaseCoordinatorSeatTest extends TestCase {
 
 		return new CaseSeats(
 			settingsService: $settings,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end seats()
 }//end class

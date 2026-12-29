@@ -85,10 +85,10 @@ class DataSubjectRequestPlatformFieldsTest extends TestCase {
 	 * @return DataSubjectRequestCase
 	 */
 	private function requests(): DataSubjectRequestCase {
-		$platform = $this->createMock(originalClassName: PlatformDataSubjectRights::class);
+		$platform = $this->createMock(PlatformDataSubjectRights::class);
 		$platform->method('previewErasure')->willReturn(['uuid' => 'p1', 'digest' => 'abc123', 'report' => ['counts' => []]]);
 
-		$cases = $this->createMock(originalClassName: CaseStatusStore::class);
+		$cases = $this->createMock(CaseStatusStore::class);
 		$cases->method('loadCase')->willReturn(
 			['id' => 'c1', 'dataSubjectRequestType' => 'verwijdering', 'dataSubject' => 'a@b.nl']
 		);
@@ -105,7 +105,7 @@ class DataSubjectRequestPlatformFieldsTest extends TestCase {
 			platform: $platform,
 			cases: $cases,
 			fourEyes: new FourEyesRule(),
-			timeline: $this->createMock(originalClassName: CaseTimeline::class),
+			timeline: $this->createMock(CaseTimeline::class),
 		);
 	}//end requests()
 

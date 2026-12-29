@@ -55,7 +55,7 @@ class ZgwCallerAuthTest extends TestCase {
 	 * @return ZgwCallerAuth
 	 */
 	private function auth(ApiCredentialResolver $resolver, ?array $authConfig = null): ZgwCallerAuth {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(function (string $message): void {
 			$this->warnings[] = $message;
 		});
@@ -127,7 +127,7 @@ class ZgwCallerAuthTest extends TestCase {
 	 * @return void
 	 */
 	public function testResolvedCallerIsLetThrough(): void {
-		$resolver = $this->createMock(originalClassName: ApiCredentialResolver::class);
+		$resolver = $this->createMock(ApiCredentialResolver::class);
 		$resolver->method('resolve')->willReturn(new \stdClass());
 
 		$this->assertNull(actual: $this->auth(resolver: $resolver)->refusal(request: self::request()));
@@ -140,7 +140,7 @@ class ZgwCallerAuthTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoCredentialIsA401(): void {
-		$resolver = $this->createMock(originalClassName: ApiCredentialResolver::class);
+		$resolver = $this->createMock(ApiCredentialResolver::class);
 		$resolver->method('resolve')->willReturn(null);
 
 		$response = $this->auth(resolver: $resolver)->refusal(request: self::request());
@@ -165,7 +165,7 @@ class ZgwCallerAuthTest extends TestCase {
 	 * @return void
 	 */
 	public function testRefusedCredentialNamesWhy(): void {
-		$resolver = $this->createMock(originalClassName: ApiCredentialResolver::class);
+		$resolver = $this->createMock(ApiCredentialResolver::class);
 		$resolver->method('resolve')->willThrowException(new ZgwAuthValidationException(message: 'Unknown API key'));
 
 		$response = $this->auth(resolver: $resolver)->refusal(request: self::request());
@@ -182,7 +182,7 @@ class ZgwCallerAuthTest extends TestCase {
 	 */
 	public function testScopesAreTheNamedConsumers(): void {
 		$zrc  = ['component' => 'zrc', 'scopes' => ['zaken.lezen']];
-		$auth = $this->auth(resolver: $this->createMock(originalClassName: ApiCredentialResolver::class), authConfig: ['scopes' => [$zrc]]);
+		$auth = $this->auth(resolver: $this->createMock(ApiCredentialResolver::class), authConfig: ['scopes' => [$zrc]]);
 
 		$known   = self::request(claims: ['client_id' => 'client-a']);
 		$unknown = self::request(claims: ['client_id' => 'client-b']);
@@ -199,7 +199,7 @@ class ZgwCallerAuthTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoMapperGrantsNothing(): void {
-		$auth = $this->auth(resolver: $this->createMock(originalClassName: ApiCredentialResolver::class));
+		$auth = $this->auth(resolver: $this->createMock(ApiCredentialResolver::class));
 
 		$this->assertFalse(condition: $auth->hasScope(request: self::request(claims: ['client_id' => 'client-a']), component: 'zrc', scope: 'zaken.lezen'));
 	}//end testNoMapperGrantsNothing()
@@ -212,12 +212,12 @@ class ZgwCallerAuthTest extends TestCase {
 	public function testConsumersIsTheMapperItWasBuiltWith(): void {
 		$mapper = new \stdClass();
 		$auth   = new ZgwCallerAuth(
-			credentials: $this->createMock(originalClassName: ApiCredentialResolver::class),
+			credentials: $this->createMock(ApiCredentialResolver::class),
 			consumerMapper: $mapper,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 		$this->assertSame(expected: $mapper, actual: $auth->consumers());
-		$this->assertNull(actual: $this->auth(resolver: $this->createMock(originalClassName: ApiCredentialResolver::class))->consumers());
+		$this->assertNull(actual: $this->auth(resolver: $this->createMock(ApiCredentialResolver::class))->consumers());
 	}//end testConsumersIsTheMapperItWasBuiltWith()
 }//end class

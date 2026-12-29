@@ -70,8 +70,8 @@ final class ZgwResourceShowCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->zgw = $this->createMock(originalClassName: ZgwService::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->zgw = $this->createMock(ZgwService::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->partsOf(zgw: $this->zgw)->method('baseUrl')->willReturn('https://host.example/besluiten');
 	}//end setUp()
 
@@ -82,7 +82,7 @@ final class ZgwResourceShowCoverageTest extends TestCase {
 	 */
 	private function route(): ResourceRoute {
 		return new ResourceRoute(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			api: 'besluiten',
 			resource: 'besluiten',
 			uuid: 'abc'

@@ -173,12 +173,12 @@ class TermInstanceStoreSystemWriteTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEventIsRecordedForTheSignedInUser(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
-		$user = $this->createMock(originalClassName: IUser::class);
+		$settings = $this->createMock(SettingsService::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('anna');
-		$signedIn = $this->createMock(originalClassName: IUserSession::class);
+		$signedIn = $this->createMock(IUserSession::class);
 		$signedIn->method('getUser')->willReturn($user);
-		$nobody = $this->createMock(originalClassName: IUserSession::class);
+		$nobody = $this->createMock(IUserSession::class);
 		$nobody->method('getUser')->willReturn(null);
 
 		$store = new TermInstanceStore(settingsService: $settings, logger: new NullLogger(), userSession: $signedIn);

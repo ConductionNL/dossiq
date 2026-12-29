@@ -30,7 +30,7 @@ final class RegisteredOnBehalfRecipientsTest extends TestCase {
 	 * @return ObjectEntity
 	 */
 	private function substitution(array $data): ObjectEntity {
-		$object = $this->createMock(originalClassName: ObjectEntity::class);
+		$object = $this->createMock(ObjectEntity::class);
 		$object->method('getObject')->willReturn($data);
 
 		return $object;

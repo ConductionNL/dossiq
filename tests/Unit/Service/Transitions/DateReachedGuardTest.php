@@ -31,6 +31,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(\OCA\Dossiq\Service\Transitions\DateReachedGuard::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\GuardResult::class)]
+#[UsesClass(\OCA\Dossiq\Support\CaseFieldValue::class)]
 class DateReachedGuardTest extends TestCase {
 
 	/**

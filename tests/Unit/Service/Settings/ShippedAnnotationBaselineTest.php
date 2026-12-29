@@ -97,7 +97,7 @@ class ShippedAnnotationBaselineTest extends TestCase {
 	 * @return ContainerInterface
 	 */
 	private function container(?object $store): ContainerInterface {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('has')->willReturn($store !== null);
 		$container->method('get')->willReturn($store);
 		return $container;

@@ -70,16 +70,16 @@ class DeadlinePauseServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->terms = $this->createMock(originalClassName: TermService::class);
+		$this->terms = $this->createMock(TermService::class);
 		$this->terms->method('getTermijnInstance')->willReturnMap(
 			[
 				['term-1', ['id' => 'term-1', 'case' => ' case-1 ', 'status' => 'running']],
 				['term-paused', ['id' => 'term-paused', 'case' => 'case-1', 'status' => 'paused']],
 			]
 		);
-		$this->declarations = $this->createMock(originalClassName: TermDeclarationReader::class);
+		$this->declarations = $this->createMock(TermDeclarationReader::class);
 		$this->declarations->method('forCase')->willReturn(['suspensionAllowed' => true, 'maxSuspensionDays' => 30]);
-		$this->reasons = $this->createMock(originalClassName: PauseReasonReader::class);
+		$this->reasons = $this->createMock(PauseReasonReader::class);
 	}//end setUp()
 
 	/**

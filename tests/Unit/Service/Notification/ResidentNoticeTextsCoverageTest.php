@@ -47,7 +47,7 @@ class ResidentNoticeTextsCoverageTest extends TestCase {
 	 */
 	private function texts(): ResidentNoticeTexts {
 		return new ResidentNoticeTexts(
-			settings: $this->createMock(originalClassName: SettingsService::class),
+			settings: $this->createMock(SettingsService::class),
 			templates: new NoticeTemplates()
 		);
 	}//end texts()

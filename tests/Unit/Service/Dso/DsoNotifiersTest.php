@@ -56,7 +56,7 @@ class DsoNotifiersTest extends TestCase {
 			}
 		);
 
-		(new DsoStatusChangeNotifier($events))->dispatchStatusChanged('DSO-123', 'ontvangen', 'besloten', '2026-11-12', 'Verleend', 'alice');
+		(new DsoStatusChangeNotifier($events))->dispatchStatusChanged(['requestRef' => 'DSO-123', 'oldStatus' => 'ontvangen', 'newStatus' => 'besloten', 'besluitdatum' => '2026-11-12', 'notes' => 'Verleend', 'userId' => 'alice']);
 
 		$this->assertSame(
 			['DSO-123', 'ontvangen', 'besloten', '2026-11-12', 'Verleend', 'alice'],
@@ -73,7 +73,7 @@ class DsoNotifiersTest extends TestCase {
 			}
 		);
 
-		(new DsoStatusChangeNotifier($events))->dispatchStatusChanged('DSO-123', 'ontvangen', 'in_behandeling', null, null, 'alice');
+		(new DsoStatusChangeNotifier($events))->dispatchStatusChanged(['requestRef' => 'DSO-123', 'oldStatus' => 'ontvangen', 'newStatus' => 'in_behandeling', 'besluitdatum' => null, 'notes' => null, 'userId' => 'alice']);
 
 		$this->assertNull($dispatched->getBesluitdatum());
 		$this->assertNull($dispatched->getToelichting());

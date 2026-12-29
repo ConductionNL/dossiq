@@ -24,6 +24,7 @@ namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\PrimaryTeamServiceInterface;
+use OCA\Dossiq\Service\Team\CarriedTeams;
 use OCA\Dossiq\Service\Team\TeamQueueGroupIds;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -46,11 +47,13 @@ class MyTeamController extends Controller {
 	 * @param IRequest           $request     The request.
 	 * @param PrimaryTeamServiceInterface $teams       Reads the team from the organisation roles.
 	 * @param IUserSession       $userSession The user session.
+	 * @param CarriedTeams|null  $carried     Keeps the answer for the page to carry.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly PrimaryTeamServiceInterface $teams,
 		private readonly IUserSession $userSession,
+		private readonly ?CarriedTeams $carried=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -84,13 +87,14 @@ class MyTeamController extends Controller {
 		}
 
 		$primary = ($teams[0] ?? null);
-		return new JSONResponse(
-			data: [
-				'groupId'  => $primary['groupId'] ?? null,
-				'name'     => $primary['name'] ?? null,
-				'groupIds' => (new TeamQueueGroupIds())->groupIdsOf(teams: $teams),
-				'names'    => array_column($teams, 'name'),
-			]
-		);
+		$answer  = [
+			'groupId'  => $primary['groupId'] ?? null,
+			'name'     => $primary['name'] ?? null,
+			'groupIds' => (new TeamQueueGroupIds())->groupIdsOf(teams: $teams),
+			'names'    => array_column($teams, 'name'),
+		];
+		$this->carried?->remember(userId: $user->getUID(), answer: $answer);
+
+		return new JSONResponse(data: $answer);
 	}//end show()
 }//end class

@@ -92,7 +92,7 @@ class CaseTypeVersionGuardTest extends TestCase {
 		};
 
 		$values = $config + ['register' => 'dossiq', 'case_schema' => 'case', 'case_type_schema' => 'caseType'];
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ($values[$key] ?? $default)

@@ -201,4 +201,28 @@ class CaseMailThreadsTest extends TestCase {
 		self::assertSame('', $one['messageId']);
 		self::assertSame([], $one['parentIds']);
 	}//end testAHeaderlessMailStandsAlone()
+
+	/**
+	 * Of two collected mails with the same message id the first one collected decides.
+	 *
+	 * @return void
+	 */
+	public function testTheFirstCollectedMailWithAMessageIdDecides(): void {
+		$this->collect(documentId: 'doc-1', threadId: 'thread-first', messageId: 'a@x');
+		$this->collect(documentId: 'doc-2', threadId: 'thread-second', messageId: 'a@x');
+
+		self::assertSame('thread-first', $this->placed("Message-ID: <c@x>\nIn-Reply-To: <a@x>")['threadId']);
+	}//end testTheFirstCollectedMailWithAMessageIdDecides()
+
+	/**
+	 * A collected mail that answers something else does not take part in a mail's conversation.
+	 *
+	 * @return void
+	 */
+	public function testAnUnrelatedCollectedMailIsNotJoined(): void {
+		$this->collect(documentId: 'doc-x', threadId: 'thread-of-x', messageId: 'x@x', parentIds: ['y@x']);
+		$this->collect(documentId: 'doc-b', threadId: 'thread-of-b', messageId: 'b@x', parentIds: ['a@x']);
+
+		self::assertSame('thread-of-b', $this->placed('Message-ID: <a@x>')['threadId']);
+	}//end testAnUnrelatedCollectedMailIsNotJoined()
 }//end class

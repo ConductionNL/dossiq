@@ -25,17 +25,28 @@ const METRICS_URL = generateUrl('/apps/dossiq/api/doorlooptijd/metrics')
  * @param {string} [options.period] Period spec (e.g. `12m`, `6m`).
  * @param {number} [options.atRiskDays] At-risk threshold (days).
  * @return {Promise<object>} Metrics body { kpi, compliance, caseTypeBreakdown, cases }.
+ *
+ * @spec openspec/changes/archive/2026-06-13-doorlooptijd-dashboard/tasks.md#T04
  */
-export async function fetchMetrics({
-	caseType = null,
-	period = '12m',
-	atRiskDays = 5,
-} = {}) {
-	const params = { period, atRiskDays }
-	if (caseType) {
-		params.caseType = caseType
-	}
-
-	const response = await axios.get(METRICS_URL, { params })
+export async function fetchMetrics(options = {}) {
+	const response = await axios.get(METRICS_URL, { params: metricsParams(options) })
 	return response.data
+}
+
+/**
+ * The query of a metrics read: the period and at-risk window (12 months and
+ * 5 days unless given), and the case type when one is chosen.
+ *
+ * @param {{caseType?: string|null, period?: string, atRiskDays?: number}} options The filters.
+ * @return {object} The query parameters.
+ */
+function metricsParams(options) {
+	const params = {
+		period: options.period === undefined ? '12m' : options.period,
+		atRiskDays: options.atRiskDays === undefined ? 5 : options.atRiskDays,
+	}
+	if (options.caseType) {
+		params.caseType = options.caseType
+	}
+	return params
 }

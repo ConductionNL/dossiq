@@ -37,7 +37,6 @@ use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * REQ-TERM-061 and REQ-TERM-065: a phase clock, and the chain split behind it.
- *
  */
 #[CoversClass(\OCA\Dossiq\Service\PhaseTermService::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseTermsService::class)]
@@ -48,6 +47,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Dossiq\Service\TermKind::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\TermCaseCondition::class)]
+#[UsesClass(\OCA\Dossiq\Service\LeadTimeClock::class)]
 class PhaseTermTest extends TestCase {
 	use BindsTermFixtures;
 
@@ -92,9 +92,9 @@ class PhaseTermTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->termService = $this->createMock(originalClassName: TermService::class);
+		$this->termService = $this->createMock(TermService::class);
 		$this->declarations = $this->createMock(TermDeclarationReader::class);
-		$timers = $this->createMock(originalClassName: TermTimerService::class);
+		$timers = $this->createMock(TermTimerService::class);
 		$timers->method('rollTermEndFor')->willReturnArgument(0);
 
 		$this->written = [];

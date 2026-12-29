@@ -26,6 +26,7 @@ use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwMappingService;
 use OCA\Dossiq\Service\ZgwPaginationHelper;
 use OCA\Dossiq\Service\ZgwService;
+use OCA\Dossiq\Service\Zgw\ResourceRoute;
 use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -119,11 +120,11 @@ final class ZgwServiceBesluitBothStoresTest extends TestCase {
 			}
 		};
 
-		$mappings = $this->createMock(originalClassName: ZgwMappingService::class);
+		$mappings = $this->createMock(ZgwMappingService::class);
 		$mappings->method('getMapping')->willReturn(
 			['sourceRegister' => '5', 'sourceSchema' => '50', 'zgwResource' => 'besluit', 'propertyMapping' => [], 'reverseMapping' => []]
 		);
-		$rules = $this->createMock(originalClassName: ZgwBusinessRulesService::class);
+		$rules = $this->createMock(ZgwBusinessRulesService::class);
 		$rules->method('validate')->willReturnCallback(ZgwWriteCheckArguments::spread(callback:
 			static fn (string $zgwApi, string $resource, string $action, array $body): array => [
 				'valid' => true,
@@ -132,14 +133,14 @@ final class ZgwServiceBesluitBothStoresTest extends TestCase {
 				'enrichedBody' => $body,
 			]
 		));
-		$pagination = $this->createMock(originalClassName: ZgwPaginationHelper::class);
+		$pagination = $this->createMock(ZgwPaginationHelper::class);
 		$pagination->method('wrapResults')->willReturnCallback(
-			static fn (array $mappedObjects, int $totalCount): array => ['count' => $totalCount, 'results' => $mappedObjects]
+			static fn (array $mappedObjects, array $window): array => ['count' => $window['totalCount'], 'results' => $mappedObjects]
 		);
 
 		$service = (new \ReflectionClass(objectOrClass: BothStoresZgwService::class))->newInstanceWithoutConstructor();
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$notifications = $this->createMock(originalClassName: NotificatieService::class);
+		$logger = $this->createMock(LoggerInterface::class);
+		$notifications = $this->createMock(NotificatieService::class);
 		$local = $this->local;
 		\Closure::bind(
 			static function () use ($service, $local, $logger, $mappings, $rules, $notifications, $mapper, $records, $pagination): void {
@@ -165,7 +166,7 @@ final class ZgwServiceBesluitBothStoresTest extends TestCase {
 	 * @return DecidiqBesluitRecords&MockObject
 	 */
 	private function records(bool $available = true): DecidiqBesluitRecords {
-		$records = $this->createMock(originalClassName: DecidiqBesluitRecords::class);
+		$records = $this->createMock(DecidiqBesluitRecords::class);
 		$records->method('readsBeside')->willReturn($available);
 		$records->method('find')->willReturnCallback(
 			static fn (string $uuid): ?array => match ($uuid) {
@@ -186,7 +187,7 @@ final class ZgwServiceBesluitBothStoresTest extends TestCase {
 	 * @return IRequest
 	 */
 	private function request(string $uuid = '', array $params = []): IRequest {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParams')->willReturn($params);
 		$request->method('getRequestUri')->willReturn('/index.php/apps/dossiq/api/zgw/besluiten/v1/besluiten/'.$uuid);
 		$request->method('getServerHost')->willReturn('host.example');
@@ -220,7 +221,7 @@ final class ZgwServiceBesluitBothStoresTest extends TestCase {
 	private function update(ZgwService $service, string $uuid, array $params, bool $partial = false): JSONResponse {
 		$request = $this->request(uuid: $uuid, params: $params);
 
-		return $service->resources()->update($request, 'besluiten', 'besluiten', $uuid, $partial, null, null, true);
+		return $service->resources()->update(new ResourceRoute(request: $request, api: 'besluiten', resource: 'besluiten', uuid: $uuid), $partial, null, null, true);
 	}//end update()
 
 	/**
@@ -232,7 +233,7 @@ final class ZgwServiceBesluitBothStoresTest extends TestCase {
 	 * @return int The status
 	 */
 	private function destroy(ZgwService $service, string $uuid): int {
-		return $service->resources()->destroy($this->request(uuid: $uuid), 'besluiten', 'besluiten', $uuid, null, null, true)->getStatus();
+		return $service->resources()->destroy(new ResourceRoute(request: $this->request(uuid: $uuid), api: 'besluiten', resource: 'besluiten', uuid: $uuid), null, null, true)->getStatus();
 	}//end destroy()
 
 	/**
@@ -396,9 +397,9 @@ final class ZgwServiceBesluitBothStoresTest extends TestCase {
 	 * @return void
 	 */
 	public function testDecidiqBesluitenAreOfferedForALocalMappingOnly(): void {
-		$beside = $this->createMock(originalClassName: DecidiqBesluitRecords::class);
+		$beside = $this->createMock(DecidiqBesluitRecords::class);
 		$beside->method('readsBeside')->willReturn(true);
-		$own = $this->createMock(originalClassName: DecidiqBesluitRecords::class);
+		$own = $this->createMock(DecidiqBesluitRecords::class);
 		$own->method('readsBeside')->willReturn(false);
 
 		self::assertSame(expected: $beside, actual: $this->service(records: $beside)->resources()->decidiqBesluiten(mappingConfig: ['sourceSchema' => '50']));

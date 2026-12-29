@@ -73,10 +73,10 @@ class DecisionSignatureRequestTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->stateMachine = $this->createMock(originalClassName: DecisionMoves::class);
-		$this->repository = $this->createMock(originalClassName: DecisionDocumentRepository::class);
-		$this->coordinator = $this->createMock(originalClassName: CoordinatorRequirement::class);
-		$this->requester = $this->createMock(originalClassName: DocumentSigningRequester::class);
+		$this->stateMachine = $this->createMock(DecisionMoves::class);
+		$this->repository = $this->createMock(DecisionDocumentRepository::class);
+		$this->coordinator = $this->createMock(CoordinatorRequirement::class);
+		$this->requester = $this->createMock(DocumentSigningRequester::class);
 	}//end setUp()
 
 	/**

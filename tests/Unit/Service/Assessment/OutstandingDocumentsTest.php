@@ -104,7 +104,7 @@ class OutstandingDocumentsTest extends TestCase {
 
 		$caseDocuments = new DisclosureCaseDocuments(
 			settingsService: $settings,
-			rootFolder: $this->createMock(originalClassName: IRootFolder::class),
+			rootFolder: $this->createMock(IRootFolder::class),
 			logger: new NullLogger(),
 		);
 
@@ -144,7 +144,7 @@ class OutstandingDocumentsTest extends TestCase {
 	public function testADraftedLetterIsNotADocumentToAssess(): void {
 		$this->store->seed(schema: 'informatieobject', uuid: 'io-letter', row: ['title' => 'Besluit Woo-verzoek', 'informatieobjecttype' => 'iot-besluit']);
 		$this->store->seed(schema: 'zaakinformatieobject', uuid: 'j-letter', row: ['case' => 'case-1', 'informatieobject' => 'io-letter']);
-		$drafts = $this->createMock(originalClassName: CaseDocumentDrafts::class);
+		$drafts = $this->createMock(CaseDocumentDrafts::class);
 		$drafts->method('documentTypesForCase')->willReturn(['Besluit', 'iot-besluit']);
 
 		$answer = $this->service(drafts: $drafts)->forCase(caseId: 'case-1');

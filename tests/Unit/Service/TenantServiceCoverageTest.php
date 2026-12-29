@@ -78,9 +78,9 @@ class TenantServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testPlatformAdminAsksTheGroupManager(): void {
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isAdmin')->willReturnMap([['admin', true], ['jan', false]]);
-		$service = $this->service(groups: $groups, container: $this->createMock(originalClassName: ContainerInterface::class));
+		$service = $this->service(groups: $groups, container: $this->createMock(ContainerInterface::class));
 
 		$this->assertTrue(condition: $service->isPlatformAdmin(userId: 'admin'));
 		$this->assertFalse(condition: $service->isPlatformAdmin(userId: 'jan'));
@@ -92,15 +92,15 @@ class TenantServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnresolvableObjectServiceAnswersFalse(): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willThrowException(new RuntimeException('not registered'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with(
 			'Dossiq: could not resolve ObjectService for the tenant audit anchor',
 			['exception' => 'not registered']
 		);
 
-		$service = $this->service(groups: $this->createMock(originalClassName: IGroupManager::class), container: $container, logger: $logger);
+		$service = $this->service(groups: $this->createMock(IGroupManager::class), container: $container, logger: $logger);
 
 		$this->assertFalse(condition: $service->ensureAuditAnchor(organisationUuid: self::ORG));
 	}//end testAnUnresolvableObjectServiceAnswersFalse()
@@ -115,9 +115,9 @@ class TenantServiceCoverageTest extends TestCase {
 	 * @return TenantService
 	 */
 	private function service(IGroupManager $groups, ContainerInterface $container, ?LoggerInterface $logger = null): TenantService {
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(IAppManager::class);
 		$apps->method('getInstalledApps')->willReturn(['openregister']);
-		$logger = ($logger ?? $this->createMock(originalClassName: LoggerInterface::class));
+		$logger = ($logger ?? $this->createMock(LoggerInterface::class));
 
 		return new TenantService(
 			groupManager: $groups,

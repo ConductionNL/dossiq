@@ -62,7 +62,7 @@ class AanvullingsverzoekServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -75,7 +75,7 @@ class AanvullingsverzoekServiceCoverageTest extends TestCase {
 	 * @return AanvullingsverzoekService&MockObject
 	 */
 	private function service(string $register, string $schema): AanvullingsverzoekService {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(new stdClass());
 		$settings->method('getConfigValue')->willReturnMap(
 			[
@@ -87,7 +87,7 @@ class AanvullingsverzoekServiceCoverageTest extends TestCase {
 		return $this->getMockBuilder(className: AanvullingsverzoekService::class)
 			->setConstructorArgs(
 				[
-					'act' => $this->createMock(originalClassName: InformationRequestService::class),
+					'act' => $this->createMock(InformationRequestService::class),
 					'settingsService' => $settings,
 					'logger' => $this->logger,
 				]

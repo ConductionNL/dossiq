@@ -150,16 +150,16 @@ class ZrcControllerContractTest extends TestCase {
 			l10n: $this->l10n,
 			caseRelationService: $this->caseRelationService,
 			statusEffects: $this->createMock(ZrcStatusEffects::class),
-			joinHoming: $this->createMock(originalClassName: DocumentJoinHoming::class),
-			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			joinHoming: $this->createMock(DocumentJoinHoming::class),
+			mappings: $this->createMock(ZgwMappingServiceInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			openRegister: $this->bridgeOf($this->zgwService)
 		);
 		$this->nested = new ZrcNestedController(
 			request: $this->request,
 			zgwService: $this->zgwService,
 			zaken: $this->controller,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			openRegister: $this->bridgeOf($this->zgwService)
 		);
 	}//end setUp()

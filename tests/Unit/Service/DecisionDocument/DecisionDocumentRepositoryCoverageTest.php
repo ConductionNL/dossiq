@@ -68,13 +68,13 @@ class DecisionDocumentRepositoryCoverageTest extends TestCase {
 				throw $this->refusal;
 			}//end saveObject()
 		};
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (['register' => 'dossiq', 'beschikking_schema' => 'beschikking'][$key] ?? $default)
 		);
 
-		return new DecisionDocumentRepository(settingsService: $settings, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		return new DecisionDocumentRepository(settingsService: $settings, logger: $this->createMock(LoggerInterface::class));
 	}//end repositoryRefusing()
 
 	/**

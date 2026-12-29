@@ -32,7 +32,7 @@ final class NamesTheSessionUserTest extends TestCase {
 	 * @return object
 	 */
 	private function subject(?IUser $user): object {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new class($session) {
@@ -57,7 +57,7 @@ final class NamesTheSessionUserTest extends TestCase {
 	 * @return void
 	 */
 	public function testSignedInUserAnswersItsUid(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$subject = $this->subject(user: $user);
 

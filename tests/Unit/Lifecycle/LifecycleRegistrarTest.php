@@ -50,7 +50,7 @@ class LifecycleRegistrarTest extends TestCase {
 	 * @return IRegistrationContext The recording context.
 	 */
 	private function recordingContext(): IRegistrationContext {
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(IRegistrationContext::class);
 		$context->method('registerEventListener')->willReturnCallback(
 			function (string $event, string $listener, int $priority = 0): void {
 				$this->listeners[] = [$event, $listener];

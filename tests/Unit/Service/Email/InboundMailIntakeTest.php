@@ -146,12 +146,20 @@ final class InboundMailIntakeTest extends TestCase {
 	private array $recorded = [];
 
 	/**
+	 * The case each recorded log line names, in order.
+	 *
+	 * @var array<int, string>
+	 */
+	private array $recordedCases = [];
+
+	/**
 	 * Build the collaborators with the defaults of a quiet, healthy instance.
 	 *
 	 * @return void
 	 */
 	protected function setUp(): void {
 		$this->recorded = [];
+		$this->recordedCases = [];
 
 		$this->gateway = $this->createMock(MailGatewayInterface::class);
 		$this->gateway->method('source')->willReturn('');
@@ -178,15 +186,9 @@ final class InboundMailIntakeTest extends TestCase {
 
 		$this->log = $this->createMock(IntakeLog::class);
 		$this->log->method('record')->willReturnCallback(
-			function (
-				InboundMessage $message,
-				FilterVerdict $verdict,
-				array $results,
-				string $outcome,
-				string $reason,
-				string $caseId = '',
-			): string {
-				$this->recorded[] = $outcome;
+			function (InboundMessage $message, array $placed): string {
+				$this->recorded[] = $placed['outcome'];
+				$this->recordedCases[] = ($placed['caseId'] ?? '');
 
 				return 'entry-' . count($this->recorded);
 			}
@@ -240,10 +242,12 @@ final class InboundMailIntakeTest extends TestCase {
 			accountId: 7,
 			mailbox: 'INBOX',
 			uid: $uid,
-			messageId: '<' . $uid . '@voorbeeld.nl>',
-			subject: $subject,
-			from: 'aanvrager@voorbeeld.nl',
-			to: 'postbus@gemeente.nl',
+			fields: [
+				'messageId' => '<' . $uid . '@voorbeeld.nl>',
+				'subject' => $subject,
+				'from' => 'aanvrager@voorbeeld.nl',
+				'to' => 'postbus@gemeente.nl',
+			],
 		);
 	}//end message()
 
@@ -343,6 +347,7 @@ final class InboundMailIntakeTest extends TestCase {
 		$outcome = $this->intake()->process(message: $this->message(subject: 'Re: [ZAAK-2026-000142] bezwaar'));
 
 		self::assertSame(IntakeLog::OUTCOME_CASE, $outcome);
+		self::assertSame(['case-142'], $this->recordedCases, 'The log line names the case the message was filed on.');
 	}//end testAGenuineReplyReachesTheCaseItsSubjectNames()
 
 	/**
@@ -354,7 +359,7 @@ final class InboundMailIntakeTest extends TestCase {
 	 * @spec openspec/specs/case-email-integration/spec.md
 	 */
 	public function testTheArchiveReceivesTheMessageSource(): void {
-		$this->cases = $this->createMock(originalClassName: CaseEmailRepository::class);
+		$this->cases = $this->createMock(CaseEmailRepository::class);
 		$this->cases->method('findCaseIdByIdentifier')->willReturn('case-142');
 		$this->cases->method('loadCaseRecord')->willReturn(['caseType' => ['id' => 'bezwaar']]);
 
@@ -476,6 +481,29 @@ final class InboundMailIntakeTest extends TestCase {
 		self::assertSame(expected: 2, actual: array_sum($counts), message: 'Only the two new messages are processed.');
 		self::assertCount(expectedCount: 2, haystack: $this->recorded, message: 'The already logged message gets no second line.');
 	}//end testAMessageAlreadyLoggedIsNotLoggedAgain()
+
+	/**
+	 * Each row is checked against the log only after the row before it went through, so a uid twice in one batch is logged once.
+	 *
+	 * @return void
+	 */
+	public function testAUidTwiceInOneBatchIsLoggedOnce(): void {
+		$this->log->method('findMailEntry')->willReturnCallback(
+			function (): ?array {
+				if ($this->recorded === []) {
+					return null;
+				}
+
+				return ['id' => 'entry-this-batch'];
+			}
+		);
+		$row = ['uid' => 5, 'messageId' => '<5@voorbeeld.nl>', 'subject' => 'Bericht 5', 'from' => 'aanvrager@voorbeeld.nl'];
+
+		$counts = $this->intake()->processBatch(rows: [$row, $row], accountId: 7, mailbox: 'INBOX');
+
+		self::assertSame(expected: 1, actual: array_sum($counts), message: 'The repeated row is not processed a second time.');
+		self::assertCount(expectedCount: 1, haystack: $this->recorded, message: 'The repeated row gets no second log line.');
+	}//end testAUidTwiceInOneBatchIsLoggedOnce()
 
 	/**
 	 * Intake reports unavailable rather than throwing when Mail is gone.

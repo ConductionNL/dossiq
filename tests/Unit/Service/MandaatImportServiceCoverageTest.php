@@ -46,9 +46,9 @@ class MandaatImportServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testARowWithoutARoleNameIsRefused(): void {
-		$parser = $this->createMock(originalClassName: MandaatCsvParser::class);
+		$parser = $this->createMock(MandaatCsvParser::class);
 		$parser->method('parse')->willReturn([['rolNaam' => 'Consulent'], ['rolNaam' => '']]);
-		$repository = $this->createMock(originalClassName: MandaatRepository::class);
+		$repository = $this->createMock(MandaatRepository::class);
 		$repository->method('loadRoleIndex')->willReturn(['Consulent' => 'rol-consulent']);
 
 		$this->expectException(exception: RuntimeException::class);
@@ -76,7 +76,7 @@ class MandaatImportServiceCoverageTest extends TestCase {
 				throw new RuntimeException('register down');
 			}
 		};
-		$repository = $this->createMock(originalClassName: MandaatRepository::class);
+		$repository = $this->createMock(MandaatRepository::class);
 		$repository->method('resolveApprovalContext')->willReturn(
 			['objectService' => $objects, 'register' => 'dossiq', 'bSchema' => 'mandateDecision', 'mSchema' => 'mandate']
 		);
@@ -85,7 +85,7 @@ class MandaatImportServiceCoverageTest extends TestCase {
 		$this->expectException(exception: RuntimeException::class);
 		$this->expectExceptionMessage(message: 'Besluit not found: dec-9');
 
-		(new MandaatImportService(repository: $repository, csvParser: $this->createMock(originalClassName: MandaatCsvParser::class)))
+		(new MandaatImportService(repository: $repository, csvParser: $this->createMock(MandaatCsvParser::class)))
 			->approveImport(decisionId: 'dec-9');
 	}//end testAnUnreadableDecisionIsNotFound()
 }//end class

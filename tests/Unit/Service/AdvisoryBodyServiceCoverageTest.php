@@ -50,11 +50,11 @@ class AdvisoryBodyServiceCoverageTest extends TestCase {
 	 * @return AdvisoryBodyService
 	 */
 	private function service(?object $objects, array $config = ['register' => 'dossiq', 'advisory_body_schema' => 'advisoryBody']): AdvisoryBodyService {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objects);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key): string => ($config[$key] ?? ''));
 
-		return new AdvisoryBodyService(settingsService: $settings, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		return new AdvisoryBodyService(settingsService: $settings, logger: $this->createMock(LoggerInterface::class));
 	}//end service()
 
 	/**

@@ -60,7 +60,7 @@ class ZgwReferenceResolverTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -229,7 +229,7 @@ class ZgwReferenceResolverTest extends TestCase {
 	 * @return ZgwReferenceResolver
 	 */
 	private function resolver(?object $store, string $register='5', string $schema='7'): ZgwReferenceResolver {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturn($schema);
 
 		$lookups = new ZgwRuleLookups(settingsService: $settings);

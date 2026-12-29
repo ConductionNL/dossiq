@@ -43,7 +43,7 @@ class PortalTaskOfRequestTest extends TestCase {
 	 */
 	public function testRaisesTheQuestionAndRemembersTheTask(): void {
 		$asked = [];
-		$portal = $this->createMock(originalClassName: ResidentQuestionTaskInterface::class);
+		$portal = $this->createMock(ResidentQuestionTaskInterface::class);
 		$portal->method('raise')->willReturnCallback(
 			function (array $question, string $actor) use (&$asked): ?string {
 				$asked[] = [$question, $actor];
@@ -115,7 +115,7 @@ class PortalTaskOfRequestTest extends TestCase {
 	 */
 	public function testClosesOnlyWhenTheRequestLeavesOpen(): void {
 		$closed = [];
-		$portal = $this->createMock(originalClassName: ResidentQuestionTaskInterface::class);
+		$portal = $this->createMock(ResidentQuestionTaskInterface::class);
 		$portal->method('close')->willReturnCallback(
 			function (string $taskUuid, string $reason, string $source) use (&$closed): bool {
 				$closed[] = [$taskUuid, $reason, $source];
@@ -141,7 +141,7 @@ class PortalTaskOfRequestTest extends TestCase {
 	 * @return PortalTaskOfRequest The task of a request.
 	 */
 	private function raising(?string $answer): PortalTaskOfRequest {
-		$portal = $this->createMock(originalClassName: ResidentQuestionTaskInterface::class);
+		$portal = $this->createMock(ResidentQuestionTaskInterface::class);
 		$portal->method('raise')->willReturn($answer);
 
 		return new PortalTaskOfRequest(portalTask: $portal, logger: new NullLogger(), source: 's');

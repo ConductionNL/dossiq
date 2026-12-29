@@ -42,7 +42,7 @@ class RoleSetOfferFactsGrantsTest extends TestCase {
 	 * @return void
 	 */
 	public function testARoleWithoutAnIdCountsNoGrantsAndIsNotLookedUp(): void {
-		$store = $this->createMock(originalClassName: StarterStore::class);
+		$store = $this->createMock(StarterStore::class);
 		$store->method('idOf')->willReturnCallback(static fn (?array $row): string => (string)($row['id'] ?? ''));
 		$asked = [];
 		$store->method('rows')->willReturnCallback(

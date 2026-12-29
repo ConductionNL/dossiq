@@ -101,12 +101,12 @@ class StatusDeclarationsTest extends TestCase {
 	private function declarations(): StatusDeclarations {
 		$statusTypes = self::STATUS_TYPES;
 
-		$this->lookup = $this->createMock(originalClassName: StatusTypeLookup::class);
+		$this->lookup = $this->createMock(StatusTypeLookup::class);
 		$this->lookup->method('rowFor')->willReturnCallback(
 			static fn (string $statusTypeId): array => ($statusTypes[$statusTypeId] ?? []),
 		);
 
-		$resolver = $this->createMock(originalClassName: CaseTypeResolver::class);
+		$resolver = $this->createMock(CaseTypeResolver::class);
 		$resolver->method('statusTypesFor')->willReturnCallback(
 			static fn (string $caseTypeId): array => match ($caseTypeId) {
 				'ct' => array_values($statusTypes),
@@ -114,7 +114,7 @@ class StatusDeclarationsTest extends TestCase {
 			},
 		);
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getOpenRegisterClass')->willReturn(null);
 
 		$declaration = new StatusDeclaration();
@@ -133,7 +133,7 @@ class StatusDeclarationsTest extends TestCase {
 			),
 			timer: new StatusDwellTimer(
 				settingsService: $settings,
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				logger: $this->createMock(LoggerInterface::class),
 			),
 		);
 	}//end declarations()

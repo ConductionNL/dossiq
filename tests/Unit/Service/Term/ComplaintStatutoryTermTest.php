@@ -91,7 +91,7 @@ class ComplaintStatutoryTermTest extends TestCase {
 	 * @return TermResolution
 	 */
 	private function resolution(): TermResolution {
-		$terms = $this->createMock(originalClassName: TermService::class);
+		$terms = $this->createMock(TermService::class);
 		$terms->method('definitionsFor')->willReturn(self::shippedDefinitions());
 
 		return new TermResolution(terms: $terms);

@@ -106,7 +106,7 @@ class ConfiguredSchemaReadsTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutOpenRegisterTheListIsEmpty(string $loader, array $arguments): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(null);
 		$settings->expects(self::never())->method('getConfigValue');
 
@@ -138,7 +138,7 @@ class ConfiguredSchemaReadsTest extends TestCase {
 	 * @return void
 	 */
 	public function testSubCasesOfNoParentAreNone(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->expects(self::never())->method('getObjectService');
 
 		self::assertSame(expected: [], actual: $this->load(loader: SubCaseService::class . '::listSubCases', arguments: [''], settings: $settings));
@@ -184,7 +184,7 @@ class ConfiguredSchemaReadsTest extends TestCase {
 	 * @return SettingsService The settings double.
 	 */
 	private function settings(?object $service, array $config): SettingsService {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($service);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ($config[$key] ?? $default)
@@ -233,6 +233,6 @@ class ConfiguredSchemaReadsTest extends TestCase {
 			return $settings;
 		}
 
-		return $this->createMock(originalClassName: $type);
+		return $this->createMock($type);
 	}//end argument()
 }//end class

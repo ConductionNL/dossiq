@@ -38,7 +38,7 @@ class SuspendTermHandlerGoldenTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->terms  = $this->createMock(originalClassName: TermService::class);
+		$this->terms  = $this->createMock(TermService::class);
 		$this->pauses = $this->createMock(DeadlinePauseService::class);
 		$this->logged = [];
 	}//end setUp()

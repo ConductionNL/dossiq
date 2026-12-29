@@ -198,7 +198,7 @@ class CaseRecordLookupTest extends TestCase {
 				return ['id' => (string)$id, 'assignee' => 'pieter', 'caseType' => 'ct-woo'];
 			}//end find()
 		};
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ['register' => 'dossiq', 'case_schema' => 'case'][$key] ?? $default
@@ -206,7 +206,7 @@ class CaseRecordLookupTest extends TestCase {
 		$lookup = new CaseRecordLookup(
 			settingsService: $settings,
 			caseTypes: new CaseTypeStore(settingsService: $settings),
-			resolver: $this->createMock(originalClassName: CaseTypeResolver::class)
+			resolver: $this->createMock(CaseTypeResolver::class)
 		);
 
 		self::assertSame(expected: [], actual: $lookup->caseRow(caseId: 'c-woo'), message: 'the caller-scoped read stays scoped');

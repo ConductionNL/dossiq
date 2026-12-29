@@ -66,10 +66,10 @@ class CaseDefinitionImportServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->logger    = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->writer    = $this->createMock(originalClassName: PackageWriter::class);
-		$this->workflows = $this->createMock(originalClassName: WorkflowDeployer::class);
-		$this->validator = $this->createMock(originalClassName: PackageValidator::class);
+		$this->logger    = $this->createMock(LoggerInterface::class);
+		$this->writer    = $this->createMock(PackageWriter::class);
+		$this->workflows = $this->createMock(WorkflowDeployer::class);
+		$this->validator = $this->createMock(PackageValidator::class);
 	}//end setUp()
 
 	/**

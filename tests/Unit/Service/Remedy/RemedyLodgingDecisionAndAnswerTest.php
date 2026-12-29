@@ -73,7 +73,7 @@ class RemedyLodgingDecisionAndAnswerTest extends TestCase {
 			$remedy + ['kind' => 'bezwaar', 'termDays' => 42, 'body' => 'het college', 'enabled' => true, 'caseType' => 'bezwaar-type']
 		);
 
-		$this->links = $this->createMock(originalClassName: RoleLinkServiceInterface::class);
+		$this->links = $this->createMock(RoleLinkServiceInterface::class);
 		$this->links->method('roleTo')->willReturn('contests');
 
 		return new RemedyLodging(

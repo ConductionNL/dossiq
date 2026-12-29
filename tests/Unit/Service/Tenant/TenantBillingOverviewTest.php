@@ -160,6 +160,8 @@ class TenantBillingOverviewTest extends TestCase {
 		$this->assertSame(['INV-2026-10', 'INV-2026-09'], array_column($invoices, 'invoiceRef'));
 		$this->assertSame('Invoice oktober 2026', $invoices[0]['title']);
 		$this->assertEqualsWithDelta(450.0, $invoices[0]['amount'], 0.001);
+		$this->assertNotSame('', $invoices[0]['amountText']);
+		$this->assertSame('2026-10', $invoices[0]['month']);
 	}//end testTheInvoicesAreTheStampedReferencesNewestFirst()
 
 	/**

@@ -55,7 +55,7 @@ class RetentionClocksTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->caseTypes = $this->createMock(originalClassName: CaseTypeResolver::class);
+		$this->caseTypes = $this->createMock(CaseTypeResolver::class);
 	}//end setUp()
 
 	/**
@@ -64,7 +64,7 @@ class RetentionClocksTest extends TestCase {
 	 * @return RetentionClocks
 	 */
 	private function clocks(): RetentionClocks {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, $parameters = []): string => vsprintf($text, (array)$parameters)
 		);
@@ -72,7 +72,7 @@ class RetentionClocksTest extends TestCase {
 		return new RetentionClocks(
 			caseTypes: $this->caseTypes,
 			l10n: $l10n,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end clocks()
 

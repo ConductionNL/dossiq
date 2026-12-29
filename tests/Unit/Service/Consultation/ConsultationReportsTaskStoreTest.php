@@ -81,15 +81,15 @@ class ConsultationReportsTaskStoreTest extends TestCase {
 	 * @return ConsultationReports
 	 */
 	private function reports(?array $fromTasks): ConsultationReports {
-		$repository = $this->createMock(originalClassName: ConsultationRepository::class);
+		$repository = $this->createMock(ConsultationRepository::class);
 		$repository->method('getWaitingConsultations')->willReturn(self::ROWS);
 		$repository->method('getRecentConsultations')->willReturn(self::ROWS);
 
-		$tasks = $this->createMock(originalClassName: ConsultationTaskListing::class);
+		$tasks = $this->createMock(ConsultationTaskListing::class);
 		$tasks->method('waiting')->willReturn($fromTasks);
 		$tasks->method('recent')->with(ConsultationTerms::BOTTLENECK_WINDOW_DAYS)->willReturn($fromTasks);
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key, string $default = ''): string => $default);
 
 		return new ConsultationReports(

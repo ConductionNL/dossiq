@@ -45,7 +45,7 @@ class BillingWordsCoverageTest extends TestCase {
 	 * @return BillingWords
 	 */
 	private function words(string $language, string $locale): BillingWords {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('getLanguageCode')->willReturn($language);
 		$l10n->method('getLocaleCode')->willReturn($locale);
 

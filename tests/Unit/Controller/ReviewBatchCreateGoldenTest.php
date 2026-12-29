@@ -167,8 +167,9 @@ class ReviewBatchCreateGoldenTest extends TestCase {
 			}
 		);
 		$batches->method('create')->willReturnCallback(
-			function (string $caseId, string $name, string $assignee, array $documents, string $userId, array $filter = []) use ($world): array {
-				$this->calls[] = 'create ' . json_encode([$caseId, $name, $assignee, $documents, $userId, $filter]);
+			function (string $caseId, array $batch, string $userId) use ($world): array {
+				$name = $batch['name'];
+				$this->calls[] = 'create ' . json_encode([$caseId, $name, $batch['assignee'], $batch['documents'], $userId, $batch['filter'] ?? []]);
 				if ($world['create'] === 'refuse') {
 					throw new RefusedException('review-batch-name-required', 'name required');
 				}

@@ -221,7 +221,7 @@ class PackageAdminTabsTest extends TestCase {
 		$this->package(id: 'vth', manifest: ['adminTab' => ['title' => 'VTH', 'lists' => ['caseTypes']]]);
 		$this->package(id: 'subsidie', manifest: ['adminTab' => ['title' => 'Subsidie', 'lists' => ['caseTypes']]]);
 		$this->package(id: 'woo', manifest: ['title' => 'Woo']);
-		$store = $this->createMock(originalClassName: StarterStore::class);
+		$store = $this->createMock(StarterStore::class);
 		$reads = [];
 		$store->method('rows')->willReturnCallback(
 			static function (string $configKey, array $filters) use (&$reads): array {
@@ -290,7 +290,8 @@ class PackageAdminTabsTest extends TestCase {
 		$this->package('vth', ['adminTab' => ['title' => 'VTH', 'lists' => ['feeRules']]]);
 		$ledger = ['vth' => [['set' => 'vth', 'setVersion' => '1.0.0', 'targetSchema' => 'FeeSchedule', 'targetObject' => 'fee-1']]];
 
-		$tabs = $this->tabs($this->store(ledger: $ledger))->installed();
+		// A read without a schema would land on whatever answers for no config key: it must not be made.
+		$tabs = $this->tabs($this->store(ledger: $ledger, objects: ['' => ['fee-1' => ['title' => 'Not this app\'s']]]))->installed();
 
 		$this->assertSame(['feeRules' => [['id' => 'fee-1', 'title' => '', 'status' => '']]], $tabs[0]['lists']);
 	}//end testAnItemThisAppDoesNotStoreKeepsItsIdWithoutATitle()

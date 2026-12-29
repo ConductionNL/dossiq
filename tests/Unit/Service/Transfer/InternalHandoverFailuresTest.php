@@ -97,7 +97,7 @@ class InternalHandoverFailuresTest extends TestCase {
 				'custodyAuditTrail' => [['event' => 'initiated', 'actor' => 'jan']],
 			],
 		);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -106,7 +106,7 @@ class InternalHandoverFailuresTest extends TestCase {
 	 * @return InternalHandover
 	 */
 	private function handover(): InternalHandover {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->objectService ?? $this->store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ([
@@ -116,13 +116,13 @@ class InternalHandoverFailuresTest extends TestCase {
 			][$key] ?? $default)
 		);
 
-		$directory = new TeamDirectory(groups: $this->createMock(originalClassName: IGroupManager::class));
+		$directory = new TeamDirectory(groups: $this->createMock(IGroupManager::class));
 
 		return new InternalHandover(
 			settingsService: $settings,
 			teams: $directory,
-			seats: new CaseSeatReconciler(seats: $this->createMock(originalClassName: CaseSeats::class), teams: $directory),
-			doorzending: $this->createMock(originalClassName: DoorzendingNotifier::class),
+			seats: new CaseSeatReconciler(seats: $this->createMock(CaseSeats::class), teams: $directory),
+			doorzending: $this->createMock(DoorzendingNotifier::class),
 			logger: $this->logger,
 		);
 	}//end handover()

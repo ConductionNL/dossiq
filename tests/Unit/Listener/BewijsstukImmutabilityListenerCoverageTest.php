@@ -53,15 +53,15 @@ class BewijsstukImmutabilityListenerCoverageTest extends TestCase {
 				throw new RuntimeException('corrupt payload');
 			}//end jsonSerialize()
 		};
-		$service = $this->createMock(originalClassName: BewijsstukServiceInterface::class);
+		$service = $this->createMock(BewijsstukServiceInterface::class);
 		$service->expects($this->never())->method('assertMutable');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('debug')
 			->with('Dossiq: bewijsstuk immutability listener could not read the stored payload: corrupt payload');
 
 		$event = new ObjectDeletingEvent($entity);
 		(new BewijsstukImmutabilityListener(
-			settingsService: $this->createMock(originalClassName: SettingsServiceInterface::class),
+			settingsService: $this->createMock(SettingsServiceInterface::class),
 			bewijsstukService: $service,
 			logger: $logger,
 		))->handle(event: $event);

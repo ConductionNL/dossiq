@@ -162,8 +162,10 @@ class StoppingRuleMet {
 			caseId: $caseId,
 			kind: TimelineKindsInterface::STOPPING_RULE_MET,
 			message: $this->metMessage(numbers: $numbers),
-			fields: $numbers,
-			visibility: CaseTimelineInterface::INTERNAL,
+			options: [
+				'fields' => $numbers,
+				'visibility' => CaseTimelineInterface::INTERNAL,
+			],
 		);
 	}//end recordOnTimeline()
 

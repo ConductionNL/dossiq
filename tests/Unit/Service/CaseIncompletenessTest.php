@@ -72,7 +72,7 @@ class CaseIncompletenessTest extends TestCase {
 	protected function setUp(): void {
 		$this->case = ['id' => 'case-1', 'caseType' => 'ct-1'];
 
-		$this->store = $this->createMock(originalClassName: CaseStatusStore::class);
+		$this->store = $this->createMock(CaseStatusStore::class);
 		$this->store->method('loadCase')->willReturnCallback(fn (): array => $this->case);
 		$this->store->method('saveCase')->willReturnCallback(
 			function (array $case): array {
@@ -81,9 +81,9 @@ class CaseIncompletenessTest extends TestCase {
 			}
 		);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('ahmed');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		$this->incompleteness = new CaseIncompleteness(
@@ -221,11 +221,11 @@ class CaseIncompletenessTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnUndeclaredFieldIsRefused(): void {
-		$declared = $this->createMock(originalClassName: CaseDeclaredFields::class);
+		$declared = $this->createMock(CaseDeclaredFields::class);
 		$declared->method('namesFor')->willReturn(['description', 'applicantAddress']);
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('ahmed');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		$incompleteness = new CaseIncompleteness(
 			store: $this->store,
@@ -255,11 +255,11 @@ class CaseIncompletenessTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnUnreadableDeclarationRefusesNothing(): void {
-		$declared = $this->createMock(originalClassName: CaseDeclaredFields::class);
+		$declared = $this->createMock(CaseDeclaredFields::class);
 		$declared->method('namesFor')->willReturn(null);
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('ahmed');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		$incompleteness = new CaseIncompleteness(
 			store: $this->store,

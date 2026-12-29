@@ -63,8 +63,8 @@ class PdokServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->locatieserver = $this->createMock(originalClassName: PdokLocatieserverService::class);
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$this->locatieserver = $this->createMock(PdokLocatieserverService::class);
+		$this->appConfig = $this->createMock(IAppConfig::class);
 	}//end setUp()
 
 	/**
@@ -73,14 +73,14 @@ class PdokServiceCoverageTest extends TestCase {
 	 * @return PdokService
 	 */
 	private function service(): PdokService {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('isInstalled')->willReturnCallback(static fn (string $app): bool => $app === 'integriq');
 
 		return new PdokService(
 			appManager: $appManager,
 			appConfig: $this->appConfig,
 			locatieserver: $this->locatieserver,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end service()
 

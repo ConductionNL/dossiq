@@ -100,9 +100,9 @@ class PublicationServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->settingsService = $this->createMock(originalClassName: SettingsService::class);
-		$this->eventDispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->settingsService = $this->createMock(SettingsService::class);
+		$this->eventDispatcher = $this->createMock(IEventDispatcher::class);
+		$logger = $this->createMock(LoggerInterface::class);
 
 		$this->settingsService->method('getConfigValue')->willReturnCallback(
 			static function (string $key): string {
@@ -127,7 +127,7 @@ class PublicationServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testPublishAppendsRecord(): void {
-		$objectService = $this->createMock(originalClassName: PublicationObjectServiceStub::class);
+		$objectService = $this->createMock(PublicationObjectServiceStub::class);
 		$objectService->method('find')->willReturn(['id' => 'c1']);
 
 		$saved = null;
@@ -156,7 +156,7 @@ class PublicationServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testPublishUpsertsByChannel(): void {
-		$objectService = $this->createMock(originalClassName: PublicationObjectServiceStub::class);
+		$objectService = $this->createMock(PublicationObjectServiceStub::class);
 		$objectService->method('find')->willReturn(
 			[
 				'id' => 'c1',
@@ -181,7 +181,7 @@ class PublicationServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testPublishDecodesJsonStringPublications(): void {
-		$objectService = $this->createMock(originalClassName: PublicationObjectServiceStub::class);
+		$objectService = $this->createMock(PublicationObjectServiceStub::class);
 		$existing = json_encode([['channel' => 'website', 'publishedAt' => '2026-06-01']]);
 		$objectService->method('find')->willReturn(['id' => 'c1', 'publications' => $existing]);
 		$objectService->method('saveObject')->willReturnArgument(0);
@@ -201,7 +201,7 @@ class PublicationServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testPublishRecordsRefusalWhenDeliveryNotHandled(): void {
-		$objectService = $this->createMock(originalClassName: PublicationObjectServiceStub::class);
+		$objectService = $this->createMock(PublicationObjectServiceStub::class);
 		$objectService->method('find')->willReturn(['id' => 'c1']);
 		$saved = null;
 		$objectService->method('saveObject')->willReturnCallback(
@@ -229,7 +229,7 @@ class PublicationServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testPublishRecordsRequestedDelivery(): void {
-		$objectService = $this->createMock(originalClassName: PublicationObjectServiceStub::class);
+		$objectService = $this->createMock(PublicationObjectServiceStub::class);
 		$objectService->method('find')->willReturn(['id' => 'c1', 'title' => 'Kapvergunning']);
 		$saved = null;
 		$objectService->method('saveObject')->willReturnCallback(
@@ -279,7 +279,7 @@ class PublicationServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testPublishRecordsUnroutedDelivery(): void {
-		$objectService = $this->createMock(originalClassName: PublicationObjectServiceStub::class);
+		$objectService = $this->createMock(PublicationObjectServiceStub::class);
 		$objectService->method('find')->willReturn(['id' => 'c1']);
 		$objectService->method('saveObject')->willReturnArgument(0);
 		$this->settingsService->method('getObjectService')->willReturn($objectService);
@@ -306,7 +306,7 @@ class PublicationServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testPublishRecordsRefusalWhenDispatchThrows(): void {
-		$objectService = $this->createMock(originalClassName: PublicationObjectServiceStub::class);
+		$objectService = $this->createMock(PublicationObjectServiceStub::class);
 		$objectService->method('find')->willReturn(['id' => 'c1']);
 		$saved = null;
 		$objectService->method('saveObject')->willReturnCallback(
@@ -333,7 +333,7 @@ class PublicationServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testPublishRejectsInvalidChannel(): void {
-		$objectService = $this->createMock(originalClassName: PublicationObjectServiceStub::class);
+		$objectService = $this->createMock(PublicationObjectServiceStub::class);
 		$this->settingsService->method('getObjectService')->willReturn($objectService);
 
 		$this->expectException(exception: \InvalidArgumentException::class);
@@ -369,12 +369,12 @@ class PublicationServiceTest extends TestCase {
 	 */
 	public function testPublishRecordsRefusalWhenIntegriqIsAbsent(): void {
 		FunctionShadow::override('class_exists', static fn (string $class, bool $autoload = true): bool => ($class === '\\OCA\\Integriq\\Event\\DeliveryRequestedEvent' ? false : \class_exists($class, $autoload)));
-		$objectService = $this->createMock(originalClassName: PublicationObjectServiceStub::class);
+		$objectService = $this->createMock(PublicationObjectServiceStub::class);
 		$objectService->method('find')->willReturn(['id' => 'c1']);
 		$objectService->method('saveObject')->willReturnArgument(0);
 		$this->settingsService->method('getObjectService')->willReturn($objectService);
 		$this->eventDispatcher->expects($this->never())->method('dispatchTyped');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'Publication delivery refused: integriq is not installed',
 			['app' => 'dossiq', 'caseId' => 'c1', 'channel' => 'gemeenteblad']

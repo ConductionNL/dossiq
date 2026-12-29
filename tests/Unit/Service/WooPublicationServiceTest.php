@@ -157,7 +157,7 @@ class WooPublicationServiceTest extends TestCase {
 			apiClient: $this->apiClient,
 			publicationCategory: new PublicationCategory(),
 			appManager: $this->appManager,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end setUp()
 
@@ -469,7 +469,7 @@ class WooPublicationServiceTest extends TestCase {
 			}
 		);
 
-		$documents = $this->createMock(originalClassName: DocumentAssessments::class);
+		$documents = $this->createMock(DocumentAssessments::class);
 		$documents->method('getDocumentsUnderReview')->willReturn($underReview);
 		$documents->method('getOutstanding')->willReturn(['count' => $outstanding, 'documents' => []]);
 
@@ -830,11 +830,11 @@ class WooPublicationServiceTest extends TestCase {
 			apiClient: $this->apiClient,
 			publicationCategory: new PublicationCategory(),
 			appManager: $this->appManager,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			dossierReturn: null,
 			caseLedger: new CasePublicationState(
 				settingsService: $this->settingsService,
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				logger: $this->createMock(LoggerInterface::class),
 				withheldRecorder: $recorder
 			),
 		);

@@ -61,7 +61,7 @@ class ConsumerScopesTest extends TestCase {
 	 * @return ConsumerScopes
 	 */
 	private function scopes(array|null|false $authConfig, bool $throws = false, bool $noMapper = false): ConsumerScopes {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(function (string $message): void {
 			$this->warnings[] = $message;
 		});

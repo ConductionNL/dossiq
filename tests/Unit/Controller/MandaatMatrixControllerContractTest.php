@@ -443,7 +443,7 @@ class MandaatMatrixControllerContractTest extends TestCase {
 			import: $this->import,
 			settings: $this->settings,
 			logger: $this->logger,
-			decisions: $this->createMock(originalClassName: \OCA\Dossiq\Service\Mandate\MandateDecisions::class),
+			decisions: $this->createMock(\OCA\Dossiq\Service\Mandate\MandateDecisions::class),
 			held: $held === null ? null : new CaseMandates($held, $acts ?? $this->createMock(MandaatVerifier::class)),
 		);
 	}//end askingDecidiq()

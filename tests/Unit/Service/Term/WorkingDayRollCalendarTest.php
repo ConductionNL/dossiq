@@ -76,7 +76,7 @@ class WorkingDayRollCalendarTest extends TestCase {
 	 * @return WorkingDayRoll The roll.
 	 */
 	private function roll(?object $calculator, ?object $calendars, ?int $lookups = null): WorkingDayRoll {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$expect   = $this->any();
 		if ($lookups !== null) {
 			$expect = $this->exactly(count: $lookups);
@@ -92,7 +92,7 @@ class WorkingDayRollCalendarTest extends TestCase {
 			}
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			function (string $message, array $context = []): void {
 				$this->warnings[] = [$message, $context];

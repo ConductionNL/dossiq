@@ -55,7 +55,7 @@ class OpenWorkloadAgeServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -68,11 +68,11 @@ class OpenWorkloadAgeServiceCoverageTest extends TestCase {
 	private function service(?array $rows): OpenWorkloadAgeService {
 		$store = null;
 		if ($rows !== null) {
-			$store = $this->createMock(originalClassName: SubstitutionObjectServiceStub::class);
+			$store = $this->createMock(SubstitutionObjectServiceStub::class);
 			$store->method('searchObjectsBySlug')->willReturn($rows);
 		}
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => ['register' => 'dossiq', 'case_schema' => 'case'][$key] ?? ''

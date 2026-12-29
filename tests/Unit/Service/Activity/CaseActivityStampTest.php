@@ -130,20 +130,20 @@ class CaseActivityStampTest extends TestCase {
 			}
 		};
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objects);
 		$settings->method('getConfigValue')->willReturnMap([
 			['register', '', 'dossiq'],
 			['case_schema', '', 'case'],
 		]);
 
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(ITimeFactory::class);
 		$time->method('now')->willReturn(new DateTimeImmutable('2026-10-26T14:30:00+00:00'));
 
 		return new CaseActivityStamp(
 			settingsService: $settings,
 			time: $time,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end stamp()
 
@@ -157,14 +157,14 @@ class CaseActivityStampTest extends TestCase {
 	 * @return CaseActivityStamp The stamp.
 	 */
 	private function stampOver(?object $objects, string $register, LoggerInterface $logger): CaseActivityStamp {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objects);
 		$settings->method('getConfigValue')->willReturnMap([
 			['register', '', $register],
 			['case_schema', '', 'case'],
 		]);
 
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(ITimeFactory::class);
 		$time->method('now')->willReturn(new DateTimeImmutable('2026-10-26T14:30:00+00:00'));
 
 		return new CaseActivityStamp(settingsService: $settings, time: $time, logger: $logger);
@@ -211,7 +211,7 @@ class CaseActivityStampTest extends TestCase {
 			}
 		};
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('warning')
 			->with(
@@ -228,7 +228,7 @@ class CaseActivityStampTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnconfiguredInstallWritesNothing(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('warning');
 
 		self::assertFalse(condition: $this->stampOver(objects: null, register: 'dossiq', logger: $logger)->stamp(caseId: 'case-1'));

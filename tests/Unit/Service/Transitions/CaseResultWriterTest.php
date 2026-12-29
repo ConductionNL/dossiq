@@ -60,19 +60,19 @@ class CaseResultWriterTest extends TestCase {
 	 */
 	private function writer(array $rows): CaseResultWriter {
 		/** @var SettingsService&MockObject $settings */
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => $key
 		);
 
-		$resolver = $this->createMock(originalClassName: CaseTypeResolver::class);
+		$resolver = $this->createMock(CaseTypeResolver::class);
 		$resolver->method('resultTypesFor')->willReturn($rows);
 
 		return new CaseResultWriter(
 			settingsService: $settings,
 			caseTypeResolver: $resolver,
-			archivalDeriver: $this->createMock(originalClassName: ArchivalNominationDeriver::class),
+			archivalDeriver: $this->createMock(ArchivalNominationDeriver::class),
 		);
 	}//end writer()
 

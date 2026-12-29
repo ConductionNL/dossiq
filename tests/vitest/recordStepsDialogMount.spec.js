@@ -77,10 +77,13 @@ const props = {
 	task: { title: 'Assess', dueInDaysField: 'days' },
 }
 
-/** @return {Promise<object>} The mounted dialog with its prefill read. */
-async function open() {
+/**
+ * @param {object} [overrides] Props to change.
+ * @return {Promise<object>} The mounted dialog with its prefill read.
+ */
+async function open(overrides = {}) {
 	const w = mount(RecordStepsDialog, {
-		props,
+		props: { ...props, ...overrides },
 		global: { mocks: { $route: { params: { id: 'c-1' } } } },
 	})
 	await flushPromises()
@@ -136,6 +139,24 @@ describe('RecordStepsDialog', () => {
 			'Not allowed',
 		)
 		expect(create).not.toHaveBeenCalled()
+	})
+
+	it('saves a record whose step asks for no task without making one', async () => {
+		const w = await open({ task: null })
+		await w.vm.save()
+		expect(create).not.toHaveBeenCalled()
+		expect(w.findComponent({ name: 'CnWizardDialog' }).vm.result).toEqual({
+			success: true,
+		})
+	})
+
+	it('names a refusal without a server sentence in plain words', async () => {
+		http.post.mockRejectedValue(new Error('offline'))
+		const w = await open()
+		await w.vm.save()
+		expect(w.findComponent({ name: 'CnWizardDialog' }).vm.failure).toBe(
+			'This could not be saved.',
+		)
 	})
 
 	it('says so when the record is saved and the task is not', async () => {

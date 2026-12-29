@@ -58,11 +58,11 @@ class FindingApprovalTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->findings = $this->createMock(originalClassName: FindingOnCase::class);
+		$this->findings = $this->createMock(FindingOnCase::class);
 		$this->findings->method('approvingRole')->willReturnCallback(
 			static fn (array $caseType): string => trim((string)(((array)($caseType['findingApproval'] ?? []))['genericRole'] ?? ''))
 		);
-		$this->roles    = $this->createMock(originalClassName: CaseRoleHolder::class);
+		$this->roles    = $this->createMock(CaseRoleHolder::class);
 	}
 
 	/**
@@ -71,7 +71,7 @@ class FindingApprovalTest extends TestCase {
 	 * @return FindingApproval
 	 */
 	private function approval(): FindingApproval {
-		$clock = $this->createMock(originalClassName: ITimeFactory::class);
+		$clock = $this->createMock(ITimeFactory::class);
 		$clock->method('getDateTime')->willReturn(new DateTime('2026-12-07T08:00:00+00:00'));
 
 		return new FindingApproval(findings: $this->findings, roles: $this->roles, clock: $clock);

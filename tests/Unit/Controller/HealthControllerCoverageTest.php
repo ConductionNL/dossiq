@@ -46,9 +46,9 @@ class HealthControllerCoverageTest extends TestCase {
 	 */
 	public function testTheProbeIsPinnedToDossiq(): void {
 		$controller = new HealthController(
-			request: $this->createMock(originalClassName: IRequest::class),
-			manifestLoader: $this->createMock(originalClassName: ManifestLoader::class),
-			executor: $this->createMock(originalClassName: HealthCheckExecutor::class),
+			request: $this->createMock(IRequest::class),
+			manifestLoader: $this->createMock(ManifestLoader::class),
+			executor: $this->createMock(HealthCheckExecutor::class),
 		);
 
 		$this->assertSame(

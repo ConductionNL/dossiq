@@ -85,7 +85,7 @@ class FindingOnCaseCoverageTest extends TestCase {
 			}
 		};
 		$spy = $objects;
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objects);
 		$settings->method('getConfigValue')->willReturnMap([['case_schema', '', 'case'], ['case_type_schema', '', 'caseType']]);
 

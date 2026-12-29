@@ -162,7 +162,7 @@ class BulkJobHandoffCommitTest extends TestCase {
 	 * @return BulkJobHandoff The hand-off.
 	 */
 	private function handoff(array $classes, array $config = ['register' => '3', 'case_schema' => '11'], ?CaseTypeVersionGuard $guard = null, ?LoggerInterface $logger = null): BulkJobHandoff {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
@@ -172,8 +172,8 @@ class BulkJobHandoffCommitTest extends TestCase {
 
 		return new BulkJobHandoff(
 			settingsService: $settings,
-			versionGuard: ($guard ?? $this->createMock(originalClassName: CaseTypeVersionGuard::class)),
-			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class)),
+			versionGuard: ($guard ?? $this->createMock(CaseTypeVersionGuard::class)),
+			logger: ($logger ?? $this->createMock(LoggerInterface::class)),
 		);
 	}//end handoff()
 
@@ -361,7 +361,7 @@ class BulkJobHandoffCommitTest extends TestCase {
 				throw new RuntimeException('no such register');
 			}
 		};
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'Dossiq: could not resolve the register for a bulk job',
 			['slug' => 'dossiq', 'exception' => 'no such register']
@@ -414,7 +414,7 @@ class BulkJobHandoffCommitTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheVersionMoveIsGuardedWithStringIds(): void {
-		$guard = $this->createMock(originalClassName: CaseTypeVersionGuard::class);
+		$guard = $this->createMock(CaseTypeVersionGuard::class);
 		$guard->expects($this->once())->method('assertOneVersion')->with(['12', 'c-2']);
 
 		$handoff = $this->handoff(classes: [self::JOB_SERVICE => $this->jobService(answer: [])], guard: $guard);

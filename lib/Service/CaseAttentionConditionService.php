@@ -280,33 +280,49 @@ class CaseAttentionConditionService {
 	 * @return string The reason, or the empty string.
 	 */
 	private function adviceOverdue(array $context, DateTimeImmutable $now): string {
-		$overdue = 0;
-		foreach ($this->rows(context: $context, key: 'adviceRequests') as $request) {
-			$status = strtolower(trim((string)($request['status'] ?? '')));
-			if (in_array($status, ['received', 'closed', 'withdrawn'], true) === true) {
-				continue;
-			}
-
-			// The advice timer stores `expired` the moment the deadline passes;
-			// that is still an advice not received, so it stays overdue until a
-			// late answer moves it to `received` (REQ-ADV-TASK-03).
-			if ($status === 'expired') {
-				$overdue++;
-				continue;
-			}
-
-			$due = trim((string)($request['deadline'] ?? ''));
-			if ($due === '' || $this->hasPassed(date: $due, now: $now) === false) {
-				continue;
-			}
-
-			$overdue++;
-		}
-
+		$requests = $this->rows(context: $context, key: 'adviceRequests');
+		$overdue  = count(array_filter($requests, fn (array $request): bool => $this->isAdviceOverdue(request: $request, now: $now)));
 		if ($overdue === 0) {
 			return '';
 		}
 
+		return $this->adviceCounted(overdue: $overdue);
+	}//end adviceOverdue()
+
+	/**
+	 * Whether one advice request is still owed and past its deadline.
+	 *
+	 * @param array<string, mixed> $request The advice request row.
+	 * @param DateTimeImmutable    $now     Today.
+	 *
+	 * @return bool
+	 */
+	private function isAdviceOverdue(array $request, DateTimeImmutable $now): bool {
+		$status = strtolower(trim((string)($request['status'] ?? '')));
+		if (in_array($status, ['received', 'closed', 'withdrawn'], true) === true) {
+			return false;
+		}
+
+		// The advice timer stores `expired` the moment the deadline passes;
+		// that is still an advice not received, so it stays overdue until a
+		// late answer moves it to `received` (REQ-ADV-TASK-03).
+		if ($status === 'expired') {
+			return true;
+		}
+
+		$due = trim((string)($request['deadline'] ?? ''));
+
+		return $due !== '' && $this->hasPassed(date: $due, now: $now) === true;
+	}//end isAdviceOverdue()
+
+	/**
+	 * The overdue advice reason, worded for the count.
+	 *
+	 * @param int $overdue How many requests are overdue.
+	 *
+	 * @return string
+	 */
+	private function adviceCounted(int $overdue): string {
 		$singular = '%n advice request is past the date it was asked for.';
 		$plural = '%n advice requests are past the date they were asked for.';
 		if ($this->l10n !== null) {
@@ -319,7 +335,7 @@ class CaseAttentionConditionService {
 		}
 
 		return str_replace('%n', (string)$overdue, $text);
-	}//end adviceOverdue()
+	}//end adviceCounted()
 
 	/**
 	 * Whether this case is waiting on an applicant.

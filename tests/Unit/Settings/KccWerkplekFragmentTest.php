@@ -146,7 +146,7 @@ class KccWerkplekFragmentTest extends TestCase {
 
 		// Seed objects from base + fragment are concatenated.
 		$this->assertGreaterThan(
-			expected: count($this->base['components']['objects']),
+			count($this->base['components']['objects']),
 			actual: count($merged['components']['objects']),
 		);
 	}//end testMergeUnionsRegisterMembershipAndObjects()

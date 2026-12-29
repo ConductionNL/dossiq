@@ -211,23 +211,66 @@ class DrcController extends ZgwController {
 			return $refusal;
 		}
 
+		return $this->createResource(resource: $resource);
+	}//end create()
+
+	/**
+	 * Create a resource once the write scope is granted.
+	 *
+	 * @param string $resource The ZGW resource name.
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 */
+	private function createResource(string $resource): JSONResponse {
 		// Drc-006 (VNG): Gebruiksrechten create — set indicatieGebruiksrecht to true on EIO.
 		if ($resource === 'gebruiksrechten') {
-			$response = $this->zgwService->resources()->create($this->request, self::ZGW_API, $resource, null, true);
-			if ($response->getStatus() === Http::STATUS_CREATED) {
-				$this->acts->referenceRules()->markFromCreated(response: $response);
-			}
-
-			return $response;
+			return $this->createUsageRights(resource: $resource);
 		}
 
 		// For non-EIO resources, use generic create.
 		if ($resource !== self::EIO_RESOURCE) {
-			return $this->zgwService->resources()->create($this->request, self::ZGW_API, $resource, null, true);
+			return $this->createGeneric(resource: $resource);
 		}
 
 		return $this->createEio(resource: $resource);
-	}//end create()
+	}//end createResource()
+
+	/**
+	 * Create a gebruiksrecht and mark its EIO as carrying one.
+	 *
+	 * @param string $resource The ZGW resource name (gebruiksrechten).
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 */
+	private function createUsageRights(string $resource): JSONResponse {
+		$response = $this->createGeneric(resource: $resource);
+		if ($response->getStatus() === Http::STATUS_CREATED) {
+			$this->acts->referenceRules()->markFromCreated(response: $response);
+		}
+
+		return $response;
+	}//end createUsageRights()
+
+	/**
+	 * Create a resource through the shared ZGW service.
+	 *
+	 * @param string $resource The ZGW resource name.
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 */
+	private function createGeneric(string $resource): JSONResponse {
+		return $this->zgwService->resources()->create(
+			$this->zgwRoute(resource: $resource),
+			null,
+			true
+		);
+	}//end createGeneric()
 
 	/**
 	 * Create an enkelvoudiginformatieobject: validate, map, save, store its inhoud or open a
@@ -324,7 +367,7 @@ class DrcController extends ZgwController {
 			return $this->acts->update()->update(resource: $resource, uuid: $uuid, partial: false);
 		}
 
-		return $this->zgwService->resources()->update($this->request, self::ZGW_API, $resource, $uuid, false, null, null, true);
+		return $this->forcedResourceUpdate(resource: $resource, uuid: $uuid);
 	}//end update()
 
 	/**
@@ -355,7 +398,7 @@ class DrcController extends ZgwController {
 			return $this->acts->update()->update(resource: $resource, uuid: $uuid, partial: true);
 		}
 
-		return $this->zgwService->resources()->update($this->request, self::ZGW_API, $resource, $uuid, true, null, null, true);
+		return $this->forcedResourcePatch(resource: $resource, uuid: $uuid);
 	}//end patch()
 
 	/**
@@ -391,7 +434,7 @@ class DrcController extends ZgwController {
 			return $this->acts->removal()->destroyEio(uuid: $uuid);
 		}
 
-		return $this->zgwService->resources()->destroy($this->request, self::ZGW_API, $resource, $uuid, null, null, true);
+		return $this->forcedResourceDestroy(resource: $resource, uuid: $uuid);
 	}//end destroy()
 
 	/**

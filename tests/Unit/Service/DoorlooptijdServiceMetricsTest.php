@@ -95,7 +95,7 @@ class DoorlooptijdServiceMetricsTest extends TestCase {
 		$this->register->seed(schema: 'case', uuid: 'c2', row: ['caseType' => 't2']);
 		$this->register->seed(schema: 'case', uuid: 'c3', row: ['caseType' => 't1']);
 
-		$this->settings = $this->createMock(originalClassName: SettingsService::class);
+		$this->settings = $this->createMock(SettingsService::class);
 		$this->settings->method('getObjectService')->willReturn($this->register);
 		$this->settings->method('getConfigValue')->willReturnMap(
 			[
@@ -105,10 +105,10 @@ class DoorlooptijdServiceMetricsTest extends TestCase {
 			]
 		);
 
-		$this->enricher = $this->createMock(originalClassName: CaseEnricher::class);
-		$this->compliance = $this->createMock(originalClassName: DeadlineComplianceCalculator::class);
-		$this->throughput = $this->createMock(originalClassName: CaseTypeThroughputCalculator::class);
-		$this->norms = $this->createMock(originalClassName: NormAverage::class);
+		$this->enricher = $this->createMock(CaseEnricher::class);
+		$this->compliance = $this->createMock(DeadlineComplianceCalculator::class);
+		$this->throughput = $this->createMock(CaseTypeThroughputCalculator::class);
+		$this->norms = $this->createMock(NormAverage::class);
 	}//end setUp()
 
 	/**
@@ -252,7 +252,7 @@ class DoorlooptijdServiceMetricsTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnconfiguredRegisterLoadsNothing(): void {
-		$this->settings = $this->createMock(originalClassName: SettingsService::class);
+		$this->settings = $this->createMock(SettingsService::class);
 		$this->settings->method('getObjectService')->willReturn(null);
 		$this->enricher->expects($this->once())->method('enrichCases')->with([], [])->willReturn([]);
 		$this->throughput->expects($this->once())->method('computeMonthlyByCaseType')->with([], [], 12)->willReturn([]);

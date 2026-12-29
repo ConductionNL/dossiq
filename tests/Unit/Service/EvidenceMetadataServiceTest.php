@@ -146,8 +146,7 @@ class EvidenceMetadataServiceTest extends TestCase {
 			'inspect-1',
 			'voice_memo',
 			['localBlobRef' => 'blob:1', 'capturedAt' => '2026-05-22T09:20:00+00:00'],
-			null,
-			['lat' => 52.16, 'lon' => 5.38, 'accuracy' => 8.0]
+			['caseAddress' => null, 'gpsReading' => ['lat' => 52.16, 'lon' => 5.38, 'accuracy' => 8.0]]
 		);
 
 		$this->assertSame('voice_memo', $payload['type']);
@@ -169,8 +168,7 @@ class EvidenceMetadataServiceTest extends TestCase {
 			'inspect-1',
 			'photo',
 			['localBlobRef' => 'blob:2', 'sensitivityLevel' => 'confidential', 'tags' => ['fundering']],
-			['lat' => 52.10, 'lon' => 5.30],
-			null
+			['caseAddress' => ['lat' => 52.10, 'lon' => 5.30], 'gpsReading' => null]
 		);
 
 		$this->assertSame('photo', $payload['type']);
@@ -190,7 +188,7 @@ class EvidenceMetadataServiceTest extends TestCase {
 		$refusals = [];
 		foreach ([['photo', ['byteSize' => 3 * 1024 * 1024]], ['voice_memo', ['durationSeconds' => 301]]] as [$type, $extra]) {
 			try {
-				$this->service->buildEvidencePayload('inspect-1', $type, $extra, null, null);
+				$this->service->buildEvidencePayload('inspect-1', $type, $extra);
 				$this->fail($type . ' over its limit was accepted');
 			} catch (\InvalidArgumentException $e) {
 				$refusals[] = $e->getMessage();

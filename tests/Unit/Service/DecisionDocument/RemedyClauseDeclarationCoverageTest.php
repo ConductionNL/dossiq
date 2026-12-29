@@ -41,7 +41,7 @@ class RemedyClauseDeclarationCoverageTest extends TestCase {
 	 * @return RemedyClauseDeclaration The declaration.
 	 */
 	private function declaration(): RemedyClauseDeclaration {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $params = []): string => vsprintf($text, $params));
 		return new RemedyClauseDeclaration(l10n: $l10n);
 	}//end declaration()

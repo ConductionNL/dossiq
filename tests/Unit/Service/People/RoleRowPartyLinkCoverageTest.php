@@ -127,14 +127,14 @@ class RoleRowPartyLinkCoverageTest extends TestCase {
 			}//end addParty()
 		};
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objects);
 		$settings->method('getPartyRoleService')->willReturn($this->parties);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (['register' => 'dossiq', 'case_schema' => 'case'][$key] ?? $default)
 		);
 
-		return new RoleRowPartyLink(settingsService: $settings, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		return new RoleRowPartyLink(settingsService: $settings, logger: $this->createMock(LoggerInterface::class));
 	}//end linker()
 
 	/**

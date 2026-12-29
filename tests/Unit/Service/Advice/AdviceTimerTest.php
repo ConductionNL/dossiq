@@ -286,7 +286,7 @@ class AdviceTimerTest extends TestCase {
 				throw new RuntimeException('no arming today');
 			}
 		};
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('error')
 			->with(
@@ -308,7 +308,7 @@ class AdviceTimerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEngineGoneBeforeArmingIsUnavailable(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->expects($this->exactly(count: 2))
 			->method('getOpenRegisterClass')
 			->with(AdviceTimer::ENGINE_CLASS)
@@ -317,7 +317,7 @@ class AdviceTimerTest extends TestCase {
 		$timer = new AdviceTimer(
 			settingsService: $settings,
 			dates: $this->caseDatesFrozenAt(instant: '2026-10-10T14:00:00+02:00'),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 
 		$result = $timer->sync(advice: ['id' => 'adv-1', 'status' => 'requested', 'deadline' => '2026-10-20']);
@@ -334,7 +334,7 @@ class AdviceTimerTest extends TestCase {
 	 */
 	public function testARefusedCancelIsLoggedAndStopsTheRearm(): void {
 		$this->engine->refuse = true;
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('error')
 			->with(

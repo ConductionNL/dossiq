@@ -34,6 +34,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(\OCA\Dossiq\Service\CaseMeeting\CaseMeetingPanel::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseMeeting\ConsentRecipients::class)]
 class CaseMeetingPanelEdgesTest extends TestCase {
 
 	/**
@@ -279,6 +280,19 @@ class CaseMeetingPanelEdgesTest extends TestCase {
 		self::assertNull(CaseMeetingPanel::consentFor(party: '  ', consents: [['recipientParties' => ['GGD']]]));
 		self::assertNull(CaseMeetingPanel::consentFor(party: 'GGD', consents: ['not a consent', ['recipientParties' => ['', '  ']]]));
 	}//end testAnUnnamedPartyHasNoConsent()
+
+	/**
+	 * A party matches a recipient when either name holds the other, in any casing.
+	 *
+	 * @return void
+	 */
+	public function testAPartyMatchesARecipientEitherWayRound(): void {
+		$consents = [['recipientParties' => ['Gemeente Utrecht']]];
+
+		self::assertSame($consents[0], CaseMeetingPanel::consentFor(party: 'Wmo-team gemeente Utrecht', consents: $consents));
+		self::assertSame($consents[0], CaseMeetingPanel::consentFor(party: 'utrecht', consents: $consents));
+		self::assertNull(CaseMeetingPanel::consentFor(party: 'Gemeente Zeist', consents: $consents));
+	}//end testAPartyMatchesARecipientEitherWayRound()
 
 	/**
 	 * A validTo that is no date is shown as stored; a date the translator cannot write is shown as its day.

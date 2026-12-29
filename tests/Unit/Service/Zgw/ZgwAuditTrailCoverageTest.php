@@ -51,7 +51,7 @@ class ZgwAuditTrailCoverageTest extends TestCase {
 	 * @return IRequest The request.
 	 */
 	private function request(): IRequest {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getServerProtocol')->willReturn('https');
 		$request->method('getServerHost')->willReturn('dossiq.test');
 
@@ -77,7 +77,7 @@ class ZgwAuditTrailCoverageTest extends TestCase {
 			}
 		};
 
-		return new ZgwTrailReader(objectService: $store, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		return new ZgwTrailReader(objectService: $store, logger: $this->createMock(LoggerInterface::class));
 	}//end trail()
 
 	/**

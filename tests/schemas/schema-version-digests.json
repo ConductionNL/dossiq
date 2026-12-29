@@ -3,14 +3,6 @@
         "version": "1.0.0",
         "digest": "50df35a4a04866611fbef27917993fca0e2f8d6ffaa9d4e5e12281c65d764ad6"
     },
-    "lib/Settings/dossiq_mock_register.json::adviceRequest": {
-        "version": "1.0.0",
-        "digest": "b6096f3cf38b6fba552c43a8b262cb151fe8acce3a5d52ac6289480cf712301b"
-    },
-    "lib/Settings/dossiq_mock_register.json::adviceResponse": {
-        "version": "1.0.0",
-        "digest": "edd9cdf3cc68af790e7d2927f968b276ef3acaa3e17bdb9b745302958e99daa3"
-    },
     "lib/Settings/dossiq_mock_register.json::adviesAanvraag": {
         "version": "1.1.0",
         "digest": "dd52f95b9b3490db3d3082e4290af235775cc3927e691dafb15756248142fe06"
@@ -550,14 +542,6 @@
     "lib/Settings/dossiq_register.json::abonnement": {
         "version": "1.0.1",
         "digest": "4086e5a8f0bae9cc89d9aed61a9f73f0efdb8249a3676ab150b56d46a98e2d51"
-    },
-    "lib/Settings/dossiq_register.json::adviceRequest": {
-        "version": "1.1.1",
-        "digest": "88b1cd5364d56ac60a131ac95cfebdef7e0d34f5b6664b0494007a33e3df6b19"
-    },
-    "lib/Settings/dossiq_register.json::adviceResponse": {
-        "version": "1.0.2",
-        "digest": "fceeb4881ffc7c08e021f659bf102d53448fabebd33b01bdf103621314198317"
     },
     "lib/Settings/dossiq_register.json::adviesAanvraag": {
         "version": "1.3.0",
@@ -1887,6 +1871,10 @@
         "version": "1.13.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
+    "lib/Settings/register.d/99-case-first-response-fillable-once.json::case": {
+        "version": "1.100.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
     "lib/Settings/register.d/99-case-form-layout-roles.json::case": {
         "version": "1.76.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
@@ -2007,6 +1995,10 @@
         "version": "1.7.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
+    "lib/Settings/register.d/99-case-sync-identity-rights.json::case": {
+        "version": "1.99.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
     "lib/Settings/register.d/99-case-team-resources.json::case": {
         "version": "1.79.0",
         "digest": "64d40aa9a9fb690c5f408e9b2221072ff88630448dd78bd9cf39c6aebb36fa3e"
@@ -2014,6 +2006,10 @@
     "lib/Settings/register.d/99-case-term-signal-from.json::case": {
         "version": "1.65.0",
         "digest": "b882f4ab6453b1660546da19507b194c7d5626a26774632f6ca9d95f21ae2ba7"
+    },
+    "lib/Settings/register.d/99-case-turnaround-facts.json::case": {
+        "version": "1.98.0",
+        "digest": "376103dd5569e274ed7e164b90ed4a7925183d12ffc0596f6c2b8675577a9013"
     },
     "lib/Settings/register.d/99-case-type-advice-decision-table.json::caseType": {
         "version": "",

@@ -231,7 +231,7 @@ class CaseAssistantServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testHappyPathBuildsSummarySendsSessionAndRecordsAudit(): void {
-		$caseObject = $this->getMockBuilder(\stdClass::class)->addMethods(['jsonSerialize'])->getMock();
+		$caseObject = $this->createMock(\JsonSerializable::class);
 		$caseObject->method('jsonSerialize')->willReturn([
 			'title' => 'Vergunning kappen boom',
 			'identifier' => '2026-0042',
@@ -302,7 +302,7 @@ class CaseAssistantServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testLongDescriptionIsTruncated(): void {
-		$caseObject = $this->getMockBuilder(\stdClass::class)->addMethods(['jsonSerialize'])->getMock();
+		$caseObject = $this->createMock(\JsonSerializable::class);
 		$caseObject->method('jsonSerialize')->willReturn([
 			'title' => 'Case',
 			'description' => str_repeat('x', 1000),

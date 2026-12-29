@@ -69,8 +69,8 @@ class CaseDocumentProvenanceTest extends TestCase {
 			store: new DocumentRecordStore(settingsService: $settings),
 			caseDocuments: new DisclosureCaseDocuments(
 				settingsService: $settings,
-				rootFolder: $this->createMock(originalClassName: IRootFolder::class),
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				rootFolder: $this->createMock(IRootFolder::class),
+				logger: $this->createMock(LoggerInterface::class)
 			),
 		);
 	}//end setUp()
@@ -213,6 +213,9 @@ class CaseDocumentProvenanceTest extends TestCase {
 		self::assertFalse($plain['known']);
 		self::assertSame('', $plain['senderDomain']);
 		self::assertTrue($this->provenance->mailOf(caseId: self::CASE_ID, documentId: 'mail-u')['unreadable']);
+
+		$this->copied(id: 'mail-n', provenance: ['mail' => ['from' => 'Afdeling Post']]);
+		self::assertSame('', $this->provenance->mailOf(caseId: self::CASE_ID, documentId: 'mail-n')['senderDomain'], 'A sender without @ has no domain.');
 	}//end testADocumentWithoutMailHeadersAnswersUnknown()
 
 	/**

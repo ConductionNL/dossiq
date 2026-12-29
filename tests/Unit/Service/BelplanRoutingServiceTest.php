@@ -131,7 +131,7 @@ class BelplanRoutingServiceTest extends TestCase {
 			],
 		];
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->objectService);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static function (string $key): string {
@@ -155,7 +155,7 @@ class BelplanRoutingServiceTest extends TestCase {
 
 		$this->service = new BelplanRoutingService(
 			settingsService: $settings,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end setUp()
 

@@ -66,8 +66,8 @@ class CaseAreaResolverTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->pdok = $this->createMock(originalClassName: PdokService::class);
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$this->pdok = $this->createMock(PdokService::class);
+		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getDateTime')->willReturnCallback(static fn (): DateTime => new DateTime(self::NOW));
 
 		$this->resolver = new CaseAreaResolver(pdok: $this->pdok, time: $time);

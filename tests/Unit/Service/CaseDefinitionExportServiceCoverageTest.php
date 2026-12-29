@@ -76,7 +76,7 @@ class CaseDefinitionExportServiceCoverageTest extends TestCase {
 	 */
 	private function export(array $caseType, string $stored = '1.0', ?IAppConfig $config = null): array {
 		if ($config === null) {
-			$config = $this->createMock(originalClassName: IAppConfig::class);
+			$config = $this->createMock(IAppConfig::class);
 			$config->method('getValueString')->willReturn($stored);
 		}
 
@@ -155,7 +155,7 @@ class CaseDefinitionExportServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testFirstExportHasNoPreviousVersion(): void {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => $default
 		);

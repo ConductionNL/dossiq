@@ -40,7 +40,7 @@ class PartyVocabularyTest extends TestCase {
 	 * @return PartyVocabulary
 	 */
 	private function vocabulary(): PartyVocabulary {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => '[nl] ' . $text);
 
 		return new PartyVocabulary(l10n: $l10n);

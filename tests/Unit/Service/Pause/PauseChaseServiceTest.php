@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Pause;
 
 use OCA\Dossiq\Service\Pause\PauseChaseSources;
+use OCA\Dossiq\Tests\Support\TermEventArgs;
 use DateTimeImmutable;
 use OCA\Dossiq\Service\AanvullingsverzoekService;
 use OCA\Dossiq\Service\Pause\ChaseSchedule;
@@ -119,8 +120,8 @@ class PauseChaseServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->termService = $this->createMock(originalClassName: TermService::class);
-		$this->notifications = $this->createMock(originalClassName: TermNotificationService::class);
+		$this->termService = $this->createMock(TermService::class);
+		$this->notifications = $this->createMock(TermNotificationService::class);
 		$this->timeline = $this->createMock(CaseTimeline::class);
 		$this->reasons = $this->createMock(PauseReasonReader::class);
 		$this->aanvullingen = $this->createMock(AanvullingsverzoekService::class);
@@ -135,7 +136,9 @@ class PauseChaseServiceTest extends TestCase {
 			}
 		);
 		$this->termService->method('recordEvent')->willReturnCallback(
-			function (string $instanceId, string $type, ...$rest): array {
+			function (array $event): array {
+				[$instanceId, $type] = TermEventArgs::list(event: $event);
+				$rest = array_slice(TermEventArgs::list(event: $event), 2);
 				$this->events[] = $type;
 				$this->eventCalls[] = array_merge([$instanceId, $type], array_slice($rest, 0, 3));
 				return ['deadlineInstance' => $instanceId, 'type' => $type];
@@ -251,7 +254,7 @@ class PauseChaseServiceTest extends TestCase {
 				TimelineKinds::TERM_EVENT,
 				$this->stringContains('Reminder 1 of 2'),
 				$this->callback(
-					static fn (array $fields): bool => $fields['event'] === PauseChaseService::EVENT_CHASED
+					static fn (array $options): bool => ($options['fields']['event'] ?? null) === PauseChaseService::EVENT_CHASED
 				)
 			)
 			->willReturn('entry-1');
@@ -394,7 +397,7 @@ class PauseChaseServiceTest extends TestCase {
 				TimelineKinds::TERM_EVENT,
 				$this->stringContains('No reply after 2 reminders'),
 				$this->callback(
-					static fn (array $fields): bool => $fields['event'] === PauseChaseService::EVENT_ESCALATED
+					static fn (array $options): bool => ($options['fields']['event'] ?? null) === PauseChaseService::EVENT_ESCALATED
 				)
 			)
 			->willReturn('entry-2');
@@ -459,7 +462,8 @@ class PauseChaseServiceTest extends TestCase {
 	public function testTheReminderAndTheEscalationRecordTheirWholeStep(): void {
 		$timeline = [];
 		$this->timeline->method('record')->willReturnCallback(
-			static function (string $caseId, string $kind, string $message, array $fields) use (&$timeline): string {
+			static function (string $caseId, string $kind, string $message, array $options = []) use (&$timeline): string {
+				$fields = $options['fields'] ?? [];
 				$timeline[] = [$caseId, $kind, $message, $fields];
 				return 'entry';
 			}

@@ -115,13 +115,13 @@ final class ZgwServiceShowTest extends TestCase {
 
 		$this->store = $store;
 
-		$mappings = $this->createMock(originalClassName: ZgwMappingService::class);
+		$mappings = $this->createMock(ZgwMappingService::class);
 		$mappings->method('getMapping')->willReturn(
 			['sourceRegister' => '5', 'sourceSchema' => '50', 'zgwResource' => 'zaak', 'mappingFails' => $mappingFails]
 		);
 
 		$logged = &$this->logged;
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		foreach (['error', 'warning', 'info'] as $level) {
 			$logger->method($level)->willReturnCallback(
 				static function (string|\Stringable $message) use (&$logged, $level): void {
@@ -152,7 +152,7 @@ final class ZgwServiceShowTest extends TestCase {
 	 * @return IRequest
 	 */
 	private function request(): IRequest {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParams')->willReturn([]);
 		$request->method('getServerHost')->willReturn('host.example');
 		$request->method('getServerProtocol')->willReturn('https');

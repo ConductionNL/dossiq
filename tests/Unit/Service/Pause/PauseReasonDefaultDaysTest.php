@@ -49,7 +49,8 @@ class PauseReasonDefaultDaysTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoDefaultReadsAsNull(): void {
-		foreach ([[], ['defaultDays' => 0], ['defaultDays' => -3], ['defaultDays' => 'soon']] as $extra) {
+		$nothing = [[], ['defaultDays' => 0], ['defaultDays' => -3], ['defaultDays' => 'soon'], ['defaultDays' => '14 days'], ['defaultDays' => '2.5']];
+		foreach ($nothing as $extra) {
 			$this->assertNull(actual: (new PauseReason())->normalise(row: ['key' => 'k', 'name' => 'N'] + $extra)['defaultDays']);
 		}
 	}
@@ -60,12 +61,12 @@ class PauseReasonDefaultDaysTest extends TestCase {
 	 * @return void
 	 */
 	public function testThePickerIsOfferedTheDefault(): void {
-		$reader = $this->createMock(originalClassName: PauseReasonReader::class);
+		$reader = $this->createMock(PauseReasonReader::class);
 		$reader->method('forCase')->willReturn([
 			(new PauseReason())->normalise(row: ['key' => 'machtiging', 'name' => 'Machtiging', 'legalBasis' => 'Awb 4:5', 'defaultDays' => 28]),
 			(new PauseReason())->normalise(row: ['key' => 'advies', 'name' => 'Advies', 'legalBasis' => 'Awb 4:15']),
 		]);
-		$service = new DeadlinePauseService(termService: $this->createMock(originalClassName: TermService::class), reasons: $reader);
+		$service = new DeadlinePauseService(termService: $this->createMock(TermService::class), reasons: $reader);
 
 		$this->assertSame(
 			expected: [

@@ -75,8 +75,8 @@ final class FirstResponseOnSendTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->outcomes = $this->createMock(originalClassName: FirstResponseOutcomeInterface::class);
-		$this->terms = $this->createMock(originalClassName: TermResolutionInterface::class);
+		$this->outcomes = $this->createMock(FirstResponseOutcomeInterface::class);
+		$this->terms = $this->createMock(TermResolutionInterface::class);
 	}//end setUp()
 
 	/**
@@ -85,7 +85,7 @@ final class FirstResponseOnSendTest extends TestCase {
 	 * @return FirstResponseOnSend The subject.
 	 */
 	private function subject(): FirstResponseOnSend {
-		$workingDays = $this->createMock(originalClassName: WorkingDayCalculator::class);
+		$workingDays = $this->createMock(WorkingDayCalculator::class);
 		$workingDays->method('addWorkingDays')->willReturnCallback(
 			static function (DateTimeImmutable $start, int $days): DateTimeImmutable {
 				$date = $start;
@@ -99,7 +99,7 @@ final class FirstResponseOnSendTest extends TestCase {
 				return $date;
 			}
 		);
-		$slugs = $this->createMock(originalClassName: CaseTypeSlugResolverInterface::class);
+		$slugs = $this->createMock(CaseTypeSlugResolverInterface::class);
 		$slugs->method('toSlug')->willReturnMap([['case-type-uuid', 'omgevingsvergunning']]);
 
 		return new FirstResponseOnSend(

@@ -106,7 +106,7 @@ final class ConfiguredSchemaSaveTest extends TestCase {
 		if ($which === 'accrual') {
 			$service = new AccrualNoticeService(
 				settingsService: $settings,
-				termService: $this->createMock(originalClassName: TermService::class),
+				termService: $this->createMock(TermService::class),
 				logger: $logger
 			);
 			$method  = 'saveSchema';

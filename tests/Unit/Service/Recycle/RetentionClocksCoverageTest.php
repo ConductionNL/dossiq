@@ -60,8 +60,8 @@ class RetentionClocksCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->caseTypes = $this->createMock(originalClassName: CaseTypeResolver::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->caseTypes = $this->createMock(CaseTypeResolver::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -70,7 +70,7 @@ class RetentionClocksCoverageTest extends TestCase {
 	 * @return RetentionClocks
 	 */
 	private function clocks(): RetentionClocks {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, $parameters = []): string => vsprintf($text, (array)$parameters)
 		);

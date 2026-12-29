@@ -116,12 +116,7 @@ class ShippedPackageRules {
 			$this->errors[] = 'package.json: version must read major.minor.patch.';
 		}
 
-		$requires = ($manifest['requires'] ?? null);
-		if (is_array($requires) === false || array_is_list($requires) === false
-			|| count(array_filter($requires, 'is_string')) !== count($requires)
-		) {
-			$this->errors[] = 'package.json: requires must be a list of capability names.';
-		}
+		$this->checkRequires(requires: ($manifest['requires'] ?? null));
 
 		$this->checkParts(parts: ($manifest['parts'] ?? null));
 
@@ -135,6 +130,21 @@ class ShippedPackageRules {
 			(new PackageAdminTab())->errors(adminTab: ($manifest[PackageAdminTab::KEY] ?? null))
 		);
 	}//end checkManifest()
+
+	/**
+	 * Check `requires` is a list of capability names.
+	 *
+	 * @param mixed $requires The manifest's `requires`.
+	 *
+	 * @return void
+	 */
+	private function checkRequires(mixed $requires): void {
+		if (is_array($requires) === true && array_is_list($requires) === true && count(array_filter($requires, 'is_string')) === count($requires)) {
+			return;
+		}
+
+		$this->errors[] = 'package.json: requires must be a list of capability names.';
+	}//end checkRequires()
 
 	/**
 	 * Check the manifest's part list.

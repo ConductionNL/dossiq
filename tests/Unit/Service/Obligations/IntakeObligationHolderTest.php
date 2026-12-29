@@ -89,6 +89,21 @@ class IntakeObligationHolderTest extends TestCase {
 	}//end testAnUnboundObligationIsClaimedWithItsCode()
 
 	/**
+	 * An unbound obligation without a digest is never claimed, also not with an empty code:
+	 * two empty values must not count as a match.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyDigestAndAnEmptyCodeDoNotMatch(): void {
+		$holder = new IntakeObligationHolder();
+		$case = ['portalSubject' => 'bsn:1'];
+
+		$this->assertSame(self::NOT_HOLDER, $holder->refusal($case, ['claimDigest' => ''], 'bsn:2', ''));
+		$this->assertSame(self::NOT_HOLDER, $holder->refusal($case, ['claimDigest' => '  '], 'bsn:2', ' - '));
+		$this->assertSame(self::NOT_HOLDER, $holder->refusal($case, [], 'bsn:2', ''));
+	}//end testAnEmptyDigestAndAnEmptyCodeDoNotMatch()
+
+	/**
 	 * A first claim binds the holder and spends the code; a bound obligation stays as it is.
 	 *
 	 * @return void

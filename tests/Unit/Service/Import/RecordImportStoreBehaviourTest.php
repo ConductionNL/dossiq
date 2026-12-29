@@ -185,7 +185,7 @@ class RecordImportStoreBehaviourTest extends TestCase {
 	 * @return CaseCreationAnnouncer&MockObject
 	 */
 	private function quietAnnouncer(): CaseCreationAnnouncer {
-		$announcer = $this->createMock(originalClassName: CaseCreationAnnouncer::class);
+		$announcer = $this->createMock(CaseCreationAnnouncer::class);
 		$announcer->method('announce')->willReturn(value: true);
 
 		return $announcer;
@@ -201,7 +201,7 @@ class RecordImportStoreBehaviourTest extends TestCase {
 	 */
 	public function testAWrittenCaseIsAnnounced(): void {
 		$register = new InMemoryRegister();
-		$announcer = $this->createMock(originalClassName: CaseCreationAnnouncer::class);
+		$announcer = $this->createMock(CaseCreationAnnouncer::class);
 		$announcer->expects($this->once())->method('announce')->with(
 			$this->identicalTo(value: $register),
 			$this->callback(callback: static fn (mixed $saved): bool => is_array($saved) === true && ($saved['id'] ?? '') === 'generated-1')
@@ -220,7 +220,7 @@ class RecordImportStoreBehaviourTest extends TestCase {
 	public function testARefusedCaseIsNotAnnounced(): void {
 		$register = new InMemoryRegister();
 		$register->refusedSchemas = ['case'];
-		$announcer = $this->createMock(originalClassName: CaseCreationAnnouncer::class);
+		$announcer = $this->createMock(CaseCreationAnnouncer::class);
 		$announcer->expects($this->never())->method('announce');
 
 		$caseId = $this->store()->writeCase(objectService: $register, mapped: ['case' => ['title' => 'T'], 'result' => ''], announcer: $announcer);

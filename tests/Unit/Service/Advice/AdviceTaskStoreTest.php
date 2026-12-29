@@ -43,6 +43,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Dossiq\Service\Advice\ConsultationTaskFollower::class)]
 #[UsesClass(\OCA\Dossiq\Service\Advice\AdvicePortalParty::class)]
 #[UsesClass(\OCA\Dossiq\Portal\PortalTaskSeam::class)]
+#[CoversClass(\OCA\Dossiq\Service\Advice\AdviceRequestTaskFollower::class)]
 class AdviceTaskStoreTest extends TestCase {
 
 	/**
@@ -62,7 +63,7 @@ class AdviceTaskStoreTest extends TestCase {
 	 */
 	private function store(string $setting, ?array $bodies = null): AdviceTaskStore {
 		// SettingsService&MockObject $settings
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			function (string $key, string $default = '') use ($setting): string {
 				if ($key === AdviceTaskStore::SETTING) {
@@ -74,7 +75,7 @@ class AdviceTaskStoreTest extends TestCase {
 		);
 
 		// EngineTaskKeyedGateway&MockObject $tasks
-		$tasks = $this->createMock(originalClassName: EngineTaskKeyedGateway::class);
+		$tasks = $this->createMock(EngineTaskKeyedGateway::class);
 		$tasks->method('mirrorImport')->willReturnCallback(
 			function (array $task, string $caseId, ?string $actor): string {
 				$this->written[] = ['task' => $task, 'caseId' => $caseId, 'actor' => $actor];
@@ -85,7 +86,7 @@ class AdviceTaskStoreTest extends TestCase {
 		$registry = null;
 		if ($bodies !== null) {
 			// AdvisoryBodyServiceInterface&MockObject $registry
-			$registry = $this->createMock(originalClassName: AdvisoryBodyServiceInterface::class);
+			$registry = $this->createMock(AdvisoryBodyServiceInterface::class);
 			$registry->method('findById')->willReturnCallback(static fn (string $id): ?array => ($bodies[$id] ?? null));
 		}
 
@@ -133,13 +134,13 @@ class AdviceTaskStoreTest extends TestCase {
 	 */
 	public function testAnUnsetSettingSelectsTheTaskStore(): void {
 		// SettingsService&MockObject $settings: the app config answers the default it is given.
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => $default
 		);
 		$store = new AdviceTaskStore(
 			settings: $settings,
-			tasks: $this->createMock(originalClassName: EngineTaskKeyedGateway::class)
+			tasks: $this->createMock(EngineTaskKeyedGateway::class)
 		);
 
 		$this->assertSame(expected: 'task', actual: $store->store());
@@ -358,7 +359,7 @@ class AdviceTaskStoreTest extends TestCase {
 	private function following(string $setting, array $keys, ?string $uid = 'welstand'): array {
 		$verbs = new \ArrayObject();
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			function (string $key, string $default = '') use ($setting): string {
 				if ($key === AdviceTaskStore::SETTING) {
@@ -369,7 +370,7 @@ class AdviceTaskStoreTest extends TestCase {
 			}
 		);
 
-		$tasks = $this->createMock(originalClassName: EngineTaskKeyedGateway::class);
+		$tasks = $this->createMock(EngineTaskKeyedGateway::class);
 		$tasks->method('keyedTaskId')->willReturnCallback(fn (string $key): string => ($keys[$key] ?? ''));
 		$tasks->method('closeAsExpired')->willReturnCallback(
 			function (string $taskId, string $reason) use ($verbs): bool {
@@ -390,10 +391,10 @@ class AdviceTaskStoreTest extends TestCase {
 			}
 		);
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
@@ -511,8 +512,8 @@ class AdviceTaskStoreTest extends TestCase {
 	 * @return AdviceTaskStore
 	 */
 	private function moving(array $keys): AdviceTaskStore {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
-		$tasks    = $this->createMock(originalClassName: EngineTaskKeyedGateway::class);
+		$settings = $this->createMock(SettingsService::class);
+		$tasks    = $this->createMock(EngineTaskKeyedGateway::class);
 		$tasks->method('keyedTaskId')->willReturnCallback(fn (string $key): string => ($keys[$key] ?? ''));
 		$tasks->method('mirrorImport')->willReturnCallback(
 			function (array $task, string $caseId, ?string $actor): string {
@@ -599,9 +600,9 @@ class AdviceTaskStoreTest extends TestCase {
 	 * @return AdviceTaskStore
 	 */
 	private function storeListing(string $setting, ?array $tasks): AdviceTaskStore {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturn($setting);
-		$gateway = $this->createMock(originalClassName: EngineTaskKeyedGateway::class);
+		$gateway = $this->createMock(EngineTaskKeyedGateway::class);
 		$gateway->method('tasksOnObject')->with('case-1')->willReturn($tasks);
 
 		return new AdviceTaskStore(settings: $settings, tasks: $gateway);

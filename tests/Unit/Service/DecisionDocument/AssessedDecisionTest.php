@@ -152,7 +152,7 @@ class AssessedDecisionTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->settingsService = $this->createMock(SettingsService::class);
-		$this->assessmentService = $this->createMock(originalClassName: DocumentAssessments::class);
+		$this->assessmentService = $this->createMock(DocumentAssessments::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->delegation = $this->createMock(ContractDecisionDelegationService::class);
@@ -196,7 +196,7 @@ class AssessedDecisionTest extends TestCase {
 	 * @return void
 	 */
 	public function testACaseWithoutDocumentsIsNotDecided(): void {
-		$assessments = $this->createMock(originalClassName: DocumentAssessments::class);
+		$assessments = $this->createMock(DocumentAssessments::class);
 		$assessments->method('getOutstanding')->willReturn(['count' => 0, 'documents' => []]);
 		$assessments->method('getDocumentsUnderReview')->willReturn([]);
 		$this->settingsService->method('getObjectService')->willReturn(null);

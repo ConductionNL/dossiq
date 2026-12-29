@@ -71,7 +71,7 @@ if (dashboard && typeof dashboard.register === 'function') {
 		dashboard.register(id, (el, context) => {
 			loadWidgets()
 				.then((module) =>
-					module.mountDashboardWidget(id, el, context, version),
+					module.mountDashboardWidget(id, { el, context, version }),
 				)
 				.catch((error) => {
 					logger.error('dashboard widget failed to load', { id, error })

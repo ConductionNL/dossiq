@@ -45,7 +45,7 @@ class CaseTypePropertiesTest extends TestCase {
 	 * @return CaseTypeProperties
 	 */
 	private function properties(string $schema): CaseTypeProperties {
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ($key === 'property_definition_schema') ? $schema : $default
 		);

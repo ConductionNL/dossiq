@@ -69,12 +69,12 @@ class TermTimerServiceCoverageTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->engine = new FlowTimerEngineFake();
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getOpenRegisterClass')->willReturn($this->engine);
 
 		$this->service = new TermTimerService(
 			settingsService: $settings,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			dates: $this->caseDates(),
 		);
 	}//end setUp()

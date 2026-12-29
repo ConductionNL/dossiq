@@ -196,10 +196,10 @@ final class ExternalAdviceCompletionTest extends TestCase {
 	 * @return ExternalAdviceCompletion
 	 */
 	private function service(?object $portal): ExternalAdviceCompletion {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getOpenRegisterClass')->willReturn($portal);
 
-		return new ExternalAdviceCompletion(settingsService: $settings, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		return new ExternalAdviceCompletion(settingsService: $settings, logger: $this->createMock(LoggerInterface::class));
 	}//end service()
 
 	/**

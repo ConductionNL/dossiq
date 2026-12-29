@@ -79,12 +79,12 @@ class CaseGoalControllerCoverageTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->goals = $this->createMock(originalClassName: CasePlanGoalsInterface::class);
-		$this->caseTypes = $this->createMock(originalClassName: PauseReasonReaderInterface::class);
-		$this->guard = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
+		$this->goals = $this->createMock(CasePlanGoalsInterface::class);
+		$this->caseTypes = $this->createMock(PauseReasonReaderInterface::class);
+		$this->guard = $this->createMock(CaseAccessQuestionInterface::class);
 		$this->guard->method('allowsRead')->willReturn(true);
 		$this->guard->method('allowsHandle')->willReturn(true);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -95,16 +95,16 @@ class CaseGoalControllerCoverageTest extends TestCase {
 	 * @return CaseGoalController
 	 */
 	private function controller(bool $signedIn = true): CaseGoalController {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$user = null;
 		if ($signedIn === true) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 		}
 
 		$session->method('getUser')->willReturn($user);
 
 		return new CaseGoalController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			userSession: $session,
 			caseAccessGuard: $this->guard,
 			goals: $this->goals,

@@ -46,7 +46,7 @@ class ResidentNoticeTextsControllerTest extends TestCase {
 	 * @return ResidentNoticeTextsController
 	 */
 	private function controller(ResidentNoticeTexts $texts, array $params = []): ResidentNoticeTextsController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			callback: static fn (string $name, mixed $default = null): mixed => ($params[$name] ?? $default)
 		);
@@ -72,7 +72,7 @@ class ResidentNoticeTextsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testPassesTheRequestThrough(): void {
-		$texts = $this->createMock(originalClassName: ResidentNoticeTexts::class);
+		$texts = $this->createMock(ResidentNoticeTexts::class);
 		$texts->method('list')->willReturn(value: [['key' => 'status-changed']]);
 		$texts->expects($this->once())->method('save')->with('status-changed', 'S', 'B')
 			->willReturn(value: ['key' => 'status-changed', 'subject' => 'S']);
@@ -91,7 +91,7 @@ class ResidentNoticeTextsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testRefusalsAndAnUnconfiguredRegister(): void {
-		$texts = $this->createMock(originalClassName: ResidentNoticeTexts::class);
+		$texts = $this->createMock(ResidentNoticeTexts::class);
 		$texts->method('save')->willThrowException(exception: new InvalidArgumentException('This notice does not fill: {naam}'));
 		$texts->method('restore')->willThrowException(exception: new RuntimeException('not configured'));
 		$controller = $this->controller(texts: $texts);

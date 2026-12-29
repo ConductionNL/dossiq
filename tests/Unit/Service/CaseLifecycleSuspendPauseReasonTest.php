@@ -79,7 +79,7 @@ class CaseLifecycleSuspendPauseReasonTest extends TestCase {
 		$caseTypes->method('read')->willReturn(['suspensionAllowed' => true, 'extensionAllowed' => false]);
 		$caseTypes->method('isFinalStatus')->willReturn(false);
 
-		$termService = $this->createMock(originalClassName: TermService::class);
+		$termService = $this->createMock(TermService::class);
 		$termService->method('getTermijnInstanceForZaak')->willReturn(['id' => 'ti-1']);
 
 		return new CaseLifecycleService(
@@ -88,10 +88,10 @@ class CaseLifecycleSuspendPauseReasonTest extends TestCase {
 			deadlines: new CaseDeadlineServices(
 				termService: $termService,
 				pauseService: $pauseService,
-				extensionService: $this->createMock(originalClassName: DeadlineExtensionService::class),
+				extensionService: $this->createMock(DeadlineExtensionService::class),
 			),
 			logger: $this->createMock(LoggerInterface::class),
-			endings: $this->createMock(originalClassName: CaseEndingActs::class),
+			endings: $this->createMock(CaseEndingActs::class),
 		);
 	}//end lifecycle()
 
@@ -107,7 +107,7 @@ class CaseLifecycleSuspendPauseReasonTest extends TestCase {
 		$reader->method('forCase')->willReturn($reasons);
 
 		return new DeadlinePauseService(
-			termService: $this->createMock(originalClassName: TermService::class),
+			termService: $this->createMock(TermService::class),
 			reasons: $reader,
 		);
 	}//end pauses()

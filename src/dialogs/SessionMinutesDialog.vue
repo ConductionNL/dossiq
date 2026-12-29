@@ -88,6 +88,7 @@ import NcButton from '@nextcloud/vue/components/NcButton'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
 import NcTextArea from '@nextcloud/vue/components/NcTextArea'
 import FileDocumentEditOutline from 'vue-material-design-icons/FileDocumentEditOutline.vue'
+import { refusalOf } from '../utils/refusalSentence.js'
 
 /**
  * The URL of a case's sessions, or of one session's minutes.
@@ -101,17 +102,6 @@ function sessionsUrl(caseId, sessionId = '') {
 	return generateUrl(
 		sessionId === '' ? base : `${base}/${encodeURIComponent(sessionId)}/minutes`,
 	)
-}
-
-/**
- * The message a refused call carries, else the fallback.
- *
- * @param {Error} e The axios error.
- * @param {string} fallback What to say when the server said nothing.
- * @return {string}
- */
-function refusalOf(e, fallback) {
-	return e?.response?.data?.message || e?.response?.data?.error || fallback
 }
 
 /**

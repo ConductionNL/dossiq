@@ -190,7 +190,7 @@ class IntakeFanOutTest extends TestCase {
 	 * @return IntakeFanOut The fan-out under test.
 	 */
 	private function fanOut(): IntakeFanOut {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => match ($key) {
@@ -200,10 +200,10 @@ class IntakeFanOutTest extends TestCase {
 			}
 		);
 
-		$resolver = $this->createMock(originalClassName: CaseTypeResolver::class);
+		$resolver = $this->createMock(CaseTypeResolver::class);
 		$resolver->method('effectiveCaseType')->willReturnCallback(fn (): array => $this->caseType);
 
-		$relations = $this->createMock(originalClassName: CaseRelationService::class);
+		$relations = $this->createMock(CaseRelationService::class);
 		$relations->method('addRelation')->willReturnCallback(
 			function (string $caseId, string $targetId, string $natureRelationship): array {
 				$this->relations[] = $caseId . '|' . $targetId . '|' . $natureRelationship;

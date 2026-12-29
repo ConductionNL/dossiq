@@ -68,6 +68,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Dossiq\Service\Notification\EmailNoticeChannel::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\NoticeTemplates::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\TermStarts::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermNotice::class)]
 class TermNotificationServiceTest extends TestCase {
 	use MakesRealTermNoticeSender;
 
@@ -188,7 +189,7 @@ class TermNotificationServiceTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$service = new TermNotificationService(
 			notices: new TermNoticeSources(
-				termService: $this->createMock(originalClassName: TermService::class),
+				termService: $this->createMock(TermService::class),
 				sender: $this->realTermNoticeSender(),
 			),
 			logger: $logger
@@ -298,7 +299,7 @@ class TermNotificationServiceTest extends TestCase {
 			}
 		};
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => match ($key) {
@@ -308,10 +309,10 @@ class TermNotificationServiceTest extends TestCase {
 			}
 		);
 
-		$terms = $this->createMock(originalClassName: TermService::class);
+		$terms = $this->createMock(TermService::class);
 		$terms->method('getTermijnInstance')->willReturn(['id' => 'ti-1', 'endDateCurrent' => '2026-11-01']);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 
 		return new TermNotificationService(
 			notices: new TermNoticeSources(
@@ -337,7 +338,7 @@ class TermNotificationServiceTest extends TestCase {
 	 */
 	public function testQueueingANotification(): void {
 		$logger = $this->createMock(LoggerInterface::class);
-		$notices = new TermNoticeSources(termService: $this->createMock(originalClassName: TermService::class), sender: $this->sender());
+		$notices = new TermNoticeSources(termService: $this->createMock(TermService::class), sender: $this->sender());
 		self::assertFalse(
 			condition: (new TermNotificationService(notices: $notices, logger: $logger))->queueTermijnNotification('ontvangstbevestiging', 'ti-1', 'u')
 		);

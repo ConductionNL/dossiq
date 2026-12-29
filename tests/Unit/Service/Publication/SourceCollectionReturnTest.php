@@ -257,7 +257,7 @@ class SourceCollectionReturnTest extends TestCase {
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-decision-notice-says-what-happened
 	 */
 	public function testOnlyTheFirstPublishTellsTheResident(): void {
-		$notice = $this->createMock(originalClassName: DisclosureDecisionNotice::class);
+		$notice = $this->createMock(DisclosureDecisionNotice::class);
 		$notice->expects(self::once())->method('tell')->with($this->case(), 'case-1', 'pub-new')->willReturn(true);
 		$settings = $this->createMock(SettingsService::class);
 		$return = new SourceCollectionReturn(
@@ -398,17 +398,17 @@ class SourceCollectionReturnTest extends TestCase {
 				'share' => ['token' => 'tok'],
 			]
 		);
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($store);
 		$settings->method('getWooPublicationConfigValue')->willReturnCallback(
 			fn (string $key): string => SettingsService::WOO_PUBLICATION_DEFAULTS[$key] ?? ''
 		);
-		$random = $this->createMock(originalClassName: ISecureRandom::class);
+		$random = $this->createMock(ISecureRandom::class);
 		$random->method('generate')->willReturn('0123456789abcdef0123456789abcdef');
 		$return = new SourceCollectionReturn(
 			settingsService: $settings,
 			random: $random,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 		self::assertTrue(condition: $return->append(case: $this->case(), publicationId: 'pub-new', title: 'Besluit op uw Woo-verzoek'));

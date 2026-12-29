@@ -39,7 +39,7 @@ class BioRequestTest extends TestCase {
 	 * @return void
 	 */
 	public function testPropertiesReadBack(): void {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$objectService = new stdClass();
 		$value = new BioRequest(
 			request: $request,

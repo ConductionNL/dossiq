@@ -114,7 +114,7 @@ class AdviceKindAndOutcomeTest extends TestCase {
 			filing: new AdviceRequestFiling(
 				delegation: $delegation,
 				settingsService: $settings,
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				logger: $this->createMock(LoggerInterface::class),
 			),
 			repository: $this->repository,
 			guard: $this->createMock(AdviceAuthorizationGuard::class),

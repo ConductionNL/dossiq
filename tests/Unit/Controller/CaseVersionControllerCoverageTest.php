@@ -72,11 +72,11 @@ class CaseVersionControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->moves = $this->createMock(originalClassName: CaseVersionMoves::class);
-		$this->window = $this->createMock(originalClassName: CaseTypeVersionWindow::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->moves = $this->createMock(CaseVersionMoves::class);
+		$this->window = $this->createMock(CaseTypeVersionWindow::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('jan');
 		$this->moves->method('writer')->willReturn($user);
 	}//end setUp()
@@ -172,7 +172,7 @@ class CaseVersionControllerCoverageTest extends TestCase {
 	 * @return CaseVersionController
 	 */
 	private function controller(array $body = []): CaseVersionController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($body[$key] ?? $default)
 		);
@@ -180,7 +180,7 @@ class CaseVersionControllerCoverageTest extends TestCase {
 		return new CaseVersionController(
 			appName: 'dossiq',
 			request: $request,
-			chain: $this->createMock(originalClassName: CaseTypeVersionChain::class),
+			chain: $this->createMock(CaseTypeVersionChain::class),
 			moves: $this->moves,
 			window: $this->window,
 			logger: $this->logger,

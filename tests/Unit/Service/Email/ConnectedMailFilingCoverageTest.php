@@ -57,16 +57,16 @@ class ConnectedMailFilingCoverageTest extends TestCase {
 			'attachments' => [['name' => 'scan', 'mimeType' => '', 'content' => 'bytes']],
 		];
 		$stored = [];
-		$documents = $this->createMock(originalClassName: CaseDocumentsService::class);
+		$documents = $this->createMock(CaseDocumentsService::class);
 		$documents->method('uploadDocument')->willReturnCallback(
 			static function (string $caseId, string $fileName, string $content, array $metadata) use (&$stored): array {
 				$stored[$fileName] = $metadata;
 				return ['id' => 'doc'];
 			}
 		);
-		$types = $this->createMock(originalClassName: DocumentTypeResolver::class);
+		$types = $this->createMock(DocumentTypeResolver::class);
 		$types->method('resolve')->willReturn('');
-		$correspondents = $this->createMock(originalClassName: CorrespondentWriter::class);
+		$correspondents = $this->createMock(CorrespondentWriter::class);
 		$correspondents->method('partyHolding')->willReturn('');
 
 		$filing = new ConnectedMailFiling(mail: $mail, documents: $documents, correspondents: $correspondents, types: $types, logger: new NullLogger());

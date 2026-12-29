@@ -35,7 +35,6 @@ use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * REQ-TERM-063: an internal target is clocked apart and never shown to the citizen.
- *
  */
 #[CoversClass(\OCA\Dossiq\Service\CaseTermsService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\TermDefinitionReadings::class)]
@@ -46,6 +45,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseTermBinding::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\TermCaseCondition::class)]
+#[UsesClass(\OCA\Dossiq\Service\LeadTimeClock::class)]
 class InternalTargetTest extends TestCase {
 	use BindsTermFixtures;
 
@@ -76,9 +76,9 @@ class InternalTargetTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->termService = $this->createMock(originalClassName: TermService::class);
+		$this->termService = $this->createMock(TermService::class);
 		$this->declarations = $this->createMock(TermDeclarationReader::class);
-		$timers = $this->createMock(originalClassName: TermTimerService::class);
+		$timers = $this->createMock(TermTimerService::class);
 		$timers->method('rollTermEndFor')->willReturnArgument(0);
 
 		$this->written = [];
@@ -144,7 +144,7 @@ class InternalTargetTest extends TestCase {
 		$calendar->expects(self::once())->method('endAfterOrCalendarDays')
 			->with(self::anything(), 30, WorkingDayRoll::MODE_WORKING_DAYS)
 			->willReturn(new DateTimeImmutable('2026-10-13'));
-		$timers = $this->createMock(originalClassName: TermTimerService::class);
+		$timers = $this->createMock(TermTimerService::class);
 		$timers->method('rollTermEndFor')->willReturnArgument(0);
 		$service = new CaseTermsService(
 			sources: new CaseTermSources(

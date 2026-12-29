@@ -151,7 +151,7 @@ class DocumentCorrespondentsWriteTest extends TestCase {
 			}
 		};
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (self::CONFIG[$key] ?? $default)
@@ -188,7 +188,7 @@ class DocumentCorrespondentsWriteTest extends TestCase {
 			}
 		});
 
-		$people = $this->createMock(originalClassName: PersonLinkReader::class);
+		$people = $this->createMock(PersonLinkReader::class);
 		$people->method('peopleOn')->willReturnCallback(
 			static function (string $caseId): array {
 				if ($caseId === 'case-1') {
@@ -199,7 +199,7 @@ class DocumentCorrespondentsWriteTest extends TestCase {
 			}
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$this->service = new CaseDocumentsService(
 			settingsService: $settings,
 			statusLifecycle: new InformatieobjectStatusLifecycle(settingsService: $settings, logger: $logger),

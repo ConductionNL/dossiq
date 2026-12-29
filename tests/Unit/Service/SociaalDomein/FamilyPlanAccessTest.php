@@ -57,22 +57,22 @@ class FamilyPlanAccessTest extends TestCase {
 	 * @return FamilyPlanAccess The service.
 	 */
 	private function access(): FamilyPlanAccess {
-		$store = $this->createMock(originalClassName: SociaalDomeinStore::class);
+		$store = $this->createMock(SociaalDomeinStore::class);
 		$store->method('read')->willReturnCallback(
 			fn (string $schema, string $id): ?array => ($this->rows[$schema . '/' . $id] ?? null)
 		);
 
 		$user = null;
 		if ($this->signedIn === true) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn('alice');
 		}
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		/** @var CaseAccessQuestion&MockObject $guard */
-		$guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
+		$guard = $this->createMock(CaseAccessQuestion::class);
 		$guard->method('allowsRead')->willReturnCallback(
 			fn (string $caseId, IUser $user): bool => in_array($caseId, $this->readable, true)
 		);

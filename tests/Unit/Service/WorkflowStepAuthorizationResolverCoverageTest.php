@@ -50,13 +50,13 @@ final class WorkflowStepAuthorizationResolverCoverageTest extends TestCase {
 	 * @return WorkflowStepAuthorizationResolver
 	 */
 	private function resolver(?object $objectService, array $config = ['register' => '1', 'role_type_schema' => '7'], ?LoggerInterface $logger = null): WorkflowStepAuthorizationResolver {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => ($config[$key] ?? '')
 		);
 
-		return new WorkflowStepAuthorizationResolver($settings, $logger ?? $this->createMock(originalClassName: LoggerInterface::class));
+		return new WorkflowStepAuthorizationResolver($settings, $logger ?? $this->createMock(LoggerInterface::class));
 	}
 
 	/**
@@ -165,7 +165,7 @@ final class WorkflowStepAuthorizationResolverCoverageTest extends TestCase {
 				throw new RuntimeException('boom');
 			}
 		};
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects(self::once())->method('warning')->with(
 			'WorkflowStepAuthorizationResolver: roleType lookup failed',
 			['roleType' => 'role-a', 'exception' => 'boom']

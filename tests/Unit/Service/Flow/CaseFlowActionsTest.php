@@ -99,11 +99,13 @@ class CaseFlowActionsTest extends TestCase {
 	 */
 	private function document(): array {
 		return (new PlannedFollowUpDocument())->build(
-			caseId: 'case-1',
-			caseTypeId: 'type-controle',
-			due: new DateTimeImmutable('2026-10-15'),
-			title: 'Controle Kerkstraat 12',
-			uid: 'behandelaar'
+			followUp: [
+				'caseId' => 'case-1',
+				'caseTypeId' => 'type-controle',
+				'due' => new DateTimeImmutable('2026-10-15'),
+				'title' => 'Controle Kerkstraat 12',
+				'uid' => 'behandelaar',
+			]
 		);
 	}//end document()
 
@@ -149,11 +151,13 @@ class CaseFlowActionsTest extends TestCase {
 	 */
 	public function testRunAsIsThePersonWhoPlannedIt(): void {
 		$document = (new PlannedFollowUpDocument())->build(
-			caseId: 'case-1',
-			caseTypeId: 'type-controle',
-			due: new DateTimeImmutable('2026-10-15'),
-			title: 'Controle',
-			uid: 'coordinator'
+			followUp: [
+				'caseId' => 'case-1',
+				'caseTypeId' => 'type-controle',
+				'due' => new DateTimeImmutable('2026-10-15'),
+				'title' => 'Controle',
+				'uid' => 'coordinator',
+			]
 		);
 
 		$this->assertSame(
@@ -269,7 +273,7 @@ class CaseFlowActionsTest extends TestCase {
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('invalid_date');
 
-		$this->service()->plan('case-1', 'type-1', 'volgende maand', 'Controle', 'behandelaar');
+		$this->service()->plan(request: ['caseId' => 'case-1', 'caseTypeId' => 'type-1', 'date' => 'volgende maand', 'title' => 'Controle', 'uid' => 'behandelaar']);
 	}//end testAnUnparseableDateIsRefused()
 
 	/**
@@ -284,7 +288,7 @@ class CaseFlowActionsTest extends TestCase {
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('invalid_case_type');
 
-		$this->service()->plan('case-1', ' ', '2026-10-15', 'Controle', 'behandelaar');
+		$this->service()->plan(request: ['caseId' => 'case-1', 'caseTypeId' => ' ', 'date' => '2026-10-15', 'title' => 'Controle', 'uid' => 'behandelaar']);
 	}//end testAFollowUpWithoutACaseTypeIsRefused()
 
 	/**
@@ -296,7 +300,7 @@ class CaseFlowActionsTest extends TestCase {
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('invalid_end');
 
-		$this->service()->plan('case-1', 'type-1', '2026-10-15', 'Controle', 'behandelaar', 'yearly', '2026-01-01');
+		$this->service()->plan(request: ['caseId' => 'case-1', 'caseTypeId' => 'type-1', 'date' => '2026-10-15', 'title' => 'Controle', 'uid' => 'behandelaar', 'recurrence' => 'yearly', 'until' => '2026-01-01']);
 	}//end testASeriesEndingBeforeItsFirstDateIsRefused()
 
 	/**
@@ -309,7 +313,7 @@ class CaseFlowActionsTest extends TestCase {
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('flows_unavailable');
 
-		$this->service()->plan('case-1', 'type-1', '2026-10-15', 'Controle', 'behandelaar', 'yearly', '2026-10-15');
+		$this->service()->plan(request: ['caseId' => 'case-1', 'caseTypeId' => 'type-1', 'date' => '2026-10-15', 'title' => 'Controle', 'uid' => 'behandelaar', 'recurrence' => 'yearly', 'until' => '2026-10-15']);
 	}//end testASeriesEndingOnItsFirstDateIsAllowed()
 
 	/**
@@ -321,7 +325,7 @@ class CaseFlowActionsTest extends TestCase {
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('date_in_past');
 
-		$this->service()->plan('case-1', 'type-1', '2026-09-30', 'Controle', 'behandelaar');
+		$this->service()->plan(request: ['caseId' => 'case-1', 'caseTypeId' => 'type-1', 'date' => '2026-09-30', 'title' => 'Controle', 'uid' => 'behandelaar']);
 	}//end testAFollowUpDatedBeforeTodayIsRefused()
 
 	/**
@@ -333,7 +337,7 @@ class CaseFlowActionsTest extends TestCase {
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('flows_unavailable');
 
-		$this->service()->plan('case-1', 'type-1', '2026-10-01', 'Controle', 'behandelaar');
+		$this->service()->plan(request: ['caseId' => 'case-1', 'caseTypeId' => 'type-1', 'date' => '2026-10-01', 'title' => 'Controle', 'uid' => 'behandelaar']);
 	}//end testAFollowUpDatedTodayIsAllowed()
 
 	/**
@@ -346,7 +350,7 @@ class CaseFlowActionsTest extends TestCase {
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('flows_unavailable');
 
-		$this->service()->plan('case-1', 'type-1', '2026-10-15', 'Controle', 'behandelaar');
+		$this->service()->plan(request: ['caseId' => 'case-1', 'caseTypeId' => 'type-1', 'date' => '2026-10-15', 'title' => 'Controle', 'uid' => 'behandelaar']);
 	}//end testPlanningRefusesWithoutAFlowStore()
 
 	/**

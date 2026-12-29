@@ -54,7 +54,7 @@ final class OnboardingRegisterReadsTest extends TestCase {
 	private function reads(?bool $activeMandate): OnboardingRegisterReads {
 		$mandates = null;
 		if ($activeMandate !== null) {
-			$mandates = $this->createMock(originalClassName: MandaatCheckService::class);
+			$mandates = $this->createMock(MandaatCheckService::class);
 			$mandates->method('hasActiveMandateFor')->willReturn($activeMandate);
 		}
 

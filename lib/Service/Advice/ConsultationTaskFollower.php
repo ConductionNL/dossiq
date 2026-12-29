@@ -77,8 +77,30 @@ class ConsultationTaskFollower {
 	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-an-external-advice-answered-outside-closes-its-task-req-adv-task-07
 	 */
 	public function follow(string $rowId, array $update, array $response = []): bool {
-		$status = (string)($update['status'] ?? '');
-		if (in_array($status, self::FOLLOWED, true) === false || $this->store->writesTasks() === false) {
+		$taskId = $this->followedTask(rowId: $rowId, update: $update);
+		if ($taskId === '') {
+			return false;
+		}
+
+		if ((string)($update['status'] ?? '') === 'withdrawn') {
+			return $this->tasks->cancel(taskId: $taskId, reason: 'The consultation was withdrawn.', actor: $this->actor());
+		}
+
+		return $this->completed(taskId: $taskId, answer: array_merge($update, ['answeredOutside' => ($response['answeredOutside'] ?? false) === true]));
+	}//end follow()
+
+	/**
+	 * Follow an approved deadline extension onto the consultation's task as its new due date.
+	 *
+	 * @param string $rowId       The consultation uuid.
+	 * @param string $newDeadline The approved deadline (Y-m-d).
+	 *
+	 * @return boolean Whether the task's due date moved.
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	public function extend(string $rowId, string $newDeadline): bool {
+		if ($this->store->writesTasks() === false) {
 			return false;
 		}
 
@@ -87,12 +109,35 @@ class ConsultationTaskFollower {
 			return false;
 		}
 
-		$actor = $this->session?->getUser()?->getUID();
-		if ($status === 'withdrawn') {
-			return $this->tasks->cancel(taskId: $taskId, reason: 'The consultation was withdrawn.', actor: $actor);
+		return $this->tasks->editDueDate(taskId: $taskId, dueDate: $newDeadline, actor: $this->actor());
+	}//end extend()
+
+	/**
+	 * The engine task a transition follows; empty when the status leaves the task as it is or no task exists.
+	 *
+	 * @param string               $rowId  The consultation uuid.
+	 * @param array<string, mixed> $update The patch the transition wrote on the row.
+	 *
+	 * @return string
+	 */
+	private function followedTask(string $rowId, array $update): string {
+		if (in_array((string)($update['status'] ?? ''), self::FOLLOWED, true) === false || $this->store->writesTasks() === false) {
+			return '';
 		}
 
-		if (($response['answeredOutside'] ?? false) === true) {
+		return $this->tasks->keyedTaskId(key: 'dossiq:consultation/' . trim($rowId));
+	}//end followedTask()
+
+	/**
+	 * Complete the task with the advisor's notes, or as the system when the answer came in through the case link.
+	 *
+	 * @param string               $taskId The engine task.
+	 * @param array<string, mixed> $answer The row patch, with `answeredOutside` set.
+	 *
+	 * @return bool Whether the task was completed.
+	 */
+	private function completed(string $taskId, array $answer): bool {
+		if ($answer['answeredOutside'] === true) {
 			return $this->tasks->closeBySystem(
 				taskId: $taskId,
 				outcome: 'received',
@@ -101,10 +146,19 @@ class ConsultationTaskFollower {
 		}
 
 		$resultText = null;
-		if (is_string($update['notes'] ?? null) === true && trim($update['notes']) !== '') {
-			$resultText = $update['notes'];
+		if (is_string($answer['notes'] ?? null) === true && trim($answer['notes']) !== '') {
+			$resultText = $answer['notes'];
 		}
 
-		return $this->tasks->completeWithResult(taskId: $taskId, outcome: 'received', resultText: $resultText, actor: $actor);
-	}//end follow()
+		return $this->tasks->completeWithResult(taskId: $taskId, outcome: 'received', resultText: $resultText, actor: $this->actor());
+	}//end completed()
+
+	/**
+	 * The acting user's id, null when nobody is signed in.
+	 *
+	 * @return string|null
+	 */
+	private function actor(): string|null {
+		return $this->session?->getUser()?->getUID();
+	}//end actor()
 }//end class

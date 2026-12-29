@@ -31,7 +31,7 @@ class CommitteeMigrationRunTest extends TestCase {
 		$objectService = new \stdClass();
 		$register = 'value-2';
 		$schema = 'value-3';
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 
 		$value = new CommitteeMigrationRun(
 			objectService: $objectService,

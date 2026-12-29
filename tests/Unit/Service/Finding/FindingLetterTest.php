@@ -76,11 +76,11 @@ class FindingLetterTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->findings  = $this->createMock(originalClassName: FindingOnCase::class);
+		$this->findings  = $this->createMock(FindingOnCase::class);
 		$this->findings->method('approvingRole')->willReturnCallback(
 			static fn (array $caseType): string => trim((string)(((array)($caseType['findingApproval'] ?? []))['genericRole'] ?? ''))
 		);
-		$this->documents = $this->createMock(originalClassName: CaseDocumentGenerationServiceInterface::class);
+		$this->documents = $this->createMock(CaseDocumentGenerationServiceInterface::class);
 	}
 
 	/**
@@ -89,9 +89,9 @@ class FindingLetterTest extends TestCase {
 	 * @return FindingLetter
 	 */
 	private function letter(): FindingLetter {
-		$clock = $this->createMock(originalClassName: ITimeFactory::class);
+		$clock = $this->createMock(ITimeFactory::class);
 		$clock->method('getDateTime')->willReturn(new DateTime('2026-12-07T08:00:00+00:00'));
-		$defaults = $this->createMock(originalClassName: Defaults::class);
+		$defaults = $this->createMock(Defaults::class);
 		$defaults->method('getName')->willReturn('Gemeente Zuiddrecht');
 
 		return new FindingLetter(findings: $this->findings, documents: $this->documents, clock: $clock, defaults: $defaults);

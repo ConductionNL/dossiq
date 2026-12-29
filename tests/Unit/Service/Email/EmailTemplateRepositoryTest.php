@@ -51,7 +51,7 @@ class EmailTemplateRepositoryTest extends TestCase {
 	 */
 	private function repository(?RecordingObjectService $objects, array $config = []): EmailTemplateRepository {
 		$config += ['register' => 'dossiq', 'email_template_schema' => 'emailTemplate', 'case_schema' => 'case'];
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objects);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key): string => ($config[$key] ?? ''));
 
@@ -195,6 +195,8 @@ class EmailTemplateRepositoryTest extends TestCase {
 		$closed = new RecordingObjectService(found: ['id' => 'c2', 'endDate' => '2026-10-01']);
 		$this->assertTrue(condition: $this->repository(objects: $closed)->findCase(caseId: 'c2')['_isFinal']);
 
-		$this->assertNull(actual: $this->repository(objects: new RecordingObjectService(), config: ['case_schema' => ''])->findCase(caseId: 'c1'));
+		$unconfigured = new RecordingObjectService(found: ['id' => 'c1', 'endDate' => '']);
+		$this->assertNull(actual: $this->repository(objects: $unconfigured, config: ['case_schema' => ''])->findCase(caseId: 'c1'));
+		$this->assertSame(expected: [], actual: $unconfigured->calls, message: 'Without a case schema nothing is read.');
 	}//end testFindCaseMarksAClosedCaseFinal()
 }//end class

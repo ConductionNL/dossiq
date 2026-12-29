@@ -209,7 +209,7 @@ final class DocumentReferencesTest extends TestCase {
 		$refusal = $this->references()->relationCheckRefusal(uuid: self::DOC, cause: 'search down');
 
 		self::assertFalse(condition: $refusal['valid']);
-		self::assertGreaterThanOrEqual(expected: 400, actual: $refusal['status']);
+		self::assertGreaterThanOrEqual(400, actual: $refusal['status']);
 		self::assertStringContainsString(needle: 'drc-008a', haystack: $refusal['detail']);
 	}//end testAnUncheckedDeleteIsRefusedAsNotVerified()
 

@@ -73,8 +73,8 @@ class DeadlineExtensionServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->terms = $this->createMock(originalClassName: TermService::class);
-		$this->dates = $this->createMock(originalClassName: CaseDateNormaliser::class);
+		$this->terms = $this->createMock(TermService::class);
+		$this->dates = $this->createMock(CaseDateNormaliser::class);
 		$this->dates->method('parse')->willReturnCallback(static fn (mixed $value): DateTimeImmutable => new DateTimeImmutable((string)$value));
 		$this->dates->method('formatCalendarDate')->willReturnCallback(static fn (DateTimeInterface $moment): string => $moment->format('Y-m-d'));
 	}//end setUp()
@@ -90,9 +90,9 @@ class DeadlineExtensionServiceCoverageTest extends TestCase {
 		$mirror = null;
 		if ($withMirror === true) {
 			$mirror = new CaseDeadlineMirror(
-				settingsService: $this->createMock(originalClassName: SettingsService::class),
-				store: $this->createMock(originalClassName: TermInstanceStore::class),
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				settingsService: $this->createMock(SettingsService::class),
+				store: $this->createMock(TermInstanceStore::class),
+				logger: $this->createMock(LoggerInterface::class),
 			);
 		}
 

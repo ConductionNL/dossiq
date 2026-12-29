@@ -208,7 +208,7 @@ class AcknowledgementDutyTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->store = new AcknowledgementCaseStore();
-		$this->timeline = $this->createMock(originalClassName: CaseTimeline::class);
+		$this->timeline = $this->createMock(CaseTimeline::class);
 	}//end setUp()
 
 	/**
@@ -225,9 +225,9 @@ class AcknowledgementDutyTest extends TestCase {
 		?RequesterNoticeSender $requester = null,
 		?AcknowledgementLetterFiling $filing = null,
 	): AcknowledgementService {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static function (string $key): string {
@@ -239,20 +239,20 @@ class AcknowledgementDutyTest extends TestCase {
 			}
 		);
 
-		$resolver = $this->createMock(originalClassName: CaseTypeResolver::class);
+		$resolver = $this->createMock(CaseTypeResolver::class);
 		$resolver->method('effectiveCaseType')->willReturnCallback(fn (): array => $this->caseType);
 
-		$store = $this->createMock(originalClassName: CaseTypeStore::class);
+		$store = $this->createMock(CaseTypeStore::class);
 		$store->method('referenceId')->willReturnCallback(
 			static fn (mixed $value): string => (string)$value
 		);
 
-		$terms = $this->createMock(originalClassName: TermService::class);
+		$terms = $this->createMock(TermService::class);
 		$terms->method('getTermijnInstanceForZaak')->willReturnCallback(fn (): ?array => $this->term);
 
 		// The sender reads the same term back by its id, the way production does,
 		// so a term whose case link is a UUID reaches the letter the way it does live.
-		$noticeTerms = $this->createMock(originalClassName: TermService::class);
+		$noticeTerms = $this->createMock(TermService::class);
 		$noticeTerms->method('getTermijnInstance')->willReturnCallback(fn (): ?array => $this->term);
 
 		return new AcknowledgementService(
@@ -374,7 +374,7 @@ class AcknowledgementDutyTest extends TestCase {
 	 */
 	public function testACaseTypeDeclaresAnEmailCopy(): void {
 		$asked = [];
-		$requester = $this->createMock(originalClassName: RequesterNoticeSender::class);
+		$requester = $this->createMock(RequesterNoticeSender::class);
 		$requester->method('momentFor')->willReturn('acknowledgement');
 		$requester->method('send')->willReturnCallback(
 			static function (array $case, string $template, array $rendered, string $moment, array $options) use (&$asked): array {
@@ -406,7 +406,7 @@ class AcknowledgementDutyTest extends TestCase {
 	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-case-type-may-send-its-acknowledgement-by-e-mail-as-well-req-ack-copy-001
 	 */
 	public function testACopyThatIsNotSentLeavesTheDutyMet(): void {
-		$requester = $this->createMock(originalClassName: RequesterNoticeSender::class);
+		$requester = $this->createMock(RequesterNoticeSender::class);
 		$requester->method('momentFor')->willReturn('acknowledgement');
 		$requester->method('send')->willReturnCallback(
 			static function (array $case, string $template, array $rendered, string $moment, array $options): array {
@@ -434,14 +434,16 @@ class AcknowledgementDutyTest extends TestCase {
 	 * @spec openspec/specs/burger-notifications/spec.md#scenario-the-duty-is-met-when-the-acknowledgement-went-out
 	 */
 	public function testAPortalAcknowledgementMeetsTheDutyWithTheSameSentAtInPublic(): void {
-		$requester = $this->createMock(originalClassName: RequesterNoticeSender::class);
+		$requester = $this->createMock(RequesterNoticeSender::class);
 		$requester->method('momentFor')->willReturn('acknowledgement');
 		$requester->method('send')->willReturn(
 			['status' => 'sent', 'channel' => 'portal-inbox', 'messageId' => 'pb-1', 'sentAt' => '2026-10-16T10:00:00+02:00', 'record' => []]
 		);
 		$entries = [];
 		$this->timeline->method('record')->willReturnCallback(
-			static function (string $caseId, string $kind, string $message, array $fields = [], string $visibility = CaseTimeline::INTERNAL) use (&$entries): string {
+			static function (string $caseId, string $kind, string $message, array $options = []) use (&$entries): string {
+				$fields = $options['fields'] ?? [];
+				$visibility = $options['visibility'] ?? CaseTimeline::INTERNAL;
 				$entries[] = ['message' => $message, 'fields' => $fields, 'visibility' => $visibility];
 				return 'entry-' . count($entries);
 			}
@@ -491,7 +493,7 @@ class AcknowledgementDutyTest extends TestCase {
 	public function testACaseTypeSwitchesTheFormsAcknowledgementOff(): void {
 		$caseId = $this->seedCase(overrides: ['intakeChannel' => 'forms']);
 		$this->caseType = ['acknowledgement' => ['intakeChannels' => ['email', 'website', 'zgw-api']]];
-		$sender = $this->createMock(originalClassName: TermNoticeSender::class);
+		$sender = $this->createMock(TermNoticeSender::class);
 		$sender->expects(self::never())->method('send');
 
 		$result = $this->service(sender: $sender)->acknowledge(caseId: $caseId);
@@ -519,7 +521,7 @@ class AcknowledgementDutyTest extends TestCase {
 	 */
 	public function testADraftIsNotConfirmedUntilItIsSent(): void {
 		$caseId = $this->seedCase(overrides: ['intakeChannel' => 'forms', '@self' => ['status' => 'draft']]);
-		$sender = $this->createMock(originalClassName: TermNoticeSender::class);
+		$sender = $this->createMock(TermNoticeSender::class);
 		$sender->expects(self::once())->method('send')
 			->willReturn(['notificationChannel' => 'email', 'sent' => true, 'duplicate' => false]);
 		$service = $this->service(sender: $sender);
@@ -554,7 +556,7 @@ class AcknowledgementDutyTest extends TestCase {
 				'initiatorSourceId' => 'jan.example.nl',
 			]
 		);
-		$sender = $this->createMock(originalClassName: TermNoticeSender::class);
+		$sender = $this->createMock(TermNoticeSender::class);
 		$sender->expects(self::never())->method('send');
 
 		try {
@@ -860,7 +862,9 @@ class AcknowledgementDutyTest extends TestCase {
 		$caseId = $this->seedCase();
 		$entries = [];
 		$this->timeline->method('record')->willReturnCallback(
-			static function (string $caseId, string $kind, string $message, array $fields = [], string $visibility = CaseTimeline::INTERNAL) use (&$entries): string {
+			static function (string $caseId, string $kind, string $message, array $options = []) use (&$entries): string {
+				$fields = $options['fields'] ?? [];
+				$visibility = $options['visibility'] ?? CaseTimeline::INTERNAL;
 				$entries[] = ['message' => $message, 'fields' => $fields, 'visibility' => $visibility];
 				return 'entry-' . count($entries);
 			}
@@ -889,7 +893,7 @@ class AcknowledgementDutyTest extends TestCase {
 	 * @return TermNoticeSender The sender.
 	 */
 	private function sentNotices(): TermNoticeSender {
-		$sender = $this->createMock(originalClassName: TermNoticeSender::class);
+		$sender = $this->createMock(TermNoticeSender::class);
 		$sender->method('send')->willReturn(['notificationChannel' => 'email', 'sent' => true, 'duplicate' => false]);
 
 		return $sender;
@@ -955,14 +959,14 @@ class AcknowledgementDutyTest extends TestCase {
 	public function testTheSentLetterIsFiledOnTheCase(): void {
 		$caseId = $this->seedCase();
 		$filed = [];
-		$collector = $this->createMock(originalClassName: CaseFileCollectorInterface::class);
+		$collector = $this->createMock(CaseFileCollectorInterface::class);
 		$collector->expects($this->once())->method('collect')->willReturnCallback(
 			static function (string $caseId, string $fileName, string $content, array $provenance, string $mimeType = '') use (&$filed): string {
 				$filed = ['caseId' => $caseId, 'fileName' => $fileName, 'content' => $content, 'provenance' => $provenance, 'mimeType' => $mimeType];
 				return 'doc-1';
 			}
 		);
-		$filing = new AcknowledgementLetterFiling(collector: $collector, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$filing = new AcknowledgementLetterFiling(collector: $collector, logger: $this->createMock(LoggerInterface::class));
 
 		$result = $this->service(filing: $filing)->acknowledge(caseId: $caseId);
 
@@ -985,9 +989,9 @@ class AcknowledgementDutyTest extends TestCase {
 	 */
 	public function testALetterThatCannotBeFiledLeavesTheDutyMet(): void {
 		$caseId = $this->seedCase();
-		$collector = $this->createMock(originalClassName: CaseFileCollectorInterface::class);
+		$collector = $this->createMock(CaseFileCollectorInterface::class);
 		$collector->method('collect')->willThrowException(new \RuntimeException('disk full'));
-		$filing = new AcknowledgementLetterFiling(collector: $collector, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$filing = new AcknowledgementLetterFiling(collector: $collector, logger: $this->createMock(LoggerInterface::class));
 
 		$result = $this->service(filing: $filing)->acknowledge(caseId: $caseId);
 

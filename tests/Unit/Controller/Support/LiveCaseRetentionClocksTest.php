@@ -44,9 +44,9 @@ final class LiveCaseRetentionClocksTest extends TestCase {
 	public function testTheClocksAreThoseOfTheLiveCase(): void {
 		$case    = ['id' => 'case-9', 'identifier' => 'ZAAK-2026-0009'];
 		$answer  = ['lawfulPurpose' => ['date' => '2024-01-31'], 'archive' => ['date' => '2034-01-31'], 'disagree' => true];
-		$recycle = $this->createMock(originalClassName: CaseRecycleServiceInterface::class);
+		$recycle = $this->createMock(CaseRecycleServiceInterface::class);
 		$recycle->expects($this->once())->method('liveCase')->with('case-9')->willReturn($case);
-		$clocks = $this->createMock(originalClassName: RetentionClocksInterface::class);
+		$clocks = $this->createMock(RetentionClocksInterface::class);
 		$clocks->expects($this->once())->method('clocksFor')->with($case)->willReturn($answer);
 
 		$read = new LiveCaseRetentionClocks(recycle: $recycle, clocks: $clocks);
@@ -60,9 +60,9 @@ final class LiveCaseRetentionClocksTest extends TestCase {
 	 * @return void
 	 */
 	public function testACaseThatIsNotLiveAnswersNull(): void {
-		$recycle = $this->createMock(originalClassName: CaseRecycleServiceInterface::class);
+		$recycle = $this->createMock(CaseRecycleServiceInterface::class);
 		$recycle->method('liveCase')->willReturn(null);
-		$clocks = $this->createMock(originalClassName: RetentionClocksInterface::class);
+		$clocks = $this->createMock(RetentionClocksInterface::class);
 		$clocks->expects($this->never())->method('clocksFor');
 
 		self::assertNull(actual: (new LiveCaseRetentionClocks(recycle: $recycle, clocks: $clocks))->forCase(caseId: 'case-9'));

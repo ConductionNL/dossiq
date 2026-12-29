@@ -79,14 +79,14 @@ class ObligationReleaseTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$settings = $this->createMock(SettingsService::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$repository = new ConsultationRepository(settingsService: $settings, logger: $logger);
 
 		$this->consultations = new ConsultationService(
 			settingsService: $settings,
 			logger: $logger,
-			adviceDelegation: $this->createMock(originalClassName: AdviceDelegationService::class),
+			adviceDelegation: $this->createMock(AdviceDelegationService::class),
 			records: new ConsultationRecords(
 				repository: $repository,
 				dependencyGraph: new ConsultationDependencyGraph(repository: $repository),

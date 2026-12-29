@@ -98,8 +98,7 @@ class BerichtenboxJournalTest extends TestCase {
 				caseId: 'case-1',
 				kind: TimelineKinds::PORTAL_MESSAGE,
 				message: 'Besluit',
-				fields: ['subject' => 'Besluit', 'messageId' => 'ext-7', 'status' => 'sent'],
-				visibility: CaseTimeline::PUBLIC_ENTRY,
+				options: ['fields' => ['subject' => 'Besluit', 'messageId' => 'ext-7', 'status' => 'sent'], 'visibility' => CaseTimeline::PUBLIC_ENTRY],
 			);
 
 		$this->journal->recordSend('case-1', 'Besluit', ['messageId' => 'ext-7'], ['status' => 'sent', 'bsn' => '999993653']);
@@ -112,8 +111,7 @@ class BerichtenboxJournalTest extends TestCase {
 				caseId: 'case-1',
 				kind: TimelineKinds::PORTAL_MESSAGE,
 				message: 'Besluit -- not sent: No consent',
-				fields: ['subject' => 'Besluit', 'messageId' => '', 'status' => 'refused'],
-				visibility: CaseTimeline::INTERNAL,
+				options: ['fields' => ['subject' => 'Besluit', 'messageId' => '', 'status' => 'refused'], 'visibility' => CaseTimeline::INTERNAL],
 			);
 
 		$this->journal->recordSend('case-1', 'Besluit', ['refused' => true, 'error' => 'No consent'], ['status' => 'refused']);
@@ -126,8 +124,7 @@ class BerichtenboxJournalTest extends TestCase {
 				caseId: 'case-1',
 				kind: TimelineKinds::PORTAL_MESSAGE,
 				message: 'Besluit -- delivered',
-				fields: ['subject' => 'Besluit', 'messageId' => 'ext-7', 'status' => 'delivered'],
-				visibility: CaseTimeline::INTERNAL,
+				options: ['fields' => ['subject' => 'Besluit', 'messageId' => 'ext-7', 'status' => 'delivered'], 'visibility' => CaseTimeline::INTERNAL],
 			);
 
 		$this->journal->recordStatus(['caseId' => 'case-1', 'subject' => 'Besluit'], 'ext-7', 'delivered', '');

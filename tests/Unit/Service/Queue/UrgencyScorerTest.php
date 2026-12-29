@@ -60,7 +60,7 @@ class UrgencyScorerTest extends TestCase {
 	 * @return UrgencyScorer
 	 */
 	private function scorer(?WorkingDayRoll $calendar = null): UrgencyScorer {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			function (string $message): void {
 				$this->warnings[] = $message;
@@ -148,7 +148,7 @@ class UrgencyScorerTest extends TestCase {
 
 		$this->assertSame(expected: ['warning', 6], actual: [$urgent['deadlineTier'], $urgent['daysUntilDeadline']]);
 		$this->assertSame(expected: ['warning', 5], actual: [$low['deadlineTier'], $low['daysUntilDeadline']]);
-		$this->assertGreaterThan(expected: $low['score'], actual: $urgent['score']);
+		$this->assertGreaterThan($low['score'], actual: $urgent['score']);
 	}//end testUrgencyDoesNotFollowTheDeadlineAlone()
 
 	/**
@@ -159,7 +159,7 @@ class UrgencyScorerTest extends TestCase {
 	 */
 	public function testTheCalendarCountsWhenItAnswers(): void {
 		$asked    = [];
-		$calendar = $this->createMock(originalClassName: WorkingDayRoll::class);
+		$calendar = $this->createMock(WorkingDayRoll::class);
 		$calendar->method('daysBetween')->willReturnCallback(
 			static function (DateTimeImmutable $from, DateTimeImmutable $to, string $mode) use (&$asked): int {
 				$asked[] = [$from->format('Y-m-d H:i'), $to->format('Y-m-d H:i'), $mode];
@@ -187,7 +187,7 @@ class UrgencyScorerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheWalkIsTheFallbackAndIsSaidOnce(): void {
-		$silent = $this->createMock(originalClassName: WorkingDayRoll::class);
+		$silent = $this->createMock(WorkingDayRoll::class);
 		$silent->method('daysBetween')->willReturn(null);
 
 		foreach ([$this->scorer(), $this->scorer(calendar: $silent)] as $scorer) {

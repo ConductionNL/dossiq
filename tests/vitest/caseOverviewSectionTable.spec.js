@@ -138,6 +138,9 @@ describe('an overview section with a table', () => {
 			{ x: [{ s: 'a' }, { s: '' }] },
 		)
 		expect(unknown.tones).toEqual([['neutral'], ['']])
+		// A pill reads a text value only: a number or a missing field draws no pill.
+		const notText = tableOf({ source: 'x', columns: [{ label: 'A', value: '{s}', pill: { field: 's', tones: { 3: 'error' } } }] }, caseObject, { x: [{ s: 3 }, {}] })
+		expect(notText.tones).toEqual([[''], ['']])
 	})
 
 	it('says so while reading, on an error, and when the list is empty', () => {

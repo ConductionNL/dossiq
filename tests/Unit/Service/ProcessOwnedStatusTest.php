@@ -46,7 +46,7 @@ class ProcessOwnedStatusTest extends TestCase {
 	 * @return ProcessOwnedStatusRule The rule under test.
 	 */
 	private function rule(bool $owned, string $process): ProcessOwnedStatusRule {
-		$rules = $this->createMock(originalClassName: LifecycleCaseTypeRules::class);
+		$rules = $this->createMock(LifecycleCaseTypeRules::class);
 		$rules->method('processOwnsStatus')->willReturn($owned);
 		$rules->method('processOf')->willReturn($process);
 

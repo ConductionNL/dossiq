@@ -102,7 +102,7 @@ class WorkingDayRollRefusalTest extends TestCase {
 	private function expectWarning(string $message): void {
 		$this->logger->expects($this->once())
 			->method('warning')
-			->with($message, $this->isType('array'));
+			->with($message, $this->callback('is_array'));
 	}//end expectWarning()
 
 	/**

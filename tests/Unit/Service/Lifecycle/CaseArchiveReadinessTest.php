@@ -179,7 +179,7 @@ class CaseArchiveReadinessTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableDecisionStoreLeavesTheDateOut(): void {
-		$broken = $this->createMock(originalClassName: SettingsService::class);
+		$broken = $this->createMock(SettingsService::class);
 		$broken->method('getObjectService')->willReturn(
 			new class {
 				/**
@@ -213,9 +213,9 @@ class CaseArchiveReadinessTest extends TestCase {
 		$broken->method('getConfigValue')->willReturn('configured');
 		$readiness = new CaseArchiveReadiness(
 			settingsService: $broken,
-			tasks: $this->createMock(originalClassName: EngineTaskInbox::class),
-			userSession: $this->createMock(originalClassName: IUserSession::class),
-			endings: $this->createMock(originalClassName: CaseEndingActs::class)
+			tasks: $this->createMock(EngineTaskInbox::class),
+			userSession: $this->createMock(IUserSession::class),
+			endings: $this->createMock(CaseEndingActs::class)
 		);
 
 		$checklist = $this->byId(checklist: $readiness->checklist(caseId: 'case-1', case: ['decisions' => ['d-1', 'd-2']]));
@@ -230,14 +230,14 @@ class CaseArchiveReadinessTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnconfiguredDocumentStoreIsUnknown(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(null);
 		$settings->method('getConfigValue')->willReturn('');
 		$readiness = new CaseArchiveReadiness(
 			settingsService: $settings,
-			tasks: $this->createMock(originalClassName: EngineTaskInbox::class),
-			userSession: $this->createMock(originalClassName: IUserSession::class),
-			endings: $this->createMock(originalClassName: CaseEndingActs::class)
+			tasks: $this->createMock(EngineTaskInbox::class),
+			userSession: $this->createMock(IUserSession::class),
+			endings: $this->createMock(CaseEndingActs::class)
 		);
 
 		$checklist = $this->byId(checklist: $readiness->checklist(caseId: 'case-1', case: ['decisions' => ['d-1']]));

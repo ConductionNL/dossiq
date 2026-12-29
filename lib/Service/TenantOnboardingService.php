@@ -153,7 +153,7 @@ class TenantOnboardingService implements TenantOnboardingServiceInterface {
 				continue;
 			}
 
-			$uuid = $this->steps->open(tenantId: $tenantId, step: $step, title: $step, status: 'pending', actor: $actor);
+			$uuid = $this->steps->open(tenantId: $tenantId, step: $step, status: 'pending', actor: $actor);
 			if ($uuid !== '') {
 				$created[] = ['id' => $uuid, 'tenantRef' => $tenantId, 'step' => $step, 'status' => 'pending'];
 			}
@@ -348,9 +348,7 @@ class TenantOnboardingService implements TenantOnboardingServiceInterface {
 		$this->billingService->emitEvent(
 			tenantId: $tenantId,
 			eventType: 'user_activated',
-			quantity: 1.0,
-			unitPrice: $unitPrice,
-			currency: 'EUR',
+			amount: ['quantity' => 1.0, 'unitPrice' => $unitPrice, 'currency' => 'EUR'],
 		);
 
 		return ['activated' => true];

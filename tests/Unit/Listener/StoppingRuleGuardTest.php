@@ -83,7 +83,7 @@ class StoppingRuleGuardTest extends TestCase {
 			settingsService: $settings,
 			reviews: new DocumentRelevance(settingsService: $settings, logger: $logger),
 			logger: $logger,
-			writes: $this->createMock(originalClassName: \OCA\Dossiq\Review\ReviewWrites::class)
+			writes: $this->createMock(\OCA\Dossiq\Review\ReviewWrites::class)
 		);
 
 		return new StoppingRuleGuard(settingsService: $settings, rules: $rules, logger: $logger);

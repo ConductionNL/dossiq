@@ -66,8 +66,8 @@ final class PortalFeePaymentStatusTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->cases    = $this->createMock(originalClassName: PortalFeeCases::class);
-		$this->payments = $this->createMock(originalClassName: CasePaymentReader::class);
+		$this->cases    = $this->createMock(PortalFeeCases::class);
+		$this->payments = $this->createMock(CasePaymentReader::class);
 	}//end setUp()
 
 	/**
@@ -79,7 +79,7 @@ final class PortalFeePaymentStatusTest extends TestCase {
 		return new PortalFeePayment(
 			cases: $this->cases,
 			payments: $this->payments,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end service()
 
@@ -104,6 +104,20 @@ final class PortalFeePaymentStatusTest extends TestCase {
 			actual: $result
 		);
 	}//end testTheOwnCaseAnswersTheLiveStateFromShillinq()
+
+	/**
+	 * The answer names the case by its own identifier, not by how the resident typed the reference.
+	 *
+	 * @return void
+	 */
+	public function testTheAnswerCarriesTheCasesOwnIdentifier(): void {
+		$this->cases->method('ownCase')->willReturn(['id' => 'case-uuid-1', 'identifier' => 'ZAAK-2026-0042']);
+		$this->payments->method('stateOf')->willReturn(['paymentState' => 'paid', 'paymentStateCheckedAt' => '2026-11-29T17:00:00+00:00']);
+
+		$result = $this->service()->status(holder: self::ANNA, reference: '2026-0042');
+
+		self::assertSame(expected: 'ZAAK-2026-0042', actual: $result['body']['reference']);
+	}//end testTheAnswerCarriesTheCasesOwnIdentifier()
 
 	/**
 	 * A ledger that cannot be read stays stale, never "nothing owed".

@@ -87,7 +87,7 @@ class TermResumedAfterExpiryTest extends TestCase {
 	public function testTheTermResumesOnTheEndThePauseSet(): void {
 		$id = $this->seed(['status' => 'paused', 'endDateCurrent' => '2026-07-29', 'pauseDeadline' => '2026-07-15', 'pauseTimerId' => 'helper-1', 'pauzeStartDatum' => '2026-07-01', 'pauzeDuurDagen' => 14, 'pauseWaitingOn' => 'applicant', 'lastChasedAt' => '2026-07-10']);
 		$resumed = [];
-		$timers = $this->createMock(originalClassName: TermTimerService::class);
+		$timers = $this->createMock(TermTimerService::class);
 		$timers->method('rollTermEndFor')->willReturnArgument(0);
 		$timers->expects(self::once())->method('resumeBeslistermijn')->willReturnCallback(
 			static function (array $instance, string $reason) use (&$resumed): bool {
@@ -130,7 +130,7 @@ class TermResumedAfterExpiryTest extends TestCase {
 	 */
 	public function testTheResumedEndIsRolledByTheCalendar(): void {
 		$id = $this->seed(['status' => 'paused', 'endDateCurrent' => '2026-08-01']);
-		$timers = $this->createMock(originalClassName: TermTimerService::class);
+		$timers = $this->createMock(TermTimerService::class);
 		$timers->method('rollTermEndFor')->willReturnCallback(
 			static fn (DateTimeImmutable $date): DateTimeImmutable => $date->modify('+2 days')
 		);
@@ -174,14 +174,16 @@ class TermResumedAfterExpiryTest extends TestCase {
 		$id = $this->seed(['status' => 'lopend']);
 
 		$this->terms->recordEvent(
-			termInstanceId: $id,
-			type: 'verleng',
-			basis: 'AWB 4:14',
-			rationale: 'r',
-			daysImpact: 7,
-			notice: ['notify' => ' pieter ', 'caseTitle' => '', 'type' => 'hervat', 'actor' => 'mallory'],
+			event: [
+				'termInstanceId' => $id,
+				'type' => 'verleng',
+				'basis' => 'AWB 4:14',
+				'rationale' => 'r',
+				'daysImpact' => 7,
+				'notice' => ['notify' => ' pieter ', 'caseTitle' => '', 'type' => 'hervat', 'actor' => 'mallory'],
+			]
 		);
-		$this->terms->recordEvent(termInstanceId: $id, type: 'pause', basis: 'AWB 4:5', rationale: 'r', daysImpact: 3);
+		$this->terms->recordEvent(event: ['termInstanceId' => $id, 'type' => 'pause', 'basis' => 'AWB 4:5', 'rationale' => 'r', 'daysImpact' => 3]);
 
 		[$told, $plain] = $this->events();
 		self::assertSame('pieter', $told['notify']);

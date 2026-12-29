@@ -54,6 +54,11 @@ describe('a consent form', () => {
 		expect(consentFormProblem({ ...complete, until: '' })).toBe('')
 	})
 
+	it('accepts an end day equal to the start day and a BSN with spaces around it', () => {
+		expect(consentFormProblem({ ...complete, until: complete.from })).toBe('')
+		expect(consentFormProblem({ ...complete, grantedByBsn: ` ${complete.grantedByBsn} ` })).toBe('')
+	})
+
 	it('names the first missing piece', () => {
 		expect(consentFormProblem({ ...complete, grantedByBsn: '12345' })).toBe(
 			'bsn',

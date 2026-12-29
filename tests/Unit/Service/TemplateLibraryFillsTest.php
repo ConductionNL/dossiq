@@ -40,7 +40,7 @@ class TemplateLibraryFillsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheAdjournmentLetterListsWhatItFillsIn(): void {
-		$service = new TemplateLibraryService(settingsService: $this->createMock(originalClassName: SettingsService::class), logger: new NullLogger());
+		$service = new TemplateLibraryService(settingsService: $this->createMock(SettingsService::class), logger: new NullLogger());
 		$byId = [];
 		foreach ($service->listTemplates() as $template) {
 			$byId[$template['id']] = $template;
@@ -67,7 +67,7 @@ class TemplateLibraryFillsTest extends TestCase {
 	 * @spec openspec/specs/generate-fills-per-template/spec.md#requirement-a-template-carries-notes-for-the-generate-dialog
 	 */
 	public function testTheWooDecisionTemplatesCarryTheirNotes(): void {
-		$service = new TemplateLibraryService(settingsService: $this->createMock(originalClassName: SettingsService::class), logger: new NullLogger());
+		$service = new TemplateLibraryService(settingsService: $this->createMock(SettingsService::class), logger: new NullLogger());
 		$byId = [];
 		foreach ($service->listTemplates() as $template) {
 			$byId[$template['id']] = $template;

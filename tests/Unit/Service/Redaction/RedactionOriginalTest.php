@@ -53,14 +53,14 @@ final class RedactionOriginalTest extends TestCase {
 	 * @return RedactionOriginal
 	 */
 	private function original(?array $meta, ?ZgwDocumentService $zgw=null): RedactionOriginal {
-		$documents = $this->createMock(originalClassName: DisclosureCaseDocumentsInterface::class);
+		$documents = $this->createMock(DisclosureCaseDocumentsInterface::class);
 		$documents->method('meta')->willReturn($meta);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		return new RedactionOriginal(
 			documents: $documents,
-			zgw: ($zgw ?? $this->createMock(originalClassName: ZgwDocumentService::class)),
+			zgw: ($zgw ?? $this->createMock(ZgwDocumentService::class)),
 			l10n: $l10n,
 		);
 	}//end original()
@@ -89,7 +89,7 @@ final class RedactionOriginalTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheFileIsTheStoredIdElseFoundByName(): void {
-		$zgw = $this->createMock(originalClassName: ZgwDocumentService::class);
+		$zgw = $this->createMock(ZgwDocumentService::class);
 		$zgw->expects($this->once())->method('getFileId')->with('doc-1', 'brief.pdf')->willReturn(42);
 		$original = $this->original(meta: [], zgw: $zgw);
 
@@ -103,7 +103,7 @@ final class RedactionOriginalTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoFileIsRefusedWithTheCause(): void {
-		$zgw = $this->createMock(originalClassName: ZgwDocumentService::class);
+		$zgw = $this->createMock(ZgwDocumentService::class);
 		$cause = new RuntimeException('not in the folder');
 		$zgw->method('getFileId')->willThrowException($cause);
 		$original = $this->original(meta: [], zgw: $zgw);

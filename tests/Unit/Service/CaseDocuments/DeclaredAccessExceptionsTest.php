@@ -44,7 +44,7 @@ class DeclaredAccessExceptionsTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->readers = $this->createMock(originalClassName: RestrictedDocumentReaders::class);
+		$this->readers = $this->createMock(RestrictedDocumentReaders::class);
 		$derive = static function (array $record): array {
 			$exception = (array)($record['accessException'] ?? []);
 			return [
@@ -62,7 +62,7 @@ class DeclaredAccessExceptionsTest extends TestCase {
 				return (string)$record['id'];
 			}
 		);
-		$this->files = $this->createMock(originalClassName: FileRestrictionMirror::class);
+		$this->files = $this->createMock(FileRestrictionMirror::class);
 	}//end setUp()
 
 	/**

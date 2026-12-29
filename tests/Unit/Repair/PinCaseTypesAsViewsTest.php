@@ -68,7 +68,7 @@ class PinCaseTypesAsViewsTest extends TestCase {
 	 * @return PinCaseTypesAsViews The step.
 	 */
 	private function step(array $pins, bool $readable = true): PinCaseTypesAsViews {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(IConfig::class);
 		$config->method('getUserValue')->willReturnCallback(
 			fn (string $user, string $app, string $key, string $default = ''): string => ($this->values[$user][$key] ?? $default)
 		);
@@ -78,18 +78,18 @@ class PinCaseTypesAsViewsTest extends TestCase {
 			}
 		);
 
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(IUserManager::class);
 		$users->method('callForSeenUsers')->willReturnCallback(
 			function (\Closure $callback) use ($pins): void {
 				foreach (array_keys($pins) as $uid) {
-					$user = $this->createMock(originalClassName: IUser::class);
+					$user = $this->createMock(IUser::class);
 					$user->method('getUID')->willReturn((string)$uid);
 					$callback($user);
 				}
 			}
 		);
 
-		$menuCaseTypes = $this->createMock(originalClassName: MenuCaseTypesService::class);
+		$menuCaseTypes = $this->createMock(MenuCaseTypesService::class);
 		if ($readable === true) {
 			$menuCaseTypes->method('visibleCaseTypes')->willReturn(self::CASE_TYPES);
 		} else {
@@ -105,7 +105,7 @@ class PinCaseTypesAsViewsTest extends TestCase {
 			userManager: $users,
 			menuCaseTypes: $menuCaseTypes,
 			caseTypeViews: new CaseTypeViews(),
-			settings: $this->createMock(originalClassName: SettingsService::class),
+			settings: $this->createMock(SettingsService::class),
 			logger: new NullLogger(),
 		);
 	}//end step()
@@ -133,7 +133,7 @@ class PinCaseTypesAsViewsTest extends TestCase {
 		$own = ['id' => 'view-1', 'page' => 'Cases', 'name' => 'Mine'];
 		$this->values['anna'][CaseTypeViews::MENU_PREFERENCE] = (string)json_encode([$own]);
 
-		$this->step(pins: ['anna' => [self::CASE_TYPES[1], self::CASE_TYPES[0]]])->run(output: $this->createMock(originalClassName: IOutput::class));
+		$this->step(pins: ['anna' => [self::CASE_TYPES[1], self::CASE_TYPES[0]]])->run(output: $this->createMock(IOutput::class));
 
 		$this->assertSame(
 			expected: [
@@ -160,10 +160,10 @@ class PinCaseTypesAsViewsTest extends TestCase {
 	 */
 	public function testAViewTakenOutAfterwardsStaysOut(): void {
 		$step = $this->step(pins: ['anna' => [self::CASE_TYPES[2]]]);
-		$step->run(output: $this->createMock(originalClassName: IOutput::class));
+		$step->run(output: $this->createMock(IOutput::class));
 		$this->values['anna'][CaseTypeViews::MENU_PREFERENCE] = '[]';
 
-		$step->run(output: $this->createMock(originalClassName: IOutput::class));
+		$step->run(output: $this->createMock(IOutput::class));
 
 		$this->assertSame(expected: [], actual: $this->menu(user: 'anna'));
 	}//end testAViewTakenOutAfterwardsStaysOut()
@@ -176,7 +176,7 @@ class PinCaseTypesAsViewsTest extends TestCase {
 	 * @spec openspec/specs/case-type-navigation/spec.md
 	 */
 	public function testAUserWithoutPinsGetsNothing(): void {
-		$this->step(pins: ['bram' => []])->run(output: $this->createMock(originalClassName: IOutput::class));
+		$this->step(pins: ['bram' => []])->run(output: $this->createMock(IOutput::class));
 
 		$this->assertArrayNotHasKey(key: CaseTypeViews::MENU_PREFERENCE, array: $this->values['bram']);
 		$this->assertSame(expected: '1', actual: $this->values['bram'][PinCaseTypesAsViews::DONE_KEY]);
@@ -190,7 +190,7 @@ class PinCaseTypesAsViewsTest extends TestCase {
 	 * @spec openspec/specs/case-type-navigation/spec.md
 	 */
 	public function testUnreadableCaseTypesLeaveEveryoneForTheNextRun(): void {
-		$this->step(pins: ['anna' => [self::CASE_TYPES[1]]], readable: false)->run(output: $this->createMock(originalClassName: IOutput::class));
+		$this->step(pins: ['anna' => [self::CASE_TYPES[1]]], readable: false)->run(output: $this->createMock(IOutput::class));
 
 		$this->assertSame(expected: [], actual: $this->values);
 	}//end testUnreadableCaseTypesLeaveEveryoneForTheNextRun()

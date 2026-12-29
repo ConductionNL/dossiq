@@ -83,7 +83,7 @@ final class ZgwResourceShowTest extends TestCase {
 			}
 		};
 
-		$zgw = $this->createMock(originalClassName: ZgwService::class);
+		$zgw = $this->createMock(ZgwService::class);
 		$this->partsOf($zgw)->method('baseUrl')->willReturn('https://host.example/besluiten');
 		$this->mappingOf($zgw)->method('outboundEntity')->willReturn((object)['name' => 'out']);
 		$this->mappingOf($zgw)->method('outbound')->willReturnCallback(
@@ -102,7 +102,7 @@ final class ZgwResourceShowTest extends TestCase {
 	 * @return ResourceRoute
 	 */
 	private function route(string $uuid): ResourceRoute {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 
 		return new ResourceRoute(request: $request, api: 'besluiten', resource: 'besluiten', uuid: $uuid);
 	}//end route()
@@ -113,7 +113,7 @@ final class ZgwResourceShowTest extends TestCase {
 	 * @return DecidiqBesluitRecords
 	 */
 	private function records(): DecidiqBesluitRecords {
-		$records = $this->createMock(originalClassName: DecidiqBesluitRecords::class);
+		$records = $this->createMock(DecidiqBesluitRecords::class);
 		$records->method('find')->willReturnCallback(
 			static fn (string $uuid): ?array => match ($uuid) {
 				'decidiq' => ['id' => 'decidiq'],

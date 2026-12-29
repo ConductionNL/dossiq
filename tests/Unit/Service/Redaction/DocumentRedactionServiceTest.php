@@ -198,7 +198,7 @@ class DocumentRedactionServiceTest extends TestCase {
 			text: new DocumentText(container: $this->extraction(), logger: new NullLogger()),
 			originals: new RedactionOriginal(
 				documents: new DisclosureCaseDocuments(settingsService: $settings, rootFolder: $rootFolder, logger: new NullLogger()),
-				zgw: $this->createMock(originalClassName: ZgwDocumentService::class),
+				zgw: $this->createMock(ZgwDocumentService::class),
 				l10n: new SourceL10n(),
 			),
 			copies: new RedactedCopyRecorder(store: new DocumentRecordStore(settingsService: $settings), rootFolder: $rootFolder),
@@ -250,7 +250,7 @@ class DocumentRedactionServiceTest extends TestCase {
 	private function fileService(): object {
 		$stored = &$this->stored;
 
-		$file = $this->createMock(originalClassName: File::class);
+		$file = $this->createMock(File::class);
 		$file->method('getId')->willReturn(7001);
 
 		return new class($stored, $file) {
@@ -302,7 +302,7 @@ class DocumentRedactionServiceTest extends TestCase {
 					return [];
 				}
 
-				$file = $this->createMock(originalClassName: File::class);
+				$file = $this->createMock(File::class);
 				$file->method('getId')->willReturn($id);
 				$file->method('getName')->willReturn($files[$id]);
 				$file->method('getSize')->willReturn(1234);

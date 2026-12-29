@@ -127,7 +127,7 @@ class StufRegisterContractTest extends TestCase {
 		);
 
 		$params  = ['endpointId' => 'ep-1', 'messageKind' => 'vrijBericht', 'status' => 'sent', 'limit' => 10];
-		$request = $this->createMock(originalClassName: \OCP\IRequest::class);
+		$request = $this->createMock(\OCP\IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
 		);
@@ -135,9 +135,9 @@ class StufRegisterContractTest extends TestCase {
 		$controller = new \OCA\Dossiq\Controller\StufController(
 			request: $request,
 			register: $this->register,
-			bridge: $this->createMock(originalClassName: \OCA\Dossiq\Kernel\Contracts\StufIntegriqBridgeInterface::class),
-			l10n: $this->createMock(originalClassName: \OCP\IL10N::class),
-			integrationStatus: $this->createMock(originalClassName: \OCA\Dossiq\Kernel\Contracts\IntegrationStatusServiceInterface::class),
+			bridge: $this->createMock(\OCA\Dossiq\Kernel\Contracts\StufIntegriqBridgeInterface::class),
+			l10n: $this->createMock(\OCP\IL10N::class),
+			integrationStatus: $this->createMock(\OCA\Dossiq\Kernel\Contracts\IntegrationStatusServiceInterface::class),
 		);
 		$controller->endpoints();
 		$controller->messages();

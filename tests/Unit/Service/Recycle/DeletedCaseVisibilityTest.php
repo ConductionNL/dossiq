@@ -69,8 +69,8 @@ class DeletedCaseVisibilityTest extends TestCase {
 	public function testOnlyTheAdminTheDeleterAndTheAssigneeSeeIt(): void {
 		$visibility = new DeletedCaseVisibility(
 			windowReader: new DeletionWindowReader(
-				settingsService: $this->createMock(originalClassName: SettingsService::class),
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				settingsService: $this->createMock(SettingsService::class),
+				logger: $this->createMock(LoggerInterface::class)
 			)
 		);
 

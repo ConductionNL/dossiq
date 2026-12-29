@@ -146,7 +146,7 @@ class UnmatchedMailIntakeGoldenTest extends TestCase {
 			}//end saveObject()
 		};
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturnCallback(
 			function () use ($world, $objects): ?object {
 				$this->calls[] = ['getObjectService', []];
@@ -165,7 +165,7 @@ class UnmatchedMailIntakeGoldenTest extends TestCase {
 				return ($config[$key] ?? $default);
 			}
 		);
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			function (string $app, string $key, string $default = '') use ($world): string {
 				$this->calls[] = ['getValueString', ['app' => $app, 'key' => $key, 'default' => $default]];

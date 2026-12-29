@@ -59,8 +59,8 @@ class InterventionProviderCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->settings = $this->createMock(originalClassName: SettingsService::class);
-		$this->logger   = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->settings = $this->createMock(SettingsService::class);
+		$this->logger   = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**

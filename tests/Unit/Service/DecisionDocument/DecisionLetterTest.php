@@ -133,7 +133,7 @@ class DecisionLetterTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSigningRouteReadsInTheReadersLanguage(): void {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('getLanguageCode')->willReturn('en');
 		$english = new DecisionLetter(
 			settingsService: $this->settings,

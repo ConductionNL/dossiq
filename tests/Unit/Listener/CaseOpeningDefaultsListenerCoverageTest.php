@@ -60,7 +60,7 @@ class CaseOpeningDefaultsListenerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -72,7 +72,7 @@ class CaseOpeningDefaultsListenerCoverageTest extends TestCase {
 	 * @return array<string, mixed> The modified data.
 	 */
 	private function create(CaseTypeResolverInterface $resolver, array $payload): array {
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (['case_schema' => 'case-schema-id'][$key] ?? $default)
 		);
@@ -94,7 +94,7 @@ class CaseOpeningDefaultsListenerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableCaseTypeFillsNothing(): void {
-		$resolver = $this->createMock(originalClassName: CaseTypeResolverInterface::class);
+		$resolver = $this->createMock(CaseTypeResolverInterface::class);
 		$resolver->method('effectiveCaseType')->with('woo')->willThrowException(new RuntimeException('gone'));
 		$this->logger->expects($this->once())->method('debug')->with(
 			'Dossiq: the case type of a new case could not be read for its opening defaults',
@@ -110,7 +110,7 @@ class CaseOpeningDefaultsListenerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEmptyCaseTypeFillsNothing(): void {
-		$resolver = $this->createMock(originalClassName: CaseTypeResolverInterface::class);
+		$resolver = $this->createMock(CaseTypeResolverInterface::class);
 		$resolver->expects($this->once())->method('effectiveCaseType')->with('woo')->willReturn([]);
 
 		self::assertSame(expected: [], actual: $this->create(resolver: $resolver, payload: ['caseType' => 'woo', 'assignedGroup' => '']));
@@ -122,7 +122,7 @@ class CaseOpeningDefaultsListenerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testABlankFieldIsFilled(): void {
-		$resolver = $this->createMock(originalClassName: CaseTypeResolverInterface::class);
+		$resolver = $this->createMock(CaseTypeResolverInterface::class);
 		$resolver->method('effectiveCaseType')->willReturn(['id' => 'woo', 'confidentiality' => 'intern']);
 
 		self::assertSame(

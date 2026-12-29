@@ -468,7 +468,7 @@ class CaseSplitExecutorTest extends TestCase {
 	 * @return CaseSplitExecutor The executor.
 	 */
 	private function executor(?CaseSplitPlan $plan = null): CaseSplitExecutor {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static function (string $key, string $default = ''): string {
@@ -487,10 +487,10 @@ class CaseSplitExecutorTest extends TestCase {
 		return new CaseSplitExecutor(
 			policy: new CaseSplitPolicy(),
 			plan: ($plan ?? new CaseSplitPlan()),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			// A REAL store over the SAME settings double the assertions read
 			// through. Only the wiring line moved when it was split out.
-			store: new CaseSplitStore(settingsService: $settings, ledger: $this->createMock(originalClassName: CaseMoveLedger::class)),
+			store: new CaseSplitStore(settingsService: $settings, ledger: $this->createMock(CaseMoveLedger::class)),
 		);
 	}//end executor()
 }//end class

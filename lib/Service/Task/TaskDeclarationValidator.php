@@ -195,18 +195,7 @@ class TaskDeclarationValidator {
 
 		$kind = trim((string)($form['kind'] ?? ''));
 		if (in_array($kind, self::FORM_KINDS, true) === false) {
-			return [
-				self::refusal(
-					path: $where->path . '.kind',
-					code: 'unresolvable_form',
-					message: sprintf(
-						'Task "%s" names a form of kind "%s", which does not exist. Use one of: %s.',
-						$where->task,
-						$kind,
-						implode(', ', self::FORM_KINDS)
-					)
-				),
-			];
+			return [$this->unknownKindRefusal(kind: $kind, where: $where)];
 		}
 
 		if ($kind === 'external') {
@@ -215,6 +204,27 @@ class TaskDeclarationValidator {
 
 		return $this->fieldFormRefusals(form: $form, where: $where);
 	}//end formRefusals()
+
+	/**
+	 * The refusal for a form of a kind that does not exist.
+	 *
+	 * @param string     $kind  The declared kind.
+	 * @param TaskFormAt $where The task and the form's path.
+	 *
+	 * @return array{path: string, code: string, message: string} The refusal.
+	 */
+	private function unknownKindRefusal(string $kind, TaskFormAt $where): array {
+		return self::refusal(
+			path: $where->path . '.kind',
+			code: 'unresolvable_form',
+			message: sprintf(
+				'Task "%s" names a form of kind "%s", which does not exist. Use one of: %s.',
+				$where->task,
+				$kind,
+				implode(', ', self::FORM_KINDS)
+			)
+		);
+	}//end unknownKindRefusal()
 
 	/**
 	 * A bound Forms form needs an id to be bound to.
@@ -361,10 +371,7 @@ class TaskDeclarationValidator {
 	 * @return array<int, array{path: string, code: string, message: string}> The refusals.
 	 */
 	private function effectRefusals(array $effects, TaskKeyAt $where): array {
-		$known = $this->handlers->getRegisteredTypes();
-		if ($this->retired !== null) {
-			$known = array_merge($known, $this->retired->runnableTypes());
-		}
+		$known = $this->knownEffects();
 		$refusals = [];
 		foreach ($effects as $position => $effect) {
 			$type = (string)$effect['type'];
@@ -386,6 +393,20 @@ class TaskDeclarationValidator {
 
 		return $refusals;
 	}//end effectRefusals()
+
+	/**
+	 * The effect types a handler answers to, the retired runnable ones included.
+	 *
+	 * @return array<int, string> The types.
+	 */
+	private function knownEffects(): array {
+		$known = $this->handlers->getRegisteredTypes();
+		if ($this->retired !== null) {
+			$known = array_merge($known, $this->retired->runnableTypes());
+		}
+
+		return $known;
+	}//end knownEffects()
 
 	/**
 	 * Build one refusal record, in the shape the step config validator uses.

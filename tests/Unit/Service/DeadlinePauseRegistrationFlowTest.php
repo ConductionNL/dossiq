@@ -19,6 +19,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use DateTimeImmutable;
+use OCA\Dossiq\Tests\Support\TermEventArgs;
 use OCA\Dossiq\Service\DeadlinePauseService;
 use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\TermTimerService;
@@ -217,7 +218,7 @@ class DeadlinePauseRegistrationFlowTest extends TestCase {
 	 * @return DeadlinePauseService
 	 */
 	private function service(?TermTimerService $timers): DeadlinePauseService {
-		$store = $this->createMock(originalClassName: TermService::class);
+		$store = $this->createMock(TermService::class);
 		$store->method('getTermijnInstance')->willReturnCallback(fn (string $id): ?array => $this->instance);
 		$store->method('updateTermijnInstance')->willReturnCallback(
 			function (string $id, array $patch): array {
@@ -226,7 +227,8 @@ class DeadlinePauseRegistrationFlowTest extends TestCase {
 			}
 		);
 		$store->method('recordEvent')->willReturnCallback(
-			function (string $instanceId, string $type, string $basis, string $rationale, int $daysImpact, ?DateTimeImmutable $moment = null, string $documentLink = ''): ?array {
+			function (array $event): ?array {
+				[$instanceId, $type, $basis, $rationale, $daysImpact, $moment, $documentLink] = TermEventArgs::list(event: $event);
 				$this->calls[] = ['event', $instanceId, $type, $basis, $rationale, $daysImpact, $documentLink, $moment];
 				return null;
 			}
@@ -243,7 +245,7 @@ class DeadlinePauseRegistrationFlowTest extends TestCase {
 	 * @return TermTimerService
 	 */
 	private function timers(?string $timerId): TermTimerService {
-		$timers = $this->createMock(originalClassName: TermTimerService::class);
+		$timers = $this->createMock(TermTimerService::class);
 		$timers->method('rollTermEndFor')->willReturnCallback(
 			function (DateTimeImmutable $date): DateTimeImmutable {
 				$this->calls[] = ['roll'];

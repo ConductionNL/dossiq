@@ -499,13 +499,15 @@ class CaseRebindServiceTest extends TestCase {
 	public function testAMissingRequiredPropertyRefusesTheRebind(): void {
 		try {
 			$this->service()->rebind(
-				caseId: 'case-1',
-				targetCaseTypeId: 'ct-omg',
-				targetStatusId: 'omg-toetsing',
-				reason: 'Verkeerd ingeboekt',
-				properties: ['bouwjaar' => '1974'],
-				actorUid: 'coordinator',
-				confirmDropped: ['boomsoort'],
+				request: [
+					'caseId' => 'case-1',
+					'targetCaseTypeId' => 'ct-omg',
+					'targetStatusId' => 'omg-toetsing',
+					'reason' => 'Verkeerd ingeboekt',
+					'properties' => ['bouwjaar' => '1974'],
+					'actorUid' => 'coordinator',
+					'confirmDropped' => ['boomsoort'],
+				]
 			);
 			self::fail('A rebind missing a required property must be refused.');
 		} catch (RefusedException $e) {
@@ -532,13 +534,15 @@ class CaseRebindServiceTest extends TestCase {
 
 		try {
 			$service->rebind(
-				caseId: 'case-1',
-				targetCaseTypeId: 'ct-omg',
-				targetStatusId: 'omg-behandeling',
-				reason: 'Verkeerd ingeboekt',
-				properties: [],
-				actorUid: 'coordinator',
-				confirmDropped: ['boomsoort'],
+				request: [
+					'caseId' => 'case-1',
+					'targetCaseTypeId' => 'ct-omg',
+					'targetStatusId' => 'omg-behandeling',
+					'reason' => 'Verkeerd ingeboekt',
+					'properties' => [],
+					'actorUid' => 'coordinator',
+					'confirmDropped' => ['boomsoort'],
+				]
 			);
 			self::fail('An engine refusal must stop the rebind.');
 		} catch (RefusedException $e) {
@@ -566,12 +570,14 @@ class CaseRebindServiceTest extends TestCase {
 
 		try {
 			$service->rebind(
-				caseId: 'case-1',
-				targetCaseTypeId: 'ct-omg',
-				targetStatusId: 'omg-behandeling',
-				reason: 'Verkeerd ingeboekt',
-				properties: [],
-				actorUid: 'handler',
+				request: [
+					'caseId' => 'case-1',
+					'targetCaseTypeId' => 'ct-omg',
+					'targetStatusId' => 'omg-behandeling',
+					'reason' => 'Verkeerd ingeboekt',
+					'properties' => [],
+					'actorUid' => 'handler',
+				]
 			);
 			self::fail('A handler outside the coordinators must be refused.');
 		} catch (RefusedException $e) {
@@ -601,12 +607,14 @@ class CaseRebindServiceTest extends TestCase {
 		$this->expectExceptionMessage('rebind_target_is_a_draft');
 
 		$this->service()->rebind(
-			caseId: 'case-1',
-			targetCaseTypeId: 'ct-draft',
-			targetStatusId: 'omg-behandeling',
-			reason: 'Verkeerd ingeboekt',
-			properties: [],
-			actorUid: 'coordinator',
+			request: [
+				'caseId' => 'case-1',
+				'targetCaseTypeId' => 'ct-draft',
+				'targetStatusId' => 'omg-behandeling',
+				'reason' => 'Verkeerd ingeboekt',
+				'properties' => [],
+				'actorUid' => 'coordinator',
+			]
 		);
 	}//end testADraftTargetIsRefused()
 
@@ -624,12 +632,14 @@ class CaseRebindServiceTest extends TestCase {
 		$this->expectExceptionMessage('rebind_status_is_not_the_targets');
 
 		$this->service()->rebind(
-			caseId: 'case-1',
-			targetCaseTypeId: 'ct-omg',
-			targetStatusId: 'kap-behandeling',
-			reason: 'Verkeerd ingeboekt',
-			properties: [],
-			actorUid: 'coordinator',
+			request: [
+				'caseId' => 'case-1',
+				'targetCaseTypeId' => 'ct-omg',
+				'targetStatusId' => 'kap-behandeling',
+				'reason' => 'Verkeerd ingeboekt',
+				'properties' => [],
+				'actorUid' => 'coordinator',
+			]
 		);
 	}//end testAStatusOfAnotherCaseTypeIsRefused()
 
@@ -643,12 +653,14 @@ class CaseRebindServiceTest extends TestCase {
 		$this->expectExceptionMessage('rebind_needs_a_reason');
 
 		$this->service()->rebind(
-			caseId: 'case-1',
-			targetCaseTypeId: 'ct-omg',
-			targetStatusId: 'omg-behandeling',
-			reason: '   ',
-			properties: [],
-			actorUid: 'coordinator',
+			request: [
+				'caseId' => 'case-1',
+				'targetCaseTypeId' => 'ct-omg',
+				'targetStatusId' => 'omg-behandeling',
+				'reason' => '   ',
+				'properties' => [],
+				'actorUid' => 'coordinator',
+			]
 		);
 	}//end testARebindWithoutAReasonIsRefused()
 
@@ -664,13 +676,15 @@ class CaseRebindServiceTest extends TestCase {
 	 */
 	public function testTheHappyPathMovesTheBlueprintAndKeepsTheNumber(): void {
 		$result = $this->service()->rebind(
-			caseId: 'case-1',
-			targetCaseTypeId: 'ct-omg',
-			targetStatusId: 'omg-toetsing',
-			reason: 'Verkeerd ingeboekt bij intake',
-			properties: ['bouwjaar' => '1974', 'oppervlakte' => 120],
-			actorUid: 'coordinator',
-			confirmDropped: ['boomsoort'],
+			request: [
+				'caseId' => 'case-1',
+				'targetCaseTypeId' => 'ct-omg',
+				'targetStatusId' => 'omg-toetsing',
+				'reason' => 'Verkeerd ingeboekt bij intake',
+				'properties' => ['bouwjaar' => '1974', 'oppervlakte' => 120],
+				'actorUid' => 'coordinator',
+				'confirmDropped' => ['boomsoort'],
+			]
 		);
 
 		self::assertTrue($result['rebound']);
@@ -754,12 +768,14 @@ class CaseRebindServiceTest extends TestCase {
 	public function testAnUnconfirmedDropIsRefusedWithNothingWritten(): void {
 		try {
 			$this->service()->rebind(
-				caseId: 'case-1',
-				targetCaseTypeId: 'ct-omg',
-				targetStatusId: 'omg-behandeling',
-				reason: 'Verkeerd ingeboekt',
-				properties: [],
-				actorUid: 'coordinator',
+				request: [
+					'caseId' => 'case-1',
+					'targetCaseTypeId' => 'ct-omg',
+					'targetStatusId' => 'omg-behandeling',
+					'reason' => 'Verkeerd ingeboekt',
+					'properties' => [],
+					'actorUid' => 'coordinator',
+				]
 			);
 			self::fail('A rebind that drops an unconfirmed answer must be refused.');
 		} catch (RefusedException $e) {
@@ -777,13 +793,15 @@ class CaseRebindServiceTest extends TestCase {
 	 */
 	public function testARemappedAnswerIsWrittenOntoTheChosenField(): void {
 		$result = $this->service()->rebind(
-			caseId: 'case-1',
-			targetCaseTypeId: 'ct-omg',
-			targetStatusId: 'omg-behandeling',
-			reason: 'Verkeerd ingeboekt',
-			properties: [],
-			actorUid: 'coordinator',
-			remap: ['boomsoort' => 'soort'],
+			request: [
+				'caseId' => 'case-1',
+				'targetCaseTypeId' => 'ct-omg',
+				'targetStatusId' => 'omg-behandeling',
+				'reason' => 'Verkeerd ingeboekt',
+				'properties' => [],
+				'actorUid' => 'coordinator',
+				'remap' => ['boomsoort' => 'soort'],
+			]
 		);
 
 		self::assertSame([], $result['properties']['dropped']);

@@ -63,12 +63,22 @@ export function hasSubCaseBadge(count) {
  * @spec openspec/specs/case-management/spec.md
  */
 export function refusalMessage(err) {
-	const body = err?.response?.data ?? {}
+	const sentence = refusalSentenceOf(err?.response?.data)
+	return (
+		sentence ?? t('dossiq', 'The case could not be deleted. Please try again.')
+	)
+}
+
+/**
+ * The server's own sentence in a refusal body, or null when it carried none.
+ *
+ * @param {object|undefined} body The response body.
+ * @return {string|null} The sentence.
+ * @spec openspec/specs/case-management/spec.md
+ */
+export function refusalSentenceOf(body) {
 	const sentence = body?.errors?.message ?? body?.message ?? body?.detail
-	if (typeof sentence === 'string' && sentence.trim() !== '') {
-		return sentence
-	}
-	return t('dossiq', 'The case could not be deleted. Please try again.')
+	return typeof sentence === 'string' && sentence.trim() !== '' ? sentence : null
 }
 
 /**

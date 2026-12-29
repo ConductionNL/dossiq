@@ -191,7 +191,7 @@ class RefusalOutcomeTest extends TestCase {
 	 * @return RefusalOutcome The outcome under test.
 	 */
 	private function outcome(bool $configured = true): RefusalOutcome {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(($configured === true) ? $this->store : null);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static function (string $key) use ($configured): string {
@@ -208,10 +208,10 @@ class RefusalOutcomeTest extends TestCase {
 			}
 		);
 
-		$resolver = $this->createMock(originalClassName: CaseTypeResolver::class);
+		$resolver = $this->createMock(CaseTypeResolver::class);
 		$resolver->method('effectiveCaseType')->willReturnCallback(fn (): array => $this->caseType);
 
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime('2026-09-14 11:00:00'));
 
 		return new RefusalOutcome(
