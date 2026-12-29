@@ -121,6 +121,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\Dossiq\Service\Term\TermTimerConfigs::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\MirroredCaseDeadline::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\StatutoryTermReading::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\SettledTermMarks::class)]
 class AssessedCaseControllerExtensionNoticeTest extends TestCase {
 	use MakesCaseDateNormaliser;
 	use MakesRealTermNoticeSender;

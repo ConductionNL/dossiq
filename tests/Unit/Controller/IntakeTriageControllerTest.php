@@ -99,6 +99,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DeclaredClassificationLevels::class)]
 #[UsesClass(\OCA\Dossiq\Service\Intake\MessagePreview::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SessionUid::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\JsonPreference::class)]
 final class IntakeTriageControllerTest extends TestCase {
 
 	/**
