@@ -50,7 +50,7 @@ The `Cases` index page SHALL offer a map view alongside table and cards (`viewMo
 - **AND** selecting it SHALL plot the filtered cases on a map by their `geometry`
 
 #### Scenario: Standalone Case Map menu retired
-@e2e exclude covered by tests/vitest/caseListPlace.spec.js::opens the Cases list in map view and ::is no page of its own any more (vitest): `/map` still answers and opens the Cases list in map view, and no CaseMap page is declared; the first fails when the redirect drops the map view
+@e2e exclude covered in part by tests/vitest/caseListPlace.spec.js::opens the Cases list in map view and ::is no page of its own any more (vitest): `/map` still answers and opens the Cases list in map view, and no CaseMap page is declared; the first fails when the redirect drops the map view. That no menu entry points at a map is checked by reading src/manifest.json, not yet by a test
 
 - **GIVEN** the Cases index now covers the map surface
 - **WHEN** an administrator inspects the menu
