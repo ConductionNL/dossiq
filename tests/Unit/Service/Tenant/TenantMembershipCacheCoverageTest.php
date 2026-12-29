@@ -17,7 +17,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/specs/multi-tenancy/spec.md#req-005-tenant-membership-and-status-helpers-for-middleware
+ * @spec openspec/specs/multi-tenancy/spec.md#req-005-tenant-membership-and-platform-administrator-helpers
  */
 
 declare(strict_types=1);
