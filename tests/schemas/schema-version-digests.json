@@ -67,10 +67,6 @@
         "version": "1.0.0",
         "digest": "88a4ccda7c11573f6cf4adf06a2df9e73a65334e148fb419a2d3ed9bc1eb453a"
     },
-    "lib/Settings/dossiq_mock_register.json::bezwaaradviescommissie": {
-        "version": "1.0.0",
-        "digest": "d192c5258cfac5265db0ba34a5b226609855f6eac2abd56b6873df27df76427d"
-    },
     "lib/Settings/dossiq_mock_register.json::brpPerson": {
         "version": "1.2.0",
         "digest": "84be19a0b91a181a92494d3db0dc40f9f91bb421fcfd719b96d0a504e8a1fca9"
@@ -355,6 +351,10 @@
         "version": "1.0.0",
         "digest": "f1a352f650a6be2789776bf94667f8c5b3f651c2a90dfda17c07d205bf6dd8ef"
     },
+    "lib/Settings/dossiq_mock_register.json::objectionAdvisoryCommittee": {
+        "version": "1.1.0",
+        "digest": "f76fd4ee8575eea11986eef4e989c20ce994a80123dbd0561dae8711f6000f02"
+    },
     "lib/Settings/dossiq_mock_register.json::objectionProceeding": {
         "version": "1.0.2",
         "digest": "6713e3e28a999526fed3a681b0d49318ec6aba522230a44b05ecd11c59061b49"
@@ -595,10 +595,6 @@
         "version": "1.1.0",
         "digest": "88a4ccda7c11573f6cf4adf06a2df9e73a65334e148fb419a2d3ed9bc1eb453a"
     },
-    "lib/Settings/dossiq_register.json::bezwaaradviescommissie": {
-        "version": "1.0.0",
-        "digest": "d192c5258cfac5265db0ba34a5b226609855f6eac2abd56b6873df27df76427d"
-    },
     "lib/Settings/dossiq_register.json::case": {
         "version": "1.56.1",
         "digest": "68641a449aac0160e6658e47de83b1271796ec583e7bb243579a0b2588c46d56"
@@ -774,6 +770,10 @@
     "lib/Settings/dossiq_register.json::objection": {
         "version": "1.0.0",
         "digest": "f1a352f650a6be2789776bf94667f8c5b3f651c2a90dfda17c07d205bf6dd8ef"
+    },
+    "lib/Settings/dossiq_register.json::objectionAdvisoryCommittee": {
+        "version": "1.1.0",
+        "digest": "f76fd4ee8575eea11986eef4e989c20ce994a80123dbd0561dae8711f6000f02"
     },
     "lib/Settings/dossiq_register.json::objectionProceeding": {
         "version": "1.0.3",
@@ -1403,8 +1403,8 @@
         "version": "1.0.4",
         "digest": "f193d76c94270448535f98824722d2794ca666e5b246731f3df6c54c005e5bef"
     },
-    "lib/Settings/register.d/72-committees-to-decidiq.json::bezwaaradviescommissie": {
-        "version": "1.0.1",
+    "lib/Settings/register.d/72-committees-to-decidiq.json::objectionAdvisoryCommittee": {
+        "version": "1.1.0",
         "digest": "044865727413e7b92dc447f80864e0b5ad05e66308a99ef600f5688136acd907"
     },
     "lib/Settings/register.d/73-decision-outcomes.json::case": {

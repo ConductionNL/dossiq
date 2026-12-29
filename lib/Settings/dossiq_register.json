@@ -10725,10 +10725,10 @@
                     }
                 }
             },
-            "bezwaaradviescommissie": {
-                "slug": "bezwaaradviescommissie",
+            "objectionAdvisoryCommittee": {
+                "slug": "objectionAdvisoryCommittee",
                 "icon": "AccountGroupOutline",
-                "version": "1.0.0",
+                "version": "1.1.0",
                 "x-schema-org": "schema:GovernmentOrganization",
                 "title": "Objection Advisory Committee",
                 "description": "Independent advisory committee (BAC, VKK or VTH) that reviews objections under Awb Art. 7:13 and issues a written advice to the council. Long-lived configuration entity owned by the council; member independence is enforced per case at advice-request assignment.",
@@ -10882,7 +10882,7 @@
                     "committee": {
                         "type": "string",
                         "format": "uuid",
-                        "$ref": "bezwaaradviescommissie",
+                        "$ref": "objectionAdvisoryCommittee",
                         "description": "The assigned bezwaaradviescommissie",
                         "title": "Committee"
                     },
@@ -13228,7 +13228,7 @@
                     "bacAdviceRequest",
                     "beroep",
                     "bezwaarDecision",
-                    "bezwaaradviescommissie",
+                    "objectionAdvisoryCommittee",
                     "caseFederatedActivity",
                     "caseFederatedShare",
                     "caseShare",

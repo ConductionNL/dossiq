@@ -189,7 +189,7 @@ class GovernanceBodyReaderTest extends TestCase {
 	 */
 	public function testACommitteeArchivedInDecidiqRefusesANewReferral(): void {
 		$this->startBezwaarStore();
-		$this->store->seed('bezwaaradviescommissie', 'committee-1', ['name' => 'BAC', 'active' => true, 'governanceBodyId' => 'gb-9']);
+		$this->store->seed('objectionAdvisoryCommittee', 'committee-1', ['name' => 'BAC', 'active' => true, 'governanceBodyId' => 'gb-9']);
 
 		$service = $this->realAdvisoryService(
 			trail: $this->bezwaarAuditTrail(),
@@ -208,7 +208,7 @@ class GovernanceBodyReaderTest extends TestCase {
 	 */
 	public function testWithoutDecidiqTheLocalRowDecides(): void {
 		$this->startBezwaarStore();
-		$this->store->seed('bezwaaradviescommissie', 'committee-1', ['name' => 'BAC', 'active' => true]);
+		$this->store->seed('objectionAdvisoryCommittee', 'committee-1', ['name' => 'BAC', 'active' => true]);
 
 		$service = $this->realAdvisoryService(trail: $this->bezwaarAuditTrail(), governanceBodies: $this->reader(mode: 'absent'));
 

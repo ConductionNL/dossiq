@@ -65,7 +65,7 @@ class SlugMapOwnedKeysTest extends TestCase {
 		'caseFederatedActivity',
 		'partnerOrganization',
 		'caseTransfer',
-		'bezwaaradviescommissie',
+		'objectionAdvisoryCommittee',
 		'complaint',
 		'hearing',
 		'complaintDisposition',

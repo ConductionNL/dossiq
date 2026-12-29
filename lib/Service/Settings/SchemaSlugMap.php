@@ -137,7 +137,7 @@ class SchemaSlugMap {
 		'decisionAdvice' => 'decision_advice_schema',
 		'case-location' => 'location_schema',
 		'objectionProceeding' => 'bezwaar_schema',
-		'bezwaaradviescommissie' => 'bezwaaradviescommissie_schema',
+		'objectionAdvisoryCommittee' => 'objection_advisory_committee_schema',
 		'bacAdviceRequest' => 'bac_advice_request_schema',
 		'beroep' => 'beroep_schema',
 		'bezwaarDecision' => 'bezwaar_decision_schema',

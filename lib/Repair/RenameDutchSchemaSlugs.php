@@ -80,6 +80,7 @@ class RenameDutchSchemaSlugs implements IRepairStep {
 	public const SLUG_MAP = [
 		'avgClassificatie' => 'gdprClassification',
 		'bezwaar' => 'objectionProceeding',
+		'bezwaaradviescommissie' => 'objectionAdvisoryCommittee',
 		// NOT 'catalog'. opencatalogi owns that slug and slugs are global on a
 		// shared OpenRegister, so this rename would have minted a name another
 		// app answers to. 'zgwCatalogus' is the slug dossiq's own ZGW catalogue

@@ -858,7 +858,7 @@
           "committee": {
             "type": "string",
             "format": "uuid",
-            "$ref": "bezwaaradviescommissie",
+            "$ref": "objectionAdvisoryCommittee",
             "description": "The assigned bezwaaradviescommissie",
             "title": "Committee"
           },
@@ -2036,10 +2036,10 @@
           }
         }
       },
-      "bezwaaradviescommissie": {
-        "slug": "bezwaaradviescommissie",
+      "objectionAdvisoryCommittee": {
+        "slug": "objectionAdvisoryCommittee",
         "icon": "AccountGroupOutline",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "x-schema-org": "schema:GovernmentOrganization",
         "title": "Objection Advisory Committee",
         "description": "Independent advisory committee (BAC, VKK or VTH) that reviews objections under Awb Art. 7:13 and issues a written advice to the council. Long-lived configuration entity owned by the council; member independence is enforced per case at advice-request assignment.",
@@ -16510,7 +16510,7 @@
       {
         "@self": {
           "register": "dossiq",
-          "schema": "bezwaaradviescommissie",
+          "schema": "objectionAdvisoryCommittee",
           "slug": "bezwaaradviescommissie-voorbeeld-name-1-1",
           "id": "c969a0a0-781e-48b1-82bf-fb272b8065ea"
         },
@@ -16537,7 +16537,7 @@
       {
         "@self": {
           "register": "dossiq",
-          "schema": "bezwaaradviescommissie",
+          "schema": "objectionAdvisoryCommittee",
           "slug": "bezwaaradviescommissie-voorbeeld-name-2-2",
           "id": "59c6f03b-adde-4f3e-aaad-6e393b7bcd62"
         },
@@ -16564,7 +16564,7 @@
       {
         "@self": {
           "register": "dossiq",
-          "schema": "bezwaaradviescommissie",
+          "schema": "objectionAdvisoryCommittee",
           "slug": "bezwaaradviescommissie-voorbeeld-name-3-3",
           "id": "ff736e0f-9b82-4205-a98b-686983c77cdc"
         },

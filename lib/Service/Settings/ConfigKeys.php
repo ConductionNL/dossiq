@@ -145,7 +145,7 @@ class ConfigKeys {
 		// Bezwaar (lifecycle) — Awb Hoofdstuk 7.
 		'bezwaar_schema',
 		// Bezwaar advisory committee (BAC) — Awb Art. 7:13.
-		'bezwaaradviescommissie_schema',
+		'objection_advisory_committee_schema',
 		'bac_advice_request_schema',
 		'bac_default_committee',
 		// Beroep escalation (beroep-escalation spec) — Awb hoofdstuk 8.
