@@ -230,6 +230,46 @@ class EngineTaskKeyedGatewayTest extends TestCase {
 	}//end testATaskAnsweredOutsideIsClosedByDossiq()
 
 	/**
+	 * A due date moves through the engine's edit verb under the field `dueAt`, the only date field an edit accepts.
+	 *
+	 * @return void
+	 */
+	public function testADueDateIsEditedUnderTheEnginesOwnFieldName(): void {
+		if (class_exists(\OCA\OpenRegister\Kernel\Contracts\Value\TaskActorRef::class) === false) {
+			$this->markTestSkipped('The OpenRegister task contracts are not installed.');
+		}
+
+		$engine = new class {
+
+			/**
+			 * The edits asked for: the changes of each.
+			 *
+			 * @var list<array<string, mixed>>
+			 */
+			public array $edits = [];
+
+			/**
+			 * Record an edit.
+			 *
+			 * @param object               $ref     The task and the actor.
+			 * @param array<string, mixed> $changes The new values by field.
+			 *
+			 * @return object The task.
+			 */
+			public function edit(object $ref, array $changes): object {
+				$this->edits[] = $changes;
+
+				return $this;
+			}
+		};
+
+		$this->assertTrue(condition: $this->gatewayWith(service: $engine)->editDueDate(taskId: ' task-1 ', dueDate: '2027-02-01', actor: 'welstand'));
+		$this->assertSame(expected: [['dueAt' => '2027-02-01']], actual: $engine->edits);
+		$this->assertFalse(condition: $this->gatewayWith(service: $engine)->editDueDate(taskId: ' ', dueDate: '2027-02-01', actor: 'welstand'));
+		$this->assertCount(expectedCount: 1, haystack: $engine->edits);
+	}//end testADueDateIsEditedUnderTheEnginesOwnFieldName()
+
+	/**
 	 * No task, no engine, or a refusal: false, with the reason kept.
 	 *
 	 * @return void

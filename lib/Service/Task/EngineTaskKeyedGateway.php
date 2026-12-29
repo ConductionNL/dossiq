@@ -371,7 +371,7 @@ class EngineTaskKeyedGateway extends EngineTaskGateway {
         }
 
         try {
-            $service->edit(ref: new TaskActorRef(uuid: $id, actor: $actor), changes: ['dueDate' => $dueDate]);
+            $service->edit(ref: new TaskActorRef(uuid: $id, actor: $actor), changes: ['dueAt' => $dueDate]);
 
             return true;
         } catch (Throwable $e) {
