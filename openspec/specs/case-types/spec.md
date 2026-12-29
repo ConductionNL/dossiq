@@ -885,13 +885,13 @@ decision are read from it), so closed cases count as use.
 
 ### Requirement: Case Type Pre-Seeded Data
 
-@e2e exclude Bezwaar/Beroep case types are V1 seed data imported via repair step; covered by PHPUnit.
+@e2e exclude Bezwaar/Beroep case types ship as the `bezwaar-beroep` package, installed on request; covered by PHPUnit.
 
-The system SHALL provide pre-seeded case types that are imported via the repair step. In addition to any existing pre-seeded case types, the system SHALL now include Bezwaar and Beroep case types with their associated status types, role types, and workflow templates.
+The system SHALL ship Bezwaar and Beroep case types, with their associated status types, role types, and workflow templates, as the `bezwaar-beroep` package. The package declares `install: on-request`: no repair step installs it by itself, and an administrator installs it from the setup wizard (or `occ dossiq:package:install bezwaar-beroep`).
 
 **Feature tier**: V1
 
-The repair step SHALL import the following new case types alongside existing ones:
+Installing the package SHALL create the following case types alongside existing ones:
 
 | Case Type | Processing Deadline | Extension | Suspension | Origin |
 |-----------|-------------------|-----------|------------|--------|
@@ -903,16 +903,20 @@ Each case type SHALL include its associated:
 - Role types (see bezwaar-lifecycle spec)
 - Workflow template (see workflow-definition-model spec)
 
-#### Scenario: Bezwaar and Beroep case types are available after installation
+#### Scenario: The objection package installs on request
 
-- **WHEN** the Dossiq app repair step runs for the first time or after an update
+@e2e exclude covered by tests/Unit/Service/CaseDefinition/PackageInstallerTest.php::testTheShippedBezwaarPackageInstallsWithItsExampleCase and testOnlyAutomaticPackagesInstallAutomatically (phpunit): the installer writes the shipped package on request and installs nothing on request-only packages by itself
+
+- **GIVEN** the shipped `bezwaar-beroep` package, which declares `install: on-request`
+- **WHEN** an administrator installs it from the setup wizard
 - **THEN** case types "Bezwaar" and "Beroep" SHALL exist in the dossiq register
 - **AND** each SHALL have its complete set of status types, role types, and an active workflow template
 - **AND** existing case types SHALL NOT be affected by the addition
+- **AND** an installation that never asked for the package SHALL NOT have these case types
 
 #### Scenario: Pre-seeded case types are not duplicated on re-run
 
-- **WHEN** the repair step runs again on an installation that already has Bezwaar and Beroep case types
+- **WHEN** the package is installed again on an installation that already has Bezwaar and Beroep case types
 - **THEN** the system SHALL NOT create duplicate case types
 - **AND** existing customizations to the case types SHALL be preserved
 
@@ -922,12 +926,13 @@ Each case type SHALL include its associated:
 
 @e2e exclude Backend PHP export controller spec; ZIP download and import covered by PHPUnit.
 
-`OCA\Dossiq\Controller\CaseDefinitionController` SHALL provide `GET /api/case-definitions/{id}/export` that returns a ZIP package (via `DataDownloadResponse`) containing the case type and all linked dependencies (workflow templates, role/group mappings, document templates) needed for round-trip portability to another dossiq instance. The ZIP SHALL be produced by `CaseDefinitionExportService::exportCaseDefinition()` and SHALL embed a `manifest.json` describing the package schema version, source instance, and contained object refs.
+`OCA\Dossiq\Controller\CaseDefinitionController` SHALL provide `POST /api/case-definitions/export` (the case type in the `caseTypeId` parameter, the components to include in `components`) that returns a ZIP package (via `DataDownloadResponse`) containing the case type and all linked dependencies (workflow templates, role/group mappings, document templates) needed for round-trip portability to another dossiq instance. The ZIP SHALL be produced by `CaseDefinitionExportService::exportCaseDefinition()` and SHALL embed a `manifest.json` describing the package schema version, source instance, and contained object refs.
 
 #### Scenario: Export a published case type
+@e2e exclude covered by tests/Unit/Service/CaseDefinitionPortabilityTest.php::testEveryComponentCarriesRealRows and testTheManifestNamesWhatThePackageCarries (phpunit): the ZIP is built by the export service with no rendered surface; the tests read each file of the package and its manifest
 - **GIVEN** a published case type with workflow templates + roles
-- **WHEN** a behandelaar calls `GET /api/case-definitions/{id}/export`
-- **THEN** the response SHALL be a ZIP download containing `case-type.json`, all linked `workflow-template-*.json` files, role/group mapping definitions, and a top-level `manifest.json`
+- **WHEN** a handler calls `POST /api/case-definitions/export` with the case type's id
+- **THEN** the response SHALL be a ZIP download containing `schema.json`, `statuses.json`, `permissions.json`, `documents.json`, `metadata.json`, all linked `workflows/<name>.json` files, and a top-level `manifest.json`
 
 ### REQ-CT-18: Dossiq SHALL validate + import case-definition packages with explicit conflict reporting
 
