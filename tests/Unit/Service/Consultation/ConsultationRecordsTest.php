@@ -50,6 +50,25 @@ class ConsultationRecordsTest extends TestCase {
 	private array $patches = [];
 
 	/**
+	 * A repository that holds the given row (or none) and records every patch it is asked to write.
+	 *
+	 * @param array<string, mixed>|null $row The consultation's row, or null.
+	 *
+	 * @return ConsultationRepository
+	 */
+	private function repositoryHolding(?array $row): ConsultationRepository {
+		$repository = $this->getMockBuilder(ConsultationRepository::class)->disableOriginalConstructor()->onlyMethods(['findRow', 'patchRow'])->getMock();
+		$repository->method('findRow')->willReturn($row);
+		$repository->method('patchRow')->willReturnCallback(
+			function (string $consultationId, array $changes): void {
+				$this->patches[] = [$consultationId, $changes];
+			}
+		);
+
+		return $repository;
+	}//end repositoryHolding()
+
+	/**
 	 * Records over a repository that holds the given row (or none) and a store that writes tasks or not.
 	 *
 	 * @param array<string, mixed>|null $row        The consultation's row, or null.
@@ -58,27 +77,11 @@ class ConsultationRecordsTest extends TestCase {
 	 * @return ConsultationRecords
 	 */
 	private function records(?array $row, bool $writesTask): ConsultationRecords {
-		/** @var ConsultationRepository&MockObject $repository */
-		$repository = $this->getMockBuilder(ConsultationRepository::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['findRow', 'patchRow'])
-			->getMock();
-		$repository->method('findRow')->willReturn($row);
-		$repository->method('patchRow')->willReturnCallback(
-			function (string $consultationId, array $changes): void {
-				$this->patches[] = [$consultationId, $changes];
-			}
-		);
-
 		$store = $this->createMock(AdviceTaskStore::class);
 		$store->method('writesTasks')->willReturn($writesTask);
+		$graph = $this->createMock(ConsultationDependencyGraph::class);
 
-		return new ConsultationRecords(
-			repository: $repository,
-			dependencyGraph: $this->createMock(ConsultationDependencyGraph::class),
-			obligations: $this->createMock(ObligationService::class),
-			taskStore: $store,
-		);
+		return new ConsultationRecords($this->repositoryHolding(row: $row), $graph, $this->createMock(ObligationService::class), $store);
 	}//end records()
 
 	/**
