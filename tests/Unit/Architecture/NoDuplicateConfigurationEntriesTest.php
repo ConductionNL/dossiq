@@ -33,7 +33,7 @@ use PHPUnit\Framework\TestCase;
 final class NoDuplicateConfigurationEntriesTest extends TestCase {
 
 	/**
-	 * The effective menu.
+	 * The effective menu, with the children of each entry listed after it.
 	 *
 	 * @return array<int, array<string, mixed>>
 	 */
@@ -53,7 +53,15 @@ final class NoDuplicateConfigurationEntriesTest extends TestCase {
 			}
 		}
 
-		return $menu;
+		$entries = [];
+		foreach ($menu as $entry) {
+			$entries[] = $entry;
+			foreach ((array)($entry['children'] ?? []) as $child) {
+				$entries[] = $child;
+			}
+		}
+
+		return $entries;
 	}//end menu()
 
 	/**
@@ -74,14 +82,14 @@ final class NoDuplicateConfigurationEntriesTest extends TestCase {
 	}//end testTheFormerDuplicatePairIsAbsent()
 
 	/**
-	 * At most one entry points at the administration surface.
+	 * At most one entry points at the administration surface, by route, id or link.
 	 *
 	 * @return void
 	 */
 	public function testAtMostOneEntryPointsAtTheAdministrationSurface(): void {
 		$admin = array_filter(
 			self::menu(),
-			static fn (array $entry): bool => preg_match('/admin/i', (string)($entry['route'] ?? '') . ' ' . (string)($entry['id'] ?? '')) === 1
+			static fn (array $entry): bool => preg_match('/admin/i', (string)($entry['route'] ?? '') . ' ' . (string)($entry['id'] ?? '') . ' ' . (string)($entry['href'] ?? '')) === 1
 		);
 
 		self::assertLessThanOrEqual(expected: 1, actual: count($admin));
