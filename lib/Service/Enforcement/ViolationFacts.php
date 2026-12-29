@@ -152,7 +152,7 @@ class ViolationFacts {
 	 * What the inspection established: the run, else the older report.
 	 *
 	 * @param string $caseId       The advice's case uuid.
-	 * @param string $inspectionId The run's task uuid, or the older report's uuid.
+	 * @param string $inspectionId The run's task uuid, or the uuid of the report it was carried from.
 	 * @param string $actor        The reader's uid.
 	 *
 	 * @return array<string, mixed> The card's inspection fields.
@@ -164,7 +164,8 @@ class ViolationFacts {
 		}
 
 		if ($run === null) {
-			return $this->findRow(schemaKey: 'inspectie_rapport_schema', id: $inspectionId);
+			// The report schema retired with the carry-over (inspection-checklists-onto-task 5).
+			return [];
 		}
 
 		return $this->runFacts(run: $run);

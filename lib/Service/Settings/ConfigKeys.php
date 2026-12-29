@@ -84,7 +84,6 @@ class ConfigKeys {
 		// the settings read and write them too (openregister-integration).
 		'inspection_schema',
 		'inspection_checklist_template_schema',
-		'inspection_checklist_run_schema',
 		'notice_template_schema',
 		'milestone_definition_schema',
 		'milestone_record_schema',
@@ -110,8 +109,6 @@ class ConfigKeys {
 		'advisory_report_schema',
 		'appeal_decision_schema',
 		'portal_filing_case_types',
-		'inspectie_checklist_schema',
-		'inspectie_rapport_schema',
 		'handhavingsactie_schema',
 		'advies_aanvraag_schema',
 		'advice_reminder_days',
