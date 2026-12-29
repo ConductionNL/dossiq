@@ -125,7 +125,7 @@ class ConsultationTaskReader {
 	 */
 	private function taskOf(string $consultationId): ?array {
 		$task = $this->tasks->keyedTaskRow(key: 'dossiq:' . self::LEGACY_PREFIX . $consultationId);
-		if ($task === null || $this->standsForConsultation(task: $task) === false) {
+		if (($task['kind'] ?? null) !== AdviceTaskStore::KIND || $this->standsForConsultation(task: $task) === false) {
 			return null;
 		}
 

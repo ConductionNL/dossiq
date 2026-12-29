@@ -53,7 +53,9 @@ final class TaskConsultationFiling {
 	 * Raise the Decision, file the task and place the obligation.
 	 *
 	 * @param array<string, mixed> $data  The validated consultation data, with number and defaults.
-	 * @param array{raise: Closure, refuse: Closure} $hooks `raise` raises the advice Decision for a consultation id and answers its reference, throwing when refused; `refuse` turns that refusal into the exception to throw.
+	 * @param array{raise: Closure, refuse: Closure} $hooks `raise` raises the advice Decision for a consultation id and answers
+	 *                                                      its reference, throwing when refused; `refuse` turns that
+	 *                                                      refusal into the exception to throw.
 	 *
 	 * @return array{id: string, decisionRef: string} The new consultation's id and Decision reference.
 	 *
