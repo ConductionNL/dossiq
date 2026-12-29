@@ -38,6 +38,13 @@ use OCP\AppFramework\Db\Entity;
 class Schema extends Entity implements JsonSerializable {
 
 	/**
+	 * The schema configuration key holding the classification block.
+	 *
+	 * @var string
+	 */
+	public const CLASSIFICATION_ANNOTATION = 'x-openregister-classification';
+
+	/**
 	 * @var string|null
 	 */
 	protected ?string $uuid = null;
