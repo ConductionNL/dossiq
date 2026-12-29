@@ -53,10 +53,11 @@ final class AdviceRequestFiling {
 	/**
 	 * Constructor.
 	 *
-	 * @param AdviceDelegationService $delegation      Advice delegation to decidesk (ADR-019).
-	 * @param SettingsService         $settingsService Names the adviceRequest schema.
-	 * @param LoggerInterface         $logger          The logger.
-	 * @param AdviceTaskStore|null    $taskStore       The advice_store gateway (advice-onto-task 4.1).
+	 * @param AdviceDelegationService   $delegation      Advice delegation to decidesk (ADR-019).
+	 * @param SettingsService           $settingsService Names the adviceRequest schema.
+	 * @param LoggerInterface           $logger          The logger.
+	 * @param AdviceTaskStore|null      $taskStore       The advice_store gateway (advice-onto-task 4.1).
+	 * @param AdviceTimerInterface|null $timer           Arms the deadline timer of a request filed on a task.
 	 */
 	public function __construct(
 		private readonly AdviceDelegationService $delegation,
