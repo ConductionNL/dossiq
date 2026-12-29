@@ -12,6 +12,7 @@ listing the leaves `filinq-documents`, `shillinq-payment-requests-panel`, `shill
 `planninq-projects` in that order. It SHALL NOT place `planninq-projects` as a widget of its own.
 
 #### Scenario: a Woo case with no fees, contract or projects
+@e2e exclude covered in part by tests/vitest/caseLinkedCard.spec.js::says "Nothing linked yet" when nothing is linked, and the work instruction card says when its type names none and ::lists the leaves in the board order: documents, the pipelinq question, fees, contract, projects (vitest): the Linked card's empty text and its fees, contract and projects leaves are declared; the leaves' own empty line and the Nieuw project and Openen in Planninq actions are drawn by shillinq's and planninq's leaves and are not run here
 
 - **GIVEN** a case with no payment requests, contract or projects
 - **THEN** the Gekoppeld card reads "Leges en betalingen, contract en projecten: niets gekoppeld"
