@@ -67,6 +67,14 @@ export function notificationLabels() {
 			'dossiq',
 			'A paused term resumes by itself',
 		),
+		'mandateEscalation.mandateEscalationApproved': t(
+			'dossiq',
+			'A decision I escalated is approved',
+		),
+		'mandateEscalation.mandateEscalationRejected': t(
+			'dossiq',
+			'A decision I escalated is rejected',
+		),
 		// Listed on instances that still carry a task schema with this rule.
 		taskAssigned: t('dossiq', 'A task is assigned to me'),
 	}

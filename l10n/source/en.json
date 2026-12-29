@@ -725,6 +725,8 @@
         "A correction request is required for partial approval": "A correction request is required for partial approval",
         "A data subject request is a case with a handler, a legal month and a history. The search, the preview of what gets erased and the export are done by OpenRegister.": "A data subject request is a case with a handler, a legal month and a history. The search, the preview of what gets erased and the export are done by OpenRegister.",
         "a date the trail does not give": "a date the trail does not give",
+        "A decision I escalated is approved": "A decision I escalated is approved",
+        "A decision I escalated is rejected": "A decision I escalated is rejected",
         "A decision letter holds as long as no later one replaces it. A correction of a signed decision letter starts as a draft with its own number; the list then shows the original as replaced.": "A decision letter holds as long as no later one replaces it. A correction of a signed decision letter starts as a draft with its own number; the list then shows the original as replaced.",
         "A decision on this contract has already been asked for.": "A decision on this contract has already been asked for.",
         "A deleted case can be recovered until the date below. After that it can be destroyed, which cannot be undone.": "A deleted case can be recovered until the date below. After that it can be destroyed, which cannot be undone.",
