@@ -230,16 +230,16 @@ class AssessedCaseControllerExtensionNoticeTest extends TestCase {
 			c: [
 				'appName' => 'dossiq',
 				'request' => $request,
-				'assessmentService' => $this->createMock(originalClassName: DocumentAssessments::class),
+				'assessmentService' => $this->createMock(DocumentAssessments::class),
 				'deadlineService' => $deadlines,
-				'decisionService' => $this->createMock(originalClassName: AssessedDecision::class),
-				'publicationService' => $this->createMock(originalClassName: OutcomePublisher::class),
-				'anonymisationAssist' => $this->createMock(originalClassName: AnonymisationAssist::class),
+				'decisionService' => $this->createMock(AssessedDecision::class),
+				'publicationService' => $this->createMock(OutcomePublisher::class),
+				'anonymisationAssist' => $this->createMock(AnonymisationAssist::class),
 				'userSession' => $session,
 				'caseAccessGuard' => new DeclaredCaseAccess(settingsService: $settings, groupManager: $groups),
 				'logger' => $logger,
-				'l10n' => $this->createMock(originalClassName: IL10N::class),
-				'handlerActs' => $this->createMock(originalClassName: HandlerActsAsSystem::class),
+				'l10n' => $this->createMock(IL10N::class),
+				'handlerActs' => $this->createMock(HandlerActsAsSystem::class),
 				'extensionNotice' => $notice,
 			]
 		);

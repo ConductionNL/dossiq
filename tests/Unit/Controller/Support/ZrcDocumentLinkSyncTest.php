@@ -169,25 +169,25 @@ class ZrcDocumentLinkSyncTest extends TestCase {
 			}
 		};
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		foreach (['debug', 'info', 'warning', 'error'] as $level) {
 			$logger->method($level)->willReturnCallback(function (string $message) use ($level): void {
 				$this->logged[] = $level . ': ' . $message;
 			});
 		}
 
-		$mappingService = $this->createMock(originalClassName: ZgwMappingServiceInterface::class);
+		$mappingService = $this->createMock(ZgwMappingServiceInterface::class);
 		$mappingService->method('getMapping')->willReturnCallback(static fn (string $key): ?array => $mappings[$key] ?? null);
 
-		$this->zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
+		$this->zgw = $this->createMock(ZgwServiceInterface::class);
 		$this->bridgeOf($this->zgw)->method('objectService')->willReturn($store);
 		$this->partsOf($this->zgw)->method('baseUrl')->willReturn('https://h/zaken/api/v1/zaken');
 		$this->zgw->method('loadMappingConfig')->willReturn(['sourceRegister' => '12', 'sourceSchema' => '34']);
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
-		return new ZrcDocumentLinkSync(zgwService: $this->zgw, request: $this->createMock(originalClassName: IRequest::class), l10n: $l10n, mappings: $mappingService, logger: $logger, openRegister: $this->bridgeOf($this->zgw));
+		return new ZrcDocumentLinkSync(zgwService: $this->zgw, request: $this->createMock(IRequest::class), l10n: $l10n, mappings: $mappingService, logger: $logger, openRegister: $this->bridgeOf($this->zgw));
 	}//end sync()
 
 	/**

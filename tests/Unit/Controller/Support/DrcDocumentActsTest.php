@@ -107,12 +107,12 @@ final class DrcDocumentActsTest extends TestCase {
 	 */
 	private function acts(): DrcDocumentActs {
 		return new DrcDocumentActs(
-			zgwService: $this->createMock(originalClassName: ZgwServiceInterface::class),
-			request: $this->createMock(originalClassName: IRequest::class),
-			l10n: $this->createMock(originalClassName: IL10N::class),
-			documents: $this->createMock(originalClassName: ZgwDocumentService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			openRegister: $this->createMock(originalClassName: OpenRegisterBridge::class)
+			zgwService: $this->createMock(ZgwServiceInterface::class),
+			request: $this->createMock(IRequest::class),
+			l10n: $this->createMock(IL10N::class),
+			documents: $this->createMock(ZgwDocumentService::class),
+			logger: $this->createMock(LoggerInterface::class),
+			openRegister: $this->createMock(OpenRegisterBridge::class)
 		);
 	}//end acts()
 

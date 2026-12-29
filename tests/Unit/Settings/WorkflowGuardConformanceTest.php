@@ -96,6 +96,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Assessment\AssessmentRecords
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  * @uses \OCA\Dossiq\Service\Transitions\DateReachedGuard
+ * @uses \OCA\Dossiq\Support\CaseFieldValue
  */
 class WorkflowGuardConformanceTest extends TestCase {
 
@@ -307,7 +308,7 @@ class WorkflowGuardConformanceTest extends TestCase {
 				documentAssessment: new DocumentAssessmentGuard(
 					new DocumentAssessments(
 						settingsService: $settings,
-						userSession: $this->createMock(originalClassName: IUserSession::class),
+						userSession: $this->createMock(IUserSession::class),
 						logger: new NullLogger()
 					),
 					new NullLogger(),

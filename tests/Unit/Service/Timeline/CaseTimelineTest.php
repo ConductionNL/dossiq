@@ -578,8 +578,10 @@ class CaseTimelineTest extends TestCase {
 			caseId: 'case-1',
 			kind: TimelineKinds::MAIL_OUT,
 			message: 'Beschikking verzonden',
-			fields: ['recipient' => 'a@example.org', 'subject' => 'Beschikking'],
-			visibility: CaseTimeline::PUBLIC_ENTRY,
+			options: [
+				'fields' => ['recipient' => 'a@example.org', 'subject' => 'Beschikking'],
+				'visibility' => CaseTimeline::PUBLIC_ENTRY,
+			],
 		);
 
 		$this->assertSame('entry-1', $id);
@@ -609,8 +611,10 @@ class CaseTimelineTest extends TestCase {
 			caseId: 'case-1',
 			kind: TimelineKinds::REPORTER_REVEALED,
 			message: 'Melder onthuld',
-			fields: ['requestedBy' => 'rbos', 'custodian' => 'vtrouw'],
-			audienceGroups: ['vertrouwenspersonen'],
+			options: [
+				'fields' => ['requestedBy' => 'rbos', 'custodian' => 'vtrouw'],
+				'audienceGroups' => ['vertrouwenspersonen'],
+			],
 		);
 
 		if (method_exists('OCA\\OpenRegister\\Notifications\\Db\\TimelineEntry', 'audienceGroupList') === true) {
@@ -653,7 +657,9 @@ class CaseTimelineTest extends TestCase {
 			caseId: 'case-1',
 			kind: TimelineKinds::CONTACTMOMENT,
 			message: 'Gebeld over drie zaken',
-			relatedCaseIds: ['case-2', 'case-3'],
+			options: [
+				'relatedCaseIds' => ['case-2', 'case-3'],
+			],
 		);
 
 		$this->assertSame('entry-many-0', $id);
@@ -678,7 +684,9 @@ class CaseTimelineTest extends TestCase {
 			caseId: 'case-1',
 			kind: TimelineKinds::CONTACTMOMENT,
 			message: 'Gebeld',
-			relatedCaseIds: ['case-1', 'case-2', 'case-2'],
+			options: [
+				'relatedCaseIds' => ['case-1', 'case-2', 'case-2'],
+			],
 		);
 
 		$objects = $this->writer->writtenToMany[0];
@@ -710,7 +718,9 @@ class CaseTimelineTest extends TestCase {
 			caseId: 'case-1',
 			kind: TimelineKinds::CONTACTMOMENT,
 			message: 'Gebeld',
-			relatedCaseIds: ['case-2', 'case-3'],
+			options: [
+				'relatedCaseIds' => ['case-2', 'case-3'],
+			],
 		);
 
 		$this->assertSame(['case-3'], $named);
@@ -742,7 +752,9 @@ class CaseTimelineTest extends TestCase {
 			caseId: 'case-1',
 			kind: TimelineKinds::CONTACTMOMENT,
 			message: 'Gebeld',
-			relatedCaseIds: ['case-2', 'case-3'],
+			options: [
+				'relatedCaseIds' => ['case-2', 'case-3'],
+			],
 		);
 
 		$this->assertSame('entry-many-0', $id);
@@ -767,7 +779,9 @@ class CaseTimelineTest extends TestCase {
 			caseId: 'case-1',
 			kind: TimelineKinds::CONTACTMOMENT,
 			message: 'Gebeld',
-			relatedCaseIds: ['case-2'],
+			options: [
+				'relatedCaseIds' => ['case-2'],
+			],
 		);
 
 		$this->assertSame('', $id);

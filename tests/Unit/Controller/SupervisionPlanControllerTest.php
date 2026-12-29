@@ -46,7 +46,7 @@ class SupervisionPlanControllerTest extends TestCase {
 		string $format='json',
 		string $period=''
 	): SupervisionPlanController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static function (string $key, mixed $default=null) use ($from, $format, $period): mixed {
 				if ($key === 'from') {
@@ -65,16 +65,16 @@ class SupervisionPlanControllerTest extends TestCase {
 			}
 		);
 
-		$reader = $this->createMock(originalClassName: SupervisionPlanReader::class);
+		$reader = $this->createMock(SupervisionPlanReader::class);
 		$reader->method('read')->willReturn($read);
 		$reader->method('idForYear')->willReturn($year);
 
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(ITimeFactory::class);
 		$time->method('now')->willReturn(new DateTimeImmutable('2026-11-24T10:00:00+01:00'));
 
 		$progress = new SupervisionPlanProgress();
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static function (string $text, $params=[]): string {
 				if ($params === []) {
@@ -299,9 +299,11 @@ class SupervisionPlanControllerTest extends TestCase {
 
 		$rows = $this->rowsOf(csv: $csv);
 		$this->assertSame(expected: ['Category', 'Proposed date', 'Risk profile'], actual: $rows[0]);
-		$this->assertGreaterThan(expected: 0, actual: $visits);
+		$this->assertGreaterThan(0, actual: $visits);
 		$this->assertCount(expectedCount: $visits + 1, haystack: $rows);
 		$this->assertSame(expected: [$json['categories'][0]['name'], $json['categories'][0]['firstDate']], actual: array_slice($rows[1], 0, 2));
+		$this->assertSame(expected: (string)$json['categories'][0]['visits'][0]['riskProfile'], actual: $rows[1][2]);
+		$this->assertNotSame(expected: $rows[1][1], actual: $rows[1][2]);
 	}//end testTheProposalOfAYearDownloadsAsCsv()
 
 	/**

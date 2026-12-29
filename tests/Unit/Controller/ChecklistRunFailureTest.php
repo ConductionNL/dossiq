@@ -48,7 +48,7 @@ final class ChecklistRunFailureTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnOpenRegisterRefusalIsTheCallersFault(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->exactly(count: 2))->method('info')->with(
 			$this->stringStartsWith(prefix: 'Rejected checklist run for case case-7: '),
 			['app' => 'dossiq']
@@ -73,7 +73,7 @@ final class ChecklistRunFailureTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheAppsOwnRefusalIsA422(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method($this->anything());
 		$failure = new ChecklistRunFailure(logger: $logger, appName: 'dossiq');
 
@@ -89,7 +89,7 @@ final class ChecklistRunFailureTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnythingElseIsAServerFault(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with(
 			'Failed to submit a checklist run for case case-7: the store is gone',
 			['app' => 'dossiq']

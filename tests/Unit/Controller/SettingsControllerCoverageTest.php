@@ -51,25 +51,25 @@ class SettingsControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testObjectServiceFromContainerWhenInstalled(): void {
-		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$objectService = $this->createMock(ObjectServiceInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->expects($this->once())
 			->method('get')
 			->with('OCA\OpenRegister\Service\ObjectService')
 			->willReturn($objectService);
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('getInstalledApps')->willReturn(['files', 'openregister']);
 
 		$controller = new SettingsController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			container: $container,
 			appManager: $appManager,
-			settingsService: $this->createMock(originalClassName: SettingsServiceInterface::class),
+			settingsService: $this->createMock(SettingsServiceInterface::class),
 			adminCaller: new AdminCaller(
-				userSession: $this->createMock(originalClassName: IUserSession::class),
-				groupManager: $this->createMock(originalClassName: IGroupManager::class)
+				userSession: $this->createMock(IUserSession::class),
+				groupManager: $this->createMock(IGroupManager::class)
 			),
-			l10n: $this->createMock(originalClassName: IL10N::class),
+			l10n: $this->createMock(IL10N::class),
 		);
 
 		$this->assertSame(expected: $objectService, actual: $controller->getObjectService());

@@ -83,7 +83,7 @@ final class PortalAnswerReadTest extends TestCase {
 	 * @return IRequest
 	 */
 	private function request(array $params, mixed $uploaded): IRequest {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnMap($params);
 		$request->method('getUploadedFile')->with('bijlagen')->willReturn($uploaded);
 		return $request;

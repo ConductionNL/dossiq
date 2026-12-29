@@ -142,7 +142,7 @@ final class MenuStructureTest extends TestCase {
 	 */
 	private function structureFrom(IAppConfig $appConfig): string {
 		$provided = [];
-		$state = $this->createMock(originalClassName: IInitialState::class);
+		$state = $this->createMock(IInitialState::class);
 		$state->method('provideInitialState')->willReturnCallback(
 			static function (string $key, mixed $data) use (&$provided): void {
 				$provided[$key] = $data;

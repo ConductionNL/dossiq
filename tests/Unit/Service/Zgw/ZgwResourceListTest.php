@@ -105,7 +105,7 @@ final class ZgwResourceListTest extends TestCase {
 			}
 		};
 
-		$zgw = $this->createMock(originalClassName: ZgwService::class);
+		$zgw = $this->createMock(ZgwService::class);
 		$this->mappingOf($zgw)->method('queryFilters')->willReturn(['status' => 'open']);
 		$this->partsOf($zgw)->method('baseUrl')->willReturn('https://host.example/zaken');
 		$this->mappingOf($zgw)->method('outboundEntity')->willReturn((object)['name' => 'out']);
@@ -114,18 +114,18 @@ final class ZgwResourceListTest extends TestCase {
 		);
 
 		$errors = &$this->errors;
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('error')->willReturnCallback(
 			static function (string $message) use (&$errors): void {
 				$errors[] = $message;
 			}
 		);
 
-		$pagination = $this->createMock(originalClassName: ZgwPaginationHelper::class);
+		$pagination = $this->createMock(ZgwPaginationHelper::class);
 		$pagination->method('wrapResults')->willReturnCallback(
-			static function (array $mappedObjects, int $totalCount, int $page, int $pageSize) use (&$windows): array {
-				$windows[] = [$page, $pageSize];
-				return ['count' => $totalCount, 'results' => $mappedObjects];
+			static function (array $mappedObjects, array $window) use (&$windows): array {
+				$windows[] = [$window['page'], $window['pageSize']];
+				return ['count' => $window['totalCount'], 'results' => $mappedObjects];
 			}
 		);
 
@@ -140,7 +140,7 @@ final class ZgwResourceListTest extends TestCase {
 	 * @return ResourceRoute
 	 */
 	private function route(array $params): ResourceRoute {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParams')->willReturn($params);
 
 		return new ResourceRoute(request: $request, api: 'zaken', resource: 'zaken');
@@ -172,7 +172,7 @@ final class ZgwResourceListTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithRecordsBothStoresArePaged(): void {
-		$records = $this->createMock(originalClassName: DecidiqBesluitRecords::class);
+		$records = $this->createMock(DecidiqBesluitRecords::class);
 		$records->expects(self::once())->method('pageOverBothStores')->willReturnCallback(
 			static function (array $filters, int $offset, int $limit, callable $localSearch): array {
 				$local = $localSearch(['_limit' => $limit, '_offset' => $offset]);
@@ -198,7 +198,7 @@ final class ZgwResourceListTest extends TestCase {
 	 * @return void
 	 */
 	public function testAListedEntityIsMappedFromItsSerialisedForm(): void {
-		$records = $this->createMock(originalClassName: DecidiqBesluitRecords::class);
+		$records = $this->createMock(DecidiqBesluitRecords::class);
 		$records->method('pageOverBothStores')->willReturn(
 			[
 				'results' => [

@@ -62,8 +62,8 @@ class CooperationRequestActionsCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->repository = $this->createMock(originalClassName: DsoObjectRepositoryInterface::class);
-		$this->samenwerk  = $this->createMock(originalClassName: SamenwerkverzoekServiceInterface::class);
+		$this->repository = $this->createMock(DsoObjectRepositoryInterface::class);
+		$this->samenwerk  = $this->createMock(SamenwerkverzoekServiceInterface::class);
 	}//end setUp()
 
 	/**
@@ -90,7 +90,7 @@ class CooperationRequestActionsCoverageTest extends TestCase {
 		$this->repository->method('findSamenwerkverzoek')->with('sv-9')->willReturn(null);
 		$this->samenwerk->expects($this->never())->method('authorizeSamenwerkMutation');
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 
 		$this->assertNull(actual: $this->actions(organisation: null)->mutableSamenwerk(samenwerkId: 'sv-9', user: $user));
 	}//end testMissingSamenwerkverzoekAnswersNull()
@@ -101,7 +101,7 @@ class CooperationRequestActionsCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testExistingSamenwerkverzoekIsAuthorizedAndAnswered(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$this->repository->method('findSamenwerkverzoek')->with('sv-1')->willReturn(['id' => 'sv-1']);
 		$this->samenwerk->expects($this->once())->method('authorizeSamenwerkMutation')->with($user);
 
@@ -114,7 +114,7 @@ class CooperationRequestActionsCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testHandlersOrganisationInitiatesWhenTheCaseNamesNone(): void {
-		$organisation = $this->createMock(originalClassName: ActiveOrganisationProfileInterface::class);
+		$organisation = $this->createMock(ActiveOrganisationProfileInterface::class);
 		$organisation->method('read')->willReturn(['name' => ' Gemeente Tilburg ']);
 		$this->samenwerk->expects($this->once())->method('initiateSamenwerking')->with(
 			'case-1',

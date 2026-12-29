@@ -224,7 +224,8 @@ class TenantBillingServiceStoreTest extends TestCase {
 	public function testAnEmittedEventIsWrittenUnbilled(): void {
 		$store = $this->store();
 
-		$saved = $this->service(objectService: $store)->emitEvent('t-1', 'storage_increment', 3.0, 0.25, 'USD');
+		$amount = ['quantity' => 3.0, 'unitPrice' => 0.25, 'currency' => 'USD'];
+		$saved  = $this->service(objectService: $store)->emitEvent('t-1', 'storage_increment', $amount);
 
 		self::assertSame('ev-new', $saved['id']);
 		$object = $store->saved[0]['object'];

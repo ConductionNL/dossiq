@@ -233,7 +233,7 @@ final class IntakeTriageControllerTest extends TestCase {
 		$schemes = new ClassificationSchemes(appConfig: $appConfig);
 
 		return new IntakeTriageController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			userSession: $session,
 			roleGate: new IntakeRoleGate(userSession: $session, policy: $policy),
 			handlerGate: new CaseHandlerGate(userSession: $session, caseAccessGuard: $guard),
@@ -247,8 +247,8 @@ final class IntakeTriageControllerTest extends TestCase {
 				routing: new IntakeRoutingDeclarations(
 					narrowing: new AssigneeNarrowing(),
 					duplicates: new DuplicatePolicy(
-						container: $this->createMock(originalClassName: ContainerInterface::class),
-						groupManager: $this->createMock(originalClassName: IGroupManager::class),
+						container: $this->createMock(ContainerInterface::class),
+						groupManager: $this->createMock(IGroupManager::class),
 						logger: new NullLogger()
 					),
 					refusal: $this->refusal,

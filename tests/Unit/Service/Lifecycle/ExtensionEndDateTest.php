@@ -83,7 +83,7 @@ class ExtensionEndDateTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheCalendarRollsTheEndOfAPeriodOnly(): void {
-		$timer = $this->createMock(originalClassName: TermTimerService::class);
+		$timer = $this->createMock(TermTimerService::class);
 		$timer->expects($this->once())
 			->method('rollTermEndFor')
 			->with($this->callback(callback: static fn (DateTimeImmutable $date): bool => $date->format('Y-m-d') === '2027-03-13'))
@@ -109,7 +109,7 @@ class ExtensionEndDateTest extends TestCase {
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 */
 	public function testTheAskedEndIsNotRolled(): void {
-		$timer = $this->createMock(originalClassName: TermTimerService::class);
+		$timer = $this->createMock(TermTimerService::class);
 		$timer->expects($this->never())->method('rollTermEndFor');
 
 		$endDates = new ExtensionEndDate(timer: $timer);
@@ -133,7 +133,7 @@ class ExtensionEndDateTest extends TestCase {
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 */
 	public function testTheAskedEndWithoutAPeriodIsRefused(): void {
-		$timer = $this->createMock(originalClassName: TermTimerService::class);
+		$timer = $this->createMock(TermTimerService::class);
 		$timer->expects($this->never())->method('rollTermEndFor');
 
 		$this->expectException(exception: RuntimeException::class);

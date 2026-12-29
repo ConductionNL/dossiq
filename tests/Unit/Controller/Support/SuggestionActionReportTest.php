@@ -42,7 +42,7 @@ class SuggestionActionReportTest extends TestCase {
 	 * @return SuggestionActionReport
 	 */
 	private function report(array $params): SuggestionActionReport {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static function (string $key, mixed $default = null) use ($params): mixed {
 				if (array_key_exists($key, $params) === true) {

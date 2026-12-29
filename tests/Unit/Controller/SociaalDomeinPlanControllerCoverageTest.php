@@ -111,13 +111,13 @@ final class SociaalDomeinPlanControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->store         = $this->createMock(originalClassName: SociaalDomeinStoreInterface::class);
-		$this->goals         = $this->createMock(originalClassName: CasePlanGoalsInterface::class);
-		$this->interventions = $this->createMock(originalClassName: CasePlanInterventionsInterface::class);
-		$this->review        = $this->createMock(originalClassName: CasePlanReviewInterface::class);
-		$this->existence     = $this->createMock(originalClassName: CrossDomainExistenceInterface::class);
-		$this->planAccess    = $this->createMock(originalClassName: FamilyPlanAccessInterface::class);
-		$this->logger        = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->store         = $this->createMock(SociaalDomeinStoreInterface::class);
+		$this->goals         = $this->createMock(CasePlanGoalsInterface::class);
+		$this->interventions = $this->createMock(CasePlanInterventionsInterface::class);
+		$this->review        = $this->createMock(CasePlanReviewInterface::class);
+		$this->existence     = $this->createMock(CrossDomainExistenceInterface::class);
+		$this->planAccess    = $this->createMock(FamilyPlanAccessInterface::class);
+		$this->logger        = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -128,7 +128,7 @@ final class SociaalDomeinPlanControllerCoverageTest extends TestCase {
 	 * @return SociaalDomeinPlanController The controller.
 	 */
 	private function controller(array $params = []): SociaalDomeinPlanController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, $default = null) => ($params[$key] ?? $default)
 		);
@@ -471,7 +471,7 @@ final class SociaalDomeinPlanControllerCoverageTest extends TestCase {
 		$this->planAccess->expects($this->once())->method('planWrite')->with(self::PLAN_ID)->willReturn(Http::STATUS_OK);
 		$this->planAccess->method('currentUid')->willReturn('consulent');
 		$this->review->expects($this->once())->method('record')
-			->with(self::PLAN_ID, 'consulent', ['goal added'], '2027-05-01')
+			->with(self::PLAN_ID, 'consulent', ['changes' => ['goal added'], 'nextReviewDate' => '2027-05-01'])
 			->willReturn(['id' => self::PLAN_ID, 'reviewed' => true]);
 
 		$response = $this->controller(params: ['changes' => ['goal added'], 'nextReviewDate' => '2027-05-01'])
@@ -490,7 +490,7 @@ final class SociaalDomeinPlanControllerCoverageTest extends TestCase {
 		$this->planAccess->method('planWrite')->willReturn(Http::STATUS_OK);
 		$this->planAccess->method('currentUid')->willReturn('consulent');
 		$this->review->expects($this->once())->method('record')
-			->with(self::PLAN_ID, 'consulent', [], '')
+			->with(self::PLAN_ID, 'consulent', ['changes' => [], 'nextReviewDate' => ''])
 			->willReturn([]);
 
 		$response = $this->controller(params: ['changes' => 'not a list'])->recordReview(planId: self::PLAN_ID);

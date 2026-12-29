@@ -21,6 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
+use OCA\Dossiq\Tests\Unit\Support\RequestWithBody;
 use OCA\Dossiq\Controller\ConsultationController;
 use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\Consultation\ConsultationAccess;
@@ -105,7 +106,7 @@ final class ConsultationControllerActionsTest extends TestCase {
 	 * @return ConsultationController
 	 */
 	private function controller(): ConsultationController {
-		$request = $this->getMockBuilder(IRequest::class)->addMethods(['getContent'])->getMockForAbstractClass();
+		$request = $this->createMock(RequestWithBody::class);
 		$request->method('getContent')->willReturnCallback(fn (): string => $this->body);
 
 		return new ConsultationController(

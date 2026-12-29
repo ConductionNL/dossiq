@@ -371,23 +371,23 @@ class FieldEvidenceIsReachableTest extends TestCase {
 		bool $signedIn = true,
 		bool $configured = true,
 	): FieldEvidenceController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static function (string $key, mixed $default = null) use ($params): mixed {
 				return ($params[$key] ?? $default);
 			}
 		);
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		if ($signedIn === true) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn('inspecteur');
 			$session->method('getUser')->willReturn($user);
 		} else {
 			$session->method('getUser')->willReturn(null);
 		}
 
-		$guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
+		$guard = $this->createMock(CaseAccessQuestion::class);
 		$guard->method('allowsHandle')->willReturn($mayWrite);
 
 		$settings = $this->settings(configured: $configured);
@@ -413,7 +413,7 @@ class FieldEvidenceIsReachableTest extends TestCase {
 	 * @return SettingsService The settings service.
 	 */
 	private function settings(bool $configured): SettingsService {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static function (string $key, string $default = '') use ($configured): string {

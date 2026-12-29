@@ -85,14 +85,14 @@ class StatusDwellTimerTest extends TestCase {
 	 * @return StatusDwellTimer
 	 */
 	private function timer(): StatusDwellTimer {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getOpenRegisterClass')
 			->with(TermTimerService::ENGINE_CLASS)
 			->willReturn($this->engine);
 
 		return new StatusDwellTimer(
 			settingsService: $settings,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end timer()
 
@@ -104,13 +104,13 @@ class StatusDwellTimerTest extends TestCase {
 	 * @return StatusDeclarations
 	 */
 	private function declarations(array $statusTypes): StatusDeclarations {
-		$lookup = $this->createMock(originalClassName: StatusTypeLookup::class);
+		$lookup = $this->createMock(StatusTypeLookup::class);
 		$lookup->method('rowFor')->willReturnCallback(
 			static fn (string $statusTypeId): array => ($statusTypes[$statusTypeId] ?? []),
 		);
 
 		$declaration = new StatusDeclaration();
-		$resolver = $this->createMock(originalClassName: CaseTypeResolver::class);
+		$resolver = $this->createMock(CaseTypeResolver::class);
 		$resolver->method('statusTypesFor')->willReturn(array_values($statusTypes));
 
 		return new StatusDeclarations(
@@ -252,14 +252,14 @@ class StatusDwellTimerTest extends TestCase {
 	 * @return StatusDwellTimer
 	 */
 	private function timerWithoutEngine(): StatusDwellTimer {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getOpenRegisterClass')
 			->with(TermTimerService::ENGINE_CLASS)
 			->willReturn(null);
 
 		return new StatusDwellTimer(
 			settingsService: $settings,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end timerWithoutEngine()
 

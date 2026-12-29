@@ -65,21 +65,21 @@ class PublicRestrictionRegistrationListenerTest extends TestCase {
 		?LoggerInterface $logger = null,
 		?array $delivery = ['delivered' => true, 'identifier' => 'kad-1'],
 	): PublicRestrictionRegistrationListener {
-		$resolver = $this->createMock(originalClassName: ObjectSchemaSlugResolverInterface::class);
+		$resolver = $this->createMock(ObjectSchemaSlugResolverInterface::class);
 		$resolver->method('resolveFromPayload')->willReturnCallback(
 			static fn (array $payload): string => (string)($payload['@self']['schema'] ?? '')
 		);
 
-		$cases = $this->createMock(originalClassName: CaseObjectReaderInterface::class);
+		$cases = $this->createMock(CaseObjectReaderInterface::class);
 		$cases->method('fetchCaseById')->willReturnCallback(
 			static fn (string $caseUuid): ?array => ['case-1' => ['id' => 'case-1', 'caseType' => 'ct-1']][$caseUuid] ?? null
 		);
 		$cases->method('loadCaseType')->with('ct-1')->willReturn(['id' => 'ct-1', 'publicRestrictionType' => $restrictionType]);
 
-		$registry = $this->createMock(originalClassName: ConfiguredRegistryServiceInterface::class);
+		$registry = $this->createMock(ConfiguredRegistryServiceInterface::class);
 		$registry->method('list')->with('location_schema', ['case' => 'case-1'])->willReturn($locations);
 
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			function (GatewayDeliveryRequestedEvent $event) use ($delivery): void {
 				if ($delivery !== null) {
@@ -94,7 +94,7 @@ class PublicRestrictionRegistrationListenerTest extends TestCase {
 			slugResolver: $resolver,
 			requests: new PublicRestrictionRequests(cases: $cases, registry: $registry),
 			dispatcher: $dispatcher,
-			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class))
+			logger: ($logger ?? $this->createMock(LoggerInterface::class))
 		);
 	}//end listener()
 
@@ -107,7 +107,7 @@ class PublicRestrictionRegistrationListenerTest extends TestCase {
 	 * @return ObjectCreatedEvent
 	 */
 	private function created(array $record, string $schema = 'decision'): ObjectCreatedEvent {
-		$entity = $this->createMock(originalClassName: ObjectEntity::class);
+		$entity = $this->createMock(ObjectEntity::class);
 		$entity->method('jsonSerialize')->willReturn(array_merge(['@self' => ['id' => 'dec-1', 'schema' => $schema]], $record));
 
 		return new ObjectCreatedEvent(object: $entity);
@@ -184,7 +184,7 @@ class PublicRestrictionRegistrationListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testACaseWithoutAnAddressIsLogged(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects(self::once())->method('warning')->with(self::stringContains(string: 'no BAG address'));
 		$listener = $this->listener(restrictionType: 'Bestuursdwang', locations: [['addressDesignationId' => '']], logger: $logger);
 
@@ -199,7 +199,7 @@ class PublicRestrictionRegistrationListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnansweredRequestIsLogged(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects(self::once())->method('warning')->with(
 			self::stringContains(string: 'was not registered'),
 			self::callback(callback: static fn (array $context): bool => $context['reason'] === 'integriq did not answer')
@@ -222,20 +222,20 @@ class PublicRestrictionRegistrationListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingReadIsSwallowed(): void {
-		$resolver = $this->createMock(originalClassName: ObjectSchemaSlugResolverInterface::class);
+		$resolver = $this->createMock(ObjectSchemaSlugResolverInterface::class);
 		$resolver->method('resolveFromPayload')->willReturn('decision');
-		$cases = $this->createMock(originalClassName: CaseObjectReaderInterface::class);
+		$cases = $this->createMock(CaseObjectReaderInterface::class);
 		$cases->method('fetchCaseById')->willThrowException(new RuntimeException('store down'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects(self::once())->method('warning');
 
 		$listener = new PublicRestrictionRegistrationListener(
 			slugResolver: $resolver,
 			requests: new PublicRestrictionRequests(
 				cases: $cases,
-				registry: $this->createMock(originalClassName: ConfiguredRegistryServiceInterface::class)
+				registry: $this->createMock(ConfiguredRegistryServiceInterface::class)
 			),
-			dispatcher: $this->createMock(originalClassName: IEventDispatcher::class),
+			dispatcher: $this->createMock(IEventDispatcher::class),
 			logger: $logger
 		);
 		$listener->handle(event: $this->created(record: ['id' => 'dec-1', 'case' => 'case-1']));

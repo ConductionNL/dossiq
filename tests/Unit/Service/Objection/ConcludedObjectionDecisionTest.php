@@ -50,14 +50,15 @@ final class ConcludedObjectionDecisionTest extends TestCase {
 	/**
 	 * The recorder, writing into this test.
 	 *
-	 * @param array<string, string> $config The app config.
+	 * @param array<string, string> $config        The app config.
+	 * @param object|null           $objectService The object service the settings answer.
 	 *
 	 * @return ConcludedObjectionDecision
 	 */
-	private function recorder(array $config = ['register' => 'reg', 'bezwaar_decision_schema' => 'dec']): ConcludedObjectionDecision {
+	private function recorder(array $config = ['register' => 'reg', 'bezwaar_decision_schema' => 'dec'], ?object $objectService = new \stdClass()): ConcludedObjectionDecision {
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key): string => ($config[$key] ?? ''));
-		$settings->method('getObjectService')->willReturn(new \stdClass());
+		$settings->method('getObjectService')->willReturn($objectService);
 		$test = $this;
 
 		return new class($settings, new DecisionStatusMoves(lifecycle: BareDecisionDocumentLifecycle::make()), new NullLogger(), $test) extends ConcludedObjectionDecision {
@@ -200,6 +201,24 @@ final class ConcludedObjectionDecisionTest extends TestCase {
 		$this->recorder(config: [])->record(conclusion: self::conclusion('approved', ''));
 		$this->assertSame([], $this->writes);
 	}//end testNothingElseMoves()
+
+	/**
+	 * Nothing moves without the object service, the register or the schema, or for a conclusion without its ids.
+	 *
+	 * @return void
+	 */
+	public function testNothingMovesWithAPartOfTheSetUpOrTheConclusionMissing(): void {
+		$this->stored = self::raised();
+		$this->recorder(objectService: null)->record(conclusion: self::conclusion('approved'));
+		$this->recorder(config: ['bezwaar_decision_schema' => 'dec'])->record(conclusion: self::conclusion('approved'));
+		$this->recorder(config: ['register' => 'reg'])->record(conclusion: self::conclusion('approved', ''));
+		$this->recorder()->record(conclusion: array_merge(self::conclusion('approved'), ['subjectId' => '']));
+		$this->recorder()->record(conclusion: array_merge(self::conclusion('approved'), ['decisionId' => '']));
+		$this->assertSame([], $this->writes);
+
+		$this->recorder()->record(conclusion: self::conclusion('approved'));
+		$this->assertCount(1, $this->writes, 'The full set-up does move it.');
+	}//end testNothingMovesWithAPartOfTheSetUpOrTheConclusionMissing()
 
 	/**
 	 * A failed write is logged and does not throw; the listener goes on.

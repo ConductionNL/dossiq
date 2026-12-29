@@ -76,7 +76,7 @@ class PublicCaseSurvivorRenderTest extends TestCase {
 		$settings->method('getObjectService')->willReturn($objects);
 		$settings->method('getConfigValue')->willReturnMap([['register', '', 'dossiq'], ['case_schema', '', 'case']]);
 
-		$view = new PublicSurvivorView(settingsService: $settings, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$view = new PublicSurvivorView(settingsService: $settings, logger: $this->createMock(LoggerInterface::class));
 
 		$this->assertSame(expected: ['id' => 'case-a'], actual: $view->survivorSeenPublicly(caseId: 'case-a'));
 		$this->assertSame([[true, true]], $objects->renders);

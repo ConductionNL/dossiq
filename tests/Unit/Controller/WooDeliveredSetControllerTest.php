@@ -95,7 +95,7 @@ class WooDeliveredSetControllerTest extends TestCase {
 		]));
 		$documents = new DisclosureCaseDocuments(
 			settingsService: $settings,
-			rootFolder: $this->createMock(originalClassName: IRootFolder::class),
+			rootFolder: $this->createMock(IRootFolder::class),
 			logger: new NullLogger()
 		);
 		$this->verifier = new DisclosureDeliveredSetVerifier(
@@ -179,7 +179,7 @@ class WooDeliveredSetControllerTest extends TestCase {
 			sets: new DisclosureDeliveredSetWriter(settings: $settings),
 			documents: new DisclosureCaseDocuments(
 				settingsService: $settings,
-				rootFolder: $this->createMock(originalClassName: IRootFolder::class),
+				rootFolder: $this->createMock(IRootFolder::class),
 				logger: new NullLogger()
 			),
 		);

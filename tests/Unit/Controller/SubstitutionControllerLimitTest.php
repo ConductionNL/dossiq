@@ -51,7 +51,7 @@ class SubstitutionControllerLimitTest extends TestCase {
 	 * @return void
 	 */
 	public function testAllSubstitutionsAppliesLimit(): void {
-		$settingsService = $this->createMock(originalClassName: SettingsService::class);
+		$settingsService = $this->createMock(SettingsService::class);
 		$settingsService->method('getConfigValue')->willReturnCallback(
 			static function (string $key, string $default = ''): string {
 				$map = [
@@ -90,8 +90,8 @@ class SubstitutionControllerLimitTest extends TestCase {
 
 		$accessGuard = new SubstitutionAccessGuard(
 			settingsService: $settingsService,
-			userSession: $this->createMock(originalClassName: IUserSession::class),
-			groupManager: $this->createMock(originalClassName: IGroupManager::class),
+			userSession: $this->createMock(IUserSession::class),
+			groupManager: $this->createMock(IGroupManager::class),
 		);
 
 		$method = new \ReflectionMethod(SubstitutionAccessGuard::class, 'allSubstitutions');
@@ -100,6 +100,6 @@ class SubstitutionControllerLimitTest extends TestCase {
 
 		$this->assertIsArray(actual: $objectService->captured);
 		$this->assertArrayHasKey(key: '_limit', array: $objectService->captured);
-		$this->assertGreaterThan(expected: 0, actual: $objectService->captured['_limit']);
+		$this->assertGreaterThan(0, actual: $objectService->captured['_limit']);
 	}//end testAllSubstitutionsAppliesLimit()
 }//end class

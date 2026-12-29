@@ -127,7 +127,7 @@ class ConsultationService implements ConsultationServiceInterface {
 		$data['latestResponseDate'] = $this->terms->deadlineFor(given: (string)($data['latestResponseDate'] ?? ''));
 
 		// Validate required fields.
-		$this->assertRequiredConsultationFields(data: $data);
+		$this->rules->assertRequiredFields(data: $data);
 
 		// Generate unique consultation number.
 		$data['consultationNumber'] = $this->records->repository->nextConsultationNumber(
@@ -140,33 +140,68 @@ class ConsultationService implements ConsultationServiceInterface {
 		$data['status'] = 'open';
 		$data['createdAt'] = $this->dates->nowAsMoment();
 
-		$consultation = $objectService->saveObject(
-			object: $data,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema))
-		);
+		return $this->storeConsultation(data: $data);
+	}//end createConsultation()
 
-		$consultationId = $this->idOf(consultation: $consultation, data: $data);
+	/**
+	 * Store a new consultation as its task only, or as a row (and the task beside it).
+	 *
+	 * @param array<string, mixed> $data The validated consultation data, with number and defaults
+	 *
+	 * @return array<string, mixed> Created consultation with ID and number
+	 *
+	 * @throws \RuntimeException If decidesk refuses or the store fails
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	private function storeConsultation(array $data): array {
+		if ($this->records->writesTasks() === true) {
+			return $this->createTaskConsultation(data: $data);
+		}
+
+		[$register, $schema] = $this->requireConsultationSchema();
+		$store = ['objectService' => $this->requireObjectService(), 'register' => $register, 'schema' => $schema];
+		$target = new ObjectFindTarget(register: $register, schema: $schema);
+		$saved = $store['objectService']->saveObject(object: $data, options: new ObjectSaveOptions(target: $target));
+		$consultationId = (string)$this->records->savedId(consultation: $saved, data: $data);
 
 		// REQ-PDRD-001 / REQ-PDRD-002: a consultatie is an advice request that
 		// is *decided* in decidesk. Raise a decidesk `advice` Decision and
 		// persist its ref. Fail CLOSED: never author the consultation advice
 		// outcome locally as a fallback, and leave no request behind when the
 		// raise refuses (the row was saved first because the raise needs its id).
-		$decisionRef = $this->raiseAndPersistAdviceDecision(
-			store: ['objectService' => $objectService, 'register' => $register, 'schema' => $schema],
-			consultation: ['id' => (string)$consultationId, 'data' => $data],
-		);
+		$decisionRef = $this->raiseAndPersistAdviceDecision(store: $store, consultation: ['id' => $consultationId, 'data' => $data]);
 
-		// The advice request is the first obligation, not a special case: a
-		// mandatory consultation places the obligation the transition engine
-		// reads. It follows the raise, so a refused request places none.
-		$this->records->adviceObligations(rules: $this->rules)->place(consultationId: (string)$consultationId, data: $data);
-
-		// Dual-run (advice-onto-task 4.2): the task beside the row, when advice_store says so.
-		$this->records->taskStore?->fileConsultation(consultation: $data, rowId: (string)$consultationId);
+		// The advice request is the first obligation, placed after the raise so a refused request places none;
+		// dual-run (advice-onto-task 4.2): the task beside the row, when advice_store says so.
+		$this->records->followRow(consultationId: $consultationId, data: $data);
 
 		return $this->createdSummary(consultationId: $consultationId, data: $data, decisionRef: $decisionRef);
-	}//end createConsultation()
+	}//end storeConsultation()
+
+	/**
+	 * Create a consultation as its advice task only, without a consultation row.
+	 *
+	 * @param array<string, mixed> $data The validated consultation data, with number and defaults
+	 *
+	 * @return array<string, mixed> Created consultation with ID and number
+	 *
+	 * @throws \RuntimeException If decidesk refuses or the task cannot be written
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	private function createTaskConsultation(array $data): array {
+		$register = (string)$this->settingsService->getConfigValue('register');
+		$filed = $this->records->taskFiling(rules: $this->rules)->file(
+			data: $data,
+			hooks: [
+				'raise'  => fn (string $id): string => $this->raiseConsultationAdvice(register: $register, consultationId: $id, data: $data),
+				'refuse' => fn (\RuntimeException $error): RuntimeException => $this->failedClosed(error: $error),
+			]
+		);
+
+		return $this->createdSummary(consultationId: $filed['id'], data: $data, decisionRef: $filed['decisionRef']);
+	}//end createTaskConsultation()
 
 	/**
 	 * The configured register and consultation schema.
@@ -187,29 +222,6 @@ class ConsultationService implements ConsultationServiceInterface {
 
 		return [$register, $schema];
 	}//end requireConsultationSchema()
-
-	/**
-	 * The id of a saved consultation: the stored object's uuid, else the id it was given.
-	 *
-	 * @param mixed                $consultation What the save answered
-	 * @param array<string, mixed> $data         The consultation data
-	 *
-	 * @return mixed The consultation id
-	 *
-	 * @spec openspec/changes/archive/2026-06-13-consultation-management/tasks.md#TASK-CN-02
-	 * @spec openspec/changes/advice-onto-task/tasks.md
-	 */
-	private function idOf(mixed $consultation, array $data): mixed {
-		$consultationId = ($data['id'] ?? '');
-		if (is_object($consultation) === true) {
-			$consultationId = $consultation->getUuid();
-		} else if (is_array($consultation) === true && (string)($consultation['id'] ?? '') !== '') {
-			// A save that answers the stored array carries the id it was stored under.
-			$consultationId = $consultation['id'];
-		}
-
-		return $consultationId;
-	}//end idOf()
 
 	/**
 	 * Log the created consultation and answer its summary.
@@ -295,15 +307,10 @@ class ConsultationService implements ConsultationServiceInterface {
 	public function updateStatus(string $consultationId, string $newStatus): array {
 		$this->assertValidTransition(consultationId: $consultationId, newStatus: $newStatus);
 
-		$objectService = $this->requireObjectService();
-
-		$register = $this->settingsService->getConfigValue('register');
-		$schema = $this->settingsService->getConfigValue('consultation_schema');
-
 		$updateData = $this->statusChanges(newStatus: $newStatus);
+		$this->records->writeRow(consultationId: (string)$consultationId, changes: $updateData);
 
-		$this->patchObjectAsArrayUnscoped(objectService: $objectService, target: [$register, $schema], id: (string)$consultationId, changes: $updateData);
-		// Advice-onto-task 4.3: an answer or a withdrawal follows onto the consultation's task while both stores are written.
+		// Advice-onto-task 4.3: an answer or a withdrawal follows onto the consultation's task.
 		$this->records->taskStore?->consultationFollower()->follow(rowId: (string)$consultationId, update: $updateData);
 
 		// Meeting the obligation is what RELEASES the case, and it happens on
@@ -377,27 +384,9 @@ class ConsultationService implements ConsultationServiceInterface {
 	public function submitResponse(string $consultationId, array $response): array {
 		$advies = $this->rules->adviceOf(response: $response);
 
-		$objectService = $this->requireObjectService();
-
-		$register = $this->settingsService->getConfigValue('register');
-		$schema = $this->settingsService->getConfigValue('consultation_schema');
-
 		$updateData = $this->adviceChanges(advies: $advies, response: $response);
+		$this->records->writeAnswer(consultationId: $consultationId, changes: $updateData);
 
-		// The lifecycle takes an answer from in_handling only: a request still
-		// open or received first walks the declared steps, one write each, so
-		// OpenRegister's lifecycle check passes and the trail shows them.
-		$stored = $this->getConsultation(consultationId: $consultationId);
-		foreach ($this->rules->stepsBeforeAnswer(current: (string)($stored['status'] ?? '')) as $step) {
-			$this->patchObjectAsArrayUnscoped(
-				objectService: $objectService,
-				target: [$register, $schema],
-				id: (string)$consultationId,
-				changes: ['status' => $step]
-			);
-		}
-
-		$this->patchObjectAsArrayUnscoped(objectService: $objectService, target: [$register, $schema], id: (string)$consultationId, changes: $updateData);
 		// The answer is what the obligation waits on, as for a status move: an
 		// answered mandatory advice that left its obligation open withheld the
 		// step to the decision for ever (case-type-advice-types 4.1, live).
@@ -455,7 +444,23 @@ class ConsultationService implements ConsultationServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-13-consultation-management/tasks.md#TASK-CN-02
 	 */
 	public function deleteConsultation(string $consultationId): bool {
-		return $this->records->repository->deleteConsultation(consultationId: $consultationId);
+		// Advice-onto-task: a consultation held as a task is withdrawn by cancelling that task; it has no row to delete.
+		$cancelled = $this->records->taskStore?->consultationFollower()->follow(
+			rowId: (string)$consultationId,
+			update: ['status' => 'withdrawn']
+		) === true;
+		if ($cancelled === false) {
+			return $this->records->repository->deleteConsultation(consultationId: $consultationId);
+		}
+
+		try {
+			$this->records->repository->deleteConsultation(consultationId: $consultationId);
+		} catch (\Throwable) {
+			// A task-only consultation has no row; the cancelled task is the whole delete.
+			return true;
+		}
+
+		return true;
 	}//end deleteConsultation()
 
 	/**
@@ -490,11 +495,9 @@ class ConsultationService implements ConsultationServiceInterface {
 	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-cases-consultations-read-the-store-the-setting-names-req-adv-task-05
 	 */
 	public function getBlockingConsultations(string $caseId): array {
-		// The blocking guard keeps reading the rows: the obligations it settles are kept on them (advice-onto-task 4.3).
-		$all = $this->records->repository->getConsultationsForCase(caseId: $caseId);
 		$blocking = [];
 
-		foreach ($all as $consultation) {
+		foreach ($this->guardedConsultations(caseId: $caseId) as $consultation) {
 			if ($this->consultationBlocks(consultation: $consultation) === true) {
 				$blocking[] = $consultation;
 			}
@@ -502,6 +505,25 @@ class ConsultationService implements ConsultationServiceInterface {
 
 		return $blocking;
 	}//end getBlockingConsultations()
+
+	/**
+	 * The case's consultations the blocking guard reads.
+	 *
+	 * Under `task` no row is written, so they come from their tasks
+	 * (advice-onto-task 4.10d); under `schema` the guard keeps reading the
+	 * rows, which hold the obligations it settles (4.3).
+	 *
+	 * @param string $caseId The parent case UUID
+	 *
+	 * @return array<int, array<string, mixed>> The consultations.
+	 */
+	private function guardedConsultations(string $caseId): array {
+		if ($this->records->writesTasks() === true) {
+			return $this->records->repository->consultationsOnCase(caseId: $caseId);
+		}
+
+		return $this->records->repository->getConsultationsForCase(caseId: $caseId);
+	}//end guardedConsultations()
 
 	/**
 	 * Whether one consultation is holding its case.
@@ -649,7 +671,12 @@ class ConsultationService implements ConsultationServiceInterface {
 			'extensionApproved' => true,
 		];
 
-		$this->patchObjectAsArrayUnscoped(objectService: $objectService, target: [$register, $schema], id: (string)$consultationId, changes: $updateData);
+		// Under the task store a consultation opened there has no row; its task carries the deadline.
+		if ($this->records->writesTasks() === false || $this->records->repository->findRow(consultationId: (string)$consultationId) !== null) {
+			$this->patchObjectAsArrayUnscoped(objectService: $objectService, target: [$register, $schema], id: (string)$consultationId, changes: $updateData);
+		}
+
+		$this->records->taskStore?->consultationFollower()->extend(rowId: (string)$consultationId, newDeadline: $newDeadline);
 
 		$this->logger->info(
 			'Extension approved for consultation ' . $consultationId . ', new deadline: ' . $newDeadline,
@@ -662,33 +689,6 @@ class ConsultationService implements ConsultationServiceInterface {
 			'extensionApproved' => true,
 		];
 	}//end approveExtension()
-
-	/**
-	 * Assert that every field required to create a consultation is present.
-	 *
-	 * @param array<string, mixed> $data Consultation data to validate
-	 *
-	 * @return void
-	 *
-	 * @throws \RuntimeException If any required field is missing or empty
-	 */
-	private function assertRequiredConsultationFields(array $data): void {
-		if (empty($data['parentCase']) === true) {
-			throw new RuntimeException('parentCase is required');
-		}
-
-		if (empty($data['adviceAuthority']) === true) {
-			throw new RuntimeException('adviceAuthority is required');
-		}
-
-		if (empty($data['questionFormulation']) === true) {
-			throw new RuntimeException('questionFormulation is required');
-		}
-
-		if (empty($data['latestResponseDate']) === true) {
-			throw new RuntimeException('latestResponseDate is required');
-		}
-	}//end assertRequiredConsultationFields()
 
 	/**
 	 * Raise the decidesk advice Decision for a consultation and persist its ref.

@@ -159,7 +159,7 @@ class RoleRowPartyLinkTest extends TestCase {
 			}
 		};
 
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -168,7 +168,7 @@ class RoleRowPartyLinkTest extends TestCase {
 	 * @return RoleRowPartyLink The linker.
 	 */
 	private function linker(): RoleRowPartyLink {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->objects);
 		$settings->method('getPartyRoleService')->willReturn($this->partyServiceAvailable === true ? $this->parties : null);
 		$settings->method('getConfigValue')->willReturnCallback(

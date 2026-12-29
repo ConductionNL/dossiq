@@ -193,7 +193,7 @@ class DrcEioUpdateGoldenTest extends TestCase {
 			}
 		);
 
-		$this->controller = DrcControllers::documents(appName: 'dossiq', request: $request, zgwService: $this->zgwService, l10n: $l10n, documents: $this->documents, mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class), logger: $this->logger, openRegister: $this->bridgeOf($this->zgwService));
+		$this->controller = DrcControllers::documents(appName: 'dossiq', request: $request, zgwService: $this->zgwService, l10n: $l10n, documents: $this->documents, mappings: $this->createMock(ZgwMappingServiceInterface::class), logger: $this->logger, openRegister: $this->bridgeOf($this->zgwService));
 	}//end setUp()
 
 	/**

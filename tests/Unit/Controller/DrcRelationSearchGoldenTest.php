@@ -87,6 +87,7 @@ interface DrcRelationSearchObjectServiceStub {
 #[UsesClass(\OCA\Dossiq\Controller\Support\DrcDocumentCreate::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\DrcDocumentRemoval::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\DocumentReferences::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ResourceRoute::class)]
 class DrcRelationSearchGoldenTest extends TestCase {
 
 	use StubsObjectStoreBridge;
@@ -149,8 +150,8 @@ class DrcRelationSearchGoldenTest extends TestCase {
 			zgwService: $zgw,
 			l10n: $l10n,
 			documents: $this->createMock(ZgwDocumentService::class),
-			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			mappings: $this->createMock(ZgwMappingServiceInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			openRegister: $this->bridgeOf($zgw)
 		);
 	}//end controller()

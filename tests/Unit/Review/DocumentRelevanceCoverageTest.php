@@ -46,13 +46,13 @@ class DocumentRelevanceCoverageTest extends TestCase {
 	 * @return DocumentRelevance
 	 */
 	private function relevance(?object $store, ?LoggerInterface $logger = null): DocumentRelevance {
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getObjectService')->willReturn($store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => ['register' => 'dossiq', 'document_review_schema' => 'documentReview'][$key] ?? ''
 		);
 
-		return new DocumentRelevance(settingsService: $settings, logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class)));
+		return new DocumentRelevance(settingsService: $settings, logger: ($logger ?? $this->createMock(LoggerInterface::class)));
 	}//end relevance()
 
 	/**
@@ -96,7 +96,7 @@ class DocumentRelevanceCoverageTest extends TestCase {
 				throw $this->cause;
 			}
 		};
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with(
 			'Dossiq: a Document review could not be written',
 			['app' => 'dossiq', 'document' => 'doc-1', 'exception' => 'locked']

@@ -161,7 +161,7 @@ class NotifierTest extends TestCase {
 
 		$notification->expects($this->once())
 			->method('setParsedMessage')
-			->with($this->isType('string'))
+			->with($this->callback('is_string'))
 			->willReturn($notification);
 
 		// setIcon MUST receive an absolute URL (project convention — a

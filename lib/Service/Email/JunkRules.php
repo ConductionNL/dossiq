@@ -111,6 +111,19 @@ class JunkRules implements JunkRulesInterface {
 			];
 		}
 
+		return $this->administeredMatch(message: $message);
+	}//end matching()
+
+	/**
+	 * The first administered rule the message matches.
+	 *
+	 * @param InboundMessage $message The inbound message.
+	 *
+	 * @return array{name: string, description: string}|null The rule, or null when none matches.
+	 *
+	 * @spec openspec/specs/inbound-mail-filters/spec.md
+	 */
+	private function administeredMatch(InboundMessage $message): ?array {
 		foreach ($this->administeredRules() as $index => $rule) {
 			if ($this->matches(rule: $rule, message: $message) === false) {
 				continue;
@@ -123,7 +136,7 @@ class JunkRules implements JunkRulesInterface {
 		}
 
 		return null;
-	}//end matching()
+	}//end administeredMatch()
 
 	/**
 	 * Whether one administered rule matches a message.

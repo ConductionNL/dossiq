@@ -86,7 +86,7 @@ class TranslatedTextSurvivesFormattingTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheScanFindsTexts(): void {
-		self::assertGreaterThan(expected: 100, actual: count($this->textsWithoutParameters()));
+		self::assertGreaterThan(100, actual: count($this->textsWithoutParameters()));
 		self::assertFalse(condition: $this->formats(text: 'SLA Compliance %'), message: 'A bare percent sign must fail the check.');
 	}//end testTheScanFindsTexts()
 

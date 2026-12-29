@@ -53,7 +53,7 @@ class FreezeRegistryEdgeTest extends TestCase {
 	 * @return FreezeRegistry The registry.
 	 */
 	private function registry(array $config, ?LoggerInterface $logger = null): FreezeRegistry {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			function (string $key) use ($config): string {
 				$this->reads[] = $key;
@@ -61,7 +61,7 @@ class FreezeRegistryEdgeTest extends TestCase {
 			}
 		);
 
-		return new FreezeRegistry(settingsService: $settings, logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class)));
+		return new FreezeRegistry(settingsService: $settings, logger: ($logger ?? $this->createMock(LoggerInterface::class)));
 	}//end registry()
 
 	/**
@@ -164,7 +164,7 @@ class FreezeRegistryEdgeTest extends TestCase {
 	 * @return void
 	 */
 	public function testASkippedEntryIsLoggedWithItsIndexAndReason(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('error')
 			->with(

@@ -41,6 +41,8 @@ use UnexpectedValueException;
  * @covers \OCA\Dossiq\Flow\DossiqCaseHoldNode
  *
  * @uses \OCA\Dossiq\Exception\RefusedException
+ * @uses \OCA\Dossiq\Flow\FlowItemCaseId
+ * @uses \OCA\Dossiq\Flow\FlowStepRefusal
  */
 class DossiqCaseHoldNodeCoverageTest extends TestCase {
 
@@ -71,9 +73,9 @@ class DossiqCaseHoldNodeCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->holds = $this->createMock(originalClassName: CaseHoldActs::class);
-		$this->urls = $this->createMock(originalClassName: IURLGenerator::class);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$this->holds = $this->createMock(CaseHoldActs::class);
+		$this->urls = $this->createMock(IURLGenerator::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => 'T:' . $text);
 		$this->node = new DossiqCaseHoldNode(holds: $this->holds, l10n: $l10n, urls: $this->urls);
 	}//end setUp()

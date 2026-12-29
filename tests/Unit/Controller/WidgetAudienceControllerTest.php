@@ -56,7 +56,7 @@ class WidgetAudienceControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->audience = $this->createMock(originalClassName: WidgetAudience::class);
+		$this->audience = $this->createMock(WidgetAudience::class);
 	}//end setUp()
 
 	/**
@@ -69,19 +69,19 @@ class WidgetAudienceControllerTest extends TestCase {
 	 * @return WidgetAudienceController
 	 */
 	private function controller(?string $uid, bool $isAdmin, array $params = []): WidgetAudienceController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParams')->willReturn($params);
 
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isAdmin')->willReturn($isAdmin);
 
 		return new WidgetAudienceController(

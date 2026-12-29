@@ -112,7 +112,7 @@ class ControllersNameTheirAppTest extends TestCase {
 			$arguments[$parameter->getName()] = match ($typeName) {
 				'string' => Application::APP_ID,
 				'array' => [],
-				default => $this->createMock(originalClassName: $typeName),
+				default => $this->createMock($typeName),
 			};
 		}
 

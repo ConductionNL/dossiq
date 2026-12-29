@@ -69,7 +69,7 @@ class DocumentReferenceRulesUsageRightsTest extends TestCase {
 		$this->store = new DrcFakeObjectService();
 		$this->store->objects[self::DOC] = ['id' => self::DOC, 'title' => 'Besluit', 'usageRightsIndication' => true];
 
-		$zgwService = $this->createMock(originalClassName: ZgwServiceInterface::class);
+		$zgwService = $this->createMock(ZgwServiceInterface::class);
 		$this->bridgeOf($zgwService)->method('objectService')->willReturn(value: $this->store);
 		$zgwService->method('loadMappingConfig')->willReturnCallback(
 			callback: static fn (string $api, string $resource): array => match ($resource) {
@@ -80,9 +80,9 @@ class DocumentReferenceRulesUsageRightsTest extends TestCase {
 
 		return new DocumentReferenceRules(
 			zgwService: $zgwService,
-			l10n: $this->createMock(originalClassName: IL10N::class),
+			l10n: $this->createMock(IL10N::class),
 			objects: new MappedObjectCalls(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			openRegister: $this->bridgeOf($zgwService)
 		);
 	}//end usageRights()

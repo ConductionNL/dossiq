@@ -47,7 +47,7 @@ class CaseTypeMenuEntryTest extends TestCase {
 	 * @return CaseTypeMenuEntry
 	 */
 	private function entries(): CaseTypeMenuEntry {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('getLanguageCode')->willReturn('nl');
 
 		return new CaseTypeMenuEntry(text: new TranslatedText(l10n: $l10n));

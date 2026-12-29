@@ -64,4 +64,22 @@ class ConnectedMessageReaderCoverageTest extends TestCase {
 		self::assertSame(expected: [], actual: ConnectedMessageReader::attachmentFiles(found: null));
 		self::assertSame(expected: [], actual: ConnectedMessageReader::attachmentFiles(found: ['not an attachment', new \stdClass()]));
 	}//end testAttachmentFilesSkipWhatIsNotAnAttachment()
+
+	/**
+	 * An attachment without a name or type getter still gives its content, with an empty name and type.
+	 *
+	 * @return void
+	 */
+	public function testAnAttachmentWithoutNameOrTypeGettersStillGivesItsContent(): void {
+		$attachment = new class() {
+			public function getContent(): string {
+				return 'bytes';
+			}
+		};
+
+		self::assertSame(
+			expected: [['name' => '', 'mimeType' => '', 'content' => 'bytes']],
+			actual: ConnectedMessageReader::attachmentFiles(found: [$attachment])
+		);
+	}//end testAnAttachmentWithoutNameOrTypeGettersStillGivesItsContent()
 }//end class

@@ -60,11 +60,10 @@ class PagesSeen implements PagesSeenInterface {
 	 * hears sets `pageCount`, and the required pages are then drawn again
 	 * from the recorded depth, so a sample keeps its seed.
 	 *
-	 * @param string $caseId The case UUID.
-	 * @param string $documentRef The document.
-	 * @param list<int> $pages The pages displayed.
-	 * @param int|null $pageCount The document's page count, when the viewer knows it.
-	 * @param string $userId The reviewer.
+	 * @param string                                                 $caseId      The case UUID.
+	 * @param string                                                 $documentRef The document.
+	 * @param array{pages: list<int>, pageCount: int|null, by: string} $view        The pages displayed, the document's page
+	 *                                                                            count when the viewer knows it, and the reviewer.
 	 *
 	 * @return array<string, mixed> The saved review.
 	 *
@@ -72,11 +71,11 @@ class PagesSeen implements PagesSeenInterface {
 	 *
 	 * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
 	 */
-	public function record(string $caseId, string $documentRef, array $pages, ?int $pageCount, string $userId): array {
-		$pages  = $this->displayedPages(pages: $pages);
+	public function record(string $caseId, string $documentRef, array $view): array {
+		$pages  = $this->displayedPages(pages: $view['pages']);
 		$read   = $this->review(caseId: $caseId, documentRef: $documentRef);
-		$review = $this->withPageCount(review: $read, pageCount: $pageCount);
-		$fields = ['pagesSeen' => $this->seenWith(review: $review, viewed: ['pages' => $pages, 'by' => $userId])];
+		$review = $this->withPageCount(review: $read, pageCount: $view['pageCount']);
+		$fields = ['pagesSeen' => $this->seenWith(review: $review, viewed: ['pages' => $pages, 'by' => $view['by']])];
 		if (isset($read['pageCount']) === false && isset($review['pageCount']) === true) {
 			$fields['pageCount']     = $review['pageCount'];
 			$fields['pagesRequired'] = $review['pagesRequired'];

@@ -72,7 +72,7 @@ class MunicipalRoleSetControllerTest extends TestCase {
 
 		$this->controller = new MunicipalRoleSetController(
 			appName: 'dossiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			roleSet: $this->roleSet,
 			logger: new NullLogger(),
 		);

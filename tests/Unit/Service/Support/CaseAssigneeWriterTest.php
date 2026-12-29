@@ -132,9 +132,7 @@ class CaseAssigneeWriterTest extends TestCase {
 		$written = $this->writer(objectService: $objects)->reassignOne(
 			caseId: 'case-1',
 			case: ['assignee' => ' alice ', 'title' => 'Bezwaar', 'activity' => json_encode([['type' => 'created']])],
-			toUser: 'bob',
-			actorId: 'manager',
-			batchId: 'batch-1'
+			act: ['toUser' => 'bob', 'actorId' => 'manager', 'batchId' => 'batch-1']
 		);
 
 		$this->assertTrue($written);
@@ -163,8 +161,8 @@ class CaseAssigneeWriterTest extends TestCase {
 		$objects = $this->objects();
 		$writer = $this->writer(objectService: $objects);
 
-		$writer->reassignOne(caseId: 'case-1', case: ['assignee' => 'jan'], toUser: 'piet', actorId: 'manager', batchId: 'batch-3');
-		$writer->reassignOne(caseId: 'case-2', case: ['assignee' => 'klaas'], toUser: 'piet', actorId: 'manager', batchId: 'batch-3');
+		$writer->reassignOne(caseId: 'case-1', case: ['assignee' => 'jan'], act: ['toUser' => 'piet', 'actorId' => 'manager', 'batchId' => 'batch-3']);
+		$writer->reassignOne(caseId: 'case-2', case: ['assignee' => 'klaas'], act: ['toUser' => 'piet', 'actorId' => 'manager', 'batchId' => 'batch-3']);
 
 		$from = [];
 		foreach ($objects->updates as [$id, $data]) {
@@ -191,9 +189,7 @@ class CaseAssigneeWriterTest extends TestCase {
 		$written = $this->writer(objectService: $this->objects(fail: true))->reassignOne(
 			caseId: 'case-2',
 			case: ['assignee' => 'alice'],
-			toUser: 'bob',
-			actorId: 'manager',
-			batchId: 'batch-2'
+			act: ['toUser' => 'bob', 'actorId' => 'manager', 'batchId' => 'batch-2']
 		);
 
 		$this->assertFalse($written);
@@ -215,7 +211,7 @@ class CaseAssigneeWriterTest extends TestCase {
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('OpenRegister is not available');
 
-		$this->writer(objectService: null)->reassignOne(caseId: 'c', case: [], toUser: 'bob', actorId: 'm', batchId: 'b');
+		$this->writer(objectService: null)->reassignOne(caseId: 'c', case: [], act: ['toUser' => 'bob', 'actorId' => 'm', 'batchId' => 'b']);
 	}//end testWithoutOpenRegisterNothingIsAttempted()
 
 	/**

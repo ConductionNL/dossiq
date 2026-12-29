@@ -83,19 +83,19 @@ class RetentionClocksControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->recycle = $this->createMock(originalClassName: CaseRecycleService::class);
-		$this->clocks = $this->createMock(originalClassName: RetentionClocks::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->recycle = $this->createMock(CaseRecycleService::class);
+		$this->clocks = $this->createMock(RetentionClocks::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('behandelaar');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
+		$guard = $this->createMock(CaseAccessQuestion::class);
 		$guard->method('allowsRead')->willReturn(true);
 
 		$this->controller = new RetentionClocksController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			access: new CaseAccessRefusal(userSession: $session, guard: $guard),
 			clocks: new LiveCaseRetentionClocks(recycle: $this->recycle, clocks: $this->clocks),
 			logger: $this->logger,

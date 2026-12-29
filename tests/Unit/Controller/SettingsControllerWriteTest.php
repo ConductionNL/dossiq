@@ -78,14 +78,14 @@ class SettingsControllerWriteTest extends TestCase {
 	private function controller(): SettingsController {
 		return new SettingsController(
 			request: $this->request,
-			container: $this->createMock(originalClassName: ContainerInterface::class),
-			appManager: $this->createMock(originalClassName: IAppManager::class),
+			container: $this->createMock(ContainerInterface::class),
+			appManager: $this->createMock(IAppManager::class),
 			settingsService: $this->settingsService,
 			adminCaller: new AdminCaller(
-				userSession: $this->createMock(originalClassName: IUserSession::class),
-				groupManager: $this->createMock(originalClassName: IGroupManager::class)
+				userSession: $this->createMock(IUserSession::class),
+				groupManager: $this->createMock(IGroupManager::class)
 			),
-			l10n: $this->createMock(originalClassName: IL10N::class)
+			l10n: $this->createMock(IL10N::class)
 		);
 	}//end controller()
 
@@ -97,8 +97,8 @@ class SettingsControllerWriteTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$this->settingsService = $this->createMock(originalClassName: SettingsService::class);
+		$this->request = $this->createMock(IRequest::class);
+		$this->settingsService = $this->createMock(SettingsService::class);
 	}//end setUp()
 
 	/**
@@ -239,17 +239,17 @@ class SettingsControllerWriteTest extends TestCase {
 				status: 422
 			)
 		);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => 'NL: ' . $text);
 
 		$controller = new SettingsController(
 			request: $this->request,
-			container: $this->createMock(originalClassName: ContainerInterface::class),
-			appManager: $this->createMock(originalClassName: IAppManager::class),
+			container: $this->createMock(ContainerInterface::class),
+			appManager: $this->createMock(IAppManager::class),
 			settingsService: $this->settingsService,
 			adminCaller: new AdminCaller(
-				userSession: $this->createMock(originalClassName: IUserSession::class),
-				groupManager: $this->createMock(originalClassName: IGroupManager::class)
+				userSession: $this->createMock(IUserSession::class),
+				groupManager: $this->createMock(IGroupManager::class)
 			),
 			l10n: $l10n
 		);
@@ -281,17 +281,17 @@ class SettingsControllerWriteTest extends TestCase {
 				return [];
 			}
 		);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters));
 
 		$controller = new SettingsController(
 			request: $this->request,
-			container: $this->createMock(originalClassName: ContainerInterface::class),
-			appManager: $this->createMock(originalClassName: IAppManager::class),
+			container: $this->createMock(ContainerInterface::class),
+			appManager: $this->createMock(IAppManager::class),
 			settingsService: $this->settingsService,
 			adminCaller: new AdminCaller(
-				userSession: $this->createMock(originalClassName: IUserSession::class),
-				groupManager: $this->createMock(originalClassName: IGroupManager::class)
+				userSession: $this->createMock(IUserSession::class),
+				groupManager: $this->createMock(IGroupManager::class)
 			),
 			l10n: $l10n
 		);

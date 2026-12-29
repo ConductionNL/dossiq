@@ -135,7 +135,7 @@ class CaseTypeStoreEdgesTest extends TestCase {
 	 * @return CaseTypeStore
 	 */
 	private function store(array $config = ['register' => '42'], bool $withObjects = true): CaseTypeStore {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$objects = null;
 		if ($withObjects === true) {
 			$objects = $this->objects;

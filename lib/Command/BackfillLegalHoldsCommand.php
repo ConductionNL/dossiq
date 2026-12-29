@@ -46,6 +46,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Command;
 
 use OCA\Dossiq\Command\Backfill\AwbProceedingScanner;
+use OCA\Dossiq\Command\Backfill\HoldRun;
 use OCA\Dossiq\Command\Backfill\LegalHoldApplier;
 use OCP\IGroupManager;
 use OCP\IUserSession;
@@ -137,6 +138,7 @@ class BackfillLegalHoldsCommand extends Command {
 	 * @param OutputInterface $output Console output.
 	 *
 	 * @return int Symfony command exit code.
+	 * @spec openspec/specs/archief-edepot-handover/spec.md#requirement-legal-proceedings-must-suspend-archival-via-or-legal-holds
 	 */
 	#[Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
@@ -161,11 +163,8 @@ class BackfillLegalHoldsCommand extends Command {
 		}
 
 		return $this->applier->reportAndApply(
+			run: new HoldRun(objectMapper: $objectMapper, legalHoldService: $legalHoldService, apply: $apply, includeDeleted: $includeDeleted),
 			candidates: $candidates,
-			objectMapper: $objectMapper,
-			legalHoldService: $legalHoldService,
-			apply: $apply,
-			includeDeleted: $includeDeleted,
 			output: $output
 		);
 	}//end execute()

@@ -120,7 +120,7 @@ class SupersedeDuplicateSeededCaseTypesEdgesTest extends TestCase {
 	 * @return SupersedeDuplicateSeededCaseTypes
 	 */
 	private function step(?object $objects, array $config=['register' => '20', 'case_type_schema' => '28'], ?LoggerInterface $logger=null): SupersedeDuplicateSeededCaseTypes {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => ($config[$key] ?? '')
@@ -128,7 +128,7 @@ class SupersedeDuplicateSeededCaseTypesEdgesTest extends TestCase {
 
 		return new SupersedeDuplicateSeededCaseTypes(
 			settingsService: $settings,
-			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class)),
+			logger: ($logger ?? $this->createMock(LoggerInterface::class)),
 		);
 	}//end step()
 
@@ -140,7 +140,7 @@ class SupersedeDuplicateSeededCaseTypesEdgesTest extends TestCase {
 	 * @return IOutput
 	 */
 	private function outputSaying(string $line): IOutput {
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')->with($line);
 		return $output;
 	}//end outputSaying()
@@ -195,7 +195,7 @@ class SupersedeDuplicateSeededCaseTypesEdgesTest extends TestCase {
 	public function testAFailedReadSupersedesNothing(): void {
 		$objects           = new FailingDuplicateCaseTypeObjectService();
 		$objects->failRead = true;
-		$logger            = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger            = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('warning')
 			->with(
@@ -223,7 +223,7 @@ class SupersedeDuplicateSeededCaseTypesEdgesTest extends TestCase {
 			['@self' => ['id' => 'new', 'slug' => 'permit', 'created' => '2026-03-01'], 'version' => 1],
 		];
 		$objects->failWrites = ['old-1'];
-		$logger              = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger              = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('error')
 			->with(

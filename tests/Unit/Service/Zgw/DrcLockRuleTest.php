@@ -41,7 +41,7 @@ class DrcLockRuleTest extends TestCase {
 	 * @return DrcLockRule
 	 */
 	private function rule(): DrcLockRule {
-		return new DrcLockRule(results: new ZgwRuleResults(logger: $this->createMock(originalClassName: LoggerInterface::class)));
+		return new DrcLockRule(results: new ZgwRuleResults(logger: $this->createMock(LoggerInterface::class)));
 	}//end rule()
 
 	/**

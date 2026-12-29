@@ -54,6 +54,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Dossiq\Middleware\Support\ApiPathAliases::class)]
 #[UsesClass(\OCA\Dossiq\Middleware\Support\StandardProtocolPaths::class)]
 #[UsesClass(\OCA\Dossiq\Middleware\Support\FoldedApiRoute::class)]
+#[UsesClass(\OCA\Dossiq\Middleware\Support\RouteOrder::class)]
 class RetentionClocksControllerTest extends TestCase {
 
 	/**
@@ -90,12 +91,12 @@ class RetentionClocksControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->recycle = $this->createMock(originalClassName: CaseRecycleService::class);
-		$this->clocks = $this->createMock(originalClassName: RetentionClocks::class);
-		$this->guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
+		$this->recycle = $this->createMock(CaseRecycleService::class);
+		$this->clocks = $this->createMock(RetentionClocks::class);
+		$this->guard = $this->createMock(CaseAccessQuestion::class);
+		$this->userSession = $this->createMock(IUserSession::class);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('behandelaar');
 		$this->userSession->method('getUser')->willReturn($user);
 	}//end setUp()
@@ -107,10 +108,10 @@ class RetentionClocksControllerTest extends TestCase {
 	 */
 	private function controller(): RetentionClocksController {
 		return new RetentionClocksController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			access: new CaseAccessRefusal(userSession: $this->userSession, guard: $this->guard),
 			clocks: new LiveCaseRetentionClocks(recycle: $this->recycle, clocks: $this->clocks),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end controller()
 
@@ -164,7 +165,7 @@ class RetentionClocksControllerTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnAnonymousCallerReachesNothing(): void {
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
+		$this->userSession = $this->createMock(IUserSession::class);
 		$this->userSession->method('getUser')->willReturn(null);
 		$this->recycle->expects($this->never())->method('liveCase');
 		$this->clocks->expects($this->never())->method('clocksFor');

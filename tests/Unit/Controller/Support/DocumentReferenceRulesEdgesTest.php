@@ -94,9 +94,9 @@ class DocumentReferenceRulesEdgesTest extends TestCase {
 	private function rules(bool $withStore=true, array $mappings=[]): DocumentReferenceRules {
 		$this->store = new DrcFakeObjectService();
 		$this->store->objects[self::DOC] = ['id' => self::DOC, 'title' => 'Besluit', 'usageRightsIndication' => true];
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 
-		$zgwService = $this->createMock(originalClassName: ZgwServiceInterface::class);
+		$zgwService = $this->createMock(ZgwServiceInterface::class);
 		$objectService = null;
 		if ($withStore === true) {
 			$objectService = $this->store;
@@ -114,7 +114,7 @@ class DocumentReferenceRulesEdgesTest extends TestCase {
 			}
 		);
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(argumentIndex: 0);
 
 		return new DocumentReferenceRules(

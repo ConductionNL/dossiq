@@ -68,7 +68,7 @@ class FlowProjectionHost {
 	 * @return array<string, string> The outcome row.
 	 */
 	public function write(object $flowService, array $document, string $marker, ?string $uuid): array {
-		return $this->writeFlow(flowService: $flowService, document: $document, marker: $marker, uuid: $uuid);
+		return $this->writeFlow(flowService: $flowService, write: ['document' => $document, 'marker' => $marker, 'uuid' => $uuid]);
 	}//end write()
 
 	/**

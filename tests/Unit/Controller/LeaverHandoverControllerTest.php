@@ -65,8 +65,8 @@ class LeaverHandoverControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->handover = $this->createMock(originalClassName: LeaverHandoverService::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->handover = $this->createMock(LeaverHandoverService::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -146,17 +146,17 @@ class LeaverHandoverControllerTest extends TestCase {
 	 * @return LeaverHandoverController
 	 */
 	private function controller(string $who, array $params): LeaverHandoverController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
 		);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($who);
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isAdmin')->willReturnCallback(static fn (string $uid): bool => $uid === 'admin');
 
 		return new LeaverHandoverController(

@@ -91,9 +91,9 @@ class RefusalCarriesAStatusTest extends TestCase {
 	 * @return IUserSession The session, answering `tester`.
 	 */
 	private function session(): IUserSession {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('tester');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return $session;
@@ -112,7 +112,7 @@ class RefusalCarriesAStatusTest extends TestCase {
 		array $body = ['transitionId' => 't-close'],
 		?IL10N $l10n = null,
 	): StatusTransitionController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParams')->willReturn($body);
 
 		return new StatusTransitionController(
@@ -120,8 +120,8 @@ class RefusalCarriesAStatusTest extends TestCase {
 			request: $request,
 			moves: new CaseStatusMoves(panel: $this->createMock(CaseStatusPanel::class), guarded: $engine, freeForm: $this->createMock(FreeFormMove::class)),
 			userSession: $this->session(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			caseAccessGuard: $this->createMock(originalClassName: CaseAccessQuestion::class),
+			logger: $this->createMock(LoggerInterface::class),
+			caseAccessGuard: $this->createMock(CaseAccessQuestion::class),
 			l10n: $l10n,
 		);
 	}//end transitionController()
@@ -138,7 +138,7 @@ class RefusalCarriesAStatusTest extends TestCase {
 	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testARefusedTransitionAnswers409AndNamesTheRule(): void {
-		$engine = $this->createMock(originalClassName: GuardedMove::class);
+		$engine = $this->createMock(GuardedMove::class);
 		$engine->method('execute')->willThrowException(
 			new RefusedException(
 				rule: 'transition-from-status-mismatch',
@@ -164,7 +164,7 @@ class RefusalCarriesAStatusTest extends TestCase {
 	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testAnAllowedTransitionAnswers200(): void {
-		$engine = $this->createMock(originalClassName: GuardedMove::class);
+		$engine = $this->createMock(GuardedMove::class);
 		$engine->method('execute')->willReturn(['status' => 'closed']);
 
 		$response = $this->transitionController(engine: $engine)->execute('case-1');
@@ -185,7 +185,7 @@ class RefusalCarriesAStatusTest extends TestCase {
 	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testAnUnauthorisedTransitionAnswers403(): void {
-		$engine = $this->createMock(originalClassName: GuardedMove::class);
+		$engine = $this->createMock(GuardedMove::class);
 		$engine->method('execute')->willThrowException(
 			new RefusedException(
 				rule: 'transition-unauthorized',
@@ -209,7 +209,7 @@ class RefusalCarriesAStatusTest extends TestCase {
 	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testClosingWithoutAResultAnswers422(): void {
-		$engine = $this->createMock(originalClassName: GuardedMove::class);
+		$engine = $this->createMock(GuardedMove::class);
 		$engine->method('execute')->willThrowException(
 			new RefusedException(
 				rule: 'result-type-required',
@@ -243,7 +243,7 @@ class RefusalCarriesAStatusTest extends TestCase {
 	 * @spec openspec/specs/frontend-locale-completeness/spec.md
 	 */
 	public function testARefusalAnswersInTheReadersLanguage(): void {
-		$engine = $this->createMock(originalClassName: GuardedMove::class);
+		$engine = $this->createMock(GuardedMove::class);
 		$engine->method('execute')->willThrowException(
 			new RefusedException(
 				rule: 'result-type-required',
@@ -254,7 +254,7 @@ class RefusalCarriesAStatusTest extends TestCase {
 
 		$catalogue = (array)json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/source/nl.json'), true);
 		$dutch = (array)($catalogue['translations'] ?? []);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text): string => (string)($dutch[$text] ?? $text)
 		);
@@ -276,7 +276,7 @@ class RefusalCarriesAStatusTest extends TestCase {
 	 * @spec openspec/specs/frontend-locale-completeness/spec.md
 	 */
 	public function testARefusalWithoutATranslatorKeepsItsSentence(): void {
-		$engine = $this->createMock(originalClassName: GuardedMove::class);
+		$engine = $this->createMock(GuardedMove::class);
 		$engine->method('execute')->willThrowException(
 			new RefusedException(
 				rule: 'result-type-required',
@@ -298,7 +298,7 @@ class RefusalCarriesAStatusTest extends TestCase {
 	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testAGuardRefusalNamesItsRuleAndKeepsTheGuards(): void {
-		$engine = $this->createMock(originalClassName: GuardedMove::class);
+		$engine = $this->createMock(GuardedMove::class);
 		$engine->method('execute')->willThrowException(
 			new GuardFailedException(failedGuards: [['type' => 'requiredDocument', 'passed' => false]])
 		);
@@ -321,13 +321,13 @@ class RefusalCarriesAStatusTest extends TestCase {
 	 * @return MandaatMatrixController The controller.
 	 */
 	private function mandateController(MandaatCheckService $check, ?DecidiqMandates $held=null): MandaatMatrixController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParams')->willReturn(
 			['decisionType' => 'subsidie', 'caseId' => 'case-1', 'caseProperties' => []]
 		);
 		$request->method('getParam')->willReturn('');
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(null);
 		$settings->method('getConfigValue')->willReturn('');
 
@@ -336,12 +336,12 @@ class RefusalCarriesAStatusTest extends TestCase {
 			request: $request,
 			userSession: $this->session(),
 			check: $check,
-			gebruik: $this->createMock(originalClassName: MandaatGebruikService::class),
-			import: $this->createMock(originalClassName: MandaatImportService::class),
+			gebruik: $this->createMock(MandaatGebruikService::class),
+			import: $this->createMock(MandaatImportService::class),
 			settings: $settings,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			decisions: $this->createMock(originalClassName: \OCA\Dossiq\Service\Mandate\MandateDecisions::class),
-			held: $held === null ? null : new CaseMandates($held, $this->createMock(originalClassName: MandaatVerifier::class)),
+			logger: $this->createMock(LoggerInterface::class),
+			decisions: $this->createMock(\OCA\Dossiq\Service\Mandate\MandateDecisions::class),
+			held: $held === null ? null : new CaseMandates($held, $this->createMock(MandaatVerifier::class)),
 		);
 	}//end mandateController()
 
@@ -356,10 +356,10 @@ class RefusalCarriesAStatusTest extends TestCase {
 	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testAReadableMandateRegisterAnswers200(): void {
-		$held = $this->createMock(originalClassName: DecidiqMandates::class);
+		$held = $this->createMock(DecidiqMandates::class);
 		$held->method('heldBy')->willReturn([['allocation' => 'd-1', 'acts' => ['wmo-toekennen']]]);
 
-		$response = $this->mandateController(check: $this->createMock(originalClassName: MandaatCheckService::class), held: $held)->applicable('case-1');
+		$response = $this->mandateController(check: $this->createMock(MandaatCheckService::class), held: $held)->applicable('case-1');
 
 		self::assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
 		self::assertCount(expectedCount: 1, haystack: (array)$response->getData());
@@ -377,10 +377,10 @@ class RefusalCarriesAStatusTest extends TestCase {
 	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testTheApplicableListDoesNotSwallowARefusal(): void {
-		$held = $this->createMock(originalClassName: DecidiqMandates::class);
+		$held = $this->createMock(DecidiqMandates::class);
 		$held->method('heldBy')->willReturn(null);
 
-		$response = $this->mandateController(check: $this->createMock(originalClassName: MandaatCheckService::class), held: $held)->applicable('case-1');
+		$response = $this->mandateController(check: $this->createMock(MandaatCheckService::class), held: $held)->applicable('case-1');
 
 		self::assertSame(expected: Http::STATUS_SERVICE_UNAVAILABLE, actual: $response->getStatus());
 		self::assertSame(expected: 'mandate-register-unreadable', actual: ((array)$response->getData())['error']);
@@ -396,11 +396,11 @@ class RefusalCarriesAStatusTest extends TestCase {
 	private function decisionController(BeschikkingService $service): BeschikkingController {
 		return new BeschikkingController(
 			appName: 'dossiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			decisionService: $service,
 			userSession: $this->session(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			accessGuard: $this->createMock(originalClassName: \OCA\Dossiq\Service\Access\CaseAccessQuestion::class),
+			logger: $this->createMock(LoggerInterface::class),
+			accessGuard: $this->createMock(\OCA\Dossiq\Service\Access\CaseAccessQuestion::class),
 		);
 	}//end decisionController()
 
@@ -412,7 +412,7 @@ class RefusalCarriesAStatusTest extends TestCase {
 	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testAnUnreadableMandateSchemeAnswers503(): void {
-		$service = $this->createMock(originalClassName: BeschikkingService::class);
+		$service = $this->createMock(BeschikkingService::class);
 		$service->method('akkoord')->willThrowException(
 			new RefusedException(
 				rule: 'mandaat-regeling-unreadable',
@@ -436,7 +436,7 @@ class RefusalCarriesAStatusTest extends TestCase {
 	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testAnInsufficientMandateStillAnswers403(): void {
-		$service = $this->createMock(originalClassName: BeschikkingService::class);
+		$service = $this->createMock(BeschikkingService::class);
 		$service->method('akkoord')->willThrowException(new RuntimeException('mandaat_insufficient'));
 
 		$response = $this->decisionController(service: $service)->akkoord('decision-1');
@@ -453,12 +453,12 @@ class RefusalCarriesAStatusTest extends TestCase {
 	 */
 	private function mandateMiddleware(TenantAuthenticationService $auth): MandateValidationMiddleware {
 		return new MandateValidationMiddleware(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			userSession: $this->session(),
-			context: $this->createMock(originalClassName: TenantContext::class),
+			context: $this->createMock(TenantContext::class),
 			authService: $auth,
-			tenantService: $this->createMock(originalClassName: TenantService::class),
-			auditTrail: $this->createMock(originalClassName: \OCA\Dossiq\Service\TenantAuditTrailService::class),
+			tenantService: $this->createMock(TenantService::class),
+			auditTrail: $this->createMock(\OCA\Dossiq\Service\TenantAuditTrailService::class),
 		);
 	}//end mandateMiddleware()
 
@@ -470,10 +470,10 @@ class RefusalCarriesAStatusTest extends TestCase {
 	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testAnUnreadableMandateMatrixAnswers503(): void {
-		$middleware = $this->mandateMiddleware(auth: $this->createMock(originalClassName: TenantAuthenticationService::class));
+		$middleware = $this->mandateMiddleware(auth: $this->createMock(TenantAuthenticationService::class));
 
 		$response = $middleware->afterException(
-			$this->createMock(originalClassName: Controller::class),
+			$this->createMock(Controller::class),
 			'update',
 			new RefusedException(
 				rule: 'tenant-mandate-matrix-unreadable',
@@ -496,10 +496,10 @@ class RefusalCarriesAStatusTest extends TestCase {
 	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testADeniedMandateStillAnswers403(): void {
-		$middleware = $this->mandateMiddleware(auth: $this->createMock(originalClassName: TenantAuthenticationService::class));
+		$middleware = $this->mandateMiddleware(auth: $this->createMock(TenantAuthenticationService::class));
 
 		$response = $middleware->afterException(
-			$this->createMock(originalClassName: Controller::class),
+			$this->createMock(Controller::class),
 			'update',
 			new MandateDeniedException(message: 'Role reader is not authorised for action edit', code: 403)
 		);

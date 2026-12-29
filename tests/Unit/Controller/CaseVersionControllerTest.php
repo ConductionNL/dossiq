@@ -127,12 +127,12 @@ class CaseVersionControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->chain = $this->createMock(originalClassName: CaseTypeVersionChain::class);
-		$this->move = $this->createMock(originalClassName: CaseVersionMove::class);
-		$this->window = $this->createMock(originalClassName: CaseTypeVersionWindow::class);
-		$this->guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
-		$this->request = $this->createMock(originalClassName: IRequest::class);
+		$this->chain = $this->createMock(CaseTypeVersionChain::class);
+		$this->move = $this->createMock(CaseVersionMove::class);
+		$this->window = $this->createMock(CaseTypeVersionWindow::class);
+		$this->guard = $this->createMock(CaseAccessQuestion::class);
+		$this->userSession = $this->createMock(IUserSession::class);
+		$this->request = $this->createMock(IRequest::class);
 
 		$this->signedInAs(uid: 'jan');
 		$this->guard->method('assertAllowsHandle');
@@ -165,7 +165,7 @@ class CaseVersionControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function signedInAs(string $uid): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->userSession->method('getUser')->willReturn($user);
 	}//end signedInAs()
@@ -212,7 +212,7 @@ class CaseVersionControllerTest extends TestCase {
 	 * @spec openspec/specs/zaaktype-versioning/spec.md#requirement-a-running-case-moves-to-another-version-only-as-a-named-act-req-zv-09
 	 */
 	public function testACallerWithoutCaseAccessCannotMoveTheCase(): void {
-		$this->guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
+		$this->guard = $this->createMock(CaseAccessQuestion::class);
 		$this->guard->method('assertAllowsHandle')->willThrowException(new OCSForbiddenException());
 		$this->move->expects(self::never())->method('move');
 		$this->body = ['target' => 'ct-2', 'reason' => 'Nieuwe regels'];
@@ -234,7 +234,7 @@ class CaseVersionControllerTest extends TestCase {
 	 * @spec openspec/specs/zaaktype-versioning/spec.md#requirement-a-running-case-moves-to-another-version-only-as-a-named-act-req-zv-09
 	 */
 	public function testACallerWithoutCaseAccessCannotReadTheOptions(): void {
-		$this->guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
+		$this->guard = $this->createMock(CaseAccessQuestion::class);
 		$this->guard->method('assertAllowsHandle')->willThrowException(new OCSForbiddenException());
 		$this->move->expects(self::never())->method('options');
 
@@ -249,7 +249,7 @@ class CaseVersionControllerTest extends TestCase {
 	 * @spec openspec/specs/zaaktype-versioning/spec.md#requirement-a-running-case-moves-to-another-version-only-as-a-named-act-req-zv-09
 	 */
 	public function testAnAnonymousCallerIsRefused(): void {
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
+		$this->userSession = $this->createMock(IUserSession::class);
 		$this->userSession->method('getUser')->willReturn(null);
 		$this->move->expects(self::never())->method('move');
 

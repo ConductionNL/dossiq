@@ -48,7 +48,7 @@ final class KpiOpenRegisterServicesTest extends TestCase {
 	 * @return IAppManager
 	 */
 	private function apps(bool $installed): IAppManager {
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(IAppManager::class);
 		$apps->method('isInstalled')->with('openregister')->willReturn($installed);
 		return $apps;
 	}//end apps()
@@ -59,14 +59,14 @@ final class KpiOpenRegisterServicesTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutOpenRegisterNothingIsAskedFor(): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->expects($this->never())->method('get');
 		$container->expects($this->never())->method('has');
 
 		$services = new KpiOpenRegisterServices(
 			appManager: $this->apps(installed: false),
 			container: $container,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 		$this->assertNull(actual: $services->objectService());
@@ -80,7 +80,7 @@ final class KpiOpenRegisterServicesTest extends TestCase {
 	 */
 	public function testTheServicesAreResolvedWhenUsable(): void {
 		$objects = new \stdClass();
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('has')->willReturn(true);
 		$container->method('get')->willReturnMap(
 			[
@@ -92,7 +92,7 @@ final class KpiOpenRegisterServicesTest extends TestCase {
 		$services = new KpiOpenRegisterServices(
 			appManager: $this->apps(installed: true),
 			container: $container,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 		$this->assertSame(expected: $objects, actual: $services->objectService());
@@ -125,14 +125,14 @@ final class KpiOpenRegisterServicesTest extends TestCase {
 			public function setReturnAllTranslations(bool $all): void {
 			}
 		};
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('has')->with('OCA\OpenRegister\Service\LanguageService')->willReturn(true);
 		$container->method('get')->willReturn($language);
 
 		$services = new KpiOpenRegisterServices(
 			appManager: $this->apps(installed: true),
 			container: $container,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 		$this->assertSame(expected: $language, actual: $services->languageService());
@@ -144,9 +144,9 @@ final class KpiOpenRegisterServicesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnresolvableObjectServiceIsLogged(): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willThrowException(new RuntimeException('not wired'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'[KpiAggregationService] OpenRegister is installed but its ObjectService did not resolve',
 			['exception' => 'not wired']

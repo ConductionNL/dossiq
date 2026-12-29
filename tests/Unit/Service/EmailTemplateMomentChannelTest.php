@@ -63,7 +63,7 @@ class EmailTemplateMomentChannelTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->repository = $this->createMock(originalClassName: EmailTemplateRepository::class);
+		$this->repository = $this->createMock(EmailTemplateRepository::class);
 		$this->repository->method('saveTemplate')->willReturnCallback(
 			function (array $payload): array {
 				$this->saved[] = $payload;
@@ -73,7 +73,7 @@ class EmailTemplateMomentChannelTest extends TestCase {
 		$this->service = new EmailTemplateService(
 			repository: $this->repository,
 			logger: new NullLogger(),
-			integrationStatus: $this->createMock(originalClassName: IntegrationStatusService::class),
+			integrationStatus: $this->createMock(IntegrationStatusService::class),
 		);
 	}//end setUp()
 

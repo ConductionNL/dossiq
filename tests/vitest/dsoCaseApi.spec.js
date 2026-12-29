@@ -33,7 +33,12 @@ describe('dsoCaseApi', () => {
 	it('forwards a case to another competent authority, with the reason', async () => {
 		mockPost.mockResolvedValueOnce({ data: { forwarded: true } })
 
-		expect(await forwardCase('case-1', 'gm0363', 'Niet bevoegd')).toEqual({
+		expect(
+			await forwardCase('case-1', {
+				authority: 'gm0363',
+				note: 'Niet bevoegd',
+			}),
+		).toEqual({
 			forwarded: true,
 		})
 		expect(mockPost).toHaveBeenCalledWith(
@@ -49,7 +54,10 @@ describe('dsoCaseApi', () => {
 		mockPost.mockResolvedValueOnce({ data: { started: true } })
 
 		expect(
-			await startCollaboration('case-2', 'pv27', 'Provinciaal belang'),
+			await startCollaboration('case-2', {
+				authority: 'pv27',
+				note: 'Provinciaal belang',
+			}),
 		).toEqual({ started: true })
 		expect(mockPost).toHaveBeenCalledWith(
 			'/apps/dossiq/api/dso/cases/case-2/samenwerking',

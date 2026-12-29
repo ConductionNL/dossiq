@@ -57,7 +57,7 @@ class TriageRuleControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->rules = $this->createMock(originalClassName: TriageRulesInterface::class);
+		$this->rules = $this->createMock(TriageRulesInterface::class);
 	}//end setUp()
 
 	/**
@@ -69,14 +69,14 @@ class TriageRuleControllerCoverageTest extends TestCase {
 	 * @return TriageRuleController
 	 */
 	private function controller(bool $loggedIn = true, array $params = []): TriageRuleController {
-		$session = $this->createMock(originalClassName: IUserSession::class);
-		$session->method('getUser')->willReturn($loggedIn === true ? $this->createMock(originalClassName: IUser::class) : null);
-		$guard = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($loggedIn === true ? $this->createMock(IUser::class) : null);
+		$guard = $this->createMock(CaseAccessQuestionInterface::class);
 		$guard->method('allowsRead')->willReturn(true);
 		$guard->method('allowsHandle')->willReturn(true);
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default));
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		return new TriageRuleController(

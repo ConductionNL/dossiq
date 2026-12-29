@@ -91,29 +91,29 @@ final class MandaatMatrixControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->check = $this->createMock(originalClassName: MandaatCheckServiceInterface::class);
-		$this->decisions = $this->createMock(originalClassName: MandateDecisions::class);
-		$this->import = $this->createMock(originalClassName: MandaatImportServiceInterface::class);
+		$this->check = $this->createMock(MandaatCheckServiceInterface::class);
+		$this->decisions = $this->createMock(MandateDecisions::class);
+		$this->import = $this->createMock(MandaatImportServiceInterface::class);
 		$this->objects = new FakeTermijnStore();
 
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getObjectService')->willReturn($this->objects);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key): string => ['register' => 'dossiq', 'case_schema' => 'case'][$key] ?? '');
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('alice');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		$this->controller = new MandaatMatrixController(
 			appName: 'dossiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			userSession: $session,
 			check: $this->check,
-			gebruik: $this->createMock(originalClassName: MandaatGebruikServiceInterface::class),
+			gebruik: $this->createMock(MandaatGebruikServiceInterface::class),
 			import: $this->import,
 			settings: $settings,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			decisions: $this->decisions,
 		);
 	}//end setUp()

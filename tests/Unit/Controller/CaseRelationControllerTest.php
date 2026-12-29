@@ -90,8 +90,8 @@ class CaseRelationControllerTest extends TestCase {
 	 */
 	private function details(): CaseRelationDetails {
 		return new CaseRelationDetails(
-			store: $this->createMock(originalClassName: CaseRelationStore::class),
-			userManager: $this->createMock(originalClassName: IUserManager::class),
+			store: $this->createMock(CaseRelationStore::class),
+			userManager: $this->createMock(IUserManager::class),
 		);
 	}//end details()
 
@@ -105,7 +105,7 @@ class CaseRelationControllerTest extends TestCase {
 		$this->service = $this->createMock(CaseRelationService::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->caseAccessGuard = $this->createMock(CaseAccessQuestion::class);
-		$this->flowActions = $this->createMock(originalClassName: CaseFlowActions::class);
+		$this->flowActions = $this->createMock(CaseFlowActions::class);
 
 		// Default: the caller works on both cases. The authorization tests at
 		// the bottom of this class override it.

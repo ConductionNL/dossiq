@@ -74,7 +74,7 @@ class ZgwBusinessRulesServiceDestroyGuardTest extends TestCase {
 		$rules = new ZgwBusinessRulesService(
 			ztcRules: $ztc,
 			dispatcher: $dispatcher,
-			results: new ZgwRuleResults(logger: $this->createMock(originalClassName: LoggerInterface::class))
+			results: new ZgwRuleResults(logger: $this->createMock(LoggerInterface::class))
 		);
 
 		return $rules->validate(write: ZgwWriteCheckArguments::check(
@@ -144,7 +144,7 @@ class ZgwBusinessRulesServiceDestroyGuardTest extends TestCase {
 			$rules = new ZgwBusinessRulesService(
 				ztcRules: $ztc,
 				dispatcher: $dispatcher,
-				results: new ZgwRuleResults(logger: $this->createMock(originalClassName: LoggerInterface::class))
+				results: new ZgwRuleResults(logger: $this->createMock(LoggerInterface::class))
 			);
 
 			$answer = $rules->validate(write: ZgwWriteCheckArguments::check(

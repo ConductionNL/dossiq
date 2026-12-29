@@ -63,6 +63,7 @@ use OCA\Dossiq\Tests\Support\DrcControllers;
 #[UsesClass(\OCA\Dossiq\Middleware\Support\ApiPathAliases::class)]
 #[UsesClass(\OCA\Dossiq\Middleware\Support\StandardProtocolPaths::class)]
 #[UsesClass(\OCA\Dossiq\Middleware\Support\FoldedApiRoute::class)]
+#[UsesClass(\OCA\Dossiq\Middleware\Support\RouteOrder::class)]
 class DrcFileControllerTest extends TestCase {
 
 	use StubsObjectStoreBridge;
@@ -139,18 +140,18 @@ class DrcFileControllerTest extends TestCase {
 	 */
 	public function testEveryFileRouteStopsAtTheToken(): void {
 		$refused = new JSONResponse(data: ['code' => 'not_authenticated'], statusCode: 401);
-		$zgw     = $this->createMock(originalClassName: ZgwServiceInterface::class);
+		$zgw     = $this->createMock(ZgwServiceInterface::class);
 		$this->authOf($zgw)->method('refusal')->willReturn($refused);
 		$this->bridgeOf($zgw)->expects($this->never())->method('objectService');
 
 		$files = DrcControllers::files(
 			appName: 'dossiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			zgwService: $zgw,
-			l10n: $this->createMock(originalClassName: IL10N::class),
-			documents: $this->createMock(originalClassName: ZgwDocumentService::class),
-			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			l10n: $this->createMock(IL10N::class),
+			documents: $this->createMock(ZgwDocumentService::class),
+			mappings: $this->createMock(ZgwMappingServiceInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			openRegister: $this->bridgeOf($zgw)
 		);
 

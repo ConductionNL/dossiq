@@ -202,6 +202,27 @@ class CaseDwellFieldsTest extends TestCase {
 	}//end testTheTotalsFoldInTheStatusStillRunning()
 
 	/**
+	 * Two stored entries for one status add up, as an older list may hold a status twice.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/doorlooptijd-dashboard/spec.md
+	 */
+	public function testTwoStoredEntriesOfOneStatusAddUp(): void {
+		$case = [
+			'statusDwellTotals' => [
+				['statusType' => 'intake', 'workingDays' => 4],
+				['statusType' => 'intake', 'workingDays' => 3],
+			],
+		];
+
+		self::assertSame(
+			expected: ['intake' => 7],
+			actual: $this->dwell->totalsFor(case: $case, now: new DateTimeImmutable('2026-06-08T09:00:00+02:00')),
+		);
+	}//end testTwoStoredEntriesOfOneStatusAddUp()
+
+	/**
 	 * Nothing about the dwell touches the term.
 	 *
 	 * The case below breaches its status maximum with eight weeks left on its

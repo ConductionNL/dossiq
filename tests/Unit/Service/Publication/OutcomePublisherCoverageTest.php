@@ -67,20 +67,20 @@ class OutcomePublisherCoverageTest extends TestCase {
 	 * @return OutcomePublisher The publisher.
 	 */
 	private function publisher(bool $installed): OutcomePublisher {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(new \stdClass());
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(IAppManager::class);
 		$apps->method('isInstalled')->willReturn($installed);
 		$apps->method('isEnabledForUser')->willReturn($installed);
-		$this->ledger  = $this->createMock(originalClassName: CasePublicationState::class);
-		$this->sources = $this->createMock(originalClassName: PublicationSources::class);
+		$this->ledger  = $this->createMock(CasePublicationState::class);
+		$this->sources = $this->createMock(PublicationSources::class);
 
 		return new OutcomePublisher(
 			settingsService: $settings,
-			apiClient: $this->createMock(originalClassName: OpenCatalogiApiClient::class),
-			publicationCategory: $this->createMock(originalClassName: PublicationCategory::class),
+			apiClient: $this->createMock(OpenCatalogiApiClient::class),
+			publicationCategory: $this->createMock(PublicationCategory::class),
 			appManager: $apps,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			caseLedger: $this->ledger,
 			sources: $this->sources,
 		);

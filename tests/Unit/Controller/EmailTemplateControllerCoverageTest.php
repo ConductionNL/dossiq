@@ -60,24 +60,24 @@ class EmailTemplateControllerCoverageTest extends TestCase {
 	 * @return EmailTemplateController
 	 */
 	private function controller(bool $admin): EmailTemplateController {
-		$this->templates = $this->createMock(originalClassName: EmailTemplateServiceInterface::class);
-		$user = $this->createMock(originalClassName: IUser::class);
+		$this->templates = $this->createMock(EmailTemplateServiceInterface::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('anouk');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isAdmin')->with('anouk')->willReturn($admin);
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParams')->willReturn([]);
 
 		return new EmailTemplateController(
 			request: $request,
 			templateService: $this->templates,
-			settingsService: $this->createMock(originalClassName: SettingsServiceInterface::class),
+			settingsService: $this->createMock(SettingsServiceInterface::class),
 			userSession: $session,
 			groupManager: $groups,
-			caseAccessGuard: $this->createMock(originalClassName: CaseAccessQuestionInterface::class),
-			caseMailDraft: $this->createMock(originalClassName: CaseMailDraft::class),
+			caseAccessGuard: $this->createMock(CaseAccessQuestionInterface::class),
+			caseMailDraft: $this->createMock(CaseMailDraft::class),
 		);
 	}//end controller()
 

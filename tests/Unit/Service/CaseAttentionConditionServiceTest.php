@@ -106,6 +106,21 @@ class CaseAttentionConditionServiceTest extends TestCase {
 	}//end testOnlyTheAdviceConditionNeedsContext()
 
 	/**
+	 * One overdue advice request is worded in the singular.
+	 *
+	 * @return void
+	 */
+	public function testOneOverdueAdviceRequestIsWordedInTheSingular(): void {
+		$service = new CaseAttentionConditionService($this->createMock(LoggerInterface::class));
+		$context = ['adviceRequests' => [['status' => 'open', 'deadline' => '2026-11-01'], ['status' => 'open', 'deadline' => '2026-11-14']]];
+
+		$this->assertSame(
+			expected: '1 advice request is past the date it was asked for.',
+			actual: $service->reasonFor('advice-request-overdue', [], self::now(), $context)
+		);
+	}//end testOneOverdueAdviceRequestIsWordedInTheSingular()
+
+	/**
 	 * Open advice requests past their date and expired ones are counted; answered, closed or undated open ones and malformed rows are not.
 	 *
 	 * @return void
@@ -171,7 +186,7 @@ class CaseAttentionConditionServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheReasonsAreTranslated(): void {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text): string => [
 				'The date this case had to be decided by has passed.' => 'De datum waarop over deze zaak besloten moest zijn, is voorbij.',
@@ -181,7 +196,7 @@ class CaseAttentionConditionServiceTest extends TestCase {
 			->with('%n advice request is past the date it was asked for.', '%n advice requests are past the date they were asked for.', 1)
 			->willReturn('1 adviesaanvraag is over de gevraagde datum heen.');
 		$service = new CaseAttentionConditionService(
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			settingsService: null,
 			l10n: $l10n
 		);
@@ -250,16 +265,16 @@ class CaseAttentionConditionServiceTest extends TestCase {
 	 */
 	public function testTheTaskStoreAnswersTheContext(): void {
 		$objects = self::objectService(answer: [['status' => 'open']]);
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objects);
 		$settings->method('getConfigValue')->willReturn('dossiq');
 		$overdue = [['id' => 't-1', 'subject' => 'Welstand', 'deadline' => '2026-11-01', 'status' => 'requested']];
 
-		$tasks = $this->createMock(originalClassName: AdviceTaskStore::class);
+		$tasks = $this->createMock(AdviceTaskStore::class);
 		$tasks->method('writesTasks')->willReturn(true);
 		$tasks->method('adviceRequestsOn')->willReturnOnConsecutiveCalls($overdue, null);
 		$service = new CaseAttentionConditionService(
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			settingsService: $settings,
 			l10n: null,
 			adviceTasks: $tasks

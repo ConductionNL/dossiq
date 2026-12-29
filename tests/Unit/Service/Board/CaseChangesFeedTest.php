@@ -93,7 +93,7 @@ class CaseChangesFeedTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoAuditTrailMeansNoChanges(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getOpenRegisterClass')->willReturn(null);
 
 		$answer = (new CaseChangesFeed(settingsService: $settings, l10n: $this->l10n()))->since(
@@ -111,7 +111,7 @@ class CaseChangesFeedTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRouteRefusesBeforeItReads(): void {
-		$feed = $this->createMock(originalClassName: CaseChangesFeed::class);
+		$feed = $this->createMock(CaseChangesFeed::class);
 		$feed->expects($this->never())->method('since');
 
 		$this->assertSame(
@@ -130,7 +130,7 @@ class CaseChangesFeedTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFirstPollLearnsOnlyNow(): void {
-		$feed = $this->createMock(originalClassName: CaseChangesFeed::class);
+		$feed = $this->createMock(CaseChangesFeed::class);
 		$feed->expects($this->never())->method('since');
 
 		$response = $this->controller(feed: $feed, uid: 'reader')->index();
@@ -147,7 +147,7 @@ class CaseChangesFeedTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRouteAsksForTheReaderWithinADay(): void {
-		$feed = $this->createMock(originalClassName: CaseChangesFeed::class);
+		$feed = $this->createMock(CaseChangesFeed::class);
 		$feed->expects($this->once())->method('since')->with(
 			'reader',
 			$this->callback(callback: static fn (DateTimeImmutable $since): bool => $since > new DateTimeImmutable('-25 hours')),
@@ -246,7 +246,7 @@ class CaseChangesFeedTest extends TestCase {
 				return [];
 			}
 		};
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getOpenRegisterClass')->willReturn($mapper);
 		$settings->method('getObjectService')->willReturn(new \stdClass());
 		$settings->method('getConfigValue')->willReturnMap([['register', '', '1'], ['case_schema', '', '']]);
@@ -267,7 +267,7 @@ class CaseChangesFeedTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingReadAnswersAnInternalError(): void {
-		$feed = $this->createMock(originalClassName: CaseChangesFeed::class);
+		$feed = $this->createMock(CaseChangesFeed::class);
 		$feed->method('since')->willThrowException(new \RuntimeException('database gone'));
 
 		$response = $this->controller(feed: $feed, uid: 'reader')->index(since: '2026-11-05T10:00:00Z');
@@ -325,7 +325,7 @@ class CaseChangesFeedTest extends TestCase {
 				return $this->cases[$id];
 			}
 		};
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getOpenRegisterClass')->willReturn($mapper);
 		$settings->method('getObjectService')->willReturn($store);
 		$settings->method('getConfigValue')->willReturnMap([['register', '', '1'], ['case_schema', '', '7']]);
@@ -406,10 +406,10 @@ class CaseChangesFeedTest extends TestCase {
 	 * @return CaseChangesController
 	 */
 	private function controller(CaseChangesFeed $feed, ?string $uid): CaseChangesController {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
@@ -417,9 +417,9 @@ class CaseChangesFeedTest extends TestCase {
 
 		return new CaseChangesController(
 			appName: 'dossiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			userSession: $session,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			feed: $feed,
 		);
 	}//end controller()
@@ -430,7 +430,7 @@ class CaseChangesFeedTest extends TestCase {
 	 * @return IL10N
 	 */
 	private function l10n(): IL10N {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters));
 
 		return $l10n;

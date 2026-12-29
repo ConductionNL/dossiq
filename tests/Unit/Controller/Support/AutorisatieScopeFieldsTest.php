@@ -40,7 +40,7 @@ class AutorisatieScopeFieldsTest extends TestCase {
 	 * @return AutorisatieScopeFields
 	 */
 	private function fields(): AutorisatieScopeFields {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		return new AutorisatieScopeFields(l10n: $l10n);

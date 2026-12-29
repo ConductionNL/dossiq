@@ -88,6 +88,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Email\MailAddress
  * @uses \OCA\Dossiq\Service\Email\ScreenedMessage
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
+ * @uses \OCA\Dossiq\Service\Email\IntakeLogStore
  */
 class InboundEmailJobServiceAccountTest extends TestCase {
 	use MakesBackgroundServiceAccount;
@@ -221,7 +222,7 @@ class InboundEmailJobServiceAccountTest extends TestCase {
 		$correspondents = $this->createMock(CorrespondentWriter::class);
 		$correspondents->method('partyHolding')->willReturn('');
 		// The message itself is filed first; the join then links it.
-		$messageDocument = $this->createMock(originalClassName: InboundMessageDocument::class);
+		$messageDocument = $this->createMock(InboundMessageDocument::class);
 		$messageDocument->method('file')->willReturn('info-1');
 
 		$threading = new ThreadingCheck(gateway: $this->gateway);

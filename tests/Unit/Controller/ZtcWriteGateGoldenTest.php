@@ -33,6 +33,7 @@ use OCA\Dossiq\Controller\ZtcController;
 use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Service\ZgwService;
 use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
+use OCA\Dossiq\Service\Zgw\ResourceRoute;
 use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -57,6 +58,7 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZtcStoredUuidUrls::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwParentStateResolver::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZtcHelperFactory::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ResourceRoute::class)]
 class ZtcWriteGateGoldenTest extends TestCase {
 
 	use StubsZgwServiceParts;
@@ -80,8 +82,8 @@ class ZtcWriteGateGoldenTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$this->zgw = $this->createMock(originalClassName: ZgwService::class);
+		$this->request = $this->createMock(IRequest::class);
+		$this->zgw = $this->createMock(ZgwService::class);
 	}//end setUp()
 
 	/**
@@ -155,7 +157,7 @@ class ZtcWriteGateGoldenTest extends TestCase {
 	public function testAnAllowedUpdateIsAFullWrite(): void {
 		$this->allow();
 		$answer = new JSONResponse(data: ['url' => 'x'], statusCode: 200);
-		$this->resourcesOf($this->zgw)->expects(self::once())->method('update')->with($this->request, 'catalogi', 'statustypen', 'u-1', false, null)->willReturn($answer);
+		$this->resourcesOf($this->zgw)->expects(self::once())->method('update')->with($this->callback(static fn (ResourceRoute $r): bool => $r->api === 'catalogi' && $r->resource === 'statustypen' && $r->uuid === 'u-1'), false, null)->willReturn($answer);
 
 		self::assertSame(expected: $answer, actual: $this->controller()->update(resource: 'statustypen', uuid: 'u-1'));
 	}//end testAnAllowedUpdateIsAFullWrite()
@@ -168,7 +170,7 @@ class ZtcWriteGateGoldenTest extends TestCase {
 	public function testAnAllowedPatchIsAPartialWrite(): void {
 		$this->allow();
 		$answer = new JSONResponse(data: ['url' => 'x'], statusCode: 200);
-		$this->resourcesOf($this->zgw)->expects(self::once())->method('update')->with($this->request, 'catalogi', 'statustypen', 'u-1', true, null)->willReturn($answer);
+		$this->resourcesOf($this->zgw)->expects(self::once())->method('update')->with($this->callback(static fn (ResourceRoute $r): bool => $r->api === 'catalogi' && $r->resource === 'statustypen' && $r->uuid === 'u-1'), true, null)->willReturn($answer);
 
 		self::assertSame(expected: $answer, actual: $this->controller()->patch(resource: 'statustypen', uuid: 'u-1'));
 	}//end testAnAllowedPatchIsAPartialWrite()
@@ -181,7 +183,7 @@ class ZtcWriteGateGoldenTest extends TestCase {
 	public function testAnAllowedDestroyReachesTheStore(): void {
 		$this->allow();
 		$answer = new JSONResponse(data: [], statusCode: 204);
-		$this->resourcesOf($this->zgw)->expects(self::once())->method('destroy')->with($this->request, 'catalogi', 'statustypen', 'u-1', null)->willReturn($answer);
+		$this->resourcesOf($this->zgw)->expects(self::once())->method('destroy')->with($this->callback(static fn (ResourceRoute $r): bool => $r->api === 'catalogi' && $r->resource === 'statustypen' && $r->uuid === 'u-1'), null)->willReturn($answer);
 
 		self::assertSame(expected: $answer, actual: $this->controller()->destroy(resource: 'statustypen', uuid: 'u-1'));
 	}//end testAnAllowedDestroyReachesTheStore()
@@ -252,11 +254,11 @@ class ZtcWriteGateGoldenTest extends TestCase {
 			request: $this->request,
 			zgwService: $this->zgw,
 			parentState: new ZgwParentStateResolver(
-				zgwMappingService: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				zgwMappingService: $this->createMock(ZgwMappingServiceInterface::class),
+				logger: $this->createMock(LoggerInterface::class)
 			),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			openRegister: $this->createMock(originalClassName: OpenRegisterBridge::class)
+			logger: $this->createMock(LoggerInterface::class),
+			openRegister: $this->createMock(OpenRegisterBridge::class)
 		);
 	}//end controller()
 }//end class

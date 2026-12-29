@@ -46,7 +46,7 @@ final class AssessmentActsCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusalAnswersItsRuleAndStatus(): void {
-		$service = $this->createMock(originalClassName: DocumentAssessmentServiceInterface::class);
+		$service = $this->createMock(DocumentAssessmentServiceInterface::class);
 		$service->method('bulkUpsert')->willThrowException(
 			new RefusedException(rule: 'case-closed', sentence: 'Closed.', status: RefusedException::STATUS_FORBIDDEN)
 		);
@@ -63,7 +63,7 @@ final class AssessmentActsCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnInvalidListIs400(): void {
-		$service = $this->createMock(originalClassName: DocumentAssessmentServiceInterface::class);
+		$service = $this->createMock(DocumentAssessmentServiceInterface::class);
 		$service->expects($this->once())
 			->method('bulkUpsert')
 			->with('c-1', [['documentRef' => '']])

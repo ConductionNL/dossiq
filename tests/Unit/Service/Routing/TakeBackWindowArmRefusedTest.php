@@ -64,9 +64,9 @@ class TakeBackWindowArmRefusedTest extends TestCase {
 	 */
 	public function testAnEngineThatRefusesToArmIsReportedUnavailable(): void {
 		$engine = new ArmRefusingTimerEngine();
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getOpenRegisterClass')->with(TakeBackWindow::ENGINE_CLASS)->willReturn($engine);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with(
 			'Dossiq routing: the engine refused the take-back timer',
 			['case' => 'case-1', 'error' => 'no calendar for businessDays'],

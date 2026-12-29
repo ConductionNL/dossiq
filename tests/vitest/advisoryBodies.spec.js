@@ -208,6 +208,12 @@ describe('a row and the form', () => {
 		expect(advisoryBodyRow(t, BODIES[5]).active).toBe(false)
 	})
 
+	it('trims a cell before it reads empty, and names an unknown kind as it is stored', () => {
+		expect(advisoryBodyRow(t, { id: 'a', name: '  Brandweer  ', defaultGroup: '   ', email: ' a@b.nl ', type: 'other' }))
+			.toMatchObject({ name: 'Brandweer', group: '—', email: 'a@b.nl', kind: 'other' })
+		expect(advisoryBodyRow(t, { id: 'b', name: 'X' }).kind).toBe('—')
+	})
+
 	it('saves the six fields, splits the specialisations and leaves an empty address out', () => {
 		const form = advisoryBodyForm(BODIES[3])
 		expect(form).toEqual({

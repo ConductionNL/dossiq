@@ -152,9 +152,8 @@ class LhsController extends Controller {
 	private function recommendFor(array $triple): JSONResponse {
 		try {
 			$row = $this->lhsService->recommend(
-				...$triple,
+				question: $triple + ['inspection' => $this->requestedInspection()],
 				lhsVersion: $this->requestedVersion(),
-				inspection: $this->requestedInspection(),
 			);
 			return new JSONResponse($row);
 		} catch (Throwable $e) {

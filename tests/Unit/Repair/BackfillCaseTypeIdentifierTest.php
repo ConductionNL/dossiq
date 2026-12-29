@@ -141,7 +141,7 @@ final class BackfillCaseTypeIdentifierTest extends TestCase {
 	 * @return array<int, string> The lines written to the upgrade output.
 	 */
 	private function runOver(object $store): array {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => [
@@ -152,14 +152,14 @@ final class BackfillCaseTypeIdentifierTest extends TestCase {
 		);
 
 		$lines = [];
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->method('info')->willReturnCallback(
 			static function (string $line) use (&$lines): void {
 				$lines[] = $line;
 			}
 		);
 
-		(new BackfillCaseTypeIdentifier(settingsService: $settings, logger: $this->createMock(originalClassName: LoggerInterface::class)))->run($output);
+		(new BackfillCaseTypeIdentifier(settingsService: $settings, logger: $this->createMock(LoggerInterface::class)))->run($output);
 
 		return $lines;
 	}//end runOver()
@@ -206,13 +206,13 @@ final class BackfillCaseTypeIdentifierTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutOpenRegisterItSkips(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(null);
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')
 			->with('OpenRegister unavailable, skipping the caseTypeIdentifier backfill.');
 
-		(new BackfillCaseTypeIdentifier(settingsService: $settings, logger: $this->createMock(originalClassName: LoggerInterface::class)))->run($output);
+		(new BackfillCaseTypeIdentifier(settingsService: $settings, logger: $this->createMock(LoggerInterface::class)))->run($output);
 	}//end testWithoutOpenRegisterItSkips()
 
 	/**
@@ -221,15 +221,15 @@ final class BackfillCaseTypeIdentifierTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutItsSchemasItSaysWhichAndSkips(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(new \stdClass());
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ['register' => '23', 'case_schema' => '5'][$key] ?? $default
 		);
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')
 			->with('caseTypeIdentifier backfill: the case or case type schema is not configured, skipped.');
 
-		(new BackfillCaseTypeIdentifier(settingsService: $settings, logger: $this->createMock(originalClassName: LoggerInterface::class)))->run($output);
+		(new BackfillCaseTypeIdentifier(settingsService: $settings, logger: $this->createMock(LoggerInterface::class)))->run($output);
 	}//end testWithoutItsSchemasItSaysWhichAndSkips()
 }//end class

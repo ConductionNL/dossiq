@@ -46,7 +46,7 @@ class DatasetLoadTest extends TestCase {
 	 */
 	private function loader(array $stored = [], ?array $imported = null): DatasetLoad {
 		$this->written = [];
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($stored[$key] ?? $default)
 		);
@@ -57,7 +57,7 @@ class DatasetLoadTest extends TestCase {
 			}
 		);
 
-		$demo = $this->createMock(originalClassName: DemoDataServiceInterface::class);
+		$demo = $this->createMock(DemoDataServiceInterface::class);
 		$demo->method('listChoices')->willReturn([['id' => 'none'], ['id' => 'demo']]);
 		if ($imported === null) {
 			$demo->method('install')->willThrowException(exception: new RuntimeException('the import stored nothing'));
@@ -65,7 +65,7 @@ class DatasetLoadTest extends TestCase {
 			$demo->method('install')->willReturn($imported);
 		}
 
-		$caseTypes = $this->createMock(originalClassName: CaseTypePackageChoiceInterface::class);
+		$caseTypes = $this->createMock(CaseTypePackageChoiceInterface::class);
 		$caseTypes->method('writeExamplesOfInstalled')->willReturn(['zaak' => 'written']);
 
 		return new DatasetLoad(appConfig: $appConfig, demoDataService: $demo, caseTypes: $caseTypes);

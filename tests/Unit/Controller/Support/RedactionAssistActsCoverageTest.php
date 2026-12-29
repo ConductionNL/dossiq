@@ -58,7 +58,7 @@ final class RedactionAssistActsCoverageTest extends TestCase {
 	 */
 	public function testAReviewIsPassedOnAndAnswered(): void {
 		$spans = [['start' => 0, 'end' => 3]];
-		$assist = $this->createMock(originalClassName: AnonymisationAssistServiceInterface::class);
+		$assist = $this->createMock(AnonymisationAssistServiceInterface::class);
 		$assist->expects($this->once())->method('reviewProposal')
 			->with('c-1', 'd-1', 'edit', 'reviewer', $spans)
 			->willReturn(['status' => 'edited']);
@@ -75,9 +75,9 @@ final class RedactionAssistActsCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedReviewIsA400(): void {
-		$assist = $this->createMock(originalClassName: AnonymisationAssistServiceInterface::class);
+		$assist = $this->createMock(AnonymisationAssistServiceInterface::class);
 		$assist->method('reviewProposal')->willThrowException(new \RuntimeException('no proposal'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('warning');
 
 		$response = $this->acts(assist: $assist, logger: $logger)
@@ -92,7 +92,7 @@ final class RedactionAssistActsCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusalAnswersItsRuleAndStatus(): void {
-		$assist = $this->createMock(originalClassName: AnonymisationAssistServiceInterface::class);
+		$assist = $this->createMock(AnonymisationAssistServiceInterface::class);
 		$assist->method('reviewProposal')->willThrowException(
 			new RefusedException(rule: 'other-reviewer', sentence: 'Another reviewer holds this.', status: Http::STATUS_FORBIDDEN)
 		);
@@ -112,11 +112,11 @@ final class RedactionAssistActsCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testBadInputIsAn400WithoutALog(): void {
-		$assist = $this->createMock(originalClassName: AnonymisationAssistServiceInterface::class);
+		$assist = $this->createMock(AnonymisationAssistServiceInterface::class);
 		$assist->expects($this->once())->method('proposeSpans')
 			->with('c-1', 'd-1', '', 'reviewer')
 			->willThrowException(new \InvalidArgumentException('empty text'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('warning');
 
 		$response = $this->acts(assist: $assist, logger: $logger)->propose(document: self::DOCUMENT, user: $this->user(), text: '');
@@ -130,9 +130,9 @@ final class RedactionAssistActsCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedProposalIsLoggedWithItsDocument(): void {
-		$assist = $this->createMock(originalClassName: AnonymisationAssistServiceInterface::class);
+		$assist = $this->createMock(AnonymisationAssistServiceInterface::class);
 		$assist->method('proposeSpans')->willThrowException(new \RuntimeException('model unavailable'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'WOO redaction proposal failed: model unavailable',
 			['app' => 'dossiq', 'caseId' => 'c-1', 'documentRef' => 'd-1']
@@ -152,7 +152,7 @@ final class RedactionAssistActsCoverageTest extends TestCase {
 	private function acts(AnonymisationAssistServiceInterface $assist, ?LoggerInterface $logger=null): RedactionAssistActs {
 		return new RedactionAssistActs(
 			anonymisationAssist: $assist,
-			logger: $logger ?? $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $logger ?? $this->createMock(LoggerInterface::class)
 		);
 	}//end acts()
 
@@ -162,7 +162,7 @@ final class RedactionAssistActsCoverageTest extends TestCase {
 	 * @return IUser&MockObject
 	 */
 	private function user(): IUser&MockObject {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('reviewer');
 
 		return $user;

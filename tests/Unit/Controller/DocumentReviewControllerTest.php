@@ -129,7 +129,7 @@ class DocumentReviewControllerTest extends TestCase {
 		$reviews = new DocumentRelevance(settingsService: $settings, logger: $logger);
 		$assessments = new DocumentAssessments(
 			settingsService: $settings,
-			userSession: $this->createMock(originalClassName: IUserSession::class),
+			userSession: $this->createMock(IUserSession::class),
 			logger: $logger,
 			caseDocuments: null,
 			refusalGrounds: null,
@@ -151,7 +151,7 @@ class DocumentReviewControllerTest extends TestCase {
 		);
 		$caseDocuments = new DisclosureCaseDocuments(
 			settingsService: $settings,
-			rootFolder: $this->createMock(originalClassName: IRootFolder::class),
+			rootFolder: $this->createMock(IRootFolder::class),
 			logger: $logger
 		);
 		$tasks = $this->createMock(EngineTaskGateway::class);

@@ -94,7 +94,7 @@ final class DocumentCopyControllerTest extends TestCase {
 	 */
 	public function testBulkCopyRefusesATargetCaseTheCallerMayNotAddTo(): void {
 		$this->uploadHandler->method('hasCaseUploadAccess')->willReturn(value: false);
-		$copier = $this->createMock(originalClassName: DocumentCopier::class);
+		$copier = $this->createMock(DocumentCopier::class);
 		$copier->expects($this->never())->method('copyAll');
 
 		$response = $this->controller(copier: $copier)->bulkCopy();
@@ -109,7 +109,7 @@ final class DocumentCopyControllerTest extends TestCase {
 	 */
 	public function testBulkCopyAnswersThePerDocumentResults(): void {
 		$this->uploadHandler->method('hasCaseUploadAccess')->willReturn(value: true);
-		$copier = $this->createMock(originalClassName: DocumentCopier::class);
+		$copier = $this->createMock(DocumentCopier::class);
 		$copier->expects($this->once())->method('copyAll')->willReturn(value: [['id' => 'doc-1', 'success' => true, 'copyId' => 'c-1']]);
 
 		$response = $this->controller(copier: $copier)->bulkCopy();
@@ -127,7 +127,7 @@ final class DocumentCopyControllerTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn(value: null);
 		$this->uploadHandler->expects($this->never())->method('hasCaseUploadAccess');
-		$copier = $this->createMock(originalClassName: DocumentCopier::class);
+		$copier = $this->createMock(DocumentCopier::class);
 		$copier->expects($this->never())->method('copyAll');
 
 		$response = (new DocumentCopyController(
@@ -153,7 +153,7 @@ final class DocumentCopyControllerTest extends TestCase {
 			$this->request->method('getParam')->willReturnMap(valueMap: [['ids', [], $ids], ['targetCaseId', '', $target]]);
 			$this->uploadHandler = $this->createMock(DossierUploadHandler::class);
 			$this->uploadHandler->expects($this->never())->method('hasCaseUploadAccess');
-			$copier = $this->createMock(originalClassName: DocumentCopier::class);
+			$copier = $this->createMock(DocumentCopier::class);
 			$copier->expects($this->never())->method('copyAll');
 
 			$response = $this->controller(copier: $copier)->bulkCopy();

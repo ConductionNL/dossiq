@@ -35,6 +35,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\CaseConversationController;
 use OCA\Dossiq\Service\Access\CaseAccessQuestion;
+use OCA\Dossiq\Service\Conversation\CaptureFiling;
 use OCA\Dossiq\Service\Conversation\CaseCaptureService;
 use OCA\Dossiq\Service\Conversation\CaseConversationService;
 use OCA\Dossiq\Service\Conversation\MajorCaseDeclaration;
@@ -57,6 +58,7 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(\OCA\Dossiq\Controller\CaseConversationController::class)]
 #[UsesClass(\OCA\Dossiq\Service\Conversation\CaseCaptureService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Conversation\CaseConversationService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Conversation\CaptureFiling::class)]
 class CaseConversationControllerTest extends TestCase {
 
 	/**
@@ -100,11 +102,11 @@ class CaseConversationControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->conversations = $this->createMock(originalClassName: CaseConversationService::class);
-		$this->captures = $this->createMock(originalClassName: CaseCaptureService::class);
-		$this->major = $this->createMock(originalClassName: MajorCaseDeclaration::class);
-		$this->guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
+		$this->conversations = $this->createMock(CaseConversationService::class);
+		$this->captures = $this->createMock(CaseCaptureService::class);
+		$this->major = $this->createMock(MajorCaseDeclaration::class);
+		$this->guard = $this->createMock(CaseAccessQuestion::class);
+		$this->userSession = $this->createMock(IUserSession::class);
 
 		$this->signedInAs(uid: 'jan');
 		$this->guard->method('allowsHandle')->willReturn(true);
@@ -118,7 +120,7 @@ class CaseConversationControllerTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testACallerWithoutCaseAccessCannotEndTheConversation(): void {
-		$this->guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
+		$this->guard = $this->createMock(CaseAccessQuestion::class);
 		$this->guard->method('allowsHandle')->willReturn(false);
 		$this->conversations->expects(self::never())->method('recordConversationEnd');
 
@@ -136,7 +138,7 @@ class CaseConversationControllerTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnAnonymousCallerCannotEndTheConversation(): void {
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
+		$this->userSession = $this->createMock(IUserSession::class);
 		$this->userSession->method('getUser')->willReturn(null);
 		$this->conversations->expects(self::never())->method('recordConversationEnd');
 
@@ -197,7 +199,7 @@ class CaseConversationControllerTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testACallerWithoutCaseAccessCannotAttachACapture(): void {
-		$this->guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
+		$this->guard = $this->createMock(CaseAccessQuestion::class);
 		$this->guard->method('allowsHandle')->willReturn(false);
 		$this->captures->expects(self::never())->method('attachCapture');
 
@@ -220,7 +222,7 @@ class CaseConversationControllerTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnAnonymousCallerCannotAttachACapture(): void {
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
+		$this->userSession = $this->createMock(IUserSession::class);
 		$this->userSession->method('getUser')->willReturn(null);
 		$this->captures->expects(self::never())->method('attachCapture');
 
@@ -242,7 +244,10 @@ class CaseConversationControllerTest extends TestCase {
 	public function testTheCaptureCarriesTheSignedInCallerAsItsAuthor(): void {
 		$this->captures->expects(self::once())
 			->method('attachCapture')
-			->with('case-1', 'note.ogg', 'audio/ogg', 'AAAA', 'task-9', 'jan')
+			->with(CaptureFiling::create(
+				file: ['name' => 'note.ogg', 'mimeType' => 'audio/ogg', 'content' => 'AAAA'],
+				origin: ['caseId' => 'case-1', 'taskId' => 'task-9', 'author' => 'jan'],
+			))
 			->willReturn(['ok' => true, 'id' => 'cap-1']);
 
 		$response = $this->controller()->capture(
@@ -287,7 +292,7 @@ class CaseConversationControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function signedInAs(string $uid): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->userSession->method('getUser')->willReturn($user);
 	}//end signedInAs()
@@ -299,13 +304,13 @@ class CaseConversationControllerTest extends TestCase {
 	 */
 	private function controller(): CaseConversationController {
 		return new CaseConversationController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			conversations: $this->conversations,
 			major: $this->major,
 			captures: $this->captures,
 			caseAccessGuard: $this->guard,
 			userSession: $this->userSession,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end controller()
 }//end class

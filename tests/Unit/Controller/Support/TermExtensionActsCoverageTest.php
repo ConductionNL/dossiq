@@ -48,12 +48,12 @@ final class TermExtensionActsCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAWiredSenderTellsTheRequester(): void {
-		$deadlines = $this->createMock(originalClassName: CaseTypeTermInterface::class);
+		$deadlines = $this->createMock(CaseTypeTermInterface::class);
 		$deadlines->expects($this->once())->method('extendTermOfCase')->with('woo-verzoek', 'c-1', 'complex request', 'woo')->willReturn(
 			['caseId' => 'c-1', 'termInstanceId' => 't-7', 'extensionReason' => 'complex request', 'deadline' => '2026-12-30']
 		);
 		$notice = ['noticeStatus' => 'sent', 'noticeChannel' => 'email', 'noticeReasonCode' => '', 'noticeReason' => ''];
-		$sender = $this->createMock(originalClassName: ExtensionNoticeInterface::class);
+		$sender = $this->createMock(ExtensionNoticeInterface::class);
 		$sender->expects($this->once())->method('tell')->with('c-1', 't-7', 'complex request', '2026-12-30')->willReturn($notice);
 
 		$response = (new TermExtensionActs(deadlineService: $deadlines, extensionNotice: $sender))
@@ -72,9 +72,9 @@ final class TermExtensionActsCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testARequesterAlreadyToldIsNotToldTwice(): void {
-		$deadlines = $this->createMock(originalClassName: CaseTypeTermInterface::class);
+		$deadlines = $this->createMock(CaseTypeTermInterface::class);
 		$deadlines->method('extendTermOfCase')->willReturn(['caseId' => 'c-1', 'noticeStatus' => 'sent', 'noticeChannel' => 'post']);
-		$sender = $this->createMock(originalClassName: ExtensionNoticeInterface::class);
+		$sender = $this->createMock(ExtensionNoticeInterface::class);
 		$sender->expects($this->never())->method('tell');
 
 		$data = (new TermExtensionActs(deadlineService: $deadlines, extensionNotice: $sender))
@@ -89,7 +89,7 @@ final class TermExtensionActsCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testASecondExtensionAnswersTheRule(): void {
-		$deadlines = $this->createMock(originalClassName: CaseTypeTermInterface::class);
+		$deadlines = $this->createMock(CaseTypeTermInterface::class);
 		$deadlines->method('extendTermOfCase')->willThrowException(
 			new RefusedException(rule: 'term-already-extended', sentence: 'Already extended.', status: Http::STATUS_CONFLICT)
 		);
@@ -108,7 +108,7 @@ final class TermExtensionActsCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testABadReasonIs400AndAFailure500(): void {
-		$deadlines = $this->createMock(originalClassName: CaseTypeTermInterface::class);
+		$deadlines = $this->createMock(CaseTypeTermInterface::class);
 		$deadlines->method('extendTermOfCase')->willReturnOnConsecutiveCalls(
 			$this->throwException(exception: new \InvalidArgumentException('reason required')),
 			$this->throwException(exception: new \RuntimeException('store down'))

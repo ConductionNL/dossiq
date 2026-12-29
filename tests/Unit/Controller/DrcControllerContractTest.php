@@ -56,6 +56,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use OCA\Dossiq\Service\Zgw\ResourceRoute;
 use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\UnlockRequest;
@@ -129,6 +130,7 @@ interface DrcContractObjectServiceStub {
 #[UsesClass(\OCA\Dossiq\Controller\Support\DrcDocumentRemoval::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\DocumentReferences::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\MappedObjectCalls::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ResourceRoute::class)]
 class DrcControllerContractTest extends TestCase {
 
 	use StubsObjectStoreBridge;
@@ -197,8 +199,8 @@ class DrcControllerContractTest extends TestCase {
 			zgwService: $this->zgwService,
 			l10n: $this->l10n,
 			documents: $this->documents,
-			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			mappings: $this->createMock(ZgwMappingServiceInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			openRegister: $this->bridgeOf($this->zgwService)
 		);
 		$this->files = DrcControllers::files(
@@ -207,8 +209,8 @@ class DrcControllerContractTest extends TestCase {
 			zgwService: $this->zgwService,
 			l10n: $this->l10n,
 			documents: $this->documents,
-			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			mappings: $this->createMock(ZgwMappingServiceInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			openRegister: $this->bridgeOf($this->zgwService)
 		);
 	}//end setUp()
@@ -320,17 +322,14 @@ class DrcControllerContractTest extends TestCase {
 			->method('update')
 			->willReturnCallback(
 				static function (
-					IRequest $request,
-					string $zgwApi,
-					string $resource,
-					string $uuid,
+					ResourceRoute $route,
 					bool $partial = false,
 					mixed ...$rest,
 				) use (&$seen, $expected): JSONResponse {
 					$seen = [
-						'zgwApi' => $zgwApi,
-						'resource' => $resource,
-						'uuid' => $uuid,
+						'zgwApi' => $route->api,
+						'resource' => $route->resource,
+						'uuid' => $route->uuid,
 						'partial' => $partial,
 					];
 					return $expected;

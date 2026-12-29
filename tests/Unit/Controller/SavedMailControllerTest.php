@@ -170,7 +170,7 @@ final class SavedMailControllerTest extends TestCase {
 			$this->createMock(IRequest::class),
 			$this->import,
 			$this->caseAccessGuard,
-			new SavedMailFiles(rootFolder: $rootFolder, logger: $this->createMock(originalClassName: LoggerInterface::class)),
+			new SavedMailFiles(rootFolder: $rootFolder, logger: $this->createMock(LoggerInterface::class)),
 			$session,
 		);
 	}//end controller()

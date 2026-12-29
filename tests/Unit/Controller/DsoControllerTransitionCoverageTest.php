@@ -74,21 +74,21 @@ class DsoControllerTransitionCoverageTest extends TestCase {
 	 * @return DsoController
 	 */
 	private function controller(): DsoController {
-		$request = $this->createMock(originalClassName: DsoTransitionBodyRequest::class);
+		$request = $this->createMock(DsoTransitionBodyRequest::class);
 		$request->method('getContent')->willReturn('{"newStatus":"granted"}');
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('anna');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$this->cases = $this->createMock(originalClassName: GuardedCaseActions::class);
+		$this->cases = $this->createMock(GuardedCaseActions::class);
 
 		return new DsoController(
 			appName: 'dossiq',
 			request: $request,
 			cases: $this->cases,
-			samenwerking: $this->createMock(originalClassName: CooperationRequestActions::class),
+			samenwerking: $this->createMock(CooperationRequestActions::class),
 			caller: new SignedInCaller(userSession: $session),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end controller()
 

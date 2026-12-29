@@ -230,6 +230,21 @@ describe('caseAiFeaturesApi', () => {
 		await expect(fetchCaseDocuments('c-1')).resolves.toBeNull()
 	})
 
+	it('reads a bare files list, titles a file by its name, else its id, and skips one without an id', async () => {
+		axios.get.mockResolvedValueOnce({
+			data: [
+				{ id: 7, name: 'advies.pdf' },
+				{ id: 8 },
+				{ id: null, title: 'x' },
+				null,
+			],
+		})
+		await expect(fetchCaseDocuments('c-1')).resolves.toEqual([
+			{ id: '7', title: 'advies.pdf' },
+			{ id: '8', title: '8' },
+		])
+	})
+
 	it('says a feature hermiq does not offer is unavailable, never local', () => {
 		expect(
 			whereItRuns({

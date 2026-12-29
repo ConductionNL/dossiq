@@ -321,6 +321,17 @@ final class PdokLocatieserverServiceTest extends TestCase {
 	}//end testAnExceptionCodeIsTheStatusWhenThereIsNoResponse()
 
 	/**
+	 * A code of 600 is past the HTTP range: a transport error, which counts towards the outage budget.
+	 *
+	 * @return void
+	 */
+	public function testACodeOfSixHundredIsATransportError(): void {
+		$aboveRange = $this->service(answer: static fn (): \Throwable => new RuntimeException('odd code', 600));
+		$aboveRange->free('d');
+		$this->assertCount(1, $this->cached['failures']);
+	}//end testACodeOfSixHundredIsATransportError()
+
+	/**
 	 * A gateway that throws is a failed read counted as an outage, with no direct fallback.
 	 *
 	 * @return void

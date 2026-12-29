@@ -150,7 +150,7 @@ class MandaatApplicantIdentityGoldenTest extends TestCase {
 			import: $this->createMock(MandaatImportService::class),
 			settings: $settings,
 			logger: $logger,
-			decisions: $this->createMock(originalClassName: \OCA\Dossiq\Service\Mandate\MandateDecisions::class),
+			decisions: $this->createMock(\OCA\Dossiq\Service\Mandate\MandateDecisions::class),
 		);
 	}//end controllerFor()
 }//end class

@@ -51,7 +51,7 @@ class AdviceTransitionWriterTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->auditTrail = $this->createMock(originalClassName: RecordEntryTrail::class);
+		$this->auditTrail = $this->createMock(RecordEntryTrail::class);
 	}//end setUp()
 
 	/**
@@ -147,14 +147,16 @@ class AdviceTransitionWriterTest extends TestCase {
 		$store  = $this->store(marker: $marker, answer: ['id' => 'req-1', 'status' => 'advice-issued']);
 		$this->auditTrail->method('resolveActor')->willReturn('chair-1');
 		$this->auditTrail->expects($this->once())->method('recordThenApply')->with(
-			'reg',
-			'adviceRequest',
-			'req-1',
-			'advice-signed-by-chair',
-			['chair' => 'chair-1', 'signatureEvidence' => 'sig', 'conclusion' => 'Gegrond'],
-			'',
-			$this->isType(type: 'callable'),
-		)->willReturnCallback(static fn (mixed ...$args): mixed => $args[6]());
+			[
+				'register' => 'reg',
+				'schema' => 'adviceRequest',
+				'objectUuid' => 'req-1',
+				'event' => 'advice-signed-by-chair',
+				'payload' => ['chair' => 'chair-1', 'signatureEvidence' => 'sig', 'conclusion' => 'Gegrond'],
+				'tag' => '',
+			],
+			$this->callback('is_callable'),
+		)->willReturnCallback(static fn (mixed ...$args): mixed => $args[1]());
 
 		$saved = (new AdviceTransitionWriter(auditTrail: $this->auditTrail, internalWrites: $marker))->apply(
 			request: ['objectService' => $store, 'register' => 'reg', 'schema' => 'adviceRequest', 'id' => 'req-1', 'current' => ['conclusion' => 'Gegrond']],

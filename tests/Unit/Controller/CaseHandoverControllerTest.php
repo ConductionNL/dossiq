@@ -111,11 +111,11 @@ class CaseHandoverControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->transfers = $this->createMock(originalClassName: CaseTransferService::class);
-		$this->guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
-		$this->groups = $this->createMock(originalClassName: IGroupManager::class);
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
-		$this->request = $this->createMock(originalClassName: IRequest::class);
+		$this->transfers = $this->createMock(CaseTransferService::class);
+		$this->guard = $this->createMock(CaseAccessQuestion::class);
+		$this->groups = $this->createMock(IGroupManager::class);
+		$this->userSession = $this->createMock(IUserSession::class);
+		$this->request = $this->createMock(IRequest::class);
 
 		$this->signedInAs(uid: 'jan');
 		$this->guard->method('assertAllowsHandle');
@@ -132,7 +132,7 @@ class CaseHandoverControllerTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md#requirement-a-case-is-handed-to-another-team-as-a-recorded-act-req-hand-01
 	 */
 	public function testACallerWithoutCaseAccessCannotHandTheCaseOn(): void {
-		$this->guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
+		$this->guard = $this->createMock(CaseAccessQuestion::class);
 		$this->guard->method('assertAllowsHandle')->willThrowException(new OCSForbiddenException());
 		$this->transfers->expects(self::never())->method('handToTeam');
 		$this->body = ['team' => 'toezicht', 'reason' => 'handhaving'];
@@ -151,7 +151,7 @@ class CaseHandoverControllerTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md#requirement-a-case-is-handed-to-another-team-as-a-recorded-act-req-hand-01
 	 */
 	public function testAnAnonymousCallerIsRefused(): void {
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
+		$this->userSession = $this->createMock(IUserSession::class);
 		$this->userSession->method('getUser')->willReturn(null);
 		$this->transfers->expects(self::never())->method('handToTeam');
 
@@ -321,7 +321,7 @@ class CaseHandoverControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function signedInAs(string $uid): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->userSession->method('getUser')->willReturn($user);
 	}//end signedInAs()
@@ -338,7 +338,7 @@ class CaseHandoverControllerTest extends TestCase {
 			accessGuard: $this->guard,
 			groups: $this->groups,
 			userSession: $this->userSession,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end controller()
 }//end class

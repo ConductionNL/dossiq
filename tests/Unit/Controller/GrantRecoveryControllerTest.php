@@ -90,8 +90,8 @@ class GrantRecoveryControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->recoveries = $this->createMock(originalClassName: TerugvorderingService::class);
-		$this->session    = $this->createMock(originalClassName: IUserSession::class);
+		$this->recoveries = $this->createMock(TerugvorderingService::class);
+		$this->session    = $this->createMock(IUserSession::class);
 	}//end setUp()
 
 	/**
@@ -100,15 +100,15 @@ class GrantRecoveryControllerTest extends TestCase {
 	 * @return GrantRecoveryController
 	 */
 	private function controller(): GrantRecoveryController {
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isAdmin')->willReturnCallback(fn (): bool => $this->admin);
-		$access = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
+		$access = $this->createMock(CaseAccessQuestionInterface::class);
 		$access->method('allowsUserToHandle')->willReturnCallback(fn (): bool => $this->handles);
-		$resolver = $this->createMock(originalClassName: OwningCaseResolverInterface::class);
+		$resolver = $this->createMock(OwningCaseResolverInterface::class);
 		$resolver->method('resolveAlong')->willReturnCallback(fn (): ?string => $this->caseId);
 
 		return new GrantRecoveryController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			recoveryService: $this->recoveries,
 			imposeGuard: new RecoveryImposeGuard(
 				userSession: $this->session,
@@ -126,7 +126,7 @@ class GrantRecoveryControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function signIn(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn(value: 'sofie');
 		$this->session->method('getUser')->willReturn(value: $user);
 	}//end signIn()

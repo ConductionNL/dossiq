@@ -171,7 +171,7 @@ final class WiringRegistrarTest extends TestCase {
 	 */
 	private function recording(): array {
 		$calls = new \ArrayObject();
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(IRegistrationContext::class);
 		foreach ((new ReflectionClass(objectOrClass: IRegistrationContext::class))->getMethods() as $method) {
 			$name = $method->getName();
 			$context->expects($this->any())->method(constraint: $name)->willReturnCallback(

@@ -90,8 +90,8 @@ class TenantOnboardingControllerTest extends TestCase {
 			onboarding: $onboarding,
 			userSession: $this->createMock(IUserSession::class),
 			guide: new \OCA\Dossiq\Service\Tenant\OnboardingStepGuide(
-				l10n: $this->createMock(originalClassName: \OCP\IL10N::class),
-				urls: $this->createMock(originalClassName: \OCP\IURLGenerator::class),
+				l10n: $this->createMock(\OCP\IL10N::class),
+				urls: $this->createMock(\OCP\IURLGenerator::class),
 			),
 		);
 	}//end controller()

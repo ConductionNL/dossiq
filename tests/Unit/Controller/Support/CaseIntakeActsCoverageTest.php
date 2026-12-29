@@ -68,9 +68,9 @@ class CaseIntakeActsCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->refusal = $this->createMock(originalClassName: RefusalOutcomeInterface::class);
-		$this->admissibility = $this->createMock(originalClassName: AdmissibilityJudgementInterface::class);
-		$this->user = $this->createMock(originalClassName: IUser::class);
+		$this->refusal = $this->createMock(RefusalOutcomeInterface::class);
+		$this->admissibility = $this->createMock(AdmissibilityJudgementInterface::class);
+		$this->user = $this->createMock(IUser::class);
 		$this->user->method('getUID')->willReturn('intaker');
 	}//end setUp()
 
@@ -83,7 +83,7 @@ class CaseIntakeActsCoverageTest extends TestCase {
 		return new CaseIntakeActs(
 			refusal: $this->refusal,
 			admissibility: $this->admissibility,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end acts()
 

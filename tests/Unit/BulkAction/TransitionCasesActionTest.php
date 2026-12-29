@@ -76,7 +76,7 @@ class TransitionCasesActionTest extends TestCase {
 	 * @return IL10N The double.
 	 */
 	private function l10n(): IL10N {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		return $l10n;
@@ -104,7 +104,7 @@ class TransitionCasesActionTest extends TestCase {
 	 * @return void
 	 */
 	public function testACaseWithoutAnIdIsSkipped(): void {
-		$engine = $this->createMock(originalClassName: GuardedMove::class);
+		$engine = $this->createMock(GuardedMove::class);
 		$engine->expects($this->never())->method('execute');
 		$this->panel->expects($this->never())->method('getAvailableTransitions');
 
@@ -121,7 +121,7 @@ class TransitionCasesActionTest extends TestCase {
 	 * @return void
 	 */
 	public function testThePayloadIdIsUsedWhenTheUuidIsEmpty(): void {
-		$engine = $this->createMock(originalClassName: GuardedMove::class);
+		$engine = $this->createMock(GuardedMove::class);
 		$engine->expects($this->once())
 			->method('execute')
 			->with('case-9', 'to-decided', null)
@@ -140,7 +140,7 @@ class TransitionCasesActionTest extends TestCase {
 	 * @return void
 	 */
 	public function testMissedAutomaticActionsAreNamedInTheReason(): void {
-		$engine = $this->createMock(originalClassName: GuardedMove::class);
+		$engine = $this->createMock(GuardedMove::class);
 		$engine->method('execute')->willReturn(
 			['failedActions' => [['type' => 'sendEmail'], ['type' => ' '], ['type' => 'createTask']]]
 		);
@@ -160,7 +160,7 @@ class TransitionCasesActionTest extends TestCase {
 	 * @return void
 	 */
 	public function testMissedActionsWithoutATypeGetTheGenericReason(): void {
-		$engine = $this->createMock(originalClassName: GuardedMove::class);
+		$engine = $this->createMock(GuardedMove::class);
 		$engine->method('execute')->willReturn(['failedActions' => [['message' => 'boom']]]);
 
 		$result = $this->applyTo($engine, $this->caseObject(uuid: 'case-1'), ['transitionId' => 't'], true);
@@ -175,7 +175,7 @@ class TransitionCasesActionTest extends TestCase {
 	 * @return void
 	 */
 	public function testACommitThatThrowsIsFailed(): void {
-		$engine = $this->createMock(originalClassName: GuardedMove::class);
+		$engine = $this->createMock(GuardedMove::class);
 		$engine->method('execute')->willThrowException(new RuntimeException('database gone'));
 
 		$result = $this->applyTo($engine, $this->caseObject(uuid: 'case-1'), ['transitionId' => 't'], true);
@@ -190,7 +190,7 @@ class TransitionCasesActionTest extends TestCase {
 	 * @return void
 	 */
 	public function testAGuardFailureWithoutAMessageIsRefusedWithTheGenericRule(): void {
-		$engine = $this->createMock(originalClassName: GuardedMove::class);
+		$engine = $this->createMock(GuardedMove::class);
 		$engine->method('execute')->willThrowException(
 			new GuardFailedException(failedGuards: [['message' => ' '], ['type' => 'document']])
 		);
@@ -208,7 +208,7 @@ class TransitionCasesActionTest extends TestCase {
 	 * @return void
 	 */
 	public function testARehearsedTransitionWhoseGuardsPassIsApplied(): void {
-		$engine = $this->createMock(originalClassName: GuardedMove::class);
+		$engine = $this->createMock(GuardedMove::class);
 		$this->panel->expects($this->once())
 			->method('getAvailableTransitions')
 			->with('case-1')
@@ -226,7 +226,7 @@ class TransitionCasesActionTest extends TestCase {
 	 * @return void
 	 */
 	public function testARehearsalThatCannotReadTheTransitionsIsFailed(): void {
-		$engine = $this->createMock(originalClassName: GuardedMove::class);
+		$engine = $this->createMock(GuardedMove::class);
 		$this->panel->method('getAvailableTransitions')->willThrowException(new RuntimeException('case not found'));
 
 		$result = $this->applyTo($engine, $this->caseObject(uuid: 'case-1'), ['transitionId' => 't'], false);
@@ -242,7 +242,7 @@ class TransitionCasesActionTest extends TestCase {
 	 */
 	public function testTheActionDescribesItself(): void {
 		$action = new TransitionCasesAction(
-			engine: $this->createMock(originalClassName: GuardedMove::class),
+			engine: $this->createMock(GuardedMove::class),
 			l10n: $this->l10n(),
 			panel: $this->panel,
 		);
@@ -264,7 +264,7 @@ class TransitionCasesActionTest extends TestCase {
 	 * @return void
 	 */
 	public function testAPreviewNamesTheBlockedCaseAndWritesNothing(): void {
-		$engine = $this->createMock(originalClassName: GuardedMove::class);
+		$engine = $this->createMock(GuardedMove::class);
 		$engine->expects($this->never())->method('execute');
 		$this->panel->method('getAvailableTransitions')->willReturnCallback(
 			static fn (string $caseId): array => ['transitions' => [

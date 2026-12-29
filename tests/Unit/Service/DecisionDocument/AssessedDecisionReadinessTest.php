@@ -64,7 +64,7 @@ class AssessedDecisionReadinessTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->register    = new InMemoryRegister();
-		$this->assessments = $this->createMock(originalClassName: DocumentAssessments::class);
+		$this->assessments = $this->createMock(DocumentAssessments::class);
 	}//end setUp()
 
 	/**

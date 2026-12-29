@@ -74,7 +74,7 @@ class CaseRecycleLiveCaseTest extends TestCase {
 				return ['id' => $id, 'title' => 'Dakkapel'];
 			}
 		};
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		if ($answer === 'absent') {
 			$objectService = null;
 		}
@@ -87,12 +87,12 @@ class CaseRecycleLiveCaseTest extends TestCase {
 				default => $default,
 			}
 		);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 
 		return new CaseRecycleService(
 			settingsService: $settings,
 			windowReader: new DeletionWindowReader(settingsService: $settings, logger: $logger),
-			userSession: $this->createMock(originalClassName: IUserSession::class),
+			userSession: $this->createMock(IUserSession::class),
 			logger: $logger
 		);
 	}//end service()

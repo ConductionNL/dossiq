@@ -180,15 +180,15 @@ class ZrcControllerPartsTest extends TestCase {
 	 */
 	private function controller(): ZrcController {
 		return ZrcControllerOver::build(
-			request: $this->createMock(originalClassName: IRequest::class),
-			zgwService: $this->createMock(originalClassName: ZgwServiceInterface::class),
-			l10n: $this->createMock(originalClassName: IL10N::class),
-			caseRelationService: $this->createMock(originalClassName: CaseRelationServiceInterface::class),
-			statusEffects: $this->createMock(originalClassName: ZrcStatusEffectsInterface::class),
-			joinHoming: $this->createMock(originalClassName: DocumentJoinHomingInterface::class),
-			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			openRegister: $this->createMock(originalClassName: OpenRegisterBridge::class),
+			request: $this->createMock(IRequest::class),
+			zgwService: $this->createMock(ZgwServiceInterface::class),
+			l10n: $this->createMock(IL10N::class),
+			caseRelationService: $this->createMock(CaseRelationServiceInterface::class),
+			statusEffects: $this->createMock(ZrcStatusEffectsInterface::class),
+			joinHoming: $this->createMock(DocumentJoinHomingInterface::class),
+			mappings: $this->createMock(ZgwMappingServiceInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
+			openRegister: $this->createMock(OpenRegisterBridge::class),
 		);
 	}//end controller()
 }//end class

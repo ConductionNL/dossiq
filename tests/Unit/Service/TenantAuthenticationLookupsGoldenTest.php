@@ -138,7 +138,7 @@ class TenantAuthenticationLookupsGoldenTest extends TestCase {
 	 */
 	private function memberships(): TenantMembershipCache {
 		$store = &$this->kept;
-		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache = $this->createMock(ICache::class);
 		$cache->method('get')->willReturnCallback(static function (string $key) use (&$store) {
 			return ($store[$key] ?? null);
 		});
@@ -150,7 +150,7 @@ class TenantAuthenticationLookupsGoldenTest extends TestCase {
 			unset($store[$key]);
 			return true;
 		});
-		$factory = $this->createMock(originalClassName: ICacheFactory::class);
+		$factory = $this->createMock(ICacheFactory::class);
 		$factory->method('createDistributed')->willReturn($cache);
 
 		return new TenantMembershipCache(cacheFactory: $factory);

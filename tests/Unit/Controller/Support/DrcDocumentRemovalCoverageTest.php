@@ -27,6 +27,7 @@ use OCA\Dossiq\Controller\Support\DrcDocumentRemoval;
 use OCA\Dossiq\Service\ZgwDocumentService;
 use OCA\Dossiq\Service\Zgw\MappedObjectCalls;
 use OCA\Dossiq\Service\ZgwService;
+use OCA\Dossiq\Service\Zgw\ResourceRoute;
 use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 use OCP\AppFramework\Http;
@@ -54,6 +55,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwSearchScope::class)]
 #[UsesClass(\OCA\Dossiq\Controller\EioRelationLookup::class)]
 #[UsesClass(\OCA\Dossiq\Controller\EioDocument::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ResourceRoute::class)]
 final class DrcDocumentRemovalCoverageTest extends TestCase {
 
 	use StubsObjectStoreBridge;
@@ -95,9 +97,9 @@ final class DrcDocumentRemovalCoverageTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->zgw = $this->createMock(originalClassName: ZgwService::class);
-		$this->documents = $this->createMock(originalClassName: ZgwDocumentService::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->zgw = $this->createMock(ZgwService::class);
+		$this->documents = $this->createMock(ZgwDocumentService::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -127,7 +129,7 @@ final class DrcDocumentRemovalCoverageTest extends TestCase {
 		$store = $this->store(relations: []);
 		$this->bridgeOf($this->zgw)->method('objectService')->willReturn($store);
 		$this->resourcesOf($this->zgw)->expects($this->once())->method('destroy')
-			->with($this->anything(), 'documenten', 'enkelvoudiginformatieobjecten', 'doc-1', null, null, true)
+			->with($this->callback(static fn (ResourceRoute $r): bool => $r->api === 'documenten' && $r->resource === 'enkelvoudiginformatieobjecten' && $r->uuid === 'doc-1'), null, null, true)
 			->willReturn(new JSONResponse(data: [], statusCode: Http::STATUS_NO_CONTENT));
 		$this->documents->expects($this->once())->method('deleteFiles')->with('doc-1');
 		$this->logger->expects($this->never())->method('warning');
@@ -196,7 +198,7 @@ final class DrcDocumentRemovalCoverageTest extends TestCase {
 		$store = $this->store(relations: [], row: ['id' => 'gr-1', 'informatieobject' => 'https://x.test/documenten/' . $docUuid]);
 		$this->bridgeOf($this->zgw)->method('objectService')->willReturn($store);
 		$this->resourcesOf($this->zgw)->expects($this->once())->method('destroy')
-			->with($this->anything(), 'documenten', 'gebruiksrechten', 'gr-1', null, null, true)
+			->with($this->callback(static fn (ResourceRoute $r): bool => $r->api === 'documenten' && $r->resource === 'gebruiksrechten' && $r->uuid === 'gr-1'), null, null, true)
 			->willReturn(new JSONResponse(data: [], statusCode: Http::STATUS_NO_CONTENT));
 
 		$response = $this->removal()->destroyGebruiksrecht(uuid: 'gr-1');
@@ -342,13 +344,13 @@ final class DrcDocumentRemovalCoverageTest extends TestCase {
 	 */
 	private function removal(): DrcDocumentRemoval {
 		$objects = new MappedObjectCalls();
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		return new DrcDocumentRemoval(
 			zgwService: $this->zgw,
 			documents: $this->documents,
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			referenceRules: new DocumentReferenceRules(
 				zgwService: $this->zgw,
 				l10n: $l10n,
