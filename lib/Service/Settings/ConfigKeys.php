@@ -327,7 +327,6 @@ class ConfigKeys {
 		// Consultation management (consultation-management spec).
 		'consultation_schema',
 		'obligation_schema',
-		'advice_response_schema',
 		'advisory_body_schema',
 		// Consultation behaviour knobs edited by ConsultationSettingsTab.vue.
 		// ⚠️ Registered here because updateSettings() is an ALLOWLIST: a key

@@ -241,4 +241,32 @@ final class ConsultationStatusRules {
 		];
 	}//end mirroringObligation()
 
+	/**
+	 * Assert that every field required to create a consultation is present.
+	 *
+	 * @param array<string, mixed> $data Consultation data to validate
+	 *
+	 * @return void
+	 *
+	 * @throws \RuntimeException If any required field is missing or empty
+	 *
+	 * @spec openspec/changes/archive/2026-06-13-consultation-management/tasks.md#TASK-CN-02
+	 */
+	public function assertRequiredFields(array $data): void {
+		if (empty($data['parentCase']) === true) {
+			throw new RuntimeException('parentCase is required');
+		}
+
+		if (empty($data['adviceAuthority']) === true) {
+			throw new RuntimeException('adviceAuthority is required');
+		}
+
+		if (empty($data['questionFormulation']) === true) {
+			throw new RuntimeException('questionFormulation is required');
+		}
+
+		if (empty($data['latestResponseDate']) === true) {
+			throw new RuntimeException('latestResponseDate is required');
+		}
+	}//end assertRequiredFields()
 }//end class
