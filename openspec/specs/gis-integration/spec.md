@@ -160,6 +160,7 @@ a marker click opens the case detail like a row click. It MUST degrade
 gracefully when the backend or the map tiles are unavailable.
 
 #### Scenario: The case map renders the Cases index in map view
+@e2e exclude covered in part by tests/vitest/caseLocationSurface.spec.js::offers the map view mode on the Cases page and ::still declares the geo field and the popup field (vitest): the Cases index offers the map view mode and plots the `geometry` field with the title as popup; both fail when the map mode or the geo field is removed. Drawing only cases with a geometry, and staying usable on a failed read, are the library's map view and are not run here
 
 - **GIVEN** the user opens the case map
 - **WHEN** the view loads
@@ -167,6 +168,7 @@ gracefully when the backend or the map tiles are unavailable.
 - **AND** a backend/data failure MUST leave the page usable rather than broken
 
 #### Scenario: Map data shaping is pure and testable
+@e2e exclude covered in part by tests/vitest/mapFormatters.spec.js::carries a status colour + icon so markers are colour-coded and ::skips rows without finite coordinates (vitest): a single case carries its status colour and icon, and fails when statusColor ignores the status. Drift: src/ has no cluster features, no `/api/cases/geo` route and no GeoJSON export, so the cluster member count and the export without cluster aggregates have nothing to assert; that part wants rewording or removal by whoever owns the spec
 
 After bac6f7073 the shaping is shapeMarkerFeatures in
 src/services/mapFormatters.js, and that vitest spec asserts the coordinate
