@@ -132,14 +132,10 @@ class ConsultationController extends Controller {
 			$data = $this->accessGuard->requestBody();
 			$data['applicant'] = $this->accessGuard->currentUid();
 
-			$caseError = $this->accessGuard->requireCaseHandler(caseId: (string)($data['parentCase'] ?? ''));
-			if ($caseError !== null) {
-				return $caseError;
-			}
-
-			$cycleError = $this->accessGuard->dependencyCycleError(data: $data);
-			if ($cycleError !== null) {
-				return $cycleError;
+			$refusal = ($this->accessGuard->requireCaseHandler(caseId: (string)($data['parentCase'] ?? ''))
+				?? $this->accessGuard->dependencyCycleError(data: $data));
+			if ($refusal !== null) {
+				return $refusal;
 			}
 
 			$result = $this->consultationService->createConsultation(data: $data);
