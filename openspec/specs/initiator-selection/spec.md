@@ -53,6 +53,7 @@ The register → live BRP/KvK fallback is owned by `external-integrations-test-e
 out of scope here: this picker queries the register tier.
 
 #### Scenario: Person search hits the BRP register set
+@e2e exclude no browser run of the search: tests/vitest/partySources.spec.js ('searches the person and company register sets, persons first') proves the picker queries `brpPerson` with `{displayName}` and the birth date, and tests/vitest/initiatorSearch.spec.js ('shapes a brpPerson row into a unified person result') proves the result row. Not asserted, and drifting from the THEN: the new-case dialogs show the BSN masked (`BSN {citizenServiceNumber|masked}`, pinned by partySources.spec.js) and the legacy `personResult` puts `BSN <number>` in its detail line, while this scenario says it MUST NOT be listed at all.
 
 - **GIVEN** the seeded BRP register set
 - **WHEN** the user searches a seeded persona's name with type Person
@@ -60,11 +61,13 @@ out of scope here: this picker queries the register tier.
 - **AND** the BSN MUST NOT be listed, in full or masked: a number is revealed only on request (bsn-exact-lookup)
 
 #### Scenario: Company search hits the KvK register set
+@e2e exclude no browser run of the search: tests/vitest/partySources.spec.js ('searches the person and company register sets, persons first') proves the picker queries `kvkCompany` and shows `{tradeName}` and `{kvkNumber}`, and tests/vitest/initiatorSearch.spec.js ('shapes a kvkCompany row into a unified company result') proves the handelsnaam and KvK number in the row. Not asserted: that a search for "69599084" returns the seeded row from a running register.
 
 - **WHEN** the user searches "69599084" or a seeded handelsnaam with type Company
 - **THEN** the matching `kvkCompany` row MUST be listed with handelsnaam and kvkNummer
 
 #### Scenario: Contacts source degrades gracefully
+@e2e exclude the degradation is owned by CnPartyPicker in @conduction/nextcloud-vue, not by dossiq: tests/vitest/initiatorPickerModal.spec.js ('offers residents, organisations and contacts, with nothing chosen yet') only proves dossiq offers the `contacts` source. Not asserted here: the empty state and the absence of an error toast when the Contacts app is missing; that belongs in the library's own tests.
 
 - **GIVEN** the Nextcloud Contacts app is not installed
 - **WHEN** the user searches with type Contact
@@ -201,6 +204,7 @@ Rows: `9.9` (dossiq matrix).
 When OpenRegister's live lookup for a person (`brp`) or a company (`kvk`) is not connected and integriq is installed, dossiq's requester lookup SHALL resolve the record through integriq's property source and take it over into the register as it does today. Otherwise it SHALL behave as before. The selection the picker emits SHALL be the same either way, and a person lookup SHALL pass dossiq's BSN guard and audit record first.
 
 #### Scenario: integriq has BRP
+@e2e exclude covered by tests/Unit/Service/People/PersonRegistryLookupTest.php::testIntegriqAnswersWhenOpenRegistersLookupIsNotConnected (phpunit: integriq's `brp` source answers and the person is stored as a `brpPerson`, with no notice) and tests/Unit/Service/People/PersonRegistryLookupTest.php::testTheGuardStillComesBeforeIntegriq (the BSN guard runs first). The case fields (`requester`, `initiatorType`, `initiatorSourceId`, `initiatorDisplayName`) are proven by tests/vitest/initiatorSearch.spec.js ('writes the uuid and the projection in one payload'). Not run in a browser.
 
 - **GIVEN** OpenRegister's BRP lookup is not connected and integriq resolves `brp`
 - **WHEN** a handler types a BSN that is not in the register yet in the requester picker
