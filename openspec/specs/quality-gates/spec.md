@@ -122,6 +122,7 @@ go down.
 - **AND** the mock register SHALL hold no seed with that schema
 
 #### Scenario: A schema promised by a shipped spec is surfaced, not retired
+@e2e exclude covered by tests/Unit/Architecture/TriagedSchemasWereSurfacedTest.php::testNoTriagedSchemaWasRetired (phpunit)
 
 - **GIVEN** a schema with no surface whose owning change shipped its storage
   and its seeds
