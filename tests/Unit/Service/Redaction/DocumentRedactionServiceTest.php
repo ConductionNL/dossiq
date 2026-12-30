@@ -428,6 +428,38 @@ class DocumentRedactionServiceTest extends TestCase {
 	}//end testACheckedListIsRedactedAndTheCopyRecorded()
 
 	/**
+	 * The redacted copy is a document of the case beside the original, which stays as it was.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/woo-case-type/spec.md
+	 */
+	public function testTheOriginalIsPreservedBesideTheCopy(): void {
+		$original = $this->register->row(schema: 'informatieobject', uuid: 'doc-1');
+		$service = $this->service();
+		$detected = $service->detect(caseId: 'case-1', documentRef: 'doc-1', userId: 'pjansen');
+		$service->check(caseId: 'case-1', documentRef: 'doc-1', entities: $detected['redaction']['entities'], userId: 'pjansen');
+
+		$copyId = $service->redact(caseId: 'case-1', documentRef: 'doc-1', userId: 'pjansen')['redactedDocumentRef'];
+
+		self::assertNotSame(expected: 'doc-1', actual: $copyId, message: 'the copy is a document of its own');
+		self::assertSame(
+			expected: $original,
+			actual: $this->register->row(schema: 'informatieobject', uuid: 'doc-1'),
+			message: 'the original record is unchanged'
+		);
+		$joined = array_map(
+			static fn (array $join): string => (string)$join['informatieobject'],
+			array_filter(
+				array: $this->register->all(schema: 'zaakinformatieobject'),
+				callback: static fn (array $join): bool => $join['case'] === 'case-1'
+			)
+		);
+		self::assertContains(needle: 'doc-1', haystack: $joined, message: 'the original stays on the case');
+		self::assertContains(needle: $copyId, haystack: $joined, message: 'the copy is on the case');
+	}//end testTheOriginalIsPreservedBesideTheCopy()
+
+	/**
 	 * A copy the case folder's listener already recorded is used, not recorded twice.
 	 *
 	 * @return void
