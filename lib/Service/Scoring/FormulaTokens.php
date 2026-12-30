@@ -57,17 +57,7 @@ class FormulaTokens {
 
 		foreach ($parts as $part) {
 			$consumed += strlen($part[0]);
-			if (($part[1] ?? '') !== '') {
-				$tokens[] = ['num', $part[1]];
-				continue;
-			}
-
-			if (($part[2] ?? '') !== '') {
-				$tokens[] = ['name', $part[2]];
-				continue;
-			}
-
-			$tokens[] = ['op', $part[3]];
+			$tokens[] = self::tokenOf(part: $part);
 		}
 
 		if (trim(substr($expression, $consumed)) !== '' || $tokens === []) {
@@ -76,4 +66,23 @@ class FormulaTokens {
 
 		return $tokens;
 	}//end split()
+
+	/**
+	 * The token one regex match stands for: a number, a name or an operator.
+	 *
+	 * @param array<int, string> $part The match, with its groups.
+	 *
+	 * @return array{0: string, 1: string} The kind and the text.
+	 */
+	private static function tokenOf(array $part): array {
+		if (($part[1] ?? '') !== '') {
+			return ['num', $part[1]];
+		}
+
+		if (($part[2] ?? '') !== '') {
+			return ['name', $part[2]];
+		}
+
+		return ['op', $part[3]];
+	}//end tokenOf()
 }//end class

@@ -25,16 +25,17 @@ namespace OCA\Dossiq\Tests\Unit\Repair;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Repair\ProofOfTransferExport;
 use OCA\Dossiq\Tests\Unit\Service\SubstitutionObjectServiceStub;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Proof records that cannot be read.
- *
- * @covers \OCA\Dossiq\Repair\ProofOfTransferExport
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Repair\ProofOfTransferExport::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class ProofOfTransferExportCoverageTest extends TestCase {
 
 	/**
@@ -43,15 +44,15 @@ class ProofOfTransferExportCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnreadableProofsExportNothing(): void {
-		$objects = $this->createMock(originalClassName: SubstitutionObjectServiceStub::class);
+		$objects = $this->createMock(SubstitutionObjectServiceStub::class);
 		$objects->method('searchObjectsBySlug')->willThrowException(new RuntimeException('index down'));
 		$objects->expects($this->never())->method('saveObject');
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getObjectService')->willReturn($objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => ['archief_bewijs_schema' => 'archiveProof', 'case_document_schema' => 'caseDocument'][$key] ?? ''
 		);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')
 			->with('Archival migration: could not read proof records', ['error' => 'index down']);
 

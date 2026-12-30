@@ -33,6 +33,7 @@ use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -40,10 +41,9 @@ use RuntimeException;
 /**
  * The account reads, their queries and their answers.
  *
- * @covers \OCA\Dossiq\Service\Email\MailMessageSource
- *
  * @spec openspec/specs/case-management/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\MailMessageSource::class)]
 class MailAccountReadsGoldenTest extends TestCase {
 	/**
 	 * The query calls made, in order.
@@ -118,9 +118,9 @@ class MailAccountReadsGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testABlankInputAsksNothing(): void {
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(IDBConnection::class);
 		$db->expects(self::never())->method('getQueryBuilder');
-		$source = new MailMessageSource(db: $db, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$source = new MailMessageSource(db: $db, logger: $this->createMock(LoggerInterface::class));
 
 		self::assertSame(
 			expected: [[], false, false, ''],
@@ -135,13 +135,13 @@ class MailAccountReadsGoldenTest extends TestCase {
 	 */
 	public function testAFailedReadAnswersEmptyAndWarns(): void {
 		$messages = [];
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			static function (string $message) use (&$messages): void {
 				$messages[] = $message;
 			}
 		);
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(IDBConnection::class);
 		$db->method('getQueryBuilder')->willThrowException(new RuntimeException('no table'));
 		$source = new MailMessageSource(db: $db, logger: $logger);
 
@@ -170,7 +170,7 @@ class MailAccountReadsGoldenTest extends TestCase {
 	private function source(array $rows): MailMessageSource {
 		$this->calls = [];
 		$calls = &$this->calls;
-		$expr = $this->createMock(originalClassName: IExpressionBuilder::class);
+		$expr = $this->createMock(IExpressionBuilder::class);
 		$expr->method('eq')->willReturnCallback(
 			static function (string $column) use (&$calls): string {
 				$calls[] = 'eq:' . $column;
@@ -178,7 +178,7 @@ class MailAccountReadsGoldenTest extends TestCase {
 				return $column . ' = ?';
 			}
 		);
-		$result = $this->createMock(originalClassName: IResult::class);
+		$result = $this->createMock(IResult::class);
 		$result->method('fetch')->willReturnCallback(
 			static function () use (&$calls, &$rows): array|false {
 				$calls[] = 'fetch';
@@ -193,7 +193,7 @@ class MailAccountReadsGoldenTest extends TestCase {
 				return true;
 			}
 		);
-		$qb = $this->createMock(originalClassName: IQueryBuilder::class);
+		$qb = $this->createMock(IQueryBuilder::class);
 		$record = static function (string $call) use (&$calls, $qb): \Closure {
 			return static function (...$arguments) use (&$calls, $call, $qb): IQueryBuilder {
 				$calls[] = $call . (in_array($call, ['select', 'from', 'orderBy', 'max'], true) === true ? ':' . trim(implode(separator: $call === 'select' ? ',' : ' ', array: array_map('strval', $arguments))) : '');
@@ -221,9 +221,9 @@ class MailAccountReadsGoldenTest extends TestCase {
 				return $result;
 			}
 		);
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturn($qb);
 
-		return new MailMessageSource(db: $db, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		return new MailMessageSource(db: $db, logger: $this->createMock(LoggerInterface::class));
 	}//end source()
 }//end class

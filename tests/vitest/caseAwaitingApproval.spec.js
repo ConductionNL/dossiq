@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -113,5 +113,31 @@ describe('what the case is waiting for', () => {
 		})
 
 		expect(approvalHeading(rows[0])).toBe('send-besluit')
+	})
+})
+
+describe('reading an untidy acts answer', () => {
+	it('trims every field, drops blank approvers and keeps the decision reference', () => {
+		const rows = awaitingApprovals({
+			awaitingApproval: [
+				{
+					act: '  send-besluit ',
+					label: ' Approval ',
+					sentence: ' Waiting. ',
+					approvers: [' Sanne ', '  ', null, 'Joris'],
+					decisionRef: 7,
+				},
+			],
+		})
+
+		expect(rows).toEqual([
+			{
+				act: 'send-besluit',
+				label: 'Approval',
+				sentence: 'Waiting.',
+				approvers: ['Sanne', 'Joris'],
+				decisionRef: '7',
+			},
+		])
 	})
 })

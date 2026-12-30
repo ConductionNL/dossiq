@@ -71,6 +71,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\Dossiq\Service\Intake\DuplicatePolicy::class)]
 #[UsesClass(\OCA\Dossiq\Service\Intake\ReceiptMoment::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DeclaredClassificationLevels::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\JsonPreference::class)]
 class IntakeRequirementsListenerTest extends TestCase {
 
 	/**
@@ -113,7 +114,7 @@ class IntakeRequirementsListenerTest extends TestCase {
 			],
 		];
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			function (string $key, string $default = ''): string {
 				if ($key === 'case_schema') {
@@ -124,10 +125,10 @@ class IntakeRequirementsListenerTest extends TestCase {
 			}
 		);
 
-		$resolver = $this->createMock(originalClassName: CaseTypeResolver::class);
+		$resolver = $this->createMock(CaseTypeResolver::class);
 		$resolver->method('effectiveCaseType')->willReturnCallback(fn (): array => $this->caseType);
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => $default
 		);
@@ -142,12 +143,12 @@ class IntakeRequirementsListenerTest extends TestCase {
 				),
 				narrowing: new AssigneeNarrowing(),
 				duplicates: new DuplicatePolicy(
-					container: $this->createMock(originalClassName: ContainerInterface::class),
-					groupManager: $this->createMock(originalClassName: IGroupManager::class),
+					container: $this->createMock(ContainerInterface::class),
+					groupManager: $this->createMock(IGroupManager::class),
 					logger: new NullLogger()
 				),
 			),
-			userSession: $this->createMock(originalClassName: IUserSession::class),
+			userSession: $this->createMock(IUserSession::class),
 			logger: new NullLogger(),
 		);
 	}//end setUp()

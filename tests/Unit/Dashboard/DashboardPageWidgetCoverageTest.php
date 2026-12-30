@@ -30,14 +30,14 @@ use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A page widget is offered only to a user its audience admits.
- *
- * @covers \OCA\Dossiq\Dashboard\DashboardPageWidget
- * @covers \OCA\Dossiq\Dashboard\StartCaseWidget
  */
+#[CoversClass(\OCA\Dossiq\Dashboard\DashboardPageWidget::class)]
+#[CoversClass(\OCA\Dossiq\Dashboard\StartCaseWidget::class)]
 class DashboardPageWidgetCoverageTest extends TestCase {
 
 	/**
@@ -46,11 +46,11 @@ class DashboardPageWidgetCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheAudienceDecidesForTheSignedInUser(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('anouk');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturnOnConsecutiveCalls($user, null);
-		$audience = $this->createMock(originalClassName: WidgetAudience::class);
+		$audience = $this->createMock(WidgetAudience::class);
 		$audience->expects($this->exactly(count: 2))
 			->method('admits')
 			->willReturnCallback(
@@ -58,8 +58,8 @@ class DashboardPageWidgetCoverageTest extends TestCase {
 			);
 
 		$widget = new StartCaseWidget(
-			l10n: $this->createMock(originalClassName: IL10N::class),
-			url: $this->createMock(originalClassName: IURLGenerator::class),
+			l10n: $this->createMock(IL10N::class),
+			url: $this->createMock(IURLGenerator::class),
 			audience: $audience,
 			userSession: $session
 		);

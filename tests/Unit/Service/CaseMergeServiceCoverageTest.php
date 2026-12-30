@@ -31,6 +31,7 @@ use OCA\Dossiq\Service\Cases\CaseMergeStore;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\TermService;
 use OCA\OpenRegister\Kernel\Contracts\ObjectMergerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,10 +40,9 @@ use RuntimeException;
 /**
  * The guards around a merge, over doubles of the store.
  *
- * @covers \OCA\Dossiq\Service\CaseMergeService
- *
  * @spec openspec/specs/case-management/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseMergeService::class)]
 class CaseMergeServiceCoverageTest extends TestCase {
 
 	/**
@@ -80,12 +80,12 @@ class CaseMergeServiceCoverageTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->store = $this->createMock(originalClassName: CaseMergeStore::class);
+		$this->store = $this->createMock(CaseMergeStore::class);
 		$this->store->method('readCase')->willReturnCallback(fn (string $caseId): ?array => ($this->cases[$caseId] ?? null));
 		$this->store->method('referencedId')->willReturnCallback(static fn (mixed $value): string => (is_string($value) === true ? $value : ''));
 		$this->store->method('mergedIntoOf')->willReturnCallback(fn (string $caseId): string => (string)($this->cases[$caseId]['mergedInto'] ?? ''));
-		$this->relink = $this->createMock(originalClassName: CaseMergeRelink::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->relink = $this->createMock(CaseMergeRelink::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -96,14 +96,14 @@ class CaseMergeServiceCoverageTest extends TestCase {
 	 * @return CaseMergeService
 	 */
 	private function service(?object $merger = null): CaseMergeService {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getOpenRegisterClass')->willReturn($merger);
 
 		return new CaseMergeService(
 			settingsService: $settings,
-			termijnService: $this->createMock(originalClassName: TermService::class),
+			termijnService: $this->createMock(TermService::class),
 			store: $this->store,
-			rule: $this->createMock(originalClassName: CaseMergeRule::class),
+			rule: $this->createMock(CaseMergeRule::class),
 			relink: $this->relink,
 			logger: $this->logger
 		);
@@ -115,7 +115,7 @@ class CaseMergeServiceCoverageTest extends TestCase {
 	 * @return ObjectMergerInterface
 	 */
 	private function unusedMerger(): ObjectMergerInterface {
-		$merger = $this->createMock(originalClassName: ObjectMergerInterface::class);
+		$merger = $this->createMock(ObjectMergerInterface::class);
 		$merger->expects($this->never())->method('merge');
 
 		return $merger;
@@ -224,7 +224,7 @@ class CaseMergeServiceCoverageTest extends TestCase {
 	public function testAMergeThePlatformThrowsOnIsRefused(): void {
 		$this->cases['a'] = ['id' => 'a'];
 		$this->cases['b'] = ['id' => 'b'];
-		$merger = $this->createMock(originalClassName: ObjectMergerInterface::class);
+		$merger = $this->createMock(ObjectMergerInterface::class);
 		$merger->method('merge')->willThrowException(new RuntimeException('locked'));
 
 		$this->logger->expects($this->once())->method('error')->with('Dossiq: OpenRegister refused the merge of "a": locked');

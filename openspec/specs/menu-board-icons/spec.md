@@ -12,6 +12,7 @@ BriefcaseOutline, Tasks with CheckboxMarkedOutline, Contacts with AccountMultipl
 and every icon the menu names SHALL be registered in `src/icons.js`.
 
 #### Scenario: DqSidebar
+@e2e exclude covered by tests/vitest/simpleMenuBoardIcons.spec.js::draws %s with %s, as the board does and ::registers every icon it names (vitest)
 
 - **GIVEN** the simple menu
 - **THEN** each entry shows the icon the DqSidebar board draws beside it

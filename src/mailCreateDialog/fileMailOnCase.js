@@ -47,11 +47,32 @@ export function caseTarget(context, created) {
 	const self = created?.['@self'] || {}
 	const register = context?.register?.id ?? self.register
 	const schema = context?.schema?.id ?? self.schema
-	const id = created?.id || created?.uuid || self.id
-	if (isAbsent(register) || isAbsent(schema) || !id) {
-		return null
-	}
-	return { register: String(register), schema: String(schema), id: String(id) }
+	const id = caseIdOf(created, self)
+	return isComplete({ register, schema, id })
+		? { register: String(register), schema: String(schema), id: String(id) }
+		: null
+}
+
+/**
+ * The id of a created case, from `id`, `uuid` or `@self`.
+ *
+ * @param {object|undefined} created The created case.
+ * @param {object} self The case's `@self` block.
+ * @return {string|number|undefined} The id, when there is one.
+ */
+function caseIdOf(created, self) {
+	return created?.id || created?.uuid || self.id
+}
+
+/**
+ * Whether the register, schema and case id are all present.
+ *
+ * @param {{register: string|number|null|undefined, schema: string|number|null|undefined, id: string|number|null|undefined}} ref The register reference, the schema reference and the case id.
+ * @return {boolean}
+ */
+function isComplete(ref) {
+	const { register, schema, id } = ref
+	return !isAbsent(register) && !isAbsent(schema) && Boolean(id)
 }
 
 /**

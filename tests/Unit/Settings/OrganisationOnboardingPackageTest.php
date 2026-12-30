@@ -24,13 +24,13 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Header actions of the onboarding case type resolve to the statuses the spec names.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class OrganisationOnboardingPackageTest extends TestCase {
 
 	/**

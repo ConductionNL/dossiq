@@ -23,11 +23,10 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Access;
 
 use OCA\Dossiq\Service\Access\CaseRecordReaders;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Service\Access\CaseRecordReaders
- */
+#[CoversClass(\OCA\Dossiq\Service\Access\CaseRecordReaders::class)]
 class CaseRecordReadersTest extends TestCase {
 
 	private const REVIEWERS = ['b-1' => ['reviewer1'], 'b-2' => ['reviewer2', ' reviewer3 ']];
@@ -52,9 +51,7 @@ class CaseRecordReadersTest extends TestCase {
 		return $this->readers->readersFor(
 			rule: $this->readers->ruleOf(declared: $declared),
 			record: $record,
-			assignee: $assignee,
-			reviewers: self::REVIEWERS,
-			hideOthers: $hideOthers,
+			people: ['assignee' => $assignee, 'reviewers' => self::REVIEWERS, 'hideOthers' => $hideOthers],
 		);
 	}//end readersOf()
 
@@ -113,9 +110,7 @@ class CaseRecordReadersTest extends TestCase {
 		return $this->readers->toGrant(
 			rule: $this->readers->ruleOf(declared: $declared),
 			record: $record,
-			assignee: $assignee,
-			reviewers: self::REVIEWERS,
-			hideOthers: $hideOthers,
+			people: ['assignee' => $assignee, 'reviewers' => self::REVIEWERS, 'hideOthers' => $hideOthers],
 		);
 	}//end grantsOf()
 

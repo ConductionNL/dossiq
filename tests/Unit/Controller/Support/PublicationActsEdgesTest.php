@@ -30,15 +30,17 @@ use OCA\Dossiq\Kernel\Contracts\HandlerActsAsSystemInterface;
 use OCP\AppFramework\Http;
 use OCP\IL10N;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests the edges of the publication acts of a case's decision.
- *
- * @covers \OCA\Dossiq\Controller\Support\PublicationActs
- * @uses   \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\PublicationActs::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 final class PublicationActsEdgesTest extends TestCase {
 
 	/**
@@ -77,10 +79,10 @@ final class PublicationActsEdgesTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->handlerActs = $this->createMock(originalClassName: HandlerActsAsSystemInterface::class);
-		$this->publications = $this->createMock(originalClassName: DisclosurePublicationServiceInterface::class);
-		$this->user = $this->createMock(originalClassName: IUser::class);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$this->handlerActs = $this->createMock(HandlerActsAsSystemInterface::class);
+		$this->publications = $this->createMock(DisclosurePublicationServiceInterface::class);
+		$this->user = $this->createMock(IUser::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => 'T:' . $text);
 
 		$this->acts = new PublicationActs(handlerActs: $this->handlerActs, publicationService: $this->publications, l10n: $l10n);
@@ -123,10 +125,9 @@ final class PublicationActsEdgesTest extends TestCase {
 	 * @param int         $status  The status expected.
 	 * @param string      $message The sentence expected, untranslated.
 	 *
-	 * @dataProvider refusalProvider
-	 *
 	 * @return void
 	 */
+	#[DataProvider('refusalProvider')]
 	public function testARefusalAnswersWithItsStatusAndSentence(?string $reason, int $status, string $message): void {
 		$answer = ['available' => false, 'extra' => 'kept'];
 		if ($reason !== null) {

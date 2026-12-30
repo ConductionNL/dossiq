@@ -34,11 +34,11 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\SamenwerkverzoekService
- * @uses   \OCA\Dossiq\Service\Support\SavedObjectArray
- */
+#[CoversClass(\OCA\Dossiq\Service\SamenwerkverzoekService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SavedObjectArray::class)]
 class SamenwerkverzoekServiceCoverageTest extends TestCase {
 
 	/**
@@ -50,18 +50,18 @@ class SamenwerkverzoekServiceCoverageTest extends TestCase {
 	 */
 	private function service(ObjectServiceInterface $objects): SamenwerkverzoekService {
 		$objects->expects($this->never())->method('saveObject');
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => (['register' => 'dossiq', 'case_schema' => 'case'][$key] ?? $default)
 		);
-		$events = $this->createMock(originalClassName: IEventDispatcher::class);
+		$events = $this->createMock(IEventDispatcher::class);
 		$events->expects($this->never())->method('dispatch');
 
 		return new SamenwerkverzoekService(
 			appConfig: $config,
-			container: $this->createMock(originalClassName: ContainerInterface::class),
+			container: $this->createMock(ContainerInterface::class),
 			eventDispatcher: $events,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			objectService: $objects,
 		);
 	}//end service()
@@ -72,7 +72,7 @@ class SamenwerkverzoekServiceCoverageTest extends TestCase {
 	 * @return ObjectServiceInterface The object service.
 	 */
 	private function findingNothing(): ObjectServiceInterface {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(ObjectServiceInterface::class);
 		$objects->method('find')->willThrowException(new DoesNotExistException('gone'));
 		return $objects;
 	}//end findingNothing()
@@ -107,9 +107,9 @@ class SamenwerkverzoekServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testRespondToAnAnsweredRequestIsRefused(): void {
-		$entity = $this->createMock(originalClassName: ObjectEntityInterface::class);
+		$entity = $this->createMock(ObjectEntityInterface::class);
 		$entity->method('jsonSerialize')->willReturn(['id' => 's-1', 'status' => 'accepted']);
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(ObjectServiceInterface::class);
 		$objects->method('find')->willReturn($entity);
 
 		$this->expectException(exception: RuntimeException::class);

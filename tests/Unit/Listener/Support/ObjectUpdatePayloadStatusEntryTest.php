@@ -62,7 +62,7 @@ class ObjectUpdatePayloadStatusEntryTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->settings = $this->createMock(originalClassName: SettingsService::class);
+		$this->settings = $this->createMock(SettingsService::class);
 		$this->settings->method('getConfigValue')->willReturnMap(
 			[
 				['hearing_schema', '', 'hearing'],

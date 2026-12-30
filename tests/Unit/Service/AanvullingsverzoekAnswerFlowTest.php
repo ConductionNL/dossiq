@@ -27,15 +27,17 @@ use OCA\Dossiq\Service\InformationRequestService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use Stringable;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The calls one recorded answer makes.
  *
- * @covers \OCA\Dossiq\Service\AanvullingsverzoekResolutionService
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\AanvullingAnswerRun
- * @uses \OCA\Dossiq\Service\ItemArrivalMarker
  */
+#[CoversClass(\OCA\Dossiq\Service\AanvullingsverzoekResolutionService::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\AanvullingAnswerRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\ItemArrivalMarker::class)]
 class AanvullingsverzoekAnswerFlowTest extends TestCase {
 
 	/**

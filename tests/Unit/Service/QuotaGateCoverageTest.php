@@ -26,14 +26,16 @@ use OCP\Notification\INotification;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * REQ-TQ-ENF-01 edges.
  *
- * @covers \OCA\Dossiq\Service\QuotaGate
- * @uses   \OCA\Dossiq\Service\QuotaLimitLabel
- * @uses   \OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser
  */
+#[CoversClass(\OCA\Dossiq\Service\QuotaGate::class)]
+#[UsesClass(\OCA\Dossiq\Service\QuotaLimitLabel::class)]
+#[UsesClass(\OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser::class)]
 class QuotaGateCoverageTest extends TestCase {
 
 	private const TENANT = 'tenant-1';
@@ -56,24 +58,24 @@ class QuotaGateCoverageTest extends TestCase {
 		?INotificationManager $notifications = null,
 		?LoggerInterface $logger = null,
 	): QuotaGate {
-		$quotas = $this->createMock(originalClassName: TenantQuotaService::class);
+		$quotas = $this->createMock(TenantQuotaService::class);
 		$quotas->method('getQuota')->willReturn($quota);
 		$quotas->method('consume')->willReturn($consumed);
 
-		$tenant = $this->createMock(originalClassName: TenantContext::class);
+		$tenant = $this->createMock(TenantContext::class);
 		$tenant->method('isBound')->willReturn(true);
 		$tenant->method('getTenantId')->willReturn(self::TENANT);
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
 
 		return new QuotaGate(
 			quotas: $quotas,
 			tenant: $tenant,
 			settings: $settings,
-			notifications: $notifications ?? $this->createMock(originalClassName: INotificationManager::class),
-			l10n: $this->createMock(originalClassName: IL10N::class),
-			logger: $logger ?? $this->createMock(originalClassName: LoggerInterface::class),
+			notifications: $notifications ?? $this->createMock(INotificationManager::class),
+			l10n: $this->createMock(IL10N::class),
+			logger: $logger ?? $this->createMock(LoggerInterface::class),
 		);
 	}//end gate()
 
@@ -92,7 +94,7 @@ class QuotaGateCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testRecordWithoutLimitSendsNoNotice(): void {
-		$notifications = $this->createMock(originalClassName: INotificationManager::class);
+		$notifications = $this->createMock(INotificationManager::class);
 		$notifications->expects($this->never())->method('createNotification');
 
 		$this->gate(quota: ['currentUsage' => 10], consumed: ['currentUsage' => 11], notifications: $notifications)
@@ -105,7 +107,7 @@ class QuotaGateCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testCrossingWithoutObjectServiceNotifiesNobody(): void {
-		$notifications = $this->createMock(originalClassName: INotificationManager::class);
+		$notifications = $this->createMock(INotificationManager::class);
 		$notifications->expects($this->never())->method('createNotification');
 
 		$this->gate(
@@ -131,9 +133,9 @@ class QuotaGateCoverageTest extends TestCase {
 				throw new RuntimeException('register down');
 			}
 		};
-		$notifications = $this->createMock(originalClassName: INotificationManager::class);
+		$notifications = $this->createMock(INotificationManager::class);
 		$notifications->expects($this->never())->method('createNotification');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'Dossiq: tenant administrators lookup failed, no soft quota notice sent',
 			['exception' => 'register down']
@@ -168,9 +170,9 @@ class QuotaGateCoverageTest extends TestCase {
 		};
 
 		$notified = [];
-		$notifications = $this->createMock(originalClassName: INotificationManager::class);
+		$notifications = $this->createMock(INotificationManager::class);
 		$notifications->method('createNotification')->willReturnCallback(function (): INotification {
-			$notification = $this->createMock(originalClassName: INotification::class);
+			$notification = $this->createMock(INotification::class);
 			$notification->method('setApp')->willReturnSelf();
 			$notification->method('setDateTime')->willReturnSelf();
 			$notification->method('setObject')->willReturnSelf();
@@ -191,7 +193,7 @@ class QuotaGateCoverageTest extends TestCase {
 			}
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'Dossiq: soft quota notice failed',
 			['tenantId' => self::TENANT, 'user' => 'alice', 'exception' => 'bad user']

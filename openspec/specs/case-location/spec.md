@@ -164,21 +164,25 @@ The case creation form MUST allow optional location selection.
 - Universal anchor rule: every location SHALL carry either `nummeraanduidingId` OR (`latitude` + `longitude`); otherwise emit `bag-or-coordinates.required`.
 
 #### Scenario: BAG source without nummeraanduidingId fails
+@e2e exclude covered in part by tests/Unit/Listener/LocationBagValidationListenerTest.php::testBagSourceWithMissingIdIsRejected (phpunit): a bag location without its address designation id is refused with nummeraanduidingId.required before it is saved; the listener does not emit bag-or-coordinates.required, and validate() as worded here does not exist (no LocationService at HEAD)
 - **GIVEN** payload `{source: 'bag', case: 'uuid-x'}`
 - **WHEN** `validate()` is called
 - **THEN** the result SHALL contain `nummeraanduidingId.required` AND `bag-or-coordinates.required`
 
 #### Scenario: GPS source without accuracyRadius fails
+@e2e exclude retired design, spec drift: no LocationService exists at HEAD (lib/Listener/LocationBagValidationListener.php docblock, openspec/changes/archive/2026-07-14-bag-location-save-validation/design.md section 2), so there is no validate() or attachToCase() to call; location saves go through the generic object-save pipeline
 - **GIVEN** payload `{source: 'gps', case: 'uuid-x', latitude: 52.0, longitude: 5.0}`
 - **WHEN** `validate()` is called
 - **THEN** the result SHALL contain `accuracyRadius.required`
 
 #### Scenario: Valid pdok-reverse payload passes
+@e2e exclude retired design, spec drift: no LocationService exists at HEAD (lib/Listener/LocationBagValidationListener.php docblock, openspec/changes/archive/2026-07-14-bag-location-save-validation/design.md section 2), so there is no validate() or attachToCase() to call; location saves go through the generic object-save pipeline
 - **GIVEN** payload `{source: 'pdok-reverse', case: 'uuid-x', latitude: 52.0, longitude: 5.0, nummeraanduidingId: '0363010012345678'}`
 - **WHEN** `validate()` is called
 - **THEN** the result SHALL be an empty array
 
 #### Scenario: Universal anchor rule fires even when source-specific rules pass
+@e2e exclude retired design, spec drift: no LocationService exists at HEAD (lib/Listener/LocationBagValidationListener.php docblock, openspec/changes/archive/2026-07-14-bag-location-save-validation/design.md section 2), so there is no validate() or attachToCase() to call; location saves go through the generic object-save pipeline
 - **GIVEN** payload `{source: 'free', case: 'uuid-x', formattedAddress: 'Damrak 1, Amsterdam'}` (no nummeraanduidingId, no coords)
 - **WHEN** `validate()` is called
 - **THEN** the result SHALL contain `bag-or-coordinates.required`
@@ -196,15 +200,18 @@ The case creation form MUST allow optional location selection.
 - Normalize the returned object: array passthrough, or `jsonSerialize()` on an object with that method, else `null`.
 
 #### Scenario: Empty caseId throws
+@e2e exclude retired design, spec drift: no LocationService exists at HEAD (lib/Listener/LocationBagValidationListener.php docblock, openspec/changes/archive/2026-07-14-bag-location-save-validation/design.md section 2), so there is no validate() or attachToCase() to call; location saves go through the generic object-save pipeline
 - **WHEN** `attachToCase('', ['source' => 'bag', ...])` is called
 - **THEN** the method SHALL throw `\RuntimeException('caseId is required')`
 
 #### Scenario: Validation failure throws with all error codes
+@e2e exclude retired design, spec drift: no LocationService exists at HEAD (lib/Listener/LocationBagValidationListener.php docblock, openspec/changes/archive/2026-07-14-bag-location-save-validation/design.md section 2), so there is no validate() or attachToCase() to call; location saves go through the generic object-save pipeline
 - **GIVEN** an invalid payload (source missing, no coords/BAG)
 - **WHEN** `attachToCase('uuid-x', $bad)` is called
 - **THEN** the method SHALL throw `\RuntimeException` whose message starts with `Location payload failed validation:` and contains every emitted error code
 
 #### Scenario: OpenRegister save failure returns null
+@e2e exclude retired design, spec drift: no LocationService exists at HEAD (lib/Listener/LocationBagValidationListener.php docblock, openspec/changes/archive/2026-07-14-bag-location-save-validation/design.md section 2), so there is no validate() or attachToCase() to call; location saves go through the generic object-save pipeline
 - **GIVEN** valid payload + configured schema
 - **AND** `ObjectService::saveObject()` raises `\Throwable`
 - **WHEN** `attachToCase('uuid-x', $valid)` is called

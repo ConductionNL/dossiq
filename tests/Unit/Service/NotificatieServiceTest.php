@@ -27,12 +27,11 @@ use OCA\Dossiq\Service\ZgwMappingService;
 use OCA\Integriq\Event\DeliveryRequestedEvent;
 use OCA\Integriq\Event\SourceRequestedEvent;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Dossiq\Service\NotificatieService
- */
+#[CoversClass(\OCA\Dossiq\Service\NotificatieService::class)]
 class NotificatieServiceTest extends TestCase {
 
 	/**
@@ -117,7 +116,7 @@ class NotificatieServiceTest extends TestCase {
 	 */
 	public function testTheDiscriminatorIsSafe(): void {
 		$this->assertSame(expected: 'abonnement-a-b', actual: NotificatieService::discriminator(abonnementId: '../A b/'));
-		$this->assertLessThanOrEqual(expected: 64, actual: strlen(NotificatieService::discriminator(abonnementId: str_repeat('x', 200))));
+		$this->assertLessThanOrEqual(64, actual: strlen(NotificatieService::discriminator(abonnementId: str_repeat('x', 200))));
 	}//end testTheDiscriminatorIsSafe()
 
 	/**
@@ -130,9 +129,9 @@ class NotificatieServiceTest extends TestCase {
 	 */
 	private function publish(array $subscriptions, bool $refuse = false): void {
 		$this->dispatched = [];
-		$mapping = $this->createMock(originalClassName: ZgwMappingService::class);
+		$mapping = $this->createMock(ZgwMappingService::class);
 		$mapping->method('getMapping')->willReturn(['sourceRegister' => 'r', 'sourceSchema' => 's']);
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			function (object $event) use ($refuse): void {
 				$this->dispatched[] = $event;
@@ -150,7 +149,7 @@ class NotificatieServiceTest extends TestCase {
 
 		$service = new NotificatieService(
 			zgwMappingService: $mapping,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			dispatcher: $dispatcher
 		);
 		$objects = new class($subscriptions) {
@@ -188,9 +187,11 @@ class NotificatieServiceTest extends TestCase {
 
 		$service->publish(
 			channel: 'zaken',
-			hoofdObject: 'https://zaken.example.com/zaken/1',
-			resource: 'zaak',
-			resourceUrl: 'https://zaken.example.com/zaken/1',
+			target: [
+				'hoofdObject' => 'https://zaken.example.com/zaken/1',
+				'resource' => 'zaak',
+				'resourceUrl' => 'https://zaken.example.com/zaken/1',
+			],
 			action: 'create'
 		);
 	}//end publish()

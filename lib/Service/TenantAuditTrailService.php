@@ -89,6 +89,69 @@ class TenantAuditTrailService implements TenantAuditLogServiceInterface {
 	public const ANCHOR_CASE = 'case';
 
 	/**
+	 * The tenant-scoped-query and audit-logging controls; the live evidence and status are filled in per request.
+	 *
+	 * @var array<int, array{key:string, description:string, evidence:string, status:string}>
+	 */
+	private const QUERY_AND_AUDIT_CONTROLS = [
+		[
+			'key' => 'tenant_scoped_queries',
+			'description' => 'Every object query is filtered to the active organisation',
+			'evidence' => '',
+			'status' => '',
+		],
+		[
+			'key' => 'audit_logged_mutations',
+			'description' => 'Mandate decisions and tenant status changes, provisioning included, each write a hash-chained OpenRegister audit row',
+			'evidence' => 'TenantAuditTrailService::emit -> AuditTrailMapper::recordObjectEvent '
+				. '(probed live); MandateValidationMiddleware::logDecision; '
+				. 'OrganisationStatusChangeListener on OpenRegister\'s OrganisationUpdatedEvent',
+			'status' => '',
+		],
+	];
+
+	/**
+	 * The hardcoded-secret and tenant-leak controls; the leak control's live evidence prefix and status are filled in per request.
+	 *
+	 * @var array<int, array{key:string, description:string, evidence:string, status:string}>
+	 */
+	private const SECRET_AND_LEAK_CONTROLS = [
+		[
+			'key' => 'no_hardcoded_secrets',
+			'description' => 'JWT signing secret + Shillinq credentials resolved from app config',
+			'evidence' => 'PortalAssertionVerifier reads jwt_signing_secret from app config; '
+				. 'shillinq is asked in-process (BillablePeriodClosedEvent), so no Shillinq credential exists',
+			'status' => 'pass',
+		],
+		[
+			'key' => 'no_tenant_info_leak',
+			'description' => 'Cross-tenant queries return 404 (not 403) to prevent existence leak',
+			'evidence' => '; another organisation\'s object finds no row, so the lookup answers 404',
+			'status' => '',
+		],
+	];
+
+	/**
+	 * The dependency-audit and isolation pen-test controls.
+	 *
+	 * @var array<int, array{key:string, description:string, evidence:string, status:string}>
+	 */
+	private const SUPPLY_CHAIN_CONTROLS = [
+		[
+			'key' => 'composer_audit',
+			'description' => 'composer audit passes with zero high-severity CVEs',
+			'evidence' => 'hydra-gate-composer-audit (Hydra gate 4)',
+			'status' => 'pass',
+		],
+		[
+			'key' => 'isolation_pen_test',
+			'description' => 'Cross-tenant pen-test asserts that the organisation row filter returns no row of another organisation',
+			'evidence' => 'Deferred to a live-OR fixture; no automated pen-test executes today',
+			'status' => 'unverified',
+		],
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param LoggerInterface $logger Logger (SIEM stream; NOT the audit sink of record).
@@ -125,18 +188,30 @@ class TenantAuditTrailService implements TenantAuditLogServiceInterface {
 	 */
 	#[Override]
 	public function emit(array $payload): array {
-		$entry = [
-			'ts' => (new DateTimeImmutable('now'))->format(DATE_ATOM),
-			'action' => (string)($payload['action'] ?? ''),
-			'actor' => (string)($payload['actor'] ?? ''),
-			'role' => (string)($payload['role'] ?? ''),
-			'resource' => (string)($payload['resource'] ?? ''),
-			'tenantId' => (string)($payload['tenantId'] ?? ''),
-			'ip' => (string)($payload['ip'] ?? ''),
-			'ua' => (string)($payload['ua'] ?? ''),
-			'bio' => $this->sanitiseBio(bio: (array)($payload['bio'] ?? [])),
-			'anchor' => (string)($payload['anchor'] ?? self::SCHEMA_TENANT),
-		];
+		$entry = $this->entryFrom(payload: $payload);
+		$entry['persisted'] = $this->persist(entry: $entry);
+
+		$this->logger->info('Dossiq AUDIT', $entry);
+		return $entry;
+	}//end emit()
+
+	/**
+	 * The normalised audit entry for a payload, before it is persisted.
+	 *
+	 * @param array<string, mixed> $payload Audit payload.
+	 *
+	 * @return array<string, mixed> The entry.
+	 *
+	 * @spec openspec/specs/tenant-compliance/spec.md
+	 */
+	private function entryFrom(array $payload): array {
+		$entry = ['ts' => (new DateTimeImmutable('now'))->format(DATE_ATOM)];
+		foreach (['action', 'actor', 'role', 'resource', 'tenantId', 'ip', 'ua'] as $key) {
+			$entry[$key] = (string)($payload[$key] ?? '');
+		}
+
+		$entry['bio'] = $this->sanitiseBio(bio: (array)($payload['bio'] ?? []));
+		$entry['anchor'] = (string)($payload['anchor'] ?? self::SCHEMA_TENANT);
 		if ($entry['anchor'] === self::ANCHOR_CASE) {
 			// The other organisation of a federation row, as a field of its
 			// own: the row belongs to the local organisation through its case
@@ -144,11 +219,8 @@ class TenantAuditTrailService implements TenantAuditLogServiceInterface {
 			$entry['counterparty'] = (string)($payload['counterparty'] ?? $entry['tenantId']);
 		}
 
-		$entry['persisted'] = $this->persist(entry: $entry);
-
-		$this->logger->info('Dossiq AUDIT', $entry);
 		return $entry;
-	}//end emit()
+	}//end entryFrom()
 
 	/**
 	 * Write the entry to OpenRegister's hash-chained audit trail, anchored to
@@ -291,10 +363,8 @@ class TenantAuditTrailService implements TenantAuditLogServiceInterface {
 			$settings = $this->container->get('OCA\\OpenRegister\\Service\\SettingsService');
 			return $settings->isMultiTenancyEnabled() === true;
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				'Dossiq: could not probe OpenRegister multitenancy; tenant isolation reads unverified',
-				['exception' => $e->getMessage()]
-			);
+			$failure = ['exception' => $e->getMessage()];
+			$this->logger->warning('Dossiq: could not probe OpenRegister multitenancy; tenant isolation reads unverified', $failure);
 			return false;
 		}
 	}//end rowFilterEnabled()
@@ -318,17 +388,12 @@ class TenantAuditTrailService implements TenantAuditLogServiceInterface {
 	private function resolveAnchorEntity(string $schema, string $id): mixed {
 		try {
 			$objectService = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService');
-			return $objectService->find(
-				$id,
-				new ObjectFindOptions(register: self::REGISTER, schema: $schema),
-				_rbac: false,
-				_multitenancy: false
-			);
+			$options = new ObjectFindOptions(register: self::REGISTER, schema: $schema);
+
+			return $objectService->find($id, $options, _rbac: false, _multitenancy: false);
 		} catch (Throwable $e) {
-			$this->logger->error(
-				'Dossiq AUDIT: could not resolve ' . $schema . ' ObjectEntity',
-				['schema' => $schema, 'id' => $id, 'exception' => $e->getMessage()]
-			);
+			$failure = ['schema' => $schema, 'id' => $id, 'exception' => $e->getMessage()];
+			$this->logger->error('Dossiq AUDIT: could not resolve ' . $schema . ' ObjectEntity', $failure);
 			return null;
 		}
 	}//end resolveAnchorEntity()
@@ -450,22 +515,12 @@ class TenantAuditTrailService implements TenantAuditLogServiceInterface {
 	 * @spec openspec/specs/tenant-compliance/spec.md
 	 */
 	private function queryAndAuditControls(array $evidence): array {
-		return [
-			[
-				'key' => 'tenant_scoped_queries',
-				'description' => 'Every object query is filtered to the active organisation',
-				'evidence' => $evidence['rowFilter'],
-				'status' => $evidence['isolationStatus'],
-			],
-			[
-				'key' => 'audit_logged_mutations',
-				'description' => 'Mandate decisions and tenant status changes, provisioning included, each write a hash-chained OpenRegister audit row',
-				'evidence' => 'TenantAuditTrailService::emit -> AuditTrailMapper::recordObjectEvent '
-					. '(probed live); MandateValidationMiddleware::logDecision; '
-					. 'OrganisationStatusChangeListener on OpenRegister\'s OrganisationUpdatedEvent',
-				'status' => $evidence['auditStatus'],
-			],
-		];
+		$controls = self::QUERY_AND_AUDIT_CONTROLS;
+		$controls[0]['evidence'] = $evidence['rowFilter'];
+		$controls[0]['status'] = $evidence['isolationStatus'];
+		$controls[1]['status'] = $evidence['auditStatus'];
+
+		return $controls;
 	}//end queryAndAuditControls()
 
 	/**
@@ -479,21 +534,11 @@ class TenantAuditTrailService implements TenantAuditLogServiceInterface {
 	 * @spec openspec/specs/tenant-compliance/spec.md
 	 */
 	private function secretAndLeakControls(string $rowFilter, string $isolationStatus): array {
-		return [
-			[
-				'key' => 'no_hardcoded_secrets',
-				'description' => 'JWT signing secret + Shillinq credentials resolved from app config',
-				'evidence' => 'PortalAssertionVerifier reads jwt_signing_secret from app config; '
-					. 'shillinq is asked in-process (BillablePeriodClosedEvent), so no Shillinq credential exists',
-				'status' => 'pass',
-			],
-			[
-				'key' => 'no_tenant_info_leak',
-				'description' => 'Cross-tenant queries return 404 (not 403) to prevent existence leak',
-				'evidence' => $rowFilter . '; another organisation\'s object finds no row, so the lookup answers 404',
-				'status' => $isolationStatus,
-			],
-		];
+		$controls = self::SECRET_AND_LEAK_CONTROLS;
+		$controls[1]['evidence'] = $rowFilter . $controls[1]['evidence'];
+		$controls[1]['status'] = $isolationStatus;
+
+		return $controls;
 	}//end secretAndLeakControls()
 
 	/**
@@ -504,19 +549,6 @@ class TenantAuditTrailService implements TenantAuditLogServiceInterface {
 	 * @spec openspec/specs/tenant-compliance/spec.md
 	 */
 	private function supplyChainControls(): array {
-		return [
-			[
-				'key' => 'composer_audit',
-				'description' => 'composer audit passes with zero high-severity CVEs',
-				'evidence' => 'hydra-gate-composer-audit (Hydra gate 4)',
-				'status' => 'pass',
-			],
-			[
-				'key' => 'isolation_pen_test',
-				'description' => 'Cross-tenant pen-test asserts that the organisation row filter returns no row of another organisation',
-				'evidence' => 'Deferred to a live-OR fixture; no automated pen-test executes today',
-				'status' => 'unverified',
-			],
-		];
+		return self::SUPPLY_CHAIN_CONTROLS;
 	}//end supplyChainControls()
 }//end class

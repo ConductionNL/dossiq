@@ -14,16 +14,16 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 use OCA\Dossiq\Service\Cases\PublicSurvivorView;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Db\ObjectEntity;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
 
-/**
- * @covers \OCA\Dossiq\Controller\PublicCaseSurvivorController
- * @uses \OCA\Dossiq\Service\Intake\CaseMatchSuggestion
- * @uses \OCA\Dossiq\Service\Support\SerialisedResult
- * @uses \OCA\Dossiq\Service\Cases\PublicSurvivorView
- */
+#[UsesClass(\OCA\Dossiq\Service\Intake\CaseMatchSuggestion::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\PublicSurvivorView::class)]
+#[CoversClass(\OCA\Dossiq\Controller\PublicCaseSurvivorController::class)]
 class PublicCaseSurvivorRenderTest extends TestCase {
 
 	/**
@@ -76,7 +76,7 @@ class PublicCaseSurvivorRenderTest extends TestCase {
 		$settings->method('getObjectService')->willReturn($objects);
 		$settings->method('getConfigValue')->willReturnMap([['register', '', 'dossiq'], ['case_schema', '', 'case']]);
 
-		$view = new PublicSurvivorView(settingsService: $settings, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$view = new PublicSurvivorView(settingsService: $settings, logger: $this->createMock(LoggerInterface::class));
 
 		$this->assertSame(expected: ['id' => 'case-a'], actual: $view->survivorSeenPublicly(caseId: 'case-a'));
 		$this->assertSame([[true, true]], $objects->renders);

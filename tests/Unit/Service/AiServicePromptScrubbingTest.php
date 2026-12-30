@@ -61,6 +61,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * ObjectService stub matching the named-arg `saveObject()` signature the audit
@@ -127,16 +129,15 @@ class PromptCapturingAiService extends AiService {
  * Every prompt is scrubbed before it leaves, and the trail records the scrubbed
  * text.
  *
- * @covers \OCA\Dossiq\Service\AiService
- *
- * @uses \OCA\Dossiq\Service\Ai\AiAuditLog
- * @uses \OCA\Dossiq\Service\Ai\AiRequest
- * @uses \OCA\Dossiq\Service\Ai\AiEndpointGuard
- * @uses \OCA\Dossiq\Service\Ai\AiModelIdentity
- * @uses \OCA\Dossiq\Service\Ai\AiPiiRedactor
- * @uses \OCA\Dossiq\Service\Ai\AiPromptFactory
- * @uses \OCA\Dossiq\Service\Outbound\OutboundUrlGuard
  */
+#[CoversClass(\OCA\Dossiq\Service\AiService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Ai\AiAuditLog::class)]
+#[UsesClass(\OCA\Dossiq\Service\Ai\AiRequest::class)]
+#[UsesClass(\OCA\Dossiq\Service\Ai\AiEndpointGuard::class)]
+#[UsesClass(\OCA\Dossiq\Service\Ai\AiModelIdentity::class)]
+#[UsesClass(\OCA\Dossiq\Service\Ai\AiPiiRedactor::class)]
+#[UsesClass(\OCA\Dossiq\Service\Ai\AiPromptFactory::class)]
+#[UsesClass(\OCA\Dossiq\Service\Outbound\OutboundUrlGuard::class)]
 class AiServicePromptScrubbingTest extends TestCase {
 
 	/**

@@ -54,6 +54,8 @@ Operator documentation SHALL NOT name a signal that no code emits.
 - **THEN** none SHALL use the verb `DELETE`
 
 #### Scenario: The runbook names only real signals
+@e2e exclude covered by tests/vitest/flowsMenuEntry.spec.js::names no retired signal (vitest)
+@e2e exclude covered by tests/vitest/deploymentRunbookNamesRealSignals.spec.js (a document check, no browser) (vitest)
 - **GIVEN** `docs/leverancier-zaakportaal/deployment.md`
 - **WHEN** it is searched
 - **THEN** it SHALL NOT mention `TENANT_SCHEMA_DELETED` or `archiveAndDelete`

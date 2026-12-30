@@ -1,10 +1,11 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The case details card shows the fields the case type adds
  * (case-page-type-fields, REQ-CTP-FIELDS-01).
  */
+
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 

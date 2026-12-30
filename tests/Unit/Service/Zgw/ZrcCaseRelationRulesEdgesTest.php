@@ -24,21 +24,22 @@ namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 
 use OCA\Dossiq\Service\Zgw\ZrcCaseRelationRules;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Zrc-015 skips, rather than refuses, when the zaaktype's products cannot be read.
  *
  * The requested product is not even a URL, so any check that did run would refuse it.
  *
- * @covers \OCA\Dossiq\Service\Zgw\ZrcCaseRelationRules
- * @uses \OCA\Dossiq\Service\ZgwRulesBase
- * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleLookups
- * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleResults
- * @uses \OCA\Dossiq\Service\FieldValidator
- *
  * @spec openspec/specs/status-transition-engine/spec.md
- * @uses \OCA\Dossiq\Service\Zgw\ZgwReferenceResolver
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZrcCaseRelationRules::class)]
+#[UsesClass(\OCA\Dossiq\Service\ZgwRulesBase::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRuleLookups::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRuleResults::class)]
+#[UsesClass(\OCA\Dossiq\Service\FieldValidator::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwReferenceResolver::class)]
 class ZrcCaseRelationRulesEdgesTest extends TestCase {
 	use MakesZrcRuleGroup;
 

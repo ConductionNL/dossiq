@@ -25,6 +25,7 @@ use OCA\Dossiq\Service\IntegrationStatusService;
 use OCP\App\Events\AppDisableEvent;
 use OCP\App\Events\AppEnableEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -58,7 +59,7 @@ final class TemplatesConnectionListenerTest extends TestCase {
 	 * @return TemplatesConnectionListener
 	 */
 	private function listener(IntegrationStatusService $status): TemplatesConnectionListener {
-		return new TemplatesConnectionListener(status: $status, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		return new TemplatesConnectionListener(status: $status, logger: $this->createMock(LoggerInterface::class));
 	}//end listener()
 
 	/**
@@ -67,11 +68,10 @@ final class TemplatesConnectionListenerTest extends TestCase {
 	 * @param Event $event The app change.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider watchedChanges
 	 */
+	#[DataProvider('watchedChanges')]
 	public function testAWatchedAppChangeReportsTheTemplatesRow(Event $event): void {
-		$status = $this->createMock(originalClassName: IntegrationStatusService::class);
+		$status = $this->createMock(IntegrationStatusService::class);
 		$status->expects($this->once())->method('recordReportedCards')->willReturn(true);
 
 		$this->listener(status: $status)->handle(event: $event);
@@ -83,7 +83,7 @@ final class TemplatesConnectionListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnotherAppChangeReportsNothing(): void {
-		$status = $this->createMock(originalClassName: IntegrationStatusService::class);
+		$status = $this->createMock(IntegrationStatusService::class);
 		$status->expects($this->never())->method('recordReportedCards');
 
 		$this->listener(status: $status)->handle(event: new AppEnableEvent('calendar'));
@@ -95,7 +95,7 @@ final class TemplatesConnectionListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEventWithoutAnAppIdIsIgnored(): void {
-		$status = $this->createMock(originalClassName: IntegrationStatusService::class);
+		$status = $this->createMock(IntegrationStatusService::class);
 		$status->expects($this->never())->method('recordReportedCards');
 
 		$this->listener(status: $status)->handle(event: new Event());
@@ -107,9 +107,9 @@ final class TemplatesConnectionListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedReportIsLoggedAndNeverEscapes(): void {
-		$status = $this->createMock(originalClassName: IntegrationStatusService::class);
+		$status = $this->createMock(IntegrationStatusService::class);
 		$status->method('recordReportedCards')->willThrowException(new RuntimeException('boom'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning');
 
 		(new TemplatesConnectionListener(status: $status, logger: $logger))->handle(event: new AppEnableEvent('dossiq'));
@@ -121,7 +121,7 @@ final class TemplatesConnectionListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testItRunsAfterIntegriqsOwnSyncListener(): void {
-		$this->assertLessThan(expected: 0, actual: TemplatesConnectionListener::PRIORITY);
+		$this->assertLessThan(0, actual: TemplatesConnectionListener::PRIORITY);
 		$this->assertSame(expected: [AppEnableEvent::class, AppDisableEvent::class], actual: TemplatesConnectionListener::EVENTS);
 	}//end testItRunsAfterIntegriqsOwnSyncListener()
 }//end class

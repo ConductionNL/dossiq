@@ -26,6 +26,8 @@ use OCA\Dossiq\Controller\Support\ZrcCaseReadAccess;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
@@ -34,11 +36,11 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 /**
  * Unrestricted, unscoped, confidential, unreadable and listed zaken.
  *
- * @covers \OCA\Dossiq\Controller\Support\ZrcCaseReadAccess
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
- * @uses \OCA\Dossiq\Service\Zgw\CaseConfidentiality
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\ZrcCaseReadAccess::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\CaseConfidentiality::class)]
 final class ZrcCaseReadAccessTest extends TestCase {
 
 	use StubsObjectStoreBridge;
@@ -155,9 +157,9 @@ final class ZrcCaseReadAccessTest extends TestCase {
 	private function gate(ZgwServiceInterface $zgw): ZrcCaseReadAccess {
 		return new ZrcCaseReadAccess(
 			zgwService: $zgw,
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			denied: fn (): JSONResponse => $this->denied,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			openRegister: $this->bridgeOf($zgw)
 		);
 	}//end gate()
@@ -171,7 +173,7 @@ final class ZrcCaseReadAccessTest extends TestCase {
 	 * @return ZgwServiceInterface&\PHPUnit\Framework\MockObject\MockObject
 	 */
 	private function zgw(?array $autorisaties, mixed $row): ZgwServiceInterface {
-		$zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
+		$zgw = $this->createMock(ZgwServiceInterface::class);
 		$this->authOf($zgw)->method('authorisaties')->willReturn($autorisaties);
 		$zgw->method('loadMappingConfig')->willReturn(['sourceRegister' => '7', 'sourceSchema' => '8']);
 		$this->bridgeOf($zgw)->method('objectService')->willReturn($this->store(row: $row));

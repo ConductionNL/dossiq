@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -53,7 +53,12 @@ describe('decisionAdviceApi', () => {
 	it('overrides an advice with the outcome and the reason', async () => {
 		mockPost.mockResolvedValueOnce({ data: { overridden: true } })
 
-		expect(await decide('adv-1', 'waarschuwing', 'Eerste overtreding')).toEqual({
+		expect(
+			await decide('adv-1', {
+				outcome: 'waarschuwing',
+				reason: 'Eerste overtreding',
+			}),
+		).toEqual({
 			overridden: true,
 		})
 		expect(mockPost).toHaveBeenCalledWith(

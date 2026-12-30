@@ -27,15 +27,15 @@ use OCA\Dossiq\Service\Access\ReadableObjects;
 use OCA\Dossiq\Service\Term\NoticeOfDefaultRows;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Unit tests for CaseNoticesOfDefaultController.
- *
- * @covers \OCA\Dossiq\Controller\CaseNoticesOfDefaultController
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseNoticesOfDefaultController::class)]
 class CaseNoticesOfDefaultControllerTest extends TestCase {
 
 	/**

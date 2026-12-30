@@ -27,6 +27,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\DecisionDocument;
 use OCA\Dossiq\Service\DecisionDocument\CaseDecisionLink;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,10 +40,9 @@ use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
  * A recorded decision is listed on its case once, and a case that cannot be
  * updated costs a logged warning, not the decision.
  *
- * @covers \OCA\Dossiq\Service\DecisionDocument\CaseDecisionLink
- *
  * @spec openspec/specs/case-management/spec.md#requirement-a-recorded-decision-is-listed-on-its-case-req-cm-81
  */
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\CaseDecisionLink::class)]
 class CaseDecisionLinkTest extends TestCase {
 
 	/**

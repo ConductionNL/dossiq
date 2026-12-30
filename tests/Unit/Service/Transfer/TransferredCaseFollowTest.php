@@ -28,13 +28,15 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Which transfer an act lands on, what the entry says, and when nothing is written.
  *
- * @covers \OCA\Dossiq\Service\Transfer\TransferredCaseFollow
- * @uses \OCA\Dossiq\Service\CaseTransfer\TransferStore
  */
+#[CoversClass(\OCA\Dossiq\Service\Transfer\TransferredCaseFollow::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseTransfer\TransferStore::class)]
 class TransferredCaseFollowTest extends TestCase {
 
 	/**

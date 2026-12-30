@@ -235,11 +235,33 @@ class ApplicantTermNote implements ApplicantTermNoteInterface {
 			return null;
 		}
 
+		return self::lastExtendReason(journal: self::journalOf(case: $case));
+	}//end extensionReason()
+
+	/**
+	 * The case's lifecycle journal, decoded when stored as JSON.
+	 *
+	 * @param array<string, mixed> $case The case.
+	 *
+	 * @return mixed The journal; anything but an array means none.
+	 */
+	private static function journalOf(array $case): mixed {
 		$journal = ($case['activity'] ?? '');
 		if (is_array($journal) === false) {
-			$journal = json_decode((string)$journal, true);
+			return json_decode((string)$journal, true);
 		}
 
+		return $journal;
+	}//end journalOf()
+
+	/**
+	 * The reason of the newest extend entry in a journal, or '' without one.
+	 *
+	 * @param mixed $journal The journal.
+	 *
+	 * @return string
+	 */
+	private static function lastExtendReason(mixed $journal): string {
 		if (is_array($journal) === false) {
 			return '';
 		}
@@ -251,7 +273,7 @@ class ApplicantTermNote implements ApplicantTermNoteInterface {
 		}
 
 		return '';
-	}//end extensionReason()
+	}//end lastExtendReason()
 
 	/**
 	 * A moment as a day in words, "6 oktober 2026" or "6 October 2026", or the empty string.
@@ -291,28 +313,51 @@ class ApplicantTermNote implements ApplicantTermNoteInterface {
 	 */
 	private function periodInWords(string $period, array $words): string {
 		try {
-			$interval = new DateInterval(trim($period));
+			$single = self::singleUnit(interval: new DateInterval(trim($period)));
 		} catch (Throwable) {
 			return '';
 		}
 
-		$parts = array_filter(['y' => $interval->y, 'm' => $interval->m, 'd' => $interval->d]);
-		if (count($parts) !== 1 || $interval->h !== 0 || $interval->i !== 0 || $interval->s !== 0) {
+		if ($single === null) {
 			return '';
 		}
 
-		$unit = (string)array_key_first($parts);
-		$count = (int)$parts[$unit];
-		if ($unit === 'd' && ($count % 7) === 0) {
-			$count = intdiv($count, 7);
-			$unit = 'w';
-		}
-
-		$name = $words['units'][$unit][1];
-		if ($count === 1) {
-			$name = $words['units'][$unit][0];
-		}
+		[$unit, $count] = $single;
+		// Index 0 is the singular, 1 the plural.
+		$name = $words['units'][$unit][(int)($count !== 1)];
 
 		return ($words['numbers'][$count] ?? (string)$count) . ' ' . $name;
 	}//end periodInWords()
+
+	/**
+	 * The one unit and count an ISO period stands for, whole weeks as `w`.
+	 *
+	 * @param DateInterval $interval The period, for example `P14D`.
+	 *
+	 * @return array{0: string, 1: int}|null The unit (`y`, `m`, `w` or `d`) and count; null when the period is not a single unit.
+	 */
+	private static function singleUnit(DateInterval $interval): ?array {
+		$parts = array_filter(['y' => $interval->y, 'm' => $interval->m, 'd' => $interval->d]);
+		if (count($parts) !== 1 || ($interval->h + $interval->i + $interval->s) !== 0) {
+			return null;
+		}
+
+		return self::inWeeks(unit: (string)array_key_first($parts), count: (int)reset($parts));
+	}//end singleUnit()
+
+	/**
+	 * Whole weeks count as weeks: 14 days is 2 `w`.
+	 *
+	 * @param string $unit  The unit, `y`, `m` or `d`.
+	 * @param int    $count The count.
+	 *
+	 * @return array{0: string, 1: int} The unit and count.
+	 */
+	private static function inWeeks(string $unit, int $count): array {
+		if ($unit === 'd' && ($count % 7) === 0) {
+			return ['w', intdiv($count, 7)];
+		}
+
+		return [$unit, $count];
+	}//end inWeeks()
 }//end class

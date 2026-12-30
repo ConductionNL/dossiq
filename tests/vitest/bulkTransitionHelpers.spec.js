@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction / Dossiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -71,6 +71,11 @@ describe('lifecycleParameters', () => {
 			reason: 'Complex case',
 			newEndDate: '2026-12-01',
 		})
+	})
+
+	it('sends no days and an empty deadline when the dialog left them unusable', () => {
+		expect(lifecycleParameters('suspend', { days: 'soon' }).days).toBe(0)
+		expect(lifecycleParameters('extend', {}).newEndDate).toBe('')
 	})
 
 	it('sends neither with a resume', () => {

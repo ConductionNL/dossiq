@@ -31,16 +31,17 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Covers what AssistantControllerTest leaves out.
- *
- * @covers \OCA\Dossiq\Controller\AssistantController
- * @uses \OCA\Dossiq\Service\Assistant\HermiqAssistantException
  */
+#[UsesClass(\OCA\Dossiq\Service\Assistant\HermiqAssistantException::class)]
+#[CoversClass(\OCA\Dossiq\Controller\AssistantController::class)]
 class AssistantControllerCoverageTest extends TestCase {
 
 	/**
@@ -56,7 +57,7 @@ class AssistantControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->assistant = $this->createMock(originalClassName: CaseAssistantServiceInterface::class);
+		$this->assistant = $this->createMock(CaseAssistantServiceInterface::class);
 	}//end setUp()
 
 	/**
@@ -69,27 +70,27 @@ class AssistantControllerCoverageTest extends TestCase {
 	private function controller(bool $signedIn = true): AssistantController {
 		$user = null;
 		if ($signedIn === true) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn('alice');
 		}
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ['caseId' => 'case-1', 'message' => 'hallo'][$key] ?? $default
 		);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		return new AssistantController(
 			appName: 'dossiq',
 			request: $request,
 			caseAssistantService: $this->assistant,
-			hermiqClient: $this->createMock(originalClassName: HermiqAssistantClientInterface::class),
+			hermiqClient: $this->createMock(HermiqAssistantClientInterface::class),
 			userSession: $session,
 			l10n: $l10n,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end controller()
 

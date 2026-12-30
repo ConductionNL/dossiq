@@ -52,26 +52,27 @@ use OCP\Config\IUserConfig;
 use OCP\IL10N;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * Two recipients, each digest listing only what that recipient may read.
- *
- * @covers \OCA\Dossiq\BackgroundJob\DailyDigestJob
- * @uses \OCA\Dossiq\Service\Queue\DailyDigestComposer
- * @uses \OCA\Dossiq\Service\Queue\PersonalQueueService
- * @uses \OCA\Dossiq\Service\Queue\DigestDispatcher
- * @uses \OCA\Dossiq\Service\Queue\DigestPreferences
- * @uses \OCA\Dossiq\Service\Queue\Source\AssignedCasesSource
- * @uses \OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount
- * @uses \OCA\Dossiq\Service\Queue\QueueItem
- * @uses \OCA\Dossiq\Service\Queue\QueueItemLifecycle
- * @uses \OCA\Dossiq\Service\Queue\Source\RegisterBackedSource
- * @uses \OCA\Dossiq\Service\ServiceAccount\ServiceAccount
- * @uses \OCA\Dossiq\Service\Queue\PersonalQueueRun
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\BackgroundJob\DailyDigestJob::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\DailyDigestComposer::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\PersonalQueueService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\DigestDispatcher::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\DigestPreferences::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\Source\AssignedCasesSource::class)]
+#[UsesClass(\OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\QueueItem::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\QueueItemLifecycle::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\Source\RegisterBackedSource::class)]
+#[UsesClass(\OCA\Dossiq\Service\ServiceAccount\ServiceAccount::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\PersonalQueueRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class DailyDigestJobServiceAccountTest extends TestCase {
 	use MakesBackgroundServiceAccount;
 

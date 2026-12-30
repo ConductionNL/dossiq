@@ -34,14 +34,14 @@ use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for CaseLetterController.
- *
- * @covers \OCA\Dossiq\Controller\CaseLetterController
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseLetterController::class)]
 class CaseLetterControllerTest extends TestCase {
 
 	/**
@@ -147,7 +147,7 @@ class CaseLetterControllerTest extends TestCase {
 		$this->guard->method('assertAllowsHandle')->willThrowException(new OCSForbiddenException('Not authorized to modify case case-1'));
 		$this->drafts->expects($this->never())->method('draft');
 
-		$response = $this->controller(user: $this->createMock(originalClassName: IUser::class))->draft('case-1', 'besluit');
+		$response = $this->controller(user: $this->createMock(IUser::class))->draft('case-1', 'besluit');
 
 		$this->assertSame(expected: 403, actual: $response->getStatus());
 		$this->assertSame(expected: ['error' => 'Not authorized'], actual: $response->getData());

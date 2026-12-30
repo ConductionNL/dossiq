@@ -30,11 +30,11 @@ use OCA\Dossiq\Service\CaseDocuments\RestrictedDocumentReaders;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\CaseDocuments\RestrictedDocumentReaders
- * @uses   \OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue
- */
+#[CoversClass(\OCA\Dossiq\Service\CaseDocuments\RestrictedDocumentReaders::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue::class)]
 class RestrictedDocumentReadersEdgesTest extends TestCase {
 
 	/**
@@ -64,9 +64,9 @@ class RestrictedDocumentReadersEdgesTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->caseIds = $this->createMock(originalClassName: DocumentCaseIds::class);
-		$this->store   = $this->createMock(originalClassName: DocumentRecordStore::class);
-		$this->files   = $this->createMock(originalClassName: FileRestrictionMirror::class);
+		$this->caseIds = $this->createMock(DocumentCaseIds::class);
+		$this->store   = $this->createMock(DocumentRecordStore::class);
+		$this->files   = $this->createMock(FileRestrictionMirror::class);
 	}//end setUp()
 
 	/**
@@ -75,7 +75,7 @@ class RestrictedDocumentReadersEdgesTest extends TestCase {
 	 * @return RestrictedDocumentReaders The service.
 	 */
 	private function readers(): RestrictedDocumentReaders {
-		$account = $this->createMock(originalClassName: BackgroundServiceAccount::class);
+		$account = $this->createMock(BackgroundServiceAccount::class);
 		$account->method('runAs')->willReturnCallback(static fn (callable $operation): mixed => $operation());
 
 		return new RestrictedDocumentReaders(
@@ -123,12 +123,13 @@ class RestrictedDocumentReadersEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheHandlersOfItsCasesAreAddedOnce(): void {
-		$this->caseIds->method('caseIdsOf')->with('d')->willReturn(['c1', 'c2', 'c3']);
+		$this->caseIds->method('caseIdsOf')->with('d')->willReturn(['c1', 'c2', 'c3', 'c4']);
 		$this->store->method('findCase')->willReturnMap(
 			[
 				['c1', ['assignee' => ' alice ']],
 				['c2', ['assignee' => 'bob']],
 				['c3', null],
+				['c4', ['assignee' => 'alice']],
 			]
 		);
 

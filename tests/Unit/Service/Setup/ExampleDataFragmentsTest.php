@@ -33,12 +33,13 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Unit tests for ExampleDataFragments.
  *
- * @covers \OCA\Dossiq\Service\Setup\ExampleDataFragments
  */
+#[CoversClass(\OCA\Dossiq\Service\Setup\ExampleDataFragments::class)]
 class ExampleDataFragmentsTest extends TestCase {
 
 	/**
@@ -311,7 +312,7 @@ class ExampleDataFragmentsTest extends TestCase {
 	 */
 	public function testWithoutAnObjectServiceReferencesStayTokens(): void {
 		$dir = $this->appWith(objects: [['@self' => ['schema' => 'case', 'slug' => 'a'], 'caseType' => '@ref:caseType:building-permit-type']]);
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(null);
 		$settings->expects($this->never())->method('getConfigValue');
 
@@ -352,7 +353,7 @@ class ExampleDataFragmentsTest extends TestCase {
 				return ['id' => 'uuid-' . $schema . '-' . $id];
 			}
 		};
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objects);
 		$settings->method('getConfigValue')->willReturn('dossiq');
 

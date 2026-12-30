@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -92,6 +92,18 @@ describe('the team source', () => {
 	it('answers null for a reader in no team', async () => {
 		get.mockResolvedValue({ data: { groupId: null, name: null } })
 		await expect(fetchMyTeam()).resolves.toBeNull()
+	})
+
+	it('ignores empty and non-text entries in the team lists', async () => {
+		get.mockResolvedValue({ data: { groupId: 'woo', name: 'Woo', groupIds: ['woo', '', 7, null], names: ['Woo', '', 3] } })
+		await expect(fetchMyTeam()).resolves.toBe('woo')
+		await expect(fetchMyTeamName()).resolves.toBe('Woo')
+		get.mockResolvedValue({ data: { groupId: '', name: '', groupIds: 'woo', names: 'Woo' } })
+		await expect(fetchMyTeam()).resolves.toBeNull()
+		await expect(fetchMyTeamName()).resolves.toBeNull()
+		get.mockResolvedValue({ data: null })
+		await expect(fetchMyTeam()).resolves.toBeNull()
+		await expect(fetchMyTeamName()).resolves.toBeNull()
 	})
 
 	it('answers null when the server cannot read the team', async () => {

@@ -36,6 +36,8 @@ use OCA\Dossiq\Review\ReviewDepth;
 use OCP\Files\IRootFolder;
 use OCP\IL10N;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -43,21 +45,21 @@ use Psr\Log\LoggerInterface;
 /**
  * Batches through the real review store and case documents, with the engine task seam doubled.
  *
- * @covers \OCA\Dossiq\Review\ReviewBatches
- * @covers \OCA\Dossiq\Review\ReviewDepth
- * @covers \OCA\Dossiq\Review\ReviewConfiguration
- * @covers \OCA\Dossiq\Disclosure\DisclosureCaseDocuments
- * @covers \OCA\Dossiq\Review\BatchSelection
- * @uses   \OCA\Dossiq\Service\CaseDocuments\CaseDocumentProvenance
- * @uses   \OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore
  *
  * @spec openspec/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Review\DocumentRelevance
- * @uses \OCA\Dossiq\Review\ReviewBatchStore
- * @uses \OCA\Dossiq\Service\Custody\DossierRegister
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Review\ReviewBatches::class)]
+#[CoversClass(\OCA\Dossiq\Review\ReviewDepth::class)]
+#[CoversClass(\OCA\Dossiq\Review\ReviewConfiguration::class)]
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureCaseDocuments::class)]
+#[CoversClass(\OCA\Dossiq\Review\BatchSelection::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\CaseDocumentProvenance::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Review\DocumentRelevance::class)]
+#[UsesClass(\OCA\Dossiq\Review\ReviewBatchStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class ReviewBatchesTest extends TestCase {
 
 	/**
@@ -155,7 +157,7 @@ class ReviewBatchesTest extends TestCase {
 			reviews: new DocumentRelevance(settingsService: $settings, logger: $logger),
 			caseDocuments: new DisclosureCaseDocuments(
 				settingsService: $settings,
-				rootFolder: $this->createMock(originalClassName: IRootFolder::class),
+				rootFolder: $this->createMock(IRootFolder::class),
 				logger: $logger
 			),
 			configuration: new ReviewConfiguration(settingsService: $settings),
@@ -181,7 +183,7 @@ class ReviewBatchesTest extends TestCase {
 				store: new DocumentRecordStore(settingsService: $this->settings),
 				caseDocuments: new DisclosureCaseDocuments(
 					settingsService: $this->settings,
-					rootFolder: $this->createMock(originalClassName: IRootFolder::class),
+					rootFolder: $this->createMock(IRootFolder::class),
 					logger: $logger
 				),
 			),
@@ -208,8 +210,8 @@ class ReviewBatchesTest extends TestCase {
 	public function testEachBatchGetsATaskForItsReviewer(): void {
 		$batches = $this->batches();
 
-		$mail = $batches->create(caseId: 'case-x', name: 'Mail 2025', assignee: 'reviewer-a', documents: self::refs(0, 25), userId: 'handler-h');
-		$notes = $batches->create(caseId: 'case-x', name: 'Notities', assignee: 'reviewer-b', documents: self::refs(25, 40), userId: 'handler-h');
+		$mail = $batches->create(caseId: 'case-x', batch: ['name' => 'Mail 2025', 'assignee' => 'reviewer-a', 'documents' => self::refs(0, 25)], userId: 'handler-h');
+		$notes = $batches->create(caseId: 'case-x', batch: ['name' => 'Notities', 'assignee' => 'reviewer-b', 'documents' => self::refs(25, 40)], userId: 'handler-h');
 
 		$this->assertCount(2, $this->handed);
 		$this->assertSame('reviewer-a', $this->handed[0]['task']['assignee']);
@@ -240,13 +242,13 @@ class ReviewBatchesTest extends TestCase {
 	 */
 	public function testADocumentCannotBeInTwoOpenBatches(): void {
 		$batches = $this->batches();
-		$batches->create(caseId: 'case-x', name: 'Mail 2025', assignee: 'reviewer-a', documents: self::refs(0, 25), userId: 'handler-h');
+		$batches->create(caseId: 'case-x', batch: ['name' => 'Mail 2025', 'assignee' => 'reviewer-a', 'documents' => self::refs(0, 25)], userId: 'handler-h');
 
 		$this->assertSame(['doc-3' => 'Mail 2025'], $batches->taken(caseId: 'case-x', documents: ['doc-3', 'doc-30']));
 
 		$writes = $this->store->writes;
 		try {
-			$batches->create(caseId: 'case-x', name: 'Tweede', assignee: 'reviewer-b', documents: ['doc-3', 'doc-30'], userId: 'handler-h');
+			$batches->create(caseId: 'case-x', batch: ['name' => 'Tweede', 'assignee' => 'reviewer-b', 'documents' => ['doc-3', 'doc-30']], userId: 'handler-h');
 			$this->fail('A document already in an open batch was added to another.');
 		} catch (RefusedException $e) {
 			$this->assertSame('review-batch-document-taken', $e->getRule());
@@ -266,7 +268,7 @@ class ReviewBatchesTest extends TestCase {
 	 */
 	public function testABatchTheCallerCannotReadStillHoldsItsDocuments(): void {
 		$batches = $this->batches();
-		$batches->create(caseId: 'case-x', name: 'Mail 2025', assignee: 'reviewer-a', documents: ['doc-3'], userId: 'handler-h');
+		$batches->create(caseId: 'case-x', batch: ['name' => 'Mail 2025', 'assignee' => 'reviewer-a', 'documents' => ['doc-3']], userId: 'handler-h');
 		$this->store->hiddenFromCaller = ['reviewBatch'];
 
 		$this->assertSame([], $batches->forCase(caseId: 'case-x', assessed: []), 'the listing is what the caller may read');
@@ -280,11 +282,11 @@ class ReviewBatchesTest extends TestCase {
 	 */
 	public function testAClosedBatchReleasesItsDocuments(): void {
 		$batches = $this->batches();
-		$first = $batches->create(caseId: 'case-x', name: 'Mail 2025', assignee: 'reviewer-a', documents: ['doc-1'], userId: 'handler-h');
+		$first = $batches->create(caseId: 'case-x', batch: ['name' => 'Mail 2025', 'assignee' => 'reviewer-a', 'documents' => ['doc-1']], userId: 'handler-h');
 		$this->store->rows['reviewBatch'][$first['batch']['id']]['status'] = 'closed';
 
 		$this->assertSame([], $batches->taken(caseId: 'case-x', documents: ['doc-1']));
-		$second = $batches->create(caseId: 'case-x', name: 'Opnieuw', assignee: 'reviewer-b', documents: ['doc-1'], userId: 'handler-h');
+		$second = $batches->create(caseId: 'case-x', batch: ['name' => 'Opnieuw', 'assignee' => 'reviewer-b', 'documents' => ['doc-1']], userId: 'handler-h');
 		$this->assertSame('open', $second['batch']['status']);
 	}//end testAClosedBatchReleasesItsDocuments()
 
@@ -299,7 +301,7 @@ class ReviewBatchesTest extends TestCase {
 		$selected = $this->selection()->select(caseId: 'case-x', documents: [], filter: ['rule' => 'Nieuwsbrieven']);
 		$this->assertEqualsCanonicalizing(self::refs(30, 40), $selected);
 
-		$made = $batches->create(caseId: 'case-x', name: 'Nieuwsbrieven nakijken', assignee: 'reviewer-a', documents: $selected, userId: 'handler-h', filter: ['rule' => 'Nieuwsbrieven']);
+		$made = $batches->create(caseId: 'case-x', batch: ['name' => 'Nieuwsbrieven nakijken', 'assignee' => 'reviewer-a', 'documents' => $selected, 'filter' => ['rule' => 'Nieuwsbrieven']], userId: 'handler-h');
 		$this->assertSame(['rule' => 'Nieuwsbrieven'], $made['batch']['filter']);
 		$this->assertCount(10, $made['batch']['documents']);
 	}//end testABatchByFilterTakesTheMatchingDocuments()
@@ -321,7 +323,7 @@ class ReviewBatchesTest extends TestCase {
 		$selected = $this->selection()->select(caseId: 'case-x', documents: [], filter: ['custodian' => 'A. de Wit', 'sourceSystem' => 'sharepoint']);
 		$this->assertSame(['io-1', 'io-2'], $selected);
 
-		$made = $batches->create(caseId: 'case-x', name: 'Mail A. de Wit', assignee: 'reviewer-a', documents: $selected, userId: 'handler-h', filter: ['custodian' => 'A. de Wit']);
+		$made = $batches->create(caseId: 'case-x', batch: ['name' => 'Mail A. de Wit', 'assignee' => 'reviewer-a', 'documents' => $selected, 'filter' => ['custodian' => 'A. de Wit']], userId: 'handler-h');
 		$this->assertSame(['custodian' => 'A. de Wit'], $made['batch']['filter']);
 	}//end testABatchByCustodianTakesThatCustodiansDocuments()
 
@@ -335,7 +337,7 @@ class ReviewBatchesTest extends TestCase {
 	public function testACreatedBatchReconcilesTheCase(): void {
 		$this->access->expects($this->once())->method('reconcile')->with('case-x');
 
-		$made = $this->batches()->create(caseId: 'case-x', name: 'Mail', assignee: 'reviewer-a', documents: ['doc-1'], userId: 'handler-h');
+		$made = $this->batches()->create(caseId: 'case-x', batch: ['name' => 'Mail', 'assignee' => 'reviewer-a', 'documents' => ['doc-1']], userId: 'handler-h');
 
 		$this->assertSame('reconciled', $made['access']['status']);
 	}//end testACreatedBatchReconcilesTheCase()
@@ -353,8 +355,8 @@ class ReviewBatchesTest extends TestCase {
 		$this->access->method('isAdmittedReader')->willReturn(true);
 		$batches = $this->batches();
 
-		$sample = $batches->createSampleBatch(caseId: 'case-x', sampleId: 'sample-1', assignee: 'reviewer-a', documents: ['doc-1', 'doc-2'], userId: 'handler-h');
-		$made = $batches->create(caseId: 'case-x', name: 'Mail', assignee: 'reviewer-b', documents: ['doc-3'], userId: 'handler-h');
+		$sample = $batches->createSampleBatch(caseId: 'case-x', sampleId: 'sample-1', handover: ['assignee' => 'reviewer-a', 'documents' => ['doc-1', 'doc-2'], 'userId' => 'handler-h']);
+		$made = $batches->create(caseId: 'case-x', batch: ['name' => 'Mail', 'assignee' => 'reviewer-b', 'documents' => ['doc-3']], userId: 'handler-h');
 
 		$this->assertSame(['recallSample' => 'sample-1'], $sample['filter']);
 		$this->assertSame('Recall sample of 2 documents', $sample['name']);
@@ -378,7 +380,7 @@ class ReviewBatchesTest extends TestCase {
 		];
 		foreach ($cases as [$rule, $name, $assignee, $documents]) {
 			try {
-				$batches->create(caseId: 'case-x', name: $name, assignee: $assignee, documents: $documents, userId: 'handler-h');
+				$batches->create(caseId: 'case-x', batch: ['name' => $name, 'assignee' => $assignee, 'documents' => $documents], userId: 'handler-h');
 				$this->fail('Expected '.$rule);
 			} catch (RefusedException $e) {
 				$this->assertSame($rule, $e->getRule());
@@ -401,7 +403,7 @@ class ReviewBatchesTest extends TestCase {
 		$batches = $this->batches(users: ['reviewer-a', 'reviewer-outside']);
 
 		try {
-			$batches->create(caseId: 'case-x', name: 'Mail', assignee: 'reviewer-outside', documents: ['doc-1'], userId: 'handler-h');
+			$batches->create(caseId: 'case-x', batch: ['name' => 'Mail', 'assignee' => 'reviewer-outside', 'documents' => ['doc-1']], userId: 'handler-h');
 			$this->fail('A reviewer outside the staff group must be refused.');
 		} catch (RefusedException $refusal) {
 			$this->assertSame('review-batch-assignee-no-access', $refusal->getRule());
@@ -421,7 +423,7 @@ class ReviewBatchesTest extends TestCase {
 		$this->tasks = $this->createMock(EngineTaskGateway::class);
 		$this->tasks->method('mirrorImport')->willReturn('');
 
-		$made = $this->batches()->create(caseId: 'case-x', name: 'Mail', assignee: 'reviewer-a', documents: ['doc-1'], userId: 'handler-h');
+		$made = $this->batches()->create(caseId: 'case-x', batch: ['name' => 'Mail', 'assignee' => 'reviewer-a', 'documents' => ['doc-1']], userId: 'handler-h');
 
 		$this->assertFalse($made['taskCreated']);
 		$this->assertSame('', $made['batch']['task'] ?? '');
@@ -435,7 +437,7 @@ class ReviewBatchesTest extends TestCase {
 	 */
 	public function testTheBatchesListShowsProgress(): void {
 		$batches = $this->batches();
-		$batches->create(caseId: 'case-x', name: 'Mail 2025', assignee: 'reviewer-a', documents: self::refs(0, 25), userId: 'handler-h');
+		$batches->create(caseId: 'case-x', batch: ['name' => 'Mail 2025', 'assignee' => 'reviewer-a', 'documents' => self::refs(0, 25)], userId: 'handler-h');
 
 		$listed = $batches->forCase(caseId: 'case-x', assessed: ['doc-1' => true, 'doc-30' => true]);
 
@@ -458,7 +460,7 @@ class ReviewBatchesTest extends TestCase {
 		$this->store->rows['documentReview']['review-0']['pageCount'] = 200;
 		$this->store->rows['documentReview']['review-1']['pageCount'] = 3;
 
-		$this->batches()->create(caseId: 'case-x', name: 'Exports', assignee: 'reviewer-a', documents: ['doc-0', 'doc-1', 'doc-2'], userId: 'handler-h');
+		$this->batches()->create(caseId: 'case-x', batch: ['name' => 'Exports', 'assignee' => 'reviewer-a', 'documents' => ['doc-0', 'doc-1', 'doc-2']], userId: 'handler-h');
 
 		$export = $this->store->row('documentReview', 'review-0');
 		$this->assertSame('sample', $export['depth']['mode']);
@@ -487,7 +489,7 @@ class ReviewBatchesTest extends TestCase {
 		$this->assertSame([], $batches->taken(caseId: 'case-x', documents: ['doc-1']));
 
 		try {
-			$batches->create(caseId: 'case-x', name: 'Mail', assignee: 'reviewer-a', documents: ['doc-2'], userId: 'handler-h');
+			$batches->create(caseId: 'case-x', batch: ['name' => 'Mail', 'assignee' => 'reviewer-a', 'documents' => ['doc-2']], userId: 'handler-h');
 			$this->fail('A batch without a schema must be refused.');
 		} catch (RefusedException $e) {
 			$this->assertSame('review-batch-unavailable', $e->getRule());
@@ -508,7 +510,7 @@ class ReviewBatchesTest extends TestCase {
 		$batches = $this->batches();
 
 		try {
-			$batches->create(caseId: 'case-x', name: 'Mail', assignee: 'reviewer-a', documents: ['doc-1'], userId: 'handler-h');
+			$batches->create(caseId: 'case-x', batch: ['name' => 'Mail', 'assignee' => 'reviewer-a', 'documents' => ['doc-1']], userId: 'handler-h');
 			$this->fail('A batch the register refuses must be refused.');
 		} catch (RefusedException $e) {
 			$this->assertSame('review-batch-unavailable', $e->getRule());
@@ -537,7 +539,7 @@ class ReviewBatchesTest extends TestCase {
 		$batches = $this->batches();
 
 		try {
-			$batches->create(caseId: 'case-x', name: 'Derde lezing', assignee: 'reviewer-a', documents: ['doc-1', 'doc-2'], userId: 'handler-h');
+			$batches->create(caseId: 'case-x', batch: ['name' => 'Derde lezing', 'assignee' => 'reviewer-a', 'documents' => ['doc-1', 'doc-2']], userId: 'handler-h');
 			$this->fail('A batch whose reviews cannot be written must be refused.');
 		} catch (RefusedException $e) {
 			$this->assertSame('review-unavailable', $e->getRule());
@@ -549,7 +551,7 @@ class ReviewBatchesTest extends TestCase {
 		$this->assertSame('closed', $stored[0]['status'], 'the refused batch is closed');
 
 		$this->store->refusedSchemas = [];
-		$again = $batches->create(caseId: 'case-x', name: 'Derde lezing', assignee: 'reviewer-b', documents: ['doc-1'], userId: 'handler-h');
+		$again = $batches->create(caseId: 'case-x', batch: ['name' => 'Derde lezing', 'assignee' => 'reviewer-b', 'documents' => ['doc-1']], userId: 'handler-h');
 		$this->assertSame('open', $again['batch']['status'], 'the document is free for the next batch');
 	}//end testABatchWhoseReviewsRefuseTheWriteIsClosedAndHoldsNothing()
 }//end class

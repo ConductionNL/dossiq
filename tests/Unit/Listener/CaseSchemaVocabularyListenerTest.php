@@ -45,15 +45,15 @@ class CaseSchemaVocabularyListenerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (['case_schema' => '172'][$key] ?? $default)
 		);
-		$this->vocabulary = $this->createMock(originalClassName: CaseRoleVocabulary::class);
+		$this->vocabulary = $this->createMock(CaseRoleVocabulary::class);
 		$this->listener = new CaseSchemaVocabularyListener(
 			settingsService: $settings,
 			vocabulary: $this->vocabulary,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end setUp()
 

@@ -23,14 +23,14 @@ namespace OCA\Dossiq\Tests\Unit\Repair;
 use OCA\Dossiq\Repair\SeedGemachtigdeRoleType;
 use OCA\Dossiq\Service\People\GemachtigdeRoleTypeSeeder;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Unavailable, refused, created, adopted and already there.
- *
- * @covers \OCA\Dossiq\Repair\SeedGemachtigdeRoleType
  */
+#[CoversClass(\OCA\Dossiq\Repair\SeedGemachtigdeRoleType::class)]
 final class SeedGemachtigdeRoleTypeTest extends TestCase {
 
 	/** @var array<int, array{0: string, 1: string}> */
@@ -40,7 +40,7 @@ final class SeedGemachtigdeRoleTypeTest extends TestCase {
 	 * An output that records every line with its level.
 	 */
 	private function recordingOutput(): IOutput {
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		foreach (['info', 'warning'] as $level) {
 			$output->method($level)->willReturnCallback(
 				function (string $line) use ($level): void {
@@ -59,10 +59,10 @@ final class SeedGemachtigdeRoleTypeTest extends TestCase {
 	 * @param LoggerInterface|null $logger The logger, a silent one when null.
 	 */
 	private function seed(array $result, ?LoggerInterface $logger = null): void {
-		$seeder = $this->createMock(originalClassName: GemachtigdeRoleTypeSeeder::class);
+		$seeder = $this->createMock(GemachtigdeRoleTypeSeeder::class);
 		$seeder->expects($this->once())->method('seed')->willReturn($result);
 		if ($logger === null) {
-			$logger = $this->createMock(originalClassName: LoggerInterface::class);
+			$logger = $this->createMock(LoggerInterface::class);
 			$logger->expects($this->never())->method('error');
 		}
 
@@ -88,7 +88,7 @@ final class SeedGemachtigdeRoleTypeTest extends TestCase {
 	}//end testAnUnreachableRegisterIsLeftForTheNextUpgrade()
 
 	public function testARefusalIsWarnedAndLoggedWithItsReason(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with('Dossiq: the generic Gemachtigde role type could not be written', ['reason' => 'validation: key taken']);
 
 		$this->seed(result: self::seedResult(['refused' => 'validation: key taken', 'created' => 1]), logger: $logger);

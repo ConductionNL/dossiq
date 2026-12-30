@@ -32,20 +32,22 @@ use OCA\Dossiq\Service\TermKind;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * REQ-TERM-061 and REQ-TERM-065: a phase clock, and the chain split behind it.
- *
- * @covers \OCA\Dossiq\Service\PhaseTermService
- * @covers \OCA\Dossiq\Service\CaseTermsService
- * @uses \OCA\Dossiq\Service\Term\TermDefinitionReadings
- * @uses \OCA\Dossiq\Service\Term\TermsByKind
- * @covers \OCA\Dossiq\Service\Term\CaseTermSources
- * @uses \OCA\Dossiq\Service\ChainTermSplitter
- * @uses \OCA\Dossiq\Service\TermKind
- * @uses \OCA\Dossiq\Service\Term\DayCount
- * @uses \OCA\Dossiq\Service\Term\TermCaseCondition
  */
+#[CoversClass(\OCA\Dossiq\Service\PhaseTermService::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseTermsService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermDefinitionReadings::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermsByKind::class)]
+#[CoversClass(\OCA\Dossiq\Service\Term\CaseTermSources::class)]
+#[UsesClass(\OCA\Dossiq\Service\ChainTermSplitter::class)]
+#[UsesClass(\OCA\Dossiq\Service\TermKind::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermCaseCondition::class)]
+#[UsesClass(\OCA\Dossiq\Service\LeadTimeClock::class)]
 class PhaseTermTest extends TestCase {
 	use BindsTermFixtures;
 
@@ -90,9 +92,9 @@ class PhaseTermTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->termService = $this->createMock(originalClassName: TermService::class);
+		$this->termService = $this->createMock(TermService::class);
 		$this->declarations = $this->createMock(TermDeclarationReader::class);
-		$timers = $this->createMock(originalClassName: TermTimerService::class);
+		$timers = $this->createMock(TermTimerService::class);
 		$timers->method('rollTermEndFor')->willReturnArgument(0);
 
 		$this->written = [];

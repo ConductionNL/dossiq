@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -33,6 +33,17 @@ describe('the newest term definitions', () => {
 			'c',
 		])
 		expect(defs[0].id).toBe('a')
+	})
+
+	it('reads a definition without a version as version 1', () => {
+		const defs = [
+			{ id: 'v0', validFrom: '2026-01-01', version: 0 },
+			{ id: 'none', validFrom: '2026-01-01' },
+		]
+		expect(newestTermDefinitions(defs).map((def) => def.id)).toEqual([
+			'none',
+			'v0',
+		])
 	})
 
 	it('returns a shorter list whole', () => {

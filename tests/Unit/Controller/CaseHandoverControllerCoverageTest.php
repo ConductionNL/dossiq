@@ -33,6 +33,8 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -41,12 +43,11 @@ use RuntimeException;
 /**
  * Every endpoint's refusal and failure branch, and the guard on accept and refuse.
  *
- * @covers \OCA\Dossiq\Controller\CaseHandoverController
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Controller\Support\CaseCaller
- *
  * @spec openspec/specs/case-management/spec.md
  */
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\CaseCaller::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseHandoverController::class)]
 class CaseHandoverControllerCoverageTest extends TestCase {
 
 	/**
@@ -90,12 +91,12 @@ class CaseHandoverControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->transfers = $this->createMock(originalClassName: CaseTransferService::class);
-		$this->guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->transfers = $this->createMock(CaseTransferService::class);
+		$this->guard = $this->createMock(CaseAccessQuestion::class);
+		$this->userSession = $this->createMock(IUserSession::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('jan');
 		$this->userSession->method('getUser')->willReturn($user);
 	}//end setUp()
@@ -227,7 +228,7 @@ class CaseHandoverControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnAnonymousCallerSeesNoOutstandingList(): void {
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
+		$this->userSession = $this->createMock(IUserSession::class);
 		$this->userSession->method('getUser')->willReturn(null);
 		$this->transfers->expects(self::never())->method('outstandingHandovers');
 
@@ -243,7 +244,7 @@ class CaseHandoverControllerCoverageTest extends TestCase {
 	 * @return CaseHandoverController The controller.
 	 */
 	private function controller(): CaseHandoverController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			fn (string $key, mixed $default = null): mixed => ($this->body[$key] ?? $default)
 		);
@@ -252,7 +253,7 @@ class CaseHandoverControllerCoverageTest extends TestCase {
 			request: $request,
 			transfers: $this->transfers,
 			accessGuard: $this->guard,
-			groups: $this->createMock(originalClassName: IGroupManager::class),
+			groups: $this->createMock(IGroupManager::class),
 			userSession: $this->userSession,
 			logger: $this->logger,
 		);

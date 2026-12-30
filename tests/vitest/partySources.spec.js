@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -11,6 +11,7 @@
  *
  * @spec openspec/specs/initiator-selection/spec.md
  */
+
 import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -113,8 +114,7 @@ describe('party sources', () => {
 				schema: 'brpPerson',
 				label: 'BRP',
 				title: '{displayName}',
-				secondary:
-					'born {birth.date|date} · BSN {citizenServiceNumber|masked}',
+				secondary: 'born {birth.date|date}',
 			})
 			expect(company).toMatchObject({
 				id: 'company',
@@ -133,9 +133,7 @@ describe('party sources', () => {
 		}
 		const nl = read('l10n', 'source', 'nl.json').translations
 		expect(nl['Kind of requester']).toBe('Soort aanvrager')
-		expect(
-			nl['born {birth.date|date} · BSN {citizenServiceNumber|masked}'],
-		).toBe('geboren {birth.date|date} · BSN {citizenServiceNumber|masked}')
+		expect(nl['born {birth.date|date}']).toBe('geboren {birth.date|date}')
 		expect(nl['trade name {tradeName} · CoC number {kvkNumber}']).toBe(
 			'handelsnaam {tradeName} · KvK-nummer {kvkNumber}',
 		)

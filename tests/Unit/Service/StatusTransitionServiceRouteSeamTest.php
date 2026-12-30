@@ -55,6 +55,8 @@ use OCA\Dossiq\Service\Lifecycle\ProcessOwnedStatusRule;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The OpenRegister ObjectService shape CaseStatusStore reads through.
@@ -73,39 +75,39 @@ interface RouteSeamObjectServiceStub {
 /**
  * The engine resolves the workflow through the case.
  *
- * @covers \OCA\Dossiq\Service\Transitions\GuardedMove
- * @covers \OCA\Dossiq\Service\Transitions\MoveOutcome
- * @covers \OCA\Dossiq\Service\Transitions\FreeFormMove
- * @covers \OCA\Dossiq\Service\Transitions\CaseStatusPanel
- * @uses \OCA\Dossiq\Service\Transitions\TransitionAsk
- * @uses \OCA\Dossiq\Service\Transitions\TransitionStep
- * @uses \OCA\Dossiq\Service\Transitions\CaseDeclarations
- * @uses \OCA\Dossiq\Service\Transitions\CaseMoveLedger
- * @uses \OCA\Dossiq\Service\Archival\ArchivalBaseDateResolver
- * @uses \OCA\Dossiq\Service\Archival\ArchivalNominationDeriver
- * @uses \OCA\Dossiq\Service\CaseTypeResolver
- * @uses \OCA\Dossiq\Service\CaseTypeStore
- * @uses \OCA\Dossiq\Service\Transitions\CaseResultWriter
- * @uses \OCA\Dossiq\Service\Transitions\CaseStatusStore
- * @uses \OCA\Dossiq\Service\Transitions\TransitionAuthorizer
- * @uses \OCA\Dossiq\Service\Transitions\StatusTypeLookup
- * @uses \OCA\Dossiq\Service\Transitions\TransitionSpecReader
- * @uses \OCA\Dossiq\Service\Transitions\OfferedTransitions
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses \OCA\Dossiq\Service\Support\TranslatedText
- * @uses \OCA\Dossiq\Service\Queue\QueueCaseFacts
- * @uses \OCA\Dossiq\Service\Support\SerialisedResult
- * @uses \OCA\Dossiq\Lifecycle\CaseEdgeGuard
- * @uses \OCA\Dossiq\Lifecycle\CaseMoveAftermath
- * @uses \OCA\Dossiq\Lifecycle\CaseMoveNotes
- * @uses \OCA\Dossiq\Lifecycle\CaseMoveStamp
- * @uses \OCA\Dossiq\Lifecycle\EdgeJudgement
- * @uses \OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff
- * @uses \OCA\Dossiq\Service\Support\JsonEncodedStringProperties
- * @uses \OCA\Dossiq\Service\Transitions\ActingUser
- * @uses \OCA\Dossiq\Service\Transitions\TransitionLabel
- * @uses \OCA\Dossiq\Service\CaseType\RowOrigins
  */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\GuardedMove::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transitions\MoveOutcome::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transitions\FreeFormMove::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transitions\CaseStatusPanel::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\TransitionAsk::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\TransitionStep::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\CaseDeclarations::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\CaseMoveLedger::class)]
+#[UsesClass(\OCA\Dossiq\Service\Archival\ArchivalBaseDateResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\Archival\ArchivalNominationDeriver::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseTypeResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseTypeStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\CaseResultWriter::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\CaseStatusStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\TransitionAuthorizer::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\StatusTypeLookup::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\TransitionSpecReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\OfferedTransitions::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\QueueCaseFacts::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
+#[UsesClass(\OCA\Dossiq\Lifecycle\CaseEdgeGuard::class)]
+#[UsesClass(\OCA\Dossiq\Lifecycle\CaseMoveAftermath::class)]
+#[UsesClass(\OCA\Dossiq\Lifecycle\CaseMoveNotes::class)]
+#[UsesClass(\OCA\Dossiq\Lifecycle\CaseMoveStamp::class)]
+#[UsesClass(\OCA\Dossiq\Lifecycle\EdgeJudgement::class)]
+#[UsesClass(\OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\JsonEncodedStringProperties::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\ActingUser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\TransitionLabel::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\RowOrigins::class)]
 class StatusTransitionServiceRouteSeamTest extends TestCase {
 
 	use \OCA\Dossiq\Tests\Support\MovesThroughFakeOpenRegister;
@@ -241,7 +243,7 @@ class StatusTransitionServiceRouteSeamTest extends TestCase {
 			specReader: new TransitionSpecReader(),
 			userSession: $this->createMock(IUserSession::class),
 			logger: $logger,
-			processOwnedStatus: $this->createMock(originalClassName: ProcessOwnedStatusRule::class),
+			processOwnedStatus: $this->createMock(ProcessOwnedStatusRule::class),
 			declarations: new CaseDeclarations(
 				statuses: $this->undeclaredStatuses(),
 				moves: $this->undeclaredTransitions(),

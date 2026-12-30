@@ -23,6 +23,7 @@ use OCP\DB\IResult;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
@@ -32,10 +33,10 @@ use ReflectionClass;
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  *
- * @covers \OCA\Dossiq\Repair\RetireOriRegister
  *
  * @spec openspec/specs/ori-removal/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Repair\RetireOriRegister::class)]
 final class RetireOriRegisterTest extends TestCase {
 
 	/**

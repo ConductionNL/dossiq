@@ -86,18 +86,32 @@ final class EngineTimerCalls {
 		}
 
 		try {
-			$timer = $engine->arm(config: $config, actor: null);
-			$uuid = (string)$timer->getUuid();
-			$this->logger->info(
-				'Dossiq termijn: engine timer armed',
-				['kind' => $term['kind'], 'instance' => $term['instance'], 'timer' => $uuid]
-			);
-			return $uuid;
+			return $this->armOn(engine: $engine, arm: ['config' => $config, 'term' => $term]);
 		} catch (\Throwable $e) {
 			$this->logFailure(operation: 'arm ' . $term['kind'], timerId: $term['instance'], error: $e);
 			return null;
 		}
 	}//end arm()
+
+	/**
+	 * Arm one timer on the engine and log it.
+	 *
+	 * @param object                                $engine The engine timer service.
+	 * @param array{config: array<string, mixed>, term: array{kind: string, instance: string}} $arm The arm config and the term, for logging.
+	 *
+	 * @return string The timer uuid.
+	 *
+	 * @throws \Throwable When the engine refuses.
+	 */
+	private function armOn(object $engine, array $arm): string {
+		['config' => $config, 'term' => $term] = $arm;
+		$uuid = (string)$engine->arm(config: $config, actor: null)->getUuid();
+		$this->logger->info(
+			'Dossiq termijn: engine timer armed',
+			['kind' => $term['kind'], 'instance' => $term['instance'], 'timer' => $uuid]
+		);
+		return $uuid;
+	}//end armOn()
 
 	/**
 	 * Suspend the beslistermijn timer (opschorting, AWB 4:5).
@@ -202,26 +216,39 @@ final class EngineTimerCalls {
 	 * @return bool True when the engine extended the timer.
 	 */
 	private function extend(object $engine, array $extension): bool {
-		$timerId = $extension['timerId'];
 		try {
-			if ($extension['supervisor'] === true) {
-				$engine->extendWithOverride(
-					new TimerExtensionRequest(uuid: $timerId, amount: $extension['days'], unit: 'calendarDays', rationale: $extension['rationale']),
-					$this->act(actor: 'supervisor')
-				);
-				return true;
-			}
-
-			$engine->extend(
-				new TimerExtensionRequest(uuid: $timerId, amount: $extension['days'], unit: 'calendarDays', rationale: $extension['rationale']),
-				$this->act(actor: null)
-			);
+			$this->requestExtension(engine: $engine, extension: $extension);
 			return true;
 		} catch (\Throwable $e) {
-			$this->logFailure(operation: 'extend', timerId: $timerId, error: $e);
+			$this->logFailure(operation: 'extend', timerId: $extension['timerId'], error: $e);
 			return false;
 		}
 	}//end extend()
+
+	/**
+	 * Ask the engine to extend the timer, through the supervisor override when asked.
+	 *
+	 * @param object                                                               $engine    The engine timer service.
+	 * @param array{timerId: string, days: int, rationale: string, supervisor: bool} $extension The extension.
+	 *
+	 * @return void
+	 *
+	 * @throws \Throwable When the engine refuses.
+	 */
+	private function requestExtension(object $engine, array $extension): void {
+		$request = new TimerExtensionRequest(
+			uuid: $extension['timerId'],
+			amount: $extension['days'],
+			unit: 'calendarDays',
+			rationale: $extension['rationale']
+		);
+		if ($extension['supervisor'] === true) {
+			$engine->extendWithOverride($request, $this->act(actor: 'supervisor'));
+			return;
+		}
+
+		$engine->extend($request, $this->act(actor: null));
+	}//end requestExtension()
 
 	/**
 	 * Cancel every open timer of an instance, in the operation that made

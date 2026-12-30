@@ -1,0 +1,267 @@
+{
+  "caseType": {
+    "id": "3370f7b1-fd1d-5ec2-83a5-7a0d585c5c3b",
+    "identifier": "proxy-change",
+    "title": {
+      "nl": "Wijziging",
+      "en": "Change"
+    },
+    "shortName": "Wijziging",
+    "category": "Wijzigingsbeheer",
+    "colour": "blue",
+    "icon": "SwapHorizontal",
+    "description": {
+      "nl": "Een wijziging aan de omgeving van een klant: voorstel, akkoord, acceptatie, planning, uitvoering en bevestiging.",
+      "en": "A change to a customer's environment: proposal, approval, acceptance, planning, execution and confirmation."
+    },
+    "purpose": "De omgeving van de klant draait de afgesproken versie, zonder verrassingen.",
+    "trigger": "Een voorstel van een engineer, vaak vanuit de releasekalender.",
+    "subject": "Wijziging aan een klantomgeving",
+    "processingDeadline": "P14D",
+    "extensionAllowed": true,
+    "extensionPeriod": "P7D",
+    "suspensionAllowed": true,
+    "pauseReasons": [
+      {
+        "key": "wacht-op-klant",
+        "name": "Wacht op de klant",
+        "category": "applicant",
+        "waitingOn": "applicant"
+      }
+    ],
+    "internalOrExternal": "extern",
+    "publicationRequired": false,
+    "isDraft": false,
+    "confidentiality": "zaakvertrouwelijk",
+    "initialStatus": "f755bbb9-0e94-5ed8-92da-ad5f5b2c54df",
+    "legalBasis": "contract",
+    "processesPersonalData": false,
+    "personalDataCategories": [],
+    "stepProgress": true,
+    "tabs": [
+      "overview",
+      "case-files",
+      "case-tasks-card",
+      "case-timeline-panel"
+    ]
+  },
+  "propertyDefinitions": [
+    {
+      "id": "10ac3e3f-8b1c-5d07-b3ac-9430564a5da7",
+      "name": "changeNumber",
+      "definition": "Wijzigingsnummer",
+      "description": "Nummer van de wijziging, zoals CHG-2026-0412.",
+      "propertyType": "string",
+      "caseType": "3370f7b1-fd1d-5ec2-83a5-7a0d585c5c3b"
+    },
+    {
+      "id": "502677ec-8bba-5757-bd56-ca282b07a342",
+      "name": "changeKind",
+      "definition": "Soort wijziging",
+      "description": "Standaard, normaal of spoed.",
+      "propertyType": "string",
+      "caseType": "3370f7b1-fd1d-5ec2-83a5-7a0d585c5c3b"
+    },
+    {
+      "id": "9e561847-2331-5fc9-8fd7-9ec408ae4217",
+      "name": "risk",
+      "definition": "Risico",
+      "description": "Laag, midden of hoog.",
+      "propertyType": "string",
+      "caseType": "3370f7b1-fd1d-5ec2-83a5-7a0d585c5c3b"
+    },
+    {
+      "id": "973f797e-16ee-5d20-9a1f-764a289a2f58",
+      "name": "customer",
+      "definition": "Klant",
+      "description": "De organisatie waarvoor de wijziging is.",
+      "propertyType": "string",
+      "caseType": "3370f7b1-fd1d-5ec2-83a5-7a0d585c5c3b"
+    },
+    {
+      "id": "d1a7b0f7-2dc0-5adf-b06b-393efa0a7662",
+      "name": "service",
+      "definition": "Dienst",
+      "description": "De dienst, bijvoorbeeld Managed Nextcloud Zeker.",
+      "propertyType": "string",
+      "caseType": "3370f7b1-fd1d-5ec2-83a5-7a0d585c5c3b"
+    },
+    {
+      "id": "8eb3cf00-0ebf-5c0b-a677-dbf968b304c0",
+      "name": "environment",
+      "definition": "Omgeving",
+      "description": "De omgeving die verandert, bijvoorbeeld cloud.zorggroeplinde.nl.",
+      "propertyType": "string",
+      "caseType": "3370f7b1-fd1d-5ec2-83a5-7a0d585c5c3b"
+    },
+    {
+      "id": "160aa29d-f689-50e9-9161-255d07d17b80",
+      "name": "windowStart",
+      "definition": "Venster begint",
+      "description": "Begin van het onderhoudsvenster.",
+      "propertyType": "string",
+      "caseType": "3370f7b1-fd1d-5ec2-83a5-7a0d585c5c3b"
+    },
+    {
+      "id": "d97ef0b8-0dc2-5371-9e9e-a31addd347e1",
+      "name": "windowEnd",
+      "definition": "Venster eindigt",
+      "description": "Einde van het onderhoudsvenster.",
+      "propertyType": "string",
+      "caseType": "3370f7b1-fd1d-5ec2-83a5-7a0d585c5c3b"
+    },
+    {
+      "id": "57433dfd-47ab-57da-9250-a7c75816c295",
+      "name": "visibleInPortal",
+      "definition": "Zichtbaar in Mijn Proxy",
+      "description": "Of de klant de wijziging in het portaal ziet.",
+      "propertyType": "boolean",
+      "caseType": "3370f7b1-fd1d-5ec2-83a5-7a0d585c5c3b"
+    },
+    {
+      "id": "0981d70d-ef6a-521e-95d6-656ebc524fdf",
+      "name": "fallback",
+      "definition": "Terugval",
+      "description": "Hoe de wijziging wordt teruggedraaid.",
+      "propertyType": "string",
+      "caseType": "3370f7b1-fd1d-5ec2-83a5-7a0d585c5c3b"
+    }
+  ],
+  "statusTypes": [
+    {
+      "id": "f755bbb9-0e94-5ed8-92da-ad5f5b2c54df",
+      "phase": "Voorstel",
+      "name": {
+        "nl": "Voorgesteld",
+        "en": "Proposed"
+      },
+      "description": {
+        "nl": "De wijziging is voorgesteld, met een venster.",
+        "en": "De wijziging is voorgesteld, met een venster."
+      },
+      "order": 1,
+      "isFinal": false,
+      "caseType": "3370f7b1-fd1d-5ec2-83a5-7a0d585c5c3b",
+      "colour": "blue",
+      "role": "intake"
+    },
+    {
+      "id": "28b43633-d728-5a99-8b66-dbe6369f9f20",
+      "phase": "Akkoord",
+      "name": {
+        "nl": "Akkoord klant",
+        "en": "Customer approved"
+      },
+      "description": {
+        "nl": "De klant heeft akkoord gegeven in Mijn Proxy.",
+        "en": "De klant heeft akkoord gegeven in Mijn Proxy."
+      },
+      "order": 2,
+      "isFinal": false,
+      "caseType": "3370f7b1-fd1d-5ec2-83a5-7a0d585c5c3b",
+      "colour": "blue",
+      "role": "in-progress"
+    },
+    {
+      "id": "48d7dbf0-5036-52aa-a1a0-a285f0a2372b",
+      "phase": "Acceptatie",
+      "name": {
+        "nl": "Acceptatie",
+        "en": "Acceptance"
+      },
+      "description": {
+        "nl": "De wijziging is op de testomgeving van de klant uitgevoerd en getest.",
+        "en": "De wijziging is op de testomgeving van de klant uitgevoerd en getest."
+      },
+      "order": 3,
+      "isFinal": false,
+      "caseType": "3370f7b1-fd1d-5ec2-83a5-7a0d585c5c3b",
+      "colour": "blue",
+      "role": "in-progress"
+    },
+    {
+      "id": "abc22fa9-de5c-524b-9e82-d6314973ce93",
+      "phase": "Planning",
+      "name": {
+        "nl": "Gepland",
+        "en": "Planned"
+      },
+      "description": {
+        "nl": "Het onderhoudsvenster staat vast.",
+        "en": "Het onderhoudsvenster staat vast."
+      },
+      "order": 4,
+      "isFinal": false,
+      "caseType": "3370f7b1-fd1d-5ec2-83a5-7a0d585c5c3b",
+      "colour": "orange",
+      "role": "in-progress"
+    },
+    {
+      "id": "b36935d9-7b90-5cbd-819b-ab8cb7b28a09",
+      "phase": "Uitvoering",
+      "name": {
+        "nl": "Uitvoering",
+        "en": "Execution"
+      },
+      "description": {
+        "nl": "De engineer voert de wijziging uit in het venster.",
+        "en": "De engineer voert de wijziging uit in het venster."
+      },
+      "order": 5,
+      "isFinal": false,
+      "caseType": "3370f7b1-fd1d-5ec2-83a5-7a0d585c5c3b",
+      "colour": "purple",
+      "role": "in-progress"
+    },
+    {
+      "id": "b0c620db-aa9d-5453-9b1c-4864c724fef5",
+      "phase": "Afronding",
+      "name": {
+        "nl": "Afgerond",
+        "en": "Completed"
+      },
+      "description": {
+        "nl": "De klant heeft de uitvoering bevestigd.",
+        "en": "De klant heeft de uitvoering bevestigd."
+      },
+      "order": 6,
+      "isFinal": true,
+      "caseType": "3370f7b1-fd1d-5ec2-83a5-7a0d585c5c3b",
+      "colour": "green",
+      "role": "closed"
+    }
+  ],
+  "roleTypes": [
+    {
+      "id": "f8c7a609-a1ce-5afa-ab3e-2686ff006cf2",
+      "name": "Engineer",
+      "description": "De engineer die de wijziging uitvoert.",
+      "genericRole": "handler",
+      "caseType": "3370f7b1-fd1d-5ec2-83a5-7a0d585c5c3b"
+    },
+    {
+      "id": "bf8a0e2d-3190-51d1-9313-484991270ee6",
+      "name": "Reserve-engineer",
+      "description": "Neemt de uitvoering over als de engineer uitvalt.",
+      "genericRole": "advisor",
+      "caseType": "3370f7b1-fd1d-5ec2-83a5-7a0d585c5c3b"
+    },
+    {
+      "id": "2413aab6-44e8-58fa-92ae-099e9fef48b3",
+      "name": "Hoofdcontact klant",
+      "description": "De contactpersoon van de klant.",
+      "genericRole": "initiator",
+      "caseType": "3370f7b1-fd1d-5ec2-83a5-7a0d585c5c3b"
+    }
+  ],
+  "resultTypes": [
+    {
+      "id": "81eae419-5483-591f-ad18-050d44d900b6",
+      "name": "Uitgevoerd",
+      "description": "De wijziging is uitgevoerd en door de klant bevestigd.",
+      "archivalPeriod": "P7Y",
+      "archivalAction": "vernietigen",
+      "caseType": "3370f7b1-fd1d-5ec2-83a5-7a0d585c5c3b"
+    }
+  ]
+}

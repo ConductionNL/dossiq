@@ -45,14 +45,14 @@ class DisclosureStartFromListenerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedCopyIsLoggedAndSwallowed(): void {
-		$plans = $this->createMock(originalClassName: DisclosureSearchPlansInterface::class);
+		$plans = $this->createMock(DisclosureSearchPlansInterface::class);
 		$plans->expects($this->once())
 			->method('startFrom')
 			->with('case-new', 'case-old')
 			->willThrowException(new RuntimeException('register down'));
-		$slugs = $this->createMock(originalClassName: ObjectSchemaSlugResolverInterface::class);
+		$slugs = $this->createMock(ObjectSchemaSlugResolverInterface::class);
 		$slugs->method('resolveFromPayload')->willReturn('case');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('warning')
 			->with(

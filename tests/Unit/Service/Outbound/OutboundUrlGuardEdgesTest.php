@@ -27,14 +27,16 @@ use OCA\Dossiq\Service\Outbound\HostResolver;
 use OCA\Dossiq\Service\Outbound\OutboundUrlGuard;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * What the guard logs when it refuses, and how it reads a URL's spelling.
  *
- * @covers \OCA\Dossiq\Service\Outbound\OutboundUrlGuard
- * @uses \OCA\Dossiq\Service\Outbound\HostResolver
- * @uses \OCA\Dossiq\Support\SuppressesWarnings
  */
+#[CoversClass(\OCA\Dossiq\Service\Outbound\OutboundUrlGuard::class)]
+#[UsesClass(\OCA\Dossiq\Service\Outbound\HostResolver::class)]
+#[UsesClass(\OCA\Dossiq\Support\SuppressesWarnings::class)]
 class OutboundUrlGuardEdgesTest extends TestCase {
 	use OutboundFakes;
 

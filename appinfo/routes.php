@@ -468,7 +468,7 @@ $extra = [
     ['name' => 'dashboard#filesSurfaces', 'url' => '/files-surfaces',              'verb' => 'GET'],
 
 
-        // ── Advice Management (adviesAanvraag) ──────────────────────────
+        // ── Advice Management (adviceRequestRecord) ──────────────────────────
         // CRUD is handled by the manifest renderer via OpenRegister. Only
         // workflow operations live on this controller.
     ['name' => 'advice#transitionStatus',  'url' => '/api/advice/{id}/transition', 'verb' => 'POST'],

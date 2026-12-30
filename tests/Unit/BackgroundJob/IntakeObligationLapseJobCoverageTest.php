@@ -27,14 +27,14 @@ namespace OCA\Dossiq\Tests\Unit\BackgroundJob;
 use OCA\Dossiq\BackgroundJob\IntakeObligationLapseJob;
 use OCA\Dossiq\Service\Obligations\IntakeObligations;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
  * The daily job lapses every overdue intake obligation.
- *
- * @covers \OCA\Dossiq\BackgroundJob\IntakeObligationLapseJob
  */
+#[CoversClass(\OCA\Dossiq\BackgroundJob\IntakeObligationLapseJob::class)]
 class IntakeObligationLapseJobCoverageTest extends TestCase {
 
 	/**
@@ -43,11 +43,11 @@ class IntakeObligationLapseJobCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testRunsDailyAndLapsesTheOverdueObligations(): void {
-		$obligations = $this->createMock(originalClassName: IntakeObligations::class);
+		$obligations = $this->createMock(IntakeObligations::class);
 		$obligations->expects($this->once())->method('lapse');
 
 		$job = new IntakeObligationLapseJob(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
+			time: $this->createMock(ITimeFactory::class),
 			obligations: $obligations
 		);
 		(new ReflectionMethod(objectOrMethod: $job, method: 'run'))->invoke($job, null);

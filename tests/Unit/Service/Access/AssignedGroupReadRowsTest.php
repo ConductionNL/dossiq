@@ -20,13 +20,14 @@ use OCA\Dossiq\Service\Access\AssignedGroupReadRows;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Service\Access\AssignedGroupReadRows
  *
  * @spec openspec/specs/case-access-control/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Access\AssignedGroupReadRows::class)]
 class AssignedGroupReadRowsTest extends TestCase {
 
 	/**
@@ -37,11 +38,11 @@ class AssignedGroupReadRowsTest extends TestCase {
 	 * @return array<int, array<string, mixed>> The rows.
 	 */
 	private function rowsFor(?array $groups): array {
-		$session = $this->createMock(originalClassName: IUserSession::class);
-		$manager = $this->createMock(originalClassName: IGroupManager::class);
+		$session = $this->createMock(IUserSession::class);
+		$manager = $this->createMock(IGroupManager::class);
 		$user = null;
 		if ($groups !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$manager->method('getUserGroupIds')->with($user)->willReturn($groups);
 		}
 

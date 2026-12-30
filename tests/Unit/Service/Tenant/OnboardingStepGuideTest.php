@@ -86,7 +86,7 @@ class OnboardingStepGuideTest extends TestCase {
 	 * @return OnboardingStepGuide
 	 */
 	private function guide(): OnboardingStepGuide {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters));
 		// As the server's L10N::l(): only a mutable \DateTime is formatted, anything else falls back to a timestamp.
 		$l10n->method('l')->willReturnCallback(
@@ -98,7 +98,7 @@ class OnboardingStepGuideTest extends TestCase {
 				return (new \DateTime('@0'))->format('M j, Y');
 			}
 		);
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(IURLGenerator::class);
 		$urls->method('linkToRoute')->willReturnCallback(static fn (
 			string $route,
 			array $parameters

@@ -27,16 +27,20 @@ namespace OCA\Dossiq\Tests\Unit\Service\Cases;
 
 use OCA\Dossiq\Service\Cases\ConnectedSystemDocumentFiler;
 use OCA\Dossiq\Service\CaseDocuments\DossierUploadHandler;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Refusals, metadata and upload handling of the document filer.
  *
- * @covers \OCA\Dossiq\Service\Cases\ConnectedSystemDocumentFiler
- * @uses \OCA\Dossiq\Service\Cases\ConnectedDocumentUpload
  */
+#[CoversClass(\OCA\Dossiq\Service\Cases\ConnectedSystemDocumentFiler::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\ConnectedDocumentUpload::class)]
 class ConnectedSystemDocumentFilerTest extends TestCase {
 
 	/**
@@ -194,15 +198,14 @@ class ConnectedSystemDocumentFilerTest extends TestCase {
 	 * process caches its temporary directory on first use, hence a fresh
 	 * process in which nothing has asked for it yet.
 	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
-	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testNoTemporaryFileFailsBeforeTheUpload(): void {
-		$uploads = $this->createMock(originalClassName: DossierUploadHandler::class);
+		$uploads = $this->createMock(DossierUploadHandler::class);
 		$uploads->expects($this->never())->method('uploadOne');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('warning');
 		$filer = new ConnectedSystemDocumentFiler(uploads: $uploads, logger: $logger);
 

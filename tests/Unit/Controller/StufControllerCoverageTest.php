@@ -29,14 +29,14 @@ use OCA\Dossiq\Kernel\Contracts\StufRegisterAccessInterface;
 use OCA\Dossiq\Service\Stuf\StufException;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The StUF admin endpoints.
- *
- * @covers \OCA\Dossiq\Controller\StufController
  */
+#[CoversClass(\OCA\Dossiq\Controller\StufController::class)]
 class StufControllerCoverageTest extends TestCase {
 
 	/**
@@ -81,13 +81,13 @@ class StufControllerCoverageTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->params = [];
-		$this->request = $this->createMock(originalClassName: IRequest::class);
+		$this->request = $this->createMock(IRequest::class);
 		$this->request->method('getParam')->willReturnCallback(
 			fn (string $key, mixed $default = null): mixed => $this->params[$key] ?? $default
 		);
-		$this->register = $this->createMock(originalClassName: StufRegisterAccessInterface::class);
-		$this->bridge = $this->createMock(originalClassName: StufIntegriqBridgeInterface::class);
-		$this->integrationStatus = $this->createMock(originalClassName: IntegrationStatusServiceInterface::class);
+		$this->register = $this->createMock(StufRegisterAccessInterface::class);
+		$this->bridge = $this->createMock(StufIntegriqBridgeInterface::class);
+		$this->integrationStatus = $this->createMock(IntegrationStatusServiceInterface::class);
 	}//end setUp()
 
 	/**
@@ -177,7 +177,7 @@ class StufControllerCoverageTest extends TestCase {
 	 * @return IL10N&MockObject The double.
 	 */
 	private function translatingL10n(): IL10N {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $parameters = []): string => '[nl] ' . vsprintf($text, $parameters)
 		);
@@ -314,7 +314,7 @@ class StufControllerCoverageTest extends TestCase {
 	 * @return IL10N&MockObject
 	 */
 	private function l10n(): IL10N {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => $text);
 		return $l10n;
 	}//end l10n()

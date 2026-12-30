@@ -27,13 +27,13 @@ use OCA\Dossiq\Kernel\Contracts\CaseTypePhaseCardsInterface;
 use OCA\Dossiq\Kernel\Contracts\ReadableObjectsInterface;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for CaseTypePhaseCardsController.
- *
- * @covers \OCA\Dossiq\Controller\CaseTypePhaseCardsController
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseTypePhaseCardsController::class)]
 class CaseTypePhaseCardsControllerTest extends TestCase {
 
 	/**
@@ -46,7 +46,7 @@ class CaseTypePhaseCardsControllerTest extends TestCase {
 	 * @return CaseTypePhaseCardsController
 	 */
 	private function controller(CaseTypePhaseCardsInterface $cards, bool $signedIn = true): CaseTypePhaseCardsController {
-		$readable = $this->createMock(originalClassName: ReadableObjectsInterface::class);
+		$readable = $this->createMock(ReadableObjectsInterface::class);
 		$readable->method('hasCaller')->willReturn($signedIn);
 		$readable->method('findsAsCaller')->willReturnCallback(
 			static fn (string $schema, string $id): bool => ($schema === 'caseType' && $id === 'ct-1')
@@ -54,7 +54,7 @@ class CaseTypePhaseCardsControllerTest extends TestCase {
 
 		return new CaseTypePhaseCardsController(
 			appName: 'dossiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			cards: $cards,
 			readable: $readable,
 		);
@@ -68,7 +68,7 @@ class CaseTypePhaseCardsControllerTest extends TestCase {
 	public function testAReadableCaseTypeIsAnswered(): void {
 		$block = ['defaultGroup' => 'toezicht', 'teams' => [], 'defaultHandler' => '', 'automaticMessages' => [], 'intakeScreen' => ''];
 		$steps = ['items' => [['id' => 'step-1', 'name' => 'Toets', 'summary' => 'Reusable', 'usage' => '1 case type', 'usedByCount' => 1]], 'total' => 1];
-		$cards = $this->createMock(originalClassName: CaseTypePhaseCardsInterface::class);
+		$cards = $this->createMock(CaseTypePhaseCardsInterface::class);
 		$cards->expects($this->once())->method('handlingFor')->with('ct-1')->willReturn($block);
 		$cards->expects($this->once())->method('reusableStepsFor')->with('ct-1')->willReturn($steps);
 		$controller = $this->controller(cards: $cards);
@@ -88,7 +88,7 @@ class CaseTypePhaseCardsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheReadGuardRefusesBeforeReading(): void {
-		$cards = $this->createMock(originalClassName: CaseTypePhaseCardsInterface::class);
+		$cards = $this->createMock(CaseTypePhaseCardsInterface::class);
 		$cards->expects($this->never())->method('handlingFor');
 		$cards->expects($this->never())->method('reusableStepsFor');
 
@@ -106,7 +106,7 @@ class CaseTypePhaseCardsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testNothingReadIsMissingOrUnavailable(): void {
-		$cards = $this->createMock(originalClassName: CaseTypePhaseCardsInterface::class);
+		$cards = $this->createMock(CaseTypePhaseCardsInterface::class);
 		$cards->method('handlingFor')->willReturn(null);
 		$cards->method('reusableStepsFor')->willReturn(null);
 		$controller = $this->controller(cards: $cards);

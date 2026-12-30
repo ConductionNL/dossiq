@@ -29,15 +29,16 @@ use OCA\Dossiq\Service\Assistant\HermiqAssistantException;
 use OCA\Dossiq\Service\Redaction\RulesFloorProposal;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The rules floor holds whatever the assistant answers, and its absence or failure leaves the rule spans alone.
  *
- * @covers \OCA\Dossiq\Service\Redaction\RulesFloorProposal
- * @uses   \OCA\Dossiq\Service\Assistant\HermiqAssistantException
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Redaction\RulesFloorProposal::class)]
+#[UsesClass(\OCA\Dossiq\Service\Assistant\HermiqAssistantException::class)]
 final class RulesFloorProposalTest extends TestCase {
 
 	/**
@@ -57,7 +58,7 @@ final class RulesFloorProposalTest extends TestCase {
 	 * @return RulesFloorProposal The proposal builder.
 	 */
 	private function proposal(bool $available, array|\Throwable|null $answer = null, ?LoggerInterface $logger = null): RulesFloorProposal {
-		$client = $this->createMock(originalClassName: HermiqAnonymisationClient::class);
+		$client = $this->createMock(HermiqAnonymisationClient::class);
 		$client->method('isAvailable')->willReturn($available);
 		if ($answer instanceof \Throwable) {
 			$client->method('detectPii')->willThrowException($answer);
@@ -67,7 +68,7 @@ final class RulesFloorProposalTest extends TestCase {
 
 		return new RulesFloorProposal(
 			hermiqClient: $client,
-			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class))
+			logger: ($logger ?? $this->createMock(LoggerInterface::class))
 		);
 	}//end proposal()
 
@@ -123,7 +124,7 @@ final class RulesFloorProposalTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingAssistantFallsBackToTheRules(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'AnonymisationAssist: LLM-assisted detection failed, falling back to rules-only',
 			['app' => 'dossiq', 'error' => 'down']

@@ -30,14 +30,16 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * teamOf() / teamsOf() read the roles through the configured register and schema.
  *
- * @covers \OCA\Dossiq\Service\Team\PrimaryTeamService
- * @uses \OCA\Dossiq\Service\Team\RoleTree
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Team\PrimaryTeamService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Team\RoleTree::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class PrimaryTeamServiceReadTest extends TestCase {
 
 	/**
@@ -105,7 +107,7 @@ class PrimaryTeamServiceReadTest extends TestCase {
 	 * @return SettingsService The mock.
 	 */
 	private function settings(?object $objectService, string $schema = '12'): SettingsService {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => match ($key) {
@@ -126,7 +128,7 @@ class PrimaryTeamServiceReadTest extends TestCase {
 	 * @return IGroupManager The mock.
 	 */
 	private function groupManager(array $groupIds): IGroupManager {
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('getUserGroupIds')->willReturn($groupIds);
 
 		return $groups;
@@ -145,7 +147,7 @@ class PrimaryTeamServiceReadTest extends TestCase {
 			logger: new NullLogger()
 		);
 
-		$team = $service->teamOf(user: $this->createMock(originalClassName: IUser::class));
+		$team = $service->teamOf(user: $this->createMock(IUser::class));
 
 		$this->assertSame(expected: ['groupId' => 'team', 'name' => 'Team'], actual: $team);
 		$this->assertCount(expectedCount: 1, haystack: $store->queries);
@@ -166,7 +168,7 @@ class PrimaryTeamServiceReadTest extends TestCase {
 			logger: new NullLogger()
 		);
 
-		$teams = $service->teamsOf(user: $this->createMock(originalClassName: IUser::class));
+		$teams = $service->teamsOf(user: $this->createMock(IUser::class));
 
 		// Both roles sit one level below the municipality, so name order decides.
 		$this->assertSame(
@@ -192,7 +194,7 @@ class PrimaryTeamServiceReadTest extends TestCase {
 
 		$this->assertSame(
 			expected: [['groupId' => 'team', 'name' => 'Team']],
-			actual: $service->teamsOf(user: $this->createMock(originalClassName: IUser::class))
+			actual: $service->teamsOf(user: $this->createMock(IUser::class))
 		);
 	}//end testTeamsOfDropsTheDomainAboveTheTeam()
 
@@ -202,7 +204,7 @@ class PrimaryTeamServiceReadTest extends TestCase {
 	 * @return void
 	 */
 	public function testTeamsOfAUserInNoGroupIsEmptyWithoutARead(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->expects($this->never())->method('getObjectService');
 
 		$service = new PrimaryTeamService(
@@ -211,7 +213,7 @@ class PrimaryTeamServiceReadTest extends TestCase {
 			logger: new NullLogger()
 		);
 
-		$this->assertSame(expected: [], actual: $service->teamsOf(user: $this->createMock(originalClassName: IUser::class)));
+		$this->assertSame(expected: [], actual: $service->teamsOf(user: $this->createMock(IUser::class)));
 	}//end testTeamsOfAUserInNoGroupIsEmptyWithoutARead()
 
 	/**
@@ -227,8 +229,8 @@ class PrimaryTeamServiceReadTest extends TestCase {
 			logger: new NullLogger()
 		);
 
-		$this->assertNull(actual: $service->teamOf(user: $this->createMock(originalClassName: IUser::class)));
-		$this->assertSame(expected: [], actual: $service->teamsOf(user: $this->createMock(originalClassName: IUser::class)));
+		$this->assertNull(actual: $service->teamOf(user: $this->createMock(IUser::class)));
+		$this->assertSame(expected: [], actual: $service->teamsOf(user: $this->createMock(IUser::class)));
 		$this->assertSame(expected: [], actual: $store->queries);
 	}//end testNoConfiguredSchemaMeansNoTeam()
 
@@ -239,7 +241,7 @@ class PrimaryTeamServiceReadTest extends TestCase {
 	 */
 	public function testAFailingReadIsLoggedAndRethrown(): void {
 		$failure = new RuntimeException('store down');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('warning')
 			->with(
@@ -254,6 +256,6 @@ class PrimaryTeamServiceReadTest extends TestCase {
 		);
 
 		$this->expectExceptionObject(exception: $failure);
-		$service->teamOf(user: $this->createMock(originalClassName: IUser::class));
+		$service->teamOf(user: $this->createMock(IUser::class));
 	}//end testAFailingReadIsLoggedAndRethrown()
 }//end class

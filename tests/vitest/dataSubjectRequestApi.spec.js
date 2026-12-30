@@ -1,4 +1,4 @@
-/**
+/*!
  * The AVG client: which endpoint each act calls, and what it does with a
  * refusal.
  *

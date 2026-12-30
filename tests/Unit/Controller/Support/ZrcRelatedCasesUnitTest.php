@@ -31,12 +31,11 @@ use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
-/**
- * @covers \OCA\Dossiq\Controller\Support\ZrcRelatedCases
- */
+#[CoversClass(\OCA\Dossiq\Controller\Support\ZrcRelatedCases::class)]
 class ZrcRelatedCasesUnitTest extends TestCase {
 
 	use StubsZgwServiceParts;
@@ -58,7 +57,7 @@ class ZrcRelatedCasesUnitTest extends TestCase {
 	 * @return ZrcRelatedCases
 	 */
 	private function related(): ZrcRelatedCases {
-		$relations = $this->createMock(originalClassName: CaseRelationServiceInterface::class);
+		$relations = $this->createMock(CaseRelationServiceInterface::class);
 		$relations->method('listRelations')->willReturnCallback(
 			static function (string $caseId): array {
 				if ($caseId !== self::UUID_A) {
@@ -79,13 +78,13 @@ class ZrcRelatedCasesUnitTest extends TestCase {
 			}
 		);
 
-		$zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
+		$zgw = $this->createMock(ZgwServiceInterface::class);
 		$this->partsOf($zgw)->method('baseUrl')->willReturn('https://nc/zaken/api/v1/zaken');
 
 		return new ZrcRelatedCases(
 			caseRelationService: $relations,
 			zgwService: $zgw,
-			request: $this->createMock(originalClassName: IRequest::class)
+			request: $this->createMock(IRequest::class)
 		);
 	}//end related()
 

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Dossiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -15,8 +15,8 @@
  *
  * WHAT IS NOT HERE. An illegal transition and an unreachable OpenRegister are
  * excluded in the spec and carry their proof in
- * `tests/vitest/casePlanPanel.spec.js` and
- * `tests/Unit/Service/CmmnRetirementTest.php`. The drain of the old
+ * the library's `tests/components/CnPlanWidget.spec.js` (nextcloud-vue, which draws
+ * the panel) and `tests/Unit/Service/CmmnRetirementTest.php`. The drain of the old
  * `casePlanState` blob ran here until it left with the blob's declaration
  * (retire-cmmn-caseplanstate 3.2): the drain report showed zero blobs.
  */

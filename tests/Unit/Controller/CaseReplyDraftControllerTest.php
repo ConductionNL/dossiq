@@ -28,11 +28,10 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Controller\CaseReplyDraftController
- */
+#[CoversClass(\OCA\Dossiq\Controller\CaseReplyDraftController::class)]
 class CaseReplyDraftControllerTest extends TestCase {
 
 	/**
@@ -51,18 +50,18 @@ class CaseReplyDraftControllerTest extends TestCase {
 	 * @return CaseReplyDraftController
 	 */
 	private function controller(bool $read = true, bool $signedIn = true): CaseReplyDraftController {
-		$guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
+		$guard = $this->createMock(CaseAccessQuestion::class);
 		$guard->method('allowsRead')->willReturn(value: $read);
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn(value: 'handler-1');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$signedInUser = null;
 		if ($signedIn === true) {
 			$signedInUser = $user;
 		}
 
 		$session->method('getUser')->willReturn(value: $signedInUser);
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(IConfig::class);
 		$config->method('getUserValue')->willReturnCallback(
 			callback: fn (string $uid, string $app, string $key, mixed $default = ''): string => $this->stored[$uid.'|'.$key] ?? (string)$default
 		);
@@ -76,11 +75,11 @@ class CaseReplyDraftControllerTest extends TestCase {
 				unset($this->stored[$uid.'|'.$key]);
 			}
 		);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(argumentIndex: 0);
 
 		return new CaseReplyDraftController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			caseAccessGuard: $guard,
 			userSession: $session,
 			config: $config,

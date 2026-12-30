@@ -26,12 +26,11 @@ use OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore;
 use OCP\Files\File;
 use OCP\Files\NotPermittedException;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Service\CaseDocuments\DocumentDefaults
- */
+#[CoversClass(\OCA\Dossiq\Service\CaseDocuments\DocumentDefaults::class)]
 class DocumentDefaultsIntegrityTest extends TestCase {
 
 	/**
@@ -41,9 +40,9 @@ class DocumentDefaultsIntegrityTest extends TestCase {
 	 */
 	private function defaults(): DocumentDefaults {
 		return new DocumentDefaults(
-			store: $this->createMock(originalClassName: DocumentRecordStore::class),
-			caseTypes: $this->createMock(originalClassName: CaseTypeResolver::class),
-			userSession: $this->createMock(originalClassName: IUserSession::class),
+			store: $this->createMock(DocumentRecordStore::class),
+			caseTypes: $this->createMock(CaseTypeResolver::class),
+			userSession: $this->createMock(IUserSession::class),
 		);
 	}//end defaults()
 
@@ -55,7 +54,7 @@ class DocumentDefaultsIntegrityTest extends TestCase {
 	 * @return File&MockObject The file.
 	 */
 	private function file(int $size): File&MockObject {
-		$file = $this->createMock(originalClassName: File::class);
+		$file = $this->createMock(File::class);
 		$file->method('getSize')->willReturn($size);
 		return $file;
 	}//end file()

@@ -30,13 +30,12 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\Files\NotFoundException;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Service\CaseDocuments\InformatieobjectReader
- */
+#[CoversClass(\OCA\Dossiq\Service\CaseDocuments\InformatieobjectReader::class)]
 class InformatieobjectReaderTest extends TestCase {
 
 	private CaseDocumentsService&MockObject $fileService;

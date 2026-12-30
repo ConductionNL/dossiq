@@ -24,12 +24,11 @@ namespace OCA\Dossiq\Tests\Unit\Service\Notification;
 
 use OCA\Dossiq\Service\Notification\PortalInboxChannel;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Dossiq\Service\Notification\PortalInboxChannel
- */
+#[CoversClass(\OCA\Dossiq\Service\Notification\PortalInboxChannel::class)]
 class PortalInboxChannelTest extends TestCase {
 
 	/**
@@ -38,11 +37,11 @@ class PortalInboxChannelTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheChannelIsOfferedOnlyWithASubjectAndPortaliq(): void {
-		$installed = $this->createMock(originalClassName: IAppManager::class);
+		$installed = $this->createMock(IAppManager::class);
 		$installed->method('isInstalled')->willReturn(value: true);
-		$absent = $this->createMock(originalClassName: IAppManager::class);
+		$absent = $this->createMock(IAppManager::class);
 		$absent->method('isInstalled')->willReturn(value: false);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$notice = ['subject' => 'Verlenging', 'body' => 'Uw termijn is verlengd.'];
 
 		$channel = new PortalInboxChannel(appManager: $installed, logger: $logger);
@@ -105,10 +104,10 @@ class PortalInboxChannelTest extends TestCase {
 	 * @return PortalInboxChannel
 	 */
 	private function channel(?LoggerInterface $logger=null): PortalInboxChannel {
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(IAppManager::class);
 		$apps->method('isInstalled')->willReturnCallback(static fn (string $app): bool => $app === 'portaliq');
 
-		return new PortalInboxChannel(appManager: $apps, logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class)));
+		return new PortalInboxChannel(appManager: $apps, logger: ($logger ?? $this->createMock(LoggerInterface::class)));
 	}//end channel()
 
 	/**
@@ -170,7 +169,7 @@ class PortalInboxChannelTest extends TestCase {
 		self::assertSame($failed, $this->channel()->deliver(case: $case, notice: $notice, store: [$this->store(['id' => '  ']), 1, 2]));
 		self::assertSame($failed, $this->channel()->deliver(case: $case, notice: $notice, store: [$this->store(null), 1, 2]));
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with('Dossiq requester notice: the portal inbox refused it');
 		self::assertSame($failed, $this->channel($logger)->deliver(case: $case, notice: $notice, store: [$this->store(new \RuntimeException('down')), 1, 2]));
 	}//end testAnInboxThatTakesNothingIsAFailedDelivery()

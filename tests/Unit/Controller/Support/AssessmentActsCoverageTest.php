@@ -28,16 +28,16 @@ use OCA\Dossiq\Controller\Support\AssessmentActs;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\DocumentAssessmentServiceInterface;
 use OCP\AppFramework\Http;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * A refused and an invalid bulk write.
- *
- * @covers \OCA\Dossiq\Controller\Support\AssessmentActs
- *
- * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\AssessmentActs::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 final class AssessmentActsCoverageTest extends TestCase {
 
 	/**
@@ -46,7 +46,7 @@ final class AssessmentActsCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusalAnswersItsRuleAndStatus(): void {
-		$service = $this->createMock(originalClassName: DocumentAssessmentServiceInterface::class);
+		$service = $this->createMock(DocumentAssessmentServiceInterface::class);
 		$service->method('bulkUpsert')->willThrowException(
 			new RefusedException(rule: 'case-closed', sentence: 'Closed.', status: RefusedException::STATUS_FORBIDDEN)
 		);
@@ -63,7 +63,7 @@ final class AssessmentActsCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnInvalidListIs400(): void {
-		$service = $this->createMock(originalClassName: DocumentAssessmentServiceInterface::class);
+		$service = $this->createMock(DocumentAssessmentServiceInterface::class);
 		$service->expects($this->once())
 			->method('bulkUpsert')
 			->with('c-1', [['documentRef' => '']])

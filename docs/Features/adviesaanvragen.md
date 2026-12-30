@@ -64,7 +64,6 @@ Structured inter-departmental and external advisory consultations (adviesaanvrag
 ## Entities
 
 - `consultation`
-- `adviceResponse`
 - `advisoryBody`
 
 See [ADR-000](https://github.com/ConductionNL/dossiq/blob/development/openspec/architecture/adr-000-data-model.md) for field definitions.

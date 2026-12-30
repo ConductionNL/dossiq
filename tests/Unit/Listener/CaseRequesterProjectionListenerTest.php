@@ -58,7 +58,7 @@ class CaseRequesterProjectionListenerTest extends TestCase {
 	 */
 	private function entity(array $payload): ObjectEntity {
 		$payload['@self'] = ['schema' => 'case'];
-		$entity = $this->createMock(originalClassName: ObjectEntity::class);
+		$entity = $this->createMock(ObjectEntity::class);
 		$entity->method('jsonSerialize')->willReturn($payload);
 
 		return $entity;
@@ -77,7 +77,7 @@ class CaseRequesterProjectionListenerTest extends TestCase {
 		$register->seed(schema: 'brpPerson', uuid: self::PERSON, row: ['citizenServiceNumber' => '999990627', 'name' => ['givenNames' => 'Stephan', 'surname' => 'Janssen']]);
 		$register->seed(schema: 'kvkCompany', uuid: self::COMPANY, row: ['kvkNumber' => '24157431', 'tradeName' => 'Visser Bouw B.V.']);
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($register);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => ['case_schema' => 'case', 'register' => 'dossiq'][$key] ?? ''

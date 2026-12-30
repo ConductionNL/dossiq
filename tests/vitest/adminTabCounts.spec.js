@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -73,6 +73,16 @@ describe('the admin tab counts', () => {
 
 		expect(await fetchAdminTabCounts()).toEqual({})
 		expect(refused.read).toHaveBeenCalled()
+	})
+
+	it('takes no total from a refusal that carries one, nor a negative or broken total', async () => {
+		get.mockImplementation(async (url) => (url.includes('app_connection')
+			? answer(500, { total: 3 })
+			: answer(200, { total: -1 })))
+		expect(await fetchAdminTabCounts()).toEqual({})
+
+		get.mockImplementation(async (url) => answer(200, { total: url.includes('app_connection') ? 2.5 : 0 }))
+		expect(await fetchAdminTabCounts()).toEqual({ 'map-layers': 0 })
 	})
 
 	it('leaves a tab without a number when the request fails or the body is no JSON', async () => {

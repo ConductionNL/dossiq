@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Repair\Support;
 
 use DateTimeImmutable;
+use OCA\Dossiq\Tests\Support\TermEventArgs;
 use OCA\Dossiq\Exception\NoTermDefinitionException;
 use OCA\Dossiq\Kernel\Contracts\CaseTypeSlugResolverInterface;
 use OCA\Dossiq\Kernel\Contracts\IntakeTermStartInterface;
@@ -30,6 +31,8 @@ use OCA\Dossiq\Repair\Support\CaseClockRebind;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\FlowTimerEngine;
 use OCA\Dossiq\Service\TermKind;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,13 +40,13 @@ use Psr\Log\LoggerInterface;
 /**
  * One open case moved onto its statutory term.
  *
- * @covers \OCA\Dossiq\Repair\Support\CaseClockRebind
- * @uses   \OCA\Dossiq\Service\Support\FlowTimerEngine
- * @uses   \OCA\Dossiq\Service\Support\ReferencedUuid
- * @uses   \OCA\Dossiq\Service\TermKind
  *
  * @spec openspec/changes/archive/2026-12-07-one-term-capability/specs/termijn-binding/spec.md#requirement-every-clock-on-a-case-is-a-term-instance-req-term-one-01
  */
+#[CoversClass(\OCA\Dossiq\Repair\Support\CaseClockRebind::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\FlowTimerEngine::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReferencedUuid::class)]
+#[UsesClass(\OCA\Dossiq\Service\TermKind::class)]
 final class CaseClockRebindTest extends TestCase {
 	/**
 	 * The term store.
@@ -72,10 +75,10 @@ final class CaseClockRebindTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->terms = $this->createMock(originalClassName: TermServiceInterface::class);
-		$this->slugs = $this->createMock(originalClassName: CaseTypeSlugResolverInterface::class);
+		$this->terms = $this->createMock(TermServiceInterface::class);
+		$this->slugs = $this->createMock(CaseTypeSlugResolverInterface::class);
 		$this->slugs->method('toSlug')->willReturn('omgevingsvergunning');
-		$this->resolution = $this->createMock(originalClassName: TermResolutionInterface::class);
+		$this->resolution = $this->createMock(TermResolutionInterface::class);
 		$this->resolution->method('resolve')->willReturn(['definition' => ['id' => 'ext'], 'resolvedFrom' => 'caseCondition', 'snapshot' => []]);
 	}//end setUp()
 
@@ -108,11 +111,13 @@ final class CaseClockRebindTest extends TestCase {
 			->with('case-1', 'omgevingsvergunning', $this->isInstanceOf(DateTimeImmutable::class), $this->arrayHasKey('definition'))
 			->willReturn(['id' => 'inst-1', 'endDateCurrent' => '2027-04-27']);
 		$this->terms->expects($this->once())->method('recordEvent')->with(
+			TermEventArgs::starting(
 			'inst-1',
 			'rebound',
 			'one-term-capability',
 			"The case's own deadline 2027-04-01 is now the statutory term's end 2027-04-27.",
 			26
+			)
 		);
 
 		$answer = $this->rebind()->rebind(
@@ -150,7 +155,7 @@ final class CaseClockRebindTest extends TestCase {
 		$this->assertSame(CaseClockRebind::UNBOUND, $this->rebind()->rebind(case: ['id' => 'case-1', 'caseType' => 'ct-1'])['outcome']);
 		$this->assertSame(CaseClockRebind::UNBOUND, $this->rebind()->rebind(case: [])['outcome']);
 
-		$slugs = $this->createMock(originalClassName: CaseTypeSlugResolverInterface::class);
+		$slugs = $this->createMock(CaseTypeSlugResolverInterface::class);
 		$slugs->method('toSlug')->willReturn('');
 		$this->slugs = $slugs;
 		$this->assertSame(CaseClockRebind::UNBOUND, $this->rebind()->rebind(case: ['id' => 'case-1', 'caseType' => 'gone'])['outcome']);
@@ -162,9 +167,9 @@ final class CaseClockRebindTest extends TestCase {
 	 * @return CaseClockRebind The rebind.
 	 */
 	private function rebind(): CaseClockRebind {
-		$intake = $this->createMock(originalClassName: IntakeTermStartInterface::class);
+		$intake = $this->createMock(IntakeTermStartInterface::class);
 		$intake->method('termStartFor')->willReturn(new DateTimeImmutable('2027-03-02'));
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getOpenRegisterClass')->willReturn(null);
 
 		return new CaseClockRebind(
@@ -172,7 +177,7 @@ final class CaseClockRebindTest extends TestCase {
 			resolution: $this->resolution,
 			slugs: $this->slugs,
 			intake: $intake,
-			timers: new FlowTimerEngine(settingsService: $settings, logger: $this->createMock(originalClassName: LoggerInterface::class), owner: 'test', timer: 'test'),
+			timers: new FlowTimerEngine(settingsService: $settings, logger: $this->createMock(LoggerInterface::class), owner: 'test', timer: 'test'),
 			timerSuffix: ':dso',
 		);
 	}//end rebind()

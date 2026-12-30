@@ -54,17 +54,19 @@ use OCA\Dossiq\Service\EmailArchivalService;
 use OCA\Dossiq\Tests\Support\FakeMailGateway;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for the subject-tag reading.
  *
- * @covers \OCA\Dossiq\Service\Email\InboundMailIntake
- * @covers \OCA\Dossiq\Service\Email\InboundMailChecks
- * @covers \OCA\Dossiq\Service\Email\InboundMailFiling
- * @uses \OCA\Dossiq\Service\Email\AuthenticationVerdict
- * @uses \OCA\Dossiq\Service\Email\Filters\FilterPipeline
- * @uses \OCA\Dossiq\Service\Email\ThreadingCheck
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\InboundMailIntake::class)]
+#[CoversClass(\OCA\Dossiq\Service\Email\InboundMailChecks::class)]
+#[CoversClass(\OCA\Dossiq\Service\Email\InboundMailFiling::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\AuthenticationVerdict::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\Filters\FilterPipeline::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\ThreadingCheck::class)]
 class SubjectTagTest extends TestCase {
 
 	/**
@@ -97,9 +99,9 @@ class SubjectTagTest extends TestCase {
 			policy: $this->createMock(IntakePolicy::class),
 			log: $this->createMock(IntakeLog::class),
 			filing: new InboundMailFiling(
-				cases: $this->createMock(originalClassName: CaseEmailRepository::class),
-				unmatched: $this->createMock(originalClassName: UnmatchedMailIntake::class),
-				archival: $this->createMock(originalClassName: EmailArchivalService::class),
+				cases: $this->createMock(CaseEmailRepository::class),
+				unmatched: $this->createMock(UnmatchedMailIntake::class),
+				archival: $this->createMock(EmailArchivalService::class),
 			),
 			logger: new NullLogger()
 		);

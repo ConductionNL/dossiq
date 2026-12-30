@@ -16,11 +16,10 @@ namespace OCA\Dossiq\Tests\Unit\Service\Flow;
 
 use OCA\Dossiq\Service\Flow\RetiredTemplateSyntax;
 use OCA\Dossiq\Service\Flow\UnmappableStep;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Service\Flow\RetiredTemplateSyntax
- */
+#[CoversClass(\OCA\Dossiq\Service\Flow\RetiredTemplateSyntax::class)]
 class RetiredTemplateSyntaxMessagingTest extends TestCase {
 
 	private RetiredTemplateSyntax $syntax;

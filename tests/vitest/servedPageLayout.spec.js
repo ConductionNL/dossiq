@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * The case page layout buildiq serves: where it puts the task list, how dossiq
  * asks for it, and that the page stays the manifest when nothing answers.
  *
@@ -429,6 +429,23 @@ describe('applyServedWidgets (15.1b)', () => {
 				'no-such-widget',
 			),
 		).toBe(config)
+	})
+
+	it('leaves out an entry with an empty tab name, and a tab whose body is not a sections widget', () => {
+		const config = withMap()
+		config.widgets.find((w) => w.id === 'case-data-panel').type = 'data'
+		expect(applyServedWidgets(config, { widgets: [
+			{ id: 'permit-map', component: 'CnMapWidget', tab: '' },
+			{ id: 'permit-map', component: 'CnMapWidget', tab: 'overview' },
+		] }, 'case-panels')).toBe(config)
+	})
+
+	it('keys an entry without an id by its position in the served list', () => {
+		const next = applyServedWidgets(withMap(), { widgets: [
+			{ id: 'case-incidents', tab: 'overview' },
+			{ component: 'CnMapWidget', tab: 'overview' },
+		] }, 'case-panels')
+		expect(dataSections(next).map((s) => s.widget.id)).toEqual(['case-core', 'served-widget-case-incidents', 'served-widget-1'])
 	})
 
 	it('is laid over the page by applyServedLayout, matched on the manifest tab before the served labels', () => {

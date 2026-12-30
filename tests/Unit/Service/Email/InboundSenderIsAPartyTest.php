@@ -24,16 +24,16 @@ use OCA\Dossiq\Service\CaseDocuments\DocumentListingLabels;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\EmailArchivalService
- * @uses \OCA\Dossiq\Service\CaseDocuments\CorrespondentWriter
- * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentListingLabels
- * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentCorrespondents
- * @uses \OCA\Dossiq\Service\CaseDocuments\CasePartyIndex
- * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore
- * @uses \OCA\Dossiq\Service\Custody\DossierRegister
- */
+#[CoversClass(\OCA\Dossiq\Service\EmailArchivalService::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\CorrespondentWriter::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DocumentListingLabels::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DocumentCorrespondents::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\CasePartyIndex::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
 class InboundSenderIsAPartyTest extends TestCase {
 	private const PARTIES = [
 		['partyUuid' => 'party-jan', 'displayName' => 'Jan Jansen', 'email' => 'jan@example.org'],
@@ -87,7 +87,7 @@ class InboundSenderIsAPartyTest extends TestCase {
 			}
 		};
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => [
@@ -96,7 +96,7 @@ class InboundSenderIsAPartyTest extends TestCase {
 			][$key] ?? $default
 		);
 
-		$people = $this->createMock(originalClassName: PersonLinkReader::class);
+		$people = $this->createMock(PersonLinkReader::class);
 		$people->method('peopleOn')->willReturnCallback(
 			static function (string $caseId): array {
 				if ($caseId === 'case-1') {
@@ -107,7 +107,7 @@ class InboundSenderIsAPartyTest extends TestCase {
 			}
 		);
 
-		$message = $this->createMock(originalClassName: InboundMessageDocument::class);
+		$message = $this->createMock(InboundMessageDocument::class);
 		$message->method('file')->willReturnCallback(
 			function (string $caseId, array $metadata, string $sender): string {
 				$this->filings[] = ['caseId' => $caseId, 'sender' => $sender];
@@ -117,7 +117,7 @@ class InboundSenderIsAPartyTest extends TestCase {
 
 		$this->archival = new EmailArchivalService(
 			settingsService: $settings,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			correspondents: new CorrespondentWriter(
 				rules: new DocumentCorrespondents(),
 				people: $people,

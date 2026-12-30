@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Pause;
 
 use DateTimeImmutable;
+use OCA\Dossiq\Tests\Support\TermEventArgs;
 use OCA\Dossiq\Service\AanvullingsverzoekService;
 use OCA\Dossiq\Service\Pause\ChaseSchedule;
 use OCA\Dossiq\Service\Pause\PauseChaseService;
@@ -40,20 +41,22 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * REQ-TERM-011: the sweep, the case projection and the unchaseable rows.
  *
- * @covers \OCA\Dossiq\Service\Pause\PauseChaseService
- * @covers \OCA\Dossiq\Service\Pause\PauseChaseSources
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\CaseType\CaseTypeHandling
- * @uses \OCA\Dossiq\Service\Pause\ChaseSchedule
- * @uses \OCA\Dossiq\Service\Pause\PauseReason
- * @uses \OCA\Dossiq\Service\Pause\PauseStep
- * @uses \OCA\Dossiq\Service\WorkingDayCalculator
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Pause\PauseChaseService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Pause\PauseChaseSources::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeHandling::class)]
+#[UsesClass(\OCA\Dossiq\Service\Pause\ChaseSchedule::class)]
+#[UsesClass(\OCA\Dossiq\Service\Pause\PauseReason::class)]
+#[UsesClass(\OCA\Dossiq\Service\Pause\PauseStep::class)]
+#[UsesClass(\OCA\Dossiq\Service\WorkingDayCalculator::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class PauseChaseServiceSweepTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
@@ -119,8 +122,8 @@ class PauseChaseServiceSweepTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->termService = $this->createMock(originalClassName: TermService::class);
-		$this->notifications = $this->createMock(originalClassName: TermNotificationService::class);
+		$this->termService = $this->createMock(TermService::class);
+		$this->notifications = $this->createMock(TermNotificationService::class);
 		$this->timeline = $this->createMock(CaseTimeline::class);
 		$this->reasons = $this->createMock(PauseReasonReader::class);
 		$this->aanvullingen = $this->createMock(AanvullingsverzoekService::class);
@@ -173,7 +176,8 @@ class PauseChaseServiceSweepTest extends TestCase {
 			static fn (string $id, array $patch): array => ['id' => $id] + $patch
 		);
 		$this->termService->method('recordEvent')->willReturnCallback(
-			function (string $termInstanceId, string $type, string $basis, string $rationale): array {
+			function (array $event): array {
+				[$termInstanceId, $type, $basis, $rationale] = TermEventArgs::list(event: $event);
 				$this->events[] = [$termInstanceId, $type, $basis, $rationale];
 				return ['type' => $type];
 			}

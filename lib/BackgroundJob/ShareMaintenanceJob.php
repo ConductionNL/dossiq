@@ -104,21 +104,7 @@ class ShareMaintenanceJob extends TimedJob {
 		}
 
 		try {
-			$reminderDate = new DateTime('+' . self::REMINDER_DAYS . ' days');
-
-			// Read in pages so memory stays bounded, and stop after MAX_PAGES.
-			for ($page = 0; $page < self::MAX_PAGES; $page++) {
-				$shares = $objectService->findAll(
-					['filters' => $filters, 'limit' => self::PAGE_SIZE, 'offset' => ($page * self::PAGE_SIZE)],
-				);
-				foreach ($shares as $share) {
-					$this->reportExpiringShare(share: $share, reminderDate: $reminderDate);
-				}
-
-				if (count($shares) < self::PAGE_SIZE) {
-					break;
-				}
-			}
+			$this->reportExpiringShares(objectService: $objectService, filters: $filters);
 		} catch (\Exception $e) {
 			$this->logger->error(
 				'Dossiq: ShareMaintenanceJob failed',
@@ -126,6 +112,34 @@ class ShareMaintenanceJob extends TimedJob {
 			);
 		}//end try
 	}//end run()
+
+	/**
+	 * Log a reminder for every share that expires within the reminder window.
+	 *
+	 * Reads in pages so memory stays bounded, and stops after MAX_PAGES.
+	 *
+	 * @param object                             $objectService OpenRegister's ObjectService.
+	 * @param array{register: int, schema: int} $filters       The register and schema of the case shares.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 */
+	private function reportExpiringShares(object $objectService, array $filters): void {
+		$reminderDate = new DateTime('+' . self::REMINDER_DAYS . ' days');
+		for ($page = 0; $page < self::MAX_PAGES; $page++) {
+			$shares = $objectService->findAll(
+				['filters' => $filters, 'limit' => self::PAGE_SIZE, 'offset' => ($page * self::PAGE_SIZE)],
+			);
+			foreach ($shares as $share) {
+				$this->reportExpiringShare(share: $share, reminderDate: $reminderDate);
+			}
+
+			if (count($shares) < self::PAGE_SIZE) {
+				return;
+			}
+		}
+	}//end reportExpiringShares()
 
 	/**
 	 * OpenRegister's ObjectService, or null when OpenRegister is not there.

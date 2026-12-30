@@ -36,6 +36,7 @@ use OCA\Dossiq\Listener\PortalClientWriteListener;
 use OCA\Dossiq\Portal\ApplicantPortalActs;
 use OCA\Portaliq\Event\PortalClientWriteEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -113,9 +114,8 @@ class PortalClientWriteListenerTest extends TestCase {
 	 * @param string $act The act portaliq names.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider acts
 	 */
+	#[DataProvider('acts')]
 	public function testEveryActReachesTheRecorder(string $act): void {
 		$this->acts->expects($this->once())
 			->method('recordWrite')

@@ -15,14 +15,15 @@ namespace OCA\Dossiq\Tests\Unit\Portal;
 
 use OCA\Dossiq\Portal\DeclaredRows;
 use OCA\Dossiq\Portal\PortalPages;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
- * @covers \OCA\Dossiq\Portal\DeclaredRows
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Portal\DeclaredRows::class)]
 final class DeclaredRowsTest extends TestCase {
 
 	/**

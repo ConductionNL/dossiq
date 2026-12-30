@@ -28,11 +28,10 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
 use OCA\Dossiq\Listener\SubmissionClosingDateMarker;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @uses \OCA\Dossiq\Listener\SubmissionClosingDateMarker
- */
+#[UsesClass(\OCA\Dossiq\Listener\SubmissionClosingDateMarker::class)]
 class AanbestedingTenderChainTest extends TestCase {
 
 	/**

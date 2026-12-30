@@ -26,12 +26,12 @@ use OCA\Dossiq\Listener\CaseTypeRightsRowsListener;
 use OCA\Dossiq\Listener\CaseTypeFieldRolesWithdrawListener;
 use OCA\Dossiq\Listener\CaseTypeRightsSourcesListener;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Listener\Registrar\CaseAccessListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\PreSaveBlock
- */
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\PreSaveBlock::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\CaseAccessListenerRegistrar::class)]
 class CaseAccessListenerRegistrarTest extends TestCase {
 
 	/**
@@ -41,7 +41,7 @@ class CaseAccessListenerRegistrarTest extends TestCase {
 	 */
 	public function testTheGuardHearsTheUpdateBeforeAndAfterTheSave(): void {
 		$registered = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(IRegistrationContext::class);
 		$context->method('registerEventListener')->willReturnCallback(
 			static function (string $event, string $listener) use (&$registered): void {
 				$registered[] = [$event, $listener];

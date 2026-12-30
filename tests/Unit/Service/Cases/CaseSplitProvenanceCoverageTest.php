@@ -26,12 +26,11 @@ namespace OCA\Dossiq\Tests\Unit\Service\Cases;
 
 use OCA\Dossiq\Service\Cases\CaseSplitProvenance;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Dossiq\Service\Cases\CaseSplitProvenance
- */
+#[CoversClass(\OCA\Dossiq\Service\Cases\CaseSplitProvenance::class)]
 class CaseSplitProvenanceCoverageTest extends TestCase {
 
 	/**
@@ -72,13 +71,13 @@ class CaseSplitProvenanceCoverageTest extends TestCase {
 	 */
 	private function assertUnreadable(?object $objectService, string $caseSchema): void {
 		$relations = $this->relations();
-		$settings  = $this->createMock(originalClassName: SettingsService::class);
+		$settings  = $this->createMock(SettingsService::class);
 		$settings->method('getOpenRegisterClass')->willReturn($relations);
 		$settings->method('getObjectService')->willReturn($objectService);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => (['register' => 'dossiq', 'case_schema' => $caseSchema][$key] ?? '')
 		);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')
 			->with('Dossiq split: a case could not be read, no provenance row', ['case' => 'c-1', 'into' => 'c-2']);
 

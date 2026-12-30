@@ -23,12 +23,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Notes;
 
 use OCA\Dossiq\Service\Notes\MentionedNote;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests the object type a mention notification names.
  *
- * @covers \OCA\Dossiq\Service\Notes\MentionedNote
  */
+#[CoversClass(\OCA\Dossiq\Service\Notes\MentionedNote::class)]
 class MentionedNoteTest extends TestCase {
 	/**
 	 * The object type is the schema, and the coordinates are kept as given.

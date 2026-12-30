@@ -30,6 +30,7 @@ All signalering widget data is computed client-side from the same OpenRegister c
 The dashboard SHALL display a Deadline Alerts widget that lists cases approaching their processing deadline and cases already overdue, enabling proactive case management. The widget uses a configurable warning threshold (default: 3 days) to identify "at risk" cases before they become overdue. The widget RENDERS as a titled card ("Deadline Alerts") in the in-app dashboard grid with a data-independent empty-state — these UI surfaces are browser-verifiable; the data-row/sort/navigation behaviours require pre-seeded cases with specific dates and stay excluded per-scenario.
 
 #### Scenario: Cases approaching deadline within warning threshold
+@e2e tests/e2e/nc-dashboard-signal-widgets-order.spec.ts
 - **WHEN** there are 2 open cases with deadlines within the next 3 days (warning threshold) and 1 case with deadline in 5 days
 - **THEN** the Deadline Alerts widget MUST display the 2 at-risk cases
 - **THEN** each case MUST show: title, identifier, case type name, days remaining, and assigned handler
@@ -37,6 +38,7 @@ The dashboard SHALL display a Deadline Alerts widget that lists cases approachin
 - **THEN** the case with 5 days remaining MUST NOT appear in the widget
 
 #### Scenario: Overdue cases shown above at-risk cases
+@e2e tests/e2e/nc-dashboard-signal-widgets-order.spec.ts
 - **WHEN** there are 2 overdue cases (3 days overdue, 1 day overdue) and 1 at-risk case (due tomorrow)
 - **THEN** the widget MUST display overdue cases in a section above at-risk cases
 - **THEN** overdue cases MUST use a red/error severity indicator
@@ -44,11 +46,13 @@ The dashboard SHALL display a Deadline Alerts widget that lists cases approachin
 - **THEN** overdue cases MUST be sorted by days overdue descending (most overdue first)
 
 #### Scenario: No deadline alerts
+@e2e tests/e2e/nc-dashboard-signal-widgets.spec.ts
 - **WHEN** all open cases have deadlines more than 3 days away (or no deadline)
 - **THEN** the widget MUST display "Geen termijnsignalen" (en "No deadline alerts"), as board DqNextcloudDashboard draws it
 - **THEN** the widget MUST NOT show an error or empty broken state
 
 #### Scenario: Clicking a deadline alert row navigates to case detail
+@e2e tests/e2e/nc-dashboard-signal-widgets.spec.ts
 - **WHEN** the user clicks on a case row in the Deadline Alerts widget
 - **THEN** the system MUST navigate to the case detail view for that case
 
@@ -61,18 +65,21 @@ The dashboard SHALL display a Deadline Alerts widget that lists cases approachin
 The dashboard SHALL display a Task Due Reminders widget showing the current user's tasks that are approaching or past their due date, sorted by urgency. The widget RENDERS as a titled card ("Task Due Reminders") in the in-app dashboard grid with a data-independent empty-state — these UI surfaces are browser-verifiable; the data-row/sort/navigation behaviours require pre-seeded tasks and stay excluded per-scenario.
 
 #### Scenario: Tasks approaching due date
+@e2e tests/e2e/nc-dashboard-signal-widgets-order.spec.ts
 - **WHEN** the current user has 3 tasks with due dates within the next 3 days and 2 tasks due in 7 days
 - **THEN** the widget MUST display the 3 urgent tasks
 - **THEN** each task MUST show: title, parent case reference, days remaining or "due today", and priority badge
 - **THEN** tasks MUST be sorted by due date ascending (most urgent first)
 
 #### Scenario: Overdue tasks shown with error indicator
+@e2e tests/e2e/nc-dashboard-signal-widgets-order.spec.ts
 - **WHEN** the current user has 2 tasks past their due date (2 days overdue, 1 day overdue)
 - **THEN** the widget MUST display overdue tasks above upcoming tasks
 - **THEN** overdue tasks MUST show "N dagen te laat" (en "N days overdue") with a red/error visual indicator, as the board `DqNextcloudDashboard` draws "2 dagen te laat"
 - **THEN** overdue tasks MUST be sorted by days overdue descending
 
 #### Scenario: No task reminders
+@e2e tests/e2e/nc-dashboard-signal-widgets.spec.ts
 - **WHEN** the current user has no tasks approaching or past their due date within the warning threshold
 - **THEN** the widget MUST display a message such as "No task reminders"
 
@@ -81,6 +88,7 @@ The dashboard SHALL display a Task Due Reminders widget showing the current user
 - **THEN** the system MUST navigate to the task detail view
 
 #### Scenario: Tasks without due dates excluded
+@e2e tests/e2e/nc-dashboard-signal-widgets.spec.ts
 - **WHEN** a task has no due date set
 - **THEN** the task MUST NOT appear in the Task Due Reminders widget
 
@@ -89,6 +97,7 @@ The dashboard SHALL display a Task Due Reminders widget showing the current user
 The dashboard SHALL display a Stalled Cases widget identifying cases that have had no status change or activity for a configurable period (default: 7 days), indicating they may need attention. The widget RENDERS as a titled card ("Stalled Cases") in the in-app dashboard grid with a data-independent empty-state ("All cases active") — these UI surfaces are browser-verifiable; the stall-detection/sort/navigation behaviours require time-controlled case data and stay excluded per-scenario.
 
 #### Scenario: Cases with no recent activity
+@e2e tests/e2e/dashboard-stalled-cases.spec.ts
 - **WHEN** there are 3 open cases with no status change in the last 7 days and 2 open cases that had a status change 2 days ago
 - **THEN** the Stalled Cases widget MUST display the 3 stalled cases
 - **THEN** each case MUST show: title, identifier, case type name, days since last activity, and assigned handler
@@ -99,18 +108,22 @@ The dashboard SHALL display a Stalled Cases widget identifying cases that have h
 - **WHEN** a case object has a `dateModified` field with value 10 days ago
 - **THEN** the case MUST be identified as stalled (10 days > 7 day threshold)
 - **THEN** the widget MUST show "10 days inactive" for that case
+- @e2e exclude covered by tests/vitest/caseLastActivityAt.spec.js::"lists only cases idle for more than a week, and View all opens the same cases" (vitest). The lists read `lastActivityAt`, not `dateModified` (case-last-activity-at); the browser walk is tests/e2e/dashboard-stalled-cases.spec.ts
 
 #### Scenario: No stalled cases
+@e2e tests/e2e/dashboard-stalled-cases.spec.ts
 - **WHEN** all open cases have had activity within the last 7 days
 - **THEN** the widget MUST display a positive message such as "All cases active"
 
 #### Scenario: Clicking a stalled case navigates to case detail
+@e2e tests/e2e/dashboard-stalled-cases.spec.ts
 - **WHEN** the user clicks on a case in the Stalled Cases widget
 - **THEN** the system MUST navigate to the case detail view for that case
 
 #### Scenario: Final-status cases excluded from stalled detection
 - **WHEN** a case has a final status and no activity in 30 days
 - **THEN** the case MUST NOT appear in the Stalled Cases widget (completed cases are not stalled)
+- @e2e exclude covered by tests/vitest/caseLastActivityAt.spec.js::"never lists a case with a final status as stalled" (vitest)
 
 ### Requirement: Nextcloud Dashboard Signalering Widgets [V1]
 
@@ -118,12 +131,14 @@ The system SHALL register Nextcloud-native dashboard widgets (IWidget) for the s
 
 
 #### Scenario: Deadline Alerts Nextcloud widget available
+@e2e exclude covered in part by tests/Unit/Dashboard/SignaleringWidgetsTest.php::testDeadlineAlertsWidgetId, ::testDeadlineAlertsWidgetOrder and ::testAllWidgetsLinkToDashboard (the widget is registered, ordered and links to the dashboard), tests/Unit/AppInfo/DashboardWidgetListTest.php::testTheSignaleringWidgetsAreListedInTheirOrder and tests/vitest/dashboardWidgetsAppMount.spec.js::'draws deadline signals due within three days in the warning colour (DASH-V1-001b)' (deadline order and the three-day warning) (phpunit, vitest); the top-5 limit is only asserted for the Stalled Cases widget and no browser test opens the widget picker
 - **WHEN** the user views the main Nextcloud dashboard widget picker
 - **THEN** a "Termijnsignalen" (en "Deadline Alerts") widget MUST be available for selection
 - **THEN** the widget MUST show the top 5 at-risk and overdue cases with title, days remaining/overdue, and severity indicator
 - **THEN** clicking the widget header MUST navigate to the Dossiq dashboard
 
 #### Scenario: Task Reminders Nextcloud widget available
+@e2e exclude covered in part by tests/Unit/Dashboard/SignaleringWidgetsTest.php::testTaskRemindersWidgetId and ::testAllWidgetsLinkToDashboard (the widget is registered and links to the dashboard) and tests/Unit/AppInfo/DashboardWidgetListTest.php::testTheSignaleringWidgetsAreListedInTheirOrder (phpunit); the top-5 list, its due-date text and the click-through to the task have no test
 - **WHEN** the user views the main Nextcloud dashboard widget picker
 - **THEN** a "Taakherinneringen" (en "Task Reminders") widget MUST be available for selection
 - **THEN** the widget MUST show the top 5 urgent tasks with title, due date info, and parent case
@@ -133,6 +148,7 @@ The system SHALL register Nextcloud-native dashboard widgets (IWidget) for the s
 - **WHEN** the user views the main Nextcloud dashboard widget picker
 - **THEN** a "Stilstaande zaken" (en "Stalled Cases") widget MUST be available for selection
 - **THEN** the widget MUST show the top 5 most stalled cases with title, days inactive, and handler
+- @e2e exclude covered by tests/vitest/dashboardWidgetsAppMount.spec.js::"lists the five most stalled open cases on the Stalled Cases widget" (vitest)
 
 ### Requirement: Signalering Helper Functions [V1]
 
@@ -140,17 +156,20 @@ The system SHALL provide dashboard helper functions for computing deadline proxi
 
 
 #### Scenario: getDeadlineAlerts returns at-risk and overdue cases
+@e2e exclude describes code that no longer exists: no file under src/, lib/ or tests/ defines or calls `getDeadlineAlerts`, so no test can assert it. The same results are computed by the dashboard work tables and the stalled-case widget, covered by tests/vitest/dashboardWorkTables.spec.js and tests/vitest/caseLastActivityAt.spec.js. The requirement needs a rewrite to those, tracked with ConductionNL/dossiq#10654.
 - **WHEN** called with open cases array, case types array, and warning threshold of 3
 - **THEN** the function MUST return an object with `overdue` array and `atRisk` array
 - **THEN** overdue items MUST have: id, title, identifier, caseTypeName, daysOverdue, handler
 - **THEN** atRisk items MUST have: id, title, identifier, caseTypeName, daysRemaining, handler
 
 #### Scenario: getTaskDueReminders returns urgent tasks for current user
+@e2e exclude describes code that no longer exists: no file under src/, lib/ or tests/ defines or calls `getTaskDueReminders`, so no test can assert it. The same results are computed by the dashboard work tables and the stalled-case widget, covered by tests/vitest/dashboardWorkTables.spec.js and tests/vitest/caseLastActivityAt.spec.js. The requirement needs a rewrite to those, tracked with ConductionNL/dossiq#10654.
 - **WHEN** called with user's tasks array and warning threshold of 3
 - **THEN** the function MUST return an object with `overdue` array and `dueSoon` array
 - **THEN** each item MUST have: id, title, caseReference, daysRemaining or daysOverdue, priority
 
 #### Scenario: getStalledCases returns inactive cases
+@e2e exclude describes code that no longer exists: no file under src/, lib/ or tests/ defines or calls `getStalledCases`, so no test can assert it. The same results are computed by the dashboard work tables and the stalled-case widget, covered by tests/vitest/dashboardWorkTables.spec.js and tests/vitest/caseLastActivityAt.spec.js. The requirement needs a rewrite to those, tracked with ConductionNL/dossiq#10654.
 - **WHEN** called with open cases array, case types array, and stalled threshold of 7
 - **THEN** the function MUST return an array of cases with dateModified older than 7 days
 - **THEN** each item MUST have: id, title, identifier, caseTypeName, daysSinceActivity, handler
@@ -225,6 +244,7 @@ The Dashboard SHALL show, in one table titled "Termijnsignalen" (English source 
 - @e2e covered by `tests/e2e/dashboard-tiles.spec.ts`
 
 #### Scenario: A long term with days to spare stays out
+@e2e exclude covered in part by tests/vitest/dashboardWorkTables.spec.js::'deadline signals hold the late cases and those in the last quarter of their term (REQ-SIG-004)' (the table filters on termSignalFrom up to today) and ::'termSignalFrom is the start date plus three quarters of the term, saved on the case' (so a case with 5 of 56 days left has a signal date still ahead and is not listed) (vitest); no test runs the filter over a real 56-day case
 - **GIVEN** an open case with five days of a 56-day term left
 - **WHEN** you open the Dashboard
 - **THEN** the Termijnsignalen table does not list it

@@ -86,9 +86,23 @@ class CarriedUserPreferences {
 			return null;
 		}
 
-		$uid    = $user->getUID();
-		$values = [];
-		$bytes  = 0;
+		$values = self::byLookupKey(stored: $this->storedValues(uid: $user->getUID()));
+		if ($values === null) {
+			return null;
+		}
+
+		return ['values' => (object) $values];
+	}//end carried()
+
+	/**
+	 * The reader's set preference values, by stored key.
+	 *
+	 * @param string $uid The reader.
+	 *
+	 * @return array<string, string>
+	 */
+	private function storedValues(string $uid): array {
+		$stored = [];
 		foreach ($this->config->getUserKeys(userId: $uid, appName: AppIdentity::APP_ID) as $storedKey) {
 			if (str_starts_with(haystack: $storedKey, needle: self::STORED_PREFIX) === false) {
 				continue;
@@ -96,25 +110,36 @@ class CarriedUserPreferences {
 
 			$value = $this->config->getUserValue(userId: $uid, appName: AppIdentity::APP_ID, key: $storedKey, default: '');
 			// An empty value reads as never set (`{value: null}`), so it is not carried.
-			if ($value === '') {
-				continue;
+			if ($value !== '') {
+				$stored[$storedKey] = $value;
 			}
+		}
 
-			$lookupKey = self::lookupKey(key: substr(string: $storedKey, offset: strlen(string: self::STORED_PREFIX)));
-			if ($lookupKey === '' || array_key_exists(key: $lookupKey, array: $values) === true) {
-				return null;
-			}
+		return $stored;
+	}//end storedValues()
 
-			$bytes += strlen(string: $value);
-			if ($bytes > self::CARRIED_MAX_BYTES) {
+	/**
+	 * The values by lookup key, or null when a key has none, two keys share one, or they are too large together.
+	 *
+	 * @param array<string, string> $stored The values by stored key.
+	 *
+	 * @return array<string, string>|null
+	 */
+	private static function byLookupKey(array $stored): array|null {
+		$values = [];
+		$bytes  = 0;
+		foreach ($stored as $storedKey => $value) {
+			$lookupKey = self::lookupKey(key: substr(string: (string)$storedKey, offset: strlen(string: self::STORED_PREFIX)));
+			$bytes    += strlen(string: $value);
+			if ($lookupKey === '' || array_key_exists(key: $lookupKey, array: $values) === true || $bytes > self::CARRIED_MAX_BYTES) {
 				return null;
 			}
 
 			$values[$lookupKey] = $value;
-		}//end foreach
+		}
 
-		return ['values' => (object) $values];
-	}//end carried()
+		return $values;
+	}//end byLookupKey()
 
 	/**
 	 * The key nextcloud-vue looks a carried preference up by (storedPreferenceKey):

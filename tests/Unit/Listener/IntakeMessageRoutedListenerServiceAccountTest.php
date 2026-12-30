@@ -59,6 +59,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\Dossiq\Service\Intake\RoutedMessage::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[UsesClass(\OCA\Dossiq\Service\Intake\RoutedCaseFields::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\IntakeLogStore::class)]
 class IntakeMessageRoutedListenerServiceAccountTest extends TestCase {
 	use MakesBackgroundServiceAccount;
 

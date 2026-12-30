@@ -29,13 +29,13 @@ namespace OCA\Dossiq\Tests\Unit\Http;
 
 use OCA\Dossiq\Http\RangeStreamResponse;
 use OCP\AppFramework\Http;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for RangeStreamResponse.
- *
- * @covers \OCA\Dossiq\Http\RangeStreamResponse
  */
+#[CoversClass(\OCA\Dossiq\Http\RangeStreamResponse::class)]
 class RangeStreamResponseTest extends TestCase {
 
 	/**

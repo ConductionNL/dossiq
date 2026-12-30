@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * OpenRegister main's evaluator for ObjectActionRight: one PermissionAsk, recording it.
@@ -119,8 +120,8 @@ class ActionRightNamedHandlerDouble {
 /**
  * The action right is OpenRegister's answer, in either handler shape, and no answer is a refusal.
  *
- * @covers \OCA\Dossiq\Service\Access\ObjectActionRight
  */
+#[CoversClass(\OCA\Dossiq\Service\Access\ObjectActionRight::class)]
 class ObjectActionRightCoverageTest extends TestCase {
 
 	/**
@@ -141,7 +142,7 @@ class ObjectActionRightCoverageTest extends TestCase {
 	 * @return ObjectActionRight The right.
 	 */
 	private function right(?object $handler, object $schema, bool $installed = true, ?LoggerInterface $logger = null): ObjectActionRight {
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(IAppManager::class);
 		$apps->method('isInstalled')->with('openregister')->willReturn($installed);
 
 		$test = $this;
@@ -168,7 +169,7 @@ class ObjectActionRightCoverageTest extends TestCase {
 			}//end find()
 		};
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $name) use ($handler, $mapper): object {
 				if ($name === 'OCA\OpenRegister\Db\SchemaMapper') {
@@ -186,7 +187,7 @@ class ObjectActionRightCoverageTest extends TestCase {
 		return new ObjectActionRight(
 			appManager: $apps,
 			container: $container,
-			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class))
+			logger: ($logger ?? $this->createMock(LoggerInterface::class))
 		);
 	}//end right()
 
@@ -260,7 +261,7 @@ class ObjectActionRightCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnresolvableHandlerIsLoggedAndRefused(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			$this->stringContains('could not say'),
 			['exception' => 'no handler', 'schema' => '5', 'action' => 'handle']
@@ -276,7 +277,7 @@ class ObjectActionRightCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAHandlerWithoutHasPermissionIsRefused(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning');
 
 		$right = $this->right(handler: new \stdClass(), schema: new \stdClass(), logger: $logger);

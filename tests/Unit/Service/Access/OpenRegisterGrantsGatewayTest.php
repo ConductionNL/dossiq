@@ -42,6 +42,7 @@ use OCA\Dossiq\Service\Access\OpenRegisterGrantsGateway;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Db\Schema;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -50,10 +51,9 @@ use RuntimeException;
 /**
  * Drives the gateway over a container we dictate.
  *
- * @covers \OCA\Dossiq\Service\Access\OpenRegisterGrantsGateway
- *
  * @spec openspec/specs/case-management/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Access\OpenRegisterGrantsGateway::class)]
 class OpenRegisterGrantsGatewayTest extends TestCase {
 
 	/**

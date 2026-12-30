@@ -28,15 +28,15 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * The record-finding act: read the verdicts, record one.
- *
- * @covers \OCA\Dossiq\Controller\CaseFindingController
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseFindingController::class)]
 class CaseFindingControllerTest extends TestCase {
 
 	/** @var FindingRecorderInterface&MockObject */
@@ -57,10 +57,10 @@ class CaseFindingControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->findings   = $this->createMock(originalClassName: FindingRecorderInterface::class);
-		$this->caseAccess = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
-		$this->request    = $this->createMock(originalClassName: IRequest::class);
-		$this->user       = $this->createMock(originalClassName: IUser::class);
+		$this->findings   = $this->createMock(FindingRecorderInterface::class);
+		$this->caseAccess = $this->createMock(CaseAccessQuestionInterface::class);
+		$this->request    = $this->createMock(IRequest::class);
+		$this->user       = $this->createMock(IUser::class);
 		$this->user->method('getUID')->willReturn('jan');
 	}//end setUp()
 
@@ -72,7 +72,7 @@ class CaseFindingControllerTest extends TestCase {
 	 * @return CaseFindingController
 	 */
 	private function controller(bool $signedIn = true): CaseFindingController {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$user = null;
 		if ($signedIn === true) {
 			$user = $this->user;

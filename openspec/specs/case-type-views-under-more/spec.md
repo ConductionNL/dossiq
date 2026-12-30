@@ -11,5 +11,6 @@ The case-type views /api/manifest adds to the Cases page SHALL be secondary defa
 the panel lists them under "Meer standaardweergaven" and never shows a case type id as their line.
 
 #### Scenario: Complaints and a pinned case type
+@e2e exclude covered in part by tests/Unit/Service/CaseTypeViewsEdgesTest.php::testViewsSkipWooAndShapeTheRest (phpunit: every case-type view is `secondary` and carries a description). Not asserted: the wording "Zaaktype klachtbehandeling, lopend" and "Zaaktype bezwaar, lopend", nor the pinned-case-type path.
 - GIVEN an instance with case type klacht-behandeling and a user who pinned Bezwaar
 - THEN both views are secondary, described "Zaaktype klachtbehandeling, lopend" and "Zaaktype bezwaar, lopend", as board IndexSidePanel draws them

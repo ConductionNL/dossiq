@@ -374,7 +374,7 @@ The dashboard view MUST show key performance indicators, status charts, overdue 
 #### Scenario 12.1: Dashboard page rendering
 - GIVEN the user navigates to `/apps/dossiq/`
 - WHEN `Dashboard.vue` renders
-- THEN it MUST include components for: `KpiCards` (key metrics), `StatusChart` (status distribution), `MyWorkPreview` (user's assigned items), `OverduePanel` (overdue cases), `ActivityFeed` (recent activity)
+- THEN it MUST include components for: `KpiCards` (key metrics), `StatusChart` (status distribution), the "Mijn werk" widget (`lib/Dashboard/MyOpenWorkWidget.php`, user's assigned items), `OverduePanel` (overdue cases), `ActivityFeed` (recent activity)
 
 #### Scenario 12.2: KPI cards show aggregate counts
 - GIVEN the dashboard is loading
@@ -444,7 +444,7 @@ The backend MUST provide ZGW-compatible API endpoints for Dutch government inter
 - **Activity timeline**: `src/views/cases/components/ActivityTimeline.vue` with note addition.
 - **Task management**: `src/views/tasks/TaskList.vue`, `TaskDetail.vue`, `TaskCreateDialog.vue`. Tasks in case detail fetched via `fetchCollection('task', { '_filters[case]': caseId })`.
 - **Navigation**: `src/navigation/MainMenu.vue` with Dashboard, My Work, Cases, Tasks, Documentation, Case Types, Configuration.
-- **Dashboard**: `src/views/Dashboard.vue` with `KpiCards`, `StatusChart`, `MyWorkPreview`, `OverduePanel`, `ActivityFeed`.
+- **Dashboard**: `src/views/Dashboard.vue` with `KpiCards`, `StatusChart`, `OverduePanel`, `ActivityFeed`.
 - **Dashboard widgets**: `lib/Dashboard/CasesOverviewWidget.php`, `OverdueCasesWidget.php`, `MyTasksWidget.php` with corresponding Vue components.
 - **Case type admin**: `src/views/settings/CaseTypeAdmin.vue`, `CaseTypeList.vue`, `CaseTypeDetail.vue`.
 - **ZGW API layer**: 6 ZGW controllers, `ZgwAuthMiddleware`, `ZgwMappingService`, 4 rules services, `ZgwPaginationHelper`, `ZgwDocumentService`.

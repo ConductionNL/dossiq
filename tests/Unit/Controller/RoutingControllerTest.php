@@ -31,6 +31,8 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -40,15 +42,14 @@ use RuntimeException;
  * Every answer of reroute and route: the admin guard, the missing store, the
  * steps resolved against the case, the refusal and the failure.
  *
- * @covers \OCA\Dossiq\Controller\RoutingController
- * @uses   \OCA\Dossiq\Controller\Support\AdminCaller
- * @uses   \OCA\Dossiq\Controller\Support\CaseStepReroute
- * @uses   \OCA\Dossiq\Exception\RefusedException
- * @uses   \OCA\Dossiq\Service\Support\ObjectArray
- * @uses   \OCA\Dossiq\Service\Support\RowList
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Controller\RoutingController::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\AdminCaller::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\CaseStepReroute::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectArray::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\RowList::class)]
 final class RoutingControllerTest extends TestCase {
 
 	/**
@@ -106,13 +107,13 @@ final class RoutingControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->request  = $this->createMock(originalClassName: IRequest::class);
-		$this->resolver = $this->createMock(originalClassName: RoleResolverServiceInterface::class);
-		$this->router   = $this->createMock(originalClassName: CaseRouterInterface::class);
-		$this->settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
-		$this->session  = $this->createMock(originalClassName: IUserSession::class);
-		$this->groups   = $this->createMock(originalClassName: IGroupManager::class);
-		$this->logger   = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->request  = $this->createMock(IRequest::class);
+		$this->resolver = $this->createMock(RoleResolverServiceInterface::class);
+		$this->router   = $this->createMock(CaseRouterInterface::class);
+		$this->settings = $this->createMock(SettingsServiceInterface::class);
+		$this->session  = $this->createMock(IUserSession::class);
+		$this->groups   = $this->createMock(IGroupManager::class);
+		$this->logger   = $this->createMock(LoggerInterface::class);
 
 		$this->settings->method('getConfigValue')->willReturnMap(
 			valueMap: [
@@ -148,7 +149,7 @@ final class RoutingControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function signedIn(bool $admin): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn(value: 'pieter');
 		$this->session->method('getUser')->willReturn(value: $user);
 		$this->groups->method('isAdmin')->willReturnCallback(
@@ -206,15 +207,15 @@ final class RoutingControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testOnlyASignedInAdminMayRoute(): void {
-		$anonymous = $this->createMock(originalClassName: IUserSession::class);
+		$anonymous = $this->createMock(IUserSession::class);
 		$anonymous->method('getUser')->willReturn(value: null);
 		$this->session = $anonymous;
 
 		self::assertSame(expected: 401, actual: $this->controller()->reroute(id: 'c-1')->getStatus());
 		self::assertSame(expected: ['error' => 'Authenticatie vereist'], actual: $this->controller()->route(id: 'c-1')->getData());
 
-		$this->session = $this->createMock(originalClassName: IUserSession::class);
-		$this->groups  = $this->createMock(originalClassName: IGroupManager::class);
+		$this->session = $this->createMock(IUserSession::class);
+		$this->groups  = $this->createMock(IGroupManager::class);
 		$this->signedIn(admin: false);
 		$this->settings->expects($this->never())->method('getObjectService');
 

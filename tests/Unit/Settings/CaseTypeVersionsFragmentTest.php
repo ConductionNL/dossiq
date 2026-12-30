@@ -25,15 +25,15 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
 use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Tests\Support\AuthoredText;
 
 /**
  * Publishing a version writes `supersededBy` on the version it replaces and
  * `previousVersion` on the new one; the shipped chain carries exactly that.
- *
- * @covers \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
  */
+#[CoversClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 class CaseTypeVersionsFragmentTest extends TestCase {
 
 	/**
@@ -100,12 +100,12 @@ class CaseTypeVersionsFragmentTest extends TestCase {
 			$this->assertSame(expected: $old['id'], actual: $new['previousVersion'] ?? null, message: 'the successor does not name its predecessor');
 			$this->assertSame(expected: $old['title'], actual: $new['title'], message: 'a version is the same case type later on');
 			$this->assertSame(expected: $old['category'], actual: $new['category'], message: 'a version keeps its folder');
-			$this->assertGreaterThan(expected: (int)$old['version'], actual: (int)$new['version']);
+			$this->assertGreaterThan((int)$old['version'], actual: (int)$new['version']);
 			$this->assertFalse(condition: $old['isDraft'], message: 'a superseded version was published once');
 			$this->assertFalse(condition: $new['isDraft'], message: 'only a published version supersedes another');
 			$this->assertSame(expected: '', actual: (string)($new['supersededBy'] ?? ''), message: 'the chain ends on a current version');
 		}
 
-		$this->assertGreaterThan(expected: 0, actual: $chains);
+		$this->assertGreaterThan(0, actual: $chains);
 	}//end testEveryChainIsLinkedBothWays()
 }//end class

@@ -1,4 +1,4 @@
-/**
+/*!
  * The case half of the waiting relationship: a case shows its own flow run
  * and where it stands.
  *
@@ -37,6 +37,7 @@
  *
  * @spec openspec/specs/case-flow-human-steps/spec.md
  */
+
 import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'

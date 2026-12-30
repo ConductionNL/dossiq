@@ -30,19 +30,20 @@ use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Every adapter call, store write, timeline entry and log line of sendMessage(), per case.
  *
- * @covers \OCA\Dossiq\Service\BerichtenboxService
- * @covers \OCA\Dossiq\Service\Berichtenbox\BerichtenboxJournal
- *
  * @spec openspec/specs/berichtenbox-integration/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\BerichtenboxService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Berichtenbox\BerichtenboxJournal::class)]
 class BerichtenboxSendGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 
@@ -85,12 +86,11 @@ class BerichtenboxSendGoldenTest extends TestCase {
 	 * @param array<string, mixed> $result    What the adapter answers.
 	 * @param bool|null            $installed Whether OpenRegister is installed; null when installed but unreachable.
 	 *
-	 * @dataProvider letters
-	 *
 	 * @return void
 	 */
+	#[DataProvider('letters')]
 	public function testSendingMatchesTheRecording(array $letter, array $result, ?bool $installed): void {
-		$answer = $this->service(result: $result, installed: $installed)->sendMessage(...$letter);
+		$answer = $this->service(result: $result, installed: $installed)->sendMessage($letter);
 
 		$name = trim(strtolower((string)preg_replace('/[^a-z]+/i', '-', $this->dataName())), '-');
 		$this->assertMatchesGolden(name: 'berichtenbox-send/' . $name, value: ['calls' => $this->log, 'answer' => $answer]);
@@ -105,27 +105,29 @@ class BerichtenboxSendGoldenTest extends TestCase {
 	 * @return BerichtenboxService
 	 */
 	private function service(array $result, ?bool $installed): BerichtenboxService {
-		$adapter = $this->createMock(originalClassName: BerichtenboxAdapterInterface::class);
+		$adapter = $this->createMock(BerichtenboxAdapterInterface::class);
 		$adapter->method('sendMessage')->willReturnCallback(
-			function (mixed ...$args) use ($result): array {
+			function (string $bsn, string $subject, string $body, string $typeCode, array $options) use ($result): array {
+				// Logged as the seven positional arguments the recording was made with.
+				$args = [$bsn, $subject, $body, $typeCode, $options['attachment'], $options['category'], $options['caseRef']];
 				$this->log[] = ['adapter' => $args];
 				return $result;
 			}
 		);
 
-		$objects = $this->createMock(originalClassName: 'OCA\\OpenRegister\\Contract\\ObjectServiceInterface');
+		$objects = $this->createMock('OCA\\OpenRegister\\Contract\\ObjectServiceInterface');
 		$objects->method('saveObject')->willReturnCallback(
 			function (array $object, ...$rest): object {
 				$rest = array_slice(LegacyObjectArgs::positional(method: 'saveObject', args: [$object, ...$rest]), 1);
 				$this->log[] = ['saveObject' => ['object' => $object, 'named' => $rest]];
-				$entity = $this->createMock(originalClassName: 'OCA\\OpenRegister\\Contract\\ObjectEntityInterface');
+				$entity = $this->createMock('OCA\\OpenRegister\\Contract\\ObjectEntityInterface');
 				$entity->method('jsonSerialize')->willReturn(array_merge($object, ['id' => 'message-1']));
 
 				return $entity;
 			}
 		);
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			function (string $key): string {
 				$this->log[] = ['getConfigValue' => $key];
@@ -133,29 +135,31 @@ class BerichtenboxSendGoldenTest extends TestCase {
 			}
 		);
 
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(IAppManager::class);
 		$apps->method('getInstalledApps')->willReturn(['openregister']);
 		if ($installed === false) {
-			$apps = $this->createMock(originalClassName: IAppManager::class);
+			$apps = $this->createMock(IAppManager::class);
 			$apps->method('getInstalledApps')->willReturn([]);
 		}
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($objects);
 		if ($installed === null) {
-			$container = $this->createMock(originalClassName: ContainerInterface::class);
+			$container = $this->createMock(ContainerInterface::class);
 			$container->method('get')->willThrowException(new \RuntimeException('container down'));
 		}
 
-		$timeline = $this->createMock(originalClassName: CaseTimeline::class);
+		$timeline = $this->createMock(CaseTimeline::class);
 		$timeline->method('record')->willReturnCallback(
-			function (string $caseId, string $kind, string $message, array $fields = [], string $visibility = 'internal'): string {
+			function (string $caseId, string $kind, string $message, array $options = []): string {
+				$fields = $options['fields'] ?? [];
+				$visibility = $options['visibility'] ?? 'internal';
 				$this->log[] = ['timeline' => compact('caseId', 'kind', 'message', 'fields', 'visibility')];
 				return 'entry-1';
 			}
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		foreach (['info', 'warning', 'error'] as $level) {
 			$logger->method($level)->willReturnCallback(
 				function (string $message, array $context = []) use ($level): void {
@@ -164,7 +168,7 @@ class BerichtenboxSendGoldenTest extends TestCase {
 			);
 		}
 
-		$account = $this->createMock(originalClassName: BackgroundServiceAccount::class);
+		$account = $this->createMock(BackgroundServiceAccount::class);
 		$account->method('runAsWhenNobodyIsSignedIn')->willReturnCallback(static fn (callable $operation): mixed => $operation());
 
 		return new BerichtenboxService(

@@ -27,13 +27,15 @@ use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Finding an integriq reader, under either app id, and naming why none answers.
  *
- * @covers \OCA\Dossiq\Service\Registry\IntegriqLeaf
- * @uses \OCA\Dossiq\Support\FleetAppId
  */
+#[CoversClass(\OCA\Dossiq\Service\Registry\IntegriqLeaf::class)]
+#[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
 class IntegriqLeafTest extends TestCase {
 
 	/**

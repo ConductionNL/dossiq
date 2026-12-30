@@ -31,16 +31,17 @@ use OCA\Dossiq\Command\PortalDrainCalls;
 use OCA\Dossiq\Command\PortalDrainSetup;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Unit tests for PortalDrainCalls.
- *
- * @covers \OCA\Dossiq\Command\PortalDrainCalls
- * @uses   \OCA\Dossiq\Command\PortalDrainSetup
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[UsesClass(\OCA\Dossiq\Command\PortalDrainSetup::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[CoversClass(\OCA\Dossiq\Command\PortalDrainCalls::class)]
 final class PortalDrainCallsTest extends TestCase {
 
 	/**
@@ -170,7 +171,7 @@ final class PortalDrainCallsTest extends TestCase {
 	 */
 	public function testTheHoldingCaseIsFoundByTheSourceId(): void {
 		$objects = $this->objects();
-		$existing = $this->calls(objects: $objects, submitter: $this->submitter(), admin: $this->createMock(originalClassName: IUser::class))
+		$existing = $this->calls(objects: $objects, submitter: $this->submitter(), admin: $this->createMock(IUser::class))
 			->existingCase();
 
 		$this->assertSame(expected: 'case-9', actual: $existing(['id' => 'pv-1']));
@@ -185,7 +186,7 @@ final class PortalDrainCallsTest extends TestCase {
 	 * @return void
 	 */
 	public function testACaseIsSubmittedAndARefusalIsItsFindings(): void {
-		$admin = $this->createMock(originalClassName: IUser::class);
+		$admin = $this->createMock(IUser::class);
 		$submitter = $this->submitter();
 		$submit = $this->calls(objects: $this->objects(), submitter: $submitter, admin: $admin)->submitter();
 
@@ -212,7 +213,7 @@ final class PortalDrainCallsTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusalWithFindingsAnswersThoseFindings(): void {
-		$admin = $this->createMock(originalClassName: IUser::class);
+		$admin = $this->createMock(IUser::class);
 		$findings = [['property' => 'title', 'code' => 'required', 'message' => 'The title is required.']];
 		$withFindings = new class('refused', $findings) extends RuntimeException {
 			/**
@@ -273,7 +274,7 @@ final class PortalDrainCallsTest extends TestCase {
 	 */
 	public function testASourceIsMarkedWithItsCase(): void {
 		$objects = $this->objects();
-		$mark = $this->calls(objects: $objects, submitter: $this->submitter(), admin: $this->createMock(originalClassName: IUser::class))
+		$mark = $this->calls(objects: $objects, submitter: $this->submitter(), admin: $this->createMock(IUser::class))
 			->sourceMarker();
 
 		$mark(['id' => 'pv-1', 'uuid' => 'pv-1', '@self' => ['x' => 1], 'kind' => 'klachtschrift'], 'case-new');

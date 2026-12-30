@@ -38,16 +38,17 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * Unit tests for CaseGoalController.
- *
- * @covers \OCA\Dossiq\Controller\CaseGoalController
- * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseGoalController::class)]
 class CaseGoalControllerTest extends TestCase {
 
 	/**
@@ -83,14 +84,14 @@ class CaseGoalControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$this->goals = $this->createMock(originalClassName: CasePlanGoals::class);
-		$this->guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
-		$this->caseTypes = $this->createMock(originalClassName: PauseReasonReader::class);
+		$this->request = $this->createMock(IRequest::class);
+		$this->goals = $this->createMock(CasePlanGoals::class);
+		$this->guard = $this->createMock(CaseAccessQuestion::class);
+		$this->caseTypes = $this->createMock(PauseReasonReader::class);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('pieter');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		$this->controller = new CaseGoalController(

@@ -28,14 +28,13 @@ use OCA\Dossiq\Tests\Support\FunctionShadow;
 use OCA\Integriq\Event\DeliveryRequestedEvent;
 use OCA\Integriq\Event\SourceRequestedEvent;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 
 require_once __DIR__ . '/../../Support/function-shadows.php';
 
-/**
- * @covers \OCA\Dossiq\Service\NotificatieService
- */
+#[CoversClass(\OCA\Dossiq\Service\NotificatieService::class)]
 class NotificatieServiceEdgesTest extends TestCase {
 
 	/**
@@ -99,7 +98,7 @@ class NotificatieServiceEdgesTest extends TestCase {
 				throw new \RuntimeException('Could not resolve ' . $name);
 			}//end get()
 		};
-		$mapping = $this->createMock(originalClassName: ZgwMappingService::class);
+		$mapping = $this->createMock(ZgwMappingService::class);
 		$mapping->expects($this->never())->method('getMapping');
 
 		$service = new NotificatieService(zgwMappingService: $mapping, logger: $this->logger(), dispatcher: $this->dispatcher());
@@ -119,7 +118,7 @@ class NotificatieServiceEdgesTest extends TestCase {
 	 */
 	public function testWithoutAMappingTheStoreIsNotSearched(): void {
 		$store = $this->store(subscriptions: [$this->abonnement()]);
-		$mapping = $this->createMock(originalClassName: ZgwMappingService::class);
+		$mapping = $this->createMock(ZgwMappingService::class);
 		$mapping->expects($this->once())->method('getMapping')->with('abonnement')->willReturn(null);
 
 		$this->publishOn(service: $this->service(store: $store, mapping: $mapping));
@@ -355,7 +354,7 @@ class NotificatieServiceEdgesTest extends TestCase {
 		};
 
 		if ($mapping === null) {
-			$mapping = $this->createMock(originalClassName: ZgwMappingService::class);
+			$mapping = $this->createMock(ZgwMappingService::class);
 			$mapping->method('getMapping')->willReturn(['sourceRegister' => 'r', 'sourceSchema' => 's']);
 		}
 
@@ -371,7 +370,7 @@ class NotificatieServiceEdgesTest extends TestCase {
 	 * @return IEventDispatcher
 	 */
 	private function dispatcher(string $source = 'ok', string $delivery = 'ok'): IEventDispatcher {
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			function (object $event) use ($source, $delivery): void {
 				$this->dispatched[] = $event;
@@ -495,9 +494,11 @@ class NotificatieServiceEdgesTest extends TestCase {
 	private function publishOn(NotificatieService $service, array $characteristics = []): void {
 		$service->publish(
 			channel: 'zaken',
-			hoofdObject: 'https://zaken.example.com/zaken/1',
-			resource: 'status',
-			resourceUrl: 'https://zaken.example.com/zaken/1/status',
+			target: [
+				'hoofdObject' => 'https://zaken.example.com/zaken/1',
+				'resource' => 'status',
+				'resourceUrl' => 'https://zaken.example.com/zaken/1/status',
+			],
 			action: 'create',
 			characteristics: $characteristics
 		);

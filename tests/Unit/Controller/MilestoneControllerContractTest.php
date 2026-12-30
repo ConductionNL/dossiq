@@ -42,18 +42,20 @@ use OCA\Dossiq\Controller\MilestoneController;
 use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\MilestoneService;
 use OCP\AppFramework\Http;
+use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Wire-contract tests for MilestoneController.
- *
- * @covers \OCA\Dossiq\Controller\MilestoneController
- * @uses \OCA\Dossiq\Controller\Support\CaseAccessRefusal
  */
+#[UsesClass(\OCA\Dossiq\Controller\Support\CaseAccessRefusal::class)]
+#[CoversClass(\OCA\Dossiq\Controller\MilestoneController::class)]
 class MilestoneControllerContractTest extends TestCase {
 
 	/**
@@ -92,6 +94,13 @@ class MilestoneControllerContractTest extends TestCase {
 	private MilestoneController $controller;
 
 	/**
+	 * The group manager mock.
+	 *
+	 * @var IGroupManager&MockObject
+	 */
+	private IGroupManager $groupManager;
+
+	/**
 	 * Build the controller with all collaborators mocked.
 	 *
 	 * @return void
@@ -102,6 +111,7 @@ class MilestoneControllerContractTest extends TestCase {
 		$this->request = $this->createMock(IRequest::class);
 		$this->milestoneService = $this->createMock(MilestoneService::class);
 		$this->userSession = $this->createMock(IUserSession::class);
+		$this->groupManager = $this->createMock(IGroupManager::class);
 		$this->caseAccessGuard = $this->createMock(CaseAccessQuestion::class);
 
 		$this->controller = new MilestoneController(
@@ -110,6 +120,7 @@ class MilestoneControllerContractTest extends TestCase {
 			milestoneService: $this->milestoneService,
 			userSession: $this->userSession,
 			caseAccessGuard: $this->caseAccessGuard,
+			groupManager: $this->groupManager,
 		);
 	}//end setUp()
 
@@ -450,13 +461,82 @@ class MilestoneControllerContractTest extends TestCase {
 		$this->assertSame(['error' => 'Milestone was never reached'], $response->getData());
 	}//end testReverseReportsADomainRefusalAs400()
 	/**
-	 * Let the signed-in caller change the case, and put ms-1 on its type.
+	 * A case type that names a reversal group refuses a caller outside it with 403 and the spec's message.
 	 *
 	 * @return void
 	 */
-	private function allowChange(): void {
+	public function testReverseRefusesACallerOutsideTheCaseTypesGroupWith403(): void {
+		$this->signIn(uid: 'alice');
+		$this->allowChange(reversalGroup: 'dossiq-coordinatoren');
+		$this->withParams(['reason' => 'Onterecht gemarkeerd']);
+		$this->groupManager->method('isInGroup')->with('alice', 'dossiq-coordinatoren')->willReturn(false);
+		$this->milestoneService->expects($this->never())->method('reverseMilestone');
+
+		$response = $this->controller->reverse(caseId: 'zaak-1', milestoneId: 'ms-1');
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+		$this->assertSame(['error' => 'Alleen een coordinator kan mijlpalen terugdraaien'], $response->getData());
+	}//end testReverseRefusesACallerOutsideTheCaseTypesGroupWith403()
+
+	/**
+	 * A member of the named group reverses as before.
+	 *
+	 * @return void
+	 */
+	public function testReverseLetsAMemberOfTheCaseTypesGroupThrough(): void {
+		$this->signIn(uid: 'carla');
+		$this->allowChange(reversalGroup: 'dossiq-coordinatoren');
+		$this->withParams(['reason' => 'Onterecht gemarkeerd']);
+		$this->groupManager->method('isInGroup')->with('carla', 'dossiq-coordinatoren')->willReturn(true);
+		$this->milestoneService->expects($this->once())->method('reverseMilestone')->willReturn(true);
+
+		$response = $this->controller->reverse(caseId: 'zaak-1', milestoneId: 'ms-1');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+	}//end testReverseLetsAMemberOfTheCaseTypesGroupThrough()
+
+	/**
+	 * With no group named, anyone with write access reverses and no group is looked up.
+	 *
+	 * @return void
+	 */
+	public function testReverseWithoutAGroupSettingNeedsNoMembership(): void {
+		$this->signIn(uid: 'alice');
+		$this->allowChange();
+		$this->withParams(['reason' => 'Onterecht gemarkeerd']);
+		$this->groupManager->expects($this->never())->method('isInGroup');
+		$this->milestoneService->expects($this->once())->method('reverseMilestone')->willReturn(true);
+
+		$this->assertSame(Http::STATUS_OK, $this->controller->reverse(caseId: 'zaak-1', milestoneId: 'ms-1')->getStatus());
+	}//end testReverseWithoutAGroupSettingNeedsNoMembership()
+
+	/**
+	 * A case type that cannot be read refuses with 503 rather than letting everyone reverse.
+	 *
+	 * @return void
+	 */
+	public function testReverseRefusesWith503WhenTheCaseTypeCannotBeRead(): void {
+		$this->signIn(uid: 'alice');
 		$this->caseAccessGuard->method('allowsHandle')->willReturn(true);
 		$this->milestoneService->method('definitionOnCase')->willReturn(true);
+		$this->milestoneService->method('reversalGroupOnCase')->willReturn(null);
+		$this->withParams(['reason' => 'Onterecht gemarkeerd']);
+		$this->milestoneService->expects($this->never())->method('reverseMilestone');
+
+		$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $this->controller->reverse(caseId: 'zaak-1', milestoneId: 'ms-1')->getStatus());
+	}//end testReverseRefusesWith503WhenTheCaseTypeCannotBeRead()
+
+	/**
+	 * Let the signed-in caller change the case, and put ms-1 on its type.
+	 *
+	 * @param string $reversalGroup The group the case type names for reversals, empty for none.
+	 *
+	 * @return void
+	 */
+	private function allowChange(string $reversalGroup = ''): void {
+		$this->caseAccessGuard->method('allowsHandle')->willReturn(true);
+		$this->milestoneService->method('definitionOnCase')->willReturn(true);
+		$this->milestoneService->method('reversalGroupOnCase')->willReturn($reversalGroup);
 	}//end allowChange()
 
 	/**

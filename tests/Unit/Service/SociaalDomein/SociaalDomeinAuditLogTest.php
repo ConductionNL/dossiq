@@ -37,18 +37,19 @@ use OCA\Dossiq\Service\SociaalDomein\CrossDomainExistence;
 use OCA\Dossiq\Service\SociaalDomein\SociaalDomeinStore;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The ground, the refusal without one, and what the log carries.
  *
- * @covers \OCA\Dossiq\Service\SociaalDomein\CrossDomainExistence
- *
- * @uses \OCA\Dossiq\Service\SociaalDomein\SociaalDomeinStore
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\SettingsService
- * @uses \OCA\Dossiq\Service\SociaalDomein\DomainLookup
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\SociaalDomein\CrossDomainExistence::class)]
+#[UsesClass(\OCA\Dossiq\Service\SociaalDomein\SociaalDomeinStore::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Dossiq\Service\SociaalDomein\DomainLookup::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class SociaalDomeinAuditLogTest extends TestCase {
 
 	/**

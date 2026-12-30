@@ -29,11 +29,10 @@ namespace OCA\Dossiq\Tests\Unit\Service\Cases;
 use OCA\Dossiq\Kernel\Contracts\CaseObjectReaderInterface;
 use OCA\Dossiq\Kernel\Contracts\ConfiguredRegistryServiceInterface;
 use OCA\Dossiq\Service\Cases\PublicRestrictionRequests;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Service\Cases\PublicRestrictionRequests
- */
+#[CoversClass(\OCA\Dossiq\Service\Cases\PublicRestrictionRequests::class)]
 class PublicRestrictionRequestsTest extends TestCase {
 
 	/**
@@ -47,10 +46,10 @@ class PublicRestrictionRequestsTest extends TestCase {
 	 * @return array<int, array<string, mixed>>|null
 	 */
 	private function requests(array $decision, ?array $case, ?array $caseType, array $locations = []): ?array {
-		$cases = $this->createMock(originalClassName: CaseObjectReaderInterface::class);
+		$cases = $this->createMock(CaseObjectReaderInterface::class);
 		$cases->method('fetchCaseById')->willReturn(value: $case);
 		$cases->method('loadCaseType')->willReturn(value: $caseType);
-		$registry = $this->createMock(originalClassName: ConfiguredRegistryServiceInterface::class);
+		$registry = $this->createMock(ConfiguredRegistryServiceInterface::class);
 		$registry->method('list')->willReturn(value: $locations);
 
 		return (new PublicRestrictionRequests(cases: $cases, registry: $registry))->forDecision(decision: $decision);

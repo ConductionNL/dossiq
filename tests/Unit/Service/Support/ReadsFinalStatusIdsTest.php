@@ -16,12 +16,13 @@ use OCA\Dossiq\Service\Support\ReadsFinalStatusIds;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use stdClass;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Final status ids with and without a schema, rows or a working search.
  *
- * @covers \OCA\Dossiq\Service\Support\ReadsFinalStatusIds
  */
+#[CoversClass(\OCA\Dossiq\Service\Support\ReadsFinalStatusIds::class)]
 final class ReadsFinalStatusIdsTest extends TestCase {
 
 	/**

@@ -23,16 +23,18 @@ namespace OCA\Dossiq\Tests\Unit\Service\Reporting;
 use DateTimeImmutable;
 use OCA\Dossiq\Service\Reporting\ProcessingTimeRows;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Family merging in the performance table, and the running term of an open case.
  *
- * @covers \OCA\Dossiq\Service\Reporting\ProcessingTimeRows
- * @uses \OCA\Dossiq\Service\Reporting\ProcessingTimeCalculator
- * @uses \OCA\Dossiq\Service\Reporting\AtRiskScan
- * @uses \OCA\Dossiq\Service\Reporting\RiskMeasure
- * @uses \OCA\Dossiq\Service\Term\DayCount
  */
+#[CoversClass(\OCA\Dossiq\Service\Reporting\ProcessingTimeRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Reporting\ProcessingTimeCalculator::class)]
+#[UsesClass(\OCA\Dossiq\Service\Reporting\AtRiskScan::class)]
+#[UsesClass(\OCA\Dossiq\Service\Reporting\RiskMeasure::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
 class ProcessingTimeRowsFamilyTest extends TestCase {
 
 	private ProcessingTimeRows $rows;

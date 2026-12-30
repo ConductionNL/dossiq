@@ -17,6 +17,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Support;
 
 use OCA\Dossiq\Support\OptionalService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -24,9 +25,8 @@ use stdClass;
 
 /**
  * A missing class, a failing container and a non-object all answer null.
- *
- * @covers \OCA\Dossiq\Support\OptionalService
  */
+#[CoversClass(\OCA\Dossiq\Support\OptionalService::class)]
 class OptionalServiceTest extends TestCase {
 
 	public function testUnknownClassNeverReachesTheContainer(): void {

@@ -35,6 +35,8 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -42,10 +44,10 @@ use Psr\Log\LoggerInterface;
 /**
  * The flag-changing endpoints' refusals and answers.
  *
- * @covers \OCA\Dossiq\Controller\CaseAttentionController
  *
  * @spec openspec/specs/case-management/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseAttentionController::class)]
 class CaseAttentionGateGoldenTest extends TestCase {
 	/**
 	 * The flag service double.
@@ -74,9 +76,9 @@ class CaseAttentionGateGoldenTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->flags = $this->createMock(originalClassName: CaseAttentionFlagService::class);
-		$this->guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
-		$this->session = $this->createMock(originalClassName: IUserSession::class);
+		$this->flags = $this->createMock(CaseAttentionFlagService::class);
+		$this->guard = $this->createMock(CaseAccessQuestion::class);
+		$this->session = $this->createMock(IUserSession::class);
 	}//end setUp()
 
 	/**
@@ -93,10 +95,9 @@ class CaseAttentionGateGoldenTest extends TestCase {
 	 *
 	 * @param string $endpoint The endpoint.
 	 *
-	 * @dataProvider endpoints
-	 *
 	 * @return void
 	 */
+	#[DataProvider('endpoints')]
 	public function testWithoutAUserTheCallIsUnauthenticated(string $endpoint): void {
 		$this->session->method('getUser')->willReturn(null);
 		$this->guard->expects(self::never())->method('allowsHandle');
@@ -110,10 +111,9 @@ class CaseAttentionGateGoldenTest extends TestCase {
 	 *
 	 * @param string $endpoint The endpoint.
 	 *
-	 * @dataProvider endpoints
-	 *
 	 * @return void
 	 */
+	#[DataProvider('endpoints')]
 	public function testWithoutMutationAccessTheCallIsForbidden(string $endpoint): void {
 		$user = $this->signIn();
 		$this->guard->expects(self::once())->method('allowsHandle')->with('c-1', $user)->willReturn(false);
@@ -130,10 +130,9 @@ class CaseAttentionGateGoldenTest extends TestCase {
 	 *
 	 * @param string $endpoint The endpoint.
 	 *
-	 * @dataProvider endpoints
-	 *
 	 * @return void
 	 */
+	#[DataProvider('endpoints')]
 	public function testAnAllowedCallChangesTheFlag(string $endpoint): void {
 		$this->signIn();
 		$this->guard->method('allowsHandle')->willReturn(true);
@@ -148,7 +147,7 @@ class CaseAttentionGateGoldenTest extends TestCase {
 	 * @return IUser The user.
 	 */
 	private function signIn(): IUser {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('sanne');
 		$this->session->method('getUser')->willReturn($user);
 
@@ -163,15 +162,15 @@ class CaseAttentionGateGoldenTest extends TestCase {
 	 * @return array{0: int, 1: mixed} Status and data.
 	 */
 	private function answer(string $endpoint): array {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 		$controller = new CaseAttentionController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			flags: $this->flags,
 			caseAccessGuard: $this->guard,
 			userSession: $this->session,
 			l10n: $l10n,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 		$response = $controller->$endpoint(caseId: 'c-1', reason: 'why');
 

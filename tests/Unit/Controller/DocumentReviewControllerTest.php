@@ -38,43 +38,44 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Relevance and the summary through the real reviews, summary and assessment service.
  *
- * @covers \OCA\Dossiq\Controller\DocumentReviewController
- * @uses \OCA\Dossiq\Controller\Support\ReviewCaseCaller
- * @covers \OCA\Dossiq\Review\ReviewSummary
- * @covers \OCA\Dossiq\Review\DocumentRelevance
- * @covers \OCA\Dossiq\Review\ReviewBatches
- * @uses \OCA\Dossiq\Review\ReviewBatchStore
- * @covers \OCA\Dossiq\Review\PagesSeen
- * @covers \OCA\Dossiq\Review\ReviewConfiguration
- *
  * @spec openspec/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
- * @uses \OCA\Dossiq\Review\OutstandingDocuments
- * @uses \OCA\Dossiq\Review\DisclosureAssessmentValidator
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Review\ReviewDepth
- * @uses \OCA\Dossiq\Review\DocumentAssessments
- * @uses \OCA\Dossiq\Service\AssessmentBatchTarget
- * @uses \OCA\Dossiq\Service\Assessment\PartlyPublicRows
- * @uses \OCA\Dossiq\Disclosure\DisclosureCaseDocuments
- * @uses \OCA\Dossiq\Disclosure\DisclosureRefusalGrounds
- * @uses \OCA\Dossiq\Review\BatchSelection
- * @uses \OCA\Dossiq\Review\ReviewWrites
- * @uses \OCA\Dossiq\Service\CaseDocuments\CaseDocumentProvenance
- * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore
- * @uses \OCA\Dossiq\Review\CaseAssessmentRows
- * @uses \OCA\Dossiq\Service\Custody\DossierRegister
- * @uses \OCA\Dossiq\Review\CaseDocumentScope
- * @uses \OCA\Dossiq\Service\Assessment\AssessmentBatchWriter
- * @uses \OCA\Dossiq\Service\Assessment\AssessmentRecords
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- * @uses \OCA\Dossiq\Review\RelevanceReading
  */
+#[UsesClass(\OCA\Dossiq\Controller\Support\ReviewCaseCaller::class)]
+#[UsesClass(\OCA\Dossiq\Review\ReviewBatchStore::class)]
+#[CoversClass(\OCA\Dossiq\Controller\DocumentReviewController::class)]
+#[CoversClass(\OCA\Dossiq\Review\ReviewSummary::class)]
+#[CoversClass(\OCA\Dossiq\Review\DocumentRelevance::class)]
+#[CoversClass(\OCA\Dossiq\Review\ReviewBatches::class)]
+#[CoversClass(\OCA\Dossiq\Review\PagesSeen::class)]
+#[CoversClass(\OCA\Dossiq\Review\ReviewConfiguration::class)]
+#[UsesClass(\OCA\Dossiq\Review\OutstandingDocuments::class)]
+#[UsesClass(\OCA\Dossiq\Review\DisclosureAssessmentValidator::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Review\ReviewDepth::class)]
+#[UsesClass(\OCA\Dossiq\Review\DocumentAssessments::class)]
+#[UsesClass(\OCA\Dossiq\Service\AssessmentBatchTarget::class)]
+#[UsesClass(\OCA\Dossiq\Service\Assessment\PartlyPublicRows::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosureCaseDocuments::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosureRefusalGrounds::class)]
+#[UsesClass(\OCA\Dossiq\Review\BatchSelection::class)]
+#[UsesClass(\OCA\Dossiq\Review\ReviewWrites::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\CaseDocumentProvenance::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore::class)]
+#[UsesClass(\OCA\Dossiq\Review\CaseAssessmentRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
+#[UsesClass(\OCA\Dossiq\Review\CaseDocumentScope::class)]
+#[UsesClass(\OCA\Dossiq\Service\Assessment\AssessmentBatchWriter::class)]
+#[UsesClass(\OCA\Dossiq\Service\Assessment\AssessmentRecords::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Review\RelevanceReading::class)]
 class DocumentReviewControllerTest extends TestCase {
 
 	/**
@@ -127,7 +128,7 @@ class DocumentReviewControllerTest extends TestCase {
 		$reviews = new DocumentRelevance(settingsService: $settings, logger: $logger);
 		$assessments = new DocumentAssessments(
 			settingsService: $settings,
-			userSession: $this->createMock(originalClassName: IUserSession::class),
+			userSession: $this->createMock(IUserSession::class),
 			logger: $logger,
 			caseDocuments: null,
 			refusalGrounds: null,
@@ -149,7 +150,7 @@ class DocumentReviewControllerTest extends TestCase {
 		);
 		$caseDocuments = new DisclosureCaseDocuments(
 			settingsService: $settings,
-			rootFolder: $this->createMock(originalClassName: IRootFolder::class),
+			rootFolder: $this->createMock(IRootFolder::class),
 			logger: $logger
 		);
 		$tasks = $this->createMock(EngineTaskGateway::class);

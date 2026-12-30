@@ -32,11 +32,11 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository
- * @uses   \OCA\Dossiq\Service\DecisionDocument\FrozenDecisionRefusal
- */
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\FrozenDecisionRefusal::class)]
 class DecisionDocumentRepositoryCoverageTest extends TestCase {
 
 	/**
@@ -68,13 +68,13 @@ class DecisionDocumentRepositoryCoverageTest extends TestCase {
 				throw $this->refusal;
 			}//end saveObject()
 		};
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (['register' => 'dossiq', 'beschikking_schema' => 'beschikking'][$key] ?? $default)
 		);
 
-		return new DecisionDocumentRepository(settingsService: $settings, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		return new DecisionDocumentRepository(settingsService: $settings, logger: $this->createMock(LoggerInterface::class));
 	}//end repositoryRefusing()
 
 	/**

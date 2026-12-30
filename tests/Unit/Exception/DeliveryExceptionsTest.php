@@ -16,14 +16,13 @@ namespace OCA\Dossiq\Tests\Unit\Exception;
 use OCA\Dossiq\Exception\ForfeitInvoiceNotRaisedException;
 use OCA\Dossiq\Exception\NoticeNotSentException;
 use OCA\Dossiq\Exception\RecipientOptedOutException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Exception\NoticeNotSentException
- * @covers \OCA\Dossiq\Exception\RecipientOptedOutException
- * @covers \OCA\Dossiq\Exception\ForfeitInvoiceNotRaisedException
- */
+#[CoversClass(\OCA\Dossiq\Exception\NoticeNotSentException::class)]
+#[CoversClass(\OCA\Dossiq\Exception\RecipientOptedOutException::class)]
+#[CoversClass(\OCA\Dossiq\Exception\ForfeitInvoiceNotRaisedException::class)]
 class DeliveryExceptionsTest extends TestCase {
 
 	public function testANoticeNotSentKeepsItsReasonAndDelivery(): void {

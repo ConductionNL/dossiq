@@ -33,6 +33,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Intake;
 use OCA\Dossiq\Service\Intake\DuplicatePolicy;
 use OCP\IGroupManager;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -40,10 +41,9 @@ use Psr\Log\NullLogger;
 /**
  * The duplicate declaration and the candidate sent to the check.
  *
- * @covers \OCA\Dossiq\Service\Intake\DuplicatePolicy
- *
  * @spec openspec/specs/friendly-case-create-form/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Intake\DuplicatePolicy::class)]
 class DuplicatePolicyDeclarationTest extends TestCase {
 
 	/**
@@ -101,10 +101,10 @@ class DuplicatePolicyDeclarationTest extends TestCase {
 	 * @return DuplicatePolicy The policy.
 	 */
 	private function policy(object $detection, array $memberOf = []): DuplicatePolicy {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($detection);
 
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isInGroup')->willReturnCallback(
 			static fn (string $uid, string $group): bool => $uid === 'alice' && in_array($group, $memberOf, true)
 		);
@@ -118,7 +118,7 @@ class DuplicatePolicyDeclarationTest extends TestCase {
 	 * @return IUser The user.
 	 */
 	private function alice(): IUser {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 
 		return $user;

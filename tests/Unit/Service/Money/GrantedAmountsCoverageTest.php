@@ -26,12 +26,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Money;
 
 use OCA\Dossiq\Service\Money\GrantedAmounts;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The granted amount of one execution and the running sum over several.
  *
- * @covers \OCA\Dossiq\Service\Money\GrantedAmounts
  */
+#[CoversClass(\OCA\Dossiq\Service\Money\GrantedAmounts::class)]
 class GrantedAmountsCoverageTest extends TestCase {
 
 	/**

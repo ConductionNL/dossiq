@@ -6,13 +6,13 @@
  * Task 4.6 of advice-onto-task. While `advice_store` is `task`, a request written
  * before that (or before this release) has a schema row and no task, so the
  * task store the reads move to would miss it. This step writes the missing
- * task for every `adviesAanvraag` and `consultation` row, in the state the
+ * task for every `adviceRequestRecord` and `consultation` row, in the state the
  * row is in, keyed on the row so a second run writes nothing. The rows stay:
  * the schemas leave the register only in the remove step, one release later.
  *
  * With `advice_store` set to `schema` it does nothing: a task written then
  * would not follow the row's later transitions. An unset setting reads as
- * `task` (design decision 7), so an upgraded instance moves its rows once.
+ * `schema` (design decision 7), so only an instance set to `task` moves its rows.
  *
  * @category Repair
  * @package  OCA\Dossiq\Repair
@@ -65,7 +65,7 @@ class MoveAdviceRequestsOntoTasks implements IRepairStep {
 	 * @var array<string, string>
 	 */
 	private const SCHEMAS = [
-		'advies_aanvraag_schema' => 'adviesAanvraag',
+		'advice_request_record_schema' => 'adviceRequestRecord',
 		'consultation_schema' => 'consultation',
 	];
 

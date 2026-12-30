@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * The settings store joins a settings read the admin page's sections still
  * have in flight, so one page load sends one GET /api/settings.
  *

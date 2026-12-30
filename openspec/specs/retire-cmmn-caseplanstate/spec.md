@@ -17,12 +17,14 @@ For caseTypes with `handlingModel: cmmn`, dossiq SHALL read the case plan from, 
 - @e2e covered by the retirement journey spec, `tests/e2e/cmmn-retirement.spec.ts` (tasks.md 5.1)
 
 #### Scenario: An illegal transition is refused by openregister, not judged locally
+@e2e exclude covered in the library that draws the panel by ConductionNL/nextcloud-vue tests/components/CnPlanWidget.spec.js::shows a refused move in OpenRegister's words (vitest): a 409 from OpenRegister's transition route is shown in OpenRegister's own words and dossiq adds no local opinion. That the refusal names the item, type, from-state and to-state is OpenRegister's message and is asserted there
 
 - **GIVEN** a plan item in a terminal state
 - **WHEN** a further transition is requested from the panel
 - **THEN** openregister refuses it naming the item, type, from-state and to-state, and dossiq relays that refusal without a second local opinion
 
 #### Scenario: openregister unavailable fails closed
+@e2e exclude covered in the library that draws the panel by ConductionNL/nextcloud-vue tests/components/CnPlanWidget.spec.js::reads 404 as no plan and any other failure as an error with a retry (vitest): a failed plan request shows the error state with a retry button and no empty plan; dossiq has no local plan evaluation to fall back to (tests/Unit/Service/CmmnRetirementTest.php)
 
 - **GIVEN** a CMMN case whose plan request to openregister fails
 - **WHEN** the case detail is opened

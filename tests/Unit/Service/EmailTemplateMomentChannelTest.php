@@ -29,6 +29,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\Email\EmailTemplateRepository;
 use OCA\Dossiq\Service\EmailTemplateService;
 use OCA\Dossiq\Service\IntegrationStatusService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -36,10 +37,9 @@ use Psr\Log\NullLogger;
 /**
  * Moment and channel through createTemplate() and updateTemplate().
  *
- * @covers \OCA\Dossiq\Service\EmailTemplateService
- *
  * @spec openspec/specs/case-types/spec.md#requirement-a-message-template-says-when-and-how-it-goes-out
  */
+#[CoversClass(\OCA\Dossiq\Service\EmailTemplateService::class)]
 class EmailTemplateMomentChannelTest extends TestCase {
 
 	/**
@@ -63,7 +63,7 @@ class EmailTemplateMomentChannelTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->repository = $this->createMock(originalClassName: EmailTemplateRepository::class);
+		$this->repository = $this->createMock(EmailTemplateRepository::class);
 		$this->repository->method('saveTemplate')->willReturnCallback(
 			function (array $payload): array {
 				$this->saved[] = $payload;
@@ -73,7 +73,7 @@ class EmailTemplateMomentChannelTest extends TestCase {
 		$this->service = new EmailTemplateService(
 			repository: $this->repository,
 			logger: new NullLogger(),
-			integrationStatus: $this->createMock(originalClassName: IntegrationStatusService::class),
+			integrationStatus: $this->createMock(IntegrationStatusService::class),
 		);
 	}//end setUp()
 

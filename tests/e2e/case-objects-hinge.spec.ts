@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Dossiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -62,11 +62,11 @@ const OR = '/index.php/apps/openregister/api'
  * `name` and `status` through `objectUrl`, so any OpenRegister object that
  * carries both is a valid target. The suite used to seed into a schema named
  * `object`, which the dossiq register does not declare (404 'Schema not
- * found: object'); `inspectieChecklist` is a dossiq schema with a `name`, a
+ * found: object'); `inspectionChecklistForm` is a dossiq schema with a `name`, a
  * `status` and only `name` + `caseType` required, so the hinge is exercised
  * on a real register object without inventing a schema.
  */
-const TARGET_SCHEMA = 'inspectieChecklist'
+const TARGET_SCHEMA = 'inspectionChecklistForm'
 
 /** The seeded case, the seeded object and the link between them. */
 let caseId = ''

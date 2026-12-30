@@ -24,15 +24,15 @@ use OCA\Dossiq\Review\DocumentVerdicts;
 use OCA\Dossiq\Service\CaseDocuments\InformatieobjectReader;
 use OCA\Dossiq\Service\CaseDocumentsService;
 use OCA\Dossiq\Service\ZgwDocumentService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The listing's rows carry the case's review verdict and its grounds for their document.
  *
- * @covers \OCA\Dossiq\Service\CaseDocuments\InformatieobjectReader
- *
  * @spec openspec/specs/files-review-row-verdict/spec.md#requirement-each-document-row-carries-its-verdict
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDocuments\InformatieobjectReader::class)]
 class InformatieobjectReaderReviewVerdictTest extends TestCase {
 
 	/**
@@ -44,8 +44,8 @@ class InformatieobjectReaderReviewVerdictTest extends TestCase {
 	 */
 	private function reader(?DocumentVerdicts $verdicts): InformatieobjectReader {
 		return new InformatieobjectReader(
-			fileService: $this->createMock(originalClassName: CaseDocumentsService::class),
-			documentService: $this->createMock(originalClassName: ZgwDocumentService::class),
+			fileService: $this->createMock(CaseDocumentsService::class),
+			documentService: $this->createMock(ZgwDocumentService::class),
 			reviewVerdicts: $verdicts,
 		);
 	}//end reader()
@@ -57,7 +57,7 @@ class InformatieobjectReaderReviewVerdictTest extends TestCase {
 	 * @return void
 	 */
 	public function testEachDocumentCarriesItsVerdictReadOnceForTheCase(): void {
-		$verdicts = $this->createMock(originalClassName: DocumentVerdicts::class);
+		$verdicts = $this->createMock(DocumentVerdicts::class);
 		$verdicts->expects($this->once())->method('byDocument')->with('case-1')->willReturn(['doc-1' => 'deels_openbaar', 'doc-3' => 'open']);
 		$verdicts->expects($this->once())->method('groundsByDocument')->with('case-1')->willReturn(['doc-1' => ['5.1.2.e'], 'doc-3' => []]);
 
@@ -82,7 +82,7 @@ class InformatieobjectReaderReviewVerdictTest extends TestCase {
 	 * @return void
 	 */
 	public function testGroundsGoOnlyOnRowsThatCarryAVerdict(): void {
-		$verdicts = $this->createMock(originalClassName: DocumentVerdicts::class);
+		$verdicts = $this->createMock(DocumentVerdicts::class);
 		$verdicts->method('byDocument')->willReturn(['doc-1' => 'openbaar', 'doc-3' => 'open']);
 		$verdicts->method('groundsByDocument')->willReturn(['doc-1' => [], 'doc-2' => ['5.1.2.e']]);
 
@@ -112,7 +112,7 @@ class InformatieobjectReaderReviewVerdictTest extends TestCase {
 			actual: $this->reader(verdicts: null)->withReviewVerdicts(caseId: 'case-1', documents: [['id' => 'a']])
 		);
 
-		$verdicts = $this->createMock(originalClassName: DocumentVerdicts::class);
+		$verdicts = $this->createMock(DocumentVerdicts::class);
 		$verdicts->expects($this->never())->method('byDocument');
 		$verdicts->expects($this->never())->method('groundsByDocument');
 		self::assertSame(expected: [], actual: $this->reader(verdicts: $verdicts)->withReviewVerdicts(caseId: 'case-1', documents: []));

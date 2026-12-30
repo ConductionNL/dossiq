@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -207,6 +207,16 @@ describe('grant dialogs', () => {
 			wrapper.find('[data-testid="interim-report-record-error"]').text(),
 		).toBe('Kon tussenrapportage niet aanmaken')
 		expect(wrapper.emitted('close')).toBeUndefined()
+	})
+
+	it('says the record could not be made when the server gives no reason', async () => {
+		mockPost.mockRejectedValue(new Error('offline'))
+		const wrapper = await mountDialog(InterimReportRecordDialog)
+		await wrapper.find('[data-testid="interim-report-record-number"]').setValue('TR-2')
+		await wrapper.find('[data-testid="interim-report-record-submit"]').trigger('click')
+		await flushPromises()
+
+		expect(wrapper.find('[data-testid="interim-report-record-error"]').text()).toBe('The interim report could not be recorded.')
 	})
 
 	it('says so when the case has no grant in execution', async () => {

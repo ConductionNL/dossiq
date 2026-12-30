@@ -26,12 +26,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Intake;
 
 use OCA\Dossiq\Service\Intake\MessagePreview;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The preview of messages a mailbox delivers in odd shapes.
  *
- * @covers \OCA\Dossiq\Service\Intake\MessagePreview
  */
+#[CoversClass(\OCA\Dossiq\Service\Intake\MessagePreview::class)]
 class MessagePreviewCoverageTest extends TestCase {
 
 	/**

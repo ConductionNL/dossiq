@@ -30,15 +30,15 @@ use OCA\Dossiq\Controller\SavedMailFiles;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Unit tests for SavedMailFiles.
- *
- * @covers \OCA\Dossiq\Controller\SavedMailFiles
  */
+#[CoversClass(\OCA\Dossiq\Controller\SavedMailFiles::class)]
 final class SavedMailFilesTest extends TestCase {
 
 	/**
@@ -50,9 +50,9 @@ final class SavedMailFilesTest extends TestCase {
 	 * @return IRootFolder
 	 */
 	private function root(mixed $node, string $expect = 'behandelaar'): IRootFolder {
-		$folder = $this->createMock(originalClassName: Folder::class);
+		$folder = $this->createMock(Folder::class);
 		$folder->method('getFirstNodeById')->with(42)->willReturn($node);
-		$root = $this->createMock(originalClassName: IRootFolder::class);
+		$root = $this->createMock(IRootFolder::class);
 		$root->method('getUserFolder')->with($expect)->willReturn($folder);
 		return $root;
 	}//end root()
@@ -63,13 +63,13 @@ final class SavedMailFilesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFileIsResolvedAsTheCaller(): void {
-		$file = $this->createMock(originalClassName: File::class);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$file = $this->createMock(File::class);
+		$logger = $this->createMock(LoggerInterface::class);
 
 		$found = new SavedMailFiles(rootFolder: $this->root(node: $file), logger: $logger);
 		$this->assertSame(expected: $file, actual: $found->nodeFor(uid: 'behandelaar', fileId: 42));
 
-		$folder = $this->createMock(originalClassName: Folder::class);
+		$folder = $this->createMock(Folder::class);
 		$this->assertNull(actual: (new SavedMailFiles(rootFolder: $this->root(node: $folder), logger: $logger))->nodeFor(uid: 'behandelaar', fileId: 42));
 		$this->assertNull(actual: (new SavedMailFiles(rootFolder: $this->root(node: null), logger: $logger))->nodeFor(uid: 'behandelaar', fileId: 42));
 	}//end testAFileIsResolvedAsTheCaller()
@@ -80,9 +80,9 @@ final class SavedMailFilesTest extends TestCase {
 	 * @return void
 	 */
 	public function testABadIdOrAFailingFolderAnswersNothing(): void {
-		$root = $this->createMock(originalClassName: IRootFolder::class);
+		$root = $this->createMock(IRootFolder::class);
 		$root->expects($this->once())->method('getUserFolder')->willThrowException(new RuntimeException('no such user'));
-		$files = new SavedMailFiles(rootFolder: $root, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$files = new SavedMailFiles(rootFolder: $root, logger: $this->createMock(LoggerInterface::class));
 
 		$this->assertNull(actual: $files->nodeFor(uid: 'behandelaar', fileId: 0));
 		$this->assertNull(actual: $files->nodeFor(uid: 'behandelaar', fileId: -3));
@@ -96,18 +96,18 @@ final class SavedMailFilesTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheContentIsReadAndAStorageFailureIsLogged(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'SavedMailController: a saved mail file could not be read from storage',
 			['case' => 'case-114', 'file' => 42, 'error' => 'storage is gone']
 		);
-		$files = new SavedMailFiles(rootFolder: $this->createMock(originalClassName: IRootFolder::class), logger: $logger);
+		$files = new SavedMailFiles(rootFolder: $this->createMock(IRootFolder::class), logger: $logger);
 
-		$readable = $this->createMock(originalClassName: File::class);
+		$readable = $this->createMock(File::class);
 		$readable->method('getContent')->willReturn("From: a@b.nl\r\n\r\ntekst");
 		$this->assertSame(expected: "From: a@b.nl\r\n\r\ntekst", actual: $files->contentOf(node: $readable, caseId: 'case-114', fileId: 42));
 
-		$broken = $this->createMock(originalClassName: File::class);
+		$broken = $this->createMock(File::class);
 		$broken->method('getContent')->willThrowException(new RuntimeException('storage is gone'));
 		$this->assertNull(actual: $files->contentOf(node: $broken, caseId: 'case-114', fileId: 42));
 	}//end testTheContentIsReadAndAStorageFailureIsLogged()

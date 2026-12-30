@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -33,6 +33,7 @@ const FIGURES: Array<[string, 'toDestroy' | 'toTransfer' | 'overdue']> = [
 ]
 
 test.describe('Retention report', () => {
+	// @e2e openspec/specs/retention-report/spec.md#opening-the-card
 	test("the Archiving card opens the report, which shows the endpoint's figures", async ({
 		page,
 	}) => {

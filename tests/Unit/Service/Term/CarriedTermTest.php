@@ -22,12 +22,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Term;
 
 use OCA\Dossiq\Service\Term\CarriedTerm;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The status a carried term takes, and the copy with a definition.
  *
- * @covers \OCA\Dossiq\Service\Term\CarriedTerm
  */
+#[CoversClass(\OCA\Dossiq\Service\Term\CarriedTerm::class)]
 class CarriedTermTest extends TestCase {
 
 	private function term(int $extensions = 0, bool $suspended = false): CarriedTerm {

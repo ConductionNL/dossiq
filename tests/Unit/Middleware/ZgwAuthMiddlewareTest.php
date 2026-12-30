@@ -24,16 +24,18 @@ namespace OCA\Dossiq\Tests\Unit\Middleware;
 use OCA\Dossiq\Middleware\ZgwAuthMiddleware;
 use OCA\Dossiq\Service\Zgw\ApiCredentialResolver;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Unit tests for the ZgwAuthMiddleware class.
- *
- * @covers \OCA\Dossiq\Middleware\ZgwAuthMiddleware
- * @uses   \OCA\Dossiq\Middleware\ZgwAuthException
- * @uses \OCA\Dossiq\Service\CaseDocuments\DeclaredClassificationLevels
  */
+#[CoversClass(\OCA\Dossiq\Middleware\ZgwAuthMiddleware::class)]
+#[UsesClass(\OCA\Dossiq\Middleware\ZgwAuthException::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DeclaredClassificationLevels::class)]
 class ZgwAuthMiddlewareTest extends TestCase {
 
 	/**
@@ -119,6 +121,20 @@ class ZgwAuthMiddlewareTest extends TestCase {
 	}//end testConfidentialityAboveMaxDenied()
 
 	/**
+	 * A client allowed up to intern is refused a vertrouwelijk resource, and still gets an intern one.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/zgw-api-mapping/spec.md
+	 */
+	public function testAVertrouwelijkResourceIsRefusedToAClientAllowedUpToIntern(): void {
+		$this->assertFalse($this->middleware->isConfidentialityAllowed('vertrouwelijk', 'intern'));
+		$this->assertTrue($this->middleware->isConfidentialityAllowed('intern', 'intern'));
+		$this->assertTrue($this->middleware->isConfidentialityAllowed('beperkt_openbaar', 'intern'));
+
+	}//end testAVertrouwelijkResourceIsRefusedToAClientAllowedUpToIntern()
+
+	/**
 	 * Test that isConfidentialityAllowed returns false for unknown levels.
 	 *
 	 * @return void
@@ -196,9 +212,8 @@ class ZgwAuthMiddlewareTest extends TestCase {
 	 * ZGW API group URL (SB1 regression: getParam('zgwApi') was unreachable dead code).
 	 *
 	 * @return void
-	 *
-	 * @dataProvider provideZgwUriToComponent
 	 */
+	#[DataProvider('provideZgwUriToComponent')]
 	public function testDeriveComponentFromUrlCoversAllApiGroups(
 		string $uri,
 		?string $expectedComponent,
@@ -278,6 +293,31 @@ class ZgwAuthMiddlewareTest extends TestCase {
 		);
 
 	}//end testAfterExceptionReturnsJsonForZgwAuthException()
+
+	/**
+	 * A request without a valid credential is refused with a 401 that is rendered as the ZGW-shaped JSON error.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/zgw-api-mapping/spec.md#scenario-bearer-token-missing-or-invalid
+	 */
+	public function testARequestWithoutACredentialGetsTheZgwShaped401(): void {
+		$this->credentials->method('resolve')->willReturn(null);
+		$controller = $this->createMock(\OCA\Dossiq\Controller\ZgwController::class);
+
+		try {
+			$this->middleware->beforeController($controller, 'index');
+			$this->fail('The request was not refused.');
+		} catch (\OCA\Dossiq\Middleware\ZgwAuthException $refusal) {
+			$this->assertSame(401, $refusal->getStatusCode());
+
+			$response = $this->middleware->afterException($controller, 'index', $refusal);
+			$this->assertSame(401, $response->getStatus());
+			$this->assertSame('not_authenticated', $response->getData()['code']);
+			$this->assertSame(401, $response->getData()['status']);
+			$this->assertSame($refusal->getMessage(), $response->getData()['detail']);
+		}
+	}//end testARequestWithoutACredentialGetsTheZgwShaped401()
 
 	/**
 	 * Test confidentiality ordering is correct across all levels.

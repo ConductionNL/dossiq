@@ -27,13 +27,15 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Persisting a beschikking's transition log, and refusing edits and deletes once it is frozen.
  *
- * @covers \OCA\Dossiq\Service\DecisionMoves
- * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */
+#[CoversClass(\OCA\Dossiq\Service\DecisionMoves::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 class DecisionMovesLogTest extends TestCase {
 
 	/**
@@ -56,8 +58,8 @@ class DecisionMovesLogTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->settings = $this->createMock(originalClassName: SettingsService::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->settings = $this->createMock(SettingsService::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -69,7 +71,7 @@ class DecisionMovesLogTest extends TestCase {
 		return new DecisionMoves(
 			settingsService: $this->settings,
 			logger: $this->logger,
-			moves: $this->createMock(originalClassName: DeclaredLifecycleMoves::class)
+			moves: $this->createMock(DeclaredLifecycleMoves::class)
 		);
 	}//end service()
 

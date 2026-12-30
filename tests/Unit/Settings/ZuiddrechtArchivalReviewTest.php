@@ -50,7 +50,7 @@ class ZuiddrechtArchivalReviewTest extends TestCase {
 		$this->assertSame(expected: 'destructionList', actual: $list['schema']);
 		$this->assertSame(expected: 'in_review', actual: $list['data']['status']);
 		$this->assertGreaterThan(
-			expected: array_search('melding-speeltoestel-oosthavenplein', $keys, true),
+			array_search('melding-speeltoestel-oosthavenplein', $keys, true),
 			actual: array_search($list['key'], $keys, true),
 			message: 'the list quotes the case, so it comes after it'
 		);

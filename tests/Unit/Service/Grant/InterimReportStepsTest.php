@@ -29,9 +29,9 @@ class InterimReportStepsTest extends TestCase {
 	 */
 	public function testRecordingWritesTheArrivalOfTheStoredReport(): void {
 		$stored  = ['id' => 'r-1', 'subsidieuitvoering' => 'u-1', 'status' => 'expected'];
-		$reports = $this->createMock(originalClassName: TussenrapportageService::class);
+		$reports = $this->createMock(TussenrapportageService::class);
 		$reports->expects($this->once())->method('createExpected')->with('u-1', ['rapportagenummer' => 'TR-1'])->willReturn(value: $stored);
-		$history = $this->createMock(originalClassName: InterimReportHistory::class);
+		$history = $this->createMock(InterimReportHistory::class);
 		$history->expects($this->once())->method('recorded')->with($stored)->willReturn(value: 'entry-1');
 
 		$steps = new InterimReportSteps(reports: $reports, history: $history);
@@ -46,9 +46,9 @@ class InterimReportStepsTest extends TestCase {
 	 */
 	public function testAssessingWritesTheAssessment(): void {
 		$approved = ['status' => 'approved', 'beoordelingsoordeel' => 'voldoende'];
-		$reports  = $this->createMock(originalClassName: TussenrapportageService::class);
+		$reports  = $this->createMock(TussenrapportageService::class);
 		$reports->method('approveReport')->willReturn(value: $approved);
-		$history = $this->createMock(originalClassName: InterimReportHistory::class);
+		$history = $this->createMock(InterimReportHistory::class);
 		$history->expects($this->once())->method('assessed')->with($approved + ['id' => 'r-1']);
 
 		$steps = new InterimReportSteps(reports: $reports, history: $history);
@@ -62,9 +62,9 @@ class InterimReportStepsTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusedWriteWritesNoHistory(): void {
-		$reports = $this->createMock(originalClassName: TussenrapportageService::class);
+		$reports = $this->createMock(TussenrapportageService::class);
 		$reports->method('createExpected')->willThrowException(exception: new OCSBadRequestException('Kon tussenrapportage niet aanmaken'));
-		$history = $this->createMock(originalClassName: InterimReportHistory::class);
+		$history = $this->createMock(InterimReportHistory::class);
 		$history->expects($this->never())->method('recorded');
 
 		$this->expectException(exception: OCSBadRequestException::class);

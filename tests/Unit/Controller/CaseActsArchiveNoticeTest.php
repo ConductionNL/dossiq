@@ -35,16 +35,16 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Dossiq\Controller\CaseArchiveController
- * @covers \OCA\Dossiq\Controller\Support\CaseActCalls
- * @uses \OCA\Dossiq\Service\Lifecycle\CaseActs
- * @uses \OCA\Dossiq\Exception\RefusedException
- */
+#[UsesClass(\OCA\Dossiq\Service\Lifecycle\CaseActs::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseArchiveController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\Support\CaseActCalls::class)]
 class CaseActsArchiveNoticeTest extends TestCase {
 
 	/**
@@ -74,8 +74,8 @@ class CaseActsArchiveNoticeTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->endings = $this->createMock(originalClassName: CaseEndingActs::class);
-		$this->notice = $this->createMock(originalClassName: ArchiveRequesterNotice::class);
+		$this->endings = $this->createMock(CaseEndingActs::class);
+		$this->notice = $this->createMock(ArchiveRequesterNotice::class);
 	}//end setUp()
 
 	/**
@@ -87,16 +87,16 @@ class CaseActsArchiveNoticeTest extends TestCase {
 	 * @return CaseArchiveController The controller.
 	 */
 	private function controller(array $params, bool $wired = true): CaseArchiveController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
 		);
 
-		$guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
+		$guard = $this->createMock(CaseAccessQuestion::class);
 		$guard->method('allowsHandle')->willReturn(true);
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('ahmed');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		$notice = null;
@@ -110,13 +110,13 @@ class CaseActsArchiveNoticeTest extends TestCase {
 			calls: new CaseActCalls(
 				acts: new CaseActs(
 					endings: $this->endings,
-					holds: $this->createMock(originalClassName: CaseHoldActs::class),
-					drafts: $this->createMock(originalClassName: DraftCaseActs::class),
-					incompleteness: $this->createMock(originalClassName: CaseIncompleteness::class),
+					holds: $this->createMock(CaseHoldActs::class),
+					drafts: $this->createMock(DraftCaseActs::class),
+					incompleteness: $this->createMock(CaseIncompleteness::class),
 				),
 				caseAccessGuard: $guard,
 				userSession: $session,
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				logger: $this->createMock(LoggerInterface::class),
 			),
 			archiveNotice: $notice,
 		);

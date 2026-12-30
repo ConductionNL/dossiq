@@ -25,13 +25,12 @@ namespace OCA\Dossiq\Tests\Unit\Service\Advice;
 use OCA\Dossiq\Service\Advice\AdviceNotifier;
 use OCP\Notification\IManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Service\Advice\AdviceNotifier
- */
+#[CoversClass(\OCA\Dossiq\Service\Advice\AdviceNotifier::class)]
 class AdviceNotifierTest extends TestCase {
 	/**
 	 * The notifications sent, each as the setter calls made on it.

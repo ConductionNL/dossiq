@@ -27,19 +27,20 @@ use OCA\Dossiq\Disclosure\DisclosureRequestRefused;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Service\Intake\RequestCaseIntake;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * A Woo request arriving when OpenRegister or the date reader is missing.
- *
- * @covers \OCA\Dossiq\Service\Intake\RequestCaseIntake
- * @uses \OCA\Dossiq\Disclosure\DisclosureRequestForm
- * @uses \OCA\Dossiq\Disclosure\DisclosureRequestRefused
- * @uses \OCA\Dossiq\Service\Intake\SystemCaseStore
- * @uses \OCA\Dossiq\Service\Intake\CollectionCaseLinks
- * @uses \OCA\Dossiq\Service\Intake\CaseOpeningDefaults
  */
+#[CoversClass(\OCA\Dossiq\Service\Intake\RequestCaseIntake::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosureRequestForm::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosureRequestRefused::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\SystemCaseStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\CollectionCaseLinks::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\CaseOpeningDefaults::class)]
 class WooRequestIntakeCoverageTest extends TestCase {
 
 	/**
@@ -55,14 +56,14 @@ class WooRequestIntakeCoverageTest extends TestCase {
 	 * @return RequestCaseIntake
 	 */
 	private function intake(?DisclosureReceivedAnswers $answers): RequestCaseIntake {
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getObjectService')->willReturn(null);
 		$settings->method('getConfigValue')->willReturn('dossiq');
 
 		return new RequestCaseIntake(
 			settingsService: $settings,
-			urlGenerator: $this->createMock(originalClassName: IURLGenerator::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			urlGenerator: $this->createMock(IURLGenerator::class),
+			logger: $this->createMock(LoggerInterface::class),
 			receivedAnswers: $answers,
 		);
 	}//end intake()
@@ -100,7 +101,7 @@ class WooRequestIntakeCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testReceiveWithoutOpenRegisterIsUnavailable(): void {
-		$answers = $this->createMock(originalClassName: DisclosureReceivedAnswers::class);
+		$answers = $this->createMock(DisclosureReceivedAnswers::class);
 		$answers->method('toRequest')->willReturn(self::REQUEST);
 		$answers->method('intake')->willReturn([]);
 

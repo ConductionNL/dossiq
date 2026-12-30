@@ -1,4 +1,4 @@
-/**
+/*!
  * Initiator (indiener) cross-source search helpers (brp-kvk-register-sets).
  *
  * Pure result-shaping helpers plus thin search functions over the three
@@ -59,9 +59,7 @@ export function personResult(person) {
 		type: 'person',
 		sourceId: bsn,
 		displayName: person.displayName || personDisplayName(person.name),
-		detail: [person.birth?.date, bsn && `BSN ${bsn}`]
-			.filter(Boolean)
-			.join(' · '),
+		detail: person.birth?.date || '',
 		objectId: registerObjectId(person),
 		protected: person.indicatieGeheim === true,
 	}

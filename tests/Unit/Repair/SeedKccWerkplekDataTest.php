@@ -24,15 +24,15 @@ use OCA\Dossiq\Repair\SeedKccWerkplekData;
 use OCA\Dossiq\Service\KccWerkplekSeedDataService;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * No OpenRegister, a complete seed, a partial one and a failing one.
- *
- * @covers \OCA\Dossiq\Repair\SeedKccWerkplekData
  */
+#[CoversClass(\OCA\Dossiq\Repair\SeedKccWerkplekData::class)]
 final class SeedKccWerkplekDataTest extends TestCase {
 
 	/** @var array<int, array{0: string, 1: string}> */
@@ -42,7 +42,7 @@ final class SeedKccWerkplekDataTest extends TestCase {
 	 * An output that records every line with its level.
 	 */
 	private function recordingOutput(): IOutput {
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		foreach (['info', 'warning'] as $level) {
 			$output->method($level)->willReturnCallback(
 				function (string $line) use ($level): void {
@@ -62,9 +62,9 @@ final class SeedKccWerkplekDataTest extends TestCase {
 	 * @param LoggerInterface|null         $logger       The logger, a silent one when null.
 	 */
 	private function seed(bool $openRegister, array|RuntimeException|null $result, ?LoggerInterface $logger = null): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('isOpenRegisterAvailable')->willReturn($openRegister);
-		$service = $this->createMock(originalClassName: KccWerkplekSeedDataService::class);
+		$service = $this->createMock(KccWerkplekSeedDataService::class);
 		if ($result === null) {
 			$service->expects($this->never())->method('seed');
 		} elseif ($result instanceof RuntimeException) {
@@ -74,7 +74,7 @@ final class SeedKccWerkplekDataTest extends TestCase {
 		}
 
 		if ($logger === null) {
-			$logger = $this->createMock(originalClassName: LoggerInterface::class);
+			$logger = $this->createMock(LoggerInterface::class);
 			$logger->expects($this->never())->method('error');
 		}
 
@@ -108,7 +108,7 @@ final class SeedKccWerkplekDataTest extends TestCase {
 	}//end testAPartialSeedIsAWarningWithEveryCount()
 
 	public function testAFailingSeedIsWarnedAndLogged(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with('Dossiq KCC-werkplek seed failed', ['exception' => 'register locked']);
 
 		$this->seed(openRegister: true, result: new RuntimeException('register locked'), logger: $logger);

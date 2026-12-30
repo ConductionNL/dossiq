@@ -16,14 +16,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Assessment;
 use OCA\Dossiq\Service\Assessment\DocumentSearchOutcome;
 use OCA\Dossiq\Service\Assessment\NothingToDisclose;
 use OCA\Dossiq\Review\DocumentAssessments;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Service\Assessment\NothingToDisclose
- * @covers \OCA\Dossiq\Service\Assessment\DocumentSearchOutcome
- */
+#[CoversClass(\OCA\Dossiq\Service\Assessment\NothingToDisclose::class)]
+#[CoversClass(\OCA\Dossiq\Service\Assessment\DocumentSearchOutcome::class)]
 class NothingToDiscloseTest extends TestCase {
 
 	private const WITHHELD = [['classification' => 'niet_openbaar'], ['classification' => 'niet_openbaar']];
@@ -37,7 +36,7 @@ class NothingToDiscloseTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->assessments = $this->createMock(originalClassName: DocumentAssessments::class);
+		$this->assessments = $this->createMock(DocumentAssessments::class);
 	}//end setUp()
 
 	private function check(): NothingToDisclose {

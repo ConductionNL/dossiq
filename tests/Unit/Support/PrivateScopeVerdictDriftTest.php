@@ -20,6 +20,9 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversNothing;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -49,13 +52,10 @@ use ReflectionParameter;
  * A changed shape (the method gone, renamed arguments, a collaborator
  * renamed) is a failure, not a skip: that is the drift this exists for. Only
  * a missing checkout skips, as StubApiDriftTest does; CI clones it.
- *
- * @coversNothing
- *
- * @runTestsInSeparateProcesses
- *
- * @preserveGlobalState disabled
  */
+#[CoversNothing]
+#[RunTestsInSeparateProcesses]
+#[PreserveGlobalState(false)]
 final class PrivateScopeVerdictDriftTest extends TestCase {
 
 	/**
@@ -255,15 +255,15 @@ final class PrivateScopeVerdictDriftTest extends TestCase {
 		if (class_exists(class: $bundle . 'PermissionCallerServices') === true) {
 			return $handler->newInstance(
 				new ($bundle . 'PermissionCallerServices')(
-					$this->createStub(originalClassName: IUserSession::class),
+					$this->createStub(IUserSession::class),
 					$userManager,
 					$groupManager,
-					$this->createStub(originalClassName: IAppConfig::class)
+					$this->createStub(IAppConfig::class)
 				),
 				new ($bundle . 'PermissionDataServices')(
-					$this->createStub(originalClassName: 'OCA\\OpenRegister\\Db\\SchemaMapperInterface'),
-					$this->createStub(originalClassName: 'OCA\\OpenRegister\\Db\\MagicMapperInterface'),
-					$this->createStub(originalClassName: ContainerInterface::class),
+					$this->createStub('OCA\\OpenRegister\\Db\\SchemaMapperInterface'),
+					$this->createStub('OCA\\OpenRegister\\Db\\MagicMapperInterface'),
+					$this->createStub(ContainerInterface::class),
 					new NullLogger()
 				),
 				$this->ruleServices(bundle: $bundle, grants: $grants),
@@ -302,7 +302,7 @@ final class PrivateScopeVerdictDriftTest extends TestCase {
 	 * @return object The PermissionRuleServices.
 	 */
 	private function ruleServices(string $bundle, object $grants): object {
-		$matcher = $this->createStub(originalClassName: 'OCA\\OpenRegister\\Service\\ConditionMatcher');
+		$matcher = $this->createStub('OCA\\OpenRegister\\Service\\ConditionMatcher');
 		if (class_exists(class: $bundle . 'PermissionScopeServices') === true) {
 			return new ($bundle . 'PermissionRuleServices')(
 				$matcher,

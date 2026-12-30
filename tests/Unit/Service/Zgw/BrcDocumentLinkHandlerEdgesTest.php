@@ -31,16 +31,17 @@ use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A delete whose read the store answers with no object, rather than an exception.
  *
- * @covers \OCA\Dossiq\Service\Zgw\BrcDocumentLinkHandler
- * @uses \OCA\Dossiq\Service\Zgw\BioRequest
- *
  * @spec openspec/specs/zgw-business-rules-compliance/spec.md
- * @uses \OCA\Dossiq\Service\Zgw\MappedObjectCalls
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\BrcDocumentLinkHandler::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\BioRequest::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\MappedObjectCalls::class)]
 final class BrcDocumentLinkHandlerEdgesTest extends TestCase {
 
 	use StubsObjectStoreBridge;
@@ -58,17 +59,17 @@ final class BrcDocumentLinkHandlerEdgesTest extends TestCase {
 		$store->objects[self::BIO] = null;
 		$notFound = new JSONResponse(data: ['detail' => 'Not found'], statusCode: 404);
 
-		$zgw = $this->createMock(originalClassName: ZgwService::class);
+		$zgw = $this->createMock(ZgwService::class);
 		$this->bridgeOf($zgw)->method('objectService')->willReturn($store);
 		$zgw->method('loadMappingConfig')->willReturn(['sourceRegister' => '7', 'sourceSchema' => '71']);
 		$this->answersOf($zgw)->expects($this->once())->method('notFound')->willReturn($notFound);
 		$this->answersOf($zgw)->expects($this->never())->method('storeFailure');
 		$this->notificationsOf($zgw)->expects($this->never())->method('deleted');
-		$sync = $this->createMock(originalClassName: BrcCrossRegisterSyncInterface::class);
+		$sync = $this->createMock(BrcCrossRegisterSyncInterface::class);
 		$sync->expects($this->never())->method('deleteOioByDecisionAndIo');
 
-		$response = (new BrcDocumentLinkHandler(zgwService: $zgw, sync: $sync, logger: $this->createMock(originalClassName: LoggerInterface::class), openRegister: $this->bridgeOf($zgw)))
-			->destroy(request: $this->createMock(originalClassName: IRequest::class), uuid: self::BIO);
+		$response = (new BrcDocumentLinkHandler(zgwService: $zgw, sync: $sync, logger: $this->createMock(LoggerInterface::class), openRegister: $this->bridgeOf($zgw)))
+			->destroy(request: $this->createMock(IRequest::class), uuid: self::BIO);
 
 		$this->assertSame(expected: $notFound, actual: $response);
 		$this->assertSame(expected: [[self::BIO, '7', '71']], actual: $store->callsOf('find'));

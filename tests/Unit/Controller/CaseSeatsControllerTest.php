@@ -32,16 +32,16 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
-/**
- * @covers \OCA\Dossiq\Controller\CaseSeatsController
- * @uses   \OCA\Dossiq\Controller\Support\CaseCaller
- */
+#[UsesClass(\OCA\Dossiq\Controller\Support\CaseCaller::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseSeatsController::class)]
 class CaseSeatsControllerTest extends TestCase {
 
 	/** @var CaseSeats&MockObject */

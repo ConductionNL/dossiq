@@ -64,7 +64,6 @@ Gestructureerde adviesaanvragen tussen afdelingen en aan externe adviseurs, als 
 ## Entiteiten
 
 - `consultation`
-- `adviceResponse`
 - `advisoryBody`
 
 Zie [ADR-000](https://github.com/ConductionNL/dossiq/blob/development/openspec/architecture/adr-000-data-model.md) voor de velddefinities.

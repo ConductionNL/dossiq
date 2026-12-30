@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -115,6 +115,10 @@ describe('doorlooptijdApi', () => {
 			'/index.php/apps/dossiq/api/doorlooptijd/metrics',
 			{ params: { period: '12m', atRiskDays: 5 } },
 		)
+		expect(Object.keys(http.get.mock.calls.at(-1)[1].params)).toEqual([
+			'period',
+			'atRiskDays',
+		])
 	})
 
 	it('passes a case type and overrides', async () => {

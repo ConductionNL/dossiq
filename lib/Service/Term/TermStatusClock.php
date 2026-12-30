@@ -168,10 +168,7 @@ class TermStatusClock implements TermStatusClockInterface {
 			return self::UNCHANGED;
 		}
 
-		$this->terms->updateTermijnInstance(
-			termInstanceId: (string)($instance['id'] ?? ''),
-			patch: ['clockStoppedByStatus' => true]
-		);
+		$this->patchInstance(instance: $instance, patch: ['clockStoppedByStatus' => true]);
 
 		return self::SUSPENDED;
 	}//end stop()
@@ -192,13 +189,22 @@ class TermStatusClock implements TermStatusClockInterface {
 			return self::UNCHANGED;
 		}
 
-		$this->terms->updateTermijnInstance(
-			termInstanceId: (string)($instance['id'] ?? ''),
-			patch: ['clockStoppedByStatus' => false]
-		);
+		$this->patchInstance(instance: $instance, patch: ['clockStoppedByStatus' => false]);
 
 		return self::RESUMED;
 	}//end start()
+
+	/**
+	 * Write a patch onto the term instance.
+	 *
+	 * @param array<string, mixed> $instance The term instance.
+	 * @param array<string, mixed> $patch    The fields to write.
+	 *
+	 * @return void
+	 */
+	private function patchInstance(array $instance, array $patch): void {
+		$this->terms->updateTermijnInstance(termInstanceId: (string)($instance['id'] ?? ''), patch: $patch);
+	}//end patchInstance()
 
 	/**
 	 * The statuses this case type's term declares it runs in.
@@ -224,6 +230,17 @@ class TermStatusClock implements TermStatusClockInterface {
 			return [];
 		}
 
+		return self::trimmedStatuses(declared: $declared);
+	}//end runningStatuses()
+
+	/**
+	 * The declared statuses, trimmed, without empty ones.
+	 *
+	 * @param array<mixed> $declared The statuses as declared.
+	 *
+	 * @return array<int, string>
+	 */
+	private static function trimmedStatuses(array $declared): array {
 		$statuses = [];
 		foreach ($declared as $status) {
 			$status = trim((string)$status);
@@ -233,5 +250,5 @@ class TermStatusClock implements TermStatusClockInterface {
 		}
 
 		return $statuses;
-	}//end runningStatuses()
+	}//end trimmedStatuses()
 }//end class

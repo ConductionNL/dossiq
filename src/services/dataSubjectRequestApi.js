@@ -1,4 +1,4 @@
-/**
+/*!
  * The AVG acts a handler takes on a data subject request case.
  *
  * Four endpoints, all of them dossiq's and all of them thin. The erasing, the

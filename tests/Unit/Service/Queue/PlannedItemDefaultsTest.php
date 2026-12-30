@@ -25,14 +25,17 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Queue;
 
 use DateTimeImmutable;
+use DateTimeInterface;
 use OCA\Dossiq\Service\Queue\PlannedItemDefaults;
+use OCA\Dossiq\Service\Term\WorkingDayRoll;
 use OCA\Dossiq\Service\WorkingDayCalculator;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Queue\PlannedItemDefaults
- * @uses \OCA\Dossiq\Service\WorkingDayCalculator
- */
+#[CoversClass(\OCA\Dossiq\Service\Queue\PlannedItemDefaults::class)]
+#[UsesClass(\OCA\Dossiq\Service\WorkingDayCalculator::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\WorkingDayRoll::class)]
 class PlannedItemDefaultsTest extends TestCase {
 	/**
 	 * The start the dialog opens with, from a given moment.
@@ -73,4 +76,32 @@ class PlannedItemDefaultsTest extends TestCase {
 	public function testAClosedDayIsSkipped(): void {
 		$this->assertSame(expected: '2026-12-28T10:00', actual: $this->startFrom(now: '2026-12-24 09:00'));
 	}//end testAClosedDayIsSkipped()
+
+	/**
+	 * Before a closure day: today is Monday, the organisation is closed on
+	 * Tuesday (a day the built-in list knows nothing about), so the dialog
+	 * opens on Wednesday at 10:00 and not on the closed Tuesday.
+	 *
+	 * @return void
+	 */
+	public function testAnAdministeredClosureDayIsSkipped(): void {
+		$roll = $this->getMockBuilder(className: WorkingDayRoll::class)
+			->disableOriginalConstructor()
+			->onlyMethods(['isAvailable', 'worksOn', 'workingWeekdays'])
+			->getMock();
+		$roll->method('isAvailable')->willReturn(true);
+		$roll->method('workingWeekdays')->willReturn([1, 2, 3, 4, 5]);
+		$roll->method('worksOn')->willReturnCallback(
+			static function (DateTimeInterface $moment): bool {
+				return ((int)$moment->format('N') <= 5 && $moment->format('Y-m-d') !== '2026-09-01');
+			}
+		);
+
+		$defaults = new PlannedItemDefaults(workingDays: new WorkingDayCalculator(administered: $roll));
+		$monday   = new DateTimeImmutable('2026-08-31 09:00');
+
+		$this->assertSame(expected: '2026-09-02T10:00', actual: $defaults->startsAt(now: $monday)['startsAt']);
+		// Without the closure the same Monday is followed by the Tuesday.
+		$this->assertSame(expected: '2026-09-01T10:00', actual: $this->startFrom(now: '2026-08-31 09:00'));
+	}//end testAnAdministeredClosureDayIsSkipped()
 }//end class

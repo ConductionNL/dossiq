@@ -32,6 +32,8 @@ use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -39,12 +41,11 @@ use RuntimeException;
 
 /**
  * The run clears the session for the system scope and restores it; a send that throws is logged.
- *
- * @covers \OCA\Dossiq\BackgroundJob\MessageMomentJob
- * @uses \OCA\Dossiq\Service\Support\ReferenceId
- * @uses \OCA\Dossiq\Service\Transitions\ActionResult
- * @uses \OCA\Dossiq\Service\Notification\MomentTemplates
  */
+#[UsesClass(\OCA\Dossiq\Service\Support\ReferenceId::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\ActionResult::class)]
+#[UsesClass(\OCA\Dossiq\Service\Notification\MomentTemplates::class)]
+#[CoversClass(\OCA\Dossiq\BackgroundJob\MessageMomentJob::class)]
 class MessageMomentJobCoverageTest extends TestCase {
 
 	/**
@@ -65,12 +66,12 @@ class MessageMomentJobCoverageTest extends TestCase {
 	 * @return MessageMomentJob
 	 */
 	private function job(SettingsService $settings, IUserSession $userSession, ?SendTemplateMessageHandlerInterface $sender = null, ?LoggerInterface $logger = null): MessageMomentJob {
-		$cases = $this->createMock(originalClassName: CaseStatusStore::class);
+		$cases = $this->createMock(CaseStatusStore::class);
 		$cases->method('loadCase')->willReturn(value: ['id' => 'case-1', 'caseType' => ['id' => 'ct-1']]);
-		$service = $this->createMock(originalClassName: EmailTemplateServiceInterface::class);
+		$service = $this->createMock(EmailTemplateServiceInterface::class);
 		$service->method('listTemplates')->willReturn(value: [['id' => 't-1', 'moment' => 'm', 'channel' => 'email']]);
 		if ($sender === null) {
-			$sender = $this->createMock(originalClassName: SendTemplateMessageHandlerInterface::class);
+			$sender = $this->createMock(SendTemplateMessageHandlerInterface::class);
 			$sender->method('handle')->willReturnCallback(
 				callback: function (array $actionConfig): ActionResult {
 					$this->sent[] = $actionConfig['emailTemplate'];
@@ -80,13 +81,13 @@ class MessageMomentJobCoverageTest extends TestCase {
 		}
 
 		return new MessageMomentJob(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
+			time: $this->createMock(ITimeFactory::class),
 			cases: $cases,
-			templates: new MomentTemplates(templates: $service, fallback: $this->createMock(originalClassName: InstanceNoticeFallback::class)),
+			templates: new MomentTemplates(templates: $service, fallback: $this->createMock(InstanceNoticeFallback::class)),
 			sender: $sender,
 			settings: $settings,
 			userSession: $userSession,
-			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class)),
+			logger: ($logger ?? $this->createMock(LoggerInterface::class)),
 		);
 	}//end job()
 
@@ -111,7 +112,7 @@ class MessageMomentJobCoverageTest extends TestCase {
 	 * @return IUserSession
 	 */
 	private function session(IUser $previous, array &$set): IUserSession {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn(value: $previous);
 		$session->method('setVolatileActiveUser')->willReturnCallback(
 			callback: static function ($user) use (&$set): void {
@@ -127,9 +128,9 @@ class MessageMomentJobCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testRunWithoutObjectServiceSendsDirectly(): void {
-		$previous = $this->createMock(originalClassName: IUser::class);
+		$previous = $this->createMock(IUser::class);
 		$set = [];
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(value: null);
 
 		$this->runJob(job: $this->job(settings: $settings, userSession: $this->session(previous: $previous, set: $set)), argument: ['caseId' => 'case-1', 'moment' => 'm', 'occurrence' => 'o']);
@@ -144,7 +145,7 @@ class MessageMomentJobCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testRunSendsInsideRunAsSystem(): void {
-		$previous = $this->createMock(originalClassName: IUser::class);
+		$previous = $this->createMock(IUser::class);
 		$set = [];
 		$objectService = new class {
 			/**
@@ -166,7 +167,7 @@ class MessageMomentJobCoverageTest extends TestCase {
 				return $fn();
 			}
 		};
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(value: $objectService);
 
 		$this->runJob(job: $this->job(settings: $settings, userSession: $this->session(previous: $previous, set: $set)), argument: ['caseId' => 'case-1', 'moment' => 'm', 'occurrence' => 'o']);
@@ -182,9 +183,9 @@ class MessageMomentJobCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testRunWithObjectServiceWithoutRunAsSystemSendsDirectly(): void {
-		$previous = $this->createMock(originalClassName: IUser::class);
+		$previous = $this->createMock(IUser::class);
 		$set = [];
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(value: new \stdClass());
 
 		$this->runJob(job: $this->job(settings: $settings, userSession: $this->session(previous: $previous, set: $set)), argument: ['caseId' => 'case-1', 'moment' => 'm', 'occurrence' => 'o']);
@@ -200,16 +201,16 @@ class MessageMomentJobCoverageTest extends TestCase {
 	 */
 	public function testAThrowingSendIsLoggedAndNotCounted(): void {
 		$set = [];
-		$sender = $this->createMock(originalClassName: SendTemplateMessageHandlerInterface::class);
+		$sender = $this->createMock(SendTemplateMessageHandlerInterface::class);
 		$sender->method('handle')->willThrowException(exception: new RuntimeException('smtp down'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'Dossiq message moment: the template was not sent',
 			['template' => 't-1', 'error' => 'smtp down']
 		);
 		$job = $this->job(
-			settings: $this->createMock(originalClassName: SettingsService::class),
-			userSession: $this->session(previous: $this->createMock(originalClassName: IUser::class), set: $set),
+			settings: $this->createMock(SettingsService::class),
+			userSession: $this->session(previous: $this->createMock(IUser::class), set: $set),
 			sender: $sender,
 			logger: $logger
 		);

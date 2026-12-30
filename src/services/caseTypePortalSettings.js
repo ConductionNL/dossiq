@@ -1,4 +1,4 @@
-/**
+/*!
  * What a case type opens to its applicant in the portal, read and written.
  *
  * The case type editor's Portal section draws a form; this module turns the
@@ -19,6 +19,7 @@
  *
  * @spec openspec/specs/portal-contribution/spec.md
  */
+
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 
@@ -50,14 +51,22 @@ function ids(value) {
 		return []
 	}
 	const out = []
-	for (const entry of value) {
-		const id =
-			typeof entry === 'string' ? entry.trim() : String(entry?.id ?? '').trim()
+	for (const id of value.map(idOfEntry)) {
 		if (id !== '' && !out.includes(id)) {
 			out.push(id)
 		}
 	}
 	return out
+}
+
+/**
+ * The id one entry names: the string itself, or the object's `id`.
+ *
+ * @param {string|object} entry The entry.
+ * @return {string} The id, or ''.
+ */
+function idOfEntry(entry) {
+	return typeof entry === 'string' ? entry.trim() : String(entry?.id ?? '').trim()
 }
 
 /**

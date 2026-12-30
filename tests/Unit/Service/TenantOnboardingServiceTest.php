@@ -25,12 +25,12 @@ use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\TenantOnboardingService
- * @uses \OCA\Dossiq\Service\Onboarding\LegacyStepRows
- * @uses \OCA\Dossiq\Service\Onboarding\OnboardingRegisterReads
- */
+#[CoversClass(\OCA\Dossiq\Service\TenantOnboardingService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Onboarding\LegacyStepRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Onboarding\OnboardingRegisterReads::class)]
 class TenantOnboardingServiceTest extends TestCase {
 	private TenantOnboardingService $svc;
 
@@ -157,4 +157,72 @@ class TenantOnboardingServiceTest extends TestCase {
 		$store->counts = ['caseType' => 1, 'tenantMandate' => 1, 'tenantUser' => 1];
 		$this->assertSame(['ready' => true, 'missing' => []], $svc->validateGoLive('tenant-1'));
 	}//end testValidateGoLiveNamesWhatIsMissing()
+
+	/**
+	 * Go-live with every prerequisite met answers activated and emits the first
+	 * billing line: one user_activated event at the tier's monthly price.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/tenant-onboarding/spec.md#scenario-go-live-activates-tenant
+	 */
+	public function testActivateEmitsTheFirstBillingLine(): void {
+		$store = new class {
+			/**
+			 * Mimic ObjectService::findAll(): every schema holds one row for the tenant.
+			 *
+			 * @param array<string, mixed> $config The query.
+			 *
+			 * @return array<int, array<string, mixed>>
+			 */
+			public function findAll(array $config): array {
+				return [['id' => 'x']];
+			}
+		};
+
+		$apps = $this->createMock(IAppManager::class);
+		$apps->method('getInstalledApps')->willReturn(['openregister']);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($store);
+
+		$billing = $this->createMock(\OCA\Dossiq\Service\TenantBillingService::class);
+		$billing->method('tierMonthlyPrice')->with('basic')->willReturn(49.0);
+		$billing->expects($this->once())->method('emitEvent')->with('tenant-1', 'user_activated', 1.0, 49.0, 'EUR');
+
+		$svc = new TenantOnboardingService(
+			appManager: $apps,
+			container: $container,
+			logger: $this->createMock(LoggerInterface::class),
+			billingService: $billing,
+			tenantService: $this->createMock(\OCA\Dossiq\Service\TenantService::class),
+			steps: $this->createMock(\OCA\Dossiq\Service\Task\OnboardingSteps::class),
+			userSession: $this->createMock(\OCP\IUserSession::class),
+		);
+
+		$this->assertSame(['activated' => true], $svc->activate('tenant-1'));
+	}//end testActivateEmitsTheFirstBillingLine()
+
+	/**
+	 * Go-live refused for a missing prerequisite emits no billing line.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/tenant-onboarding/spec.md#scenario-go-live-refused-while-prerequisites-are-missing
+	 */
+	public function testRefusedActivateEmitsNoBillingLine(): void {
+		$billing = $this->createMock(\OCA\Dossiq\Service\TenantBillingService::class);
+		$billing->expects($this->never())->method('emitEvent');
+
+		$svc = new TenantOnboardingService(
+			appManager: $this->createMock(IAppManager::class),
+			container: $this->createMock(ContainerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
+			billingService: $billing,
+			tenantService: $this->createMock(\OCA\Dossiq\Service\TenantService::class),
+			steps: $this->createMock(\OCA\Dossiq\Service\Task\OnboardingSteps::class),
+			userSession: $this->createMock(\OCP\IUserSession::class),
+		);
+
+		$this->assertFalse($svc->activate('tenant-1')['activated']);
+	}//end testRefusedActivateEmitsNoBillingLine()
 }

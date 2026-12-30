@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Dossiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -134,7 +134,7 @@ test.describe('the custody card of a case the KCC handed to the Woo team', () =>
 			handed.ok(),
 			`handover -> ${handed.status()} ${await handed.text()}`,
 		).toBeTruthy()
-		trackCreatedObject('casetransfer', objectId(await handed.json()))
+		trackCreatedObject('caseTransfer', objectId(await handed.json()))
 
 		// Date the two holdings to the board's moments, end of one = start of the next.
 		const chain = await (
@@ -167,7 +167,7 @@ test.describe('the custody card of a case the KCC handed to the Woo team', () =>
 
 	test.afterAll(async () => {
 		await setLanguage(languageBefore)
-		await cleanupRunObjects(api, token, ['case', 'casetransfer'])
+		await cleanupRunObjects(api, token, ['case', 'caseTransfer'])
 		for (const group of [KCC, WOO]) {
 			await api.delete(
 				`/ocs/v2.php/cloud/groups/${encodeURIComponent(group)}?format=json`,

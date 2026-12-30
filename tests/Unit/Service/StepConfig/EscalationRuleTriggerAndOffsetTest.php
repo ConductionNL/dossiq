@@ -22,12 +22,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\StepConfig;
 
 use OCA\Dossiq\Service\StepConfig\EscalationRuleValidator;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Every allowed trigger and unit passes; every other value is refused on its own path.
  *
- * @covers \OCA\Dossiq\Service\StepConfig\EscalationRuleValidator
  */
+#[CoversClass(\OCA\Dossiq\Service\StepConfig\EscalationRuleValidator::class)]
 class EscalationRuleTriggerAndOffsetTest extends TestCase {
 
 	private const SLA = ['value' => 10, 'unit' => 'days'];

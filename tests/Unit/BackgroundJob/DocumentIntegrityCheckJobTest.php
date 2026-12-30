@@ -25,14 +25,14 @@ use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
 use OCA\Dossiq\Service\ServiceAccount\ServiceAccountUnavailableException;
 use OCA\Dossiq\Service\CaseDocuments\DocumentIntegrityVerifier;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
  * Tests for DocumentIntegrityCheckJob.
- *
- * @covers \OCA\Dossiq\BackgroundJob\DocumentIntegrityCheckJob
  */
+#[CoversClass(\OCA\Dossiq\BackgroundJob\DocumentIntegrityCheckJob::class)]
 class DocumentIntegrityCheckJobTest extends TestCase {
 
 	/**
@@ -45,7 +45,7 @@ class DocumentIntegrityCheckJobTest extends TestCase {
 	 */
 	private function runJob(DocumentIntegrityVerifier $verifier, BackgroundServiceAccount $account): void {
 		$job = new DocumentIntegrityCheckJob(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
+			time: $this->createMock(ITimeFactory::class),
 			verifier: $verifier,
 			serviceAccount: $account
 		);
@@ -60,14 +60,14 @@ class DocumentIntegrityCheckJobTest extends TestCase {
 	 */
 	public function testTheNextBatchIsVerifiedAsTheServiceAccount(): void {
 		$inside   = false;
-		$verifier = $this->createMock(originalClassName: DocumentIntegrityVerifier::class);
+		$verifier = $this->createMock(DocumentIntegrityVerifier::class);
 		$verifier->expects($this->once())->method('verifyNext')->with(500)->willReturnCallback(
 			static function () use (&$inside): int {
 				TestCase::assertTrue(condition: $inside, message: 'verified outside the service account');
 				return 3;
 			}
 		);
-		$account = $this->createMock(originalClassName: BackgroundServiceAccount::class);
+		$account = $this->createMock(BackgroundServiceAccount::class);
 		$account->expects($this->once())->method('runAs')->willReturnCallback(
 			static function (callable $operation) use (&$inside): mixed {
 				$inside = true;
@@ -87,9 +87,9 @@ class DocumentIntegrityCheckJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnavailableAccountVerifiesNothing(): void {
-		$verifier = $this->createMock(originalClassName: DocumentIntegrityVerifier::class);
+		$verifier = $this->createMock(DocumentIntegrityVerifier::class);
 		$verifier->expects($this->never())->method('verifyNext');
-		$account = $this->createMock(originalClassName: BackgroundServiceAccount::class);
+		$account = $this->createMock(BackgroundServiceAccount::class);
 		$account->method('runAs')->willThrowException(exception: new ServiceAccountUnavailableException(message: 'no account'));
 
 		$this->runJob(verifier: $verifier, account: $account);

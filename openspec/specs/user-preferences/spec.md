@@ -21,6 +21,8 @@ to the same lookup key, or the values exceed 64 KB, the page SHALL carry nothing
 so every read asks the endpoint.
 
 #### Scenario: The column layout is carried
+@e2e exclude covered in part by tests/Unit/Listener/WalkthroughSeenInitialStateListenerTest.php::testDossiqsPageCarriesTheStoredPreferences and tests/Unit/Service/Onboarding/CarriedUserPreferencesTest.php::testCarriesStoredPreferencesByLookupKey (phpunit): the initial state carries `columns.Cases` as `columnscases`; that the Cases list reads it without calling the endpoint is the component library's behaviour and is not tested here
+@e2e exclude covered by tests/Unit/Service/Onboarding/CarriedUserPreferencesTest.php::testCarriesStoredPreferencesByLookupKey (phpunit: a stored `columns.Cases` is carried in the initial state as `values.columnscases` with its value); the Cases list reading the carried value instead of calling the API is nextcloud-vue's own, not asserted here
 
 - **GIVEN** the reader stored `columns.Cases`
 - **WHEN** a dossiq page renders

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Dossiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -28,7 +28,7 @@
  * two provisioned groups, which is an instance-setup job rather than a spec's.
  *
  * WHAT THE CLEANUP CANNOT REACH, said here rather than left to be discovered.
- * `cleanupRunObjects` finds rows by this run's prefix, and a `casetransfer`
+ * `cleanupRunObjects` finds rows by this run's prefix, and a `caseTransfer`
  * row carries no title to put a prefix in: it is addressed by `caseId`. So the
  * transfer records this spec writes are orphaned rather than removed when
  * their cases go. They are inert (a transfer pointing at a case that no longer
@@ -120,7 +120,7 @@ test.describe('handing a case over', () => {
 	})
 
 	test.afterAll(async () => {
-		await cleanupRunObjects(api, token, ['case', 'casetransfer', 'role'])
+		await cleanupRunObjects(api, token, ['case', 'caseTransfer', 'role'])
 		await api.dispose()
 	})
 

@@ -22,12 +22,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Publication;
 
 use OCA\Dossiq\Service\Publication\PublicationTarget;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for PublicationTarget.
  *
- * @covers \OCA\Dossiq\Service\Publication\PublicationTarget
  */
+#[CoversClass(\OCA\Dossiq\Service\Publication\PublicationTarget::class)]
 class PublicationTargetTest extends TestCase {
 
 	/**

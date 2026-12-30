@@ -56,13 +56,11 @@ interface AiAuditServiceInterface {
 	/**
 	 * Record a user action on an AI suggestion (accept, reject, modify, ignore).
 	 *
-	 * @param string $caseId The case ID
-	 * @param string $type AI type (classification, extraction, etc.)
-	 * @param string $userAction User action (accepted, rejected, modified, ignored)
-	 * @param array $suggestion The original suggestion
-	 * @param array|null $actualValue The value actually applied
-	 * @param string|null $reason Reason for rejection/modification
-	 * @param string $userId The current user ID
+	 * @param array<string, mixed>  $action  The action: `caseId`, `type` (classification, extraction, ...),
+	 *                                       `userAction` (accepted, rejected, modified, ignored), `suggestion`
+	 *                                       (the original suggestion), `actualValue` (the value actually applied,
+	 *                                       null when none), `reason` (why it was rejected or modified, null when
+	 *                                       none) and `userId` (the current user).
 	 * @param array<string, string> $context Optional `unusedBecause` (with ignored), `prompt`, `model`,
 	 *                                       `suggestionId` and `documentId`.
 	 *
@@ -70,14 +68,5 @@ interface AiAuditServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
-	public function recordUserAction(
-		string $caseId,
-		string $type,
-		string $userAction,
-		array $suggestion,
-		?array $actualValue,
-		?string $reason,
-		string $userId,
-		array $context = [],
-	): array;
+	public function recordUserAction(array $action, array $context = []): array;
 }//end interface

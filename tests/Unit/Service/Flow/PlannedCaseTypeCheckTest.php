@@ -29,12 +29,13 @@ use OCA\Dossiq\Kernel\Contracts\CaseTypeReaderInterface;
 use OCA\Dossiq\Service\Flow\PlannedCaseTypeCheck;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A planned case type is refused when empty or unknown.
  *
- * @covers \OCA\Dossiq\Service\Flow\PlannedCaseTypeCheck
  */
+#[CoversClass(\OCA\Dossiq\Service\Flow\PlannedCaseTypeCheck::class)]
 class PlannedCaseTypeCheckTest extends TestCase {
 
 	/**

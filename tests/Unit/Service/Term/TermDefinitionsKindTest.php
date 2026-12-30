@@ -25,12 +25,12 @@ use OCA\Dossiq\Service\Term\TermDefinitionReadings;
 use OCA\Dossiq\Service\Term\TermDefinitions;
 use OCA\Dossiq\Service\TermKind;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Term\TermDefinitions
- * @covers \OCA\Dossiq\Service\Term\TermDefinitionReadings
- * @uses \OCA\Dossiq\Service\TermKind
- */
+#[CoversClass(\OCA\Dossiq\Service\Term\TermDefinitions::class)]
+#[CoversClass(\OCA\Dossiq\Service\Term\TermDefinitionReadings::class)]
+#[UsesClass(\OCA\Dossiq\Service\TermKind::class)]
 class TermDefinitionsKindTest extends TestCase {
 
 	/**

@@ -28,13 +28,12 @@ use OCA\Dossiq\Tests\Support\MakesActiveOrganisationContext;
 use OCP\ISession;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\TenantSessionService
- *
- * @uses \OCA\Dossiq\Service\TenantOrganisationResolver
- * @uses \OCA\Dossiq\Service\OrganisationLookup
- */
+#[CoversClass(\OCA\Dossiq\Service\TenantSessionService::class)]
+#[UsesClass(\OCA\Dossiq\Service\TenantOrganisationResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\OrganisationLookup::class)]
 class TenantSessionServiceTest extends TestCase {
 	use MakesActiveOrganisationContext;
 

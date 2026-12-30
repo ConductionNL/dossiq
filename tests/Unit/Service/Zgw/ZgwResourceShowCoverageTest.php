@@ -35,16 +35,17 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The store failure answer, the mapping failure 404 and entity objects.
  *
- * @covers \OCA\Dossiq\Service\Zgw\ZgwResourceShow
- *
- * @uses \OCA\Dossiq\Service\Zgw\ResourceRoute
- * @uses \OCA\Dossiq\Service\Zgw\ZgwFieldMapping
- * @uses \OCA\Dossiq\Service\Zgw\ZgwOutboundMapping
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwResourceShow::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ResourceRoute::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwFieldMapping::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwOutboundMapping::class)]
 final class ZgwResourceShowCoverageTest extends TestCase {
 
 	use StubsZgwServiceParts;
@@ -69,8 +70,8 @@ final class ZgwResourceShowCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->zgw = $this->createMock(originalClassName: ZgwService::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->zgw = $this->createMock(ZgwService::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->partsOf(zgw: $this->zgw)->method('baseUrl')->willReturn('https://host.example/besluiten');
 	}//end setUp()
 
@@ -81,7 +82,7 @@ final class ZgwResourceShowCoverageTest extends TestCase {
 	 */
 	private function route(): ResourceRoute {
 		return new ResourceRoute(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			api: 'besluiten',
 			resource: 'besluiten',
 			uuid: 'abc'

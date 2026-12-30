@@ -16,12 +16,11 @@ namespace OCA\Dossiq\Tests\Unit\Service\Complaint;
 use DateTimeImmutable;
 use OCA\Dossiq\Service\Complaint\QuarterParam;
 use OCA\Dossiq\Service\Complaint\QuarterPeriod;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Service\Complaint\QuarterPeriod
- * @covers \OCA\Dossiq\Service\Complaint\QuarterParam
- */
+#[CoversClass(\OCA\Dossiq\Service\Complaint\QuarterPeriod::class)]
+#[CoversClass(\OCA\Dossiq\Service\Complaint\QuarterParam::class)]
 class QuarterPeriodTest extends TestCase {
 
 	public function testAQuarterIsReadFromItsParameter(): void {

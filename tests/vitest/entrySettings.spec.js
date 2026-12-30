@@ -1,10 +1,11 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction / Dossiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The admin settings entry, the shared pinia instance and the public path:
  * what each sets up when it is loaded.
  */
+
 import { describe, expect, it, vi } from 'vitest'
 
 const calls = vi.hoisted(() => ({

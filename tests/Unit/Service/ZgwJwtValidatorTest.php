@@ -30,6 +30,7 @@ use OCA\Dossiq\Service\ZgwAuthValidationException;
 use OCA\Dossiq\Service\ZgwJwtValidator;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The ConsumerMapper shape the validator calls.
@@ -41,8 +42,8 @@ interface JwtConsumerMapperStub {
 /**
  * Characterisation tests for the ZGW JWT validator.
  *
- * @covers \OCA\Dossiq\Service\ZgwJwtValidator
  */
+#[CoversClass(\OCA\Dossiq\Service\ZgwJwtValidator::class)]
 class ZgwJwtValidatorTest extends TestCase {
 
 	private const SECRET = 'gedeeld-geheim';
