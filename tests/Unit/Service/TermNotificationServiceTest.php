@@ -218,6 +218,7 @@ class TermNotificationServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/burger-notifications/spec.md#requirement-every-requester-letter-names-the-case-by-its-number
+	 * @spec openspec/specs/quality-gates/spec.md#scenario-a-cases-number-is-read-for-a-letter
 	 */
 	public function testALetterHandedTheCaseUuidNamesTheCaseNumber(): void {
 		$uuid = '7849aeec-d7da-474e-8211-6215e9c6230f';
