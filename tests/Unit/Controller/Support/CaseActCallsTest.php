@@ -31,16 +31,17 @@ use OCA\Dossiq\Kernel\Contracts\CaseActsInterface;
 use OCP\AppFramework\Http;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * The session check, the per-case guards and the answer of a case act.
- *
- * @covers \OCA\Dossiq\Controller\Support\CaseActCalls
- * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\CaseActCalls::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class CaseActCallsTest extends TestCase {
 
 	/**

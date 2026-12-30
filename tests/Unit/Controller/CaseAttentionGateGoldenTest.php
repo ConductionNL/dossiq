@@ -35,6 +35,7 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -43,10 +44,10 @@ use Psr\Log\LoggerInterface;
 /**
  * The flag-changing endpoints' refusals and answers.
  *
- * @covers \OCA\Dossiq\Controller\CaseAttentionController
  *
  * @spec openspec/specs/case-management/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseAttentionController::class)]
 class CaseAttentionGateGoldenTest extends TestCase {
 	/**
 	 * The flag service double.

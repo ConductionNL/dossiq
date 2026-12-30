@@ -37,7 +37,9 @@ use OCA\Dossiq\Service\Zgw\ResourceRoute;
 use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use Psr\Log\LoggerInterface;
 use PHPUnit\Framework\TestCase;
@@ -46,18 +48,18 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 /**
  * The catalogue endpoints' refusals and answers.
  *
- * @covers \OCA\Dossiq\Controller\ZtcController
  *
  * @spec openspec/specs/zgw-api-mapping/spec.md
- * @uses \OCA\Dossiq\Controller\ZgwController
- * @uses \OCA\Dossiq\Service\Zgw\ZtcCrossReferenceEnricher
- * @uses \OCA\Dossiq\Service\Zgw\ZtcRelatedTypeLookup
- * @uses \OCA\Dossiq\Service\Zgw\ZtcUrlValidityFilter
- * @uses \OCA\Dossiq\Service\Zgw\ZtcStoredUuidUrls
- * @uses \OCA\Dossiq\Service\Zgw\ZgwParentStateResolver
- * @uses \OCA\Dossiq\Service\Zgw\ZtcHelperFactory
- * @uses \OCA\Dossiq\Service\Zgw\ResourceRoute
  */
+#[CoversClass(\OCA\Dossiq\Controller\ZtcController::class)]
+#[UsesClass(\OCA\Dossiq\Controller\ZgwController::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZtcCrossReferenceEnricher::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZtcRelatedTypeLookup::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZtcUrlValidityFilter::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZtcStoredUuidUrls::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwParentStateResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZtcHelperFactory::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ResourceRoute::class)]
 class ZtcWriteGateGoldenTest extends TestCase {
 
 	use StubsZgwServiceParts;

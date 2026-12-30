@@ -33,6 +33,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -40,10 +41,9 @@ use Psr\Log\LoggerInterface;
 
 /**
  * Allowed and refused callers of every incident endpoint.
- *
- * @covers \OCA\Dossiq\Controller\CaseIncidentController
- * @covers \OCA\Dossiq\Controller\Support\CaseCaller
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseIncidentController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\Support\CaseCaller::class)]
 class CaseIncidentControllerAccessTest extends TestCase {
 
 	/**

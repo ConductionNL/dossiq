@@ -31,6 +31,7 @@ use OCA\Dossiq\Kernel\Contracts\ReusableProcessStepServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ShippedConfigurationServiceInterface;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,9 +39,8 @@ use RuntimeException;
 
 /**
  * A domain copy that finds nothing or fails, a step lookup without a register, and a thrown action.
- *
- * @covers \OCA\Dossiq\Controller\StarterContentController
  */
+#[CoversClass(\OCA\Dossiq\Controller\StarterContentController::class)]
 class StarterContentControllerCoverageTest extends TestCase {
 
 	/**

@@ -35,17 +35,18 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Coverage tests for WooCollectionController.
- *
- * @covers \OCA\Dossiq\Controller\WooCollectionController
- * @uses   \OCA\Dossiq\Disclosure\DisclosureCorpusRefused
  */
+#[CoversClass(\OCA\Dossiq\Controller\WooCollectionController::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosureCorpusRefused::class)]
 class WooCollectionControllerCoverageTest extends TestCase {
 
 	/**

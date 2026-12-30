@@ -29,15 +29,15 @@ use OCA\Dossiq\Kernel\Contracts\CaseStageDatesServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseTypePublishServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseTypeResolverInterface;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * A stage bar whose dates cannot be read still shows the steps, without dates.
- *
- * @covers \OCA\Dossiq\Controller\CaseTypeController
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseTypeController::class)]
 class CaseTypeControllerCoverageTest extends TestCase {
 
 	/**

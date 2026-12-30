@@ -31,14 +31,14 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The next planned action of a case, behind the per-case guard.
- *
- * @covers \OCA\Dossiq\Controller\PlannedActionController
  */
+#[CoversClass(\OCA\Dossiq\Controller\PlannedActionController::class)]
 class PlannedActionControllerCoverageTest extends TestCase {
 
 	/**

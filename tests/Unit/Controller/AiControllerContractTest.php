@@ -47,17 +47,18 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Wire-contract tests for AiController.
- *
- * @covers \OCA\Dossiq\Controller\AiController
- * @uses   \OCA\Dossiq\Controller\Support\SuggestionActionReport
  */
+#[CoversClass(\OCA\Dossiq\Controller\AiController::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\SuggestionActionReport::class)]
 class AiControllerContractTest extends TestCase {
 
 	/**

@@ -28,15 +28,15 @@ use OCA\Dossiq\Controller\NrcController;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * Each read verb: a JWT refusal short-circuits, otherwise the service's answer for the notificaties API.
- *
- * @covers \OCA\Dossiq\Controller\NrcController
  */
+#[CoversClass(\OCA\Dossiq\Controller\NrcController::class)]
 class NrcControllerReadTest extends TestCase {
 
 	use StubsZgwServiceParts;

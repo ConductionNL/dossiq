@@ -49,6 +49,7 @@ use OCA\Dossiq\Service\CaseMergeService;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use Psr\Log\LoggerInterface;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -56,9 +57,8 @@ use ReflectionMethod;
 
 /**
  * The ceiling on anonymous traffic.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class PublicEndpointThrottlingTest extends TestCase {
 
 	/**

@@ -37,16 +37,17 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Edge cases of the recall controller.
- *
- * @covers \OCA\Dossiq\Controller\RecallController
- * @uses   \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Controller\RecallController::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class RecallControllerEdgesTest extends TestCase {
 
 	/** @var IRequest&MockObject */

@@ -26,11 +26,10 @@ use OCA\Dossiq\Controller\AiSettingsController;
 use OCA\Dossiq\Kernel\Contracts\AiServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Controller\AiSettingsController
- */
+#[CoversClass(\OCA\Dossiq\Controller\AiSettingsController::class)]
 class AiSettingsControllerCoverageTest extends TestCase {
 
 	/**

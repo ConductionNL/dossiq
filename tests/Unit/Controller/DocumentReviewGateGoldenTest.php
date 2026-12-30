@@ -39,18 +39,20 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The review endpoints' refusals.
  *
- * @covers \OCA\Dossiq\Controller\DocumentReviewController
- * @uses \OCA\Dossiq\Controller\Support\ReviewCaseCaller
  *
  * @spec openspec/specs/case-management/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Controller\DocumentReviewController::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ReviewCaseCaller::class)]
 class DocumentReviewGateGoldenTest extends TestCase {
 	/**
 	 * The access guard double.

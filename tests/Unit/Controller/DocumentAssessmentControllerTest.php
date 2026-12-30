@@ -30,15 +30,15 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * REQ-DAS-001 and REQ-DAS-004 through their routes.
- *
- * @covers \OCA\Dossiq\Controller\DocumentAssessmentController
  */
+#[CoversClass(\OCA\Dossiq\Controller\DocumentAssessmentController::class)]
 class DocumentAssessmentControllerTest extends TestCase {
 
 	/**
