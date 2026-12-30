@@ -15,6 +15,8 @@ matching the pre-migration default.
 
 #### Scenario: roleType declares ncGroupId
 
+@e2e exclude covered by tests/Unit/Settings/RoleTypeNcGroupIdDeclarationTest.php::testRoleTypeDeclaresNcGroupIdAsNullableString and testRoleEditorExposesNcGroupId (phpunit)
+
 - GIVEN the `roleType` schema in `dossiq_register.json`
 - WHEN its `properties` are inspected
 - THEN `ncGroupId` MUST be declared as a nullable string
