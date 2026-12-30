@@ -33,6 +33,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -59,7 +60,7 @@ interface DsoGoldenJsonRequest extends IRequest {
  */
 #[CoversClass(\OCA\Dossiq\Controller\DsoController::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\SignedInCaller::class)]
-#[UsesClass(\OCA\Dossiq\Controller\Support\KeepsReadableCaseRows::class)]
+#[UsesTrait(\OCA\Dossiq\Controller\Support\KeepsReadableCaseRows::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\JsonRequestBody::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\RequestBodyFields::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\CooperationRequestActions::class)]

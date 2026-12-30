@@ -24,6 +24,7 @@ use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Service\Zgw\MappedObjectCalls;
 use OCP\AppFramework\Http;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -39,7 +40,7 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 #[CoversClass(\OCA\Dossiq\Controller\Support\DocumentReferenceRules::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\MappedObjectCalls::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\DocumentReferences::class)]
-#[UsesClass(\OCA\Dossiq\Support\NormalisesObjectRows::class)]
+#[UsesTrait(\OCA\Dossiq\Support\NormalisesObjectRows::class)]
 #[UsesClass(\OCA\Dossiq\Controller\EioRelationLookup::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\RelationSearch::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZtcHelperFactory::class)]

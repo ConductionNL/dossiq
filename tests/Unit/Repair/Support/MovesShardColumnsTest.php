@@ -17,11 +17,11 @@ namespace OCA\Dossiq\Tests\Unit\Repair\Support;
 use OCA\Dossiq\Repair\Support\ColumnMove;
 use OCA\Dossiq\Repair\Support\ColumnMoveTally;
 use OCA\Dossiq\Repair\Support\MovesShardColumns;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-#[CoversClass(\OCA\Dossiq\Repair\Support\MovesShardColumns::class)]
+#[CoversTrait(\OCA\Dossiq\Repair\Support\MovesShardColumns::class)]
 #[UsesClass(\OCA\Dossiq\Repair\Support\ColumnMove::class)]
 #[UsesClass(\OCA\Dossiq\Repair\Support\ColumnMoveTally::class)]
 class MovesShardColumnsTest extends TestCase {

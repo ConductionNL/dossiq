@@ -61,6 +61,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -74,7 +75,7 @@ use Psr\Log\NullLogger;
 #[CoversClass(\OCA\Dossiq\Controller\FieldEvidenceController::class)]
 #[UsesClass(\OCA\Dossiq\Service\EvidenceMetadataService::class)]
 #[UsesClass(\OCA\Dossiq\Service\TranscriptionService::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Access\CaseAccessQuestion::class)]
 #[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
 class FieldEvidenceIsReachableTest extends TestCase {

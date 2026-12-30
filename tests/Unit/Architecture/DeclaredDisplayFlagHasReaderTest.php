@@ -47,13 +47,11 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Architecture;
 
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every display flag a dossiq schema declares is read, or allowlisted.
  */
-#[CoversClass(\OCA\Dossiq\Tests\Unit\Architecture\DisplayFlagReaderScanner::class)]
 class DeclaredDisplayFlagHasReaderTest extends TestCase {
 
 	/**

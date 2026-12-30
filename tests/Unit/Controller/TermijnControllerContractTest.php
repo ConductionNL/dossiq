@@ -77,7 +77,6 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Dossiq\Service\TermTimerService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\TermEndRoll::class)]
 #[UsesClass(\OCA\Dossiq\Service\WorkingDayCalculator::class)]
-#[UsesClass(\OCA\Dossiq\Tests\Support\PhpInputStream::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\ThresholdShares::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\TermEndAsk::class)]
 #[UsesClass(\OCA\Dossiq\Service\ExtensionRun::class)]

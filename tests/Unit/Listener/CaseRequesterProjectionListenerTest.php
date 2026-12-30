@@ -31,6 +31,7 @@ use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -38,7 +39,7 @@ use Psr\Log\NullLogger;
 
 #[CoversClass(\OCA\Dossiq\Listener\CaseRequesterProjectionListener::class)]
 #[CoversClass(\OCA\Dossiq\Service\People\RequesterProjection::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\TrustedRevealRead::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Support\SchemaMembership::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Support\PreSaveCheck::class)]
