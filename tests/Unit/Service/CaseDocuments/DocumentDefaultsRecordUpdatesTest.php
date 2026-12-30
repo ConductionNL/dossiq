@@ -27,7 +27,6 @@ use OCP\Files\File;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * What a write and a rename change on a stored record, and a row's uuid.

@@ -29,7 +29,6 @@ use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(\OCA\Dossiq\Service\Cases\CaseSplitProvenance::class)]
 class CaseSplitProvenanceCoverageTest extends TestCase {

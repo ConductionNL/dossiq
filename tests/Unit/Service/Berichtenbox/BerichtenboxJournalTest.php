@@ -18,7 +18,6 @@ use OCA\Dossiq\Service\Timeline\TimelineKinds;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(\OCA\Dossiq\Service\Berichtenbox\BerichtenboxJournal::class)]
 class BerichtenboxJournalTest extends TestCase {

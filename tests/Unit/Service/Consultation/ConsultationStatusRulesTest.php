@@ -29,7 +29,6 @@ use OCA\Dossiq\Service\Obligations\ObligationService;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
-use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The status graph, the advice types, the blocking rule and the mirroring obligation.

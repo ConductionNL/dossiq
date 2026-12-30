@@ -33,7 +33,6 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(\OCA\Dossiq\Service\CaseDocuments\MailHeaderReader::class)]
 class MailHeaderReaderTest extends TestCase {

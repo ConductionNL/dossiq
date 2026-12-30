@@ -32,7 +32,6 @@ namespace OCA\Dossiq\Tests\Unit\Service\Access;
 use OCA\Dossiq\Service\Access\CaseTeamAccessRules;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  *

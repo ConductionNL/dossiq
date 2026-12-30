@@ -18,7 +18,6 @@ use OCA\Dossiq\Kernel\Contracts\PackageInstallerInterface;
 use OCA\Dossiq\Service\CaseDefinition\PackageSeedHook;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(\OCA\Dossiq\Service\CaseDefinition\PackageSeedHook::class)]
 class PackageSeedHookTest extends TestCase {

@@ -26,7 +26,6 @@ use OCA\Dossiq\Service\CaseTypeSlugResolver;
 use OCA\Dossiq\Service\Term\TermRearm;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(\OCA\Dossiq\Service\Cases\CaseRebindTerms::class)]
 class CaseRebindTermsTest extends TestCase {
