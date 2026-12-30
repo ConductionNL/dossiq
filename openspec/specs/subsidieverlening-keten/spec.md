@@ -43,6 +43,7 @@ Provides the end-to-end subsidy grant chain: multi-year beschikkingen with condi
 The system SHALL support grant decisions spanning multiple years with a structured schedule of advance disbursements.
 
 #### Scenario: Voorschot-schema definition and validation
+@e2e exclude covered by tests/Unit/Service/Grant/GrantDecisionServiceTest.php::testDraftRejectsMismatchedVoorschot and ::testDraftAcceptsReconcilingVoorschot, and tests/Unit/Service/Grant/GrantServiceTest.php::testVoorschotReconciliation (phpunit: a schedule whose sum differs from the granted amount is refused, a matching one passes; storing the array on the saved record is not asserted here)
 - GIVEN a beschikking being drafted with looptijd 2026-01-01 to 2028-12-31 and verleend_bedrag €450.000
 - WHEN the behandelaar adds a voorschot-schema of three €120.000 yearly advances plus a €90.000 nabetaling op vaststelling
 - THEN the system MUST validate that the total scheduled disbursements equal the verleend_bedrag and reject the beschikking if the sum does not match
