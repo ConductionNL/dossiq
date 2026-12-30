@@ -622,11 +622,11 @@ class CaseTypeResolverTest extends TestCase {
 
 		$blueprint = $resolver->blueprintFor(caseTypeId: 'missing');
 
-		self::assertSame([], $blueprint['caseType']);
-		self::assertSame([], $blueprint['parents']);
-		self::assertSame([], $blueprint['statusTypes']);
-		self::assertSame([], $blueprint['resultTypes']);
-		self::assertSame([], $blueprint['propertyDefinitions']);
+		self::assertSame(expected: [], actual: $blueprint['caseType']);
+		self::assertSame(expected: [], actual: $blueprint['parents']);
+		self::assertSame(expected: [], actual: $blueprint['statusTypes']);
+		self::assertSame(expected: [], actual: $blueprint['resultTypes']);
+		self::assertSame(expected: [], actual: $blueprint['propertyDefinitions']);
 		self::assertSame(expected: ['total' => 0, 'inherited' => 0, 'overridden' => 0], actual: $blueprint['counts']['propertyDefinitions']);
 	}//end testAnUnreadableTypeHasAnEmptyBlueprint()
 }//end class
