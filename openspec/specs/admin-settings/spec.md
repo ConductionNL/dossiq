@@ -1289,6 +1289,7 @@ still be refused with 400.
 - **THEN** the answer is 200
 
 #### Scenario: Any other colon
+@e2e exclude covered by tests/Unit/Controller/PreferencesControllerTest.php::testAColonOutsideThePageViewPrefixIsRefused (phpunit)
 - **WHEN** a caller reads `other:key` or `cn_page_view:a:b`
 - **THEN** the answer is 400 and nothing is read
 

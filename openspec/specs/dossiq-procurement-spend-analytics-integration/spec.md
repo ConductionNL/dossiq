@@ -79,6 +79,7 @@ filters declared in the schema metadata. No bespoke dossiq GraphQL
 resolver code.
 
 #### Scenario: LaunchPad queries dossiq contracts via GraphQL
+@e2e exclude covered by tests/Unit/Architecture/NoDossiqSideGraphQLResolverTest.php::testNoDossiqSideGraphQLResolverExists (phpunit): dossiq's code holds no GraphQL class and no GraphQL route, so the query is OpenRegister's; the RBAC gating is OpenRegister's and is not asserted here
 
 - **GIVEN** launchpad issues a GraphQL query for `contracts(state:
   in-effect, supplier: $supplierId) { id, valueAmount, effectiveUntil }`
