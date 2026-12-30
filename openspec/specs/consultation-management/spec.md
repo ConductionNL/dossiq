@@ -254,7 +254,7 @@ The system SHALL support structured document exchange, allowing both the request
 The system SHALL support structured consultation responses with a formal conclusion enum and optional conditions that flow back to the parent case.
 
 #### Scenario: Submit positive advice with conditions
-@e2e exclude covered in part by tests/Unit/Service/ConsultationServiceTest.php::testAnAnswerOnAnOpenRequestWalksTheDeclaredSteps and tests/Unit/Service/ConsultationLifecycleTest.php::testAnAnswerKeepsItsTerms (phpunit): answering walks the request to the answered status and keeps the advice and its notes. Not tested: the conditions list, the response form and the notification with the advice summary. The tests use the stored status `advice_uitgebracht`, not the spec's `advies_uitgebracht`
+@e2e exclude covered in part by tests/Unit/Service/ConsultationServiceTest.php::testAnAnswerOnAnOpenRequestWalksTheDeclaredSteps and tests/Unit/Service/ConsultationLifecycleTest.php::testAnAnswerKeepsItsTerms (phpunit): answering walks the request to the answered status and keeps the advice and its notes. Not tested: the conditions list, the response form and the notification with the advice summary. The tests use the stored status `advice_given`, not the spec's `advies_uitgebracht`
 - **GIVEN** consultation `ADV-2026-0015` asks "Is the building fire-safe?"
 - **WHEN** the Brandweer user submits their response
 - **THEN** the response form MUST include:
