@@ -241,6 +241,7 @@ Every property of every schema in this app's register SHALL carry an English `ti
 A class SHALL be named, and SHALL live in a namespace named, after what it does. A procedure stays configuration: a case type, a flow, a schema, seed data (decision 182).
 
 #### Scenario: A case's number is read for a letter
+@e2e exclude covered by tests/Unit/Service/TermNotificationServiceTest.php::testALetterHandedTheCaseUuidNamesTheCaseNumber (phpunit)
 
 - **GIVEN** a letter that has to name the case it is about
 - **WHEN** it asks for the number behind a case UUID
