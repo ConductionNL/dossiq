@@ -71,7 +71,7 @@ final class NoDuplicateConfigurationEntriesTest extends TestCase {
 	 */
 	public function testTheFormerDuplicatePairIsAbsent(): void {
 		$menu = self::menu();
-		self::assertGreaterThan(expected: 10, actual: count($menu));
+		self::assertGreaterThan(minimum: 10, actual: count($menu));
 
 		$labels = array_map(static fn (array $entry): string => strtolower((string)($entry['label'] ?? '')), $menu);
 		self::assertNotContains(needle: 'configuration', haystack: $labels);
@@ -92,6 +92,6 @@ final class NoDuplicateConfigurationEntriesTest extends TestCase {
 			static fn (array $entry): bool => preg_match('/admin/i', (string)($entry['route'] ?? '') . ' ' . (string)($entry['id'] ?? '') . ' ' . (string)($entry['href'] ?? '')) === 1
 		);
 
-		self::assertLessThanOrEqual(expected: 1, actual: count($admin));
+		self::assertLessThanOrEqual(maximum: 1, actual: count($admin));
 	}//end testAtMostOneEntryPointsAtTheAdministrationSurface()
 }//end class

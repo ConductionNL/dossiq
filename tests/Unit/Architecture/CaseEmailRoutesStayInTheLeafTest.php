@@ -36,7 +36,7 @@ class CaseEmailRoutesStayInTheLeafTest extends TestCase {
 			matches: $found,
 			flags: PREG_SET_ORDER
 		);
-		self::assertGreaterThan(expected: 100, actual: count($found), message: 'The sweep found almost no routes.');
+		self::assertGreaterThan(minimum: 100, actual: count($found), message: 'The sweep found almost no routes.');
 
 		return array_map(
 			static fn (array $match): array => ['name' => $match[1], 'url' => $match[2], 'verb' => $match[3]],

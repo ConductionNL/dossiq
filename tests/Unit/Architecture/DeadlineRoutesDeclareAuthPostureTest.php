@@ -61,7 +61,7 @@ final class DeadlineRoutesDeclareAuthPostureTest extends TestCase {
 	 */
 	public function testEveryRoutedMethodDeclaresItsAuthPosture(): void {
 		$methods = self::routedMethods();
-		self::assertGreaterThan(expected: 30, actual: count($methods));
+		self::assertGreaterThan(minimum: 30, actual: count($methods));
 
 		$missing = [];
 		foreach ($methods as [$file, $method]) {
