@@ -48,7 +48,8 @@ interface DemoCaseloadSeedDataServiceInterface {
 	 * operator who just asked for this, so "nothing happened" must never be
 	 * presentable as success.
 	 *
-	 * @param DateTimeImmutable|null $now The clock, injectable for tests.
+	 * @param DateTimeImmutable|null $now  The clock, injectable for tests.
+	 * @param string|null            $file A caseload file in the same format, instead of the shipped one.
 	 *
 	 * @return array{cases: integer, tasks: integer, skipped: integer} What was created.
 	 *
@@ -56,5 +57,5 @@ interface DemoCaseloadSeedDataServiceInterface {
 	 *
 	 * @spec openspec/specs/dossiq-app-scaffold/spec.md
 	 */
-	public function seed(?DateTimeImmutable $now = null): array;
+	public function seed(?DateTimeImmutable $now = null, ?string $file = null): array;
 }//end interface

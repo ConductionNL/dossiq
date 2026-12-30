@@ -49,7 +49,6 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\Email\EmailTemplateRepository;
 use OCA\Dossiq\Service\EmailTemplateService;
-use OCA\Dossiq\Service\IntakeConfirmation;
 use OCA\Dossiq\Service\IntegrationStatusService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -87,9 +86,6 @@ class TemplatePlaceholdersTest extends TestCase {
 				->getMock(),
 			new NullLogger(),
 			$this->getMockBuilder(IntegrationStatusService::class)
-				->disableOriginalConstructor()
-				->getMock(),
-			$this->getMockBuilder(IntakeConfirmation::class)
 				->disableOriginalConstructor()
 				->getMock(),
 		);
