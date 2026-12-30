@@ -28,19 +28,19 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
-/**
- * @covers \OCA\Dossiq\Controller\SubstitutionController
- * @uses   \OCA\Dossiq\Service\Substitution\SubstitutionAccessGuard
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Support\SessionUid
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[CoversClass(\OCA\Dossiq\Controller\SubstitutionController::class)]
+#[UsesClass(\OCA\Dossiq\Service\Substitution\SubstitutionAccessGuard::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SessionUid::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class SubstitutionControllerWriteTest extends TestCase {
 
 	/**
@@ -173,7 +173,7 @@ class SubstitutionControllerWriteTest extends TestCase {
 		$this->params = ['substitute' => 'bas', 'startDate' => '2026-12-01', 'endDate' => '2026-12-14'];
 		$this->substitutions->expects($this->once())
 			->method('create')
-			->with('anna', 'bas', '2026-12-01', '2026-12-14', 'all', [], 'verlof', 'anna', '')
+			->with(['absentee' => 'anna', 'substitute' => 'bas', 'startDate' => '2026-12-01', 'endDate' => '2026-12-14', 'scope' => 'all', 'scopeRefs' => [], 'reason' => 'verlof', 'createdBy' => 'anna', 'comment' => ''])
 			->willReturn(['id' => 's9', 'absentee' => 'anna']);
 
 		$response = $this->controllerFor('anna')->create();
@@ -186,7 +186,7 @@ class SubstitutionControllerWriteTest extends TestCase {
 	public function testOnlyACoordinatorRegistersAnotherUsersAbsence(): void {
 		$this->params = ['absentee' => 'carla', 'substitute' => 'bas'];
 		$this->substitutions->expects($this->once())->method('create')
-			->with('carla', 'bas', '', '', 'all', [], 'verlof', 'coordinator', '')
+			->with(['absentee' => 'carla', 'substitute' => 'bas', 'startDate' => '', 'endDate' => '', 'scope' => 'all', 'scopeRefs' => [], 'reason' => 'verlof', 'createdBy' => 'coordinator', 'comment' => ''])
 			->willReturn(['id' => 's10']);
 
 		$refused = $this->controllerFor('anna')->create();

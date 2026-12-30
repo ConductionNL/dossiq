@@ -23,9 +23,9 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Cases;
 
 use OCA\Dossiq\Service\Cases\RebindMove;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * What a rebind writes to the case's journal and reports back.

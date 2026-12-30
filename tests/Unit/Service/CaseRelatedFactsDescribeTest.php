@@ -25,15 +25,16 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\CaseRelatedFacts;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\TranslatedText;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
 /**
  * The facts a case type declares, read from the store, and the edges of a fact row.
+ *
  */
-#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseRelatedFacts::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 final class CaseRelatedFactsDescribeTest extends TestCase {
 
 	/**

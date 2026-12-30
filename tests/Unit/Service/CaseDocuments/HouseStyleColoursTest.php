@@ -28,11 +28,12 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\CaseDocuments;
 
 use OCA\Dossiq\Service\CaseDocuments\HouseStyleColours;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for HouseStyleColours.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\CaseDocuments\HouseStyleColours::class)]
 class HouseStyleColoursTest extends TestCase {

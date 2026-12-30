@@ -33,14 +33,14 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
+#[CoversClass(\OCA\Dossiq\Service\Consultation\ConsultationAccessGuard::class)]
 #[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationAccess::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SessionUid::class)]
-#[CoversClass(\OCA\Dossiq\Service\Consultation\ConsultationAccessGuard::class)]
 class ConsultationAccessGuardTest extends TestCase {
 	/**
 	 * A guard for this caller.

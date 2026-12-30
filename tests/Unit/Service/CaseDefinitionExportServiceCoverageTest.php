@@ -28,22 +28,23 @@ use OCA\Dossiq\Service\CaseDefinitionExportService;
 use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
 use OCP\IAppConfig;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 use ZipArchive;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 require_once __DIR__ . '/../../Support/function-shadows.php';
 
 /**
  * The slug a package is named after, and the manifest of a first export.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinitionExportService::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDefinitionContents::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDefinitionExport::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
-#[CoversClass(\OCA\Dossiq\Service\CaseDefinitionExportService::class)]
 class CaseDefinitionExportServiceCoverageTest extends TestCase {
 
 	/**
@@ -75,7 +76,7 @@ class CaseDefinitionExportServiceCoverageTest extends TestCase {
 	 */
 	private function export(array $caseType, string $stored = '1.0', ?IAppConfig $config = null): array {
 		if ($config === null) {
-			$config = $this->createMock(originalClassName: IAppConfig::class);
+			$config = $this->createMock(IAppConfig::class);
 			$config->method('getValueString')->willReturn($stored);
 		}
 
@@ -154,7 +155,7 @@ class CaseDefinitionExportServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testFirstExportHasNoPreviousVersion(): void {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => $default
 		);

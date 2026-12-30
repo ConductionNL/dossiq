@@ -45,14 +45,14 @@ class CustodyCaseCreatedListenerAfterCommitTest extends TestCase {
 	 */
 	public function testTheChainStartsOnceTheCaseIsCommitted(): void {
 		$begun   = [];
-		$custody = $this->createMock(originalClassName: CaseCustodyChainInterface::class);
+		$custody = $this->createMock(CaseCustodyChainInterface::class);
 		$custody->method('begin')->willReturnCallback(
-			static function (string $caseId, string $organisationUnit, string $handler, string $from, string $reason, string $movedBy) use (&$begun): ?array {
-				$begun[] = [$caseId, $handler, $reason];
+			static function (string $caseId, array $holder, array $credit) use (&$begun): ?array {
+				$begun[] = [$caseId, $holder['handler'], $credit['reason']];
 				return [];
 			}
 		);
-		$slugs = $this->createMock(originalClassName: ObjectSchemaSlugResolverInterface::class);
+		$slugs = $this->createMock(ObjectSchemaSlugResolverInterface::class);
 		$slugs->method('resolveFromPayload')->willReturn('case');
 
 		$afterCommit = new class extends AfterCommit {
@@ -83,7 +83,7 @@ class CustodyCaseCreatedListenerAfterCommitTest extends TestCase {
 		$listener = new CustodyCaseCreatedListener(
 			custody: $custody,
 			slugResolver: $slugs,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			afterCommit: $afterCommit,
 		);
 		$listener->handle(new ObjectCreatedEvent($entity));

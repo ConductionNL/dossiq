@@ -31,17 +31,17 @@ use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\ContractDecisionDelegationService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
 /**
  * A missing case is refused before anything is asked.
  *
  * @spec openspec/specs/besluitvorming-leaf/spec.md
  */
-#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[CoversClass(\OCA\Dossiq\Service\Cases\ApprovalRequest::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class ApprovalRequestCaseNotFoundTest extends TestCase {
 	/**
 	 * A case the store does not hold is refused as unprocessable, and nothing else happens.
@@ -49,21 +49,21 @@ class ApprovalRequestCaseNotFoundTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMissingCaseIsRefusedBeforeDecidiqIsAsked(): void {
-		$store = $this->createMock(originalClassName: CaseStatusStore::class);
+		$store = $this->createMock(CaseStatusStore::class);
 		$store->expects(self::once())->method('loadCase')->with('case-gone')->willReturn(null);
 		$store->expects(self::never())->method('saveCase');
 
-		$caseTypes = $this->createMock(originalClassName: CaseTypeResolver::class);
+		$caseTypes = $this->createMock(CaseTypeResolver::class);
 		$caseTypes->expects(self::never())->method('effectiveCaseType');
 
-		$decisions = $this->createMock(originalClassName: ContractDecisionDelegationService::class);
+		$decisions = $this->createMock(ContractDecisionDelegationService::class);
 		$decisions->expects(self::never())->method('raiseDecision');
 
 		$request = new ApprovalRequest(
 			store: $store,
 			caseTypes: $caseTypes,
 			decisions: $decisions,
-			settings: $this->createMock(originalClassName: SettingsService::class),
+			settings: $this->createMock(SettingsService::class),
 		);
 
 		try {

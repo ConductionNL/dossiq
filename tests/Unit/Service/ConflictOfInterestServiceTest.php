@@ -36,10 +36,10 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\ConflictOfInterestService;
 use OCA\Dossiq\Service\MedewerkerIdentityResolverInterface;
 use OCA\Dossiq\Service\Registry\PersonRelationReader;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(\OCA\Dossiq\Service\ConflictOfInterestService::class)]
 class ConflictOfInterestServiceTest extends TestCase {

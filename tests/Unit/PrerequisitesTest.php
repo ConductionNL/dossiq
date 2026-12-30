@@ -35,14 +35,15 @@ namespace OCA\Dossiq\Tests\Unit;
 
 use OCA\Dossiq\Prerequisites;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * One declaration, read live and mirrored nowhere else.
- *
- * @covers \OCA\Dossiq\Prerequisites
- * @uses \OCA\Dossiq\Support\FleetAppId
  */
+#[CoversClass(\OCA\Dossiq\Prerequisites::class)]
+#[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
 class PrerequisitesTest extends TestCase {
 
 	/**
@@ -65,10 +66,7 @@ class PrerequisitesTest extends TestCase {
 	 * @return IAppManager The double.
 	 */
 	private function appManager(array $installed): IAppManager {
-		$appManager = $this->getMockBuilder(IAppManager::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['isInstalled'])
-			->getMockForAbstractClass();
+		$appManager = $this->createMock(IAppManager::class);
 
 		$appManager->method('isInstalled')
 			->willReturnCallback(
@@ -464,10 +462,7 @@ class PrerequisitesTest extends TestCase {
 	 * @spec openspec/specs/admin-settings/spec.md
 	 */
 	public function testAnAppManagerThatThrowsReadsTheAppAsMissing(): void {
-		$appManager = $this->getMockBuilder(IAppManager::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['isInstalled'])
-			->getMockForAbstractClass();
+		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('isInstalled')->willReturnCallback(
 			static function (string $appId): bool {
 				if ($appId === 'openregister') {

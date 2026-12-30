@@ -22,11 +22,11 @@ namespace OCA\Dossiq\Tests\Unit\Service\Access;
 
 use OCA\Dossiq\Service\Access\ObjectActionRight;
 use OCP\App\IAppManager;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A handler whose active organisation does not own the case schema is still asked.
@@ -36,6 +36,7 @@ use RuntimeException;
  * Zuiddrecht, and a scoped SchemaMapper::find threw "Schema not found", so
  * every action (handle, read, update, claim) was refused to the assignee
  * and GET /api/access-links/case/{id} answered 403.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\Access\ObjectActionRight::class)]
 class ObjectActionRightSchemaScopeTest extends TestCase {
@@ -89,20 +90,20 @@ class ObjectActionRightSchemaScopeTest extends TestCase {
 			}//end hasPermission()
 		};
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnMap(
 			[
 				['OCA\OpenRegister\Service\Object\PermissionHandler', $handler],
 				['OCA\OpenRegister\Db\SchemaMapper', $mapper],
 			]
 		);
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(IAppManager::class);
 		$apps->method('isInstalled')->willReturn(true);
 
 		$right = new ObjectActionRight(
 			appManager: $apps,
 			container: $container,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 		self::assertTrue(

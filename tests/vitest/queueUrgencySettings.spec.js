@@ -34,6 +34,10 @@ describe('checkQueueValue', () => {
 		expect(checkQueueValue(80, spec('priorityWeight')).error).toBe(
 			'Enter a number from 0 to 50.',
 		)
+		expect(checkQueueValue('-1', spec('priorityWeight'))).toEqual({
+			value: null,
+			error: 'Enter a number from 0 to 50.',
+		})
 	})
 
 	it('refuses a fraction of a day and an empty field', () => {

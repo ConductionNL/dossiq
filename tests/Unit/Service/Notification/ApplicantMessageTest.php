@@ -27,13 +27,13 @@ use OCA\Dossiq\Service\Timeline\TimelineKinds;
 use OCA\Dossiq\Tests\Unit\Service\Transitions\SourceL10n;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Notification\ApplicantMessage
- * @uses \OCA\Dossiq\Service\CaseTypeAcknowledgement
- * @uses \OCA\Dossiq\Service\Email\CaseContactDirectory
- * @uses \OCA\Dossiq\Exception\NoticeNotSentException
- */
+#[CoversClass(\OCA\Dossiq\Service\Notification\ApplicantMessage::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseTypeAcknowledgement::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\CaseContactDirectory::class)]
+#[UsesClass(\OCA\Dossiq\Exception\NoticeNotSentException::class)]
 class ApplicantMessageTest extends TestCase {
 
 	/**
@@ -55,7 +55,7 @@ class ApplicantMessageTest extends TestCase {
 		return new ApplicantMessage(
 			moments: new CaseTypeAcknowledgement(l10n: new SourceL10n()),
 			contacts: new CaseContactDirectory(),
-			terms: $this->createMock(originalClassName: TermService::class),
+			terms: $this->createMock(TermService::class),
 			notifications: $notifications,
 			timeline: $timeline,
 			logger: new NullLogger(),
@@ -68,7 +68,7 @@ class ApplicantMessageTest extends TestCase {
 	 * @return void
 	 */
 	public function testANotSentNoticeIsNotRecordedAsSent(): void {
-		$notifications = $this->createMock(originalClassName: TermNotificationService::class);
+		$notifications = $this->createMock(TermNotificationService::class);
 		$notifications->method('sendTermijnNotification')->willThrowException(
 			new NoticeNotSentException(reasonCode: 'mail-failed', reason: 'The mail server did not accept the notice.')
 		);
@@ -94,7 +94,7 @@ class ApplicantMessageTest extends TestCase {
 	 */
 	public function testAPortalOnlyResidentIsHandedToTheSenderWithTheCase(): void {
 		$case = ['id' => 'case-1', 'portalSubject' => 'ps-abc'];
-		$notifications = $this->createMock(originalClassName: TermNotificationService::class);
+		$notifications = $this->createMock(TermNotificationService::class);
 		$notifications->expects(self::once())->method('sendTermijnNotification')
 			->with('niet-ontvankelijk', '', 'ps-abc', self::anything(), $case)
 			->willReturn(['dispatch' => ['status' => 'sent', 'channel' => 'portal-inbox']]);
@@ -112,7 +112,7 @@ class ApplicantMessageTest extends TestCase {
 	 * @return void
 	 */
 	public function testEveryOutcomeOfASend(): void {
-		$notifications = $this->createMock(originalClassName: TermNotificationService::class);
+		$notifications = $this->createMock(TermNotificationService::class);
 		$notifications->expects(self::once())->method('sendTermijnNotification')
 			->with('niet-ontvankelijk', '', 'aanvrager@example.nl', ['case' => 'Z-7', 'extra' => 'x'], self::anything())
 			->willReturn([]);
@@ -121,8 +121,12 @@ class ApplicantMessageTest extends TestCase {
 			'case-1',
 			TimelineKinds::PORTAL_MESSAGE,
 			'Bericht aan de aanvrager verzonden',
-			self::callback(static fn (array $fields): bool => $fields['moment'] === 'case-decided' && $fields['template'] === 'niet-ontvankelijk' && $fields['sentAt'] !== ''),
-			CaseTimeline::PUBLIC_ENTRY
+			self::callback(
+				static fn (array $options): bool => ($options['fields']['moment'] ?? null) === 'case-decided'
+					&& ($options['fields']['template'] ?? null) === 'niet-ontvankelijk'
+					&& ($options['fields']['sentAt'] ?? '') !== ''
+					&& ($options['visibility'] ?? null) === CaseTimeline::PUBLIC_ENTRY
+			)
 		)->willReturn('entry-1');
 		$messages = $this->messages($notifications, $timeline);
 

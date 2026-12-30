@@ -26,12 +26,13 @@ use OCA\Dossiq\Service\People\PersonRegistryLookup;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Covers the answers PersonRegistryLookupTest does not seed.
  *
- * @covers \OCA\Dossiq\Service\People\PersonRegistryLookup
  */
+#[CoversClass(\OCA\Dossiq\Service\People\PersonRegistryLookup::class)]
 class PersonRegistryLookupCoverageTest extends TestCase {
 
 	/**
@@ -60,11 +61,11 @@ class PersonRegistryLookupCoverageTest extends TestCase {
 				return $this->answer;
 			}
 		};
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getOpenRegisterClass')->willReturn($registry);
 		$settings->method('getObjectService')->willReturn(null);
 		$settings->method('getConfigValue')->willReturn('dossiq');
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		return new PersonRegistryLookup(settingsService: $settings, l10n: $l10n);

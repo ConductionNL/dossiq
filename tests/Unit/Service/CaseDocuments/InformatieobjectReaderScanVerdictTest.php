@@ -26,6 +26,7 @@ use OCA\Dossiq\Service\CaseDocumentsService;
 use OCA\Dossiq\Service\ZgwDocumentService;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The listing's rows carry the scanner's verdict for their own file.

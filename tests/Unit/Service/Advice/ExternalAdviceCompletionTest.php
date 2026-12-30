@@ -28,18 +28,19 @@ use OCA\OpenRegister\Exception\TaskConflictException;
 use OCA\OpenRegister\Exception\TaskValidationException;
 use OCA\OpenRegister\Service\Portal\PortalCompletion;
 use OCA\OpenRegister\Service\Portal\PortalSubject;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for {@see ExternalAdviceCompletion}.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Advice\ExternalAdviceCompletion::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[UsesClass(\OCA\Dossiq\Portal\PortalTaskSeam::class)]
-#[CoversClass(\OCA\Dossiq\Service\Advice\ExternalAdviceCompletion::class)]
 final class ExternalAdviceCompletionTest extends TestCase {
 
 	/**
@@ -195,10 +196,10 @@ final class ExternalAdviceCompletionTest extends TestCase {
 	 * @return ExternalAdviceCompletion
 	 */
 	private function service(?object $portal): ExternalAdviceCompletion {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getOpenRegisterClass')->willReturn($portal);
 
-		return new ExternalAdviceCompletion(settingsService: $settings, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		return new ExternalAdviceCompletion(settingsService: $settings, logger: $this->createMock(LoggerInterface::class));
 	}//end service()
 
 	/**

@@ -22,16 +22,17 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\BesluitMaterialisationService;
 use OCA\Dossiq\Service\SettingsService;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A concluded decision becomes a Besluit object in the configured schema,
  * created or updated by uuid, and a failed write is logged and rethrown.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\BesluitMaterialisationService::class)]
 class BesluitMaterialisationServiceTest extends TestCase {

@@ -39,17 +39,18 @@ use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\Intake\CaseClassification;
 use OCA\Dossiq\Service\Intake\ClassificationSchemes;
 use OCP\IAppConfig;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for the four facets, the access rule and the scheme.
+ *
  */
-#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
-#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DeclaredClassificationLevels::class)]
 #[CoversClass(\OCA\Dossiq\Service\Intake\CaseClassification::class)]
 #[CoversClass(\OCA\Dossiq\Service\Intake\ClassificationSchemes::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DeclaredClassificationLevels::class)]
 class CaseClassificationTest extends TestCase {
 
 	/**

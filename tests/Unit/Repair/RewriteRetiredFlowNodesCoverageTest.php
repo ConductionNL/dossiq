@@ -29,6 +29,7 @@ use OCA\Dossiq\Kernel\Contracts\RetiredNodeRewriterInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Repair\RewriteRetiredFlowNodes;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -36,9 +37,8 @@ use ReflectionMethod;
 
 /**
  * The repair step's name, and what it says about a deprecated or an orphaning step.
- *
- * @covers \OCA\Dossiq\Repair\RewriteRetiredFlowNodes
  */
+#[CoversClass(\OCA\Dossiq\Repair\RewriteRetiredFlowNodes::class)]
 final class RewriteRetiredFlowNodesCoverageTest extends TestCase {
 
 	/**

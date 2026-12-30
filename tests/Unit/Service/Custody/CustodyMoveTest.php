@@ -20,6 +20,7 @@ use OCA\Dossiq\Service\Custody\CustodyMove;
 use OCA\Dossiq\Service\Custody\StoredInstant;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(\OCA\Dossiq\Service\Custody\CustodyMove::class)]
 #[CoversClass(\OCA\Dossiq\Service\Custody\StoredInstant::class)]

@@ -24,12 +24,12 @@ namespace OCA\Dossiq\Tests\Unit\Service\Dashboard;
 
 use OCA\Dossiq\Service\Dashboard\ClosedCaseMeasures;
 use OCA\Dossiq\Service\Term\DayCount;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
-#[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
 #[CoversClass(\OCA\Dossiq\Service\Dashboard\ClosedCaseMeasures::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
 class ClosedCaseMeasuresTest extends TestCase {
 
 	/**

@@ -216,28 +216,51 @@ class CaseDocumentProvenance implements CaseDocumentProvenanceInterface {
 	 * @return array<string, mixed> The fields mailOf() answers.
 	 */
 	private function mailFields(array $stored): array {
-		$mail = $stored['mail'] ?? null;
-		if (is_array($mail) === false) {
-			$mail = [];
-		}
-
+		$mail = self::storedMail(stored: $stored);
 		$from = strtolower(trim($this->scalar(value: ($mail['from'] ?? ''))));
-		$domain = '';
-		if (str_contains($from, '@') === true) {
-			$domain = substr($from, (strrpos($from, '@') + 1));
-		}
 
 		return [
 			'known' => $mail !== [],
 			'unreadable' => (($mail['unreadable'] ?? false) === true),
 			'from' => $from,
-			'senderDomain' => $domain,
+			'senderDomain' => self::domainOf(address: $from),
 			'to' => $this->addresses(value: ($mail['to'] ?? [])),
 			'cc' => $this->addresses(value: ($mail['cc'] ?? [])),
 			'date' => trim($this->scalar(value: ($mail['date'] ?? ''))),
 			'messageId' => trim($this->scalar(value: ($mail['messageId'] ?? ''))),
 		];
 	}//end mailFields()
+
+	/**
+	 * The stored mail headers, [] when the provenance holds none.
+	 *
+	 * @param array<string, mixed> $stored The provenance as stored.
+	 *
+	 * @return array<string, mixed> The mail headers.
+	 */
+	private static function storedMail(array $stored): array {
+		$mail = ($stored['mail'] ?? null);
+		if (is_array($mail) === false) {
+			return [];
+		}
+
+		return $mail;
+	}//end storedMail()
+
+	/**
+	 * The domain of an address, after its last @; '' when it has none.
+	 *
+	 * @param string $address The address.
+	 *
+	 * @return string The domain.
+	 */
+	private static function domainOf(string $address): string {
+		if (str_contains($address, '@') === false) {
+			return '';
+		}
+
+		return substr($address, (strrpos($address, '@') + 1));
+	}//end domainOf()
 
 	/**
 	 * The mail header fields of every collected mail on the case.

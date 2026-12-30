@@ -30,20 +30,20 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\People\CaseSeats;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The handler, the coordinator, and finding the cases somebody coordinates.
  *
  * @spec openspec/specs/people-on-the-case/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\People\CaseSeats::class)]
 #[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\People\CaseSeats::class)]
 class CaseCoordinatorSeatTest extends TestCase {
 
 	/**
@@ -184,7 +184,7 @@ class CaseCoordinatorSeatTest extends TestCase {
 	 * @return CaseSeats The service under test.
 	 */
 	private function seats(): CaseSeats {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static function (string $key, string $default = ''): string {
@@ -201,7 +201,7 @@ class CaseCoordinatorSeatTest extends TestCase {
 
 		return new CaseSeats(
 			settingsService: $settings,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end seats()
 }//end class

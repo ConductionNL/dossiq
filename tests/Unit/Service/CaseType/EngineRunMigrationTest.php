@@ -23,20 +23,21 @@ namespace OCA\Dossiq\Tests\Unit\Service\CaseType;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\CaseType\EngineRunMigration;
 use OCA\Dossiq\Service\SettingsService;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for EngineRunMigration.
+ *
  */
-#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseType\EngineRunMigration::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class EngineRunMigrationTest extends TestCase {
 
 	/**

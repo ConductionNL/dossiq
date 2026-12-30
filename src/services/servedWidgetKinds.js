@@ -141,27 +141,85 @@ export function servedComponentKind(component) {
  * @param {Map<string, object>} known The page's widgets by id (`pageWidgetsById`).
  * @param {string} key A unique id for the placed widget.
  * @return {object|null} The widget definition, or null when the id names nothing dossiq renders.
+ *
+ * @spec openspec/specs/case-page/spec.md#requirement-a-case-types-page-offers-every-widget-kind-the-matrix-names-req-crs-46
  */
 export function servedWidget(served, known, key) {
 	const id = typeof served?.id === 'string' ? served.id : ''
-	const config =
-		served?.config
-		&& typeof served.config === 'object'
-		&& !Array.isArray(served.config)
-			? served.config
-			: {}
+	const config = configOf(served)
 	const kind = CASE_PAGE_WIDGET_KINDS[kindName(id)]
 	if (!kind) {
 		// A case page widget named by its own id is placed as it is.
-		const own = known.get(id)
-		return own ? { ...own, id: key } : null
+		return placedAs(known.get(id), key)
 	}
 	if (kind.type === '') {
-		const own =
-			typeof config.widget === 'string' ? known.get(config.widget) : null
-		return own ? { ...own, id: key } : null
+		return placedAs(configuredWidget(config, known), key)
 	}
-	const template = kind.template ? known.get(kind.template) : null
+	return builtWidget({ kind, config, template: templateOf(kind, known) }, key)
+}
+
+/**
+ * The served widget's config when it is a plain object, else an empty one.
+ *
+ * @param {object} served The served widget.
+ * @return {object} The config.
+ */
+function configOf(served) {
+	return isPlainConfig(served?.config) ? served.config : {}
+}
+
+/**
+ * The known widget a config names in its `widget` key, or null.
+ *
+ * @param {object} config The served config.
+ * @param {Map<string, object>} known The page's widgets by id.
+ * @return {object|null} The widget.
+ */
+function configuredWidget(config, known) {
+	return typeof config.widget === 'string' ? known.get(config.widget) : null
+}
+
+/**
+ * The known widget a kind uses as its template, or null.
+ *
+ * @param {object} kind The widget kind.
+ * @param {Map<string, object>} known The page's widgets by id.
+ * @return {object|null} The template.
+ */
+function templateOf(kind, known) {
+	return kind.template ? known.get(kind.template) : null
+}
+
+/**
+ * Whether a served widget's config is a plain object.
+ *
+ * @param {unknown} config The config.
+ * @return {boolean} True for a plain object.
+ */
+function isPlainConfig(config) {
+	return Boolean(config) && typeof config === 'object' && !Array.isArray(config)
+}
+
+/**
+ * A known widget copied under a new id, or null when there is none.
+ *
+ * @param {object|null|undefined} own The known widget.
+ * @param {string} key The id to place it under.
+ * @return {object|null} The placed widget.
+ */
+function placedAs(own, key) {
+	return own ? { ...own, id: key } : null
+}
+
+/**
+ * The widget a kind builds from its template and the served config.
+ *
+ * @param {{kind: object, config: object, template: object|null}} source The kind, the config and the kind's template.
+ * @param {string} key The id of the built widget.
+ * @return {object} The widget definition.
+ */
+function builtWidget(source, key) {
+	const { kind, config, template } = source
 	const { title, field, ...rest } = config
 	delete rest.widget
 	const content = {
@@ -170,14 +228,18 @@ export function servedWidget(served, known, key) {
 		...fieldBinding(kind.type, field, config),
 		...rest,
 	}
-	const definition = { id: key, type: kind.type, content }
-	const named = [title, config.label, template?.title].find(
-		(text) => typeof text === 'string' && text !== '',
-	)
-	if (typeof named === 'string' && named !== '') {
-		definition.title = named
-	}
-	return definition
+	const named = firstText(title, config.label, template?.title)
+	return { id: key, type: kind.type, content, ...(named ? { title: named } : {}) }
+}
+
+/**
+ * The first of the values that is a non-empty string.
+ *
+ * @param {...unknown} texts The candidates, in order.
+ * @return {string|undefined} The first text, or undefined.
+ */
+function firstText(...texts) {
+	return texts.find((text) => typeof text === 'string' && text !== '')
 }
 
 /**

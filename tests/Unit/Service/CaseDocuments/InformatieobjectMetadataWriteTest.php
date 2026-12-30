@@ -31,15 +31,17 @@ use OCA\Dossiq\Service\CaseDocumentsService;
 use OCA\Dossiq\Tests\Unit\Fixtures\PatchingObjectService;
 use OCA\Dossiq\Tests\Unit\Fixtures\ReplacingObjectService;
 use OCP\IGroupManager;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A metadata edit keeps the rest of the document.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDocumentsService::class)]
 #[UsesClass(\OCA\Dossiq\Service\DocumentUpload::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDocuments\InformatieobjectMetadataNormaliser::class)]
@@ -52,7 +54,6 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DossierRecords::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDocuments\UploadedDocumentWriter::class)]
-#[CoversClass(\OCA\Dossiq\Service\CaseDocumentsService::class)]
 class InformatieobjectMetadataWriteTest extends TestCase {
 
 	/**
@@ -136,7 +137,7 @@ class InformatieobjectMetadataWriteTest extends TestCase {
 			new DocumentRecordStore(settingsService: $settings),
 			new CorrespondentWriter(
 				rules: new DocumentCorrespondents(),
-				people: $this->createMock(originalClassName: PersonLinkReader::class),
+				people: $this->createMock(PersonLinkReader::class),
 				settingsService: $settings,
 				store: new DocumentRecordStore(settingsService: $settings),
 				labels: new DocumentListingLabels(settingsService: $settings),

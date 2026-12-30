@@ -27,15 +27,16 @@ namespace OCA\Dossiq\Tests\Unit\Service\Ai;
 use OCA\Dossiq\Service\Ai\AiEndpointGuard;
 use OCA\Dossiq\Service\Ai\AiModelRequest;
 use OCP\IAppConfig;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A cloud model gets the stored API key as a bearer token, and a 2xx answer comes back as its body.
  *
  * The request goes to PHP's built-in server on the loopback interface, which echoes the
  * Authorization header it received.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\Ai\AiModelRequest::class)]
 class AiModelRequestCoverageTest extends TestCase {
@@ -133,9 +134,9 @@ class AiModelRequestCoverageTest extends TestCase {
 			self::markTestSkipped(message: 'the built-in PHP server could not be started');
 		}
 
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnMap([['dossiq', 'ai_api_key', '', $apiKey]]);
-		$request = new AiModelRequest(appConfig: $config, endpointGuard: $this->createMock(originalClassName: AiEndpointGuard::class));
+		$request = new AiModelRequest(appConfig: $config, endpointGuard: $this->createMock(AiEndpointGuard::class));
 
 		$handle = $request->openGenerateRequest(endpoint: 'http://127.0.0.1:'.self::$port.'/index.php', payload: '{"prompt":"hi"}');
 		$request->sendCloudApiKey(ch: $handle, modelType: $modelType);
@@ -182,7 +183,7 @@ class AiModelRequestCoverageTest extends TestCase {
 	 */
 	public function testAnUnopenableEndpointThrows(): void {
 		FunctionShadow::override('curl_init', static fn (): bool => false);
-		$request = new AiModelRequest(appConfig: $this->createMock(originalClassName: IAppConfig::class), endpointGuard: $this->createMock(originalClassName: AiEndpointGuard::class));
+		$request = new AiModelRequest(appConfig: $this->createMock(IAppConfig::class), endpointGuard: $this->createMock(AiEndpointGuard::class));
 
 		$this->expectException(\RuntimeException::class);
 		$this->expectExceptionMessage('Could not open a request to the AI model endpoint.');

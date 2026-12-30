@@ -25,11 +25,11 @@ use OCA\Dossiq\Service\DocumentUpload;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\CaseDocuments\InformatieobjectMetadataNormaliser;
 use OCA\Dossiq\Service\CaseDocuments\InformatieobjectStatusLifecycle;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * DocumentUpload::requireType(), InformatieobjectStatusLifecycle::requireEditable() and
@@ -37,10 +37,10 @@ use RuntimeException;
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
-#[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
 #[CoversClass(\OCA\Dossiq\Service\DocumentUpload::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseDocuments\InformatieobjectStatusLifecycle::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseDocuments\InformatieobjectMetadataNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
 class DossierEditAndUploadRulesTest extends TestCase {
 
 	/**
@@ -80,8 +80,8 @@ class DossierEditAndUploadRulesTest extends TestCase {
 	 */
 	public function testOnlyAStoredDocumentThatIsNotDefinitiefIsEditable(): void {
 		$lifecycle = new InformatieobjectStatusLifecycle(
-			settingsService: $this->createMock(originalClassName: SettingsService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			settingsService: $this->createMock(SettingsService::class),
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 		$this->assertSame(

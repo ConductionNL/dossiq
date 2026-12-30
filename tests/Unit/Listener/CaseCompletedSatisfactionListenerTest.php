@@ -45,6 +45,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 #[UsesClass(\OCA\Dossiq\Listener\ObjectionDecisionListener::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ReferenceId::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\QuietWrite::class)]
 class CaseCompletedSatisfactionListenerTest extends TestCase {
 
 	/**
@@ -192,6 +193,24 @@ class CaseCompletedSatisfactionListenerTest extends TestCase {
 		$this->assertSame('case-1', $call['entity']['id']);
 		$this->assertSame('contact-42', $call['contact']['id']);
 	}//end testAClosingCaseHandsOff()
+
+	/**
+	 * A case a resync closes is not handed off for a survey.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/quiet-resync-notifies-nobody/specs/case-notifications/spec.md
+	 */
+	public function testAQuietlyClosedCaseHandsNothingOff(): void {
+		$quiet = new class($this->caseIn('st-afgehandeld'), $this->caseIn('st-in-behandeling')) extends ObjectUpdatedEvent {
+			public function isQuiet(): bool {
+				return true;
+			}
+		};
+		$this->listener()->handle($quiet);
+
+		$this->assertCount(0, $this->survey->calls);
+	}//end testAQuietlyClosedCaseHandsNothingOff()
 
 	/**
 	 * A move between open statuses hands nothing off.

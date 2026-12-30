@@ -24,9 +24,9 @@ namespace OCA\Dossiq\Tests\Unit\Service\Cases;
 
 
 use OCA\Dossiq\Service\Cases\ExternalHome;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The application is the test; the sentence names where the work is.

@@ -31,20 +31,21 @@ use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCP\IGroupManager;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
 /**
  * REQ-CRA-006.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Access\CaseDecisionAccess::class)]
 #[UsesClass(\OCA\Dossiq\Service\Access\CaseRecordLookup::class)]
 #[UsesClass(\OCA\Dossiq\Service\Access\CaseRecordReaders::class)]
 #[UsesClass(\OCA\Dossiq\Service\Access\CaseReviewerAccess::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseTypeStore::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\Access\CaseDecisionAccess::class)]
 class CaseDecisionAccessTest extends TestCase {
 
 	private const GUARDED_CASE = '44444444-4444-4444-8444-444444444444';

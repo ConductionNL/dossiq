@@ -69,9 +69,9 @@ final class MunicipalRoleSetRefusalsTest extends TestCase {
 	 * @return MunicipalRoleSetService The service.
 	 */
 	private function serviceOver(StarterStoreHarness $harness): MunicipalRoleSetService {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('noor');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new MunicipalRoleSetService(

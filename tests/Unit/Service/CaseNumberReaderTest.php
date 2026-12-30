@@ -31,18 +31,19 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\CaseNumberReader;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\AppFramework\Db\DoesNotExistException;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for CaseNumberReader.
+ *
  */
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseNumberReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 class CaseNumberReaderTest extends TestCase {
 
 	/**

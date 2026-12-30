@@ -33,14 +33,14 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCP\IUserSession;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The save half of the ObjectService, as requestAdvice() calls it.
@@ -73,9 +73,9 @@ interface AdviceGoldenSaveStub {
  *
  * @spec openspec/specs/remaining-decision-delegation/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\AdviceService::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 #[UsesClass(\OCA\Dossiq\Service\Advice\AdviceRequestFiling::class)]
-#[CoversClass(\OCA\Dossiq\Service\AdviceService::class)]
 class AdviceServiceRequestGoldenTest extends TestCase {
 	use MakesCaseDateNormaliser;
 	use MatchesGoldenFiles;
@@ -140,7 +140,7 @@ class AdviceServiceRequestGoldenTest extends TestCase {
 	 * @return AdviceService
 	 */
 	private function service(mixed $saved, bool $refuses, ?AdviceTaskStore $taskStore = null): AdviceService {
-		$objects = $this->createMock(originalClassName: AdviceGoldenSaveStub::class);
+		$objects = $this->createMock(AdviceGoldenSaveStub::class);
 		$objects->method('saveObject')->willReturnCallback(
 			function (mixed $object = null, ObjectSaveOptions $options = new ObjectSaveOptions()) use ($saved): mixed {
 				$register = $options->target->register;
@@ -158,7 +158,7 @@ class AdviceServiceRequestGoldenTest extends TestCase {
 			}
 		);
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			function (string $key): string {
@@ -167,7 +167,7 @@ class AdviceServiceRequestGoldenTest extends TestCase {
 			}
 		);
 
-		$delegation = $this->createMock(originalClassName: AdviceDelegationService::class);
+		$delegation = $this->createMock(AdviceDelegationService::class);
 		$delegation->method('raiseAdviceDecision')->willReturnCallback(
 			function (string $subjectSchema, string $subjectId, array $payload = []) use ($refuses): string {
 				$this->log[] = ['raiseAdviceDecision' => ['subjectSchema' => $subjectSchema, 'subjectId' => $subjectId, 'payload' => $payload]];
@@ -179,14 +179,14 @@ class AdviceServiceRequestGoldenTest extends TestCase {
 			}
 		);
 
-		$notifier = $this->createMock(originalClassName: AdviceNotifier::class);
+		$notifier = $this->createMock(AdviceNotifier::class);
 		$notifier->method('notifyAdviseur')->willReturnCallback(
 			function (string $caseId, array $payload, array $saved): void {
 				$this->log[] = ['notifyAdviseur' => ['caseId' => $caseId, 'payload' => $payload, 'saved' => $saved]];
 			}
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		foreach (['info', 'error'] as $level) {
 			$logger->method($level)->willReturnCallback(
 				function (string $message, array $context = []) use ($level): void {
@@ -197,7 +197,7 @@ class AdviceServiceRequestGoldenTest extends TestCase {
 
 		return new AdviceService(
 			settingsService: $settings,
-			userSession: $this->createMock(originalClassName: IUserSession::class),
+			userSession: $this->createMock(IUserSession::class),
 			logger: $logger,
 			filing: new AdviceRequestFiling(
 				delegation: $delegation,
@@ -205,8 +205,8 @@ class AdviceServiceRequestGoldenTest extends TestCase {
 				logger: $logger,
 				taskStore: $taskStore,
 			),
-			repository: $this->createMock(originalClassName: AdviceRepository::class),
-			guard: $this->createMock(originalClassName: AdviceAuthorizationGuard::class),
+			repository: $this->createMock(AdviceRepository::class),
+			guard: $this->createMock(AdviceAuthorizationGuard::class),
 			notifier: $notifier,
 			dates: $this->caseDates(),
 		);
@@ -220,7 +220,7 @@ class AdviceServiceRequestGoldenTest extends TestCase {
 	 * @spec openspec/changes/advice-onto-task/tasks.md
 	 */
 	public function testTheSavedRowReachesTheTaskStore(): void {
-		$store = $this->createMock(originalClassName: AdviceTaskStore::class);
+		$store = $this->createMock(AdviceTaskStore::class);
 		$store->expects($this->once())->method('fileAdviceRequest')->willReturnCallback(
 			function (array $request, string $rowId): string {
 				$this->log[] = ['fileAdviceRequest' => ['case' => $request['case'], 'advisor' => $request['advisor'], 'rowId' => $rowId]];

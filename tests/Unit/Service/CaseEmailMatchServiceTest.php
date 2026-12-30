@@ -49,19 +49,25 @@ use OCA\OpenRegister\Service\LinkTarget;
 use OCP\Config\IUserConfig;
 use OCP\IUser;
 use OCP\IUserManager;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
 use Stringable;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for CaseEmailMatchService.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseEmailMatchService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Email\CaseNumberRecognizer::class)]
+#[CoversClass(\OCA\Dossiq\Service\Email\CaseEmailMatchPreferences::class)]
+#[CoversClass(\OCA\Dossiq\Service\Email\MailMatchSources::class)]
+#[CoversClass(\OCA\Dossiq\Service\Email\CaseMailLeaf::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseMergeService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Cases\CaseMergeRelink::class)]
 #[UsesClass(\OCA\Dossiq\Service\Cases\CaseMergeRule::class)]
@@ -71,11 +77,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 #[UsesClass(\OCA\Dossiq\Service\Support\ReferencedUuid::class)]
 #[UsesClass(\OCA\Dossiq\Service\Email\CaseSearchScope::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\CaseEmailMatchService::class)]
-#[CoversClass(\OCA\Dossiq\Service\Email\CaseNumberRecognizer::class)]
-#[CoversClass(\OCA\Dossiq\Service\Email\CaseEmailMatchPreferences::class)]
-#[CoversClass(\OCA\Dossiq\Service\Email\MailMatchSources::class)]
-#[CoversClass(\OCA\Dossiq\Service\Email\CaseMailLeaf::class)]
 class CaseEmailMatchServiceTest extends TestCase {
 
 	/**
@@ -614,7 +615,7 @@ class CaseEmailMatchServiceTest extends TestCase {
 			logger: $logger,
 			mergeService: new CaseMergeService(
 				settingsService: $settings,
-				termijnService: $this->createMock(originalClassName: TermService::class),
+				termijnService: $this->createMock(TermService::class),
 				store: $mergeStore,
 				rule: $mergeRule,
 				relink: new CaseMergeRelink($mergeRule, $mergeStore),

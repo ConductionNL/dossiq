@@ -33,18 +33,19 @@ use OCA\Dossiq\Service\CaseCollaborationService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\TenantAuditTrailService;
 use OCP\App\IAppManager;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Edge cases of CaseCollaborationService.
+ *
  */
-#[UsesClass(\OCA\Dossiq\Service\FederatedActivityStore::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseCollaborationService::class)]
+#[UsesClass(\OCA\Dossiq\Service\FederatedActivityStore::class)]
 class CaseCollaborationServiceEdgesTest extends TestCase {
 
 	/**

@@ -81,7 +81,7 @@ class ZuiddrechtSupervisionPlanTest extends TestCase {
 			$hours += $category['planned'] * $category['hoursPerInspection'];
 		}
 
-		$this->assertLessThanOrEqual(expected: 1600, actual: $hours);
+		$this->assertLessThanOrEqual(1600, actual: $hours);
 	}//end testTheCategoriesPlan150InspectionsTheirRiskAsksFor()
 
 	/**

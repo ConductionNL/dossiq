@@ -30,6 +30,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The area a case is placed in, the unplaced answer, and when an area needs resolving again.
@@ -66,8 +67,8 @@ class CaseAreaResolverTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->pdok = $this->createMock(originalClassName: PdokService::class);
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$this->pdok = $this->createMock(PdokService::class);
+		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getDateTime')->willReturnCallback(static fn (): DateTime => new DateTime(self::NOW));
 
 		$this->resolver = new CaseAreaResolver(pdok: $this->pdok, time: $time);

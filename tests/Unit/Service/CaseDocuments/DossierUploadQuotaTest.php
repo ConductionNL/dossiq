@@ -22,11 +22,12 @@ use OCA\Dossiq\Service\QuotaLimitLabel;
 use OCA\Dossiq\Service\CaseDocuments\DossierUploadHandler;
 use OCA\Dossiq\Service\CaseDocumentsService;
 use OCA\Dossiq\Tests\Unit\Service\Transitions\SourceL10n;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * REQ-TQ-ENF-02, the storage half.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\CaseDocuments\DossierUploadHandler::class)]
 #[CoversClass(\OCA\Dossiq\Service\QuotaLimitLabel::class)]

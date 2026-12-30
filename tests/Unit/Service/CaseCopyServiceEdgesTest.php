@@ -32,18 +32,19 @@ use OCA\Dossiq\Service\CaseCopyService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Failures of the store, and the shapes it may answer in.
+ *
  */
-#[UsesClass(\OCA\Dossiq\Service\DocumentLinkStore::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseCopyService::class)]
+#[UsesClass(\OCA\Dossiq\Service\DocumentLinkStore::class)]
 class CaseCopyServiceEdgesTest extends TestCase {
 
 	/**

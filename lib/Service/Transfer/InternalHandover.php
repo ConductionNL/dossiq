@@ -4,7 +4,7 @@
  * Handing a case to the team next door, on the record the federated transfer
  * already writes.
  *
- * 🔑 THE SAME RECORD SHAPE, WITH THE BOUNDARY REMOVED (D-1). `casetransfer`
+ * 🔑 THE SAME RECORD SHAPE, WITH THE BOUNDARY REMOVED (D-1). `caseTransfer`
  * already carries a reason, an acceptance, a refusal with a reason and an
  * append-only custody trail. All of it assumed two organisations. This class
  * writes the same record with a TEAM in place of the target organisation, so

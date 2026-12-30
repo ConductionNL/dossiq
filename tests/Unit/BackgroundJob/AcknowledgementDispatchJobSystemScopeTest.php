@@ -53,62 +53,63 @@ use OCA\Dossiq\Tests\Support\MakesRealTermNoticeSender;
 use OCA\Dossiq\Tests\Unit\Service\Transitions\SourceL10n;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJobList;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * The acknowledgement is recorded as the configured account, or the job waits.
- *
- * @covers \OCA\Dossiq\BackgroundJob\AcknowledgementDispatchJob
- * @covers \OCA\Dossiq\Service\AcknowledgementDeclaration
- * @covers \OCA\Dossiq\Service\AcknowledgementTerms
- * @covers \OCA\Dossiq\Service\AcknowledgementDelivery
- * @covers \OCA\Dossiq\Service\Notification\AcknowledgementCaseRecord
- * @covers \OCA\Dossiq\Service\Notification\AcknowledgementTimelineLines
- * @covers \OCA\Dossiq\Service\Term\TermNoticeSources
- * @uses \OCA\Dossiq\Service\Support\LetterDays
- * @uses \OCA\Dossiq\Service\AcknowledgementService
- * @uses \OCA\Dossiq\Service\Notification\AcknowledgementOnCase
- * @uses \OCA\Dossiq\Service\Notification\AcknowledgementRefusals
- * @uses \OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount
- * @uses \OCA\Dossiq\Portal\PortalContributionProvider
- * @uses \OCA\Dossiq\Service\CaseFieldWriter
- * @uses \OCA\Dossiq\Service\CaseTypeAcknowledgement
- * @uses \OCA\Dossiq\Service\CaseType\CaseTypeHandling
- * @uses \OCA\Dossiq\Service\Email\CaseContactDirectory
- * @uses \OCA\Dossiq\Service\ServiceAccount\ServiceAccount
- * @uses \OCA\Dossiq\Service\TermNotificationService
- * @uses \OCA\Dossiq\Service\TermService
- * @uses \OCA\Dossiq\Service\Term\TermDefinitions
- * @uses \OCA\Dossiq\Service\Term\TermDefinitionReadings
- * @uses \OCA\Dossiq\Service\Term\TermInstanceStore
- * @uses \OCA\Dossiq\Service\Term\TermLetters
- * @uses \OCA\Dossiq\Service\Term\TermLetter
- * @uses \OCA\Dossiq\Service\Notification\RequesterNoticeSender
- * @uses \OCA\Dossiq\Service\Notification\CaseNoticeLog
- * @uses \OCA\Dossiq\Service\Notification\PortalInboxChannel
- * @uses \OCA\Dossiq\Service\Term\TermNoticeSender
- * @uses \OCA\Dossiq\Service\Email\OutboundCaseMail
- * @uses \OCA\Dossiq\Service\Email\OutboundMailPolicy
- * @uses \OCA\Dossiq\Service\Email\MailTransportPolicy
- * @uses \OCA\Dossiq\Service\Email\SenderIdentity
- * @uses \OCA\Dossiq\Service\Email\IntakeAccount
- * @uses \OCA\Dossiq\Exception\NoticeNotSentException
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\Email\CaseMailOptOut
- * @uses \OCA\Dossiq\Service\OptOutGate
- * @uses \OCA\Dossiq\Support\FleetAppId
- * @uses   \OCA\Dossiq\Service\Support\ReadableDay
- * @uses \OCA\Dossiq\Service\Term\TermNotice
- * @uses \OCA\Dossiq\Service\Term\TermNoticeRun
- * @uses \OCA\Dossiq\Portal\OverviewWords
- * @uses \OCA\Dossiq\Portal\PortalPages
- * @uses \OCA\Dossiq\Service\Notification\EmailNoticeChannel
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- * @uses \OCA\Dossiq\Service\Term\NoticeTemplates
- * @uses \OCA\Dossiq\Service\Term\TermStarts
- * @uses \OCA\Dossiq\Service\OptOutQuestion
  */
+#[CoversClass(\OCA\Dossiq\BackgroundJob\AcknowledgementDispatchJob::class)]
+#[CoversClass(\OCA\Dossiq\Service\AcknowledgementDeclaration::class)]
+#[CoversClass(\OCA\Dossiq\Service\AcknowledgementTerms::class)]
+#[CoversClass(\OCA\Dossiq\Service\AcknowledgementDelivery::class)]
+#[CoversClass(\OCA\Dossiq\Service\Notification\AcknowledgementCaseRecord::class)]
+#[CoversClass(\OCA\Dossiq\Service\Notification\AcknowledgementTimelineLines::class)]
+#[CoversClass(\OCA\Dossiq\Service\Term\TermNoticeSources::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LetterDays::class)]
+#[UsesClass(\OCA\Dossiq\Service\AcknowledgementService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Notification\AcknowledgementOnCase::class)]
+#[UsesClass(\OCA\Dossiq\Service\Notification\AcknowledgementRefusals::class)]
+#[UsesClass(\OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount::class)]
+#[UsesClass(\OCA\Dossiq\Portal\PortalContributionProvider::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseFieldWriter::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseTypeAcknowledgement::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeHandling::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\CaseContactDirectory::class)]
+#[UsesClass(\OCA\Dossiq\Service\ServiceAccount\ServiceAccount::class)]
+#[UsesClass(\OCA\Dossiq\Service\TermNotificationService::class)]
+#[UsesClass(\OCA\Dossiq\Service\TermService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermDefinitions::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermDefinitionReadings::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermInstanceStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermLetters::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermLetter::class)]
+#[UsesClass(\OCA\Dossiq\Service\Notification\RequesterNoticeSender::class)]
+#[UsesClass(\OCA\Dossiq\Service\Notification\CaseNoticeLog::class)]
+#[UsesClass(\OCA\Dossiq\Service\Notification\PortalInboxChannel::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermNoticeSender::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\OutboundCaseMail::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\OutboundMailPolicy::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\MailTransportPolicy::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\SenderIdentity::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\IntakeAccount::class)]
+#[UsesClass(\OCA\Dossiq\Exception\NoticeNotSentException::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\CaseMailOptOut::class)]
+#[UsesClass(\OCA\Dossiq\Service\OptOutGate::class)]
+#[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReadableDay::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermNotice::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermNoticeRun::class)]
+#[UsesClass(\OCA\Dossiq\Portal\OverviewWords::class)]
+#[UsesClass(\OCA\Dossiq\Portal\PortalPages::class)]
+#[UsesClass(\OCA\Dossiq\Service\Notification\EmailNoticeChannel::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\NoticeTemplates::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermStarts::class)]
+#[UsesClass(\OCA\Dossiq\Service\OptOutQuestion::class)]
 class AcknowledgementDispatchJobSystemScopeTest extends TestCase {
 	use MakesBackgroundServiceAccount;
 	use MakesRealTermNoticeSender;
@@ -290,7 +291,7 @@ class AcknowledgementDispatchJobSystemScopeTest extends TestCase {
 				portal: new PortalContributionProvider(),
 			),
 			logger: new NullLogger(),
-			lines: new AcknowledgementTimelineLines(timeline: $this->createMock(originalClassName: CaseTimeline::class)),
+			lines: new AcknowledgementTimelineLines(timeline: $this->createMock(CaseTimeline::class)),
 		);
 
 		$jobList = $this->createMock(IJobList::class);

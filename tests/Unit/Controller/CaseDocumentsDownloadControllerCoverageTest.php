@@ -33,6 +33,7 @@ use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -40,9 +41,8 @@ use RuntimeException;
 
 /**
  * Covers the branches the contract and guard tests leave out.
- *
- * @covers \OCA\Dossiq\Controller\CaseDocumentsDownloadController
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseDocumentsDownloadController::class)]
 class CaseDocumentsDownloadControllerCoverageTest extends TestCase {
 
 	/**
@@ -79,10 +79,10 @@ class CaseDocumentsDownloadControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->reader = $this->createMock(originalClassName: InformatieobjectReaderInterface::class);
-		$this->zip = $this->createMock(originalClassName: DossierZipExporterInterface::class);
-		$this->session = $this->createMock(originalClassName: IUserSession::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->reader = $this->createMock(InformatieobjectReaderInterface::class);
+		$this->zip = $this->createMock(DossierZipExporterInterface::class);
+		$this->session = $this->createMock(IUserSession::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -95,13 +95,13 @@ class CaseDocumentsDownloadControllerCoverageTest extends TestCase {
 	private function controller(bool $signedIn = true): CaseDocumentsDownloadController {
 		$user = null;
 		if ($signedIn === true) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 		}
 
 		$this->session->method('getUser')->willReturn($user);
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default = null): mixed => $default);
-		$guard = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
+		$guard = $this->createMock(CaseAccessQuestionInterface::class);
 		$guard->method('allowsRead')->willReturn(true);
 
 		return new CaseDocumentsDownloadController(

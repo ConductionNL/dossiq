@@ -31,19 +31,20 @@ use OCA\Dossiq\Service\CaseDefinition\PackageWriter;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for PackageWriter on a schema the caller may not read.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\PackageWriter::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDefinition\AdoptedCaseTypeFill::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDefinition\ExistingRowMatcher::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDefinition\RowTarget::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDefinition\RowMatchRun::class)]
-#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\PackageWriter::class)]
 class PackageWriterAsSystemTest extends TestCase {
 
 	/**

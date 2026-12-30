@@ -30,23 +30,24 @@ use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
 use OCA\Dossiq\Service\Settings\SchemaSlugResolver;
 use OCP\IAppConfig;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Publishing writes a case type's rules into the ledger and the property
  * blocks in one schema update; nothing changed, no schema or no OpenRegister
  * writes nothing; a failing write is logged and answered false.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Access\CaseFieldRoleProjector::class)]
 #[UsesClass(\OCA\Dossiq\Service\Access\FieldRoleLedger::class)]
 #[UsesClass(\OCA\Dossiq\Service\Access\FieldRoleLedgerStore::class)]
 #[UsesClass(\OCA\Dossiq\Service\Access\FieldRoleRuleDeclaration::class)]
 #[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
-#[CoversClass(\OCA\Dossiq\Service\Access\CaseFieldRoleProjector::class)]
 class CaseFieldRoleProjectorWriteTest extends TestCase {
 
 	/**
@@ -227,7 +228,7 @@ class CaseFieldRoleProjectorWriteTest extends TestCase {
 		);
 		$store->method('everyCaseType')->willReturnCallback(fn (): array => $this->caseTypes);
 		$store->method('rowId')->willReturnCallback(static fn (array $row): string => (string)($row['id'] ?? ''));
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($this->config[$key] ?? $default)
 		);

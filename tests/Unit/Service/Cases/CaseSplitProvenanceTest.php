@@ -33,13 +33,14 @@ namespace OCA\Dossiq\Tests\Unit\Service\Cases;
 use OCA\Dossiq\Service\Cases\CaseSplitProvenance;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Unit tests for CaseSplitProvenance.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\Cases\CaseSplitProvenance::class)]
 class CaseSplitProvenanceTest extends TestCase {
@@ -84,7 +85,7 @@ class CaseSplitProvenanceTest extends TestCase {
 			}//end find()
 		};
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getOpenRegisterClass')->willReturn($relations);
 		$settings->method('getObjectService')->willReturn($objects);
 		$settings->method('getConfigValue')->willReturnCallback(
@@ -95,7 +96,7 @@ class CaseSplitProvenanceTest extends TestCase {
 			}
 		);
 
-		return new CaseSplitProvenance(settingsService: $settings, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		return new CaseSplitProvenance(settingsService: $settings, logger: $this->createMock(LoggerInterface::class));
 	}//end provenance()
 
 	/**

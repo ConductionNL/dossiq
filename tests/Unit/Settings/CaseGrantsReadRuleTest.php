@@ -32,12 +32,13 @@ namespace OCA\Dossiq\Tests\Unit\Settings;
 
 use OCA\Dossiq\Service\Access\CaseTeamAccessRules;
 use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @coversNothing
  * @spec openspec/changes/archive/2026-12-04-case-access-card-lists-team-and-group-grants/specs/case-page/spec.md
  */
+#[CoversNothing]
 class CaseGrantsReadRuleTest extends TestCase {
 
 	/**

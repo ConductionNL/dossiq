@@ -27,17 +27,18 @@ namespace OCA\Dossiq\Tests\Unit\Service\CaseType;
 use OCA\Dossiq\Service\CaseType\CaseTypeChangeRecords;
 use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\Dossiq\Service\SettingsService;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Reading, rebinding and writing a case whose case type changes.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseType\CaseTypeChangeRecords::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseType\WorkflowTemplateBinding::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\CaseRecordAccess::class)]
-#[CoversClass(\OCA\Dossiq\Service\CaseType\CaseTypeChangeRecords::class)]
 class CaseTypeChangeRecordsCoverageTest extends TestCase {
 
 	/**
@@ -93,10 +94,10 @@ class CaseTypeChangeRecordsCoverageTest extends TestCase {
 			}
 		};
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->objects);
 		$settings->method('getConfigValue')->willReturnMap([['register', '', '1'], ['case_schema', '', '2']]);
-		$this->store = $this->createMock(originalClassName: CaseTypeStore::class);
+		$this->store = $this->createMock(CaseTypeStore::class);
 
 		return new CaseTypeChangeRecords(settingsService: $settings, store: $this->store);
 	}//end records()

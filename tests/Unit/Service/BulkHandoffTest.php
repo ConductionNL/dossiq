@@ -28,11 +28,11 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Service\BulkJob\BulkJobActionCall;
 use OCA\OpenRegister\Service\BulkJob\BulkJobRequest;
 use OCA\OpenRegister\Service\BulkJob\BulkJobSelection;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * What dossiq's side of a bulk act does, and what it refuses.
@@ -44,12 +44,12 @@ use RuntimeException;
  *
  * @spec openspec/specs/case-management/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Bulk\BulkJobHandoff::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 #[UsesClass(\OCA\Dossiq\Service\Bulk\MixedCaseTypeVersionsException::class)]
 #[UsesClass(\OCA\Dossiq\Service\People\CoordinatorRequirement::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
-#[CoversClass(\OCA\Dossiq\Service\Bulk\BulkJobHandoff::class)]
 class BulkHandoffTest extends TestCase {
 
 	/**
@@ -144,7 +144,7 @@ class BulkHandoffTest extends TestCase {
 			}
 		};
 
-		$this->settings = $this->createMock(originalClassName: SettingsService::class);
+		$this->settings = $this->createMock(SettingsService::class);
 		$this->settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => match ($key) {
 				'register' => '3',
@@ -162,7 +162,7 @@ class BulkHandoffTest extends TestCase {
 			}
 		);
 
-		$this->versionGuard = $this->createMock(originalClassName: CaseTypeVersionGuard::class);
+		$this->versionGuard = $this->createMock(CaseTypeVersionGuard::class);
 	}//end setUp()
 
 	/**
@@ -174,7 +174,7 @@ class BulkHandoffTest extends TestCase {
 		return new BulkJobHandoff(
 			settingsService: $this->settings,
 			versionGuard: $this->versionGuard,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end handoff()
 
@@ -323,14 +323,14 @@ class BulkHandoffTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnInstanceWithoutOpenRegisterRefusesTheAct(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturn('3');
 		$settings->method('getOpenRegisterClass')->willReturn(null);
 
 		$handoff = new BulkJobHandoff(
 			settingsService: $settings,
 			versionGuard: $this->versionGuard,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 
 		$this->expectException(exception: RuntimeException::class);

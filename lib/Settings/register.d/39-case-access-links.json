@@ -65,6 +65,12 @@
             "description": "The consultation this share was minted for, when it was minted for one.",
             "visible": true
           },
+          "adviceTask": {
+            "type": "string",
+            "title": "Advice task",
+            "description": "The advice task the consultation is written on, when advice is stored as tasks. The link answers that task.",
+            "visible": true
+          },
           "lastCollectedNote": {
             "type": "integer",
             "title": "Last collected note",

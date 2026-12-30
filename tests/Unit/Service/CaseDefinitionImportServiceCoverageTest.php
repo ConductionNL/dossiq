@@ -32,19 +32,20 @@ use OCA\Dossiq\Service\CaseDefinition\PackageValidator;
 use OCA\Dossiq\Service\CaseDefinition\PackageWriter;
 use OCA\Dossiq\Service\CaseDefinition\WorkflowDeployer;
 use OCA\Dossiq\Service\CaseDefinitionImportService;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use ZipArchive;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Coverage tests for CaseDefinitionImportService.
+ *
  */
-#[UsesClass(\OCA\Dossiq\Service\CaseDefinition\PackageImport::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseDefinitionImportService::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDefinition\PackageImport::class)]
 class CaseDefinitionImportServiceCoverageTest extends TestCase {
 
 	private LoggerInterface&MockObject $logger;
@@ -65,10 +66,10 @@ class CaseDefinitionImportServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->logger    = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->writer    = $this->createMock(originalClassName: PackageWriter::class);
-		$this->workflows = $this->createMock(originalClassName: WorkflowDeployer::class);
-		$this->validator = $this->createMock(originalClassName: PackageValidator::class);
+		$this->logger    = $this->createMock(LoggerInterface::class);
+		$this->writer    = $this->createMock(PackageWriter::class);
+		$this->workflows = $this->createMock(WorkflowDeployer::class);
+		$this->validator = $this->createMock(PackageValidator::class);
 	}//end setUp()
 
 	/**

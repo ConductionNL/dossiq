@@ -23,20 +23,21 @@ use OCA\Dossiq\Service\Import\RecordCaseMapping;
 use OCA\Dossiq\Service\SociaalDomein\SociaalDomeinStore;
 use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Tests\Support\AuthoredText;
 
 /**
  * Each package, and its record import over every shipped record of its procedure.
- *
- * @covers \OCA\Dossiq\Service\Import\RecordCaseMapping
- * @uses \OCA\Dossiq\Service\Import\RecordFieldShape
- * @covers \OCA\Dossiq\Service\Import\RecordValues
- * @uses   \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses   \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
- * @uses   \OCA\Dossiq\Service\SociaalDomein\SociaalDomeinStore
- * @uses \OCA\Dossiq\Service\Import\RecordMappingRun
  */
+#[CoversClass(\OCA\Dossiq\Service\Import\RecordCaseMapping::class)]
+#[UsesClass(\OCA\Dossiq\Service\Import\RecordFieldShape::class)]
+#[CoversClass(\OCA\Dossiq\Service\Import\RecordValues::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
+#[UsesClass(\OCA\Dossiq\Service\SociaalDomein\SociaalDomeinStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Import\RecordMappingRun::class)]
 class SocialDomainCaseTypesTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

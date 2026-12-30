@@ -32,13 +32,13 @@ use OCA\Dossiq\Tests\Unit\Support\BareDecisionDocumentLifecycle;
 use OCA\Dossiq\Review\DocumentAssessments;
 use OCA\Dossiq\Review\PagesSeen;
 use OCP\IUserSession;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Object service stub for WOO decision tests (OpenRegister object-first signature).
@@ -90,7 +90,9 @@ interface WOODecisionObjectServiceStub {
 
 /**
  * Unit tests for AssessedDecision.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\AssessedDecision::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionRecordComposer::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\PublicationReadiness::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\CaseDecisionLink::class)]
@@ -111,7 +113,6 @@ interface WOODecisionObjectServiceStub {
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentStatuses::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\CaseReadAndPatch::class)]
-#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\AssessedDecision::class)]
 class AssessedDecisionTest extends TestCase {
 
 	/**
@@ -151,7 +152,7 @@ class AssessedDecisionTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->settingsService = $this->createMock(SettingsService::class);
-		$this->assessmentService = $this->createMock(originalClassName: DocumentAssessments::class);
+		$this->assessmentService = $this->createMock(DocumentAssessments::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->delegation = $this->createMock(ContractDecisionDelegationService::class);
@@ -195,7 +196,7 @@ class AssessedDecisionTest extends TestCase {
 	 * @return void
 	 */
 	public function testACaseWithoutDocumentsIsNotDecided(): void {
-		$assessments = $this->createMock(originalClassName: DocumentAssessments::class);
+		$assessments = $this->createMock(DocumentAssessments::class);
 		$assessments->method('getOutstanding')->willReturn(['count' => 0, 'documents' => []]);
 		$assessments->method('getDocumentsUnderReview')->willReturn([]);
 		$this->settingsService->method('getObjectService')->willReturn(null);

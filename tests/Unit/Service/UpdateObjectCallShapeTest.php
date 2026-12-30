@@ -27,6 +27,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The writes that replace a case go through openregister's
@@ -36,12 +38,12 @@ use Psr\Log\LoggerInterface;
  * any other shape is a TypeError, and both writers catch that and report a
  * failed member rather than throwing it.
  *
- * @covers \OCA\Dossiq\BulkAction\SetCaseAttributeAction
- * @covers \OCA\Dossiq\Service\Support\CaseAssigneeWriter
- * @uses \OCA\Dossiq\Service\Support\ReassignmentBatch
- * @uses \OCA\Dossiq\BulkAction\BulkOutcome
- * @uses \OCA\Dossiq\Service\Support\ReassignedItem
  */
+#[CoversClass(\OCA\Dossiq\BulkAction\SetCaseAttributeAction::class)]
+#[CoversClass(\OCA\Dossiq\Service\Support\CaseAssigneeWriter::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReassignmentBatch::class)]
+#[UsesClass(\OCA\Dossiq\BulkAction\BulkOutcome::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReassignedItem::class)]
 final class UpdateObjectCallShapeTest extends TestCase {
 
 	/**
@@ -57,16 +59,16 @@ final class UpdateObjectCallShapeTest extends TestCase {
 	 * @return SettingsService The double.
 	 */
 	private function settings(): SettingsService {
-		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objectService = $this->createMock(ObjectServiceInterface::class);
 		$objectService->expects($this->once())->method('updateObject')->willReturnCallback(
 			function (string $objectId, array $data): ObjectEntityInterface {
 				$this->written[$objectId] = $data;
 
-				return $this->createMock(originalClassName: ObjectEntityInterface::class);
+				return $this->createMock(ObjectEntityInterface::class);
 			}
 		);
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => match ($key) {
@@ -87,7 +89,7 @@ final class UpdateObjectCallShapeTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testACommittedAttributeChangeIsWritten(): void {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		$object = new ObjectEntity();
@@ -117,15 +119,13 @@ final class UpdateObjectCallShapeTest extends TestCase {
 	public function testAReassignedCaseIsWritten(): void {
 		$writer = new CaseAssigneeWriter(
 			settingsService: $this->settings(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 
 		$written = $writer->reassignOne(
 			caseId: 'case-2',
 			case: ['assignee' => 'jan', 'activity' => '[]'],
-			toUser: 'marieke',
-			actorId: 'coord',
-			batchId: 'batch-1',
+			act: ['toUser' => 'marieke', 'actorId' => 'coord', 'batchId' => 'batch-1'],
 		);
 
 		$this->assertTrue(condition: $written);

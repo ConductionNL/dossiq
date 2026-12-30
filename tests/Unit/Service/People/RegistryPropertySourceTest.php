@@ -17,14 +17,15 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 require_once __DIR__.'/../../../Support/Integriq/PropertySourceResolverInterface.php';
 
 /**
  * One registry record through integriq, or null (dossiq#3188 part 3).
  *
- * @covers \OCA\Dossiq\Service\People\RegistryPropertySource
  */
+#[CoversClass(\OCA\Dossiq\Service\People\RegistryPropertySource::class)]
 class RegistryPropertySourceTest extends TestCase {
 
 	/**
@@ -132,9 +133,11 @@ class RegistryPropertySourceTest extends TestCase {
 		$resolver->method('resolve')->willReturnOnConsecutiveCalls(
 			$this->resolved(value: ['kvkNummer' => '68750110'], unreachable: true),
 			$this->resolved(value: null),
+			$this->resolved(value: []),
 		);
 		$source = $this->source(resolver: $resolver);
 
+		self::assertNull($source->record(provider: 'kvk', identifier: '68750110'));
 		self::assertNull($source->record(provider: 'kvk', identifier: '68750110'));
 		self::assertNull($source->record(provider: 'kvk', identifier: '68750110'));
 	}//end testAnUnreachableRegistryOrAnEmptyValueIsNoRecord()

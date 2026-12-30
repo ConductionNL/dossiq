@@ -21,17 +21,18 @@ namespace OCA\Dossiq\Tests\Unit\Service\Cases;
 use OCA\Dossiq\Service\Cases\CaseAnswerReader;
 use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for CaseAnswerReader.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Cases\CaseAnswerReader::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseTypeStore::class)]
 #[UsesClass(\OCA\Dossiq\Service\Cases\RebindValueConverter::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
-#[CoversClass(\OCA\Dossiq\Service\Cases\CaseAnswerReader::class)]
 class CaseAnswerReaderTest extends TestCase {
 
 	use BuildsRebindConverter;

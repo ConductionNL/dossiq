@@ -32,10 +32,9 @@ use OCA\Dossiq\Service\ZgwDrcRulesService;
 use OCA\Dossiq\Service\ZgwZrcRulesService;
 use OCA\Dossiq\Service\ZgwZtcRulesService;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Zgw\ZgwRulesDispatcher
- */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwRulesDispatcher::class)]
 class ZgwRulesDispatcherContextTest extends TestCase {
 
 	/**

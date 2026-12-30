@@ -250,11 +250,11 @@ class TenantBillingService implements TenantBillingServiceInterface {
 	 * Emit a billing event. Insert-only — invoiceRef stays NULL until the
 	 * Shillinq exporter sets it.
 	 *
-	 * @param string $tenantId Tenant UUID.
-	 * @param string $eventType Event type (must be in ALLOWED_EVENT_TYPES).
-	 * @param float $quantity Quantity (default 1; negative for refunds).
-	 * @param float $unitPrice Unit price.
-	 * @param string $currency Currency.
+	 * @param string                                                      $tenantId  Tenant UUID.
+	 * @param string                                                      $eventType Event type (must be in ALLOWED_EVENT_TYPES).
+	 * @param array{quantity?: float, unitPrice?: float, currency?: string} $amount    The quantity (default 1; negative for
+	 *                                                                             refunds), the unit price (default 0) and
+	 *                                                                             the currency (default EUR).
 	 *
 	 * @return array<string,mixed>|null Persisted event row.
 	 *
@@ -262,7 +262,7 @@ class TenantBillingService implements TenantBillingServiceInterface {
 	 *
 	 * @spec openspec/specs/tenant-billing/spec.md#requirement-billing-event-emission-on-case-lifecycle-req-007-a
 	 */
-	public function emitEvent(string $tenantId, string $eventType, float $quantity = 1.0, float $unitPrice = 0.0, string $currency = 'EUR'): ?array {
+	public function emitEvent(string $tenantId, string $eventType, array $amount = []): ?array {
 		if (in_array($eventType, self::ALLOWED_EVENT_TYPES, true) === false) {
 			throw new InvalidArgumentException('Unknown billing event type: ' . $eventType);
 		}
@@ -272,10 +272,29 @@ class TenantBillingService implements TenantBillingServiceInterface {
 			return null;
 		}
 
-		$event = ['tenantRef' => $tenantId, 'eventType' => $eventType, 'quantity' => $quantity, 'unitPrice' => $unitPrice, 'currency' => $currency];
+		$event = ['tenantRef' => $tenantId, 'eventType' => $eventType] + $this->amountFields(amount: $amount);
 
 		return $this->insertEvent(objectService: $objectService, event: $event);
 	}//end emitEvent()
+
+	/**
+	 * The quantity, unit price and currency of an event, defaulted to 1, 0 and EUR.
+	 *
+	 * @param array{quantity?: float, unitPrice?: float, currency?: string} $amount The given amount.
+	 *
+	 * @return array{quantity: float, unitPrice: float, currency: string}
+	 *
+	 * @spec openspec/specs/tenant-billing/spec.md#requirement-billing-event-emission-on-case-lifecycle-req-007-a
+	 */
+	private function amountFields(array $amount): array {
+		$amount = $amount + ['quantity' => 1.0, 'unitPrice' => 0.0, 'currency' => 'EUR'];
+
+		return [
+			'quantity' => (float)$amount['quantity'],
+			'unitPrice' => (float)$amount['unitPrice'],
+			'currency' => (string)$amount['currency'],
+		];
+	}//end amountFields()
 
 	/**
 	 * Insert one billing event row, stamped now and not yet invoiced.

@@ -32,6 +32,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Starter\StarterStore;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use ReflectionMethod;
 
 /**
  * Builds a StarterStore whose rows live in an array.
@@ -64,7 +65,8 @@ final class StarterStoreHarness {
 	public function __construct(TestCase $test, array $unconfigured = [], ?InMemoryRegister $register = null) {
 		$this->register = ($register ?? new InMemoryRegister());
 
-		$settings = $test->getMockBuilder(SettingsService::class)
+		// getMockBuilder() is protected since PHPUnit 11, so the harness reaches it through reflection.
+		$settings = (new ReflectionMethod($test, 'getMockBuilder'))->invoke($test, SettingsService::class)
 			->disableOriginalConstructor()
 			->onlyMethods(['getObjectService', 'getConfigValue'])
 			->getMock();

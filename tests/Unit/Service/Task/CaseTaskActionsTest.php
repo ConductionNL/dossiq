@@ -29,10 +29,9 @@ use OCA\Dossiq\Service\Task\TaskEffects;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Task\CaseTaskActions
- */
+#[CoversClass(\OCA\Dossiq\Service\Task\CaseTaskActions::class)]
 class CaseTaskActionsTest extends TestCase {
 
 	/**

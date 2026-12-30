@@ -30,8 +30,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
  */
-#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[CoversClass(\OCA\Dossiq\Review\TriageConditions::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class TriageConditionsTest extends TestCase {
 
 	/**

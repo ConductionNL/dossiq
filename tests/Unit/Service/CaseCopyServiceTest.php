@@ -30,19 +30,20 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\CaseCopyService;
 use OCA\Dossiq\Service\SettingsService;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for CaseCopyService.
+ *
  */
-#[UsesClass(\OCA\Dossiq\Service\DocumentLinkStore::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseCopyService::class)]
+#[UsesClass(\OCA\Dossiq\Service\DocumentLinkStore::class)]
 class CaseCopyServiceTest extends TestCase {
 
 	/**

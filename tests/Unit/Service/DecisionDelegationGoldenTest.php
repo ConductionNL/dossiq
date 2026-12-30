@@ -27,15 +27,15 @@ use OCA\Decidiq\Event\DecisionRequestedEvent;
 use OCA\Dossiq\Service\ContractDecisionDelegationService;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
+#[CoversClass(\OCA\Dossiq\Service\ContractDecisionDelegationService::class)]
 #[UsesClass(\OCA\Dossiq\Service\DelegatedDecisionRequest::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionStateRead::class)]
-#[CoversClass(\OCA\Dossiq\Service\ContractDecisionDelegationService::class)]
 class DecisionDelegationGoldenTest extends TestCase {
 
 	/**
@@ -59,9 +59,7 @@ class DecisionDelegationGoldenTest extends TestCase {
 	 */
 	public function testAContractDecisionRaisesTheFullEvent(): void {
 		$ref = $this->service(answer: ['handled' => true, 'id' => 'd-1'])->raiseContractDecision(
-			caseRef: 'case-1',
-			contractRef: 'contract-1',
-			decisionType: 'contract-renewal',
+			refs: ['caseRef' => 'case-1', 'contractRef' => 'contract-1', 'decisionType' => 'contract-renewal'],
 			subject: ['subjectRegister' => 'r', 'subjectSchema' => 's', 'subjectLabel' => 'L'],
 			mandateContext: ['requestedBy' => 'u1', 'mandateRole' => 'm'],
 		);

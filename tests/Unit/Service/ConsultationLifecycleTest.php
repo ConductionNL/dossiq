@@ -39,19 +39,20 @@ use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for the ConsultationService lifecycle paths.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\ConsultationService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationRecords::class)]
-#[UsesClass(\OCA\Dossiq\Service\Consultation\AdviceObligations::class)]
 #[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationDependencyGraph::class)]
 #[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationRepository::class)]
 #[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationTerms::class)]
@@ -59,7 +60,7 @@ use RuntimeException;
 #[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ConfiguredSchemaRows::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\ConsultationService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\AdviceObligations::class)]
 class ConsultationLifecycleTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

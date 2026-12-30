@@ -20,6 +20,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(\OCA\Dossiq\Service\Assessment\NothingToDisclose::class)]
 #[CoversClass(\OCA\Dossiq\Service\Assessment\DocumentSearchOutcome::class)]
@@ -36,7 +37,7 @@ class NothingToDiscloseTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->assessments = $this->createMock(originalClassName: DocumentAssessments::class);
+		$this->assessments = $this->createMock(DocumentAssessments::class);
 	}//end setUp()
 
 	private function check(): NothingToDisclose {

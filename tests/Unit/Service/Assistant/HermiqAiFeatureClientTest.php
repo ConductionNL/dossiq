@@ -32,15 +32,15 @@ use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use OCP\IURLGenerator;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
+#[CoversClass(\OCA\Dossiq\Service\Assistant\HermiqAiFeatureClient::class)]
 #[UsesClass(\OCA\Dossiq\Service\Assistant\HermiqAssistantException::class)]
 #[UsesClass(\OCA\Dossiq\Service\Assistant\HermiqServiceCall::class)]
-#[CoversClass(\OCA\Dossiq\Service\Assistant\HermiqAiFeatureClient::class)]
 class HermiqAiFeatureClientTest extends TestCase {
 
 	/**

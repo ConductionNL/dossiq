@@ -24,11 +24,12 @@ namespace OCA\Dossiq\Tests\Unit\Service\CaseType;
 
 use OCA\Dossiq\Service\CaseType\RowOrigins;
 use OCA\Dossiq\Service\CaseTypeResolver;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Unit tests for RowOrigins.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\CaseType\RowOrigins::class)]
 class RowOriginsTest extends TestCase {

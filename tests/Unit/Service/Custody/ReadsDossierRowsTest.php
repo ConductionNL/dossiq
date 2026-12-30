@@ -14,15 +14,16 @@ namespace OCA\Dossiq\Tests\Unit\Service\Custody;
 use OCA\Dossiq\Service\Custody\DossierRegister;
 use OCA\Dossiq\Service\Custody\ReadsDossierRows;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
 /**
  * The trait, through a minimal host class.
+ *
  */
-#[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
 #[CoversClass(\OCA\Dossiq\Service\Custody\ReadsDossierRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
 final class ReadsDossierRowsTest extends TestCase {
 
 	/**

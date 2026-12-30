@@ -31,14 +31,14 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The next planned action of a case, behind the per-case guard.
- *
- * @covers \OCA\Dossiq\Controller\PlannedActionController
  */
+#[CoversClass(\OCA\Dossiq\Controller\PlannedActionController::class)]
 class PlannedActionControllerCoverageTest extends TestCase {
 
 	/**
@@ -68,9 +68,9 @@ class PlannedActionControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->plannedActions = $this->createMock(originalClassName: PlannedActionServiceInterface::class);
-		$this->session        = $this->createMock(originalClassName: IUserSession::class);
-		$this->guard          = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
+		$this->plannedActions = $this->createMock(PlannedActionServiceInterface::class);
+		$this->session        = $this->createMock(IUserSession::class);
+		$this->guard          = $this->createMock(CaseAccessQuestionInterface::class);
 	}//end setUp()
 
 	/**
@@ -81,7 +81,7 @@ class PlannedActionControllerCoverageTest extends TestCase {
 	private function controller(): PlannedActionController {
 		return new PlannedActionController(
 			appName: 'dossiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			plannedActions: $this->plannedActions,
 			userSession: $this->session,
 			caseAccessGuard: $this->guard
@@ -109,7 +109,7 @@ class PlannedActionControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testUserWithoutReadAccessGets403(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$this->session->method('getUser')->willReturn($user);
 		$this->guard->expects($this->once())->method('allowsRead')->with('case-1', $user)->willReturn(false);
 		$this->plannedActions->expects($this->never())->method('nextFor');
@@ -126,7 +126,7 @@ class PlannedActionControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testReaderGetsTheNextAction(): void {
-		$this->session->method('getUser')->willReturn($this->createMock(originalClassName: IUser::class));
+		$this->session->method('getUser')->willReturn($this->createMock(IUser::class));
 		$this->guard->method('allowsRead')->willReturn(true);
 		$this->plannedActions->method('nextFor')->with('case-1')->willReturn(['id' => 'pa-1', 'title' => 'Bel aanvrager']);
 

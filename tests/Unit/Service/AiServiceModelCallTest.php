@@ -33,18 +33,19 @@ use OCA\Dossiq\Service\Ai\AiPiiRedactor;
 use OCA\Dossiq\Service\Ai\AiPromptFactory;
 use OCA\Dossiq\Service\AiService;
 use OCP\IAppConfig;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Model call and health check of AiService.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\AiService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Ai\AiModelIdentity::class)]
 #[UsesClass(\OCA\Dossiq\Service\Ai\AiModelRequest::class)]
-#[CoversClass(\OCA\Dossiq\Service\AiService::class)]
 class AiServiceModelCallTest extends TestCase {
 
 	/**

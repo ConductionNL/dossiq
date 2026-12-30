@@ -21,11 +21,12 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\CaseDefinition;
 
 use OCA\Dossiq\Service\CaseDefinition\TemplateToStore;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Every property reads back what the constructor was given.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\CaseDefinition\TemplateToStore::class)]
 class TemplateToStoreTest extends TestCase {

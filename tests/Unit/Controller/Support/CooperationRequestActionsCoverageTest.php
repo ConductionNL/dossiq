@@ -30,15 +30,16 @@ use OCA\Dossiq\Kernel\Contracts\ActiveOrganisationProfileInterface;
 use OCA\Dossiq\Kernel\Contracts\DsoObjectRepositoryInterface;
 use OCA\Dossiq\Kernel\Contracts\SamenwerkverzoekServiceInterface;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A missing samenwerkverzoek, and the initiating authority when the case names none.
- *
- * @covers \OCA\Dossiq\Controller\Support\CooperationRequestActions
- * @uses   \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\CooperationRequestActions::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class CooperationRequestActionsCoverageTest extends TestCase {
 
 	/**
@@ -61,8 +62,8 @@ class CooperationRequestActionsCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->repository = $this->createMock(originalClassName: DsoObjectRepositoryInterface::class);
-		$this->samenwerk  = $this->createMock(originalClassName: SamenwerkverzoekServiceInterface::class);
+		$this->repository = $this->createMock(DsoObjectRepositoryInterface::class);
+		$this->samenwerk  = $this->createMock(SamenwerkverzoekServiceInterface::class);
 	}//end setUp()
 
 	/**
@@ -89,7 +90,7 @@ class CooperationRequestActionsCoverageTest extends TestCase {
 		$this->repository->method('findSamenwerkverzoek')->with('sv-9')->willReturn(null);
 		$this->samenwerk->expects($this->never())->method('authorizeSamenwerkMutation');
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 
 		$this->assertNull(actual: $this->actions(organisation: null)->mutableSamenwerk(samenwerkId: 'sv-9', user: $user));
 	}//end testMissingSamenwerkverzoekAnswersNull()
@@ -100,7 +101,7 @@ class CooperationRequestActionsCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testExistingSamenwerkverzoekIsAuthorizedAndAnswered(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$this->repository->method('findSamenwerkverzoek')->with('sv-1')->willReturn(['id' => 'sv-1']);
 		$this->samenwerk->expects($this->once())->method('authorizeSamenwerkMutation')->with($user);
 
@@ -113,7 +114,7 @@ class CooperationRequestActionsCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testHandlersOrganisationInitiatesWhenTheCaseNamesNone(): void {
-		$organisation = $this->createMock(originalClassName: ActiveOrganisationProfileInterface::class);
+		$organisation = $this->createMock(ActiveOrganisationProfileInterface::class);
 		$organisation->method('read')->willReturn(['name' => ' Gemeente Tilburg ']);
 		$this->samenwerk->expects($this->once())->method('initiateSamenwerking')->with(
 			'case-1',

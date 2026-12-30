@@ -29,15 +29,17 @@ use OCA\Dossiq\Service\TermDeclarationReader;
 use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * REQ-TERM-066: the declared extension length is enforced.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\DeadlineExtensionService::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\CaseDeadlineMirror::class)]
@@ -47,7 +49,6 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\MirroredCaseDeadline::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\StatutoryTermReading::class)]
-#[CoversClass(\OCA\Dossiq\Service\DeadlineExtensionService::class)]
 class DeadlineExtensionLimitTest extends TestCase {
 	use BindsTermFixtures;
 	use MakesCaseDateNormaliser;
@@ -79,7 +80,7 @@ class DeadlineExtensionLimitTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->termService = $this->createMock(originalClassName: TermService::class);
+		$this->termService = $this->createMock(TermService::class);
 		$this->declarations = $this->createMock(TermDeclarationReader::class);
 
 		$this->termService->method('getTermijnInstance')->willReturn(
@@ -169,7 +170,7 @@ class DeadlineExtensionLimitTest extends TestCase {
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 */
 	public function testTheRollDoesNotCountAgainstTheCeiling(): void {
-		$timers = $this->createMock(originalClassName: TermTimerService::class);
+		$timers = $this->createMock(TermTimerService::class);
 		$timers->method('rollTermEndFor')->willReturnCallback(
 			static fn (DateTimeImmutable $date): DateTimeImmutable => $date->modify('+2 days')
 		);
@@ -222,7 +223,7 @@ class DeadlineExtensionLimitTest extends TestCase {
 	 * @spec openspec/specs/woo-case-type/spec.md#requirement-woo-deadline-tracking-and-extension
 	 */
 	public function testTheDaysCountFromTheNamedBaseAndTheEndIsRolled(): void {
-		$termService = $this->createMock(originalClassName: TermService::class);
+		$termService = $this->createMock(TermService::class);
 		$termService->method('instancesForCase')->willReturn([
 			['id' => 't1', 'case' => 'c1', 'status' => 'lopend', 'endDateCurrent' => '2026-06-01'],
 		]);
@@ -232,7 +233,7 @@ class DeadlineExtensionLimitTest extends TestCase {
 		$termService->method('updateTermijnInstance')->willReturnCallback(
 			static fn (string $id, array $patch): array => array_merge(['id' => $id], $patch)
 		);
-		$timers = $this->createMock(originalClassName: TermTimerService::class);
+		$timers = $this->createMock(TermTimerService::class);
 		$timers->method('rollTermEndFor')->willReturnCallback(
 			static fn (DateTimeImmutable $date): DateTimeImmutable => $date->format('N') === '6' ? $date->modify('+2 days') : $date
 		);
@@ -260,7 +261,7 @@ class DeadlineExtensionLimitTest extends TestCase {
 	 * @spec openspec/specs/woo-case-type/spec.md#requirement-woo-deadline-tracking-and-extension
 	 */
 	public function testASecondExtensionOfACaseTermIsAConflict(): void {
-		$termService = $this->createMock(originalClassName: TermService::class);
+		$termService = $this->createMock(TermService::class);
 		$termService->method('instancesForCase')->willReturn([
 			['id' => 't1', 'case' => 'c1', 'status' => 'verlengd', 'endDateCurrent' => '2026-09-15'],
 		]);
@@ -287,7 +288,7 @@ class DeadlineExtensionLimitTest extends TestCase {
 	 * @spec openspec/specs/woo-request-intake/spec.md
 	 */
 	public function testALaterExtensionOfASuspendedExtendedTermIsAConflict(): void {
-		$termService = $this->createMock(originalClassName: TermService::class);
+		$termService = $this->createMock(TermService::class);
 		$termService->method('instancesForCase')->willReturn([
 			['id' => 't1', 'case' => 'c1', 'status' => 'paused', 'endDateCurrent' => '2026-11-23'],
 		]);
@@ -375,7 +376,7 @@ class DeadlineExtensionLimitTest extends TestCase {
 		$this->declarations->method('forCase')->willReturn(
 			$this->declared(['extensionPeriodDays' => 42])
 		);
-		$timers = $this->createMock(originalClassName: TermTimerService::class);
+		$timers = $this->createMock(TermTimerService::class);
 		$timers->method('rollTermEndFor')->willReturnCallback(
 			static fn (DateTimeImmutable $date): DateTimeImmutable => ($date->format('N') === '7' ? $date->modify('+1 day') : $date)
 		);
@@ -406,7 +407,7 @@ class DeadlineExtensionLimitTest extends TestCase {
 		$this->declarations->method('forCase')->willReturn(
 			$this->declared(['extensionPeriodDays' => 42])
 		);
-		$termService = $this->createMock(originalClassName: TermService::class);
+		$termService = $this->createMock(TermService::class);
 		$termService->method('getTermijnInstance')->willReturn(
 			[
 				'id' => 't1',

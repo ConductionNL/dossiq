@@ -33,12 +33,13 @@ use OCA\Dossiq\Service\Ai\AiPiiRedactor;
 use OCA\Dossiq\Service\Ai\AiPromptFactory;
 use OCA\Dossiq\Service\AiService;
 use OCP\IAppConfig;
-use PHPUnit\Framework\Attributes\CoversMethod;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\UsesClass;
 
+#[CoversMethod(\OCA\Dossiq\Service\AiService::class, 'detectDeterministicPiiSpans')]
 #[UsesClass(\OCA\Dossiq\Service\Ai\AiAuditLog::class)]
 #[UsesClass(\OCA\Dossiq\Service\Ai\AiEndpointGuard::class)]
 #[UsesClass(\OCA\Dossiq\Service\Ai\AiModelIdentity::class)]
@@ -46,7 +47,6 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Dossiq\Service\AiService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Ai\AiPromptFactory::class)]
 #[UsesClass(\OCA\Dossiq\Service\Outbound\OutboundUrlGuard::class)]
-#[CoversMethod(\OCA\Dossiq\Service\AiService::class, 'detectDeterministicPiiSpans')]
 class AiServicePiiDetectionTest extends TestCase {
 	/**
 	 * Build a bare AiService (no outbound calls needed for this method).

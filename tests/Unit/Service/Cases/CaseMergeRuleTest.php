@@ -28,6 +28,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionProperty;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Reading the declared rule and its relink pairs.
@@ -43,7 +44,7 @@ class CaseMergeRuleTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheShippedRuleDeclaresRelinkPairs(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('warning');
 
 		$rule = new CaseMergeRule(logger: $logger);
@@ -60,7 +61,7 @@ class CaseMergeRuleTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMalformedRelinkDeclarationRelinksNothing(): void {
-		$rule = new CaseMergeRule(logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$rule = new CaseMergeRule(logger: $this->createMock(LoggerInterface::class));
 		$cached = new ReflectionProperty(CaseMergeRule::class, 'rule');
 
 		$cached->setValue($rule, ['x-dossiq-relink' => 'role:case']);
@@ -87,7 +88,7 @@ class CaseMergeRuleTest extends TestCase {
 		);
 
 		try {
-			$logger = $this->createMock(originalClassName: LoggerInterface::class);
+			$logger = $this->createMock(LoggerInterface::class);
 			$logger->expects($this->once())->method('warning')->with('Dossiq: the case merge rule could not be read: disk gone');
 
 			$rule = new CaseMergeRule(logger: $logger);

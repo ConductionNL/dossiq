@@ -28,17 +28,18 @@ use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Repair\RewriteRenamedLayoutIds;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * The step's name, a system run that fails, and arrangements without a delta or id.
- *
- * @covers \OCA\Dossiq\Repair\RewriteRenamedLayoutIds
- * @uses   \OCA\Dossiq\Service\Support\ObjectSearch
- * @uses   \OCA\Dossiq\Service\Dashboard\RenamedLayoutIds
  */
+#[CoversClass(\OCA\Dossiq\Repair\RewriteRenamedLayoutIds::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\Dashboard\RenamedLayoutIds::class)]
 class RewriteRenamedLayoutIdsCoverageTest extends TestCase {
 
 	/**
@@ -122,7 +123,7 @@ class RewriteRenamedLayoutIdsCoverageTest extends TestCase {
 	 * @return RewriteRenamedLayoutIds
 	 */
 	private function step(object $store, LoggerInterface $logger): RewriteRenamedLayoutIds {
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getObjectService')->willReturn($store);
 
 		return new RewriteRenamedLayoutIds(settingsService: $settings, logger: $logger);
@@ -134,7 +135,7 @@ class RewriteRenamedLayoutIdsCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testName(): void {
-		$step = $this->step(store: self::store(rows: []), logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$step = $this->step(store: self::store(rows: []), logger: $this->createMock(LoggerInterface::class));
 
 		$this->assertSame(expected: 'Rewrite renamed widget and page ids in stored layouts', actual: $step->getName());
 	}//end testName()
@@ -145,12 +146,12 @@ class RewriteRenamedLayoutIdsCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testFailingRunIsLoggedAndReportsNothing(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'Dossiq: could not rewrite renamed ids in stored layouts; those widgets fall back to the shipped layout',
 			['error' => 'no system user']
 		);
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->never())->method('info');
 
 		$this->step(store: self::store(rows: [], fail: true), logger: $logger)->run(output: $output);
@@ -168,10 +169,10 @@ class RewriteRenamedLayoutIdsCoverageTest extends TestCase {
 				['register' => 'openbuild-dossiq', 'manifestDelta' => ['menu' => [['id' => 'WooReportsMenu']]]],
 			]
 		);
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->never())->method('info');
 
-		$this->step(store: $store, logger: $this->createMock(originalClassName: LoggerInterface::class))->run(output: $output);
+		$this->step(store: $store, logger: $this->createMock(LoggerInterface::class))->run(output: $output);
 
 		$this->assertSame(expected: [], actual: $store->patched);
 	}//end testArrangementsWithoutDeltaOrIdAreSkipped()

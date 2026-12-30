@@ -26,16 +26,17 @@ use OCA\Dossiq\Service\Access\FieldRoleLedgerStore;
 use OCA\Dossiq\Service\Access\FieldRoleRuleDeclaration;
 use OCA\Dossiq\Service\CaseTypeStore;
 use OCP\IAppConfig;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
 /**
  * No record reads as null, an empty ledger is recorded as an object, a rebuild
  * reads only published case types, and unrecorded grants skip the register's.
+ *
  */
-#[UsesClass(\OCA\Dossiq\Service\Access\FieldRoleRuleDeclaration::class)]
 #[CoversClass(\OCA\Dossiq\Service\Access\FieldRoleLedgerStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\FieldRoleRuleDeclaration::class)]
 class FieldRoleLedgerStoreTest extends TestCase {
 
 	/**
@@ -53,7 +54,7 @@ class FieldRoleLedgerStoreTest extends TestCase {
 	 * @return FieldRoleLedgerStore The store.
 	 */
 	private function store(array $caseTypes = []): FieldRoleLedgerStore {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($this->config[$key] ?? $default)
 		);
@@ -63,7 +64,7 @@ class FieldRoleLedgerStoreTest extends TestCase {
 				return true;
 			}
 		);
-		$store = $this->createMock(originalClassName: CaseTypeStore::class);
+		$store = $this->createMock(CaseTypeStore::class);
 		$store->method('everyCaseType')->willReturn($caseTypes);
 		$store->method('rowId')->willReturnCallback(static fn (array $row): string => (string)($row['id'] ?? ''));
 		$store->method('readCaseType')->willReturnCallback(

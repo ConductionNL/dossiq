@@ -25,10 +25,9 @@ namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 
 use OCA\Dossiq\Service\Zgw\ZgwQueryFilters;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Zgw\ZgwQueryFilters
- */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwQueryFilters::class)]
 class ZgwQueryFiltersTest extends TestCase {
 
 	/**

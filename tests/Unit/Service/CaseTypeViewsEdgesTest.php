@@ -30,11 +30,12 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\CaseTypeViews;
 use OCA\Dossiq\Service\MenuCaseTypesService;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Edge cases of CaseTypeViews.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\CaseTypeViews::class)]
 class CaseTypeViewsEdgesTest extends TestCase {

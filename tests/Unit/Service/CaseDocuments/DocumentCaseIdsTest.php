@@ -21,14 +21,14 @@ namespace OCA\Dossiq\Tests\Unit\Service\CaseDocuments;
 
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\CaseDocuments\DocumentCaseIds;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
+#[CoversClass(\OCA\Dossiq\Service\CaseDocuments\DocumentCaseIds::class)]
 #[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\CaseDocuments\DocumentCaseIds::class)]
 class DocumentCaseIdsTest extends TestCase {
 
 	/**

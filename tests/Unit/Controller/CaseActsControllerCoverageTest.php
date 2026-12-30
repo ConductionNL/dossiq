@@ -26,14 +26,14 @@ use OCA\Dossiq\Kernel\Contracts\CaseActsOverviewInterface;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Abort, a non-array fields param, and a non-array act list for a reader.
- *
- * @covers \OCA\Dossiq\Controller\CaseActsController
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseActsController::class)]
 final class CaseActsControllerCoverageTest extends TestCase {
 	/**
 	 * The calls double.
@@ -62,9 +62,9 @@ final class CaseActsControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->acts = $this->createMock(originalClassName: CaseActsInterface::class);
-		$this->overview = $this->createMock(originalClassName: CaseActsOverviewInterface::class);
-		$this->calls = $this->createMock(originalClassName: CaseActCalls::class);
+		$this->acts = $this->createMock(CaseActsInterface::class);
+		$this->overview = $this->createMock(CaseActsOverviewInterface::class);
+		$this->calls = $this->createMock(CaseActCalls::class);
 		$this->calls->method('acts')->willReturn($this->acts);
 		$this->calls->method('guarded')->willReturnCallback(
 			static fn (string $caseId, callable $run): JSONResponse => new JSONResponse($run())
@@ -83,7 +83,7 @@ final class CaseActsControllerCoverageTest extends TestCase {
 	 * @return CaseActsController
 	 */
 	private function controller(array $params): CaseActsController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
 		);
@@ -145,7 +145,7 @@ final class CaseActsControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testANonArrayListIsLeftAloneForAReader(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$this->calls->method('reader')->willReturn($user);
 		$this->calls->method('mayAct')->willReturn(false);
 		$this->overview->method('overview')->with(caseId: 'case-1')->willReturn([

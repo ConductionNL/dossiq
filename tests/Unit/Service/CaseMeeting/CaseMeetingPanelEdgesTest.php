@@ -22,18 +22,19 @@ namespace OCA\Dossiq\Tests\Unit\Service\CaseMeeting;
 use OCA\Dossiq\Service\CaseMeeting\CaseMeetingPanel;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\IL10N;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  *
  * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/tasks.md#5.2
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseMeeting\CaseMeetingPanel::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\CaseMeeting\CaseMeetingPanel::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseMeeting\ConsentRecipients::class)]
 class CaseMeetingPanelEdgesTest extends TestCase {
 
 	/**
@@ -279,6 +280,19 @@ class CaseMeetingPanelEdgesTest extends TestCase {
 		self::assertNull(CaseMeetingPanel::consentFor(party: '  ', consents: [['recipientParties' => ['GGD']]]));
 		self::assertNull(CaseMeetingPanel::consentFor(party: 'GGD', consents: ['not a consent', ['recipientParties' => ['', '  ']]]));
 	}//end testAnUnnamedPartyHasNoConsent()
+
+	/**
+	 * A party matches a recipient when either name holds the other, in any casing.
+	 *
+	 * @return void
+	 */
+	public function testAPartyMatchesARecipientEitherWayRound(): void {
+		$consents = [['recipientParties' => ['Gemeente Utrecht']]];
+
+		self::assertSame($consents[0], CaseMeetingPanel::consentFor(party: 'Wmo-team gemeente Utrecht', consents: $consents));
+		self::assertSame($consents[0], CaseMeetingPanel::consentFor(party: 'utrecht', consents: $consents));
+		self::assertNull(CaseMeetingPanel::consentFor(party: 'Gemeente Zeist', consents: $consents));
+	}//end testAPartyMatchesARecipientEitherWayRound()
 
 	/**
 	 * A validTo that is no date is shown as stored; a date the translator cannot write is shown as its day.

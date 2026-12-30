@@ -16,17 +16,17 @@ namespace OCA\Dossiq\Tests\Unit\Service\CaseDocuments;
 use OCA\Dossiq\Service\CaseDocuments\DeclaredAccessExceptions;
 use OCA\Dossiq\Service\CaseDocuments\FileRestrictionMirror;
 use OCA\Dossiq\Service\CaseDocuments\RestrictedDocumentReaders;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  *
  * @spec openspec/specs/document-access-exception/spec.md#requirement-an-exception-written-straight-onto-a-document-is-applied-as-the-writer-applies-it
  */
-#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseDocuments\DeclaredAccessExceptions::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue::class)]
 class DeclaredAccessExceptionsTest extends TestCase {
 
 	/** @var RestrictedDocumentReaders&MockObject The readers double. */
@@ -44,7 +44,7 @@ class DeclaredAccessExceptionsTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->readers = $this->createMock(originalClassName: RestrictedDocumentReaders::class);
+		$this->readers = $this->createMock(RestrictedDocumentReaders::class);
 		$derive = static function (array $record): array {
 			$exception = (array)($record['accessException'] ?? []);
 			return [
@@ -62,7 +62,7 @@ class DeclaredAccessExceptionsTest extends TestCase {
 				return (string)$record['id'];
 			}
 		);
-		$this->files = $this->createMock(originalClassName: FileRestrictionMirror::class);
+		$this->files = $this->createMock(FileRestrictionMirror::class);
 	}//end setUp()
 
 	/**

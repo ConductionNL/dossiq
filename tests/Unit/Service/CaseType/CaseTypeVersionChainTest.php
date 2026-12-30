@@ -19,16 +19,16 @@ use OCA\Dossiq\Service\CaseType\CaseTypeVersionChain;
 use OCA\Dossiq\Service\CaseType\DerivedCaseTypePayload;
 use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\Dossiq\Service\Support\TranslatedText;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
+#[CoversClass(\OCA\Dossiq\Service\CaseType\CaseTypeVersionChain::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseType\DerivedCaseTypePayload::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseTypeStore::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
-#[CoversClass(\OCA\Dossiq\Service\CaseType\CaseTypeVersionChain::class)]
 class CaseTypeVersionChainTest extends TestCase {
 
 	/**

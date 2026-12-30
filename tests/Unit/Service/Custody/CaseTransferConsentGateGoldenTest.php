@@ -28,22 +28,23 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCA\Dossiq\Tests\Unit\Service\Transitions\SourceL10n;
 use OCP\AppFramework\Db\DoesNotExistException;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Golden test for CaseTransferConsentGate::assess(): the verdict, every store and settings call, and the logs.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Custody\CaseTransferConsentGate::class)]
 #[UsesClass(\OCA\Dossiq\Service\Custody\ConsentStanding::class)]
 #[UsesClass(\OCA\Dossiq\Service\Custody\ConsentRefusal::class)]
 #[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
 #[UsesClass(\OCA\Dossiq\Service\Custody\StoredInstant::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\Custody\CaseTransferConsentGate::class)]
 class CaseTransferConsentGateGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 
@@ -136,7 +137,7 @@ class CaseTransferConsentGateGoldenTest extends TestCase {
 			'case_type_schema' => 'caseType',
 			'consent_schema' => 'toestemming',
 		];
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturnCallback(
 			static function () use (&$calls, $world, $store): ?object {
 				$calls[] = ['getObjectService'];

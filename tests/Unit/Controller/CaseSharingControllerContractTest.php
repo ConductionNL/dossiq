@@ -42,14 +42,14 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Wire-contract tests for CaseSharingController.
- *
- * @covers \OCA\Dossiq\Controller\CaseSharingController
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseSharingController::class)]
 class CaseSharingControllerContractTest extends TestCase {
 
 	/**
@@ -256,7 +256,7 @@ class CaseSharingControllerContractTest extends TestCase {
 		$this->caseSharingService->method('canUserAccessCase')->willReturn(true);
 		$this->caseSharingService->expects($this->once())
 			->method('createTokenShare')
-			->with('case-1', 'Volg uw zaak', 'alice', '2026-12-31', ['read', 'comment'], null, [], [])
+			->with(['caseId' => 'case-1', 'label' => 'Volg uw zaak', 'createdBy' => 'alice', 'expiresAt' => '2026-12-31', 'capabilities' => ['read', 'comment'], 'password' => null, 'sharedDocuments' => []])
 			->willReturn([
 				'share' => ['id' => 'share-1'],
 				'link' => ['id' => 7],

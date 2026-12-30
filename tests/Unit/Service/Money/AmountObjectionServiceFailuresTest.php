@@ -44,24 +44,24 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Money\AmountObjectionService
- * @uses \OCA\Dossiq\Service\Money\ObjectionRun
- * @uses \OCA\Dossiq\Service\Money\PayoutReader
- * @uses \OCA\Dossiq\Service\Money\PayoutRequester
- * @uses \OCA\Dossiq\Service\Money\PayoutService
- * @uses \OCA\Dossiq\Service\Money\PayoutStore
- * @uses \OCA\Dossiq\Service\Money\MoneyStore
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\TermService
- * @uses \OCA\Dossiq\Service\Term\TermDefinitions
- * @uses \OCA\Dossiq\Service\Term\TermDefinitionReadings
- * @uses \OCA\Dossiq\Service\Term\TermInstanceStore
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- * @uses \OCA\Dossiq\Service\Term\TermStarts
- */
+#[CoversClass(\OCA\Dossiq\Service\Money\AmountObjectionService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Money\ObjectionRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\Money\PayoutReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Money\PayoutRequester::class)]
+#[UsesClass(\OCA\Dossiq\Service\Money\PayoutService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Money\PayoutStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Money\MoneyStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\TermService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermDefinitions::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermDefinitionReadings::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermInstanceStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermStarts::class)]
 class AmountObjectionServiceFailuresTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

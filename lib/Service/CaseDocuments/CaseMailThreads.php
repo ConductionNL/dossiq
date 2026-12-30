@@ -123,12 +123,7 @@ class CaseMailThreads {
 	 * @return list<string> The conversation ids, each once.
 	 */
 	private function linkedThreads(array $collected, MessageThreadHeaders $headers): array {
-		$byMessageId = [];
-		foreach ($collected as $thread) {
-			if ($thread['messageId'] !== '' && isset($byMessageId[$thread['messageId']]) === false) {
-				$byMessageId[$thread['messageId']] = $thread['threadId'];
-			}
-		}
+		$byMessageId = $this->threadsByMessageId(collected: $collected);
 
 		$linked = [];
 		foreach ($headers->parentIds() as $parentId) {
@@ -138,15 +133,48 @@ class CaseMailThreads {
 		}
 
 		if ($headers->messageId !== '') {
-			foreach ($collected as $thread) {
-				if (in_array($headers->messageId, $thread['parentIds'], true) === true) {
-					$linked[] = $thread['threadId'];
-				}
-			}
+			$linked = array_merge($linked, $this->threadsRepliedBy(collected: $collected, messageId: $headers->messageId));
 		}
 
 		return array_values(array_unique($linked));
 	}//end linkedThreads()
+
+	/**
+	 * The conversation id of each collected message id, the first one winning.
+	 *
+	 * @param array<string, array{threadId: string, messageId: string, parentIds: list<string>, sentAt: string}> $collected The case's collected mails.
+	 *
+	 * @return array<string, string> Conversation id by message id.
+	 */
+	private function threadsByMessageId(array $collected): array {
+		$byMessageId = [];
+		foreach ($collected as $thread) {
+			if ($thread['messageId'] !== '' && isset($byMessageId[$thread['messageId']]) === false) {
+				$byMessageId[$thread['messageId']] = $thread['threadId'];
+			}
+		}
+
+		return $byMessageId;
+	}//end threadsByMessageId()
+
+	/**
+	 * The conversation ids of the collected mails that name a message id as a parent.
+	 *
+	 * @param array<string, array{threadId: string, messageId: string, parentIds: list<string>, sentAt: string}> $collected The case's collected mails.
+	 * @param string                                                                                            $messageId The message id.
+	 *
+	 * @return list<string> The conversation ids.
+	 */
+	private function threadsRepliedBy(array $collected, string $messageId): array {
+		$threads = [];
+		foreach ($collected as $thread) {
+			if (in_array($messageId, $thread['parentIds'], true) === true) {
+				$threads[] = $thread['threadId'];
+			}
+		}
+
+		return $threads;
+	}//end threadsRepliedBy()
 
 	/**
 	 * Move the collected mails of the other linked conversations into the first.

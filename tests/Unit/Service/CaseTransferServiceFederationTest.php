@@ -39,13 +39,13 @@ use OCA\Dossiq\Service\Custody\CaseTransferConsentGate;
 use OCA\Dossiq\Service\Transfer\InternalHandover;
 use OCA\Dossiq\Service\Transfer\TransferShareBroker;
 use OCP\App\IAppManager;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Fake "saved object" — implements the jsonSerialize()/getUuid() shape the
@@ -266,11 +266,12 @@ final class CtfFakeFederatedShareMapper {
 	}//end findByToken()
 }//end class
 
+#[CoversClass(\OCA\Dossiq\Service\CaseTransferService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transfer\TransferRegisterGateway::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transfer\TransferShareBroker::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transfer\FederatedIdempotency::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseTransfer\TransferStore::class)]
-#[CoversClass(\OCA\Dossiq\Service\CaseTransferService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\CustodyMove::class)]
 class CaseTransferServiceFederationTest extends TestCase {
 	private CtfFakeObjectService $objects;
 
@@ -400,12 +401,12 @@ class CaseTransferServiceFederationTest extends TestCase {
 	 * @return void
 	 */
 	public function testInitiatingTheSameFederatedTransferTwiceIsIdempotent(): void {
-		$first = $this->service->initiateTransfer('case-1', 'org-a', 'org-b', 'joint enforcement', '2026-08-01', 'alice', 'partner@remote.example');
+		$first = $this->service->initiateTransfer(request: ['caseId' => 'case-1', 'sourceOrganization' => 'org-a', 'targetOrganization' => 'org-b', 'reason' => 'joint enforcement', 'requestedDate' => '2026-08-01', 'initiatedBy' => 'alice', 'remoteCloudId' => 'partner@remote.example']);
 		self::assertArrayNotHasKey('error', $first);
 		self::assertCount(1, $this->objects->store);
 		self::assertCount(1, $this->federation->created);
 
-		$second = $this->service->initiateTransfer('case-1', 'org-a', 'org-b', 'joint enforcement', '2026-08-01', 'alice', 'partner@remote.example');
+		$second = $this->service->initiateTransfer(request: ['caseId' => 'case-1', 'sourceOrganization' => 'org-a', 'targetOrganization' => 'org-b', 'reason' => 'joint enforcement', 'requestedDate' => '2026-08-01', 'initiatedBy' => 'alice', 'remoteCloudId' => 'partner@remote.example']);
 
 		self::assertSame($first['id'], $second['id']);
 		self::assertCount(1, $this->objects->store, 'No second transfer object should be created');
@@ -416,7 +417,7 @@ class CaseTransferServiceFederationTest extends TestCase {
 	 * @return void
 	 */
 	public function testInitiateFederatedTransferMintsReadWriteTransferScopedShare(): void {
-		$result = $this->service->initiateTransfer('case-1', 'org-a', 'org-b', 'reason', '2026-08-01', 'alice', 'partner@remote.example');
+		$result = $this->service->initiateTransfer(request: ['caseId' => 'case-1', 'sourceOrganization' => 'org-a', 'targetOrganization' => 'org-b', 'reason' => 'reason', 'requestedDate' => '2026-08-01', 'initiatedBy' => 'alice', 'remoteCloudId' => 'partner@remote.example']);
 
 		self::assertCount(1, $this->federation->created);
 		$params = array_values($this->federation->created)[0];
@@ -428,7 +429,7 @@ class CaseTransferServiceFederationTest extends TestCase {
 	 * @return void
 	 */
 	public function testLocalTransferHasNoFederatedShareMinted(): void {
-		$this->service->initiateTransfer('case-1', 'org-a', 'org-b', 'reason', '2026-08-01', 'alice');
+		$this->service->initiateTransfer(request: ['caseId' => 'case-1', 'sourceOrganization' => 'org-a', 'targetOrganization' => 'org-b', 'reason' => 'reason', 'requestedDate' => '2026-08-01', 'initiatedBy' => 'alice']);
 
 		self::assertCount(0, $this->federation->created);
 	}//end testLocalTransferHasNoFederatedShareMinted()
@@ -437,7 +438,7 @@ class CaseTransferServiceFederationTest extends TestCase {
 	 * @return void
 	 */
 	public function testRemoteAcceptsTransferViaValidScopedToken(): void {
-		$transfer = $this->service->initiateTransfer('case-1', 'org-a', 'org-b', 'reason', '2026-08-01', 'alice', 'partner@remote.example');
+		$transfer = $this->service->initiateTransfer(request: ['caseId' => 'case-1', 'sourceOrganization' => 'org-a', 'targetOrganization' => 'org-b', 'reason' => 'reason', 'requestedDate' => '2026-08-01', 'initiatedBy' => 'alice', 'remoteCloudId' => 'partner@remote.example']);
 		$transferId = (string)$transfer['id'];
 
 		$this->mapper->byToken['tok-good'] = new CtfFakeFederatedShareRow(
@@ -508,13 +509,15 @@ class CaseTransferServiceFederationTest extends TestCase {
 	 */
 	private function initiateToPartner(): array {
 		return $this->service->initiateTransfer(
-			caseId: 'case-1',
-			sourceOrganization: 'org-a',
-			targetOrganization: 'org-b',
-			reason: 'reason',
-			requestedDate: '2026-08-01',
-			initiatedBy: 'alice',
-			remoteCloudId: 'partner@remote.example',
+			request: [
+				'caseId' => 'case-1',
+				'sourceOrganization' => 'org-a',
+				'targetOrganization' => 'org-b',
+				'reason' => 'reason',
+				'requestedDate' => '2026-08-01',
+				'initiatedBy' => 'alice',
+				'remoteCloudId' => 'partner@remote.example',
+			],
 		);
 	}//end initiateToPartner()
 
@@ -522,7 +525,7 @@ class CaseTransferServiceFederationTest extends TestCase {
 	 * @return void
 	 */
 	public function testReadOnlyCaseShareTokenCannotAcceptATransfer(): void {
-		$transfer = $this->service->initiateTransfer('case-1', 'org-a', 'org-b', 'reason', '2026-08-01', 'alice', 'partner@remote.example');
+		$transfer = $this->service->initiateTransfer(request: ['caseId' => 'case-1', 'sourceOrganization' => 'org-a', 'targetOrganization' => 'org-b', 'reason' => 'reason', 'requestedDate' => '2026-08-01', 'initiatedBy' => 'alice', 'remoteCloudId' => 'partner@remote.example']);
 		$transferId = (string)$transfer['id'];
 
 		// A read-only case-summary share token (permissions: 'read'), not the
@@ -542,8 +545,8 @@ class CaseTransferServiceFederationTest extends TestCase {
 	 * @return void
 	 */
 	public function testTokenMintedForADifferentTransferCannotBeReplayed(): void {
-		$transferA = $this->service->initiateTransfer('case-1', 'org-a', 'org-b', 'reason', '2026-08-01', 'alice', 'partner@remote.example');
-		$transferB = $this->service->initiateTransfer('case-2', 'org-a', 'org-c', 'reason', '2026-08-01', 'alice', 'partner2@remote.example');
+		$transferA = $this->service->initiateTransfer(request: ['caseId' => 'case-1', 'sourceOrganization' => 'org-a', 'targetOrganization' => 'org-b', 'reason' => 'reason', 'requestedDate' => '2026-08-01', 'initiatedBy' => 'alice', 'remoteCloudId' => 'partner@remote.example']);
+		$transferB = $this->service->initiateTransfer(request: ['caseId' => 'case-2', 'sourceOrganization' => 'org-a', 'targetOrganization' => 'org-c', 'reason' => 'reason', 'requestedDate' => '2026-08-01', 'initiatedBy' => 'alice', 'remoteCloudId' => 'partner2@remote.example']);
 
 		$this->mapper->byToken['tok-a'] = new CtfFakeFederatedShareRow(
 			direction: 'outgoing',
@@ -561,7 +564,7 @@ class CaseTransferServiceFederationTest extends TestCase {
 	 * @return void
 	 */
 	public function testRevokedTokenCannotAuthenticateAnAccept(): void {
-		$transfer = $this->service->initiateTransfer('case-1', 'org-a', 'org-b', 'reason', '2026-08-01', 'alice', 'partner@remote.example');
+		$transfer = $this->service->initiateTransfer(request: ['caseId' => 'case-1', 'sourceOrganization' => 'org-a', 'targetOrganization' => 'org-b', 'reason' => 'reason', 'requestedDate' => '2026-08-01', 'initiatedBy' => 'alice', 'remoteCloudId' => 'partner@remote.example']);
 		$transferId = (string)$transfer['id'];
 
 		$this->mapper->byToken['tok-revoked'] = new CtfFakeFederatedShareRow(
@@ -579,7 +582,7 @@ class CaseTransferServiceFederationTest extends TestCase {
 	 * @return void
 	 */
 	public function testAcceptingAnAlreadyRejectedTransferIsRefusedLoudly(): void {
-		$transfer = $this->service->initiateTransfer('case-1', 'org-a', 'org-b', 'reason', '2026-08-01', 'alice');
+		$transfer = $this->service->initiateTransfer(request: ['caseId' => 'case-1', 'sourceOrganization' => 'org-a', 'targetOrganization' => 'org-b', 'reason' => 'reason', 'requestedDate' => '2026-08-01', 'initiatedBy' => 'alice']);
 		$transferId = (string)$transfer['id'];
 
 		$rejected = $this->service->rejectTransfer($transferId, 'no capacity');
@@ -595,7 +598,7 @@ class CaseTransferServiceFederationTest extends TestCase {
 	 * @return void
 	 */
 	public function testRepeatingAnAcceptCallAfterItAlreadySucceededIsASafeNoOp(): void {
-		$transfer = $this->service->initiateTransfer('case-1', 'org-a', 'org-b', 'reason', '2026-08-01', 'alice');
+		$transfer = $this->service->initiateTransfer(request: ['caseId' => 'case-1', 'sourceOrganization' => 'org-a', 'targetOrganization' => 'org-b', 'reason' => 'reason', 'requestedDate' => '2026-08-01', 'initiatedBy' => 'alice']);
 		$transferId = (string)$transfer['id'];
 
 		$first = $this->service->acceptTransfer($transferId);
@@ -611,7 +614,7 @@ class CaseTransferServiceFederationTest extends TestCase {
 	 * @return void
 	 */
 	public function testCustodyAuditTrailAccumulatesAcrossInitiateAndAccept(): void {
-		$transfer = $this->service->initiateTransfer('case-1', 'org-a', 'org-b', 'reason', '2026-08-01', 'alice');
+		$transfer = $this->service->initiateTransfer(request: ['caseId' => 'case-1', 'sourceOrganization' => 'org-a', 'targetOrganization' => 'org-b', 'reason' => 'reason', 'requestedDate' => '2026-08-01', 'initiatedBy' => 'alice']);
 		$transferId = (string)$transfer['id'];
 		self::assertCount(1, $transfer['custodyAuditTrail']);
 		self::assertSame('initiated', $transfer['custodyAuditTrail'][0]['event']);
@@ -626,7 +629,7 @@ class CaseTransferServiceFederationTest extends TestCase {
 	 * @return void
 	 */
 	public function testGetCaseIdForTransferResolvesTheOwningCase(): void {
-		$transfer = $this->service->initiateTransfer('case-42', 'org-a', 'org-b', 'reason', '2026-08-01', 'alice');
+		$transfer = $this->service->initiateTransfer(request: ['caseId' => 'case-42', 'sourceOrganization' => 'org-a', 'targetOrganization' => 'org-b', 'reason' => 'reason', 'requestedDate' => '2026-08-01', 'initiatedBy' => 'alice']);
 
 		self::assertSame('case-42', $this->service->getCaseIdForTransfer((string)$transfer['id']));
 	}//end testGetCaseIdForTransferResolvesTheOwningCase()
@@ -669,7 +672,7 @@ class CaseTransferServiceFederationTest extends TestCase {
 			$this->createMock(TenantAuditTrailService::class),
 		);
 
-		$result = $service->initiateTransfer('case-1', 'org-a', 'org-b', 'reason', '2026-08-01', 'alice', 'partner@remote.example');
+		$result = $service->initiateTransfer(request: ['caseId' => 'case-1', 'sourceOrganization' => 'org-a', 'targetOrganization' => 'org-b', 'reason' => 'reason', 'requestedDate' => '2026-08-01', 'initiatedBy' => 'alice', 'remoteCloudId' => 'partner@remote.example']);
 
 		self::assertArrayHasKey('error', $result);
 		self::assertCount(0, $objects->store, 'No transfer object should be persisted when the federation leaf is unavailable');

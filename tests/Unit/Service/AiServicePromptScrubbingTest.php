@@ -57,12 +57,12 @@ use OCA\Dossiq\Service\Ai\AiPiiRedactor;
 use OCA\Dossiq\Service\Ai\AiPromptFactory;
 use OCA\Dossiq\Service\AiService;
 use OCP\IAppConfig;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * ObjectService stub matching the named-arg `saveObject()` signature the audit
@@ -128,7 +128,9 @@ class PromptCapturingAiService extends AiService {
 /**
  * Every prompt is scrubbed before it leaves, and the trail records the scrubbed
  * text.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\AiService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Ai\AiAuditLog::class)]
 #[UsesClass(\OCA\Dossiq\Service\Ai\AiRequest::class)]
 #[UsesClass(\OCA\Dossiq\Service\Ai\AiEndpointGuard::class)]
@@ -136,7 +138,6 @@ class PromptCapturingAiService extends AiService {
 #[UsesClass(\OCA\Dossiq\Service\Ai\AiPiiRedactor::class)]
 #[UsesClass(\OCA\Dossiq\Service\Ai\AiPromptFactory::class)]
 #[UsesClass(\OCA\Dossiq\Service\Outbound\OutboundUrlGuard::class)]
-#[CoversClass(\OCA\Dossiq\Service\AiService::class)]
 class AiServicePromptScrubbingTest extends TestCase {
 
 	/**

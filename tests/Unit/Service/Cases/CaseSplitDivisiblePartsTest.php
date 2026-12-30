@@ -35,14 +35,16 @@ use OCA\Dossiq\Service\Cases\CaseSplitPolicy;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Transitions\CaseMoveLedger;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The parts a split may divide, answered before anything is chosen.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Cases\CaseSplitExecutor::class)]
 #[UsesClass(\OCA\Dossiq\Service\Cases\CaseSplitFields::class)]
 #[UsesClass(\OCA\Dossiq\Service\Cases\CaseSplitPlan::class)]
 #[UsesClass(\OCA\Dossiq\Service\Cases\CaseSplitPolicy::class)]
@@ -51,7 +53,6 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Cases\CaseSplitStore::class)]
 #[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
-#[CoversClass(\OCA\Dossiq\Service\Cases\CaseSplitExecutor::class)]
 class CaseSplitDivisiblePartsTest extends TestCase {
 	/**
 	 * The store the executor reads.
@@ -169,7 +170,7 @@ class CaseSplitDivisiblePartsTest extends TestCase {
 	 * @return CaseSplitExecutor The service under test.
 	 */
 	private function executor(): CaseSplitExecutor {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static function (string $key, string $default = ''): string {
@@ -188,10 +189,10 @@ class CaseSplitDivisiblePartsTest extends TestCase {
 		return new CaseSplitExecutor(
 			policy: new CaseSplitPolicy(),
 			plan: new CaseSplitPlan(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			// A REAL store over the SAME settings double the assertions read
 			// through. Only the wiring line moved when it was split out.
-			store: new CaseSplitStore(settingsService: $settings, ledger: $this->createMock(originalClassName: CaseMoveLedger::class)),
+			store: new CaseSplitStore(settingsService: $settings, ledger: $this->createMock(CaseMoveLedger::class)),
 		);
 	}//end executor()
 }//end class

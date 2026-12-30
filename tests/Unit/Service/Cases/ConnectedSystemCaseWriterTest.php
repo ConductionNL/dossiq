@@ -33,14 +33,16 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\CaseDocuments\DossierUploadHandler;
 use OCA\Dossiq\Tests\Support\MakesBackgroundServiceAccount;
 use OCA\Dossiq\Tests\Support\RealSchemaValidator;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
+#[CoversClass(\OCA\Dossiq\Service\Cases\ConnectedSystemCaseWriter::class)]
+#[CoversClass(\OCA\Dossiq\Service\Cases\ConnectedSystemDocumentFiler::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeReferenceResolver::class)]
 #[UsesClass(\OCA\Dossiq\Service\ServiceAccount\ServiceAccount::class)]
 #[UsesClass(\OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount::class)]
@@ -48,8 +50,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[UsesClass(\OCA\Dossiq\Service\Cases\ConnectedDocumentUpload::class)]
 #[UsesClass(\OCA\Dossiq\Service\Cases\ConnectedSystemWrite::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\Cases\ConnectedSystemCaseWriter::class)]
-#[CoversClass(\OCA\Dossiq\Service\Cases\ConnectedSystemDocumentFiler::class)]
 class ConnectedSystemCaseWriterTest extends TestCase {
 
 	use MakesBackgroundServiceAccount;

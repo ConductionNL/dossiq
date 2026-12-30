@@ -26,11 +26,12 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Audit;
 
 use OCA\Dossiq\Service\Audit\RecordEntryCommand;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Unit tests for RecordEntryCommand.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\Audit\RecordEntryCommand::class)]
 final class RecordEntryCommandTest extends TestCase {

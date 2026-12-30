@@ -26,6 +26,7 @@ use OCA\Dossiq\Service\Bulk\MixedCaseTypeVersionsException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(\OCA\Dossiq\Service\Bulk\MixedCaseTypeVersionsException::class)]
 class MixedCaseTypeVersionsExceptionTest extends TestCase {

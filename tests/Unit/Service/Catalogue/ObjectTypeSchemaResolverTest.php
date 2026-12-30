@@ -26,13 +26,14 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Catalogue;
 
 use OCA\Dossiq\Service\Catalogue\ObjectTypeSchemaResolver;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Unit tests for the schema a linked object's URL names.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\Catalogue\ObjectTypeSchemaResolver::class)]
 class ObjectTypeSchemaResolverTest extends TestCase {
@@ -316,7 +317,7 @@ class ObjectTypeSchemaResolverTest extends TestCase {
 	 */
 	public function testWithoutTheObjectServiceTheCountIsUnknown(): void {
 		$openRegister = $this->openRegister();
-		$container    = $this->createMock(originalClassName: ContainerInterface::class);
+		$container    = $this->createMock(ContainerInterface::class);
 		$container->method('has')->willReturnCallback(
 			static fn (string $id): bool => $id !== 'OCA\\OpenRegister\\Service\\ObjectService'
 		);
@@ -326,7 +327,7 @@ class ObjectTypeSchemaResolverTest extends TestCase {
 				return $openRegister;
 			}
 		);
-		$resolver = new ObjectTypeSchemaResolver(container: $container, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$resolver = new ObjectTypeSchemaResolver(container: $container, logger: $this->createMock(LoggerInterface::class));
 
 		$described = $resolver->describe(objectUrl: '/apps/openregister/api/objects/7/trees/a');
 

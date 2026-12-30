@@ -30,21 +30,22 @@ use OCA\Dossiq\Service\CaseDocuments\InformatieobjectMetadataNormaliser;
 use OCA\Dossiq\Service\CaseDocuments\InformatieobjectStatusLifecycle;
 use OCA\Dossiq\Service\CaseDocumentsService;
 use OCA\Dossiq\Service\SettingsService;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The dossier listing, the system count, one document, and an edit that changes nothing.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDocumentsService::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DossierRecords::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDocuments\UploadedDocumentWriter::class)]
 #[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
 #[UsesClass(\OCA\Dossiq\Service\InformatieobjectStore::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\CaseDocumentsService::class)]
 class CaseDocumentsServiceCoverageTest extends TestCase {
 
 	/**
@@ -119,23 +120,23 @@ class CaseDocumentsServiceCoverageTest extends TestCase {
 			}
 		};
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->objects);
 		$config = ['register' => '1', 'dossier_zaakinformatieobject_schema' => '2', 'dossier_informatieobject_schema' => '3'];
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
 
-		$this->lifecycle      = $this->createMock(originalClassName: InformatieobjectStatusLifecycle::class);
-		$this->normaliser     = $this->createMock(originalClassName: InformatieobjectMetadataNormaliser::class);
-		$this->correspondents = $this->createMock(originalClassName: CorrespondentWriter::class);
+		$this->lifecycle      = $this->createMock(InformatieobjectStatusLifecycle::class);
+		$this->normaliser     = $this->createMock(InformatieobjectMetadataNormaliser::class);
+		$this->correspondents = $this->createMock(CorrespondentWriter::class);
 
 		return new CaseDocumentsService(
 			settingsService: $settings,
 			statusLifecycle: $this->lifecycle,
 			normaliser: $this->normaliser,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			recordStore: $this->createMock(originalClassName: DocumentRecordStore::class),
+			logger: $this->createMock(LoggerInterface::class),
+			recordStore: $this->createMock(DocumentRecordStore::class),
 			correspondents: $this->correspondents,
 		);
 	}//end service()

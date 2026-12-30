@@ -31,19 +31,20 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Service\BelplanRoutingService;
 use OCA\Dossiq\Service\SettingsService;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Edge cases of BelplanRoutingService.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\BelplanRoutingService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\CastArray::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\BelplanRoutingService::class)]
 class BelplanRoutingServiceEdgesTest extends TestCase {
 
 	/**
@@ -73,8 +74,8 @@ class BelplanRoutingServiceEdgesTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->settingsService = $this->createMock(originalClassName: SettingsService::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->settingsService = $this->createMock(SettingsService::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->settingsService->method('getKccConfigValue')->willReturnCallback(
 			static fn (string $key): string => match ($key) {
 				'belplan_overflow_threshold_wachtrij_lengte' => '5',

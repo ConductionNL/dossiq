@@ -25,12 +25,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Access;
 use OCA\Dossiq\Service\Access\CaseTypeRightsRowsCache;
 use OCP\ICache;
 use OCP\ICacheFactory;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The shared cache of case type rights rows.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\Access\CaseTypeRightsRowsCache::class)]
 class CaseTypeRightsRowsCacheCoverageTest extends TestCase {
@@ -55,8 +56,8 @@ class CaseTypeRightsRowsCacheCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->cache = $this->createMock(originalClassName: ICache::class);
-		$factory = $this->createMock(originalClassName: ICacheFactory::class);
+		$this->cache = $this->createMock(ICache::class);
+		$factory = $this->createMock(ICacheFactory::class);
 		$factory->expects($this->once())->method('createDistributed')->with('dossiq_rights')->willReturn($this->cache);
 		$this->rows = new CaseTypeRightsRowsCache(cacheFactory: $factory);
 	}//end setUp()

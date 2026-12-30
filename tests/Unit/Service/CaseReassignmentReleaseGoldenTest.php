@@ -31,20 +31,21 @@ use OCA\Dossiq\Service\Task\EngineTaskGateway;
 use OCA\Dossiq\Service\Task\EngineTaskInbox;
 use OCP\Notification\IManager;
 use OCP\Notification\INotification;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Golden tests for CaseReassignmentService::releaseCaseload().
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseReassignmentService::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseloadReleaseRun::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\CaseReassignmentService::class)]
 class CaseReassignmentReleaseGoldenTest extends TestCase {
 
 	/**

@@ -25,10 +25,10 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\ChecklistService;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for the pure checklist arithmetic of REQ-003.
@@ -47,9 +47,10 @@ use RuntimeException;
  * failed the run with an "is invalid" warning on all 16 cases, with every test
  * still passing. Same family as the fleet's gate-19/gate-26 prose-parsing
  * defect — an explanatory comment is not inert.
+ *
  */
-#[UsesClass(\OCA\Dossiq\Service\Support\ChecklistPayloadReader::class)]
 #[CoversClass(\OCA\Dossiq\Service\ChecklistService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ChecklistPayloadReader::class)]
 class ChecklistServiceTest extends TestCase {
 
 	/**

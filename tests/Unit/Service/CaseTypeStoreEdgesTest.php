@@ -28,17 +28,18 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\Dossiq\Service\SettingsService;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Edge cases of CaseTypeStore.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseTypeStore::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
-#[CoversClass(\OCA\Dossiq\Service\CaseTypeStore::class)]
 class CaseTypeStoreEdgesTest extends TestCase {
 
 	/**
@@ -136,7 +137,7 @@ class CaseTypeStoreEdgesTest extends TestCase {
 	 * @return CaseTypeStore
 	 */
 	private function store(array $config = ['register' => '42'], bool $withObjects = true): CaseTypeStore {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$objects = null;
 		if ($withObjects === true) {
 			$objects = $this->objects;

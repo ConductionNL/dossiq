@@ -186,11 +186,9 @@ class ZrcSubResourceRules extends ZgwRulesBase {
 		}
 
 		$detail = "Het {$fieldName} hoort niet bij het zaaktype van de zaak.";
-		return $this->error(
-			status: 400,
-			detail: $detail,
-			invalidParams: [$this->fieldError(fieldName: 'nonFieldErrors', code: 'zaaktype-mismatch', reason: $detail)]
-		);
+		$field = $this->fieldError(fieldName: 'nonFieldErrors', code: 'zaaktype-mismatch', reason: $detail);
+
+		return $this->error(status: 400, detail: $detail, invalidParams: [$field]);
 	}//end typeMismatch()
 
 	/**

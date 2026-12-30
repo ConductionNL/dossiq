@@ -29,22 +29,23 @@ use OCA\Dossiq\Service\Lifecycle\CaseJournal;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use OCP\IUser;
 use OCP\IUserSession;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A case parked until a date, and the term that keeps running.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Lifecycle\CaseHoldActs::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 #[UsesClass(\OCA\Dossiq\Service\Lifecycle\CaseJournal::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\RowList::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SessionUid::class)]
-#[CoversClass(\OCA\Dossiq\Service\Lifecycle\CaseHoldActs::class)]
 class CaseHoldTest extends TestCase {
 
 	// The one normaliser, on a stated zone. Real and not a double: the
@@ -94,7 +95,7 @@ class CaseHoldTest extends TestCase {
 			'plannedEndDate' => '2026-11-01',
 		];
 
-		$this->store = $this->createMock(originalClassName: CaseStatusStore::class);
+		$this->store = $this->createMock(CaseStatusStore::class);
 		$this->store->method('loadCase')->willReturnCallback(fn (): array => $this->case);
 		$this->store->method('saveCase')->willReturnCallback(
 			function (array $case): array {
@@ -103,9 +104,9 @@ class CaseHoldTest extends TestCase {
 			}
 		);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('ahmed');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		$this->dates = $this->caseDatesFrozenAt();

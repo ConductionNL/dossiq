@@ -24,12 +24,12 @@ namespace OCA\Dossiq\Tests\Unit\Service\Access;
 
 use OCA\Dossiq\Service\Access\FieldRoleLedger;
 use OCA\Dossiq\Service\Access\FieldRoleRuleDeclaration;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
-#[UsesClass(\OCA\Dossiq\Service\Access\FieldRoleRuleDeclaration::class)]
 #[CoversClass(\OCA\Dossiq\Service\Access\FieldRoleLedger::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\FieldRoleRuleDeclaration::class)]
 class FieldRoleLedgerTest extends TestCase {
 
 	/**

@@ -38,17 +38,19 @@ use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use OCA\Dossiq\Service\Transitions\SideEffectDispatcher;
 use OCA\Dossiq\Service\Transitions\StatusTypeLookup;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Golden test for CaseSplitExecutor.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Cases\CaseSplitExecutor::class)]
 #[UsesClass(\OCA\Dossiq\Service\Cases\CaseSplitFields::class)]
 #[UsesClass(\OCA\Dossiq\Service\Cases\CaseSplitPlan::class)]
 #[UsesClass(\OCA\Dossiq\Service\Cases\CaseSplitPolicy::class)]
@@ -64,7 +66,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[UsesClass(\OCA\Dossiq\Service\Support\JsonEncodedStringProperties::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[UsesClass(\OCA\Dossiq\Service\Relation\CaseRelationCodec::class)]
-#[CoversClass(\OCA\Dossiq\Service\Cases\CaseSplitExecutor::class)]
 class CaseSplitExecutorGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 
@@ -221,17 +222,17 @@ class CaseSplitExecutorGoldenTest extends TestCase {
 	 * @return CaseMoveLedger The ledger.
 	 */
 	private function ledger(SettingsService $settings, AbstractLogger $logger): CaseMoveLedger {
-		$results = $this->createMock(originalClassName: CaseResultWriter::class);
+		$results = $this->createMock(CaseResultWriter::class);
 		$results->method('isFinalStatus')->willReturn(false);
 
 		return new CaseMoveLedger(
 			store: new CaseStatusStore(
 				settingsService: $settings,
-				statusTypeLookup: $this->createMock(originalClassName: StatusTypeLookup::class),
+				statusTypeLookup: $this->createMock(StatusTypeLookup::class),
 				logger: $logger,
 			),
 			resultWriter: $results,
-			dispatcher: $this->createMock(originalClassName: SideEffectDispatcher::class),
+			dispatcher: $this->createMock(SideEffectDispatcher::class),
 			logger: $logger,
 		);
 	}//end ledger()

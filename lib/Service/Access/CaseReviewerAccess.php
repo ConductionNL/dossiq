@@ -258,9 +258,7 @@ class CaseReviewerAccess implements CaseReviewerAccessInterface {
 			readers: $this->recordReaders->toGrant(
 				rule: $declared,
 				record: $row,
-				assignee: $assignee,
-				reviewers: $reviewers,
-				hideOthers: $declaration['hideOthers']
+				people: ['assignee' => $assignee, 'reviewers' => $reviewers, 'hideOthers' => $declaration['hideOthers']]
 			),
 			group: $declaration['supervisorGroup']
 		);

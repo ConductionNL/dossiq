@@ -39,14 +39,14 @@ use OCA\Dossiq\Service\Ai\AiPiiRedactor;
 use OCA\Dossiq\Service\Ai\AiPromptFactory;
 use OCA\Dossiq\Service\AiService;
 use OCP\IAppConfig;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * ObjectService stub matching the named-arg saveObject() signature used by
@@ -88,7 +88,9 @@ class StubbedAiService extends AiService {
 
 /**
  * Unit tests proving suggestion-time audit logging completeness.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\AiService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Ai\AiAuditLog::class)]
 #[UsesClass(\OCA\Dossiq\Service\Ai\AiRequest::class)]
 #[UsesClass(\OCA\Dossiq\Service\Ai\AiEndpointGuard::class)]
@@ -96,7 +98,6 @@ class StubbedAiService extends AiService {
 #[UsesClass(\OCA\Dossiq\Service\Ai\AiPromptFactory::class)]
 #[UsesClass(\OCA\Dossiq\Service\Ai\AiPiiRedactor::class)]
 #[UsesClass(\OCA\Dossiq\Service\Outbound\OutboundUrlGuard::class)]
-#[CoversClass(\OCA\Dossiq\Service\AiService::class)]
 class AiServiceAuditLoggingCompletenessTest extends TestCase {
 
 	/**

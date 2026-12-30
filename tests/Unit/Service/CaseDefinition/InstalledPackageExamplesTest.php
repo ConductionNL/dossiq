@@ -29,23 +29,24 @@ use OCA\Dossiq\Service\CaseDefinition\PackageWriter;
 use OCA\Dossiq\Service\DemoDataService;
 use OCA\Dossiq\Service\Starter\ShippedConfigurationService;
 use OCP\IAppConfig;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Writing the examples of an installed package: refused when the package is
  * unknown, invalid, not the installed version or misses a schema; current
  * when it has no rows; failed when the write or the ledger fails, with the
  * rows taken back; installed with its counts otherwise.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\InstalledPackageExamples::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDefinition\PackageExamples::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDefinition\PackageExampleDates::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDefinition\PackageInstallRun::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\JsonEncodedStringProperties::class)]
-#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\InstalledPackageExamples::class)]
 class InstalledPackageExamplesTest extends TestCase {
 	/**
 	 * The package directory.
@@ -298,8 +299,8 @@ class InstalledPackageExamplesTest extends TestCase {
 		);
 		$stamped = [];
 		$this->ledger->method('stamp')->willReturnCallback(
-			static function (string $set, string $targetSchema, string $targetObject, array $object, ?string $version = null, ?array $shipped = null, string $objectsKey = '') use (&$stamped): bool {
-				$stamped[] = [$set, $targetObject, $version, $objectsKey];
+			static function (array $row) use (&$stamped): bool {
+				$stamped[] = [$row['set'], $row['targetObject'], ($row['version'] ?? null), ($row['objectsKey'] ?? '')];
 				return true;
 			}
 		);

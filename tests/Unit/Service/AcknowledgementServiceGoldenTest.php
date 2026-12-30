@@ -46,28 +46,29 @@ use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCP\AppFramework\Db\DoesNotExistException;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use ReflectionMethod;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Golden test for AcknowledgementService::acknowledge().
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\AcknowledgementService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Notification\AcknowledgementOnCase::class)]
 #[UsesClass(\OCA\Dossiq\Service\Notification\AcknowledgementRefusals::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
-#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
-#[UsesClass(\OCA\Dossiq\Exception\NoticeNotSentException::class)]
-#[CoversClass(\OCA\Dossiq\Service\AcknowledgementService::class)]
 #[CoversClass(\OCA\Dossiq\Service\AcknowledgementDeclaration::class)]
 #[CoversClass(\OCA\Dossiq\Service\AcknowledgementTerms::class)]
 #[CoversClass(\OCA\Dossiq\Service\AcknowledgementDelivery::class)]
 #[CoversClass(\OCA\Dossiq\Service\Notification\AcknowledgementCaseRecord::class)]
 #[CoversClass(\OCA\Dossiq\Service\Notification\AcknowledgementTimelineLines::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Exception\NoticeNotSentException::class)]
 class AcknowledgementServiceGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

@@ -29,14 +29,16 @@ use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A missing case or configuration refuses; the listing's shapes and ties are handled.
  *
- * @covers \OCA\Dossiq\Service\DossierCompiler
- * @uses   \OCA\Dossiq\Service\Support\ReferencedUuid
- * @uses   \OCA\Dossiq\Service\CaseDocumentSource
  */
+#[CoversClass(\OCA\Dossiq\Service\DossierCompiler::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReferencedUuid::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocumentSource::class)]
 class DossierCompilerCoverageTest extends TestCase {
 
 	/**
@@ -51,11 +53,11 @@ class DossierCompilerCoverageTest extends TestCase {
 		object $objectService,
 		array $config = ['register' => '1', 'case_schema' => '10', 'case_document_schema' => '11'],
 	): DossierCompiler {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key): string => ($config[$key] ?? ''));
 
-		return new DossierCompiler(settingsService: $settings, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		return new DossierCompiler(settingsService: $settings, logger: $this->createMock(LoggerInterface::class));
 	}//end compiler()
 
 	/**

@@ -14,6 +14,7 @@ use OCA\Dossiq\Listener\ContactMomentTimelineListener;
 use OCA\Dossiq\Listener\PortalMessageTimelineListener;
 use OCA\Dossiq\Listener\Registrar\ContactListenerRegistrar;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -24,10 +25,10 @@ use PHPUnit\Framework\TestCase;
  * @category Test
  * @package  OCA\Dossiq\Tests\Unit\AppInfo
  *
- * @covers \OCA\Dossiq\Listener\Registrar\ContactListenerRegistrar
  *
  * @spec openspec/specs/portal-contribution/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\ContactListenerRegistrar::class)]
 class ContactListenerRegistrarTest extends TestCase {
 	use RecordsRegistrations;
 

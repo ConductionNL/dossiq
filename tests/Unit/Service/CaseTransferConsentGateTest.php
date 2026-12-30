@@ -39,16 +39,17 @@ use OCA\Dossiq\Service\Custody\ConsentRefusal;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Tests\Unit\Service\Transitions\SourceL10n;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Whether the case may be handed on, and what the consent lets the receiver see.
  *
  * @spec openspec/specs/dossiq-sociaal-domein-avg-consent/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Custody\CaseTransferConsentGate::class)]
 #[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
 #[UsesClass(\OCA\Dossiq\Tests\Support\InMemoryRegister::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
@@ -57,7 +58,6 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
 #[UsesClass(\OCA\Dossiq\Service\Custody\StoredInstant::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\Custody\CaseTransferConsentGate::class)]
 class CaseTransferConsentGateTest extends TestCase {
 
 	/**
@@ -301,7 +301,7 @@ class CaseTransferConsentGateTest extends TestCase {
 	private function gate(): CaseTransferConsentGate {
 		return new CaseTransferConsentGate(
 			settingsService: $this->settings(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			refusals: new ConsentRefusal(l10n: new SourceL10n()),
 		);
 	}//end gate()
@@ -312,7 +312,7 @@ class CaseTransferConsentGateTest extends TestCase {
 	 * @return SettingsService The settings service.
 	 */
 	private function settings(): SettingsService {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static function (string $key, string $default = ''): string {

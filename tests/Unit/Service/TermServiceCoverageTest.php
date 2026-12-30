@@ -32,14 +32,16 @@ use OCA\Dossiq\Service\TermTimerService;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The paths of TermService the store-backed suites do not reach.
  *
- * @covers \OCA\Dossiq\Service\TermService
- * @uses   \OCA\Dossiq\Service\Term\TermStarts
- * @uses   \OCA\Dossiq\Service\TermKind
  */
+#[CoversClass(\OCA\Dossiq\Service\TermService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermStarts::class)]
+#[UsesClass(\OCA\Dossiq\Service\TermKind::class)]
 final class TermServiceCoverageTest extends TestCase {
 
 	/**
@@ -76,9 +78,9 @@ final class TermServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->definitions = $this->createMock(originalClassName: TermDefinitions::class);
-		$this->store       = $this->createMock(originalClassName: TermInstanceStore::class);
-		$this->timers      = $this->createMock(originalClassName: TermTimerService::class);
+		$this->definitions = $this->createMock(TermDefinitions::class);
+		$this->store       = $this->createMock(TermInstanceStore::class);
+		$this->timers      = $this->createMock(TermTimerService::class);
 		$this->store->method('save')->willReturnCallback(
 			function (string $schemaConfigKey, array $object): array {
 				$this->saved[] = [$schemaConfigKey, $object];
@@ -96,8 +98,8 @@ final class TermServiceCoverageTest extends TestCase {
 	 */
 	private function service(bool $withTimers = true): TermService {
 		return new TermService(
-			settingsService: $this->createMock(originalClassName: SettingsService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			settingsService: $this->createMock(SettingsService::class),
+			logger: $this->createMock(LoggerInterface::class),
 			timerService: ($withTimers === true ? $this->timers : null),
 			definitions: $this->definitions,
 			store: $this->store,
@@ -186,7 +188,7 @@ final class TermServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedStoreWithoutAnArmedTimerCancelsNothing(): void {
-		$store = $this->createMock(originalClassName: TermInstanceStore::class);
+		$store = $this->createMock(TermInstanceStore::class);
 		$store->method('save')->willReturn(null);
 		$this->store = $store;
 		$this->definitions->method('activeFor')->willReturn(['id' => 'def-1', 'standardDurationDays' => 10]);
@@ -206,7 +208,7 @@ final class TermServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testATimerForAnInstanceThatWasNotStoredIsCancelled(): void {
-		$store = $this->createMock(originalClassName: TermInstanceStore::class);
+		$store = $this->createMock(TermInstanceStore::class);
 		$store->method('save')->willReturn(null);
 		$this->store = $store;
 		$this->definitions->method('activeFor')->willReturn(['id' => 'def-1', 'standardDurationDays' => 10]);
@@ -314,8 +316,8 @@ final class TermServiceCoverageTest extends TestCase {
 	 */
 	public function testAnEventCarriesItsItemsAsAList(): void {
 		$service = $this->service(withTimers: false);
-		$service->recordEvent(termInstanceId: 'inst-1', type: 'opschorting', basis: 'AWB 4:15', rationale: 'r', daysImpact: 3, items: ['k' => 'doc-1', 'j' => 'doc-2']);
-		$service->recordEvent(termInstanceId: 'inst-1', type: 'opschorting', basis: 'AWB 4:15', rationale: 'r', daysImpact: 3);
+		$service->recordEvent(event: ['termInstanceId' => 'inst-1', 'type' => 'opschorting', 'basis' => 'AWB 4:15', 'rationale' => 'r', 'daysImpact' => 3, 'items' => ['k' => 'doc-1', 'j' => 'doc-2']]);
+		$service->recordEvent(event: ['termInstanceId' => 'inst-1', 'type' => 'opschorting', 'basis' => 'AWB 4:15', 'rationale' => 'r', 'daysImpact' => 3]);
 
 		$this->assertSame(['doc-1', 'doc-2'], $this->saved[0][1]['items']);
 		$this->assertArrayNotHasKey('items', $this->saved[1][1]);

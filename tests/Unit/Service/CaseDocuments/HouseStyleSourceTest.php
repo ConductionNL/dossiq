@@ -29,12 +29,13 @@ use OCP\Files\NotFoundException;
 use OCP\Files\SimpleFS\ISimpleFile;
 use OCP\Files\SimpleFS\ISimpleFolder;
 use OCP\IConfig;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The instance's house style as starting documents read it.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\CaseDocuments\HouseStyleSource::class)]
 class HouseStyleSourceTest extends TestCase {

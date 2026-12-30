@@ -34,17 +34,19 @@ use OCA\Dossiq\Service\CaseType\DerivedCaseTypeReferences;
 use OCA\Dossiq\Service\CaseTypeCopyService;
 use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\Dossiq\Service\SettingsService;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for CaseTypeCopyService.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseTypeCopyService::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeChildCopy::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeCopyTarget::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeDerivation::class)]
@@ -55,7 +57,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[UsesClass(\OCA\Dossiq\Service\Cases\CaseMergeStore::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseType\CopiedTransitions::class)]
-#[CoversClass(\OCA\Dossiq\Service\CaseTypeCopyService::class)]
 class CaseTypeCopyServiceTest extends TestCase {
 
 	/**

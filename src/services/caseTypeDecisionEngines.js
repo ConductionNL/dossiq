@@ -71,12 +71,23 @@ export function enginesFrom(answer) {
 	}
 	const out = []
 	for (const row of answer.results) {
-		const id = text(row?.id)
-		if (ENGINE_PATTERN.test(id) && !out.some((engine) => engine.id === id)) {
-			out.push({ id, name: text(row?.name) || id, type: text(row?.type) })
+		const engine = engineOf(row)
+		if (ENGINE_PATTERN.test(engine.id) && !out.some((known) => known.id === engine.id)) {
+			out.push(engine)
 		}
 	}
 	return out
+}
+
+/**
+ * One engine of filinq's answer, named by its id when it carries no name.
+ *
+ * @param {object} row The answer row.
+ * @return {{id: string, name: string, type: string}} The engine.
+ */
+function engineOf(row) {
+	const id = text(row?.id)
+	return { id, name: text(row?.name) || id, type: text(row?.type) }
 }
 
 /**
@@ -151,22 +162,42 @@ export function decisionDocumentsPayload(caseType, rows) {
 		out[kind] = { ...stored[kind] }
 	}
 	for (const row of rows) {
-		const engine = text(row.engine) || DEFAULT_ENGINE
-		if (!ENGINE_PATTERN.test(engine)) {
-			throw new Error(
-				`Engine "${engine}" is neither filinq nor vendor:<source>`,
-			)
-		}
-		const entry = { ...(out[row.kind] ?? {}), engine }
-		const template = text(row.template)
-		if (template !== '') {
-			entry.template = template
-		} else {
-			delete entry.template
-		}
-		out[row.kind] = entry
+		out[row.kind] = withRow(out[row.kind], row)
 	}
 	return { decisionDocuments: out }
+}
+
+/**
+ * A stored kind with one edited row's engine and template written onto it.
+ *
+ * @param {object} [stored] The kind as stored.
+ * @param {{template: string, engine: string}} row The edited row.
+ * @return {object} The kind to write.
+ */
+function withRow(stored, row) {
+	const engine = text(row.engine) || DEFAULT_ENGINE
+	if (!ENGINE_PATTERN.test(engine)) {
+		throw new Error(
+			`Engine "${engine}" is neither filinq nor vendor:<source>`,
+		)
+	}
+	return withTemplate({ ...(stored ?? {}), engine }, text(row.template))
+}
+
+/**
+ * A kind with its template set, or without one when the row left it empty.
+ *
+ * @param {object} entry The kind to write.
+ * @param {string} template The row's template.
+ * @return {object} The same kind.
+ */
+function withTemplate(entry, template) {
+	if (template !== '') {
+		entry.template = template
+	} else {
+		delete entry.template
+	}
+	return entry
 }
 
 /**

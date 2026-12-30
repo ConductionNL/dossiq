@@ -28,13 +28,14 @@ use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\WorkflowEngine\IManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use UnexpectedValueException;
 
-/**
- * @covers \OCA\Dossiq\Flow\DossiqCaseIncompletenessNode
- */
+#[CoversClass(\OCA\Dossiq\Flow\DossiqCaseIncompletenessNode::class)]
+#[UsesClass(\OCA\Dossiq\Flow\FlowItemCaseId::class)]
 class DossiqCaseIncompletenessNodeCoverageTest extends TestCase {
 
 	/**
@@ -64,9 +65,9 @@ class DossiqCaseIncompletenessNodeCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->incompleteness = $this->createMock(originalClassName: CaseIncompleteness::class);
-		$this->urls           = $this->createMock(originalClassName: IURLGenerator::class);
-		$l10n                 = $this->createMock(originalClassName: IL10N::class);
+		$this->incompleteness = $this->createMock(CaseIncompleteness::class);
+		$this->urls           = $this->createMock(IURLGenerator::class);
+		$l10n                 = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => 'T:'.$text);
 		$this->node = new DossiqCaseIncompletenessNode(
 			incompleteness: $this->incompleteness,

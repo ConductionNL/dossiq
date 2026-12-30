@@ -43,17 +43,18 @@ use OCA\Dossiq\Service\Cases\IncidentRecord;
 use OCA\Dossiq\Service\Cases\IncidentStore;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Recording, listing, handing on, settling and counting.
  *
  * @spec openspec/specs/case-management/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Cases\IncidentStore::class)]
 #[UsesClass(\OCA\Dossiq\Service\Cases\IncidentRecord::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
@@ -63,7 +64,6 @@ use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 #[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
 #[UsesClass(\OCA\Dossiq\Service\Custody\StoredInstant::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\Cases\IncidentStore::class)]
 class IncidentStoreTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
@@ -311,7 +311,7 @@ class IncidentStoreTest extends TestCase {
 	 * @return IncidentStore The store.
 	 */
 	private function incidents(): IncidentStore {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static function (string $key, string $default = ''): string {
@@ -324,7 +324,7 @@ class IncidentStoreTest extends TestCase {
 		return new IncidentStore(
 			settingsService: $settings,
 			record: new IncidentRecord(dates: $this->caseDates()),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end incidents()
 

@@ -26,14 +26,14 @@ use OCA\Dossiq\Portal\CaseResidentThread;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * REQ-PORTAL-RT-01: a resident's portal reply is listed on the case's Contact tab.
- *
- * @covers \OCA\Dossiq\Portal\CaseResidentThread
  */
+#[CoversClass(\OCA\Dossiq\Portal\CaseResidentThread::class)]
 class CaseResidentThreadTest extends TestCase {
 
 	/**
@@ -125,17 +125,17 @@ class CaseResidentThreadTest extends TestCase {
 	 * @return void
 	 */
 	public function testACallerWhoMayNotReadTheCaseGetsNoThread(): void {
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->expects($this->never())->method(constraint: 'getObjectService');
 
-		$guard = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
+		$guard = $this->createMock(CaseAccessQuestionInterface::class);
 		$guard->expects($this->any())->method(constraint: 'allowsRead')->willReturn(value: false);
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
-		$reader = $this->createMock(originalClassName: IUser::class);
+		$session = $this->createMock(IUserSession::class);
+		$reader = $this->createMock(IUser::class);
 		$session->expects($this->any())->method(constraint: 'getUser')->willReturnOnConsecutiveCalls(null, $reader);
 
-		$thread = new CaseResidentThread(settingsService: $settings, caseAccessGuard: $guard, userSession: $session, logger: new NullLogger(), userManager: $this->createMock(originalClassName: IUserManager::class));
+		$thread = new CaseResidentThread(settingsService: $settings, caseAccessGuard: $guard, userSession: $session, logger: new NullLogger(), userManager: $this->createMock(IUserManager::class));
 
 		$this->assertNull(actual: $thread->forReader(caseId: 'case-1'));
 		$this->assertNull(actual: $thread->forReader(caseId: 'case-1'));
@@ -148,14 +148,14 @@ class CaseResidentThreadTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnOutgoingEntryNamesItsWriter(): void {
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(IUserManager::class);
 		$users->method('getDisplayName')->willReturnCallback(
 			static fn (string $uid): ?string => ($uid === 'pieter' ? 'Pieter Jansen' : null)
 		);
 		$thread = new CaseResidentThread(
-			settingsService: $this->createMock(originalClassName: SettingsServiceInterface::class),
-			caseAccessGuard: $this->createMock(originalClassName: CaseAccessQuestionInterface::class),
-			userSession: $this->createMock(originalClassName: IUserSession::class),
+			settingsService: $this->createMock(SettingsServiceInterface::class),
+			caseAccessGuard: $this->createMock(CaseAccessQuestionInterface::class),
+			userSession: $this->createMock(IUserSession::class),
 			logger: new NullLogger(),
 			userManager: $users,
 		);

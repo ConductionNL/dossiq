@@ -18,10 +18,9 @@ namespace OCA\Dossiq\Tests\Unit\Service\DecisionDocument;
 
 use OCA\Dossiq\Service\DecisionDocument\DecisionLetterChain;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\DecisionDocument\DecisionLetterChain
- */
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\DecisionLetterChain::class)]
 class DecisionLetterChainTest extends TestCase {
 
 	/**

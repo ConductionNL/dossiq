@@ -31,18 +31,18 @@ use OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Disclosure\DisclosureCaseDocuments;
 use OCP\Files\IRootFolder;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
+#[CoversClass(\OCA\Dossiq\Service\CaseDocuments\CaseDocumentProvenance::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore::class)]
 #[UsesClass(\OCA\Dossiq\Disclosure\DisclosureCaseDocuments::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 #[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\CaseDocuments\CaseDocumentProvenance::class)]
 class CaseDocumentProvenanceTest extends TestCase {
 
 	private const CASE_ID = '22222222-2222-4222-8222-222222222222';
@@ -69,8 +69,8 @@ class CaseDocumentProvenanceTest extends TestCase {
 			store: new DocumentRecordStore(settingsService: $settings),
 			caseDocuments: new DisclosureCaseDocuments(
 				settingsService: $settings,
-				rootFolder: $this->createMock(originalClassName: IRootFolder::class),
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				rootFolder: $this->createMock(IRootFolder::class),
+				logger: $this->createMock(LoggerInterface::class)
 			),
 		);
 	}//end setUp()
@@ -213,6 +213,9 @@ class CaseDocumentProvenanceTest extends TestCase {
 		self::assertFalse($plain['known']);
 		self::assertSame('', $plain['senderDomain']);
 		self::assertTrue($this->provenance->mailOf(caseId: self::CASE_ID, documentId: 'mail-u')['unreadable']);
+
+		$this->copied(id: 'mail-n', provenance: ['mail' => ['from' => 'Afdeling Post']]);
+		self::assertSame('', $this->provenance->mailOf(caseId: self::CASE_ID, documentId: 'mail-n')['senderDomain'], 'A sender without @ has no domain.');
 	}//end testADocumentWithoutMailHeadersAnswersUnknown()
 
 	/**

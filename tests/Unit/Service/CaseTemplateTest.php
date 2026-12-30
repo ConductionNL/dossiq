@@ -25,17 +25,18 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\Starter\CaseTemplateService;
 use OCA\Dossiq\Tests\Support\LifecycleRegister;
 use OCA\Dossiq\Tests\Support\StarterStoreHarness;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for CaseTemplateService.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Starter\CaseTemplateService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Starter\StarterStore::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\Starter\CaseTemplateService::class)]
 class CaseTemplateTest extends TestCase {
 
 	/**

@@ -39,14 +39,14 @@ use OCA\Dossiq\Service\CaseDocuments\DocumentListingLabels;
 use OCA\Dossiq\Service\CaseDocuments\InformatieobjectStatusLifecycle;
 use OCA\Dossiq\Service\CaseDocumentsService;
 use OCA\Dossiq\Service\ZgwDocumentService;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\Files\File;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * ObjectService stub matching the named-arg signatures used by CaseDocumentsService.
@@ -122,7 +122,9 @@ interface DossierObjectServiceStub {
 
 /**
  * Unit tests for CaseDocumentsService.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDocumentsService::class)]
 #[UsesClass(\OCA\Dossiq\Service\DocumentUpload::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDocuments\InformatieobjectMetadataNormaliser::class)]
@@ -140,7 +142,6 @@ interface DossierObjectServiceStub {
 #[UsesClass(\OCA\Dossiq\Service\InformatieobjectStore::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[UsesClass(\OCA\Dossiq\Service\UploadedDocumentProfile::class)]
-#[CoversClass(\OCA\Dossiq\Service\CaseDocumentsService::class)]
 class CaseDocumentsServiceTest extends TestCase {
 
 	/**
@@ -215,7 +216,7 @@ class CaseDocumentsServiceTest extends TestCase {
 				return ($this->fileWithId)($this->fileId);
 			}
 		};		$this->files->fileWithId = function (int $id): File {
-			$file = $this->createMock(originalClassName: File::class);
+			$file = $this->createMock(File::class);
 			$file->method('getId')->willReturn($id);
 			return $file;
 		};
@@ -248,7 +249,7 @@ class CaseDocumentsServiceTest extends TestCase {
 			recordStore: new DocumentRecordStore(settingsService: $this->settings),
 			correspondents: new CorrespondentWriter(
 				rules: new DocumentCorrespondents(),
-				people: $this->createMock(originalClassName: PersonLinkReader::class),
+				people: $this->createMock(PersonLinkReader::class),
 				settingsService: $this->settings,
 				store: new DocumentRecordStore(settingsService: $this->settings),
 				labels: new DocumentListingLabels(settingsService: $this->settings),

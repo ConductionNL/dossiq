@@ -23,6 +23,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Complaint;
 use OCA\Dossiq\Service\Complaint\EmployeeComplaintCounts;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for the per-employee complaint counts.

@@ -27,17 +27,17 @@ use OCA\Dossiq\Service\Advice\ConsultationTaskListing;
 use OCA\Dossiq\Service\Advice\ConsultationTaskReader;
 use OCA\Dossiq\Service\Task\EngineInboxQuery;
 use OCA\Dossiq\Service\Task\EngineTaskKeyedGateway;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
 /**
  * The department's consultations read from their advice tasks across every case.
  *
  * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-department-reports-read-the-store-the-setting-names-req-adv-task-06
  */
-#[UsesClass(\OCA\Dossiq\Service\Advice\ConsultationTaskReader::class)]
 #[CoversClass(\OCA\Dossiq\Service\Advice\ConsultationTaskListing::class)]
+#[UsesClass(\OCA\Dossiq\Service\Advice\ConsultationTaskReader::class)]
 class ConsultationTaskListingTest extends TestCase {
 
 	/**
@@ -58,10 +58,10 @@ class ConsultationTaskListingTest extends TestCase {
 	 * @return ConsultationTaskListing
 	 */
 	private function listing(bool $writesTasks = true, array $rows = [], string $error = '', string $sortCreated = 'created'): ConsultationTaskListing {
-		$store = $this->createMock(originalClassName: AdviceTaskStore::class);
+		$store = $this->createMock(AdviceTaskStore::class);
 		$store->method('writesTasks')->willReturn($writesTasks);
 
-		$inbox = $this->createMock(originalClassName: EngineInboxQuery::class);
+		$inbox = $this->createMock(EngineInboxQuery::class);
 		$inbox->method('scope')->willReturnCallback(
 			static fn (string $name): string => ['SCOPE_ALL' => 'all', 'SORT_CREATED' => $sortCreated][$name] ?? ''
 		);
@@ -74,7 +74,7 @@ class ConsultationTaskListingTest extends TestCase {
 		);
 		$inbox->method('lastError')->willReturn($error);
 
-		$reader = new ConsultationTaskReader(store: $store, tasks: $this->createMock(originalClassName: EngineTaskKeyedGateway::class));
+		$reader = new ConsultationTaskReader(store: $store, tasks: $this->createMock(EngineTaskKeyedGateway::class));
 
 		return new ConsultationTaskListing(store: $store, reader: $reader, inbox: $inbox);
 	}//end listing()

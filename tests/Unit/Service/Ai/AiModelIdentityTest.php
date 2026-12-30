@@ -28,11 +28,12 @@ namespace OCA\Dossiq\Tests\Unit\Service\Ai;
 
 use OCA\Dossiq\Service\Ai\AiModelIdentity;
 use OCP\IAppConfig;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Unit tests for AiModelIdentity.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\Ai\AiModelIdentity::class)]
 class AiModelIdentityTest extends TestCase {

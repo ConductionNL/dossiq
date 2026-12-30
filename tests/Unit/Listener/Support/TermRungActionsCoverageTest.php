@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Listener\Support;
 
 use OCA\Dossiq\Kernel\Contracts\CaseObjectReaderInterface;
+use OCA\Dossiq\Tests\Support\TermEventArgs;
 use OCA\Dossiq\Kernel\Contracts\DeadlineEscalationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DeadlinePauseServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\SupplementRequestResolutionInterface;
@@ -74,9 +75,9 @@ class TermRungActionsCoverageTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->terms = $this->createMock(originalClassName: TermServiceInterface::class);
-		$this->escalation = $this->createMock(originalClassName: DeadlineEscalationServiceInterface::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->terms = $this->createMock(TermServiceInterface::class);
+		$this->escalation = $this->createMock(DeadlineEscalationServiceInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -101,11 +102,11 @@ class TermRungActionsCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingRequestExpiryIsLogged(): void {
-		$requests = $this->createMock(originalClassName: SupplementRequestResolutionInterface::class);
+		$requests = $this->createMock(SupplementRequestResolutionInterface::class);
 		$requests->expects(self::once())->method('expireIfRunOut')->with('case-1')
 			->willThrowException(new RuntimeException('store down'));
 		$this->terms->expects(self::once())->method('recordEvent')
-			->with('ti-1', 'pause-expired', 'AWB 4:5', 'Pauzetermijn verlopen zonder aanvulling', 0);
+			->with(TermEventArgs::starting('ti-1', 'pause-expired', 'AWB 4:5', 'Pauzetermijn verlopen zonder aanvulling', 0));
 		$this->logger->expects(self::once())->method('warning')->with(
 			'Dossiq: the aanvullingsverzoek behind an expired pause could not be marked expired',
 			['case' => 'case-1', 'instance' => 'ti-1', 'error' => 'store down']
@@ -125,7 +126,7 @@ class TermRungActionsCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testResumeWithoutACaseReaderSendsAnEmptyNotice(): void {
-		$pauses = $this->createMock(originalClassName: DeadlinePauseServiceInterface::class);
+		$pauses = $this->createMock(DeadlinePauseServiceInterface::class);
 		$pauses->expects(self::once())->method('resumeAfterExpiry')->with('ti-2', [])->willReturn([]);
 		$this->logger->expects(self::never())->method('warning');
 
@@ -143,10 +144,10 @@ class TermRungActionsCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUntitledCaseIsNamedByItsIdentifier(): void {
-		$cases = $this->createMock(originalClassName: CaseObjectReaderInterface::class);
+		$cases = $this->createMock(CaseObjectReaderInterface::class);
 		$cases->method('fetchCaseById')->with('case-3')
 			->willReturn(['title' => '  ', 'identifier' => ' Z-2026-3 ', 'assignee' => ' jan ']);
-		$pauses = $this->createMock(originalClassName: DeadlinePauseServiceInterface::class);
+		$pauses = $this->createMock(DeadlinePauseServiceInterface::class);
 		$pauses->expects(self::once())->method('resumeAfterExpiry')
 			->with('ti-3', ['notify' => 'jan', 'caseTitle' => 'Z-2026-3'])
 			->willReturn([]);

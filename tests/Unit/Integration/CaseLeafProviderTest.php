@@ -18,16 +18,16 @@ use OCA\Dossiq\Integration\CaseLeafProvider;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\IURLGenerator;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Dossiq\Integration\CaseLeafProvider
- * @covers \OCA\Dossiq\Integration\CaseLeafReader
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses \OCA\Dossiq\Integration\CaseLeafRegister
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[CoversClass(\OCA\Dossiq\Integration\CaseLeafProvider::class)]
+#[CoversClass(\OCA\Dossiq\Integration\CaseLeafReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Integration\CaseLeafRegister::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class CaseLeafProviderTest extends TestCase {
 
 	/**
@@ -96,19 +96,19 @@ class CaseLeafProviderTest extends TestCase {
 				);
 			}
 		};
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->objects);
 		$settings->method('getConfigValue')->willReturn('dossiq');
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(IUserManager::class);
 		$users->method('getDisplayName')->willReturnCallback(static fn (string $uid): ?string => ['lars' => 'Lars de Koning'][$uid] ?? null);
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(IURLGenerator::class);
 		$urls->method('linkToRoute')->willReturn('/index.php/apps/dossiq/');
 
 		return new CaseLeafProvider(
 			settingsService: $settings,
 			userManager: $users,
 			urlGenerator: $urls,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end leaf()
 

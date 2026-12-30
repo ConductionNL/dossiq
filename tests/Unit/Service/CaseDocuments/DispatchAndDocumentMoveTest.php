@@ -20,11 +20,12 @@ namespace OCA\Dossiq\Tests\Unit\Service\CaseDocuments;
 use OCA\Dossiq\Service\CaseDocuments\Dispatch;
 use OCA\Dossiq\Service\CaseDocuments\DocumentCorrespondents;
 use OCA\Dossiq\Service\CaseDocuments\DocumentMove;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Dispatch lookups and rows, and the document move log line.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\CaseDocuments\Dispatch::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseDocuments\DocumentMove::class)]

@@ -32,15 +32,15 @@ use OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore;
 use OCA\Dossiq\Service\CaseDocuments\MailHeaderReader;
 use OCP\Files\File;
 use OCP\Files\Folder;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\MailHeaderReader::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseDocuments\CaseFileCollector::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\MailHeaderReader::class)]
 class CaseFileCollectorTest extends TestCase {
 
 	private const CASE_ID = 'case-1';

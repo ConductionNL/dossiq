@@ -29,19 +29,19 @@ use DateTimeImmutable;
 use OCA\Dossiq\Service\Conversation\CaseRecordStore;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The store reads a case and writes only the fields it is given.
  *
  * @spec openspec/specs/case-management/spec.md
  */
-#[UsesClass(\OCA\Dossiq\Service\Support\ConfiguredSchemaRows::class)]
 #[CoversClass(\OCA\Dossiq\Service\Conversation\CaseRecordStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ConfiguredSchemaRows::class)]
 class CaseRecordStoreTest extends TestCase {
 
 	/**

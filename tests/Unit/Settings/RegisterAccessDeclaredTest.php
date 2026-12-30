@@ -31,13 +31,14 @@ namespace OCA\Dossiq\Tests\Unit\Settings;
 
 use OCA\Dossiq\Repair\ProvisionAssignedGroups;
 use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @coversNothing
  *
  * @spec openspec/specs/case-access-control/spec.md
  */
+#[CoversNothing]
 class RegisterAccessDeclaredTest extends TestCase {
 
 	/**

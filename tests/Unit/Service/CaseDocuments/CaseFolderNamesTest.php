@@ -26,6 +26,7 @@ use OCP\Files\File;
 use OCP\Files\Folder;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The names a new file in a case's folder could land on.
@@ -68,7 +69,7 @@ class CaseFolderNamesTest extends TestCase {
 			};
 		}
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getFileService')->willReturn($fileService);
 		$settings->method('getConfigValue')->willReturn('dossiq');
 
@@ -83,12 +84,12 @@ class CaseFolderNamesTest extends TestCase {
 	public function testTheNamesAreTheFolderListing(): void {
 		$nodes = [];
 		foreach (['Note MVZ-2026-4021.docx', 'Brief.pdf'] as $name) {
-			$node = $this->createMock(originalClassName: File::class);
+			$node = $this->createMock(File::class);
 			$node->method('getName')->willReturn($name);
 			$nodes[] = $node;
 		}
 
-		$folder = $this->createMock(originalClassName: Folder::class);
+		$folder = $this->createMock(Folder::class);
 		$folder->method('getDirectoryListing')->willReturn($nodes);
 
 		$this->assertSame(expected: ['Note MVZ-2026-4021.docx', 'Brief.pdf'], actual: $this->names(folder: $folder)->namesOf(caseId: 'case-1'));

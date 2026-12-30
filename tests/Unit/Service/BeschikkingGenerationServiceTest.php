@@ -27,13 +27,13 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserSession;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for BeschikkingGenerationService.
@@ -50,9 +50,10 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * exits 1. It only fires when a coverage driver is loaded, which CI has and a
  * plain local `composer test:all` does not, so the check is silently absent
  * locally and the local green means nothing about it.
+ *
  */
-#[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
 #[CoversClass(\OCA\Dossiq\Service\BeschikkingGenerationService::class)]
+#[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
 class BeschikkingGenerationServiceTest extends TestCase {
 
 	/**

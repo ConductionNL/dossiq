@@ -34,15 +34,16 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\CaseType;
 
 use OCA\Dossiq\Service\CaseType\CaseConditionEvaluator;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\ContainerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Unit tests for CaseConditionEvaluator.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\CaseType\CaseConditionEvaluator::class)]
 class CaseConditionEvaluatorTest extends TestCase {
@@ -123,7 +124,7 @@ class CaseConditionEvaluatorTest extends TestCase {
 		);
 		$expressions = self::EXPRESSIONS;
 		$service = new $expressions();
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->with(self::EXPRESSIONS)->willReturn(value: $service);
 		$condition = ['>' => [['var' => 'json.bouwkosten'], 100000]];
 
@@ -140,7 +141,7 @@ class CaseConditionEvaluatorTest extends TestCase {
 	#[PreserveGlobalState(false)]
 	public function testAContainerFailureAnswersNull(): void {
 		eval('namespace OCA\OpenRegister\Service\Flow; class FlowExpression {}');
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willThrowException(exception: new class extends \Exception implements ContainerExceptionInterface {});
 
 		self::assertNull(actual: (new CaseConditionEvaluator(container: $container))->holds(condition: ['==' => [1, 1]], case: []));

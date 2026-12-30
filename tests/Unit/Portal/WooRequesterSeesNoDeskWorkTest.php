@@ -23,13 +23,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Portal;
 
 use OCA\Dossiq\Portal\PortalContributionProvider;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * REQ-WDS-005: a negative projection over everything the resident audiences are offered.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class WooRequesterSeesNoDeskWorkTest extends TestCase {
 
 	/**

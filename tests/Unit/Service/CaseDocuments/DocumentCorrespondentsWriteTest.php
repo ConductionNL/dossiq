@@ -28,13 +28,14 @@ use OCA\Dossiq\Service\CaseDocuments\InformatieobjectMetadataNormaliser;
 use OCA\Dossiq\Service\CaseDocuments\InformatieobjectStatusLifecycle;
 use OCA\Dossiq\Service\CaseDocumentsService;
 use OCP\IGroupManager;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
+#[CoversClass(\OCA\Dossiq\Service\CaseDocumentsService::class)]
 #[UsesClass(\OCA\Dossiq\Service\DocumentUpload::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDocuments\CorrespondentWriter::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DocumentListingLabels::class)]
@@ -50,7 +51,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[UsesClass(\OCA\Dossiq\Service\InformatieobjectStore::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[UsesClass(\OCA\Dossiq\Service\UploadedDocumentProfile::class)]
-#[CoversClass(\OCA\Dossiq\Service\CaseDocumentsService::class)]
 class DocumentCorrespondentsWriteTest extends TestCase {
 	private const CONFIG = [
 		'register' => 'dossiq',
@@ -151,7 +151,7 @@ class DocumentCorrespondentsWriteTest extends TestCase {
 			}
 		};
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (self::CONFIG[$key] ?? $default)
@@ -188,7 +188,7 @@ class DocumentCorrespondentsWriteTest extends TestCase {
 			}
 		});
 
-		$people = $this->createMock(originalClassName: PersonLinkReader::class);
+		$people = $this->createMock(PersonLinkReader::class);
 		$people->method('peopleOn')->willReturnCallback(
 			static function (string $caseId): array {
 				if ($caseId === 'case-1') {
@@ -199,7 +199,7 @@ class DocumentCorrespondentsWriteTest extends TestCase {
 			}
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$this->service = new CaseDocumentsService(
 			settingsService: $settings,
 			statusLifecycle: new InformatieobjectStatusLifecycle(settingsService: $settings, logger: $logger),

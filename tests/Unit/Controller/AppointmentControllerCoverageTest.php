@@ -31,14 +31,14 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Coverage tests for AppointmentController::index().
- *
- * @covers \OCA\Dossiq\Controller\AppointmentController
  */
+#[CoversClass(\OCA\Dossiq\Controller\AppointmentController::class)]
 class AppointmentControllerCoverageTest extends TestCase {
 
 	/**
@@ -84,10 +84,10 @@ class AppointmentControllerCoverageTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$this->appointmentService = $this->createMock(originalClassName: AppointmentServiceInterface::class);
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
-		$this->caseAccessGuard = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
+		$this->request = $this->createMock(IRequest::class);
+		$this->appointmentService = $this->createMock(AppointmentServiceInterface::class);
+		$this->userSession = $this->createMock(IUserSession::class);
+		$this->caseAccessGuard = $this->createMock(CaseAccessQuestionInterface::class);
 
 		$this->controller = new AppointmentController(
 			request: $this->request,
@@ -103,7 +103,7 @@ class AppointmentControllerCoverageTest extends TestCase {
 	 * @return IUser|MockObject The session user.
 	 */
 	private function signIn(): IUser {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('handler');
 		$this->userSession->method('getUser')->willReturn($user);
 

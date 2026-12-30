@@ -109,8 +109,24 @@ class ContractDecisionOutcomeListener implements IEventListener {
 	 * @return void
 	 */
 	private function project(Event $event): void {
-		if ($this->read(event: $event, getter: 'getSubjectSchema') !== ContractDecisionRequester::SCHEMA) {
+		$facts = $this->waitingFacts(event: $event);
+		if ($facts === null) {
 			return;
+		}
+
+		$this->saveOutcome(facts: $facts);
+	}//end project()
+
+	/**
+	 * What a concluded contract decision says, or null when the event is not one a contract waits for.
+	 *
+	 * @param Event $event The event.
+	 *
+	 * @return array<string, string>|null The decision type, its status, the status the contract moves to, and the contract and decision ids.
+	 */
+	private function concludedFacts(Event $event): ?array {
+		if ($this->read(event: $event, getter: 'getSubjectSchema') !== ContractDecisionRequester::SCHEMA) {
+			return null;
 		}
 
 		$type = $this->read(event: $event, getter: 'getDecisionType');
@@ -118,41 +134,94 @@ class ContractDecisionOutcomeListener implements IEventListener {
 		$next = $this->nextStatus(type: $type, status: $status);
 		$contractId = $this->read(event: $event, getter: 'getSubjectId');
 		$decisionId = $this->read(event: $event, getter: 'getDecisionId');
-		if ($next === null || $contractId === '' || $decisionId === '') {
-			return;
+		if ($next === null || in_array('', [$contractId, $decisionId], true) === true) {
+			return null;
 		}
 
-		$objectService = $this->settings->getObjectService();
-		$register = $this->settings->getConfigValue('register');
-		if ($objectService === null || $register === '') {
-			return;
+		return ['type' => $type, 'status' => $status, 'next' => $next, 'contractId' => $contractId, 'decisionId' => $decisionId];
+	}//end concludedFacts()
+
+	/**
+	 * What a concluded decision says, with the object service, the register and the contract that waits for it.
+	 *
+	 * @param Event $event The event.
+	 *
+	 * @return array<string, mixed>|null The facts, null when the event is not one a contract waits for.
+	 */
+	private function waitingFacts(Event $event): ?array {
+		$facts = $this->concludedFacts(event: $event);
+		if ($facts === null) {
+			return null;
 		}
 
+		$store = $this->store();
+		if ($store === null) {
+			return null;
+		}
+
+		return $this->withWaitingContract(facts: ($facts + ['objectService' => $store[0], 'register' => $store[1]]));
+	}//end waitingFacts()
+
+	/**
+	 * The facts with the contract, when it still waits for this very decision.
+	 *
+	 * @param array<string, mixed> $facts What the decision says, with the object service and the register.
+	 *
+	 * @return array<string, mixed>|null The facts with `contract`, null when it moved on or waits for another decision.
+	 */
+	private function withWaitingContract(array $facts): ?array {
 		$contract = $this->toArray(
-			value: $objectService->find(
-				$contractId,
-				new ObjectFindOptions(register: $register, schema: ContractDecisionRequester::SCHEMA),
+			value: $facts['objectService']->find(
+				$facts['contractId'],
+				new ObjectFindOptions(register: $facts['register'], schema: ContractDecisionRequester::SCHEMA),
 				_rbac: false,
 				_multitenancy: false
 			)
 		);
-		if ((string)($contract['decisionRef'] ?? '') !== $decisionId || (string)($contract['status'] ?? '') !== self::WAITING[$type]) {
-			return;
+		if ((string)($contract['decisionRef'] ?? '') !== $facts['decisionId'] || (string)($contract['status'] ?? '') !== self::WAITING[$facts['type']]) {
+			return null;
 		}
 
+		return ($facts + ['contract' => $contract]);
+	}//end withWaitingContract()
+
+	/**
+	 * Write the outcome of the decision onto its contract.
+	 *
+	 * @param array<string, mixed> $facts What the decision says, with the object service, the register and the contract as it is stored.
+	 *
+	 * @return void
+	 */
+	private function saveOutcome(array $facts): void {
+		$contract = $facts['contract'];
 		unset($contract['@self'], $contract['id']);
-		$contract['status'] = $next;
-		$contract['decisionOutcome'] = $status;
-		$objectService->saveObject(
+		$contract['status'] = $facts['next'];
+		$contract['decisionOutcome'] = $facts['status'];
+		$facts['objectService']->saveObject(
 			object: $contract,
 			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: $register, schema: ContractDecisionRequester::SCHEMA),
-				uuid: $contractId
+				target: new ObjectFindTarget(register: $facts['register'], schema: ContractDecisionRequester::SCHEMA),
+				uuid: $facts['contractId']
 			),
 			_rbac: false,
 			_multitenancy: false
 		);
-	}//end project()
+	}//end saveOutcome()
+
+	/**
+	 * The object service and the register, or null when either is unavailable.
+	 *
+	 * @return array{0: object, 1: string}|null The object service and the register.
+	 */
+	private function store(): ?array {
+		$objectService = $this->settings->getObjectService();
+		$register = $this->settings->getConfigValue('register');
+		if ($objectService === null || $register === '') {
+			return null;
+		}
+
+		return [$objectService, $register];
+	}//end store()
 
 	/**
 	 * The status a concluded decision leaves the contract in, or null when it is not one of a contract's or not concluded.

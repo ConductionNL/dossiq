@@ -37,20 +37,20 @@ use OCA\Dossiq\Service\Access\FieldRoleRuleDeclaration;
 use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
 use OCA\Dossiq\Service\Settings\SchemaSlugResolver;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  *
  * @spec openspec/specs/security-hardening/spec.md
  */
-#[UsesClass(\OCA\Dossiq\Service\Access\FieldRoleRuleDeclaration::class)]
-#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 #[CoversClass(\OCA\Dossiq\Service\Access\CaseFieldRoleProjector::class)]
 #[CoversClass(\OCA\Dossiq\Service\Access\FieldRoleLedger::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\FieldRoleRuleDeclaration::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 class CaseFieldRoleProjectorTest extends TestCase {
 
 	/**
@@ -65,7 +65,7 @@ class CaseFieldRoleProjectorTest extends TestCase {
 	private function projector(): CaseFieldRoleProjector {
 		return new CaseFieldRoleProjector(
 			ledger: new FieldRoleLedger(declaration: new FieldRoleRuleDeclaration()),
-			records: $this->createMock(originalClassName: FieldRoleLedgerStore::class),
+			records: $this->createMock(FieldRoleLedgerStore::class),
 			slugs: $this->createMock(SchemaSlugResolver::class),
 			fragments: new RegisterFragmentMerger(),
 			container: $this->createMock(ContainerInterface::class),

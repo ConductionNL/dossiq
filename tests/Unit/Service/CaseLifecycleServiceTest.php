@@ -27,8 +27,6 @@ use OCA\Dossiq\Service\DeadlinePauseService;
 use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use OCA\Dossiq\Service\Transitions\CaseTypeReader;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -36,16 +34,19 @@ use RuntimeException;
 use DateTimeImmutable;
 use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Service\Lifecycle\CaseEndingActs;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Suspend, resume, extend and reopen.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseLifecycleService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Lifecycle\CaseDeadlineServices::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\RowList::class)]
 #[UsesClass(\OCA\Dossiq\Service\Lifecycle\ExtensionEndDate::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseReopening::class)]
 #[UsesClass(\OCA\Dossiq\Service\TermExtension::class)]
-#[CoversClass(\OCA\Dossiq\Service\CaseLifecycleService::class)]
-#[CoversClass(\OCA\Dossiq\Service\Lifecycle\CaseDeadlineServices::class)]
 class CaseLifecycleServiceTest extends TestCase {
 
 	/**
@@ -143,7 +144,7 @@ class CaseLifecycleServiceTest extends TestCase {
 		);
 		$this->caseTypes->method('statusBelongsTo')->willReturn(true);
 
-		$this->termService = $this->createMock(originalClassName: TermService::class);
+		$this->termService = $this->createMock(TermService::class);
 		$this->termService->method('getTermijnInstanceForZaak')->willReturn(null);
 		$this->pauseService = $this->createMock(DeadlinePauseService::class);
 		$this->extensionService = $this->createMock(DeadlineExtensionService::class);
@@ -157,7 +158,7 @@ class CaseLifecycleServiceTest extends TestCase {
 				extensionService: $this->extensionService,
 			),
 			logger: $this->createMock(LoggerInterface::class),
-			endings: $this->createMock(originalClassName: CaseEndingActs::class),
+			endings: $this->createMock(CaseEndingActs::class),
 		);
 	}//end setUp()
 
@@ -203,7 +204,7 @@ class CaseLifecycleServiceTest extends TestCase {
 				extensionService: $this->extensionService,
 			),
 			logger: $this->createMock(LoggerInterface::class),
-			endings: $this->createMock(originalClassName: CaseEndingActs::class),
+			endings: $this->createMock(CaseEndingActs::class),
 		);
 
 		$this->expectException(RuntimeException::class);
@@ -251,7 +252,7 @@ class CaseLifecycleServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testSuspendPausesTheStatutoryClockWhenThereIsOne(): void {
-		$termService = $this->createMock(originalClassName: TermService::class);
+		$termService = $this->createMock(TermService::class);
 		$termService->method('getTermijnInstanceForZaak')->willReturn(['id' => 'ti-1']);
 
 		$pauseService = $this->createMock(DeadlinePauseService::class);
@@ -269,7 +270,7 @@ class CaseLifecycleServiceTest extends TestCase {
 				extensionService: $this->extensionService,
 			),
 			logger: $this->createMock(LoggerInterface::class),
-			endings: $this->createMock(originalClassName: CaseEndingActs::class),
+			endings: $this->createMock(CaseEndingActs::class),
 		);
 
 		$service->suspend(caseId: 'case-1', reason: 'Aanvulling gevraagd', days: 14);
@@ -370,7 +371,7 @@ class CaseLifecycleServiceTest extends TestCase {
 				extensionService: $this->extensionService,
 			),
 			logger: $this->createMock(LoggerInterface::class),
-			endings: $this->createMock(originalClassName: CaseEndingActs::class),
+			endings: $this->createMock(CaseEndingActs::class),
 		);
 
 		$this->expectException(RuntimeException::class);
@@ -443,7 +444,7 @@ class CaseLifecycleServiceTest extends TestCase {
 				extensionService: $this->extensionService,
 			),
 			logger: $this->createMock(LoggerInterface::class),
-			endings: $this->createMock(originalClassName: CaseEndingActs::class),
+			endings: $this->createMock(CaseEndingActs::class),
 			moves: $moves,
 		);
 
@@ -549,7 +550,7 @@ class CaseLifecycleServiceTest extends TestCase {
 			return ['id' => 'ti-1', 'endDateCurrent' => $end];
 		};
 
-		$termService = $this->createMock(originalClassName: TermService::class);
+		$termService = $this->createMock(TermService::class);
 		$termService->method('getTermijnInstanceForZaak')->willReturn(['id' => 'ti-1']);
 
 		$pauseService = $this->createMock(DeadlinePauseService::class);
@@ -574,7 +575,7 @@ class CaseLifecycleServiceTest extends TestCase {
 				timerService: $timer,
 			),
 			logger: $this->createMock(LoggerInterface::class),
-			endings: $this->createMock(originalClassName: CaseEndingActs::class),
+			endings: $this->createMock(CaseEndingActs::class),
 		);
 	}//end serviceWithTheDeadlineMirror()
 
@@ -633,7 +634,7 @@ class CaseLifecycleServiceTest extends TestCase {
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 */
 	public function testTheTermIsAskedForTheDateBeforeTheRoll(): void {
-		$timer = $this->createMock(originalClassName: TermTimerService::class);
+		$timer = $this->createMock(TermTimerService::class);
 		// The calendar moves the Sunday end to the Monday.
 		$timer->expects($this->once())
 			->method('rollTermEndFor')
@@ -799,7 +800,7 @@ class CaseLifecycleServiceTest extends TestCase {
 				extensionService: $this->extensionService,
 			),
 			logger: $this->createMock(LoggerInterface::class),
-			endings: $this->createMock(originalClassName: CaseEndingActs::class),
+			endings: $this->createMock(CaseEndingActs::class),
 		);
 	}//end serviceLimitedTo()
 }//end class

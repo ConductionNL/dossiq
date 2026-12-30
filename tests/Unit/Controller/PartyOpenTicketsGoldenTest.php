@@ -29,14 +29,14 @@ use OCA\Dossiq\Service\Access\ReadableObjects;
 use OCA\Dossiq\Service\Pipelinq\PipelinqGateway;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Golden test for PartyTicketController::openTickets.
- *
- * @covers \OCA\Dossiq\Controller\PartyTicketController
  */
+#[CoversClass(\OCA\Dossiq\Controller\PartyTicketController::class)]
 class PartyOpenTicketsGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

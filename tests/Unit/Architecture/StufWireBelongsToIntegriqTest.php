@@ -33,14 +33,14 @@ namespace OCA\Dossiq\Tests\Unit\Architecture;
 
 use OCA\Dossiq\Controller\StufController;
 use OCA\Dossiq\Kernel\Contracts\StufIntegriqBridgeInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
  * The StUF wire URLs are integriq's; dossiq keeps only its admin REST.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class StufWireBelongsToIntegriqTest extends TestCase {
 
 	/**

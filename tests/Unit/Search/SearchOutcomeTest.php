@@ -23,6 +23,7 @@ use ReflectionMethod;
  * Each result equals the one Nextcloud's named constructor builds, the funnel
  * is an instance, and nothing else in `lib/` builds a `SearchResult` statically.
  *
+ *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 #[CoversClass(\OCA\Dossiq\Search\SearchOutcome::class)]

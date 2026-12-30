@@ -26,10 +26,10 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\BelplanRoutingService;
 use OCA\Dossiq\Service\SettingsService;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Fake ObjectService exposing the subset of the real OpenRegister API used by
@@ -90,10 +90,11 @@ class FakeBelplanObjectService {
 
 /**
  * Unit tests for BelplanRoutingService.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\BelplanRoutingService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\CastArray::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\BelplanRoutingService::class)]
 class BelplanRoutingServiceTest extends TestCase {
 
 	/**
@@ -130,7 +131,7 @@ class BelplanRoutingServiceTest extends TestCase {
 			],
 		];
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->objectService);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static function (string $key): string {
@@ -154,7 +155,7 @@ class BelplanRoutingServiceTest extends TestCase {
 
 		$this->service = new BelplanRoutingService(
 			settingsService: $settings,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end setUp()
 

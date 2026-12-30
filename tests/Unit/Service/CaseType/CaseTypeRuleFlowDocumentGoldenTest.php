@@ -34,21 +34,22 @@ use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Golden test for CaseTypeRuleFlowDocument::build(), through CaseTypeRuleProjector::plan().
+ *
  */
-#[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeRuleProjector::class)]
-#[UsesClass(\OCA\Dossiq\Service\CaseType\RuleConditionLogic::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseType\CaseTypeRuleFlowDocument::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseType\RuleFlowScope::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseType\CaseTypeRuleSources::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeRuleProjector::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\RuleConditionLogic::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
 class CaseTypeRuleFlowDocumentGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 
@@ -60,16 +61,16 @@ class CaseTypeRuleFlowDocumentGoldenTest extends TestCase {
 	 * @return array<string, mixed> The plan.
 	 */
 	private function observe(array $world): array {
-		$store = $this->createMock(originalClassName: CaseTypeStore::class);
+		$store = $this->createMock(CaseTypeStore::class);
 		$store->method('readCaseType')->willReturn($world['caseType']);
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$config = (($world['config'] ?? []) + ['register' => 'cases', 'case_schema' => 'case']);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
 
-		$resolver = $this->createMock(originalClassName: CaseTypeResolver::class);
+		$resolver = $this->createMock(CaseTypeResolver::class);
 		$resolver->method('blueprintFor')->willReturn(['propertyDefinitions' => [['name' => 'bouwkosten'], ['name' => 'gebied']]]);
 
 		$projector = new CaseTypeRuleProjector(
@@ -79,7 +80,7 @@ class CaseTypeRuleFlowDocumentGoldenTest extends TestCase {
 				documents: new CaseTypeRuleFlowDocument(logic: new RuleConditionLogic()),
 				resolver: $resolver,
 			),
-			container: $this->createMock(originalClassName: ContainerInterface::class),
+			container: $this->createMock(ContainerInterface::class),
 			logger: new NullLogger(),
 		);
 

@@ -26,11 +26,12 @@ use OCA\Dossiq\Service\Custody\CustodyMove;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
+#[CoversClass(\OCA\Dossiq\Service\Custody\CaseCustodyChain::class)]
 #[UsesClass(\OCA\Dossiq\Tests\Support\InMemoryRegister::class)]
 #[UsesClass(\OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
@@ -40,7 +41,6 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\Custody\CaseCustodyChain::class)]
 class CaseCustodyChainCoverageTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

@@ -33,20 +33,20 @@ use OCP\IUserManager;
 use OCP\Talk\IBroker;
 use OCP\Talk\IConversation;
 use OCP\Talk\IConversationOptions;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The broker opens and closes Talk rooms, and tells absent Talk from failing Talk.
  *
  * @spec openspec/specs/case-management/spec.md
  */
-#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[CoversClass(\OCA\Dossiq\Service\Conversation\TalkConversationBroker::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class TalkConversationBrokerTest extends TestCase {
 
 	/**

@@ -231,6 +231,17 @@ class ThresholdShares {
 			return [];
 		}
 
+		return self::rungsWithin(span: $span);
+	}//end defaultRulesFor()
+
+	/**
+	 * The default rungs that fit inside a span of days, as explicit rules.
+	 *
+	 * @param int $span The calendar days between the start and the end.
+	 *
+	 * @return array<int, array<string, mixed>> The rules, longest offset first.
+	 */
+	private static function rungsWithin(int $span): array {
 		$rules = [];
 		foreach (self::DEFAULT_RUNGS as $rung) {
 			if ($rung['offset'] <= $span) {
@@ -239,7 +250,7 @@ class ThresholdShares {
 		}
 
 		return $rules;
-	}//end defaultRulesFor()
+	}//end rungsWithin()
 
 	/**
 	 * How many days before the end one rung sits.

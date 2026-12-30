@@ -27,12 +27,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Grant;
 
 use OCA\Dossiq\Service\Grant\CofinancieringValidator;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
- * @covers \OCA\Dossiq\Service\Grant\CofinancieringValidator
  *
  * @spec openspec/changes/archive/2026-06-13-subsidieverlening-keten/tasks.md#TASK-SUB-26
  */
+#[CoversClass(\OCA\Dossiq\Service\Grant\CofinancieringValidator::class)]
 class CofinancieringValidatorTest extends TestCase {
 
 	private CofinancieringValidator $validator;

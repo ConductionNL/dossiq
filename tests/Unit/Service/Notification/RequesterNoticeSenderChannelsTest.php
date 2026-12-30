@@ -21,6 +21,7 @@ use OCA\Dossiq\Service\BerichtenboxService;
 use OCA\Dossiq\Service\CaseFieldWriter;
 use OCA\Dossiq\Service\Notification\RequesterNoticeSender;
 use OCA\Dossiq\Service\SettingsService;
+use OCA\Dossiq\Service\Term\TermNotice;
 use OCA\Dossiq\Service\Term\TermNoticeSender;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
@@ -28,16 +29,17 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Notification\RequesterNoticeSender
- * @uses \OCA\Dossiq\Service\Notification\CaseNoticeLog
- * @uses \OCA\Dossiq\Service\Notification\PortalInboxChannel
- * @uses \OCA\Dossiq\Service\Notification\NoticeDelivery
- * @uses \OCA\Dossiq\Service\Email\CaseContactDirectory
- * @uses \OCA\Dossiq\Exception\NoticeNotSentException
- * @uses \OCA\Dossiq\Service\Notification\EmailNoticeChannel
- */
+#[CoversClass(\OCA\Dossiq\Service\Notification\RequesterNoticeSender::class)]
+#[UsesClass(\OCA\Dossiq\Service\Notification\CaseNoticeLog::class)]
+#[UsesClass(\OCA\Dossiq\Service\Notification\PortalInboxChannel::class)]
+#[UsesClass(\OCA\Dossiq\Service\Notification\NoticeDelivery::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\CaseContactDirectory::class)]
+#[UsesClass(\OCA\Dossiq\Exception\NoticeNotSentException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Notification\EmailNoticeChannel::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermNotice::class)]
 final class RequesterNoticeSenderChannelsTest extends TestCase {
 	/**
 	 * The store calls, as [method, arguments].
@@ -239,8 +241,8 @@ final class RequesterNoticeSenderChannelsTest extends TestCase {
 		$categories = [];
 		$post = $this->createMock(BerichtenboxService::class);
 		$post->method('sendMessage')->willReturnCallback(
-			static function (string $caseId, string $bsn, string $subject, string $body, string $typeCode, ?string $attachmentFileId = null, string $category = 'case-update') use (&$categories): array {
-				$categories[] = [$typeCode, $category, $bsn];
+			static function (array $letter) use (&$categories): array {
+				$categories[] = [$letter['typeCode'], $letter['category'], $letter['bsn']];
 
 				return ['externalMessageId' => 'ext-1', 'sentAt' => '2026-09-01T10:00:00+00:00'];
 			}
@@ -307,7 +309,8 @@ final class RequesterNoticeSenderChannelsTest extends TestCase {
 	public function testEmailPicksTheFirstValidAddress(): void {
 		$email = $this->createMock(TermNoticeSender::class);
 		$email->expects($this->once())->method('send')
-			->with('extension', 'inst-1', 'verzoeker@example.nl', 'case-1', 'Onderwerp', 'Tekst', 'dedupe-1', $this->anything())
+			->with($this->callback(static fn (TermNotice $n): bool => [$n->template, $n->instanceId, $n->recipient, $n->caseRef, $n->subject, $n->body, $n->dedupeKey]
+				=== ['extension', 'inst-1', 'verzoeker@example.nl', 'case-1', 'Onderwerp', 'Tekst', 'dedupe-1']))
 			->willReturn(['messageId' => 'm-1', 'sentOn' => '2026-09-01', 'duplicate' => true]);
 
 		$result = $this->sender($email, null, [], false)->send(

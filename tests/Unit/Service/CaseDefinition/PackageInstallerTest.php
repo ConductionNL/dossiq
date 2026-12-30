@@ -37,9 +37,7 @@ use OCA\Dossiq\Service\Starter\StarterStore;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\AbstractLogger;
@@ -47,6 +45,8 @@ use Psr\Log\NullLogger;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * An in-memory register that speaks OpenRegister's deleteObject signature
@@ -329,7 +329,18 @@ final class PackageTestSchemaEntity {
 
 /**
  * Unit tests for the package installer, validator rules and writer.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\PackageInstaller::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\ShippedPackageRules::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\PackageDirectory::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\PackageCapabilities::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\PackagePartRules::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\ExistingRowMatcher::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\PackageSchemaReferences::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\PackageSettingRules::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\AdoptedCaseTypeFill::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\InstalledPackageExamples::class)]
 #[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDefinition\PackageValidator::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDefinition\PackageWriter::class)]
@@ -355,16 +366,6 @@ final class PackageTestSchemaEntity {
 #[UsesClass(\OCA\Dossiq\Service\CaseDefinition\PackageAdminTab::class)]
 #[UsesClass(\OCA\Dossiq\Service\Starter\InstalledSetVersions::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\PackageInstaller::class)]
-#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\ShippedPackageRules::class)]
-#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\PackageDirectory::class)]
-#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\PackageCapabilities::class)]
-#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\PackagePartRules::class)]
-#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\ExistingRowMatcher::class)]
-#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\PackageSchemaReferences::class)]
-#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\PackageSettingRules::class)]
-#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\AdoptedCaseTypeFill::class)]
-#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\InstalledPackageExamples::class)]
 class PackageInstallerTest extends TestCase {
 
 	/** The fixture package's case type id. */

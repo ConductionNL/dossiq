@@ -22,14 +22,14 @@ namespace OCA\Dossiq\Tests\Unit\Service\CaseDefinition;
 
 use OCA\Dossiq\Service\CaseDefinition\PackageIds;
 use OCA\Dossiq\Service\CaseDefinition\PackageValidator;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ZipArchive;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-#[UsesClass(\OCA\Dossiq\Service\CaseDefinition\PackageIds::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseDefinition\PackageValidator::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDefinition\PackageIds::class)]
 class PackageValidatorResultTest extends TestCase {
 
 	/**

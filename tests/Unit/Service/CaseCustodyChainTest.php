@@ -39,23 +39,25 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\Custody\CaseCustodyChain;
+use OCA\Dossiq\Service\Custody\CustodyMove;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCP\IUser;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Opening, closing and reading holdings.
  *
  * @spec openspec/specs/case-management/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Custody\CaseCustodyChain::class)]
 #[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
 #[UsesClass(\OCA\Dossiq\Tests\Support\InMemoryRegister::class)]
 #[UsesClass(\OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser::class)]
@@ -66,7 +68,6 @@ use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 #[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\Custody\CaseCustodyChain::class)]
 class CaseCustodyChainTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
@@ -109,21 +110,14 @@ class CaseCustodyChainTest extends TestCase {
 
 		$chain->begin(
 			caseId: 'case-1',
-			organisationUnit: 'vergunningen',
-			handler: 'jan',
-			from: '2026-03-03T09:00:00+01:00',
-			reason: 'Registered',
-			movedBy: 'jan',
+			holder: ['organisationUnit' => 'vergunningen', 'handler' => 'jan'],
+			credit: ['from' => '2026-03-03T09:00:00+01:00', 'reason' => 'Registered', 'movedBy' => 'jan'],
 		);
 
-		$opened = $chain->move(
-			caseId: 'case-1',
-			organisationUnit: 'toezicht',
-			handler: 'sofie',
-			reason: 'Dit is handhaving',
-			movedBy: 'jan',
-			movedAt: '2026-04-12T14:30:00+02:00',
-		);
+		$opened = $chain->move(CustodyMove::create(
+			holder: ['caseId' => 'case-1', 'organisationUnit' => 'toezicht', 'handler' => 'sofie'],
+			credit: ['reason' => 'Dit is handhaving', 'movedBy' => 'jan', 'movedAt' => '2026-04-12T14:30:00+02:00'],
+		));
 
 		$holdings = $chain->holdings(caseId: 'case-1');
 		self::assertCount(2, $holdings, 'A move adds a holding, it does not replace one.');
@@ -159,14 +153,10 @@ class CaseCustodyChainTest extends TestCase {
 			row: ['caseId' => 'case-1', 'organisationUnit' => null, 'handler' => 'jan', 'from' => '2026-03-03T09:00:00+01:00', 'until' => '', 'open' => true, 'sequence' => 1],
 		);
 
-		$this->chain()->move(
-			caseId: 'case-1',
-			organisationUnit: 'toezicht',
-			handler: 'sofie',
-			reason: 'Dit is handhaving',
-			movedBy: 'jan',
-			movedAt: '2026-04-12T14:30:00+02:00',
-		);
+		$this->chain()->move(CustodyMove::create(
+			holder: ['caseId' => 'case-1', 'organisationUnit' => 'toezicht', 'handler' => 'sofie'],
+			credit: ['reason' => 'Dit is handhaving', 'movedBy' => 'jan', 'movedAt' => '2026-04-12T14:30:00+02:00'],
+		));
 
 		$first = $this->store->row(schema: 'caseCustody', uuid: 'holding-1');
 		self::assertFalse($first['open'], 'The holding without a unit is closed by the move.');
@@ -184,21 +174,15 @@ class CaseCustodyChainTest extends TestCase {
 		$chain = $this->chain();
 		$chain->begin(
 			caseId: 'case-1',
-			organisationUnit: 'vergunningen',
-			handler: 'jan',
-			from: '2026-03-03T09:00:00+01:00',
-			reason: 'Registered',
-			movedBy: 'jan',
+			holder: ['organisationUnit' => 'vergunningen', 'handler' => 'jan'],
+			credit: ['from' => '2026-03-03T09:00:00+01:00', 'reason' => 'Registered', 'movedBy' => 'jan'],
 		);
 
 		foreach (['toezicht', 'handhaving', 'juridisch'] as $index => $unit) {
-			$chain->move(
-				caseId: 'case-1',
-				organisationUnit: $unit,
-				handler: '',
-				reason: 'Move ' . $index,
-				movedBy: 'jan',
-			);
+			$chain->move(CustodyMove::create(
+				holder: ['caseId' => 'case-1', 'organisationUnit' => $unit, 'handler' => ''],
+				credit: ['reason' => 'Move ' . $index, 'movedBy' => 'jan'],
+			));
 		}
 
 		$open = array_values(
@@ -226,14 +210,11 @@ class CaseCustodyChainTest extends TestCase {
 		$chain = $this->chain();
 		$chain->begin(
 			caseId: 'case-1',
-			organisationUnit: 'vergunningen',
-			handler: 'jan',
-			from: '2026-03-03T09:00:00+01:00',
-			reason: 'Registered',
-			movedBy: 'jan',
+			holder: ['organisationUnit' => 'vergunningen', 'handler' => 'jan'],
+			credit: ['from' => '2026-03-03T09:00:00+01:00', 'reason' => 'Registered', 'movedBy' => 'jan'],
 		);
-		$chain->move(caseId: 'case-1', organisationUnit: 'toezicht', handler: '', reason: 'One', movedBy: 'jan');
-		$chain->move(caseId: 'case-1', organisationUnit: 'handhaving', handler: '', reason: 'Two', movedBy: 'jan');
+		$chain->move(CustodyMove::create(holder: ['caseId' => 'case-1', 'organisationUnit' => 'toezicht', 'handler' => ''], credit: ['reason' => 'One', 'movedBy' => 'jan']));
+		$chain->move(CustodyMove::create(holder: ['caseId' => 'case-1', 'organisationUnit' => 'handhaving', 'handler' => ''], credit: ['reason' => 'Two', 'movedBy' => 'jan']));
 
 		$sequences = array_map(
 			static function (array $holding): int {
@@ -259,19 +240,13 @@ class CaseCustodyChainTest extends TestCase {
 
 		$first = $chain->begin(
 			caseId: 'case-1',
-			organisationUnit: 'vergunningen',
-			handler: 'jan',
-			from: '2026-03-03T09:00:00+01:00',
-			reason: 'Registered',
-			movedBy: 'jan',
+			holder: ['organisationUnit' => 'vergunningen', 'handler' => 'jan'],
+			credit: ['from' => '2026-03-03T09:00:00+01:00', 'reason' => 'Registered', 'movedBy' => 'jan'],
 		);
 		$second = $chain->begin(
 			caseId: 'case-1',
-			organisationUnit: 'vergunningen',
-			handler: 'jan',
-			from: '2026-03-03T09:00:00+01:00',
-			reason: 'Registered again',
-			movedBy: 'jan',
+			holder: ['organisationUnit' => 'vergunningen', 'handler' => 'jan'],
+			credit: ['from' => '2026-03-03T09:00:00+01:00', 'reason' => 'Registered again', 'movedBy' => 'jan'],
 		);
 
 		self::assertNotNull($first);
@@ -290,7 +265,7 @@ class CaseCustodyChainTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-12-02-a-portal-filed-case-opens-like-a-staff-created-one/tasks.md
 	 */
 	public function testTheOpeningHoldingSkipsRbacOnlyWithNobodySignedIn(): void {
-		foreach (['nobody' => null, 'jan' => $this->createMock(originalClassName: IUser::class)] as $who => $user) {
+		foreach (['nobody' => null, 'jan' => $this->createMock(IUser::class)] as $who => $user) {
 			$store = new class extends InMemoryRegister {
 				/**
 				 * The RBAC flag of every save.
@@ -320,16 +295,16 @@ class CaseCustodyChainTest extends TestCase {
 				}//end saveObject()
 			};
 			$this->store = $store;
-			$session = $this->createMock(originalClassName: IUserSession::class);
+			$session = $this->createMock(IUserSession::class);
 			$session->method('getUser')->willReturn($user);
 			$chain = new CaseCustodyChain(
 				settingsService: $this->settings(),
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				logger: $this->createMock(LoggerInterface::class),
 				dates: $this->caseDates(),
 				userSession: $session,
 			);
 
-			$chain->begin(caseId: 'case-1', organisationUnit: 'vergunningen', handler: 'jan', from: '2026-03-03T09:00:00+01:00', reason: 'Registered', movedBy: 'jan');
+			$chain->begin(caseId: 'case-1', holder: ['organisationUnit' => 'vergunningen', 'handler' => 'jan'], credit: ['from' => '2026-03-03T09:00:00+01:00', 'reason' => 'Registered', 'movedBy' => 'jan']);
 
 			self::assertSame(expected: [$user !== null], actual: $store->rbac, message: $who);
 		}
@@ -371,14 +346,14 @@ class CaseCustodyChainTest extends TestCase {
 	 */
 	public function testAMoveWithoutACaseIsRefused(): void {
 		try {
-			$this->chain()->move(caseId: '  ', organisationUnit: 'toezicht', handler: '', reason: 'x', movedBy: 'jan');
+			$this->chain()->move(CustodyMove::create(holder: ['caseId' => '  ', 'organisationUnit' => 'toezicht', 'handler' => ''], credit: ['reason' => 'x', 'movedBy' => 'jan']));
 			self::fail('A move without a case must be refused.');
 		} catch (RefusedException $e) {
 			self::assertSame('A holding needs a case, so nothing was recorded.', $e->getSentence());
 			self::assertSame(CaseCustodyChain::CUSTODY_UNWRITABLE, $e->getRule());
 		}
 
-		self::assertNull($this->chain()->begin(caseId: ' ', organisationUnit: 'a', handler: '', from: '', reason: 'r', movedBy: 'jan'));
+		self::assertNull($this->chain()->begin(caseId: ' ', holder: ['organisationUnit' => 'a', 'handler' => ''], credit: ['from' => '', 'reason' => 'r', 'movedBy' => 'jan']));
 	}//end testAMoveWithoutACaseIsRefused()
 
 	/**
@@ -389,21 +364,17 @@ class CaseCustodyChainTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md#requirement-case-ownership-is-a-dated-chain-of-holdings-req-cus-01
 	 */
 	public function testAFirstMoveOpensHoldingOneTrimmedAndLogsIt(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('info')->with(
 			'Dossiq custody: a case changed hands',
 			['caseId' => 'case-1', 'to' => ' toezicht ', 'sequence' => 1, 'movedBy' => ' jan '],
 		);
 		$chain = new CaseCustodyChain(settingsService: $this->settings(), logger: $logger, dates: $this->caseDates());
 
-		$opened = $chain->move(
-			caseId: ' case-1 ',
-			organisationUnit: ' toezicht ',
-			handler: ' sofie ',
-			reason: ' Handhaving ',
-			movedBy: ' jan ',
-			movedAt: '2026-04-12T14:30:00+02:00',
-		);
+		$opened = $chain->move(CustodyMove::create(
+			holder: ['caseId' => ' case-1 ', 'organisationUnit' => ' toezicht ', 'handler' => ' sofie '],
+			credit: ['reason' => ' Handhaving ', 'movedBy' => ' jan ', 'movedAt' => '2026-04-12T14:30:00+02:00'],
+		));
 
 		self::assertSame('case-1', $opened['caseId']);
 		self::assertSame('toezicht', $opened['organisationUnit']);
@@ -423,9 +394,9 @@ class CaseCustodyChainTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md#requirement-case-ownership-is-a-dated-chain-of-holdings-req-cus-01
 	 */
 	public function testWithoutARegisterTheChainIsEmptyAndAMoveIsRefused(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(null);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->exactly(2))->method('warning')->with(
 			'Dossiq custody: the chain could not be read',
 			['caseId' => 'case-1', 'exception' => 'OpenRegister is not available'],
@@ -436,7 +407,7 @@ class CaseCustodyChainTest extends TestCase {
 		self::assertSame([], $chain->holdings(caseId: ' case-1 '));
 
 		try {
-			$chain->move(caseId: 'case-1', organisationUnit: 'toezicht', handler: '', reason: 'x', movedBy: 'jan');
+			$chain->move(CustodyMove::create(holder: ['caseId' => 'case-1', 'organisationUnit' => 'toezicht', 'handler' => ''], credit: ['reason' => 'x', 'movedBy' => 'jan']));
 			self::fail('A move that cannot be written must be refused.');
 		} catch (RefusedException $e) {
 			self::assertSame('The chain of custody could not be written, so the case was not moved.', $e->getSentence());
@@ -462,16 +433,13 @@ class CaseCustodyChainTest extends TestCase {
 
 		$opened = $chain->begin(
 			caseId: 'case-1',
-			organisationUnit: 'vergunningen',
-			handler: 'jan',
-			from: '2026-12-14',
-			reason: 'Registered',
-			movedBy: 'jan',
+			holder: ['organisationUnit' => 'vergunningen', 'handler' => 'jan'],
+			credit: ['from' => '2026-12-14', 'reason' => 'Registered', 'movedBy' => 'jan'],
 		);
 		self::assertNotNull(actual: $opened);
 		self::assertSame(expected: '2026-12-12T17:21:00+01:00', actual: $opened['from'], message: 'A holding cannot begin after the moment it is written.');
 
-		$chain->move(caseId: 'case-1', organisationUnit: 'toezicht', handler: '', reason: 'Overdracht', movedBy: 'jan');
+		$chain->move(CustodyMove::create(holder: ['caseId' => 'case-1', 'organisationUnit' => 'toezicht', 'handler' => ''], credit: ['reason' => 'Overdracht', 'movedBy' => 'jan']));
 		[$first] = $chain->holdings(caseId: 'case-1');
 		self::assertSame(expected: $first['from'], actual: $first['until'], message: 'The first holding ends no earlier than it began.');
 	}//end testAFirstHoldingNeverBeginsAfterNow()
@@ -486,11 +454,8 @@ class CaseCustodyChainTest extends TestCase {
 	public function testAFirstHoldingFromThePastKeepsItsDate(): void {
 		$opened = $this->chainAt(instant: '2026-12-12T16:21:00+00:00')->begin(
 			caseId: 'case-1',
-			organisationUnit: 'vergunningen',
-			handler: 'jan',
-			from: '2026-03-03',
-			reason: 'Registered',
-			movedBy: 'jan',
+			holder: ['organisationUnit' => 'vergunningen', 'handler' => 'jan'],
+			credit: ['from' => '2026-03-03', 'reason' => 'Registered', 'movedBy' => 'jan'],
 		);
 		self::assertNotNull(actual: $opened);
 		self::assertSame(expected: '2026-03-03T00:00:00+01:00', actual: $opened['from']);
@@ -506,7 +471,7 @@ class CaseCustodyChainTest extends TestCase {
 	private function chainAt(string $instant): CaseCustodyChain {
 		return new CaseCustodyChain(
 			settingsService: $this->settings(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			dates: $this->caseDates(clock: $this->clockFixedAt(instant: $instant)),
 		);
 	}//end chainAt()
@@ -519,7 +484,7 @@ class CaseCustodyChainTest extends TestCase {
 	private function chain(): CaseCustodyChain {
 		return new CaseCustodyChain(
 			settingsService: $this->settings(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			dates: $this->caseDates(),
 		);
 	}//end chain()
@@ -530,7 +495,7 @@ class CaseCustodyChainTest extends TestCase {
 	 * @return SettingsService The settings service.
 	 */
 	private function settings(): SettingsService {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static function (string $key, string $default = ''): string {

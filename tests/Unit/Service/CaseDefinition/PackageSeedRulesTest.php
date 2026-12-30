@@ -19,15 +19,16 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\CaseDefinition;
 
 use OCA\Dossiq\Service\CaseDefinition\PackageSeedRules;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for PackageSeedRules.
+ *
  */
-#[UsesClass(\OCA\Dossiq\Service\CaseDefinition\PackageSettingRules::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseDefinition\PackageSeedRules::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDefinition\PackageSettingRules::class)]
 class PackageSeedRulesTest extends TestCase {
 
 	/**

@@ -80,13 +80,22 @@ describe('the supervision plan card on the VTH tab', () => {
 	})
 
 	it('words the frequency by risk high first, as the board draws Milieu', () => {
-		expect(riskFrequencyLine(t, n, milieu.riskFrequency)).toBe(
+		expect(riskFrequencyLine({ t, n }, milieu.riskFrequency)).toBe(
 			'Hoog: 10 objecten, 2 keer per jaar · Gemiddeld: 20 objecten, jaarlijks · Laag: 20 objecten, elke 2 jaar',
 		)
-		expect(riskFrequencyLine(t, n, horeca.riskFrequency)).toBe(
+		expect(riskFrequencyLine({ t, n }, horeca.riskFrequency)).toBe(
 			'Hoog: 10 objecten, 2 keer per jaar · Gemiddeld: 20 objecten, jaarlijks',
 		)
-		expect(frequencyWords(t, n, 0)).toBe('niet bezocht')
+		expect(frequencyWords({ t, n }, 0)).toBe('niet bezocht')
+		expect(
+			riskFrequencyLine({ t, n }, [
+				{ profile: 'low', objects: -3, visitsPerYear: 1 },
+			]),
+		).toBe(
+			riskFrequencyLine({ t, n }, [
+				{ profile: 'low', objects: 0, visitsPerYear: 1 },
+			]),
+		)
 	})
 
 	it("opens on this year's plan, else the latest one", () => {

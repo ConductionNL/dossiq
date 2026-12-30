@@ -33,14 +33,15 @@ use OCA\Dossiq\Repair\Support\InformatieobjectFileWrite;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\Files\File;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for InformatieobjectFileWrite.
- *
- * @covers \OCA\Dossiq\Repair\Support\InformatieobjectFileWrite
- * @uses   \OCA\Dossiq\Repair\InformatieobjectTarget
  */
+#[CoversClass(\OCA\Dossiq\Repair\Support\InformatieobjectFileWrite::class)]
+#[UsesClass(\OCA\Dossiq\Repair\InformatieobjectTarget::class)]
 final class InformatieobjectFileWriteTest extends TestCase {
 
 	/**
@@ -112,7 +113,7 @@ final class InformatieobjectFileWriteTest extends TestCase {
 	 * @return File
 	 */
 	private function file(?IUser $owner): File {
-		$file = $this->createMock(originalClassName: File::class);
+		$file = $this->createMock(File::class);
 		$file->method('getName')->willReturn('brief.pdf');
 		$file->method('getContent')->willReturn('brief');
 		$file->method('getOwner')->willReturn($owner);
@@ -131,7 +132,7 @@ final class InformatieobjectFileWriteTest extends TestCase {
 	 * @return InformatieobjectFileWrite
 	 */
 	private function writer(string $joinSchema): InformatieobjectFileWrite {
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getConfigValue')->willReturnMap(
 			[
 				['dossier_zaakinformatieobject_schema', '', $joinSchema],
@@ -147,7 +148,7 @@ final class InformatieobjectFileWriteTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheInformatieobjectAndItsCaseLinkAreSaved(): void {
-		$owner = $this->createMock(originalClassName: IUser::class);
+		$owner = $this->createMock(IUser::class);
 		$owner->method('getDisplayName')->willReturn('Anna Bakker');
 		$store = $this->store();
 

@@ -30,11 +30,11 @@ namespace OCA\Dossiq\Tests\Unit\Service\Archival;
 use OCA\Dossiq\Service\Archival\ArchivalBaseDateResolver;
 use OCA\Dossiq\Service\Archival\ArchivalNominationDeriver;
 use OCA\Dossiq\Service\SettingsService;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * In-memory ObjectService fake, keyed by schema slug.
@@ -101,12 +101,13 @@ class FakeObjectService {
 
 /**
  * One rule, two callers, no drift.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Archival\ArchivalNominationDeriver::class)]
 #[UsesClass(\OCA\Dossiq\Service\Archival\ArchivalBaseDateResolver::class)]
 #[UsesClass(\OCA\Dossiq\Service\Archival\ReadsConfiguredRows::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\Archival\ArchivalNominationDeriver::class)]
 class ArchivalNominationDeriverTest extends TestCase {
 
 	/**

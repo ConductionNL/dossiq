@@ -33,6 +33,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -40,9 +41,8 @@ use RuntimeException;
 
 /**
  * Covers the failure paths and the deprecated aliases of the reporting controller.
- *
- * @covers \OCA\Dossiq\Controller\DeadlineReportingController
  */
+#[CoversClass(\OCA\Dossiq\Controller\DeadlineReportingController::class)]
 class DeadlineReportingControllerCoverageTest extends TestCase {
 
 	/**
@@ -73,9 +73,9 @@ class DeadlineReportingControllerCoverageTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->service = $this->createMock(originalClassName: DeadlineReportingServiceInterface::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->request = $this->createMock(originalClassName: IRequest::class);
+		$this->service = $this->createMock(DeadlineReportingServiceInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->request = $this->createMock(IRequest::class);
 	}//end setUp()
 
 	/**
@@ -90,9 +90,9 @@ class DeadlineReportingControllerCoverageTest extends TestCase {
 		?FirstResponseOutcomeInterface $firstResponse = null,
 		?PenaltyPaymentRowsInterface $penaltyPayments = null,
 	): DeadlineReportingController {
-		$session = $this->createMock(originalClassName: IUserSession::class);
-		$session->method('getUser')->willReturn($this->createMock(originalClassName: IUser::class));
-		$audience = $this->createMock(originalClassName: ReportingAudienceInterface::class);
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($this->createMock(IUser::class));
+		$audience = $this->createMock(ReportingAudienceInterface::class);
 		$audience->method('isInAudience')->willReturn(true);
 
 		return new DeadlineReportingController(
@@ -113,7 +113,7 @@ class DeadlineReportingControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testFirstResponseFailureAnswers500(): void {
-		$first = $this->createMock(originalClassName: FirstResponseOutcomeInterface::class);
+		$first = $this->createMock(FirstResponseOutcomeInterface::class);
 		$first->method('report')->willThrowException(new RuntimeException('boom'));
 		$this->logger->expects(self::once())->method('error')->with('First-response report failed', ['error' => 'boom']);
 
@@ -129,7 +129,7 @@ class DeadlineReportingControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testPenaltyPaymentFailureAnswers500(): void {
-		$penalty = $this->createMock(originalClassName: PenaltyPaymentRowsInterface::class);
+		$penalty = $this->createMock(PenaltyPaymentRowsInterface::class);
 		$penalty->method('forYear')->with(2026)->willThrowException(new RuntimeException('down'));
 		$this->logger->expects(self::once())->method('error')->with('Penalty payment report failed', ['error' => 'down']);
 

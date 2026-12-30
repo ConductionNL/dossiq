@@ -17,6 +17,7 @@ use OCA\Dossiq\Listener\SetupStatusInitialStateListener;
 use OCA\Dossiq\Listener\SupportNoteInitialStateListener;
 use OCA\Dossiq\Listener\WalkthroughSeenInitialStateListener;
 use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -25,9 +26,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @category Test
  * @package  OCA\Dossiq\Tests\Unit\AppInfo
- *
- * @covers \OCA\Dossiq\Listener\Registrar\OnboardingListenerRegistrar
  */
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\OnboardingListenerRegistrar::class)]
 class OnboardingListenerRegistrarTest extends TestCase {
 	use RecordsRegistrations;
 

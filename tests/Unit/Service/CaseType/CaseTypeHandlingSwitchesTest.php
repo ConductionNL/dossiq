@@ -23,11 +23,12 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\CaseType;
 
 use OCA\Dossiq\Service\CaseType\CaseTypeHandling;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Unit tests for the declared handling switches.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\CaseType\CaseTypeHandling::class)]
 class CaseTypeHandlingSwitchesTest extends TestCase {

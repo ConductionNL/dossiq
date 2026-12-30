@@ -41,12 +41,11 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Controller\PersonalQueueController
- */
+#[CoversClass(\OCA\Dossiq\Controller\PersonalQueueController::class)]
 class PersonalQueueControllerTest extends TestCase {
 	/**
 	 * The request.

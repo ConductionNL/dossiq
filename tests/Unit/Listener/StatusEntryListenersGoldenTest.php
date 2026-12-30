@@ -30,6 +30,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -108,14 +109,13 @@ class StatusEntryListenersGoldenTest extends TestCase {
 	 * @param string                    $slug     The configured schema slug.
 	 * @param bool                      $throws   Whether the service throws.
 	 *
-	 * @dataProvider worlds
-	 *
 	 * @return void
 	 */
+	#[DataProvider('worlds')]
 	public function testTheListenerMatchesTheRecording(string $listener, ?array $new, ?array $old, string $slug, bool $throws): void {
 		$event = $this->event(new: $new, old: $old, update: str_ends_with($this->dataName(), 'not an update') === false);
 		if (str_ends_with($this->dataName(), 'a created object') === true) {
-			$entity = $this->createMock(originalClassName: ObjectEntity::class);
+			$entity = $this->createMock(ObjectEntity::class);
 			$entity->method('jsonSerialize')->willReturn($new);
 			$event = new ObjectCreatedEvent($entity);
 		}
@@ -140,11 +140,11 @@ class StatusEntryListenersGoldenTest extends TestCase {
 			return new Event();
 		}
 
-		$newEntity = $this->createMock(originalClassName: ObjectEntity::class);
+		$newEntity = $this->createMock(ObjectEntity::class);
 		$newEntity->method('jsonSerialize')->willReturn($new ?? []);
 		$oldEntity = null;
 		if ($old !== null) {
-			$oldEntity = $this->createMock(originalClassName: ObjectEntity::class);
+			$oldEntity = $this->createMock(ObjectEntity::class);
 			$oldEntity->method('jsonSerialize')->willReturn($old);
 		}
 
@@ -161,7 +161,7 @@ class StatusEntryListenersGoldenTest extends TestCase {
 	 * @return object
 	 */
 	private function listener(string $class, string $slug, bool $throws): object {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			function (string $key) use ($slug): string {
 				$this->log[] = ['getConfigValue' => $key];
@@ -169,7 +169,7 @@ class StatusEntryListenersGoldenTest extends TestCase {
 			}
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('debug')->willReturnCallback(
 			function (string $message): void {
 				$this->log[] = ['debug' => $message];
@@ -183,7 +183,7 @@ class StatusEntryListenersGoldenTest extends TestCase {
 			}
 		};
 
-		$service = $this->createMock(originalClassName: AdvisoryCommitteeService::class);
+		$service = $this->createMock(AdvisoryCommitteeService::class);
 		$service->method('autoAssignDefaultCommittee')->willReturnCallback(
 			function (string $objectionId) use ($record): array {
 				$record($objectionId);

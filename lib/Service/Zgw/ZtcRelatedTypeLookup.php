@@ -82,13 +82,10 @@ class ZtcRelatedTypeLookup {
 				return [];
 			}
 
-			$urls = [];
 			$caseTypes = new MappedObjects(objectService: $objectService, mapping: $ztMapping);
-			foreach ($this->searchIds(objects: $caseTypes, params: ['identifier' => $ident]) as $id) {
-				$urls[] = $baseUrl.'/zaaktypen/'.$id;
-			}
+			$ids = $this->searchIds(objects: $caseTypes, params: ['identifier' => $ident]);
 
-			return $urls;
+			return array_map(static fn (mixed $id): string => $baseUrl.'/zaaktypen/'.$id, $ids);
 		} catch (\Throwable $e) {
 			return [$baseUrl.'/zaaktypen/'.$ztRef];
 		}
@@ -186,12 +183,9 @@ class ZtcRelatedTypeLookup {
 				return [];
 			}
 
-			$urls = [];
-			foreach ($this->searchIds(objects: $documentTypes, params: ['name' => $iotName]) as $id) {
-				$urls[] = $baseUrl.'/informatieobjecttypen/'.$id;
-			}
+			$ids = $this->searchIds(objects: $documentTypes, params: ['name' => $iotName]);
 
-			return $urls;
+			return array_map(static fn (mixed $id): string => $baseUrl.'/informatieobjecttypen/'.$id, $ids);
 		} catch (\Throwable $e) {
 			// If IOT lookup fails, fall back to direct UUID.
 			return [$baseUrl.'/informatieobjecttypen/'.$iotRef];

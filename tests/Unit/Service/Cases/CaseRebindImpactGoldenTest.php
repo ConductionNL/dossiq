@@ -24,13 +24,15 @@ use OCA\Dossiq\Service\Cases\CaseRebindImpact;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
 /**
  * Golden tests for CaseRebindImpact.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Cases\CaseRebindImpact::class)]
 #[UsesClass(\OCA\Dossiq\Service\Cases\RebindValueConverter::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseTypeStore::class)]
 #[UsesClass(\OCA\Dossiq\Service\Cases\CaseAnswerReader::class)]
@@ -41,7 +43,6 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\Dossiq\Service\Cases\RebindImpactRows::class)]
 #[UsesClass(\OCA\Dossiq\Service\Cases\RebindImpactRun::class)]
 #[UsesClass(\OCA\Dossiq\Service\Cases\RebindLanding::class)]
-#[CoversClass(\OCA\Dossiq\Service\Cases\CaseRebindImpact::class)]
 class CaseRebindImpactGoldenTest extends TestCase {
 
 	use BuildsRebindConverter;

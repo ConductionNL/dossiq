@@ -28,14 +28,16 @@ use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Service\WorkingDayCalculator;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * REQ-TERM-011: a pause names a reason that chases.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\DeadlinePauseService::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 #[UsesClass(\OCA\Dossiq\Service\Pause\ChaseSchedule::class)]
 #[UsesClass(\OCA\Dossiq\Service\Pause\PauseReason::class)]
@@ -43,7 +45,6 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
 #[UsesClass(\OCA\Dossiq\Service\PauseRegistrationRun::class)]
-#[CoversClass(\OCA\Dossiq\Service\DeadlinePauseService::class)]
 class DeadlinePauseReasonTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
@@ -81,9 +82,9 @@ class DeadlinePauseReasonTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->termService = $this->createMock(originalClassName: TermService::class);
+		$this->termService = $this->createMock(TermService::class);
 		$this->reasons = $this->createMock(PauseReasonReader::class);
-		$this->timerService = $this->createMock(originalClassName: TermTimerService::class);
+		$this->timerService = $this->createMock(TermTimerService::class);
 		$this->patches = [];
 
 		$this->termService->method('getTermijnInstance')->willReturn(
@@ -212,7 +213,7 @@ class DeadlinePauseReasonTest extends TestCase {
 	 * @return void
 	 */
 	public function testResumingClearsTheReasonAndTheCounters(): void {
-		$termService = $this->createMock(originalClassName: TermService::class);
+		$termService = $this->createMock(TermService::class);
 		$patches = [];
 		$termService->method('getTermijnInstance')->willReturn(
 			[

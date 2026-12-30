@@ -29,11 +29,12 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\CaseType\CaseTypeHandling;
 use OCA\Dossiq\Service\TermNotificationService;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Unit tests for CaseTypeHandling.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\CaseType\CaseTypeHandling::class)]
 class CaseTypeHandlingSwitchesTest extends TestCase {

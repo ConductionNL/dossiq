@@ -79,20 +79,12 @@ export async function savePreference({
 	channels = null,
 	scope = null,
 }) {
-	const body = { schema, notification, enabled }
+	const body = scoped({ schema, notification, enabled }, scope)
 	if (Array.isArray(channels)) {
 		body.channels = channels
 	}
-	if (scope) {
-		body.scope = scope
-	}
 
-	const { data } = await axios.put(
-		generateUrl(`${BASE}/notification-preferences`),
-		body,
-	)
-
-	return data
+	return putPreference('notification-preferences', body)
 }
 
 /**
@@ -114,17 +106,10 @@ export async function savePreference({
  * @spec openspec/specs/case-management/spec.md#requirement-a-notification-preference-says-which-layer-decided-it-req-urs-05
  */
 export async function clearPreference({ schema, notification, scope = null }) {
-	const body = { schema, notification, reset: true }
-	if (scope) {
-		body.scope = scope
-	}
-
-	const { data } = await axios.put(
-		generateUrl(`${BASE}/notification-preferences`),
-		body,
+	return putPreference(
+		'notification-preferences',
+		scoped({ schema, notification, reset: true }, scope),
 	)
-
-	return data
 }
 
 /**
@@ -150,15 +135,38 @@ export async function saveGroupDefault({
 	enabled,
 	scope = null,
 }) {
-	const body = { group, schema, notification, enabled }
+	return putPreference(
+		'notification-group-preferences',
+		scoped({ group, schema, notification, enabled }, scope),
+	)
+}
+
+/**
+ * Pin a preference body to a scope, when there is one.
+ *
+ * @param {object} body The preference body.
+ * @param {?string} scope The scope, or null for global.
+ * @return {object} The same body.
+ *
+ * @spec openspec/specs/case-management/spec.md#requirement-a-notification-preference-says-which-layer-decided-it-req-urs-05
+ */
+function scoped(body, scope) {
 	if (scope) {
 		body.scope = scope
 	}
+	return body
+}
 
-	const { data } = await axios.put(
-		generateUrl(`${BASE}/notification-group-preferences`),
-		body,
-	)
-
+/**
+ * Store one preference body on the platform's preference endpoint.
+ *
+ * @param {string} endpoint The endpoint under the OpenRegister API, e.g. `notification-preferences`.
+ * @param {object} body What to store.
+ * @return {Promise<object>} What the platform stored.
+ *
+ * @spec openspec/specs/case-management/spec.md#requirement-a-notification-preference-says-which-layer-decided-it-req-urs-05
+ */
+async function putPreference(endpoint, body) {
+	const { data } = await axios.put(generateUrl(`${BASE}/${endpoint}`), body)
 	return data
 }

@@ -26,21 +26,22 @@ namespace OCA\Dossiq\Tests\Unit\Service\Checklist;
 
 use OCA\Dossiq\Service\Checklist\ChecklistTemplateStore;
 use OCA\Dossiq\Service\SettingsService;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for ChecklistTemplateStore.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Checklist\ChecklistTemplateStore::class)]
 #[UsesClass(\OCA\Dossiq\Service\Inspection\InspectionTemplateMapper::class)]
 #[UsesClass(\OCA\Dossiq\Service\Inspection\TemplateIdentity::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\Checklist\ChecklistTemplateStore::class)]
 class ChecklistTemplateStoreTest extends TestCase {
 
 	/**

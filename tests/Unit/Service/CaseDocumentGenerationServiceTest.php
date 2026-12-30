@@ -34,15 +34,15 @@ use OCA\Filinq\Event\DocumentGenerationRequestedEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IL10N;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
+#[CoversClass(\OCA\Dossiq\Service\CaseDocumentGenerationService::class)]
+#[CoversClass(\OCA\Dossiq\Service\DocumentTemplating::class)]
 #[UsesClass(\OCA\Dossiq\Service\Actions\ActionResult::class)]
 #[UsesClass(\OCA\Dossiq\Service\Flow\RetiredTemplateSyntax::class)]
 #[UsesClass(\OCA\Dossiq\Service\GeneratedDocumentRun::class)]
-#[CoversClass(\OCA\Dossiq\Service\CaseDocumentGenerationService::class)]
-#[CoversClass(\OCA\Dossiq\Service\DocumentTemplating::class)]
 class CaseDocumentGenerationServiceTest extends TestCase {
 
 	/**

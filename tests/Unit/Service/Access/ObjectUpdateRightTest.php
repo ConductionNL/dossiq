@@ -27,12 +27,12 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCP\App\IAppManager;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * OpenRegister's evaluator, recording the question it was asked.
@@ -110,9 +110,10 @@ class UpdateRightAskHandlerDouble {
 
 /**
  * The update right is OpenRegister's answer, and no answer is a refusal.
+ *
  */
-#[UsesClass(\OCA\Dossiq\Service\Access\ObjectActionRight::class)]
 #[CoversClass(\OCA\Dossiq\Service\Access\ObjectUpdateRight::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\ObjectActionRight::class)]
 class ObjectUpdateRightTest extends TestCase {
 
 	/**

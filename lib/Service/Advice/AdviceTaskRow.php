@@ -1,7 +1,7 @@
 <?php
 
 /**
- * AdviceTaskRow: one advice task read as the adviesAanvraag row it stands for.
+ * AdviceTaskRow: one advice task read as the adviceRequestRecord row it stands for.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -21,14 +21,14 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Advice;
 
 /**
- * Maps a task row of kind `advice` onto the fields a reader of `adviesAanvraag` knows (advice-onto-task 4.3).
+ * Maps a task row of kind `advice` onto the fields a reader of `adviceRequestRecord` knows (advice-onto-task 4.3).
  *
  * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-case-advice-card-reads-the-store-the-setting-names-req-adv-task-04
  */
 final class AdviceTaskRow {
 
 	/**
-	 * One advice task as the advice request a reader of `adviesAanvraag` knows.
+	 * One advice task as the advice request a reader of `adviceRequestRecord` knows.
 	 *
 	 * The id is the row the task stands for (its `legacyRef`), so a reminder or
 	 * transition posted on it still reaches the row while both stores are
@@ -43,37 +43,70 @@ final class AdviceTaskRow {
 	 */
 	public function fromTask(array $task): array {
 		$metadata = (array)($task['metadata'] ?? []);
-		$legacy   = (string)($metadata['legacyRef'] ?? '');
 		$status   = $this->status(task: $task);
-		$rowId    = (string)$task['uuid'];
-		if (str_starts_with($legacy, 'adviesAanvraag/') === true) {
-			$rowId = substr($legacy, strlen('adviesAanvraag/'));
-		}
-
-		$received = null;
-		if ($status === 'received' && (string)($task['decidedAt'] ?? '') !== '') {
-			$received = (string)$task['decidedAt'];
-		}
-
-		$requested = null;
-		if ((string)($task['createdAt'] ?? '') !== '') {
-			$requested = (string)$task['createdAt'];
-		}
 
 		return [
-			'id'          => $rowId,
+			'id'          => self::rowIdOf(task: $task, metadata: $metadata),
 			'task'        => (string)$task['uuid'],
 			'subject'     => $task['title'],
 			'advisor'     => (string)($metadata['externalParty'] ?? $task['assignee'] ?? ''),
-			'requestedAt' => $requested,
+			'requestedAt' => self::filledOrNull(value: $task['createdAt'] ?? ''),
 			'deadline'    => $task['dueAt'],
-			'receivedAt'  => $received,
+			'receivedAt'  => self::receivedAt(task: $task, status: $status),
 			'status'      => $status,
 		];
 	}//end fromTask()
 
 	/**
-	 * The `adviesAanvraag` status an advice task stands for.
+	 * The legacy advice request row id the task stands for, or the task's own id when it has none.
+	 *
+	 * @param array<string, mixed> $task     The task.
+	 * @param array<mixed>         $metadata The task metadata.
+	 *
+	 * @return string
+	 */
+	private static function rowIdOf(array $task, array $metadata): string {
+		$legacy = (string)($metadata['legacyRef'] ?? '');
+		if (str_starts_with($legacy, 'adviesAanvraag/') === true) {
+			return substr($legacy, strlen('adviesAanvraag/'));
+		}
+
+		return (string)$task['uuid'];
+	}//end rowIdOf()
+
+	/**
+	 * When the advice was received: the decision date of a received request, null otherwise.
+	 *
+	 * @param array<string, mixed> $task   The task.
+	 * @param string               $status The request status.
+	 *
+	 * @return string|null
+	 */
+	private static function receivedAt(array $task, string $status): ?string {
+		if ($status !== 'received') {
+			return null;
+		}
+
+		return self::filledOrNull(value: $task['decidedAt'] ?? '');
+	}//end receivedAt()
+
+	/**
+	 * The value as a string, or null when it is empty.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return string|null
+	 */
+	private static function filledOrNull(mixed $value): ?string {
+		if ((string)$value === '') {
+			return null;
+		}
+
+		return (string)$value;
+	}//end filledOrNull()
+
+	/**
+	 * The `adviceRequestRecord` status an advice task stands for.
 	 *
 	 * @param array<string, mixed> $task The task row.
 	 *

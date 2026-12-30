@@ -160,23 +160,7 @@ class IncidentStore implements IncidentStoreInterface {
 	 * @throws RefusedException When the report is incomplete, dated in the future, or cannot be written.
 	 */
 	private function recordComplete(array $report): array {
-		$happened = $report['happened'];
-		if ($report['case'] === '' || $report['description'] === '' || $happened === null) {
-			throw new RefusedException(
-				rule: self::INCOMPLETE,
-				sentence: 'A report needs a case, a date and a description, so nothing was recorded.',
-				status: RefusedException::STATUS_UNPROCESSABLE,
-			);
-		}
-
-		if ($happened > new DateTimeImmutable()) {
-			throw new RefusedException(
-				rule: self::FUTURE,
-				sentence: 'An incident cannot have happened in the future.',
-				status: 400,
-			);
-		}
-
+		$happened = $this->happenedOf(report: $report);
 		return $this->write(
 			incident: [
 				'case' => $report['case'],
@@ -191,6 +175,32 @@ class IncidentStore implements IncidentStoreInterface {
 			uuid: null,
 		);
 	}//end recordComplete()
+
+	/**
+	 * The date the incident happened, once the report is complete and not dated ahead.
+	 *
+	 * @param array<string, mixed> $report The trimmed case and description, the parsed date as `happened`.
+	 *
+	 * @return DateTimeImmutable The date it happened.
+	 *
+	 * @throws RefusedException When the report is incomplete or dated in the future.
+	 */
+	private function happenedOf(array $report): DateTimeImmutable {
+		$happened = $report['happened'];
+		if ($report['case'] === '' || $report['description'] === '' || $happened === null) {
+			throw new RefusedException(
+				rule: self::INCOMPLETE,
+				sentence: 'A report needs a case, a date and a description, so nothing was recorded.',
+				status: RefusedException::STATUS_UNPROCESSABLE,
+			);
+		}
+
+		if ($happened > new DateTimeImmutable()) {
+			throw new RefusedException(rule: self::FUTURE, sentence: 'An incident cannot have happened in the future.', status: 400);
+		}
+
+		return $happened;
+	}//end happenedOf()
 
 	/**
 	 * The incidents on a case, in the order the record puts them.

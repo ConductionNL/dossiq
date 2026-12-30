@@ -38,21 +38,22 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Edge cases of CaseAccessPurposeService.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseAccessPurposeService::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseVisit::class)]
 #[UsesClass(\OCA\Dossiq\Service\AccessPurposeRules::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectAuditEvents::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
-#[CoversClass(\OCA\Dossiq\Service\CaseAccessPurposeService::class)]
 class CaseAccessPurposeServiceEdgesTest extends TestCase {
 
 	/**

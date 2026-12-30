@@ -22,7 +22,10 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Service\Zgw\ResourceRoute;
 use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
 use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Controller\Support\ZrcCaseRemoval;
@@ -40,12 +43,13 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 /**
  * The sub-resource delete with its OIO cleanup, and the zaak delete's steps; the scope is the controller's.
  *
- * @covers \OCA\Dossiq\Controller\Support\ZrcDestroy
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
- * @uses \OCA\Dossiq\Controller\Support\ZrcClosedCaseState
- * @uses \OCA\Dossiq\Service\Zgw\ZgwParentStateResolver
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\ZrcDestroy::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcClosedCaseState::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwParentStateResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ResourceRoute::class)]
 final class ZrcDestroyTest extends TestCase {
 
 	use StubsObjectStoreBridge;
@@ -80,9 +84,9 @@ final class ZrcDestroyTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
-		$this->links = $this->createMock(originalClassName: ZrcDocumentLinkSync::class);
-		$this->removal = $this->createMock(originalClassName: ZrcCaseRemoval::class);
+		$this->zgw = $this->createMock(ZgwServiceInterface::class);
+		$this->links = $this->createMock(ZrcDocumentLinkSync::class);
+		$this->removal = $this->createMock(ZrcCaseRemoval::class);
 	}//end setUp()
 
 	/**
@@ -97,7 +101,7 @@ final class ZrcDestroyTest extends TestCase {
 		$this->links->method('getZioDataForOioSync')->with('zio-1')->willReturn(['zaakUrl' => 'z-url', 'ioUrl' => 'io-url']);
 		$gone = new JSONResponse(data: null, statusCode: Http::STATUS_NO_CONTENT);
 		$this->resourcesOf($this->zgw)->expects($this->once())->method('destroy')
-			->with($this->anything(), 'zaken', 'zaakinformatieobjecten', 'zio-1', null, null, true)
+			->with($this->callback(static fn (ResourceRoute $r): bool => $r->api === 'zaken' && $r->resource === 'zaakinformatieobjecten' && $r->uuid === 'zio-1'), null, null, true)
 			->willReturn($gone);
 		$this->links->expects($this->once())->method('syncDeleteObjectInformatieObject')->with('z-url', 'io-url');
 
@@ -206,11 +210,11 @@ final class ZrcDestroyTest extends TestCase {
 	private function destroy(): ZrcDestroy {
 		return new ZrcDestroy(
 			zgwService: $this->zgw,
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			documentLinks: $this->links,
 			caseRemoval: $this->removal,
-			parentState: new ZgwParentStateResolver(zgwMappingService: $this->createMock(originalClassName: ZgwMappingServiceInterface::class), logger: $this->createMock(originalClassName: LoggerInterface::class)),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			parentState: new ZgwParentStateResolver(zgwMappingService: $this->createMock(ZgwMappingServiceInterface::class), logger: $this->createMock(LoggerInterface::class)),
+			logger: $this->createMock(LoggerInterface::class),
 			openRegister: $this->bridgeOf($this->zgw)
 		);
 	}//end destroy()

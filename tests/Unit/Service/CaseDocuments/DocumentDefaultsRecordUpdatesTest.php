@@ -27,6 +27,7 @@ use OCP\Files\File;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * What a write and a rename change on a stored record, and a row's uuid.
@@ -43,9 +44,9 @@ class DocumentDefaultsRecordUpdatesTest extends TestCase {
 	 */
 	private function defaults(): DocumentDefaults {
 		return new DocumentDefaults(
-			store: $this->createMock(originalClassName: DocumentRecordStore::class),
-			caseTypes: $this->createMock(originalClassName: CaseTypeResolver::class),
-			userSession: $this->createMock(originalClassName: IUserSession::class),
+			store: $this->createMock(DocumentRecordStore::class),
+			caseTypes: $this->createMock(CaseTypeResolver::class),
+			userSession: $this->createMock(IUserSession::class),
 		);
 	}//end defaults()
 
@@ -57,7 +58,7 @@ class DocumentDefaultsRecordUpdatesTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testASecondWriteRefreshesWhatFollowsTheFile(): void {
-		$file = $this->createMock(originalClassName: File::class);
+		$file = $this->createMock(File::class);
 		$file->method('getSize')->willReturn(300000000);
 		$file->method('getMimeType')->willReturn('application/pdf');
 		$file->method('getId')->willReturn(42);

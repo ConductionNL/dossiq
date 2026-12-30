@@ -29,11 +29,12 @@ use OCA\Dossiq\Service\CaseType\CaseTypeCopyTarget;
 use OCA\Dossiq\Service\CaseType\CaseTypeDerivation;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The values a case type copy passes between its steps.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\CaseType\CaseTypeCopyTarget::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseType\CaseTypeDerivation::class)]

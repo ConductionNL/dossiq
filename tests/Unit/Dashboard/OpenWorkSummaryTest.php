@@ -35,17 +35,18 @@ use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCA\Dossiq\Service\Dashboard\WidgetAudience;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The summary rows count the queue by subject type, due date and substitution.
- *
- * @covers \OCA\Dossiq\Dashboard\OpenWorkSummary
- * @covers \OCA\Dossiq\Dashboard\MyOpenWorkWidget
- * @uses   \OCA\Dossiq\Dashboard\QueueWidgetItems
- * @uses   \OCA\Dossiq\Service\Queue\QueueItem
- * @uses   \OCA\Dossiq\Service\CaseDateNormaliser
  */
+#[CoversClass(\OCA\Dossiq\Dashboard\OpenWorkSummary::class)]
+#[CoversClass(\OCA\Dossiq\Dashboard\MyOpenWorkWidget::class)]
+#[UsesClass(\OCA\Dossiq\Dashboard\QueueWidgetItems::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\QueueItem::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 class OpenWorkSummaryTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
@@ -93,7 +94,7 @@ class OpenWorkSummaryTest extends TestCase {
 	public function testOnlyTasksAnswersOnlyTheTasksRow(): void {
 		$rows = $this->summary()->rows(
 			[
-				new QueueItem(source: 'tasks', subjectType: 'task', subjectId: 't-1', title: 'A', dueAt: '2026-10-11'),
+				new QueueItem(fields: ['source' => 'tasks', 'subjectType' => 'task', 'subjectId' => 't-1', 'title' => 'A', 'dueAt' => '2026-10-11']),
 			]
 		);
 
@@ -108,10 +109,10 @@ class OpenWorkSummaryTest extends TestCase {
 	public function testDueDatesAreComparedByCalendarDate(): void {
 		$rows = $this->summary()->rows(
 			[
-				new QueueItem(source: 'tasks', subjectType: 'task', subjectId: 't-1', title: 'No date'),
-				new QueueItem(source: 'tasks', subjectType: 'task', subjectId: 't-2', title: 'Today, late hour', dueAt: '2026-10-12T23:59:00+02:00'),
-				new QueueItem(source: 'tasks', subjectType: 'task', subjectId: 't-3', title: 'Yesterday', dueAt: '2026-10-11T08:00:00+02:00'),
-				new QueueItem(source: 'tasks', subjectType: 'task', subjectId: 't-4', title: 'Tomorrow', dueAt: '2026-10-13'),
+				new QueueItem(fields: ['source' => 'tasks', 'subjectType' => 'task', 'subjectId' => 't-1', 'title' => 'No date']),
+				new QueueItem(fields: ['source' => 'tasks', 'subjectType' => 'task', 'subjectId' => 't-2', 'title' => 'Today, late hour', 'dueAt' => '2026-10-12T23:59:00+02:00']),
+				new QueueItem(fields: ['source' => 'tasks', 'subjectType' => 'task', 'subjectId' => 't-3', 'title' => 'Yesterday', 'dueAt' => '2026-10-11T08:00:00+02:00']),
+				new QueueItem(fields: ['source' => 'tasks', 'subjectType' => 'task', 'subjectId' => 't-4', 'title' => 'Tomorrow', 'dueAt' => '2026-10-13']),
 			]
 		);
 
@@ -126,8 +127,8 @@ class OpenWorkSummaryTest extends TestCase {
 	public function testOtherSubjectTypesAreLeftOut(): void {
 		$rows = $this->summary()->rows(
 			[
-				new QueueItem(source: 'consultations', subjectType: 'consultation', subjectId: 'x-1', title: 'Advice'),
-				new QueueItem(source: 'mentions', subjectType: 'mention', subjectId: 'x-2', title: 'Mention'),
+				new QueueItem(fields: ['source' => 'consultations', 'subjectType' => 'consultation', 'subjectId' => 'x-1', 'title' => 'Advice']),
+				new QueueItem(fields: ['source' => 'mentions', 'subjectType' => 'mention', 'subjectId' => 'x-2', 'title' => 'Mention']),
 			]
 		);
 
@@ -142,9 +143,9 @@ class OpenWorkSummaryTest extends TestCase {
 	public function testABlankSubstituteIsNotCounted(): void {
 		$rows = $this->summary()->rows(
 			[
-				new QueueItem(source: 'assigned', subjectType: 'case', subjectId: 'c-1', title: 'Own', coveredFor: '  '),
-				new QueueItem(source: 'covered', subjectType: 'case', subjectId: 'c-2', title: 'Covered', coveredFor: 'esra'),
-				new QueueItem(source: 'covered', subjectType: 'case', subjectId: 'c-3', title: 'Covered too', coveredFor: 'joost'),
+				new QueueItem(fields: ['source' => 'assigned', 'subjectType' => 'case', 'subjectId' => 'c-1', 'title' => 'Own', 'coveredFor' => '  ']),
+				new QueueItem(fields: ['source' => 'covered', 'subjectType' => 'case', 'subjectId' => 'c-2', 'title' => 'Covered', 'coveredFor' => 'esra']),
+				new QueueItem(fields: ['source' => 'covered', 'subjectType' => 'case', 'subjectId' => 'c-3', 'title' => 'Covered too', 'coveredFor' => 'joost']),
 			]
 		);
 
@@ -158,7 +159,7 @@ class OpenWorkSummaryTest extends TestCase {
 	 */
 	public function testARowLinksToMyWorkWithTheAppIcon(): void {
 		$summary = $this->summary();
-		$rows = $summary->rows([new QueueItem(source: 'assigned', subjectType: 'case', subjectId: 'c-1', title: 'Own')]);
+		$rows = $summary->rows([new QueueItem(fields: ['source' => 'assigned', 'subjectType' => 'case', 'subjectId' => 'c-1', 'title' => 'Own'])]);
 
 		$this->assertSame($this->items, $summary->links());
 		$this->assertCount(1, $rows);
@@ -179,20 +180,20 @@ class OpenWorkSummaryTest extends TestCase {
 				'items' => [
 					['subjectType' => 'case'],
 					'case',
-					new QueueItem(source: 'tasks', subjectType: 'task', subjectId: 't-1', title: 'A', dueAt: '2026-10-12'),
+					new QueueItem(fields: ['source' => 'tasks', 'subjectType' => 'task', 'subjectId' => 't-1', 'title' => 'A', 'dueAt' => '2026-10-12']),
 				],
 			],
 			['unavailable' => ['tasks']]
 		);
 
-		$audience = $this->createMock(originalClassName: WidgetAudience::class);
+		$audience = $this->createMock(WidgetAudience::class);
 		$audience->method('admits')->willReturn(true);
 		$widget = new MyOpenWorkWidget(
 			l10n: $this->l10n,
 			queue: $queue,
 			summary: $this->summary(),
 			audience: $audience,
-			userSession: $this->createMock(originalClassName: IUserSession::class)
+			userSession: $this->createMock(IUserSession::class)
 		);
 
 		$this->assertSame([['1 open task', '0 late, 1 today']], $this->titles(rows: $widget->getItemsV2('handler')->getItems()));

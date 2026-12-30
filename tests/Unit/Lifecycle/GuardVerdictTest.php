@@ -13,6 +13,7 @@ namespace OCA\Dossiq\Tests\Unit\Lifecycle;
 
 use OCA\Dossiq\Lifecycle\GuardVerdict;
 use OCA\OpenRegister\Lifecycle\GuardResult;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -21,10 +22,10 @@ use ReflectionMethod;
  * Each verdict is the one OpenRegister's named constructor builds, and no
  * lifecycle guard builds one statically any more.
  *
- * @covers \OCA\Dossiq\Lifecycle\GuardVerdict
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Lifecycle\GuardVerdict::class)]
 final class GuardVerdictTest extends TestCase {
 
 	/**

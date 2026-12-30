@@ -55,6 +55,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
@@ -117,9 +118,8 @@ interface AccruingAmountObjectServiceStub {
 
 /**
  * Unit tests for AccruingAmountController per-object authorization and the repair.
- *
- * @covers \OCA\Dossiq\Controller\AccruingAmountController
  */
+#[CoversClass(\OCA\Dossiq\Controller\AccruingAmountController::class)]
 class AccruingAmountControllerAuthzTest extends TestCase {
 
 	private const BEREKENING_ID = 'af19757a-ca9b-457c-8839-98e5ef00478a';
@@ -150,7 +150,7 @@ class AccruingAmountControllerAuthzTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$objectService = $this->createMock(originalClassName: AccruingAmountObjectServiceStub::class);
+		$objectService = $this->createMock(AccruingAmountObjectServiceStub::class);
 		$objectService->method('find')->willReturn($found);
 
 		$settings = $this->createMock(SettingsService::class);
@@ -190,7 +190,7 @@ class AccruingAmountControllerAuthzTest extends TestCase {
 		$calc = $this->createMock(AccruingAmountSettler::class);
 		$calc->expects($this->never())->method('settle');
 
-		$objection = $this->createMock(originalClassName: AmountObjectionService::class);
+		$objection = $this->createMock(AmountObjectionService::class);
 		$objection->expects($this->never())->method('registerObjection');
 		$objection->expects($this->never())->method('resolveObjection');
 
@@ -228,7 +228,7 @@ class AccruingAmountControllerAuthzTest extends TestCase {
 			$owningCase,
 			$caseAccess,
 			$this->createMock(AccruingAmountSettler::class),
-			$this->createMock(originalClassName: AmountObjectionService::class),
+			$this->createMock(AmountObjectionService::class),
 			new AccruingAmountEntityDouble(['id' => self::BEREKENING_ID])
 		);
 
@@ -261,7 +261,7 @@ class AccruingAmountControllerAuthzTest extends TestCase {
 			$owningCase,
 			$caseAccess,
 			$this->createMock(AccruingAmountSettler::class),
-			$this->createMock(originalClassName: AmountObjectionService::class),
+			$this->createMock(AmountObjectionService::class),
 			new AccruingAmountEntityDouble($payload)
 		);
 
@@ -288,7 +288,7 @@ class AccruingAmountControllerAuthzTest extends TestCase {
 			$owningCase,
 			$caseAccess,
 			$this->createMock(AccruingAmountSettler::class),
-			$this->createMock(originalClassName: AmountObjectionService::class),
+			$this->createMock(AmountObjectionService::class),
 			null
 		);
 
@@ -314,7 +314,7 @@ class AccruingAmountControllerAuthzTest extends TestCase {
 			$owningCase,
 			$caseAccess,
 			$this->createMock(AccruingAmountSettler::class),
-			$this->createMock(originalClassName: AmountObjectionService::class),
+			$this->createMock(AmountObjectionService::class),
 			new AccruingAmountEntityDouble(['id' => self::BEREKENING_ID])
 		);
 
@@ -332,7 +332,7 @@ class AccruingAmountControllerAuthzTest extends TestCase {
 
 		$calc = $this->createMock(AccruingAmountSettler::class);
 		$calc->expects($this->never())->method('settle');
-		$objection = $this->createMock(originalClassName: AmountObjectionService::class);
+		$objection = $this->createMock(AmountObjectionService::class);
 		$objection->expects($this->never())->method('registerObjection');
 
 		$controller = $this->makeController($owningCase, $this->createMock(CaseAccessQuestion::class), $calc, $objection, null);

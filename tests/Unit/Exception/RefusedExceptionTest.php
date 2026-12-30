@@ -14,12 +14,11 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Exception;
 
 use OCA\Dossiq\Exception\RefusedException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Exception\RefusedException
- */
+#[CoversClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class RefusedExceptionTest extends TestCase {
 
 	public function testARefusalIsAConflictWithItsRuleAsSnakeCaseMessage(): void {

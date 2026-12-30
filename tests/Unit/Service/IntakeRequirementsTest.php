@@ -34,13 +34,15 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\Intake\IntakeRequirements;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for the two declared lists and the refusal they produce.
  *
- * @covers \OCA\Dossiq\Service\Intake\IntakeRequirements
- * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Service\Intake\IntakeRequirements::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class IntakeRequirementsTest extends TestCase {
 
 	/**

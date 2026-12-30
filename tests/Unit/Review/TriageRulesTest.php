@@ -44,6 +44,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
  *
  * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
  */
+#[CoversClass(\OCA\Dossiq\Review\TriageRules::class)]
 #[UsesClass(\OCA\Dossiq\Review\TriageConditions::class)]
 #[UsesClass(\OCA\Dossiq\Review\TriageFacts::class)]
 #[UsesClass(\OCA\Dossiq\Review\RuleMarkings::class)]
@@ -54,7 +55,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Review\TriageRules::class)]
 class TriageRulesTest extends TestCase {
 
 	/**
@@ -148,7 +148,7 @@ class TriageRulesTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$caseDocuments = new DisclosureCaseDocuments(
 			settingsService: $settings,
-			rootFolder: $this->createMock(originalClassName: IRootFolder::class),
+			rootFolder: $this->createMock(IRootFolder::class),
 			logger: $logger
 		);
 

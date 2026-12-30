@@ -34,19 +34,20 @@ use OCA\Dossiq\Service\Cases\IncidentStore;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Blank inputs, unreadable reports and unwritable records.
  *
  * @spec openspec/specs/case-management/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Cases\IncidentStore::class)]
 #[UsesClass(\OCA\Dossiq\Service\Cases\IncidentRecord::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
@@ -56,7 +57,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
 #[UsesClass(\OCA\Dossiq\Service\Custody\StoredInstant::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\Cases\IncidentStore::class)]
 class IncidentStoreRefusalTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
@@ -81,7 +81,7 @@ class IncidentStoreRefusalTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->register = new InMemoryRegister();
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -90,7 +90,7 @@ class IncidentStoreRefusalTest extends TestCase {
 	 * @return void
 	 */
 	public function testBlankInputsReadNothingAndNeverAskTheRegister(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->expects($this->never())->method('getObjectService');
 		$settings->expects($this->never())->method('getConfigValue');
 
@@ -126,7 +126,7 @@ class IncidentStoreRefusalTest extends TestCase {
 	 * @return void
 	 */
 	public function testAHandOffOnAnUnreachableRegisterIsIndeterminate(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(null);
 
 		$this->logger->expects($this->never())->method('info');
@@ -209,7 +209,7 @@ class IncidentStoreRefusalTest extends TestCase {
 			}
 		};
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($service);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ['register' => 'dossiq', 'case_incident_schema' => 'caseIncident'][$key] ?? $default
@@ -235,7 +235,7 @@ class IncidentStoreRefusalTest extends TestCase {
 	 * @return IncidentStore The store.
 	 */
 	private function store(): IncidentStore {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->register);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ['register' => 'dossiq', 'case_incident_schema' => 'caseIncident'][$key] ?? $default

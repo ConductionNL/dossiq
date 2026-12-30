@@ -83,11 +83,11 @@ class DisclosureStartFromListenerTest extends TestCase {
 		return new DisclosureStartFromListener(
 			plans: new DisclosureSearchPlans(
 				settingsService: $settings,
-				templates: $this->createMock(originalClassName: RecordTemplateReader::class),
+				templates: $this->createMock(RecordTemplateReader::class),
 				access: $this->caseReviewerAccessOver(settings: $settings)
 			),
 			slugResolver: $slugs,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end listener()
 

@@ -23,12 +23,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Access;
 
 use OCA\Dossiq\Service\Access\FieldRoleRuleDeclaration;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Role entries are appended to a status block unless the status already
  * names the field under the same kind; malformed declarations are skipped.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\Access\FieldRoleRuleDeclaration::class)]
 class FieldRoleRuleDeclarationFoldTest extends TestCase {

@@ -24,13 +24,13 @@ namespace OCA\Dossiq\Tests\Unit\Event;
 
 use OCA\Dossiq\Event\VergunningStatusChangedEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for VergunningStatusChangedEvent.
- *
- * @covers \OCA\Dossiq\Event\VergunningStatusChangedEvent
  */
+#[CoversClass(\OCA\Dossiq\Event\VergunningStatusChangedEvent::class)]
 class VergunningStatusChangedEventTest extends TestCase {
 	/**
 	 * Test that the event can be constructed and extends Event.

@@ -50,6 +50,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A source that answers a fixed list, or throws.
@@ -128,22 +130,20 @@ class FakeQueueSource implements QueueSource {
 	}
 }
 
-/**
- * @covers \OCA\Dossiq\Service\Queue\PersonalQueueService
- * @covers \OCA\Dossiq\Service\Queue\QueueItem
- * @covers \OCA\Dossiq\Service\Queue\QueueOrdering
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\Queue\QueueSourceCatalogue
- * @uses \OCA\Dossiq\Service\Queue\QueueUrgencySettings
- * @uses \OCA\Dossiq\Service\Queue\UrgencyProfile
- * @uses \OCA\Dossiq\Service\Queue\QueueViewPreferences
- * @uses \OCA\Dossiq\Service\WorkQueueService
- * @uses \OCA\Dossiq\Service\Queue\UrgencyScorer
- * @uses \OCA\Dossiq\Service\Queue\QueueCaseFacts
- * @uses \OCA\Dossiq\Service\Queue\JsonPreference
- * @uses \OCA\Dossiq\Service\Queue\PersonalQueueRun
- * @uses \OCA\Dossiq\Service\Queue\UrgencyScoreRun
- */
+#[CoversClass(\OCA\Dossiq\Service\Queue\PersonalQueueService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Queue\QueueItem::class)]
+#[CoversClass(\OCA\Dossiq\Service\Queue\QueueOrdering::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\QueueSourceCatalogue::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\QueueUrgencySettings::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\UrgencyProfile::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\QueueViewPreferences::class)]
+#[UsesClass(\OCA\Dossiq\Service\WorkQueueService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\UrgencyScorer::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\QueueCaseFacts::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\JsonPreference::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\PersonalQueueRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\UrgencyScoreRun::class)]
 class QueueSourceContractTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
@@ -288,13 +288,15 @@ class QueueSourceContractTest extends TestCase {
 		?string $covered = null,
 	): QueueItem {
 		return new QueueItem(
-			source: $source,
-			subjectType: 'case',
-			subjectId: $id,
-			title: 'Case ' . $id,
-			priority: $prio,
-			dueAt: $dueAt,
-			coveredFor: $covered
+			fields: [
+				'source' => $source,
+				'subjectType' => 'case',
+				'subjectId' => $id,
+				'title' => 'Case ' . $id,
+				'priority' => $prio,
+				'dueAt' => $dueAt,
+				'coveredFor' => $covered,
+			]
 		);
 	}
 
@@ -380,6 +382,38 @@ class QueueSourceContractTest extends TestCase {
 			array_column($queue['items'], 'id')
 		);
 		self::assertSame('overdue', $queue['items'][0]['deadlineTier']);
+	}
+
+	/**
+	 * Grouped by source, a group carries its source's label and what takes an item off.
+	 *
+	 * @return void
+	 */
+	public function testASourceGroupSaysWhatClosesIt(): void {
+		$queue = $this->queueOf([
+			new FakeQueueSource('tasks', [$this->item('tasks', 'a', '2026-12-01')]),
+		])->forPerson(userId: 'alice', now: new DateTimeImmutable('2026-09-15'));
+
+		self::assertSame('tasks', $queue['groups'][0]['key']);
+		self::assertSame('Label for tasks', $queue['groups'][0]['label']);
+		self::assertSame('It leaves when the work behind it is done.', $queue['groups'][0]['closesWhen']);
+	}
+
+	/**
+	 * Two equally pressing items keep their places between reads: the id decides.
+	 *
+	 * @return void
+	 */
+	public function testEquallyPressingItemsAreOrderedById(): void {
+		$queue = $this->queueOf([
+			new FakeQueueSource('tasks', [
+				$this->item('tasks', 'b', '2026-12-01'),
+				$this->item('tasks', 'c', '2026-12-01'),
+				$this->item('tasks', 'a', '2026-12-01'),
+			]),
+		])->forPerson(userId: 'alice', now: new DateTimeImmutable('2026-09-15'));
+
+		self::assertSame(['tasks:case:a', 'tasks:case:b', 'tasks:case:c'], array_column($queue['items'], 'id'));
 	}
 
 	/**

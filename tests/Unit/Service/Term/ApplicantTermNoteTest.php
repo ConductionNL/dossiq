@@ -26,14 +26,15 @@ use OCA\Dossiq\Service\Term\ApplicantTermNote;
 use OCA\Dossiq\Tests\Support\RealSchemaValidator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The sentence and the date an applicant reads about the term, for any case type.
  *
- * @covers \OCA\Dossiq\Service\Term\ApplicantTermNote
- *
- * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
  */
+#[CoversClass(\OCA\Dossiq\Service\Term\ApplicantTermNote::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 class ApplicantTermNoteTest extends TestCase {
 
 	/**
@@ -173,6 +174,9 @@ class ApplicantTermNoteTest extends TestCase {
 			'a month' => ['P1M', 'Wij hebben de termijn met een maand verlengd. De reden: X'],
 			'more than the number words' => ['P30D', 'Wij hebben de termijn met 30 dagen verlengd. De reden: X'],
 			'mixed units name no period' => ['P1M14D', 'Wij hebben de termijn verlengd. De reden: X'],
+			'a day with a time part names no period' => ['P1DT1M', 'Wij hebben de termijn verlengd. De reden: X'],
+			'a day with seconds names no period' => ['P1DT30S', 'Wij hebben de termijn verlengd. De reden: X'],
+			'a zero period names no period' => ['P0D', 'Wij hebben de termijn verlengd. De reden: X'],
 			'no period stated' => ['', 'Wij hebben de termijn verlengd. De reden: X'],
 			'not a period' => ['twee weken', 'Wij hebben de termijn verlengd. De reden: X'],
 		];

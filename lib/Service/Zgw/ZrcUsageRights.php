@@ -174,18 +174,28 @@ class ZrcUsageRights {
 				return;
 			}
 
-			foreach ($zios as $zioObj) {
-				$docUuid = $this->documentUuidOf(zio: $zioObj);
-				if ($docUuid !== null) {
-					$this->settleUsageRights(docUuid: $docUuid, docConfig: $docConfig);
-				}
-			}
+			$this->settleAll(zios: $zios, docConfig: $docConfig);
 		} catch (\Throwable $e) {
-			$this->logger->warning(
-				'zrc-007b: Failed to set indicatieGebruiksrecht: ' . $e->getMessage()
-			);
+			$this->logger->warning('zrc-007b: Failed to set indicatieGebruiksrecht: ' . $e->getMessage());
 		}
 	}//end settleOnClose()
+
+	/**
+	 * Settle the indicatieGebruiksrecht of every document a zaak's ZIOs point at.
+	 *
+	 * @param iterable $zios      The zaak's ZaakInformatieObjecten
+	 * @param array    $docConfig The enkelvoudiginformatieobject mapping
+	 *
+	 * @return void
+	 */
+	private function settleAll(iterable $zios, array $docConfig): void {
+		foreach ($zios as $zioObj) {
+			$docUuid = $this->documentUuidOf(zio: $zioObj);
+			if ($docUuid !== null) {
+				$this->settleUsageRights(docUuid: $docUuid, docConfig: $docConfig);
+			}
+		}
+	}//end settleAll()
 
 	/**
 	 * Give one document an indicatieGebruiksrecht when it has none.
@@ -299,14 +309,7 @@ class ZrcUsageRights {
 		// Unknown (null) unless the lookup answers: "could not look" is not "none found".
 		$hasGr = null;
 		try {
-			$objects = $this->openRegister->objectService();
-			$grQuery = $objects->buildSearchQuery(
-				requestParams: ['document' => $docUuid, '_limit' => 1],
-				register: $grScope->register,
-				schema: $grScope->schema
-			);
-			$grResult = $objects->searchObjectsPaginated(query: $grQuery);
-			$hasGr = empty($grResult['results'] ?? []) === false;
+			$hasGr = $this->usageRightsExist(docUuid: $docUuid, grScope: $grScope);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				'zrc-007b: gebruiksrechten lookup failed, leaving indicatieGebruiksrecht '
@@ -316,6 +319,25 @@ class ZrcUsageRights {
 
 		return $hasGr;
 	}//end hasUsageRights()
+
+	/**
+	 * Whether the document has a gebruiksrecht in the gebruiksrechten scope.
+	 *
+	 * @param string          $docUuid The document
+	 * @param ZgwSearchScope  $grScope The gebruiksrechten register and schema
+	 *
+	 * @return bool True when at least one gebruiksrecht exists
+	 *
+	 * @throws \Throwable When the search fails
+	 */
+	private function usageRightsExist(string $docUuid, ZgwSearchScope $grScope): bool {
+		$objects = $this->openRegister->objectService();
+		$params = ['document' => $docUuid, '_limit' => 1];
+		$grQuery = $objects->buildSearchQuery(requestParams: $params, register: $grScope->register, schema: $grScope->schema);
+		$grResult = $objects->searchObjectsPaginated(query: $grQuery);
+
+		return empty($grResult['results'] ?? []) === false;
+	}//end usageRightsExist()
 
 	/**
 	 * The zaak's ZaakInformatieObjecten (first 100), or null when ZIOs are not mapped.

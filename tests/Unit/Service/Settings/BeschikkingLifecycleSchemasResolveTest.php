@@ -29,10 +29,9 @@ use OCA\Dossiq\Service\Settings\ConfigKeys;
 use OCA\Dossiq\Service\Settings\SchemaSlugMap;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Settings\SchemaSlugMap
- */
+#[CoversClass(\OCA\Dossiq\Service\Settings\SchemaSlugMap::class)]
 class BeschikkingLifecycleSchemasResolveTest extends TestCase {
 	/**
 	 * The schemas a beschikking, its log entry and a mandate arrangement are saved under.

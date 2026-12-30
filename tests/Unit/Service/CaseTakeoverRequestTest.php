@@ -39,17 +39,18 @@ use OCA\Dossiq\Service\Custody\TakeoverStore;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Task\EngineTaskGateway;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The pull: who is asked, what is recorded, and what is refused.
  *
  * @spec openspec/specs/case-management/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Custody\CaseTakeoverRequest::class)]
 #[UsesClass(\OCA\Dossiq\Service\Custody\CaseCustodyChain::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
@@ -64,7 +65,6 @@ use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 #[UsesClass(\OCA\Dossiq\Service\Custody\CustodyMove::class)]
 #[UsesClass(\OCA\Dossiq\Service\Custody\TakeoverAsk::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\Custody\CaseTakeoverRequest::class)]
 class CaseTakeoverRequestTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
@@ -101,7 +101,7 @@ class CaseTakeoverRequestTest extends TestCase {
 			],
 		);
 
-		$this->engine = $this->createMock(originalClassName: EngineTaskGateway::class);
+		$this->engine = $this->createMock(EngineTaskGateway::class);
 		$this->engine->method('mirrorImport')->willReturn('engine-task-1');
 	}//end setUp()
 
@@ -141,11 +141,8 @@ class CaseTakeoverRequestTest extends TestCase {
 	public function testTheOpenHoldingWinsOverTheCaseSeat(): void {
 		$this->chain()->begin(
 			caseId: 'case-1',
-			organisationUnit: 'toezicht',
-			handler: 'els',
-			from: '2026-03-03T09:00:00+01:00',
-			reason: 'Handhaving',
-			movedBy: 'jan',
+			holder: ['organisationUnit' => 'toezicht', 'handler' => 'els'],
+			credit: ['from' => '2026-03-03T09:00:00+01:00', 'reason' => 'Handhaving', 'movedBy' => 'jan'],
 		);
 
 		$record = $this->takeovers()->request(caseId: 'case-1', requestedBy: 'sofie', reason: 'Mijn wijk');
@@ -204,7 +201,7 @@ class CaseTakeoverRequestTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md#requirement-a-colleague-may-ask-the-holder-for-a-case-req-cus-02
 	 */
 	public function testARequestSurvivesAnEngineThatWillNotTakeTheTask(): void {
-		$engine = $this->createMock(originalClassName: EngineTaskGateway::class);
+		$engine = $this->createMock(EngineTaskGateway::class);
 		$engine->method('mirrorImport')->willReturn('');
 
 		$record = $this->takeovers(engine: $engine)->request(
@@ -252,10 +249,10 @@ class CaseTakeoverRequestTest extends TestCase {
 		return new CaseTakeoverRequest(
 			custody: $this->chain(),
 			tasks: ($engine ?? $this->engine),
-			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class)),
+			logger: ($logger ?? $this->createMock(LoggerInterface::class)),
 			// A REAL store over the SAME settings double the assertions read
 			// through. Only the wiring line moved when it was split out.
-			store: new TakeoverStore($this->settings(), $this->createMock(originalClassName: LoggerInterface::class)),
+			store: new TakeoverStore($this->settings(), $this->createMock(LoggerInterface::class)),
 		);
 	}//end takeovers()
 
@@ -267,7 +264,7 @@ class CaseTakeoverRequestTest extends TestCase {
 	private function chain(): CaseCustodyChain {
 		return new CaseCustodyChain(
 			settingsService: $this->settings(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			dates: $this->caseDates(),
 		);
 	}//end chain()
@@ -278,7 +275,7 @@ class CaseTakeoverRequestTest extends TestCase {
 	 * @return SettingsService The settings service.
 	 */
 	private function settings(): SettingsService {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static function (string $key, string $default = ''): string {
@@ -304,9 +301,9 @@ class CaseTakeoverRequestTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md#requirement-a-colleague-may-ask-the-holder-for-a-case-req-cus-02
 	 */
 	public function testAnEngineThatThrowsIsLoggedAndTheRequestKept(): void {
-		$engine = $this->createMock(originalClassName: EngineTaskGateway::class);
+		$engine = $this->createMock(EngineTaskGateway::class);
 		$engine->method('mirrorImport')->willThrowException(new \RuntimeException('engine down'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects(self::once())->method('warning')->with(
 			'Dossiq takeover: the request was recorded but the engine did not take the task',
 			['caseId' => 'case-1', 'exception' => 'engine down'],

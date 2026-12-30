@@ -27,13 +27,14 @@ use OCA\Dossiq\Service\DecisionDocument\AssessedDecisionReadiness;
 use OCA\Dossiq\Service\DecisionDocument\LocalDecisionRecord;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\AssessedDecisionReadiness::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\LocalDecisionRecord::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionRecordComposer::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\PublicationReadiness::class)]
@@ -41,7 +42,6 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Assessment\DocumentSearchOutcome::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\CaseDecisionLink::class)]
-#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\AssessedDecisionReadiness::class)]
 class AssessedDecisionReadinessTest extends TestCase {
 
 	/**
@@ -65,7 +65,7 @@ class AssessedDecisionReadinessTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->register    = new InMemoryRegister();
-		$this->assessments = $this->createMock(originalClassName: DocumentAssessments::class);
+		$this->assessments = $this->createMock(DocumentAssessments::class);
 	}//end setUp()
 
 	/**

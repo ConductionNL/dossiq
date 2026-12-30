@@ -24,17 +24,18 @@ use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\Custody\DossierRegister;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Built over an in-memory register; only the settings bridge is mocked.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
-#[CoversClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
 final class DossierRegisterTest extends TestCase {
 
 	/**
@@ -56,7 +57,7 @@ final class DossierRegisterTest extends TestCase {
 	 * @return DossierRegister
 	 */
 	private function register(?object $store, array $config = ['register' => 'dossiq', 'case_schema' => 'case']): DossierRegister {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(value: $store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			callback: static fn (string $key): string => ($config[$key] ?? '')

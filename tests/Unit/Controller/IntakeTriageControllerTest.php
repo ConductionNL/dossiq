@@ -70,6 +70,8 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -77,28 +79,27 @@ use Psr\Log\NullLogger;
 
 /**
  * Covers the declaration read, the refusal, the queue, the sleep and the fan-out.
- *
- * @covers \OCA\Dossiq\Controller\IntakeTriageController
- *
- * @uses \OCA\Dossiq\Service\Intake\AssigneeNarrowing
- * @uses \OCA\Dossiq\Service\Intake\CaseClassification
- * @uses \OCA\Dossiq\Service\Intake\ClassificationSchemes
- * @uses \OCA\Dossiq\Service\Intake\IntakeRequirements
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\Intake\DuplicatePolicy
- * @uses \OCA\Dossiq\Service\Intake\TriageChannel
- * @uses \OCA\Dossiq\Controller\Support\IntakeRoleGate
- * @uses \OCA\Dossiq\Controller\Support\CaseHandlerGate
- * @uses \OCA\Dossiq\Controller\Support\IntakeDeclarationView
- * @uses \OCA\Dossiq\Controller\Support\CaseIntakeActs
- * @uses \OCA\Dossiq\Controller\Support\IntakeFormDeclarations
- * @uses \OCA\Dossiq\Controller\Support\IntakeRoutingDeclarations
- * @uses \OCA\Dossiq\Controller\Support\TriageItemActs
- * @uses \OCA\Dossiq\Controller\Support\TriageQueueView
- * @uses \OCA\Dossiq\Service\CaseDocuments\DeclaredClassificationLevels
- * @uses \OCA\Dossiq\Service\Intake\MessagePreview
- * @uses \OCA\Dossiq\Service\Support\SessionUid
  */
+#[CoversClass(\OCA\Dossiq\Controller\IntakeTriageController::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\AssigneeNarrowing::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\CaseClassification::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\ClassificationSchemes::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\IntakeRequirements::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\DuplicatePolicy::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\TriageChannel::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\IntakeRoleGate::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\CaseHandlerGate::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\IntakeDeclarationView::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\CaseIntakeActs::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\IntakeFormDeclarations::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\IntakeRoutingDeclarations::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\TriageItemActs::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\TriageQueueView::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DeclaredClassificationLevels::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\MessagePreview::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SessionUid::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\JsonPreference::class)]
 final class IntakeTriageControllerTest extends TestCase {
 
 	/**
@@ -233,7 +234,7 @@ final class IntakeTriageControllerTest extends TestCase {
 		$schemes = new ClassificationSchemes(appConfig: $appConfig);
 
 		return new IntakeTriageController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			userSession: $session,
 			roleGate: new IntakeRoleGate(userSession: $session, policy: $policy),
 			handlerGate: new CaseHandlerGate(userSession: $session, caseAccessGuard: $guard),
@@ -247,8 +248,8 @@ final class IntakeTriageControllerTest extends TestCase {
 				routing: new IntakeRoutingDeclarations(
 					narrowing: new AssigneeNarrowing(),
 					duplicates: new DuplicatePolicy(
-						container: $this->createMock(originalClassName: ContainerInterface::class),
-						groupManager: $this->createMock(originalClassName: IGroupManager::class),
+						container: $this->createMock(ContainerInterface::class),
+						groupManager: $this->createMock(IGroupManager::class),
 						logger: new NullLogger()
 					),
 					refusal: $this->refusal,

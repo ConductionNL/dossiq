@@ -24,19 +24,20 @@ use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\AanvullingsverzoekResolutionService;
 use OCA\Dossiq\Service\AanvullingsverzoekService;
 use OCA\Dossiq\Service\InformationRequestService;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use Stringable;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The calls one recorded answer makes.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\AanvullingsverzoekResolutionService::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[UsesClass(\OCA\Dossiq\Service\AanvullingAnswerRun::class)]
 #[UsesClass(\OCA\Dossiq\Service\ItemArrivalMarker::class)]
-#[CoversClass(\OCA\Dossiq\Service\AanvullingsverzoekResolutionService::class)]
 class AanvullingsverzoekAnswerFlowTest extends TestCase {
 
 	/**

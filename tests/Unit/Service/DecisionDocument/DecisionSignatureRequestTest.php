@@ -29,12 +29,13 @@ use OCA\Dossiq\Service\DecisionMoves;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Pins the refusals before filinq is asked, the seat check before the request, and the waiting record.
  *
- * @covers \OCA\Dossiq\Service\DecisionDocument\DecisionSignatureRequest
  */
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\DecisionSignatureRequest::class)]
 class DecisionSignatureRequestTest extends TestCase {
 
 	/**
@@ -72,10 +73,10 @@ class DecisionSignatureRequestTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->stateMachine = $this->createMock(originalClassName: DecisionMoves::class);
-		$this->repository = $this->createMock(originalClassName: DecisionDocumentRepository::class);
-		$this->coordinator = $this->createMock(originalClassName: CoordinatorRequirement::class);
-		$this->requester = $this->createMock(originalClassName: DocumentSigningRequester::class);
+		$this->stateMachine = $this->createMock(DecisionMoves::class);
+		$this->repository = $this->createMock(DecisionDocumentRepository::class);
+		$this->coordinator = $this->createMock(CoordinatorRequirement::class);
+		$this->requester = $this->createMock(DocumentSigningRequester::class);
 	}//end setUp()
 
 	/**

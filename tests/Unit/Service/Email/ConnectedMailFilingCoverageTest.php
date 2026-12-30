@@ -29,13 +29,15 @@ use OCA\Dossiq\Service\Email\ConnectedMailFiling;
 use OCA\Dossiq\Tests\Support\FakeMailGateway;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A mail without subject, typed attachments or resolvable document types.
  *
- * @covers \OCA\Dossiq\Service\Email\ConnectedMailFiling
- * @uses \OCA\Dossiq\Service\Email\MailDocumentNames
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\ConnectedMailFiling::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\MailDocumentNames::class)]
 class ConnectedMailFilingCoverageTest extends TestCase {
 
 	/**
@@ -55,16 +57,16 @@ class ConnectedMailFilingCoverageTest extends TestCase {
 			'attachments' => [['name' => 'scan', 'mimeType' => '', 'content' => 'bytes']],
 		];
 		$stored = [];
-		$documents = $this->createMock(originalClassName: CaseDocumentsService::class);
+		$documents = $this->createMock(CaseDocumentsService::class);
 		$documents->method('uploadDocument')->willReturnCallback(
 			static function (string $caseId, string $fileName, string $content, array $metadata) use (&$stored): array {
 				$stored[$fileName] = $metadata;
 				return ['id' => 'doc'];
 			}
 		);
-		$types = $this->createMock(originalClassName: DocumentTypeResolver::class);
+		$types = $this->createMock(DocumentTypeResolver::class);
 		$types->method('resolve')->willReturn('');
-		$correspondents = $this->createMock(originalClassName: CorrespondentWriter::class);
+		$correspondents = $this->createMock(CorrespondentWriter::class);
 		$correspondents->method('partyHolding')->willReturn('');
 
 		$filing = new ConnectedMailFiling(mail: $mail, documents: $documents, correspondents: $correspondents, types: $types, logger: new NullLogger());

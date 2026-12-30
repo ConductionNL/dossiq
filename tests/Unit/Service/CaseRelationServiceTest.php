@@ -36,16 +36,18 @@ use OCA\Dossiq\Service\Relation\SubjectLinkRule;
 use OCA\Dossiq\Service\Notice\CaseActNotices;
 use OCP\IL10N;
 use OCA\Dossiq\Service\SettingsService;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for CaseRelationService.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseRelationService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Relation\CaseHierarchyOverlapGuard::class)]
 #[UsesClass(\OCA\Dossiq\Service\Relation\CaseRelationCodec::class)]
 #[UsesClass(\OCA\Dossiq\Service\Relation\CaseRelationLabels::class)]
@@ -57,7 +59,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[UsesClass(\OCA\Dossiq\Service\Cases\CaseMergeStore::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ReferenceId::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
-#[CoversClass(\OCA\Dossiq\Service\CaseRelationService::class)]
 class CaseRelationServiceTest extends TestCase {
 
 	/**

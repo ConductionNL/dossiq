@@ -116,12 +116,33 @@ class PackageIds {
 	 * @param array<int, string> $ids Collected ids, appended in place.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	private function collectIds(mixed $value, array &$ids): void {
 		if (is_array($value) === false) {
 			return;
 		}
 
+		array_push($ids, ...$this->ownIds(value: $value));
+		foreach ($value as $entry) {
+			if (is_array($entry) === true) {
+				$this->collectIds(value: $entry, ids: $ids);
+			}
+		}
+	}//end collectIds()
+
+	/**
+	 * The non-empty `id` and `uuid` one level of a structure carries itself.
+	 *
+	 * @param array<mixed> $value One level of the decoded structure.
+	 *
+	 * @return array<int, string> Its ids, trimmed, `id` first.
+	 *
+	 * @spec openspec/specs/case-types/spec.md
+	 */
+	private function ownIds(array $value): array {
+		$ids = [];
 		foreach (['id', 'uuid'] as $key) {
 			$candidate = ($value[$key] ?? null);
 			if (is_string($candidate) === true && trim($candidate) !== '') {
@@ -129,10 +150,6 @@ class PackageIds {
 			}
 		}
 
-		foreach ($value as $entry) {
-			if (is_array($entry) === true) {
-				$this->collectIds(value: $entry, ids: $ids);
-			}
-		}
-	}//end collectIds()
+		return $ids;
+	}//end ownIds()
 }//end class

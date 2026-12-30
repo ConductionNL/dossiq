@@ -29,17 +29,18 @@ use OCA\Dossiq\Service\DeadlinePauseService;
 use OCA\Dossiq\Service\Pause\PauseReasonReader;
 use OCA\Dossiq\Service\TermDeclarationReader;
 use OCA\Dossiq\Service\TermService;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The pre-flight pause check and the rationale a suspension is written with.
+ *
  */
-#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[CoversClass(\OCA\Dossiq\Service\DeadlinePauseService::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class DeadlinePauseServiceCoverageTest extends TestCase {
 
 	/**
@@ -69,16 +70,16 @@ class DeadlinePauseServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->terms = $this->createMock(originalClassName: TermService::class);
+		$this->terms = $this->createMock(TermService::class);
 		$this->terms->method('getTermijnInstance')->willReturnMap(
 			[
 				['term-1', ['id' => 'term-1', 'case' => ' case-1 ', 'status' => 'running']],
 				['term-paused', ['id' => 'term-paused', 'case' => 'case-1', 'status' => 'paused']],
 			]
 		);
-		$this->declarations = $this->createMock(originalClassName: TermDeclarationReader::class);
+		$this->declarations = $this->createMock(TermDeclarationReader::class);
 		$this->declarations->method('forCase')->willReturn(['suspensionAllowed' => true, 'maxSuspensionDays' => 30]);
-		$this->reasons = $this->createMock(originalClassName: PauseReasonReader::class);
+		$this->reasons = $this->createMock(PauseReasonReader::class);
 	}//end setUp()
 
 	/**

@@ -28,22 +28,23 @@ namespace OCA\Dossiq\Tests\Unit\Service\CaseDefinition;
 
 use OCA\Dossiq\Service\CaseDefinition\WorkflowDeployer;
 use OCA\Dossiq\Service\SettingsService;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ZipArchive;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Characterisation tests for WorkflowDeployer::deploy().
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\WorkflowDeployer::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDefinition\RowTarget::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDefinition\WorkflowEntry::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDefinition\TemplateToStore::class)]
-#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\WorkflowDeployer::class)]
 class WorkflowDeployerTest extends TestCase {
 
 	/**

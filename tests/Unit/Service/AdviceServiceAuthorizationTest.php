@@ -41,13 +41,13 @@ use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Notification\IManager as INotificationManager;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Typed stub for the OpenRegister ObjectService.
@@ -90,7 +90,9 @@ interface AdviceObjectServiceStub {
 
 /**
  * Unit tests for AdviceService transition authorization.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\AdviceService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Advice\AdviceAuthorizationGuard::class)]
 #[UsesClass(\OCA\Dossiq\Service\Advice\AdviceNotifier::class)]
 #[UsesClass(\OCA\Dossiq\Service\Advice\AdviceRepository::class)]
@@ -98,7 +100,6 @@ interface AdviceObjectServiceStub {
 #[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 #[UsesClass(\OCA\Dossiq\Service\Advice\AdviceRequestFiling::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ConfiguredSchemaRows::class)]
-#[CoversClass(\OCA\Dossiq\Service\AdviceService::class)]
 class AdviceServiceAuthorizationTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
@@ -161,7 +162,7 @@ class AdviceServiceAuthorizationTest extends TestCase {
 			static function (string $key): string {
 				return [
 					'register' => 'dossiq',
-					'advies_aanvraag_schema' => 'adviesAanvraag',
+					'advice_request_record_schema' => 'adviceRequestRecord',
 					'case_schema' => 'case',
 				][$key] ?? '';
 			}
@@ -174,7 +175,7 @@ class AdviceServiceAuthorizationTest extends TestCase {
 			userSession: $this->userSession,
 			logger: $logger,
 			filing: new AdviceRequestFiling(
-				delegation: $this->createMock(originalClassName: AdviceDelegationService::class),
+				delegation: $this->createMock(AdviceDelegationService::class),
 				settingsService: $this->settingsService,
 				logger: $logger,
 			),

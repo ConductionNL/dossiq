@@ -30,7 +30,7 @@ class ObjectionDecisionStatusesTest extends TestCase {
 	public function testEveryStoredStatusIsAllowed(): void {
 		$root = dirname(__DIR__, 3);
 		$register = json_decode((string)file_get_contents($root . '/lib/Settings/dossiq_register.json'), true);
-		$enum = $register['components']['schemas']['bezwaarDecision']['properties']['status']['enum'];
+		$enum = $register['components']['schemas']['objectionDecision']['properties']['status']['enum'];
 
 		$source = (string)file_get_contents($root . '/lib/Service/Objection/DecisionService.php');
 		preg_match_all("/'status' => '([a-z-]+)'/", $source, $written);

@@ -33,23 +33,24 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Term\CaseDeadlineMirror;
 use OCA\Dossiq\Service\Term\TermInstanceStore;
 use OCA\Dossiq\Service\TermService;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Covers the refusals DeadlineExtensionService's other tests leave out.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\DeadlineExtensionService::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\CaseDeadlineMirror::class)]
 #[UsesClass(\OCA\Dossiq\Service\ExtensionRun::class)]
 #[UsesClass(\OCA\Dossiq\Service\ExtensionLimits::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\MirroredCaseDeadline::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\StatutoryTermReading::class)]
-#[CoversClass(\OCA\Dossiq\Service\DeadlineExtensionService::class)]
 class DeadlineExtensionServiceCoverageTest extends TestCase {
 
 	/**
@@ -72,8 +73,8 @@ class DeadlineExtensionServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->terms = $this->createMock(originalClassName: TermService::class);
-		$this->dates = $this->createMock(originalClassName: CaseDateNormaliser::class);
+		$this->terms = $this->createMock(TermService::class);
+		$this->dates = $this->createMock(CaseDateNormaliser::class);
 		$this->dates->method('parse')->willReturnCallback(static fn (mixed $value): DateTimeImmutable => new DateTimeImmutable((string)$value));
 		$this->dates->method('formatCalendarDate')->willReturnCallback(static fn (DateTimeInterface $moment): string => $moment->format('Y-m-d'));
 	}//end setUp()
@@ -89,9 +90,9 @@ class DeadlineExtensionServiceCoverageTest extends TestCase {
 		$mirror = null;
 		if ($withMirror === true) {
 			$mirror = new CaseDeadlineMirror(
-				settingsService: $this->createMock(originalClassName: SettingsService::class),
-				store: $this->createMock(originalClassName: TermInstanceStore::class),
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				settingsService: $this->createMock(SettingsService::class),
+				store: $this->createMock(TermInstanceStore::class),
+				logger: $this->createMock(LoggerInterface::class),
 			);
 		}
 

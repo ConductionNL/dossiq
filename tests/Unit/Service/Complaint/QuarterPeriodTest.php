@@ -18,6 +18,7 @@ use OCA\Dossiq\Service\Complaint\QuarterParam;
 use OCA\Dossiq\Service\Complaint\QuarterPeriod;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(\OCA\Dossiq\Service\Complaint\QuarterPeriod::class)]
 #[CoversClass(\OCA\Dossiq\Service\Complaint\QuarterParam::class)]

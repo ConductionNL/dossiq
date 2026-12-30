@@ -29,12 +29,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\BerichtenboxAdapter;
 use DateTimeImmutable;
 use OCA\Dossiq\Service\BerichtenboxAdapter\BerichtenboxAdapterInterface;
 use OCA\Dossiq\Service\BerichtenboxAdapter\MockAdapter;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * What the mock answers and what it logs.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\BerichtenboxAdapter\MockAdapter::class)]
 class MockAdapterTest extends TestCase {
@@ -95,7 +96,7 @@ class MockAdapterTest extends TestCase {
 			subject: 'Besluit',
 			body: 'De tekst',
 			typeCode: 'BESLUIT',
-			attachment: 'files/besluit.pdf',
+			options: ['attachment' => 'files/besluit.pdf'],
 		);
 
 		$this->assertSame('MockBerichtenbox: Message sent', $logged['message']);

@@ -23,11 +23,12 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\CaseType;
 
 use OCA\Dossiq\Service\CaseType\CaseTypeHandling;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The user a new case falls to, read off the declared block or the legacy `defaultAssignee` string.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\CaseType\CaseTypeHandling::class)]
 class CaseTypeHandlingDefaultHandlerTest extends TestCase {

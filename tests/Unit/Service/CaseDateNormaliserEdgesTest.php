@@ -37,16 +37,17 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\TenantConfigurationService;
 use OCA\Dossiq\Service\TenantContext;
 use OCP\AppFramework\Utility\ITimeFactory;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Edge cases of CaseDateNormaliser.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 class CaseDateNormaliserEdgesTest extends TestCase {
@@ -64,7 +65,7 @@ class CaseDateNormaliserEdgesTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -83,15 +84,15 @@ class CaseDateNormaliserEdgesTest extends TestCase {
 		mixed $engine = null,
 	): CaseDateNormaliser {
 		if ($context === null) {
-			$context = $this->createMock(originalClassName: TenantContext::class);
+			$context = $this->createMock(TenantContext::class);
 			$context->method('isBound')->willReturn(false);
 		}
 
 		if ($config === null) {
-			$config = $this->createMock(originalClassName: TenantConfigurationService::class);
+			$config = $this->createMock(TenantConfigurationService::class);
 		}
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		if ($engine instanceof \Throwable) {
 			$settings->method('getOpenRegisterClass')->willThrowException($engine);
 		} else {
@@ -100,7 +101,7 @@ class CaseDateNormaliserEdgesTest extends TestCase {
 
 		$settings->method('getConfigValue')->willReturn('Europe/Berlin');
 
-		$clock = $this->createMock(originalClassName: ITimeFactory::class);
+		$clock = $this->createMock(ITimeFactory::class);
 		$clock->method('now')->willReturn(new DateTimeImmutable('2026-03-10T11:15:30+00:00'));
 
 		return new CaseDateNormaliser(
@@ -118,7 +119,7 @@ class CaseDateNormaliserEdgesTest extends TestCase {
 	 * @return TenantContext&MockObject
 	 */
 	private function boundTenant(): TenantContext {
-		$context = $this->createMock(originalClassName: TenantContext::class);
+		$context = $this->createMock(TenantContext::class);
 		$context->method('isBound')->willReturn(true);
 		$context->method('getTenantId')->willReturn('tenant-9');
 
@@ -214,7 +215,7 @@ class CaseDateNormaliserEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testABoundTenantWithoutConfigurationFallsBack(): void {
-		$config = $this->createMock(originalClassName: TenantConfigurationService::class);
+		$config = $this->createMock(TenantConfigurationService::class);
 		$config->expects($this->once())->method('getConfig')->with('tenant-9')->willReturn(null);
 
 		$this->logger->expects($this->never())->method('debug');
@@ -235,7 +236,7 @@ class CaseDateNormaliserEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testATenantThatThrowsIsLoggedAndFallsBack(): void {
-		$config = $this->createMock(originalClassName: TenantConfigurationService::class);
+		$config = $this->createMock(TenantConfigurationService::class);
 		$config->method('getConfig')->willThrowException(new RuntimeException('tenant store down'));
 
 		$this->logger->expects($this->once())->method('debug')->with(
@@ -256,7 +257,7 @@ class CaseDateNormaliserEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testANonStringTenantZoneIsRefused(): void {
-		$config = $this->createMock(originalClassName: TenantConfigurationService::class);
+		$config = $this->createMock(TenantConfigurationService::class);
 		$config->method('getConfig')->willReturn(['timezone' => ['Europe/Berlin']]);
 
 		$this->logger->expects($this->once())->method('info');

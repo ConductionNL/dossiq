@@ -40,14 +40,14 @@ use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\TranslatedText;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use ReflectionMethod;
 use RuntimeException;
 use Throwable;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * An object service answering find() and updateObject() from a behaviour.
@@ -115,13 +115,14 @@ final class GoldenRebindObjects {
  *
  * Set GOLDEN_RECORD=1 to rewrite the golden file; a recording run compares
  * nothing, so run once more without it.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseRebindService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Cases\RebindMove::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseType\WorkflowTemplateBinding::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeChangeRecords::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\CaseRecordAccess::class)]
-#[CoversClass(\OCA\Dossiq\Service\CaseRebindService::class)]
-#[CoversClass(\OCA\Dossiq\Service\Cases\RebindMove::class)]
 class CaseRebindServiceGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 
@@ -216,7 +217,8 @@ class CaseRebindServiceGoldenTest extends TestCase {
 			$log = [];
 			$service = $this->service(behaviour: $behaviour, log: $log);
 			try {
-				$answer = $service->$method(...$args);
+				// rebind takes its named arguments as one request array.
+				$answer = ($method === 'rebind' ? $service->rebind(request: $args) : $service->$method(...$args));
 			} catch (RefusedException $e) {
 				$answer = ['refused' => $e->getRule(), 'sentence' => $e->getSentence(), 'status' => $e->getStatus()];
 			} catch (Throwable $e) {
@@ -238,7 +240,7 @@ class CaseRebindServiceGoldenTest extends TestCase {
 		$cases = self::cases();
 		[, $args, $behaviour] = $cases['rebind / happy path'];
 		$log = [];
-		$answer = $this->service(behaviour: $behaviour, log: $log)->rebind(...$args);
+		$answer = $this->service(behaviour: $behaviour, log: $log)->rebind(request: $args);
 
 		self::assertTrue(condition: $answer['rebound']);
 		$actors = [];

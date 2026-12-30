@@ -50,13 +50,13 @@ use OCA\Dossiq\Service\Ai\AiPiiRedactor;
 use OCA\Dossiq\Service\Ai\AiPromptFactory;
 use OCA\Dossiq\Service\AiService;
 use OCP\IAppConfig;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * ObjectService stub matching the audit writer's named-arg signature.
@@ -90,7 +90,9 @@ class FailingAiService extends AiService {
 
 /**
  * A failed AI call is recorded, and the DPIA acknowledgement is enforced.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\AiService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Ai\AiAuditLog::class)]
 #[UsesClass(\OCA\Dossiq\Service\Ai\AiRequest::class)]
 #[UsesClass(\OCA\Dossiq\Service\Ai\AiEndpointGuard::class)]
@@ -98,7 +100,6 @@ class FailingAiService extends AiService {
 #[UsesClass(\OCA\Dossiq\Service\Ai\AiPiiRedactor::class)]
 #[UsesClass(\OCA\Dossiq\Service\Ai\AiPromptFactory::class)]
 #[UsesClass(\OCA\Dossiq\Service\Outbound\OutboundUrlGuard::class)]
-#[CoversClass(\OCA\Dossiq\Service\AiService::class)]
 class AiServiceFailureAndDpiaGateTest extends TestCase {
 
 	/**

@@ -35,14 +35,16 @@ use OCA\Dossiq\Service\Intake\AdmissibilityJudgement;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\UnreadTriggerService;
 use OCA\Dossiq\Tests\Unit\Service\Transitions\SourceL10n;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for the findings and warnings of PublicationChecks.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseType\PublicationChecks::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\RemedyClauseDeclaration::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeDeclarationChecks::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeHandling::class)]
@@ -56,7 +58,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 #[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\StoredArray::class)]
 #[UsesClass(\OCA\Dossiq\Service\UnreadTriggerService::class)]
-#[CoversClass(\OCA\Dossiq\Service\CaseType\PublicationChecks::class)]
 class PublicationChecksFindingsTest extends TestCase {
 
 	/**
@@ -142,7 +143,7 @@ class PublicationChecksFindingsTest extends TestCase {
 			}//end searchObjects()
 		};
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default=''): string => match ($key) {
@@ -160,13 +161,13 @@ class PublicationChecksFindingsTest extends TestCase {
 			store: $store,
 			declarations: new CaseTypeDeclarationChecks(
 				acknowledgement: new CaseTypeAcknowledgement(l10n: new SourceL10n()),
-				admissibility: $this->createMock(originalClassName: AdmissibilityJudgement::class),
+				admissibility: $this->createMock(AdmissibilityJudgement::class),
 				remedy: new RemedyClauseDeclaration(l10n: new SourceL10n()),
 				handling: new CaseTypeHandling(),
 			),
 			unreadTriggers: new UnreadTriggerService(l10n: new SourceL10n()),
 			reachability: new CaseTypeReachability(),
-			senders: $this->createMock(originalClassName: SenderIdentity::class),
+			senders: $this->createMock(SenderIdentity::class),
 		);
 	}//end checks()
 

@@ -23,20 +23,22 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The migration's edges: an OpenRegister without runAs(), a template schema
  * that is not configured or cannot be read, and a template's own description.
  *
- * @covers \OCA\Dossiq\Service\Workflow\WorkflowTemplateFlowMigrator
- * @uses   \OCA\Dossiq\Service\Flow\FlowMigrationSummary
- * @uses   \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses   \OCA\Dossiq\Service\Support\RowList
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- * @uses \OCA\Dossiq\Service\Support\TranslatedText
- * @uses \OCA\Dossiq\Service\Transitions\TransitionLabel
- * @uses \OCA\Dossiq\Service\Workflow\FlowMigrationPass
  */
+#[CoversClass(\OCA\Dossiq\Service\Workflow\WorkflowTemplateFlowMigrator::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\FlowMigrationSummary::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\RowList::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\TransitionLabel::class)]
+#[UsesClass(\OCA\Dossiq\Service\Workflow\FlowMigrationPass::class)]
 class WorkflowTemplateFlowMigratorEdgesTest extends TestCase {
 
 	/**

@@ -49,15 +49,19 @@ use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Tests\Unit\Service\Transitions\SourceL10n;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCA\Dossiq\Service\Email\SenderIdentity;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for the handling-switch half of CaseTypePublishService::validate().
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseTypePublishService::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseType\PublicationChecks::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseType\CaseTypeDeclarationChecks::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeHandling::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseTypeAcknowledgement::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseTypeResolver::class)]
@@ -73,9 +77,6 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\Dossiq\Service\CaseType\RowOrigins::class)]
 #[UsesClass(\OCA\Dossiq\Service\Cases\CaseMergeStore::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
-#[CoversClass(\OCA\Dossiq\Service\CaseTypePublishService::class)]
-#[CoversClass(\OCA\Dossiq\Service\CaseType\PublicationChecks::class)]
-#[CoversClass(\OCA\Dossiq\Service\CaseType\CaseTypeDeclarationChecks::class)]
 class CaseTypePublishValidationTest extends TestCase {
 
 	/**
@@ -173,13 +174,13 @@ class CaseTypePublishValidationTest extends TestCase {
 				store: $store,
 				declarations: new CaseTypeDeclarationChecks(
 					acknowledgement: new CaseTypeAcknowledgement(l10n: new SourceL10n()),
-					admissibility: $this->createMock(originalClassName: AdmissibilityJudgement::class),
+					admissibility: $this->createMock(AdmissibilityJudgement::class),
 					remedy: new RemedyClauseDeclaration(l10n: new SourceL10n()),
 					handling: new CaseTypeHandling(),
 				),
 				unreadTriggers: new UnreadTriggerService(l10n: new SourceL10n()),
 				reachability: new CaseTypeReachability(),
-				senders: $this->createMock(originalClassName: SenderIdentity::class),
+				senders: $this->createMock(SenderIdentity::class),
 			),
 			fieldRules: new CaseStateFieldRuleProjector(
 				store: $store,
