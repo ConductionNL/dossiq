@@ -82,7 +82,8 @@ final class RetentionTemplateFigures {
 	public function byYear(array $render): array {
 		$years = [];
 		foreach (['toDestroy' => self::TO_DESTROY, 'toTransfer' => self::TO_TRANSFER, 'total' => 'total'] as $field => $key) {
-			$years = $this->addSeries(years: $years, field: $field, groups: (array)($this->section(render: $render, key: $key)['groups'] ?? []));
+			$series = [$field => (array)($this->section(render: $render, key: $key)['groups'] ?? [])];
+			$years = $this->addSeries(years: $years, series: $series);
 		}
 
 		ksort($years);
@@ -94,13 +95,13 @@ final class RetentionTemplateFigures {
 	 * Add the buckets of one series section to the per-year totals.
 	 *
 	 * @param array<int, array<string, int>> $years  The totals so far, by year.
-	 * @param string                         $field  The total the series fills.
-	 * @param array<int, mixed>              $groups The series' buckets.
+	 * @param array<string, array<int, mixed>> $series The series' buckets, keyed by the total they fill.
 	 *
 	 * @return array<int, array<string, int>> The totals.
 	 */
-	private function addSeries(array $years, string $field, array $groups): array {
-		foreach ($groups as $group) {
+	private function addSeries(array $years, array $series): array {
+		$field = (string)array_key_first($series);
+		foreach ((array)reset($series) as $group) {
 			$group = (array)$group;
 			$year = (int)substr((string)($group['label'] ?? $group['key'] ?? ''), 0, 4);
 			if ($year === 0) {

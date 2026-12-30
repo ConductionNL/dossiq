@@ -82,10 +82,7 @@ class RetentionReportController extends Controller {
 		}
 
 		$today = new DateTimeImmutable('today');
-		$chosen = (int)$today->format('Y');
-		if (preg_match('/^\d{4}$/', $year) === 1) {
-			$chosen = (int)$year;
-		}
+		$chosen = $this->chosenYear(year: $year, today: $today);
 
 		try {
 			return new JSONResponse($this->report->forYear(year: $chosen, today: $today));
@@ -93,6 +90,22 @@ class RetentionReportController extends Controller {
 			return new JSONResponse(['message' => $exception->getMessage()], Http::STATUS_SERVICE_UNAVAILABLE);
 		}
 	}//end index()
+
+	/**
+	 * The year asked for, or the current year when it is not four digits.
+	 *
+	 * @param string            $year  The requested year.
+	 * @param DateTimeImmutable $today Today.
+	 *
+	 * @return int The year.
+	 */
+	private function chosenYear(string $year, DateTimeImmutable $today): int {
+		if (preg_match('/^\d{4}$/', $year) === 1) {
+			return (int)$year;
+		}
+
+		return (int)$today->format('Y');
+	}//end chosenYear()
 
 	/**
 	 * Refuse a caller outside the reporting audience.
