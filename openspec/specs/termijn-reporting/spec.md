@@ -59,7 +59,7 @@ offers one.
 - **THEN** it SHALL show a progress figure and a days-left count
 
 #### Scenario: an extension moves the figure without a write
-@e2e tests/e2e/phase-terms-and-the-internal-target.spec.ts
+@e2e exclude covered by tests/Unit/Service/ExtensionMovesTheFigureTest.php::testAnExtensionMovesTheDaysLeftOnTheNextReadAndWritesNothing (phpunit)
 
 - **GIVEN** a case showing 4 days left
 - **WHEN** its term is extended by 14 days
