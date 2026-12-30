@@ -71,7 +71,6 @@ use Psr\Log\NullLogger;
  *
  * @spec openspec/changes/archive/2026-06-13-mobiel-inspectie-offline/tasks.md#task-8
  */
- *
 #[CoversClass(\OCA\Dossiq\Controller\FieldEvidenceController::class)]
 #[UsesClass(\OCA\Dossiq\Service\EvidenceMetadataService::class)]
 #[UsesClass(\OCA\Dossiq\Service\TranscriptionService::class)]

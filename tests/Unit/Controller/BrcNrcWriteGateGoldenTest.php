@@ -49,7 +49,6 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/zgw-api-mapping/spec.md
  */
- *
 #[CoversClass(\OCA\Dossiq\Controller\BrcController::class)]
 #[CoversClass(\OCA\Dossiq\Controller\NrcController::class)]
 #[UsesClass(\OCA\Dossiq\Controller\ZgwController::class)]

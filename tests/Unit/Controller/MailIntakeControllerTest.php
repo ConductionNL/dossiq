@@ -67,7 +67,6 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec openspec/specs/inbound-mail-filters/spec.md
  */
- *
 #[CoversClass(\OCA\Dossiq\Controller\MailIntakeController::class)]
 #[CoversClass(\OCA\Dossiq\Controller\ManualFiling::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\FilingChoices::class)]

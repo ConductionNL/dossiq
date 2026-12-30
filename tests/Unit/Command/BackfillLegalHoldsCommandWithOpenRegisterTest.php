@@ -46,11 +46,9 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 
 /**
- * @runTestsInSeparateProcesses
- */
-#[CoversClass(\OCA\Dossiq\Command\BackfillLegalHoldsCommand::class)]
  * The backfill command against OpenRegister's real classes, each test in a
  * process of its own.
+ */
 #[CoversClass(BackfillLegalHoldsCommand::class)]
 #[UsesClass(HoldRun::class)]
 #[RunTestsInSeparateProcesses]

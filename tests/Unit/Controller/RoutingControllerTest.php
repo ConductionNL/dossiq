@@ -44,7 +44,6 @@ use RuntimeException;
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
- *
 #[CoversClass(\OCA\Dossiq\Controller\RoutingController::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\AdminCaller::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\CaseStepReroute::class)]

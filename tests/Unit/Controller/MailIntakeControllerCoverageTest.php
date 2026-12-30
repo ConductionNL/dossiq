@@ -62,7 +62,6 @@ use RuntimeException;
  *
  * @spec openspec/specs/inbound-mail-filters/spec.md
  */
- *
 #[CoversClass(\OCA\Dossiq\Controller\MailIntakeController::class)]
 #[UsesClass(\OCA\Dossiq\Controller\ManualFiling::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\FilingChoices::class)]

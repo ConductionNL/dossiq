@@ -47,7 +47,6 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/changes/archive/2026-12-07-cases-are-archival-no-delete/tasks.md#task-4-1
  */
- *
 #[CoversClass(\OCA\Dossiq\Controller\RetentionClocksController::class)]
 #[CoversClass(\OCA\Dossiq\Controller\Support\LiveCaseRetentionClocks::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\CaseAccessRefusal::class)]

@@ -156,7 +156,6 @@ final class BrcStore {
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
- *
 #[CoversClass(\OCA\Dossiq\Controller\BrcController::class)]
 #[CoversClass(\OCA\Dossiq\Controller\ZgwController::class)]
 #[CoversClass(\OCA\Dossiq\Service\Zgw\BrcCrossRegisterSync::class)]

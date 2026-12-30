@@ -52,7 +52,6 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
  */
- *
 #[CoversClass(\OCA\Dossiq\Controller\RecallController::class)]
 #[UsesClass(\OCA\Dossiq\Review\RecallSamples::class)]
 #[UsesClass(\OCA\Dossiq\Review\RecallSampleStore::class)]

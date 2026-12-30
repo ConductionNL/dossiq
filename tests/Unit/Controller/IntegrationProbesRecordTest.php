@@ -56,12 +56,11 @@ use OCP\App\IAppManager;
 
 /**
  * The probe and save side of pluggable-integration-registry.
- */
-#[UsesClass(\OCA\Dossiq\Controller\Support\AdminCaller::class)]
+ * */
 #[CoversClass(\OCA\Dossiq\Controller\EmailSettingsController::class)]
 #[CoversClass(\OCA\Dossiq\Controller\Support\MailIntakeSettings::class)]
 #[CoversClass(\OCA\Dossiq\Controller\SettingsController::class)]
- * */
+#[UsesClass(\OCA\Dossiq\Controller\Support\AdminCaller::class)]
 #[CoversClass(\OCA\Dossiq\Controller\StufController::class)]
 class IntegrationProbesRecordTest extends TestCase {
 
