@@ -170,7 +170,7 @@ class RetentionReportTest extends TestCase {
 	public function testTheCardOpensTheCurrentYear(): void {
 		$thisYear = (int)(new DateTimeImmutable('today'))->format('Y');
 		foreach (['', '25', 'next'] as $asked) {
-			$report = $this->createMock(originalClassName: RetentionReportInterface::class);
+			$report = $this->createMock(RetentionReportInterface::class);
 			$report->expects($this->once())->method('forYear')
 				->with($this->identicalTo(value: $thisYear))
 				->willReturn(['year' => $thisYear]);

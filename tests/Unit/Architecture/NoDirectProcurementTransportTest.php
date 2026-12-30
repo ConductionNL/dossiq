@@ -103,7 +103,7 @@ class NoDirectProcurementTransportTest extends TestCase {
 	 */
 	public function testNoForbiddenPlatformHostIsHardCoded(): void {
 		$sources = self::sources(dir: '');
-		$this->assertGreaterThan(expected: 500, actual: count($sources), message: 'lib/ was read');
+		$this->assertGreaterThan(500, actual: count($sources), message: 'lib/ was read');
 
 		foreach (self::FORBIDDEN_HOSTS as $spec => $hosts) {
 			$this->assertSame(expected: [], actual: self::mentioning(sources: $sources, tokens: $hosts), message: $spec);
@@ -120,7 +120,7 @@ class NoDirectProcurementTransportTest extends TestCase {
 	 */
 	public function testContractAndPublicationCodeOpenNoRawClient(): void {
 		$sources = self::sources(dir: 'Service/Contract') + self::sources(dir: 'Service/Publication');
-		$this->assertGreaterThan(expected: 10, actual: count($sources), message: 'the contract and publication code was read');
+		$this->assertGreaterThan(10, actual: count($sources), message: 'the contract and publication code was read');
 
 		$this->assertSame(expected: [], actual: self::mentioning(sources: $sources, tokens: self::FORBIDDEN_CLIENTS));
 	}//end testContractAndPublicationCodeOpenNoRawClient()

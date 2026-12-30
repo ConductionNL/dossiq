@@ -219,7 +219,7 @@ class TermijnTimerRollTest extends TestCase {
 		);
 		$service = new TermTimerService(
 			settingsService: $settings,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			dates: $this->caseDates(),
 			fallbackCalendar: new WorkingDayCalculator(),
 		);
