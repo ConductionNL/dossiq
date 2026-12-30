@@ -172,4 +172,28 @@ class RetentionTemplateRenderTest extends TestCase {
 
 		$this->render(rows: [['slug' => 'retention']], json: 'not json')->year(year: 2026);
 	}//end testAnAnswerThatIsNotJsonIsRefused()
+
+	/**
+	 * The report for a year holds the year's figures, the overdue count and the per-year window around the year.
+	 *
+	 * @return void
+	 */
+	public function testTheReportForAYearRendersAllThreeTemplates(): void {
+		$json = (string)json_encode(['sections' => [
+			['key' => 'toDestroy', 'groups' => [['label' => '2026', 'value' => 3.0]]],
+			['key' => 'toTransfer', 'groups' => [['label' => '2026', 'value' => 1.0]]],
+			['key' => 'total', 'groups' => [['label' => '2026', 'value' => 4.0], ['label' => '2027', 'value' => 0.0]]],
+			['key' => 'overdue', 'groups' => [['key' => 'Total', 'value' => 5.0]]],
+		]]);
+
+		$report = $this->render(rows: [['slug' => 'retention'], ['slug' => 'retention-overdue'], ['slug' => 'retention-by-year']], json: $json)
+			->forYear(year: 2026, today: new \DateTimeImmutable('2026-12-30'));
+
+		self::assertSame(expected: 5, actual: $report['overdue']);
+		self::assertSame(expected: [['year' => 2026, 'toDestroy' => 3, 'toTransfer' => 1, 'total' => 4]], actual: $report['byYear']);
+		self::assertSame(
+			expected: ['retention-by-year', '2016-01-01', '2056-12-31'],
+			actual: [$this->asked['slug'], $this->asked['from'], $this->asked['to']]
+		);
+	}//end testTheReportForAYearRendersAllThreeTemplates()
 }//end class

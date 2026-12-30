@@ -22,3 +22,8 @@ register, and the app SHALL carry no code that computes its figures.
 - **GIVEN** dossiq main after this change
 - **WHEN** the tree is searched for `RetentionFigures` and `RetentionReport`
 - **THEN** neither class exists and the route answers from the engine render
+
+## Deliberate differences from the former code
+
+- The per-year totals (`byYear`) cover the shown year minus 10 to plus 30 years. The engine fills every year of a period, so a century-wide period would give hundreds of empty buckets. Years outside the window, which the former code listed, are no longer listed; years without a case inside the window are left out, as before.
+- The listed cases come from the engine's `rows` section, sorted by action date and limited to 10,000 rows, as the former code's read limit was.

@@ -27,9 +27,11 @@ namespace OCA\Dossiq\Service\Archival;
 
 use DateTimeImmutable;
 use JsonSerializable;
+use OCA\Dossiq\Kernel\Contracts\RetentionReportInterface;
 use OCA\OpenRegister\Search\Service\Reporting\ReportParameters;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportTemplateGenerator;
+use Override;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
@@ -38,13 +40,20 @@ use RuntimeException;
  *
  * @spec openspec/changes/retention-report-template/specs/retention-report/spec.md
  */
-final class RetentionTemplateRender {
+final class RetentionTemplateRender implements RetentionReportInterface {
 
 	public const REGISTER = 'report-templates';
 
 	public const SLUG = 'retention';
 
 	public const OVERDUE_SLUG = 'retention-overdue';
+
+	public const BY_YEAR_SLUG = 'retention-by-year';
+
+	/**
+	 * The per-year counts cover this many years before and after the shown year (the engine fills every year of a period).
+	 */
+	public const BY_YEAR_SPAN = [10, 30];
 
 	private const OBJECT_SERVICE = 'OCA\OpenRegister\Service\ObjectService';
 
@@ -57,6 +66,43 @@ final class RetentionTemplateRender {
 		private readonly ContainerInterface $container,
 	) {
 	}//end __construct()
+
+	/**
+	 * The retention report for one year: the year's counts and cases, the overdue count and the per-year totals.
+	 *
+	 * @param int               $year  The year
+	 * @param DateTimeImmutable $today Today
+	 *
+	 * @return array<string, mixed> `year`, `toDestroy`, `toTransfer`, `overdue`, `byYear` and `cases`
+	 *
+	 * @spec openspec/changes/retention-report-template/specs/retention-report/spec.md
+	 */
+	#[Override]
+	public function forYear(int $year, DateTimeImmutable $today): array {
+		$report = $this->year(year: $year);
+		$report['overdue'] = $this->overdue(today: $today);
+		$report['byYear'] = $this->byYear(year: $year);
+
+		return $report;
+	}//end forYear()
+
+	/**
+	 * The cases counted per year of their archive action date, in a window around the shown year.
+	 *
+	 * @param int $year The year the screen shows
+	 *
+	 * @return array<int, array{year: int, toDestroy: int, toTransfer: int, total: int}> The years with a case
+	 *
+	 * @spec openspec/changes/retention-report-template/specs/retention-report/spec.md
+	 */
+	public function byYear(int $year): array {
+		$period = new ReportPeriod(
+			from: sprintf('%04d-01-01', max(1, ($year - self::BY_YEAR_SPAN[0]))),
+			to: sprintf('%04d-12-31', ($year + self::BY_YEAR_SPAN[1]))
+		);
+
+		return (new RetentionTemplateFigures())->byYear(render: $this->renderTemplate(slug: self::BY_YEAR_SLUG, period: $period));
+	}//end byYear()
 
 	/**
 	 * The figures of the cases whose archive action date falls in a year.

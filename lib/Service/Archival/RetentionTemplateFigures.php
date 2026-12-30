@@ -71,6 +71,35 @@ final class RetentionTemplateFigures {
 	}//end overdue()
 
 	/**
+	 * The per-year totals from the `retention-by-year` render, oldest year first, years without a case left out.
+	 *
+	 * @param array<string, mixed> $render The json document of the `retention-by-year` template.
+	 *
+	 * @spec openspec/specs/retention-report/spec.md#requirement-the-retention-report-counts-closed-cases-by-the-year-their-retention-period-ends
+	 *
+	 * @return array<int, array{year: int, toDestroy: int, toTransfer: int, total: int}> The years.
+	 */
+	public function byYear(array $render): array {
+		$years = [];
+		foreach (['toDestroy' => self::TO_DESTROY, 'toTransfer' => self::TO_TRANSFER, 'total' => 'total'] as $field => $key) {
+			foreach ((array)($this->section(render: $render, key: $key)['groups'] ?? []) as $group) {
+				$group = (array)$group;
+				$year = (int)substr((string)($group['label'] ?? $group['key'] ?? ''), 0, 4);
+				if ($year === 0) {
+					continue;
+				}
+
+				$years[$year] ??= ['year' => $year, 'toDestroy' => 0, 'toTransfer' => 0, 'total' => 0];
+				$years[$year][$field] = (int)round((float)($group['value'] ?? 0));
+			}
+		}
+
+		ksort($years);
+
+		return array_values(array_filter($years, static fn (array $entry): bool => $entry['total'] > 0));
+	}//end byYear()
+
+	/**
 	 * The value of a counted section, 0 when the render has none.
 	 *
 	 * @param array<string, mixed> $render The json document.
