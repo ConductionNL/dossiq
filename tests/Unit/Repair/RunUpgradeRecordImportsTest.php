@@ -13,12 +13,11 @@ use OCA\Dossiq\Repair\RunUpgradeRecordImports;
 use OCA\Dossiq\Service\Import\CaseRecordImport;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Repair\RunUpgradeRecordImports
- */
+#[CoversClass(\OCA\Dossiq\Repair\RunUpgradeRecordImports::class)]
 class RunUpgradeRecordImportsTest extends TestCase {
 	/**
 	 * The step, with the import answering what it is given.

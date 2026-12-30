@@ -25,17 +25,18 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
 use OCA\Dossiq\Service\Session\SessionDefinitionReader;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The Bezwaar case type of the bezwaar-beroep package holds its hearing as a
  * declared session (Awb 7:2 to 7:7), and the shipped example hearing names it.
  *
- * @covers \OCA\Dossiq\Service\Session\SessionDefinitionReader
- * @covers \OCA\Dossiq\Service\Session\SessionDefinition
  *
  * @spec openspec/changes/archive/2026-12-04-case-session-with-parties-and-minutes/tasks.md#2.2
  */
+#[CoversClass(\OCA\Dossiq\Service\Session\SessionDefinitionReader::class)]
+#[CoversClass(\OCA\Dossiq\Service\Session\SessionDefinition::class)]
 class BezwaarPackageHearingSessionTest extends TestCase {
 
 	/**

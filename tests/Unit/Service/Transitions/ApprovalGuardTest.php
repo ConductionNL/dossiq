@@ -17,12 +17,11 @@ use OCA\Dossiq\Service\Cases\ApprovalGate;
 use OCA\Dossiq\Service\Transitions\ApprovalGuard;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Transitions\ApprovalGuard
- *
- * @uses \OCA\Dossiq\Service\Transitions\GuardResult
- */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\ApprovalGuard::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\GuardResult::class)]
 class ApprovalGuardTest extends TestCase {
 
 	private ApprovalGate&MockObject $gate;

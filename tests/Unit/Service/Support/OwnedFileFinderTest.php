@@ -29,10 +29,9 @@ use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\IUser;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Support\OwnedFileFinder
- */
+#[CoversClass(\OCA\Dossiq\Service\Support\OwnedFileFinder::class)]
 class OwnedFileFinderTest extends TestCase {
 
 	/**

@@ -48,7 +48,7 @@ The system SHALL provide seed data for supervision case types with inspection-sp
 - **THEN** the repair step SHALL import a case type "Toezichtzaak Bouw" with:
   - Status types: Gepland, Inspectie fase 1, Inspectie fase 2, Inspectie fase 3, Rapport, Opvolging, Afgehandeld
   - Role types: inspecteur, contactpersoon, opdrachtgever
-  - Document types: constateringsrapport, inspectieRapport, foto's
+  - Document types: constateringsrapport, inspectionReport, foto's
   - Property definitions: bouwvergunningZaak (reference to permit case), inspectieFases (array: fundering/ruwbouw/oplevering), laatsteInspectieResultaat (enum: conform/niet_conform/deels_conform)
 
 #### Scenario: Import Toezichtzaak Milieu case type
@@ -91,6 +91,7 @@ The seed data import SHALL be idempotent -- running the repair step multiple tim
 **Feature tier**: V1
 
 #### Scenario: Re-import does not duplicate
+@e2e exclude covered by tests/Unit/Service/CaseDefinition/PackageInstallerTest.php::testASecondInstallOfTheSameVersionWritesNothing and tests/Unit/Service/CaseDefinition/PackageInstallerTest.php::testANewerVersionKeepsARowEditedHereAndNamesIt (phpunit)
 
 - **WHEN** the repair step runs and the "Omgevingsvergunning Bouwactiviteit" case type already exists
 - **THEN** the system SHALL skip creation of that case type

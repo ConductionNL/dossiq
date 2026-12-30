@@ -24,15 +24,15 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * The read behind the case page's settlement card.
- *
- * @covers \OCA\Dossiq\Controller\SettlementController
  */
+#[CoversClass(\OCA\Dossiq\Controller\SettlementController::class)]
 class SettlementControllerTest extends TestCase {
 
 	/** @var SettlementOverview&MockObject */

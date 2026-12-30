@@ -31,6 +31,8 @@ use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJobList;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -38,10 +40,9 @@ use RuntimeException;
 
 /**
  * Golden test for AcknowledgementDispatchJob::work.
- *
- * @covers \OCA\Dossiq\BackgroundJob\AcknowledgementDispatchJob
- * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[CoversClass(\OCA\Dossiq\BackgroundJob\AcknowledgementDispatchJob::class)]
 class AcknowledgementDispatchJobGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

@@ -24,11 +24,10 @@ use OCA\Dossiq\Kernel\Contracts\NotifierInterface;
 use OCA\Dossiq\Notification\NotificationContractRegistrar;
 use OCA\Dossiq\Notification\Notifier;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Notification\NotificationContractRegistrar
- */
+#[CoversClass(\OCA\Dossiq\Notification\NotificationContractRegistrar::class)]
 class NotificationContractRegistrarTest extends TestCase {
 
 	/**

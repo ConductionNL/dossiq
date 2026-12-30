@@ -238,24 +238,44 @@ class DsoObjectRepository implements DsoObjectRepositoryInterface {
 	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T07
 	 */
 	private function applyInMemoryFilters(array $cases, DashboardFilters $filters): array {
-		$location = $filters->location;
-		if ($filters->activiteitgroep === '' && $filters->regelkwalificatie === '' && $location === '') {
+		if ($this->filtersInMemory(filters: $filters) === false) {
 			return $cases;
 		}
 
 		$result = [];
-		foreach ($cases as $case) {
-			if (is_array($case) === false) {
-				continue;
+		foreach ($cases as $row) {
+			if ($this->atLocation(row: $row, location: $filters->location) === true) {
+				$result[] = $row;
 			}
-
-			if ($location !== '' && str_contains((string)($case['location'] ?? ''), $location) === false) {
-				continue;
-			}
-
-			$result[] = $case;
 		}
 
 		return $result;
-	}//end applyInMemoryFilters()
+		}//end applyInMemoryFilters()
+
+	/**
+	 * Whether any filter has to be applied in memory.
+	 *
+	 * @param DashboardFilters $filters The dashboard filters.
+	 *
+	 * @return bool True when activiteitgroep, regelkwalificatie or locatie is set.
+	 */
+	private function filtersInMemory(DashboardFilters $filters): bool {
+		return $filters->activiteitgroep !== '' || $filters->regelkwalificatie !== '' || $filters->location !== '';
+	}//end filtersInMemory()
+
+	/**
+	 * Whether a zaak is an array whose location holds the locatie filter (any location when it is empty).
+	 *
+	 * @param mixed  $row      One zaak as ObjectService answered it.
+	 * @param string $location The locatie substring, or the empty string.
+	 *
+	 * @return bool True when the zaak is kept.
+	 */
+	private function atLocation(mixed $row, string $location): bool {
+		if (is_array($row) === false) {
+			return false;
+		}
+
+		return $location === '' || str_contains((string)($row['location'] ?? ''), $location) === true;
+	}//end atLocation()
 }//end class

@@ -32,15 +32,16 @@ use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The store reads a case and writes only the fields it is given.
  *
- * @covers \OCA\Dossiq\Service\Conversation\CaseRecordStore
- *
  * @spec openspec/specs/case-management/spec.md
- * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
  */
+#[CoversClass(\OCA\Dossiq\Service\Conversation\CaseRecordStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ConfiguredSchemaRows::class)]
 class CaseRecordStoreTest extends TestCase {
 
 	/**

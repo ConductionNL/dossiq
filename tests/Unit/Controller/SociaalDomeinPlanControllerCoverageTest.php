@@ -36,6 +36,8 @@ use OCA\Dossiq\Kernel\Contracts\FamilyPlanAccessInterface;
 use OCA\Dossiq\Kernel\Contracts\SociaalDomeinStoreInterface;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -43,11 +45,10 @@ use RuntimeException;
 
 /**
  * The failure and lookup paths of the plan controller.
- *
- * @covers \OCA\Dossiq\Controller\SociaalDomeinPlanController
- * @uses \OCA\Dossiq\Controller\Support\TranslatesRefusals
- * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[UsesClass(\OCA\Dossiq\Controller\Support\TranslatesRefusals::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[CoversClass(\OCA\Dossiq\Controller\SociaalDomeinPlanController::class)]
 final class SociaalDomeinPlanControllerCoverageTest extends TestCase {
 
 	/**
@@ -470,7 +471,7 @@ final class SociaalDomeinPlanControllerCoverageTest extends TestCase {
 		$this->planAccess->expects($this->once())->method('planWrite')->with(self::PLAN_ID)->willReturn(Http::STATUS_OK);
 		$this->planAccess->method('currentUid')->willReturn('consulent');
 		$this->review->expects($this->once())->method('record')
-			->with(self::PLAN_ID, 'consulent', ['goal added'], '2027-05-01')
+			->with(self::PLAN_ID, 'consulent', ['changes' => ['goal added'], 'nextReviewDate' => '2027-05-01'])
 			->willReturn(['id' => self::PLAN_ID, 'reviewed' => true]);
 
 		$response = $this->controller(params: ['changes' => ['goal added'], 'nextReviewDate' => '2027-05-01'])
@@ -489,7 +490,7 @@ final class SociaalDomeinPlanControllerCoverageTest extends TestCase {
 		$this->planAccess->method('planWrite')->willReturn(Http::STATUS_OK);
 		$this->planAccess->method('currentUid')->willReturn('consulent');
 		$this->review->expects($this->once())->method('record')
-			->with(self::PLAN_ID, 'consulent', [], '')
+			->with(self::PLAN_ID, 'consulent', ['changes' => [], 'nextReviewDate' => ''])
 			->willReturn([]);
 
 		$response = $this->controller(params: ['changes' => 'not a list'])->recordReview(planId: self::PLAN_ID);

@@ -80,21 +80,26 @@ export function ruleCondition(kind = 'fieldPresent') {
  * @spec openspec/specs/status-transition-engine/spec.md
  */
 export function normaliseCondition(condition) {
-	if (!condition || typeof condition !== 'object') {
-		return null
-	}
-
-	const kind = CONDITION_KINDS.includes(condition.kind) ? condition.kind : ''
-	if (kind === '') {
+	if (!condition || typeof condition !== 'object' || !CONDITION_KINDS.includes(condition.kind)) {
 		return null
 	}
 
 	return {
-		kind,
-		field: String(condition.field ?? ''),
-		value: String(condition.value ?? ''),
-		documentType: String(condition.documentType ?? ''),
+		kind: condition.kind,
+		field: textOf(condition.field),
+		value: textOf(condition.value),
+		documentType: textOf(condition.documentType),
 	}
+}
+
+/**
+ * A stored value as text, '' when it is missing.
+ *
+ * @param {unknown} value The value.
+ * @return {string} The text.
+ */
+function textOf(value) {
+	return String(value ?? '')
 }
 
 /**
@@ -226,15 +231,15 @@ export const STATE_FIELD_REFUSAL_CODES = [
  */
 export function stateFieldRefusal(body) {
 	const errors = body?.errors ?? body
-	const code = String(errors?.code ?? '')
+	const code = textOf(errors?.code)
 	if (STATE_FIELD_REFUSAL_CODES.includes(code) === false) {
 		return null
 	}
 
 	return {
 		code,
-		field: String(errors?.field ?? errors?.clause ?? ''),
-		state: String(errors?.state ?? ''),
-		message: String(errors?.message ?? ''),
+		field: textOf(errors?.field ?? errors?.clause),
+		state: textOf(errors?.state),
+		message: textOf(errors?.message),
 	}
 }

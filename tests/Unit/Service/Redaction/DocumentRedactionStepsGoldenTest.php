@@ -32,17 +32,18 @@ use OCA\Dossiq\Review\DocumentAssessments;
 use OCA\Dossiq\Service\ZgwDocumentService;
 use OCA\Dossiq\Disclosure\DisclosureCaseDocuments;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Redaction\DocumentRedactionService
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\Redaction\FilinqRedaction
- * @uses \OCA\Dossiq\Service\Redaction\RedactedUpload
- * @uses \OCA\Dossiq\Service\Redaction\RedactionRun
- * @uses \OCA\Dossiq\Service\Redaction\RedactionOriginal
- */
+#[CoversClass(\OCA\Dossiq\Service\Redaction\DocumentRedactionService::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Redaction\FilinqRedaction::class)]
+#[UsesClass(\OCA\Dossiq\Service\Redaction\RedactedUpload::class)]
+#[UsesClass(\OCA\Dossiq\Service\Redaction\RedactionRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\Redaction\RedactionOriginal::class)]
 class DocumentRedactionStepsGoldenTest extends TestCase {
 
 	/**
@@ -276,10 +277,9 @@ class DocumentRedactionStepsGoldenTest extends TestCase {
 	 * @param array<string, mixed>                         $world    What differs from a happy world.
 	 * @param array{0: string, 1: string, 2: int, 3: bool} $expected The refusal.
 	 *
-	 * @dataProvider refusals
-	 *
 	 * @return void
 	 */
+	#[DataProvider('refusals')]
 	public function testEachRefusal(string $step, array $world, array $expected): void {
 		$this->happy();
 		$this->world = $world + $this->world;

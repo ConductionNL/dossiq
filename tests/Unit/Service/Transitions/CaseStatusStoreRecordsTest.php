@@ -31,13 +31,15 @@ use OCA\Dossiq\Service\Transitions\StatusTypeLookup;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Characterisation tests for CaseStatusStore::findStatusRecords().
  *
- * @covers \OCA\Dossiq\Service\Transitions\CaseStatusStore
- * @uses \OCA\Dossiq\Service\Support\TranslatedText
  */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\CaseStatusStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
 class CaseStatusStoreRecordsTest extends TestCase {
 
 	/**

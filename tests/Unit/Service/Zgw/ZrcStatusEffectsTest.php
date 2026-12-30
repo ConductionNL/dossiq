@@ -221,6 +221,13 @@ class ZrcStatusEffectsTest extends TestCase {
 		return end($cases)['object'];
 	}
 
+	/**
+	 * A status whose type has the highest volgnummer closes the case and applies the close side effects in one save.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/zgw-api-mapping/spec.md#scenario-zaak-with-eindstatus-side-effect
+	 */
 	public function testTheHighestVolgnummerClosesTheCaseAndSettlesUsageRights(): void {
 		$this->linkDocs([self::DOC_A => ['title' => 'a'], self::DOC_B => ['usageRightsIndication' => true]]);
 		$this->store->rows['15']['gr-1'] = ['document' => self::DOC_A];

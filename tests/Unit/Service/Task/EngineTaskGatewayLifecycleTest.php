@@ -39,11 +39,11 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Task\EngineTaskGateway
- * @uses \OCA\Dossiq\Service\Task\EngineTaskRow
- */
+#[CoversClass(\OCA\Dossiq\Service\Task\EngineTaskGateway::class)]
+#[UsesClass(\OCA\Dossiq\Service\Task\EngineTaskRow::class)]
 class EngineTaskGatewayLifecycleTest extends TestCase {
 
 	/**

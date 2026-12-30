@@ -21,13 +21,13 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Reads the shipped fragment and the manifest, as the app installs and draws them.
- *
- * @coversNothing
  */
+#[CoversNothing]
 final class DataBreachRegisterTest extends TestCase {
 
 	/**

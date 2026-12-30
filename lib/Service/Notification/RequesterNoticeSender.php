@@ -389,13 +389,15 @@ class RequesterNoticeSender {
 	 */
 	private function postNotice(array $case, array $notice): array {
 		return $this->digitalPost->sendMessage(
-			caseId: (string)($case['id'] ?? ''),
-			bsn: trim((string)($case['initiatorSourceId'] ?? '')),
-			subject: $notice['subject'],
-			body: $notice['body'],
-			typeCode: $notice['template'],
-			attachmentFileId: null,
-			category: $this->postCategoryFor(template: $notice['template'], moment: $notice['moment']),
+			[
+				'caseId' => (string)($case['id'] ?? ''),
+				'bsn' => trim((string)($case['initiatorSourceId'] ?? '')),
+				'subject' => $notice['subject'],
+				'body' => $notice['body'],
+				'typeCode' => $notice['template'],
+				'attachmentFileId' => null,
+				'category' => $this->postCategoryFor(template: $notice['template'], moment: $notice['moment']),
+			]
 		);
 	}//end postNotice()
 

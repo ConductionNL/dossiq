@@ -27,22 +27,25 @@ use OCA\Dossiq\Service\DecisionDocument\DecisionLetter;
 use OCA\Dossiq\Service\Drafts\CaseDocumentDrafts;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Without its schemas the decision letter reads and links nothing, and a
  * decision whose record cannot be found falls back to the event's references.
  *
- * @covers \OCA\Dossiq\Service\DecisionDocument\DecisionLetter
- * @covers \OCA\Dossiq\Service\DecisionDocument\ConcludedDecisionRecord
- * @uses   \OCA\Dossiq\Service\CaseDocuments\DocumentTypeResolver
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses   \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses   \OCA\Dossiq\Service\Support\TranslatedText
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\DecisionLetter::class)]
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\ConcludedDecisionRecord::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DocumentTypeResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class DecisionDocumentGuardsTest extends TestCase {
 
 	/**
@@ -109,10 +112,9 @@ class DecisionDocumentGuardsTest extends TestCase {
 	 *
 	 * @param string $missing The configuration key left out.
 	 *
-	 * @dataProvider readSchemas
-	 *
 	 * @return void
 	 */
+	#[DataProvider('readSchemas')]
 	public function testWithoutItsSchemasTheLetterIsEmpty(string $missing): void {
 		$config = self::CONFIG;
 		unset($config[$missing]);
@@ -149,7 +151,7 @@ class DecisionDocumentGuardsTest extends TestCase {
 
 		$this->assertSame(
 			['case-r', 'b-1', ['decisionRef' => 'd-1', 'caseRef' => 'case-r', 'besluitRef' => 'b-1']],
-			$this->record()->resolveCaseAndDecision($objects, 'dossiq', 'decisionRecord', 'd-1', 'subject-1', 'ext-1')
+			$this->record()->resolveCaseAndDecision([$objects, 'dossiq', 'decisionRecord'], ['decisionId' => 'd-1', 'subjectId' => 'subject-1', 'externalRef' => 'ext-1'])
 		);
 	}//end testAFoundRecordNamesTheCaseAndBesluit()
 
@@ -166,8 +168,8 @@ class DecisionDocumentGuardsTest extends TestCase {
 		$objects = $this->searching(rows: null);
 		$record = $this->record(logger: $logger);
 
-		$this->assertSame(['ext-1', '', null], $record->resolveCaseAndDecision($objects, 'dossiq', 'decisionRecord', 'd-1', 'subject-1', 'ext-1'));
-		$this->assertSame(['subject-1', '', null], $record->resolveCaseAndDecision($objects, 'dossiq', 'decisionRecord', 'd-1', 'subject-1', ''));
+		$this->assertSame(['ext-1', '', null], $record->resolveCaseAndDecision([$objects, 'dossiq', 'decisionRecord'], ['decisionId' => 'd-1', 'subjectId' => 'subject-1', 'externalRef' => 'ext-1']));
+		$this->assertSame(['subject-1', '', null], $record->resolveCaseAndDecision([$objects, 'dossiq', 'decisionRecord'], ['decisionId' => 'd-1', 'subjectId' => 'subject-1', 'externalRef' => '']));
 	}//end testAFailedLookupFallsBackToTheReferences()
 
 	/**
@@ -179,8 +181,8 @@ class DecisionDocumentGuardsTest extends TestCase {
 		$objects = $this->searching(rows: [['caseRef' => 'case-r']]);
 		$record = $this->record();
 
-		$this->assertSame(['ext-1', '', null], $record->resolveCaseAndDecision($objects, 'dossiq', '', 'd-1', 'subject-1', 'ext-1'));
-		$this->assertSame(['ext-1', '', null], $record->resolveCaseAndDecision($objects, 'dossiq', 'decisionRecord', '', 'subject-1', 'ext-1'));
+		$this->assertSame(['ext-1', '', null], $record->resolveCaseAndDecision([$objects, 'dossiq', ''], ['decisionId' => 'd-1', 'subjectId' => 'subject-1', 'externalRef' => 'ext-1']));
+		$this->assertSame(['ext-1', '', null], $record->resolveCaseAndDecision([$objects, 'dossiq', 'decisionRecord'], ['decisionId' => '', 'subjectId' => 'subject-1', 'externalRef' => 'ext-1']));
 		$this->assertSame(0, $objects->searches);
 	}//end testNothingIsLookedUpWithoutASchemaOrDecision()
 

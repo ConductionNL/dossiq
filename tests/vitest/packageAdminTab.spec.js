@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -105,6 +105,8 @@ describe('what a package tab reads', () => {
 		)
 		expect(packageItemUrl('templates', 't')).toBe('')
 		expect(packageItemUrl('checklists', 'k')).toBe('')
+		expect(packageItemUrl('constructor', 'k')).toBe('')
+		expect(packageItemUrl('toString', 'k')).toBe('')
 	})
 
 	it('names each list and each status', () => {

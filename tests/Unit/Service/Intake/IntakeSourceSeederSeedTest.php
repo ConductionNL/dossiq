@@ -40,15 +40,16 @@ use RuntimeException;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The seed run over the intake-source catalogue.
  *
- * @covers \OCA\Dossiq\Service\Intake\IntakeSourceSeeder
- *
  * @spec openspec/specs/case-management/spec.md
- * @uses \OCA\Dossiq\Service\Intake\IntakeSourceRegister
  */
+#[CoversClass(\OCA\Dossiq\Service\Intake\IntakeSourceSeeder::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\IntakeSourceRegister::class)]
 class IntakeSourceSeederSeedTest extends TestCase {
 
 	private const OBJECT_SERVICE = 'OCA\OpenRegister\Service\ObjectService';

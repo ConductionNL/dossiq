@@ -21,6 +21,18 @@ const PRIORITY_WEIGHTS = {
 /** @spec openspec/specs/task-management/spec.md */
 export function getPriorityLevels() {
 	return {
+		...getPriorityLevelsPart1(),
+		...getPriorityLevelsPart2(),
+	}
+}
+
+/**
+ * Part of what getPriorityLevels returns.
+ *
+ * @return {object} The part.
+ */
+function getPriorityLevelsPart1() {
+	return {
 		urgent: {
 			label: t('dossiq', 'Urgent'),
 			weight: 1,
@@ -28,6 +40,16 @@ export function getPriorityLevels() {
 		},
 		high: { label: t('dossiq', 'High'), weight: 2, cssVar: '--color-warning' },
 		normal: { label: t('dossiq', 'Normal'), weight: 3, cssVar: null },
+	}
+}
+
+/**
+ * Part of what getPriorityLevels returns.
+ *
+ * @return {object} The part.
+ */
+function getPriorityLevelsPart2() {
+	return {
 		low: {
 			label: t('dossiq', 'Low'),
 			weight: 4,

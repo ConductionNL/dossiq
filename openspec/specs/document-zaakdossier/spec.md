@@ -31,6 +31,7 @@ document can be linked to multiple cases while its file lives in one case's fold
 - **AND** a `zaakinformatieobject` join object MUST exist with `zaak` → the case and `informatieobject` → the record
 
 #### Scenario: REQ-ZAK-001b Same informatieobject linked to two cases without duplication
+@e2e exclude covered in part by tests/Unit/Service/CaseDocuments/DossierRecordsTest.php::testLinkingTwiceCreatesOneJoin and ::testUnlinkingFromOneCaseKeepsTheDocumentAndTheOtherJoin (phpunit): linking the same document to a case twice creates one join, and a document can hold joins to two cases. Not tested: that the second case's Files tab shows the row as a linked row naming case A
 - **GIVEN** an `informatieobject` whose file lives in case A's folder
 - **WHEN** a `zaakinformatieobject` joins it to case B
 - **THEN** there MUST be exactly one file and one `informatieobject`, and two join objects
@@ -269,6 +270,7 @@ informatieobjecttype sub-folders plus a `manifest.csv` with columns:
 - **AND** the ZIP MUST contain `manifest.csv` with all 8 rows populated
 
 #### Scenario: REQ-ZAK-008b ZIP excludes documents above caller clearance
+@e2e exclude not covered here: the archive is built from the documents the caller's read of the dossier returned, so the clearance cut happens when OpenRegister answers that read, and no test in this repository asserts that a document above the caller's clearance is missing from the archive and the manifest. Covered around it: tests/Unit/Controller/CaseDocumentsDownloadControllerGuardTest.php::testCallerWithoutCaseAccessIsRefusedBeforeAnyDocumentIsRead (phpunit)
 
 - **GIVEN** a dossier has 8 documents, 2 of which have `vertrouwelijkheidaanduiding` = `geheim`
 - **AND** the caller's clearance is `vertrouwelijk`
@@ -293,11 +295,13 @@ lives: the case's folder for a document on the case, the record's own folder for
 document not yet joined to a case. Range handling and clearance gating are unchanged.
 
 #### Scenario: REQ-ZAK-009a ZGW DRC endpoint streams large file with Range support
+@e2e exclude covered by tests/Unit/Controller/CaseDocumentsDownloadControllerContractTest.php::testDownloadZgwDocumentenServesASatisfiableRangeAs206PartialContent and ::testDownloadZgwDocumentenServesTheWholeDocumentWith200AndAcceptRanges (phpunit)
 - **GIVEN** a document whose file is in its case's folder
 - **WHEN** a client requests `/api/zgw/documenten/v1/enkelvoudiginformatieobjecten/{uuid}/download` with a Range header
 - **THEN** the response MUST be 206 with the requested bytes of that file
 
 #### Scenario: REQ-ZAK-009b Download blocked when user lacks clearance
+@e2e exclude covered by tests/Unit/Controller/CaseDocumentsDownloadControllerContractTest.php::testDownloadFileReturnsTheClearanceDenialVerbatimAndReadsNoContent and ::testDownloadZgwDocumentenAppliesTheSameClearanceGateOnTheUuid (phpunit)
 - **GIVEN** a document with `vertrouwelijkheidaanduiding` geheim
 - **WHEN** a signed-in user below that clearance requests the case page's download
   `GET /api/informatieobjecten/{uuid}/download` (the ZGW URL is for ZGW clients with a token;

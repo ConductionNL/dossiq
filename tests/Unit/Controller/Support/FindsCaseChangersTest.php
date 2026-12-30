@@ -25,12 +25,12 @@ use OCP\AppFramework\Http;
 use OCP\IL10N;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Controller\Support\FindsCaseChangers
- * @uses \OCA\Dossiq\Controller\Support\AnswersSignedOutCallers
- */
+#[CoversClass(\OCA\Dossiq\Controller\Support\FindsCaseChangers::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\AnswersSignedOutCallers::class)]
 class FindsCaseChangersTest extends TestCase {
 
 	private function host(?IUser $user, bool $mayChange): object {

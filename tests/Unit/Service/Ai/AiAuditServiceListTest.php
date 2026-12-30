@@ -35,6 +35,8 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * ObjectService stub matching the named-arg signatures used by the
@@ -58,14 +60,13 @@ interface AiAuditObjectServiceStub {
 /**
  * Unit tests for AiAuditService::listAuditEntries().
  *
- * @covers \OCA\Dossiq\Service\Ai\AiAuditService
- *
- * @uses \OCA\Dossiq\Service\Ai\AiAuditLog
- * @uses \OCA\Dossiq\Service\Ai\AiModelIdentity
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Ai\AuditPageWindow
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Ai\AiAuditService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Ai\AiAuditLog::class)]
+#[UsesClass(\OCA\Dossiq\Service\Ai\AiModelIdentity::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Ai\AuditPageWindow::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class AiAuditServiceListTest extends TestCase {
 
 	/**

@@ -14,11 +14,10 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\DecisionDocument;
 
 use OCA\Dossiq\Service\DecisionDocument\MockTemplateEngineAdapter;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Service\DecisionDocument\MockTemplateEngineAdapter
- */
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\MockTemplateEngineAdapter::class)]
 class MockAdaptersTest extends TestCase {
 
 	public function testRenderingIsDeterministicInTemplateAndContext(): void {

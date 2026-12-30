@@ -52,8 +52,12 @@ describe('a deadline of today on every surface', () => {
 
 	it('is not overdue on the dashboard, for a case and for a task', () => {
 		const items = getMyWorkItems(
-			[{ id: 'c1', title: 'Dakkapel', deadline: TODAY }],
-			[{ id: 't1', title: 'Bellen', dueDate: TODAY, status: 'open' }],
+			{
+				cases: [{ id: 'c1', title: 'Dakkapel', deadline: TODAY }],
+				tasks: [
+					{ id: 't1', title: 'Bellen', dueDate: TODAY, status: 'open' },
+				],
+			},
 			5,
 		)
 		expect(items).toHaveLength(2)

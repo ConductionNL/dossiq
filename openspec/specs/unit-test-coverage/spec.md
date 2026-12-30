@@ -64,10 +64,13 @@ Every PHP controller class in lib/Controller/ SHALL have a corresponding PHPUnit
 - **THEN** it SHALL verify page() returns a TemplateResponse with the correct template name
 
 #### Scenario: HealthController tests
+@e2e exclude covered in part by tests/Unit/Controller/HealthControllerCoverageTest.php::testTheProbeIsPinnedToDossiq (phpunit): the endpoint answers a JSONResponse for the dossiq app id; the 200 and error status codes are decided by the AppHost engine in OpenRegister and are tested there
 - **WHEN** HealthControllerTest is executed
 - **THEN** it SHALL verify the health check endpoint returns JSONResponse with status 200 on success and appropriate error status on failure
 
 #### Scenario: MetricsController tests
+@e2e exclude covered by tests/Unit/Controller/MetricsControllerTest.php::testAnAllowedRequestGetsTheMetrics (phpunit): index() answers a text/plain TextPlainResponse whose body is the Prometheus exposition
+@e2e exclude covered by tests/Unit/Controller/MetricsControllerTest.php::testAnAllowedRequestGetsTheMetrics (index() answers a TextPlainResponse with the Prometheus text) (phpunit); the Prometheus Content-Type header is set by OpenRegister's GenericMetricsController and asserted there, in ConductionNL/openregister tests/Unit/AppHost/Controller/GenericMetricsControllerTest.php::testRendersCallingAppManifestAsPrometheusText (phpunit)
 - **WHEN** MetricsControllerTest is executed
 - **THEN** it SHALL verify index() returns TextPlainResponse with Prometheus content type header
 

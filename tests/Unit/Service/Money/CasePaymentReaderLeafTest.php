@@ -39,11 +39,11 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use stdClass;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Money\CasePaymentReader
- * @uses \OCA\Dossiq\Service\Money\CasePaymentState
- */
+#[CoversClass(\OCA\Dossiq\Service\Money\CasePaymentReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Money\CasePaymentState::class)]
 class CasePaymentReaderLeafTest extends TestCase {
 
 	/**
@@ -102,6 +102,18 @@ class CasePaymentReaderLeafTest extends TestCase {
 
 		self::assertNull($this->reader(container: $container)->paymentLeaf());
 	}//end testAServiceWithoutListIsNoLeaf()
+
+	/**
+	 * A container that answers no object (here an array) gives no leaf, and is never asked for `list()`.
+	 *
+	 * @return void
+	 */
+	public function testAnAnswerThatIsNoObjectIsNoLeaf(): void {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn(['list' => 'not a service']);
+
+		self::assertNull($this->reader(container: $container)->paymentLeaf());
+	}//end testAnAnswerThatIsNoObjectIsNoLeaf()
 
 	/**
 	 * The resolved leaf is handed back as is.

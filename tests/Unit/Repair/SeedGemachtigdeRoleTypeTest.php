@@ -23,14 +23,14 @@ namespace OCA\Dossiq\Tests\Unit\Repair;
 use OCA\Dossiq\Repair\SeedGemachtigdeRoleType;
 use OCA\Dossiq\Service\People\GemachtigdeRoleTypeSeeder;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Unavailable, refused, created, adopted and already there.
- *
- * @covers \OCA\Dossiq\Repair\SeedGemachtigdeRoleType
  */
+#[CoversClass(\OCA\Dossiq\Repair\SeedGemachtigdeRoleType::class)]
 final class SeedGemachtigdeRoleTypeTest extends TestCase {
 
 	/** @var array<int, array{0: string, 1: string}> */

@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -6,6 +6,7 @@
  * "Gegevens van het Woo-verzoek": the board's labels in the board's order,
  * and the choices as words ("Digitaal", not "digitaal").
  */
+
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 

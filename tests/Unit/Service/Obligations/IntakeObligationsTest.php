@@ -28,16 +28,18 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
- * @covers \OCA\Dossiq\Service\Obligations\IntakeObligations
- * @covers \OCA\Dossiq\Service\Obligations\IntakeObligationCase
- * @covers \OCA\Dossiq\Service\Obligations\IntakeObligationKinds
  *
  * @spec openspec/changes/archive/2026-12-03-obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md
- * @uses \OCA\Dossiq\Service\Obligations\IntakeObligationHolder
- * @uses \OCA\Dossiq\Service\Obligations\ObligationDeclaration
  */
+#[CoversClass(\OCA\Dossiq\Service\Obligations\IntakeObligations::class)]
+#[CoversClass(\OCA\Dossiq\Service\Obligations\IntakeObligationCase::class)]
+#[CoversClass(\OCA\Dossiq\Service\Obligations\IntakeObligationKinds::class)]
+#[UsesClass(\OCA\Dossiq\Service\Obligations\IntakeObligationHolder::class)]
+#[UsesClass(\OCA\Dossiq\Service\Obligations\ObligationDeclaration::class)]
 class IntakeObligationsTest extends TestCase {
 
 	/**
@@ -493,6 +495,26 @@ class IntakeObligationsTest extends TestCase {
 		self::assertSame(1, $service->lapse());
 		self::assertSame('expired', $this->patches[0]['intakeObligations'][0]['state']);
 	}//end testAPassedDueDateLapses()
+	/**
+	 * A kind that stays on a lapse keeps its obligation open: the entry expires, nothing is withdrawn.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/obligations-placed-at-intake/spec.md#requirement-a-refused-or-lapsed-intake-obligation-follows-its-kinds-rule
+	 */
+	public function testALapsedStayKindKeepsTheObligationOpen(): void {
+		$this->whenUnmet = 'stay';
+		$service         = $this->service();
+		$this->stored    = $this->waitingCase();
+		$this->obligations->method('openRows')->willReturn([
+			['id' => 'obligation-1', 'case' => 'case-1', 'kind' => 'cosign', 'dueAt' => '2026-10-22', 'source' => 'intake:case-1:cosign'],
+		]);
+		$this->obligations->expects(self::never())->method('withdraw');
+
+		self::assertSame(1, $service->lapse());
+		self::assertSame('expired', $this->patches[0]['intakeObligations'][0]['state']);
+	}//end testALapsedStayKindKeepsTheObligationOpen()
+
 	/**
 	 * A withdrawal that fails leaves the entry awaiting for the next sweep.
 	 *

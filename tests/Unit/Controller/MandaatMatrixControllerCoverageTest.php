@@ -36,6 +36,8 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -43,10 +45,9 @@ use RuntimeException;
 
 /**
  * Unit tests for the JSON-body endpoints of MandaatMatrixController.
- *
- * @covers \OCA\Dossiq\Controller\MandaatMatrixController
- * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[CoversClass(\OCA\Dossiq\Controller\MandaatMatrixController::class)]
 final class MandaatMatrixControllerCoverageTest extends TestCase {
 
 	/**

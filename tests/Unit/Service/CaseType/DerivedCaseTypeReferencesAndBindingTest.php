@@ -23,13 +23,13 @@ use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\CaseType\DerivedCaseTypeReferences
- * @covers \OCA\Dossiq\Service\CaseType\WorkflowTemplateBinding
- * @uses   \OCA\Dossiq\Service\CaseTypeStore
- * @uses   \OCA\Dossiq\Service\Support\SerialisedResult
- */
+#[CoversClass(\OCA\Dossiq\Service\CaseType\DerivedCaseTypeReferences::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseType\WorkflowTemplateBinding::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseTypeStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 class DerivedCaseTypeReferencesAndBindingTest extends TestCase {
 
 	/**
@@ -104,8 +104,7 @@ class DerivedCaseTypeReferencesAndBindingTest extends TestCase {
 			register: 'reg',
 			schema: 'types',
 			caseType: $caseType,
-			statusMap: ['s-old' => 's-new'],
-			templateMap: ['wf-old' => 'wf-new']
+			maps: ['status' => ['s-old' => 's-new'], 'template' => ['wf-old' => 'wf-new']]
 		);
 
 		$expected = ['id' => 'ct-new', 'initialStatus' => 's-new', 'workflowDefinition' => 'wf-new'];
@@ -124,8 +123,7 @@ class DerivedCaseTypeReferencesAndBindingTest extends TestCase {
 			register: 'reg',
 			schema: 'types',
 			caseType: ['id' => 'ct-new', 'initialStatus' => 's-other', 'workflowDefinition' => ['id' => 'wf-elsewhere']],
-			statusMap: ['s-old' => 's-new'],
-			templateMap: []
+			maps: ['status' => ['s-old' => 's-new'], 'template' => []]
 		);
 
 		self::assertSame(['id' => 'ct-new', 'initialStatus' => 's-other', 'workflowDefinition' => null], $this->saves[0][0]);
@@ -144,8 +142,7 @@ class DerivedCaseTypeReferencesAndBindingTest extends TestCase {
 			register: 'reg',
 			schema: 'types',
 			caseType: $caseType,
-			statusMap: ['s-old' => 's-new'],
-			templateMap: ['wf-old' => 'wf-new']
+			maps: ['status' => ['s-old' => 's-new'], 'template' => ['wf-old' => 'wf-new']]
 		);
 
 		self::assertSame([], $this->saves);
@@ -169,8 +166,7 @@ class DerivedCaseTypeReferencesAndBindingTest extends TestCase {
 			register: 'reg',
 			schema: 'types',
 			caseType: ['id' => 'ct-new', 'initialStatus' => 's-old'],
-			statusMap: ['s-old' => 's-new'],
-			templateMap: []
+			maps: ['status' => ['s-old' => 's-new'], 'template' => []]
 		);
 
 		self::assertSame(['id' => 'ct-new', 'initialStatus' => 's-new'], $result);

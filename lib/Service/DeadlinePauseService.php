@@ -75,11 +75,29 @@ class DeadlinePauseService implements DeadlinePauseServiceInterface {
 	];
 
 	/**
+	 * A fresh pause starts with no reminders sent and no escalation.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const FRESH_CHASES = [
+		'chasesSent' => 0,
+		'lastChasedAt' => null,
+		'chaseEscalatedAt' => null,
+	];
+
+	/**
 	 * Why a term whose pause ran out resumed, on the timer and on the event.
 	 *
 	 * @var string
 	 */
 	public const EXPIRED_RESUME_REASON = 'Pauzetermijn verlopen zonder antwoord; termijn hervat';
+
+	/**
+	 * Counts the days between two moments.
+	 *
+	 * @var DayCount
+	 */
+	private readonly DayCount $days;
 
 	/**
 	 * Constructor.
@@ -98,7 +116,6 @@ class DeadlinePauseService implements DeadlinePauseServiceInterface {
 	 *        which is a rationale and no chasing.
 	 * @param ChaseSchedule|null $schedule Turns a reason into the rung offsets the engine
 	 *        fires the reminders on. Optional beside the reader it belongs to.
-	 * @param DayCount $days Counts the days between two moments.
 	 */
 	public function __construct(
 		private readonly TermService $termService,
@@ -106,8 +123,8 @@ class DeadlinePauseService implements DeadlinePauseServiceInterface {
 		private readonly ?TermDeclarationReader $declarations = null,
 		private readonly ?PauseReasonReader $reasons = null,
 		private readonly ?ChaseSchedule $schedule = null,
-		private readonly DayCount $days = new DayCount(),
 	) {
+		$this->days = new DayCount();
 	}//end __construct()
 
 	/**
@@ -269,10 +286,7 @@ class DeadlinePauseService implements DeadlinePauseServiceInterface {
 			'pauzeDuurDagen' => $run->durationDays,
 			'pauseReason' => (string)($run->reason['key'] ?? ''),
 			'pauseWaitingOn' => (string)($run->reason['waitingOn'] ?? ''),
-			'chasesSent' => 0,
-			'lastChasedAt' => null,
-			'chaseEscalatedAt' => null,
-		];
+		] + self::FRESH_CHASES;
 	}//end pausePatch()
 
 	/**
@@ -290,16 +304,9 @@ class DeadlinePauseService implements DeadlinePauseServiceInterface {
 			return $patch;
 		}
 
-		$this->timerService->suspendBeslistermijn(
-			instance: $run->instance,
-			reason: $run->rationale,
-			until: new DateTimeImmutable($run->pauseEnd)
-		);
-		$pauseTimerId = $this->timerService->armHersteltermijn(
-			instance: $run->instance,
-			durationDays: $run->durationDays,
-			chaseOffsets: $this->chaseOffsetsFor(reason: $run->reason, durationDays: $run->durationDays)
-		);
+		$this->timerService->suspendBeslistermijn(instance: $run->instance, reason: $run->rationale, until: new DateTimeImmutable($run->pauseEnd));
+		$offsets      = $this->chaseOffsetsFor(reason: $run->reason, durationDays: $run->durationDays);
+		$pauseTimerId = $this->timerService->armHersteltermijn(instance: $run->instance, durationDays: $run->durationDays, chaseOffsets: $offsets);
 		if ($pauseTimerId !== null) {
 			$patch['pauseTimerId'] = $pauseTimerId;
 		}
@@ -316,13 +323,15 @@ class DeadlinePauseService implements DeadlinePauseServiceInterface {
 	 */
 	private function recordPauseEvent(PauseRegistrationRun $run): void {
 		$this->termService->recordEvent(
-			termInstanceId: $run->termInstanceId,
-			type: 'pause',
-			basis: 'AWB 4:5',
-			rationale: $run->rationale,
-			daysImpact: $run->durationDays,
-			moment: $run->now,
-			documentLink: $run->documentLink,
+			event: [
+				'termInstanceId' => $run->termInstanceId,
+				'type' => 'pause',
+				'basis' => 'AWB 4:5',
+				'rationale' => $run->rationale,
+				'daysImpact' => $run->durationDays,
+				'moment' => $run->now,
+				'documentLink' => $run->documentLink,
+			]
 		);
 	}//end recordPauseEvent()
 
@@ -554,23 +563,38 @@ class DeadlinePauseService implements DeadlinePauseServiceInterface {
 		// case-data arithmetic computes. The hersteltermijn helper
 		// cannot be cancelled individually (engine gap, see design D-2);
 		// the fired-listener's still-paused guard drops its late fire.
-		$this->timerService?->resumeBeslistermijn(
-			instance: $instance,
-			reason: 'Aanvulling ontvangen; termijn hervat'
-		);
+		$this->timerService?->resumeBeslistermijn(instance: $instance, reason: 'Aanvulling ontvangen; termijn hervat');
 		$updated = $this->termService->updateTermijnInstance($termInstanceId, (['endDateCurrent' => $newEnd] + self::RESUME_CLEARS));
 
-		$this->termService->recordEvent(
+		$this->recordResumed(
 			termInstanceId: $termInstanceId,
-			type: 'hervat',
-			basis: 'AWB 4:15',
-			rationale: $this->resumeRationale(instance: $instance, received: $aanvullingDatum, reason: $reason),
-			daysImpact: (-1 * $unused),
-			moment: $aanvullingDatum,
+			resume: ['instance' => $instance, 'received' => $aanvullingDatum, 'reason' => $reason, 'unused' => $unused]
 		);
 
 		return $updated ?? $instance;
 	}//end resumeAfterPauze()
+
+	/**
+	 * Record the resume on the term (AWB 4:15) with the pause days it gave back.
+	 *
+	 * @param string               $termInstanceId The term instance id.
+	 * @param array{instance: array<string, mixed>, received: DateTimeImmutable, reason: string, unused: int} $resume Instance, arrival, reason, credit.
+	 *
+	 * @return void
+	 */
+	private function recordResumed(string $termInstanceId, array $resume): void {
+		['instance' => $instance, 'received' => $received, 'reason' => $reason, 'unused' => $unused] = $resume;
+		$this->termService->recordEvent(
+			event: [
+				'termInstanceId' => $termInstanceId,
+				'type' => 'hervat',
+				'basis' => 'AWB 4:15',
+				'rationale' => $this->resumeRationale(instance: $instance, received: $received, reason: $reason),
+				'daysImpact' => (-1 * $unused),
+				'moment' => $received,
+			]
+		);
+	}//end recordResumed()
 
 	/**
 	 * The sentence a resume records: the handler's reason and the days suspended, or the fixed supplement sentence.
@@ -652,13 +676,15 @@ class DeadlinePauseService implements DeadlinePauseServiceInterface {
 	 */
 	private function recordExpiredResume(string $termInstanceId, array $event): void {
 		$this->termService->recordEvent(
-			termInstanceId: $termInstanceId,
-			type: 'hervat',
-			basis: 'AWB 4:15',
-			rationale: self::EXPIRED_RESUME_REASON,
-			daysImpact: 0,
-			moment: $event['moment'],
-			notice: $event['notice'],
+			event: [
+				'termInstanceId' => $termInstanceId,
+				'type' => 'hervat',
+				'basis' => 'AWB 4:15',
+				'rationale' => self::EXPIRED_RESUME_REASON,
+				'daysImpact' => 0,
+				'moment' => $event['moment'],
+				'notice' => $event['notice'],
+			]
 		);
 	}//end recordExpiredResume()
 

@@ -39,6 +39,8 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Minimal hand-written ObjectService double with a REAL `find(string $id,
@@ -79,10 +81,8 @@ class FakeCaseObjectService {
 	}
 }
 
-/**
- * @covers \OCA\Dossiq\Service\Assistant\CaseAssistantService
- * @uses \OCA\Dossiq\Service\Assistant\AssistantTurn
- */
+#[CoversClass(\OCA\Dossiq\Service\Assistant\CaseAssistantService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Assistant\AssistantTurn::class)]
 class CaseAssistantServiceTest extends TestCase {
 	/**
 	 * Mock SettingsService.

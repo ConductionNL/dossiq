@@ -32,17 +32,19 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Golden test for CaseTransferConsentGate::assess(): the verdict, every store and settings call, and the logs.
  *
- * @covers \OCA\Dossiq\Service\Custody\CaseTransferConsentGate
- * @uses   \OCA\Dossiq\Service\Custody\ConsentStanding
- * @uses   \OCA\Dossiq\Service\Custody\ConsentRefusal
- * @uses \OCA\Dossiq\Service\Custody\DossierRegister
- * @uses \OCA\Dossiq\Service\Custody\StoredInstant
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Custody\CaseTransferConsentGate::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\ConsentStanding::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\ConsentRefusal::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\StoredInstant::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class CaseTransferConsentGateGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

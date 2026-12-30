@@ -79,6 +79,24 @@ class RetentionReportTest extends TestCase {
 	}//end testTheYearsDestroyedAndTransferredCases()
 
 	/**
+	 * A waiting case whose action date is today is not overdue yet; one a day past it is.
+	 *
+	 * @return void
+	 */
+	public function testACaseDueTodayIsNotOverdue(): void {
+		$figures = (new RetentionFigures())->compute(
+			cases: [
+				$this->closed(id: 'today', nomination: 'vernietigen', date: '2026-12-08', status: 'nog_te_archiveren'),
+				$this->closed(id: 'yesterday', nomination: 'vernietigen', date: '2026-12-07', status: 'nog_te_archiveren'),
+			],
+			year: 2026,
+			today: '2026-12-08'
+		);
+
+		$this->assertSame(expected: 1, actual: $figures['overdue']);
+	}//end testACaseDueTodayIsNotOverdue()
+
+	/**
 	 * The service reads the closed cases; without OpenRegister the report is empty.
 	 *
 	 * @return void
@@ -140,6 +158,27 @@ class RetentionReportTest extends TestCase {
 		$refused = $this->controller(report: $refusedReport, inAudience: false)->index();
 		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $refused->getStatus());
 	}//end testTheControllerIsForTheReportingAudience()
+
+	/**
+	 * Opening the Archiving card asks for no year, so the report opens on the current year;
+	 * an unreadable year is treated the same way.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/retention-report/spec.md#requirement-the-archiving-card-opens-the-retention-report
+	 */
+	public function testTheCardOpensTheCurrentYear(): void {
+		$thisYear = (int)(new DateTimeImmutable('today'))->format('Y');
+		foreach (['', '25', 'next'] as $asked) {
+			$report = $this->createMock(originalClassName: RetentionReportInterface::class);
+			$report->expects($this->once())->method('forYear')
+				->with($this->identicalTo(value: $thisYear))
+				->willReturn(['year' => $thisYear]);
+
+			$answer = $this->controller(report: $report, inAudience: true)->index(year: $asked);
+			$this->assertSame(expected: $thisYear, actual: $answer->getData()['year'], message: "year '$asked'");
+		}
+	}//end testTheCardOpensTheCurrentYear()
 
 	/**
 	 * The controller for a signed-in reader.

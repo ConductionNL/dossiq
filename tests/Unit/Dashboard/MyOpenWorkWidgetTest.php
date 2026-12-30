@@ -41,19 +41,20 @@ use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCA\Dossiq\Service\Dashboard\WidgetAudience;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The start page widgets answer through Nextcloud's item API.
- *
- * @covers \OCA\Dossiq\Dashboard\MyOpenWorkWidget
- * @covers \OCA\Dossiq\Dashboard\OpenWorkSummary
- * @uses   \OCA\Dossiq\Dashboard\QueueWidgetItems
- * @uses   \OCA\Dossiq\Dashboard\DashboardPageWidget
- * @uses   \OCA\Dossiq\Service\Dashboard\WidgetAudience
- * @uses   \OCA\Dossiq\Service\Queue\QueueItem
- * @uses   \OCA\Dossiq\Service\CaseDateNormaliser
  */
+#[CoversClass(\OCA\Dossiq\Dashboard\MyOpenWorkWidget::class)]
+#[CoversClass(\OCA\Dossiq\Dashboard\OpenWorkSummary::class)]
+#[UsesClass(\OCA\Dossiq\Dashboard\QueueWidgetItems::class)]
+#[UsesClass(\OCA\Dossiq\Dashboard\DashboardPageWidget::class)]
+#[UsesClass(\OCA\Dossiq\Service\Dashboard\WidgetAudience::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\QueueItem::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 class MyOpenWorkWidgetTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
@@ -158,7 +159,7 @@ class MyOpenWorkWidgetTest extends TestCase {
 	 * @return void
 	 */
 	public function testCountsCasesHeldAsSubstitute(): void {
-		$covered = new QueueItem(source: 'covered', subjectType: 'case', subjectId: 'c-9', title: 'Subsidie', coveredFor: 'esra');
+		$covered = new QueueItem(fields: ['source' => 'covered', 'subjectType' => 'case', 'subjectId' => 'c-9', 'title' => 'Subsidie', 'coveredFor' => 'esra']);
 		$queue = $this->createMock(PersonalQueueService::class);
 		$queue->method('forPerson')->willReturn(['items' => [$covered], 'unavailable' => [], 'total' => 1]);
 
@@ -176,7 +177,7 @@ class MyOpenWorkWidgetTest extends TestCase {
 	 * @return void
 	 */
 	public function testASerializedSubstituteRowKeepsWhoItIsFor(): void {
-		$covered = new QueueItem(source: 'covered', subjectType: 'case', subjectId: 'c-9', title: 'Subsidie', coveredFor: 'esra');
+		$covered = new QueueItem(fields: ['source' => 'covered', 'subjectType' => 'case', 'subjectId' => 'c-9', 'title' => 'Subsidie', 'coveredFor' => 'esra']);
 		$queue = $this->createMock(PersonalQueueService::class);
 		$queue->method('forPerson')->willReturn(['items' => [$covered->jsonSerialize()], 'unavailable' => [], 'total' => 1]);
 
@@ -308,12 +309,14 @@ class MyOpenWorkWidgetTest extends TestCase {
 	 */
 	private function item(string $source, string $type, string $id, string $title, string $due, string $route): QueueItem {
 		return new QueueItem(
-			source: $source,
-			subjectType: $type,
-			subjectId: $id,
-			title: $title,
-			dueAt: $due,
-			route: ['name' => $route, 'params' => ['id' => $id]]
+			fields: [
+				'source' => $source,
+				'subjectType' => $type,
+				'subjectId' => $id,
+				'title' => $title,
+				'dueAt' => $due,
+				'route' => ['name' => $route, 'params' => ['id' => $id]],
+			]
 		);
 
 	}//end item()

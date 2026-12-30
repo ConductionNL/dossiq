@@ -29,13 +29,15 @@ use OCA\Dossiq\Service\Email\CaseEmailRepository;
 use OCA\Dossiq\Service\Email\SentMailRecorder;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for SentMailRecorder.
  *
- * @covers \OCA\Dossiq\Service\Email\SentMailRecorder
- * @uses \OCA\Dossiq\Service\Email\SentCaseMail
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\SentMailRecorder::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\SentCaseMail::class)]
 final class SentMailRecorderTest extends TestCase {
 
 	/**
@@ -55,8 +57,8 @@ final class SentMailRecorderTest extends TestCase {
 	private function recorder(mixed $messageId): SentMailRecorder {
 		$repository = $this->createMock(CaseEmailRepository::class);
 		$repository->method('recordSentEmail')->willReturnCallback(
-			function (...$args) use ($messageId) {
-				$this->calls[] = ['document', ...$args];
+			function (array $mail) use ($messageId) {
+				$this->calls[] = ['document', ...array_values($mail)];
 				return $messageId;
 			}
 		);
@@ -98,15 +100,15 @@ final class SentMailRecorderTest extends TestCase {
 					'mail-uitgaand',
 					'Uw aanvraag',
 					[
-						'recipient' => 'anna@example.test',
-						'subject' => 'Uw aanvraag',
-						'documentId' => 'msg-1',
-						'delivery' => 'sent-not-filed',
-						'sender' => 'zaken@gemeente.test',
+						'fields' => [
+							'recipient' => 'anna@example.test',
+							'subject' => 'Uw aanvraag',
+							'documentId' => 'msg-1',
+							'delivery' => 'sent-not-filed',
+							'sender' => 'zaken@gemeente.test',
+						],
+						'visibility' => 'public',
 					],
-					'public',
-					[],
-					[],
 				],
 			],
 			actual: $this->calls
@@ -125,9 +127,9 @@ final class SentMailRecorderTest extends TestCase {
 		);
 
 		$this->assertSame(expected: 'msg-2', actual: $id);
-		$this->assertSame(expected: 'msg-2', actual: $this->calls[1][4]['documentId']);
-		$this->assertSame(expected: 'queued', actual: $this->calls[1][4]['delivery']);
-		$this->assertSame(expected: '', actual: $this->calls[1][4]['sender']);
+		$this->assertSame(expected: 'msg-2', actual: $this->calls[1][4]['fields']['documentId']);
+		$this->assertSame(expected: 'queued', actual: $this->calls[1][4]['fields']['delivery']);
+		$this->assertSame(expected: '', actual: $this->calls[1][4]['fields']['sender']);
 	}//end testAnUnknownSenderIsRecordedEmpty()
 
 	/**

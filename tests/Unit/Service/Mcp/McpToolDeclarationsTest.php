@@ -33,19 +33,18 @@ use OCA\Dossiq\Service\Mcp\ReportingTools;
 use OCA\Dossiq\Service\Mcp\TaskTools;
 use OCA\Dossiq\Service\Mcp\TermTools;
 use OCA\OpenRegister\Mcp\Attribute\McpTool;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\Dossiq\Service\Mcp\AppointmentTools
- * @covers \OCA\Dossiq\Service\Mcp\CaseTools
- * @covers \OCA\Dossiq\Service\Mcp\DecisionDocumentTools
- * @covers \OCA\Dossiq\Service\Mcp\IntakeTools
- * @covers \OCA\Dossiq\Service\Mcp\ReportingTools
- * @covers \OCA\Dossiq\Service\Mcp\TaskTools
- * @covers \OCA\Dossiq\Service\Mcp\TermTools
- */
+#[CoversClass(\OCA\Dossiq\Service\Mcp\AppointmentTools::class)]
+#[CoversClass(\OCA\Dossiq\Service\Mcp\CaseTools::class)]
+#[CoversClass(\OCA\Dossiq\Service\Mcp\DecisionDocumentTools::class)]
+#[CoversClass(\OCA\Dossiq\Service\Mcp\IntakeTools::class)]
+#[CoversClass(\OCA\Dossiq\Service\Mcp\ReportingTools::class)]
+#[CoversClass(\OCA\Dossiq\Service\Mcp\TaskTools::class)]
+#[CoversClass(\OCA\Dossiq\Service\Mcp\TermTools::class)]
 class McpToolDeclarationsTest extends TestCase {
 
 	/**

@@ -32,6 +32,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for BeschikkingGenerationService.
@@ -49,9 +51,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * plain local `composer test:all` does not, so the check is silently absent
  * locally and the local green means nothing about it.
  *
- * @covers \OCA\Dossiq\Service\BeschikkingGenerationService
- * @uses \OCA\Dossiq\Support\FleetAppId
  */
+#[CoversClass(\OCA\Dossiq\Service\BeschikkingGenerationService::class)]
+#[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
 class BeschikkingGenerationServiceTest extends TestCase {
 
 	/**

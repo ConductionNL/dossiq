@@ -34,14 +34,15 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Substitution\SubstitutionAccessGuard;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pagination-hardening test for the substitution surface.
- *
- * @covers \OCA\Dossiq\Service\Substitution\SubstitutionAccessGuard
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[CoversClass(\OCA\Dossiq\Service\Substitution\SubstitutionAccessGuard::class)]
 class SubstitutionControllerLimitTest extends TestCase {
 	/**
 	 * `allSubstitutions()` (private) MUST pass a `_limit` filter through to

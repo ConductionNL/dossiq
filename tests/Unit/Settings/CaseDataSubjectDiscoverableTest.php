@@ -28,13 +28,13 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The case schema's subject id declaration.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class CaseDataSubjectDiscoverableTest extends TestCase {
 
 	/**

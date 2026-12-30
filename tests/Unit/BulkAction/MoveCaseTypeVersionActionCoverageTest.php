@@ -27,13 +27,13 @@ namespace OCA\Dossiq\Tests\Unit\BulkAction;
 use OCA\Dossiq\BulkAction\MoveCaseTypeVersionAction;
 use OCA\Dossiq\Kernel\Contracts\CaseVersionMoveInterface;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The action's label and description are translated.
- *
- * @covers \OCA\Dossiq\BulkAction\MoveCaseTypeVersionAction
  */
+#[CoversClass(\OCA\Dossiq\BulkAction\MoveCaseTypeVersionAction::class)]
 class MoveCaseTypeVersionActionCoverageTest extends TestCase {
 
 	/**

@@ -271,21 +271,34 @@ class TermCarryOver {
 	 * @return void
 	 */
 	private function recordExtensions(string $instanceId, CarriedTerm $carried): void {
+		$event = $this->extensionEvent(instanceId: $instanceId, carried: $carried);
+		for ($i = 0; $i < $carried->extensions; $i++) {
+			$this->terms->recordEvent(event: $event);
+		}
+	}//end recordExtensions()
+
+	/**
+	 * The verdaging event one carried extension records.
+	 *
+	 * @param string      $instanceId The instance.
+	 * @param CarriedTerm $carried    The carried state, under its definition.
+	 *
+	 * @return array<string, mixed> The event.
+	 */
+	private function extensionEvent(string $instanceId, CarriedTerm $carried): array {
 		$reason = $carried->reason;
 		if ($reason === '') {
 			$reason = self::REASON;
 		}
 
-		for ($i = 0; $i < $carried->extensions; $i++) {
-			$this->terms->recordEvent(
-				termInstanceId: $instanceId,
-				type: 'verdaging',
-				basis: (string)($carried->definitie['legalBasis'] ?? ''),
-				rationale: $reason,
-				daysImpact: $carried->days,
-			);
-		}
-	}//end recordExtensions()
+		return [
+			'termInstanceId' => $instanceId,
+			'type' => 'verdaging',
+			'basis' => (string)($carried->definitie['legalBasis'] ?? ''),
+			'rationale' => $reason,
+			'daysImpact' => $carried->days,
+		];
+	}//end extensionEvent()
 
 	/**
 	 * Whether the instance already carries the state, with a timer armed on it.
@@ -319,17 +332,29 @@ class TermCarryOver {
 		}
 
 		foreach ($instances as $instance) {
-			// An absent or unknown kind reads as statutory, as TermKind::ofInstance() reads it.
-			$kind = (string)($instance['kind'] ?? '');
-			$statutory = ($kind === TermKind::STATUTORY || in_array($kind, TermKind::ALL, true) === false);
-			if ($statutory === true
-				&& (string)($instance['status'] ?? '') !== 'completed'
-				&& (string)($instance['id'] ?? '') !== ''
-			) {
+			if (self::isOpenStatutory(instance: $instance) === true) {
 				return $instance;
 			}
 		}
 
 		return null;
 	}//end statutoryInstance()
+
+	/**
+	 * Whether an instance is a statutory one with an id that is not completed.
+	 *
+	 * An absent or unknown kind reads as statutory, as TermKind::ofInstance() reads it.
+	 *
+	 * @param array<string, mixed> $instance The instance.
+	 *
+	 * @return bool
+	 */
+	private static function isOpenStatutory(array $instance): bool {
+		$kind = (string)($instance['kind'] ?? '');
+		$statutory = ($kind === TermKind::STATUTORY || in_array($kind, TermKind::ALL, true) === false);
+
+		return $statutory === true
+			&& (string)($instance['status'] ?? '') !== 'completed'
+			&& (string)($instance['id'] ?? '') !== '';
+	}//end isOpenStatutory()
 }//end class

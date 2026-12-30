@@ -21,14 +21,14 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Review;
 
 use OCA\Dossiq\Review\CaseDocumentScope;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
 /**
  * Tests for CaseDocumentScope.
- *
- * @covers \OCA\Dossiq\Review\CaseDocumentScope
  */
+#[CoversClass(\OCA\Dossiq\Review\CaseDocumentScope::class)]
 class CaseDocumentScopeTest extends TestCase {
 
 	/**

@@ -22,12 +22,12 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\DecisionDocument\DecisionLetterChainReader
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionLetterChain
- * @uses \OCA\Dossiq\Exception\RefusedException
- */
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\DecisionLetterChainReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionLetterChain::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class DecisionLetterChainReaderTest extends TestCase {
 
 	/**

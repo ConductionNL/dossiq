@@ -24,13 +24,13 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\CaseType\AlwaysAvailableActs
- * @uses   \OCA\Dossiq\Service\CaseType\AlwaysAvailableActDeclaration
- * @uses   \OCA\Dossiq\Service\Workflow\WorkflowJsonProperty
- * @uses   \OCA\Dossiq\Service\Transitions\GuardResult
- */
+#[CoversClass(\OCA\Dossiq\Service\CaseType\AlwaysAvailableActs::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\AlwaysAvailableActDeclaration::class)]
+#[UsesClass(\OCA\Dossiq\Service\Workflow\WorkflowJsonProperty::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\GuardResult::class)]
 class AlwaysAvailableActsTest extends TestCase {
 
 	/**

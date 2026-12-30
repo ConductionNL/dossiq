@@ -26,6 +26,9 @@ use OCA\Dossiq\Service\Access\CaseRecordGrantsBackfill;
 use OCA\Dossiq\Tests\Support\ShippedPrivateRecords;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use OCA\Dossiq\Service\Settings\SchemaSlugMap;
 use PHPUnit\Framework\TestCase;
@@ -34,21 +37,19 @@ use ReflectionClass;
 use ReflectionNamedType;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Repair\ReconcileCaseRecordGrants
- * @covers \OCA\Dossiq\Service\Access\CaseRecordGrantsBackfill
- * @uses   \OCA\Dossiq\Service\Access\CaseReviewerAccess
- * @uses   \OCA\Dossiq\Service\Access\CaseRecordReaders
- * @uses   \OCA\Dossiq\Service\Access\CaseRecordLookup
- * @uses   \OCA\Dossiq\Service\CaseTypeStore
- * @uses   \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
- * @uses   \OCA\Dossiq\Service\Settings\SchemaSlugMap
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses   \OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount
- * @uses   \OCA\Dossiq\Service\ServiceAccount\ServiceAccount
- * @uses   \OCA\Dossiq\Service\ServiceAccount\ServiceAccountUnavailableException
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[CoversClass(\OCA\Dossiq\Repair\ReconcileCaseRecordGrants::class)]
+#[CoversClass(\OCA\Dossiq\Service\Access\CaseRecordGrantsBackfill::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseReviewerAccess::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseRecordReaders::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseRecordLookup::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseTypeStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\SchemaSlugMap::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount::class)]
+#[UsesClass(\OCA\Dossiq\Service\ServiceAccount\ServiceAccount::class)]
+#[UsesClass(\OCA\Dossiq\Service\ServiceAccount\ServiceAccountUnavailableException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class ReconcileCaseRecordGrantsTest extends TestCase {
 
 	private const CASE_ID = '44444444-4444-4444-8444-444444444444';
@@ -332,9 +333,8 @@ class ReconcileCaseRecordGrantsTest extends TestCase {
 
 	/**
 	 * The control: an enabled administrator exists, the service account does not work, and the step refuses to borrow the administrator.
-	 *
-	 * @dataProvider unusableServiceAccounts
 	 */
+	#[DataProvider('unusableServiceAccounts')]
 	public function testWithoutAUsableServiceAccountTheRegisteredStepRefusesToBorrowAnAdministrator(string $configured, array $disabled, bool $member): void {
 		$shipped = $this->shippedCase();
 		$shipped->serviceAccount = $configured;

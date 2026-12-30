@@ -27,6 +27,7 @@ use OCA\Dossiq\Kernel\Contracts\CaseApprovalRouteInterface;
 use OCA\Dossiq\Kernel\Contracts\ReadableObjectsInterface;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -34,9 +35,8 @@ use RuntimeException;
 
 /**
  * Covers show() and the anonymous record() that CaseApprovalRouteControllerTest leaves out.
- *
- * @covers \OCA\Dossiq\Controller\CaseApprovalRouteController
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseApprovalRouteController::class)]
 class CaseApprovalRouteControllerCoverageTest extends TestCase {
 
 	/**

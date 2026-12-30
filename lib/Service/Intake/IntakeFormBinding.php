@@ -153,18 +153,41 @@ class IntakeFormBinding implements IntakeFormBindingInterface {
 
 		$fixed = $this->fixedFor(caseType: $caseType);
 
-		$mapped = array_column($fields, 'property');
-		if (in_array('title', $mapped, true) === false && isset($fixed['title']) === false) {
-			$fixed['title'] = $this->titleFor(answers: ($answers ?? []));
+		$mapping = ['fields' => $fields, 'fixed' => $fixed];
+		if ($this->leavesOpen(property: 'title', mapping: $mapping) === true) {
+			$mapping['fixed']['title'] = $this->titleFor(answers: ($answers ?? []));
 		}
 
-		$undescribed = (in_array('description', $mapped, true) === false && isset($fixed['description']) === false);
-		if ($fields === [] && $undescribed === true && $answers !== null) {
-			$fixed['description'] = $this->descriptionFor(answers: $answers);
+		if ($answers !== null && $this->describesFromAnswers(mapping: $mapping) === true) {
+			$mapping['fixed']['description'] = $this->descriptionFor(answers: $answers);
 		}
 
-		return ['fields' => $fields, 'fixed' => $fixed];
+		return $mapping;
 	}//end mappingFor()
+
+	/**
+	 * Whether neither a field nor a fixed value fills a case property.
+	 *
+	 * @param string                                                                        $property The case property.
+	 * @param array{fields: array<int, array<string, mixed>>, fixed: array<string, mixed>} $mapping  The mapping so far.
+	 *
+	 * @return bool True when the property is left open.
+	 */
+	private function leavesOpen(string $property, array $mapping): bool {
+		return in_array($property, array_column($mapping['fields'], 'property'), true) === false
+			&& isset($mapping['fixed'][$property]) === false;
+	}//end leavesOpen()
+
+	/**
+	 * Whether the description is written from the answers: the form maps no field at all and leaves it open.
+	 *
+	 * @param array{fields: array<int, array<string, mixed>>, fixed: array<string, mixed>} $mapping The mapping so far.
+	 *
+	 * @return bool True when the answers describe the case.
+	 */
+	private function describesFromAnswers(array $mapping): bool {
+		return $mapping['fields'] === [] && $this->leavesOpen(property: 'description', mapping: $mapping) === true;
+	}//end describesFromAnswers()
 
 	/**
 	 * The values every case of this form gets: the declared ones, then what the binding decides.

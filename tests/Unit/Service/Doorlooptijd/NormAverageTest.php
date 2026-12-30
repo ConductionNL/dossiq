@@ -26,11 +26,10 @@ namespace OCA\Dossiq\Tests\Unit\Service\Doorlooptijd;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Service\Doorlooptijd\NormAverage;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Service\Doorlooptijd\NormAverage
- */
+#[CoversClass(\OCA\Dossiq\Service\Doorlooptijd\NormAverage::class)]
 class NormAverageTest extends TestCase {
 	/**
 	 * One enriched case.
@@ -68,6 +67,21 @@ class NormAverageTest extends TestCase {
 
 		self::assertSame(37, (new NormAverage())->averageOf($cases, new DateTimeImmutable('2026-10-16')));
 	}//end testAveragesTheTermOfTheRecentlyClosedCases()
+
+	/**
+	 * A case still open, or not known to be closed, does not count, even with an end date.
+	 *
+	 * @return void
+	 */
+	public function testAnOpenCaseDoesNotCountEvenWithAnEndDate(): void {
+		$cases = [
+			$this->closed('2026-09-10', 28),
+			['_isOpen' => true, '_endDate' => '2026-09-15', '_normDays' => 100],
+			['_endDate' => '2026-09-15', '_normDays' => 100],
+		];
+
+		self::assertSame(28, (new NormAverage())->averageOf($cases, new DateTimeImmutable('2026-10-16')));
+	}//end testAnOpenCaseDoesNotCountEvenWithAnEndDate()
 
 	/**
 	 * No term among them: no norm line.

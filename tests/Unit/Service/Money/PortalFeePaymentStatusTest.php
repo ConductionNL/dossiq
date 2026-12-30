@@ -106,6 +106,20 @@ final class PortalFeePaymentStatusTest extends TestCase {
 	}//end testTheOwnCaseAnswersTheLiveStateFromShillinq()
 
 	/**
+	 * The answer names the case by its own identifier, not by how the resident typed the reference.
+	 *
+	 * @return void
+	 */
+	public function testTheAnswerCarriesTheCasesOwnIdentifier(): void {
+		$this->cases->method('ownCase')->willReturn(['id' => 'case-uuid-1', 'identifier' => 'ZAAK-2026-0042']);
+		$this->payments->method('stateOf')->willReturn(['paymentState' => 'paid', 'paymentStateCheckedAt' => '2026-11-29T17:00:00+00:00']);
+
+		$result = $this->service()->status(holder: self::ANNA, reference: '2026-0042');
+
+		self::assertSame(expected: 'ZAAK-2026-0042', actual: $result['body']['reference']);
+	}//end testTheAnswerCarriesTheCasesOwnIdentifier()
+
+	/**
 	 * A ledger that cannot be read stays stale, never "nothing owed".
 	 *
 	 * @return void

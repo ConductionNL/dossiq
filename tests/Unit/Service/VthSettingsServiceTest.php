@@ -4,8 +4,8 @@
  * VTH SettingsService Unit Tests
  *
  * Tests for the VTH-specific extensions to SettingsService:
- * VTH config keys (inspectie_checklist_schema, inspectie_rapport_schema,
- * handhavingsactie_schema, advies_aanvraag_schema, lhsMatrix).
+ * VTH config keys (inspection_checklist_form_schema, inspection_report_schema,
+ * enforcement_action_schema, advice_request_record_schema, lhsMatrix).
  *
  * @category Tests
  * @package  OCA\Dossiq\Tests\Unit\Service
@@ -29,20 +29,21 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for VTH-specific SettingsService configuration.
  *
- * @covers \OCA\Dossiq\Service\SettingsService
- *
- * @uses \OCA\Dossiq\Service\Settings\ConfigurationImport
- * @uses \OCA\Dossiq\Service\Settings\OpenRegisterBridge
- * @uses \OCA\Dossiq\Service\Settings\SchemaAnnotationReconciler
- * @uses \OCA\Dossiq\Service\Settings\SchemaKeyReconciler
- * @uses \OCA\Dossiq\Service\Settings\SchemaSlugResolver
- * @uses \OCA\Dossiq\Disclosure\DisclosureReportSwitches
- * @uses \OCA\Dossiq\Service\Settings\RenamedSettingKeys
  */
+#[CoversClass(\OCA\Dossiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\ConfigurationImport::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\OpenRegisterBridge::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\SchemaAnnotationReconciler::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\SchemaKeyReconciler::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\SchemaSlugResolver::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosureReportSwitches::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\RenamedSettingKeys::class)]
 class VthSettingsServiceTest extends TestCase {
 
 	/**
@@ -113,10 +114,10 @@ class VthSettingsServiceTest extends TestCase {
 		$settings = $this->service->getSettings();
 
 		$vthKeys = [
-			'inspectie_checklist_schema',
-			'inspectie_rapport_schema',
-			'handhavingsactie_schema',
-			'advies_aanvraag_schema',
+			'inspection_checklist_form_schema',
+			'inspection_report_schema',
+			'enforcement_action_schema',
+			'advice_request_record_schema',
 			'lhsMatrix',
 		];
 
@@ -137,10 +138,10 @@ class VthSettingsServiceTest extends TestCase {
 	 */
 	public function testUpdateSettingsPersistsVthKeys(): void {
 		$vthData = [
-			'inspectie_checklist_schema' => 'schema-uuid-100',
-			'inspectie_rapport_schema' => 'schema-uuid-101',
-			'handhavingsactie_schema' => 'schema-uuid-102',
-			'advies_aanvraag_schema' => 'schema-uuid-103',
+			'inspection_checklist_form_schema' => 'schema-uuid-100',
+			'inspection_report_schema' => 'schema-uuid-101',
+			'enforcement_action_schema' => 'schema-uuid-102',
+			'advice_request_record_schema' => 'schema-uuid-103',
 			'lhsMatrix' => '[[3,2],[1,4]]',
 		];
 

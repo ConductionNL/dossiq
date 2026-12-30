@@ -27,12 +27,13 @@ use OCP\Files\File;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Parsers that answer in shapes the reader cannot use.
  *
- * @covers \OCA\Dossiq\Service\CaseDocuments\MailHeaderReader
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDocuments\MailHeaderReader::class)]
 class MailHeaderReaderCoverageTest extends TestCase {
 
 	/**

@@ -52,7 +52,7 @@ class ObjectionAdviceRequestedListenerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->startBezwaarStore();
-		$this->store->seed('bezwaaradviescommissie', 'committee-1', ['active' => true]);
+		$this->store->seed('objectionAdvisoryCommittee', 'committee-1', ['active' => true]);
 	}
 
 	/**

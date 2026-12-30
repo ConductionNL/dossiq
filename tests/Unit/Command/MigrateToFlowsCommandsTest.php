@@ -33,18 +33,19 @@ use OCA\Dossiq\Service\Enforcement\LhsMatrixDecisionTableMigrator;
 use OCA\Dossiq\Service\Workflow\WorkflowTemplateFlowMigrator;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 
 /**
  * Options, refusals, report and exit code of each migrate command.
- *
- * @covers \OCA\Dossiq\Command\MigrateAutomaticActionsToFlowsCommand
- * @covers \OCA\Dossiq\Command\MigrateWorkflowDefinitionsToFlowsCommand
- * @covers \OCA\Dossiq\Command\MigrateLhsToDecisionTablesCommand
- * @covers \OCA\Dossiq\Command\MigrationConsole
  */
+#[CoversClass(\OCA\Dossiq\Command\MigrateAutomaticActionsToFlowsCommand::class)]
+#[CoversClass(\OCA\Dossiq\Command\MigrateWorkflowDefinitionsToFlowsCommand::class)]
+#[CoversClass(\OCA\Dossiq\Command\MigrateLhsToDecisionTablesCommand::class)]
+#[CoversClass(\OCA\Dossiq\Command\MigrationConsole::class)]
 class MigrateToFlowsCommandsTest extends TestCase {
 
 	/**
@@ -117,10 +118,9 @@ class MigrateToFlowsCommandsTest extends TestCase {
 	 * @param string $migratorClass The migrator class.
 	 * @param string $name          The command name.
 	 *
-	 * @dataProvider commands
-	 *
 	 * @return void
 	 */
+	#[DataProvider('commands')]
 	public function testTheNameAndOptions(string $class, string $migratorClass, string $name): void {
 		$calls = [];
 		$command = $this->command($class, $migratorClass, null, $calls);
@@ -141,10 +141,9 @@ class MigrateToFlowsCommandsTest extends TestCase {
 	 * @param string $class         The command class.
 	 * @param string $migratorClass The migrator class.
 	 *
-	 * @dataProvider commands
-	 *
 	 * @return void
 	 */
+	#[DataProvider('commands')]
 	public function testAUserIsRequired(string $class, string $migratorClass): void {
 		$calls = [];
 		$tester = new CommandTester($this->command($class, $migratorClass, null, $calls));
@@ -165,10 +164,9 @@ class MigrateToFlowsCommandsTest extends TestCase {
 	 * @param string $dryRunNote    The dry-run note.
 	 * @param string $separator     The row separator.
 	 *
-	 * @dataProvider commands
-	 *
 	 * @return void
 	 */
+	#[DataProvider('commands')]
 	public function testTheReportAndTheExitCode(string $class, string $migratorClass, string $name, string $dryRunNote, string $separator): void {
 		$calls = [];
 		$tester = new CommandTester($this->command($class, $migratorClass, $this->summary(1), $calls));
@@ -199,10 +197,9 @@ class MigrateToFlowsCommandsTest extends TestCase {
 	 * @param string $class         The command class.
 	 * @param string $migratorClass The migrator class.
 	 *
-	 * @dataProvider commands
-	 *
 	 * @return void
 	 */
+	#[DataProvider('commands')]
 	public function testANoteIsASuccess(string $class, string $migratorClass): void {
 		$calls = [];
 		$summary = $this->summary(1);

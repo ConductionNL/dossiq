@@ -27,20 +27,23 @@ namespace OCA\Dossiq\Tests\Unit\Service\Registry;
 use OCA\Dossiq\Service\Registry\PersonRelationReader;
 use OCA\Dossiq\Support\FleetAppId;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Dossiq holds no BRP client. It asks integriq's relation read by class name
  * at runtime, and an integriq that is absent, too old or silent is "not
  * available", never "no relations".
  *
- * @covers \OCA\Dossiq\Service\Registry\PersonRelationReader
- * @uses \OCA\Dossiq\Support\FleetAppId
- * @uses \OCA\Dossiq\Service\Registry\IntegriqLeaf
  */
+#[CoversClass(\OCA\Dossiq\Service\Registry\PersonRelationReader::class)]
+#[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
+#[UsesClass(\OCA\Dossiq\Service\Registry\IntegriqLeaf::class)]
 class PersonRelationReaderTest extends TestCase {
 	/**
 	 * The class integriq ships the read under.
@@ -204,9 +207,8 @@ class PersonRelationReaderTest extends TestCase {
 	 * @param mixed $answer What integriq did.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider unusable
 	 */
+	#[DataProvider('unusable')]
 	public function testAnAnswerThatCannotBeReadIsUnanswered(mixed $answer): void {
 		$result = $this->reader(true, self::integriq($answer))->read('999990019');
 
@@ -227,6 +229,9 @@ class PersonRelationReaderTest extends TestCase {
 			'available without a relation list' => [['available' => true, 'reason' => '']],
 			'a relation row that is not a row' => [['available' => true, 'reason' => '', 'relations' => ['999993653']]],
 			'a relation row without a number' => [['available' => true, 'reason' => '', 'relations' => [['relation' => 'partner']]]],
+			'a relation row with an empty relation' => [['available' => true, 'reason' => '', 'relations' => [['relation' => '', 'burgerservicenummer' => '999993653']]]],
+			'a relation row with an empty number' => [['available' => true, 'reason' => '', 'relations' => [['relation' => 'partner', 'burgerservicenummer' => '']]]],
+			'a relation row with a relation that is no text' => [['available' => true, 'reason' => '', 'relations' => [['relation' => 7, 'burgerservicenummer' => '999993653']]]],
 		];
 	}//end unusable()
 

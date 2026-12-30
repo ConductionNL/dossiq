@@ -193,18 +193,41 @@ class CaseMoveLedger {
 	 * @throws RuntimeException When a closing move carries no result type.
 	 */
 	private function closed(array $case, array $move): array {
-		$resultTypeId = $move['resultTypeId'];
+		$endDate = self::endDateOf(case: $case);
+		$case['endDate'] = $endDate;
+
+		return $this->withClosingResult(case: $case, move: $move);
+	}//end closed()
+
+	/**
+	 * The day the case ends: its own end date when it has one, today otherwise.
+	 *
+	 * @param array<string, mixed> $case The case.
+	 *
+	 * @return string Y-m-d.
+	 */
+	private static function endDateOf(array $case): string {
 		$endDate = substr((string)($case['endDate'] ?? ''), 0, 10);
 		if ($endDate === '') {
 			$endDate = date('Y-m-d');
 		}
 
-		$case['endDate'] = $endDate;
+		return $endDate;
+	}//end endDateOf()
 
+	/**
+	 * The closed case with its result and the archival dates that result sets; unchanged when there is no result.
+	 *
+	 * @param array<string, mixed> $case    The case, with its end date.
+	 * @param array{caseId: string, resultTypeId: string|null} $move    The case uuid and the chosen result type, or null.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function withClosingResult(array $case, array $move): array {
 		$resultId = $this->resultWriter->resolveClosingResult(
 			caseId: $move['caseId'],
 			caseTypeId: (string)($case['caseType'] ?? ''),
-			resultTypeId: $resultTypeId,
+			resultTypeId: $move['resultTypeId'],
 		);
 		if ($resultId === null) {
 			return $case;
@@ -214,9 +237,9 @@ class CaseMoveLedger {
 
 		return array_merge(
 			$case,
-			$this->resultWriter->archivalFuture(case: $case, resultTypeId: (string)$resultTypeId, endDate: $endDate)
+			$this->resultWriter->archivalFuture(case: $case, resultTypeId: (string)$move['resultTypeId'], endDate: (string)$case['endDate'])
 		);
-	}//end closed()
+	}//end withClosingResult()
 
 	/**
 	 * Save the case in the status it enters, once.
@@ -368,6 +391,19 @@ class CaseMoveLedger {
 		}
 
 		$record['dispatchedActions'] = $dispatched;
+
+		return $this->persisted(record: $record, statusRecordId: $statusRecordId);
+	}//end writeBack()
+
+	/**
+	 * Store the record; a failure is logged and the record is answered as it stood.
+	 *
+	 * @param array<string, mixed> $record         The status record with its result rows.
+	 * @param string               $statusRecordId The record's id, for the log.
+	 *
+	 * @return array<string, mixed> The record, updated when it could be.
+	 */
+	private function persisted(array $record, string $statusRecordId): array {
 		try {
 			return $this->store->updateStatusRecord(record: $record);
 		} catch (\Throwable $e) {
@@ -378,7 +414,7 @@ class CaseMoveLedger {
 		}
 
 		return $record;
-	}//end writeBack()
+	}//end persisted()
 
 	/**
 	 * The status records of a case, unsorted, or null when they cannot be read.

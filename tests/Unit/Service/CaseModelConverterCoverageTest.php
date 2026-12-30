@@ -25,16 +25,19 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\CaseModelConverter;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use UnexpectedValueException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A malformed case model is refused with a sentence naming what is wrong.
  *
- * @covers \OCA\Dossiq\Service\CaseModelConverter
- * @uses   \OCA\Dossiq\Service\SentryConverter
- * @uses   \OCA\Dossiq\Service\PlanItemIndex
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseModelConverter::class)]
+#[UsesClass(\OCA\Dossiq\Service\SentryConverter::class)]
+#[UsesClass(\OCA\Dossiq\Service\PlanItemIndex::class)]
 class CaseModelConverterCoverageTest extends TestCase {
 
 	/**
@@ -74,9 +77,8 @@ class CaseModelConverterCoverageTest extends TestCase {
 	 * @param string               $message The refusal.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider malformedModels
 	 */
+	#[DataProvider('malformedModels')]
 	public function testAMalformedModelIsRefused(array $model, string $message): void {
 		$this->expectException(exception: UnexpectedValueException::class);
 		$this->expectExceptionMessage(message: $message);

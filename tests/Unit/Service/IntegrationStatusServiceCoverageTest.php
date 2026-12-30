@@ -29,12 +29,13 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Covers what IntegrationStatusServiceTest leaves out.
  *
- * @covers \OCA\Dossiq\Service\IntegrationStatusService
  */
+#[CoversClass(\OCA\Dossiq\Service\IntegrationStatusService::class)]
 class IntegrationStatusServiceCoverageTest extends TestCase {
 
 	/**

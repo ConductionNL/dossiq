@@ -1,4 +1,4 @@
-/**
+/*!
  * What a case type asks for before a case of it exists, read on the client.
  *
  * Pure functions over the declaration `GET /api/intake/case-types/{id}/requirements`
@@ -372,18 +372,24 @@ export function refusalRule(error) {
  * @spec openspec/specs/semantic-case-intake/spec.md
  */
 function envelopeOf(error) {
-	if (!error || typeof error !== 'object') {
+	if (!isObject(error)) {
 		return {}
 	}
-	if (error.response?.data && typeof error.response.data === 'object') {
+	if (isObject(error.response?.data)) {
 		return error.response.data
 	}
-	if (error.data && typeof error.data === 'object') {
+	if (isObject(error.data)) {
 		return error.data
 	}
-	if (error instanceof Error) {
-		return {}
-	}
+	return error instanceof Error ? {} : error
+}
 
-	return error
+/**
+ * Whether a value is a non-null object.
+ *
+ * @param {unknown} value The value.
+ * @return {boolean} True for an object.
+ */
+function isObject(value) {
+	return Boolean(value) && typeof value === 'object'
 }

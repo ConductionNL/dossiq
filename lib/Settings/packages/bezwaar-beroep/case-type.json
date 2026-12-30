@@ -88,7 +88,7 @@
           "natureRelationship": "vervolg",
           "requiredAtIntake": false,
           "record": {
-            "schema": "beroep_schema",
+            "schema": "appeal_schema",
             "caseField": "case",
             "targetField": "sourceObjection"
           }

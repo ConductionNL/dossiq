@@ -64,7 +64,7 @@ final class ForfeitInvoiceListenerTest extends TestCase {
 	 */
 	private function listener(int $raises): ForfeitInvoiceListener {
 		$settings = $this->createMock(SettingsService::class);
-		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key): string => ($key === 'handhavingsactie_schema') ? '42' : '');
+		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key): string => ($key === 'enforcement_action_schema') ? '42' : '');
 		$raiser = $this->createMock(ForfeitInvoiceRaiser::class);
 		$raiser->expects(self::exactly($raises))->method('raise')
 			->with(self::callback(static fn (array $action): bool => $action['status'] === 'verbeurd' && $action['case'] === 'case-7'));
@@ -85,7 +85,7 @@ final class ForfeitInvoiceListenerTest extends TestCase {
 
 	public function testAnInvoiceNotRaisedIsLoggedAndTheSaveStands(): void {
 		$settings = $this->createMock(SettingsService::class);
-		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key): string => ($key === 'handhavingsactie_schema') ? '42' : '');
+		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key): string => ($key === 'enforcement_action_schema') ? '42' : '');
 		$raiser = $this->createMock(ForfeitInvoiceRaiser::class);
 		$raiser->method('raise')->willThrowException(
 			new ForfeitInvoiceNotRaisedException(reasonCode: ForfeitInvoiceNotRaisedException::FINANCE_REFUSED, caseId: 'case-7', previous: new RuntimeException('403'))

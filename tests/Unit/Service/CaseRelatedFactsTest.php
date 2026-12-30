@@ -146,6 +146,7 @@ class CaseRelatedFactsTest extends TestCase {
 
 		self::assertNull(actual: $this->facts()->factRow(fact: ['field' => 'gaatOver'], case: $bare, peers: static fn (): array => []));
 		self::assertSame(expected: 'Vergunningen', actual: CaseRelatedFacts::valueOf(case: $bare, name: 'afdeling'));
+		self::assertSame(expected: 'Fallback', actual: CaseRelatedFacts::valueOf(case: ['properties' => 'x', 'afdeling' => 'Fallback'], name: 'afdeling'));
 	}//end testAMissingFieldWritesNothing()
 
 	/**

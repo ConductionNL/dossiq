@@ -147,7 +147,8 @@ class CaseApprovalRoute implements CaseApprovalRouteInterface {
 			throw new InvalidArgumentException('It is not your turn on this route.');
 		}
 
-		$recorded = (array)$engine->record(action: $this->action(caseId: $caseId, stage: $stage, reader: $reader, act: $act, comment: $comment));
+		$given    = ['caseId' => $caseId, 'reader' => $reader, 'act' => $act, 'comment' => $comment];
+		$recorded = (array)$engine->record(action: $this->action(stage: $stage, given: $given));
 		$this->announce(caseId: $caseId);
 
 		return $recorded;
@@ -217,36 +218,62 @@ class CaseApprovalRoute implements CaseApprovalRouteInterface {
 	/**
 	 * The decidiq action for the reader's act on their stage.
 	 *
-	 * @param string               $caseId  The case uuid.
-	 * @param array<string, mixed> $stage   The reader's open stage.
-	 * @param string               $reader  The reader's uid.
-	 * @param string               $act     `sign` or `return`.
-	 * @param string               $comment The trimmed remark.
+	 * @param array<string, mixed> $stage The reader's open stage.
+	 * @param array<string, mixed> $given The caseId, reader uid, act (`sign` or `return`) and trimmed comment.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function action(string $caseId, array $stage, string $reader, string $act, string $comment): array {
-		$verb = 'returned';
-		if ($act === 'sign') {
-			$verb = (self::SIGN_VERBS[(string)($stage['stageType'] ?? '')] ?? 'approved');
-		}
-
-		$advice = '';
-		if ($verb === 'advised') {
-			$advice = $comment;
-		}
+	private function action(array $stage, array $given): array {
+		$comment = (string)$given['comment'];
+		$verb    = self::verbOf(stage: $stage, act: (string)$given['act']);
 
 		return [
-			'subject' => $caseId,
+			'subject' => (string)$given['caseId'],
 			'subjectSchema' => 'case',
 			'step' => (int)($stage['sequence'] ?? 0),
-			'actor' => $reader,
+			'actor' => (string)$given['reader'],
 			'actorType' => 'user',
 			'action' => $verb,
 			'comment' => $comment,
-			'advice' => $advice,
+			'advice' => self::adviceOf(verb: $verb, comment: $comment),
 		];
 	}//end action()
+
+	/**
+	 * The verb decidiq records for an act on a stage: the stage type's sign verb, or `returned`.
+	 *
+	 * @param array<string, mixed> $stage The reader's open stage.
+	 * @param string               $act   `sign` or `return`.
+	 *
+	 * @return string The verb.
+	 *
+	 * @spec openspec/specs/voorbeeldzaken-navigation/spec.md#requirement-the-policy-note-shows-its-sign-off-route
+	 */
+	private static function verbOf(array $stage, string $act): string {
+		if ($act !== 'sign') {
+			return 'returned';
+		}
+
+		return (self::SIGN_VERBS[(string)($stage['stageType'] ?? '')] ?? 'approved');
+	}//end verbOf()
+
+	/**
+	 * The advice an act records: the comment when the stage advises, else nothing.
+	 *
+	 * @param string $verb    The verb decidiq records.
+	 * @param string $comment The reader's comment.
+	 *
+	 * @return string The advice.
+	 *
+	 * @spec openspec/specs/voorbeeldzaken-navigation/spec.md#requirement-the-policy-note-shows-its-sign-off-route
+	 */
+	private static function adviceOf(string $verb, string $comment): string {
+		if ($verb === 'advised') {
+			return $comment;
+		}
+
+		return '';
+	}//end adviceOf()
 
 	/**
 	 * The active stage the reader is named on, or null.

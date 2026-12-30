@@ -24,16 +24,18 @@ use OCA\OpenRegister\BulkAction\BulkStep;
 use OCA\OpenRegister\Db\BulkJobMember;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * The lifecycle action's refusal codes, the resume and extend writes, and
  * the failures of the lifecycle service.
- *
- * @covers \OCA\Dossiq\BulkAction\LifecycleCasesAction
- * @uses \OCA\Dossiq\BulkAction\BulkOutcome
  */
+#[UsesClass(\OCA\Dossiq\BulkAction\BulkOutcome::class)]
+#[CoversClass(\OCA\Dossiq\BulkAction\LifecycleCasesAction::class)]
 class LifecycleCasesActionTest extends TestCase {
 
 	/**
@@ -88,9 +90,8 @@ class LifecycleCasesActionTest extends TestCase {
 	 * @param string               $expected The refusal code.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider refusals
 	 */
+	#[DataProvider('refusals')]
 	public function testARefusedGestureIsSkippedWithItsCode(string $gesture, array $state, string $expected): void {
 		$lifecycle = $this->createMock(CaseLifecycleService::class);
 		$lifecycle->method('state')->with('case-1')->willReturn($state);
@@ -115,6 +116,9 @@ class LifecycleCasesActionTest extends TestCase {
 			'suspend twice'            => ['suspend', ['canSuspend' => false, 'suspended' => true], 'already_suspended'],
 			'extend without a limit'   => ['extend', ['canExtend' => false, 'extensionCount' => 5], 'extension_not_allowed'],
 			'extend below the limit'   => ['extend', ['canExtend' => false, 'extensionCount' => 0, 'maxExtensions' => 2], 'extension_not_allowed'],
+			'extend at the limit'      => ['extend', ['canExtend' => false, 'extensionCount' => 2, 'maxExtensions' => 2], 'extension_limit_reached'],
+			'extend past the limit'    => ['extend', ['canExtend' => false, 'extensionCount' => 3, 'maxExtensions' => 2], 'extension_limit_reached'],
+			'suspend when not allowed' => ['suspend', ['canSuspend' => false, 'suspended' => false], 'suspension_not_allowed'],
 			'canX not strictly true'   => ['resume', ['canResume' => 1], 'not_suspended'],
 		];
 	}//end refusals()

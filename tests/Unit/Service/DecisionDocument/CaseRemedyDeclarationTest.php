@@ -31,13 +31,12 @@ use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use OCA\Dossiq\Tests\Unit\Service\Transitions\SourceL10n;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\DecisionDocument\CaseRemedy
- *
- * @uses \OCA\Dossiq\Service\DecisionDocument\RemedyClauseDeclaration
- * @uses \OCA\Dossiq\Service\Support\StoredArray
- */
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\CaseRemedy::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\RemedyClauseDeclaration::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\StoredArray::class)]
 class CaseRemedyDeclarationTest extends TestCase {
 
 	/**

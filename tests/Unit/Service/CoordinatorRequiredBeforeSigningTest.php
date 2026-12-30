@@ -35,18 +35,19 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Whether the seat is asked for, and what a signing meets when it is empty.
  *
- * @covers \OCA\Dossiq\Service\People\CoordinatorRequirement
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\People\CaseSeats
- * @uses \OCA\Dossiq\Service\Custody\DossierRegister
- *
  * @spec openspec/specs/people-on-the-case/spec.md
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\People\CoordinatorRequirement::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\People\CaseSeats::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class CoordinatorRequiredBeforeSigningTest extends TestCase {
 
 	/**

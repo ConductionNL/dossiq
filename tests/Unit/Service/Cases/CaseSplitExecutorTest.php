@@ -47,25 +47,26 @@ use OCA\Dossiq\Service\Transitions\CaseMoveLedger;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * What moves, what stays, what is on both, and what is refused.
  *
- * @covers \OCA\Dossiq\Service\Cases\CaseSplitExecutor
- * @uses \OCA\Dossiq\Service\Cases\CaseSplitFields
- * @uses \OCA\Dossiq\Service\Cases\CaseSplitPlan
- * @uses \OCA\Dossiq\Service\Cases\CaseSplitPolicy
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\SettingsService
- * @uses \OCA\Dossiq\Service\Cases\CaseSplitStore
- * @uses \OCA\Dossiq\Service\Cases\SplitCases
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- *
  * @spec openspec/specs/case-management/spec.md
- * @uses \OCA\Dossiq\Service\Custody\DossierRegister
- * @uses \OCA\Dossiq\Service\Relation\CaseRelationCodec
  */
+#[CoversClass(\OCA\Dossiq\Service\Cases\CaseSplitExecutor::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\CaseSplitFields::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\CaseSplitPlan::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\CaseSplitPolicy::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\CaseSplitStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\SplitCases::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
+#[UsesClass(\OCA\Dossiq\Service\Relation\CaseRelationCodec::class)]
 class CaseSplitExecutorTest extends TestCase {
 
 	/**

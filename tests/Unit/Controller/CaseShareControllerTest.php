@@ -30,16 +30,17 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The shares of a case are read and revoked behind the case guard.
- *
- * @covers \OCA\Dossiq\Controller\CaseShareController
- * @covers \OCA\Dossiq\Service\Sharing\CaseShareList
- * @uses \OCA\Dossiq\Service\Notice\CaseActNotices
  */
+#[UsesClass(\OCA\Dossiq\Service\Notice\CaseActNotices::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseShareController::class)]
+#[CoversClass(\OCA\Dossiq\Service\Sharing\CaseShareList::class)]
 class CaseShareControllerTest extends TestCase {
 
 	/**

@@ -19,6 +19,7 @@ external call to Kadaster is ever made unknowingly.
   leave the instance
 
 #### Scenario: Admin flips BRK to the test tier
+@e2e exclude covered by tests/Unit/Service/External/Brk/BrkAdapterTest.php::testTheTestTierHitsTheConfiguredBaseUrlWithTheApiKey (phpunit): with the test tier, a base URL and an API key set, the lookup request goes to that base URL's kadastraalonroerendezaken resource with the key in the X-Api-Key header; the Kadaster endpoint itself is not called here
 
 - **GIVEN** an admin sets `integration.brk.mode=test` with base URL and API key
 - **WHEN** a lookup is made

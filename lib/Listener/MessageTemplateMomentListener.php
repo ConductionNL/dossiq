@@ -35,6 +35,7 @@ use OCA\Dossiq\BackgroundJob\MessageMomentJob;
 use OCA\Dossiq\Kernel\Contracts\CaseTypeReaderInterface;
 use OCA\Dossiq\Kernel\Contracts\ObjectSchemaSlugResolverInterface;
 use OCA\Dossiq\Service\Notification\MessageMoments;
+use OCA\Dossiq\Listener\Support\QuietWrite;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\BackgroundJob\IJobList;
@@ -82,7 +83,8 @@ class MessageTemplateMomentListener implements IEventListener {
 	 */
 	#[Override]
 	public function handle(Event $event): void {
-		if (($event instanceof ObjectUpdatedEvent) === false) {
+		// A resync replays moments that were reached elsewhere; nobody is written to about them.
+		if (($event instanceof ObjectUpdatedEvent) === false || (new QuietWrite())->silences(event: $event) === true) {
 			return;
 		}
 

@@ -30,14 +30,16 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A configured adapter class that implements the seam is built; one that cannot be built yields the mock.
  *
- * @covers \OCA\Dossiq\Service\Registrar\ConfiguredAdapter
- * @uses \OCA\Dossiq\Service\Registrar\AdapterBinding
- * @uses \OCA\Dossiq\Service\BerichtenboxAdapter\MockAdapter
  */
+#[CoversClass(\OCA\Dossiq\Service\Registrar\ConfiguredAdapter::class)]
+#[UsesClass(\OCA\Dossiq\Service\Registrar\AdapterBinding::class)]
+#[UsesClass(\OCA\Dossiq\Service\BerichtenboxAdapter\MockAdapter::class)]
 class ConfiguredAdapterTest extends TestCase {
 
 	/**
@@ -71,10 +73,12 @@ class ConfiguredAdapterTest extends TestCase {
 
 		return (new ConfiguredAdapter())->resolve(
 			container: $container,
-			configKey: 'some_adapter_key',
-			interface: BerichtenboxAdapterInterface::class,
-			mockClass: MockAdapter::class,
-			fallbackReason: 'no adapter configured',
+			seam: [
+				'configKey' => 'some_adapter_key',
+				'interface' => BerichtenboxAdapterInterface::class,
+				'mockClass' => MockAdapter::class,
+				'fallbackReason' => 'no adapter configured',
+			],
 		);
 	}//end resolve()
 

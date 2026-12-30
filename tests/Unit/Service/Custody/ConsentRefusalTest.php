@@ -27,12 +27,13 @@ use OCA\Dossiq\Service\Custody\ConsentRefusal;
 use OCA\Dossiq\Tests\Unit\Service\Transitions\SourceL10n;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The refusal of a hand-off is worded through IL10N, and reads in Dutch as the board draws it.
  *
- * @covers \OCA\Dossiq\Service\Custody\ConsentRefusal
  */
+#[CoversClass(\OCA\Dossiq\Service\Custody\ConsentRefusal::class)]
 class ConsentRefusalTest extends TestCase {
 
 	/**

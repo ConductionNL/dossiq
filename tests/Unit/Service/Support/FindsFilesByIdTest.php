@@ -25,6 +25,7 @@ use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A host exposing the trait's lookup.
@@ -44,9 +45,7 @@ class FileLookupHost {
 	}//end find()
 }//end class
 
-/**
- * @covers \OCA\Dossiq\Service\Support\FindsFilesById
- */
+#[CoversClass(\OCA\Dossiq\Service\Support\FindsFilesById::class)]
 class FindsFilesByIdTest extends TestCase {
 
 	/**

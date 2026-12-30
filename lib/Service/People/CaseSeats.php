@@ -246,20 +246,12 @@ class CaseSeats implements CaseSeatsInterface {
 	 * @spec openspec/specs/people-on-the-case/spec.md#requirement-a-case-carries-a-handler-and-a-coordinator-req-hand-05
 	 */
 	private function writeCoordinator(array $record, string $uuid): string {
-		[$objectService, $register] = $this->context();
-		$schema = $this->schema(key: 'role_schema');
-
 		if ($uuid === '') {
-			return $this->idOf(
-				row: $this->asArray(
-					saved: $objectService->saveObject(
-						object: $record,
-						options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema))
-					)
-				)
-			);
+			return $this->createdRole(record: $record);
 		}
 
+		[$objectService, $register] = $this->context();
+		$schema = $this->schema(key: 'role_schema');
 		// 🔴 A PATCH, NOT A SAVE. Handing OpenRegister a partial object WITH a
 		// uuid replaces the stored one, and this record carries four fields
 		// this method never sets: `description`, `delegate`, `delegateFrom`
@@ -269,6 +261,23 @@ class CaseSeats implements CaseSeatsInterface {
 			row: (array)$this->patchObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: $uuid, changes: $record)
 		);
 	}//end writeCoordinator()
+
+	/**
+	 * Create a new role record.
+	 *
+	 * @param array<string, mixed> $record The record.
+	 *
+	 * @return string The new role record's uuid.
+	 */
+	private function createdRole(array $record): string {
+		[$objectService, $register] = $this->context();
+		$saved = $objectService->saveObject(
+			object: $record,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $this->schema(key: 'role_schema')))
+		);
+
+		return $this->idOf(row: $this->asArray(saved: $saved));
+	}//end createdRole()
 
 	/**
 	 * Empty the coordinator seat, and say who held it.
@@ -289,23 +298,43 @@ class CaseSeats implements CaseSeatsInterface {
 		}
 
 		try {
-			[$objectService, $register] = $this->context();
-			$objectService->deleteObject(
-				new ObjectDeletion(
-					uuid: $uuid,
-					target: new ObjectFindTarget(register: $register, schema: $this->schema(key: 'role_schema'))
-				)
-			);
+			$this->deleteRole(uuid: $uuid);
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				'Dossiq seats: the coordinator seat could not be emptied',
-				['caseId' => $caseId, 'exception' => $e->getMessage()],
-			);
+			$this->logNotEmptied(caseId: $caseId, error: $e);
 			return '';
 		}
 
 		return $holder;
 	}//end clearCoordinator()
+
+	/**
+	 * Log that the coordinator seat could not be emptied.
+	 *
+	 * @param string    $caseId The case uuid.
+	 * @param Throwable $error  Why.
+	 *
+	 * @return void
+	 */
+	private function logNotEmptied(string $caseId, Throwable $error): void {
+		$this->logger->warning(
+			'Dossiq seats: the coordinator seat could not be emptied',
+			['caseId' => $caseId, 'exception' => $error->getMessage()],
+		);
+	}//end logNotEmptied()
+
+	/**
+	 * Delete one role record.
+	 *
+	 * @param string $uuid The role record's uuid.
+	 *
+	 * @return void
+	 */
+	private function deleteRole(string $uuid): void {
+		[$objectService, $register] = $this->context();
+		$objectService->deleteObject(
+			new ObjectDeletion(uuid: $uuid, target: new ObjectFindTarget(register: $register, schema: $this->schema(key: 'role_schema')))
+		);
+	}//end deleteRole()
 
 	/**
 	 * The cases a person coordinates.

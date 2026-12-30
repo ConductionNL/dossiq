@@ -91,7 +91,7 @@ final class AdviceRequestFilingTest extends TestCase {
 	 */
 	private function filing(AdviceDelegationService $delegation): AdviceRequestFiling {
 		$settings = $this->createMock(SettingsService::class);
-		$settings->method('getConfigValue')->willReturnMap([['advies_aanvraag_schema', '', 'advies-v2']]);
+		$settings->method('getConfigValue')->willReturnMap([['advice_request_record_schema', '', 'advies-v2']]);
 
 		return new AdviceRequestFiling(delegation: $delegation, settingsService: $settings, logger: new NullLogger());
 	}//end filing()
@@ -104,7 +104,7 @@ final class AdviceRequestFilingTest extends TestCase {
 	public function testTheSavedRequestCarriesItsDecisionReference(): void {
 		$delegation = $this->createMock(AdviceDelegationService::class);
 		$delegation->expects($this->once())->method('raiseAdviceDecision')
-			->with('adviesAanvraag', 'advice-1', $this->anything())
+			->with('adviceRequestRecord', 'advice-1', $this->anything())
 			->willReturn('decision-7');
 
 		$saved = $this->filing(delegation: $delegation)->file(
@@ -182,7 +182,7 @@ final class AdviceRequestFilingTest extends TestCase {
 		};
 
 		$settings = $this->createMock(SettingsService::class);
-		$settings->method('getConfigValue')->willReturnMap([['advies_aanvraag_schema', '', 'advies-v2']]);
+		$settings->method('getConfigValue')->willReturnMap([['advice_request_record_schema', '', 'advies-v2']]);
 		$tasks = $this->createMock(AdviceTaskStore::class);
 		$tasks->expects($this->once())->method('fileAdviceRequest')
 			->with($this->callback(static fn (array $request): bool => $request['status'] === 'expired'), 'advice-3')
@@ -215,7 +215,7 @@ final class AdviceRequestFilingTest extends TestCase {
 	public function testAnEntityAnswerIsReadAsTheRecord(): void {
 		$delegation = $this->createMock(AdviceDelegationService::class);
 		$delegation->expects($this->once())->method('raiseAdviceDecision')
-			->with('adviesAanvraag', 'advice-2', $this->anything())
+			->with('adviceRequestRecord', 'advice-2', $this->anything())
 			->willReturn('decision-8');
 
 		$entity = new class implements \JsonSerializable {
@@ -370,7 +370,7 @@ final class AdviceRequestFilingTest extends TestCase {
 	public function testASaveWithoutAnIdDecidesOnTheCaseUnderTheDefaultSchema(): void {
 		$delegation = $this->createMock(AdviceDelegationService::class);
 		$delegation->expects($this->once())->method('raiseAdviceDecision')
-			->with('adviesAanvraag', 'case-1', $this->anything())
+			->with('adviceRequestRecord', 'case-1', $this->anything())
 			->willReturn('decision-1');
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturn('');
@@ -387,7 +387,7 @@ final class AdviceRequestFilingTest extends TestCase {
 
 		self::assertSame(expected: [], actual: $saved);
 		self::assertCount(expectedCount: 1, haystack: $this->saves, message: 'no reference is written without an id');
-		self::assertSame(expected: 'adviesAanvraag', actual: $this->saves[0][1]);
+		self::assertSame(expected: 'adviceRequestRecord', actual: $this->saves[0][1]);
 	}//end testASaveWithoutAnIdDecidesOnTheCaseUnderTheDefaultSchema()
 
 	/**

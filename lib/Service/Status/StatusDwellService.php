@@ -210,23 +210,7 @@ class StatusDwellService {
 	 * @spec openspec/specs/doorlooptijd-dashboard/spec.md
 	 */
 	public function totalsFor(array $case, ?DateTimeImmutable $now = null): array {
-		$totals = [];
-		$stored = ($case['statusDwellTotals'] ?? []);
-		if (is_array($stored) === true) {
-			foreach ($stored as $entry) {
-				if (is_array($entry) === false) {
-					continue;
-				}
-
-				$statusTypeId = (string)($entry['statusType'] ?? '');
-				if ($statusTypeId === '') {
-					continue;
-				}
-
-				$totals[$statusTypeId] = (($totals[$statusTypeId] ?? 0) + (int)($entry['workingDays'] ?? 0));
-			}
-		}
-
+		$totals  = $this->storedTotals(stored: ($case['statusDwellTotals'] ?? []));
 		$current = (string)($case['status'] ?? '');
 		if ($current !== '') {
 			$totals[$current] = (($totals[$current] ?? 0) + $this->elapsedWorkingDays(case: $case, now: $now));
@@ -234,6 +218,25 @@ class StatusDwellService {
 
 		return $totals;
 	}//end totalsFor()
+
+	/**
+	 * The stored per-status totals as a map, skipping entries that cannot be read.
+	 *
+	 * @param mixed $stored The case's `statusDwellTotals`, in whatever shape it arrived.
+	 *
+	 * @return array<string, int> Working days, keyed by statusType id.
+	 */
+	private function storedTotals(mixed $stored): array {
+		$totals = [];
+		foreach ((array)$stored as $entry) {
+			$total = $this->totalEntry(entry: $entry);
+			if ($total !== null) {
+				$totals[$total['statusType']] = (($totals[$total['statusType']] ?? 0) + $total['workingDays']);
+			}
+		}
+
+		return $totals;
+	}//end storedTotals()
 
 	/**
 	 * When the case entered the status it is in now.

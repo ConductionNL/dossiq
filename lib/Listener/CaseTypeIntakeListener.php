@@ -51,23 +51,35 @@ use Override;
 class CaseTypeIntakeListener implements IEventListener {
 
 	/**
+	 * CaseTypeIntake helper this class owns.
+	 *
+	 * @var CaseTypeIntake
+	 */
+	private readonly CaseTypeIntake $intake;
+
+	/**
+	 * ReceiptMoment helper this class owns.
+	 *
+	 * @var ReceiptMoment
+	 */
+	private readonly ReceiptMoment $receipt;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SettingsServiceInterface  $settingsService  The case schema, the register and the object service.
 	 * @param CaseTypeResolverInterface $caseTypeResolver The effective case type.
 	 * @param LoggerInterface           $logger           Says when a case could not be read.
 	 * @param CollectionLinkQueue|null  $linkQueue        Links the case to the dossier once it exists.
-	 * @param CaseTypeIntake            $intake           What the intake changes.
-	 * @param ReceiptMoment             $receipt          Tells a received case from a draft.
 	 */
 	public function __construct(
 		private readonly SettingsServiceInterface $settingsService,
 		private readonly CaseTypeResolverInterface $caseTypeResolver,
 		private readonly LoggerInterface $logger,
 		private readonly ?CollectionLinkQueue $linkQueue = null,
-		private readonly CaseTypeIntake $intake = new CaseTypeIntake(),
-		private readonly ReceiptMoment $receipt = new ReceiptMoment(),
 	) {
+		$this->intake = new CaseTypeIntake();
+		$this->receipt = new ReceiptMoment();
 	}//end __construct()
 
 	/**
@@ -117,33 +129,47 @@ class CaseTypeIntakeListener implements IEventListener {
 			return [];
 		}
 
+		return $this->intake->changesFor(case: $case, config: $config, propertiesOf: $this->propertiesReader(caseTypeId: $this->caseTypeIdOf(case: $case)));
+	}//end changesFor()
+
+	/**
+	 * Reads the case type's property definitions for a set of answers; an unreadable set reads as none.
+	 *
+	 * @param string $caseTypeId The case's case type.
+	 *
+	 * @return callable(array<string, mixed>): array<mixed> The reader.
+	 */
+	private function propertiesReader(string $caseTypeId): callable {
 		$objectService = $this->settingsService->getObjectService();
 		$register      = (string)$this->settingsService->getConfigValue('register');
-		$caseTypeId    = $this->caseTypeIdOf(case: $case);
-		$properties    = new CaseTypeProperties(settingsService: $this->settingsService);
-		$logger        = $this->logger;
+		if ($objectService === null || $register === '') {
+			return static fn (): array => [];
+		}
 
-		return $this->intake->changesFor(
-			case: $case,
-			config: $config,
-			propertiesOf: static function (array $answers) use ($objectService, $register, $caseTypeId, $properties, $logger): array {
-				if ($objectService === null || $register === '') {
-					return [];
-				}
+		$source = ['objectService' => $objectService, 'register' => $register, 'caseTypeId' => $caseTypeId];
+		return fn (array $answers): array => $this->propertiesFor(source: $source, answers: $answers);
+	}//end propertiesReader()
 
-				try {
-					return $properties->forAnswers(objectService: $objectService, register: $register, caseTypeId: $caseTypeId, answers: $answers);
-				} catch (Throwable $e) {
-					// The case is received without the entries; the answers stay on it.
-					$logger->warning(
-						'Dossiq intake: the case type property definitions could not be read',
-						['caseType' => $caseTypeId, 'error' => $e->getMessage()]
-					);
-					return [];
-				}
-			}
-		);
-	}//end changesFor()
+	/**
+	 * The case type's property entries the answers give; an unreadable set reads as none.
+	 *
+	 * @param array{objectService: object, register: string, caseTypeId: string} $source  Where the definitions live.
+	 * @param array<string, mixed>                                                $answers The answers, by name.
+	 *
+	 * @return array<int, array<string, string>> The entries.
+	 */
+	private function propertiesFor(array $source, array $answers): array {
+		['objectService' => $objectService, 'register' => $register, 'caseTypeId' => $caseTypeId] = $source;
+		$properties = new CaseTypeProperties(settingsService: $this->settingsService);
+		try {
+			return $properties->forAnswers(objectService: $objectService, register: $register, caseTypeId: $caseTypeId, answers: $answers);
+		} catch (Throwable $e) {
+			// The case is received without the entries; the answers stay on it.
+			$message = 'Dossiq intake: the case type property definitions could not be read';
+			$this->logger->warning($message, ['caseType' => $caseTypeId, 'error' => $e->getMessage()]);
+			return [];
+		}
+	}//end propertiesFor()
 
 	/**
 	 * Queue the link to the dossier the answers name, if any.

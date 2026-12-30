@@ -15,10 +15,9 @@ namespace OCA\Dossiq\Tests\Unit\Service\Routing;
 
 use OCA\Dossiq\Service\Routing\PoolMembership;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Routing\PoolMembership
- */
+#[CoversClass(\OCA\Dossiq\Service\Routing\PoolMembership::class)]
 class PoolMembershipTest extends TestCase {
 
 	public function testMembersAreTheDistinctHoldersOfTheRoleType(): void {

@@ -104,32 +104,77 @@ class RoleMandateCeilings {
 	 * @return string
 	 */
 	private function cellOf(string $role, ?array $known, array $acts): string {
-		if ($known === null) {
+		$accounts = $this->accountsOf(role: $role, known: $known);
+		if ($accounts === null) {
 			return $this->l10n->t('Unknown');
 		}
 
-		try {
-			$accounts = $this->holders->holdersOf(roleKeys: $this->roles->keysOf(role: $role, roles: $known));
-		} catch (RefusedException $e) {
+		$authorities = $this->heldByAll(accounts: $accounts, acts: $acts);
+		if ($authorities === null) {
 			return $this->l10n->t('Unknown');
-		}
-
-		$authorities = [];
-		foreach ($accounts as $account) {
-			$held = $this->mandates->heldBy(actor: $account);
-			if ($held === null) {
-				return $this->l10n->t('Unknown');
-			}
-
-			foreach ($held as $authority) {
-				if ($acts === [] || array_intersect($acts, (array)($authority['acts'] ?? [])) !== []) {
-					$authorities[] = $authority;
-				}
-			}
 		}
 
 		return $this->ceiling(authorities: $authorities);
 	}//end cellOf()
+
+	/**
+	 * The accounts holding a role; null when the roles or their holders cannot be read.
+	 *
+	 * @param string                                $role  The role, as the matrix names it.
+	 * @param array<int, array<string, mixed>>|null $known Every role, or null when they could not be read.
+	 *
+	 * @return array<int, string>|null
+	 */
+	private function accountsOf(string $role, ?array $known): array|null {
+		if ($known === null) {
+			return null;
+		}
+
+		try {
+			return $this->holders->holdersOf(roleKeys: $this->roles->keysOf(role: $role, roles: $known));
+		} catch (RefusedException $e) {
+			return null;
+		}
+	}//end accountsOf()
+
+	/**
+	 * The authorities the accounts hold that touch the acts; null when one account's mandates cannot be read.
+	 *
+	 * @param array<int, string> $accounts The accounts holding the role.
+	 * @param array<int, string> $acts     The case type's acts.
+	 *
+	 * @return array<int, array<string, mixed>>|null
+	 */
+	private function heldByAll(array $accounts, array $acts): array|null {
+		$authorities = [];
+		foreach ($accounts as $account) {
+			$held = $this->mandates->heldBy(actor: $account);
+			if ($held === null) {
+				return null;
+			}
+
+			$authorities = array_merge($authorities, $this->touching(held: $held, acts: $acts));
+		}
+
+		return $authorities;
+	}//end heldByAll()
+
+	/**
+	 * The held authorities that touch one of the acts; all of them when no acts are given.
+	 *
+	 * @param array<int, array<string, mixed>> $held The authorities one account holds.
+	 * @param array<int, string>               $acts The case type's acts.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function touching(array $held, array $acts): array {
+		return array_values(
+			array_filter(
+				$held,
+				static fn (array $authority): bool => $acts === [] || array_intersect($acts, (array)($authority['acts'] ?? [])) !== []
+			)
+		);
+	}//end touching()
 
 	/**
 	 * The highest ceiling of a role's authorities, worded.

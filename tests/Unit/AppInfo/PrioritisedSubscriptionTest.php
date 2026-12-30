@@ -14,6 +14,7 @@ use OCA\Dossiq\Listener\Registrar\PrioritisedSubscription;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -29,9 +30,8 @@ use Psr\Container\ContainerInterface;
  *
  * @category Test
  * @package  OCA\Dossiq\Tests\Unit\AppInfo
- *
- * @covers \OCA\Dossiq\Listener\Registrar\PrioritisedSubscription
  */
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\PrioritisedSubscription::class)]
 class PrioritisedSubscriptionTest extends TestCase {
 	use RecordsRegistrations;
 

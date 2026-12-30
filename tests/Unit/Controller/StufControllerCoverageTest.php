@@ -29,14 +29,14 @@ use OCA\Dossiq\Kernel\Contracts\StufRegisterAccessInterface;
 use OCA\Dossiq\Service\Stuf\StufException;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The StUF admin endpoints.
- *
- * @covers \OCA\Dossiq\Controller\StufController
  */
+#[CoversClass(\OCA\Dossiq\Controller\StufController::class)]
 class StufControllerCoverageTest extends TestCase {
 
 	/**

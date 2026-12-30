@@ -71,11 +71,7 @@ class CaseNextStatusController extends Controller {
 		}
 
 		try {
-			if ($this->readable->findsAsCaller(schema: 'case', id: $caseId) === false) {
-				return new JSONResponse(['error' => 'Case not found'], Http::STATUS_NOT_FOUND);
-			}
-
-			$next = $this->nextStatus->forCase(caseId: trim($caseId));
+			$next = $this->nextOf(caseId: $caseId);
 		} catch (Throwable) {
 			return new JSONResponse(['error' => 'The case could not be read. Try again later.'], Http::STATUS_SERVICE_UNAVAILABLE);
 		}
@@ -86,4 +82,21 @@ class CaseNextStatusController extends Controller {
 
 		return new JSONResponse((object)$next);
 	}//end show()
+
+	/**
+	 * The next status of a case the caller may read, or null when there is no such case.
+	 *
+	 * @param string $caseId The case.
+	 *
+	 * @return array<string, mixed>|null The next status.
+	 *
+	 * @spec openspec/specs/case-management/spec.md
+	 */
+	private function nextOf(string $caseId): ?array {
+		if ($this->readable->findsAsCaller(schema: 'case', id: $caseId) === false) {
+			return null;
+		}
+
+		return $this->nextStatus->forCase(caseId: trim($caseId));
+	}//end nextOf()
 }//end class

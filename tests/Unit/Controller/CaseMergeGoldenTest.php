@@ -32,13 +32,13 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Golden test for CaseMergeController::merge.
- *
- * @covers \OCA\Dossiq\Controller\CaseMergeController
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseMergeController::class)]
 class CaseMergeGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

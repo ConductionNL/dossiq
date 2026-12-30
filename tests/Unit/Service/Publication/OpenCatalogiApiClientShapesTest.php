@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Publication;
 
+use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Publication\OpenCatalogiApiClient;
 use OCP\Http\Client\IClient;
@@ -43,6 +44,8 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Object service double that hands back whatever value a test configures.
@@ -58,6 +61,7 @@ class OpenCatalogiShapesObjectServiceDouble {
 	public function __construct(
 		public mixed $saveReturns = null,
 		public mixed $findReturns = null,
+		public ?\Throwable $failsWith = null,
 	) {
 	}//end __construct()
 
@@ -91,6 +95,10 @@ class OpenCatalogiShapesObjectServiceDouble {
 		$register = $options->target->register;
 		$schema = $options->target->schema;
 		$uuid = $options->uuid;
+		if ($this->failsWith !== null) {
+			throw $this->failsWith;
+		}
+
 		$this->saved[] = $object;
 		return $this->saveReturns;
 	}//end saveObject()
@@ -119,6 +127,10 @@ class OpenCatalogiShapesObjectServiceDouble {
 		$files = $options?->files ?? false;
 		$register = $options?->register;
 		$schema = $options?->schema;
+		if ($this->failsWith !== null) {
+			throw $this->failsWith;
+		}
+
 		return $this->findReturns;
 	}//end findSilent()
 }//end class
@@ -212,14 +224,11 @@ class OpenCatalogiShapesFileServiceDouble {
 	}//end formatFile()
 }//end class
 
-/**
- * @covers \OCA\Dossiq\Service\Publication\OpenCatalogiApiClient
- *
- * @uses   \OCA\Dossiq\AppInfo\Application
- * @uses   \OCA\Dossiq\Service\SettingsService
- * @uses   \OCA\Dossiq\Service\Publication\PublicationTarget
- * @uses \OCA\Dossiq\Service\Publication\FileAttachment
- */
+#[CoversClass(\OCA\Dossiq\Service\Publication\OpenCatalogiApiClient::class)]
+#[UsesClass(\OCA\Dossiq\AppInfo\Application::class)]
+#[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Publication\PublicationTarget::class)]
+#[UsesClass(\OCA\Dossiq\Service\Publication\FileAttachment::class)]
 class OpenCatalogiApiClientShapesTest extends TestCase {
 
 	/**
@@ -365,13 +374,55 @@ class OpenCatalogiApiClientShapesTest extends TestCase {
 			->method('warning')
 			->with(
 				'OpenCatalogiApiClient: OpenRegister returned an unreadable object shape',
-				$this->callback(static fn (array $context): bool => $context['type'] === 'string')
+				$this->callback(static fn (array $context): bool => $context['type'] === 'string' && $context['app'] === AppIdentity::APP_ID)
 			);
 
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('opencatalogi_api_error');
 		$this->client(objectService: $objectService)->createPublication('publication', 'publication', []);
 	}//end testAnUnreadableReturnIsTheDomainError()
+
+	/**
+	 * A write that throws is the domain error, and the warning names the target and the row.
+	 *
+	 * @return void
+	 */
+	public function testAFailingWriteIsLoggedWithItsTarget(): void {
+		$objectService = new OpenCatalogiShapesObjectServiceDouble(saveReturns: 'saved', failsWith: new RuntimeException('down'));
+		$this->logger->expects($this->once())
+			->method('warning')
+			->with(
+				'OpenCatalogiApiClient: object write failed',
+				[
+					'app' => AppIdentity::APP_ID,
+					'register' => 'regs',
+					'schema' => 'pubs',
+					'uuid' => '',
+					'error' => 'down',
+				]
+			);
+
+		$this->expectException(RuntimeException::class);
+		$this->client(objectService: $objectService)->createPublication('regs', 'pubs', ['a' => 1]);
+	}//end testAFailingWriteIsLoggedWithItsTarget()
+
+	/**
+	 * A patch read that throws is the domain error, and the warning names the row.
+	 *
+	 * @return void
+	 */
+	public function testAFailingPatchReadIsLoggedWithTheRow(): void {
+		$objectService = new OpenCatalogiShapesObjectServiceDouble(failsWith: new RuntimeException('gone'));
+		$this->logger->expects($this->once())
+			->method('warning')
+			->with(
+				'OpenCatalogiApiClient: could not read the object to patch',
+				['app' => AppIdentity::APP_ID, 'id' => 'pub-1', 'error' => 'gone']
+			);
+
+		$this->expectException(RuntimeException::class);
+		$this->client(objectService: $objectService)->updatePublication('regs', 'pubs', 'pub-1', ['a' => 1]);
+	}//end testAFailingPatchReadIsLoggedWithTheRow()
 
 	/**
 	 * An entity whose getObject() is not an array is unreadable too.
@@ -417,7 +468,7 @@ class OpenCatalogiApiClientShapesTest extends TestCase {
 			fileService: new OpenCatalogiShapesFileServiceDouble(formatted: null),
 		);
 
-		$this->assertSame([], $client->attachFile('p', 'd', 'doc-1', 'a.pdf', base64_encode('x'), 'application/pdf'));
+		$this->assertSame([], $client->attachFile('doc-1', 'a.pdf', base64_encode('x')));
 	}//end testAttachFileAnswersEmptyWhenTheFormatIsNotAnArray()
 
 	/**

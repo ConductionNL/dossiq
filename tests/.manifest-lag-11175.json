@@ -9284,7 +9284,7 @@
 						}
 					}
 				],
-				"_note": "OBJECTION-CASE archetype (AWB bezwaar), ADR-062 round 2. `bezwaar` is a supporting schema on a unified case (bezwaar.case) and declares NO comms linkedTypes — so NO files/notes/contacts/calendar leaves here; those live on the parent CaseDetail. The lead row pairs the field-scoped 'Objection' core widget (case/objection/status/awbReference/ontvangstdatum/decisionDeadline) with an in-grid KPI stats-block (advice-request and decision counts, replacing the deprecated header summaryAggregates). The AWB statutory-clock fields (verdaging/opschorting/hearing waiver/ingebrekestelling/dwangsom) are a genuinely distinct group and get their own 'Statutory clock & suspension' data widget. The two real child collections follow as FK-scoped object-lists side by side: committee advice requests (bacAdviceRequest.bezwaar) and decisions on the objection (bezwaarDecision.bezwaar), each deep-linking to its own detail page. lifecycleActions drive the bezwaar status (Ontvangen → … → Afgehandeld). Audit history stays a sidebar tab.",
+				"_note": "OBJECTION-CASE archetype (AWB bezwaar), ADR-062 round 2. `bezwaar` is a supporting schema on a unified case (bezwaar.case) and declares NO comms linkedTypes — so NO files/notes/contacts/calendar leaves here; those live on the parent CaseDetail. The lead row pairs the field-scoped 'Objection' core widget (case/objection/status/awbReference/ontvangstdatum/decisionDeadline) with an in-grid KPI stats-block (advice-request and decision counts, replacing the deprecated header summaryAggregates). The AWB statutory-clock fields (verdaging/opschorting/hearing waiver/ingebrekestelling/dwangsom) are a genuinely distinct group and get their own 'Statutory clock & suspension' data widget. The two real child collections follow as FK-scoped object-lists side by side: committee advice requests (bacAdviceRequest.bezwaar) and decisions on the objection (objectionDecision.bezwaar), each deep-linking to its own detail page. lifecycleActions drive the bezwaar status (Ontvangen → … → Afgehandeld). Audit history stays a sidebar tab.",
 				"documentationUrl": "https://dossiq.conduction.nl",
 				"widgets": [
 					{
@@ -9339,7 +9339,7 @@
 								{
 									"title": "Decisions",
 									"register": "dossiq",
-									"schema": "bezwaarDecision",
+									"schema": "objectionDecision",
 									"metric": "count",
 									"filter": {
 										"bezwaar": "@objectId"
@@ -9418,7 +9418,7 @@
 						"icon": "ScaleBalance",
 						"content": {
 							"register": "dossiq",
-							"schema": "bezwaarDecision",
+							"schema": "objectionDecision",
 							"filter": {
 								"bezwaar": "@objectId"
 							},
@@ -9539,7 +9539,7 @@
 			"title": "Beslissing op bezwaar",
 			"config": {
 				"register": "dossiq",
-				"schema": "bezwaarDecision",
+				"schema": "objectionDecision",
 				"_note": "DECISION-RECORD archetype (beslissing op bezwaar, AWB art. 7:11), ADR-062 round 2. No comms linkedTypes and no child schemas point at it. The 17-field schema splits into two genuinely distinct groups: 'Disposition & reasoning' (the legal substance — dispositionType, reasoning, legalBasis, advisoryOpinion, followsAdvice, deviationRationale, proceskostenvergoeding, status) paired with the Related panel (parent bezwaar and case), and 'Publication & documents' (the formal paper trail — replacementDecision, appealNotice, dates, decisionMaker, decisionDocument, publishedAt, notifiedRecipients) full-width below. lifecycleActions drive the status (draft → published). No files/notes leaves: document references are plain fields, not a files-leaf. Audit history is a sidebar tab.",
 				"documentationUrl": "https://dossiq.conduction.nl",
 				"widgets": [
@@ -10697,7 +10697,7 @@
 			"title": "Advice request",
 			"config": {
 				"register": "dossiq",
-				"schema": "adviesAanvraag",
+				"schema": "adviceRequestRecord",
 				"headerActions": [
 					{
 						"id": "advice-respond",
@@ -10715,7 +10715,7 @@
 						}
 					}
 				],
-				"_note": "ADVICE-REQUEST archetype (adviesAanvraag on a case). No comms linkedTypes and no child schemas point at it, so it stays lean: the Data widget carries the request and its clock (case, adviseur, type, onderwerp, deadline, requestedAt, receivedAt, the questions[] and the returned adviesDocument), a Related panel exposes the parent case and adviser links, and lifecycleActions drive the status (aangevraagd → ontvangen / verlopen) — deadline-vs-received being the primary at-a-glance signal. No files/notes/contacts/calendar leaves: the advice document is a plain field and comms live on the parent case. Audit history is a sidebar tab.",
+				"_note": "ADVICE-REQUEST archetype (adviceRequestRecord on a case). No comms linkedTypes and no child schemas point at it, so it stays lean: the Data widget carries the request and its clock (case, adviseur, type, onderwerp, deadline, requestedAt, receivedAt, the questions[] and the returned adviesDocument), a Related panel exposes the parent case and adviser links, and lifecycleActions drive the status (aangevraagd → ontvangen / verlopen) — deadline-vs-received being the primary at-a-glance signal. No files/notes/contacts/calendar leaves: the advice document is a plain field and comms live on the parent case. Audit history is a sidebar tab.",
 				"documentationUrl": "https://dossiq.conduction.nl",
 				"widgets": [
 					{
@@ -13094,7 +13094,7 @@
 			"title": "Transfer",
 			"config": {
 				"register": "dossiq",
-				"schema": "casetransfer",
+				"schema": "caseTransfer",
 				"_note": "WORKFLOW-RECORD archetype (inter-organisation case handover). No comms/documents and no child schemas — a transfer is a small state machine, not a dossier. The single Data widget carries the request and its resolution (caseId, sourceOrganization, targetOrganization, reason, requestedDate, rejectionReason, completedAt), and lifecycleActions drive the status (pending → accepted / rejected). No object-lists (nothing is a child of a transfer), no content leaves. Audit history (the pending→accepted/rejected transition) is a sidebar tab.",
 				"documentationUrl": "https://dossiq.conduction.nl",
 				"widgets": [
@@ -13659,7 +13659,7 @@
 									"path": "inspection",
 									"resolve": {
 										"register": "dossiq",
-										"schema": "inspectieRapport",
+										"schema": "inspectionReport",
 										"labelField": "location"
 									}
 								},
@@ -13789,7 +13789,7 @@
 									"path": "inspection",
 									"resolve": {
 										"register": "dossiq",
-										"schema": "inspectieRapport",
+										"schema": "inspectionReport",
 										"labelField": "location"
 									}
 								},
@@ -13908,11 +13908,11 @@
 						"type": "facts",
 						"title": "The violation",
 						"icon": "AlertOutline",
-						"_note": "DqEnforcement De overtreding: what the inspection behind this advice established, read from that inspectieRapport (`inspection`). Behaviour and consequence are in the side card Violation class.",
+						"_note": "DqEnforcement De overtreding: what the inspection behind this advice established, read from that inspectionReport (`inspection`). Behaviour and consequence are in the side card Violation class.",
 						"content": {
 							"source": {
 								"register": "dossiq",
-								"schema": "inspectieRapport",
+								"schema": "inspectionReport",
 								"id": "@object.inspection"
 							},
 							"columns": 2,
@@ -20457,13 +20457,13 @@
 		},
 		{
 			"registerSlug": "dossiq",
-			"schemaSlug": "bezwaarDecision",
+			"schemaSlug": "objectionDecision",
 			"urlTemplate": "/apps/dossiq/bezwaar-decisions/{uuid}",
 			"displayName": "Decision on objection"
 		},
 		{
 			"registerSlug": "dossiq",
-			"schemaSlug": "adviesAanvraag",
+			"schemaSlug": "adviceRequestRecord",
 			"urlTemplate": "/apps/dossiq/advice/{uuid}",
 			"displayName": "Advice request"
 		},
@@ -20475,7 +20475,7 @@
 		},
 		{
 			"registerSlug": "dossiq",
-			"schemaSlug": "casetransfer",
+			"schemaSlug": "caseTransfer",
 			"urlTemplate": "/apps/dossiq/transfers/{uuid}",
 			"displayName": "Case transfer"
 		},
@@ -20514,12 +20514,6 @@
 			"schemaSlug": "aanvullingsverzoek",
 			"urlTemplate": "/apps/dossiq/cases/{case}",
 			"displayName": "Request for more information"
-		},
-		{
-			"registerSlug": "dossiq",
-			"schemaSlug": "adviceRequest",
-			"urlTemplate": "/apps/dossiq/cases/{case}",
-			"displayName": "Advice request"
 		},
 		{
 			"registerSlug": "dossiq",
@@ -20661,7 +20655,7 @@
 		},
 		{
 			"registerSlug": "dossiq",
-			"schemaSlug": "handhavingsactie",
+			"schemaSlug": "enforcementAction",
 			"urlTemplate": "/apps/dossiq/cases/{case}",
 			"displayName": "Enforcement action"
 		},
@@ -20673,7 +20667,7 @@
 		},
 		{
 			"registerSlug": "dossiq",
-			"schemaSlug": "inspectieRapport",
+			"schemaSlug": "inspectionReport",
 			"urlTemplate": "/apps/dossiq/cases/{case}",
 			"displayName": "Inspection report"
 		},

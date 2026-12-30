@@ -37,6 +37,9 @@ use Override;
  * The settlements of one case, reached through its applications and their executions.
  *
  * @spec openspec/specs/case-page/spec.md
+ *
+ * @phpstan-type Found array{supported: list<string>, reports: list<array<string,mixed>>, recoveries: list<array<string,mixed>>, granted: float|null}
+ * @psalm-type Found = array{supported: list<string>, reports: list<array<string,mixed>>, recoveries: list<array<string,mixed>>, granted: float|null}
  */
 class SettlementOverview implements SettlementOverviewInterface {
 
@@ -205,50 +208,81 @@ class SettlementOverview implements SettlementOverviewInterface {
 	 */
 	#[Override]
 	public function accountabilityForCase(string $caseId): array {
-		$reports    = [];
-		$recoveries = [];
-		$supported  = [];
-		$granted    = null;
+		$found = ['supported' => [], 'reports' => [], 'recoveries' => [], 'granted' => null];
 		foreach ($this->idsOf(rows: $this->rows(schema: self::APPLICATION_SCHEMA, value: $caseId)) as $applicationId) {
-			$supported[] = $applicationId;
-			$executions  = $this->rows(schema: self::EXECUTION_SCHEMA, value: $applicationId);
-			$granted     = $this->grantedAmounts->add(
-				sum: $granted,
-				executions: $executions,
-				granted: $this->grantedAmounts(decisions: $this->decisionsFor(executions: $executions, applicationId: $applicationId))
-			);
-			foreach ($this->idsOf(rows: $executions) as $executionId) {
-				$executionReports = $this->rows(schema: self::INTERIM_REPORT_SCHEMA, value: $executionId);
-				$supported        = array_merge(
-					$supported,
-					$this->idsOf(rows: $executionReports),
-					$this->idsOf(rows: $this->rows(schema: self::SETTLEMENT_SCHEMA, value: $executionId))
-				);
-				$reports          = array_merge($reports, array_map(fn (array $report): array => $this->accountedReportOf(report: $report), $executionReports));
-				$recoveries       = array_merge(
-					$recoveries,
-					array_map(fn (array $recovery): array => $this->recoveryOf(recovery: $recovery), $this->rows(schema: self::RECOVERY_SCHEMA, value: $executionId))
-				);
-			}
+			$found = $this->withApplication(found: $found, applicationId: $applicationId);
 		}
 
-		usort($reports, fn (array $left, array $right): int => strcmp((string)$right['periodEnd'], (string)$left['periodEnd']));
-		$evidence = $this->evidenceFor(objectIds: $supported);
-
-		$accountability = [
-			'empty' => $reports === [] && $recoveries === [] && $evidence === [],
-			'interimReports' => $reports,
-			'recoveries' => $recoveries,
-			'evidence' => $evidence,
-		];
-
-		// The amount granted, so "no recovery yet" can say below which costs none follows (board DqGrant).
-		if ($granted !== null) {
-			$accountability['granted'] = $granted;
-		}
-
-		return $accountability;
+		return $this->accountabilityOf(found: $found);
 	}//end accountabilityForCase()
+
+	/**
+	 * What one application adds: itself as evidence holder, its granted amount, and what its executions add.
+	 *
+	 * @param Found  $found         What was found so far.
+	 * @param string $applicationId The application.
+	 *
+	 * @return Found
+	 */
+	private function withApplication(array $found, string $applicationId): array {
+		$found['supported'][] = $applicationId;
+		$executions           = $this->rows(schema: self::EXECUTION_SCHEMA, value: $applicationId);
+		$found['granted']     = $this->grantedAmounts->add(
+			sum: $found['granted'],
+			executions: $executions,
+			granted: $this->grantedAmounts(decisions: $this->decisionsFor(executions: $executions, applicationId: $applicationId))
+		);
+		foreach ($this->idsOf(rows: $executions) as $executionId) {
+			$found = $this->withExecution(found: $found, executionId: $executionId);
+		}
+
+		return $found;
+	}//end withApplication()
+
+	/**
+	 * What one execution adds: its interim reports, its settlements as evidence holders, and its recoveries.
+	 *
+	 * @param Found  $found       What was found so far.
+	 * @param string $executionId The execution.
+	 *
+	 * @return Found
+	 */
+	private function withExecution(array $found, string $executionId): array {
+		$reports            = $this->rows(schema: self::INTERIM_REPORT_SCHEMA, value: $executionId);
+		$found['supported'] = array_merge(
+			$found['supported'],
+			$this->idsOf(rows: $reports),
+			$this->idsOf(rows: $this->rows(schema: self::SETTLEMENT_SCHEMA, value: $executionId))
+		);
+		$found['reports']    = array_merge($found['reports'], array_map(fn (array $report): array => $this->accountedReportOf(report: $report), $reports));
+		$found['recoveries'] = array_merge(
+			$found['recoveries'],
+			array_map(fn (array $recovery): array => $this->recoveryOf(recovery: $recovery), $this->rows(schema: self::RECOVERY_SCHEMA, value: $executionId))
+		);
+
+		return $found;
+	}//end withExecution()
+
+	/**
+	 * The accountability answer: the reports latest period first, the recoveries, the evidence and the amount granted.
+	 *
+	 * @param Found $found What was found.
+	 *
+	 * @return array{empty: bool, interimReports: list<array<string,mixed>>, recoveries: list<array<string,mixed>>, evidence: list<array<string,mixed>>}
+	 */
+	private function accountabilityOf(array $found): array {
+		$reports = $found['reports'];
+		usort($reports, fn (array $left, array $right): int => strcmp((string)$right['periodEnd'], (string)$left['periodEnd']));
+		$evidence = $this->evidenceFor(objectIds: $found['supported']);
+
+		// The amount granted, when there is one, so "no recovery yet" can say below which costs none follows (board DqGrant).
+		return [
+			'empty' => $reports === [] && $found['recoveries'] === [] && $evidence === [],
+			'interimReports' => $reports,
+			'recoveries' => $found['recoveries'],
+			'evidence' => $evidence,
+		] + array_filter(['granted' => $found['granted']], static fn (?float $granted): bool => $granted !== null);
+	}//end accountabilityOf()
 
 	/**
 	 * The evidence documents linked to any of the objects, once each.
@@ -374,7 +408,7 @@ class SettlementOverview implements SettlementOverviewInterface {
 	 * The application's decisions, read only when it has executions to grant.
 	 *
 	 * @param list<array<string, mixed>> $executions    The application's executions.
-	 * @param string                     $applicationId The application.
+	 * @param string $applicationId The application.
 	 *
 	 * @return list<array<string, mixed>> The decisions, or [] without executions.
 	 *

@@ -13,13 +13,12 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\CaseShare;
 
 use OCA\Dossiq\Service\CaseShare\ShareStore;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
-/**
- * @covers \OCA\Dossiq\Service\CaseShare\ShareStore
- */
+#[CoversClass(\OCA\Dossiq\Service\CaseShare\ShareStore::class)]
 class ShareStoreTest extends TestCase {
 
 	/**

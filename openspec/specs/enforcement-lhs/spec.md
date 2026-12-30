@@ -35,7 +35,7 @@ The system SHALL support configuring the Landelijke Handhavingsstrategie (LHS) 4
 
 ### Requirement: Enforcement action schema
 
-The system SHALL store enforcement actions as `handhavingsactie` objects in OpenRegister with LHS classification, dwangsom tracking, and status lifecycle.
+The system SHALL store enforcement actions as `enforcementAction` objects in OpenRegister with LHS classification, dwangsom tracking, and status lifecycle.
 
 **Feature tier**: V1
 **Schema.org**: schema:LegalForceStatus (enforcement status)
@@ -44,7 +44,7 @@ The system SHALL store enforcement actions as `handhavingsactie` objects in Open
 
 - **WHEN** a behandelaar classifies a constatering with ernst="aanzienlijk" and gedrag="onverschillig"
 - **THEN** the system SHALL look up the LHS matrix and suggest interventie "Last onder dwangsom"
-- **THEN** the system SHALL create a `handhavingsactie` record with: case (reference), type (from LHS lookup), ernst, gedrag, interventie, status="opgelegd"
+- **THEN** the system SHALL create a `enforcementAction` record with: case (reference), type (from LHS lookup), ernst, gedrag, interventie, status="opgelegd"
 - **THEN** the behandelaar SHALL be able to override the suggestion with documented reasoning stored in the audit trail
 
 #### Scenario: Dwangsom tracking

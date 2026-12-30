@@ -1,4 +1,4 @@
-/**
+/*!
  * The JSON request, answer and loading guard the settings stores share.
  *
  * SPDX-License-Identifier: EUPL-1.2

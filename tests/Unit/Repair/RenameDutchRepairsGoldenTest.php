@@ -31,22 +31,25 @@ use OCP\DB\IPreparedStatement;
 use OCP\DB\IResult;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Every query, statement, log line and output line of each repair, per world.
  *
- * @covers \OCA\Dossiq\Repair\RenameDutchColumns
- * @covers \OCA\Dossiq\Repair\RenameDutchDeadlineColumns
- * @covers \OCA\Dossiq\Repair\RenameDutchDirectionValues
- * @covers \OCA\Dossiq\Repair\Support\ReadsRegisterShards
- * @covers \OCA\Dossiq\Repair\Support\ListsOpenRegisterTables
  *
  * @spec openspec/specs/case-management/spec.md
- * @uses \OCA\Dossiq\Repair\Support\ColumnMove
- * @uses \OCA\Dossiq\Repair\Support\ColumnMoveTally
  */
+#[CoversClass(\OCA\Dossiq\Repair\RenameDutchColumns::class)]
+#[CoversClass(\OCA\Dossiq\Repair\RenameDutchDeadlineColumns::class)]
+#[CoversClass(\OCA\Dossiq\Repair\RenameDutchDirectionValues::class)]
+#[CoversClass(\OCA\Dossiq\Repair\Support\ReadsRegisterShards::class)]
+#[CoversClass(\OCA\Dossiq\Repair\Support\ListsOpenRegisterTables::class)]
+#[UsesClass(\OCA\Dossiq\Repair\Support\ColumnMove::class)]
+#[UsesClass(\OCA\Dossiq\Repair\Support\ColumnMoveTally::class)]
 class RenameDutchRepairsGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 
@@ -97,10 +100,9 @@ class RenameDutchRepairsGoldenTest extends TestCase {
 	 * @param class-string         $repair The repair step.
 	 * @param array<string, mixed> $world  The database.
 	 *
-	 * @dataProvider worlds
-	 *
 	 * @return void
 	 */
+	#[DataProvider('worlds')]
 	public function testTheRepairMatchesTheRecording(string $repair, array $world): void {
 		$output = $this->createMock(IOutput::class);
 		$output->method('info')->willReturnCallback(

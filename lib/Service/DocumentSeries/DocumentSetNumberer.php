@@ -187,23 +187,46 @@ class DocumentSetNumberer {
 	 */
 	private function compare(array $pair, bool $descending): int {
 		[$left, $right] = $pair;
-		$leftMissing = ($left === null || $left === '');
-		$rightMissing = ($right === null || $right === '');
+		$leftMissing = $this->isMissing(value: $left);
+		$rightMissing = $this->isMissing(value: $right);
 		if ($leftMissing === true || $rightMissing === true) {
 			return ((int)$leftMissing - (int)$rightMissing);
 		}
 
-		$result = strcmp((string)$left, (string)$right);
-		if (is_numeric($left) === true && is_numeric($right) === true) {
-			$result = ((float)$left <=> (float)$right);
-		}
-
+		$result = $this->ascending(left: $left, right: $right);
 		if ($descending === true) {
 			return -$result;
 		}
 
 		return $result;
 	}//end compare()
+
+	/**
+	 * Whether an order value is missing: null or the empty string.
+	 *
+	 * @param mixed $value The order value.
+	 *
+	 * @return bool True when it is missing.
+	 */
+	private function isMissing(mixed $value): bool {
+		return $value === null || $value === '';
+	}//end isMissing()
+
+	/**
+	 * Ascending order of two present values: numerically when both are numbers, else as text.
+	 *
+	 * @param mixed $left  The left value.
+	 * @param mixed $right The right value.
+	 *
+	 * @return int Negative, zero or positive.
+	 */
+	private function ascending(mixed $left, mixed $right): int {
+		if (is_numeric($left) === true && is_numeric($right) === true) {
+			return ((float)$left <=> (float)$right);
+		}
+
+		return strcmp((string)$left, (string)$right);
+	}//end ascending()
 
 	/**
 	 * Sequences 1..n.

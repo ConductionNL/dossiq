@@ -367,16 +367,8 @@ class CaseTypeThroughputCalculator {
 	private function accumulateThroughputByCaseType(array $cases, ?string $closedOnOrAfter = null): array {
 		$accum = [];
 		foreach ($cases as $caseData) {
-			if ($caseData['_isOpen'] === true || $caseData['_throughputDays'] === null) {
-				continue;
-			}
-
-			if ($closedOnOrAfter !== null && (string)($caseData['_endDate'] ?? '') < $closedOnOrAfter) {
-				continue;
-			}
-
 			$caseTypeId = (string)($caseData['caseType'] ?? '');
-			if ($caseTypeId === '') {
+			if ($caseTypeId === '' || $this->isCounted(caseData: $caseData, closedOnOrAfter: $closedOnOrAfter) === false) {
 				continue;
 			}
 
@@ -391,6 +383,22 @@ class CaseTypeThroughputCalculator {
 
 		return $accum;
 	}//end accumulateThroughputByCaseType()
+
+	/**
+	 * Whether a case counts toward the throughput: closed, with a throughput, and not closed before the cut-off.
+	 *
+	 * @param array<string, mixed> $caseData        The enriched case.
+	 * @param string|null          $closedOnOrAfter The earliest end date (YYYY-MM-DD) that counts; null for any.
+	 *
+	 * @return bool True when the case counts.
+	 */
+	private function isCounted(array $caseData, ?string $closedOnOrAfter): bool {
+		if ($caseData['_isOpen'] === true || $caseData['_throughputDays'] === null) {
+			return false;
+		}
+
+		return $closedOnOrAfter === null || (string)($caseData['_endDate'] ?? '') >= $closedOnOrAfter;
+	}//end isCounted()
 
 	/**
 	 * One closed case's elapsed working hours, start to end.

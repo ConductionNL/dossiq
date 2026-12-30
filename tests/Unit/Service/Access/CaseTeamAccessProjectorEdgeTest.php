@@ -33,6 +33,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 require_once __DIR__ . '/../../../Support/function-shadows.php';
 
@@ -40,12 +42,12 @@ require_once __DIR__ . '/../../../Support/function-shadows.php';
  * No mapper object or no case schema answers false quietly; a write that
  * throws is logged as an error and answers false; the absent app is info.
  *
- * @covers \OCA\Dossiq\Service\Access\CaseTeamAccessProjector
- * @uses   \OCA\Dossiq\Service\Access\CaseTeamAccessRules
- * @uses   \OCA\Dossiq\Service\CaseType\CaseTypeHandling
- * @uses   \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
- * @uses \OCA\Dossiq\Service\Access\CaseTeamOnlyClassification
  */
+#[CoversClass(\OCA\Dossiq\Service\Access\CaseTeamAccessProjector::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseTeamAccessRules::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeHandling::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseTeamOnlyClassification::class)]
 class CaseTeamAccessProjectorEdgeTest extends TestCase {
 
 	/**

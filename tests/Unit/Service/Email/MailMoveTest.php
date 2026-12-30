@@ -22,12 +22,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Email;
 
 use OCA\Dossiq\Service\Email\MailMove;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Every property reads back what the constructor was given.
  *
- * @covers \OCA\Dossiq\Service\Email\MailMove
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\MailMove::class)]
 class MailMoveTest extends TestCase {
 	/**
 	 * Each property reads back unchanged.

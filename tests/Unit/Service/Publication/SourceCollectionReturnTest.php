@@ -31,13 +31,15 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Runs the return against an in-memory register holding a C1-shaped dossier.
  *
- * @covers \OCA\Dossiq\Service\Publication\SourceCollectionReturn
- * @uses \OCA\Dossiq\Service\Support\UnscopedObjectReader
  */
+#[CoversClass(\OCA\Dossiq\Service\Publication\SourceCollectionReturn::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\UnscopedObjectReader::class)]
 class SourceCollectionReturnTest extends TestCase {
 
 	private const COLLECTION = '0c0c0c0c-0000-4000-a000-000000000001';

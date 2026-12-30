@@ -26,6 +26,7 @@ one key, MUST be refused with a sentence that names the session and the field.
 - **THEN** its label MUST be `talk`, one invitee MUST be required, the inspection floor MUST be 0 days and minutes MUST be required
 
 #### Scenario: A status for an unknown step is refused
+@e2e exclude covered by tests/Unit/Service/Session/SessionDefinitionTest.php::testAStatusForAnUnknownStepNamesTheStep (phpunit): the refusal names the step `archived`; no screen reads a session entry
 - **GIVEN** a session entry with `statuses: {archived: gearchiveerd}`
 - **WHEN** it is read
 - **THEN** it MUST be refused naming the step `archived`
@@ -39,6 +40,7 @@ inspection deadline (start minus the floor), the date the file opened for
 inspection, each invitee's `invitedAt`, and the declared planned status.
 
 #### Scenario: A hearing inside the floor is refused
+@e2e exclude covered by tests/Unit/Service/Session/SessionServiceTest.php::testABrokenPlanIsRefusedAndNothingIsStored (phpunit): planning inside the floor is refused with the floor in days and nothing is stored
 - **GIVEN** a session `hearing` with an inspection floor of 7 days
 - **WHEN** it is planned 4 days ahead
 - **THEN** planning MUST be refused and no session stored
@@ -97,12 +99,14 @@ session MUST keep the meeting's id in `meeting`. Without the decision app, or wh
 it does not hold the meeting, the session MUST still be planned, without `meeting`.
 
 #### Scenario: A planned hearing is a meeting
+@e2e exclude covered by tests/Unit/Service/Session/SessionMeetingTest.php::testTheSessionIsTheMeetingsSubject (phpunit): the decision app's meeting has the session as its subject; the decision app itself is not run here
 - **GIVEN** an installed decision app and a case whose case type declares a `hearing`
 - **WHEN** a hearing is planned
 - **THEN** the decision app holds one meeting with the session as its subject
 - **AND** the session carries that meeting's id in `meeting`
 
 #### Scenario: Without the decision app the plan stands
+@e2e exclude covered by tests/Unit/Service/Session/SessionMeetingTest.php::testWithoutAMeetingThePlanStands (phpunit)
 - **GIVEN** no decision app
 - **WHEN** a hearing is planned
 - **THEN** the session is stored as planned, without `meeting`

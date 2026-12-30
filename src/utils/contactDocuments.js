@@ -22,10 +22,43 @@ export function caseIdOfDispatch(row) {
 	if (typeof value === 'string') {
 		return value
 	}
-	if (value !== null && typeof value === 'object') {
-		return String(value.id || value['@self']?.id || '')
+	return isObject(value) ? idOfInlined(value) : ''
+}
+
+/**
+ * Whether a value is a non-null object.
+ *
+ * @param {object|string|null|undefined} value Anything.
+ * @return {boolean} True for an object.
+ */
+function isObject(value) {
+	return value !== null && typeof value === 'object'
+}
+
+/**
+ * The id of an inlined object, read from `id` or from `@self`.
+ *
+ * @param {object} value The inlined object.
+ * @return {string} The id, or the empty string.
+ */
+function idOfInlined(value) {
+	return String(value.id || value['@self']?.id || '')
+}
+
+/**
+ * The dispatch row inside handler arguments.
+ *
+ * @param {Array} args The arguments a row-action handler received.
+ * @return {object|null} The row, or null when no argument is an object.
+ */
+function rowOfArgs(args) {
+	let row = null
+	for (const arg of args) {
+		if (isObject(arg)) {
+			row = isObject(arg.item) ? arg.item : arg
+		}
 	}
-	return ''
+	return row
 }
 
 /**
@@ -53,13 +86,7 @@ export function caseIdOfDispatch(row) {
  * @spec openspec/specs/kcc-klantcontact-integratie/spec.md
  */
 export function openCaseOfDocument(...args) {
-	let row = null
-	for (const arg of args) {
-		if (arg === null || typeof arg !== 'object') {
-			continue
-		}
-		row = arg.item && typeof arg.item === 'object' ? arg.item : arg
-	}
+	const row = rowOfArgs(args)
 
 	const caseId = caseIdOfDispatch(row)
 	if (caseId === '') {
@@ -88,18 +115,32 @@ export function openCaseOfDocument(...args) {
  */
 export function documentUrlOfDispatch(row) {
 	const doc = row && row.document
-	if (doc === null || typeof doc !== 'object') {
+	if (!isObject(doc)) {
 		return ''
 	}
+	return fileUrlOf(doc) || linkOf(doc)
+}
+
+/**
+ * The Files address of a document backed by a Nextcloud file.
+ *
+ * @param {object} doc The inlined document.
+ * @return {string} The address, or the empty string.
+ */
+function fileUrlOf(doc) {
 	const fileId = Number(doc.fileId)
-	if (Number.isInteger(fileId) && fileId > 0) {
-		return generateUrl(`/f/${fileId}`)
-	}
+	return Number.isInteger(fileId) && fileId > 0 ? generateUrl(`/f/${fileId}`) : ''
+}
+
+/**
+ * The document's own link, only when it is http(s).
+ *
+ * @param {object} doc The inlined document.
+ * @return {string} The link, or the empty string.
+ */
+function linkOf(doc) {
 	const link = typeof doc.link === 'string' ? doc.link.trim() : ''
-	if (/^https?:\/\//i.test(link)) {
-		return link
-	}
-	return ''
+	return /^https?:\/\//i.test(link) ? link : ''
 }
 
 /**
@@ -115,13 +156,7 @@ export function documentUrlOfDispatch(row) {
  * @spec openspec/specs/party-pages/spec.md#requirement-the-contact-page-lists-the-contacts-documents-and-communication-req-crs-04
  */
 export function openDocumentOfDispatch(...args) {
-	let row = null
-	for (const arg of args) {
-		if (arg === null || typeof arg !== 'object') {
-			continue
-		}
-		row = arg.item && typeof arg.item === 'object' ? arg.item : arg
-	}
+	const row = rowOfArgs(args)
 
 	const url = documentUrlOfDispatch(row)
 	if (url === '') {

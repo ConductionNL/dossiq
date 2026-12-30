@@ -98,6 +98,34 @@ class DisclosureCollection implements DisclosureCollectionInterface {
 	 */
 	#[Override]
 	public function report(string $caseId): array {
+		$documentIds = $this->caseDocuments->idsFor(caseId: $caseId);
+		$groups = $this->countedGroups(caseId: $caseId, documentIds: $documentIds);
+		$totals = $this->documentTotals(caseId: $caseId, documentIds: $documentIds);
+		$conversations = $this->conversations(caseId: $caseId);
+
+		return $groups + [
+			'arrived' => (count($documentIds) + $totals['neverArrived']),
+			'assessed' => $totals['assessed'],
+			'excluded' => ($totals['excludedOnCase'] + $totals['neverArrived']),
+			'outstanding' => (count($documentIds) - $totals['excludedOnCase'] - $totals['assessed']),
+			'documents' => count($documentIds),
+			'conversations' => count($conversations),
+			'threads' => $conversations,
+		];
+	}//end report()
+
+	/**
+	 * The collection per custodian and per system, and the exclusions the caller may read.
+	 *
+	 * @param string             $caseId      The case uuid.
+	 * @param array<int, string> $documentIds The case's document uuids.
+	 *
+	 * @return array{custodians: array<int, array<string, mixed>>, systems: array<int, array<string, mixed>>,
+	 *         exclusions: array<int, array<string, mixed>>}
+	 *
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-the-collection-is-reported-per-custodian-and-system-req-wrc-002
+	 */
+	private function countedGroups(string $caseId, array $documentIds): array {
 		$plan = ($this->plans->planOf(caseId: $caseId) ?? []);
 		$custodians = array_fill_keys($this->plans->custodianNames(plan: $plan), $this->zero());
 		$systems = array_fill_keys(array_map('strval', (array)($plan['systems'] ?? [])), $this->zero());
@@ -105,37 +133,44 @@ class DisclosureCollection implements DisclosureCollectionInterface {
 		// The rows a person is shown, and the split per custodian, come from what the caller may read.
 		$exclusions = $this->exclusions(caseId: $caseId);
 		$custodians = $this->withExcludedPerCustodian(exclusions: $exclusions, custodians: $custodians);
-
-		// The totals hold for the case whoever asks: an exclusion the caller cannot read still counts.
-		[$excludedDocs, $neverArrived] = $this->caseExclusionTotals(caseId: $caseId);
-
-		$documentIds = $this->caseDocuments->idsFor(caseId: $caseId);
-		$assessed = 0;
 		foreach ($documentIds as $documentId) {
 			$this->count(caseId: $caseId, documentId: $documentId, custodians: $custodians, systems: $systems);
-			if (isset($excludedDocs[$documentId]) === false && $this->assessments->findAssessment(caseId: $caseId, documentRef: $documentId) !== null) {
-				$assessed++;
-			}
 		}
-
-		$excludedOnCase = count(array_intersect_key($excludedDocs, array_flip($documentIds)));
-		$arrived = (count($documentIds) + $neverArrived);
-
-		$conversations = $this->conversations(caseId: $caseId);
 
 		return [
 			'custodians' => $this->listed(groups: $custodians, key: 'custodian'),
 			'systems' => $this->listed(groups: $systems, key: 'system'),
 			'exclusions' => $exclusions,
-			'arrived' => $arrived,
-			'assessed' => $assessed,
-			'excluded' => ($excludedOnCase + $neverArrived),
-			'outstanding' => (count($documentIds) - $excludedOnCase - $assessed),
-			'documents' => count($documentIds),
-			'conversations' => count($conversations),
-			'threads' => $conversations,
 		];
-	}//end report()
+	}//end countedGroups()
+
+	/**
+	 * How many of the case's documents were assessed or excluded, and how many never arrived.
+	 *
+	 * The totals hold for the case whoever asks: an exclusion the caller cannot read still counts.
+	 *
+	 * @param string             $caseId      The case uuid.
+	 * @param array<int, string> $documentIds The case's document uuids.
+	 *
+	 * @return array{assessed: int, excludedOnCase: int, neverArrived: int}
+	 *
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-every-exclusion-before-review-is-kept-with-its-reason-req-wrc-003
+	 */
+	private function documentTotals(string $caseId, array $documentIds): array {
+		[$excludedDocs, $neverArrived] = $this->caseExclusionTotals(caseId: $caseId);
+		$assessed = 0;
+		foreach ($documentIds as $documentId) {
+			if (isset($excludedDocs[$documentId]) === false && $this->assessments->findAssessment(caseId: $caseId, documentRef: $documentId) !== null) {
+				$assessed++;
+			}
+		}
+
+		return [
+			'assessed' => $assessed,
+			'excludedOnCase' => count(array_intersect_key($excludedDocs, array_flip($documentIds))),
+			'neverArrived' => $neverArrived,
+		];
+	}//end documentTotals()
 
 	/**
 	 * The custodian groups with each readable exclusion counted against its custodian.

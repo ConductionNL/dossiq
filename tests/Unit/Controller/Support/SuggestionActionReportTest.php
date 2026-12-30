@@ -22,15 +22,16 @@ namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 
 use OCA\Dossiq\Controller\Support\SuggestionActionReport;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * What a reported action on a suggestion says: its refusal, and the parts the entry stores.
  *
- * @covers \OCA\Dossiq\Controller\Support\SuggestionActionReport
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\SuggestionActionReport::class)]
 class SuggestionActionReportTest extends TestCase {
 
 	/**

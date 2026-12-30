@@ -210,13 +210,12 @@ class ObjectReadGrants {
 		$kept = [];
 		$revoked = 0;
 		foreach ($sharing->listGrants($object) as $grant) {
-			if ((string)($grant['type'] ?? '') !== 'user' || ($grant['inherited'] ?? false) === true) {
+			if ($this->isOwnUserGrant(grant: $grant) === false) {
 				continue;
 			}
 
 			$user = (string)($grant['sharedWith'] ?? '');
-			$bits = ((int)($grant['permissions'] ?? self::READ) & (self::READ | self::UPDATE));
-			if (($wanted[$user] ?? 0) === $bits && in_array($user, $kept, true) === false) {
+			if (($wanted[$user] ?? 0) === $this->grantBits(grant: $grant) && in_array($user, $kept, true) === false) {
 				$kept[] = $user;
 				continue;
 			}
@@ -227,6 +226,28 @@ class ObjectReadGrants {
 
 		return ['kept' => $kept, 'revoked' => $revoked];
 	}//end revokeOthers()
+
+	/**
+	 * Whether a grant is one this record holds for a user itself, not one it inherits.
+	 *
+	 * @param array<string, mixed> $grant One grant as the sharing service lists it.
+	 *
+	 * @return bool True for an own user grant.
+	 */
+	private function isOwnUserGrant(array $grant): bool {
+		return (string)($grant['type'] ?? '') === 'user' && ($grant['inherited'] ?? false) !== true;
+	}//end isOwnUserGrant()
+
+	/**
+	 * The read and update bits a grant carries; a grant without bits reads.
+	 *
+	 * @param array<string, mixed> $grant One grant as the sharing service lists it.
+	 *
+	 * @return int The permission bits, masked to read and update.
+	 */
+	private function grantBits(array $grant): int {
+		return ((int)($grant['permissions'] ?? self::READ) & (self::READ | self::UPDATE));
+	}//end grantBits()
 
 	/**
 	 * Set the owning group when the record does not already name it.
@@ -260,7 +281,7 @@ class ObjectReadGrants {
 	 *
 	 * @return object|null
 	 */
-	private function find(string $schema, string $uuid): ?object {
+	private function find(string $schema, string $uuid): object|null {
 		$objectService = $this->settingsService->getObjectService();
 		$register = $this->settingsService->getConfigValue('register');
 		if ($objectService === null || $register === '' || $uuid === '') {
@@ -275,12 +296,23 @@ class ObjectReadGrants {
 			return null;
 		}
 
+		return $this->ownedEntity(object: $object);
+	}//end find()
+
+	/**
+	 * The read answer when it is an entity that carries an owner, or null.
+	 *
+	 * @param mixed $object What the object service answered.
+	 *
+	 * @return object|null
+	 */
+	private function ownedEntity(mixed $object): object|null {
 		if (is_object($object) === false || method_exists($object, 'getOwner') === false) {
 			return null;
 		}
 
 		return $object;
-	}//end find()
+	}//end ownedEntity()
 
 	/**
 	 * One OpenRegister service by name, or null.

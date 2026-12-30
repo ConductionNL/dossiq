@@ -190,17 +190,29 @@ class DocumentReviewController extends Controller {
 			return $this->documentsTaken(taken: $taken);
 		}
 
-		$made = $this->batches->create(
-			caseId: $id,
-			name: (string)$this->request->getParam('name', ''),
-			assignee: (string)$this->request->getParam('assignee', ''),
-			documents: $documents,
-			userId: $user->getUID(),
-			filter: $filter,
-		);
+		$made = $this->batches->create(caseId: $id, batch: $this->batchOf(documents: $documents, filter: $filter), userId: $user->getUID());
 
 		return new JSONResponse($made, Http::STATUS_CREATED);
 	}//end madeBatch()
+
+	/**
+	 * The batch the request names, over the selected documents.
+	 *
+	 * @param array<string> $documents The selected documents.
+	 * @param array<string> $filter    The selection filter.
+	 *
+	 * @return array<string, mixed> The batch.
+	 *
+	 * @spec openspec/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
+	 */
+	private function batchOf(array $documents, array $filter): array {
+		return [
+			'name' => (string)$this->request->getParam('name', ''),
+			'assignee' => (string)$this->request->getParam('assignee', ''),
+			'documents' => $documents,
+			'filter' => $filter,
+		];
+	}//end batchOf()
 
 	/**
 	 * The scalar entries of a list parameter, as strings.
@@ -251,6 +263,25 @@ class DocumentReviewController extends Controller {
 			return $user;
 		}
 
+		try {
+			$review = $this->writes->pagesSeen(caseId: $id, documentRef: $documentRef, view: $this->pagesView(user: $user));
+		} catch (RefusedException $e) {
+			return $this->refused(e: $e);
+		}
+
+		return new JSONResponse($review);
+	}//end pagesSeen()
+
+	/**
+	 * The pages the request reports as displayed, its page count when it knows it, and who saw them.
+	 *
+	 * @param IUser $user The reviewer.
+	 *
+	 * @return array{pages: list<int>, pageCount: int|null, by: string} The view.
+	 *
+	 * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
+	 */
+	private function pagesView(IUser $user): array {
 		$pages = array_values(array_map('intval', array_filter((array)$this->request->getParam('pages', []), 'is_numeric')));
 		$reported = $this->request->getParam('pageCount');
 		$pageCount = null;
@@ -258,14 +289,8 @@ class DocumentReviewController extends Controller {
 			$pageCount = (int)$reported;
 		}
 
-		try {
-			$review = $this->writes->pagesSeen(caseId: $id, documentRef: $documentRef, pages: $pages, pageCount: $pageCount, userId: $user->getUID());
-		} catch (RefusedException $e) {
-			return $this->refused(e: $e);
-		}
-
-		return new JSONResponse($review);
-	}//end pagesSeen()
+		return ['pages' => $pages, 'pageCount' => $pageCount, 'by' => $user->getUID()];
+	}//end pagesView()
 
 	/**
 	 * The answer for a refused review write: the rule, its sentence and its status.

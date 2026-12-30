@@ -29,6 +29,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCP\AppFramework\Http;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
@@ -36,11 +38,11 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 /**
  * Each part of a zaak delete on its own.
  *
- * @covers \OCA\Dossiq\Controller\Support\ZrcCaseRemoval
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
- * @uses \OCA\Dossiq\Service\Zgw\MappedObjectCalls
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\ZrcCaseRemoval::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\MappedObjectCalls::class)]
 final class ZrcCaseRemovalTest extends TestCase {
 
 	use StubsZgwServiceParts;

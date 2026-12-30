@@ -19,13 +19,13 @@ namespace OCA\Dossiq\Tests\Unit\Repair\Support;
 use ArrayObject;
 use JsonSerializable;
 use OCA\Dossiq\Repair\Support\SerialisedRows;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Arrays are kept, serialisable objects serialised, the rest dropped, in order.
- *
- * @covers \OCA\Dossiq\Repair\Support\SerialisedRows
  */
+#[CoversClass(\OCA\Dossiq\Repair\Support\SerialisedRows::class)]
 class SerialisedRowsTest extends TestCase {
 
 	public function testRowsBecomeArraysInOrder(): void {

@@ -40,18 +40,20 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for the type-name readers that cast a translatable field.
  *
- * @covers \OCA\Dossiq\Service\KpiAggregationService
- * @uses \OCA\Dossiq\Service\KpiOpenRegisterServices
- * @covers \OCA\Dossiq\Service\DemoCaseloadSeedDataService
- * @covers \OCA\Dossiq\Service\KpiSources
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses \OCA\Dossiq\Service\Dashboard\ClosedCaseMeasures
- * @uses \OCA\Dossiq\Service\Zgw\SchemaFilter
  */
+#[CoversClass(\OCA\Dossiq\Service\KpiAggregationService::class)]
+#[UsesClass(\OCA\Dossiq\Service\KpiOpenRegisterServices::class)]
+#[CoversClass(\OCA\Dossiq\Service\DemoCaseloadSeedDataService::class)]
+#[CoversClass(\OCA\Dossiq\Service\KpiSources::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Dashboard\ClosedCaseMeasures::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\SchemaFilter::class)]
 class TranslatableTypeNamesReadAsTextTest extends TestCase {
 
 	/**

@@ -21,6 +21,8 @@ use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Minimal ObjectService shape for the partner migration tests.
@@ -43,11 +45,11 @@ interface PartnerMigrationObjectServiceStub {
 /**
  * Unit tests for PartnerMigrationService.
  *
- * @covers \OCA\Dossiq\Service\PartnerMigrationService
- * @uses \OCA\Dossiq\Service\OrganisationLookup
- * @uses \OCA\Dossiq\Service\PartnerRow
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\PartnerMigrationService::class)]
+#[UsesClass(\OCA\Dossiq\Service\OrganisationLookup::class)]
+#[UsesClass(\OCA\Dossiq\Service\PartnerRow::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class PartnerMigrationServiceTest extends TestCase {
 
 	/**

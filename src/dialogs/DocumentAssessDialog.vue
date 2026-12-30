@@ -226,22 +226,11 @@ import { generateUrl } from '@nextcloud/router'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
 import PagedDocumentViewer from '../components/review/PagedDocumentViewer.vue'
-import { caseDialogTokenAware } from '../mixins/caseDialog.js'
+import { documentAssessmentReads } from '../mixins/documentAssessmentReads.js'
+import { responseSentence } from '../utils/responseSentence.js'
 
 const PAGE_REFRESH = 'cn:page:refresh'
 const SPEC_NOTE = 'document-assessment REQ-DAS-002'
-
-/**
- * The sentence a failed request carries, or the fallback.
- *
- * @param {object} failure The axios error.
- * @param {string} fallback What to say when the server said nothing.
- * @return {string} The sentence.
- */
-function sentenceOf(failure, fallback) {
-	const data = failure?.response?.data
-	return String(data?.message || data?.error || fallback)
-}
 
 /**
  * What to say when the assessment was not saved: that each refused document
@@ -258,7 +247,10 @@ function assessmentFailureSentence(refusals, failure) {
 			'The server refused part of this assessment. What it said is shown with each document.',
 		)
 	}
-	return sentenceOf(failure, t('dossiq', 'The assessment could not be saved.'))
+	return responseSentence(
+		failure,
+		t('dossiq', 'The assessment could not be saved.'),
+	)
 }
 
 export default {
@@ -271,25 +263,9 @@ export default {
 		PagedDocumentViewer,
 	},
 
-	mixins: [caseDialogTokenAware],
+	mixins: [documentAssessmentReads],
 
 	props: {
-		/** Where the outstanding documents are read; `{caseId}` is filled in. */
-		outstandingUrl: {
-			type: String,
-			default:
-				'/apps/dossiq/api/cases/{caseId}/document-assessments/outstanding',
-		},
-
-		/**
-		 * Every document under review with its assessment, read only to tell
-		 * "no documents" from "all assessed". '' skips the read.
-		 */
-		assessedUrl: {
-			type: String,
-			default: '/apps/dossiq/api/cases/{caseId}/document-assessments',
-		},
-
 		/** Where the assessments are posted; `{caseId}` is filled in. Empty disables saving. */
 		assessUrl: {
 			type: String,
@@ -439,22 +415,6 @@ export default {
 		t,
 
 		/**
-		 * A configured url with the case filled in.
-		 *
-		 * @param {string} template The url with `{caseId}`.
-		 * @return {string} The url to call.
-		 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
-		 */
-		urlOf(template) {
-			return generateUrl(
-				String(template).replace(
-					'{caseId}',
-					encodeURIComponent(this.targetCaseId),
-				),
-			)
-		},
-
-		/**
 		 * Open a document's pages below the list, or close them.
 		 *
 		 * @param {string} id The document.
@@ -522,7 +482,7 @@ export default {
 					this.documents.length > 0 || (await this.anyDocument())
 			} catch (failure) {
 				this.documents = []
-				this.loadError = sentenceOf(
+				this.loadError = responseSentence(
 					failure,
 					t('dossiq', 'The documents of this case could not be read.'),
 				)
@@ -594,7 +554,7 @@ export default {
 					.filter((option) => option.id !== '')
 				this.groundsLoaded = true
 			} catch (failure) {
-				this.groundsError = sentenceOf(
+				this.groundsError = responseSentence(
 					failure,
 					t(
 						'dossiq',

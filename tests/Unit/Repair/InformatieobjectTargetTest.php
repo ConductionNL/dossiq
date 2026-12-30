@@ -21,14 +21,14 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Repair;
 
 use OCA\Dossiq\Repair\InformatieobjectTarget;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
 /**
  * Tests for InformatieobjectTarget.
- *
- * @covers \OCA\Dossiq\Repair\InformatieobjectTarget
  */
+#[CoversClass(\OCA\Dossiq\Repair\InformatieobjectTarget::class)]
 class InformatieobjectTargetTest extends TestCase {
 
 	/**

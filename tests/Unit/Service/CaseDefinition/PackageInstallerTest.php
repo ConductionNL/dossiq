@@ -37,6 +37,7 @@ use OCA\Dossiq\Service\Starter\StarterStore;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\AbstractLogger;
@@ -44,6 +45,8 @@ use Psr\Log\NullLogger;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * An in-memory register that speaks OpenRegister's deleteObject signature
@@ -327,42 +330,42 @@ final class PackageTestSchemaEntity {
 /**
  * Unit tests for the package installer, validator rules and writer.
  *
- * @covers \OCA\Dossiq\Service\CaseDefinition\PackageInstaller
- * @covers \OCA\Dossiq\Service\CaseDefinition\ShippedPackageRules
- * @covers \OCA\Dossiq\Service\CaseDefinition\PackageDirectory
- * @covers \OCA\Dossiq\Service\CaseDefinition\PackageCapabilities
- * @covers \OCA\Dossiq\Service\CaseDefinition\PackagePartRules
- * @covers \OCA\Dossiq\Service\CaseDefinition\ExistingRowMatcher
- * @covers \OCA\Dossiq\Service\CaseDefinition\PackageSchemaReferences
- * @covers \OCA\Dossiq\Service\CaseDefinition\PackageSettingRules
- * @covers \OCA\Dossiq\Service\CaseDefinition\AdoptedCaseTypeFill
- * @covers \OCA\Dossiq\Service\CaseDefinition\InstalledPackageExamples
- * @uses \OCA\Dossiq\Support\FleetAppId
- * @uses \OCA\Dossiq\Service\CaseDefinition\PackageValidator
- * @uses \OCA\Dossiq\Service\CaseDefinition\PackageWriter
- * @uses \OCA\Dossiq\Service\CaseDefinition\ComponentRows
- * @uses \OCA\Dossiq\Service\CaseDefinition\RowTarget
- * @uses \OCA\Dossiq\Service\CaseDefinition\PackageSeedRules
- * @uses \OCA\Dossiq\Service\CaseDefinition\WritesPackageRows
- * @uses \OCA\Dossiq\Service\CaseDefinition\StampsPackageRows
- * @uses \OCA\Dossiq\Service\CaseDefinition\PackageIds
- * @uses \OCA\Dossiq\Service\Starter\ShippedConfigurationService
- * @uses \OCA\Dossiq\Service\Starter\ShippedRowAdopter
- * @uses \OCA\Dossiq\Service\Starter\ShippedFingerprint
- * @uses \OCA\Dossiq\Service\Starter\ShippedSets
- * @uses \OCA\Dossiq\Service\Starter\StarterStore
- * @uses \OCA\Dossiq\Service\CaseDefinition\PackageExampleDates
- * @uses \OCA\Dossiq\Service\CaseDefinition\PackageExamples
- * @uses \OCA\Dossiq\Service\Starter\ShippedLedgerTargets
- * @uses \OCA\Dossiq\Service\Starter\ShippedRowShape
- * @uses \OCA\Dossiq\Service\Support\JsonEncodedStringProperties
- * @uses \OCA\Dossiq\Service\Support\TranslatedText
- * @uses \OCA\Dossiq\Service\CaseDefinition\PackageInstallRun
- * @uses \OCA\Dossiq\Service\CaseDefinition\RowMatchRun
- * @uses \OCA\Dossiq\Service\CaseDefinition\PackageAdminTab
- * @uses \OCA\Dossiq\Service\Starter\InstalledSetVersions
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\PackageInstaller::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\ShippedPackageRules::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\PackageDirectory::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\PackageCapabilities::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\PackagePartRules::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\ExistingRowMatcher::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\PackageSchemaReferences::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\PackageSettingRules::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\AdoptedCaseTypeFill::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\InstalledPackageExamples::class)]
+#[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDefinition\PackageValidator::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDefinition\PackageWriter::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDefinition\ComponentRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDefinition\RowTarget::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDefinition\PackageSeedRules::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDefinition\WritesPackageRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDefinition\StampsPackageRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDefinition\PackageIds::class)]
+#[UsesClass(\OCA\Dossiq\Service\Starter\ShippedConfigurationService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Starter\ShippedRowAdopter::class)]
+#[UsesClass(\OCA\Dossiq\Service\Starter\ShippedFingerprint::class)]
+#[UsesClass(\OCA\Dossiq\Service\Starter\ShippedSets::class)]
+#[UsesClass(\OCA\Dossiq\Service\Starter\StarterStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDefinition\PackageExampleDates::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDefinition\PackageExamples::class)]
+#[UsesClass(\OCA\Dossiq\Service\Starter\ShippedLedgerTargets::class)]
+#[UsesClass(\OCA\Dossiq\Service\Starter\ShippedRowShape::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\JsonEncodedStringProperties::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDefinition\PackageInstallRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDefinition\RowMatchRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDefinition\PackageAdminTab::class)]
+#[UsesClass(\OCA\Dossiq\Service\Starter\InstalledSetVersions::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class PackageInstallerTest extends TestCase {
 
 	/** The fixture package's case type id. */
@@ -801,6 +804,8 @@ class PackageInstallerTest extends TestCase {
 	 * A second install of the same version writes nothing.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/case-types/spec.md#scenario-pre-seeded-case-types-are-not-duplicated-on-re-run
 	 */
 	public function testASecondInstallOfTheSameVersionWritesNothing(): void {
 		$this->installer()->install(id: 'fixture-case-type');
@@ -935,6 +940,7 @@ class PackageInstallerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md#scenario-pre-seeded-case-types-are-not-duplicated-on-re-run
 	 */
 	public function testANewerVersionKeepsARowEditedHereAndNamesIt(): void {
 		$this->installer()->install(id: 'fixture-case-type');
@@ -1472,9 +1478,8 @@ class PackageInstallerTest extends TestCase {
 	 * @param mixed $held How the existing row holds the flag.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider waysAStoreAnswersASetFlag
 	 */
+	#[DataProvider('waysAStoreAnswersASetFlag')]
 	public function testASeedRowIsAdoptedByAFlagWhateverTheExistingRowIsCalled(mixed $held = true): void {
 		$this->register->seed('60', 'made-here', ['key' => 'made.here', 'name' => 'Made here', 'active' => $held]);
 		$root = $this->sharedSeedMatching(
@@ -1568,9 +1573,8 @@ class PackageInstallerTest extends TestCase {
 	 * @param mixed $match The `match` value.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider matchesThatNameNoProperty
 	 */
+	#[DataProvider('matchesThatNameNoProperty')]
 	public function testASeedMatchThatNamesNoPropertyIsInvalid(mixed $match): void {
 		$root = $this->sharedSeedMatching(
 			match: $match,
@@ -1840,10 +1844,9 @@ class PackageInstallerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider decisionsThatAreNotAnOptIn
-	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 */
+	#[DataProvider('decisionsThatAreNotAnOptIn')]
 	public function testExampleRowsAreSkippedWithoutTheOptIn(?string $decided): void {
 		if ($decided !== null) {
 			$this->appConfigValues[DemoDataService::DECIDED_KEY] = $decided;

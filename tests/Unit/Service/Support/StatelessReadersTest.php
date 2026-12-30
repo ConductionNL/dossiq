@@ -52,26 +52,27 @@ use OCA\Dossiq\Service\Zgw\ZgwSearchScopes;
 use OCA\Dossiq\Disclosure\DisclosurePublicationSummary;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
- * @covers \OCA\Dossiq\Service\Support\StoredArray
- * @covers \OCA\Dossiq\Service\Support\RowList
- * @covers \OCA\Dossiq\Service\Support\ReferencedUuid
- * @covers \OCA\Dossiq\Listener\Support\SchemaMembership
- * @covers \OCA\Dossiq\Service\Flow\FlowMigrationSummary
- * @covers \OCA\Dossiq\Service\Kcc\RoutingRuleOrder
- * @covers \OCA\Dossiq\Service\Routing\RoutingNote
- * @covers \OCA\Dossiq\Listener\Support\SerialisedObject
- * @covers \OCA\Dossiq\Controller\Support\SignedIn
- * @covers \OCA\Dossiq\Middleware\Support\StandardProtocolPaths
- * @covers \OCA\Dossiq\Service\Support\FilledValue
- * @covers \OCA\Dossiq\Service\Queue\JsonPreference
- * @covers \OCA\Dossiq\Service\FrozenRecord\CanonicalValue
- * @covers \OCA\Dossiq\Service\Transitions\StatusPublicLabels
- * @covers \OCA\Dossiq\Service\Term\TermDefinitionReadings
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Support\StoredArray::class)]
+#[CoversClass(\OCA\Dossiq\Service\Support\RowList::class)]
+#[CoversClass(\OCA\Dossiq\Service\Support\ReferencedUuid::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Support\SchemaMembership::class)]
+#[CoversClass(\OCA\Dossiq\Service\Flow\FlowMigrationSummary::class)]
+#[CoversClass(\OCA\Dossiq\Service\Kcc\RoutingRuleOrder::class)]
+#[CoversClass(\OCA\Dossiq\Service\Routing\RoutingNote::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Support\SerialisedObject::class)]
+#[CoversClass(\OCA\Dossiq\Controller\Support\SignedIn::class)]
+#[CoversClass(\OCA\Dossiq\Middleware\Support\StandardProtocolPaths::class)]
+#[CoversClass(\OCA\Dossiq\Service\Support\FilledValue::class)]
+#[CoversClass(\OCA\Dossiq\Service\Queue\JsonPreference::class)]
+#[CoversClass(\OCA\Dossiq\Service\FrozenRecord\CanonicalValue::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transitions\StatusPublicLabels::class)]
+#[CoversClass(\OCA\Dossiq\Service\Term\TermDefinitionReadings::class)]
 final class StatelessReadersTest extends TestCase {
 
 	/**

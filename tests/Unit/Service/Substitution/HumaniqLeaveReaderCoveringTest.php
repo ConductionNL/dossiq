@@ -27,16 +27,19 @@ namespace OCA\Dossiq\Tests\Unit\Service\Substitution;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Substitution\HumaniqLeaveReader;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for HumaniqLeaveReader::approvedLeaveCovering() when humaniq answers.
  *
- * @covers \OCA\Dossiq\Service\Substitution\HumaniqLeaveReader
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Substitution\HumaniqLeaveReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 final class HumaniqLeaveReaderCoveringTest extends TestCase {
 
 	/**
@@ -135,9 +138,8 @@ final class HumaniqLeaveReaderCoveringTest extends TestCase {
 	 * @param bool   $covered Whether the leave covers it.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider days
 	 */
+	#[DataProvider('days')]
 	public function testAnApprovedLeaveCoversItsDaysInclusive(string $day, bool $covered): void {
 		$this->leave([['status' => 'approved', 'startDate' => '2026-07-10', 'endDate' => '2026-07-14']]);
 

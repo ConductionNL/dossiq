@@ -37,6 +37,8 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * An object as OpenRegister returns it: data through jsonSerialize, metadata through __call.
@@ -159,11 +161,11 @@ class ConflictObjectServiceDouble {
 /**
  * The resolve contract, check by check.
  *
- * @covers \OCA\Dossiq\Service\Sync\ConflictResolutionService
- * @uses   \OCA\Dossiq\Service\Sync\ConflictResolutionOutcome
- * @uses   \OCA\Dossiq\Service\Sync\DottedPath
- * @uses \OCA\Dossiq\Service\Sync\ConflictResolutionRequest
  */
+#[CoversClass(\OCA\Dossiq\Service\Sync\ConflictResolutionService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Sync\ConflictResolutionOutcome::class)]
+#[UsesClass(\OCA\Dossiq\Service\Sync\DottedPath::class)]
+#[UsesClass(\OCA\Dossiq\Service\Sync\ConflictResolutionRequest::class)]
 class ConflictResolutionServiceTest extends TestCase {
 
 	/**

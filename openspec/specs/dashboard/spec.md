@@ -1231,6 +1231,7 @@ data-dependent and are excluded above).
 - KPI cards row (4 cards): Open Cases (with count), Overdue (with warning styling when > 0), Completed This Month (count), My Tasks (count). Cards use material design icons (FolderOpen, AlertCircle, CheckCircle, ClipboardCheckOutline).
 - KPI cards with sub-labels: "+N today", "action needed"/"all on track", "avg N days"/"no data", "N due today"/"none due today". Declared as KPI widgets on the manifest dashboard page.
 - Cases by Status horizontal bar chart with proportional bar widths, status labels, counts, and color coding. Empty state: "No open cases". Declared as a chart widget on the manifest dashboard page.
+- My Work preview panel showing top 5 items (cases and tasks) with entity type badges ([CASE]/[TASK]), title, reference, deadline text, overdue highlighting. "View all my work" link navigates to MyWork route. Shown as the "Mijn werk" widget, implemented in `lib/Dashboard/MyOpenWorkWidget.php`.
 - Quick actions: "+ New Case" button (primary) in the header area; Refresh in the page Actions menu (amended 11 Dec 2026 to board DqDashboard, DASH-007).
 - Case creation dialog (`CaseCreateDialog`) and Task creation dialog (`TaskCreateDialog`) integrated.
 - Dashboard data loading via `Promise.allSettled` for resilient parallel fetching: cases (limit 1000), caseTypes (limit 100), statusTypes (limit 500), tasks (filtered by current user, limit 100).
@@ -1247,10 +1248,9 @@ data-dependent and are excluded above).
 - Three Nextcloud Dashboard widgets registered as PHP classes: `CasesOverviewWidget` (`lib/Dashboard/CasesOverviewWidget.php`), `MyTasksWidget` (`lib/Dashboard/MyTasksWidget.php`), `OverdueCasesWidget` (`lib/Dashboard/OverdueCasesWidget.php`).
 - Widget entry points: `src/casesOverviewWidget.js`, `src/myTasksWidget.js`, `src/overdueCasesWidget.js`.
 - Widget Vue components: `src/views/widgets/CasesOverviewWidget.vue`, `src/views/widgets/MyTasksWidget.vue`, `src/views/widgets/OverdueCasesWidget.vue`.
-- The dashboard's tiles and panels are widgets declared on the manifest dashboard page; there are no per-panel Vue files under `src/views/dashboard/` any more.
+- The dashboard's tiles and panels are widgets declared on the manifest dashboard page; there are no per-panel Vue files under `src/views/dashboard/` any more. The "Mijn werk" widget is `lib/Dashboard/MyOpenWorkWidget.php`.
 
 **Not yet implemented or partial:**
-- My Work preview panel (top 5 cases and tasks with a "View all my work" link): the manifest dashboard page declares no My Work preview widget; the My Work route itself remains.
 - REQ-DASH-003: Cases by Type chart (V1).
 - REQ-DASH-004: Overdue Cases panel as separate panel in the two-column layout (overdue is shown as KPI card count but not as a detailed list panel with case details in the main dashboard).
 - REQ-DASH-006: Recent Activity feed (no activity widget is declared on the manifest dashboard page).

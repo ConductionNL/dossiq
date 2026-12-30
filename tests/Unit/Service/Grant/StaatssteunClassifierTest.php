@@ -27,13 +27,14 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Grant;
 
 use OCA\Dossiq\Service\Grant\StaatssteunClassifier;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Service\Grant\StaatssteunClassifier
  *
  * @spec openspec/changes/archive/2026-06-13-subsidieverlening-keten/tasks.md#TASK-SUB-25
  */
+#[CoversClass(\OCA\Dossiq\Service\Grant\StaatssteunClassifier::class)]
 class StaatssteunClassifierTest extends TestCase {
 
 	private StaatssteunClassifier $classifier;

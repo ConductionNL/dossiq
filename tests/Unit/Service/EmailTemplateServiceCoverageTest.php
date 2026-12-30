@@ -17,6 +17,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\Email\EmailTemplateRepository;
 use OCA\Dossiq\Service\EmailTemplateService;
 use OCA\Dossiq\Service\IntegrationStatusService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -25,10 +26,9 @@ use RuntimeException;
 /**
  * Template CRUD and rendering edges.
  *
- * @covers \OCA\Dossiq\Service\EmailTemplateService
- *
  * @spec openspec/changes/archive/2026-06-13-case-email-integration/tasks.md#T04
  */
+#[CoversClass(\OCA\Dossiq\Service\EmailTemplateService::class)]
 class EmailTemplateServiceCoverageTest extends TestCase {
 
 	private EmailTemplateRepository&MockObject $repository;

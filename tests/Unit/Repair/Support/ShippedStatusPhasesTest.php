@@ -25,13 +25,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Repair\Support;
 
 use OCA\Dossiq\Repair\Support\ShippedStatusPhases;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A register that is missing or not JSON yields no phases.
- *
- * @covers \OCA\Dossiq\Repair\Support\ShippedStatusPhases
  */
+#[CoversClass(\OCA\Dossiq\Repair\Support\ShippedStatusPhases::class)]
 final class ShippedStatusPhasesTest extends TestCase {
 
 	/**

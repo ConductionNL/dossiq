@@ -208,6 +208,22 @@ class RemedyLodging implements RemedyLodgingInterface {
 			);
 		}
 
+		$this->assertDecisionSent(store: $store, caseId: $caseId);
+
+		return $decision;
+	}//end requireDecision()
+
+	/**
+	 * Refuse a case whose decision was not made known yet.
+	 *
+	 * @param array<string, mixed> $store  The object service, register and schemas.
+	 * @param string               $caseId The decided case.
+	 *
+	 * @return void
+	 *
+	 * @throws RefusedException When the case has no decisionSentOn.
+	 */
+	private function assertDecisionSent(array $store, string $caseId): void {
 		// One rule with the menu and the Next step answer (dossiq #5387): a remedy
 		// runs against a decision made known, which is the day CaseRemedy::recordSent
 		// stamped on the case. A recorded but unsent decision is not yet contestable.
@@ -224,9 +240,7 @@ class RemedyLodging implements RemedyLodgingInterface {
 				status: RefusedException::STATUS_REFUSED,
 			);
 		}
-
-		return $decision;
-	}//end requireDecision()
+	}//end assertDecisionSent()
 
 	/**
 	 * The remedy declaration of the case's type, refusing when it names no case type.

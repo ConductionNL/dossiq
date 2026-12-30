@@ -31,16 +31,17 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A matrix that cannot be read blocks the copy and writes nothing.
  *
- * @covers \OCA\Dossiq\Service\Mandate\MandateCopyToDecidiq
- *
- * @uses \OCA\Dossiq\Service\Mandate\MandateDelegationProjection
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Mandate\MandateCopyToDecidiq::class)]
+#[UsesClass(\OCA\Dossiq\Service\Mandate\MandateDelegationProjection::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 final class MandateCopyToDecidiqCoverageTest extends TestCase {
 
 	/**
@@ -210,7 +211,9 @@ final class MandateCopyToDecidiqCoverageTest extends TestCase {
 		$delegations = $this->service(store: $store)->localDelegations(today: '2026-06-01');
 
 		$this->assertIsArray(actual: $delegations);
+		$this->assertCount(expectedCount: 2, haystack: $delegations);
 		$this->assertSame(expected: ['lars', 'noor'], actual: array_column($delegations, 'delegateUser'));
+		$this->assertSame(expected: ['Vergunningverlener', 'Vergunningverlener'], actual: array_column($delegations, 'delegateRole'));
 		$this->assertSame(
 			expected: ['dossiq:mandate/m-held/assignment/a-1', 'dossiq:mandate/m-held/assignment/a-2'],
 			actual: array_column($delegations, 'migratedFromObject')

@@ -33,12 +33,13 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Seeding and resetting quotas when OpenRegister is missing or refuses the write.
  *
- * @covers \OCA\Dossiq\Service\TenantQuotaService
  */
+#[CoversClass(\OCA\Dossiq\Service\TenantQuotaService::class)]
 class TenantQuotaServiceCoverageTest extends TestCase {
 
 	/**

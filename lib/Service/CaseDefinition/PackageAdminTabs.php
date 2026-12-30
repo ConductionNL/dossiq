@@ -158,6 +158,25 @@ class PackageAdminTabs implements PackageAdminTabsInterface {
 	 * @spec openspec/changes/archive/2026-12-04-admin-settings-tabs/tasks.md
 	 */
 	private function rowsById(array $tabs): array {
+		$rows = [];
+		foreach (self::wantedIds(tabs: $tabs) as $slug => $wanted) {
+			$found = $this->rowsOfSlug(slug: (string)$slug, wanted: $wanted);
+			if ($found !== []) {
+				$rows[$slug] = $found;
+			}
+		}
+
+		return $rows;
+	}//end rowsById()
+
+	/**
+	 * The ids every tab lists, by slug, each once.
+	 *
+	 * @param array<int, array<string, mixed>> $tabs The tabs, with each list as `[slug, id]` pairs.
+	 *
+	 * @return array<string, list<string>>
+	 */
+	private static function wantedIds(array $tabs): array {
 		$ids = [];
 		foreach ($tabs as $tab) {
 			foreach ($tab['lists'] as $pairs) {
@@ -167,29 +186,48 @@ class PackageAdminTabs implements PackageAdminTabsInterface {
 			}
 		}
 
+		return array_map(static fn (array $wanted): array => array_map('strval', array_keys($wanted)), $ids);
+	}//end wantedIds()
+
+	/**
+	 * The rows of one schema with these ids, by id, in one read; none for a slug without a schema.
+	 *
+	 * @param string       $slug   The schema slug.
+	 * @param list<string> $wanted The ids.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private function rowsOfSlug(string $slug, array $wanted): array {
+		$configKey = (SchemaSlugMap::SLUG_TO_CONFIG_KEY[$slug] ?? '');
+		if ($configKey === '') {
+			return [];
+		}
+
 		$rows = [];
-		foreach ($ids as $slug => $wanted) {
-			$configKey = (SchemaSlugMap::SLUG_TO_CONFIG_KEY[$slug] ?? '');
-			if ($configKey === '') {
-				continue;
-			}
-
-			$wanted = array_map('strval', array_keys($wanted));
-			$found = $this->store->rows(configKey: $configKey, filters: ['_ids' => $wanted, '_limit' => count($wanted)]);
-			foreach ((array)$found as $row) {
-				$id = '';
-				if (is_array($row) === true) {
-					$id = (string)($row['id'] ?? ($row['@self']['id'] ?? ''));
-				}
-
-				if ($id !== '') {
-					$rows[$slug][$id] = $row;
-				}
+		foreach ((array)$this->store->rows(configKey: $configKey, filters: ['_ids' => $wanted, '_limit' => count($wanted)]) as $row) {
+			$id = self::rowId(row: $row);
+			if ($id !== '') {
+				$rows[$id] = $row;
 			}
 		}
 
 		return $rows;
-	}//end rowsById()
+	}//end rowsOfSlug()
+
+	/**
+	 * A row's id, from the row or its `@self`, or '' when it has none.
+	 *
+	 * @param mixed $row The row as the store answered it.
+	 *
+	 * @return string
+	 */
+	private static function rowId(mixed $row): string {
+		if (is_array($row) === false) {
+			return '';
+		}
+
+		return (string)($row['id'] ?? ($row['@self']['id'] ?? ''));
+	}//end rowId()
 
 	/**
 	 * The ledger rows of these packages, read in one request and grouped by package.

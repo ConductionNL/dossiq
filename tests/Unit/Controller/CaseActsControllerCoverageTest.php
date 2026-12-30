@@ -26,14 +26,14 @@ use OCA\Dossiq\Kernel\Contracts\CaseActsOverviewInterface;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Abort, a non-array fields param, and a non-array act list for a reader.
- *
- * @covers \OCA\Dossiq\Controller\CaseActsController
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseActsController::class)]
 final class CaseActsControllerCoverageTest extends TestCase {
 	/**
 	 * The calls double.

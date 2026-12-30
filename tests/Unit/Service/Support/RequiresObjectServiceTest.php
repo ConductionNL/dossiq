@@ -16,12 +16,13 @@ use OCA\Dossiq\Service\Support\RequiresObjectService;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use stdClass;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The object service with and without OpenRegister.
  *
- * @covers \OCA\Dossiq\Service\Support\RequiresObjectService
  */
+#[CoversClass(\OCA\Dossiq\Service\Support\RequiresObjectService::class)]
 final class RequiresObjectServiceTest extends TestCase {
 
 	/**

@@ -20,6 +20,8 @@ use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Exposes the trait's protected seam to the test.
@@ -48,9 +50,9 @@ class InitialStateHost {
 /**
  * The create-then-move seam behind records born past their first state.
  *
- * @covers \OCA\Dossiq\Service\Support\OpensInTheInitialState
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  */
+#[CoversClass(\OCA\Dossiq\Service\Support\OpensInTheInitialState::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 class OpensInTheInitialStateTest extends TestCase {
 
 	/**

@@ -161,20 +161,32 @@ class ObligationDeclaration {
 			return [self::BLOCKS_CLOSING];
 		}
 
-		$list = [];
-		foreach ($blocks as $entry) {
-			$value = trim((string)$entry);
-			if ($value !== '') {
-				$list[] = $value;
-			}
-		}
-
+		$list = self::nonBlank(entries: $blocks);
 		if ($list === []) {
 			return [self::BLOCKS_CLOSING];
 		}
 
 		return $list;
 	}//end blocksOf()
+
+	/**
+	 * The trimmed, non-blank entries of a list, in order.
+	 *
+	 * @param array<mixed> $entries The entries.
+	 *
+	 * @return list<string> The trimmed entries.
+	 */
+	private static function nonBlank(array $entries): array {
+		$list = [];
+		foreach ($entries as $entry) {
+			$value = trim((string)$entry);
+			if ($value !== '') {
+				$list[] = $value;
+			}
+		}
+
+		return $list;
+	}//end nonBlank()
 
 	/**
 	 * The term one declared kind carries, in working days.
@@ -272,16 +284,27 @@ class ObligationDeclaration {
 	 */
 	private function listsStatus(array $blocks, array $target): bool {
 		foreach ($blocks as $entry) {
-			$value = trim((string)$entry);
-			if ($value === self::BLOCKS_CLOSING && $target['isClosing'] === true) {
-				return true;
-			}
-
-			if ($value !== '' && $value === $target['statusId']) {
+			if (self::entryListsStatus(value: trim((string)$entry), target: $target) === true) {
 				return true;
 			}
 		}
 
 		return false;
 	}//end listsStatus()
+
+	/**
+	 * Whether one trimmed blocks entry names the target: the closing keyword for a closing status, or its id.
+	 *
+	 * @param string               $value  The trimmed entry.
+	 * @param array<string, mixed> $target The target status, with `isClosing` and `statusId`.
+	 *
+	 * @return bool True when the entry names the target.
+	 */
+	private static function entryListsStatus(string $value, array $target): bool {
+		if ($value === self::BLOCKS_CLOSING && $target['isClosing'] === true) {
+			return true;
+		}
+
+		return $value !== '' && $value === $target['statusId'];
+	}//end entryListsStatus()
 }//end class

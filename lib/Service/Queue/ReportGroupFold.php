@@ -94,7 +94,50 @@ class ReportGroupFold {
 	 * @spec openspec/specs/ai-features-on-the-case/spec.md
 	 */
 	public function fold(array $ordered, array $groups): array {
-		$sizes = array_count_values(
+		$sizes = self::groupSizes(ordered: $ordered, groups: $groups);
+		$kept = [];
+		foreach ($ordered as $item) {
+			$group = ($groups[(string)($item['id'] ?? '')] ?? '');
+			$size  = ($sizes[$group] ?? 0);
+			if ($size < 2) {
+				$kept[] = $item;
+			} else if (isset($kept['group:' . $group]) === false) {
+				$kept['group:' . $group] = $this->groupHead(item: $item, size: $size);
+			}
+		}
+
+		return array_values($kept);
+	}//end fold()
+
+	/**
+	 * The item that stands for its group, with the group's size and note.
+	 *
+	 * @param array<string, mixed> $item The first item of the group.
+	 * @param int                  $size How many items the group holds.
+	 *
+	 * @return array<string, mixed> The item.
+	 *
+	 * @spec openspec/specs/ai-features-on-the-case/spec.md
+	 */
+	private function groupHead(array $item, int $size): array {
+		$item['groupCount'] = $size;
+		$item['groupNote']  = $this->l10n->n('%n report in this group', '%n reports in this group', $size);
+
+		return $item;
+	}//end groupHead()
+
+	/**
+	 * How many of the ordered items each report group holds.
+	 *
+	 * @param array<int, array<string, mixed>> $ordered The ordered items, in their wire shape.
+	 * @param array<string, string>            $groups  Item id to group id, from groupsOf().
+	 *
+	 * @return array<string, int> The size of each group.
+	 *
+	 * @spec openspec/specs/ai-features-on-the-case/spec.md
+	 */
+	private static function groupSizes(array $ordered, array $groups): array {
+		return array_count_values(
 			array_values(
 				array_filter(
 					array_map(static fn (array $item): string => ($groups[(string)($item['id'] ?? '')] ?? ''), $ordered),
@@ -102,27 +145,7 @@ class ReportGroupFold {
 				)
 			)
 		);
-		$kept = [];
-		$seen = [];
-		foreach ($ordered as $item) {
-			$group = ($groups[(string)($item['id'] ?? '')] ?? '');
-			if ($group === '' || $sizes[$group] < 2) {
-				$kept[] = $item;
-				continue;
-			}
-
-			if (isset($seen[$group]) === true) {
-				continue;
-			}
-
-			$seen[$group] = true;
-			$item['groupCount'] = $sizes[$group];
-			$item['groupNote'] = $this->l10n->n('%n report in this group', '%n reports in this group', $sizes[$group]);
-			$kept[] = $item;
-		}//end foreach
-
-		return $kept;
-	}//end fold()
+	}//end groupSizes()
 
 	/**
 	 * The report group of a case item, or ''.

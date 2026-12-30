@@ -18,12 +18,11 @@ use OCA\Dossiq\Service\Pipelinq\PipelinqGateway;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Pipelinq\CorrespondenceLanguageConsumer
- *
- * @uses \OCA\Dossiq\Service\Pipelinq\PipelinqGateway
- */
+#[CoversClass(\OCA\Dossiq\Service\Pipelinq\CorrespondenceLanguageConsumer::class)]
+#[UsesClass(\OCA\Dossiq\Service\Pipelinq\PipelinqGateway::class)]
 class CorrespondenceLanguageSentenceTest extends TestCase {
 
 	private CorrespondenceLanguageConsumer $consumer;

@@ -31,18 +31,20 @@ use OCA\Dossiq\Repair\CaseFlowSeedRun;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The lifecycle seed's less travelled paths.
- *
- * @covers \OCA\Dossiq\Repair\CaseFlowSeedLifecycle
- * @uses   \OCA\Dossiq\Repair\CaseFlowSeedRun
- * @uses   \OCA\Dossiq\Repair\CaseFlowSeedPhaseBackfill
- * @uses   \OCA\Dossiq\Service\Workflow\BackfilledTemplateShape
- * @uses   \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses   \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Repair\CaseFlowSeedLifecycle::class)]
+#[UsesClass(\OCA\Dossiq\Repair\CaseFlowSeedRun::class)]
+#[UsesClass(\OCA\Dossiq\Repair\CaseFlowSeedPhaseBackfill::class)]
+#[UsesClass(\OCA\Dossiq\Service\Workflow\BackfilledTemplateShape::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Repair\TransitionPairs::class)]
 class CaseFlowSeedLifecycleCoverageTest extends TestCase {
 
 	/**

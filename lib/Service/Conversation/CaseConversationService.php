@@ -295,17 +295,9 @@ class CaseConversationService implements CaseConversationServiceInterface {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	private function moderatorsOf(array $case, ?string $startedBy): array {
-		$moderators = [];
-		if ($startedBy !== null && $startedBy !== '') {
-			$moderators[] = $startedBy;
-		}
+		$named = [(string)$startedBy, (string)($case['assignee'] ?? '')];
 
-		$assignee = (string)($case['assignee'] ?? '');
-		if ($assignee !== '' && in_array($assignee, $moderators, true) === false) {
-			$moderators[] = $assignee;
-		}
-
-		return $moderators;
+		return array_values(array_unique(array_filter($named, static fn (string $user): bool => $user !== '')));
 	}//end moderatorsOf()
 
 }//end class

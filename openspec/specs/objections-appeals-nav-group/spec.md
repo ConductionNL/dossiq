@@ -74,7 +74,7 @@ remove.
 
 AMENDED 2026-11-30 (page-topology-cleanup D2.2). `/settings/bezwaar-committees` and
 `/settings/bezwaar-committees/:id` are retired with their `BezwaarCommitteesMenu` entry and the
-`bezwaaradviescommissie` deep link. An objection advisory committee is a governance body
+`objectionAdvisoryCommittee` deep link. An objection advisory committee is a governance body
 administered in decidiq (migrate-committees-to-decidiq); a committee assigned to a case is shown
 through the decision-making leaf (decision-making-surface).
 

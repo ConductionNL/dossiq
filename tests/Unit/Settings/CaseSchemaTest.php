@@ -22,13 +22,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
 use OCA\Dossiq\Tests\Support\RealSchemaValidator;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Reads the merged register the way the runtime merges it.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class CaseSchemaTest extends TestCase {
 
 	/**

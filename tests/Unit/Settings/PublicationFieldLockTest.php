@@ -14,11 +14,10 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 class PublicationFieldLockTest extends TestCase {
 
 	private const LOCKED = ['publishTarget', 'publicatieStatus', 'publicatieVoorstel', 'publicatieGoedgekeurd'];

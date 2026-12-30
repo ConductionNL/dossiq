@@ -32,13 +32,13 @@ use OCP\IConfig;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Golden test for PreferencesController::setPreference.
- *
- * @covers \OCA\Dossiq\Controller\PreferencesController
  */
+#[CoversClass(\OCA\Dossiq\Controller\PreferencesController::class)]
 class PreferencesWriteGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

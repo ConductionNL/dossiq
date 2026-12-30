@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -22,6 +22,16 @@ export async function fetchCaseSummary(caseId) {
 	if (id === '' || id.startsWith('@')) {
 		return null
 	}
+	return readCase(id)
+}
+
+/**
+ * Read one case; null when the read fails.
+ *
+ * @param {string} id The case id.
+ * @return {Promise<object|null>} The case, or null.
+ */
+async function readCase(id) {
 	try {
 		const { data } = await axios.get(
 			generateUrl(

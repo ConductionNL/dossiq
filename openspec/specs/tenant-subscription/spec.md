@@ -12,6 +12,7 @@ reference, readable by admin and beheerders only. The organisation page SHALL en
 reference, and SHALL leave that line out for an organisation without a subscription.
 
 #### Scenario: DqTenant
+@e2e exclude covered by tests/vitest/organisationSubscription.spec.js ("ends with the subscription reference, read from its own source") (vitest)
 
 - **GIVEN** Gemeente Waterland with the subscription Standaard, TEN-0014
 - **THEN** its "Historie" side card ends with "Kenmerk TEN-0014"

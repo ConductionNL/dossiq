@@ -38,19 +38,18 @@ use OCA\Dossiq\Service\WorkingDayCalculator;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\TermTimerService
- * @covers \OCA\Dossiq\Service\Term\TermEndRoll
- *
- * @uses \OCA\Dossiq\Service\WorkingDayCalculator
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\Term\ThresholdShares
- * @uses \OCA\Dossiq\Service\Term\TermEndAsk
- * @uses \OCA\Dossiq\Service\Term\CalendarDay
- * @uses \OCA\Dossiq\Service\Term\EngineTimerCalls
- * @uses \OCA\Dossiq\Service\Term\TermTimerConfigs
- */
+#[CoversClass(\OCA\Dossiq\Service\TermTimerService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Term\TermEndRoll::class)]
+#[UsesClass(\OCA\Dossiq\Service\WorkingDayCalculator::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\ThresholdShares::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermEndAsk::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\CalendarDay::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\EngineTimerCalls::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermTimerConfigs::class)]
 class TermijnTimerRollTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
@@ -193,6 +192,42 @@ class TermijnTimerRollTest extends TestCase {
 		// Bevrijdingsdag, which dossiq's own list calls a holiday and this
 		// organisation works through.
 		self::assertSame('2026-05-05', $service->rollTermEnd(date: new DateTimeImmutable('2026-05-05'))->format('Y-m-d'));
+	}
+
+	/**
+	 * A Woo term of 28 calendar days from Friday 27 November 2026 ends on 25
+	 * December, which the organisation closes, then a closed Saturday and a
+	 * Sunday: the case deadline is Monday 28 December.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/woo-case-type/spec.md
+	 */
+	public function testAWooTermEndingOnAHolidayRollsToTheMonday(): void {
+		$calendars = new WorkingCalendarServiceFake(
+			new WorkingCalendarFake('gemeente-amsterdam', ['2026-12-25', '2026-12-26'])
+		);
+		$settings = $this->createMock(SettingsService::class);
+		$settings->method('getOpenRegisterClass')->willReturnCallback(
+			function (string $class) use ($calendars): ?object {
+				return match ($class) {
+					TermTimerService::CALENDAR_SERVICE_CLASS => $calendars,
+					TermTimerService::SLA_CALCULATOR_CLASS => $this->calculator,
+					default => null,
+				};
+			}
+		);
+		$service = new TermTimerService(
+			settingsService: $settings,
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			dates: $this->caseDates(),
+			fallbackCalendar: new WorkingDayCalculator(),
+		);
+
+		$end = (new DateTimeImmutable('2026-11-27'))->modify('+28 days');
+
+		self::assertSame(expected: '2026-12-25', actual: $end->format('Y-m-d'));
+		self::assertSame(expected: '2026-12-28', actual: $service->rollTermEnd(date: $end)->format('Y-m-d'));
 	}
 
 	/**
