@@ -98,6 +98,7 @@ The system SHALL provide pre-seeded status types for the Bezwaar case type that 
 - **AND** they SHALL be ordered from 1 (Ontvangen) through 8 (Afgehandeld) with Niet-ontvankelijk and Ingetrokken as terminal statuses
 
 #### Scenario: Skip hearing when right is waived
+@e2e exclude covered in part by tests/Unit/Lifecycle/BezwaarLifecycleTest.php::testTheHearingSkipLeavesFromTheTwoStatesBeforeItToTheAdvice and ::testHearingSkipGuardBlocksWhenNotWaived (phpunit): the skip leaves from the admissibility check and from in handling, straight to the advice, and only when the hearing right is waived. Spec drift: the skip does not reach "Beslissing op bezwaar" directly, and the audit-trail entry with the handler's reason is not asserted
 
 - **WHEN** the bezwaarmaker waives the right to a hearing (afzien van hoorrecht)
 - **THEN** the case SHALL be able to transition from "Ontvankelijkheidstoets" or "In behandeling" directly to "Advies uitgebracht" or "Beslissing op bezwaar"
