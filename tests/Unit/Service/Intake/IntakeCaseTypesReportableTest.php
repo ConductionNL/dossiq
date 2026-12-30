@@ -18,14 +18,14 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Intake\IntakeCaseTypes
- * @uses \OCA\Dossiq\Service\Intake\JointFilingDeclarations
- * @uses \OCA\Dossiq\Service\Support\ReferenceId
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[CoversClass(\OCA\Dossiq\Service\Intake\IntakeCaseTypes::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\JointFilingDeclarations::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReferenceId::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class IntakeCaseTypesReportableTest extends TestCase {
 
 	/**

@@ -33,15 +33,17 @@ use OCA\OpenRegister\Service\Flow\Timer\CalendarSpan;
 use OCA\OpenRegister\Service\Flow\Timer\SlaAddition;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The roll asks the engine, and never moves a date backwards.
  *
- * @covers \OCA\Dossiq\Service\Term\WorkingDayRoll
- * @uses \OCA\Dossiq\Service\SettingsService
- * @uses \OCA\Dossiq\Service\Term\DayCount
- * @uses \OCA\Dossiq\Service\Term\CalendarDay
  */
+#[CoversClass(\OCA\Dossiq\Service\Term\WorkingDayRoll::class)]
+#[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\CalendarDay::class)]
 class WorkingDayRollTest extends TestCase {
 	/**
 	 * A settings service that answers no OpenRegister class.

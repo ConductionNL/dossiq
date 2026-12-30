@@ -22,13 +22,15 @@ use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Reasons per condition at a fixed moment, and the advice-request context read through OpenRegister.
  *
- * @covers \OCA\Dossiq\Service\CaseAttentionConditionService
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseAttentionConditionService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class CaseAttentionConditionServiceTest extends TestCase {
 
 	/**
@@ -104,6 +106,21 @@ class CaseAttentionConditionServiceTest extends TestCase {
 		$this->assertFalse($service->unanswerable('term-exceeded', []));
 		$this->assertFalse($service->unanswerable('unknown', []));
 	}//end testOnlyTheAdviceConditionNeedsContext()
+
+	/**
+	 * One overdue advice request is worded in the singular.
+	 *
+	 * @return void
+	 */
+	public function testOneOverdueAdviceRequestIsWordedInTheSingular(): void {
+		$service = new CaseAttentionConditionService($this->createMock(LoggerInterface::class));
+		$context = ['adviceRequests' => [['status' => 'open', 'deadline' => '2026-11-01'], ['status' => 'open', 'deadline' => '2026-11-14']]];
+
+		$this->assertSame(
+			expected: '1 advice request is past the date it was asked for.',
+			actual: $service->reasonFor('advice-request-overdue', [], self::now(), $context)
+		);
+	}//end testOneOverdueAdviceRequestIsWordedInTheSingular()
 
 	/**
 	 * Open advice requests past their date and expired ones are counted; answered, closed or undated open ones and malformed rows are not.
@@ -200,7 +217,7 @@ class CaseAttentionConditionServiceTest extends TestCase {
 	/**
 	 * The context is the case's advice requests, searched by slug with the case filter and a limit.
 	 *
-	 * The slug is `adviesAanvraag`, where every advice writer files; the old `adviceRequest` slug has no rows.
+	 * The slug is `adviceRequestRecord`, where every advice writer files; the old `adviceRequest` slug has no rows.
 	 *
 	 * @return void
 	 */
@@ -208,7 +225,7 @@ class CaseAttentionConditionServiceTest extends TestCase {
 		$objects = self::objectService([['status' => 'open'], 'skipped']);
 
 		$this->assertSame(['adviceRequests' => [['status' => 'open']]], $this->service($objects)->contextFor(' case-1 '));
-		$this->assertSame([['dossiq', 'adviesAanvraag', ['case' => 'case-1', '_limit' => 100]]], $objects->calls);
+		$this->assertSame([['dossiq', 'adviceRequestRecord', ['case' => 'case-1', '_limit' => 100]]], $objects->calls);
 	}//end testTheContextIsTheCasesAdviceRequests()
 
 	/**

@@ -139,13 +139,14 @@ describe('the dossiq copies are gone', () => {
 describe('the banner row', () => {
 	const stack = find(fullCase, 'case-banner-stack')
 
-	it('is one size-to-content row of six strips, above the panels', () => {
+	it('is one size-to-content row of seven strips, above the panels', () => {
 		expect(stack.type).toBe('sections')
 		expect(stack.content.dividers).toBe(false)
 		expect(stack.content.sections.map((s) => s.widgetId || s.widget.id)).toEqual(
 			[
 				'case-archived',
 				'case-claim-banner',
+				'case-negative-advice',
 				'case-status-declaration',
 				'case-attention',
 				'case-special-categories',

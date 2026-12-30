@@ -77,6 +77,8 @@ use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * In-memory ObjectService fake.
@@ -214,52 +216,51 @@ class FakeObjectService {
 /**
  * Unit tests for BeschikkingService.
  *
- * @covers \OCA\Dossiq\Service\BeschikkingService
- *
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDelivery
- * @uses \OCA\Dossiq\Service\Notification\RequesterNoticeSender
- * @uses \OCA\Dossiq\Service\Notification\CaseNoticeLog
- * @uses \OCA\Dossiq\Service\Notification\PortalInboxChannel
- * @uses \OCA\Dossiq\Service\DecisionDocument\AuditPacketBuilder
- * @uses \OCA\Dossiq\Service\DocumentSeries\DocumentSeriesNumberer
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Exception\InvalidTransitionException
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository
- * @uses \OCA\Dossiq\Service\DecisionDocument\ObjectionTermDates
- * @uses \OCA\Dossiq\Service\DecisionDocument\MandaatVerifier
- * @uses \OCA\Dossiq\Service\Mandate\DecidiqMandates
- * @uses \OCA\Dossiq\Service\Mandate\DecidiqDecisionAuthority
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSteps
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentStatuses
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentMove
- * @uses \OCA\Dossiq\Service\Signing\DocumentSigningRequester
- * @uses \OCA\Dossiq\Service\Signing\SigningConclusionRecorder
- * @uses \OCA\Dossiq\Service\Signing\SigningConclusion
- * @uses \OCA\Dossiq\Service\DecisionDocument\MockTemplateEngineAdapter
- * @uses \OCA\Dossiq\Service\DecisionDocument\OpenRegisterArchivalAdapter
- * @uses \OCA\Dossiq\Service\DecisionMoves
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Exception\InvalidTransitionException
- * @uses \OCA\Dossiq\Service\Email\CaseContactDirectory
- * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRecorder
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRun
- * @uses \OCA\Dossiq\Service\DecisionDocument\SuccessorRequest
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentArchive
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSending
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDispatch
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionObjectionTerm
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionSignatureRequest
- * @uses \OCA\Dossiq\Service\Support\SerialisedResult
- * @uses \OCA\Dossiq\Service\Notification\EmailNoticeChannel
- * @uses \OCA\Dossiq\Service\Support\DeclaredLifecycleMoves
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- * @uses \OCA\Dossiq\Service\DecisionDocument\FrozenDecisionRefusal
  */
+#[CoversClass(\OCA\Dossiq\Service\BeschikkingService::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDelivery::class)]
+#[UsesClass(\OCA\Dossiq\Service\Notification\RequesterNoticeSender::class)]
+#[UsesClass(\OCA\Dossiq\Service\Notification\CaseNoticeLog::class)]
+#[UsesClass(\OCA\Dossiq\Service\Notification\PortalInboxChannel::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\AuditPacketBuilder::class)]
+#[UsesClass(\OCA\Dossiq\Service\DocumentSeries\DocumentSeriesNumberer::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Exception\InvalidTransitionException::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\ObjectionTermDates::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\MandaatVerifier::class)]
+#[UsesClass(\OCA\Dossiq\Service\Mandate\DecidiqMandates::class)]
+#[UsesClass(\OCA\Dossiq\Service\Mandate\DecidiqDecisionAuthority::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSteps::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentStatuses::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentMove::class)]
+#[UsesClass(\OCA\Dossiq\Service\Signing\DocumentSigningRequester::class)]
+#[UsesClass(\OCA\Dossiq\Service\Signing\SigningConclusionRecorder::class)]
+#[UsesClass(\OCA\Dossiq\Service\Signing\SigningConclusion::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\MockTemplateEngineAdapter::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\OpenRegisterArchivalAdapter::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionMoves::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Exception\InvalidTransitionException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\CaseContactDirectory::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRecorder::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\SuccessorRequest::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentArchive::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSending::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDispatch::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionObjectionTerm::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionSignatureRequest::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
+#[UsesClass(\OCA\Dossiq\Service\Notification\EmailNoticeChannel::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\DeclaredLifecycleMoves::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\FrozenDecisionRefusal::class)]
 class BeschikkingServiceTest extends TestCase {
 
 	/**
@@ -370,10 +371,11 @@ class BeschikkingServiceTest extends TestCase {
 				string $caseId,
 				string $kind,
 				string $message,
-				array $fields = [],
-				string $visibility = 'internal',
-				array $relatedCaseIds = [],
+					array $options = [],
 			): string {
+					$fields         = $options['fields'] ?? [];
+					$visibility     = $options['visibility'] ?? 'internal';
+					$relatedCaseIds = $options['relatedCaseIds'] ?? [];
 				$this->entries[] = compact('caseId', 'kind', 'message', 'fields', 'visibility');
 
 				return 'entry-' . count($this->entries);
@@ -415,8 +417,8 @@ class BeschikkingServiceTest extends TestCase {
 		$this->postAnswer = ['externalMessageId' => 'mijnoverheid-msg-1', 'sentAt' => '2026-10-10T09:00:00+02:00'];
 		$post = $this->createMock(BerichtenboxService::class);
 		$post->method('sendMessage')->willReturnCallback(
-			function (string $caseId, string $bsn, string $subject, string $body, string $typeCode, ?string $attachmentFileId = null, string $category = 'case-update'): array {
-				$this->posted[] = compact('caseId', 'bsn', 'subject', 'body', 'typeCode', 'category');
+			function (array $letter): array {
+				$this->posted[] = array_intersect_key($letter, array_flip(['caseId', 'bsn', 'subject', 'body', 'typeCode', 'category']));
 
 				return $this->postAnswer;
 			}
@@ -491,6 +493,13 @@ class BeschikkingServiceTest extends TestCase {
 				public bool $knowsNone = false;
 
 				/**
+				 * The effective dates this renderer was asked a version for.
+				 *
+				 * @var array<int, string>
+				 */
+				public array $askedDates = [];
+
+				/**
 				 * The mock's version, or filinq's refusal of a template it does not hold.
 				 *
 				 * @param string $templateId    The template.
@@ -499,6 +508,7 @@ class BeschikkingServiceTest extends TestCase {
 				 * @return array<string, mixed> The version.
 				 */
 				public function resolveVersion(string $templateId, string $effectiveDate): array {
+					$this->askedDates[] = $effectiveDate;
 					if ($this->knowsNone === true) {
 						throw new RuntimeException('filinq_template_unknown: ' . $templateId);
 					}
@@ -687,6 +697,27 @@ class BeschikkingServiceTest extends TestCase {
 	}//end testACorrectionIsANewNumberedSuccessor()
 
 	/**
+	 * A correction takes the series' next number, never the original's number with a suffix, and the two point at each other.
+	 *
+	 * @spec openspec/specs/numbered-document-series/spec.md#scenario-the-correction-takes-the-next-number
+	 *
+	 * @return void
+	 */
+	public function testACorrectionTakesTheNextSeriesNumber(): void {
+		$year     = (new \DateTimeImmutable())->format('Y');
+		$original = $this->composeWmo();
+		$this->objects->store['beschikking'][$original['id']]['currentStatus'] = 'sent';
+
+		$successor = $this->service->issueSuccessor($original['id'], 'amendment', ['rationale' => 'Herzien na bezwaar.']);
+
+		self::assertSame('B-' . $year . '-000001', $original['reference']);
+		self::assertSame('B-' . $year . '-000002', $successor['reference'], 'The next number of the series.');
+		self::assertStringStartsNotWith($original['reference'], $successor['reference'], 'Not the original number with a suffix.');
+		self::assertSame($original['id'], $successor['supersedes'], 'The correction points back.');
+		self::assertSame($successor['id'], $this->objects->store['beschikking'][$original['id']]['supersededBy'], 'The original points forward.');
+	}//end testACorrectionTakesTheNextSeriesNumber()
+
+	/**
 	 * A replaced beschikking refuses a second successor and names the one to correct; a draft and an unknown kind are refused.
 	 *
 	 * @return void
@@ -807,6 +838,25 @@ class BeschikkingServiceTest extends TestCase {
 		$stored = $this->service->find($decision['id']);
 		$this->assertSame('v1', ($stored['templateVersion'] ?? null), 'and must survive the round trip');
 	}//end testComposeStoresTheResolvedTemplateVersion()
+
+	/**
+	 * A beschikking composed on a day asks for the template version in force on that day.
+	 *
+	 * The date is the day of composing, not a fixed one, so a template revised
+	 * tomorrow does not change a decision issued today.
+	 *
+	 * @spec openspec/specs/beschikking-generatie/spec.md#scenario-correct-template-version-is-selected-based-on-known-date
+	 *
+	 * @return void
+	 */
+	public function testComposeAsksForTheTemplateVersionInForceOnTheDayOfComposing(): void {
+		$this->composeWmo();
+
+		$this->assertSame(
+			expected: [(new \DateTimeImmutable())->format('Y-m-d')],
+			actual: $this->templates->askedDates
+		);
+	}//end testComposeAsksForTheTemplateVersionInForceOnTheDayOfComposing()
 
 	/**
 	 * A besluit prints the clause its case type declares (REQ-DEC-03).
@@ -1087,6 +1137,27 @@ class BeschikkingServiceTest extends TestCase {
 
 		$this->service->updateFields($id, ['rationale' => 'gewijzigd']);
 	}//end testImmutabilityAfterSigning()
+
+	/**
+	 * Filinq concluding the request signed signs the decision, with filinq's signed document as its file.
+	 *
+	 * @spec openspec/specs/libresign-besluit-signing/spec.md
+	 *
+	 * @return void
+	 */
+	public function testFilinqsSignedRequestSignsTheDecisionWithItsDocument(): void {
+		$decision = $this->composeWmo();
+		$id = $decision['id'];
+		$this->service->akkoord($id, 'afdelingsmanager-wmo-15');
+		$this->assertNotSame('9001', (string)($decision['compositeContent']['fileId'] ?? ''));
+
+		$signed = $this->sign(id: $id);
+
+		$this->assertSame('signed', $signed['currentStatus']);
+		$this->assertSame('concluded', $signed['signing']['state']);
+		$this->assertSame('9001', $signed['compositeContent']['fileId']);
+		$this->assertArrayHasKey('signature', $signed);
+	}//end testFilinqsSignedRequestSignsTheDecisionWithItsDocument()
 
 	/**
 	 * An invalid transition (verzend before onderteken) is rejected. [V05]

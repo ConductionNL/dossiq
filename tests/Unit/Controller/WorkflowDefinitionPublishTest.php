@@ -26,13 +26,13 @@ use OCA\Dossiq\Controller\WorkflowDefinitionController;
 use OCA\Dossiq\Service\Workflow\WorkflowLifecycleGuard;
 use OCA\Dossiq\Service\WorkflowDefinitionService;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every publish answer: published, a refused task declaration, an invalid step configuration, anything else.
- *
- * @covers \OCA\Dossiq\Controller\WorkflowDefinitionController
  */
+#[CoversClass(\OCA\Dossiq\Controller\WorkflowDefinitionController::class)]
 class WorkflowDefinitionPublishTest extends TestCase {
 
 	/**

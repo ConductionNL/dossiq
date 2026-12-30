@@ -33,12 +33,12 @@ use OCA\Dossiq\Service\Session\SessionWrite;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Session\SessionFollowUps
- * @uses   \OCA\Dossiq\Service\Session\SessionDefinition
- * @uses   \OCA\Dossiq\Service\Session\SessionWrite
- */
+#[CoversClass(\OCA\Dossiq\Service\Session\SessionFollowUps::class)]
+#[UsesClass(\OCA\Dossiq\Service\Session\SessionDefinition::class)]
+#[UsesClass(\OCA\Dossiq\Service\Session\SessionWrite::class)]
 class SessionFollowUpsTest extends TestCase {
 
 	/**
@@ -68,12 +68,12 @@ class SessionFollowUpsTest extends TestCase {
 			'case-1',
 			TimelineKindsInterface::SESSION,
 			'hearing planned for 2026-10-20 10:00',
-			[
+			['fields' => [
 				'act'           => 'planned',
 				'sessionId'     => 's-9',
 				'sessionKey'    => 'hearing',
 				'scheduledDate' => '2026-10-20T10:00:00+00:00',
-			],
+			]],
 		)->willReturn('entry-1');
 
 		(new SessionFollowUps(timeline: $timeline))->recordPlanned(write: $this->write(label: ''), session: ['@self' => ['id' => 's-9']]);

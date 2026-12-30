@@ -54,7 +54,7 @@ The system SHALL require both `parentZaak` (the case the consultation belongs to
 
 ### REQ-003: Consultation status lifecycle with afgesloten timestamp
 
-The system SHALL accept status transitions only to one of `open`, `in_behandeling`, `advies_uitgebracht`, `afgesloten`. When the target status is `afgesloten`, the service SHALL stamp `closedAt` with the current timestamp before persisting.
+The system SHALL accept status transitions only to one of `open`, `in_behandeling`, `advice_given`, `afgesloten`. When the target status is `afgesloten`, the service SHALL stamp `closedAt` with the current timestamp before persisting.
 
 #### Scenario: Reject invalid status
 @e2e exclude a server-side validation rule (ConsultationService::updateStatus throws Invalid status before OpenRegister) with no screen of its own; asserted by PHPUnit
@@ -71,12 +71,12 @@ The system SHALL accept status transitions only to one of `open`, `in_behandelin
 #### Scenario: Other transitions update only status
 @e2e exclude a PHP service payload rule (ConsultationService::updateStatus sends only {status} for non-closing moves) with no screen of its own; asserted by PHPUnit
 
-- WHEN transitioning to `open`, `in_behandeling`, or `advies_uitgebracht`
+- WHEN transitioning to `open`, `in_behandeling`, or `advice_given`
 - THEN the update payload SHALL contain only `{status: <new>}` and the service SHALL return `{id, status}`
 
 ### REQ-004: Advice response submission with enum validation
 
-The system SHALL accept advice responses with `advies` constrained to `positief`, `positief_met_voorwaarden`, `negatief`, `niet_van_toepassing`, optional `toelichting` (free text), and optional `voorwaarden` (any structured payload, JSON-encoded for storage); on submission it SHALL stamp `adviesDatum` (today, date only) and transition `status` to `advies_uitgebracht`.
+The system SHALL accept advice responses with `advies` constrained to `positief`, `positief_met_voorwaarden`, `negatief`, `niet_van_toepassing`, optional `toelichting` (free text), and optional `voorwaarden` (any structured payload, JSON-encoded for storage); on submission it SHALL stamp `adviesDatum` (today, date only) and transition `status` to `advice_given`.
 
 #### Scenario: Reject invalid advies enum
 @e2e exclude a server-side validation rule (ConsultationService::submitResponse throws Invalid advice type for an advies outside the enum) with no screen of its own; asserted by PHPUnit
@@ -91,10 +91,10 @@ The system SHALL accept advice responses with `advies` constrained to `positief`
 - THEN the service SHALL `json_encode` it into the persisted record; absent input SHALL persist as `null`
 
 #### Scenario: Success shape and side effect
-@e2e exclude a PHP service return shape and log line (ConsultationService::submitResponse stamps adviesDatum, sets advies_uitgebracht) with no screen of its own; asserted by PHPUnit
+@e2e exclude a PHP service return shape and log line (ConsultationService::submitResponse stamps adviesDatum, sets advice_given) with no screen of its own; asserted by PHPUnit
 
 - WHEN submission succeeds
-- THEN the service SHALL set `adviesDatum = date('Y-m-d')`, set `status = 'advies_uitgebracht'`, log `'Consultation <id> advice submitted: <advies>'`, and return `{id, advies, status: 'advies_uitgebracht'}`
+- THEN the service SHALL set `adviesDatum = date('Y-m-d')`, set `status = 'advice_given'`, log `'Consultation <id> advice submitted: <advies>'`, and return `{id, advies, status: 'advice_given'}`
 
 ### REQ-005: Overdue consultation detection via uiterlijkeReactiedatum
 
@@ -120,6 +120,8 @@ The system SHALL surface consultations whose `uiterlijkeReactiedatum` is before 
 The system SHALL store consultations as first-class entities in OpenRegister with a dedicated schema, linked to a parent case via object relations.
 
 #### Scenario: Create a consultation for a case
+@e2e exclude covered in part by tests/Unit/Service/ConsultationServiceTest.php::testASavedArrayNamesTheConsultation (phpunit), which creates a consultation for a case and asserts it is stored under the id the save answers; the creation dialog, its pre-filled fields and the four-week default date are not asserted by any test yet
+
 - **GIVEN** case `ZAAK-2026-000123` (type: `omgevingsvergunning`) requires fire safety advice
 - **WHEN** a case worker clicks "Advies aanvragen" on the case detail view
 - **THEN** a consultation creation dialog MUST appear with fields:
@@ -134,6 +136,7 @@ The system SHALL store consultations as first-class entities in OpenRegister wit
 - **AND** the consultation number MUST be auto-generated (format: `ADV-{year}-{sequence}`)
 
 #### Scenario: Multiple consultations per case with independent lifecycles
+@e2e exclude covered in part by tests/Unit/Service/ConsultationSettingsReadersTest.php::testTheCasesConsultationsReadTheStoreTheSettingNames (phpunit): a case's consultations are read from the store the setting names. Not asserted: the "Adviezen" tab, the count badge, or two consultations of one case moving through statuses independently
 - **GIVEN** case `ZAAK-2026-000123` needs advice from both Brandweer and Welstandscommissie
 - **WHEN** the case worker creates two consultations
 - **THEN** both MUST be visible in the case's "Adviezen" tab
@@ -163,12 +166,13 @@ The system SHALL support an independent consultation lifecycle with status progr
 - **THEN** the following status transitions MUST be enforced:
   - `open` -> `ontvangen` (consulted department acknowledges receipt)
   - `ontvangen` -> `in_behandeling` (department starts working on the advice)
-  - `in_behandeling` -> `advies_uitgebracht` (department submits their advice)
-  - `advies_uitgebracht` -> `afgesloten` (case worker reviews and closes the consultation)
+  - `in_behandeling` -> `advice_given` (department submits their advice)
+  - `advice_given` -> `afgesloten` (case worker reviews and closes the consultation)
   - Any open status -> `ingetrokken` (case worker withdraws the consultation request)
 - **AND** backward transitions MUST NOT be allowed except by coordinator role
 
 #### Scenario: Consulted department acknowledges receipt
+@e2e exclude covered in part by tests/Unit/Service/ConsultationServiceTest.php::testAnOpenRequestIsAcknowledgedAsReceivedWithAStatusOnlyWrite and ::testAReceivedRequestCannotGoBackToOpen (phpunit): an open request moves to received with a status-only write, and a received one cannot go back to open. Spec drift: the status is stored as `received`, where the scenario says `ontvangen`. Not asserted: the inbox button, the acknowledgment timestamp and user (the write carries the status only), and the notification to the case worker
 - **GIVEN** consultation `ADV-2026-0015` has status `open`
 - **WHEN** the Brandweer department user views their consultation inbox
 - **AND** clicks "Ontvangen" on the consultation
@@ -187,6 +191,7 @@ The system SHALL support an independent consultation lifecycle with status progr
 - **AND** any other non-admin user MUST still be refused with 403
 
 #### Scenario: Deadline warning at 5 days before due
+@e2e exclude covered in part by tests/Unit/Service/Consultation/ConsultationReportsTest.php::testDueSoonListsWaitingRequestsDueWithinTheWarningOffset and ::testDueSoonKeepsOnlyWhatTheReaderMayRead (phpunit): a waiting request due within the 5 day warning offset is listed, one due later or already closed is not, and a reader sees only what they may read. Not tested: the warning notification to the department and the case worker, or the amber highlight
 - **GIVEN** consultation `ADV-2026-0015` has `uiterlijkeReactiedatum` of 2026-04-15
 - **AND** the current date is 2026-04-10
 - **AND** the status is `in_behandeling`
@@ -194,6 +199,7 @@ The system SHALL support an independent consultation lifecycle with status progr
 - **AND** the consultation MUST appear highlighted in amber in all views
 
 #### Scenario: Overdue consultation escalation
+@e2e exclude covered in part by tests/Unit/Service/Consultation/ConsultationRepositoryTest.php::testOverdueIsAWaitingRequestPastItsDeadline and tests/Unit/Service/ConsultationServiceTest.php::testTheOverdueReadKeepsOnlyWhatTheReaderMayRead (phpunit): a waiting request past its deadline is overdue, one due today, without a deadline or closed is not, and a reader sees only what they may read. Not tested: the red highlight, the three notifications and the dashboard section
 - **GIVEN** consultation `ADV-2026-0015` has `uiterlijkeReactiedatum` of 2026-04-15
 - **AND** the current date is 2026-04-16
 - **AND** the status is still `in_behandeling`
@@ -214,6 +220,7 @@ The system SHALL support an independent consultation lifecycle with status progr
 The system SHALL support structured document exchange, allowing both the requester and the consulted party to attach and exchange documents within the consultation context.
 
 #### Scenario: Attach context documents from parent case
+@e2e exclude not built: no code in lib/ or src/ lets a case worker select case documents for a consultation or links them to it, so there is no test to link. The only trace is the `bijlagen` field named in the creation scenario
 - **GIVEN** case `ZAAK-2026-000123` has 5 documents including building plans and site photos
 - **WHEN** creating consultation `ADV-2026-0015` for fire safety advice
 - **THEN** the case worker MUST be able to select relevant documents from the case's document list
@@ -221,6 +228,7 @@ The system SHALL support structured document exchange, allowing both the request
 - **AND** the consulted department MUST be able to view those documents from the consultation detail
 
 #### Scenario: Consulted party uploads advice document
+@e2e exclude not built: no code in lib/ or src/ stores an advice document under "Adviezen/<number>/", links it to the consultation and the case, or sends the "Document ontvangen" notification, so there is no test to link
 - **GIVEN** consultation `ADV-2026-0015` is `in_behandeling`
 - **WHEN** the Brandweer user uploads their formal advice as "brandveiligheidsadvies-2026.pdf"
 - **THEN** the document MUST be stored in the case's Nextcloud folder under subfolder "Adviezen/ADV-2026-0015/"
@@ -228,6 +236,7 @@ The system SHALL support structured document exchange, allowing both the request
 - **AND** the requesting case worker MUST receive a notification: "Document ontvangen: brandveiligheidsadvies-2026.pdf van Brandweer"
 
 #### Scenario: Document version management
+@e2e exclude not built: the consultation has no document list, "Versiegeschiedenis" link or revision notification; file versions are a Nextcloud feature that dossiq does not wrap for consultations, so there is no test to link
 - **GIVEN** the Brandweer uploads an initial advice document
 - **AND** later uploads a revised version with corrections
 - **THEN** both versions MUST be preserved (Nextcloud file versioning)
@@ -235,6 +244,7 @@ The system SHALL support structured document exchange, allowing both the request
 - **AND** the case worker MUST be notified of the revision
 
 #### Scenario: Document access scoping
+@e2e exclude covered in part by tests/Unit/Service/Consultation/ExternalConsultationLinkServiceTest.php::testInviteMintsACommentLinkOnTheDeadline (phpunit): the link minted for an advisory body is created with an empty list of shared documents, so it opens none of the case's documents. Spec drift: the scenario wants the consulted party to see the linked documents only, and no linking exists yet. Not asserted: the consultation detail page and access to other cases
 - **GIVEN** consultation `ADV-2026-0015` links 3 documents from the parent case
 - **WHEN** the consulted department user views the consultation
 - **THEN** they MUST see only the 3 linked documents, NOT all parent case documents
@@ -244,6 +254,7 @@ The system SHALL support structured document exchange, allowing both the request
 The system SHALL support structured consultation responses with a formal conclusion enum and optional conditions that flow back to the parent case.
 
 #### Scenario: Submit positive advice with conditions
+@e2e exclude covered in part by tests/Unit/Service/ConsultationServiceTest.php::testAnAnswerOnAnOpenRequestWalksTheDeclaredSteps and tests/Unit/Service/ConsultationLifecycleTest.php::testAnAnswerKeepsItsTerms (phpunit): answering walks the request to the answered status and keeps the advice and its notes. Not tested: the conditions list, the response form and the notification with the advice summary. The tests use the stored status `advice_given`, not the spec's `advies_uitgebracht`
 - **GIVEN** consultation `ADV-2026-0015` asks "Is the building fire-safe?"
 - **WHEN** the Brandweer user submits their response
 - **THEN** the response form MUST include:
@@ -252,14 +263,19 @@ The system SHALL support structured consultation responses with a formal conclus
   - `voorwaarden`: list of conditions (enabled when `positief_met_voorwaarden` is selected), each with description and priority
   - `datum`: date the advice was given
   - `bijlagen`: uploaded advice documents
-- **AND** the consultation status MUST change to `advies_uitgebracht`
+- **AND** the consultation status MUST change to `advice_given`
 - **AND** the requesting case worker MUST receive a notification with the advice summary
 
 #### Scenario: Negative advice blocks case progression
-- **GIVEN** consultation `ADV-2026-0015` receives advice `negatief` with toelichting "Brandtrap ontbreekt"
+@e2e exclude covered by tests/Unit/Service/Consultation/ConsultationStatusRulesTest.php (a negative advice keeps blocking until acknowledged), tests/Unit/Service/Consultation/NegativeAdviceAcknowledgementTest.php and tests/Unit/Controller/NegativeAdviceControllerTest.php (phpunit); the case-page notice and action are manifest configuration over those routes
+- **GIVEN** consultation `ADV-2026-0015` is mandatory and receives advice `negative` with the explanation "Brandtrap ontbreekt"
 - **WHEN** the case worker views the parent case
 - **THEN** the case MUST display a warning: "Negatief advies ontvangen van Brandweer"
-- **AND** if the case type is configured to require positive advice for this consultation type, the case MUST NOT be progressable to the decision milestone until the negative advice is addressed
+- **AND** the case MUST NOT be progressable to the decision milestone until a case worker acknowledges the advice
+- **AND** acknowledging it ("Kennis genomen", `POST /api/consultations/{id}/acknowledge-negative-advice`) MUST record who and when (`negativeAdviceAcknowledgedBy`, `negativeAdviceAcknowledgedAt`) and release the case
+- **AND** an acknowledgement of a request that holds no unacknowledged negative advice MUST be refused
+- **AND** the case page MUST show a notice naming the advisory body, and a "Kennis genomen" action, only while a negative advice waits (`GET /api/cases/{caseId}/negative-advice` answers the waiting count and the advisory bodies)
+- **AND** that action (`POST /api/cases/{caseId}/negative-advice/acknowledge`) MUST acknowledge every waiting request on the case as the caller, and MUST be refused when none waits
 
 #### Scenario: Conditions from advice flow back as tasks on parent case
 - **GIVEN** consultation `ADV-2026-0015` has advice `positief_met_voorwaarden` with 3 conditions
@@ -272,7 +288,7 @@ The system SHALL support structured consultation responses with a formal conclus
 #### Scenario: Request clarification on advice
 - **GIVEN** consultation `ADV-2026-0015` has received advice that the case worker finds unclear
 - **WHEN** the case worker clicks "Verduidelijking vragen" on the consultation
-- **THEN** the consultation status MUST remain `advies_uitgebracht` (not revert to `in_behandeling`)
+- **THEN** the consultation status MUST remain `advice_given` (not revert to `in_behandeling`)
 - **AND** a clarification request MUST be sent as a comment on the consultation
 - **AND** the consulted department MUST receive a notification with the clarification question
 
@@ -280,11 +296,13 @@ The system SHALL support structured consultation responses with a formal conclus
 The system SHALL ensure all consultation lifecycle events are visible in the parent case's activity feed for full traceability.
 
 #### Scenario: Consultation creation event in case timeline
+@e2e exclude not built: CaseTimeline and its entries (lib/Service/Timeline/) carry status moves, term events and contact moments, and none for a consultation, so "Adviesaanvraag aangemaakt voor ..." never appears and there is no test to link. The case's advice rows are a separate list, not the activity timeline
 - **GIVEN** case `ZAAK-2026-000123` has consultation `ADV-2026-0015` created
 - **WHEN** viewing the case's ActivityTimeline component
 - **THEN** the following event MUST appear: "Adviesaanvraag aangemaakt voor Brandweer (ADV-2026-0015)" with date and requester name
 
 #### Scenario: Full consultation lifecycle in case timeline
+@e2e exclude not built: no timeline entry exists for a consultation's receipt, start, document, advice or closing (lib/Service/Timeline/ has none), so the chronological list cannot appear and there is no test to link
 - **GIVEN** consultation `ADV-2026-0015` progresses through its full lifecycle
 - **WHEN** viewing the case timeline
 - **THEN** the following events MUST appear chronologically:
@@ -296,6 +314,7 @@ The system SHALL ensure all consultation lifecycle events are visible in the par
   - "Adviesaanvraag afgesloten" (with date and closer)
 
 #### Scenario: Overdue consultation warning in case timeline
+@e2e exclude not built: no timeline entry warns that a consultation is overdue (lib/Service/Timeline/ has none), so there is no test to link. Overdue consultations are read for the queue and reports, not shown on the case timeline
 - **GIVEN** consultation `ADV-2026-0015` is 3 days overdue
 - **WHEN** viewing the case timeline
 - **THEN** a warning event MUST appear: "Adviesaanvraag ADV-2026-0015 is verlopen (3 dagen over deadline)"
@@ -312,12 +331,14 @@ The system SHALL provide a dedicated inbox view for consulted departments, givin
 - **AND** the list MUST support filtering by: status, requesting department, date range, and priority
 
 #### Scenario: Claim consultation for handling
+@e2e exclude not built: no code in lib/ or src/ assigns a consultation to an individual handler or sends the "behandelt adviesaanvraag" notification, so there is no test to link. Only the Dutch strings "Oppakken" and "Could not take on the consultation." exist in l10n/source/nl.json
 - **GIVEN** consultation `ADV-2026-0015` is assigned to the Brandweer department (group)
 - **WHEN** Brandweer user "P. Jansen" clicks "Oppakken" on the consultation
 - **THEN** the consultation MUST be assigned to "P. Jansen" as the individual handler
 - **AND** the requesting case worker MUST receive a notification: "P. Jansen (Brandweer) behandelt adviesaanvraag ADV-2026-0015"
 
 #### Scenario: Reassign consultation within department
+@e2e exclude not built: no code in lib/ or src/ reassigns a consultation inside a department, notifies the two handlers or writes the move to the audit trail, so there is no test to link. CaseReassignmentService moves cases, not consultations
 - **GIVEN** consultation `ADV-2026-0015` is assigned to "P. Jansen"
 - **WHEN** the department coordinator reassigns it to "M. de Vries"
 - **THEN** the assignment MUST be updated
@@ -361,6 +382,7 @@ The system SHALL support configurable consultation types per case type, defining
 - **AND** mandatory consultations MUST be auto-created when a case of this type is created
 
 #### Scenario: Mandatory consultation blocks case completion
+@e2e exclude covered in part by tests/Unit/Service/ConsultationServiceTest.php::testGetBlockingConsultationsReturnsOnlyMandatoryOpen and ::testOnlyAnUnansweredMandatoryRequestBlocks (phpunit): an open mandatory request blocks its case and an answered, closed, withdrawn or optional one does not; the refusal message with its links is not tested here
 - **GIVEN** case `ZAAK-2026-000123` has a mandatory consultation "Brandveiligheid" that is still `open`
 - **WHEN** the case worker attempts to progress the case to the "Besluit" milestone
 - **THEN** the system MUST block progression with message: "Verplicht advies 'Brandveiligheid' is nog niet ontvangen"
@@ -401,17 +423,19 @@ Departments and external advisory bodies that can receive consultations MUST be 
 The system SHALL support both parallel and sequential consultation patterns, as cases may require multiple consultations that can run in parallel or must complete sequentially.
 
 #### Scenario: Parallel consultations with "wait for all" completion
+@e2e exclude covered in part by tests/Unit/Service/ConsultationServiceTest.php::testGetBlockingConsultationsReturnsOnlyMandatoryOpen (phpunit): every mandatory request still unanswered blocks the case independently, so progression waits for all of them; the Adviezen 2/3 summary on the case is a screen and is not tested here
 - **GIVEN** case `ZAAK-2026-000123` has 3 mandatory consultations (Brandweer, Welstand, Milieu)
 - **WHEN** all 3 are created simultaneously
 - **THEN** all 3 MUST run independently with their own deadlines
-- **AND** the case MUST NOT progress to the decision milestone until ALL 3 have status `advies_uitgebracht`
+- **AND** the case MUST NOT progress to the decision milestone until ALL 3 have status `advice_given`
 - **AND** the case detail MUST show a summary: "Adviezen: 2/3 ontvangen"
 
 #### Scenario: Sequential consultation dependency
+@e2e exclude covered in part by tests/Unit/Service/Consultation/ConsultationDependencyGraphTest.php (phpunit): a dependsOn list that forms a cycle is refused; the code does not refuse creating Bodemadvies while Milieuonderzoek has no advice yet, so the scenario's last line is spec drift
 - **GIVEN** consultation "Milieuonderzoek" must complete before consultation "Bodemadvies" can start
 - **WHEN** the admin configures consultation types for the case type
 - **THEN** they MUST be able to define dependencies between consultation types
-- **AND** "Bodemadvies" MUST NOT be createable until "Milieuonderzoek" has status `advies_uitgebracht`
+- **AND** "Bodemadvies" MUST NOT be createable until "Milieuonderzoek" has status `advice_given`
 
 #### Scenario: Consultation summary view on case
 - **GIVEN** case `ZAAK-2026-000123` has 4 consultations (2 completed, 1 in progress, 1 not yet started)

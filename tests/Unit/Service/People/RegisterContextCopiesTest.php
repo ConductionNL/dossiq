@@ -32,25 +32,27 @@ use OCA\Dossiq\Service\People\CaseSeats;
 use OCA\Dossiq\Service\People\LeaverHandoverService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Transfer\InternalHandover;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 use ReflectionNamedType;
 use RuntimeException;
 use stdClass;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Every one of these services reads the register and its schemas the same way.
  *
- * @covers \OCA\Dossiq\Service\People\CaseRoleProjection
- * @covers \OCA\Dossiq\Service\People\CaseSeats
- * @covers \OCA\Dossiq\Service\People\LeaverHandoverService
- * @covers \OCA\Dossiq\Service\Transfer\InternalHandover
- * @uses \OCA\Dossiq\Service\Custody\DossierRegister
- * @uses \OCA\Dossiq\Service\Support\TranslatedText
- *
  * @spec openspec/specs/case-management/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\People\CaseRoleProjection::class)]
+#[CoversClass(\OCA\Dossiq\Service\People\CaseSeats::class)]
+#[CoversClass(\OCA\Dossiq\Service\People\LeaverHandoverService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transfer\InternalHandover::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
 class RegisterContextCopiesTest extends TestCase {
 	/**
 	 * Each service with the name of its private register reading.
@@ -72,10 +74,9 @@ class RegisterContextCopiesTest extends TestCase {
 	 * @param class-string $class   The service.
 	 * @param string       $context Its register reading.
 	 *
-	 * @dataProvider services
-	 *
 	 * @return void
 	 */
+	#[DataProvider('services')]
 	public function testContextIsTheObjectServiceAndTheRegister(string $class, string $context): void {
 		$service = new stdClass();
 		$subject = $this->build(class: $class, settings: $this->settings(service: $service, config: ['register' => 'dossiq']));
@@ -89,10 +90,9 @@ class RegisterContextCopiesTest extends TestCase {
 	 * @param class-string $class   The service.
 	 * @param string       $context Its register reading.
 	 *
-	 * @dataProvider services
-	 *
 	 * @return void
 	 */
+	#[DataProvider('services')]
 	public function testContextRefusesWithoutOpenRegister(string $class, string $context): void {
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(null);
@@ -110,10 +110,9 @@ class RegisterContextCopiesTest extends TestCase {
 	 * @param class-string $class   The service.
 	 * @param string       $context Its register reading.
 	 *
-	 * @dataProvider services
-	 *
 	 * @return void
 	 */
+	#[DataProvider('services')]
 	public function testContextRefusesWithoutARegister(string $class, string $context): void {
 		$subject = $this->build(class: $class, settings: $this->settings(service: new stdClass(), config: []));
 
@@ -127,10 +126,9 @@ class RegisterContextCopiesTest extends TestCase {
 	 *
 	 * @param class-string $class The service.
 	 *
-	 * @dataProvider services
-	 *
 	 * @return void
 	 */
+	#[DataProvider('services')]
 	public function testSchemaIsTheConfiguredValue(string $class): void {
 		$subject = $this->build(class: $class, settings: $this->settings(service: null, config: ['role_schema' => 'role']));
 
@@ -142,10 +140,9 @@ class RegisterContextCopiesTest extends TestCase {
 	 *
 	 * @param class-string $class The service.
 	 *
-	 * @dataProvider services
-	 *
 	 * @return void
 	 */
+	#[DataProvider('services')]
 	public function testSchemaRefusesAnUnsetKey(string $class): void {
 		$subject = $this->build(class: $class, settings: $this->settings(service: null, config: []));
 

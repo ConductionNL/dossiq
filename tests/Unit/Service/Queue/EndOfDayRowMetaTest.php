@@ -58,19 +58,21 @@ class EndOfDayRowMetaTest extends TestCase {
 	 *
 	 * @param array<string, array<string, mixed>> $objects Register objects by uuid (cases and status types).
 	 * @param array<string, array<string, mixed>> $tasks   Engine tasks by id.
+	 * @param bool                                $loose   Whether a search answers every object, asked or not.
 	 *
 	 * @return EndOfDayRowMeta The reader.
 	 */
-	private function meta(array $objects, array $tasks=[]): EndOfDayRowMeta {
+	private function meta(array $objects, array $tasks=[], bool $loose=false): EndOfDayRowMeta {
 		$this->finds = [];
 		$this->searches = [];
-		$objectService = new class($objects, $this->finds, $this->searches) {
+		$objectService = new class($objects, $this->finds, $this->searches, $loose) {
 			/**
 			 * @param array<string, array<string, mixed>> $objects  Objects by uuid.
 			 * @param list<string>                        $finds    The ids found one by one, in order.
 			 * @param list<list<string>>                  $searches The ids of each search, in order.
+			 * @param bool                                $loose    Whether a search answers every object.
 			 */
-			public function __construct(private array $objects, private array &$finds, private array &$searches) {
+			public function __construct(private array $objects, private array &$finds, private array &$searches, private bool $loose) {
 			}
 
 			/**
@@ -85,6 +87,10 @@ class EndOfDayRowMetaTest extends TestCase {
 			public function searchObjectsBySlug(string $register, string $schema, array $filters=[]): array {
 				$ids = ($filters['_ids'] ?? []);
 				$this->searches[] = $ids;
+				if ($this->loose === true) {
+					$ids = array_keys($this->objects);
+				}
+
 				$rows = [];
 				foreach ($ids as $id) {
 					if (isset($this->objects[$id]) === true) {
@@ -202,6 +208,53 @@ class EndOfDayRowMetaTest extends TestCase {
 		$this->assertSame(expected: [$gone], actual: $this->finds);
 		$this->assertSame(expected: ['2026-0001 · In behandeling', 'at 2026-0002 Tweede', ''], actual: $lines);
 	}//end testPrimedRowsReadTheirCasesAndStatusesInTwoSearches()
+
+	/**
+	 * A second prime does not search again for objects the first one read.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/end-of-day-manifest/spec.md#requirement-each-row-names-its-case
+	 */
+	public function testASecondPrimeSearchesNothingAlreadyRead(): void {
+		$c1 = '11111111-1111-4111-8111-111111111111';
+		$s1 = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+		$meta = $this->meta(objects: [$c1 => ['identifier' => '2026-0001', 'status' => $s1], $s1 => ['name' => 'Open']]);
+		$items = [['subjectType' => 'case', 'subjectId' => $c1]];
+
+		$meta->prime(items: $items);
+		$meta->prime(items: $items);
+
+		$this->assertSame(expected: [[$c1], [$s1]], actual: $this->searches);
+	}//end testASecondPrimeSearchesNothingAlreadyRead()
+
+	/**
+	 * A search that answers objects it was not asked for primes only the
+	 * asked ones: the others are read by their own row when a row needs them.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/end-of-day-manifest/spec.md#requirement-each-row-names-its-case
+	 */
+	public function testAPrimeKeepsOnlyTheObjectsItAskedFor(): void {
+		$c1 = '11111111-1111-4111-8111-111111111111';
+		$c2 = '22222222-2222-4222-8222-222222222222';
+		$s1 = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+		$s2 = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+		$meta = $this->meta(
+			objects: [
+				$c1 => ['identifier' => '2026-0001', 'status' => $s1],
+				$c2 => ['identifier' => '2026-0002', 'status' => $s2],
+				$s1 => ['name' => 'Open'],
+				$s2 => ['name' => 'Dicht'],
+			],
+			loose: true
+		);
+
+		$meta->prime(items: [['subjectType' => 'case', 'subjectId' => $c1]]);
+
+		$this->assertSame(expected: [[$c1], [$s1]], actual: $this->searches);
+	}//end testAPrimeKeepsOnlyTheObjectsItAskedFor()
 
 	/**
 	 * Rows naming no uuid prime nothing: no search is sent for an empty list.

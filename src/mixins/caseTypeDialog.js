@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  */
@@ -23,6 +23,10 @@ export const caseTypeDialog = {
 			type: String,
 			default: '',
 		},
+	},
+
+	data() {
+		return { busy: false, error: '' }
 	},
 
 	computed: {

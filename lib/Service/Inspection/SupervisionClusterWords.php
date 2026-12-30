@@ -84,44 +84,112 @@ class SupervisionClusterWords {
 	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-2
 	 */
 	public function wordCluster(array $cluster): array {
+		$parts = [
+			$this->rangeText(cluster: $cluster),
+			$this->categoriesText(cluster: $cluster),
+			$this->effortText(cluster: $cluster),
+			$this->distanceText(cluster: $cluster),
+		];
+
+		$cluster['title']     = $this->titleOf(cluster: $cluster);
+		$cluster['countText'] = $this->l10n->n('%n inspection', '%n inspections', (int)($cluster['count'] ?? 0));
+		$cluster['summary']   = implode(' · ', array_filter($parts, static fn (?string $part): bool => $part !== null));
+
+		return $cluster;
+	}//end wordCluster()
+
+	/**
+	 * The cluster's title: its number, and its street or streets.
+	 *
+	 * @param array<string, mixed> $cluster The cluster.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-2
+	 */
+	private function titleOf(array $cluster): string {
 		$number  = (string)($cluster['number'] ?? '');
 		$streets = array_values((array)($cluster['streets'] ?? []));
-		$title   = $this->l10n->t('Cluster %s', [$number]);
 		if (count($streets) > 2) {
-			$title = $this->l10n->t('Cluster %1$s · %2$s and surroundings', [$number, $streets[0]]);
-		} else if ($streets !== []) {
-			$title = $this->l10n->t('Cluster %1$s · %2$s', [$number, $this->words->listOf(names: $streets)]);
+			return $this->l10n->t('Cluster %1$s · %2$s and surroundings', [$number, $streets[0]]);
 		}
 
+		if ($streets !== []) {
+			return $this->l10n->t('Cluster %1$s · %2$s', [$number, $this->words->listOf(names: $streets)]);
+		}
+
+		return $this->l10n->t('Cluster %s', [$number]);
+	}//end titleOf()
+
+	/**
+	 * Which inspections the cluster holds: one, or a range.
+	 *
+	 * @param array<string, mixed> $cluster The cluster.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-2
+	 */
+	private function rangeText(array $cluster): string {
 		$first = (int)($cluster['first'] ?? 0);
 		$last  = (int)($cluster['last'] ?? 0);
-		$parts = [$this->l10n->t('Inspections %1$s to %2$s', [(string)$first, (string)$last])];
 		if ($first === $last) {
-			$parts = [$this->l10n->t('Inspection %s', [(string)$first])];
+			return $this->l10n->t('Inspection %s', [(string)$first]);
 		}
 
+		return $this->l10n->t('Inspections %1$s to %2$s', [(string)$first, (string)$last]);
+	}//end rangeText()
+
+	/**
+	 * The cluster's categories, lower case, or null when it has none.
+	 *
+	 * @param array<string, mixed> $cluster The cluster.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-2
+	 */
+	private function categoriesText(array $cluster): ?string {
 		$categories = array_map(static fn (string $name): string => mb_strtolower($name), (array)($cluster['categories'] ?? []));
-		if ($categories !== []) {
-			$parts[] = $this->words->listOf(names: $categories);
+		if ($categories === []) {
+			return null;
 		}
 
+		return $this->words->listOf(names: $categories);
+	}//end categoriesText()
+
+	/**
+	 * The effort: days, and inspectors when any are planned.
+	 *
+	 * @param array<string, mixed> $cluster The cluster.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-2
+	 */
+	private function effortText(array $cluster): string {
 		$effort = [$this->l10n->n('%n day', '%n days', (int)($cluster['days'] ?? 0))];
 		if ((int)($cluster['inspectors'] ?? 0) > 0) {
 			$effort[] = $this->l10n->n('%n inspector', '%n inspectors', (int)$cluster['inspectors']);
 		}
 
-		$parts[] = implode(', ', $effort);
-		$distance = $this->l10n->t('less than 1 km');
+		return implode(', ', $effort);
+	}//end effortText()
+
+	/**
+	 * The distance the cluster spans, in whole kilometres.
+	 *
+	 * @param array<string, mixed> $cluster The cluster.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-2
+	 */
+	private function distanceText(array $cluster): string {
 		if ((float)($cluster['km'] ?? 0) >= 1) {
-			$distance = $this->l10n->t('%s km', [(string)(int)round((float)$cluster['km'])]);
+			return $this->l10n->t('%s km', [(string)(int)round((float)$cluster['km'])]);
 		}
 
-		$parts[] = $distance;
-
-		$cluster['title']     = $title;
-		$cluster['countText'] = $this->l10n->n('%n inspection', '%n inspections', (int)($cluster['count'] ?? 0));
-		$cluster['summary']   = implode(' · ', $parts);
-
-		return $cluster;
-	}//end wordCluster()
+		return $this->l10n->t('less than 1 km');
+	}//end distanceText()
 }//end class

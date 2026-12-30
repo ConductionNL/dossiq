@@ -1,4 +1,4 @@
-/**
+/*!
  * Sub-case API service for Dossiq.
  *
  * Wraps the parent-child case relation endpoints exposed by
@@ -14,8 +14,10 @@
  *
  * @spec openspec/changes/archive/2026-06-13-deelzaak-support/tasks.md#T01
  */
+
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
+import { answerOf } from './refusalAnswer.js'
 
 const base = (path) => generateUrl(`/apps/dossiq/api/deelzaken${path}`)
 
@@ -75,20 +77,15 @@ export async function fetchSubCaseCounts(caseUuidArray) {
  * @param {string} params.parentCaseUuid Parent UUID.
  * @param {string} params.childCaseTypeId Child caseType id or slug.
  * @return {Promise<{ok: boolean, reason?: string}>}
+ * @spec openspec/specs/deelzaak-support/spec.md
  */
 export async function validateSubCase({ parentCaseUuid, childCaseTypeId }) {
-	try {
-		const { data } = await axios.post(base('/validate'), {
+	return answerOf(
+		axios.post(base('/validate'), {
 			parentCaseUuid,
 			childCaseTypeId,
-		})
-		return data
-	} catch (err) {
-		if (err?.response?.data) {
-			return err.response.data
-		}
-		return { ok: false, reason: 'unknown_error' }
-	}
+		}),
+	)
 }
 
 /**
@@ -112,19 +109,13 @@ export async function validateSubCase({ parentCaseUuid, childCaseTypeId }) {
  * @spec openspec/specs/deelzaak-support/spec.md
  */
 export async function createSubCase({ parentCaseUuid, childCaseTypeId, object }) {
-	try {
-		const { data } = await axios.post(base(''), {
+	return answerOf(
+		axios.post(base(''), {
 			parentCaseUuid,
 			childCaseTypeId,
 			object,
-		})
-		return data
-	} catch (err) {
-		if (err?.response?.data) {
-			return err.response.data
-		}
-		return { ok: false, reason: 'unknown_error' }
-	}
+		}),
+	)
 }
 
 /**

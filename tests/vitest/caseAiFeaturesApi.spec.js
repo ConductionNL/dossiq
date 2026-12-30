@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -12,6 +12,7 @@
  *
  * @spec openspec/specs/ai-features-on-the-case/spec.md#requirement-identical-reports-collapse-on-the-case-and-dossiq-decides-what-a-group-means-req-aic-04
  */
+
 import axios from '@nextcloud/axios'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
@@ -228,6 +229,21 @@ describe('caseAiFeaturesApi', () => {
 
 		axios.get.mockRejectedValueOnce(new Error('500'))
 		await expect(fetchCaseDocuments('c-1')).resolves.toBeNull()
+	})
+
+	it('reads a bare files list, titles a file by its name, else its id, and skips one without an id', async () => {
+		axios.get.mockResolvedValueOnce({
+			data: [
+				{ id: 7, name: 'advies.pdf' },
+				{ id: 8 },
+				{ id: null, title: 'x' },
+				null,
+			],
+		})
+		await expect(fetchCaseDocuments('c-1')).resolves.toEqual([
+			{ id: '7', title: 'advies.pdf' },
+			{ id: '8', title: '8' },
+		])
 	})
 
 	it('says a feature hermiq does not offer is unavailable, never local', () => {

@@ -30,13 +30,15 @@ use OCA\Dossiq\Service\Task\OnboardingSteps;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Legacy onboarding rows carried with their completion fields; unknown steps and unreadable stores skipped.
  *
- * @covers \OCA\Dossiq\Service\Onboarding\LegacyStepRows
- * @uses   \OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser
  */
+#[CoversClass(\OCA\Dossiq\Service\Onboarding\LegacyStepRows::class)]
+#[UsesClass(\OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser::class)]
 class LegacyStepRowsCoverageTest extends TestCase {
 
 	/**
@@ -48,7 +50,6 @@ class LegacyStepRowsCoverageTest extends TestCase {
 		$steps = $this->createMock(OnboardingSteps::class);
 		$steps->expects($this->once())->method('open')->with(
 			'tenant-a',
-			'contract',
 			'contract',
 			'done',
 			'anna',

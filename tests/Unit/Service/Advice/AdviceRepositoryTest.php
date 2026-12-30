@@ -25,17 +25,18 @@ namespace OCA\Dossiq\Tests\Unit\Service\Advice;
 use OCA\Dossiq\Service\Advice\AdviceRepository;
 use OCA\Dossiq\Service\Advice\AdviceTaskStore;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Advice\AdviceRepository
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[CoversClass(\OCA\Dossiq\Service\Advice\AdviceRepository::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ConfiguredSchemaRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class AdviceRepositoryTest extends TestCase {
 	/**
 	 * A settings service with the given object service and config.
@@ -45,7 +46,7 @@ class AdviceRepositoryTest extends TestCase {
 	 *
 	 * @return SettingsService
 	 */
-	private function settings(?object $objectService, array $config = ['register' => '5', 'advies_aanvraag_schema' => '7']): SettingsService {
+	private function settings(?object $objectService, array $config = ['register' => '5', 'advice_request_record_schema' => '7']): SettingsService {
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
 		$settings->method('getConfigValue')->willReturnCallback(
@@ -139,17 +140,17 @@ class AdviceRepositoryTest extends TestCase {
 	 */
 	public static function incompleteConfig(): array {
 		return [
-			'no register' => [['advies_aanvraag_schema' => '7']],
+			'no register' => [['advice_request_record_schema' => '7']],
 			'no schema' => [['register' => '5']],
 			'neither' => [[]],
 		];
 	}//end incompleteConfig()
 
 	/**
-	 * @dataProvider incompleteConfig
 	 *
 	 * @param array<string, string> $config The config values.
 	 */
+	#[DataProvider('incompleteConfig')]
 	public function testReadsDegradeToEmptyWhenTheSchemaIsNotConfigured(array $config): void {
 		$service = $this->objectService([]);
 		$repository = new AdviceRepository($this->settings($service, $config), $this->createMock(LoggerInterface::class));
@@ -161,10 +162,10 @@ class AdviceRepositoryTest extends TestCase {
 	}//end testReadsDegradeToEmptyWhenTheSchemaIsNotConfigured()
 
 	/**
-	 * @dataProvider incompleteConfig
 	 *
 	 * @param array<string, string> $config The config values.
 	 */
+	#[DataProvider('incompleteConfig')]
 	public function testSaveRefusesWhenTheSchemaIsNotConfigured(array $config): void {
 		$repository = new AdviceRepository($this->settings($this->objectService([]), $config), $this->createMock(LoggerInterface::class));
 
@@ -205,7 +206,7 @@ class AdviceRepositoryTest extends TestCase {
 	public function testFindOpenSearchesRequestedAdviceOnTheSlugPath(): void {
 		$service = $this->objectService(['searchObjectsBySlug' => static fn (): array => [['id' => 'a3']]]);
 		$repository = new AdviceRepository(
-			$this->settings($service, ['register' => 'dossiq', 'advies_aanvraag_schema' => 'advies']),
+			$this->settings($service, ['register' => 'dossiq', 'advice_request_record_schema' => 'advies']),
 			$this->createMock(LoggerInterface::class)
 		);
 

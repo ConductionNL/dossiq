@@ -86,7 +86,7 @@ class PortalReportFacts {
 		try {
 			return (array)$this->runAsSystemIfAvailable(
 				objectService: $objects,
-				operation: fn (): array => $this->read(objects: $objects, register: $register, reportId: trim($reportId))
+				operation: fn (): array => $this->read(objects: $objects, ask: ['register' => $register, 'reportId' => trim($reportId)])
 			);
 		} catch (Throwable $e) {
 			$this->logger->warning('Dossiq: the facts of a report could not be read', ['report' => $reportId, 'error' => $e->getMessage()]);
@@ -98,45 +98,69 @@ class PortalReportFacts {
 	 * Read the case of the report and its case type, and answer the declared fields.
 	 *
 	 * @param object $objects  The OpenRegister ObjectService.
-	 * @param string $register The dossiq register.
-	 * @param string $reportId The report.
+	 * @param array{register: string, reportId: string} $ask The dossiq register and the report.
 	 *
 	 * @return array<int, array{key: string, label: string, value: string, kind: string}>
 	 */
-	private function read(object $objects, string $register, string $reportId): array {
-		$cases = $this->searchObjectsAsArraysUnscoped(
-			objectService: $objects,
-			register: $register,
-			schema: (string)$this->settingsService->getConfigValue('case_schema'),
-			filters: [PortalReportCase::REPORT_REF => $reportId, '_limit' => 1]
-		);
-		$case  = ($cases[0] ?? null);
-		if (is_array($case) === false || (string)($case[PortalReportCase::REPORT_REF] ?? '') !== $reportId) {
-			return [];
-		}
-
+	private function read(object $objects, array $ask): array {
+		$case = $this->reportCase(objects: $objects, ask: $ask);
 		$caseTypeId = trim((string)($case['caseType'] ?? ''));
-		if ($caseTypeId === '') {
+		if ($case === null || $caseTypeId === '') {
 			return [];
 		}
 
 		$caseType = $this->findObjectAsArrayUnscoped(
 			objectService: $objects,
-			register: $register,
+			register: $ask['register'],
 			schema: (string)$this->settingsService->getConfigValue('case_type_schema'),
 			id: $caseTypeId
 		);
 
+		return $this->factsOf(objects: $objects, parts: ['register' => $ask['register'], 'case' => $case, 'caseType' => $caseType]);
+	}//end read()
+
+	/**
+	 * The case the report opened, or null when there is none.
+	 *
+	 * @param object                                    $objects The OpenRegister ObjectService.
+	 * @param array{register: string, reportId: string} $ask     The dossiq register and the report.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function reportCase(object $objects, array $ask): ?array {
+		$cases = $this->searchObjectsAsArraysUnscoped(
+			objectService: $objects,
+			register: $ask['register'],
+			schema: (string)$this->settingsService->getConfigValue('case_schema'),
+			filters: [PortalReportCase::REPORT_REF => $ask['reportId'], '_limit' => 1]
+		);
+		$case = ($cases[0] ?? null);
+		if (is_array($case) === false || (string)($case[PortalReportCase::REPORT_REF] ?? '') !== $ask['reportId']) {
+			return null;
+		}
+
+		return $case;
+	}//end reportCase()
+
+	/**
+	 * The facts the case type declares, read off the case.
+	 *
+	 * @param object                                                                                  $objects The OpenRegister ObjectService.
+	 * @param array{register: string, case: array<string, mixed>, caseType: array<string, mixed>|null} $parts   The register, the case and its case type.
+	 *
+	 * @return array<int, array{key: string, label: string, value: string, kind: string}>
+	 */
+	private function factsOf(object $objects, array $parts): array {
 		$facts = [];
-		foreach ($this->declaredFields(caseType: $caseType) as $field) {
-			$fact = $this->fact(field: $field, case: $case, objects: $objects, register: $register);
+		foreach ($this->declaredFields(caseType: $parts['caseType']) as $field) {
+			$fact = $this->fact(field: $field, case: $parts['case'], objects: $objects, register: $parts['register']);
 			if ($fact !== null) {
 				$facts[] = $fact;
 			}
 		}
 
 		return $facts;
-	}//end read()
+	}//end factsOf()
 
 	/**
 	 * The fields the case type declares, in its order, each once.

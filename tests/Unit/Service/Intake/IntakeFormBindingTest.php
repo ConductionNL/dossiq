@@ -23,13 +23,15 @@ namespace OCA\Dossiq\Tests\Unit\Service\Intake;
 use OCA\Dossiq\Service\Intake\IntakeFormBinding;
 use OCA\Dossiq\Tests\Support\RealSchemaValidator;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The mapping the check judges and the submit writes with.
  *
- * @covers \OCA\Dossiq\Service\Intake\IntakeFormBinding
- * @uses   \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
  */
+#[CoversClass(\OCA\Dossiq\Service\Intake\IntakeFormBinding::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 class IntakeFormBindingTest extends TestCase {
 
 	private const TYPE_ID = '6f1d0c7a-52a4-4b61-9d3e-0c2f8a7b1e10';
@@ -123,6 +125,45 @@ class IntakeFormBindingTest extends TestCase {
 		self::assertSame("Aantal: 3\nWaar gaat het over?: Verhuizing\nDagen: ma, di", $written['fixed']['description']);
 		self::assertSame(IntakeFormBinding::UNTITLED, $binding->mappingFor(caseType: $type, answers: [])['fixed']['title']);
 	}//end testABindingWithoutAnswersKeepsWhatItDid()
+
+	/**
+	 * A declared fixed title and description are kept; the answers do not write over them.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-case-types-intake-form-must-be-checked-against-the-case-schema-when-it-is-bound
+	 */
+	public function testADeclaredFixedTitleAndDescriptionAreKept(): void {
+		$type = [
+			'id' => self::TYPE_ID,
+			'intakeFormRef' => 'form-abc',
+			'intakeFormMapping' => ['fixed' => ['title' => 'Melding', 'description' => 'Vaste tekst']],
+		];
+
+		$mapping = (new IntakeFormBinding())->mappingFor(caseType: $type, answers: ['Waar gaat het over?' => 'Verhuizing']);
+
+		self::assertSame('Melding', $mapping['fixed']['title']);
+		self::assertSame('Vaste tekst', $mapping['fixed']['description']);
+	}//end testADeclaredFixedTitleAndDescriptionAreKept()
+
+	/**
+	 * A form that maps some answers does not also get a description written from all of them.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-case-types-intake-form-must-be-checked-against-the-case-schema-when-it-is-bound
+	 */
+	public function testAMappedFormGetsNoDescriptionFromTheAnswers(): void {
+		$type = [
+			'id' => self::TYPE_ID,
+			'intakeFormRef' => 'form-abc',
+			'intakeFormMapping' => ['fields' => [['field' => 'Onderwerp', 'property' => 'title']]],
+		];
+
+		$mapping = (new IntakeFormBinding())->mappingFor(caseType: $type, answers: ['Onderwerp' => 'Verhuizing']);
+
+		self::assertArrayNotHasKey('description', $mapping['fixed']);
+	}//end testAMappedFormGetsNoDescriptionFromTheAnswers()
 
 	/**
 	 * A case type that was never saved still yields a case type value of the right shape.

@@ -30,16 +30,17 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The agent is the signed-in user, an administrator reads everyone's moments,
  * request bookkeeping never reaches the service, and a refusal keeps its message.
- *
- * @covers \OCA\Dossiq\Controller\KccContactController
- * @uses \OCA\Dossiq\Service\Kcc\KccCaller
  */
+#[UsesClass(\OCA\Dossiq\Service\Kcc\KccCaller::class)]
+#[CoversClass(\OCA\Dossiq\Controller\KccContactController::class)]
 class KccContactMomentCrudTest extends TestCase {
 
 	/**

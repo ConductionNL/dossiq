@@ -112,7 +112,7 @@ class RenameDutchValueDecisions {
 			'uitgevoerd' => 'executed',
 			'geannuleerd' => 'cancelled',
 			'in_behandeling' => 'in_handling',
-			'advies_uitgebracht' => 'advice_uitgebracht',
+			'advies_uitgebracht' => 'advice_given',
 			'afgesloten' => 'closed',
 			'niet-ontvankelijk' => 'inadmissible',
 			'ontvangst_bevestigd' => 'receipt_confirmed',

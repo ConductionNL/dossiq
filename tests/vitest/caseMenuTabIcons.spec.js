@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -8,6 +8,7 @@
  *
  * @spec openspec/changes/archive/2026-11-25-case-menu-tabs-carry-icons/specs/case-page/spec.md
  */
+
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'

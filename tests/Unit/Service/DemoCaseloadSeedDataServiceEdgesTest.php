@@ -43,16 +43,18 @@ use ReflectionMethod;
 use RuntimeException;
 use stdClass;
 use Stringable;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 require_once __DIR__ . '/../../Support/function-shadows.php';
 
 /**
  * Edge cases of DemoCaseloadSeedDataService.
  *
- * @covers \OCA\Dossiq\Service\DemoCaseloadSeedDataService
- * @uses   \OCA\Dossiq\Service\DemoSeedRun
- * @uses   \OCA\Dossiq\Service\Support\LanguageMapText
  */
+#[CoversClass(\OCA\Dossiq\Service\DemoCaseloadSeedDataService::class)]
+#[UsesClass(\OCA\Dossiq\Service\DemoSeedRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
 class DemoCaseloadSeedDataServiceEdgesTest extends TestCase {
 
 	/**

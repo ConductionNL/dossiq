@@ -36,6 +36,8 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -43,17 +45,16 @@ use RuntimeException;
 
 /**
  * A resource without a mapping, a failing update, and an update that carries content.
- *
- * @covers \OCA\Dossiq\Controller\Support\DrcDocumentUpdate
- * @uses   \OCA\Dossiq\Controller\Support\DrcLockCheck
- * @uses   \OCA\Dossiq\Service\Zgw\MappedObjectCalls
- * @uses   \OCA\Dossiq\Controller\EioDocument
- * @uses   \OCA\Dossiq\Controller\EioUpdateRun
- * @uses   \OCA\Dossiq\Service\ZgwWriteCheck
- * @uses   \OCA\Dossiq\Service\Zgw\ZgwFieldMapping
- * @uses   \OCA\Dossiq\Service\Zgw\ZgwInboundMapping
- * @uses   \OCA\Dossiq\Service\Zgw\ZgwOutboundMapping
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\DrcDocumentUpdate::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\DrcLockCheck::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\MappedObjectCalls::class)]
+#[UsesClass(\OCA\Dossiq\Controller\EioDocument::class)]
+#[UsesClass(\OCA\Dossiq\Controller\EioUpdateRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\ZgwWriteCheck::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwFieldMapping::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwInboundMapping::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwOutboundMapping::class)]
 class DrcDocumentUpdateCoverageTest extends TestCase {
 
 	use StubsObjectStoreBridge;

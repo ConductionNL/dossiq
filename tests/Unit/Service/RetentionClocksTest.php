@@ -33,12 +33,13 @@ use OCP\IL10N;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The lawful-purpose clock and the archive clock, read apart.
  *
- * @covers \OCA\Dossiq\Service\Recycle\RetentionClocks
  */
+#[CoversClass(\OCA\Dossiq\Service\Recycle\RetentionClocks::class)]
 class RetentionClocksTest extends TestCase {
 
 	/**

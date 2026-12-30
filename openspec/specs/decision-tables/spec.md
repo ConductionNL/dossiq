@@ -12,6 +12,7 @@ The system SHALL store and read its decision tables in OpenRegister's `decision-
 @e2e exclude unit only: no screen; StoredDecisionTablesTest validates every written row against OpenRegister's schema
 
 #### Scenario: A free-text key
+@e2e exclude covered by tests/Unit/Service/Dmn/StoredDecisionTablesTest.php::testKeysFollowOpenRegistersPattern ('LHS Matrix 2' becomes dossiq.lhs-matrix-2) and ::testASaveCreatesThenReplacesByKey (the stored row carries the key and the owner dossiq) (phpunit)
 
 - GIVEN a dossiq table with key `LHS Matrix 2`
 - WHEN it is stored
@@ -47,6 +48,7 @@ A retired `dossiq.evaluateDecision` step SHALL translate to an `openregister.dec
 
 
 #### Scenario: Decision step
+@e2e exclude covered by tests/Unit/Service/Flow/RetiredNodeTranslatorTest.php::testADecisionNamesItsStoredTableAndWritesItsOutputs (tableRef dossiq.toets, no inline table) (phpunit)
 
 - GIVEN a retired step naming `toets`
 - WHEN it is translated
@@ -58,6 +60,7 @@ The LHS recommendation SHALL evaluate `dossiq.lhs-matrix-<version>` through the 
 
 
 #### Scenario: Version 3
+@e2e exclude covered by tests/Unit/Service/Enforcement/LhsDecisionTableLookupTest.php::testTheStoredTableAnswers and ::testAnotherVersionsTableIsNotUsed (the table named dossiq.lhs-matrix-3 answers matrix version 3, another version's does not) (phpunit)
 
 - GIVEN `dossiq.lhs-matrix-3` is stored
 - WHEN a recommendation for matrix version 3 is asked

@@ -34,15 +34,15 @@ use OCA\Dossiq\Service\Starter\ReusableProcessStepService;
 use OCA\Dossiq\Service\Starter\ShippedConfigurationService;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * Wire-contract tests for StarterContentController.
- *
- * @covers \OCA\Dossiq\Controller\StarterContentController
  */
+#[CoversClass(\OCA\Dossiq\Controller\StarterContentController::class)]
 class StarterContentControllerTest extends TestCase {
 
 	/**

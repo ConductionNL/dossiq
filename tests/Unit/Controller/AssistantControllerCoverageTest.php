@@ -31,16 +31,17 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Covers what AssistantControllerTest leaves out.
- *
- * @covers \OCA\Dossiq\Controller\AssistantController
- * @uses \OCA\Dossiq\Service\Assistant\HermiqAssistantException
  */
+#[UsesClass(\OCA\Dossiq\Service\Assistant\HermiqAssistantException::class)]
+#[CoversClass(\OCA\Dossiq\Controller\AssistantController::class)]
 class AssistantControllerCoverageTest extends TestCase {
 
 	/**

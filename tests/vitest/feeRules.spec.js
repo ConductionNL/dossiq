@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
@@ -7,6 +7,7 @@
  *
  * @spec openspec/specs/admin-settings/spec.md#requirement-the-fee-table-names-each-rule-and-its-calculation
  */
+
 import { describe, expect, it } from 'vitest'
 import {
 	feeRuleBasis,
@@ -43,7 +44,7 @@ describe('fee rules in the VTH settings', () => {
 
 	it('says how each kind of rule works the amount out', () => {
 		const fmt = (rule) =>
-			feeRuleCalculation(rule, t, 'nl-NL').replace(/\u00A0/g, ' ')
+			feeRuleCalculation(rule, { t, locale: 'nl-NL' }).replace(/\u00A0/g, ' ')
 		expect(
 			fmt({
 				calculation: 'percentage',

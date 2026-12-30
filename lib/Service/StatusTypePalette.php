@@ -45,6 +45,8 @@ final class StatusTypePalette implements StatusTypePaletteInterface {
 	 */
 	public const COLOURS = [
 		'Aangemeld' => 'blue',
+		'Acceptatie' => 'blue',
+		'Akkoord klant' => 'blue',
 		'Aanvraag ontvangen' => 'blue',
 		'Beroep ontvangen' => 'blue',
 		'Besteld' => 'blue',
@@ -60,6 +62,7 @@ final class StatusTypePalette implements StatusTypePaletteInterface {
 		'Received' => 'blue',
 		'Verkenning' => 'blue',
 		'Voorbereiding' => 'blue',
+		'Voorgesteld' => 'blue',
 		'Wacht op deponering' => 'blue',
 		'Advies' => 'purple',
 		'Ambtelijk advies' => 'purple',

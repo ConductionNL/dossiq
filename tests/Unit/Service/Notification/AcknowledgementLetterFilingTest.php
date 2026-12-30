@@ -27,12 +27,13 @@ use OCA\Dossiq\Service\Notification\AcknowledgementLetterFiling;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The letter's file name, content and provenance, and when nothing is filed.
  *
- * @covers \OCA\Dossiq\Service\Notification\AcknowledgementLetterFiling
  */
+#[CoversClass(\OCA\Dossiq\Service\Notification\AcknowledgementLetterFiling::class)]
 class AcknowledgementLetterFilingTest extends TestCase {
 
 	/**

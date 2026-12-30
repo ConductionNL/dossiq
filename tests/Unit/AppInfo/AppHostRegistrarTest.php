@@ -15,13 +15,13 @@ use OCA\Dossiq\AppInfo\Application;
 use OCA\Dossiq\Service\Registrar\AppHostRegistrar;
 use OCA\OpenRegister\AppHost\Bootstrap;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Service\Registrar\AppHostRegistrar
- * @uses \OCA\Dossiq\AppInfo\OpenRegisterAutoloader
- * @uses \OCA\Dossiq\Dashboard\DashboardWidgetList
- */
+#[UsesClass(\OCA\Dossiq\AppInfo\OpenRegisterAutoloader::class)]
+#[UsesClass(\OCA\Dossiq\Dashboard\DashboardWidgetList::class)]
+#[CoversClass(\OCA\Dossiq\Service\Registrar\AppHostRegistrar::class)]
 class AppHostRegistrarTest extends TestCase {
 
 	/**

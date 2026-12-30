@@ -80,8 +80,8 @@ class LinkInFlightRemainingDecisionsRepair implements IRepairStep {
 	 * @var array<string, string>
 	 */
 	private const SURFACE_SCHEMA_SLUGS = [
-		'bezwaar_decision_schema' => 'bezwaarDecision',
-		'advies_aanvraag_schema' => 'adviesAanvraag',
+		'objection_decision_schema' => 'objectionDecision',
+		'advice_request_record_schema' => 'adviceRequestRecord',
 		'consultation_schema' => 'consultation',
 	];
 
@@ -100,7 +100,7 @@ class LinkInFlightRemainingDecisionsRepair implements IRepairStep {
 		'expired',
 		'received',
 		'cancelled',
-		'advice_uitgebracht',
+		'advice_given',
 		'closed',
 		'withdrawn',
 		'besloten',
@@ -235,10 +235,10 @@ class LinkInFlightRemainingDecisionsRepair implements IRepairStep {
 	 */
 	private function buildSurfaceRaisers(): array {
 		return [
-			'bezwaar_decision_schema' => function (array $obj): string {
+			'objection_decision_schema' => function (array $obj): string {
 				return $this->raiseBezwaarDecision(obj: $obj);
 			},
-			'advies_aanvraag_schema' => function (array $obj): string {
+			'advice_request_record_schema' => function (array $obj): string {
 				return $this->raiseAdviesAanvraagDecision(obj: $obj);
 			},
 			'consultation_schema' => function (array $obj): string {
@@ -258,7 +258,7 @@ class LinkInFlightRemainingDecisionsRepair implements IRepairStep {
 		return $this->objectionDelegation->raiseBezwaarDecision(
 			objectionId: (string)($obj['objectionProceeding'] ?? ($obj['uuid'] ?? ($obj['id'] ?? ''))),
 			payload: [
-				'subjectSchema' => 'bezwaarDecision',
+				'subjectSchema' => 'objectionDecision',
 				'subjectId' => (string)($obj['uuid'] ?? ($obj['id'] ?? '')),
 				'subjectLabel' => (string)($obj['title'] ?? ''),
 				'dispositionType' => (string)($obj['dispositionType'] ?? ''),
@@ -277,7 +277,7 @@ class LinkInFlightRemainingDecisionsRepair implements IRepairStep {
 	 */
 	private function raiseAdviesAanvraagDecision(array $obj): string {
 		return $this->adviceDelegation->raiseAdviceDecision(
-			subjectSchema: 'adviesAanvraag',
+			subjectSchema: 'adviceRequestRecord',
 			subjectId: (string)($obj['uuid'] ?? ($obj['id'] ?? '')),
 			payload: [
 				'externalReference' => (string)($obj['caseRef'] ?? ($obj['case'] ?? '')),

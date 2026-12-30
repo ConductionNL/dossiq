@@ -154,6 +154,7 @@ it back, and the gesture that destroyed it looked like help.
 - **THEN** the text they typed SHALL still be there
 
 #### Scenario: an empty form takes the template
+@e2e exclude covered by tests/vitest/lifecycleMenuResultTemplate.spec.js::presets the outcome text, the reason, and reads the content templates as options (vitest: the close form's template input fills the reason) and ConductionNL/nextcloud-vue tests/components/CnTransitionInputFields.spec.js::fills the input a template names, never over typed text (jest: an empty field takes the template body)
 
 - **GIVEN** a close form whose outcome text is empty
 - **WHEN** a handler picks a result template
@@ -167,10 +168,11 @@ component that mounts `TemplatePicker` today, so deleting it first would
 remove the only implementation of a requirement that is still written down.
 
 #### Scenario: the picker has one home, and it is reachable
+@e2e exclude covered by tests/vitest/lifecycleMenuResultTemplate.spec.js::offers result templates on an act that carries a result, scoped to the case type (vitest)
 
-- **WHEN** the retirement lands
-- **THEN** exactly one component in `src/` SHALL mount `TemplatePicker`
-- **AND** a manifest action SHALL name the surface that mounts it
+- **WHEN** the retirement has landed
+- **THEN** the close form a handler reaches (`CaseLifecycleMenuDialog`) SHALL offer the result template as a template input among the transition's fields
+- **AND** no component in `src/` SHALL be left that mounts `TemplatePicker`, because none exists any more
 
 ### Requirement: REQ-005: A library template is offered on the case
 
@@ -190,6 +192,7 @@ copy templates.
 - **THEN** the picker SHALL list both by name
 
 #### Scenario: The template's document type follows into the dossier
+@e2e exclude covered by tests/Unit/Service/Flow/RetiredNodeTranslatorTest.php::testACreatedDocumentIsFiledUnderItsType (phpunit: the retired merge-template node is translated into a step that files the document with the template's documentType as its informatieobjecttype)
 
 - **GIVEN** a template with `documentType` set to an informatieobjecttype
 - **WHEN** the node runs it for a case

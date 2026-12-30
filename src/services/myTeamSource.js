@@ -1,4 +1,4 @@
-/**
+/*!
  * The current user's primary team, for the library's `@myTeam` filter token.
  *
  * The team queue (board DqTeamQueue) opens on `assignedGroup: '@myTeam'`.
@@ -22,9 +22,9 @@ let teamRead = null
 /**
  * The reader's teams as GET /api/me/team answers them. The page carries them
  * as the `me_team` initial state (MyTeamInitialStateListener), so a list that
- * opens on `@myTeam` starts its first read with the page; without it (the
- * roles could not be read) the endpoint is asked, once for both loaders
- * when they ask together.
+ * opens on `@myTeam` starts its first read with the page; without it (no
+ * answer kept from an earlier read) the endpoint is asked, once for both
+ * loaders when they ask together.
  *
  * @return {Promise<object|null>} `{groupId, name, groupIds, names}`, or null when unreadable.
  *
@@ -63,16 +63,30 @@ export function readMyTeam() {
  */
 export async function fetchMyTeam() {
 	const data = await readMyTeam()
-	const ids =
-		data && Array.isArray(data.groupIds)
-			? data.groupIds.filter((id) => typeof id === 'string' && id !== '')
-			: []
-	if (ids.length > 1) {
-		return ids
-	}
-	return data && typeof data.groupId === 'string' && data.groupId !== ''
-		? data.groupId
-		: null
+	const ids = textsOf(data?.groupIds)
+	return ids.length > 1 ? ids : textOrNull(data?.groupId)
+}
+
+/**
+ * The non-empty strings of a list; nothing for a value that is no list.
+ *
+ * @param {unknown} list A list from the answer.
+ * @return {Array<string>} The non-empty strings.
+ */
+function textsOf(list) {
+	return Array.isArray(list)
+		? list.filter((text) => typeof text === 'string' && text !== '')
+		: []
+}
+
+/**
+ * A value when it is a non-empty string, otherwise null.
+ *
+ * @param {unknown} value A value from the answer.
+ * @return {string|null} The string, or null.
+ */
+function textOrNull(value) {
+	return typeof value === 'string' && value !== '' ? value : null
 }
 
 /**
@@ -85,16 +99,8 @@ export async function fetchMyTeam() {
  */
 export async function fetchMyTeamName() {
 	const data = await readMyTeam()
-	const names =
-		data && Array.isArray(data.names)
-			? data.names.filter((name) => typeof name === 'string' && name !== '')
-			: []
-	if (names.length > 1) {
-		return names.join(', ')
-	}
-	return data && typeof data.name === 'string' && data.name !== ''
-		? data.name
-		: null
+	const names = textsOf(data?.names)
+	return names.length > 1 ? names.join(', ') : textOrNull(data?.name)
 }
 
 /**

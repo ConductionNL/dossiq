@@ -30,6 +30,7 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,10 +39,10 @@ use RuntimeException;
 /**
  * LeaverHandoverController::preview, which mutates nothing.
  *
- * @covers \OCA\Dossiq\Controller\LeaverHandoverController
  *
  * @spec openspec/specs/people-on-the-case/spec.md#requirement-everything-a-leaver-holds-moves-in-one-act-req-hand-07
  */
+#[CoversClass(\OCA\Dossiq\Controller\LeaverHandoverController::class)]
 class LeaverHandoverControllerTest extends TestCase {
 
 	/**

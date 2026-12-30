@@ -21,11 +21,11 @@ use OCA\Dossiq\Service\Email\InboundMessage;
 use OCA\Dossiq\Service\Email\JunkRules;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Email\JunkRules
- * @uses   \OCA\Dossiq\Service\Email\InboundMessage
- */
+#[CoversClass(\OCA\Dossiq\Service\Email\JunkRules::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\InboundMessage::class)]
 class JunkRulesTest extends TestCase {
 
 	/**
@@ -53,7 +53,7 @@ class JunkRulesTest extends TestCase {
 	 * @return InboundMessage
 	 */
 	private function message(string $subject, array $headers = []): InboundMessage {
-		return new InboundMessage(accountId: 1, mailbox: 'INBOX', uid: 7, subject: $subject, headers: $headers);
+		return new InboundMessage(accountId: 1, mailbox: 'INBOX', uid: 7, fields: ['subject' => $subject, 'headers' => $headers]);
 	}//end message()
 
 	public function testTheSpamFlagRuleAlwaysComesFirstThenTheAdministeredLinesNumbered(): void {

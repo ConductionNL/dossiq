@@ -65,12 +65,7 @@ class CaseTypeProperties {
 	 * @spec openspec/specs/case-intake-destination/spec.md#requirement-a-case-type-may-say-what-its-intake-does-to-a-received-case
 	 */
 	public function forAnswers(object $objectService, string $register, string $caseTypeId, array $answers): array {
-		$filled = [];
-		foreach ($answers as $name => $value) {
-			if (is_string($name) === true && is_scalar($value) === true && trim((string)$value) !== '') {
-				$filled[$name] = trim((string)$value);
-			}
-		}
+		$filled = $this->filledAnswers(answers: $answers);
 
 		if ($filled === []) {
 			return [];
@@ -87,6 +82,24 @@ class CaseTypeProperties {
 
 		return $entries;
 	}//end forAnswers()
+
+	/**
+	 * The answers that carry a value: scalar, trimmed, not empty.
+	 *
+	 * @param array<string, mixed> $answers The answers, by name.
+	 *
+	 * @return array<string, string>
+	 */
+	private function filledAnswers(array $answers): array {
+		$filled = [];
+		foreach ($answers as $name => $value) {
+			if (is_string($name) === true && is_scalar($value) === true && trim((string)$value) !== '') {
+				$filled[$name] = trim((string)$value);
+			}
+		}
+
+		return $filled;
+	}//end filledAnswers()
 
 	/**
 	 * The case type's property definitions: name to id.

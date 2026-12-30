@@ -17,6 +17,7 @@ one termination waiting on a decision). A supplier's KvK number in the
 set SHALL be in the example range `000020xx`.
 
 #### Scenario: The contracts list
+@e2e exclude covered by tests/Unit/Settings/ZuiddrechtSupplierContractsTest.php::testTheBoardsContractsAreInTheSet and ::testTheListCountsWhatTheBoardDraws (phpunit); the set's data is what is proven, the page drawing it is the Contracts page
 - **GIVEN** the set is installed
 - **WHEN** a handler opens Contracts
 - **THEN** the subtitle SHALL read "38 contracten bij 25 leveranciers", the six the board names among the contracts with their supplier, value, end date and status
@@ -29,6 +30,7 @@ the value's `x-enum-labels` text, so a filter chip and a pill name the status
 instead of its value.
 
 #### Scenario: The status filter
+@e2e exclude covered by tests/Unit/Settings/ZuiddrechtSupplierContractsTest.php::testEveryContractStatusHasALabel (phpunit) and the Dutch text of "Ended, winding down" ("Verlopen, in afbouw") in l10n/source/nl.json
 - **GIVEN** the Contracts list filtered on status `ending`
 - **WHEN** the Active line renders in Dutch
 - **THEN** the chip SHALL name the status "Verlopen, in afbouw", not `ending`

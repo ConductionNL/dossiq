@@ -17,7 +17,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/specs/multi-tenancy/spec.md#req-005-tenant-membership-and-status-helpers-for-middleware
+ * @spec openspec/specs/multi-tenancy/spec.md#req-005-tenant-membership-and-platform-administrator-helpers
  */
 
 declare(strict_types=1);
@@ -29,12 +29,13 @@ use OCP\ICache;
 use OCP\ICacheFactory;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A user's tenant ids, kept for a minute in the distributed cache.
  *
- * @covers \OCA\Dossiq\Service\Tenant\TenantMembershipCache
  */
+#[CoversClass(\OCA\Dossiq\Service\Tenant\TenantMembershipCache::class)]
 class TenantMembershipCacheCoverageTest extends TestCase {
 
 	/**

@@ -1,4 +1,4 @@
-/**
+/*!
  * OpenRegister translation client for a case type's labels.
  *
  * The engine is OpenRegister's (ADR-022). dossiq declares which properties are
@@ -43,6 +43,7 @@
  *
  * @spec openspec/specs/case-configuration-i18n/spec.md
  */
+
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 
@@ -124,11 +125,20 @@ export async function caseTypeProperties() {
 		generateUrl(`${API}/registers/${REGISTER}/schemas`),
 	)
 
-	const schemas = data?.results ?? data?.schemas ?? data ?? []
-	const list = Array.isArray(schemas) ? schemas : Object.values(schemas)
-	const schema = list.find((entry) => (entry?.slug ?? entry?.title) === SCHEMA)
+	const schema = schemaListOf(data).find((entry) => (entry?.slug ?? entry?.title) === SCHEMA)
 
 	return schema?.properties ?? {}
+}
+
+/**
+ * The schemas an answer lists, as a list whatever shape it came in.
+ *
+ * @param {object|Array|null} data The answer.
+ * @return {Array<object>} The schemas.
+ */
+function schemaListOf(data) {
+	const schemas = data?.results ?? data?.schemas ?? data ?? []
+	return Array.isArray(schemas) ? schemas : Object.values(schemas)
 }
 
 /**

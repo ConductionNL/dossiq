@@ -37,18 +37,18 @@ use OCP\IURLGenerator;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Money\PayoutService
- * @uses \OCA\Dossiq\Service\Money\PayoutStore
- * @uses \OCA\Dossiq\Service\Money\PayoutRequest
- * @covers \OCA\Dossiq\Service\Money\PayoutRequester
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
- * @uses \OCA\Dossiq\Service\Money\MoneyStore
- * @uses \OCA\Dossiq\Service\Money\PayoutCallback
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[CoversClass(\OCA\Dossiq\Service\Money\PayoutService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Money\PayoutStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Money\PayoutRequest::class)]
+#[CoversClass(\OCA\Dossiq\Service\Money\PayoutRequester::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
+#[UsesClass(\OCA\Dossiq\Service\Money\MoneyStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Money\PayoutCallback::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class PayoutServiceTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
@@ -303,6 +303,30 @@ class PayoutServiceTest extends TestCase {
 
 		self::assertSame($before, count($this->objects->store['dwangsomUitbetaling'] ?? []));
 	}//end testARefusedPayoutWritesNothing()
+
+	/**
+	 * A missing or malformed IBAN raises an error before anything is stored and
+	 * before finance is asked, so no payment signal leaves.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/financial-integration/spec.md#scenario-missing-or-invalid-iban-blocks-the-signal
+	 */
+	public function testAMissingOrMalformedIbanEmitsNoPaymentSignal(): void {
+		foreach (['', 'NL91ABNA0417164301', 'not-an-iban'] as $iban) {
+			$seen = [];
+			$before = count($this->objects->store['dwangsomUitbetaling'] ?? []);
+			try {
+				$this->withFinance(refusal: null, seen: $seen)->preparePayout('b-stopped', 'J. Burger', $iban);
+				self::fail(message: 'a payout with the IBAN "' . $iban . '" was prepared');
+			} catch (RuntimeException $e) {
+				self::assertStringContainsString(needle: 'IBAN', haystack: $e->getMessage());
+			}
+
+			self::assertSame(expected: [], actual: $seen, message: 'finance was asked for the IBAN "' . $iban . '"');
+			self::assertSame(expected: $before, actual: count($this->objects->store['dwangsomUitbetaling'] ?? []));
+		}
+	}//end testAMissingOrMalformedIbanEmitsNoPaymentSignal()
 
 	/**
 	 * Withdrawing sends the cancel command under the row's reference and clears

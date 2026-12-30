@@ -29,14 +29,14 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use stdClass;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Flow\RetiredNodeTranslator
- * @uses \OCA\Dossiq\Service\Flow\RetiredTemplateSyntax
- * @uses \OCA\Dossiq\Service\Flow\RetiredDocumentSteps
- * @uses \OCA\Dossiq\Service\Flow\RetiredWebhookSteps
- * @uses \OCA\Dossiq\Service\Flow\UnmappableStep
- */
+#[CoversClass(\OCA\Dossiq\Service\Flow\RetiredNodeTranslator::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\RetiredTemplateSyntax::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\RetiredDocumentSteps::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\RetiredWebhookSteps::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\UnmappableStep::class)]
 class RetiredNodeTranslatorRefusalsTest extends TestCase {
 
 	/**

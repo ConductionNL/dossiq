@@ -28,14 +28,13 @@ use OCA\Dossiq\Tests\Support\FunctionShadow;
 use OCA\Integriq\Event\DeliveryRequestedEvent;
 use OCA\Integriq\Event\SourceRequestedEvent;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 
 require_once __DIR__ . '/../../Support/function-shadows.php';
 
-/**
- * @covers \OCA\Dossiq\Service\NotificatieService
- */
+#[CoversClass(\OCA\Dossiq\Service\NotificatieService::class)]
 class NotificatieServiceEdgesTest extends TestCase {
 
 	/**
@@ -495,9 +494,11 @@ class NotificatieServiceEdgesTest extends TestCase {
 	private function publishOn(NotificatieService $service, array $characteristics = []): void {
 		$service->publish(
 			channel: 'zaken',
-			hoofdObject: 'https://zaken.example.com/zaken/1',
-			resource: 'status',
-			resourceUrl: 'https://zaken.example.com/zaken/1/status',
+			target: [
+				'hoofdObject' => 'https://zaken.example.com/zaken/1',
+				'resource' => 'status',
+				'resourceUrl' => 'https://zaken.example.com/zaken/1/status',
+			],
 			action: 'create',
 			characteristics: $characteristics
 		);

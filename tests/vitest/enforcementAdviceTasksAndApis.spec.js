@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -158,7 +158,7 @@ describe('enforcement store', () => {
 		objectStore.fetchCollection.mockResolvedValueOnce({ results: [{ id: 1 }] })
 		expect(await store.fetchActions('c1')).toEqual([{ id: 1 }])
 		expect(objectStore.fetchCollection).toHaveBeenCalledWith(
-			'handhavingsactie',
+			'enforcementAction',
 			{ case: 'c1', limit: 100 },
 		)
 		objectStore.fetchCollection.mockResolvedValueOnce([{ id: 2 }])
@@ -178,7 +178,7 @@ describe('enforcement store', () => {
 			severity: 'gering',
 			behaviour: 'crimineel',
 		})
-		expect(objectStore.saveObject).toHaveBeenCalledWith('handhavingsactie', {
+		expect(objectStore.saveObject).toHaveBeenCalledWith('enforcementAction', {
 			severity: 'gering',
 			behaviour: 'crimineel',
 			intervention: 'PV + Last',
@@ -271,13 +271,14 @@ describe('advice store', () => {
 		const store = useAdviceStore()
 		objectStore.fetchCollection.mockResolvedValueOnce(null)
 		expect(await store.fetchRequests('c1')).toEqual([])
-		expect(objectStore.fetchCollection).toHaveBeenCalledWith('adviesAanvraag', {
+		expect(objectStore.fetchCollection).toHaveBeenCalledWith('adviceRequestRecord', {
 			case: 'c1',
 			limit: 100,
 		})
 		objectStore.fetchCollection.mockRejectedValueOnce(new Error('down'))
-		await store.fetchRequests('c1')
+		expect(await store.fetchRequests('c1')).toEqual([])
 		expect(store.error).toBe('down')
+		expect(store.loading).toBe(false)
 	})
 
 	it('requests advice, and gives an internal advisor a task', async () => {

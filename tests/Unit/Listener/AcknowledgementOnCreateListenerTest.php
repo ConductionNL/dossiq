@@ -46,6 +46,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Dossiq\Service\Intake\ReceiptMoment::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 #[UsesClass(\OCA\Dossiq\Service\WorkQueueService::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\QuietWrite::class)]
 class AcknowledgementOnCreateListenerTest extends TestCase {
 
 	/**
@@ -104,6 +105,29 @@ class AcknowledgementOnCreateListenerTest extends TestCase {
 			$this->event(object: ['id' => 'case-9', 'intakeChannel' => 'website'])
 		);
 	}//end testACreatedCaseQueuesItsAcknowledgement()
+
+	/**
+	 * A case a resync re-imports is not acknowledged again.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/quiet-resync-notifies-nobody/specs/case-notifications/spec.md
+	 */
+	public function testAQuietlyWrittenCaseQueuesNoAcknowledgement(): void {
+		$jobList = $this->createMock(IJobList::class);
+		$jobList->expects($this->never())->method('add');
+
+		$entity = new ObjectEntity();
+		$entity->setUuid('case-9');
+		$entity->setObject(['id' => 'case-9']);
+		$quiet = new class($entity) extends ObjectCreatedEvent {
+			public function isQuiet(): bool {
+				return true;
+			}
+		};
+
+		$this->listener(slug: 'case', jobList: $jobList)->handle($quiet);
+	}//end testAQuietlyWrittenCaseQueuesNoAcknowledgement()
 
 	/**
 	 * An object of another schema is left alone.
@@ -176,30 +200,4 @@ class AcknowledgementOnCreateListenerTest extends TestCase {
 		$sent->setStatus('active');
 		$listener->handle(new ObjectActivatedEvent($sent, new \DateTimeImmutable('2026-10-11T21:40:00+02:00')));
 	}//end testADraftIsAcknowledgedWhenItIsSentNotWhenItIsSaved()
-
-	/**
-	 * A case a resync re-imports (a quiet event) queues no acknowledgement.
-	 *
-	 * @return void
-	 */
-	public function testAQuietCreateQueuesNoAcknowledgement(): void {
-		$jobList = $this->createMock(IJobList::class);
-		$jobList->expects($this->never())->method('add');
-
-		$entity = new ObjectEntity();
-		$entity->setUuid('case-q');
-		$entity->setObject(['id' => 'case-q', 'intakeChannel' => 'website']);
-		$quiet = new class($entity) extends ObjectCreatedEvent {
-			/**
-			 * Reports whether the write was quiet.
-			 *
-			 * @return bool
-			 */
-			public function isQuiet(): bool {
-				return true;
-			}
-		};
-
-		$this->listener(slug: 'case', jobList: $jobList)->handle($quiet);
-	}//end testAQuietCreateQueuesNoAcknowledgement()
 }//end class

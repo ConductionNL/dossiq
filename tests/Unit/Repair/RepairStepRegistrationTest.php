@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Repair;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use SimpleXMLElement;
 
@@ -47,9 +48,8 @@ use SimpleXMLElement;
  * {@see self::INSTALL_EXEMPT} with the reason it operates on data a fresh
  * install does not have. A new step cannot ship without one of the two, which
  * is the property the single assertion would not have had.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class RepairStepRegistrationTest extends TestCase {
 
 	/**
@@ -79,6 +79,7 @@ class RepairStepRegistrationTest extends TestCase {
 		'RenameDutchValues' => 'rewrites values in existing rows',
 		'RealignLhsActorTypeVocabulary' => 'repairs rows an earlier rename touched',
 		'RealignStatutoryVocabulary' => 'repairs rows an earlier rename touched; a fresh install never acquires them',
+		'RenameAnsweredConsultationStatus' => 'moves the stored answered status of existing advice requests to its English name; a fresh install never stores the old one',
 		'MigrateArchivalToOpenRegister' => 'one-way migration of existing archival rows',
 		'MoveDocumentsIntoCaseFolders' => 'moves existing document files into their case folders; a fresh install has none',
 		'RemoveDocumentRecordTwins' => 'removes second records of a file an earlier projection made; a fresh install has none',
@@ -122,7 +123,7 @@ class RepairStepRegistrationTest extends TestCase {
 		'BackfillCaseTypeIdentifier' => 'fills caseTypeIdentifier on existing cases; a fresh install has none',
 		'BackfillCaseLastActivity' => 'dates the last activity of existing cases; a fresh install has none',
 		'CarryInspectionRunsOntoTasks' => 'carries existing inspection reports, runs and results onto tasks; a fresh install has none',
-		'FoldInspectionChecklistTemplates' => 'folds existing inspectieChecklist and inspectionChecklist rows into the one template schema; a fresh install has none',
+		'FoldInspectionChecklistTemplates' => 'folds existing inspectionChecklistForm and inspectionChecklist rows into the one template schema; a fresh install has none',
 		'RepointFieldInspectionTemplates' => 'points existing planned field inspections at their folded template; a fresh install has none',
 		// INHERITED from the family-plan lane, which shipped this step with no
 		// entry on either side. Named here rather than left red: it rewrites

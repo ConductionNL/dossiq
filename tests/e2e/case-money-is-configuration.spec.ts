@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -432,7 +432,7 @@ test.describe('A forfeited penalty raises an invoice, by configuration', () => {
 		).toBeTruthy()
 
 		actId = objectId(
-			await createObject(api, token, 'handhavingsactie', {
+			await createObject(api, token, 'enforcementAction', {
 				case: caseId,
 				type: 'last_under_penaltypayment',
 				behaviour: 'onverschillig',
@@ -489,7 +489,7 @@ test.describe('A forfeited penalty raises an invoice, by configuration', () => {
 				}
 			}
 		}
-		await cleanupRunObjects(api, fresh, ['handhavingsactie', 'case', 'caseType'])
+		await cleanupRunObjects(api, fresh, ['enforcementAction', 'case', 'caseType'])
 	})
 
 	// @e2e case-money-is-configuration::a-forfeited-penalty-becomes-an-invoice-on-the-enforcement-case
@@ -498,7 +498,7 @@ test.describe('A forfeited penalty raises an invoice, by configuration', () => {
 		request,
 	}) => {
 		const forfeited = await request.patch(
-			`${OBJECTS}/${REGISTER}/handhavingsactie/${actId}`,
+			`${OBJECTS}/${REGISTER}/enforcementAction/${actId}`,
 			{
 				headers: { requesttoken: token, 'Content-Type': 'application/json' },
 				data: { status: 'verbeurd' },

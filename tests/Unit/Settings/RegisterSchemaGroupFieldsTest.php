@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -42,9 +44,8 @@ use PHPUnit\Framework\TestCase;
  *
  * And the organisation role carries `ncGroupId`, the one link from a role to a
  * team, which the resident's team name and the migration both read.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class RegisterSchemaGroupFieldsTest extends TestCase {
 
 	/**
@@ -109,10 +110,9 @@ class RegisterSchemaGroupFieldsTest extends TestCase {
 	 *
 	 * @param string $file The register file to read.
 	 *
-	 * @dataProvider registerFileProvider
-	 *
 	 * @return void
 	 */
+	#[DataProvider('registerFileProvider')]
 	public function testTheTeamIsANextcloudGroup(string $file): void {
 		$schemas = $this->schemas($file);
 
@@ -177,10 +177,9 @@ class RegisterSchemaGroupFieldsTest extends TestCase {
 	 *
 	 * @param string $file The register file to read.
 	 *
-	 * @dataProvider registerFileProvider
-	 *
 	 * @return void
 	 */
+	#[DataProvider('registerFileProvider')]
 	public function testNeitherTeamPropertyIsRequired(string $file): void {
 		$schemas = $this->schemas($file);
 
@@ -275,10 +274,9 @@ class RegisterSchemaGroupFieldsTest extends TestCase {
 	 *
 	 * @param string $file The register file to read.
 	 *
-	 * @dataProvider registerFileProvider
-	 *
 	 * @return void
 	 */
+	#[DataProvider('registerFileProvider')]
 	public function testThePersonalAssigneeSurvivesBesideTheTeam(string $file): void {
 		$schemas = $this->schemas($file);
 

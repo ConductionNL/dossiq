@@ -27,15 +27,16 @@ use OCA\Dossiq\Service\Notification\RequesterNoticeSender;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use OCA\Dossiq\Service\Timeline\TimelineKinds;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The acknowledgement's sent line is public; its not-sent line is internal.
  *
- * @covers \OCA\Dossiq\Service\Notification\AcknowledgementTimelineLines
- * @uses   \OCA\Dossiq\Exception\NoticeNotSentException
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Notification\AcknowledgementTimelineLines::class)]
+#[UsesClass(\OCA\Dossiq\Exception\NoticeNotSentException::class)]
 class AcknowledgementTimelineLinesTest extends TestCase {
 
 	/**
@@ -51,13 +52,12 @@ class AcknowledgementTimelineLinesTest extends TestCase {
 			'c-1',
 			TimelineKinds::ACKNOWLEDGEMENT,
 			'Ontvangstbevestiging verzonden',
-			[
+			['fields' => [
 				'channel' => 'portal',
 				'recipient' => 'a@example.nl',
 				'template' => CaseTypeAcknowledgement::TEMPLATE,
 				'sentAt' => '2026-11-29T10:00:00+00:00',
-			],
-			CaseTimeline::PUBLIC_ENTRY,
+			], 'visibility' => CaseTimeline::PUBLIC_ENTRY],
 		)->willReturn('tl-1');
 
 		(new AcknowledgementTimelineLines(timeline: $timeline))->sent(
@@ -79,13 +79,12 @@ class AcknowledgementTimelineLinesTest extends TestCase {
 			'c-1',
 			TimelineKinds::ACKNOWLEDGEMENT,
 			'Ontvangstbevestiging niet verzonden',
-			[
+			['fields' => [
 				'template' => CaseTypeAcknowledgement::TEMPLATE,
 				'reasonCode' => 'no-transport',
 				'reason' => 'No channel took it.',
 				'channelsTried' => 2,
-			],
-			CaseTimeline::INTERNAL,
+			], 'visibility' => CaseTimeline::INTERNAL],
 		)->willReturn('tl-2');
 
 		(new AcknowledgementTimelineLines(timeline: $timeline))->notSent(

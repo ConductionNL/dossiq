@@ -34,10 +34,13 @@ namespace OCA\Dossiq\Tests\Unit\Migration;
 
 use OCA\Dossiq\Repair\BackfillCaseCustody;
 use OCA\Dossiq\Service\Custody\CaseCustodyChain;
+use OCA\Dossiq\Service\Custody\CustodyMove;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
@@ -75,17 +78,17 @@ final class CcbCaseStore extends InMemoryRegister {
 /**
  * The first holding of every existing case.
  *
- * @covers \OCA\Dossiq\Repair\BackfillCaseCustody
- * @uses \OCA\Dossiq\Service\Custody\CaseCustodyChain
- * @uses \OCA\Dossiq\Service\SettingsService
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\Custody\CustodyMove
- * @uses \OCA\Dossiq\Service\Custody\CustodyRows
- * @uses \OCA\Dossiq\Service\Custody\DossierRegister
  *
  * @spec openspec/specs/case-management/spec.md
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Repair\BackfillCaseCustody::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\CaseCustodyChain::class)]
+#[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\CustodyMove::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\CustodyRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class CaseCustodyBackfillTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
@@ -213,20 +216,13 @@ class CaseCustodyBackfillTest extends TestCase {
 		$chain = $this->chain();
 		$chain->begin(
 			caseId: 'case-1',
-			organisationUnit: 'vergunningen',
-			handler: 'jan',
-			from: '2026-03-03T09:00:00+01:00',
-			reason: 'Registered',
-			movedBy: 'jan',
+			holder: ['organisationUnit' => 'vergunningen', 'handler' => 'jan'],
+			credit: ['from' => '2026-03-03T09:00:00+01:00', 'reason' => 'Registered', 'movedBy' => 'jan'],
 		);
-		$chain->move(
-			caseId: 'case-1',
-			organisationUnit: 'toezicht',
-			handler: 'sofie',
-			reason: 'Handhaving',
-			movedBy: 'jan',
-			movedAt: '2026-04-12T14:30:00+02:00',
-		);
+		$chain->move(CustodyMove::create(
+			holder: ['caseId' => 'case-1', 'organisationUnit' => 'toezicht', 'handler' => 'sofie'],
+			credit: ['reason' => 'Handhaving', 'movedBy' => 'jan', 'movedAt' => '2026-04-12T14:30:00+02:00'],
+		));
 
 		$this->step()->run($this->createMock(IOutput::class));
 

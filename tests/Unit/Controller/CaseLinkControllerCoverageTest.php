@@ -32,17 +32,17 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Anonymous callers and a cascade that conflicts.
- *
- * @covers \OCA\Dossiq\Controller\CaseLinkController
- *
- * @uses \OCA\Dossiq\Controller\Support\CaseAccessRefusal
  */
+#[UsesClass(\OCA\Dossiq\Controller\Support\CaseAccessRefusal::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseLinkController::class)]
 class CaseLinkControllerCoverageTest extends TestCase {
 
 	/**

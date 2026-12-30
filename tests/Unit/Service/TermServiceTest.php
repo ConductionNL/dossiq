@@ -33,20 +33,21 @@ use OCA\Dossiq\Service\TermService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\TermService
- * @uses \OCA\Dossiq\Service\Cases\CaseSplitStore
- * @uses \OCA\Dossiq\Service\Term\TermDefinitions
- * @uses \OCA\Dossiq\Service\Term\TermDefinitionReadings
- * @uses \OCA\Dossiq\Service\Term\TermInstanceStore
- * @uses \OCA\Dossiq\Service\Term\CaseDeadlineMirror
- * @uses \OCA\Dossiq\Service\TermKind
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- * @uses \OCA\Dossiq\Service\Term\TermStarts
- * @uses \OCA\Dossiq\Service\Term\MirroredCaseDeadline
- * @uses \OCA\Dossiq\Service\Term\StatutoryTermReading
- */
+#[CoversClass(\OCA\Dossiq\Service\TermService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\CaseSplitStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermDefinitions::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermDefinitionReadings::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermInstanceStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\CaseDeadlineMirror::class)]
+#[UsesClass(\OCA\Dossiq\Service\TermKind::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermStarts::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\MirroredCaseDeadline::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\StatutoryTermReading::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\SettledTermMarks::class)]
 class TermServiceTest extends TestCase {
 
 	private FakeTermijnStore $objects;

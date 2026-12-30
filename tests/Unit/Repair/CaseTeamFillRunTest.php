@@ -23,14 +23,14 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Repair;
 
 use OCA\Dossiq\Repair\CaseTeamFillRun;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
 /**
  * Narrowing a case team fill pass to one case type leaves the pass itself untouched.
- *
- * @covers \OCA\Dossiq\Repair\CaseTeamFillRun
  */
+#[CoversClass(\OCA\Dossiq\Repair\CaseTeamFillRun::class)]
 final class CaseTeamFillRunTest extends TestCase {
 
 	/**

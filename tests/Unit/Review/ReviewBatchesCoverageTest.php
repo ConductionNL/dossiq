@@ -35,22 +35,23 @@ use OCP\Files\IRootFolder;
 use OCP\IL10N;
 use OCP\IUserManager;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * A refused batch whose rollback itself fails logs each failure and the refusal stands.
- *
- * @covers \OCA\Dossiq\Review\ReviewBatches
- * @uses   \OCA\Dossiq\Review\ReviewDepth
- * @uses   \OCA\Dossiq\Review\ReviewConfiguration
- * @uses   \OCA\Dossiq\Disclosure\DisclosureCaseDocuments
- * @uses   \OCA\Dossiq\Exception\RefusedException
- * @uses   \OCA\Dossiq\Review\DocumentRelevance
- * @uses   \OCA\Dossiq\Review\ReviewBatchStore
- * @uses   \OCA\Dossiq\Service\Custody\DossierRegister
- * @uses   \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Review\ReviewBatches::class)]
+#[UsesClass(\OCA\Dossiq\Review\ReviewDepth::class)]
+#[UsesClass(\OCA\Dossiq\Review\ReviewConfiguration::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosureCaseDocuments::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Review\DocumentRelevance::class)]
+#[UsesClass(\OCA\Dossiq\Review\ReviewBatchStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class ReviewBatchesCoverageTest extends TestCase {
 
 	/**
@@ -122,7 +123,7 @@ class ReviewBatchesCoverageTest extends TestCase {
 		$batches = $this->batches(store: $store, logger: $logger, tasks: $tasks);
 
 		try {
-			$batches->create(caseId: 'case-x', name: 'Derde lezing', assignee: 'reviewer-a', documents: ['doc-1', 'doc-2'], userId: 'handler-h');
+			$batches->create(caseId: 'case-x', batch: ['name' => 'Derde lezing', 'assignee' => 'reviewer-a', 'documents' => ['doc-1', 'doc-2']], userId: 'handler-h');
 			$this->fail('A batch whose reviews cannot be written must be refused.');
 		} catch (RefusedException $e) {
 			$this->assertSame('review-unavailable', $e->getRule());

@@ -17,7 +17,7 @@ Structured inter-departmental and external advisory consultations (adviesaanvrag
 - Bidirectional navigation between consultation and case.
 
 ### Lifecycle with deadline enforcement (V1)
-- Status transitions: `open` → `ontvangen` → `in_behandeling` → `advies_uitgebracht` → `afgesloten` (plus `ingetrokken`).
+- Status transitions: `open` → `ontvangen` → `in_behandeling` → `advice_given` → `afgesloten` (plus `ingetrokken`).
 - T-5 deadline warning (configurable offset) and overdue escalation, driven by n8n.
 - Extension requests with approval flow.
 
@@ -64,7 +64,6 @@ Structured inter-departmental and external advisory consultations (adviesaanvrag
 ## Entities
 
 - `consultation`
-- `adviceResponse`
 - `advisoryBody`
 
 See [ADR-000](https://github.com/ConductionNL/dossiq/blob/development/openspec/architecture/adr-000-data-model.md) for field definitions.

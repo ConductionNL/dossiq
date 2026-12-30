@@ -44,6 +44,8 @@ use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Object service stub for WOO publication tests (OpenRegister object-first signature).
@@ -90,26 +92,25 @@ interface WooPublicationObjectServiceStub {
 /**
  * Unit tests for OutcomePublisher.
  *
- * @covers \OCA\Dossiq\Service\Publication\OutcomePublisher
- *
- * @uses \OCA\Dossiq\Service\Publication\PublicationCategory
- * @uses \OCA\Dossiq\Service\Publication\CasePublicationState
- * @uses \OCA\Dossiq\Service\Publication\PublicationResultLink
- * @uses \OCA\Dossiq\Service\Publication\PublicationSources
- * @uses \OCA\Dossiq\Service\Publication\CatalogTransport
- * @uses \OCA\Dossiq\Service\Publication\PublishPreconditions
- * @uses \OCA\Dossiq\Service\Publication\DecisionPublicationRecord
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Review\DocumentRelevance
- * @uses \OCA\Dossiq\Review\PagesSeen
- * @uses \OCA\Dossiq\Service\Publication\WithheldEntries
- * @uses \OCA\Dossiq\Service\Publication\WithheldListRecorder
- * @uses \OCA\Dossiq\Service\Assessment\DocumentSearchOutcome
- * @uses \OCA\Dossiq\Service\Assessment\NothingToDisclose
- * @uses \OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue
- * @uses \OCA\Dossiq\Service\Publication\DisclosableDocumentCheck
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Publication\OutcomePublisher::class)]
+#[UsesClass(\OCA\Dossiq\Service\Publication\PublicationCategory::class)]
+#[UsesClass(\OCA\Dossiq\Service\Publication\CasePublicationState::class)]
+#[UsesClass(\OCA\Dossiq\Service\Publication\PublicationResultLink::class)]
+#[UsesClass(\OCA\Dossiq\Service\Publication\PublicationSources::class)]
+#[UsesClass(\OCA\Dossiq\Service\Publication\CatalogTransport::class)]
+#[UsesClass(\OCA\Dossiq\Service\Publication\PublishPreconditions::class)]
+#[UsesClass(\OCA\Dossiq\Service\Publication\DecisionPublicationRecord::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Review\DocumentRelevance::class)]
+#[UsesClass(\OCA\Dossiq\Review\PagesSeen::class)]
+#[UsesClass(\OCA\Dossiq\Service\Publication\WithheldEntries::class)]
+#[UsesClass(\OCA\Dossiq\Service\Publication\WithheldListRecorder::class)]
+#[UsesClass(\OCA\Dossiq\Service\Assessment\DocumentSearchOutcome::class)]
+#[UsesClass(\OCA\Dossiq\Service\Assessment\NothingToDisclose::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue::class)]
+#[UsesClass(\OCA\Dossiq\Service\Publication\DisclosableDocumentCheck::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class WooPublicationServiceTest extends TestCase {
 
 	use EnglishL10n;
@@ -699,7 +700,10 @@ class WooPublicationServiceTest extends TestCase {
 			->method('saveObject')
 			->with(...LegacyObjectArgs::with(method: 'saveObject', expected: [
 					'object' => $this->callback(function (array $object) {
-					return $object['wooPublication']['status'] === 'withdrawn';
+					return $object['wooPublication']['status'] === 'withdrawn'
+						&& $object['wooPublication']['publicationId'] === 'pub-001'
+						&& strtotime((string) ($object['wooPublication']['withdrawnAt'] ?? '')) !== false
+						&& ($object['wooPublication']['withdrawnAt'] ?? '') !== '';
 				}),
 					'extend' => [],
 					'register' => 'dossiq',

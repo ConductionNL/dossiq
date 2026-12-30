@@ -33,15 +33,15 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\Dossiq\Portal\PortalReportRevealRecorder
- * @covers \OCA\Dossiq\Portal\PortalReportReveal
- * @covers \OCA\Dossiq\Listener\PortalReportRevealedListener
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[CoversClass(\OCA\Dossiq\Portal\PortalReportRevealRecorder::class)]
+#[CoversClass(\OCA\Dossiq\Portal\PortalReportReveal::class)]
+#[CoversClass(\OCA\Dossiq\Listener\PortalReportRevealedListener::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class PortalReportRevealRecorderTest extends TestCase {
 	private const REPORT = 'report-1';
 
@@ -97,7 +97,11 @@ class PortalReportRevealRecorderTest extends TestCase {
 		][$key] ?? '');
 
 		$timeline = $this->createMock(CaseTimelineInterface::class);
-		$timeline->method('record')->willReturnCallback(function (string $caseId, string $kind, string $message, array $fields = [], string $visibility = CaseTimelineInterface::INTERNAL, array $relatedCaseIds = [], array $audienceGroups = []): string {
+		$timeline->method('record')->willReturnCallback(function (string $caseId, string $kind, string $message, array $options = []): string {
+			$fields = $options['fields'] ?? [];
+			$visibility = $options['visibility'] ?? CaseTimelineInterface::INTERNAL;
+			$relatedCaseIds = $options['relatedCaseIds'] ?? [];
+			$audienceGroups = $options['audienceGroups'] ?? [];
 			$this->recorded[] = compact('caseId', 'kind', 'message', 'fields', 'visibility', 'relatedCaseIds', 'audienceGroups');
 			return 'entry-1';
 		});

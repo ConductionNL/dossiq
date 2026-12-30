@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -285,12 +285,20 @@ function appDefaultOf(entry) {
 		return shipped.enabled === true
 	}
 
-	// The effective value IS the default when no layer above it decided.
+	return effectiveIsDefault(entry)
+}
+
+/**
+ * The effective value IS the default when no layer above it decided.
+ *
+ * @param {object} entry The platform's entry.
+ * @return {boolean} The default, false when a personal or group layer decided.
+ */
+function effectiveIsDefault(entry) {
 	const source = String(entry?.source ?? '')
 	if (source !== SOURCE_PERSONAL && source !== SOURCE_GROUP) {
 		return entry?.enabled === true
 	}
-
 	return false
 }
 

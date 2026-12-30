@@ -1,4 +1,4 @@
-/**
+/*!
  * The one personal queue, read over one endpoint.
  *
  * Every call here answers for the signed-in reader and none of them takes a

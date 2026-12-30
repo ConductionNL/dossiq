@@ -226,7 +226,11 @@ export default {
 			]
 		},
 
-		/** @return {Array<object>} A row per category, in the plan's order. */
+		/**
+		 * @return {Array<object>} A row per category, in the plan's order.
+		 *
+		 * @spec openspec/specs/vth-module/spec.md#requirement-the-supervision-plan-has-a-page-of-its-own
+		 */
 		rows() {
 			return this.categories
 				.slice()
@@ -236,7 +240,7 @@ export default {
 					name: category.name,
 					planned: category.planned ?? 0,
 					hoursPerInspection: category.hoursPerInspection ?? '',
-					frequency: riskFrequencyLine(t, n, category.riskFrequency),
+					frequency: riskFrequencyLine({ t, n }, category.riskFrequency),
 					category,
 				}))
 		},

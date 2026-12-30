@@ -29,16 +29,19 @@ use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\WorkflowEngine\IManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use UnexpectedValueException;
 
 /**
  * Covers what DossiqCaseEndingNodeTest leaves out.
- *
- * @covers \OCA\Dossiq\Flow\DossiqCaseEndingNode
- * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Flow\DossiqCaseEndingNode::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Flow\FlowItemCaseId::class)]
+#[UsesClass(\OCA\Dossiq\Flow\FlowStepRefusal::class)]
 class DossiqCaseEndingNodeCoverageTest extends TestCase {
 
 	/**

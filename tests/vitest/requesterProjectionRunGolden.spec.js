@@ -1,4 +1,4 @@
-/**
+/*!
  * @vitest-environment jsdom
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -10,6 +10,7 @@
  *
  * @spec openspec/specs/initiator-display/spec.md
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 

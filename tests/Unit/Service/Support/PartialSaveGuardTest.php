@@ -30,12 +30,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Support;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
+use PHPUnit\Framework\Attributes\CoversNothing;
 
 /**
  * Static guard over every uuid save in lib/.
  *
- * @coversNothing
  */
+#[CoversNothing]
 class PartialSaveGuardTest extends TestCase {
 
 	/**

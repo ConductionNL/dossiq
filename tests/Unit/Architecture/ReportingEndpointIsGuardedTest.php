@@ -41,13 +41,13 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Architecture;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every fleet-wide reporting endpoint gates, or says why it need not.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class ReportingEndpointIsGuardedTest extends TestCase {
 
 	/**

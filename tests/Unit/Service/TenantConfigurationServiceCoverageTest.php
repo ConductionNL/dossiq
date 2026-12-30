@@ -32,11 +32,11 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\TenantConfigurationService
- * @uses   \OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser
- */
+#[CoversClass(\OCA\Dossiq\Service\TenantConfigurationService::class)]
+#[UsesClass(\OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser::class)]
 class TenantConfigurationServiceCoverageTest extends TestCase {
 
 	/**
@@ -167,4 +167,22 @@ class TenantConfigurationServiceCoverageTest extends TestCase {
 		$this->assertSame(expected: 'cfg-1', actual: $store->saves[0]['uuid']);
 		$this->assertSame(expected: ['b'], actual: $store->saves[0]['object']['features']);
 	}//end testDisablingAFlagRemovesIt()
+
+	/**
+	 * Enabling a flag adds it once to the stored row and saves under the row's id.
+	 *
+	 * @spec openspec/specs/tenant-configuration/spec.md
+	 *
+	 * @return void
+	 */
+	public function testEnablingAFlagAddsItAndSavesIt(): void {
+		$store = $this->store(rows: [['id' => 'cfg-1', 'tenantRef' => 't-1', 'features' => ['a']]]);
+
+		$next = $this->service(objectService: $store)->setFeatureFlag(tenantId: 't-1', flag: 'workflow_engine_beta', enabled: true);
+
+		$this->assertSame(expected: ['a', 'workflow_engine_beta'], actual: $next['features']);
+		$this->assertCount(expectedCount: 1, haystack: $store->saves);
+		$this->assertSame(expected: 'cfg-1', actual: $store->saves[0]['uuid']);
+		$this->assertSame(expected: ['a', 'workflow_engine_beta'], actual: $store->saves[0]['object']['features']);
+	}//end testEnablingAFlagAddsItAndSavesIt()
 }//end class

@@ -49,7 +49,7 @@ the pin step and the schema is removed with the others.
 | `priority` normal, spoed | `priority` normal, high | |
 | `status` open | `state` open | |
 | `status` received, in_handling | `state` claimed | received and in_handling were never distinguished by a reader (D4) |
-| `status` advice_uitgebracht | `state` completed | |
+| `status` advice_given | `state` completed | |
 | `status` closed | `state` completed, `metadata.processedAt` | (D4) |
 | `status` withdrawn | `state` cancelled | |
 | `assignee` | `assignee` | |
@@ -107,7 +107,7 @@ for `migrate-committees-to-decidiq` to propose, not this change.
 
 `received` and `in_handling` both become `claimed`: no reader branches on the
 difference (`ConsultationStatusRules` only orders them). `closed` after
-`advice_uitgebracht` becomes `metadata.processedAt` on the completed task, so
+`advice_given` becomes `metadata.processedAt` on the completed task, so
 "processed by the case worker" is kept without a state Task does not have.
 `mandatory` becomes a blocker on the case transition that
 `ConsultationStatusRules::blocks` guards today. The extension request is
@@ -175,8 +175,10 @@ and written to COORDINATOR-QUEUE.md as a DECISION:
 6. External answers go through the portal task (D7).
 7. Dual-run behind `advice_store` = `schema` or `task`; the default
    flips only after the pin tests are green against both stores. They were
-   (task 4.7, 6 Dec 2026), so since task 4.8 an unset setting reads as `task`;
-   an explicit `schema`, or any other value, keeps the schemas.
+   (task 4.7, 6 Dec 2026), so task 4.8 made an unset setting read as `task`.
+   On 30 Dec 2026 the default went back to `schema`: a consultation written as
+   its task only (#10906) loses its question, extension and response until
+   #10899's remaining slices land, so only an explicit `task` selects tasks.
 
 ## Risks
 

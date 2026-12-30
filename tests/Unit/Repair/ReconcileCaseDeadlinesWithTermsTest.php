@@ -19,20 +19,21 @@ use OCA\Dossiq\Service\Term\CaseDeadlineMirror;
 use OCA\Dossiq\Service\Term\TermInstanceStore;
 use OCA\Dossiq\Tests\Unit\Service\FakeTermijnStore;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Dossiq\Repair\ReconcileCaseDeadlinesWithTerms
- * @uses   \OCA\Dossiq\Service\Term\CaseDeadlineMirror
- * @uses   \OCA\Dossiq\Service\Term\TermInstanceStore
- * @uses   \OCA\Dossiq\Service\TermKind
- * @uses \OCA\Dossiq\Repair\Support\RepairSchema
- * @uses \OCA\Dossiq\Repair\Support\RepairSchemas
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- * @uses \OCA\Dossiq\Service\Term\MirroredCaseDeadline
- * @uses \OCA\Dossiq\Service\Term\StatutoryTermReading
- */
+#[CoversClass(\OCA\Dossiq\Repair\ReconcileCaseDeadlinesWithTerms::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\CaseDeadlineMirror::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermInstanceStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\TermKind::class)]
+#[UsesClass(\OCA\Dossiq\Repair\Support\RepairSchema::class)]
+#[UsesClass(\OCA\Dossiq\Repair\Support\RepairSchemas::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\MirroredCaseDeadline::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\StatutoryTermReading::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\SettledTermMarks::class)]
 class ReconcileCaseDeadlinesWithTermsTest extends TestCase {
 
 	/**

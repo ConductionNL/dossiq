@@ -29,6 +29,7 @@ use OCA\Dossiq\Service\Mandate\EscalationHandover;
 use OCA\Dossiq\Tests\Support\MakesBackgroundServiceAccount;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJobList;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -37,10 +38,9 @@ use RuntimeException;
  * The handover runs as the service account, and waits for one when there is none.
  *
  * @spec openspec/specs/mandaat-matrix/spec.md#requirement-escalation-rerouting-on-personnel-change
- *
- * @uses \OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount
- * @uses \OCA\Dossiq\Service\ServiceAccount\ServiceAccount
  */
+#[UsesClass(\OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount::class)]
+#[UsesClass(\OCA\Dossiq\Service\ServiceAccount\ServiceAccount::class)]
 class RoleHandoverJobTest extends TestCase {
 	use MakesBackgroundServiceAccount;
 

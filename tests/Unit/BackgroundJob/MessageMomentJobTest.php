@@ -31,17 +31,18 @@ use OCA\Dossiq\Service\Transitions\ActionResult;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * Which templates the job sends, and with which claim.
- *
- * @covers \OCA\Dossiq\BackgroundJob\MessageMomentJob
- * @uses \OCA\Dossiq\Service\Support\ReferenceId
- * @uses \OCA\Dossiq\Service\Transitions\ActionResult
- * @uses \OCA\Dossiq\Service\Notification\MomentTemplates
  */
+#[UsesClass(\OCA\Dossiq\Service\Support\ReferenceId::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\ActionResult::class)]
+#[UsesClass(\OCA\Dossiq\Service\Notification\MomentTemplates::class)]
+#[CoversClass(\OCA\Dossiq\BackgroundJob\MessageMomentJob::class)]
 class MessageMomentJobTest extends TestCase {
 
 	/**

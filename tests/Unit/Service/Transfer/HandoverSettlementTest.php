@@ -22,12 +22,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Transfer;
 
 use OCA\Dossiq\Service\Transfer\HandoverSettlement;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for HandoverSettlement.
  *
- * @covers \OCA\Dossiq\Service\Transfer\HandoverSettlement
  */
+#[CoversClass(\OCA\Dossiq\Service\Transfer\HandoverSettlement::class)]
 class HandoverSettlementTest extends TestCase {
 
 	/**

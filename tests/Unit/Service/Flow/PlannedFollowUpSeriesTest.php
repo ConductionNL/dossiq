@@ -34,16 +34,19 @@ namespace OCA\Dossiq\Tests\Unit\Service\Flow;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Service\Flow\PlannedFollowUpDocument;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A planned follow-up that repeats.
  *
- * @covers \OCA\Dossiq\Service\Flow\PlannedFollowUpDocument
- * @covers \OCA\Dossiq\Service\Flow\PlannedSeriesCalendar
- * @uses \OCA\Dossiq\Service\Flow\PlannedCaseTypeCheck
  */
+#[CoversClass(\OCA\Dossiq\Service\Flow\PlannedFollowUpDocument::class)]
+#[CoversClass(\OCA\Dossiq\Service\Flow\PlannedSeriesCalendar::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\PlannedCaseTypeCheck::class)]
 class PlannedFollowUpSeriesTest extends TestCase {
 
 	/**
@@ -69,11 +72,13 @@ class PlannedFollowUpSeriesTest extends TestCase {
 	 */
 	public function testNoRecurrenceKeepsThePinnedCron(): void {
 		$built = $this->document->build(
-			caseId: 'case-1',
-			caseTypeId: 'type-1',
-			due: new DateTimeImmutable('2026-10-15'),
-			title: 'Controle',
-			uid: 'alice'
+			followUp: [
+				'caseId' => 'case-1',
+				'caseTypeId' => 'type-1',
+				'due' => new DateTimeImmutable('2026-10-15'),
+				'title' => 'Controle',
+				'uid' => 'alice',
+			]
 		);
 
 		$this->assertSame('0 6 15 10 *', $built['cron']);
@@ -90,17 +95,18 @@ class PlannedFollowUpSeriesTest extends TestCase {
 	 * @param string $expected The cron expression.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider recurrenceCrons
 	 */
+	#[DataProvider('recurrenceCrons')]
 	public function testEachRecurrenceWritesItsCron(string $recurrence, string $due, string $expected): void {
 		$built = $this->document->build(
-			caseId: 'case-1',
-			caseTypeId: 'type-1',
-			due: new DateTimeImmutable($due),
-			title: 'Controle',
-			uid: 'alice',
-			recurrence: $recurrence
+			followUp: [
+				'caseId' => 'case-1',
+				'caseTypeId' => 'type-1',
+				'due' => new DateTimeImmutable($due),
+				'title' => 'Controle',
+				'uid' => 'alice',
+				'recurrence' => $recurrence,
+			]
 		);
 
 		$this->assertSame($expected, $built['cron']);
@@ -253,11 +259,13 @@ class PlannedFollowUpSeriesTest extends TestCase {
 	 */
 	public function testASingleFollowUpIsSpentAfterOneFire(): void {
 		$built = $this->document->build(
-			caseId: 'case-1',
-			caseTypeId: 'type-1',
-			due: new DateTimeImmutable('2026-10-15'),
-			title: 'Controle',
-			uid: 'alice'
+			followUp: [
+				'caseId' => 'case-1',
+				'caseTypeId' => 'type-1',
+				'due' => new DateTimeImmutable('2026-10-15'),
+				'title' => 'Controle',
+				'uid' => 'alice',
+			]
 		);
 
 		$today = new DateTimeImmutable('2026-10-15');
@@ -272,13 +280,15 @@ class PlannedFollowUpSeriesTest extends TestCase {
 	 */
 	public function testACountedSeriesIsSpentOnItsLastOccurrence(): void {
 		$built = $this->document->build(
-			caseId: 'case-1',
-			caseTypeId: 'type-1',
-			due: new DateTimeImmutable('2026-10-15'),
-			title: 'Jaarlijkse controle',
-			uid: 'alice',
-			recurrence: 'yearly',
-			count: 3
+			followUp: [
+				'caseId' => 'case-1',
+				'caseTypeId' => 'type-1',
+				'due' => new DateTimeImmutable('2026-10-15'),
+				'title' => 'Jaarlijkse controle',
+				'uid' => 'alice',
+				'recurrence' => 'yearly',
+				'count' => 3,
+			]
 		);
 
 		$today = new DateTimeImmutable('2028-10-15');
@@ -294,13 +304,15 @@ class PlannedFollowUpSeriesTest extends TestCase {
 	 */
 	public function testADatedSeriesIsSpentWhenItsEndHasPassed(): void {
 		$built = $this->document->build(
-			caseId: 'case-1',
-			caseTypeId: 'type-1',
-			due: new DateTimeImmutable('2026-03-01'),
-			title: 'Kwartaalrapportage',
-			uid: 'alice',
-			recurrence: 'quarterly',
-			until: '2026-12-31'
+			followUp: [
+				'caseId' => 'case-1',
+				'caseTypeId' => 'type-1',
+				'due' => new DateTimeImmutable('2026-03-01'),
+				'title' => 'Kwartaalrapportage',
+				'uid' => 'alice',
+				'recurrence' => 'quarterly',
+				'until' => '2026-12-31',
+			]
 		);
 
 		// Two occurrences still to come before the end date.
@@ -329,12 +341,14 @@ class PlannedFollowUpSeriesTest extends TestCase {
 	 */
 	public function testAnOpenEndedSeriesIsNeverSpent(): void {
 		$built = $this->document->build(
-			caseId: 'case-1',
-			caseTypeId: 'type-1',
-			due: new DateTimeImmutable('2026-03-01'),
-			title: 'Vergunningcontrole',
-			uid: 'alice',
-			recurrence: 'yearly'
+			followUp: [
+				'caseId' => 'case-1',
+				'caseTypeId' => 'type-1',
+				'due' => new DateTimeImmutable('2026-03-01'),
+				'title' => 'Vergunningcontrole',
+				'uid' => 'alice',
+				'recurrence' => 'yearly',
+			]
 		);
 
 		$this->assertFalse(
@@ -353,13 +367,15 @@ class PlannedFollowUpSeriesTest extends TestCase {
 	 */
 	public function testTheMarkerCarriesTheSeriesAndItsNextOccurrence(): void {
 		$built = $this->document->build(
-			caseId: 'case-1',
-			caseTypeId: 'type-1',
-			due: new DateTimeImmutable('2026-08-31'),
-			title: 'Maandelijkse controle',
-			uid: 'alice',
-			recurrence: 'monthly',
-			count: 3
+			followUp: [
+				'caseId' => 'case-1',
+				'caseTypeId' => 'type-1',
+				'due' => new DateTimeImmutable('2026-08-31'),
+				'title' => 'Maandelijkse controle',
+				'uid' => 'alice',
+				'recurrence' => 'monthly',
+				'count' => 3,
+			]
 		);
 
 		$marker = $this->document->markerOf(
@@ -416,12 +432,14 @@ class PlannedFollowUpSeriesTest extends TestCase {
 	 */
 	public function testOccurrencesCarryTheSeriesAsTheirHandoffSource(): void {
 		$built = $this->document->build(
-			caseId: 'case-1',
-			caseTypeId: 'type-1',
-			due: new DateTimeImmutable('2026-08-31'),
-			title: 'Controle',
-			uid: 'alice',
-			recurrence: 'monthly'
+			followUp: [
+				'caseId' => 'case-1',
+				'caseTypeId' => 'type-1',
+				'due' => new DateTimeImmutable('2026-08-31'),
+				'title' => 'Controle',
+				'uid' => 'alice',
+				'recurrence' => 'monthly',
+			]
 		);
 
 		$nodes = $this->document->withSeriesSource(document: $built, flowId: 'flow-9');
@@ -474,7 +492,15 @@ class PlannedFollowUpSeriesTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheWholeFlowDocument(): void {
-		$built = $this->document->build(caseId: 'case-1', caseTypeId: 'type-1', due: new DateTimeImmutable('2026-10-15'), title: 'Controle', uid: 'alice');
+		$built = $this->document->build(
+			followUp: [
+				'caseId' => 'case-1',
+				'caseTypeId' => 'type-1',
+				'due' => new DateTimeImmutable('2026-10-15'),
+				'title' => 'Controle',
+				'uid' => 'alice',
+			]
+		);
 		$this->assertSame(
 			[
 				'name' => 'Planned follow-up: Controle',
@@ -508,7 +534,18 @@ class PlannedFollowUpSeriesTest extends TestCase {
 			$built
 		);
 
-		$series = $this->document->build(caseId: 'case-1', caseTypeId: 'type-1', due: new DateTimeImmutable('2026-10-15'), title: 'Controle', uid: 'alice', recurrence: 'monthly', until: '2027-10-15', count: 4);
+		$series = $this->document->build(
+			followUp: [
+				'caseId' => 'case-1',
+				'caseTypeId' => 'type-1',
+				'due' => new DateTimeImmutable('2026-10-15'),
+				'title' => 'Controle',
+				'uid' => 'alice',
+				'recurrence' => 'monthly',
+				'until' => '2027-10-15',
+				'count' => 4,
+			]
+		);
 		$this->assertStringStartsWith('Creates a case of type type-1 every ', $series['description']);
 		$this->assertSame(['until' => '2027-10-15', 'count' => 4], array_intersect_key($series['nodes'][1]['config']['series'], ['until' => 1, 'count' => 1]));
 	}//end testTheWholeFlowDocument()

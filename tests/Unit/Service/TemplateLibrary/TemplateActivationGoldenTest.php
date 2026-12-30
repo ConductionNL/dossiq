@@ -28,18 +28,20 @@ use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Pins what activating a template saves, in what order, and what it answers.
  *
- * @covers \OCA\Dossiq\Service\TemplateLibraryService
- * @uses \OCA\Dossiq\Service\TemplateLibrary\TemplateMetadata
- * @covers \OCA\Dossiq\Service\TemplateLibrary\TemplateActivation
- * @covers \OCA\Dossiq\Service\TemplateLibrary\TemplateRows
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses \OCA\Dossiq\Service\Support\TranslatedText
- * @uses \OCA\Dossiq\Service\Transitions\TransitionLabel
  */
+#[CoversClass(\OCA\Dossiq\Service\TemplateLibraryService::class)]
+#[UsesClass(\OCA\Dossiq\Service\TemplateLibrary\TemplateMetadata::class)]
+#[CoversClass(\OCA\Dossiq\Service\TemplateLibrary\TemplateActivation::class)]
+#[CoversClass(\OCA\Dossiq\Service\TemplateLibrary\TemplateRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\TransitionLabel::class)]
 class TemplateActivationGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

@@ -25,15 +25,15 @@ use OCA\Dossiq\Service\CaseDocuments\DocumentDefaults;
 use OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore;
 use OCP\Files\File;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * What a write and a rename change on a stored record, and a row's uuid.
  *
- * @covers \OCA\Dossiq\Service\CaseDocuments\DocumentDefaults
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDocuments\DocumentDefaults::class)]
 class DocumentDefaultsRecordUpdatesTest extends TestCase {
 
 	/**

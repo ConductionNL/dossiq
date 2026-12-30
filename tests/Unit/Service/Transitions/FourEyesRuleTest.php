@@ -28,10 +28,9 @@ namespace OCA\Dossiq\Tests\Unit\Service\Transitions;
 
 use OCA\Dossiq\Service\Transitions\FourEyesRule;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Transitions\FourEyesRule
- */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\FourEyesRule::class)]
 class FourEyesRuleTest extends TestCase {
 
 	/**

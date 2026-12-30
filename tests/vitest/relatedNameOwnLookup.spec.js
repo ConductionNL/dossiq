@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
@@ -6,6 +6,7 @@
  * also when the store's shared statusType collection holds another list's
  * rows (r33 DqAssignedToMe: every status pill read 3c0f5a00-...-b012).
  */
+
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const store = {

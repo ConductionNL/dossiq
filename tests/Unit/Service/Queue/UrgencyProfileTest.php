@@ -28,12 +28,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Queue;
 
 use OCA\Dossiq\Service\Queue\UrgencyProfile;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Lenient parsing, clamping and the derived profiles.
  *
- * @covers \OCA\Dossiq\Service\Queue\UrgencyProfile
  */
+#[CoversClass(\OCA\Dossiq\Service\Queue\UrgencyProfile::class)]
 class UrgencyProfileTest extends TestCase {
 
 	public function testADefaultProfileCarriesTheDeclaredDefaults(): void {

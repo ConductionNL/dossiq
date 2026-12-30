@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * A case type's page offers every widget kind the matrix names: a widget tab
  * an administrator draws in buildiq becomes a tab of the case page, each of
  * its widgets read as one of the twelve kinds and rendered from the case's
@@ -71,6 +71,31 @@ describe('the twelve widget kinds', () => {
 		expect(kindName('metroLine')).toBe('metro-line')
 		expect(kindName('Person card')).toBe('person-card')
 		expect(kindName('metro_line')).toBe('metro-line')
+	})
+
+	it('never copies the `widget` key of a served config into a built widget', () => {
+		const known = pageWidgetsById(caseDetail)
+		const built = servedWidget(
+			{ id: 'text', config: { widget: 'case-conversations', title: 'Note' } },
+			known,
+			'w-text',
+		)
+		expect(built.title).toBe('Note')
+		expect(built.content.widget).toBeUndefined()
+	})
+
+	it('titles a built widget by the first non-empty text, and leaves the title out of its content', () => {
+		const known = pageWidgetsById(caseDetail)
+		const fromLabel = servedWidget(
+			{
+				id: 'text',
+				config: { widget: 'case-conversations', title: '', label: 'Label' },
+			},
+			known,
+			'w-text',
+		)
+		expect(fromLabel.title).toBe('Label')
+		expect(fromLabel.content.title).toBeUndefined()
 	})
 
 	it('renders every kind from the real case page', () => {

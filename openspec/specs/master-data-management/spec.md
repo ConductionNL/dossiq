@@ -50,6 +50,7 @@ MDM pages or navigation entries to its manifest.
 - **AND** after a reversible merge in OR, dossiq's views MUST show the surviving object without any dossiq-side code change
 
 #### Scenario: No MDM surface ships in dossiq
+@e2e exclude covered in part by tests/Unit/Architecture/NoMdmSurfaceInDossiqTest.php (phpunit): no manifest page, menu entry or route is an MDM surface and no `lib/` class is named for survivorship, quality scoring or a steward view; "no service performing duplicate matching or merge" is not asserted, because `CaseMergeService` merges cases on purpose
 
 - **WHEN** the dossiq app manifest and routes are inspected after this change
 - **THEN** no MDM page, widget, or navigation entry MUST exist

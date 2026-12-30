@@ -29,11 +29,10 @@ use OCA\Dossiq\Portal\PortalSubmissionLedger;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IMemcache;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Portal\PortalSubmissionLedger
- */
+#[CoversClass(\OCA\Dossiq\Portal\PortalSubmissionLedger::class)]
 class PortalSubmissionLedgerTest extends TestCase {
 	private const KEY = 'abcdefghijklmnop-1234';
 

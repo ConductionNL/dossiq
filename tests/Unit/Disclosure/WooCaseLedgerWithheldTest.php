@@ -22,15 +22,16 @@ namespace OCA\Dossiq\Tests\Unit\Disclosure;
 use OCA\Dossiq\Service\Publication\WithheldListRecorder;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Publication\CasePublicationState;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * CasePublicationState::recordWithheld().
- *
- * @covers \OCA\Dossiq\Service\Publication\CasePublicationState
- * @uses \OCA\Dossiq\Service\Publication\WithheldEntries
  */
+#[CoversClass(\OCA\Dossiq\Service\Publication\CasePublicationState::class)]
+#[UsesClass(\OCA\Dossiq\Service\Publication\WithheldEntries::class)]
 class WooCaseLedgerWithheldTest extends TestCase {
 
 	/**

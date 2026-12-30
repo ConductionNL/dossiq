@@ -25,15 +25,15 @@ namespace OCA\Dossiq\Tests\Unit\Service\Advice;
 use OCA\Dossiq\Service\Advice\AdviceTaskStore;
 use OCA\Dossiq\Service\Advice\ConsultationTaskReader;
 use OCA\Dossiq\Service\Task\EngineTaskKeyedGateway;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A case's consultations read from their tasks, each as the consultation row it stands for.
  *
- * @covers \OCA\Dossiq\Service\Advice\ConsultationTaskReader
- *
  * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-cases-consultations-read-the-store-the-setting-names-req-adv-task-05
  */
+#[CoversClass(\OCA\Dossiq\Service\Advice\ConsultationTaskReader::class)]
 class ConsultationTaskReaderTest extends TestCase {
 
 	/**
@@ -108,6 +108,7 @@ class ConsultationTaskReaderTest extends TestCase {
 				'consultationNumber' => 'CN-7',
 				'adviceAuthority'    => 'Brandweer',
 				'advisoryBodyId'     => 'body-1',
+				'decisionRef'        => null,
 			],
 			actual: $row
 		);
@@ -144,7 +145,7 @@ class ConsultationTaskReaderTest extends TestCase {
 		$this->assertSame(expected: 'open', actual: $rows->fromTask(task: $this->task(state: 'available', terminal: false), caseId: 'c')['status']);
 		$this->assertSame(expected: 'in_handling', actual: $rows->fromTask(task: $this->task(state: 'active', terminal: false), caseId: 'c')['status']);
 		$answered = $rows->fromTask(task: $this->task(state: 'completed', terminal: true), caseId: 'c');
-		$this->assertSame(expected: 'advice_uitgebracht', actual: $answered['status']);
+		$this->assertSame(expected: 'advice_given', actual: $answered['status']);
 		$withdrawn = $rows->fromTask(task: $this->task(state: 'cancelled', terminal: true), caseId: 'c');
 		$this->assertSame(expected: 'withdrawn', actual: $withdrawn['status']);
 
@@ -154,7 +155,7 @@ class ConsultationTaskReaderTest extends TestCase {
 		$this->assertSame(expected: '2026-11-12T10:00:00+00:00', actual: $closed['closedAt']);
 
 		$blank = $rows->fromTask(task: $this->task(state: 'completed', terminal: true, metadata: ['processedAt' => ' ']), caseId: 'c');
-		$this->assertSame(expected: 'advice_uitgebracht', actual: $blank['status']);
+		$this->assertSame(expected: 'advice_given', actual: $blank['status']);
 		$this->assertNull(actual: $blank['closedAt']);
 
 		$openWithDate = $rows->fromTask(task: $this->task(state: 'available', terminal: false, metadata: ['processedAt' => '2026-11-12']), caseId: 'c');
@@ -225,4 +226,46 @@ class ConsultationTaskReaderTest extends TestCase {
 		$this->assertFalse(condition: $this->reader(writesTasks: false, tasks: [$portal('completed', true)])->answeredInPortal(caseId: 'case-1', consultationId: 'row-1'));
 		$this->assertFalse(condition: $this->reader(tasks: null)->answeredInPortal(caseId: 'case-1', consultationId: 'row-1'));
 	}//end testAnsweredInPortalOnlyForACompletedPortalTask()
+
+	/**
+	 * A consultation filed only as a task is read by the id in its `legacyRef`, on the case the task hangs off.
+	 *
+	 * @return void
+	 */
+	public function testAConsultationIsReadByItsIdFromItsTask(): void {
+		$store = $this->createMock(AdviceTaskStore::class);
+		$store->method('writesTasks')->willReturn(true);
+		$gateway = $this->createMock(EngineTaskKeyedGateway::class);
+		$gateway->expects($this->once())->method('keyedTaskRow')->with('dossiq:consultation/row-1')
+			->willReturn($this->task(state: 'available', terminal: false) + ['objectUuid' => 'case-9']);
+
+		$row = (new ConsultationTaskReader(store: $store, tasks: $gateway))->consultationById(consultationId: ' row-1 ');
+
+		$this->assertSame(expected: 'row-1', actual: $row['id']);
+		$this->assertSame(expected: 'case-9', actual: $row['parentCase']);
+		$this->assertSame(expected: 'open', actual: $row['status']);
+	}//end testAConsultationIsReadByItsIdFromItsTask()
+
+	/**
+	 * No task, another kind of task, a blank id or a row store all read as no consultation.
+	 *
+	 * @return void
+	 */
+	public function testAConsultationWithoutAConsultationTaskReadsAsNull(): void {
+		$read = function (bool $writesTasks, ?array $row, string $id = 'row-1'): ?array {
+			$store = $this->createMock(AdviceTaskStore::class);
+			$store->method('writesTasks')->willReturn($writesTasks);
+			$gateway = $this->createMock(EngineTaskKeyedGateway::class);
+			$gateway->method('keyedTaskRow')->willReturn($row);
+
+			return (new ConsultationTaskReader(store: $store, tasks: $gateway))->consultationById(consultationId: $id);
+		};
+
+		$task = $this->task(state: 'available', terminal: false);
+		$this->assertNull(actual: $read(true, null));
+		$this->assertNull(actual: $read(false, $task));
+		$this->assertNull(actual: $read(true, $task, ' '));
+		$this->assertNull(actual: $read(true, ['kind' => 'approval'] + $task));
+		$this->assertNull(actual: $read(true, ['metadata' => ['legacyRef' => 'adviceRequest/row-1']] + $task));
+	}//end testAConsultationWithoutAConsultationTaskReadsAsNull()
 }//end class

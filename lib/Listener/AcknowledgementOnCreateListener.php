@@ -43,8 +43,8 @@ namespace OCA\Dossiq\Listener;
 
 use OCA\Dossiq\BackgroundJob\AcknowledgementDispatchJob;
 use OCA\Dossiq\Kernel\Contracts\ObjectSchemaSlugResolverInterface;
-use OCA\Dossiq\Listener\Support\ReadsQuietEvent;
 use OCA\Dossiq\Service\Intake\ReceiptMoment;
+use OCA\Dossiq\Listener\Support\QuietWrite;
 use OCP\BackgroundJob\IJobList;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -59,8 +59,6 @@ use Override;
  * @spec openspec/specs/burger-notifications/spec.md
  */
 class AcknowledgementOnCreateListener implements IEventListener {
-
-	use ReadsQuietEvent;
 
 	/**
 	 * Constructor.
@@ -90,42 +88,9 @@ class AcknowledgementOnCreateListener implements IEventListener {
 	 */
 	#[Override]
 	public function handle(Event $event): void {
-		// A resync or backfill re-imports cases that were received long ago: no receipt goes out.
-		if ($this->isQuiet(event: $event) === true) {
+		$payload = $this->receivedCase(event: $event);
+		if ($payload === null) {
 			return;
-		}
-
-		$caseId = $this->receivedCaseId(event: $event);
-		if ($caseId === null) {
-			return;
-		}
-
-		$this->jobList->add(
-			AcknowledgementDispatchJob::class,
-			['caseId' => $caseId, 'attempt' => 1]
-		);
-	}//end handle()
-
-	/**
-	 * The id of the case this event received, or null when it received none.
-	 *
-	 * @param Event $event The event.
-	 *
-	 * @return string|null The case id.
-	 */
-	private function receivedCaseId(Event $event): ?string {
-		// A receipt is the create of a case that is not a draft, or the moment
-		// a draft is sent (decision 180). A draft owes nobody a confirmation.
-		$payload = $this->receipt->receivedObject(event: $event, for: self::class);
-
-		// 🔴 THE SCHEMA GUARD RESOLVES, IT DOES NOT READ. The payload carries
-		// the schema as an ID and `@self` has no `schemaSlug` key, so reading
-		// either straight off the payload short-circuits this guard on EVERY
-		// object. That is precisely how the sibling deadline listener bound no
-		// term for months, quietly. Resolution goes through the shared
-		// resolver, which is also what the unit tests drive.
-		if ($payload === null || $this->slugResolver->resolveFromPayload(payload: $payload) !== 'case') {
-			return null;
 		}
 
 		$caseId = (string)($payload['id'] ?? ($payload['uuid'] ?? ''));
@@ -134,9 +99,44 @@ class AcknowledgementOnCreateListener implements IEventListener {
 				'Dossiq acknowledgement: a case was created without an id, so receipt cannot be confirmed'
 			);
 
+			return;
+		}
+
+		$this->jobList->add(AcknowledgementDispatchJob::class, ['caseId' => $caseId, 'attempt' => 1]);
+	}//end handle()
+
+	/**
+	 * The created or sent case this event confirms receipt of, or null when it owes no confirmation.
+	 *
+	 * @param Event $event The event.
+	 *
+	 * @return array<string, mixed>|null The case payload.
+	 *
+	 * @spec openspec/specs/burger-notifications/spec.md
+	 */
+	private function receivedCase(Event $event): ?array {
+		// A case a resync re-imports was received long ago; it owes nobody a confirmation now.
+		if ((new QuietWrite())->silences(event: $event) === true) {
 			return null;
 		}
 
-		return $caseId;
-	}//end receivedCaseId()
+		// A receipt is the create of a case that is not a draft, or the moment
+		// a draft is sent (decision 180). A draft owes nobody a confirmation.
+		$payload = $this->receipt->receivedObject(event: $event, for: self::class);
+		if ($payload === null) {
+			return null;
+		}
+
+		// 🔴 THE SCHEMA GUARD RESOLVES, IT DOES NOT READ. The payload carries
+		// the schema as an ID and `@self` has no `schemaSlug` key, so reading
+		// either straight off the payload short-circuits this guard on EVERY
+		// object. That is precisely how the sibling deadline listener bound no
+		// term for months, quietly. Resolution goes through the shared
+		// resolver, which is also what the unit tests drive.
+		if ($this->slugResolver->resolveFromPayload(payload: $payload) !== 'case') {
+			return null;
+		}
+
+		return $payload;
+	}//end receivedCase()
 }//end class

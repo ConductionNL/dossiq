@@ -28,28 +28,30 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\AppHost\Bootstrap;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The service registrar runs every sub-registrar, so each seam they own is bound.
  *
- * @covers \OCA\Dossiq\Service\Registrar\ServiceRegistrar
- * @uses \OCA\Dossiq\AppInfo\OpenRegisterAutoloader
- * @uses \OCA\Dossiq\Dashboard\DashboardWidgetList
- * @uses \OCA\Dossiq\Listener\Registrar\SaasServiceRegistrar
- * @uses \OCA\Dossiq\Middleware\MiddlewareRegistrar
- * @uses \OCA\Dossiq\Repair\RepairPortRegistrar
- * @uses \OCA\Dossiq\Service\ContractBindings
- * @uses \OCA\Dossiq\Service\Registrar\AppHostRegistrar
- * @uses \OCA\Dossiq\Service\Registrar\DecisionDocumentAdapterRegistrar
- * @uses \OCA\Dossiq\Service\Registrar\BespokeServiceRegistrar
- * @uses \OCA\Dossiq\Service\Registrar\BrkRegistrar
- * @uses \OCA\Dossiq\Service\Registrar\ExternalRegisterRegistrar
- * @uses \OCA\Dossiq\Service\Registrar\MailIntakeRegistrar
- * @uses \OCA\Dossiq\Service\Registrar\SubstitutableAdapterRegistrar
- * @uses \OCA\Dossiq\Service\Registrar\WozRegistrar
- * @uses \OCA\Dossiq\Service\Registrar\ZgwPartsRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\PreSaveBlock
  */
+#[CoversClass(\OCA\Dossiq\Service\Registrar\ServiceRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\AppInfo\OpenRegisterAutoloader::class)]
+#[UsesClass(\OCA\Dossiq\Dashboard\DashboardWidgetList::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\SaasServiceRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Middleware\MiddlewareRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Repair\RepairPortRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Service\ContractBindings::class)]
+#[UsesClass(\OCA\Dossiq\Service\Registrar\AppHostRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Service\Registrar\DecisionDocumentAdapterRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Service\Registrar\BespokeServiceRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Service\Registrar\BrkRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Service\Registrar\ExternalRegisterRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Service\Registrar\MailIntakeRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Service\Registrar\SubstitutableAdapterRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Service\Registrar\WozRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Service\Registrar\ZgwPartsRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\PreSaveBlock::class)]
 class ServiceRegistrarTest extends TestCase {
 
 	/**

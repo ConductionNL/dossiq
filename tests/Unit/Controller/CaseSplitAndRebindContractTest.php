@@ -49,21 +49,22 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Wire-contract tests for the split and rebind preflight reads.
- *
- * @covers \OCA\Dossiq\Controller\CaseSplitController
- * @covers \OCA\Dossiq\Controller\CaseRebindController
- * @uses \OCA\Dossiq\Service\Access\CaseAccessQuestion
- * @uses \OCA\Dossiq\Service\CaseRebindService
- * @uses \OCA\Dossiq\Service\Cases\CaseSplitExecutor
- * @uses \OCA\Dossiq\Service\Cases\CaseSplitFields
- * @uses \OCA\Dossiq\Controller\Support\TranslatesRefusals
- * @uses \OCA\Dossiq\Controller\Support\CaseCaller
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseSplitController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseRebindController::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseAccessQuestion::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseRebindService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\CaseSplitExecutor::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\CaseSplitFields::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\TranslatesRefusals::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\CaseCaller::class)]
 class CaseSplitAndRebindContractTest extends TestCase {
 
 	/** The case every split test asks about. */
@@ -275,15 +276,8 @@ class CaseSplitAndRebindContractTest extends TestCase {
 		$received = [];
 		$service = $this->createMock(CaseRebindService::class);
 		$service->method('rebind')->willReturnCallback(
-			static function (
-				string $caseId,
-				string $targetCaseTypeId,
-				string $targetStatusId,
-				string $reason,
-				array $properties,
-				string $actorUid,
-			) use (&$received): array {
-				$received = ['caseId' => $caseId, 'targetCaseTypeId' => $targetCaseTypeId, 'actorUid' => $actorUid];
+			static function (array $request) use (&$received): array {
+				$received = ['caseId' => $request['caseId'], 'targetCaseTypeId' => $request['targetCaseTypeId'], 'actorUid' => $request['actorUid']];
 				return ['rebound' => true];
 			}
 		);

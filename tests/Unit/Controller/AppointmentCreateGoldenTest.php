@@ -31,13 +31,13 @@ use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Golden test for AppointmentController::create.
- *
- * @covers \OCA\Dossiq\Controller\AppointmentController
  */
+#[CoversClass(\OCA\Dossiq\Controller\AppointmentController::class)]
 class AppointmentCreateGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

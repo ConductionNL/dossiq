@@ -36,19 +36,19 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Task\OnboardingSteps
- * @covers \OCA\Dossiq\Service\TenantOnboardingService
- * @uses \OCA\Dossiq\Service\Task\EngineInboxQuery
- * @uses \OCA\Dossiq\Service\Task\InboxCriteria
- * @uses \OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser
- * @uses \OCA\Dossiq\Service\TenantOrganisationResolver
- * @uses \OCA\Dossiq\Service\TenantService
- * @uses \OCA\Dossiq\Service\OrganisationLookup
- * @uses \OCA\Dossiq\Service\Onboarding\LegacyStepRows
- * @uses \OCA\Dossiq\Service\Onboarding\OnboardingRegisterReads
- */
+#[CoversClass(\OCA\Dossiq\Service\Task\OnboardingSteps::class)]
+#[CoversClass(\OCA\Dossiq\Service\TenantOnboardingService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Task\EngineInboxQuery::class)]
+#[UsesClass(\OCA\Dossiq\Service\Task\InboxCriteria::class)]
+#[UsesClass(\OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\TenantOrganisationResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\TenantService::class)]
+#[UsesClass(\OCA\Dossiq\Service\OrganisationLookup::class)]
+#[UsesClass(\OCA\Dossiq\Service\Onboarding\LegacyStepRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Onboarding\OnboardingRegisterReads::class)]
 class OnboardingStepsTest extends TestCase {
 	use MakesTenantAnchors;
 
@@ -167,7 +167,7 @@ class OnboardingStepsTest extends TestCase {
 	public function testASkippedStepIsTerminatedWithTheOutcomeSkipped(): void {
 		$steps = $this->realOnboardingSteps();
 
-		$uuid = $steps->open(tenantId: self::ORG, step: 'sso_setup', title: 'sso_setup', status: 'skipped', actor: 'beheerder');
+		$uuid = $steps->open(tenantId: self::ORG, step: 'sso_setup', status: 'skipped', actor: 'beheerder');
 
 		$this->assertSame('terminated', $this->engine->tasks[$uuid]['state']);
 		$this->assertSame('skipped', $this->engine->tasks[$uuid]['outcome']);
@@ -244,15 +244,15 @@ class OnboardingStepsTest extends TestCase {
 			inboxQuery: new EngineInboxQuery(settings: $settings, container: $container, logger: $logger)
 		);
 
-		$this->assertSame('', $absent->open(tenantId: self::ORG, step: 'contract', title: 'contract', status: 'pending', actor: 'a'));
+		$this->assertSame('', $absent->open(tenantId: self::ORG, step: 'contract', status: 'pending', actor: 'a'));
 		$this->assertSame([], $absent->forTenant(tenantId: self::ORG, actor: 'a'));
 		$this->assertFalse($absent->complete(taskId: 'task-1', actor: 'a'));
 		$this->assertSame('OpenRegister is not available.', $absent->lastError());
 
 		$this->engine->refuseImports = true;
 		$steps = $this->realOnboardingSteps();
-		$this->assertSame('', $steps->open(tenantId: self::ORG, step: 'contract', title: 'contract', status: 'pending', actor: 'a'));
+		$this->assertSame('', $steps->open(tenantId: self::ORG, step: 'contract', status: 'pending', actor: 'a'));
 		$this->assertSame('the engine refused the task', $steps->lastError());
-		$this->assertSame('', $steps->open(tenantId: self::ORG, step: 'contract', title: 'contract', status: 'unknown', actor: 'a'), 'an unknown status is not written');
+		$this->assertSame('', $steps->open(tenantId: self::ORG, step: 'contract', status: 'unknown', actor: 'a'), 'an unknown status is not written');
 	}//end testWithoutTheEngineNothingIsOpened()
 }//end class

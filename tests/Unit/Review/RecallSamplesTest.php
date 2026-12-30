@@ -31,6 +31,8 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Review\RecallEstimator;
 use OCA\Dossiq\Disclosure\DisclosureCaseDocuments;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,18 +40,18 @@ use Psr\Log\LoggerInterface;
 /**
  * Drawing from the null set with a seed, judging apart from the marking, and estimating once complete.
  *
- * @covers \OCA\Dossiq\Review\RecallSamples
- * @covers \OCA\Dossiq\Review\RecallSampleStore
- * @covers \OCA\Dossiq\Review\ReviewDepth
- * @uses \OCA\Dossiq\Review\DocumentRelevance
- * @uses \OCA\Dossiq\Review\StoppingRules
- * @uses \OCA\Dossiq\Review\RecallEstimator
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Exception\RefusedException
  *
  * @spec openspec/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Review\RecallSamples::class)]
+#[CoversClass(\OCA\Dossiq\Review\RecallSampleStore::class)]
+#[CoversClass(\OCA\Dossiq\Review\ReviewDepth::class)]
+#[UsesClass(\OCA\Dossiq\Review\DocumentRelevance::class)]
+#[UsesClass(\OCA\Dossiq\Review\StoppingRules::class)]
+#[UsesClass(\OCA\Dossiq\Review\RecallEstimator::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class RecallSamplesTest extends TestCase {
 
 	/**
@@ -143,9 +145,15 @@ class RecallSamplesTest extends TestCase {
 	public function testTheSampleIsDrawnFromTheNullSetOnly(): void {
 		$samples = $this->samples();
 		$this->batches->expects($this->once())->method('createSampleBatch')
-			->with('case-x', $this->anything(), 'reviewer-a', $this->callback(static fn (array $docs): bool => count($docs) === 6), 'handler-h');
+			->with(
+				'case-x',
+				$this->anything(),
+				$this->callback(callback: static fn (array $handover): bool => $handover['assignee'] === 'reviewer-a'
+					&& count($handover['documents']) === 6
+					&& $handover['userId'] === 'handler-h')
+			);
 
-		$sample = $samples->draw(caseId: 'case-x', size: 6, assignee: 'reviewer-a', userId: 'handler-h', seed: 42);
+		$sample = $samples->draw(caseId: 'case-x', request: ['size' => 6, 'assignee' => 'reviewer-a', 'seed' => 42], userId: 'handler-h');
 
 		$inScope = array_slice($this->documents, 0, 4);
 		$this->assertSame([], array_intersect($inScope, $sample['documents']));
@@ -162,7 +170,7 @@ class RecallSamplesTest extends TestCase {
 	 * @return void
 	 */
 	public function testASampleWithoutASeedRecordsOneThatFitsTheColumn(): void {
-		$sample = $this->samples()->draw(caseId: 'case-x', size: 2, assignee: 'reviewer-a', userId: 'handler-h');
+		$sample = $this->samples()->draw(caseId: 'case-x', request: ['size' => 2, 'assignee' => 'reviewer-a'], userId: 'handler-h');
 
 		$this->assertIsInt($sample['seed']);
 		$this->assertGreaterThanOrEqual(1, $sample['seed']);
@@ -191,11 +199,11 @@ class RecallSamplesTest extends TestCase {
 	 */
 	public function testAJudgementDoesNotChangeTheReviewMarking(): void {
 		$samples = $this->samples();
-		$sample = $samples->draw(caseId: 'case-x', size: 2, assignee: 'reviewer-a', userId: 'handler-h', seed: 3);
+		$sample = $samples->draw(caseId: 'case-x', request: ['size' => 2, 'assignee' => 'reviewer-a', 'seed' => 3], userId: 'handler-h');
 		$ref = $sample['documents'][0];
 		$before = array_column($this->store->all('documentReview'), 'relevance', 'documentRef')[$ref];
 
-		$judged = $samples->judge(caseId: 'case-x', sampleId: $sample['id'], documentRef: $ref, inScope: true, userId: 'reviewer-a');
+		$judged = $samples->judge(caseId: 'case-x', sampleId: $sample['id'], verdict: ['documentRef' => $ref, 'inScope' => true], userId: 'reviewer-a');
 
 		$this->assertSame(DocumentRelevance::IN_SCOPE, $judged['judgements'][$ref]);
 		$this->assertSame($before, array_column($this->store->all('documentReview'), 'relevance', 'documentRef')[$ref]);
@@ -209,10 +217,10 @@ class RecallSamplesTest extends TestCase {
 	public function testNoEstimateUntilEveryDocumentIsJudged(): void {
 		$samples = $this->samples();
 		$this->met->expects($this->never())->method('record');
-		$sample = $samples->draw(caseId: 'case-x', size: 4, assignee: 'reviewer-a', userId: 'handler-h', seed: 3);
+		$sample = $samples->draw(caseId: 'case-x', request: ['size' => 4, 'assignee' => 'reviewer-a', 'seed' => 3], userId: 'handler-h');
 
 		foreach (array_slice($sample['documents'], 0, 3) as $ref) {
-			$judged = $samples->judge(caseId: 'case-x', sampleId: $sample['id'], documentRef: $ref, inScope: false, userId: 'reviewer-a');
+			$judged = $samples->judge(caseId: 'case-x', sampleId: $sample['id'], verdict: ['documentRef' => $ref, 'inScope' => false], userId: 'reviewer-a');
 		}
 
 		$this->assertSame(['judged' => 3, 'total' => 4], $judged['progress']);
@@ -235,9 +243,9 @@ class RecallSamplesTest extends TestCase {
 			->with('case-x', $this->callback(static fn (?array $rule): bool => ($rule['targetRecall'] ?? null) === 0.8), $this->callback(static fn (array $s): bool => $s['recallLowerBound'] === 0.8892), 'reviewer-a')
 			->willReturn('2026-10-10T12:00:00+00:00');
 
-		$sample = $samples->draw(caseId: 'case-x', size: 200, assignee: 'reviewer-a', userId: 'handler-h', seed: 11);
+		$sample = $samples->draw(caseId: 'case-x', request: ['size' => 200, 'assignee' => 'reviewer-a', 'seed' => 11], userId: 'handler-h');
 		foreach ($sample['documents'] as $i => $ref) {
-			$judged = $samples->judge(caseId: 'case-x', sampleId: $sample['id'], documentRef: $ref, inScope: $i < 2, userId: 'reviewer-a');
+			$judged = $samples->judge(caseId: 'case-x', sampleId: $sample['id'], verdict: ['documentRef' => $ref, 'inScope' => $i < 2], userId: 'reviewer-a');
 		}
 
 		$this->assertSame(1600, $judged['nullSetSize']);
@@ -264,7 +272,7 @@ class RecallSamplesTest extends TestCase {
 		$this->batches->expects($this->never())->method('createSampleBatch');
 
 		try {
-			$samples->draw(caseId: 'case-x', size: 1, assignee: 'reviewer-outside', userId: 'handler-h');
+			$samples->draw(caseId: 'case-x', request: ['size' => 1, 'assignee' => 'reviewer-outside'], userId: 'handler-h');
 			$this->fail('The sample must be refused.');
 		} catch (RefusedException $e) {
 			$this->assertSame('review-batch-assignee-no-access', $e->getRule());
@@ -282,14 +290,14 @@ class RecallSamplesTest extends TestCase {
 		$samples = $this->samples();
 		$refused = [];
 		$attempts = [
-			'size' => fn () => $samples->draw(caseId: 'case-x', size: 7, assignee: 'reviewer-a', userId: 'handler-h'),
-			'assignee' => fn () => $samples->draw(caseId: 'case-x', size: 1, assignee: '', userId: 'handler-h'),
-			'sample' => fn () => $samples->judge(caseId: 'case-x', sampleId: 'nope', documentRef: 'doc-0001', inScope: true, userId: 'r'),
+			'size' => fn () => $samples->draw(caseId: 'case-x', request: ['size' => 7, 'assignee' => 'reviewer-a'], userId: 'handler-h'),
+			'assignee' => fn () => $samples->draw(caseId: 'case-x', request: ['size' => 1, 'assignee' => ''], userId: 'handler-h'),
+			'sample' => fn () => $samples->judge(caseId: 'case-x', sampleId: 'nope', verdict: ['documentRef' => 'doc-0001', 'inScope' => true], userId: 'r'),
 		];
-		$sample = $samples->draw(caseId: 'case-x', size: 1, assignee: 'reviewer-a', userId: 'handler-h', seed: 5);
-		$attempts['document'] = fn () => $samples->judge(caseId: 'case-x', sampleId: $sample['id'], documentRef: 'doc-0001', inScope: true, userId: 'r');
-		$samples->judge(caseId: 'case-x', sampleId: $sample['id'], documentRef: $sample['documents'][0], inScope: false, userId: 'r');
-		$attempts['closed'] = fn () => $samples->judge(caseId: 'case-x', sampleId: $sample['id'], documentRef: $sample['documents'][0], inScope: true, userId: 'r');
+		$sample = $samples->draw(caseId: 'case-x', request: ['size' => 1, 'assignee' => 'reviewer-a', 'seed' => 5], userId: 'handler-h');
+		$attempts['document'] = fn () => $samples->judge(caseId: 'case-x', sampleId: $sample['id'], verdict: ['documentRef' => 'doc-0001', 'inScope' => true], userId: 'r');
+		$samples->judge(caseId: 'case-x', sampleId: $sample['id'], verdict: ['documentRef' => $sample['documents'][0], 'inScope' => false], userId: 'r');
+		$attempts['closed'] = fn () => $samples->judge(caseId: 'case-x', sampleId: $sample['id'], verdict: ['documentRef' => $sample['documents'][0], 'inScope' => true], userId: 'r');
 
 		foreach ($attempts as $name => $attempt) {
 			try {
@@ -324,7 +332,7 @@ class RecallSamplesTest extends TestCase {
 		$this->assertSame([], $samples->forCase(caseId: 'case-x'));
 
 		try {
-			$samples->draw(caseId: 'case-x', size: 1, assignee: 'reviewer-a', userId: 'handler-h', seed: 3);
+			$samples->draw(caseId: 'case-x', request: ['size' => 1, 'assignee' => 'reviewer-a', 'seed' => 3], userId: 'handler-h');
 			$this->fail('A draw without a sample schema must be refused.');
 		} catch (RefusedException $e) {
 			$this->assertSame('review-recall-sample-unavailable', $e->getRule());
@@ -345,7 +353,7 @@ class RecallSamplesTest extends TestCase {
 		$this->batches->expects($this->never())->method('createSampleBatch');
 
 		try {
-			$samples->draw(caseId: 'case-x', size: 2, assignee: 'reviewer-a', userId: 'handler-h', seed: 3);
+			$samples->draw(caseId: 'case-x', request: ['size' => 2, 'assignee' => 'reviewer-a', 'seed' => 3], userId: 'handler-h');
 			$this->fail('A sample the register refuses must be refused.');
 		} catch (RefusedException $e) {
 			$this->assertSame('review-recall-sample-unavailable', $e->getRule());

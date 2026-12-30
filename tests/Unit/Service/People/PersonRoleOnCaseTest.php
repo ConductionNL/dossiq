@@ -22,12 +22,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\People;
 
 use OCA\Dossiq\Service\People\PersonRoleOnCase;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Every property reads back what the constructor was given.
  *
- * @covers \OCA\Dossiq\Service\People\PersonRoleOnCase
  */
+#[CoversClass(\OCA\Dossiq\Service\People\PersonRoleOnCase::class)]
 class PersonRoleOnCaseTest extends TestCase {
 	/**
 	 * Each property reads back unchanged.

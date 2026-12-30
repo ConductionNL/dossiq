@@ -26,17 +26,17 @@ use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Intake\PortalReportCase
- * @uses   \OCA\Dossiq\Service\Intake\SystemCaseStore
- * @uses   \OCA\Dossiq\Service\Support\UnscopedObjectReader
- * @uses   \OCA\Dossiq\Service\Intake\WrittenCase
- * @uses   \OCA\Dossiq\Service\Intake\CaseOpeningDefaults
- * @uses   \OCA\Dossiq\Service\Support\ReadableDay
- * @uses   \OCA\Dossiq\Service\Support\ObjectSearch
- * @uses \OCA\Dossiq\Service\CaseType\CaseTypeHandling
- */
+#[CoversClass(\OCA\Dossiq\Service\Intake\PortalReportCase::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\SystemCaseStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\UnscopedObjectReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\WrittenCase::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\CaseOpeningDefaults::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReadableDay::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeHandling::class)]
 class PortalReportCaseTest extends TestCase {
 
 	/**
@@ -185,4 +185,30 @@ class PortalReportCaseTest extends TestCase {
 		self::assertArrayNotHasKey(key: 'assignedGroup', array: $case);
 		self::assertSame(expected: ['caseType' => 'type-report', 'title' => 'Melding', 'portalReportRef' => 'report-5'], actual: $case);
 	}//end testAnUnreadableReceiptLeavesTheStartDateOut()
+
+	/**
+	 * A report with no receipt moment at all gets no start date either: an empty stamp is not "now".
+	 * @return void
+	 */
+	public function testAReportWithoutAReceiptMomentLeavesTheStartDateOut(): void {
+		$case = $this->opener()->caseFor(
+			report: ['id' => 'report-6'],
+			caseType: ['id' => 'type-report', 'title' => 'Melding']
+		);
+
+		self::assertArrayNotHasKey(key: 'startDate', array: $case);
+	}//end testAReportWithoutAReceiptMomentLeavesTheStartDateOut()
+
+	/**
+	 * A readable receipt moment becomes the start date, as a calendar day.
+	 * @return void
+	 */
+	public function testAReadableReceiptMomentBecomesTheStartDate(): void {
+		$case = $this->opener()->caseFor(
+			report: ['id' => 'report-7', 'receivedAt' => '2026-03-04T23:30:00+00:00'],
+			caseType: ['id' => 'type-report', 'title' => 'Melding']
+		);
+
+		self::assertSame(expected: '2026-03-04', actual: $case['startDate']);
+	}//end testAReadableReceiptMomentBecomesTheStartDate()
 }//end class

@@ -31,7 +31,7 @@ namespace OCA\Dossiq\Listener;
 
 use OCA\Dossiq\BackgroundJob\MandatoryAdviceJob;
 use OCA\Dossiq\Kernel\Contracts\ObjectSchemaSlugResolverInterface;
-use OCA\Dossiq\Listener\Support\ReadsQuietEvent;
+use OCA\Dossiq\Listener\Support\QuietWrite;
 use OCA\Dossiq\Service\Intake\ReceiptMoment;
 use Override;
 use OCP\BackgroundJob\IJobList;
@@ -46,8 +46,6 @@ use OCP\EventDispatcher\IEventListener;
  * @spec openspec/specs/consultation-management/spec.md
  */
 class MandatoryAdviceOnReceiptListener implements IEventListener {
-
-	use ReadsQuietEvent;
 
 	/**
 	 * Constructor.
@@ -77,7 +75,7 @@ class MandatoryAdviceOnReceiptListener implements IEventListener {
 	#[Override]
 	public function handle(Event $event): void {
 		// A re-import asks no adviser for advice on a case that was received long ago.
-		if ($this->isQuiet(event: $event) === true) {
+		if ((new QuietWrite())->silences(event: $event) === true) {
 			return;
 		}
 

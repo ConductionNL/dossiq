@@ -23,19 +23,21 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\MyTeamController;
+use OCA\Dossiq\Service\Team\CarriedTeams;
 use OCA\Dossiq\Service\Team\PrimaryTeamService;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The team endpoint behind the `@myTeam` filter token.
- *
- * @covers \OCA\Dossiq\Controller\MyTeamController
- * @uses \OCA\Dossiq\Service\Team\TeamQueueGroupIds
  */
+#[UsesClass(\OCA\Dossiq\Service\Team\TeamQueueGroupIds::class)]
+#[CoversClass(\OCA\Dossiq\Controller\MyTeamController::class)]
 class MyTeamControllerTest extends TestCase {
 
 	/**
@@ -98,6 +100,40 @@ class MyTeamControllerTest extends TestCase {
 			actual: $response->getData()
 		);
 	}//end testTheSignedInUsersTeamIsAnswered()
+
+	/**
+	 * A read answer is kept for the page to carry; an unreadable one is not.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/page-renders-without-openregister-reads/specs/my-team/spec.md#requirement-the-page-carries-the-teams-without-reading-openregister
+	 */
+	public function testTheAnswerIsKeptForThePage(): void {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('pieter');
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+
+		$teams = $this->createMock(PrimaryTeamService::class);
+		$teams->method('teamsOf')->willReturnOnConsecutiveCalls(
+			[['groupId' => 'woo', 'name' => 'Woo']],
+			$this->throwException(exception: new \RuntimeException('store down'))
+		);
+
+		$carried = $this->createMock(CarriedTeams::class);
+		$carried->expects($this->once())->method('remember')
+			->with('pieter', ['groupId' => 'woo', 'name' => 'Woo', 'groupIds' => ['woo'], 'names' => ['Woo']]);
+
+		$controller = new MyTeamController(
+			request: $this->createMock(IRequest::class),
+			teams: $teams,
+			userSession: $session,
+			carried: $carried,
+		);
+
+		$this->assertSame(expected: Http::STATUS_OK, actual: $controller->show()->getStatus());
+		$this->assertSame(expected: Http::STATUS_SERVICE_UNAVAILABLE, actual: $controller->show()->getStatus());
+	}//end testTheAnswerIsKeptForThePage()
 
 	/**
 	 * Roles that cannot be read answer 503, not a guessed or empty team.

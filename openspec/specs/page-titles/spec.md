@@ -19,6 +19,7 @@ case.
 - **THEN** the tab reads "Cases - Dossiq - Conduction Nextcloud"
 
 #### Scenario: Moving from page to page
+@e2e tests/e2e/page-titles.spec.ts
 - **GIVEN** a user is on the case list
 - **WHEN** they open a case and then the landing page
 - **THEN** the tab reads "Case - Dossiq - Conduction Nextcloud" and then "My work - Dossiq - Conduction Nextcloud", never with two page names

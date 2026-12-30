@@ -26,15 +26,15 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * REQ-CSS-1 and REQ-CSS-2 behind the case page's Plan a session action.
- *
- * @covers \OCA\Dossiq\Controller\CaseSessionController
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseSessionController::class)]
 class CaseSessionControllerTest extends TestCase {
 
 	/** @var SessionServiceInterface&MockObject */
@@ -124,8 +124,7 @@ class CaseSessionControllerTest extends TestCase {
 			'hoorgesprek',
 			'2026-12-10T10:00:00+01:00',
 			'pieter',
-			[['role' => 'Klager', 'name' => 'Sanne de Vries']],
-			['location' => 'Stadhuis, kamer 2'],
+			['invitees' => [['role' => 'Klager', 'name' => 'Sanne de Vries']], 'location' => 'Stadhuis, kamer 2'],
 		)->willReturn(['id' => 'session-1', 'status' => 'planned']);
 
 		$response = $this->controller()->create(caseId: 'case-1');
@@ -143,7 +142,7 @@ class CaseSessionControllerTest extends TestCase {
 		$this->params = ['sessionKey' => 'hoorgesprek', 'scheduledDate' => '2026-12-10T10:00:00+01:00', 'chairpersonId' => 'fatma'];
 		$this->caseAccess->method('allowsHandle')->willReturn(true);
 		$this->sessions->expects($this->once())->method('schedule')
-			->with('case-1', 'hoorgesprek', '2026-12-10T10:00:00+01:00', 'fatma', [], [])
+			->with('case-1', 'hoorgesprek', '2026-12-10T10:00:00+01:00', 'fatma', ['invitees' => []])
 			->willReturn(['id' => 'session-1']);
 
 		$this->assertSame(expected: Http::STATUS_CREATED, actual: $this->controller()->create(caseId: 'case-1')->getStatus());

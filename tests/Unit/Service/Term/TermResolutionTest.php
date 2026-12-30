@@ -399,6 +399,34 @@ class TermResolutionTest extends TestCase {
 	}//end testADerivedCaseTypeRunsOnItsParentsTerm()
 
 	/**
+	 * An ancestor named only by `slug` is found by it, and an ancestor without a name is skipped without asking for its terms.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/woo-request-intake/spec.md#requirement-armed-means-a-term-runs-counted-from-when-the-requester-sent-it-req-wto-002
+	 */
+	public function testAnAncestorIsFoundByItsSlugAndANamelessOneIsSkipped(): void {
+		$woo = $this->definition(['id' => 'woo', 'caseType' => 'woo-verzoek', 'standardDurationDays' => 28]);
+		$asked = [];
+		$terms = $this->createMock(originalClassName: TermService::class);
+		$terms->method('definitionsFor')->willReturnCallback(
+			static function (string $caseType) use ($woo, &$asked): array {
+				$asked[] = $caseType;
+				return ($caseType === 'woo-verzoek' ? [$woo] : []);
+			}
+		);
+		$types = $this->createMock(originalClassName: CaseTypeResolverInterface::class);
+		$types->method('chainFor')->willReturn(
+			[['id' => 'site-uuid', 'identifier' => 'woo-verzoek-site'], ['id' => 'blank-uuid'], ['id' => 'woo-uuid', 'slug' => 'woo-verzoek']]
+		);
+
+		$answer = (new TermResolution(terms: $terms, types: $types))->resolve(caseType: 'woo-verzoek-site', context: ['caseTypeId' => 'site-uuid']);
+
+		$this->assertSame('woo', $answer['definition']['id']);
+		$this->assertSame(['woo-verzoek-site', 'woo-verzoek'], $asked);
+	}//end testAnAncestorIsFoundByItsSlugAndANamelessOneIsSkipped()
+
+	/**
 	 * A child's own definition wins over its parent's.
 	 *
 	 * @return void

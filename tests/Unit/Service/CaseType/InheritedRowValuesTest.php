@@ -21,15 +21,15 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\CaseType;
 
 use OCA\Dossiq\Service\CaseType\InheritedRowValues;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * What a child type's own declaration means for the merge.
  *
- * @covers \OCA\Dossiq\Service\CaseType\InheritedRowValues
- *
  * @spec openspec/specs/case-types/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseType\InheritedRowValues::class)]
 final class InheritedRowValuesTest extends TestCase {
 
 	/**

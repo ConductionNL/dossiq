@@ -20,6 +20,7 @@ dossiq MUST answer every mandate question (may this person perform this act for 
 - THEN the transition proceeds and decidiq's use log holds one use naming the person, the act, the case and the delegation
 
 #### Scenario: A refused act goes to someone who may
+@e2e exclude covered by tests/Unit/Service/Mandate/CaseMandatesTest.php::testTheHoldersBecomeTheTasksCandidates (phpunit)
 
 - GIVEN a person decidiq refuses for an act on a case
 - WHEN they escalate

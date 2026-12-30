@@ -44,6 +44,8 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Hand-written fake OpenRegister ObjectService — real named parameters (not
@@ -150,20 +152,17 @@ final class CsfFakeFederatedShare {
 	}//end getId()
 }//end class
 
-/**
- * @covers \OCA\Dossiq\Service\CaseSharingService
- *
- * @uses \OCA\Dossiq\Service\Access\CaseAccessQuestion
- * @uses \OCA\Dossiq\Service\Sharing\AccessLinkProjection
- * @uses \OCA\Dossiq\Service\Sharing\CaseAccessLinkService
- * @uses \OCA\Dossiq\Service\Sharing\CaseLinkShares
- * @uses \OCA\Dossiq\Service\Sharing\CaseLinkShareRecord
- * @uses \OCA\Dossiq\Service\Sharing\FederatedCaseShareService
- * @uses \OCA\Dossiq\Service\Sharing\FederatedShareSnapshot
- * @uses \OCA\Dossiq\Service\Sharing\OpenRegisterSharingGateway
- * @uses \OCA\Dossiq\Service\Sharing\FederatedShareRequest
- * @uses \OCA\Dossiq\Service\Sharing\FederatedShareStore
- */
+#[CoversClass(\OCA\Dossiq\Service\CaseSharingService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseAccessQuestion::class)]
+#[UsesClass(\OCA\Dossiq\Service\Sharing\AccessLinkProjection::class)]
+#[UsesClass(\OCA\Dossiq\Service\Sharing\CaseAccessLinkService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Sharing\CaseLinkShares::class)]
+#[UsesClass(\OCA\Dossiq\Service\Sharing\CaseLinkShareRecord::class)]
+#[UsesClass(\OCA\Dossiq\Service\Sharing\FederatedCaseShareService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Sharing\FederatedShareSnapshot::class)]
+#[UsesClass(\OCA\Dossiq\Service\Sharing\OpenRegisterSharingGateway::class)]
+#[UsesClass(\OCA\Dossiq\Service\Sharing\FederatedShareRequest::class)]
+#[UsesClass(\OCA\Dossiq\Service\Sharing\FederatedShareStore::class)]
 class CaseSharingServiceFederationTest extends TestCase {
 	private CsfFakeObjectService $objects;
 
@@ -324,14 +323,7 @@ class CaseSharingServiceFederationTest extends TestCase {
 	 * @return void
 	 */
 	public function testCreateFederatedShareIncludesOnlyAllowListedFields(): void {
-		$result = $this->service->createFederatedShare(
-			'case-1',
-			'partner@remote.example',
-			['title', 'status'],
-			[],
-			'bekijken',
-			'alice',
-		);
+		$result = $this->service->createFederatedShare(['caseId' => 'case-1', 'remoteCloudId' => 'partner@remote.example', 'sharedFields' => ['title', 'status'], 'sharedDocuments' => [], 'permissionLevel' => 'bekijken', 'createdBy' => 'alice']);
 
 		self::assertArrayNotHasKey('error', $result);
 		self::assertSame(
@@ -345,14 +337,7 @@ class CaseSharingServiceFederationTest extends TestCase {
 	 * @return void
 	 */
 	public function testCreateFederatedShareRejectsDisallowedField(): void {
-		$result = $this->service->createFederatedShare(
-			'case-1',
-			'partner@remote.example',
-			['internalRiskScore'],
-			[],
-			'bekijken',
-			'alice',
-		);
+		$result = $this->service->createFederatedShare(['caseId' => 'case-1', 'remoteCloudId' => 'partner@remote.example', 'sharedFields' => ['internalRiskScore'], 'sharedDocuments' => [], 'permissionLevel' => 'bekijken', 'createdBy' => 'alice']);
 
 		self::assertArrayHasKey('error', $result);
 		self::assertStringContainsString('internalRiskScore', $result['error']);
@@ -363,14 +348,7 @@ class CaseSharingServiceFederationTest extends TestCase {
 	 * @return void
 	 */
 	public function testSelfAndRelationsCanNeverCrossTheBoundary(): void {
-		$result = $this->service->createFederatedShare(
-			'case-1',
-			'partner@remote.example',
-			['title', '@self', 'relations'],
-			[],
-			'bekijken',
-			'alice',
-		);
+		$result = $this->service->createFederatedShare(['caseId' => 'case-1', 'remoteCloudId' => 'partner@remote.example', 'sharedFields' => ['title', '@self', 'relations'], 'sharedDocuments' => [], 'permissionLevel' => 'bekijken', 'createdBy' => 'alice']);
 
 		self::assertArrayHasKey('error', $result);
 		self::assertCount(0, $this->federation->created);
@@ -380,14 +358,7 @@ class CaseSharingServiceFederationTest extends TestCase {
 	 * @return void
 	 */
 	public function testCreateFederatedShareRejectsDocumentNotAttachedToCase(): void {
-		$result = $this->service->createFederatedShare(
-			'case-1',
-			'partner@remote.example',
-			['title'],
-			['doc-1', 'doc-999'],
-			'bekijken',
-			'alice',
-		);
+		$result = $this->service->createFederatedShare(['caseId' => 'case-1', 'remoteCloudId' => 'partner@remote.example', 'sharedFields' => ['title'], 'sharedDocuments' => ['doc-1', 'doc-999'], 'permissionLevel' => 'bekijken', 'createdBy' => 'alice']);
 
 		self::assertArrayHasKey('error', $result);
 		self::assertStringContainsString('doc-999', $result['error']);
@@ -397,14 +368,7 @@ class CaseSharingServiceFederationTest extends TestCase {
 	 * @return void
 	 */
 	public function testCreateFederatedShareMintsReadOnlyOrShare(): void {
-		$this->service->createFederatedShare(
-			'case-1',
-			'partner@remote.example',
-			['title'],
-			['doc-1'],
-			'bekijken',
-			'alice',
-		);
+		$this->service->createFederatedShare(['caseId' => 'case-1', 'remoteCloudId' => 'partner@remote.example', 'sharedFields' => ['title'], 'sharedDocuments' => ['doc-1'], 'permissionLevel' => 'bekijken', 'createdBy' => 'alice']);
 
 		self::assertCount(1, $this->federation->created);
 		$params = array_values($this->federation->created)[0];
@@ -425,7 +389,7 @@ class CaseSharingServiceFederationTest extends TestCase {
 					&& $payload['resource'] === 'case-1';
 			}));
 
-		$this->service->createFederatedShare('case-1', 'partner@remote.example', ['title'], [], 'bekijken', 'alice');
+		$this->service->createFederatedShare(['caseId' => 'case-1', 'remoteCloudId' => 'partner@remote.example', 'sharedFields' => ['title'], 'sharedDocuments' => [], 'permissionLevel' => 'bekijken', 'createdBy' => 'alice']);
 	}//end testCreateFederatedShareEmitsAuditEntry()
 
 	/**
@@ -450,7 +414,7 @@ class CaseSharingServiceFederationTest extends TestCase {
 			$this->createMock(IGroupManager::class),
 		);
 
-		$result = $service->createFederatedShare('case-1', 'partner@remote.example', ['title'], [], 'bekijken', 'alice');
+		$result = $service->createFederatedShare(['caseId' => 'case-1', 'remoteCloudId' => 'partner@remote.example', 'sharedFields' => ['title'], 'sharedDocuments' => [], 'permissionLevel' => 'bekijken', 'createdBy' => 'alice']);
 
 		self::assertArrayHasKey('error', $result);
 		self::assertStringContainsString('federation leaf', $result['error']);
@@ -460,7 +424,7 @@ class CaseSharingServiceFederationTest extends TestCase {
 	 * @return void
 	 */
 	public function testRevokeFederatedShareSetsOrStatusRevoked(): void {
-		$created = $this->service->createFederatedShare('case-1', 'partner@remote.example', ['title'], [], 'bekijken', 'alice');
+		$created = $this->service->createFederatedShare(['caseId' => 'case-1', 'remoteCloudId' => 'partner@remote.example', 'sharedFields' => ['title'], 'sharedDocuments' => [], 'permissionLevel' => 'bekijken', 'createdBy' => 'alice']);
 		$shareId = (string)$created['id'];
 
 		$result = $this->service->revokeFederatedShare($shareId, 'bob');
@@ -495,7 +459,7 @@ class CaseSharingServiceFederationTest extends TestCase {
 	 * @return void
 	 */
 	public function testGetCaseIdForFederatedShareResolvesCreatedShare(): void {
-		$created = $this->service->createFederatedShare('case-1', 'partner@remote.example', ['title'], [], 'bekijken', 'alice');
+		$created = $this->service->createFederatedShare(['caseId' => 'case-1', 'remoteCloudId' => 'partner@remote.example', 'sharedFields' => ['title'], 'sharedDocuments' => [], 'permissionLevel' => 'bekijken', 'createdBy' => 'alice']);
 
 		$caseId = $this->service->getCaseIdForFederatedShare((string)$created['id']);
 		self::assertSame('case-1', $caseId);

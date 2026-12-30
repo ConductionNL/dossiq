@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Repair\Support;
 
 use DateTimeImmutable;
+use OCA\Dossiq\Tests\Support\TermEventArgs;
 use OCA\Dossiq\Exception\NoTermDefinitionException;
 use OCA\Dossiq\Kernel\Contracts\CaseTypeSlugResolverInterface;
 use OCA\Dossiq\Kernel\Contracts\IntakeTermStartInterface;
@@ -30,6 +31,8 @@ use OCA\Dossiq\Repair\Support\CaseClockRebind;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\FlowTimerEngine;
 use OCA\Dossiq\Service\TermKind;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,13 +40,13 @@ use Psr\Log\LoggerInterface;
 /**
  * One open case moved onto its statutory term.
  *
- * @covers \OCA\Dossiq\Repair\Support\CaseClockRebind
- * @uses   \OCA\Dossiq\Service\Support\FlowTimerEngine
- * @uses   \OCA\Dossiq\Service\Support\ReferencedUuid
- * @uses   \OCA\Dossiq\Service\TermKind
  *
  * @spec openspec/changes/archive/2026-12-07-one-term-capability/specs/termijn-binding/spec.md#requirement-every-clock-on-a-case-is-a-term-instance-req-term-one-01
  */
+#[CoversClass(\OCA\Dossiq\Repair\Support\CaseClockRebind::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\FlowTimerEngine::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReferencedUuid::class)]
+#[UsesClass(\OCA\Dossiq\Service\TermKind::class)]
 final class CaseClockRebindTest extends TestCase {
 	/**
 	 * The term store.
@@ -108,11 +111,13 @@ final class CaseClockRebindTest extends TestCase {
 			->with('case-1', 'omgevingsvergunning', $this->isInstanceOf(DateTimeImmutable::class), $this->arrayHasKey('definition'))
 			->willReturn(['id' => 'inst-1', 'endDateCurrent' => '2027-04-27']);
 		$this->terms->expects($this->once())->method('recordEvent')->with(
+			TermEventArgs::starting(
 			'inst-1',
 			'rebound',
 			'one-term-capability',
 			"The case's own deadline 2027-04-01 is now the statutory term's end 2027-04-27.",
 			26
+			)
 		);
 
 		$answer = $this->rebind()->rebind(

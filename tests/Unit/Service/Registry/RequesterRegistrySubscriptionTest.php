@@ -20,6 +20,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * contacts-domain 4.3 (Tier B B22): a case's requester is kept current from
@@ -32,14 +34,13 @@ use RuntimeException;
  * the way the real one does, and the schemas are the shipped fragment
  * 25-brp-kvk.json, so a fragment without the annotation fails here.
  *
- * @covers \OCA\Dossiq\Service\Registry\RequesterRegistrySubscription
- * @covers \OCA\Dossiq\Listener\RequesterRegistrySubscriptionListener
- * @uses \OCA\Dossiq\Service\Registry\SubscriptionRun
- * @uses \OCA\Dossiq\Service\ObjectSchemaSlugResolver
- *
  * @spec openspec/changes/archive/2026-12-07-contacts-domain/tasks.md#4-the-contact-reference-on-a-contact-moment
- * @uses \OCA\Dossiq\Service\Support\ReferenceId
  */
+#[CoversClass(\OCA\Dossiq\Service\Registry\RequesterRegistrySubscription::class)]
+#[CoversClass(\OCA\Dossiq\Listener\RequesterRegistrySubscriptionListener::class)]
+#[UsesClass(\OCA\Dossiq\Service\Registry\SubscriptionRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\ObjectSchemaSlugResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReferenceId::class)]
 class RequesterRegistrySubscriptionTest extends TestCase {
 
 	/** @var object The registry double. */
@@ -222,6 +223,26 @@ class RequesterRegistrySubscriptionTest extends TestCase {
 			$this->assertNotContains($identity, $annotation['owned'], 'The identity is how the update finds the row; the registry does not rewrite it.');
 		}
 	}//end testTheShippedSchemasAreRegistryBacked()
+
+	/**
+	 * The address is one of the properties the registry owns, so a reported move reaches the contact.
+	 *
+	 * OpenRegister applies a registry's change only to the properties the schema
+	 * lists as owned. Dossiq's share of "a registry reports a new address" is
+	 * that the address is on that list; without it the move would be dropped.
+	 *
+	 * @spec openspec/specs/brp-register/spec.md#requirement-a-person-or-company-is-taken-over-from-its-registry-and-keeps-following-it-req-crs-05
+	 *
+	 * @return void
+	 */
+	public function testTheRegistryOwnsTheAddress(): void {
+		$fragment = json_decode((string)file_get_contents(__DIR__ . '/../../../../lib/Settings/register.d/25-brp-kvk.json'), true);
+		$schemas = $fragment['components']['schemas'];
+
+		foreach (['brpPerson' => 'residence', 'kvkCompany' => 'address'] as $slug => $address) {
+			$this->assertContains($address, $schemas[$slug]['x-openregister-registry']['owned'], "{$slug}: a move the registry reports would not be written onto the contact");
+		}
+	}//end testTheRegistryOwnsTheAddress()
 
 	/**
 	 * A BRP person named as requester is subscribed.

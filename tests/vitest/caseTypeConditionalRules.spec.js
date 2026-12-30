@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -237,6 +237,13 @@ describe('a case type rule as a row', () => {
 			line: 'dan bericht Weigering met bezwaarclausule versturen',
 			pill: 'off',
 		})
+	})
+
+	it('names the moment a rule fires on: a created case, a status by name or id, no moment at all', () => {
+		expect(caseTypeRuleRow({ id: 'c', when: { event: 'created' }, actions: [] }, fields, names).title).toBe('Als een zaak wordt aangemaakt')
+		expect(caseTypeRuleRow({ id: 's', when: { event: 'statusEntered', status: 'st-onbekend' }, actions: [] }, fields, names).title).toBe('Als status st-onbekend wordt')
+		expect(caseTypeRuleRow({ id: 'n', when: { event: 'statusEntered' }, actions: [] }, fields, {}).title).toBe('Als status  wordt')
+		expect(caseTypeRuleRow({ id: 'x', actions: [] }, fields, names).title).toBe('Altijd')
 	})
 
 	it('round-trips every condition kind through the editor', () => {

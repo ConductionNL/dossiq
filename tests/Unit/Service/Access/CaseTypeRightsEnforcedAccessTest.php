@@ -41,6 +41,9 @@ use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
 use PDO;
+use PHPUnit\Framework\Attributes\CoversNothing;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -48,11 +51,10 @@ use Psr\Log\NullLogger;
 /**
  * OpenRegister's real classes replace the stubs for the whole process once
  * loaded, so each test runs in a process of its own.
- *
- * @coversNothing
- * @runTestsInSeparateProcesses
- * @preserveGlobalState disabled
  */
+#[CoversNothing]
+#[RunTestsInSeparateProcesses]
+#[PreserveGlobalState(false)]
 class CaseTypeRightsEnforcedAccessTest extends TestCase {
 
 	/**
@@ -414,15 +416,21 @@ class CaseTypeRightsEnforcedAccessTest extends TestCase {
 		$organisation->method('isAdminOverrideEnabled')->willReturn(false);
 
 		$searchClass = 'OCA\\OpenRegister\\Db\\MagicMapper\\MagicSearchHandler';
-		$search = new $searchClass(
-			$db,
-			new NullLogger(),
-			$rbac,
-			$organisation,
-			$this->createMock('OCA\\OpenRegister\\Service\\Object\\SchemaTypeConverter'),
-			$this->createMock('OCA\\OpenRegister\\Service\\DateTimeNormalizer'),
-			relatedRows: $this->createMock('OCA\\OpenRegister\\Service\\Query\\RelatedRowQueryApplier')
-		);
+		$magicNs = 'OCA\\OpenRegister\\Db\\MagicMapper\\';
+		$converter = $this->createMock('OCA\\OpenRegister\\Service\\Object\\SchemaTypeConverter');
+		$normalizer = $this->createMock('OCA\\OpenRegister\\Service\\DateTimeNormalizer');
+		$related = $this->createMock('OCA\\OpenRegister\\Service\\Query\\RelatedRowQueryApplier');
+		if (class_exists($magicNs . 'MagicSearchCore') === true) {
+			// OpenRegister main groups the handler's collaborators into a core and an access value object.
+			$coreClass = $magicNs . 'MagicSearchCore';
+			$accessClass = $magicNs . 'MagicSearchAccess';
+			$search = new $searchClass(
+				new $coreClass($db, new NullLogger(), $converter, $normalizer),
+				new $accessClass($rbac, $organisation, $related)
+			);
+		} else {
+			$search = new $searchClass($db, new NullLogger(), $rbac, $organisation, $converter, $normalizer, relatedRows: $related);
+		}
 		// OpenRegister main asks for one WhereClauseRequest over a MagicReadTable.
 		$magic = 'OCA\\OpenRegister\\Db\\MagicMapper\\';
 		if (method_exists($search, 'buildWhereClause') === true) {

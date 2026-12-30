@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Dossiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -42,7 +42,7 @@ const SEEDED = [
 	'objection',
 	'decision',
 	'objectionProceeding',
-	'bezwaaradviescommissie',
+	'objectionAdvisoryCommittee',
 	'case',
 ]
 
@@ -106,7 +106,7 @@ test.describe('Deliberation on a committee advice request is guarded', () => {
 			receiptDate: new Date().toISOString().slice(0, 10),
 			status: 'Received',
 		})
-		committee = await create('bezwaaradviescommissie', {
+		committee = await create('objectionAdvisoryCommittee', {
 			name: `${RUN_PREFIX} commissie`,
 			type: 'BAC',
 			chair: 'admin',

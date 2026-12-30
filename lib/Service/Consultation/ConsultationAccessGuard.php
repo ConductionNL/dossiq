@@ -164,6 +164,32 @@ class ConsultationAccessGuard implements ConsultationAccessGuardInterface {
 	}//end requireUser()
 
 	/**
+	 * Refuse a caller who may not act on the case a new consultation is asked on.
+	 *
+	 * The background service account may; a blank case is left to the field validation.
+	 *
+	 * @param string $caseId The case the consultation is asked on.
+	 *
+	 * @return JSONResponse|null Null when allowed, a 401 or 403 response otherwise.
+	 *
+	 * @spec openspec/specs/consultation-management/spec.md#requirement-consultations-must-be-first-class-entities-linked-to-parent-cases
+	 */
+	#[Override]
+	public function requireCaseHandler(string $caseId): ?JSONResponse {
+		$user = $this->userSession->getUser();
+		if ($user === null) {
+			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
+		}
+
+		$caseId = trim($caseId);
+		if ($caseId === '' || $this->isServiceAccount(user: $user) === true || $this->caseAccess->allowsHandle(caseId: $caseId, user: $user) === true) {
+			return null;
+		}
+
+		return new JSONResponse(['error' => 'You may not ask for advice on this case'], Http::STATUS_FORBIDDEN);
+	}//end requireCaseHandler()
+
+	/**
 	 * The signed-in user's UID, or an empty string when there is no session.
 	 *
 	 * @return string The current UID.
@@ -212,7 +238,7 @@ class ConsultationAccessGuard implements ConsultationAccessGuardInterface {
 			);
 		}
 
-		return new ConsultationAccess(error: null, consultation: $consultation);
+		return new ConsultationAccess(error: null, consultation: $consultation, uid: $user->getUID());
 	}//end authorize()
 
 	/**

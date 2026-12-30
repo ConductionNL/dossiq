@@ -29,16 +29,18 @@ use OCA\Dossiq\Service\BerichtenboxService;
 use OCA\Dossiq\Service\CaseReassignmentService;
 use OCA\Dossiq\Service\CaseTransferService;
 use OCA\Dossiq\Service\Transfer\InternalHandover;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionParameter;
+use PHPUnit\Framework\Attributes\CoversNothing;
 
 /**
  * A defaulted flag lets a plain call commit a caseload release, drop the Awb
  * 2:3 doorzending declaration or record a simulated letter as real without
  * saying so; with no default, every caller says which.
  *
- * @coversNothing
  */
+#[CoversNothing]
 class DeclaredFlagsArePassedTest extends TestCase {
 
 	/**
@@ -70,10 +72,9 @@ class DeclaredFlagsArePassedTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider arguments
-	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
+	#[DataProvider('arguments')]
 	public function testTheArgumentHasNoDefault(string $class, string $method, string $name): void {
 		$parameter = new ReflectionParameter(function: [$class, $method], param: $name);
 

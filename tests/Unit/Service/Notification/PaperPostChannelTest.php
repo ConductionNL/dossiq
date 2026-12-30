@@ -29,12 +29,12 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Notification\PaperPostChannel
- * @covers \OCA\Dossiq\Service\Notification\PaperLetter
- * @uses \OCA\Dossiq\Service\AssigneeResolver
- */
+#[CoversClass(\OCA\Dossiq\Service\Notification\PaperPostChannel::class)]
+#[CoversClass(\OCA\Dossiq\Service\Notification\PaperLetter::class)]
+#[UsesClass(\OCA\Dossiq\Service\AssigneeResolver::class)]
 final class PaperPostChannelTest extends TestCase {
 
 	/**
@@ -178,6 +178,14 @@ final class PaperPostChannelTest extends TestCase {
 		self::assertSame(expected: 'Print and post: Ontvangstbevestiging van uw aanvraag', actual: $task['title']);
 		self::assertSame(expected: ['available', 'jan', 'behandelaars'], actual: [$task['status'], $task['assignee'], $task['assigneeGroup']]);
 		self::assertSame(expected: 'doc-1', actual: $task['metadata']['dossiq']['paperPost']['letter']);
+		self::assertSame(
+			expected: ['ontvangstbevestiging', 'acknowledgement', 42],
+			actual: [
+				$task['metadata']['dossiq']['paperPost']['template'],
+				$task['metadata']['dossiq']['paperPost']['moment'],
+				$task['metadata']['dossiq']['paperPost']['fileId'],
+			]
+		);
 		self::assertArrayNotHasKey(key: 'onceKey', array: $task);
 	}//end testThePostNoticeBecomesALetterAndAPrintTask()
 

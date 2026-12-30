@@ -34,6 +34,8 @@ use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * ObjectService stub matching the named-argument signatures used by PublicationService.
@@ -65,10 +67,10 @@ interface PublicationObjectServiceStub {
 /**
  * Unit tests for PublicationService.
  *
- * @covers \OCA\Dossiq\Service\PublicationService
- * @uses \OCA\Dossiq\Service\Publication\PublicationDateRule
- * @uses \OCA\Dossiq\Service\Publication\PublishedCase
  */
+#[CoversClass(\OCA\Dossiq\Service\PublicationService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Publication\PublicationDateRule::class)]
+#[UsesClass(\OCA\Dossiq\Service\Publication\PublishedCase::class)]
 class PublicationServiceTest extends TestCase {
 
 	/**

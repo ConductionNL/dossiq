@@ -39,17 +39,19 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The review endpoints' refusals.
  *
- * @covers \OCA\Dossiq\Controller\DocumentReviewController
- * @uses \OCA\Dossiq\Controller\Support\ReviewCaseCaller
- *
  * @spec openspec/specs/case-management/spec.md
  */
+#[UsesClass(\OCA\Dossiq\Controller\Support\ReviewCaseCaller::class)]
+#[CoversClass(\OCA\Dossiq\Controller\DocumentReviewController::class)]
 class DocumentReviewGateGoldenTest extends TestCase {
 	/**
 	 * The access guard double.
@@ -108,10 +110,9 @@ class DocumentReviewGateGoldenTest extends TestCase {
 	 *
 	 * @param string $endpoint The endpoint.
 	 *
-	 * @dataProvider endpoints
-	 *
 	 * @return void
 	 */
+	#[DataProvider('endpoints')]
 	public function testWithoutAUserTheCallIsUnauthenticated(string $endpoint): void {
 		$this->session->method('getUser')->willReturn(null);
 		$this->guard->expects(self::never())->method(self::anything());
@@ -126,10 +127,9 @@ class DocumentReviewGateGoldenTest extends TestCase {
 	 * @param string $endpoint The endpoint.
 	 * @param string $access   The access it needs.
 	 *
-	 * @dataProvider endpoints
-	 *
 	 * @return void
 	 */
+	#[DataProvider('endpoints')]
 	public function testWithoutTheNeededAccessTheCallIsForbidden(string $endpoint, string $access): void {
 		$user = $this->createMock(IUser::class);
 		$this->session->method('getUser')->willReturn($user);
@@ -150,10 +150,9 @@ class DocumentReviewGateGoldenTest extends TestCase {
 	 * @param string $endpoint The endpoint.
 	 * @param string $access   The access it needs.
 	 *
-	 * @dataProvider endpoints
-	 *
 	 * @return void
 	 */
+	#[DataProvider('endpoints')]
 	public function testWithTheNeededAccessTheCallIsServed(string $endpoint, string $access): void {
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('sanne');

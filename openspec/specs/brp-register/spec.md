@@ -108,6 +108,7 @@ A handler SHALL be able to take a person or company over from its national regis
 Rows: `5.11` (dossiq matrix).
 
 #### Scenario: A registry reports a new address
+@e2e exclude covered by tests/Unit/Service/Registry/RequesterRegistrySubscriptionTest.php::testTheRegistryOwnsTheAddress (phpunit); OpenRegister applies the move to the owned properties, Dossiq declares the address owned and subscribes the requester (testABrpRequesterIsSubscribed)
 - **GIVEN** a contact taken over from the person registry
 - **WHEN** the registry reports that the person moved
 - **THEN** the contact carries the new address without a handler typing it

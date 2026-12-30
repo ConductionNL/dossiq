@@ -23,13 +23,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
 use OCA\Dossiq\Tests\Support\RealSchemaValidator;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * REQ-WRG-001, REQ-WRG-002 and REQ-WRG-003 against the merged register.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class DisclosureRefusalGroundsSeedTest extends TestCase {
 
 	/**

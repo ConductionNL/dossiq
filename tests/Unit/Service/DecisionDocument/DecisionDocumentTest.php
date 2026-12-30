@@ -38,6 +38,8 @@ use OCA\OpenRegister\Service\Rules\NamedConditionEvaluator;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A stand-in for OpenRegister's named-condition evaluator with a tiny dialect:
@@ -74,16 +76,16 @@ class FixtureConditionEvaluator {
 /**
  * The decision document capability on the fixture kind `notice` of case type `fixture-case`.
  *
- * @covers \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition
- * @covers \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator
- * @covers \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle
- * @uses   \OCA\Dossiq\Service\FrozenRecord\FreezeDefinition
- * @uses   \OCA\Dossiq\Service\FrozenRecord\FrozenRecordGuard
- * @uses   \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\FrozenRecord\CanonicalValue
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentMove
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentStatuses
  */
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition::class)]
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator::class)]
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle::class)]
+#[UsesClass(\OCA\Dossiq\Service\FrozenRecord\FreezeDefinition::class)]
+#[UsesClass(\OCA\Dossiq\Service\FrozenRecord\FrozenRecordGuard::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\FrozenRecord\CanonicalValue::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentMove::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentStatuses::class)]
 class DecisionDocumentTest extends TestCase {
 
 	/**
@@ -255,6 +257,32 @@ class DecisionDocumentTest extends TestCase {
 		self::assertSame('fixture-kind', $draft['decisionKind']);
 		self::assertSame('case-1', $draft['caseId']);
 	}//end testDraft()
+
+	/**
+	 * The drafter's remedy clause wins; the kind, the case and the draft status do not move.
+	 *
+	 * @spec openspec/specs/decision-document/spec.md
+	 *
+	 * @return void
+	 */
+	public function testTheDraftersFieldWinsAndTheKindDoesNotMove(): void {
+		$draft = $this->lifecycle(container: $this->container())->draft(
+			definition: $this->definition(),
+			caseId: 'case-1',
+			fields: [
+				'remedyClause' => 'Object within four weeks.',
+				'kind' => 'another-kind',
+				'caseId' => 'case-2',
+				'currentStatus' => 'approved',
+			],
+		);
+
+		self::assertSame('Object within four weeks.', $draft['remedyClause']);
+		self::assertSame($this->definition()->template, $draft['template']);
+		self::assertSame('notice', $draft['kind']);
+		self::assertSame('case-1', $draft['caseId']);
+		self::assertSame('draft', $draft['currentStatus']);
+	}//end testTheDraftersFieldWinsAndTheKindDoesNotMove()
 
 	/**
 	 * Missing fields, a missing remedy clause and a failing rule are all listed.
@@ -513,6 +541,43 @@ class DecisionDocumentTest extends TestCase {
 	}//end testARequiredActThatIsMissingRefuses()
 
 	/**
+	 * A beschikking is approved under mandate for a decision type with an act, and refused for one without.
+	 *
+	 * @spec openspec/specs/decision-document/spec.md
+	 *
+	 * @return void
+	 */
+	public function testABeschikkingIsApprovedUnderMandateOrNotAtAll(): void {
+		$authority = $this->createMock(originalClassName: DecisionAuthority::class);
+		$authority->expects(self::once())->method('assertMayDecide')
+			->with('case-1', 'grant-act', 'alice', self::anything())
+			->willReturn('allocation-7');
+		$lifecycle = $this->lifecycle(container: $this->container(authority: $authority));
+		$beschikking = new DecisionDocumentDefinition(
+			kind: 'beschikking',
+			block: [
+				'remedyRequired' => false,
+				'authorityRequired' => true,
+				'statusNames' => ['approved' => 'approved-mandate'],
+				'decisionActs' => ['toekenning' => 'grant-act'],
+			]
+		);
+
+		$grant = array_merge(self::VALID, ['decisionType' => 'toekenning']);
+		$changes = $lifecycle->transition(definition: $beschikking, document: $grant, to: 'approved', actor: 'alice');
+		self::assertSame(expected: 'approved-mandate', actual: $changes['currentStatus']);
+		self::assertSame(expected: 'grant-act', actual: $changes['approvedAct']);
+		self::assertSame(expected: 'allocation-7', actual: $changes['approvedUnder']);
+
+		$refusal = array_merge(self::VALID, ['decisionType' => 'afwijzing']);
+		$this->refused(
+			call: fn () => $lifecycle->transition(definition: $beschikking, document: $refusal, to: 'approved', actor: 'alice'),
+			rule: 'decision-authority-undeclared',
+			status: RefusedException::STATUS_REFUSED
+		);
+	}//end testABeschikkingIsApprovedUnderMandateOrNotAtAll()
+
+	/**
 	 * Signing needs the signature and gives the document its number, once.
 	 *
 	 * @return void
@@ -580,6 +645,9 @@ class DecisionDocumentTest extends TestCase {
 		$signed = array_merge(self::VALID, ['currentStatus' => 'signed', 'reference' => 'N-2026-000001']);
 
 		self::assertSame('decision-document-frozen', $freeze->rule);
+		self::assertSame('notice', $freeze->successor['series'] ?? null);
+		self::assertSame('N', $freeze->successor['defaultPrefix'] ?? null);
+		self::assertSame('supersededBy', $freeze->successor['supersededByField'] ?? null);
 		self::assertTrue($guard->isFrozen(definition: $freeze, stored: $signed));
 		$this->refused(
 			fn () => $guard->assertUpdatable(definition: $freeze, stored: $signed, incoming: array_merge($signed, ['decision' => 'refused'])),

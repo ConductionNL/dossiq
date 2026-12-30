@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -247,6 +247,20 @@ describe('loadFilinqCompare', () => {
 		loadFilinqCompare({ roots })
 		expect(document.head.querySelectorAll('script')).toHaveLength(2)
 	})
+
+	it('loads into the window and document it is given, with the request token as nonce', async () => {
+		resetFilinqCompare()
+		const doc = document.implementation.createHTMLDocument('host')
+		const mountCompare = vi.fn()
+		const win = { OC: { requestToken: 'tok-1' }, OCA: {} }
+		const loaded = loadFilinqCompare({ roots: { filinq: '/apps/filinq' }, win, doc })
+
+		const script = doc.head.querySelector('script')
+		expect(script.nonce).toBe(btoa('tok-1'))
+		win.OCA.Filinq = { mountCompare }
+		script.onload()
+		expect(await loaded).toBe(mountCompare)
+	})
 })
 
 describe('the items of a delivered set', () => {
@@ -296,6 +310,21 @@ describe('the items of a delivered set', () => {
 			deliveredRef: { set: true, neq: '@row.originalRef' },
 		})
 		expect(compare.ariaLabel).toBe('Compare {fileName} with the original')
+	})
+
+	it('testNoFilesUrlOffersNoCompare', () => {
+		// Every widget of every page that offers Compare names the files URL
+		// the dialog reads; a widget without one has no Compare row action.
+		const widgets = manifest.pages.flatMap((p) => p.config?.widgets ?? [])
+		const compares = widgets.flatMap((w) =>
+			(w.content?.rowActions ?? [])
+				.filter((a) => a.dialog === 'DocumentCompareDialog')
+				.map((a) => ({ widget: w.id, filesUrl: a.props?.filesUrl })),
+		)
+		expect(compares.length).toBeGreaterThan(0)
+		for (const compare of compares) {
+			expect(compare.filesUrl, compare.widget).toMatch(/^\/apps\/dossiq\/api\/.+/)
+		}
 	})
 
 	it('opens the compare dialog on that item of that set of that case', () => {

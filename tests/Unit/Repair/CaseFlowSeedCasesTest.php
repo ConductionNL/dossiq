@@ -11,9 +11,6 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
- *
- * @covers \OCA\Dossiq\Repair\CaseFlowSeedCases
- * @covers \OCA\Dossiq\Repair\CaseFlowSeedRun
  */
 
 declare(strict_types=1);
@@ -27,9 +24,14 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Transitions\StatusTypeLookup;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
+#[CoversClass(\OCA\Dossiq\Repair\CaseFlowSeedCases::class)]
+#[CoversClass(\OCA\Dossiq\Repair\CaseFlowSeedRun::class)]
+#[UsesClass(\OCA\Dossiq\Repair\CaseFlowSeedIndex::class)]
 class CaseFlowSeedCasesTest extends TestCase {
 
 	/**

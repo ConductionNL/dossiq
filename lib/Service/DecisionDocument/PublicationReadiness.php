@@ -94,30 +94,71 @@ class PublicationReadiness {
 	 * @return void
 	 */
 	private function markReady(array $store, string $caseId): void {
-		[$objectService, $register] = $store;
 		try {
-			$case = $this->findObjectAsArray(
-				objectService: $objectService,
-				register: $register,
-				schema: $this->settingsService->getConfigValue('case_schema'),
-				id: $caseId,
-			);
-			if ($case === null || ($case['wooPublicationStatus'] ?? '') === 'published') {
-				return;
-			}
-
-			$this->patchObjectAsArray(
-				objectService: $objectService,
-				register: $register,
-				schema: $this->settingsService->getConfigValue('case_schema'),
-				id: $caseId,
-				changes: ['wooPublicationStatus' => 'ready'],
-			);
+			$this->setReady(store: $store, caseId: $caseId);
 		} catch (\Throwable $e) {
-			$this->logger->warning(
-				'PublicationReadiness: the case could not show that its decision is ready to publish',
-				['app' => AppIdentity::APP_ID, 'caseId' => $caseId, 'error' => $e->getMessage()],
-			);
+			$this->logNotReady(caseId: $caseId, error: $e->getMessage());
 		}
 	}//end markReady()
+
+	/**
+	 * Patch the case to ready unless it is missing or already published.
+	 *
+	 * @param array{0: object, 1: string} $store  The OpenRegister ObjectService and the dossiq register.
+	 * @param string                      $caseId The case UUID.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md
+	 */
+	private function setReady(array $store, string $caseId): void {
+		$case = $this->findCase(store: $store, caseId: $caseId);
+		if ($case === null || ($case['wooPublicationStatus'] ?? '') === 'published') {
+			return;
+		}
+
+		$this->patchObjectAsArray(
+			objectService: $store[0],
+			register: $store[1],
+			schema: $this->settingsService->getConfigValue('case_schema'),
+			id: $caseId,
+			changes: ['wooPublicationStatus' => 'ready'],
+		);
+	}//end setReady()
+
+	/**
+	 * The case as an array, or null when it is missing.
+	 *
+	 * @param array{0: object, 1: string} $store  The OpenRegister ObjectService and the dossiq register.
+	 * @param string                      $caseId The case UUID.
+	 *
+	 * @return array<string, mixed>|null The case.
+	 *
+	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md
+	 */
+	private function findCase(array $store, string $caseId): ?array {
+		return $this->findObjectAsArray(
+			objectService: $store[0],
+			register: $store[1],
+			schema: $this->settingsService->getConfigValue('case_schema'),
+			id: $caseId,
+		);
+	}//end findCase()
+
+	/**
+	 * Log that the case could not show its decision is ready to publish.
+	 *
+	 * @param string $caseId The case UUID.
+	 * @param string $error  The failure message.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md
+	 */
+	private function logNotReady(string $caseId, string $error): void {
+		$this->logger->warning(
+			'PublicationReadiness: the case could not show that its decision is ready to publish',
+			['app' => AppIdentity::APP_ID, 'caseId' => $caseId, 'error' => $error],
+		);
+	}//end logNotReady()
 }//end class

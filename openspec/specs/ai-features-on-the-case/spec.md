@@ -209,6 +209,7 @@ a prompt, dossiq SHALL NOT restore it.
   in the administrator's order
 
 #### Scenario: An edited prompt is not overwritten by dossiq
+@e2e exclude covered by tests/Unit/Repair/ShipAssistantPromptsTest.php::testTheShippedLibraryReachesHermiqUnderTheCaseScope (phpunit); dossiq writes no prompt itself, it hands its library to hermiq's seed(), which keeps an administrator's edit
 
 - **GIVEN** a shipped prompt an administrator has edited
 - **WHEN** dossiq's library is seeded again

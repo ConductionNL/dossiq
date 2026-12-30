@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -85,6 +85,32 @@ describe('addSurfaces', () => {
 		expect(text.async).toBe(false)
 		expect(text.type).toBe('module')
 		expect(init.nonce).toBe('page')
+	})
+})
+
+describe('addSurfaces, repeated sources and failures', () => {
+	beforeEach(seedPage)
+
+	it('adds a script once when the server page lists it twice', async () => {
+		const done = addSurfaces('<html><head><script src="/a.js"></script><script src="/a.js"></script></head><body></body></html>', document)
+		loadAddedScripts()
+
+		expect(await done).toBe(1)
+		expect(document.head.querySelectorAll('script[src="/a.js"]')).toHaveLength(1)
+	})
+
+	it('settles when an added script fails to load', async () => {
+		const done = addSurfaces('<html><head><script src="/broken.js"></script></head><body></body></html>', document)
+		document.head.querySelector('script[src="/broken.js"]').dispatchEvent(new Event('error'))
+
+		expect(await done).toBe(1)
+	})
+
+	it('adds no nonce when the page has none', () => {
+		document.head.innerHTML = '<script src="/core/l10n/en.js?v=1"></script>'
+		addSurfaces('<html><head><script src="/b.js"></script></head><body></body></html>', document)
+
+		expect(document.head.querySelector('script[src="/b.js"]').hasAttribute('nonce')).toBe(false)
 	})
 })
 

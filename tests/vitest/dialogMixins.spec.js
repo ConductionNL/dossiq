@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -115,7 +115,10 @@ describe('dsoCaseDialog', () => {
 
 		await vm.send()
 
-		expect(send).toHaveBeenCalledWith('case-1', 'gm0363', 'Niet bevoegd')
+		expect(send).toHaveBeenCalledWith('case-1', {
+			authority: 'gm0363',
+			note: 'Niet bevoegd',
+		})
 		expect(vm.sent).toBe('gm0363')
 		expect(vm.$emit).toHaveBeenCalledWith('done', { authority: 'gm0363' })
 		expect(vm.busy).toBe(false)

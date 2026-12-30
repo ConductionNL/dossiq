@@ -86,28 +86,14 @@ final class ZgwSearchScopes {
 	 * @return int|null The id, or null when the reference is not searchable.
 	 */
 	private function toObjectStoreId(mixed $reference): ?int {
-		if (is_int($reference) === true) {
-			if ($reference > 0) {
-				return $reference;
-			}
+		if (is_string($reference) === true && ctype_digit(trim($reference)) === true) {
+			$reference = (int)trim($reference);
+		}
 
+		if (is_int($reference) === false || $reference <= 0) {
 			return null;
 		}
 
-		if (is_string($reference) === false) {
-			return null;
-		}
-
-		$trimmed = trim($reference);
-		if ($trimmed === '' || ctype_digit($trimmed) === false) {
-			return null;
-		}
-
-		$id = (int)$trimmed;
-		if ($id <= 0) {
-			return null;
-		}
-
-		return $id;
+		return $reference;
 	}//end toObjectStoreId()
 }//end class
