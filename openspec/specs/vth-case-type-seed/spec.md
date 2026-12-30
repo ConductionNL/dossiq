@@ -91,6 +91,7 @@ The seed data import SHALL be idempotent -- running the repair step multiple tim
 **Feature tier**: V1
 
 #### Scenario: Re-import does not duplicate
+@e2e exclude covered by tests/Unit/Service/CaseDefinition/PackageInstallerTest.php::testASecondInstallOfTheSameVersionWritesNothing and tests/Unit/Service/CaseDefinition/PackageInstallerTest.php::testANewerVersionKeepsARowEditedHereAndNamesIt (phpunit)
 
 - **WHEN** the repair step runs and the "Omgevingsvergunning Bouwactiviteit" case type already exists
 - **THEN** the system SHALL skip creation of that case type

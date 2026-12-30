@@ -150,6 +150,7 @@ The system SHALL support configurable milestone sets per zaaktype, where each ca
 - **AND** when a case reaches that status, the milestone MUST be automatically marked as reached
 
 #### Scenario: Milestones can exist independently of status types
+@e2e exclude covered in part by tests/Unit/Settings/MilestoneDefinitionWithoutStatusTest.php::testADefinitionNeedsNoStatusTypeMapping and ::testARecordNamesHowTheMilestoneWasReached (phpunit): the register keeps the status type mapping optional and offers the workflow event and manual marking; that such a milestone is reached only those two ways is not tested here
 - **GIVEN** milestone `advies_ontvangen` has no status type mapping
 - **WHEN** the admin saves the milestone configuration
 - **THEN** the milestone MUST be valid without a status mapping

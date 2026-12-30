@@ -6331,6 +6331,9 @@
 									"widgetId": "case-claim-banner"
 								},
 								{
+									"widgetId": "case-negative-advice"
+								},
+								{
 									"widgetId": "case-status-declaration"
 								},
 								{
@@ -6398,6 +6401,23 @@
 							"text": "{subject.@self.archived.reason}",
 							"visibleWhen": {
 								"field": "@self.archived",
+								"op": "notEmpty"
+							}
+						}
+					},
+					{
+						"id": "case-negative-advice",
+						"type": "banner",
+						"title": "Negative advice",
+						"_note": "consultation-management \"Negative advice blocks case progression\", decided 27 Dec 2026 (dossiq#10667): a mandatory advice that came back negative holds the case until a case worker takes note of it, board DqCase. The strip is shown while GET /api/cases/{id}/negative-advice names an advisory body (`advisors`, empty when nothing waits) and says who advised against. The Take note header action (Kennis genomen) records who and when and releases the case.",
+						"content": {
+							"variant": "error",
+							"icon": "AlertOctagonOutline",
+							"lead": "Negative advice received",
+							"text": "Negative advice received from {value}. The case stays on hold until you take note of it.",
+							"visibleWhen": {
+								"endpoint": "/apps/dossiq/api/cases/@objectId/negative-advice",
+								"field": "advisors",
 								"op": "notEmpty"
 							}
 						}
@@ -8698,6 +8718,25 @@
 							"field": "yourTurn",
 							"op": "eq",
 							"value": true
+						}
+					},
+					{
+						"id": "case-negative-advice-acknowledge",
+						"type": "api-call",
+						"label": "Take note",
+						"icon": "CheckDecagram",
+						"url": "/apps/dossiq/api/cases/@objectId/negative-advice/acknowledge",
+						"method": "POST",
+						"confirm": true,
+						"confirmTitle": "Take note of the negative advice",
+						"confirmMessage": "You confirm that you have read the negative advice. Your name and the time are recorded, and the case can then continue.",
+						"confirmLabel": "Take note",
+						"successMessage": "Noted. The case is released.",
+						"errorMessage": "The negative advice could not be noted.",
+						"visibleWhen": {
+							"endpoint": "/apps/dossiq/api/cases/@objectId/negative-advice",
+							"field": "advisors",
+							"op": "notEmpty"
 						}
 					},
 					{

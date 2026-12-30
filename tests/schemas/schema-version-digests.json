@@ -128,8 +128,8 @@
         "digest": "e0da57872b4a01b81bd64d5addedbe160dc11e4f3239f9632f6902108f9d1db9"
     },
     "lib/Settings/dossiq_mock_register.json::consultation": {
-        "version": "1.0.0",
-        "digest": "c557d3536bbdbfb337d3043d5cb27cb8cdd5b7a61d71e02a67b51993c1527344"
+        "version": "1.0.1",
+        "digest": "e3b378d916a22803ab78570e2bec3081a2a4592a32f302488833adfac023ac27"
     },
     "lib/Settings/dossiq_mock_register.json::contactmoment": {
         "version": "1.9.0",
@@ -624,8 +624,8 @@
         "digest": "c23f62cf328dd0e147c8500701ae3b5e31caa2fe522b3ee82c6a19fc3d66f608"
     },
     "lib/Settings/dossiq_register.json::consultation": {
-        "version": "1.0.0",
-        "digest": "c557d3536bbdbfb337d3043d5cb27cb8cdd5b7a61d71e02a67b51993c1527344"
+        "version": "1.0.1",
+        "digest": "e3b378d916a22803ab78570e2bec3081a2a4592a32f302488833adfac023ac27"
     },
     "lib/Settings/dossiq_register.json::customerContact": {
         "version": "1.1.1",

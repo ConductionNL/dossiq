@@ -272,6 +272,7 @@ Documents assessed as "Deels openbaar" MUST be redacted through filinq, with a n
 
 
 #### Scenario: Send document for redaction
+@e2e exclude covered by tests/Unit/Service/Redaction/DocumentRedactionServiceTest.php::testTheRulesFloorSpansAreStoredWithFilinqsAndHermiqs and ::testAPublicDocumentIsNotRedacted (phpunit)
 
 - **GIVEN** a document assessed as "Deels openbaar"
 - **WHEN** the case worker starts its redaction
@@ -286,6 +287,7 @@ Documents assessed as "Deels openbaar" MUST be redacted through filinq, with a n
 - **AND** the case worker MUST be able to accept, adjust or drop each one and add passages that were missed
 
 #### Scenario: Store anonymized version
+@e2e exclude covered by tests/Unit/Service/Redaction/DocumentRedactionServiceTest.php::testTheOriginalIsPreservedBesideTheCopy and ::testACheckedListIsRedactedAndTheCopyRecorded (phpunit)
 
 - **GIVEN** the case worker checked the passages and asked for the redacted copy
 - **WHEN** filinq wrote it
