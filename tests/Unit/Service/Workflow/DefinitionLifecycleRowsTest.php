@@ -23,7 +23,6 @@ namespace OCA\Dossiq\Tests\Unit\Service\Workflow;
 use OCA\Dossiq\Service\Workflow\DefinitionLifecycleRows;
 use OCA\Dossiq\Service\Workflow\WorkflowJsonProperty;
 use OCA\Dossiq\Service\Workflow\WorkflowLifecycleGuard;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 

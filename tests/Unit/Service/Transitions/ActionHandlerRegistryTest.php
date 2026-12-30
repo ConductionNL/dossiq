@@ -20,7 +20,6 @@ use OCA\Dossiq\Service\Transitions\CreateSubCaseHandler;
 use OCA\Dossiq\Service\Transitions\CreateTaskHandler;
 use OCA\Dossiq\Service\Transitions\RaiseDecisionHandler;
 use OCA\Dossiq\Service\Transitions\ResumeTermHandler;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 

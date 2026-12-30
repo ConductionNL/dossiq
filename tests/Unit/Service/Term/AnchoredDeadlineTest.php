@@ -16,7 +16,6 @@ namespace OCA\Dossiq\Tests\Unit\Service\Term;
 use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\TermTimerServiceInterface;
 use OCA\Dossiq\Service\Term\AnchoredDeadline;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 

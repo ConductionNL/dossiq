@@ -28,7 +28,6 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\TranscriberInterface;
 use OCA\Dossiq\Service\TranscriptionService;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use PHPUnit\Framework\Attributes\CoversClass;

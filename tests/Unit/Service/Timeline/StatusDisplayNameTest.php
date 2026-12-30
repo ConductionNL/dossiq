@@ -24,7 +24,6 @@ namespace OCA\Dossiq\Tests\Unit\Service\Timeline;
 
 use OCA\Dossiq\Service\Timeline\StatusDisplayName;
 use OCA\Dossiq\Service\Transitions\StatusTypeLookup;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use PHPUnit\Framework\Attributes\CoversClass;

@@ -39,7 +39,6 @@ use OCP\IUserSession;
 use OCP\Security\Ip\IAddress;
 use OCP\Security\Ip\IFactory;
 use OCP\Security\Ip\IRange;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;

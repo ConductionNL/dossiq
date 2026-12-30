@@ -19,7 +19,6 @@ namespace OCA\Dossiq\Tests\Unit\Service\Term;
 use JsonSerializable;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Term\TermMoveHistory;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
