@@ -281,7 +281,7 @@ REMOVED/UNCHANGED diff against the prior mandateringsbesluit.
 On approval the import SHALL activate the new besluit and supersede the prior one.
 
 #### Scenario: Approval activates the new besluit and vervalt the prior
-
+@e2e exclude covered in part by tests/Unit/Service/MandateApprovalScenarioTest.php::testApprovalAdoptsTheNewDecisionWithEveryMandateAndLapsesThePrior (phpunit): the new decision becomes determined, every one of its mandates becomes active, the prior decision with the same number lapses with an expiry date, and a decision under another number is left alone. Spec drift: the expiry date is the day of approval, not the day before the new decision takes effect
 - GIVEN a concept MandateringsBesluit with concept Mandaat records and a prior active besluit
 - WHEN the user calls `POST /api/mandate/import/{importId}/approve`
 - THEN the new MandateringsBesluit status SHALL become "vastgesteld" and its Mandaat records "active"
