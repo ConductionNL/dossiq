@@ -189,7 +189,11 @@ final class RetentionTemplateRender implements RetentionReportInterface {
 			->setSchema(self::REGISTER)
 			->findAll(['filters' => ['slug' => $slug], 'limit' => 1]);
 
-		return (is_array($rows) === true) ? $rows : [];
+		if (is_array($rows) === true) {
+			return $rows;
+		}
+
+		return [];
 	}//end rows()
 
 	/**
