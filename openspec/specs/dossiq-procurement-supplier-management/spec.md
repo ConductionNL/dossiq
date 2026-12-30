@@ -191,7 +191,7 @@ hard-coded enums (ADR-031).
   is duplicated per supplier.
 
 #### Scenario: An expiring certificate fires a renewal notification
-@e2e exclude covered by tests/vitest/contractsSupplierList.spec.js ('reminds the supplier and the account managers of its contracts within 90 days of a qualification\'s end') (vitest)
+@e2e exclude covered by tests/vitest/contractsSupplierList.spec.js ("reminds the supplier and the account managers of its contracts within 90 days of a qualification's end") (vitest)
 
 - **GIVEN** a supplier's qualification has `validUntil: 2026-08-01`
   and today is `2026-05-01`
