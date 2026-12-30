@@ -82,22 +82,37 @@ final class RetentionTemplateFigures {
 	public function byYear(array $render): array {
 		$years = [];
 		foreach (['toDestroy' => self::TO_DESTROY, 'toTransfer' => self::TO_TRANSFER, 'total' => 'total'] as $field => $key) {
-			foreach ((array)($this->section(render: $render, key: $key)['groups'] ?? []) as $group) {
-				$group = (array)$group;
-				$year = (int)substr((string)($group['label'] ?? $group['key'] ?? ''), 0, 4);
-				if ($year === 0) {
-					continue;
-				}
-
-				$years[$year] ??= ['year' => $year, 'toDestroy' => 0, 'toTransfer' => 0, 'total' => 0];
-				$years[$year][$field] = (int)round((float)($group['value'] ?? 0));
-			}
+			$years = $this->addSeries(years: $years, field: $field, groups: (array)($this->section(render: $render, key: $key)['groups'] ?? []));
 		}
 
 		ksort($years);
 
 		return array_values(array_filter($years, static fn (array $entry): bool => $entry['total'] > 0));
 	}//end byYear()
+
+	/**
+	 * Add the buckets of one series section to the per-year totals.
+	 *
+	 * @param array<int, array<string, int>> $years  The totals so far, by year.
+	 * @param string                         $field  The total the series fills.
+	 * @param array<int, mixed>              $groups The series' buckets.
+	 *
+	 * @return array<int, array<string, int>> The totals.
+	 */
+	private function addSeries(array $years, string $field, array $groups): array {
+		foreach ($groups as $group) {
+			$group = (array)$group;
+			$year = (int)substr((string)($group['label'] ?? $group['key'] ?? ''), 0, 4);
+			if ($year === 0) {
+				continue;
+			}
+
+			$years[$year] ??= ['year' => $year, 'toDestroy' => 0, 'toTransfer' => 0, 'total' => 0];
+			$years[$year][$field] = (int)round((float)($group['value'] ?? 0));
+		}
+
+		return $years;
+	}//end addSeries()
 
 	/**
 	 * The value of a counted section, 0 when the render has none.
@@ -121,27 +136,33 @@ final class RetentionTemplateFigures {
 	 */
 	private function cases(array $render): array {
 		$table = (array)($this->section(render: $render, key: self::CASES)['table'] ?? []);
-		$columns = array_values((array)($table['columns'] ?? []));
-		$cases = [];
-		foreach ((array)($table['rows'] ?? []) as $row) {
-			if (is_array($row) === false) {
-				continue;
-			}
+		$columns = array_map(static fn (mixed $column): string => (string)$column, array_values((array)($table['columns'] ?? [])));
+		$rows = array_filter((array)($table['rows'] ?? []), 'is_array');
 
-			$cells = array_values($row);
-			$case = [];
-			foreach ($columns as $index => $column) {
-				$case[(string)$column] = trim((string)($cells[$index] ?? ''));
-			}
+		return array_values(array_map(fn (array $row): array => $this->caseOf(columns: $columns, row: $row), $rows));
+	}//end cases()
 
-			$case['archiveActionDate'] = substr(($case['archiveActionDate'] ?? ''), 0, 10);
-			$case['routeName'] = 'CaseDetail';
-			$case['routeId'] = ($case['id'] ?? '');
-			$cases[] = $case;
+	/**
+	 * One table row as a case with the route to its detail page.
+	 *
+	 * @param array<int, string> $columns The table's columns.
+	 * @param array<int, mixed>  $row     The row's cells.
+	 *
+	 * @return array<string, string> The case.
+	 */
+	private function caseOf(array $columns, array $row): array {
+		$cells = array_values($row);
+		$case = [];
+		foreach ($columns as $index => $column) {
+			$case[$column] = trim((string)($cells[$index] ?? ''));
 		}
 
-		return $cases;
-	}//end cases()
+		$case['archiveActionDate'] = substr(($case['archiveActionDate'] ?? ''), 0, 10);
+		$case['routeName'] = 'CaseDetail';
+		$case['routeId'] = ($case['id'] ?? '');
+
+		return $case;
+	}//end caseOf()
 
 	/**
 	 * The section of a render by its key, an empty array when it has none.

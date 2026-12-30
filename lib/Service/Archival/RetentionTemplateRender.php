@@ -71,7 +71,7 @@ final class RetentionTemplateRender implements RetentionReportInterface {
 	 * The retention report for one year: the year's counts and cases, the overdue count and the per-year totals.
 	 *
 	 * @param int               $year  The year
-	 * @param DateTimeImmutable $today Today
+	 * @param DateTimeImmutable $today Today; it ends the overdue period, while the template itself compares with the engine's TODAY
 	 *
 	 * @return array<string, mixed> `year`, `toDestroy`, `toTransfer`, `overdue`, `byYear` and `cases`
 	 *
@@ -166,16 +166,7 @@ final class RetentionTemplateRender implements RetentionReportInterface {
 	 * @return array<string, mixed> The template
 	 */
 	private function template(string $slug): array {
-		$rows = $this->container->get(self::OBJECT_SERVICE)
-			->setRegister(self::REGISTER)
-			->setSchema(self::REGISTER)
-			->findAll(['filters' => ['slug' => $slug], 'limit' => 1]);
-
-		if (is_array($rows) === false) {
-			$rows = [];
-		}
-
-		foreach ($rows as $row) {
+		foreach ($this->rows(slug: $slug) as $row) {
 			$data = $this->toArray(row: $row);
 			if (($data['slug'] ?? null) === $slug) {
 				return $data;
@@ -184,6 +175,22 @@ final class RetentionTemplateRender implements RetentionReportInterface {
 
 		throw new RuntimeException('The report template ' . $slug . ' is not installed; reimport the dossiq register');
 	}//end template()
+
+	/**
+	 * The stored template rows that match a slug.
+	 *
+	 * @param string $slug The template's slug
+	 *
+	 * @return array<int, mixed> The rows
+	 */
+	private function rows(string $slug): array {
+		$rows = $this->container->get(self::OBJECT_SERVICE)
+			->setRegister(self::REGISTER)
+			->setSchema(self::REGISTER)
+			->findAll(['filters' => ['slug' => $slug], 'limit' => 1]);
+
+		return (is_array($rows) === true) ? $rows : [];
+	}//end rows()
 
 	/**
 	 * A stored row as a plain array.
