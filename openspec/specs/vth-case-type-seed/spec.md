@@ -91,13 +91,13 @@ The seed data import SHALL be idempotent -- running the repair step multiple tim
 **Feature tier**: V1
 
 #### Scenario: Re-import does not duplicate
-
+@e2e exclude covered by tests/Unit/Service/CaseDefinition/PackageInstallerTest.php::testAnExistingCaseTypeIsAdoptedByIdentifierAndGainsOnlyTheFieldsItLacked, ::testAnAdoptedCaseTypeKeepsEveryFieldItHasEvenAnEmptyOne, ::testASecondInstallOfTheSameVersionWritesNothing and ::testANewerVersionKeepsARowEditedHereAndNamesIt (phpunit): the package installer that replaced the repair step adopts an existing case type instead of writing a second one, fills only the fields it lacks, and keeps a row edited here
 - **WHEN** the repair step runs and the "Omgevingsvergunning Bouwactiviteit" case type already exists
 - **THEN** the system SHALL skip creation of that case type
 - **THEN** the system SHALL NOT modify any user-customized properties on the existing case type
 
 #### Scenario: Upgrade adds new seed case types
-
+@e2e exclude covered by tests/Unit/Service/CaseDefinition/PackageInstallerTest.php::testANewerVersionAddsACaseTypeAndLeavesTheInstalledOneAlone (phpunit)
 - **WHEN** a Dossiq upgrade adds a new VTH case type template (e.g., "Gebruiksmelding brandveiligheid")
 - **THEN** the repair step SHALL create the new case type without affecting existing ones
 

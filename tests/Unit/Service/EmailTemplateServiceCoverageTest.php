@@ -157,4 +157,24 @@ class EmailTemplateServiceCoverageTest extends TestCase {
 		$this->assertSame('Beste {{ onbekend }}, jan', $draft['body']);
 		$this->assertSame(['onbekend'], $draft['unresolved']);
 	}//end testUnknownPlaceholderStaysAndIsReportedOnce()
+
+	/**
+	 * A template stored with the old placeholder name renders the assignee and leaves no placeholder behind.
+	 *
+	 * @spec openspec/specs/case-email-integration/spec.md
+	 *
+	 * @return void
+	 */
+	public function testATemplateStoredBeforeTheRenameRendersWithNoPlaceholderLeft(): void {
+		$this->repository->method('findTemplate')->willReturn(
+			['subject' => 'Zaak {{zaakNummer}}', 'body' => 'Uw behandelaar is {{behandelaar}}.']
+		);
+		$this->repository->method('findCase')->willReturn(['identifier' => 'Z-7', 'assignee' => 'jan']);
+
+		$draft = $this->service->prefillDraft(caseId: 'c1', templateId: 'tpl-1');
+
+		$this->assertSame('Uw behandelaar is jan.', $draft['body']);
+		$this->assertStringNotContainsString('{{', $draft['subject'] . $draft['body']);
+		$this->assertSame([], $draft['unresolved']);
+	}//end testATemplateStoredBeforeTheRenameRendersWithNoPlaceholderLeft()
 }//end class

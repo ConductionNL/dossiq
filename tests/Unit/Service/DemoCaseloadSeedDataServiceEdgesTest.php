@@ -193,6 +193,19 @@ class DemoCaseloadSeedDataServiceEdgesTest extends TestCase {
 	}
 
 	/**
+	 * A given file that does not exist stops the seed with a message naming it.
+	 *
+	 * @return void
+	 */
+	public function testAMissingGivenFileStopsTheSeedNamingIt(): void {
+		$this->gateway->expects($this->never())->method('objectService');
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('The demo caseload dataset is missing: /nonexistent/dawo-cases.json');
+
+		$this->service->seed(now: new DateTimeImmutable('2026-12-01'), file: '/nonexistent/dawo-cases.json');
+	}
+
+	/**
 	 * With no case types installed, every shipped case is skipped with a warning
 	 * naming it, and nothing is created.
 	 *
