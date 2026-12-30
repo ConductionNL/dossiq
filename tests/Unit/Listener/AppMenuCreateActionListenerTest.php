@@ -38,16 +38,16 @@ class AppMenuCreateActionListenerTest extends TestCase {
 	 * @return AppMenuCreateActionListener
 	 */
 	private function listener(): AppMenuCreateActionListener {
-		$this->navigation = $this->createMock(originalClassName: INavigationManager::class);
-		$this->apps       = $this->createMock(originalClassName: IAppManager::class);
+		$this->navigation = $this->createMock(INavigationManager::class);
+		$this->apps       = $this->createMock(IAppManager::class);
 
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(IURLGenerator::class);
 		$urls->method('linkToRoute')->willReturnCallback(
 			static fn (string $route): string => '/index.php/apps/'.str_replace(search: '.dashboard.page', replace: '/', subject: $route)
 		);
 		$urls->method('imagePath')->willReturnCallback(static fn (string $app, string $file): string => "/apps/$app/img/$file");
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => 'NL:'.$text);
 
 		return new AppMenuCreateActionListener(

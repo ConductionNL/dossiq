@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  * every case type to an assignee outside the dossiq groups, and an extended
  * caseType rendered as nothing.
  *
+ *
  * @spec openspec/specs/signalering-widgets/spec.md
  */
 #[CoversNothing]

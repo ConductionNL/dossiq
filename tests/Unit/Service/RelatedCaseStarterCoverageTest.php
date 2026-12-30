@@ -22,12 +22,13 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Each refusal is named by its code; entities are read through jsonSerialize().
  *
- * @covers \OCA\Dossiq\Service\RelatedCaseStarter
  */
+#[CoversClass(\OCA\Dossiq\Service\RelatedCaseStarter::class)]
 class RelatedCaseStarterCoverageTest extends TestCase {
 
 	/**
@@ -41,16 +42,16 @@ class RelatedCaseStarterCoverageTest extends TestCase {
 	 */
 	private function starter(?object $objects, array $config = [], ?LoggerInterface $logger = null): RelatedCaseStarter {
 		$values = array_merge(['register' => 'dossiq', 'case_schema' => 'case', 'case_type_schema' => 'caseType'], $config);
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ($values[$key] ?? $default)
 		);
 
-		$relations = $this->createMock(originalClassName: CaseRelationServiceInterface::class);
+		$relations = $this->createMock(CaseRelationServiceInterface::class);
 		$relations->method('addRelation')->willReturn(['ok' => true]);
 
-		return new RelatedCaseStarter($settings, $relations, $logger ?? $this->createMock(originalClassName: LoggerInterface::class));
+		return new RelatedCaseStarter($settings, $relations, $logger ?? $this->createMock(LoggerInterface::class));
 	}//end starter()
 
 	/**
@@ -209,7 +210,7 @@ class RelatedCaseStarterCoverageTest extends TestCase {
 				throw new \LogicException('validation');
 			}
 		);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with(
 			'RelatedCaseStarter: could not write the case',
 			['exception' => 'validation']

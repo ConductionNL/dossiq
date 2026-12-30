@@ -30,6 +30,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Tests\Support\PreSaveBlockRows;
 
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\ImmutabilityListenerRegistrar::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Registrar\CaseAccessListenerRegistrar::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Registrar\CaseActivityListenerRegistrar::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Registrar\CaseLinkListenerRegistrar::class)]
@@ -52,7 +53,6 @@ use OCA\Dossiq\Tests\Support\PreSaveBlockRows;
 #[UsesClass(\OCA\Dossiq\Listener\Registrar\TenderListenerRegistrar::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Registrar\TemplateAndLayerListenerRegistrar::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Registrar\PreSaveBlock::class)]
-#[CoversClass(\OCA\Dossiq\Listener\Registrar\ImmutabilityListenerRegistrar::class)]
 class ImmutabilityListenerRegistrarTest extends TestCase {
 
 	/**

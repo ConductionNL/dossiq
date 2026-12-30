@@ -40,15 +40,15 @@ final class TriageQueueViewTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSleepingItemsAreCountedNotListed(): void {
-		$log = $this->createMock(originalClassName: IntakeLogInterface::class);
+		$log = $this->createMock(IntakeLogInterface::class);
 		$log->expects($this->exactly(count: count(TriageSleepInterface::SLEEPABLE_OUTCOMES)))->method('search')
 			->willReturnOnConsecutiveCalls([['id' => 'a']], [['id' => 'b']]);
-		$sleep = $this->createMock(originalClassName: TriageSleepInterface::class);
+		$sleep = $this->createMock(TriageSleepInterface::class);
 		$sleep->method('awake')->willReturnCallback(static fn (array $queue): array => [$queue[0]]);
-		$suggestions = $this->createMock(originalClassName: CaseMatchSuggestionInterface::class);
+		$suggestions = $this->createMock(CaseMatchSuggestionInterface::class);
 		$suggestions->method('annotate')->willReturnArgument(0);
 		$suggestions->method('narrow')->willReturnArgument(0);
-		$channels = $this->createMock(originalClassName: TriageChannelInterface::class);
+		$channels = $this->createMock(TriageChannelInterface::class);
 		$channels->method('annotate')->willReturnArgument(0);
 		$channels->method('narrow')->willReturnArgument(0);
 		$channels->method('facet')->willReturn(['email' => 1]);

@@ -58,11 +58,11 @@ use PHPUnit\Framework\TestCase;
 /**
  * Wire-contract tests for DashboardController's SPA shell endpoints.
  */
+#[CoversClass(\OCA\Dossiq\Controller\DashboardController::class)]
 #[UsesClass(\OCA\Dossiq\Service\Settings\MenuStructure::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\SurfaceLoadEvents::class)]
 #[UsesClass(\OCA\Dossiq\Service\Settings\MenuLayout::class)]
 #[UsesClass(\OCA\Dossiq\Service\Settings\MenuOverlay::class)]
-#[CoversClass(\OCA\Dossiq\Controller\DashboardController::class)]
 class DashboardControllerContractTest extends TestCase {
 
 	/**
@@ -90,9 +90,9 @@ class DashboardControllerContractTest extends TestCase {
 		$this->request = $this->createMock(IRequest::class);
 		$this->controller = new DashboardController(
 			request: $this->request,
-			initialState: $this->createMock(originalClassName: IInitialState::class),
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
-			surfaces: new SurfaceLoadEvents(eventDispatcher: $this->createMock(originalClassName: IEventDispatcher::class)),
+			initialState: $this->createMock(IInitialState::class),
+			appConfig: $this->createMock(IAppConfig::class),
+			surfaces: new SurfaceLoadEvents(eventDispatcher: $this->createMock(IEventDispatcher::class)),
 		);
 	}//end setUp()
 
@@ -152,8 +152,8 @@ class DashboardControllerContractTest extends TestCase {
 		$controller = new DashboardController(
 			request: $this->request,
 			initialState: $initialState,
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
-			surfaces: new SurfaceLoadEvents(eventDispatcher: $this->createMock(originalClassName: IEventDispatcher::class)),
+			appConfig: $this->createMock(IAppConfig::class),
+			surfaces: new SurfaceLoadEvents(eventDispatcher: $this->createMock(IEventDispatcher::class)),
 		);
 
 		$controller->page();
@@ -207,8 +207,8 @@ class DashboardControllerContractTest extends TestCase {
 		$controller = new DashboardController(
 			request: $this->request,
 			initialState: $initialState,
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
-			surfaces: new SurfaceLoadEvents(eventDispatcher: $this->createMock(originalClassName: IEventDispatcher::class)),
+			appConfig: $this->createMock(IAppConfig::class),
+			surfaces: new SurfaceLoadEvents(eventDispatcher: $this->createMock(IEventDispatcher::class)),
 		);
 
 		FunctionShadow::override($function, $replacement);

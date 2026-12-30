@@ -46,14 +46,35 @@ export async function documentTitles(refs) {
 			},
 		)
 		for (const row of Array.isArray(data?.results) ? data.results : []) {
-			const id = String(row?.id ?? row?.['@self']?.id ?? '')
-			const title = String(row?.title ?? '')
-			if (id !== '' && title !== '') {
-				titles[id] = title
-			}
+			addTitle(titles, row)
 		}
 	}
 	return titles
+}
+
+/**
+ * Record the title of one document row, when it has an id and a title.
+ *
+ * @param {Record<string, string>} titles The titles so far (mutated).
+ * @param {object|null|undefined} row One document row.
+ * @return {void}
+ */
+function addTitle(titles, row) {
+	const id = rowId(row)
+	const title = String(row?.title ?? '')
+	if (id !== '' && title !== '') {
+		titles[id] = title
+	}
+}
+
+/**
+ * The id of a document row, from `id` or `@self`.
+ *
+ * @param {object|null|undefined} row One document row.
+ * @return {string} The id, or ''.
+ */
+function rowId(row) {
+	return String(row?.id ?? row?.['@self']?.id ?? '')
 }
 
 /**

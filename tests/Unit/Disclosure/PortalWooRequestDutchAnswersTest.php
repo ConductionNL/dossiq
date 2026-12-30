@@ -112,7 +112,7 @@ class PortalWooRequestDutchAnswersTest extends TestCase {
 				intake: new RequestCaseIntake(
 					settingsService: $settings,
 					urlGenerator: $urls,
-					logger: $this->createMock(originalClassName: LoggerInterface::class)
+					logger: $this->createMock(LoggerInterface::class)
 				)
 			),
 			throttler: $this->createMock(IThrottler::class),

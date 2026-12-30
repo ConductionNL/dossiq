@@ -39,6 +39,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Tests\Support\PreSaveBlockRows;
 
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\ObjectListenerRegistrar::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Registrar\DocumentListenerRegistrar::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Registrar\IntakeListenerRegistrar::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Registrar\IntakeFormListenerRegistrar::class)]
@@ -60,7 +61,6 @@ use OCA\Dossiq\Tests\Support\PreSaveBlockRows;
 #[UsesClass(\OCA\Dossiq\Listener\Registrar\TenderListenerRegistrar::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Registrar\TemplateAndLayerListenerRegistrar::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Registrar\PreSaveBlock::class)]
-#[CoversClass(\OCA\Dossiq\Listener\Registrar\ObjectListenerRegistrar::class)]
 class ObjectListenerRegistrarTest extends TestCase {
 
 	/**
@@ -198,7 +198,7 @@ class ObjectListenerRegistrarTest extends TestCase {
 	 */
 	private function registrations(): array {
 		$registered = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(IRegistrationContext::class);
 		$context->method('registerEventListener')->willReturnCallback(
 			static function (string $event, string $listener) use (&$registered): void {
 				$registered[$event][] = $listener;

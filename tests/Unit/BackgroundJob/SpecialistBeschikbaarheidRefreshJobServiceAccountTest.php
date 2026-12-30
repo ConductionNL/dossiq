@@ -40,12 +40,12 @@ use Psr\Log\NullLogger;
 /**
  * The age-out patch runs as the configured account, or not at all.
  */
+#[CoversClass(\OCA\Dossiq\BackgroundJob\SpecialistBeschikbaarheidRefreshJob::class)]
 #[UsesClass(\OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount::class)]
 #[UsesClass(\OCA\Dossiq\Service\ServiceAccount\ServiceAccount::class)]
 #[UsesClass(\OCA\Dossiq\BackgroundJob\OpenRegisterObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\CastArray::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\BackgroundJob\SpecialistBeschikbaarheidRefreshJob::class)]
 class SpecialistBeschikbaarheidRefreshJobServiceAccountTest extends TestCase {
 	use MakesBackgroundServiceAccount;
 

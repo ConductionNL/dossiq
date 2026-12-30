@@ -10,6 +10,20 @@
 import { describe, expect, it } from 'vitest'
 import { arcgisTileUrl, mapLayerDefinition } from '../../src/utils/mapLayers.js'
 
+describe('mapLayerDefinition options', () => {
+	const wms = { type: 'WMS', url: ' https://gis.example.nl/wms ', layerName: ' bomen ' }
+
+	it('trims the URL and the layer name', () => {
+		expect(mapLayerDefinition(wms)).toMatchObject({ type: 'wms', url: 'https://gis.example.nl/wms', options: { layers: 'bomen' } })
+	})
+
+	it('keeps an opacity only when it is a number, an attribution only when it is not empty', () => {
+		expect(mapLayerDefinition({ ...wms, opacity: '0.5', attribution: '' }).options).not.toHaveProperty('opacity')
+		expect(mapLayerDefinition({ ...wms, opacity: '0.5', attribution: '' }).options).not.toHaveProperty('attribution')
+		expect(mapLayerDefinition({ ...wms, opacity: 0, attribution: 'Gemeente' }).options).toMatchObject({ opacity: 0, attribution: 'Gemeente' })
+	})
+})
+
 describe('mapLayerDefinition', () => {
 	it('draws an ArcGIS map service from its cached tiles, row before column', () => {
 		expect(

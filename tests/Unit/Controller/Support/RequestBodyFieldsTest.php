@@ -22,15 +22,16 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 
+use OCA\Dossiq\Tests\Unit\Support\RequestWithBody;
 use OCA\Dossiq\Controller\Support\RequestBodyFields;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Controller\Support\RequestBodyFields
- * @uses \OCA\Dossiq\Controller\Support\JsonRequestBody
- */
+#[CoversClass(\OCA\Dossiq\Controller\Support\RequestBodyFields::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\JsonRequestBody::class)]
 class RequestBodyFieldsTest extends TestCase {
 
 	/**
@@ -75,7 +76,7 @@ class RequestBodyFieldsTest extends TestCase {
 	 * @return void
 	 */
 	public function testReadDecodesTheJsonBody(): void {
-		$request = $this->getMockBuilder(IRequest::class)->addMethods(['getContent'])->getMockForAbstractClass();
+		$request = $this->createMock(RequestWithBody::class);
 		$request->method('getContent')->willReturn('{"outcome":"granted","notes":"ok"}');
 
 		self::assertSame(expected: ['outcome' => 'granted', 'notes' => 'ok'], actual: (new RequestBodyFields())->read(request: $request));

@@ -22,12 +22,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Publication;
 
 use OCA\Dossiq\Service\Publication\PublicationResultLink;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Pins what each publication state writes to `resultLink`.
  *
- * @covers \OCA\Dossiq\Service\Publication\PublicationResultLink
  */
+#[CoversClass(\OCA\Dossiq\Service\Publication\PublicationResultLink::class)]
 class PublicationResultLinkTest extends TestCase {
 
 	/**

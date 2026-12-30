@@ -33,13 +33,13 @@ use OCA\Dossiq\Service\BerichtenboxAdapter\MockAdapter;
 use OCA\Dossiq\Service\DecisionDocument\MockTemplateEngineAdapter;
 use OCA\Dossiq\Service\DecisionDocument\TemplateEngineAdapterInterface;
 use OCA\Dossiq\Service\IntegrationStatusService;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Guards lib/Settings/connections.json against design D2 of connection-registry.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class ConnectionsDeclarationTest extends TestCase {
 
 	/**
@@ -171,7 +171,7 @@ class ConnectionsDeclarationTest extends TestCase {
 			$this->assertMatchesRegularExpression(pattern: '/^[a-z0-9]+(-[a-z0-9]+)*$/', string: $key);
 			$this->assertNotSame(expected: '', actual: trim((string)($connection['title'] ?? '')), message: $key . ' has no title');
 			$this->assertIsInt(actual: $connection['order']);
-			$this->assertGreaterThan(expected: $previousOrder, actual: $connection['order'], message: $key . ' breaks the page order');
+			$this->assertGreaterThan($previousOrder, actual: $connection['order'], message: $key . ' breaks the page order');
 			$previousOrder = $connection['order'];
 		}
 	}//end testEveryEntryHasTheShapeIntegriqValidates()

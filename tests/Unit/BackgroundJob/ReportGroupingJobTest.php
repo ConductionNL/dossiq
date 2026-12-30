@@ -38,6 +38,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
+#[CoversClass(\OCA\Dossiq\BackgroundJob\ReportGroupingJob::class)]
 #[UsesClass(\OCA\Dossiq\Service\Ai\ReportGroupingConsumer::class)]
 #[UsesClass(\OCA\Dossiq\Service\Ai\CaseTypeAiFeatures::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseTypeStore::class)]
@@ -45,7 +46,6 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\Dossiq\Service\ServiceAccount\ServiceAccount::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ConfiguredSchemaRows::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
-#[CoversClass(\OCA\Dossiq\BackgroundJob\ReportGroupingJob::class)]
 class ReportGroupingJobTest extends TestCase {
 	use MakesBackgroundServiceAccount;
 

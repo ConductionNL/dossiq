@@ -39,13 +39,15 @@ use Psr\Log\NullLogger;
 /**
  * A sweep that woke items says how many; a sweep that woke none says nothing.
  */
+#[CoversClass(\OCA\Dossiq\BackgroundJob\TriageWakeJob::class)]
 #[UsesClass(\OCA\Dossiq\Service\Intake\TriageSleep::class)]
 #[UsesClass(\OCA\Dossiq\Service\Email\IntakeLog::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 #[UsesClass(\OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount::class)]
 #[UsesClass(\OCA\Dossiq\Service\ServiceAccount\ServiceAccount::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\BackgroundJob\TriageWakeJob::class)]
+#[UsesClass(\OCA\Dossiq\Service\Archival\ReadsConfiguredRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\IntakeLogStore::class)]
 class TriageWakeJobReportTest extends TestCase {
 	use MakesBackgroundServiceAccount;
 	use MakesCaseDateNormaliser;

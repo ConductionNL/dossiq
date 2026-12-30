@@ -30,13 +30,12 @@ use OCA\Dossiq\Service\Money\MoneyConfigKeys;
 use OCA\Dossiq\Disclosure\DisclosureReportSwitches;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Repair\CarryRenamedSettingKeys
- */
+#[CoversClass(\OCA\Dossiq\Repair\CarryRenamedSettingKeys::class)]
 final class CarryRenamedSettingKeysEdgesTest extends TestCase {
 
 	/**
@@ -50,7 +49,7 @@ final class CarryRenamedSettingKeysEdgesTest extends TestCase {
 		$failing = array_key_first($pairs);
 		$written = [];
 
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('hasKey')->willReturnCallback(
 			static fn (string $app, string $key): bool => in_array($key, $pairs, true)
 		);
@@ -68,13 +67,13 @@ final class CarryRenamedSettingKeysEdgesTest extends TestCase {
 			}
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'Dossiq: could not carry setting {legacy} onto {current}; the old key is still read',
 			['legacy' => $pairs[$failing], 'current' => $failing, 'error' => 'database is read-only']
 		);
 
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')
 			->with('Carried ' . (count($pairs) - 1) . ' renamed setting(s) onto their current keys.');
 
@@ -95,8 +94,8 @@ final class CarryRenamedSettingKeysEdgesTest extends TestCase {
 	 */
 	public function testTheStepNamesItself(): void {
 		$step = new CarryRenamedSettingKeys(
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			appConfig: $this->createMock(IAppConfig::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 
 		$this->assertSame(expected: 'Carry renamed settings onto their current keys', actual: $step->getName());

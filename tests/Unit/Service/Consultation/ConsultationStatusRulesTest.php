@@ -28,14 +28,14 @@ use OCA\Dossiq\Service\Consultation\ConsultationStatusRules;
 use OCA\Dossiq\Service\Obligations\ObligationService;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The status graph, the advice types, the blocking rule and the mirroring obligation.
  *
- * @covers \OCA\Dossiq\Service\Consultation\ConsultationStatusRules
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Consultation\ConsultationStatusRules::class)]
 class ConsultationStatusRulesTest extends TestCase {
 
 	/**

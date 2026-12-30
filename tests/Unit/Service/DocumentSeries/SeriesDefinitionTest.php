@@ -16,10 +16,9 @@ namespace OCA\Dossiq\Tests\Unit\Service\DocumentSeries;
 use InvalidArgumentException;
 use OCA\Dossiq\Service\DocumentSeries\SeriesDefinition;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\DocumentSeries\SeriesDefinition
- */
+#[CoversClass(\OCA\Dossiq\Service\DocumentSeries\SeriesDefinition::class)]
 class SeriesDefinitionTest extends TestCase {
 
 	public function testACaseTypesSeriesIsReadWithTrimmingAndLowercasedDirections(): void {

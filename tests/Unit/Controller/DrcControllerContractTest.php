@@ -56,6 +56,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use OCA\Dossiq\Service\Zgw\ResourceRoute;
 use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\UnlockRequest;
@@ -106,11 +107,14 @@ interface DrcContractObjectServiceStub {
 /**
  * Wire-contract tests for DrcController::patch/unlock/uploadChunk.
  *
+ *
  * DrcController extends ZgwController, which composes NormalisesObjectRows, so
  * exercising it necessarily runs code declared on both. CI runs phpunit.xml
  * with beStrictAboutCoverageMetadata="true" and failOnRisky="true", which marks
  * executed-but-unlisted code risky and fails the run.
  */
+#[CoversClass(\OCA\Dossiq\Controller\DrcController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\DrcFileController::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\DocumentReferenceRules::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\DrcDocumentLocks::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\DrcDocumentUpdate::class)]
@@ -126,8 +130,7 @@ interface DrcContractObjectServiceStub {
 #[UsesClass(\OCA\Dossiq\Controller\Support\DrcDocumentRemoval::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\DocumentReferences::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\MappedObjectCalls::class)]
-#[CoversClass(\OCA\Dossiq\Controller\DrcController::class)]
-#[CoversClass(\OCA\Dossiq\Controller\DrcFileController::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ResourceRoute::class)]
 class DrcControllerContractTest extends TestCase {
 
 	use StubsObjectStoreBridge;
@@ -196,8 +199,8 @@ class DrcControllerContractTest extends TestCase {
 			zgwService: $this->zgwService,
 			l10n: $this->l10n,
 			documents: $this->documents,
-			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			mappings: $this->createMock(ZgwMappingServiceInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			openRegister: $this->bridgeOf($this->zgwService)
 		);
 		$this->files = DrcControllers::files(
@@ -206,8 +209,8 @@ class DrcControllerContractTest extends TestCase {
 			zgwService: $this->zgwService,
 			l10n: $this->l10n,
 			documents: $this->documents,
-			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			mappings: $this->createMock(ZgwMappingServiceInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			openRegister: $this->bridgeOf($this->zgwService)
 		);
 	}//end setUp()
@@ -319,17 +322,14 @@ class DrcControllerContractTest extends TestCase {
 			->method('update')
 			->willReturnCallback(
 				static function (
-					IRequest $request,
-					string $zgwApi,
-					string $resource,
-					string $uuid,
+					ResourceRoute $route,
 					bool $partial = false,
 					mixed ...$rest,
 				) use (&$seen, $expected): JSONResponse {
 					$seen = [
-						'zgwApi' => $zgwApi,
-						'resource' => $resource,
-						'uuid' => $uuid,
+						'zgwApi' => $route->api,
+						'resource' => $route->resource,
+						'uuid' => $route->uuid,
 						'partial' => $partial,
 					];
 					return $expected;

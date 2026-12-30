@@ -40,6 +40,7 @@ use ReflectionMethod;
 #[UsesClass(\OCA\Dossiq\Middleware\Support\FoldedApiRoute::class)]
 #[CoversClass(\OCA\Dossiq\Controller\CaseArchiveController::class)]
 #[CoversClass(\OCA\Dossiq\Controller\CaseActsController::class)]
+#[UsesClass(\OCA\Dossiq\Middleware\Support\RouteOrder::class)]
 class CaseArchiveControllerTest extends TestCase {
 
 	/**
@@ -101,7 +102,7 @@ class CaseArchiveControllerTest extends TestCase {
 		sort($acts);
 		$this->assertSame(expected: $acts, actual: $this->routable(class: CaseActsController::class));
 		$this->assertLessThanOrEqual(
-			expected: 9,
+			9,
 			actual: count($acts),
 			message: 'nine routed methods and the constructor are the ten phpmd allows without a suppression'
 		);

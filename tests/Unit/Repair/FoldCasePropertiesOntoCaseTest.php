@@ -25,6 +25,8 @@ use OCA\Dossiq\Repair\FoldCasePropertiesOntoCase;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -33,11 +35,10 @@ use RuntimeException;
  * A case without properties gets its caseProperty answers, named after their
  * definitions; a case that already has properties, cannot be read or cannot
  * be saved is counted, not overwritten.
- *
- * @covers \OCA\Dossiq\Repair\FoldCasePropertiesOntoCase
- * @uses \OCA\Dossiq\Repair\CasePropertyStore
- * @uses \OCA\Dossiq\Repair\Support\SerialisedRows
  */
+#[CoversClass(\OCA\Dossiq\Repair\FoldCasePropertiesOntoCase::class)]
+#[UsesClass(\OCA\Dossiq\Repair\CasePropertyStore::class)]
+#[UsesClass(\OCA\Dossiq\Repair\Support\SerialisedRows::class)]
 final class FoldCasePropertiesOntoCaseTest extends TestCase {
 	/** @var array<string, string> */
 	private array $config = ['register' => 'reg', 'case_schema' => 'case', 'case_property_schema' => 'caseProperty', 'property_definition_schema' => 'propertyDefinition'];
@@ -112,19 +113,19 @@ final class FoldCasePropertiesOntoCaseTest extends TestCase {
 	 * @param object|null $store The object store, or null when OpenRegister is absent.
 	 */
 	private function fold(?object $store): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($store);
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($app === 'dossiq' ? ($this->config[$key] ?? $default) : $default)
 		);
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->method('info')->willReturnCallback(
 			function (string $line): void {
 				$this->lines[] = $line;
 			}
 		);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			function (string $message, array $context): void {
 				$this->warnings[] = [$message, $context['case']];
@@ -265,9 +266,9 @@ final class FoldCasePropertiesOntoCaseTest extends TestCase {
 
 	public function testItIsNamed(): void {
 		$step = new FoldCasePropertiesOntoCase(
-			settingsService: $this->createMock(originalClassName: SettingsService::class),
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			settingsService: $this->createMock(SettingsService::class),
+			appConfig: $this->createMock(IAppConfig::class),
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 		$this->assertSame('Fold caseProperty answers onto the case that owns them', $step->getName());

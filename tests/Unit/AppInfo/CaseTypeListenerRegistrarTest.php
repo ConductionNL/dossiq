@@ -54,13 +54,13 @@ use OCA\Dossiq\Tests\Support\PreSaveBlockRows;
  * @category Test
  * @package  OCA\Dossiq\Tests\Unit\AppInfo
  */
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\CaseTypeListenerRegistrar::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\CaseTypePortalGuardRegistrar::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\CaseTypeCarryRegistrar::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Registrar\CaseTermListenerRegistrar::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Registrar\CaseFactsListenerRegistrar::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Registrar\PrioritisedSubscription::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Registrar\PreSaveBlock::class)]
-#[CoversClass(\OCA\Dossiq\Listener\Registrar\CaseTypeListenerRegistrar::class)]
-#[CoversClass(\OCA\Dossiq\Listener\Registrar\CaseTypePortalGuardRegistrar::class)]
-#[CoversClass(\OCA\Dossiq\Listener\Registrar\CaseTypeCarryRegistrar::class)]
 class CaseTypeListenerRegistrarTest extends TestCase {
 	use RecordsRegistrations;
 

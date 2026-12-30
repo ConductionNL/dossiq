@@ -75,9 +75,9 @@ class HouseholdCasesControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->household = $this->createMock(originalClassName: HouseholdCases::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->session = $this->createMock(originalClassName: ISession::class);
+		$this->household = $this->createMock(HouseholdCases::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->session = $this->createMock(ISession::class);
 	}//end setUp()
 
 	/**
@@ -240,15 +240,15 @@ class HouseholdCasesControllerCoverageTest extends TestCase {
 	 * @return HouseholdCasesController
 	 */
 	private function controller(string $ground = '', bool $signedIn = true): HouseholdCasesController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnMap([['ground', '', $ground]]);
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('fatma');
-		$userSession = $this->createMock(originalClassName: IUserSession::class);
+		$userSession = $this->createMock(IUserSession::class);
 		$userSession->method('getUser')->willReturn($signedIn === true ? $user : null);
-		$caseAccess = $this->createMock(originalClassName: CaseAccessQuestion::class);
+		$caseAccess = $this->createMock(CaseAccessQuestion::class);
 		$caseAccess->method('allowsRead')->willReturn(true);
-		$guard = $this->createMock(originalClassName: CitizenLookupGuard::class);
+		$guard = $this->createMock(CitizenLookupGuard::class);
 		$guard->method('maySeeSensitiveFields')->willReturn(true);
 
 		return new HouseholdCasesController(

@@ -41,11 +41,12 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  *
  * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-portal-filing-must-not-be-held-in-an-intermediate-object
  */
+ *
+#[CoversClass(\OCA\Dossiq\Command\DrainIntakeObjectsCommand::class)]
 #[UsesClass(\OCA\Dossiq\Service\Intake\IntakeObjectDrain::class)]
 #[UsesClass(\OCA\Dossiq\Command\PortalDrainCalls::class)]
 #[UsesClass(\OCA\Dossiq\Command\PortalDrainSetup::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Command\DrainIntakeObjectsCommand::class)]
 class DrainIntakeObjectsCommandTest extends TestCase {
 
 	/**

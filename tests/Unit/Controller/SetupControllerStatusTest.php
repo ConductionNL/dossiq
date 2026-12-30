@@ -52,12 +52,12 @@ use PHPUnit\Framework\TestCase;
 /**
  * Unit tests for SetupController::status().
  */
+#[CoversClass(\OCA\Dossiq\Controller\SetupController::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\DatasetLoad::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\RegisterInstall::class)]
 #[UsesClass(\OCA\Dossiq\Service\Setup\FirstRunReadiness::class)]
 #[UsesClass(\OCA\Dossiq\Service\Setup\CaseTypePackageChoice::class)]
 #[UsesClass(\OCA\Dossiq\Service\Setup\ShippedManifestCache::class)]
-#[CoversClass(\OCA\Dossiq\Controller\SetupController::class)]
 class SetupControllerStatusTest extends TestCase {
 
 	/**

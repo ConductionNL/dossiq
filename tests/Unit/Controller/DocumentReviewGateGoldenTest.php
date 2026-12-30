@@ -80,13 +80,13 @@ class DocumentReviewGateGoldenTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
-		$this->session = $this->createMock(originalClassName: IUserSession::class);
+		$this->guard = $this->createMock(CaseAccessQuestion::class);
+		$this->session = $this->createMock(IUserSession::class);
 		$this->review = [
-			'writes' => $this->createMock(originalClassName: ReviewWrites::class),
-			'summary' => $this->createMock(originalClassName: ReviewSummary::class),
-			'batches' => $this->createMock(originalClassName: ReviewBatches::class),
-			'selection' => $this->createMock(originalClassName: BatchSelection::class),
+			'writes' => $this->createMock(ReviewWrites::class),
+			'summary' => $this->createMock(ReviewSummary::class),
+			'batches' => $this->createMock(ReviewBatches::class),
+			'selection' => $this->createMock(BatchSelection::class),
 		];
 	}//end setUp()
 
@@ -131,7 +131,7 @@ class DocumentReviewGateGoldenTest extends TestCase {
 	 */
 	#[DataProvider('endpoints')]
 	public function testWithoutTheNeededAccessTheCallIsForbidden(string $endpoint, string $access): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$this->session->method('getUser')->willReturn($user);
 		$this->guard->expects(self::once())->method($access)->with('c-1', $user)->willReturn(false);
 		$other = ['allowsRead' => 'allowsHandle', 'allowsHandle' => 'allowsRead'][$access];
@@ -154,7 +154,7 @@ class DocumentReviewGateGoldenTest extends TestCase {
 	 */
 	#[DataProvider('endpoints')]
 	public function testWithTheNeededAccessTheCallIsServed(string $endpoint, string $access): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('sanne');
 		$this->session->method('getUser')->willReturn($user);
 		$this->guard->expects(self::once())->method($access)->with('c-1', $user)->willReturn(true);
@@ -191,10 +191,10 @@ class DocumentReviewGateGoldenTest extends TestCase {
 	 * @return array{0: int, 1: mixed} Status and data.
 	 */
 	private function answer(string $endpoint): array {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 		$controller = new DocumentReviewController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			writes: $this->review['writes'],
 			summary: $this->review['summary'],
 			batches: $this->review['batches'],

@@ -345,6 +345,7 @@ class DsoControllerRequestStub implements IRequest {
 /**
  * Unit tests for DsoController.
  */
+#[CoversClass(\OCA\Dossiq\Controller\DsoController::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\SignedInCaller::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\KeepsReadableCaseRows::class)]
 #[UsesClass(\OCA\Dossiq\Service\Dso\DsoDoorsturenNotifier::class)]
@@ -354,7 +355,6 @@ class DsoControllerRequestStub implements IRequest {
 #[UsesClass(\OCA\Dossiq\Controller\Support\RequestBodyFields::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\CooperationRequestActions::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\GuardedCaseActions::class)]
-#[CoversClass(\OCA\Dossiq\Controller\DsoController::class)]
 class DsoControllerTest extends TestCase {
 
 	/**

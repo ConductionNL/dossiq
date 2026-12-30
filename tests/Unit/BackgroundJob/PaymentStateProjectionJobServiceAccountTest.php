@@ -40,12 +40,12 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 /**
  * The payment projection runs as the configured account, or not at all.
  */
+#[CoversClass(\OCA\Dossiq\BackgroundJob\PaymentStateProjectionJob::class)]
 #[UsesClass(\OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount::class)]
 #[UsesClass(\OCA\Dossiq\Service\ServiceAccount\ServiceAccount::class)]
 #[UsesClass(\OCA\Dossiq\BackgroundJob\OpenCaseSweep::class)]
 #[UsesClass(\OCA\Dossiq\Service\EmailArchivalService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\BackgroundJob\PaymentStateProjectionJob::class)]
 class PaymentStateProjectionJobServiceAccountTest extends TestCase {
 	use MakesBackgroundServiceAccount;
 

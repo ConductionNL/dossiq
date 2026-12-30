@@ -107,7 +107,7 @@ class ComplaintPatternsTest extends TestCase {
 				return $this->rows;
 			}
 		};
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($store);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key, string $default = ''): string => [
 			'register' => '1',
@@ -145,7 +145,7 @@ class ComplaintPatternsTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnavailableWithoutTheComplaintSchema(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(null);
 
 		$answer = (new ComplaintPatterns(
@@ -213,7 +213,7 @@ class ComplaintPatternsTest extends TestCase {
 				return $this->findings;
 			}
 		};
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($store);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key, string $default = ''): string => [
 			'register' => '1',
@@ -241,7 +241,7 @@ class ComplaintPatternsTest extends TestCase {
 			],
 			actual: $answer['resolutionByCategory']
 		);
-		$this->assertGreaterThan(expected: 0, actual: $answer['resolutionByCategory'][0]['averageDays']);
+		$this->assertGreaterThan(0, actual: $answer['resolutionByCategory'][0]['averageDays']);
 		$this->assertSame(expected: 50, actual: $answer['kpis']['upheldPercent']);
 
 		$pdf = (new ComplaintPatternsPdf(l10n: $this->l10n(), writer: new PlainTextPdf()))->render(patterns: $answer);
@@ -275,7 +275,7 @@ class ComplaintPatternsTest extends TestCase {
 				return $this->rows;
 			}
 		};
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($store);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key, string $default = ''): string => [
 			'register' => '1',
@@ -326,7 +326,7 @@ class ComplaintPatternsTest extends TestCase {
 	 * @return IL10N
 	 */
 	private function l10n(): IL10N {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters));
 		$l10n->method('n')->willReturnCallback(
 			static function (string $one, string $many, int $count, array $parameters = []): string {

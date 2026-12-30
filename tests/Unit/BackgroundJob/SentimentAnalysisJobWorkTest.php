@@ -44,14 +44,14 @@ use RuntimeException;
 /**
  * One run of the sentiment job.
  */
+#[CoversClass(\OCA\Dossiq\BackgroundJob\SentimentAnalysisJob::class)]
+#[CoversClass(\OCA\Dossiq\BackgroundJob\SentimentRun::class)]
+#[CoversClass(\OCA\Dossiq\BackgroundJob\OpenRegisterObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\SentimentService::class)]
 #[UsesClass(\OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount::class)]
 #[UsesClass(\OCA\Dossiq\Service\ServiceAccount\ServiceAccount::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\CastArray::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\BackgroundJob\SentimentAnalysisJob::class)]
-#[CoversClass(\OCA\Dossiq\BackgroundJob\SentimentRun::class)]
-#[CoversClass(\OCA\Dossiq\BackgroundJob\OpenRegisterObjects::class)]
 class SentimentAnalysisJobWorkTest extends TestCase {
 	use MakesBackgroundServiceAccount;
 

@@ -21,13 +21,13 @@ use OCA\Dossiq\Lifecycle\LifecycleRegistrar;
 use OCA\Dossiq\Listener\CaseMoveEffects;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for the lifecycle registrar.
- *
- * @covers \OCA\Dossiq\Lifecycle\LifecycleRegistrar
  */
+#[CoversClass(\OCA\Dossiq\Lifecycle\LifecycleRegistrar::class)]
 class LifecycleRegistrarTest extends TestCase {
 
 	/**
@@ -50,7 +50,7 @@ class LifecycleRegistrarTest extends TestCase {
 	 * @return IRegistrationContext The recording context.
 	 */
 	private function recordingContext(): IRegistrationContext {
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(IRegistrationContext::class);
 		$context->method('registerEventListener')->willReturnCallback(
 			function (string $event, string $listener, int $priority = 0): void {
 				$this->listeners[] = [$event, $listener];

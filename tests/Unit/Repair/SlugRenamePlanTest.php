@@ -23,11 +23,10 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Repair;
 
 use OCA\Dossiq\Repair\SlugRenamePlan;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Repair\SlugRenamePlan
- */
+#[CoversClass(\OCA\Dossiq\Repair\SlugRenamePlan::class)]
 class SlugRenamePlanTest extends TestCase {
 
 	/**

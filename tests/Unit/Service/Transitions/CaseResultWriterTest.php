@@ -30,17 +30,18 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Resolving the closing result against the case type's own results.
  *
- * @covers \OCA\Dossiq\Service\Transitions\CaseResultWriter
- *
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses \OCA\Dossiq\Service\Queue\QueueCaseFacts
- * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\CaseResultWriter::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\QueueCaseFacts::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 class CaseResultWriterTest extends TestCase {
 
 	/**
@@ -59,19 +60,19 @@ class CaseResultWriterTest extends TestCase {
 	 */
 	private function writer(array $rows): CaseResultWriter {
 		/** @var SettingsService&MockObject $settings */
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => $key
 		);
 
-		$resolver = $this->createMock(originalClassName: CaseTypeResolver::class);
+		$resolver = $this->createMock(CaseTypeResolver::class);
 		$resolver->method('resultTypesFor')->willReturn($rows);
 
 		return new CaseResultWriter(
 			settingsService: $settings,
 			caseTypeResolver: $resolver,
-			archivalDeriver: $this->createMock(originalClassName: ArchivalNominationDeriver::class),
+			archivalDeriver: $this->createMock(ArchivalNominationDeriver::class),
 		);
 	}//end writer()
 

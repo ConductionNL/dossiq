@@ -110,7 +110,9 @@ class CustodyCaseCreatedListenerGoldenTest extends TestCase {
 	private function listenerFor(array $world): CustodyCaseCreatedListener {
 		$custody = $this->createMock(CaseCustodyChain::class);
 		$custody->method('begin')->willReturnCallback(
-			function (string $caseId, string $organisationUnit, string $handler, string $from, string $reason, string $movedBy) use ($world): ?array {
+			function (string $caseId, array $holder, array $credit) use ($world): ?array {
+				['organisationUnit' => $organisationUnit, 'handler' => $handler] = $holder;
+				['from' => $from, 'reason' => $reason, 'movedBy' => $movedBy] = $credit;
 				$this->events[] = 'begin ' . json_encode([$caseId, $organisationUnit, $handler, $from, $reason, $movedBy]);
 				if ($world['begin'] === 'throw') {
 					throw new RuntimeException('register offline');

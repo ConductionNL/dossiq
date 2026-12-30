@@ -66,6 +66,7 @@ class CaseTypeContributionProvider {
 
 namespace OCA\Throwingapp\Dossiq;
 
+use PHPUnit\Framework\Attributes\CoversClass;
 use RuntimeException;
 
 /**

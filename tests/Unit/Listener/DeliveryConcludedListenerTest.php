@@ -89,11 +89,11 @@ class DeliveryConcludedListenerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->settingsService = $this->createMock(originalClassName: SettingsService::class);
+		$this->settingsService = $this->createMock(SettingsService::class);
 		$this->settingsService->method('getConfigValue')->willReturn('reg');
 		$this->listener = new DeliveryConcludedListener(
 			settingsService: $this->settingsService,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			serviceAccount: $this->passThroughAccount()
 		);
 	}//end setUp()
@@ -155,7 +155,7 @@ class DeliveryConcludedListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testProjectsDeliveredOutcomeOntoPublication(): void {
-		$objectService = $this->createMock(originalClassName: DeliveryObjectServiceStub::class);
+		$objectService = $this->createMock(DeliveryObjectServiceStub::class);
 		$objectService->method('find')->willReturn($this->caseWithPublication(correlationId: 'corr-1'));
 		$saved = null;
 		$objectService->method('saveObject')->willReturnCallback(
@@ -181,7 +181,7 @@ class DeliveryConcludedListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testIgnoresOtherAppsConclusions(): void {
-		$objectService = $this->createMock(originalClassName: DeliveryObjectServiceStub::class);
+		$objectService = $this->createMock(DeliveryObjectServiceStub::class);
 		$objectService->expects($this->never())->method('find');
 		$objectService->expects($this->never())->method('saveObject');
 		$this->settingsService->method('getObjectService')->willReturn($objectService);
@@ -195,7 +195,7 @@ class DeliveryConcludedListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testIgnoresNonTerminalStatus(): void {
-		$objectService = $this->createMock(originalClassName: DeliveryObjectServiceStub::class);
+		$objectService = $this->createMock(DeliveryObjectServiceStub::class);
 		$objectService->expects($this->never())->method('saveObject');
 		$this->settingsService->method('getObjectService')->willReturn($objectService);
 
@@ -208,7 +208,7 @@ class DeliveryConcludedListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testIdempotentOnRepeatedTerminalState(): void {
-		$objectService = $this->createMock(originalClassName: DeliveryObjectServiceStub::class);
+		$objectService = $this->createMock(DeliveryObjectServiceStub::class);
 		$objectService->method('find')->willReturn(
 			$this->caseWithPublication(correlationId: 'corr-1', deliveryStatus: 'delivered')
 		);
@@ -224,7 +224,7 @@ class DeliveryConcludedListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testProjectsAbandonedOutcome(): void {
-		$objectService = $this->createMock(originalClassName: DeliveryObjectServiceStub::class);
+		$objectService = $this->createMock(DeliveryObjectServiceStub::class);
 		$objectService->method('find')->willReturn($this->caseWithPublication(correlationId: 'corr-2'));
 		$saved = null;
 		$objectService->method('saveObject')->willReturnCallback(
@@ -261,7 +261,7 @@ class DeliveryConcludedListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoSaveWhenNoPublicationMatches(): void {
-		$objectService = $this->createMock(originalClassName: DeliveryObjectServiceStub::class);
+		$objectService = $this->createMock(DeliveryObjectServiceStub::class);
 		$objectService->method('find')->willReturn($this->caseWithPublication(correlationId: 'other'));
 		$objectService->expects($this->never())->method('saveObject');
 		$this->settingsService->method('getObjectService')->willReturn($objectService);

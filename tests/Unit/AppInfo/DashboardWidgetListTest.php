@@ -30,11 +30,11 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
+#[CoversClass(\OCA\Dossiq\Dashboard\DashboardWidgetList::class)]
 #[UsesClass(\OCA\Dossiq\Dashboard\DashboardPageWidget::class)]
 #[UsesClass(\OCA\Dossiq\Dashboard\DeadlineAlertsWidget::class)]
 #[UsesClass(\OCA\Dossiq\Dashboard\StalledCasesWidget::class)]
 #[UsesClass(\OCA\Dossiq\Dashboard\TaskRemindersWidget::class)]
-#[CoversClass(\OCA\Dossiq\Dashboard\DashboardWidgetList::class)]
 class DashboardWidgetListTest extends TestCase {
 	public function testEveryListedWidgetClassExistsOnce(): void {
 		$classes = (new DashboardWidgetList())->classes();
@@ -65,10 +65,10 @@ class DashboardWidgetListTest extends TestCase {
 
 		$orders = array_map(
 			fn (string $class): int => (new $class(
-				l10n: $this->createMock(originalClassName: IL10N::class),
-				url: $this->createMock(originalClassName: IURLGenerator::class),
-				audience: $this->createMock(originalClassName: WidgetAudience::class),
-				userSession: $this->createMock(originalClassName: IUserSession::class)
+				l10n: $this->createMock(IL10N::class),
+				url: $this->createMock(IURLGenerator::class),
+				audience: $this->createMock(WidgetAudience::class),
+				userSession: $this->createMock(IUserSession::class)
 			))->getOrder(),
 			$listed
 		);

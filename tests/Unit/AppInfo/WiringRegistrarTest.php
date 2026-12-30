@@ -44,6 +44,8 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
+#[CoversClass(\OCA\Dossiq\AppInfo\Registrar\WiringRegistrar::class)]
+#[CoversClass(\OCA\Dossiq\AppInfo\Registrar\ComponentContractRegistrar::class)]
 #[UsesClass(\OCA\Dossiq\AppInfo\Registrar\DocumentCollectionContractRegistrar::class)]
 #[UsesClass(\OCA\Dossiq\AppInfo\Registrar\DocumentDeliveryContractRegistrar::class)]
 #[UsesClass(\OCA\Dossiq\Contribution\ContributionContractRegistrar::class)]
@@ -113,8 +115,6 @@ use ReflectionClass;
 #[UsesClass(\OCA\Dossiq\Service\Registrar\ZgwPartsRegistrar::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Registrar\DecisionListenerRegistrar::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Registrar\PreSaveBlock::class)]
-#[CoversClass(\OCA\Dossiq\AppInfo\Registrar\WiringRegistrar::class)]
-#[CoversClass(\OCA\Dossiq\AppInfo\Registrar\ComponentContractRegistrar::class)]
 final class WiringRegistrarTest extends TestCase {
 
 	/**
@@ -171,7 +171,7 @@ final class WiringRegistrarTest extends TestCase {
 	 */
 	private function recording(): array {
 		$calls = new \ArrayObject();
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(IRegistrationContext::class);
 		foreach ((new ReflectionClass(objectOrClass: IRegistrationContext::class))->getMethods() as $method) {
 			$name = $method->getName();
 			$context->expects($this->any())->method(constraint: $name)->willReturnCallback(

@@ -37,6 +37,7 @@ use ReflectionNamedType;
  * controller without one names Application::APP_ID itself. Either way the
  * parent controller must hold `dossiq`.
  *
+ *
  * @spec exclude Pins how the controllers are constructed; no product behaviour.
  */
 #[CoversClass(\OCA\Dossiq\Controller\AcknowledgementController::class)]
@@ -111,7 +112,7 @@ class ControllersNameTheirAppTest extends TestCase {
 			$arguments[$parameter->getName()] = match ($typeName) {
 				'string' => Application::APP_ID,
 				'array' => [],
-				default => $this->createMock(originalClassName: $typeName),
+				default => $this->createMock($typeName),
 			};
 		}
 

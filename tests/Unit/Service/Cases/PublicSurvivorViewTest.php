@@ -27,13 +27,15 @@ use OCA\Dossiq\Service\Cases\PublicSurvivorView;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Which access links are followed, and what the survivor shows through a link or publicly.
  *
- * @covers \OCA\Dossiq\Service\Cases\PublicSurvivorView
- * @uses   \OCA\Dossiq\Service\Support\SerialisedResult
  */
+#[CoversClass(\OCA\Dossiq\Service\Cases\PublicSurvivorView::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 class PublicSurvivorViewTest extends TestCase {
 
 	/**

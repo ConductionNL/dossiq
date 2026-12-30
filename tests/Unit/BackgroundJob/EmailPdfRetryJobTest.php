@@ -58,8 +58,8 @@ class EmailPdfRetryJobTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->archival = $this->createMock(originalClassName: EmailArchivalService::class);
-		$this->logger   = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->archival = $this->createMock(EmailArchivalService::class);
+		$this->logger   = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -70,10 +70,10 @@ class EmailPdfRetryJobTest extends TestCase {
 	 * @return void
 	 */
 	private function runWith(array $apps): void {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('getInstalledApps')->willReturn($apps);
 		$job = new EmailPdfRetryJob(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
+			time: $this->createMock(ITimeFactory::class),
 			appManager: $appManager,
 			archivalService: $this->archival,
 			logger: $this->logger

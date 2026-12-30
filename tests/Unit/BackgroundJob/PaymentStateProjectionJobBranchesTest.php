@@ -44,12 +44,12 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
  * The projection writes only a changed, readable state, and one failing case
  * does not stop the others.
  */
+#[CoversClass(\OCA\Dossiq\BackgroundJob\PaymentStateProjectionJob::class)]
 #[UsesClass(\OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount::class)]
 #[UsesClass(\OCA\Dossiq\Service\ServiceAccount\ServiceAccount::class)]
 #[UsesClass(\OCA\Dossiq\BackgroundJob\OpenCaseSweep::class)]
 #[UsesClass(\OCA\Dossiq\Service\EmailArchivalService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\BackgroundJob\PaymentStateProjectionJob::class)]
 class PaymentStateProjectionJobBranchesTest extends TestCase {
 	use MakesBackgroundServiceAccount;
 

@@ -65,6 +65,16 @@ use Psr\Log\LoggerInterface;
 /**
  * The create listeners skip a draft and run when it is sent.
  */
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\IntakeListenerRegistrar::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\IntakeFormListenerRegistrar::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\WorkflowListenerRegistrar::class)]
+#[CoversClass(\OCA\Dossiq\Listener\AcknowledgementOnCreateListener::class)]
+#[CoversClass(\OCA\Dossiq\Listener\MandatoryAdviceOnReceiptListener::class)]
+#[CoversClass(\OCA\Dossiq\Listener\CaseNumberListener::class)]
+#[CoversClass(\OCA\Dossiq\Listener\CasePlanProjectionListener::class)]
+#[CoversClass(\OCA\Dossiq\Listener\CaseTypeIntakeListener::class)]
+#[CoversClass(\OCA\Dossiq\Listener\DeadlineCaseCreatedListener::class)]
+#[CoversClass(\OCA\Dossiq\Listener\ReportGroupingOnCreateListener::class)]
 #[UsesClass(\OCA\Dossiq\Service\Intake\ReceiptMoment::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Registrar\TaskListenerRegistrar::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
@@ -82,16 +92,6 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Dossiq\Service\Term\NewCaseTermContext::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Registrar\DecisionListenerRegistrar::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Registrar\PreSaveBlock::class)]
-#[CoversClass(\OCA\Dossiq\Listener\Registrar\IntakeListenerRegistrar::class)]
-#[CoversClass(\OCA\Dossiq\Listener\Registrar\IntakeFormListenerRegistrar::class)]
-#[CoversClass(\OCA\Dossiq\Listener\Registrar\WorkflowListenerRegistrar::class)]
-#[CoversClass(\OCA\Dossiq\Listener\AcknowledgementOnCreateListener::class)]
-#[CoversClass(\OCA\Dossiq\Listener\MandatoryAdviceOnReceiptListener::class)]
-#[CoversClass(\OCA\Dossiq\Listener\CaseNumberListener::class)]
-#[CoversClass(\OCA\Dossiq\Listener\CasePlanProjectionListener::class)]
-#[CoversClass(\OCA\Dossiq\Listener\CaseTypeIntakeListener::class)]
-#[CoversClass(\OCA\Dossiq\Listener\DeadlineCaseCreatedListener::class)]
-#[CoversClass(\OCA\Dossiq\Listener\ReportGroupingOnCreateListener::class)]
 class DraftIsNotReceivedRegistrationTest extends TestCase {
 
 	private const CASE_ID = '6f1d0c7a-52a4-4b61-9d3e-0c2f8a7b1e10';
@@ -106,7 +106,7 @@ class DraftIsNotReceivedRegistrationTest extends TestCase {
 	 */
 	private function registeredOnce(string $listener, string $event): bool {
 		$registered = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(IRegistrationContext::class);
 		$context->method('registerEventListener')->willReturnCallback(
 			static function (string $event, string $listener, int $priority = 0) use (&$registered): void {
 				$registered[$listener][$event][] = $priority;
@@ -237,7 +237,7 @@ class DraftIsNotReceivedRegistrationTest extends TestCase {
 	 */
 	private function listenersOnBothEvents(): array {
 		$registered = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(IRegistrationContext::class);
 		$context->method('registerEventListener')->willReturnCallback(
 			static function (string $event, string $listener, int $priority = 0) use (&$registered): void {
 				$registered[$event][$listener] = true;
@@ -307,11 +307,11 @@ class DraftIsNotReceivedRegistrationTest extends TestCase {
 		$acknowledgementJobs->method('add')->with(AcknowledgementDispatchJob::class, self::anything())
 			->willReturnCallback($counter(AcknowledgementOnCreateListener::class));
 
-		$adviceJobs = $this->createMock(originalClassName: IJobList::class);
+		$adviceJobs = $this->createMock(IJobList::class);
 		$adviceJobs->method('add')->with(MandatoryAdviceJob::class, ['caseId' => self::CASE_ID, 'caseTypeId' => 'type-1'])
 			->willReturnCallback($counter(MandatoryAdviceOnReceiptListener::class));
 
-		$terms = $this->createMock(originalClassName: TermService::class);
+		$terms = $this->createMock(TermService::class);
 		$count[DeadlineCaseCreatedListener::class] = 0;
 		$terms->method('createTermijnInstance')->willReturnCallback(
 			static function () use (&$count): array {

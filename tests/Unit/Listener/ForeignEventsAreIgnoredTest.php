@@ -74,7 +74,7 @@ class ForeignEventsAreIgnoredTest extends TestCase {
 	 * @return MockObject The double.
 	 */
 	private function untouched(string $type): MockObject {
-		$double = $this->createMock(originalClassName: $type);
+		$double = $this->createMock($type);
 		$double->expects($this->never())->method($this->anything());
 
 		return $double;
@@ -224,7 +224,7 @@ class ForeignEventsAreIgnoredTest extends TestCase {
 	 * @return BackgroundServiceAccount The double.
 	 */
 	private function runningServiceAccount(): BackgroundServiceAccount {
-		$account = $this->createMock(originalClassName: BackgroundServiceAccount::class);
+		$account = $this->createMock(BackgroundServiceAccount::class);
 		$account->expects($this->once())->method('runAsWhenNobodyIsSignedIn')
 			->willReturnCallback(static fn (callable $operation): mixed => $operation());
 

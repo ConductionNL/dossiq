@@ -23,12 +23,11 @@ use OCP\IUserManager;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Dashboard\DashboardWidgetScope
- *
- * @uses \OCA\Dossiq\Service\Dashboard\WidgetRoles
- */
+#[CoversClass(\OCA\Dossiq\Service\Dashboard\DashboardWidgetScope::class)]
+#[UsesClass(\OCA\Dossiq\Service\Dashboard\WidgetRoles::class)]
 class DashboardWidgetScopeNarrowTest extends TestCase {
 
 	private const PAYLOAD = ['openCases' => 12, 'revenue' => 5000, 'budget' => 8000, 'legacy' => 3, 'other' => 'x'];

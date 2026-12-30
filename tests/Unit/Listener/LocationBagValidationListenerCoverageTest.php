@@ -57,18 +57,18 @@ class LocationBagValidationListenerCoverageTest extends TestCase {
 				throw new RuntimeException('corrupt payload');
 			}//end jsonSerialize()
 		};
-		$reader = $this->createMock(originalClassName: BagObjectReaderInterface::class);
+		$reader = $this->createMock(BagObjectReaderInterface::class);
 		$reader->expects($this->never())->method('read');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('debug')
 			->with('Dossiq: location BAG validation could not read the object payload: corrupt payload');
 
 		$event = new ObjectCreatingEvent($entity);
 		(new LocationBagValidationListener(
-			settingsService: $this->createMock(originalClassName: SettingsServiceInterface::class),
-			integrationMode: $this->createMock(originalClassName: IntegrationModeInterface::class),
+			settingsService: $this->createMock(SettingsServiceInterface::class),
+			integrationMode: $this->createMock(IntegrationModeInterface::class),
 			bagReader: $reader,
-			l10n: $this->createMock(originalClassName: IL10N::class),
+			l10n: $this->createMock(IL10N::class),
 			logger: $logger,
 		))->handle(event: $event);
 

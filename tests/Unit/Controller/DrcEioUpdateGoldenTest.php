@@ -84,6 +84,7 @@ interface DrcEioUpdateObjectServiceStub {
 /**
  * Golden tests for the document update of DrcController.
  */
+#[CoversClass(\OCA\Dossiq\Controller\DrcController::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\DocumentReferenceRules::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\DrcDocumentLocks::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\DrcDocumentUpdate::class)]
@@ -103,7 +104,6 @@ interface DrcEioUpdateObjectServiceStub {
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwFieldMapping::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwInboundMapping::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwOutboundMapping::class)]
-#[CoversClass(\OCA\Dossiq\Controller\DrcController::class)]
 class DrcEioUpdateGoldenTest extends TestCase {
 
 	use StubsObjectStoreBridge;
@@ -193,7 +193,7 @@ class DrcEioUpdateGoldenTest extends TestCase {
 			}
 		);
 
-		$this->controller = DrcControllers::documents(appName: 'dossiq', request: $request, zgwService: $this->zgwService, l10n: $l10n, documents: $this->documents, mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class), logger: $this->logger, openRegister: $this->bridgeOf($this->zgwService));
+		$this->controller = DrcControllers::documents(appName: 'dossiq', request: $request, zgwService: $this->zgwService, l10n: $l10n, documents: $this->documents, mappings: $this->createMock(ZgwMappingServiceInterface::class), logger: $this->logger, openRegister: $this->bridgeOf($this->zgwService));
 	}//end setUp()
 
 	/**

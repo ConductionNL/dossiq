@@ -73,6 +73,24 @@ describe('openCaseFileInEditor', () => {
 		expect(mockError).toHaveBeenCalled()
 	})
 
+	it('opens the node a dispatch wraps as its item', async () => {
+		mockPost.mockResolvedValue({ data: { url: '/index.php/f/7' } })
+
+		await openCaseFileInEditor({ item: { fileId: 7 } })
+
+		expect(mockPost).toHaveBeenCalledWith(`/apps/dossiq/api/cases/${CASE}/files/7/editor`)
+		expect(assign).toHaveBeenCalledWith('/index.php/f/7')
+	})
+
+	it('asks nothing off a case page', async () => {
+		vi.stubGlobal('window', { location: { pathname: '/index.php/apps/dossiq/cases', assign } })
+
+		await openCaseFileInEditor({ fileid: 42 })
+
+		expect(mockPost).not.toHaveBeenCalled()
+		expect(mockError).toHaveBeenCalled()
+	})
+
 	it('is the first row action of the case Files tab', () => {
 		const text = JSON.stringify(manifest)
 		const at = text.indexOf('"id":"open-in-editor"')

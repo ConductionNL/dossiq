@@ -58,6 +58,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Unit tests for AssessedCaseController.
  */
+#[CoversClass(\OCA\Dossiq\Controller\AssessedCaseController::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\AssessmentActs::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\CaseChangeGate::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\DecisionAssembly::class)]
@@ -80,7 +81,6 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Dossiq\Service\Assessment\AssessmentRecords::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[UsesClass(\OCA\Dossiq\Review\RelevanceReading::class)]
-#[CoversClass(\OCA\Dossiq\Controller\AssessedCaseController::class)]
 class AssessedCaseControllerTest extends TestCase {
 
 	/**
@@ -144,11 +144,11 @@ class AssessedCaseControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->assessmentService = $this->createMock(originalClassName: DocumentAssessments::class);
-		$this->deadlineService = $this->createMock(originalClassName: CaseTypeTerm::class);
-		$this->decisionService = $this->createMock(originalClassName: AssessedDecision::class);
-		$this->publicationService = $this->createMock(originalClassName: OutcomePublisher::class);
-		$this->anonymisationAssist = $this->createMock(originalClassName: AnonymisationAssist::class);
+		$this->assessmentService = $this->createMock(DocumentAssessments::class);
+		$this->deadlineService = $this->createMock(CaseTypeTerm::class);
+		$this->decisionService = $this->createMock(AssessedDecision::class);
+		$this->publicationService = $this->createMock(OutcomePublisher::class);
+		$this->anonymisationAssist = $this->createMock(AnonymisationAssist::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->groupManager = $this->createMock(IGroupManager::class);
 		$this->request = $this->createMock(IRequest::class);

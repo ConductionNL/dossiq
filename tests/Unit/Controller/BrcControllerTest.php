@@ -30,6 +30,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 use OCA\Dossiq\Controller\BrcController;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
+use OCA\Dossiq\Service\Zgw\ResourceRoute;
 use OCA\Dossiq\Service\Zgw\StoreFailureAnswer;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwService;
@@ -155,6 +156,12 @@ final class BrcStore {
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+ *
+#[CoversClass(\OCA\Dossiq\Controller\BrcController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\ZgwController::class)]
+#[CoversClass(\OCA\Dossiq\Service\Zgw\BrcCrossRegisterSync::class)]
+#[CoversClass(\OCA\Dossiq\Service\Zgw\BrcDocumentLinkHandler::class)]
+#[CoversClass(\OCA\Dossiq\Service\Zgw\BrcDecisionDeletion::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\StoreFailureAnswer::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwSearchScope::class)]
 #[UsesClass(\OCA\Dossiq\Support\NormalisesObjectRows::class)]
@@ -167,11 +174,7 @@ final class BrcStore {
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwInboundMapping::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwOutboundMapping::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwSearchScopes::class)]
-#[CoversClass(\OCA\Dossiq\Controller\BrcController::class)]
-#[CoversClass(\OCA\Dossiq\Controller\ZgwController::class)]
-#[CoversClass(\OCA\Dossiq\Service\Zgw\BrcCrossRegisterSync::class)]
-#[CoversClass(\OCA\Dossiq\Service\Zgw\BrcDocumentLinkHandler::class)]
-#[CoversClass(\OCA\Dossiq\Service\Zgw\BrcDecisionDeletion::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ResourceRoute::class)]
 final class BrcControllerTest extends TestCase {
 
 	use StubsObjectStoreBridge;
@@ -407,7 +410,11 @@ final class BrcControllerTest extends TestCase {
 			}
 
 			$stub->method($handler)->willReturnCallback(
-				function (IRequest $request, ...$arguments) use ($handler, $count): JSONResponse {
+				function (IRequest|ResourceRoute $request, ...$arguments) use ($handler, $count): JSONResponse {
+					if ($request instanceof ResourceRoute) {
+						$arguments = array_merge([$request->api, $request->resource, $request->uuid], $arguments);
+					}
+
 					$this->handled[] = [$handler, array_slice($arguments, 0, $count)];
 					return new JSONResponse(data: ['by' => $handler]);
 				}
@@ -415,8 +422,8 @@ final class BrcControllerTest extends TestCase {
 		}
 
 		$this->resourcesOf($zgw)->method('create')->willReturnCallback(
-			function (IRequest $request, ...$arguments): JSONResponse {
-				$this->handled[] = ['create', array_slice($arguments, 0, 2)];
+			function (ResourceRoute $route, ...$arguments): JSONResponse {
+				$this->handled[] = ['create', [$route->api, $route->resource]];
 				return $this->created;
 			}
 		);
@@ -443,7 +450,7 @@ final class BrcControllerTest extends TestCase {
 	 * @return DecidiqBesluitRecords
 	 */
 	private function decidiqHoldingTheBesluit(): DecidiqBesluitRecords {
-		$records = $this->createMock(originalClassName: DecidiqBesluitRecords::class);
+		$records = $this->createMock(DecidiqBesluitRecords::class);
 		$records->method('mappingFor')->willReturnCallback(
 			static function (string $uuid, array $mappingConfig): array {
 				if ($uuid !== self::BESLUIT) {
@@ -475,7 +482,7 @@ final class BrcControllerTest extends TestCase {
 		$this->assertSame(expected: [self::BESLUIT, 'decidiq', '77'], actual: $this->store->callsOf(method: 'find')[0]);
 		$this->assertSame(expected: [self::BESLUIT, true, true], actual: $this->store->callsOf(method: 'deleteObject')[0]);
 
-		$failing = $this->createMock(originalClassName: DecidiqBesluitRecords::class);
+		$failing = $this->createMock(DecidiqBesluitRecords::class);
 		$failing->method('mappingFor')->willThrowException(new \RuntimeException('decidiq down'));
 		$this->decidiq = $failing;
 		$this->assertSame(expected: 404, actual: $this->controller()->audittrailIndex(resource: 'besluiten', uuid: 'u-9')->getStatus());

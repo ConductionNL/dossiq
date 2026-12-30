@@ -26,13 +26,13 @@ use OCA\Dossiq\Repair\DbValueMigrationPort;
 use OCA\Dossiq\Repair\RepairPortRegistrar;
 use OCA\Dossiq\Repair\ValueMigrationPort;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The value migration's storage seam is bound to the database port.
- *
- * @covers \OCA\Dossiq\Repair\RepairPortRegistrar
  */
+#[CoversClass(\OCA\Dossiq\Repair\RepairPortRegistrar::class)]
 final class RepairPortRegistrarTest extends TestCase {
 
 	/**

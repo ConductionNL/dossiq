@@ -30,13 +30,15 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Covers the read-modify-write an update has to be.
  *
- * @covers \OCA\Dossiq\Service\Workflow\WorkflowDefinitionRepository
- * @uses \OCA\Dossiq\Service\Workflow\DefinitionRows
  */
+#[CoversClass(\OCA\Dossiq\Service\Workflow\WorkflowDefinitionRepository::class)]
+#[UsesClass(\OCA\Dossiq\Service\Workflow\DefinitionRows::class)]
 class WorkflowDefinitionRepositoryUpdateTest extends TestCase {
 
 	private SettingsService&MockObject $settings;

@@ -51,11 +51,7 @@ final class StatutoryTermReading {
 	public function decidingInstance(array $instances): ?array {
 		$newest = null;
 		foreach ($instances as $instance) {
-			if ($this->isStatutory(instance: $instance) === false) {
-				continue;
-			}
-
-			if ($this->endOf(instance: $instance) === '') {
+			if ($this->canDecide(instance: $instance) === false) {
 				continue;
 			}
 
@@ -68,6 +64,17 @@ final class StatutoryTermReading {
 
 		return $newest;
 	}//end decidingInstance()
+
+	/**
+	 * Whether an instance can decide the case deadline: a statutory one with an end date.
+	 *
+	 * @param array<string, mixed> $instance The instance.
+	 *
+	 * @return bool
+	 */
+	private function canDecide(array $instance): bool {
+		return $this->isStatutory(instance: $instance) === true && $this->endOf(instance: $instance) !== '';
+	}//end canDecide()
 
 	/**
 	 * The rule {@see TermKind::ofInstance()} applies, read off its constants: an
@@ -101,17 +108,24 @@ final class StatutoryTermReading {
 			return null;
 		}
 
-		return implode(
-			"\n",
-			[
-				$uuid,
-				(string)($instance['kind'] ?? ''),
-				(string)($instance['status'] ?? ''),
-				(string)($instance['startDate'] ?? ''),
-				$this->endOf(instance: $instance),
-			]
-		);
+		return implode("\n", [$uuid, ...$this->decidingFields(instance: $instance)]);
 	}//end settledMark()
+
+	/**
+	 * The fields of an instance that decide: kind, status, start date and end date.
+	 *
+	 * @param array<string, mixed> $instance The instance.
+	 *
+	 * @return array<int, string>
+	 */
+	private function decidingFields(array $instance): array {
+		return [
+			(string)($instance['kind'] ?? ''),
+			(string)($instance['status'] ?? ''),
+			(string)($instance['startDate'] ?? ''),
+			$this->endOf(instance: $instance),
+		];
+	}//end decidingFields()
 
 	/**
 	 * The end date of an instance as `Y-m-d`, or the empty string.

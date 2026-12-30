@@ -33,12 +33,12 @@ use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
+#[CoversClass(\OCA\Dossiq\Controller\BelplanController::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\AdminCaller::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\SchemaObjectCalls::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\CastArray::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Controller\BelplanController::class)]
 class BelplanControllerAdminTest extends TestCase {
 
 	/**

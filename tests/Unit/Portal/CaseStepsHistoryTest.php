@@ -26,13 +26,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Portal;
 
 use OCA\Dossiq\Portal\CaseSteps;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Portal\CaseSteps
- * @uses   \OCA\Dossiq\Service\Transitions\StatusPublicLabels
- * @uses   \OCA\Dossiq\Service\Support\LanguageMapText
- */
+#[CoversClass(\OCA\Dossiq\Portal\CaseSteps::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\StatusPublicLabels::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
 class CaseStepsHistoryTest extends TestCase {
 
 	/**

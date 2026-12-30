@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  * over role rows, matched on the stamped holderUid, on read only, and kept when
  * the handling teams are projected onto the block.
  *
+ *
  * @spec openspec/changes/archive/2026-12-07-case-role-binding-grants-read/tasks.md
  */
 #[CoversNothing]

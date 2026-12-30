@@ -52,6 +52,8 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
  */
+ *
+#[CoversClass(\OCA\Dossiq\Controller\RecallController::class)]
 #[UsesClass(\OCA\Dossiq\Review\RecallSamples::class)]
 #[UsesClass(\OCA\Dossiq\Review\RecallSampleStore::class)]
 #[UsesClass(\OCA\Dossiq\Review\StoppingRules::class)]
@@ -66,7 +68,6 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Controller\RecallController::class)]
 class RecallControllerTest extends TestCase {
 
 	/**
@@ -133,14 +134,14 @@ class RecallControllerTest extends TestCase {
 		$reviews = new DocumentRelevance(settingsService: $settings, logger: $logger);
 		$caseDocuments = new DisclosureCaseDocuments(
 			settingsService: $settings,
-			rootFolder: $this->createMock(originalClassName: IRootFolder::class),
+			rootFolder: $this->createMock(IRootFolder::class),
 			logger: $logger
 		);
 		$rules = new StoppingRules(
 			settingsService: $settings,
 			reviews: $reviews,
 			logger: $logger,
-			writes: $this->createMock(originalClassName: \OCA\Dossiq\Review\ReviewWrites::class)
+			writes: $this->createMock(\OCA\Dossiq\Review\ReviewWrites::class)
 		);
 		$batches = new ReviewBatches(
 			settingsService: $settings,

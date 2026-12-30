@@ -24,15 +24,16 @@ use OCA\Dossiq\Kernel\Contracts\PagesSeenInterface;
 use OCA\Dossiq\Service\Assessment\NothingToDisclose;
 use OCA\Dossiq\Service\Publication\PublishPreconditions;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Pins the unseen pages and the delivery refusals, with and without the optional readers.
  *
- * @covers \OCA\Dossiq\Service\Publication\PublishPreconditions
- *
- * @uses \OCA\Dossiq\Service\Publication\DisclosableDocumentCheck
- * @uses \OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue
  */
+#[CoversClass(\OCA\Dossiq\Service\Publication\PublishPreconditions::class)]
+#[UsesClass(\OCA\Dossiq\Service\Publication\DisclosableDocumentCheck::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue::class)]
 class PublishPreconditionsTest extends TestCase {
 
 	/**
@@ -43,7 +44,7 @@ class PublishPreconditionsTest extends TestCase {
 	public function testTheUnseenPagesComeFromThePagesSeenReader(): void {
 		$this->assertSame(expected: [], actual: (new PublishPreconditions())->unseenPages(caseId: 'case-1'));
 
-		$pagesSeen = $this->createMock(originalClassName: PagesSeenInterface::class);
+		$pagesSeen = $this->createMock(PagesSeenInterface::class);
 		$pagesSeen->expects($this->once())->method('unseenInCase')->with('case-1')->willReturn(['doc-1' => [2, 3]]);
 
 		$this->assertSame(
@@ -58,7 +59,7 @@ class PublishPreconditionsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableDocumentIsRefusedFirst(): void {
-		$nothing = $this->createMock(originalClassName: NothingToDisclose::class);
+		$nothing = $this->createMock(NothingToDisclose::class);
 		$nothing->expects($this->never())->method('recorded');
 
 		$refusal = (new PublishPreconditions(nothingToDisclose: $nothing))->deliveryRefusal(
@@ -86,7 +87,7 @@ class PublishPreconditionsTest extends TestCase {
 			actual: (new PublishPreconditions())->deliveryRefusal(case: [], caseId: 'case-1', delivery: $empty)
 		);
 
-		$recorded = $this->createMock(originalClassName: NothingToDisclose::class);
+		$recorded = $this->createMock(NothingToDisclose::class);
 		$recorded->expects($this->once())->method('recorded')
 			->with(['id' => 'case-1'], 'case-1', $empty['assessments'])
 			->willReturn(true);
@@ -94,7 +95,7 @@ class PublishPreconditionsTest extends TestCase {
 			actual: (new PublishPreconditions(nothingToDisclose: $recorded))->deliveryRefusal(case: ['id' => 'case-1'], caseId: 'case-1', delivery: $empty)
 		);
 
-		$notRecorded = $this->createMock(originalClassName: NothingToDisclose::class);
+		$notRecorded = $this->createMock(NothingToDisclose::class);
 		$notRecorded->method('recorded')->willReturn(false);
 		$refused = (new PublishPreconditions(nothingToDisclose: $notRecorded))->deliveryRefusal(case: [], caseId: 'case-1', delivery: $empty);
 		$this->assertSame(expected: 'no_publishable_documents', actual: $refused['reason'] ?? null);

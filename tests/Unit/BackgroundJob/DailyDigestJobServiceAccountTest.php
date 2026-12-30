@@ -60,6 +60,7 @@ use Psr\Log\NullLogger;
 /**
  * Two recipients, each digest listing only what that recipient may read.
  */
+#[CoversClass(\OCA\Dossiq\BackgroundJob\DailyDigestJob::class)]
 #[UsesClass(\OCA\Dossiq\Service\Queue\DailyDigestComposer::class)]
 #[UsesClass(\OCA\Dossiq\Service\Queue\PersonalQueueService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Queue\DigestDispatcher::class)]
@@ -72,7 +73,6 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\Dossiq\Service\ServiceAccount\ServiceAccount::class)]
 #[UsesClass(\OCA\Dossiq\Service\Queue\PersonalQueueRun::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\BackgroundJob\DailyDigestJob::class)]
 class DailyDigestJobServiceAccountTest extends TestCase {
 	use MakesBackgroundServiceAccount;
 

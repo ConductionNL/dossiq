@@ -68,9 +68,9 @@ class SubCaseControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->service = $this->createMock(originalClassName: SubCaseServiceInterface::class);
-		$this->guard = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
-		$this->request = $this->createMock(originalClassName: IRequest::class);
+		$this->service = $this->createMock(SubCaseServiceInterface::class);
+		$this->guard = $this->createMock(CaseAccessQuestionInterface::class);
+		$this->request = $this->createMock(IRequest::class);
 	}//end setUp()
 
 	/**
@@ -83,10 +83,10 @@ class SubCaseControllerCoverageTest extends TestCase {
 	private function controller(bool $signedIn = true): SubCaseController {
 		$user = null;
 		if ($signedIn === true) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 		}
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new SubCaseController(

@@ -21,14 +21,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Review;
 
 use OCA\Dossiq\Review\DocumentText;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Review\DocumentText
- */
+#[CoversClass(\OCA\Dossiq\Review\DocumentText::class)]
 class DocumentTextUnavailableTest extends TestCase {
 
 	private const EXTRACTION = 'OCA\OpenRegister\Files\Service\TextExtractionService';

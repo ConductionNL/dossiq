@@ -25,12 +25,12 @@ use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\TenantOnboardingService
- * @uses \OCA\Dossiq\Service\Onboarding\LegacyStepRows
- * @uses \OCA\Dossiq\Service\Onboarding\OnboardingRegisterReads
- */
+#[CoversClass(\OCA\Dossiq\Service\TenantOnboardingService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Onboarding\LegacyStepRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Onboarding\OnboardingRegisterReads::class)]
 class TenantOnboardingServiceTest extends TestCase {
 	private TenantOnboardingService $svc;
 

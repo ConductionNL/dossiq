@@ -25,11 +25,11 @@ namespace OCA\Dossiq\Tests\Unit\Service\Publication;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Service\Publication\MaterialChangeRules;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Publication\MaterialChangeRules
- * @uses \OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser
- */
+#[CoversClass(\OCA\Dossiq\Service\Publication\MaterialChangeRules::class)]
+#[UsesClass(\OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser::class)]
 class MaterialChangeRulesTest extends TestCase {
 
 	/**

@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
  * @category Test
  * @package  OCA\Dossiq\Tests\Unit\AppInfo
  */
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\ListenerRegistrar::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Registrar\ObjectListenerRegistrar::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Registrar\ImmutabilityListenerRegistrar::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Registrar\CaseTypeListenerRegistrar::class)]
@@ -74,7 +75,6 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\Dossiq\Listener\Registrar\TemplateAndLayerListenerRegistrar::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Registrar\DecisionListenerRegistrar::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Registrar\PreSaveBlock::class)]
-#[CoversClass(\OCA\Dossiq\Listener\Registrar\ListenerRegistrar::class)]
 class ListenerRegistrarTest extends TestCase {
 	use RecordsRegistrations;
 

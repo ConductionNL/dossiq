@@ -127,7 +127,7 @@ class WooFlowGuardsTest extends TestCase {
 	 * @return OfferedTransitions The offer.
 	 */
 	private function offer(): OfferedTransitions {
-		$assessments = $this->createMock(originalClassName: DocumentAssessments::class);
+		$assessments = $this->createMock(DocumentAssessments::class);
 		$assessments->method('getDocumentsUnderReview')->willReturnCallback(
 			function (): array {
 				if ($this->unreadable === true) {
@@ -145,21 +145,21 @@ class WooFlowGuardsTest extends TestCase {
 		);
 
 		$passing = new GuardResult(passed: true);
-		$statusChecklist = $this->createMock(originalClassName: StatusChecklistGuard::class);
+		$statusChecklist = $this->createMock(StatusChecklistGuard::class);
 		$statusChecklist->method('evaluate')->willReturn($passing);
-		$capacity = $this->createMock(originalClassName: CapacityGuard::class);
+		$capacity = $this->createMock(CapacityGuard::class);
 		$capacity->method('evaluate')->willReturn($passing);
 
 		$registry = new GuardRegistry(
 			caseContent: new CaseContentGuards(
-				checklist: $this->createMock(originalClassName: ChecklistGuard::class),
+				checklist: $this->createMock(ChecklistGuard::class),
 				requiredField: new RequiredFieldGuard(l10n: new SourceL10n()),
 				requiredDocument: new RequiredDocumentGuard(l10n: new SourceL10n()),
 				statusChecklist: $statusChecklist,
 			),
 			actor: new ActorGuards(
-				roleGuard: $this->createMock(originalClassName: RoleGuard::class),
-				authority: $this->createMock(originalClassName: DelegatedAuthorityGuard::class),
+				roleGuard: $this->createMock(RoleGuard::class),
+				authority: $this->createMock(DelegatedAuthorityGuard::class),
 			),
 			statusEntry: new StatusEntryGuards(
 				capacity: $capacity,
@@ -168,18 +168,18 @@ class WooFlowGuardsTest extends TestCase {
 			logger: new NullLogger(),
 		);
 
-		$resultWriter = $this->createMock(originalClassName: CaseResultWriter::class);
+		$resultWriter = $this->createMock(CaseResultWriter::class);
 		$resultWriter->method('isFinalStatus')->willReturn(false);
 
 		$moves = new TransitionDeclarations(
 			preconditions: new TransitionPreconditions(
-				obligations: $this->createMock(originalClassName: ObligationService::class),
+				obligations: $this->createMock(ObligationService::class),
 				declaration: new ObligationDeclaration(),
 				evaluator: new DerivedStatusEvaluator(declaration: new StatusDeclaration()),
 			),
 			fourEyes: new FourEyesRule(),
 			resultWriter: $resultWriter,
-			store: $this->createMock(originalClassName: CaseStatusStore::class),
+			store: $this->createMock(CaseStatusStore::class),
 		);
 
 		return new OfferedTransitions(

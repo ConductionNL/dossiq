@@ -30,15 +30,17 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The paths CaseAttentionMarkerTest does not walk.
  *
- * @covers \OCA\Dossiq\Service\CaseAttentionMarkerService
- * @uses \OCA\Dossiq\Service\CaseAttentionConditionService
- * @uses \OCA\Dossiq\Service\CaseUnderJudgement
- * @uses \OCA\Dossiq\Service\Support\ReferenceId
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseAttentionMarkerService::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseAttentionConditionService::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseUnderJudgement::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReferenceId::class)]
 class CaseAttentionMarkerServiceCoverageTest extends TestCase {
 
 	/**
@@ -66,7 +68,7 @@ class CaseAttentionMarkerServiceCoverageTest extends TestCase {
 	 * @return CaseAttentionMarkerService The service.
 	 */
 	private function service(array $caseType = [], ?CaseAttentionConditionService $conditions = null): CaseAttentionMarkerService {
-		$resolver = $this->createMock(originalClassName: CaseTypeResolver::class);
+		$resolver = $this->createMock(CaseTypeResolver::class);
 		$resolver->method('effectiveCaseType')->willReturn($caseType);
 
 		return new CaseAttentionMarkerService(resolver: $resolver, logger: new NullLogger(), conditions: $conditions);
@@ -78,7 +80,7 @@ class CaseAttentionMarkerServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testContextForPassesThroughOrAnswersNothing(): void {
-		$conditions = $this->createMock(originalClassName: CaseAttentionConditionService::class);
+		$conditions = $this->createMock(CaseAttentionConditionService::class);
 		$conditions->expects($this->once())->method('contextFor')->with('case-9')
 			->willReturn(['adviceRequests' => [['status' => 'requested']]]);
 
@@ -124,10 +126,10 @@ class CaseAttentionMarkerServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableCaseTypeFallsBackToTheShippedSet(): void {
-		$resolver = $this->createMock(originalClassName: CaseTypeResolver::class);
+		$resolver = $this->createMock(CaseTypeResolver::class);
 		$resolver->expects($this->once())->method('effectiveCaseType')->with('ct-1')
 			->willThrowException(new RuntimeException('gone'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			$this->stringContains('shipped set'),
 			['caseType' => ' ct-1 ', 'error' => 'gone']

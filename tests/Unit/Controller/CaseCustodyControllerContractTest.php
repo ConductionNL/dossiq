@@ -58,11 +58,11 @@ use PHPUnit\Framework\TestCase;
 /**
  * Wire-contract tests for CaseCustodyController.
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseCustodyController::class)]
 #[UsesClass(\OCA\Dossiq\Service\Custody\CustodyNames::class)]
 #[UsesClass(\OCA\Dossiq\Service\Access\CaseAccessQuestion::class)]
 #[UsesClass(\OCA\Dossiq\Service\Custody\CaseCustodyChain::class)]
 #[UsesClass(\OCA\Dossiq\Service\Custody\CaseCustodyQuery::class)]
-#[CoversClass(\OCA\Dossiq\Controller\CaseCustodyController::class)]
 class CaseCustodyControllerContractTest extends TestCase {
 
 	/** The case every test asks about. */

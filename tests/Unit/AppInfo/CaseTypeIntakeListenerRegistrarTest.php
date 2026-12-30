@@ -50,7 +50,7 @@ class CaseTypeIntakeListenerRegistrarTest extends TestCase {
 	 */
 	private function registrations(): array {
 		$registered = [];
-		$context    = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context    = $this->createMock(IRegistrationContext::class);
 		$context->expects($this->exactly(count: 2))->method('registerEventListener')->willReturnCallback(
 			static function (string $event, string $listener) use (&$registered): void {
 				$registered[] = [$event, $listener];

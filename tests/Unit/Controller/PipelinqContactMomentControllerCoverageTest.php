@@ -65,23 +65,23 @@ class PipelinqContactMomentControllerCoverageTest extends TestCase {
 	 * @return PipelinqContactMomentController
 	 */
 	private function controller(bool $signedIn): PipelinqContactMomentController {
-		$this->moments = $this->createMock(originalClassName: ContactMomentBridgeInterface::class);
+		$this->moments = $this->createMock(ContactMomentBridgeInterface::class);
 		$this->moments->expects($this->never())->method($this->anything());
-		$this->access = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$this->access = $this->createMock(CaseAccessQuestionInterface::class);
+		$session = $this->createMock(IUserSession::class);
 		$user = null;
 		if ($signedIn === true) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 		}
 
 		$session->method('getUser')->willReturn($user);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		return new PipelinqContactMomentController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			moments: $this->moments,
-			log: $this->createMock(originalClassName: ContactMomentServiceInterface::class),
+			log: $this->createMock(ContactMomentServiceInterface::class),
 			access: $this->access,
 			userSession: $session,
 			l10n: $l10n

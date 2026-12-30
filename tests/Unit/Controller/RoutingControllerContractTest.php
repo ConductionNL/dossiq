@@ -81,11 +81,11 @@ interface RoutingControllerContractObjectService {
 /**
  * Wire-contract tests for RoutingController::reroute().
  */
+#[CoversClass(\OCA\Dossiq\Controller\RoutingController::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\AdminCaller::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\CaseStepReroute::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectArray::class)]
-#[CoversClass(\OCA\Dossiq\Controller\RoutingController::class)]
 class RoutingControllerContractTest extends TestCase {
 
 	/**

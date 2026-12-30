@@ -28,6 +28,7 @@ use InvalidArgumentException;
 use OCA\Dossiq\Service\DocumentSeries\DocumentSetNumberer;
 use OCA\Dossiq\Service\DocumentSeries\SeriesDefinition;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Unit tests for numbering a set of documents, on a neutral fixture case type.
@@ -35,9 +36,9 @@ use PHPUnit\Framework\TestCase;
  * The fixture is a case type called `fixture-case` with one series, `exhibit`:
  * it stands for no procedure, so nothing here tests a procedure's data.
  *
- * @covers \OCA\Dossiq\Service\DocumentSeries\DocumentSetNumberer
- * @covers \OCA\Dossiq\Service\DocumentSeries\SeriesDefinition
  */
+#[CoversClass(\OCA\Dossiq\Service\DocumentSeries\DocumentSetNumberer::class)]
+#[CoversClass(\OCA\Dossiq\Service\DocumentSeries\SeriesDefinition::class)]
 class DocumentSetNumbererTest extends TestCase {
 
 	/**

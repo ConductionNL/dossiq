@@ -15,11 +15,10 @@ namespace OCA\Dossiq\Tests\Unit\Repair;
 
 use OCA\Dossiq\Repair\CommitteeMigrationRun;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Repair\CommitteeMigrationRun
- */
+#[CoversClass(\OCA\Dossiq\Repair\CommitteeMigrationRun::class)]
 class CommitteeMigrationRunTest extends TestCase {
 
 	/**
@@ -31,7 +30,7 @@ class CommitteeMigrationRunTest extends TestCase {
 		$objectService = new \stdClass();
 		$register = 'value-2';
 		$schema = 'value-3';
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 
 		$value = new CommitteeMigrationRun(
 			objectService: $objectService,

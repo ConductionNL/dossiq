@@ -47,6 +47,8 @@ use Psr\Log\NullLogger;
 /**
  * The sentiment and case writes run as the configured account, or not at all.
  */
+#[CoversClass(\OCA\Dossiq\BackgroundJob\SentimentAnalysisJob::class)]
+#[CoversClass(\OCA\Dossiq\Service\ContactMomentService::class)]
 #[UsesClass(\OCA\Dossiq\Service\SentimentService::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 #[UsesClass(\OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount::class)]
@@ -54,8 +56,6 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\Dossiq\BackgroundJob\OpenRegisterObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\CastArray::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\BackgroundJob\SentimentAnalysisJob::class)]
-#[CoversClass(\OCA\Dossiq\Service\ContactMomentService::class)]
 class SentimentAnalysisJobServiceAccountTest extends TestCase {
 	use MakesBackgroundServiceAccount;
 	use MakesCaseDateNormaliser;

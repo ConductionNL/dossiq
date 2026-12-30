@@ -50,6 +50,12 @@ use Psr\Log\LoggerInterface;
  */
 #[UsesClass(\OCA\Dossiq\Controller\Support\ReviewCaseCaller::class)]
 #[UsesClass(\OCA\Dossiq\Review\ReviewBatchStore::class)]
+#[CoversClass(\OCA\Dossiq\Controller\DocumentReviewController::class)]
+#[CoversClass(\OCA\Dossiq\Review\ReviewSummary::class)]
+#[CoversClass(\OCA\Dossiq\Review\DocumentRelevance::class)]
+#[CoversClass(\OCA\Dossiq\Review\ReviewBatches::class)]
+#[CoversClass(\OCA\Dossiq\Review\PagesSeen::class)]
+#[CoversClass(\OCA\Dossiq\Review\ReviewConfiguration::class)]
 #[UsesClass(\OCA\Dossiq\Review\OutstandingDocuments::class)]
 #[UsesClass(\OCA\Dossiq\Review\DisclosureAssessmentValidator::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
@@ -70,12 +76,6 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Dossiq\Service\Assessment\AssessmentRecords::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[UsesClass(\OCA\Dossiq\Review\RelevanceReading::class)]
-#[CoversClass(\OCA\Dossiq\Controller\DocumentReviewController::class)]
-#[CoversClass(\OCA\Dossiq\Review\ReviewSummary::class)]
-#[CoversClass(\OCA\Dossiq\Review\DocumentRelevance::class)]
-#[CoversClass(\OCA\Dossiq\Review\ReviewBatches::class)]
-#[CoversClass(\OCA\Dossiq\Review\PagesSeen::class)]
-#[CoversClass(\OCA\Dossiq\Review\ReviewConfiguration::class)]
 class DocumentReviewControllerTest extends TestCase {
 
 	/**
@@ -128,7 +128,7 @@ class DocumentReviewControllerTest extends TestCase {
 		$reviews = new DocumentRelevance(settingsService: $settings, logger: $logger);
 		$assessments = new DocumentAssessments(
 			settingsService: $settings,
-			userSession: $this->createMock(originalClassName: IUserSession::class),
+			userSession: $this->createMock(IUserSession::class),
 			logger: $logger,
 			caseDocuments: null,
 			refusalGrounds: null,
@@ -150,7 +150,7 @@ class DocumentReviewControllerTest extends TestCase {
 		);
 		$caseDocuments = new DisclosureCaseDocuments(
 			settingsService: $settings,
-			rootFolder: $this->createMock(originalClassName: IRootFolder::class),
+			rootFolder: $this->createMock(IRootFolder::class),
 			logger: $logger
 		);
 		$tasks = $this->createMock(EngineTaskGateway::class);

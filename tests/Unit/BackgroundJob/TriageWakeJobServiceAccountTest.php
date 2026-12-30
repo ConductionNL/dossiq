@@ -45,13 +45,15 @@ use Psr\Log\NullLogger;
 /**
  * The wake amend runs as the configured account, or not at all.
  */
+#[CoversClass(\OCA\Dossiq\BackgroundJob\TriageWakeJob::class)]
 #[UsesClass(\OCA\Dossiq\Service\Intake\TriageSleep::class)]
 #[UsesClass(\OCA\Dossiq\Service\Email\IntakeLog::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 #[UsesClass(\OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount::class)]
 #[UsesClass(\OCA\Dossiq\Service\ServiceAccount\ServiceAccount::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\BackgroundJob\TriageWakeJob::class)]
+#[UsesClass(\OCA\Dossiq\Service\Archival\ReadsConfiguredRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\IntakeLogStore::class)]
 class TriageWakeJobServiceAccountTest extends TestCase {
 	use MakesBackgroundServiceAccount;
 	use MakesCaseDateNormaliser;

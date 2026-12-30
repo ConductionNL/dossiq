@@ -82,18 +82,18 @@ class DataSubjectRequestControllerCoverageTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->requests = $this->createMock(originalClassName: DataSubjectRequestCaseInterface::class);
-		$this->guard = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->requests = $this->createMock(DataSubjectRequestCaseInterface::class);
+		$this->guard = $this->createMock(CaseAccessQuestionInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('handler1');
-		$userSession = $this->createMock(originalClassName: IUserSession::class);
+		$userSession = $this->createMock(IUserSession::class);
 		$userSession->method('getUser')->willReturn($user);
 
 		$this->controller = new DataSubjectRequestController(
 			appName: 'dossiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			requests: $this->requests,
 			accessGuard: $this->guard,
 			userSession: $userSession,

@@ -112,23 +112,9 @@ class QueueSourceCatalogue {
 		$unavailable = [];
 
 		foreach (self::SOURCES as $class) {
-			try {
-				$source = $this->container->get($class);
-			} catch (Throwable $e) {
-				$unavailable[] = [
-					'source' => $class,
-					'label' => $class,
-					'reason' => $e->getMessage(),
-				];
-				continue;
-			}
-
-			if (($source instanceof QueueSource) === false) {
-				$unavailable[] = [
-					'source' => $class,
-					'label' => $class,
-					'reason' => 'This source does not implement the queue source contract.',
-				];
+			[$source, $reason] = $this->attempt(class: $class);
+			if ($source === null) {
+				$unavailable[] = ['source' => $class, 'label' => $class, 'reason' => $reason];
 				continue;
 			}
 
@@ -137,4 +123,25 @@ class QueueSourceCatalogue {
 
 		return ['sources' => $sources, 'unavailable' => $unavailable];
 	}//end resolve()
+
+	/**
+	 * Build one source, or say why it is unavailable.
+	 *
+	 * @param string $class The source class.
+	 *
+	 * @return array{0: QueueSource|null, 1: string} The source, or null and the reason.
+	 */
+	private function attempt(string $class): array {
+		try {
+			$source = $this->container->get($class);
+		} catch (Throwable $e) {
+			return [null, $e->getMessage()];
+		}
+
+		if (($source instanceof QueueSource) === false) {
+			return [null, 'This source does not implement the queue source contract.'];
+		}
+
+		return [$source, ''];
+	}//end attempt()
 }//end class

@@ -34,16 +34,16 @@ use OCA\Dossiq\Service\Assistant\HermiqAnonymisationClient;
 use OCA\Dossiq\Service\Assistant\HermiqAssistantException;
 use OCA\Dossiq\Service\Redaction\AnonymisationAssist;
 use OCA\Dossiq\Review\DocumentAssessments;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Redaction\AnonymisationAssist
- * @uses \OCA\Dossiq\Service\Redaction\RulesFloorProposal
- *
- * @uses \OCA\Dossiq\Service\Assistant\HermiqAssistantException
- * @uses \OCA\Dossiq\Service\OversightDecision
- */
+#[CoversClass(\OCA\Dossiq\Service\Redaction\AnonymisationAssist::class)]
+#[UsesClass(\OCA\Dossiq\Service\Redaction\RulesFloorProposal::class)]
+#[UsesClass(\OCA\Dossiq\Service\Assistant\HermiqAssistantException::class)]
+#[UsesClass(\OCA\Dossiq\Service\OversightDecision::class)]
 class AnonymisationAssistTest extends TestCase {
 	/**
 	 * @var AiService|\PHPUnit\Framework\MockObject\MockObject
@@ -79,7 +79,7 @@ class AnonymisationAssistTest extends TestCase {
 		$this->aiService = $this->createMock(AiService::class);
 		$this->auditService = $this->createMock(AiAuditService::class);
 		$this->hermiqClient = $this->createMock(HermiqAnonymisationClient::class);
-		$this->assessmentService = $this->createMock(originalClassName: DocumentAssessments::class);
+		$this->assessmentService = $this->createMock(DocumentAssessments::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 
 		// findAssessment()/saveRedactionProposal() must see an existing,
@@ -157,7 +157,7 @@ class AnonymisationAssistTest extends TestCase {
 		// (DocumentAssessmentsTest::testSaveRedactionProposalThrowsWhenNotYetAssessed
 		// covers its real logic); here we assert the orchestrating service
 		// propagates that failure rather than swallowing it.
-		$this->assessmentService = $this->createMock(originalClassName: DocumentAssessments::class);
+		$this->assessmentService = $this->createMock(DocumentAssessments::class);
 		$this->assessmentService->method('findAssessment')->willReturn(null);
 		$this->assessmentService->method('saveRedactionProposal')->willThrowException(
 			new \RuntimeException('Document doc-1 must be assessed before requesting redaction assistance')
@@ -390,7 +390,7 @@ class AnonymisationAssistTest extends TestCase {
 	 * @return void
 	 */
 	public function testReviewProposalThrowsWhenNoPendingProposal(): void {
-		$this->assessmentService = $this->createMock(originalClassName: DocumentAssessments::class);
+		$this->assessmentService = $this->createMock(DocumentAssessments::class);
 		$this->assessmentService->method('findAssessment')->willReturn([
 			'id' => 'assessment-1',
 		]);
@@ -411,7 +411,7 @@ class AnonymisationAssistTest extends TestCase {
 	 * @return void
 	 */
 	public function testAReviewedProposalIsNotReviewedAgain(): void {
-		$this->assessmentService = $this->createMock(originalClassName: DocumentAssessments::class);
+		$this->assessmentService = $this->createMock(DocumentAssessments::class);
 		$this->assessmentService->method('findAssessment')->willReturn([
 			'id' => 'assessment-1',
 			'redactionProposal' => ['status' => 'approved', 'spans' => []],
@@ -431,7 +431,7 @@ class AnonymisationAssistTest extends TestCase {
 	 * @return void
 	 */
 	public function testApproveRecordsTheReviewedSpans(): void {
-		$this->assessmentService = $this->createMock(originalClassName: DocumentAssessments::class);
+		$this->assessmentService = $this->createMock(DocumentAssessments::class);
 		$this->assessmentService->method('findAssessment')->willReturn([
 			'id' => 'assessment-1',
 			'documentRef' => 'doc-1',
@@ -465,7 +465,7 @@ class AnonymisationAssistTest extends TestCase {
 	 * @return void
 	 */
 	public function testRejectRecordsNoApprovedSpans(): void {
-		$this->assessmentService = $this->createMock(originalClassName: DocumentAssessments::class);
+		$this->assessmentService = $this->createMock(DocumentAssessments::class);
 		$this->assessmentService->method('findAssessment')->willReturn([
 			'id' => 'assessment-1',
 			'documentRef' => 'doc-1',
@@ -497,7 +497,7 @@ class AnonymisationAssistTest extends TestCase {
 	 * @return void
 	 */
 	private function withPendingProposal(array $spans): void {
-		$this->assessmentService = $this->createMock(originalClassName: DocumentAssessments::class);
+		$this->assessmentService = $this->createMock(DocumentAssessments::class);
 		$this->assessmentService->method('findAssessment')->willReturn([
 			'id' => 'assessment-1',
 			'documentRef' => 'doc-1',
@@ -525,22 +525,23 @@ class AnonymisationAssistTest extends TestCase {
 	 * @param string     $expected The reported user action.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider reviewReportProvider
 	 */
+	#[DataProvider('reviewReportProvider')]
 	public function testReviewReportsTheDecisionToOversight(string $decision, ?array $edited, string $expected): void {
 		$spans = [['start' => 0, 'end' => 9, 'category' => 'bsn', 'source' => 'rule']];
 		$this->withPendingProposal(spans: $spans);
 		$this->auditService->expects($this->once())
 			->method('recordUserAction')
 			->with(
-				'case-1',
-				'extraction',
-				$expected,
-				['spans' => $spans],
-				$expected === 'modified' ? ['spans' => $edited] : null,
-				null,
-				'bob',
+				[
+					'caseId' => 'case-1',
+					'type' => 'extraction',
+					'userAction' => $expected,
+					'suggestion' => ['spans' => $spans],
+					'actualValue' => $expected === 'modified' ? ['spans' => $edited] : null,
+					'reason' => null,
+					'userId' => 'bob',
+				],
 				$this->callback(static fn (array $context): bool => $context['documentId'] === 'doc-1')
 			);
 
@@ -578,13 +579,15 @@ class AnonymisationAssistTest extends TestCase {
 		$this->auditService->expects($this->once())
 			->method('recordUserAction')
 			->with(
-				'case-1',
-				'extraction',
-				'ignored',
-				['spans' => []],
-				null,
-				null,
-				'carol',
+				[
+					'caseId' => 'case-1',
+					'type' => 'extraction',
+					'userAction' => 'ignored',
+					'suggestion' => ['spans' => []],
+					'actualValue' => null,
+					'reason' => null,
+					'userId' => 'carol',
+				],
 				$this->callback(static fn (array $context): bool => $context['unusedBecause'] === 'superseded')
 			);
 
@@ -601,13 +604,15 @@ class AnonymisationAssistTest extends TestCase {
 		$this->auditService->expects($this->once())
 			->method('recordUserAction')
 			->with(
-				'case-1',
-				'extraction',
-				'accepted',
-				['spans' => []],
-				null,
-				null,
-				'bob',
+				[
+					'caseId' => 'case-1',
+					'type' => 'extraction',
+					'userAction' => 'accepted',
+					'suggestion' => ['spans' => []],
+					'actualValue' => null,
+					'reason' => null,
+					'userId' => 'bob',
+				],
 				[
 					'unusedBecause' => '',
 					'model' => 'hermiq',
@@ -625,7 +630,7 @@ class AnonymisationAssistTest extends TestCase {
 	 * @return void
 	 */
 	public function testASupersededProposalWithoutAProposerIsReportedForTheAsker(): void {
-		$this->assessmentService = $this->createMock(originalClassName: DocumentAssessments::class);
+		$this->assessmentService = $this->createMock(DocumentAssessments::class);
 		$this->assessmentService->method('findAssessment')->willReturn([
 			'id' => 'assessment-1',
 			'documentRef' => 'doc-1',
@@ -636,13 +641,15 @@ class AnonymisationAssistTest extends TestCase {
 		$this->auditService->expects($this->once())
 			->method('recordUserAction')
 			->with(
-				'case-1',
-				'extraction',
-				'ignored',
-				['spans' => [['start' => 1, 'end' => 2]]],
-				null,
-				null,
-				'dave',
+				[
+					'caseId' => 'case-1',
+					'type' => 'extraction',
+					'userAction' => 'ignored',
+					'suggestion' => ['spans' => [['start' => 1, 'end' => 2]]],
+					'actualValue' => null,
+					'reason' => null,
+					'userId' => 'dave',
+				],
 				[
 					'unusedBecause' => 'superseded',
 					'model' => 'hermiq',

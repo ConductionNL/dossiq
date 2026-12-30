@@ -25,6 +25,7 @@ use PHPUnit\Framework\TestCase;
  * @category Test
  * @package  OCA\Dossiq\Tests\Unit\AppInfo
  *
+ *
  * @spec openspec/specs/portal-contribution/spec.md
  */
 #[CoversClass(\OCA\Dossiq\Listener\Registrar\ContactListenerRegistrar::class)]

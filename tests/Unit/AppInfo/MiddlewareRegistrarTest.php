@@ -86,7 +86,7 @@ class MiddlewareRegistrarTest extends TestCase {
 	 */
 	private function registrations(): array {
 		$registered = [];
-		$context    = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context    = $this->createMock(IRegistrationContext::class);
 		$context->method('registerMiddleware')->willReturnCallback(
 			static function (string $class) use (&$registered): void {
 				$registered[] = ltrim($class, '\\');

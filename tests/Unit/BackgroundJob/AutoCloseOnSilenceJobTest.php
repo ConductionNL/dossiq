@@ -43,12 +43,12 @@ use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 /**
  * What a declared silence period decides, one day at a time.
  */
+#[CoversClass(\OCA\Dossiq\Service\Lifecycle\SilenceCloseService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Lifecycle\SilenceCloseSteps::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 #[UsesClass(\OCA\Dossiq\Service\Lifecycle\CaseJournal::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\RowList::class)]
-#[CoversClass(\OCA\Dossiq\Service\Lifecycle\SilenceCloseService::class)]
-#[CoversClass(\OCA\Dossiq\Service\Lifecycle\SilenceCloseSteps::class)]
 class AutoCloseOnSilenceJobTest extends TestCase {
 
 	// The one normaliser, on a stated zone. Real and not a double: every
@@ -81,22 +81,22 @@ class AutoCloseOnSilenceJobTest extends TestCase {
 	 * @return SilenceCloseService The service under test.
 	 */
 	private function service(int $period, int $warning = 7): SilenceCloseService {
-		$rules = $this->createMock(originalClassName: LifecycleCaseTypeRules::class);
+		$rules = $this->createMock(LifecycleCaseTypeRules::class);
 		$rules->method('silenceDays')->willReturn($period);
 		$rules->method('warningDays')->willReturn($warning);
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn(null);
 
 		return new SilenceCloseService(
-			store: $this->createMock(originalClassName: CaseStatusStore::class),
+			store: $this->createMock(CaseStatusStore::class),
 			steps: new SilenceCloseSteps(
 				rules: $rules,
-				endings: $this->createMock(originalClassName: CaseEndingActs::class),
+				endings: $this->createMock(CaseEndingActs::class),
 				journal: new CaseJournal(userSession: $session),
 			),
 			dates: $this->caseDates(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end service()
 

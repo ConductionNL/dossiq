@@ -41,13 +41,13 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 /**
  * One run of the availability refresh.
  */
+#[CoversClass(\OCA\Dossiq\BackgroundJob\SpecialistBeschikbaarheidRefreshJob::class)]
+#[CoversClass(\OCA\Dossiq\BackgroundJob\AvailabilityRun::class)]
+#[CoversClass(\OCA\Dossiq\BackgroundJob\OpenRegisterObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount::class)]
 #[UsesClass(\OCA\Dossiq\Service\ServiceAccount\ServiceAccount::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\CastArray::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\BackgroundJob\SpecialistBeschikbaarheidRefreshJob::class)]
-#[CoversClass(\OCA\Dossiq\BackgroundJob\AvailabilityRun::class)]
-#[CoversClass(\OCA\Dossiq\BackgroundJob\OpenRegisterObjects::class)]
 class SpecialistBeschikbaarheidRefreshJobWorkTest extends TestCase {
 	use MakesBackgroundServiceAccount;
 

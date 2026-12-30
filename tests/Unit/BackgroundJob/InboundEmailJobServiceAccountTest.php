@@ -63,6 +63,10 @@ use Psr\Log\NullLogger;
 /**
  * Mail intake runs as the configured account, or not at all.
  */
+#[CoversClass(\OCA\Dossiq\BackgroundJob\InboundEmailJob::class)]
+#[CoversClass(\OCA\Dossiq\BackgroundJob\MailIntakeSource::class)]
+#[CoversClass(\OCA\Dossiq\Service\Email\InboundMailChecks::class)]
+#[CoversClass(\OCA\Dossiq\Service\Email\InboundMailFiling::class)]
 #[UsesClass(\OCA\Dossiq\Service\Email\InboundMailIntake::class)]
 #[UsesClass(\OCA\Dossiq\Service\Email\IntakeLog::class)]
 #[UsesClass(\OCA\Dossiq\Service\Email\UnmatchedMailIntake::class)]
@@ -86,10 +90,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\Dossiq\Service\Email\MailAddress::class)]
 #[UsesClass(\OCA\Dossiq\Service\Email\ScreenedMessage::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\BackgroundJob\InboundEmailJob::class)]
-#[CoversClass(\OCA\Dossiq\BackgroundJob\MailIntakeSource::class)]
-#[CoversClass(\OCA\Dossiq\Service\Email\InboundMailChecks::class)]
-#[CoversClass(\OCA\Dossiq\Service\Email\InboundMailFiling::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\IntakeLogStore::class)]
 class InboundEmailJobServiceAccountTest extends TestCase {
 	use MakesBackgroundServiceAccount;
 
@@ -222,7 +223,7 @@ class InboundEmailJobServiceAccountTest extends TestCase {
 		$correspondents = $this->createMock(CorrespondentWriter::class);
 		$correspondents->method('partyHolding')->willReturn('');
 		// The message itself is filed first; the join then links it.
-		$messageDocument = $this->createMock(originalClassName: InboundMessageDocument::class);
+		$messageDocument = $this->createMock(InboundMessageDocument::class);
 		$messageDocument->method('file')->willReturn('info-1');
 
 		$threading = new ThreadingCheck(gateway: $this->gateway);

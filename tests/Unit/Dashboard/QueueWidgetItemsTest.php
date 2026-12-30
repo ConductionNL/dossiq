@@ -27,14 +27,15 @@ namespace OCA\Dossiq\Tests\Unit\Dashboard;
 use OCA\Dossiq\Dashboard\QueueWidgetItems;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The My work widget's links.
- *
- * @covers \OCA\Dossiq\Dashboard\QueueWidgetItems
- * @uses   \OCA\Dossiq\Service\CaseDateNormaliser
  */
+#[CoversClass(\OCA\Dossiq\Dashboard\QueueWidgetItems::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 class QueueWidgetItemsTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

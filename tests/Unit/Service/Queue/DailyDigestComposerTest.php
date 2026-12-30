@@ -26,10 +26,9 @@ use DateTimeImmutable;
 use OCA\Dossiq\Service\Queue\DailyDigestComposer;
 use OCA\Dossiq\Service\Queue\PersonalQueueService;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Queue\DailyDigestComposer
- */
+#[CoversClass(\OCA\Dossiq\Service\Queue\DailyDigestComposer::class)]
 class DailyDigestComposerTest extends TestCase {
 	/**
 	 * A composer over a queue that answers the given items.

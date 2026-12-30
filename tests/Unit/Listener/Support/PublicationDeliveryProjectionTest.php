@@ -74,10 +74,10 @@ class PublicationDeliveryProjectionTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->settings = $this->createMock(originalClassName: SettingsService::class);
+		$this->settings = $this->createMock(SettingsService::class);
 		$this->settings->method('getConfigValue')->willReturnMap([['register', '', 'reg-1'], ['case_schema', '', 'case-1']]);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->objects = $this->createMock(originalClassName: DeliveryObjectServiceStub::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->objects = $this->createMock(DeliveryObjectServiceStub::class);
 	}//end setUp()
 
 	/**

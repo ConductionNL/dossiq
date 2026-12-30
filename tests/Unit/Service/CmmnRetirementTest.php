@@ -40,10 +40,9 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
+use PHPUnit\Framework\Attributes\CoversNothing;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class CmmnRetirementTest extends TestCase {
 	/**
 	 * The repository root.

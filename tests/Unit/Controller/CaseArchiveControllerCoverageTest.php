@@ -44,15 +44,15 @@ class CaseArchiveControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnarchiveRunsTheActWithTheReason(): void {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->with('reason', '')->willReturn('Reopened on appeal');
 
-		$acts = $this->createMock(originalClassName: CaseActsInterface::class);
+		$acts = $this->createMock(CaseActsInterface::class);
 		$acts->expects($this->once())->method('unarchive')
 			->with('case-7', 'Reopened on appeal')
 			->willReturn(['id' => 'case-7', 'archived' => false]);
 
-		$calls = $this->createMock(originalClassName: CaseActCalls::class);
+		$calls = $this->createMock(CaseActCalls::class);
 		$calls->method('acts')->willReturn($acts);
 		$calls->expects($this->once())->method('guarded')->willReturnCallback(
 			static function (string $caseId, callable $run): JSONResponse {

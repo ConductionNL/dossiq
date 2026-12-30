@@ -35,15 +35,17 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests that the file is read by integriq or kept with a reason.
  *
- * @covers \OCA\Dossiq\Service\Email\SavedMailImport
- * @uses \OCA\Dossiq\Service\Email\CaseEmailRepository
- * @uses \OCA\Dossiq\Support\FleetAppId
- * @covers \OCA\Dossiq\Service\Email\SavedMailFile
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\SavedMailImport::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\CaseEmailRepository::class)]
+#[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
+#[CoversClass(\OCA\Dossiq\Service\Email\SavedMailFile::class)]
 class SavedMailImportTest extends TestCase {
 	/**
 	 * @var CaseEmailRepository|MockObject
@@ -224,12 +226,14 @@ class SavedMailImportTest extends TestCase {
 		$this->cases->expects($this->once())
 			->method('recordReceivedEmail')
 			->with(
-				'case-1',
-				'a.burger@example.nl',
-				'zaken@gemeente.nl',
-				'Bezwaar dakkapel',
-				'De tekst van het bezwaar.',
-				''
+				[
+					'caseId' => 'case-1',
+					'from' => 'a.burger@example.nl',
+					'recipient' => 'zaken@gemeente.nl',
+					'subject' => 'Bezwaar dakkapel',
+					'body' => 'De tekst van het bezwaar.',
+					'inReplyTo' => '',
+				]
 			)
 			->willReturn('msg-1');
 

@@ -18,19 +18,30 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Reads the shipped JSON, so a renamed status or field breaks here and not on the demo.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class ConductionIssuesPackageTest extends TestCase {
 
 	/**
 	 * Id of the Issue case type.
 	 */
 	private const ISSUE = '0be24be1-2157-58fb-9e70-3757dbe32f61';
+
+	/**
+	 * The issue kinds that are case types of their own, by identifier, with the
+	 * uuid5 id integriq names them by.
+	 */
+	private const KINDS = [
+		'conduction-taak'  => 'd38663fc-6869-5748-95ed-b0ba11d79186',
+		'conduction-bug'   => '8e7b10a0-a178-599c-a996-dc27f51958d3',
+		'conduction-wens'  => '4e67e4da-2c88-5260-8211-4cb03f438648',
+		'conduction-vraag' => '3ded704c-3a9b-5a22-b963-0934cf4c404e',
+	];
 
 	/**
 	 * The statuses of one case type, in file order.
@@ -150,7 +161,7 @@ class ConductionIssuesPackageTest extends TestCase {
 			$assigned += (($case['data']['assignee'] ?? '') === 'noor') ? 1 : 0;
 		}
 
-		$this->assertGreaterThan(expected: 0, actual: $assigned);
+		$this->assertGreaterThan(0, actual: $assigned);
 	}//end testExampleSetUsesDeclaredFields()
 
 	/**
@@ -167,6 +178,10 @@ class ConductionIssuesPackageTest extends TestCase {
 			'conduction-partnerbesluit'  => ['Concept', 'Besluit', 'Goedgekeurd', 'Afgewezen', 'Gesloten'],
 			'conduction-iso-registratie' => ['Nieuw', 'In behandeling', 'Gesloten'],
 		];
+		foreach (array_keys(array: self::KINDS) as $kind) {
+			$expected[$kind] = $expected['conduction-issue'];
+		}
+
 		$this->assertSame(expected: array_keys(array: $expected), actual: array_column(array: $doc['caseType'], column_key: 'identifier'));
 
 		$ids = [];
@@ -282,4 +297,258 @@ class ConductionIssuesPackageTest extends TestCase {
 		$this->assertArrayHasKey(key: 'Besluit > Afgewezen', array: $flow);
 		$this->assertSame(expected: 'Sluiten', actual: $flow['Afgewezen > Gesloten']);
 	}//end testARejectedPartnerDecisionIsAfgewezenAndClosesAsGesloten()
+
+	/**
+	 * The rows of one collection that belong to one case type, without their ids.
+	 *
+	 * @param array<string, mixed> $doc        The decoded case-type.json.
+	 * @param string               $collection The collection key.
+	 * @param string               $caseType   The case type id.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function shapeOf(array $doc, string $collection, string $caseType): array {
+		$rows = array_filter(array: $doc[$collection], callback: static fn (array $r): bool => $r['caseType'] === $caseType);
+
+		return array_values(array: array_map(callback: static function (array $row): array {
+			unset($row['id'], $row['caseType']);
+			return $row;
+		}, array: $rows));
+	}//end shapeOf()
+
+	/**
+	 * One flow's steps and moves, read by status name rather than id.
+	 *
+	 * @param array<string, mixed> $doc        The decoded case-type.json.
+	 * @param string               $identifier The case type identifier, also the flow file name.
+	 *
+	 * @return array{steps: list<array<string, mixed>>, transitions: list<array<string, mixed>>}
+	 */
+	private function flowByNames(array $doc, string $identifier): array {
+		$names = array_column(array: $doc['statusTypes'], column_key: 'name', index_key: 'id');
+		$flow  = $this->read(relative: 'packages/conduction-issues/flows/'.$identifier.'.json');
+		$steps = [];
+		foreach (json_decode(json: $flow['steps'], associative: true) as $step) {
+			$steps[] = [$names[$step['status']]['nl'], $step['title'], $step['isRequired']];
+		}
+
+		$moves = [];
+		foreach (json_decode(json: $flow['transitions'], associative: true) as $move) {
+			$moves[] = [$names[$move['fromStatus']]['nl'], $names[$move['toStatus']]['nl'], $move['label'], $move['guards'], $move['automaticActions']];
+		}
+
+		return ['steps' => $steps, 'transitions' => $moves, 'lifecycleStatus' => $flow['lifecycleStatus'], 'isActive' => $flow['isActive']];
+	}//end flowByNames()
+
+	/**
+	 * Scenario: each issue kind is a case type with the statuses, results, roles and flow of Issue.
+	 *
+	 * @return void
+	 */
+	public function testEachIssueKindRunsLikeIssue(): void {
+		$doc   = $this->read(relative: 'packages/conduction-issues/case-type.json');
+		$types = array_column(array: $doc['caseType'], column_key: null, index_key: 'identifier');
+		$issue = $types['conduction-issue'];
+
+		$issueFields = array_values(array: array_filter(
+			array: $this->shapeOf(doc: $doc, collection: 'propertyDefinitions', caseType: self::ISSUE),
+			callback: static fn (array $p): bool => $p['name'] !== 'type'
+		));
+
+		foreach (self::KINDS as $identifier => $id) {
+			$this->assertArrayHasKey(key: $identifier, array: $types);
+			$kind = $types[$identifier];
+			$this->assertSame(expected: $id, actual: $kind['id'], message: $identifier);
+
+			foreach (['statusTypes', 'roleTypes', 'resultTypes'] as $collection) {
+				$this->assertSame(
+					expected: $this->shapeOf(doc: $doc, collection: $collection, caseType: self::ISSUE),
+					actual: $this->shapeOf(doc: $doc, collection: $collection, caseType: $id),
+					message: $identifier.' '.$collection
+				);
+			}
+
+			$issueFlow = $this->flowByNames(doc: $doc, identifier: 'conduction-issue');
+			$kindFlow  = $this->flowByNames(doc: $doc, identifier: $identifier);
+			$this->assertSame(expected: $issueFlow['transitions'], actual: $kindFlow['transitions'], message: $identifier);
+			unset($issueFlow['transitions'], $kindFlow['transitions']);
+			$this->assertSame(expected: $issueFlow, actual: $kindFlow, message: $identifier.' steps');
+
+			$names = array_column(array: $doc['statusTypes'], column_key: 'name', index_key: 'id');
+			$this->assertSame(expected: $names[$issue['initialStatus']], actual: $names[$kind['initialStatus']], message: $identifier);
+			$this->assertSame(expected: $issue['processingDeadline'], actual: $kind['processingDeadline'], message: $identifier);
+			$this->assertSame(expected: $issue['x-index'], actual: $kind['x-index'], message: $identifier);
+
+			$this->assertSame(
+				expected: $issueFields,
+				actual: $this->shapeOf(doc: $doc, collection: 'propertyDefinitions', caseType: $id),
+				message: $identifier.' fields'
+			);
+		}
+	}//end testEachIssueKindRunsLikeIssue()
+
+	/**
+	 * Scenario: the ids are fixed, so a reinstall or another instance gives the same case types and fields.
+	 *
+	 * @return void
+	 */
+	public function testTheIssueKindsHaveFixedIds(): void {
+		$namespace = $this->uuid5(namespace: '6ba7b811-9dad-11d1-80b4-00c04fd430c8', name: 'https://conduction.nl/dossiq/case-definition-packages');
+		$doc       = $this->read(relative: 'packages/conduction-issues/case-type.json');
+		$types     = array_column(array: $doc['caseType'], column_key: 'id', index_key: 'identifier');
+
+		foreach (self::KINDS as $identifier => $id) {
+			$short = substr(string: $identifier, offset: strlen(string: 'conduction-'));
+			$this->assertSame(expected: $this->uuid5(namespace: $namespace, name: 'conduction-issues/caseType/'.$short), actual: $id, message: $identifier);
+			$this->assertSame(expected: $id, actual: $types[$identifier]);
+
+			foreach ($doc['propertyDefinitions'] as $field) {
+				if ($field['caseType'] === $id) {
+					$expected = $this->uuid5(namespace: $namespace, name: 'conduction-issues/property/'.$short.'/'.$field['name']);
+					$this->assertSame(expected: $expected, actual: $field['id'], message: $identifier.' '.$field['name']);
+				}
+			}
+		}
+	}//end testTheIssueKindsHaveFixedIds()
+
+	/**
+	 * A name-based (version 5) uuid.
+	 *
+	 * @param string $namespace The namespace uuid.
+	 * @param string $name      The name.
+	 *
+	 * @return string The uuid.
+	 */
+	private function uuid5(string $namespace, string $name): string {
+		$hash = sha1(string: (string)hex2bin(string: str_replace(search: '-', replace: '', subject: $namespace)).$name);
+
+		return sprintf(
+			'%s-%s-%04x-%04x-%s',
+			substr(string: $hash, offset: 0, length: 8),
+			substr(string: $hash, offset: 8, length: 4),
+			((int)hexdec(hex_string: substr(string: $hash, offset: 12, length: 4)) & 0x0fff) | 0x5000,
+			((int)hexdec(hex_string: substr(string: $hash, offset: 16, length: 4)) & 0x3fff) | 0x8000,
+			substr(string: $hash, offset: 20, length: 12)
+		);
+	}//end uuid5()
+
+	/**
+	 * Scenario: component is a choice of the fleet's apps, and component, prioriteit and trackerStatus are filters.
+	 *
+	 * @return void
+	 */
+	public function testComponentIsAChoiceAndTheTriageFieldsAreFilters(): void {
+		$doc   = $this->read(relative: 'packages/conduction-issues/case-type.json');
+		$types = array_column(array: $doc['caseType'], column_key: 'id', index_key: 'identifier');
+		$typed = array_merge(['conduction-issue', 'conduction-epic', 'conduction-beheermelding'], array_keys(array: self::KINDS));
+
+		foreach ($typed as $identifier) {
+			foreach ($doc['propertyDefinitions'] as $field) {
+				if ($field['caseType'] !== $types[$identifier]) {
+					continue;
+				}
+
+				if ($field['name'] === 'component') {
+					$this->assertSame(expected: 'enum', actual: $field['propertyType'], message: $identifier);
+					foreach (['dossiq', 'openregister', 'integriq', 'planninq', 'nextcloud-vue', 'overig'] as $app) {
+						$this->assertContains(needle: $app, haystack: $field['enumValues'], message: $identifier);
+					}
+				}
+
+				if (in_array(needle: $field['name'], haystack: ['component', 'prioriteit', 'trackerStatus'], strict: true) === true) {
+					$this->assertTrue(condition: ($field['filterable'] ?? false), message: $identifier.' '.$field['name']);
+				}
+			}
+		}
+	}//end testComponentIsAChoiceAndTheTriageFieldsAreFilters()
+
+	/**
+	 * Scenario: a story's sections have a field, the type moved onto the case type, and the planning fields are marked as moving.
+	 *
+	 * @return void
+	 */
+	public function testStoryFieldsTypeAndDeprecatedPlanningFields(): void {
+		$doc   = $this->read(relative: 'packages/conduction-issues/case-type.json');
+		$types = array_column(array: $doc['caseType'], column_key: 'id', index_key: 'identifier');
+
+		foreach (array_merge(['conduction-issue'], array_keys(array: self::KINDS)) as $identifier) {
+			$fields = array_column(
+				array: array_filter(array: $doc['propertyDefinitions'], callback: static fn (array $p): bool => $p['caseType'] === $types[$identifier]),
+				column_key: null,
+				index_key: 'name'
+			);
+
+			$expected = [
+				'acceptatiecriteria' => 'string',
+				'definitionOfDone'   => 'string',
+				'specificatie'       => 'string',
+				'branch'             => 'string',
+				'taken'              => 'json',
+			];
+			foreach ($expected as $name => $type) {
+				$this->assertSame(expected: $type, actual: ($fields[$name]['propertyType'] ?? null), message: $identifier.' '.$name);
+			}
+
+			foreach (['sprint', 'mijlpaal', 'schatting', 'tshirt', 'labels'] as $name) {
+				$this->assertStringStartsWith(prefix: 'Verouderd:', string: $fields[$name]['description'], message: $identifier.' '.$name);
+			}
+
+			$this->assertSame(expected: $identifier === 'conduction-issue', actual: isset($fields['type']), message: $identifier.' type');
+		}
+	}//end testStoryFieldsTypeAndDeprecatedPlanningFields()
+
+	/**
+	 * Scenario: the outside key and link fields are marked deprecated wherever a case type declares them.
+	 *
+	 * Their values move to integriq's synchronisation contract (originKey, originUrl), so every
+	 * declaration says so, and the package's version moves with it.
+	 *
+	 * @return void
+	 */
+	public function testOutsideReferenceFieldsAreDeprecated(): void {
+		$doc     = $this->read(relative: 'packages/conduction-issues/case-type.json');
+		$checked = 0;
+		foreach ($doc['propertyDefinitions'] as $field) {
+			if (in_array(needle: $field['name'], haystack: ['externeSleutel', 'repository', 'issueNummer', 'issueUrl'], strict: true) === false) {
+				continue;
+			}
+
+			$this->assertStringStartsWith(prefix: 'Verouderd:', string: $field['description'], message: $field['caseType'].' '.$field['name']);
+			$this->assertStringContainsString(needle: 'originKey, originUrl', haystack: $field['description'], message: $field['caseType'].' '.$field['name']);
+			$checked++;
+		}
+
+		// Nine case types declare externeSleutel; five of them also carry the three tracker fields.
+		$this->assertSame(expected: 24, actual: $checked);
+
+		$package = $this->read(relative: 'packages/conduction-issues/package.json');
+		$this->assertSame(expected: '1.4.0', actual: $package['version']);
+		$this->assertStringContainsString(needle: 'ExterneSleutel, repository, issueNummer and issueUrl are deprecated', haystack: $package['description']);
+	}//end testOutsideReferenceFieldsAreDeprecated()
+
+	/**
+	 * Scenario: the list shows issue columns, each one a column the Cases page declares.
+	 *
+	 * @return void
+	 */
+	public function testTheIssueListColumnsAreColumnsOfTheCasesPage(): void {
+		$doc      = $this->read(relative: 'packages/conduction-issues/case-type.json');
+		$manifest = json_decode(json: (string)file_get_contents(filename: __DIR__.'/../../../src/manifest.json'), associative: true);
+		$cases    = array_values(array: array_filter(array: $manifest['pages'], callback: static fn (array $p): bool => ($p['id'] ?? '') === 'Cases'))[0];
+		$declared = [];
+		foreach ($cases['config']['columns'] as $column) {
+			$declared[] = (string)($column['key'] ?? $column);
+		}
+
+		foreach ($doc['caseType'] as $caseType) {
+			$issueTypes = array_merge(['conduction-issue'], array_keys(array: self::KINDS));
+			if (in_array(needle: $caseType['identifier'], haystack: $issueTypes, strict: true) === false) {
+				continue;
+			}
+
+			$columns = $caseType['x-index']['columns'];
+			$this->assertSame(expected: [], actual: array_values(array: array_diff($columns, $declared)), message: $caseType['identifier']);
+			$this->assertContains(needle: $caseType['x-index']['defaultSort'][0]['key'], haystack: $declared);
+		}
+	}//end testTheIssueListColumnsAreColumnsOfTheCasesPage()
 }//end class

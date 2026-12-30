@@ -29,13 +29,13 @@ use OCA\Dossiq\Kernel\Contracts\PackageInstallerInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCP\AppFramework\Http;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for RegisterInstall.
- *
- * @covers \OCA\Dossiq\Controller\Support\RegisterInstall
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\RegisterInstall::class)]
 final class RegisterInstallTest extends TestCase {
 
 	/**
@@ -62,7 +62,7 @@ final class RegisterInstallTest extends TestCase {
 		?SettingsServiceInterface $settings=null
 	): RegisterInstall {
 		$this->written = [];
-		$appConfig     = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig     = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default='') => ($config[$key] ?? $default)
 		);
@@ -74,11 +74,11 @@ final class RegisterInstallTest extends TestCase {
 		);
 
 		if ($settings === null) {
-			$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+			$settings = $this->createMock(SettingsServiceInterface::class);
 			$settings->method('isOpenRegisterAvailable')->willReturn($online);
 		}
 
-		$packages = $this->createMock(originalClassName: PackageInstallerInterface::class);
+		$packages = $this->createMock(PackageInstallerInterface::class);
 		if ($outcome !== null) {
 			$packages->expects($this->once())->method('install')->with(RegisterInstall::SEED_PACKAGE)->willReturn($outcome);
 		}
@@ -106,7 +106,7 @@ final class RegisterInstallTest extends TestCase {
 	 * @return void
 	 */
 	public function testInitialiseForcesTheRegisterImport(): void {
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->expects($this->once())->method('loadConfiguration')->with(true)->willReturn([]);
 
 		$response = $this->install(settings: $settings)->initialise();

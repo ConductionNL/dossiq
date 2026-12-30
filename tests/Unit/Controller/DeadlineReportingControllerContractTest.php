@@ -57,6 +57,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Wire-contract tests for DeadlineReportingController.
  */
+#[CoversClass(\OCA\Dossiq\Controller\DeadlineReportingController::class)]
 #[UsesClass(\OCA\Dossiq\Service\DeadlineReportingService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Reporting\ReportingAudience::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\FirstResponseOutcome::class)]
@@ -70,7 +71,6 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Dossiq\Service\Term\TermLookups::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ReferenceId::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Controller\DeadlineReportingController::class)]
 class DeadlineReportingControllerContractTest extends TestCase {
 
 	/**

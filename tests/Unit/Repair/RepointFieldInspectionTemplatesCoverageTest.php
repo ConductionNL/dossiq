@@ -27,16 +27,17 @@ namespace OCA\Dossiq\Tests\Unit\Repair;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Repair\RepointFieldInspectionTemplates;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * A template without an id is ignored, and a schema that cannot be read repoints nothing.
- *
- * @covers \OCA\Dossiq\Repair\RepointFieldInspectionTemplates
- * @uses   \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Repair\RepointFieldInspectionTemplates::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class RepointFieldInspectionTemplatesCoverageTest extends TestCase {
 
 	/**
@@ -46,8 +47,8 @@ class RepointFieldInspectionTemplatesCoverageTest extends TestCase {
 	 */
 	public function testName(): void {
 		$step = new RepointFieldInspectionTemplates(
-			settingsService: $this->createMock(originalClassName: SettingsServiceInterface::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			settingsService: $this->createMock(SettingsServiceInterface::class),
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 		self::assertSame(expected: 'Point Dossiq planned field inspections at their checklist template', actual: $step->getName());
@@ -79,14 +80,14 @@ class RepointFieldInspectionTemplatesCoverageTest extends TestCase {
 				return [['legacyRef' => 'inspectieChecklist/old']];
 			}
 		};
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getObjectService')->willReturn($objects);
 		$settings->method('getConfigValue')->willReturnMap([['register', 'dossiq']]);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('info')
 			->with('Field inspection repoint: nothing read from fieldInspection', ['exception' => 'schema missing']);
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')
 			->with('Field inspection repoint: 0 repointed, 0 already on a template, 0 left for a person to look at.');
 

@@ -43,7 +43,7 @@ class SetCaseAttributeActionTest extends TestCase {
 	 * @return IL10N The double.
 	 */
 	private function l10n(): IL10N {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		return $l10n;
@@ -100,7 +100,7 @@ class SetCaseAttributeActionTest extends TestCase {
 	 * @return SettingsService The double.
 	 */
 	private function settings(?object $objectService, array $config = ['register' => '3', 'case_schema' => '7']): SettingsService {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => ($config[$key] ?? '')
@@ -185,7 +185,7 @@ class SetCaseAttributeActionTest extends TestCase {
 	 * @return void
 	 */
 	public function testARehearsalWritesNothing(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->expects($this->never())->method('getObjectService');
 
 		$result = $this->applyTo($settings, ['priority' => 'low'], ['property' => 'priority', 'value' => 'high'], false);
@@ -244,7 +244,7 @@ class SetCaseAttributeActionTest extends TestCase {
 	 */
 	public function testTheParametersNeedAPropertyAndAValue(): void {
 		$action = new SetCaseAttributeAction(
-			settingsService: $this->createMock(originalClassName: SettingsService::class),
+			settingsService: $this->createMock(SettingsService::class),
 			l10n: $this->l10n()
 		);
 
@@ -268,12 +268,12 @@ class SetCaseAttributeActionTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheDescriptionIsTranslated(): void {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->expects($this->once())->method('t')
 			->with('Writes one value into one field on every selected case, refusing a selection that spans two case type versions.')
 			->willReturn('Schrijft een waarde');
 		$action = new SetCaseAttributeAction(
-			settingsService: $this->createMock(originalClassName: SettingsService::class),
+			settingsService: $this->createMock(SettingsService::class),
 			l10n: $l10n
 		);
 

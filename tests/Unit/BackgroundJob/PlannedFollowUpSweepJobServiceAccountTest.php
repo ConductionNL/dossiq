@@ -46,6 +46,7 @@ use RuntimeException;
 /**
  * The sweep switches spent follow-ups off as the configured account, or not at all.
  */
+#[CoversClass(\OCA\Dossiq\BackgroundJob\PlannedFollowUpSweepJob::class)]
 #[UsesClass(\OCA\Dossiq\Service\Flow\CaseFlowActions::class)]
 #[UsesClass(\OCA\Dossiq\Service\Flow\PlannedSeriesLedger::class)]
 #[UsesClass(\OCA\Dossiq\Service\Flow\OccurrenceRows::class)]
@@ -56,7 +57,6 @@ use RuntimeException;
 #[UsesClass(\OCA\Dossiq\Service\ServiceAccount\ServiceAccount::class)]
 #[UsesClass(\OCA\Dossiq\Service\Flow\RetirementSweep::class)]
 #[UsesClass(\OCA\Dossiq\Service\Flow\PlannedCaseTypeCheck::class)]
-#[CoversClass(\OCA\Dossiq\BackgroundJob\PlannedFollowUpSweepJob::class)]
 class PlannedFollowUpSweepJobServiceAccountTest extends TestCase {
 	use MakesBackgroundServiceAccount;
 

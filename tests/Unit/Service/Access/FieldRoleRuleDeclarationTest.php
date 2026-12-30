@@ -35,12 +35,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Access;
 
 use OCA\Dossiq\Service\Access\FieldRoleRuleDeclaration;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
- * @covers \OCA\Dossiq\Service\Access\FieldRoleRuleDeclaration
  *
  * @spec openspec/specs/security-hardening/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Access\FieldRoleRuleDeclaration::class)]
 class FieldRoleRuleDeclarationTest extends TestCase {
 
 	/**

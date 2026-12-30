@@ -332,6 +332,7 @@ class DsoContractRequestStub implements IRequest {
 /**
  * Wire-contract tests for DsoController's dashboard/doorsturen/respond endpoints.
  */
+#[CoversClass(\OCA\Dossiq\Controller\DsoController::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\SignedInCaller::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\KeepsReadableCaseRows::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\JsonRequestBody::class)]
@@ -339,7 +340,6 @@ class DsoContractRequestStub implements IRequest {
 #[UsesClass(\OCA\Dossiq\Controller\Support\CooperationRequestActions::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\GuardedCaseActions::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
-#[CoversClass(\OCA\Dossiq\Controller\DsoController::class)]
 class DsoControllerContractTest extends TestCase {
 
 	/**
@@ -659,7 +659,7 @@ class DsoControllerContractTest extends TestCase {
 			'zaak-1',
 			'bericht',
 			'Forwarded through the DSO to gm0518: niet bevoegd',
-			['direction' => 'outbound', 'channel' => 'dso', 'subject' => 'Forwarded to another competent authority', 'counterpart' => 'gm0518'],
+			['fields' => ['direction' => 'outbound', 'channel' => 'dso', 'subject' => 'Forwarded to another competent authority', 'counterpart' => 'gm0518']],
 		);
 
 		$response = $this->controllerWith(content: '{"targetBevoegdGezag":"gm0518","reason":"niet bevoegd"}')
@@ -685,7 +685,7 @@ class DsoControllerContractTest extends TestCase {
 			'zaak-1',
 			'bericht',
 			'Collaboration requested through the DSO from Waterschap Amstel',
-			['direction' => 'outbound', 'channel' => 'dso', 'subject' => 'Collaboration requested', 'counterpart' => 'Waterschap Amstel'],
+			['fields' => ['direction' => 'outbound', 'channel' => 'dso', 'subject' => 'Collaboration requested', 'counterpart' => 'Waterschap Amstel']],
 		);
 
 		$response = $this->controllerWith(content: '{"requestedCompetentAuthority":"Waterschap Amstel","rationale":"Waterdeel"}')

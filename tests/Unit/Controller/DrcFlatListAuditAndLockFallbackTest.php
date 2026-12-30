@@ -64,6 +64,8 @@ interface DrcFallbackObjectServiceStub {
 	public function unlockObject(UnlockRequest $request): mixed;
 }//end interface
 
+#[CoversClass(\OCA\Dossiq\Controller\DrcController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\DrcFileController::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\DocumentReferenceRules::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\DrcDocumentLocks::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\DrcDocumentUpdate::class)]
@@ -80,8 +82,6 @@ interface DrcFallbackObjectServiceStub {
 #[UsesClass(\OCA\Dossiq\Service\Zgw\DocumentReferences::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\MappedObjectCalls::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwOutboundMapping::class)]
-#[CoversClass(\OCA\Dossiq\Controller\DrcController::class)]
-#[CoversClass(\OCA\Dossiq\Controller\DrcFileController::class)]
 class DrcFlatListAuditAndLockFallbackTest extends TestCase {
 
 	use StubsObjectStoreBridge;
@@ -178,7 +178,7 @@ class DrcFlatListAuditAndLockFallbackTest extends TestCase {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
-		return ['appName' => 'dossiq', 'request' => $request, 'zgwService' => $this->zgw, 'l10n' => $l10n, 'documents' => $this->createMock(originalClassName: ZgwDocumentService::class), 'mappings' => $this->createMock(originalClassName: ZgwMappingServiceInterface::class), 'logger' => $this->logger, 'openRegister' => $this->bridgeOf($this->zgw)];
+		return ['appName' => 'dossiq', 'request' => $request, 'zgwService' => $this->zgw, 'l10n' => $l10n, 'documents' => $this->createMock(ZgwDocumentService::class), 'mappings' => $this->createMock(ZgwMappingServiceInterface::class), 'logger' => $this->logger, 'openRegister' => $this->bridgeOf($this->zgw)];
 	}//end controllerArgs()
 
 	/**

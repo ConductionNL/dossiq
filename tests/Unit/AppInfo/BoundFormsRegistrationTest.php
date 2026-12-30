@@ -64,6 +64,12 @@ use OCA\Dossiq\Tests\Support\PreSaveBlockRows;
 /**
  * The registered listeners judge the forms bound to a case type, and answer for dossiq's own.
  */
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\IntakeListenerRegistrar::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\IntakeFormListenerRegistrar::class)]
+#[CoversClass(\OCA\Dossiq\Listener\CaseTypeBoundFormsListener::class)]
+#[CoversClass(\OCA\Dossiq\Listener\IntakeFormDependentsListener::class)]
+#[CoversClass(\OCA\Dossiq\Service\Intake\BoundFormsCheck::class)]
+#[CoversClass(\OCA\Dossiq\Service\Intake\IntakeFormBindings::class)]
 #[UsesClass(\OCA\Dossiq\Service\Intake\IntakeFormBindingCheck::class)]
 #[UsesClass(\OCA\Dossiq\Service\Intake\IntakeFormBinding::class)]
 #[UsesClass(\OCA\Dossiq\Service\Intake\IntakeRequirements::class)]
@@ -71,12 +77,6 @@ use OCA\Dossiq\Tests\Support\PreSaveBlockRows;
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Registrar\IntakeValidationListenerRegistrar::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Registrar\PreSaveBlock::class)]
-#[CoversClass(\OCA\Dossiq\Listener\Registrar\IntakeListenerRegistrar::class)]
-#[CoversClass(\OCA\Dossiq\Listener\Registrar\IntakeFormListenerRegistrar::class)]
-#[CoversClass(\OCA\Dossiq\Listener\CaseTypeBoundFormsListener::class)]
-#[CoversClass(\OCA\Dossiq\Listener\IntakeFormDependentsListener::class)]
-#[CoversClass(\OCA\Dossiq\Service\Intake\BoundFormsCheck::class)]
-#[CoversClass(\OCA\Dossiq\Service\Intake\IntakeFormBindings::class)]
 class BoundFormsRegistrationTest extends TestCase {
 
 	private const CASE_TYPE_SCHEMA = '7';

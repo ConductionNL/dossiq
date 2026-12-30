@@ -32,17 +32,16 @@ use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\External\Woz\WozApiAdapter
- * @covers \OCA\Dossiq\Service\External\Woz\LogWozAdapter
- * @covers \OCA\Dossiq\Service\External\Woz\WozLookupResult
- *
- * @uses \OCA\Dossiq\Service\External\IntegrationMode
- * @uses \OCA\Dossiq\Service\External\Woz\WozResponseMapper
- * @uses \OCA\Dossiq\Service\External\RegisterValues
- * @uses \OCA\Dossiq\Service\External\HalResponseBody
- */
+#[CoversClass(\OCA\Dossiq\Service\External\Woz\WozApiAdapter::class)]
+#[CoversClass(\OCA\Dossiq\Service\External\Woz\LogWozAdapter::class)]
+#[CoversClass(\OCA\Dossiq\Service\External\Woz\WozLookupResult::class)]
+#[UsesClass(\OCA\Dossiq\Service\External\IntegrationMode::class)]
+#[UsesClass(\OCA\Dossiq\Service\External\Woz\WozResponseMapper::class)]
+#[UsesClass(\OCA\Dossiq\Service\External\RegisterValues::class)]
+#[UsesClass(\OCA\Dossiq\Service\External\HalResponseBody::class)]
 class WozAdapterTest extends TestCase {
 	/**
 	 * Build an IntegrationMode over a config map.
@@ -468,26 +467,26 @@ class WozAdapterTest extends TestCase {
 	 */
 	public function testNoTierEverTargetsTheWaardeloket(): void {
 		$urls = [];
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(IClient::class);
 		$client->method('get')->willReturnCallback(
 			function (string $url) use (&$urls): IResponse {
 				$urls[] = $url;
-				$response = $this->createMock(originalClassName: IResponse::class);
+				$response = $this->createMock(IResponse::class);
 				$response->method('getStatusCode')->willReturn(404);
 				$response->method('getBody')->willReturn('');
 				return $response;
 			}
 		);
-		$service = $this->createMock(originalClassName: IClientService::class);
+		$service = $this->createMock(IClientService::class);
 		$service->method('newClient')->willReturn($client);
 
-		$adapters = [new LogWozAdapter(logger: $this->createMock(originalClassName: LoggerInterface::class))];
+		$adapters = [new LogWozAdapter(logger: $this->createMock(LoggerInterface::class))];
 		foreach (['test', 'live'] as $tier) {
 			$adapters[] = new WozApiAdapter(
 				clientService: $service,
 				mode: $this->mode(config: ['integration.woz.mode' => $tier]),
 				mapper: new WozResponseMapper(),
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				logger: $this->createMock(LoggerInterface::class),
 			);
 		}
 

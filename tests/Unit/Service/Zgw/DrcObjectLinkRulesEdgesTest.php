@@ -30,20 +30,21 @@ use OCA\Dossiq\Service\Zgw\ZgwRuleLookups;
 use OCA\Dossiq\Service\Zgw\ZgwRuleResults;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The drc-004 counterpart lookup, through the RelationSearch it builds, against a recording store.
  *
- * @covers \OCA\Dossiq\Service\Zgw\DrcObjectLinkRules
- * @covers \OCA\Dossiq\Service\Zgw\RelationSearch
- * @uses \OCA\Dossiq\Service\Zgw\DrcDocumentRelations
- * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleLookups
- * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleResults
- * @uses \OCA\Dossiq\Service\FieldValidator
- * @uses \OCA\Dossiq\Service\Zgw\DocumentLink
- *
  * @spec openspec/specs/zgw-business-rules-compliance/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\DrcObjectLinkRules::class)]
+#[CoversClass(\OCA\Dossiq\Service\Zgw\RelationSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\DrcDocumentRelations::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRuleLookups::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRuleResults::class)]
+#[UsesClass(\OCA\Dossiq\Service\FieldValidator::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\DocumentLink::class)]
 class DrcObjectLinkRulesEdgesTest extends TestCase {
 	private const DOCUMENT = '71000000-1111-4222-8333-444455556666';
 
@@ -64,12 +65,12 @@ class DrcObjectLinkRulesEdgesTest extends TestCase {
 	 * @return DrcObjectLinkRules
 	 */
 	private function rules(): DrcObjectLinkRules {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key): string => 'schema-' . $key);
 		$lookups = new ZgwRuleLookups(settingsService: $settings);
 		$parts = [
 			'lookups' => $lookups,
-			'results' => new ZgwRuleResults(logger: $this->createMock(originalClassName: LoggerInterface::class)),
+			'results' => new ZgwRuleResults(logger: $this->createMock(LoggerInterface::class)),
 			'settingsService' => $settings,
 			'fieldValidator' => new FieldValidator(),
 		];

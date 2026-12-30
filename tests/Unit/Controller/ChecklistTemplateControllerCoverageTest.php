@@ -68,9 +68,9 @@ class ChecklistTemplateControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->templates = $this->createMock(originalClassName: ChecklistTemplateStoreInterface::class);
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->templates = $this->createMock(ChecklistTemplateStoreInterface::class);
+		$this->request = $this->createMock(IRequest::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->controller = new ChecklistTemplateController(
 			appName: 'dossiq',

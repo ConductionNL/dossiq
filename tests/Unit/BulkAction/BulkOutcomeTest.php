@@ -22,6 +22,7 @@ use ReflectionMethod;
  * Each outcome is the one OpenRegister's named constructor builds, and no bulk
  * action builds one statically any more.
  *
+ *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 #[CoversClass(\OCA\Dossiq\BulkAction\BulkOutcome::class)]

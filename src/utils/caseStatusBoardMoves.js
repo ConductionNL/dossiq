@@ -54,9 +54,11 @@ async function offeredTransitions(caseId) {
  * @param {string} move.value The statusType id of the case's own case type.
  * @param {string} move.toKey The column (status name).
  * @return {Promise<object>} The engine's answer.
+ *
+ * @spec openspec/specs/dashboard/spec.md#requirement-req-dash-v1-006-workflow-board-view-v1
  */
 export async function moveCaseStatus({ card, value, toKey }) {
-	const caseId = card?.id ?? card?.['@self']?.id
+	const caseId = cardIdOf(card)
 	const transition = findTransitionToStatus(
 		await offeredTransitions(caseId),
 		value,
@@ -129,11 +131,11 @@ async function postTransition(caseId, transition) {
  * @param {object} query The board's question.
  * @param {object} query.card The case row.
  * @return {Promise<Array<{key: string, allowed: boolean, reason: string}>>} One entry per target statusType id.
+ *
  * @spec openspec/specs/dashboard/spec.md#requirement-req-dash-v1-006-workflow-board-view-v1
  */
 export async function caseStatusTargets({ card }) {
-	const caseId = card?.id ?? card?.['@self']?.id
-	const offered = await offeredTransitions(caseId)
+	const offered = await offeredTransitions(cardIdOf(card))
 	const targets = []
 	const seen = new Set()
 	for (const transition of offered) {
@@ -142,15 +144,36 @@ export async function caseStatusTargets({ card }) {
 			continue
 		}
 		seen.add(key)
-		const allowed = !transitionIsBlocked(transition)
-		targets.push({
-			key,
-			allowed,
-			reason: allowed
-				? ''
-				: transitionBlockReason(transition)
-					|| t('dossiq', 'Something is holding this case here.'),
-		})
+		targets.push(targetOf(transition, key))
 	}
 	return targets
+}
+
+/**
+ * The id of the case a card shows.
+ *
+ * @param {object} card The card.
+ * @return {string|undefined} The case id.
+ */
+function cardIdOf(card) {
+	return card?.id ?? card?.['@self']?.id
+}
+
+/**
+ * One column a card may move to, with why it may not when it is blocked.
+ *
+ * @param {object} transition The offered transition.
+ * @param {string} key The status it goes to.
+ * @return {{key: string, allowed: boolean, reason: string}} The target.
+ */
+function targetOf(transition, key) {
+	const allowed = !transitionIsBlocked(transition)
+	return {
+		key,
+		allowed,
+		reason: allowed
+			? ''
+			: transitionBlockReason(transition)
+				|| t('dossiq', 'Something is holding this case here.'),
+	}
 }

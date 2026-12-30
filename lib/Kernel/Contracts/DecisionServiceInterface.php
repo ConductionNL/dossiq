@@ -40,7 +40,7 @@ interface DecisionServiceInterface {
 	/**
 	 * The case a drafted decision belongs to, through its bezwaar.
 	 *
-	 * @param string $decisionId UUID of the bezwaarDecision.
+	 * @param string $decisionId UUID of the objectionDecision.
 	 *
 	 * @return string|null The case uuid, or null when it cannot be resolved.
 	 *
@@ -65,7 +65,7 @@ interface DecisionServiceInterface {
 	public function caseIdForObjection(string $objectionId): ?string;
 
 	/**
-	 * Create a bezwaarDecision in status "draft".
+	 * Create a objectionDecision in status "draft".
 	 *
 	 * Surface-validates the disposition enum and the per-disposition
 	 * mandatory-field rules that apply at draft time (canonical enum,
@@ -88,7 +88,7 @@ interface DecisionServiceInterface {
 	public function draft(string $objectionId, array $payload): array;
 
 	/**
-	 * Publish a draft bezwaarDecision by delegating the *deciding* to decidesk.
+	 * Publish a draft objectionDecision by delegating the *deciding* to decidesk.
 	 *
 	 * Runs the full Awb validity matrix (REQ-BD-3, REQ-BD-5, REQ-BD-6,
 	 * REQ-BD-7) as dossiq domain validation (REQ-PDRD-004), then raises a
@@ -101,7 +101,7 @@ interface DecisionServiceInterface {
 	 * REQ-PDRD-007). FAILS CLOSED when decidesk is unavailable (REQ-PDRD-002):
 	 * no local decided state is set as a fallback.
 	 *
-	 * @param string $decisionId UUID of the bezwaarDecision.
+	 * @param string $decisionId UUID of the objectionDecision.
 	 *
 	 * @return array<string, mixed> The decision record annotated with the decidesk decisionRef.
 	 *

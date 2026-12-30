@@ -29,6 +29,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCP\AppFramework\Http;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
@@ -36,11 +38,11 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 /**
  * Each part of a zaak delete on its own.
  *
- * @covers \OCA\Dossiq\Controller\Support\ZrcCaseRemoval
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
- * @uses \OCA\Dossiq\Service\Zgw\MappedObjectCalls
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\ZrcCaseRemoval::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\MappedObjectCalls::class)]
 final class ZrcCaseRemovalTest extends TestCase {
 
 	use StubsZgwServiceParts;
@@ -132,7 +134,7 @@ final class ZrcCaseRemovalTest extends TestCase {
 	 * @return void
 	 */
 	public function testADeletedZaakIsAnnouncedAndItsCleanupNeverThrows(): void {
-		$relations = $this->createMock(originalClassName: CaseRelationServiceInterface::class);
+		$relations = $this->createMock(CaseRelationServiceInterface::class);
 		$relations->method('cleanupForDeletedCase')->willThrowException(new \RuntimeException('gone'));
 		$removal = $this->removal(relations: $relations);
 
@@ -151,7 +153,7 @@ final class ZrcCaseRemovalTest extends TestCase {
 	 * @return ZrcCaseRemoval
 	 */
 	private function removal(?CaseRelationServiceInterface $relations = null): ZrcCaseRemoval {
-		$zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
+		$zgw = $this->createMock(ZgwServiceInterface::class);
 		$this->authOf($zgw)->method('hasScope')->willReturnCallback(
 			fn (IRequest $request, string $component, string $scope): bool => $this->forced && $scope === 'zaken.geforceerd-verwijderen'
 		);
@@ -162,15 +164,15 @@ final class ZrcCaseRemovalTest extends TestCase {
 			}
 		);
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		return new ZrcCaseRemoval(
 			zgwService: $zgw,
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			l10n: $l10n,
-			caseRelationService: ($relations ?? $this->createMock(originalClassName: CaseRelationServiceInterface::class)),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			caseRelationService: ($relations ?? $this->createMock(CaseRelationServiceInterface::class)),
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end removal()
 

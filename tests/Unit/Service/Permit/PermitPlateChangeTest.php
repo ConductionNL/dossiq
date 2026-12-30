@@ -20,6 +20,7 @@ use OCA\Dossiq\Service\Permit\PermitPlateChange;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\RealSchemaValidator;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -126,7 +127,7 @@ class PermitPlateChangeTest extends TestCase {
 				'5e7a1000-0000-4000-a000-00000000aa02' => ['id' => '5e7a1000-0000-4000-a000-00000000aa02', 'initialStatus' => '5e7a1000-0000-4000-a000-00000000ab01'],
 			],
 		];
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (['register' => 'dossiq', 'case_schema' => 'case', 'property_definition_schema' => 'propertyDefinition'][$key] ?? $default)
@@ -183,9 +184,8 @@ class PermitPlateChangeTest extends TestCase {
 	 * @param string $reason The expected refusal.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider refusals
 	 */
+	#[DataProvider('refusals')]
 	public function testARefusalWritesNothing(string $subject, string $permit, string $plate, string $reason): void {
 		try {
 			$this->change->request(subjectRef: $subject, permitId: $permit, plate: $plate);

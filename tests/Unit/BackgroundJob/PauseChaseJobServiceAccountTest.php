@@ -69,6 +69,10 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * The reminder job's writes run as the configured account, or not at all.
  */
+#[CoversClass(\OCA\Dossiq\BackgroundJob\PauseChaseJob::class)]
+#[CoversClass(\OCA\Dossiq\Service\ServiceAccount\ServiceAccount::class)]
+#[CoversClass(\OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount::class)]
+#[CoversClass(\OCA\Dossiq\Service\Pause\PauseChaseSources::class)]
 #[UsesClass(\OCA\Dossiq\Service\Pause\PauseChaseService::class)]
 #[UsesClass(\OCA\Dossiq\Service\TermService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\TermInstanceStore::class)]
@@ -83,10 +87,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\TermStarts::class)]
-#[CoversClass(\OCA\Dossiq\BackgroundJob\PauseChaseJob::class)]
-#[CoversClass(\OCA\Dossiq\Service\ServiceAccount\ServiceAccount::class)]
-#[CoversClass(\OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount::class)]
-#[CoversClass(\OCA\Dossiq\Service\Pause\PauseChaseSources::class)]
 class PauseChaseJobServiceAccountTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
@@ -320,7 +320,7 @@ class PauseChaseJobServiceAccountTest extends TestCase {
 			}
 		);
 
-		$notifications = $this->createMock(originalClassName: TermNotificationService::class);
+		$notifications = $this->createMock(TermNotificationService::class);
 		$notifications->method('sendTermijnNotification')->willReturnCallback(
 			function (): array {
 				$this->sent++;

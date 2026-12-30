@@ -152,28 +152,34 @@ class CaseActionsController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function plan(string $caseId): JSONResponse {
-		$caseType = (string)$this->request->getParam('caseType', '');
-		$date = (string)$this->request->getParam('date', '');
-		$title = (string)$this->request->getParam('title', '');
-		$recurrence = (string)$this->request->getParam('recurrence', '');
-		$until = (string)$this->request->getParam('until', '');
-		$count = (int)$this->request->getParam('count', 0);
-
 		return $this->guarded(
 			caseId: $caseId,
 			write: true,
-			run: fn (): array => $this->flowActions->plan(
-				caseId: $caseId,
-				caseTypeId: $caseType,
-				date: $date,
-				title: $title,
-				uid: $this->currentUid(),
-				recurrence: $recurrence,
-				until: $until,
-				count: $count
-			),
+			run: fn (): array => $this->flowActions->plan(request: $this->planRequest(caseId: $caseId)),
 		);
 	}//end plan()
+
+	/**
+	 * The follow-up plan as the request gives it, for the current user.
+	 *
+	 * @param string $caseId The case UUID.
+	 *
+	 * @return array<string, int|string> The plan request.
+	 *
+	 * @spec openspec/specs/workflow-definition-engine/spec.md
+	 */
+	private function planRequest(string $caseId): array {
+		return [
+			'caseId' => $caseId,
+			'caseTypeId' => (string)$this->request->getParam('caseType', ''),
+			'date' => (string)$this->request->getParam('date', ''),
+			'title' => (string)$this->request->getParam('title', ''),
+			'uid' => $this->currentUid(),
+			'recurrence' => (string)$this->request->getParam('recurrence', ''),
+			'until' => (string)$this->request->getParam('until', ''),
+			'count' => (int)$this->request->getParam('count', 0),
+		];
+	}//end planRequest()
 
 	/**
 	 * Stop a series, leaving the cases it has already opened alone.

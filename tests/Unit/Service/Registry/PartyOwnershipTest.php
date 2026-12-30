@@ -23,14 +23,16 @@ use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Who owns a party: integriq's answer with `sourceOwned`, or `local` without integriq.
  *
- * @covers \OCA\Dossiq\Service\Registry\PartyOwnership
- * @uses \OCA\Dossiq\Support\FleetAppId
  * @spec openspec/specs/party-pages/spec.md#requirement-a-party-says-which-source-owns-it-and-a-source-owned-party-offers-no-plain-delete
  */
+#[CoversClass(\OCA\Dossiq\Service\Registry\PartyOwnership::class)]
+#[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
 class PartyOwnershipTest extends TestCase {
 
 	/**
@@ -42,12 +44,12 @@ class PartyOwnershipTest extends TestCase {
 	 * @return PartyOwnership The read.
 	 */
 	private function ownership(bool $installed, ?object $read = null): PartyOwnership {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('isInstalled')->willReturnCallback(
 			static fn (string $app): bool => $installed === true && $app === 'integriq'
 		);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($read): object {
 				if ($read === null || str_ends_with(haystack: $id, needle: PartyOwnership::READ) === false) {

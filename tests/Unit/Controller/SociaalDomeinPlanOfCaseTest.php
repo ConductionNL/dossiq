@@ -86,7 +86,7 @@ class SociaalDomeinPlanOfCaseTest extends TestCase {
 		$review->method('isDue')->willReturn(false);
 
 		// The case check is SociaalDomeinPlanReadAccessTest's; here the reader may read the case.
-		$planAccess = $this->createMock(originalClassName: FamilyPlanAccess::class);
+		$planAccess = $this->createMock(FamilyPlanAccess::class);
 		$planAccess->method('caseRead')->willReturn(Http::STATUS_OK);
 
 		return new SociaalDomeinPlanController(

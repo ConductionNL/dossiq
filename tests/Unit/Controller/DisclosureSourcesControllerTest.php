@@ -58,10 +58,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Controller\WooSourcesController::class)]
 #[CoversClass(\OCA\Dossiq\Controller\WooSourceSearch::class)]
-#[UsesClass(\OCA\Dossiq\Service\Access\CaseReviewerAccess::class)]
-#[UsesClass(\OCA\Dossiq\Service\Access\CaseRecordLookup::class)]
 #[UsesClass(\OCA\Dossiq\Service\Access\CaseRecordReaders::class)]
-#[UsesClass(\OCA\Dossiq\Service\CaseTypeStore::class)]
 class DisclosureSourcesControllerTest extends TestCase {
 
 	use MakesCaseReviewerAccess;
@@ -103,8 +100,8 @@ class DisclosureSourcesControllerTest extends TestCase {
 
 	protected function setUp(): void {
 		$this->dispatcher = new InMemoryEventDispatcher();
-		$this->gatherAdd = $this->createMock(originalClassName: DisclosureGatherAdd::class);
-		$this->queries = $this->createMock(originalClassName: DisclosureCollectionQueries::class);
+		$this->gatherAdd = $this->createMock(DisclosureGatherAdd::class);
+		$this->queries = $this->createMock(DisclosureCollectionQueries::class);
 		$this->register = new InMemoryRegister();
 		$this->register->seed('wooSearchPlan', 'plan-1', [
 			'case' => self::CASE_ID,
@@ -166,7 +163,7 @@ class DisclosureSourcesControllerTest extends TestCase {
 			l10n: $l10n,
 			plans: new DisclosureSearchPlans(
 				settingsService: $planSettings,
-				templates: $this->createMock(originalClassName: RecordTemplateReader::class),
+				templates: $this->createMock(RecordTemplateReader::class),
 				access: $this->caseReviewerAccessOver(settings: $planSettings)
 			),
 			queries: $this->queries,

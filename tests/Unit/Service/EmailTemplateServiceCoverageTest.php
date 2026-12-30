@@ -21,14 +21,14 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Template CRUD and rendering edges.
  *
- * @covers \OCA\Dossiq\Service\EmailTemplateService
- *
  * @spec openspec/changes/archive/2026-06-13-case-email-integration/tasks.md#T04
  */
+#[CoversClass(\OCA\Dossiq\Service\EmailTemplateService::class)]
 class EmailTemplateServiceCoverageTest extends TestCase {
 
 	private EmailTemplateRepository&MockObject $repository;
@@ -45,9 +45,9 @@ class EmailTemplateServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->repository = $this->createMock(originalClassName: EmailTemplateRepository::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->status = $this->createMock(originalClassName: IntegrationStatusService::class);
+		$this->repository = $this->createMock(EmailTemplateRepository::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->status = $this->createMock(IntegrationStatusService::class);
 		$this->service = new EmailTemplateService(
 			repository: $this->repository,
 			logger: $this->logger,

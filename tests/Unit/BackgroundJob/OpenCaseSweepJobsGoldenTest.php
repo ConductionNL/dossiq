@@ -46,12 +46,13 @@ use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
  *
  * @spec openspec/specs/case-status-machinery/spec.md
  */
+ *
+#[CoversClass(\OCA\Dossiq\BackgroundJob\AutoCloseOnSilenceJob::class)]
+#[CoversClass(\OCA\Dossiq\BackgroundJob\PaymentStateProjectionJob::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\BackgroundJob\OpenCaseSweep::class)]
 #[UsesClass(\OCA\Dossiq\BackgroundJob\SilenceSweepCursor::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\BackgroundJob\AutoCloseOnSilenceJob::class)]
-#[CoversClass(\OCA\Dossiq\BackgroundJob\PaymentStateProjectionJob::class)]
 class OpenCaseSweepJobsGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

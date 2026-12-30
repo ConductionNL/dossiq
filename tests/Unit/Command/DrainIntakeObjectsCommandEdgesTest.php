@@ -39,12 +39,12 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
+#[CoversClass(\OCA\Dossiq\Command\DrainIntakeObjectsCommand::class)]
 #[UsesClass(\OCA\Dossiq\Service\Intake\IntakeObjectDrain::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Command\PortalDrainCalls::class)]
 #[UsesClass(\OCA\Dossiq\Command\PortalDrainSetup::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Command\DrainIntakeObjectsCommand::class)]
 class DrainIntakeObjectsCommandEdgesTest extends TestCase {
 
 	/**

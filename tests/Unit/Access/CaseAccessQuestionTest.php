@@ -141,6 +141,27 @@ class CaseAccessQuestionTest extends TestCase {
 	}//end testAUidAsksTheHandleVerbAndAPermittedAssertPasses()
 
 	/**
+	 * No register or no case schema configured is no, and nobody is asked; so is a find that answers no object.
+	 *
+	 * @return void
+	 */
+	public function testAnUnconfiguredRegisterOrSchemaOrANonObjectIsNo(): void {
+		$right = $this->createMock(ObjectActionRight::class);
+		$right->expects($this->never())->method('permits');
+		$service = $this->finding(result: new stdClass());
+		foreach ([[['register', '', ''], ['case_schema', '', '24']], [['register', '', '14'], ['case_schema', '', '']]] as $map) {
+			$settings = $this->createMock(SettingsService::class);
+			$settings->method('getObjectService')->willReturn($service);
+			$settings->method('getConfigValue')->willReturnMap($map);
+			$question = new CaseAccessQuestion(settingsService: $settings, right: $right, logger: $this->createMock(LoggerInterface::class));
+
+			$this->assertFalse($question->allowsRead('case-1', $this->user(uid: 'alice')));
+		}
+
+		$this->assertFalse($this->question(objectService: $this->finding(result: ['id' => 'case-1']), right: $right)->allowsRead('case-1', $this->user(uid: 'alice')));
+	}//end testAnUnconfiguredRegisterOrSchemaOrANonObjectIsNo()
+
+	/**
 	 * The question over an object service and a right.
 	 *
 	 * @param object|null       $objectService The object service, null for OpenRegister absent.

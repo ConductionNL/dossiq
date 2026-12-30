@@ -56,18 +56,18 @@ final class IntakeFilingActsTest extends TestCase {
 	 * @return IntakeEntries
 	 */
 	private function entries(IntakeLogInterface $log, bool $mayRun = true): IntakeEntries {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('intaker');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$policy = $this->createMock(originalClassName: IntakePolicyInterface::class);
+		$policy = $this->createMock(IntakePolicyInterface::class);
 		$policy->method('mayRunIntake')->willReturn($mayRun);
 
 		return new IntakeEntries(
 			log: $log,
 			roleGate: new IntakeRoleGate(userSession: $session, policy: $policy),
 			userSession: $session,
-			caseAccessGuard: $this->caseAccessGuard ?? $this->createMock(originalClassName: CaseAccessQuestionInterface::class),
+			caseAccessGuard: $this->caseAccessGuard ?? $this->createMock(CaseAccessQuestionInterface::class),
 		);
 	}//end entries()
 
@@ -78,16 +78,16 @@ final class IntakeFilingActsTest extends TestCase {
 	 */
 	public function testOnlyQuarantineReleasesAndJunkIsQuarantined(): void {
 		$changes = [];
-		$log = $this->createMock(originalClassName: IntakeLogInterface::class);
+		$log = $this->createMock(IntakeLogInterface::class);
 		$log->method('amend')->willReturnCallback(
 			static function (string $entryId, array $change) use (&$changes): bool {
 				$changes[] = $change;
 				return true;
 			}
 		);
-		$intake = $this->createMock(originalClassName: InboundMailIntakeInterface::class);
+		$intake = $this->createMock(InboundMailIntakeInterface::class);
 		$intake->expects($this->never())->method('fileOnCase');
-		$acts = new IntakeFilingActs(entries: $this->entries(log: $log), intake: $intake, time: $this->createMock(originalClassName: ITimeFactory::class));
+		$acts = new IntakeFilingActs(entries: $this->entries(log: $log), intake: $intake, time: $this->createMock(ITimeFactory::class));
 
 		self::assertSame(
 			expected: Http::STATUS_BAD_REQUEST,
@@ -106,12 +106,12 @@ final class IntakeFilingActsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFilingNeedsACaseAReasonAndReadAccess(): void {
-		$this->caseAccessGuard = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
+		$this->caseAccessGuard = $this->createMock(CaseAccessQuestionInterface::class);
 		$this->caseAccessGuard->method('allowsRead')->willReturn(false);
 		$acts = new IntakeFilingActs(
-			entries: $this->entries(log: $this->createMock(originalClassName: IntakeLogInterface::class)),
-			intake: $this->createMock(originalClassName: InboundMailIntakeInterface::class),
-			time: $this->createMock(originalClassName: ITimeFactory::class),
+			entries: $this->entries(log: $this->createMock(IntakeLogInterface::class)),
+			intake: $this->createMock(InboundMailIntakeInterface::class),
+			time: $this->createMock(ITimeFactory::class),
 		);
 
 		self::assertSame(expected: ['message' => 'case_required'], actual: $acts->requireFiling(caseId: ' ', reason: 'r')?->getData());
@@ -125,12 +125,12 @@ final class IntakeFilingActsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFilingNeedsTheIntakeRoleFirst(): void {
-		$this->caseAccessGuard = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
+		$this->caseAccessGuard = $this->createMock(CaseAccessQuestionInterface::class);
 		$this->caseAccessGuard->expects($this->never())->method('allowsRead');
 		$acts = new IntakeFilingActs(
-			entries: $this->entries(log: $this->createMock(originalClassName: IntakeLogInterface::class), mayRun: false),
-			intake: $this->createMock(originalClassName: InboundMailIntakeInterface::class),
-			time: $this->createMock(originalClassName: ITimeFactory::class),
+			entries: $this->entries(log: $this->createMock(IntakeLogInterface::class), mayRun: false),
+			intake: $this->createMock(InboundMailIntakeInterface::class),
+			time: $this->createMock(ITimeFactory::class),
 		);
 
 		self::assertSame(expected: Http::STATUS_FORBIDDEN, actual: $acts->requireFiling(caseId: '', reason: '')?->getStatus());

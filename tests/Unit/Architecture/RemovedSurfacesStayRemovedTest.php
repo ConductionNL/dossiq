@@ -54,7 +54,7 @@ class RemovedSurfacesStayRemovedTest extends TestCase {
 	 */
 	public function testNoSupplierAggregationServiceIsDeclared(): void {
 		$files = $this->filesUnder(dir: 'lib', extension: 'php');
-		self::assertGreaterThan(expected: 100, actual: count($files), message: 'lib/ was not searched.');
+		self::assertGreaterThan(100, actual: count($files), message: 'lib/ was not searched.');
 
 		$found = [];
 		foreach ($files as $path) {
@@ -88,7 +88,7 @@ class RemovedSurfacesStayRemovedTest extends TestCase {
 		$apply = strpos($body[1], '->applyTransition(');
 		self::assertNotFalse(condition: $guard, message: 'transitionStatus() does not authorize.');
 		self::assertNotFalse(condition: $apply, message: 'transitionStatus() does not apply the move.');
-		self::assertLessThan(expected: $apply, actual: $guard, message: 'transitionStatus() applies before it authorizes.');
+		self::assertLessThan($apply, actual: $guard, message: 'transitionStatus() applies before it authorizes.');
 	}//end testAdviceShortcutsAreGoneAndTheLivePathIsGuarded()
 
 	/**
@@ -101,7 +101,7 @@ class RemovedSurfacesStayRemovedTest extends TestCase {
 	 */
 	public function testTheBespokeCaseMapTabIsGone(): void {
 		$names = array_map(callback: 'basename', array: $this->filesUnder(dir: 'src', extension: 'vue'));
-		self::assertGreaterThan(expected: 50, actual: count($names), message: 'src/ was not searched.');
+		self::assertGreaterThan(50, actual: count($names), message: 'src/ was not searched.');
 		self::assertNotContains(needle: 'LocationTab.vue', haystack: $names);
 
 		$manifest = (string) file_get_contents(self::ROOT.'/src/manifest.json');

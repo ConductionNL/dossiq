@@ -31,6 +31,7 @@ use OCP\Files\NotFoundException;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * OpenRegister FileService stub.
@@ -65,8 +66,8 @@ interface ZgwDocumentFileServiceStub {
  * reader were the same account and the bug is INVISIBLE from there. That is
  * why the coverage for it is here rather than in Playwright.
  *
- * @covers \OCA\Dossiq\Service\ZgwDocumentService
  */
+#[CoversClass(\OCA\Dossiq\Service\ZgwDocumentService::class)]
 class ZgwDocumentStorageOwnerTest extends TestCase {
 
 	/**

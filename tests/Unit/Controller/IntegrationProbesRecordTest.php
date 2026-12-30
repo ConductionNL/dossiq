@@ -61,6 +61,7 @@ use OCP\App\IAppManager;
 #[CoversClass(\OCA\Dossiq\Controller\EmailSettingsController::class)]
 #[CoversClass(\OCA\Dossiq\Controller\Support\MailIntakeSettings::class)]
 #[CoversClass(\OCA\Dossiq\Controller\SettingsController::class)]
+ * */
 #[CoversClass(\OCA\Dossiq\Controller\StufController::class)]
 class IntegrationProbesRecordTest extends TestCase {
 
@@ -134,7 +135,7 @@ class IntegrationProbesRecordTest extends TestCase {
 	public function testAnAccountIntakeCanReadRecordsConfigured(): void {
 		$this->templateService->expects($this->once())
 			->method('recordMailboxStatus')
-			->with('configured', $this->isType('string'));
+			->with('configured', $this->callback('is_string'));
 
 		$response = $this->emailController(
 			accounts: [['id' => 7, 'name' => 'Postbus Zaken', 'email' => 'zaken@gemeente.nl']]
@@ -287,8 +288,8 @@ class IntegrationProbesRecordTest extends TestCase {
 			appManager: $this->createMock(IAppManager::class),
 			settingsService: $settingsService,
 			adminCaller: new AdminCaller(
-				userSession: $this->createMock(originalClassName: IUserSession::class),
-				groupManager: $this->createMock(originalClassName: IGroupManager::class)
+				userSession: $this->createMock(IUserSession::class),
+				groupManager: $this->createMock(IGroupManager::class)
 			),
 			l10n: $this->createMock(IL10N::class)
 		);
@@ -327,8 +328,8 @@ class IntegrationProbesRecordTest extends TestCase {
 			request: $this->createMock(IRequest::class),
 			userSession: $userSession,
 			settings: new MailIntakeSettings(
-				appConfig: $this->createMock(originalClassName: IAppConfig::class),
-				blocklist: $this->createMock(originalClassName: SenderBlocklist::class),
+				appConfig: $this->createMock(IAppConfig::class),
+				blocklist: $this->createMock(SenderBlocklist::class),
 				mailGateway: $gateway,
 				templateService: $this->templateService,
 			),
@@ -351,7 +352,7 @@ class IntegrationProbesRecordTest extends TestCase {
 		);
 
 		// The card message is translated with the endpoint names as parameters (dossiq#5871).
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters)
 		);

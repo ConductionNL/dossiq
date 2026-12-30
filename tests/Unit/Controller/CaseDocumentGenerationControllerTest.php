@@ -43,11 +43,12 @@ use PHPUnit\Framework\TestCase;
 /**
  * Wire-contract tests for CaseDocumentGenerationController.
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseDocumentGenerationController::class)]
 #[UsesClass(\OCA\Dossiq\Service\Actions\ActionResult::class)]
 #[UsesClass(\OCA\Dossiq\Middleware\Support\ApiPathAliases::class)]
 #[UsesClass(\OCA\Dossiq\Middleware\Support\StandardProtocolPaths::class)]
 #[UsesClass(\OCA\Dossiq\Middleware\Support\FoldedApiRoute::class)]
-#[CoversClass(\OCA\Dossiq\Controller\CaseDocumentGenerationController::class)]
+#[UsesClass(\OCA\Dossiq\Middleware\Support\RouteOrder::class)]
 class CaseDocumentGenerationControllerTest extends TestCase {
 
 	/**

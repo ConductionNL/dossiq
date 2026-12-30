@@ -42,6 +42,8 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Dossiq\Listener\Registrar\PreSaveBlock;
 
+#[CoversClass(\OCA\Dossiq\AppInfo\Registrar\PlatformHookRegistrar::class)]
+#[CoversClass(\OCA\Dossiq\AppInfo\Registrar\BootRegistrar::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Registrar\NarrowedSubscriptionRegistrar::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Registrar\FilteredSubscription::class)]
 #[UsesClass(\OCA\Dossiq\AppInfo\Registrar\MapCspRegistrar::class)]
@@ -53,8 +55,6 @@ use OCA\Dossiq\Listener\Registrar\PreSaveBlock;
 #[UsesClass(\OCA\Dossiq\Listener\Registrar\CaseTermListenerRegistrar::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Registrar\IntakeListenerRegistrar::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Registrar\PreSaveBlock::class)]
-#[CoversClass(\OCA\Dossiq\AppInfo\Registrar\PlatformHookRegistrar::class)]
-#[CoversClass(\OCA\Dossiq\AppInfo\Registrar\BootRegistrar::class)]
 class PlatformHookRegistrarTest extends TestCase {
 
 	/**
@@ -64,7 +64,7 @@ class PlatformHookRegistrarTest extends TestCase {
 	 */
 	public function testSetupChecksAndSearchProviderAreRegistered(): void {
 		$checks  = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(IRegistrationContext::class);
 		$context->method('registerSetupCheck')->willReturnCallback(
 			static function (string $class) use (&$checks): void {
 				$checks[] = $class;
@@ -86,12 +86,12 @@ class PlatformHookRegistrarTest extends TestCase {
 	 */
 	public function testBootRunsTheObjectionAndMapRegistrars(): void {
 		$asked  = [];
-		$server = $this->createMock(originalClassName: ContainerInterface::class);
+		$server = $this->createMock(ContainerInterface::class);
 		$server->method('get')->willReturnCallback(
 			function (string $id) use (&$asked): object {
 				$asked[] = $id;
 				if ($id === LoggerInterface::class) {
-					return $this->createMock(originalClassName: LoggerInterface::class);
+					return $this->createMock(LoggerInterface::class);
 				}
 
 				throw new RuntimeException('not registered');
@@ -99,7 +99,7 @@ class PlatformHookRegistrarTest extends TestCase {
 		);
 
 		$proxyLoaded = class_exists('\\OCA\\OpenRegister\\Event\\ObjectEventSubscription');
-		$dispatcher  = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher  = $this->createMock(IEventDispatcher::class);
 		$takesPriority = $proxyLoaded === true
 			&& in_array('priority', array_map(static fn (\ReflectionParameter $p): string => $p->getName(), (new \ReflectionMethod('\\OCA\\OpenRegister\\Event\\ObjectEventSubscription', 'subscribe'))->getParameters()), true);
 		// Without OpenRegister: the 7 narrowed listeners fall back (the role handover also on delete), and so do the
@@ -114,7 +114,7 @@ class PlatformHookRegistrarTest extends TestCase {
 		$plain    += ($slotStops === true ? 0 : array_sum(array_map(static fn (array $entry): int => count($entry[1]), PreSaveBlock::ENTRIES)));
 		$dispatcher->expects($this->exactly(count: $plain))->method('addServiceListener');
 		$dispatcher->expects($this->once())->method('addListener')
-			->with(AddContentSecurityPolicyEvent::class, $this->isType('callable'));
+			->with(AddContentSecurityPolicyEvent::class, $this->callback('is_callable'));
 
 		(new BootRegistrar())->boot(dispatcher: $dispatcher, server: $server);
 

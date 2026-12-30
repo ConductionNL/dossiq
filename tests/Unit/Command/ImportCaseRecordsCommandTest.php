@@ -42,6 +42,8 @@ use Symfony\Component\Console\Tester\CommandTester;
 /**
  * Built on the real import class over an in-memory register.
  */
+#[CoversClass(\OCA\Dossiq\Command\ImportCaseRecordsCommand::class)]
+#[CoversClass(\OCA\Dossiq\Service\Import\RecordImportSteps::class)]
 #[UsesClass(\OCA\Dossiq\Service\Import\CaseRecordImport::class)]
 #[UsesClass(\OCA\Dossiq\Service\Import\RecordImportAnswer::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\PeriodDays::class)]
@@ -56,8 +58,6 @@ use Symfony\Component\Console\Tester\CommandTester;
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\CarriedTerm::class)]
 #[UsesClass(\OCA\Dossiq\Service\Import\RecordLookups::class)]
-#[CoversClass(\OCA\Dossiq\Command\ImportCaseRecordsCommand::class)]
-#[CoversClass(\OCA\Dossiq\Service\Import\RecordImportSteps::class)]
 class ImportCaseRecordsCommandTest extends TestCase {
 
 	use MakesCaseDateNormaliser;
@@ -104,9 +104,9 @@ class ImportCaseRecordsCommandTest extends TestCase {
 		$apps = $this->createMock(IAppManager::class);
 		$apps->method('isInstalled')->willReturn($installed);
 		$dates = $this->caseDates();
-		$terms = $this->createMock(originalClassName: TermService::class);
+		$terms = $this->createMock(TermService::class);
 		$terms->method('instancesForCase')->willReturn(value: $instances);
-		$timers = $this->createMock(originalClassName: TermTimerService::class);
+		$timers = $this->createMock(TermTimerService::class);
 		$timers->method('armBeslistermijn')->willReturn(value: 'timer-1');
 
 		$import = new CaseRecordImport(
@@ -122,8 +122,8 @@ class ImportCaseRecordsCommandTest extends TestCase {
 				store: new RecordImportStore(
 					settingsService: $settings,
 					mapping: new RecordCaseMapping(dates: $dates),
-					time: $this->createMock(originalClassName: ITimeFactory::class),
-					logger: $this->createMock(originalClassName: LoggerInterface::class)
+					time: $this->createMock(ITimeFactory::class),
+					logger: $this->createMock(LoggerInterface::class)
 				),
 			),
 		);

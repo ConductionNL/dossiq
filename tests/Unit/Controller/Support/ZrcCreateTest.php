@@ -31,6 +31,8 @@ use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
@@ -39,16 +41,16 @@ use Psr\Log\LoggerInterface;
 /**
  * The rules, the save, the side effects and the answer of a create.
  *
- * @covers \OCA\Dossiq\Controller\Support\ZrcCreate
- * @uses   \OCA\Dossiq\Controller\Support\ZrcCreateStore
- * @uses   \OCA\Dossiq\Controller\Support\ZrcJoinAnswer
- * @uses   \OCA\Dossiq\Controller\ZrcCreateRun
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
- * @uses \OCA\Dossiq\Service\Zgw\ZgwFieldMapping
- * @uses \OCA\Dossiq\Service\Zgw\ZgwInboundMapping
- * @uses \OCA\Dossiq\Service\Zgw\ZgwOutboundMapping
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\ZrcCreate::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcCreateStore::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcJoinAnswer::class)]
+#[UsesClass(\OCA\Dossiq\Controller\ZrcCreateRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwFieldMapping::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwInboundMapping::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwOutboundMapping::class)]
 final class ZrcCreateTest extends TestCase {
 
 	use StubsObjectStoreBridge;
@@ -129,14 +131,14 @@ final class ZrcCreateTest extends TestCase {
 			}
 		};
 
-		$this->zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
+		$this->zgw = $this->createMock(ZgwServiceInterface::class);
 		$this->partsOf($this->zgw)->method('body')->willReturnCallback(fn (): array => $this->body);
 		$this->bridgeOf($this->zgw)->method('objectService')->willReturn($store);
 		$this->mappingOf($this->zgw)->method('inbound')->willReturnArgument(0);
 		$this->mappingOf($this->zgw)->method('outbound')->willReturnArgument(0);
 		$this->partsOf($this->zgw)->method('baseUrl')->willReturn('https://h/zaken');
-		$this->checks  = $this->createMock(originalClassName: ZrcCreateChecks::class);
-		$this->effects = $this->createMock(originalClassName: ZrcCreateEffects::class);
+		$this->checks  = $this->createMock(ZrcCreateChecks::class);
+		$this->effects = $this->createMock(ZrcCreateEffects::class);
 	}//end setUp()
 
 	/**
@@ -229,10 +231,10 @@ final class ZrcCreateTest extends TestCase {
 	private function create(): ZrcCreate {
 		return new ZrcCreate(
 			zgwService: $this->zgw,
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			checks: $this->checks,
 			effects: $this->effects,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			openRegister: $this->bridgeOf($this->zgw)
 		);
 	}//end create()

@@ -25,6 +25,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 use OCA\Dossiq\Service\Zgw\ZgwRequestParts;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Serves `php://input` from a string.
@@ -100,10 +101,9 @@ final class ZgwRequestPartsInput {
  * JSON first with the route keys merged back, the parameters otherwise, read
  * once; a field replaced only once read; the path uuid; the base url.
  *
- * @covers \OCA\Dossiq\Service\Zgw\ZgwRequestParts
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwRequestParts::class)]
 final class ZgwRequestPartsTest extends TestCase {
 
 	/**
@@ -134,7 +134,7 @@ final class ZgwRequestPartsTest extends TestCase {
 	 * @return IRequest
 	 */
 	private function request(array $params): IRequest {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParams')->willReturn(value: $params);
 		return $request;
 	}//end request()
@@ -190,7 +190,7 @@ final class ZgwRequestPartsTest extends TestCase {
 	 * @return void
 	 */
 	public function testThePathUuidAndTheBaseUrl(): void {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getRequestUri')->willReturn('/api/zgw/zaken/v1/rollen/0f0e0d0c-1111-2222-3333-444455556666');
 		$request->method('getServerProtocol')->willReturn('http');
 		$request->method('getServerHost')->willReturn('localhost:8080');
@@ -209,7 +209,7 @@ final class ZgwRequestPartsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAPathWithoutAUuidAnswersTheInjectedOne(): void {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getRequestUri')->willReturn('/api/zgw/zaken/v1/rollen');
 
 		$this->assertSame(expected: 'injected', actual: (new ZgwRequestParts())->pathUuid(request: $request, uuid: 'injected'));

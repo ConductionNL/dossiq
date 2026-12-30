@@ -38,6 +38,7 @@ use RuntimeException;
 /**
  * A register that cannot be read is answered as such, not as "nobody" or "not found".
  *
+ *
  * @spec openspec/changes/archive/2026-11-28-bsn-exact-lookup/specs/initiator-selection/spec.md#requirement-a-person-is-found-by-bsn-through-a-guarded-recorded-lookup
  */
 #[CoversClass(\OCA\Dossiq\Controller\PersonLookupController::class)]

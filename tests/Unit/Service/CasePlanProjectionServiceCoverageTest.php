@@ -29,16 +29,16 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\CasePlanProjectionService
- * @uses \OCA\Dossiq\Service\SettingsService
- * @uses \OCA\Dossiq\Service\CaseModelConverter
- * @uses \OCA\Dossiq\Service\SentryConverter
- * @uses \OCA\Dossiq\Service\CaseModelSearchHits
- * @uses \OCA\Dossiq\Service\PlanItemIndex
- * @uses \OCA\Dossiq\Service\StoredCaseTypeReader
- */
+#[CoversClass(\OCA\Dossiq\Service\CasePlanProjectionService::class)]
+#[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseModelConverter::class)]
+#[UsesClass(\OCA\Dossiq\Service\SentryConverter::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseModelSearchHits::class)]
+#[UsesClass(\OCA\Dossiq\Service\PlanItemIndex::class)]
+#[UsesClass(\OCA\Dossiq\Service\StoredCaseTypeReader::class)]
 final class CasePlanProjectionServiceCoverageTest extends TestCase {
 
 	/**

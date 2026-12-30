@@ -70,6 +70,7 @@ class FakeCaseTypeObjectService {
 /**
  * Unit tests for ManifestController.
  */
+#[CoversClass(\OCA\Dossiq\Controller\ManifestController::class)]
 #[UsesClass(\OCA\Dossiq\Service\MenuCaseTypesService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Archival\ReadsConfiguredRows::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeHandling::class)]
@@ -79,7 +80,6 @@ class FakeCaseTypeObjectService {
 #[UsesClass(\OCA\Dossiq\Service\CaseType\SupersededCaseTypes::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeMenuEntry::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Controller\ManifestController::class)]
 class ManifestControllerTest extends TestCase {
 
 	/**

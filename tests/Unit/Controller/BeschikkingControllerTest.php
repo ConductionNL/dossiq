@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
+use OCA\Dossiq\Tests\Unit\Support\RequestWithBody;
 use OCA\Dossiq\Controller\BeschikkingController;
 use OCA\Dossiq\Exception\InvalidTransitionException;
 use OCA\Dossiq\Exception\RefusedException;
@@ -44,12 +45,12 @@ use RuntimeException;
 /**
  * Unit tests for BeschikkingController.
  */
+#[CoversClass(\OCA\Dossiq\Controller\BeschikkingController::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[UsesClass(\OCA\Dossiq\Exception\InvalidTransitionException::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\JsonRequestBody::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\ComposeRequestBody::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\AnswersOpenRegisterRefusals::class)]
-#[CoversClass(\OCA\Dossiq\Controller\BeschikkingController::class)]
 class BeschikkingControllerTest extends TestCase {
 	/**
 	 * The beschikking service mock.
@@ -95,10 +96,7 @@ class BeschikkingControllerTest extends TestCase {
 		$this->service = $this->createMock(BeschikkingService::class);
 		// The shipped OCP IRequest stub omits getContent(); add it explicitly so
 		// the JSON-body path is mockable (the method exists on the real NC IRequest).
-		$this->request = $this->getMockBuilder(IRequest::class)
-			->disableOriginalConstructor()
-			->addMethods(['getContent'])
-			->getMockForAbstractClass();
+		$this->request = $this->createMock(RequestWithBody::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 		$logger = $this->createMock(LoggerInterface::class);
 		$this->guard = $this->createMock(\OCA\Dossiq\Service\Access\CaseAccessQuestion::class);

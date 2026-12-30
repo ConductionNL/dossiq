@@ -35,11 +35,10 @@ use OCA\Dossiq\Service\Transitions\StatusTypeLookup;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
- * @covers \OCA\Dossiq\Service\Transitions\StatusChecklistGuard
- *
- * @uses \OCA\Dossiq\Service\Transitions\GuardResult
  *
  * 🔑 `StatusChecklist` IS USED FOR REAL, NOT MOCKED, by
  * `testACompletedEngineTaskSatisfiesItsRequiredItem` and its sibling. That is
@@ -48,9 +47,11 @@ use Psr\Log\NullLogger;
  * risky and phpunit exits 1 while printing OK, which reddened all six matrix
  * cells on development.
  *
- * @uses \OCA\Dossiq\Service\Transitions\StatusChecklist
- * @uses \OCA\Dossiq\Service\Support\StoredArray
  */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\StatusChecklistGuard::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\GuardResult::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\StatusChecklist::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\StoredArray::class)]
 class StatusChecklistGuardTest extends TestCase {
 	/**
 	 * The required item with an open task fails, and the message names it.

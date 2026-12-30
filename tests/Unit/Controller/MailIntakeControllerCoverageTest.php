@@ -62,6 +62,8 @@ use RuntimeException;
  *
  * @spec openspec/specs/inbound-mail-filters/spec.md
  */
+ *
+#[CoversClass(\OCA\Dossiq\Controller\MailIntakeController::class)]
 #[UsesClass(\OCA\Dossiq\Controller\ManualFiling::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\FilingChoices::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\ForwardActs::class)]
@@ -74,7 +76,6 @@ use RuntimeException;
 #[UsesClass(\OCA\Dossiq\Service\Support\SessionUid::class)]
 #[UsesClass(\OCA\Dossiq\Service\Email\InboundMessageRow::class)]
 #[UsesClass(\OCA\Dossiq\Service\Email\MailAddress::class)]
-#[CoversClass(\OCA\Dossiq\Controller\MailIntakeController::class)]
 final class MailIntakeControllerCoverageTest extends TestCase {
 
 	/**
@@ -132,16 +133,16 @@ final class MailIntakeControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->log             = $this->createMock(originalClassName: IntakeLogInterface::class);
-		$this->bounce          = $this->createMock(originalClassName: BounceActionInterface::class);
-		$this->move            = $this->createMock(originalClassName: MoveActionInterface::class);
-		$this->intake          = $this->createMock(originalClassName: InboundMailIntakeInterface::class);
-		$this->caseAccessGuard = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
+		$this->log             = $this->createMock(IntakeLogInterface::class);
+		$this->bounce          = $this->createMock(BounceActionInterface::class);
+		$this->move            = $this->createMock(MoveActionInterface::class);
+		$this->intake          = $this->createMock(InboundMailIntakeInterface::class);
+		$this->caseAccessGuard = $this->createMock(CaseAccessQuestionInterface::class);
 
-		$this->user = $this->createMock(originalClassName: IUser::class);
+		$this->user = $this->createMock(IUser::class);
 		$this->user->method('getUID')->willReturn('intaker');
 
-		$this->session = $this->createMock(originalClassName: IUserSession::class);
+		$this->session = $this->createMock(IUserSession::class);
 	}//end setUp()
 
 	/**
@@ -156,21 +157,21 @@ final class MailIntakeControllerCoverageTest extends TestCase {
 			$this->session->method('getUser')->willReturn($this->user);
 		}
 
-		$policy = $this->createMock(originalClassName: IntakePolicyInterface::class);
+		$policy = $this->createMock(IntakePolicyInterface::class);
 		$policy->method('mayRunIntake')->with('intaker')->willReturn(true);
 
-		$pipeline = $this->createMock(originalClassName: FilterPipelineInterface::class);
+		$pipeline = $this->createMock(FilterPipelineInterface::class);
 		$pipeline->method('declaredOrder')->willReturn(['blocked-sender']);
 
-		$junkRules = $this->createMock(originalClassName: JunkRulesInterface::class);
+		$junkRules = $this->createMock(JunkRulesInterface::class);
 		$junkRules->method('rules')->willReturn([]);
 
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime('2026-09-14T12:00:00+00:00'));
 
 		return $this->wire(
 			c: [
-				'request' => $this->createMock(originalClassName: IRequest::class),
+				'request' => $this->createMock(IRequest::class),
 				'log' => $this->log,
 				'policy' => $policy,
 				'pipeline' => $pipeline,
@@ -181,7 +182,7 @@ final class MailIntakeControllerCoverageTest extends TestCase {
 				'userSession' => $this->session,
 				'time' => $time,
 				'caseAccessGuard' => $this->caseAccessGuard,
-				'followUps' => $this->createMock(originalClassName: FilingFollowUpsInterface::class),
+				'followUps' => $this->createMock(FilingFollowUpsInterface::class),
 			]
 		);
 	}//end controller()

@@ -44,6 +44,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * A refused or failed placement is logged with the case it was about, and
  * never escapes the job.
  */
+#[CoversClass(\OCA\Dossiq\BackgroundJob\ReportGroupingJob::class)]
 #[UsesClass(\OCA\Dossiq\Service\Ai\ReportGroupingConsumer::class)]
 #[UsesClass(\OCA\Dossiq\Service\Ai\CaseTypeAiFeatures::class)]
 #[UsesClass(\OCA\Dossiq\Service\Assistant\HermiqAssistantException::class)]
@@ -52,7 +53,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[UsesClass(\OCA\Dossiq\Service\ServiceAccount\ServiceAccount::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ConfiguredSchemaRows::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
-#[CoversClass(\OCA\Dossiq\BackgroundJob\ReportGroupingJob::class)]
 class ReportGroupingJobOutcomesTest extends TestCase {
 	use MakesBackgroundServiceAccount;
 

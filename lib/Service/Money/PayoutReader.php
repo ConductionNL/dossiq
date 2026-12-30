@@ -112,16 +112,7 @@ class PayoutReader implements PayoutReaderInterface {
 			return $storedRows;
 		}
 
-		$rows = [];
-		foreach ($payouts as $payout) {
-			$state = (string)($payout['state'] ?? '');
-			if (isset(self::STATUSES[$state]) === false) {
-				continue;
-			}
-
-			$rows[] = $this->rowOf(payout: $payout, status: self::STATUSES[$state]);
-		}
-
+		$rows = $this->financeRows(payouts: $payouts);
 		foreach ($storedRows as $row) {
 			if ((string)($row['payableId'] ?? '') === '') {
 				$rows[] = $row;
@@ -130,6 +121,27 @@ class PayoutReader implements PayoutReaderInterface {
 
 		return $rows;
 	}//end mergedRows()
+
+	/**
+	 * Finance's payouts as rows, leaving out a state dossiq does not show (a withdrawn payout).
+	 *
+	 * @param array<int, array<string, mixed>> $payouts Finance's payouts.
+	 *
+	 * @return array<int, array<string, mixed>> The rows.
+	 *
+	 * @spec openspec/specs/case-money-is-configuration/spec.md (REQ-DQM-004)
+	 */
+	private function financeRows(array $payouts): array {
+		$rows = [];
+		foreach ($payouts as $payout) {
+			$state = (string)($payout['state'] ?? '');
+			if (isset(self::STATUSES[$state]) === true) {
+				$rows[] = $this->rowOf(payout: $payout, status: self::STATUSES[$state]);
+			}
+		}
+
+		return $rows;
+	}//end financeRows()
 
 	/**
 	 * Finance's payouts for one calculation as rows, a withdrawn one with status

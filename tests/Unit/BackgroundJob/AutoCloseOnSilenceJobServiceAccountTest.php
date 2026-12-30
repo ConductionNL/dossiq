@@ -59,6 +59,10 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * Only an opted-in case type's silent case closes, and it closes as the account.
  */
+#[CoversClass(\OCA\Dossiq\BackgroundJob\AutoCloseOnSilenceJob::class)]
+#[CoversClass(\OCA\Dossiq\Service\Lifecycle\LifecycleActorGate::class)]
+#[CoversClass(\OCA\Dossiq\Service\Lifecycle\LifecycleCaseTypeRules::class)]
+#[CoversClass(\OCA\Dossiq\Service\Lifecycle\SilenceCloseSteps::class)]
 #[UsesClass(\OCA\Dossiq\Service\Lifecycle\SilenceCloseService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Lifecycle\CaseJournal::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
@@ -72,11 +76,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[UsesClass(\OCA\Dossiq\Service\Support\RowList::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SessionUid::class)]
-#[UsesClass(\OCA\Dossiq\BackgroundJob\SilenceSweepCursor::class)]
-#[CoversClass(\OCA\Dossiq\BackgroundJob\AutoCloseOnSilenceJob::class)]
-#[CoversClass(\OCA\Dossiq\Service\Lifecycle\LifecycleActorGate::class)]
-#[CoversClass(\OCA\Dossiq\Service\Lifecycle\LifecycleCaseTypeRules::class)]
-#[CoversClass(\OCA\Dossiq\Service\Lifecycle\SilenceCloseSteps::class)]
 class AutoCloseOnSilenceJobServiceAccountTest extends TestCase {
 	use MakesBackgroundServiceAccount;
 	use MakesCaseDateNormaliser;

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Dossiq: hand the page the reader's teams, so `@myTeam` resolves without a request.
+ * Dossiq: hand the page the reader's teams GET /api/me/team last answered, so `@myTeam` resolves without a request.
  *
  * @category Listener
  * @package  OCA\Dossiq\Listener
@@ -22,28 +22,28 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Listener;
 
-use OCA\Dossiq\Kernel\Contracts\PrimaryTeamServiceInterface;
 use OCA\Dossiq\Listener\Support\ProvidesOnOwnPage;
-use OCA\Dossiq\Service\Team\TeamQueueGroupIds;
+use OCA\Dossiq\Service\Team\CarriedTeams;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IUserSession;
 use Override;
-use Throwable;
 
 /**
  * Provides the `me_team` initial state when dossiq's own page renders.
  *
- * The same answer as GET /api/me/team. The lists that open on `@myTeam` (and
- * every list whose default filters wait for the team) start their first read
- * with the page instead of after that request in the boot burst. When the
- * organisation roles cannot be read nothing is provided, and
- * `src/services/myTeamSource.js` asks the endpoint as before.
+ * The answer GET /api/me/team last gave this reader. The lists that open on
+ * `@myTeam` start their first read with the page instead of after that
+ * request. The page never reads the organisation roles itself: that is an
+ * OpenRegister search, and the page must not wait on it while it renders.
+ * When no answer is kept nothing is provided, and
+ * `src/services/myTeamSource.js` asks the endpoint, which keeps its answer
+ * for the next page.
  *
  * @template-implements IEventListener<Event>
  *
- * @spec openspec/specs/my-team/spec.md#requirement-the-team-queue-opens-on-the-readers-team
+ * @spec openspec/changes/page-renders-without-openregister-reads/specs/my-team/spec.md#requirement-the-page-carries-the-teams-without-reading-openregister
  */
 class MyTeamInitialStateListener implements IEventListener {
 
@@ -59,13 +59,13 @@ class MyTeamInitialStateListener implements IEventListener {
 	/**
 	 * Constructor.
 	 *
-	 * @param IInitialState               $initialState The initial state.
-	 * @param PrimaryTeamServiceInterface $teams        Reads the teams from the organisation roles.
-	 * @param IUserSession                $userSession  The user session.
+	 * @param IInitialState $initialState The initial state.
+	 * @param CarriedTeams  $carried      The answer GET /api/me/team last gave.
+	 * @param IUserSession  $userSession  The user session.
 	 */
 	public function __construct(
 		private readonly IInitialState $initialState,
-		private readonly PrimaryTeamServiceInterface $teams,
+		private readonly CarriedTeams $carried,
 		private readonly IUserSession $userSession,
 	) {
 	}//end __construct()
@@ -77,48 +77,23 @@ class MyTeamInitialStateListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/my-team/spec.md#requirement-the-team-queue-opens-on-the-readers-team
+	 * @spec openspec/changes/page-renders-without-openregister-reads/specs/my-team/spec.md#requirement-the-page-carries-the-teams-without-reading-openregister
 	 */
 	#[Override]
 	public function handle(Event $event): void {
 		$this->provideOnOwnPage(
 			event: $event,
 			provide: function (): void {
-				$state = $this->teamState();
+				$user = $this->userSession->getUser();
+				if ($user === null) {
+					return;
+				}
+
+				$state = $this->carried->recalled(userId: $user->getUID());
 				if ($state !== null) {
 					$this->initialState->provideInitialState(self::STATE_KEY, $state);
 				}
 			}
 		);
 	}//end handle()
-
-	/**
-	 * The reader's teams in the shape of GET /api/me/team, or null when there is
-	 * no reader or the organisation roles cannot be read.
-	 *
-	 * @return array{groupId: string|null, name: string|null, groupIds: array<int, string>, names: array<int, string>}|null
-	 *
-	 * @spec openspec/specs/my-team/spec.md#requirement-the-current-users-primary-team-is-read-from-the-organisation-roles
-	 */
-	private function teamState(): ?array {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return null;
-		}
-
-		try {
-			$teams = $this->teams->teamsOf(user: $user);
-		} catch (Throwable) {
-			return null;
-		}
-
-		$primary = ($teams[0] ?? null);
-		return [
-			'groupId'  => $primary['groupId'] ?? null,
-			'name'     => $primary['name'] ?? null,
-			// The same group list as MyTeamController::show(), sub-team groups included.
-			'groupIds' => (new TeamQueueGroupIds())->groupIdsOf(teams: $teams),
-			'names'    => array_column($teams, 'name'),
-		];
-	}//end teamState()
 }//end class

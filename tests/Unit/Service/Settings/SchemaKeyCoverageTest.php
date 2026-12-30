@@ -32,10 +32,9 @@ namespace OCA\Dossiq\Tests\Unit\Service\Settings;
 
 use OCA\Dossiq\Service\Settings\SchemaSlugMap;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Settings\SchemaSlugMap
- */
+#[CoversClass(\OCA\Dossiq\Service\Settings\SchemaSlugMap::class)]
 class SchemaKeyCoverageTest extends TestCase {
 	/**
 	 * Matches an appconfig key read through the settings resolver, named or

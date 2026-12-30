@@ -124,6 +124,18 @@ describe('the case the files go to', () => {
 	it('is nothing without an id', () => {
 		expect(caseTarget({ register: { id: 3 }, schema: { id: 9 } }, {})).toBeNull()
 	})
+
+	it('is nothing without a register or a schema, but a 0 reference still counts', () => {
+		expect(caseTarget({ schema: { id: 9 } }, { id: 'abc' })).toBeNull()
+		expect(caseTarget({ register: { id: 3 } }, { id: 'abc' })).toBeNull()
+		expect(caseTarget({ register: { id: 0 }, schema: { id: 0 } }, { id: 'abc' }))
+			.toEqual({ register: '0', schema: '0', id: 'abc' })
+	})
+
+	it('reads the case id from uuid when there is no id', () => {
+		expect(caseTarget({ register: { id: 3 }, schema: { id: 9 } }, { uuid: 'u-1' }))
+			.toEqual({ register: '3', schema: '9', id: 'u-1' })
+	})
 })
 
 describe('filing the mail on the case', () => {
@@ -187,6 +199,13 @@ describe('after the dialog creates a case', () => {
 		expect(mockShowWarning).toHaveBeenCalledWith(
 			'The case was created, but the mail and its attachments could not be saved on it',
 		)
+	})
+
+	it('files nothing for a mail without an id', async () => {
+		await fileTheMail({ ...context, mail: { accountId: 1, messageId: '' } }, { id: 'abc' })
+
+		expect(mockAxiosGet).not.toHaveBeenCalled()
+		expect(mockAxiosPost).not.toHaveBeenCalled()
 	})
 
 	it('files nothing without a mail', async () => {

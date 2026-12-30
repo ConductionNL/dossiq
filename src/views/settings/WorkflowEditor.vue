@@ -306,18 +306,16 @@ export default {
 				})) || []
 
 			// Load role types
-			this.roleTypes = await caseTypeRows(
-				this.objectStore,
-				'roleType',
-				this.caseTypeId,
-			)
+			this.roleTypes = await caseTypeRows(this.objectStore, {
+				schema: 'roleType',
+				caseTypeId: this.caseTypeId,
+			})
 
 			// Load document types
-			this.documentTypes = await caseTypeRows(
-				this.objectStore,
-				'documentType',
-				this.caseTypeId,
-			)
+			this.documentTypes = await caseTypeRows(this.objectStore, {
+				schema: 'documentType',
+				caseTypeId: this.caseTypeId,
+			})
 
 			// Load or create workflow template
 			if (this.templateId) {

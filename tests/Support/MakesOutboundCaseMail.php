@@ -73,7 +73,7 @@ trait MakesOutboundCaseMail {
 				identity: new SenderIdentity(
 					gateway: $gateway,
 					intakeAccount: new IntakeAccount(appConfig: $appConfig),
-					caseTypes: $this->createMock(originalClassName: CaseTypeResolver::class),
+					caseTypes: $this->createMock(CaseTypeResolver::class),
 					store: $store
 				),
 				policy: new MailTransportPolicy(appConfig: $appConfig),

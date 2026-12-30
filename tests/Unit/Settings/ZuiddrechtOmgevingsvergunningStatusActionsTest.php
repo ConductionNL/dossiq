@@ -19,11 +19,10 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
 use OCA\Dossiq\Listener\Support\StatusActionKeys;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Listener\Support\StatusActionKeys
- */
+#[CoversClass(\OCA\Dossiq\Listener\Support\StatusActionKeys::class)]
 class ZuiddrechtOmgevingsvergunningStatusActionsTest extends TestCase {
 
 	/**
@@ -80,7 +79,7 @@ class ZuiddrechtOmgevingsvergunningStatusActionsTest extends TestCase {
 		$this->assertSame(expected: ['in-progress'], actual: array_keys(array: $actions));
 		$entry = $actions['in-progress'];
 		$this->assertSame(expected: 'Stuur de ontbrekende stukken', actual: $entry['label']);
-		$this->assertLessThanOrEqual(expected: 80, actual: mb_strlen(string: $entry['label']));
+		$this->assertLessThanOrEqual(80, actual: mb_strlen(string: $entry['label']));
 		$this->assertSame(expected: 'task', actual: $entry['kind']);
 		// The kind of request vragenAanU projects, the task type the portal matches.
 		$this->assertSame(expected: 'aanvulling', actual: $entry['target']);

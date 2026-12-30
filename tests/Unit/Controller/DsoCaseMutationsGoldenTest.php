@@ -57,13 +57,14 @@ interface DsoGoldenJsonRequest extends IRequest {
  *
  * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T07
  */
+ *
+#[CoversClass(\OCA\Dossiq\Controller\DsoController::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\SignedInCaller::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\KeepsReadableCaseRows::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\JsonRequestBody::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\RequestBodyFields::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\CooperationRequestActions::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\GuardedCaseActions::class)]
-#[CoversClass(\OCA\Dossiq\Controller\DsoController::class)]
 class DsoCaseMutationsGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

@@ -76,6 +76,7 @@ interface DrcStampObjectServiceStub {
  * suite pins, deliberately, rather than the easier one where fileSize is
  * absent and the write happened to occur anyway.
  *
+ *
  * DrcController extends ZgwController, which composes NormalisesObjectRows, so
  * exercising it necessarily runs code declared on both. CI runs phpunit.xml
  * with beStrictAboutCoverageMetadata="true" and failOnRisky="true", which marks
@@ -86,6 +87,7 @@ interface DrcStampObjectServiceStub {
  * exits 0. CI is the only instrument that can fail this check, and it did:
  * six PHPUnit legs, on `OCA\Dossiq\Support\NormalisesObjectRows`.
  */
+#[CoversClass(\OCA\Dossiq\Controller\DrcController::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\DocumentReferenceRules::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\DrcDocumentLocks::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\DrcDocumentUpdate::class)]
@@ -103,7 +105,6 @@ interface DrcStampObjectServiceStub {
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwFieldMapping::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwInboundMapping::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwOutboundMapping::class)]
-#[CoversClass(\OCA\Dossiq\Controller\DrcController::class)]
 class DrcFileIdStampContractTest extends TestCase {
 
 	use StubsObjectStoreBridge;
@@ -150,8 +151,8 @@ class DrcFileIdStampContractTest extends TestCase {
 			zgwService: $this->zgwService,
 			l10n: $l10n,
 			documents: $this->documents,
-			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			mappings: $this->createMock(ZgwMappingServiceInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			openRegister: $this->bridgeOf($this->zgwService)
 		);
 	}//end setUp()
@@ -329,7 +330,7 @@ class DrcFileIdStampContractTest extends TestCase {
 
 		$this->assertInstanceOf(JSONResponse::class, $response);
 		$this->assertLessThan(
-			expected: 400,
+			400,
 			actual: $response->getStatus(),
 			message: 'An unresolvable file id must not turn a written document into an error response.'
 		);

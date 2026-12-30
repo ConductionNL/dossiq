@@ -316,12 +316,13 @@ class AdviceControllerRequestStub implements IRequest {
 /**
  * Wire-contract tests for AdviceController.
  */
+#[CoversClass(\OCA\Dossiq\Controller\AdviceController::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\AdviceWrites::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\JsonRequestBody::class)]
 #[UsesClass(\OCA\Dossiq\Middleware\Support\ApiPathAliases::class)]
 #[UsesClass(\OCA\Dossiq\Middleware\Support\FoldedApiRoute::class)]
 #[UsesClass(\OCA\Dossiq\Middleware\Support\StandardProtocolPaths::class)]
-#[CoversClass(\OCA\Dossiq\Controller\AdviceController::class)]
+#[UsesClass(\OCA\Dossiq\Middleware\Support\RouteOrder::class)]
 class AdviceControllerContractTest extends TestCase {
 
 	/**

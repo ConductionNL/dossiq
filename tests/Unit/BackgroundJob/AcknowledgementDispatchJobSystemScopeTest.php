@@ -61,6 +61,13 @@ use Psr\Log\NullLogger;
 /**
  * The acknowledgement is recorded as the configured account, or the job waits.
  */
+#[CoversClass(\OCA\Dossiq\BackgroundJob\AcknowledgementDispatchJob::class)]
+#[CoversClass(\OCA\Dossiq\Service\AcknowledgementDeclaration::class)]
+#[CoversClass(\OCA\Dossiq\Service\AcknowledgementTerms::class)]
+#[CoversClass(\OCA\Dossiq\Service\AcknowledgementDelivery::class)]
+#[CoversClass(\OCA\Dossiq\Service\Notification\AcknowledgementCaseRecord::class)]
+#[CoversClass(\OCA\Dossiq\Service\Notification\AcknowledgementTimelineLines::class)]
+#[CoversClass(\OCA\Dossiq\Service\Term\TermNoticeSources::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\LetterDays::class)]
 #[UsesClass(\OCA\Dossiq\Service\AcknowledgementService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Notification\AcknowledgementOnCase::class)]
@@ -103,13 +110,6 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\Dossiq\Service\Term\NoticeTemplates::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\TermStarts::class)]
 #[UsesClass(\OCA\Dossiq\Service\OptOutQuestion::class)]
-#[CoversClass(\OCA\Dossiq\BackgroundJob\AcknowledgementDispatchJob::class)]
-#[CoversClass(\OCA\Dossiq\Service\AcknowledgementDeclaration::class)]
-#[CoversClass(\OCA\Dossiq\Service\AcknowledgementTerms::class)]
-#[CoversClass(\OCA\Dossiq\Service\AcknowledgementDelivery::class)]
-#[CoversClass(\OCA\Dossiq\Service\Notification\AcknowledgementCaseRecord::class)]
-#[CoversClass(\OCA\Dossiq\Service\Notification\AcknowledgementTimelineLines::class)]
-#[CoversClass(\OCA\Dossiq\Service\Term\TermNoticeSources::class)]
 class AcknowledgementDispatchJobSystemScopeTest extends TestCase {
 	use MakesBackgroundServiceAccount;
 	use MakesRealTermNoticeSender;
@@ -291,7 +291,7 @@ class AcknowledgementDispatchJobSystemScopeTest extends TestCase {
 				portal: new PortalContributionProvider(),
 			),
 			logger: new NullLogger(),
-			lines: new AcknowledgementTimelineLines(timeline: $this->createMock(originalClassName: CaseTimeline::class)),
+			lines: new AcknowledgementTimelineLines(timeline: $this->createMock(CaseTimeline::class)),
 		);
 
 		$jobList = $this->createMock(IJobList::class);

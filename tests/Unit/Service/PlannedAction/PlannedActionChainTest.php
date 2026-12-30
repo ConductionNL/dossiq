@@ -46,13 +46,15 @@ use DateTimeImmutable;
 use OCA\Dossiq\Service\PlannedAction\PlannedActionChain;
 use OCA\Dossiq\Service\WorkingDayCalculator;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for the planned action chain.
  *
- * @covers \OCA\Dossiq\Service\PlannedAction\PlannedActionChain
- * @uses \OCA\Dossiq\Service\WorkingDayCalculator
  */
+#[CoversClass(\OCA\Dossiq\Service\PlannedAction\PlannedActionChain::class)]
+#[UsesClass(\OCA\Dossiq\Service\WorkingDayCalculator::class)]
 class PlannedActionChainTest extends TestCase {
 
 	private PlannedActionChain $chain;

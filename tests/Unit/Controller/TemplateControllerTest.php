@@ -31,15 +31,15 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Unit tests for TemplateController.
- *
- * @covers \OCA\Dossiq\Controller\TemplateController
  */
+#[CoversClass(\OCA\Dossiq\Controller\TemplateController::class)]
 class TemplateControllerTest extends TestCase {
 
 	/**

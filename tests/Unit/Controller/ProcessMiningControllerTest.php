@@ -47,12 +47,12 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
+#[CoversClass(\OCA\Dossiq\Controller\ProcessMiningController::class)]
 #[UsesClass(\OCA\Dossiq\Service\ProcessMining\ReportAnswer::class)]
 #[UsesClass(\OCA\Dossiq\Service\ProcessMining\ReportRequest::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 #[UsesClass(\OCA\Dossiq\Service\ProcessMining\ReportViews::class)]
 #[UsesClass(\OCA\Dossiq\Service\Reporting\ReportPeriod::class)]
-#[CoversClass(\OCA\Dossiq\Controller\ProcessMiningController::class)]
 class ProcessMiningControllerTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

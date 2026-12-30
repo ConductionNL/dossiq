@@ -39,13 +39,15 @@ use OCP\Security\Ip\IRange;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The resolver as the container builds it: the connection address read from the request's server values.
  *
- * @covers \OCA\Dossiq\Service\Zgw\ApiCredentialResolver
- * @uses \OCA\Dossiq\Service\ZgwAuthValidationException
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ApiCredentialResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\ZgwAuthValidationException::class)]
 class ApiCredentialResolverEdgesTest extends TestCase {
 	private const HEADER = 'X-SSL-Client-SHA256';
 
@@ -116,7 +118,7 @@ class ApiCredentialResolverEdgesTest extends TestCase {
 		$this->savedRemote = $_SERVER['REMOTE_ADDR'] ?? null;
 		$this->consumers   = [$this->consumer(userId: 'inspectie', fingerprint: self::FINGERPRINT)];
 
-		$this->config = $this->createMock(originalClassName: IConfig::class);
+		$this->config = $this->createMock(IConfig::class);
 		$this->config->method('getSystemValue')->willReturnCallback(
 			fn (string $key, mixed $default = ''): mixed => match ($key) {
 				'trusted_proxies' => $this->trustedProxies,
@@ -124,20 +126,20 @@ class ApiCredentialResolverEdgesTest extends TestCase {
 			}
 		);
 
-		$this->ips = $this->createMock(originalClassName: IFactory::class);
+		$this->ips = $this->createMock(IFactory::class);
 		$this->ips->method('addressFromString')->willReturnCallback(function (string $ip): IAddress {
-			$address = $this->createMock(originalClassName: IAddress::class);
+			$address = $this->createMock(IAddress::class);
 			$address->method('__toString')->willReturn($ip);
 			return $address;
 		});
 		$this->ips->method('rangeFromString')->willReturnCallback(function (string $proxy): IRange {
-			$range = $this->createMock(originalClassName: IRange::class);
+			$range = $this->createMock(IRange::class);
 			$range->method('contains')->willReturnCallback(static fn (IAddress $address): bool => (string)$address === $proxy);
 			return $range;
 		});
 
-		$this->users   = $this->createMock(originalClassName: IUserManager::class);
-		$this->session = $this->createMock(originalClassName: IUserSession::class);
+		$this->users   = $this->createMock(IUserManager::class);
+		$this->session = $this->createMock(IUserSession::class);
 	}//end setUp()
 
 	/**
@@ -205,7 +207,7 @@ class ApiCredentialResolverEdgesTest extends TestCase {
 	 * @return ApiCredentialResolver
 	 */
 	private function resolver(): ApiCredentialResolver {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => match ($key) {
 				ApiCredentialResolver::CERT_HEADER_KEY => self::HEADER,
@@ -230,14 +232,14 @@ class ApiCredentialResolverEdgesTest extends TestCase {
 		};
 
 		return new ApiCredentialResolver(
-			jwtValidator: $this->createMock(originalClassName: ZgwJwtValidator::class),
+			jwtValidator: $this->createMock(ZgwJwtValidator::class),
 			settings: $settings,
 			config: $this->config,
 			ipFactory: $this->ips,
 			userManager: $this->users,
 			userSession: $this->session,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			container: $this->createMock(originalClassName: \Psr\Container\ContainerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
+			container: $this->createMock(\Psr\Container\ContainerInterface::class),
 			consumerMapper: $mapper,
 		);
 	}//end resolver()
