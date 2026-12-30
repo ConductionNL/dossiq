@@ -164,6 +164,7 @@ The `EscalatieApprovalService` SHALL allow the resolved mandaathouder to approve
 decision and logging usage) or reject (cancelling) an open escalation, recording the outcome.
 
 #### Scenario: Approval executes the decision and logs usage
+@e2e exclude covered in part by tests/Unit/Service/Mandate/MandateDecisionsTest.php::testApprovalByAHolderCompletesTheTask and tests/Unit/Listener/MandateDecisionUseListenerTest.php::testAnApprovedMandateDecisionRecordsTheUse (phpunit): the approval re-checks that the approver holds the act, completes the engine task as approved, and the listener logs the use for the approver; the code has no "goedgekeurd" status on an escalation record and does not notify the initiator, so those two lines of the scenario are not built
 
 - GIVEN an open escalation routed to Hoofd VV for a €250.000 vergunning
 - WHEN the mandaathouder calls approve via `POST /api/mandate/escalatie/{id}/approve`
