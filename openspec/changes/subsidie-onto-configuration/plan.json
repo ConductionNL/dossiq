@@ -1,0 +1,17 @@
+{
+  "change": "subsidie-onto-configuration",
+  "project": "dossiq",
+  "repo": "ConductionNL/dossiq",
+  "base_branch": "main",
+  "tracking_issue": 10457,
+  "feature_branch": "feature/10457/subsidie-onto-configuration",
+  "created": "2026-12-28",
+  "tasks": [
+    { "id": 1, "title": "Map each of the 13 Service/Grant classes to its generic capability", "status": "done" },
+    { "id": 2, "title": "Decision and evidence steps into the subsidie package's case type and flow", "status": "todo" },
+    { "id": 3, "title": "Settlement and recovery onto money calculation and decision tables", "status": "todo" },
+    { "id": 4, "title": "The public register onto the generic publication of an outcome", "status": "todo" },
+    { "id": 5, "title": "Retire the grant controllers and services, with alias routes until 1.0", "status": "todo" },
+    { "id": 6, "title": "Tests", "status": "todo" }
+  ]
+}
