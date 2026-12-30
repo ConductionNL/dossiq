@@ -78,6 +78,8 @@ own `POST /api/notes/mention` endpoint and rendered by a registered `INotifier`.
   itself is already saved by the time this endpoint runs; a notification failure must
   never surface as an error to the note author)
 
+@e2e exclude covered by tests/Unit/Service/MentionNotificationServiceTest.php::testExceptionForOneRecipientIsCaughtAndOthersStillNotified (phpunit: the failure is logged as a warning and the second recipient is still notified, the count is 1) and tests/Unit/Controller/NotesControllerTest.php::testMentionSuccessDelegatesAndReturns200 (phpunit: the endpoint answers 200 with the service's count)
+
 ### Requirement: REQ-W2L-004 — Version History Sidebar Tab On Every Detail Page
 
 Every dossiq detail page SHALL surface a "Version history" sidebar tab, beside the
