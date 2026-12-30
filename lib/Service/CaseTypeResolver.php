@@ -301,7 +301,14 @@ class CaseTypeResolver implements CaseTypeResolverInterface {
 		// A type the caller cannot read has no rows of any kind: answer at once
 		// rather than miss the same row again for every part of the blueprint.
 		if ($chain === []) {
-			return ['caseType' => [], 'parents' => [], 'statusTypes' => [], 'resultTypes' => [], 'propertyDefinitions' => [], 'counts' => ['propertyDefinitions' => (new RowOrigins())->counts(rows: [], inheritedOrigin: self::ORIGIN_INHERITED)]];
+			return [
+				'caseType' => [],
+				'parents' => [],
+				'statusTypes' => [],
+				'resultTypes' => [],
+				'propertyDefinitions' => [],
+				'counts' => ['propertyDefinitions' => (new RowOrigins())->counts(rows: [], inheritedOrigin: self::ORIGIN_INHERITED)],
+			];
 		}
 
 		$properties = $this->propertyDefinitionsFor(caseTypeId: $caseTypeId);
