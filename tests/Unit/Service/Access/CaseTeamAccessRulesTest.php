@@ -169,4 +169,29 @@ class CaseTeamAccessRulesTest extends TestCase {
 		$this->assertNotSame($before, $after);
 		$this->assertSame(self::SHIPPED, $after);
 	}//end testATeamTakenOffLosesItsRule()
+
+	/**
+	 * A group that only holds a case's assignment gets no entry, so it reads nothing through the team rule.
+	 *
+	 * The case is assigned to `kwaliteit`, but its case type names only
+	 * `vergunningen` as handling team. Every read and update entry on the block
+	 * is for `vergunningen`; no entry names `kwaliteit`.
+	 *
+	 * @return void
+	 */
+	public function testAGroupOutsideTheHandlingTeamsGetsNoEntry(): void {
+		$rules = new CaseTeamAccessRules();
+		$block = $rules->block(shipped: self::SHIPPED, caseTypes: [['id' => 'ct', 'teams' => ['vergunningen']]]);
+
+		foreach (CaseTeamAccessRules::TEAM_ACTIONS as $action) {
+			$groups = [];
+			foreach ($block[$action] as $entry) {
+				if (is_array($entry) === true && isset($entry['match'][CaseTeamAccessRules::MATCH_FIELD]) === true) {
+					$groups[] = $entry['group'];
+				}
+			}
+
+			$this->assertSame(['vergunningen'], $groups, message: $action);
+		}
+	}//end testAGroupOutsideTheHandlingTeamsGetsNoEntry()
 }//end class
