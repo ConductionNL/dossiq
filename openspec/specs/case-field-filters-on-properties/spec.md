@@ -11,6 +11,7 @@ With one case type chosen, the case list's field filters SHALL narrow on the ans
 one answer matching both the field and the value.
 
 #### Scenario: A field with answers
+@e2e exclude covered in part by tests/vitest/caseTypeFieldFilters.spec.js::reads the case's own answers in properties[], which the case schema holds and ::is declared on the Cases page, scoped to the case type the route names (vitest): the Cases page points the field filters at the case's `properties[]` answers, matched on `propertyDefinition` and `value` in one element; both fail when the manifest names another element. The from-value narrowing itself is the library's CnRelatedFieldFilters and openregister's filter, tested there
 
 - **GIVEN** cases of one case type answer its field "Oppervlakte" in `properties[]`
 - **WHEN** the handler filters Oppervlakte from 100

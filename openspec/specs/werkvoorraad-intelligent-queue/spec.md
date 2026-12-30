@@ -213,11 +213,13 @@ neutral style. The two error-tinted pills differ by their label, as the board
 draws them. Colours MUST come from Nextcloud CSS variables only.
 
 #### Scenario: Overdue chip
+@e2e exclude covered in part by tests/vitest/deadlineTierLabel.spec.js::'reads overdue as Late (Te laat)' (the tier reads "Te laat" in Dutch) (vitest); the error tint of the pill has no test
 
 - GIVEN a case whose deadline tier is `overdue`
 - THEN its card MUST show the pill "Te laat" in the error tint
 
 #### Scenario: Critical chip
+@e2e exclude covered in part by tests/vitest/deadlineTierLabel.spec.js::'reads critical as Critical (Kritiek)' (the tier reads "Kritiek" in Dutch) (vitest); the error tint of the pill has no test
 
 - GIVEN a case whose deadline tier is `critical`
 - THEN its card MUST show the pill "Kritiek" in the error tint, as the board draws it
@@ -239,10 +241,12 @@ MUST NOT show an error.
 data; not assertable without seeded fixtures.
 
 #### Scenario: Coordinator sees the summary
+@e2e exclude covered in part by tests/vitest/workloadSummaryBar.spec.js (vitest: the bar reads GET /api/work-queue/workload itself, renders the summary and shows a chip per handler with the open-case count, the reader first and active). Not asserted: the admin-group session on the real page
 - GIVEN an admin-group user opens My Work
 - THEN a workload summary bar MUST render showing per-handler counts
 
 #### Scenario: Non-coordinator sees no summary and no error
+@e2e exclude covered in part by tests/vitest/workloadSummaryBar.spec.js::renders nothing for a reader the endpoint refuses (vitest: a refused workload request, 403, leaves no summary bar). Not asserted: that no error text appears anywhere on the page
 - GIVEN a non-admin user opens My Work
 - THEN no workload summary bar MUST render
 - AND no error MUST be shown for the failed workload request
@@ -271,9 +275,10 @@ queue MUST NOT fail on a stored setting.
 - THEN the critical threshold MUST read 3
 
 #### Scenario: Warning below critical closes the Bijna band
+@e2e exclude covered by tests/Unit/Service/Queue/UrgencyScorerTest.php::testAWarningThresholdBelowTheCriticalOneClosesTheWarningBand (phpunit)
 - GIVEN the critical threshold is 5 and the warning threshold is 2
 - WHEN an item 5 working days from its deadline and one 6 days from it are scored
-- THEN they MUST be `critical` and `normal`
+- THEN they MUST be `critical` and `inSight` (the warning threshold is lifted to 5, so no item is `warning`, and the in-sight tier of 10 days now sits after it)
 
 ### Requirement: A case type overrides the thresholds
 
@@ -344,6 +349,7 @@ view switch. The covering filter SHALL show only as a chip on the Active line, n
 once for both parts. A reader the workload endpoint refuses SHALL see neither part.
 
 #### Scenario: DqAssignedToMe
+@e2e exclude covered in part by tests/vitest/workloadSummaryBar.spec.js (vitest: the chips read the reader first and active with a count per name, 7, 9 and 6). Not asserted: the Dutch "(u)" wording, the filter and view switch, and the Active line
 
 - GIVEN Pieter, a coordinator with 7 open cases, opens Assigned to me
 - THEN the toolbar row reads "Pieter Jansen (u) 7, Anouk Bakker 9, ..., Filter, view switch"

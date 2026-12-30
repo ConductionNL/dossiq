@@ -12,6 +12,7 @@ channel fits every channel). Choosing one SHALL fill the subject and the body wi
 and both SHALL stay editable. Without fitting templates the surface SHALL show no template choice.
 
 #### Scenario: DqSendMessage
+@e2e exclude covered by tests/vitest/messageTemplateSelect.spec.js::lists the case type's templates that fit the channel, a template without one fits every channel and ::fills the message with the template rendered for this case (vitest); the fill is emitted to the form, whose subject and message stay ordinary editable fields
 
 - **GIVEN** a Woo case whose case type has a status update template for the Berichtenbox
 - **WHEN** the handler opens Bericht and chooses that template

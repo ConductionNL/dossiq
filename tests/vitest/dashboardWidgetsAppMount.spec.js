@@ -86,6 +86,16 @@ describe('dashboard widgets module', () => {
 		expect(config.source.params._order).toEqual({ deadline: 'asc' })
 	})
 
+	it('lists the five most stalled open cases on the Stalled Cases widget', () => {
+		const config = seen.configs.procest_stalled_cases_widget
+		expect(config.limit).toBe(5)
+		expect(config.source.params._order).toEqual({ lastActivityAt: 'asc' })
+		expect(config.source.params.lastActivityAt).toEqual({ lt: '@today-7d' })
+		expect(config.source.params.isFinalStatus).toEqual({ ne: true, orNull: true })
+		expect(config.subtitle).toBe('{daysSinceActivity} days idle')
+		expect(config.emptyText).toBe('All cases active')
+	})
+
 	it('mounts nothing for an unknown id', () => {
 		expect(
 			module.mountDashboardWidget('nope', {

@@ -37,7 +37,6 @@ or render it for that user. Its item reads SHALL answer an empty list for that u
 An administrator SHALL be held to the same audience.
 
 #### Scenario: launchpad's widget picker
-@e2e exclude covered by tests/Unit/Service/Dashboard/WidgetAudienceTest.php::testTheWidgetBaseIsEnabledOnlyForItsAudience (phpunit)
 
 - **GIVEN** the stalled cases widget is declared for `["vergunningen"]`
 - **AND** user "an" is not in that group

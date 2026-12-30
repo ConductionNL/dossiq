@@ -13,6 +13,7 @@ place to look instead of two.
 A case's status/change history SHALL be presented as a sidebar tab on the `CaseDetail` page (an `audit-trail` tab titled "Change history"), and SHALL NOT be exposed as a standalone top-level page or menu item. The app SHALL NOT declare a `StatusRecords` page or `StatusRecordsMenu` navigation entry.
 
 #### Scenario: Case detail exposes change history in context
+@e2e exclude covered in part by tests/Unit/Architecture/RetiredNavEntriesStayGoneTest.php::testTheStatusHistoryMenuIsGone (phpunit): no standalone status history menu entry or page is declared; the sidebar tab itself is not run here
 
 - **GIVEN** a user opens a case's detail page
 - **THEN** a "Change history" sidebar tab (type `audit-trail`) shows that case's status/change records
@@ -297,5 +298,6 @@ with the main text colour and no outline, its count a bubble in a lighter ink wi
 dossiq SHALL declare the timeline kinds `statuswijziging` (Status), `document` (Documenten), `bericht` (Berichten), `taak` (Taken) and `toewijzing` (Toewijzing), each with the one field that says what happened, and none with a follow-up.
 
 #### Scenario: case history
+@e2e exclude covered in part by tests/Unit/Service/Timeline/TimelineKindsHistoryChipsTest.php::testTheHistoryChipsAreDeclaredKinds (phpunit): the chips Status, Documenten, Berichten, Taken and Toewijzing are declared kinds with their required field and no follow-up; the counts on a case are not run here
 - **GIVEN** entries of those kinds on a case
 - **THEN** the history shows the chips Status, Documenten, Berichten, Taken and Toewijzing with their counts

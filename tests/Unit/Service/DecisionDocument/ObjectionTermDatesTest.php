@@ -132,6 +132,24 @@ class ObjectionTermDatesTest extends TestCase {
 	}
 
 	/**
+	 * The Koningsdag term with the roll switched off ends on Koningsdag itself:
+	 * the pair with the test above proves the roll and not the arithmetic.
+	 *
+	 * @spec openspec/specs/termijnbewaking-schemas/spec.md#scenario-a-term-without-the-roll-does-not-move
+	 *
+	 * @return void
+	 */
+	public function testTheSameTermWithoutTheRollEndsOnKoningsdag(): void {
+		$term = $this->scheduler(['2026-04-27'])->computeTermijn(
+			bekendmaking: '2026-03-16',
+			definitie: ['rollToWorkingDay' => false]
+		);
+
+		self::assertSame('2026-04-27', $term['endDate']);
+		self::assertSame('2026-04-20', $term['herinnering']);
+	}
+
+	/**
 	 * A reminder landing on a closed day moves as well: one that arrives on
 	 * Tweede Kerstdag reaches nobody.
 	 *

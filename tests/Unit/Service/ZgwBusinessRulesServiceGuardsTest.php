@@ -60,6 +60,13 @@ final class ZgwBusinessRulesServiceGuardsTest extends TestCase {
 	private ZgwZtcRulesService $ztc;
 
 	/**
+	 * What the dispatcher answers; null for a pass.
+	 *
+	 * @var array|null
+	 */
+	private ?array $dispatchAnswer = null;
+
+	/**
 	 * Builds the doubles; the ZTC rules mark the body they touched.
 	 *
 	 * @return void
@@ -100,7 +107,7 @@ final class ZgwBusinessRulesServiceGuardsTest extends TestCase {
 		$dispatcher->method('dispatch')->willReturnCallback(
 			function (string $zgwApi, string $resource, string $action, array $body, ?array $existingObject = null): array {
 				$this->calls[] = ['dispatch', $zgwApi, $resource, $action, $body, $existingObject];
-				return ['valid' => true, 'status' => 200, 'detail' => '', 'enrichedBody' => $body];
+				return $this->dispatchAnswer ?? ['valid' => true, 'status' => 200, 'detail' => '', 'enrichedBody' => $body];
 			}
 		);
 
@@ -143,6 +150,40 @@ final class ZgwBusinessRulesServiceGuardsTest extends TestCase {
 			$this->calls
 		);
 	}//end testACatalogiCreateIsDefaultedThenDispatched()
+
+	/**
+	 * A besluit create sets the context first, reaches the BRC rules through the
+	 * dispatcher, and the BRC refusal comes back as the 400 the controller answers.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md#scenario-validate-a-besluit-before-persistence
+	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md#scenario-per-request-context-propagation
+	 */
+	public function testABesluitCreateIsContextedThenDispatchedAndItsRefusalSurfaced(): void {
+		$refusal = ['valid' => false, 'status' => 400, 'detail' => 'besluittype is not published', 'enrichedBody' => []];
+		$this->dispatchAnswer = $refusal;
+
+		$result = $this->rules()->validate(
+			write: ZgwWriteCheckArguments::check(
+				zgwApi: 'besluiten',
+				resource: 'besluiten',
+				action: 'create',
+				body: ['besluittype' => 'https://example.test/besluittypen/1'],
+				mappingConfig: ['m' => 2]
+			)
+		);
+
+		$this->assertSame(expected: $refusal, actual: $result);
+		$this->assertSame(
+			expected: [
+				['ztc.setContext', ['m' => 2]],
+				['dispatcher.setContext', ['m' => 2]],
+				['dispatch', 'besluiten', 'besluiten', 'create', ['besluittype' => 'https://example.test/besluittypen/1'], null],
+			],
+			actual: $this->calls
+		);
+	}//end testABesluitCreateIsContextedThenDispatchedAndItsRefusalSurfaced()
 
 	/**
 	 * An update keeps its concept flag, and a concept refusal stops the write before any other guard.
