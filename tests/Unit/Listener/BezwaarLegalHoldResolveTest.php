@@ -13,6 +13,7 @@ use OCA\Dossiq\Listener\CaseLegalHoldListener;
 use OCA\Dossiq\Service\ObjectSchemaSlugResolver;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -29,7 +30,7 @@ use RuntimeException;
 #[CoversClass(\OCA\Dossiq\Listener\CaseLegalHoldListener::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Support\EventObjectPayload::class)]
 #[UsesClass(\OCA\Dossiq\Service\Publication\PublicationSources::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 #[UsesClass(\OCA\Dossiq\Support\OptionalService::class)]
 class BezwaarLegalHoldResolveTest extends TestCase {

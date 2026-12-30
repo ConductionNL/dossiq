@@ -50,7 +50,6 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Dossiq\Service\Term\TermLetter::class)]
 #[UsesClass(\OCA\Dossiq\Exception\NoticeNotSentException::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ReadableDay::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\ReadableDay::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\NoticeTemplates::class)]
 class DoorzendingNotificationTest extends TestCase {
 

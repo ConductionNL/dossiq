@@ -24,6 +24,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCP\IL10N;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 
@@ -32,7 +33,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
  * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/tasks.md#5.2
  */
 #[CoversClass(\OCA\Dossiq\Service\CaseMeeting\CaseMeetingPanel::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseMeeting\ConsentRecipients::class)]
 class CaseMeetingPanelEdgesTest extends TestCase {

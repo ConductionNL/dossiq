@@ -30,13 +30,11 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Architecture;
 
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The triaged schemas are surfaced, not retired.
  */
-#[CoversClass(\OCA\Dossiq\Tests\Unit\Architecture\SchemaSurfaceScanner::class)]
 class TriagedSchemasWereSurfacedTest extends TestCase {
 	/**
 	 * The repository root.

@@ -30,6 +30,7 @@ use OCA\Dossiq\Controller\Support\SignedInCaller;
 use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -37,7 +38,7 @@ use PHPUnit\Framework\TestCase;
  * Who calls the DSO endpoints, and which dashboard cases they may read.
  */
 #[CoversClass(\OCA\Dossiq\Controller\Support\SignedInCaller::class)]
-#[CoversClass(\OCA\Dossiq\Controller\Support\KeepsReadableCaseRows::class)]
+#[CoversTrait(\OCA\Dossiq\Controller\Support\KeepsReadableCaseRows::class)]
 final class SignedInCallerTest extends TestCase {
 
 	/**

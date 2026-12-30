@@ -30,6 +30,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectDeletingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -40,7 +41,7 @@ use Psr\Log\NullLogger;
  */
 #[CoversClass(\OCA\Dossiq\Listener\DisclosureDeliveredSetGuard::class)]
 #[UsesClass(\OCA\Dossiq\Disclosure\DisclosureDeliveredSetWriter::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class DisclosureDeliveredSetGuardTest extends TestCase {
 

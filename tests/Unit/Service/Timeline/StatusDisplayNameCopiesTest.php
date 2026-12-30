@@ -49,7 +49,6 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(\OCA\Dossiq\Listener\DerivedStatusTimelineListener::class)]
 #[CoversClass(\OCA\Dossiq\Service\Timeline\StatusMoveEntry::class)]
 #[UsesClass(\OCA\Dossiq\Service\Timeline\StatusDisplayName::class)]
-#[UsesClass(\OCA\Dossiq\Service\Timeline\StatusDisplayName::class)]
 class StatusDisplayNameCopiesTest extends TestCase {
 	/**
 	 * Both writers.

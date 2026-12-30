@@ -33,6 +33,7 @@ use OCP\IURLGenerator;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 
@@ -48,7 +49,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Dossiq\Service\Publication\CatalogTransport::class)]
 #[UsesClass(\OCA\Dossiq\Service\Publication\PublishPreconditions::class)]
 #[UsesClass(\OCA\Dossiq\Service\Publication\DecisionPublicationRecord::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue::class)]
 #[UsesClass(\OCA\Dossiq\Service\Publication\DisclosableDocumentCheck::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]

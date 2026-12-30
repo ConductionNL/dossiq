@@ -31,6 +31,7 @@ use OCP\DB\IPreparedStatement;
 use OCP\DB\IResult;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -46,8 +47,8 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(\OCA\Dossiq\Repair\RenameDutchColumns::class)]
 #[CoversClass(\OCA\Dossiq\Repair\RenameDutchDeadlineColumns::class)]
 #[CoversClass(\OCA\Dossiq\Repair\RenameDutchDirectionValues::class)]
-#[CoversClass(\OCA\Dossiq\Repair\Support\ReadsRegisterShards::class)]
-#[CoversClass(\OCA\Dossiq\Repair\Support\ListsOpenRegisterTables::class)]
+#[CoversTrait(\OCA\Dossiq\Repair\Support\ReadsRegisterShards::class)]
+#[CoversTrait(\OCA\Dossiq\Repair\Support\ListsOpenRegisterTables::class)]
 #[UsesClass(\OCA\Dossiq\Repair\Support\ColumnMove::class)]
 #[UsesClass(\OCA\Dossiq\Repair\Support\ColumnMoveTally::class)]
 class RenameDutchRepairsGoldenTest extends TestCase {

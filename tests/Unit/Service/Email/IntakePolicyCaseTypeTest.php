@@ -37,15 +37,15 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for reading the intake policy off a case type.
  *
  */
 #[CoversClass(\OCA\Dossiq\Service\Email\IntakePolicy::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 class IntakePolicyCaseTypeTest extends TestCase {
 
 	public function testTheCaseTypesDeclaredPolicyIsUsed(): void {

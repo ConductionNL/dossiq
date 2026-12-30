@@ -25,6 +25,7 @@ use OCA\Dossiq\Controller\Support\DrcLockCheck;
 use OCA\Dossiq\Service\Zgw\MappedObjectCalls;
 use OCP\AppFramework\Http;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -34,7 +35,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(\OCA\Dossiq\Controller\Support\DrcLockCheck::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\MappedObjectCalls::class)]
-#[UsesClass(\OCA\Dossiq\Support\NormalisesObjectRows::class)]
+#[UsesTrait(\OCA\Dossiq\Support\NormalisesObjectRows::class)]
 #[UsesClass(\OCA\Dossiq\Controller\EioDocument::class)]
 #[UsesClass(\OCA\Dossiq\Controller\EioUpdateRun::class)]
 class DrcLockCheckTest extends TestCase {

@@ -30,6 +30,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -43,9 +44,9 @@ use RuntimeException;
  * @spec openspec/specs/bezwaar-hearing/spec.md
  */
 #[CoversClass(\OCA\Dossiq\Listener\ObjectionAdviceRequestedListener::class)]
-#[CoversClass(\OCA\Dossiq\Listener\Support\ObjectUpdatePayload::class)]
-#[CoversClass(\OCA\Dossiq\Listener\Support\ReadsEventObjects::class)]
-#[CoversClass(\OCA\Dossiq\Listener\Support\ActsOnStatusEntry::class)]
+#[CoversTrait(\OCA\Dossiq\Listener\Support\ObjectUpdatePayload::class)]
+#[CoversTrait(\OCA\Dossiq\Listener\Support\ReadsEventObjects::class)]
+#[CoversTrait(\OCA\Dossiq\Listener\Support\ActsOnStatusEntry::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Support\SerialisedObject::class)]
 class StatusEntryListenersGoldenTest extends TestCase {
 	use MatchesGoldenFiles;

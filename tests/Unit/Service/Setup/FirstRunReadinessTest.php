@@ -28,6 +28,7 @@ use OCA\Dossiq\Tests\Support\FunctionShadow;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 
@@ -36,7 +37,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
  *
  */
 #[CoversClass(\OCA\Dossiq\Service\Setup\FirstRunReadiness::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[UsesClass(\OCA\Dossiq\Service\Setup\ShippedManifestCache::class)]
 class FirstRunReadinessTest extends TestCase {

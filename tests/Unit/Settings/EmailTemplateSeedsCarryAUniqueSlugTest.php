@@ -75,7 +75,7 @@ class EmailTemplateSeedsCarryAUniqueSlugTest extends TestCase {
 	 */
 	public function testEverySeedCarriesASlug(): void {
 		$seeds = $this->seeds();
-		self::assertGreaterThanOrEqual(expected: 3, actual: count($seeds), message: 'The sweep found almost no email template seeds.');
+		self::assertGreaterThanOrEqual(minimum: 3, actual: count($seeds), message: 'The sweep found almost no email template seeds.');
 
 		$without = [];
 		foreach ($seeds as $seed) {

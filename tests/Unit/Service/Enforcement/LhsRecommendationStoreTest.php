@@ -91,7 +91,6 @@ class LhsStoreObjectService {
  */
 #[CoversClass(\OCA\Dossiq\Service\Enforcement\LhsRecommendationStore::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectArray::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\ObjectArray::class)]
 class LhsRecommendationStoreTest extends TestCase {
 
 	/**

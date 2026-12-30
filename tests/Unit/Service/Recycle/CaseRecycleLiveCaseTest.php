@@ -29,6 +29,7 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 
@@ -37,7 +38,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Dossiq\Service\Recycle\DeletedCaseVisibility::class)]
 #[UsesClass(\OCA\Dossiq\Service\Recycle\DeletionWindowReader::class)]
 #[UsesClass(\OCA\Dossiq\Service\Recycle\LiveCaseReader::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 class CaseRecycleLiveCaseTest extends TestCase {
 
 	/**

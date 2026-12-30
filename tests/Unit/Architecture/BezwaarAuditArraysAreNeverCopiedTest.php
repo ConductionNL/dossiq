@@ -32,7 +32,7 @@ class BezwaarAuditArraysAreNeverCopiedTest extends TestCase {
 		$root = dirname(path: __DIR__, levels: 3);
 		$xml = (string)file_get_contents(filename: $root . '/appinfo/info.xml');
 		preg_match_all(pattern: '#<step>\s*OCA\\\\Dossiq\\\\Repair\\\\([A-Za-z0-9_\\\\]+)\s*</step>#', subject: $xml, matches: $found);
-		self::assertGreaterThan(expected: 50, actual: count($found[1]), message: 'The sweep found almost no repair steps.');
+		self::assertGreaterThan(minimum: 50, actual: count($found[1]), message: 'The sweep found almost no repair steps.');
 
 		$sources = [];
 		foreach (array_unique($found[1]) as $class) {

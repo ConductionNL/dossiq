@@ -33,6 +33,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -42,7 +43,7 @@ use Psr\Log\LoggerInterface;
  * The dashboard passes a named procedure type and municipality on, and leaves unnamed ones out.
  */
 #[UsesClass(\OCA\Dossiq\Controller\Support\SignedInCaller::class)]
-#[UsesClass(\OCA\Dossiq\Controller\Support\KeepsReadableCaseRows::class)]
+#[UsesTrait(\OCA\Dossiq\Controller\Support\KeepsReadableCaseRows::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\RequestBodyFields::class)]
 #[CoversClass(\OCA\Dossiq\Controller\DsoController::class)]
 class DsoControllerCoverageTest extends TestCase {

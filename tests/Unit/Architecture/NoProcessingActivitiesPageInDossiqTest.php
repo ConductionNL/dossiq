@@ -65,7 +65,7 @@ final class NoProcessingActivitiesPageInDossiqTest extends TestCase {
 	 */
 	public function testNoPageOrMenuEntryHostsProcessingActivities(): void {
 		$manifest = self::manifest();
-		self::assertGreaterThan(expected: 10, actual: count((array)$manifest['pages']));
+		self::assertGreaterThan(minimum: 10, actual: count((array)$manifest['pages']));
 
 		$hits = [];
 		foreach ((array)$manifest['pages'] as $page) {

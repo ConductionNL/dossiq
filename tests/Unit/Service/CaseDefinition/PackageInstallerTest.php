@@ -37,6 +37,7 @@ use OCA\Dossiq\Service\Starter\StarterStore;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -347,8 +348,8 @@ final class PackageTestSchemaEntity {
 #[UsesClass(\OCA\Dossiq\Service\CaseDefinition\ComponentRows::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDefinition\RowTarget::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDefinition\PackageSeedRules::class)]
-#[UsesClass(\OCA\Dossiq\Service\CaseDefinition\WritesPackageRows::class)]
-#[UsesClass(\OCA\Dossiq\Service\CaseDefinition\StampsPackageRows::class)]
+#[UsesTrait(\OCA\Dossiq\Service\CaseDefinition\WritesPackageRows::class)]
+#[UsesTrait(\OCA\Dossiq\Service\CaseDefinition\StampsPackageRows::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDefinition\PackageIds::class)]
 #[UsesClass(\OCA\Dossiq\Service\Starter\ShippedConfigurationService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Starter\ShippedRowAdopter::class)]
