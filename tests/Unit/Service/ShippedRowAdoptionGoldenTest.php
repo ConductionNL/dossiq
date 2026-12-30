@@ -27,6 +27,7 @@ use OCA\Dossiq\Service\Starter\ShippedFingerprint;
 use OCA\Dossiq\Service\Starter\ShippedSets;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCA\Dossiq\Tests\Support\StarterStoreHarness;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -162,10 +163,9 @@ class ShippedRowAdoptionGoldenTest extends TestCase {
 	 * @param string|null $version The version adopt() is given.
 	 * @param bool        $fails   Whether the case type write fails.
 	 *
-	 * @dataProvider adoptions
-	 *
 	 * @return void
 	 */
+	#[DataProvider('adoptions')]
 	public function testAnAdoptionMatchesTheRecording(string $act, string $id, ?string $version, bool $fails): void {
 		if ($fails === true) {
 			$this->harness->register->refusedSchemas = ['caseType'];
@@ -211,10 +211,9 @@ class ShippedRowAdoptionGoldenTest extends TestCase {
 	 *
 	 * @param bool $overLocalChanges Whether a row changed here takes the set's keys too.
 	 *
-	 * @dataProvider refreshes
-	 *
 	 * @return void
 	 */
+	#[DataProvider('refreshes')]
 	public function testARefreshMatchesTheRecording(bool $overLocalChanges): void {
 		$rows = [];
 		foreach (['untouched', 'changed', 'local', 'foreign', 'same', 'gone', 'elsewhere'] as $id) {

@@ -54,13 +54,12 @@ use OCA\Dossiq\Disclosure\DisclosureSearchPlans;
 use OCA\Dossiq\Disclosure\DisclosureSources;
 use OCA\Dossiq\Disclosure\DisclosureThroughputReport;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Disclosure\DisclosureContractRegistrar
- * @covers \OCA\Dossiq\AppInfo\Registrar\DocumentCollectionContractRegistrar
- * @covers \OCA\Dossiq\AppInfo\Registrar\DocumentDeliveryContractRegistrar
- */
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureContractRegistrar::class)]
+#[CoversClass(\OCA\Dossiq\AppInfo\Registrar\DocumentCollectionContractRegistrar::class)]
+#[CoversClass(\OCA\Dossiq\AppInfo\Registrar\DocumentDeliveryContractRegistrar::class)]
 class DisclosureContractRegistrarTest extends TestCase {
 
 	/**

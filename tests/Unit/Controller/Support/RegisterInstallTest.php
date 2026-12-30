@@ -29,13 +29,13 @@ use OCA\Dossiq\Kernel\Contracts\PackageInstallerInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCP\AppFramework\Http;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for RegisterInstall.
- *
- * @covers \OCA\Dossiq\Controller\Support\RegisterInstall
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\RegisterInstall::class)]
 final class RegisterInstallTest extends TestCase {
 
 	/**

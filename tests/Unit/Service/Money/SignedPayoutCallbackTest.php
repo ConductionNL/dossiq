@@ -26,6 +26,7 @@ use InvalidArgumentException;
 use OCA\Dossiq\Service\Money\SignedPayoutCallback;
 use OCP\IAppConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -246,9 +247,8 @@ class SignedPayoutCallbackTest extends TestCase {
 	 * @param string $message The expected message.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider unreadableBodies
 	 */
+	#[DataProvider('unreadableBodies')]
 	public function testAnUnreadableBodyIsRefused(string $body, string $message): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage($message);

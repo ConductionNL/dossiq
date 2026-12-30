@@ -28,15 +28,15 @@ use OCA\Dossiq\Kernel\Contracts\PortalAssertionVerifierInterface;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\Security\Bruteforce\IThrottler;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Tests for {@see PortalInspectionController}.
- *
- * @covers \OCA\Dossiq\Controller\PortalInspectionController
  */
+#[CoversClass(\OCA\Dossiq\Controller\PortalInspectionController::class)]
 final class PortalInspectionControllerTest extends TestCase {
 
 	/**

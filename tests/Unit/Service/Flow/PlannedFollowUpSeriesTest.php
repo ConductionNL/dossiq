@@ -34,6 +34,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Flow;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Service\Flow\PlannedFollowUpDocument;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -94,9 +95,8 @@ class PlannedFollowUpSeriesTest extends TestCase {
 	 * @param string $expected The cron expression.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider recurrenceCrons
 	 */
+	#[DataProvider('recurrenceCrons')]
 	public function testEachRecurrenceWritesItsCron(string $recurrence, string $due, string $expected): void {
 		$built = $this->document->build(
 			followUp: [

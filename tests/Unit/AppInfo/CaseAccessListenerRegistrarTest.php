@@ -26,12 +26,12 @@ use OCA\Dossiq\Listener\CaseTypeRightsRowsListener;
 use OCA\Dossiq\Listener\CaseTypeFieldRolesWithdrawListener;
 use OCA\Dossiq\Listener\CaseTypeRightsSourcesListener;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Listener\Registrar\CaseAccessListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\PreSaveBlock
- */
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\CaseAccessListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\PreSaveBlock::class)]
 class CaseAccessListenerRegistrarTest extends TestCase {
 
 	/**

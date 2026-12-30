@@ -36,13 +36,13 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * mailObjectTemplate, linkedTypes and the Deck decoupling.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class LeafIntegrationDeclarationsTest extends TestCase {
 
 	/**

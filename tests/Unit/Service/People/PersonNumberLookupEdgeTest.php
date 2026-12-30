@@ -27,6 +27,7 @@ use OCA\Dossiq\Service\People\PersonNumberLookup;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\TrustedRevealRead;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -63,9 +64,8 @@ class PersonNumberLookupEdgeTest extends TestCase {
 	 * @param bool   $expected Whether it is a BSN.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider numbers
 	 */
+	#[DataProvider('numbers')]
 	public function testTheElevenTest(string $value, bool $expected): void {
 		self::assertSame($expected, PersonNumberLookup::isBsn(value: $value));
 	}//end testTheElevenTest()

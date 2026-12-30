@@ -36,6 +36,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\ConflictOfInterestService;
 use OCA\Dossiq\Service\MedewerkerIdentityResolverInterface;
 use OCA\Dossiq\Service\Registry\PersonRelationReader;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -315,9 +316,8 @@ class ConflictOfInterestServiceTest extends TestCase {
 	 * @param string $reason The reason expected in the answer.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider notAvailable
 	 */
+	#[DataProvider('notAvailable')]
 	public function testARelationStepThatCannotRunSaysNotAvailable(?string $answered, string $reason): void {
 		$reader = null;
 		if ($answered !== null) {
@@ -354,9 +354,8 @@ class ConflictOfInterestServiceTest extends TestCase {
 	 * @param string $reason The reason the read gave.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider unanswered
 	 */
+	#[DataProvider('unanswered')]
 	public function testARelationReadThatGetsNoAnswerBlocks(string $reason): void {
 		$reader = $this->relations(['available' => false, 'reason' => $reason, 'relations' => []]);
 

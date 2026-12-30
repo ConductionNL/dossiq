@@ -33,6 +33,7 @@ use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
@@ -129,9 +130,8 @@ class HermiqServiceCallGoldenTest extends TestCase {
 	 * @param string $which `assistant` or `anonymisation`.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider clients
 	 */
+	#[DataProvider('clients')]
 	public function testEveryRefusalKeepsItsShape(string $which): void {
 		$name = ($which === 'assistant' ? 'HermiqAssistantClient' : 'HermiqAnonymisationClient');
 		$cases = [

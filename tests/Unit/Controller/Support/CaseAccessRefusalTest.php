@@ -17,13 +17,13 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Who is refused, and with which status.
- *
- * @covers \OCA\Dossiq\Controller\Support\CaseAccessRefusal
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\CaseAccessRefusal::class)]
 final class CaseAccessRefusalTest extends TestCase {
 
 	/**

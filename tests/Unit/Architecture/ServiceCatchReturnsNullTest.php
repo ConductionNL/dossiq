@@ -41,13 +41,13 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Architecture;
 
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Counts and ratchets the catch-and-return-nothing sites (REQ-QG-CRN-1).
- *
- * @covers \OCA\Dossiq\Tests\Unit\Architecture\CatchReturnNullScanner
  */
+#[CoversClass(\OCA\Dossiq\Tests\Unit\Architecture\CatchReturnNullScanner::class)]
 class ServiceCatchReturnsNullTest extends TestCase {
 	/**
 	 * The app root, which reported paths are relative to.

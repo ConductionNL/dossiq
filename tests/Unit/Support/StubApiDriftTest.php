@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Support;
 
 use OCA\Dossiq\Tests\Support\StubDrift\ClassApi;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -193,9 +194,8 @@ final class StubApiDriftTest extends TestCase {
 	 * @param string $relativePath The class's path below `OCA\OpenRegister\`.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider stubProvider
 	 */
+	#[DataProvider('stubProvider')]
 	public function testTheStubAgreesWithTheRealClass(string $stubFile, string $relativePath): void {
 		$realLib = realpath(self::OPENREGISTER_LIB);
 		if ($realLib === false || is_dir($realLib) === false) {

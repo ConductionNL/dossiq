@@ -1,0 +1,12 @@
+{
+  "id": "proxy-change",
+  "title": "Wijziging (Proxy)",
+  "summary": "Case type for a change to a customer's environment: proposal, approval, acceptance, planning, execution and confirmation.",
+  "version": "1.0.0",
+  "requires": [],
+  "parts": [
+    "case-type"
+  ],
+  "install": "on-request",
+  "description": "The case type behind the Proxy demo board DqCase: a change such as CHG-2026-0412 (Nextcloud 32 on a customer's environment) moves through Voorgesteld, Akkoord klant, Acceptatie, Gepland, Uitvoering and Afgerond. Fields hold the change number, kind, risk, customer, service, environment and the maintenance window. Installed on request: occ dossiq:package:install proxy-change; the proxyservices example set (dossiq#10987) looks it up by identifier."
+}

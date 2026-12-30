@@ -37,6 +37,8 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\TenantConfigurationService;
 use OCA\Dossiq\Service\TenantContext;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -269,11 +271,10 @@ class CaseDateNormaliserEdgesTest extends TestCase {
 	/**
 	 * An engine lookup that throws is logged at debug and the tenant zone answers.
 	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
-	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testAnEngineCalendarThatThrowsIsLoggedAndTheTenantAnswers(): void {
 		$this->engineClassExists();
 
@@ -292,11 +293,10 @@ class CaseDateNormaliserEdgesTest extends TestCase {
 	/**
 	 * An engine class the container cannot build, or one without `resolve()`, answers no zone.
 	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
-	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testAnEngineServiceThatIsMissingOrCannotResolveAnswersNoZone(): void {
 		$this->engineClassExists();
 		$this->logger->expects($this->never())->method('debug');
@@ -308,11 +308,10 @@ class CaseDateNormaliserEdgesTest extends TestCase {
 	/**
 	 * A calendar that is not an object, or states no zone accessor, answers no zone.
 	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
-	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testAnEngineCalendarWithoutAZoneAnswersNoZone(): void {
 		$this->engineClassExists();
 		$this->logger->expects($this->never())->method('debug');

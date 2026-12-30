@@ -26,6 +26,8 @@ use OCA\Dossiq\Controller\Support\ZrcCaseReadAccess;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
@@ -34,11 +36,11 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 /**
  * Unrestricted, unscoped, confidential, unreadable and listed zaken.
  *
- * @covers \OCA\Dossiq\Controller\Support\ZrcCaseReadAccess
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
- * @uses \OCA\Dossiq\Service\Zgw\CaseConfidentiality
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\ZrcCaseReadAccess::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\CaseConfidentiality::class)]
 final class ZrcCaseReadAccessTest extends TestCase {
 
 	use StubsObjectStoreBridge;

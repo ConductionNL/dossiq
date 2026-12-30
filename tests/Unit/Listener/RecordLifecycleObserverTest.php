@@ -26,6 +26,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -80,10 +81,9 @@ class RecordLifecycleObserverTest extends TestCase {
 	 *
 	 * @param string $schema The schema slug.
 	 *
-	 * @dataProvider observed
-	 *
 	 * @return void
 	 */
+	#[DataProvider('observed')]
 	public function testACreatedBezwaarObjectIsLogged(string $schema): void {
 		$this->logger->expects($this->once())->method('debug')->with(
 			'Dossiq record-lifecycle: observed ' . $schema . ' ' . ObjectCreatedEvent::class,

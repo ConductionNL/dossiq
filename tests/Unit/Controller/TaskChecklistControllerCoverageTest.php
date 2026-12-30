@@ -30,16 +30,17 @@ use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Covers what TaskChecklistControllerTest leaves out.
- *
- * @covers \OCA\Dossiq\Controller\TaskChecklistController
- * @uses \OCA\Dossiq\Controller\ChecklistRunFailure
  */
+#[CoversClass(\OCA\Dossiq\Controller\TaskChecklistController::class)]
+#[UsesClass(\OCA\Dossiq\Controller\ChecklistRunFailure::class)]
 class TaskChecklistControllerCoverageTest extends TestCase {
 
 	/**

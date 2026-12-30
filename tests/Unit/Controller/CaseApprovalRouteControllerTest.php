@@ -19,13 +19,12 @@ use OCA\Dossiq\Kernel\Contracts\CaseApprovalRouteInterface;
 use OCA\Dossiq\Kernel\Contracts\ReadableObjectsInterface;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Controller\CaseApprovalRouteController
- */
+#[CoversClass(\OCA\Dossiq\Controller\CaseApprovalRouteController::class)]
 class CaseApprovalRouteControllerTest extends TestCase {
 
 	/**

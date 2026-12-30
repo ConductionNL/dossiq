@@ -20,6 +20,7 @@ use OCA\Dossiq\Tests\Support\LifecycleRegister;
 use OCA\Dossiq\Disclosure\DisclosureRefusalGrounds;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -68,9 +69,8 @@ class WooAssessmentForgedIdTest extends TestCase {
 	 * @param array<string, mixed> $identity The forged fields.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider forged
 	 */
+	#[DataProvider('forged')]
 	public function testAForgedIdDoesNotTouchAnotherCasesAssessment(array $identity): void {
 		$register = new LifecycleRegister();
 		$register->seed(schema: 'wooDocumentAssessment', uuid: 'victim-1', row: self::VICTIM);

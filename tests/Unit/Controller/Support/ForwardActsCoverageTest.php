@@ -35,21 +35,23 @@ use OCA\Dossiq\Service\Email\InboundMessage;
 use OCP\AppFramework\Http;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A sent forward and a confirmed move are logged on the entry with who did it.
  *
- * @covers \OCA\Dossiq\Controller\Support\ForwardActs
  *
  * @spec openspec/specs/inbound-mail-filters/spec.md
- * @uses \OCA\Dossiq\Controller\Support\IntakeEntries
- * @uses \OCA\Dossiq\Controller\Support\IntakeRoleGate
- * @uses \OCA\Dossiq\Service\Email\InboundMessage
- * @uses \OCA\Dossiq\Service\Email\InboundMessageRow
- * @uses \OCA\Dossiq\Service\Email\MailAddress
- * @uses \OCA\Dossiq\Service\Support\SessionUid
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\ForwardActs::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\IntakeEntries::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\IntakeRoleGate::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\InboundMessage::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\InboundMessageRow::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\MailAddress::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SessionUid::class)]
 final class ForwardActsCoverageTest extends TestCase {
 
 	/**

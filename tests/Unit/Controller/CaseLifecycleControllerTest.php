@@ -36,6 +36,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -43,9 +44,8 @@ use RuntimeException;
 
 /**
  * Suspend, resume, extend and reopen behind their guards.
- *
- * @covers \OCA\Dossiq\Controller\CaseLifecycleController
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseLifecycleController::class)]
 class CaseLifecycleControllerTest extends TestCase {
 
 	/**

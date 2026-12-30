@@ -27,15 +27,15 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 use OCA\Dossiq\Controller\AccrualNoticeController;
 use OCA\Dossiq\Controller\PayoutCallbackController;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
  * The raw body is read from php://input; a notice body that is a JSON object is its fields.
- *
- * @covers \OCA\Dossiq\Controller\AccrualNoticeController
- * @covers \OCA\Dossiq\Controller\PayoutCallbackController
  */
+#[CoversClass(\OCA\Dossiq\Controller\AccrualNoticeController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\PayoutCallbackController::class)]
 class RequestBodyReadersTest extends TestCase {
 
 	/**

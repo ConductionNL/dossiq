@@ -33,15 +33,15 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Unit tests for the paging cap and failure path of AiAuditExportController::export().
- *
- * @covers \OCA\Dossiq\Controller\AiAuditExportController
  */
+#[CoversClass(\OCA\Dossiq\Controller\AiAuditExportController::class)]
 class AiAuditExportControllerCoverageTest extends TestCase {
 
 	/**

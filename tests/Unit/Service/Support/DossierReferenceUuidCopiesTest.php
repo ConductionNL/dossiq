@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Support;
 
 use OCA\Dossiq\Service\DossierCompiler;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -80,10 +81,9 @@ class DossierReferenceUuidCopiesTest extends TestCase {
 	 * @param mixed        $value    The reference.
 	 * @param string       $expected The uuid it reads.
 	 *
-	 * @dataProvider cases
-	 *
 	 * @return void
 	 */
+	#[DataProvider('cases')]
 	public function testTheReferenceGivesTheExpectedUuid(string $class, mixed $value, string $expected): void {
 		$subject = (new ReflectionClass($class))->newInstanceWithoutConstructor();
 

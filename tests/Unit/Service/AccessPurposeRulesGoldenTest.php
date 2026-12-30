@@ -25,6 +25,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\AccessPurposeRules;
 use OCA\Dossiq\Service\CaseAccessPurposeService;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 
@@ -69,9 +70,8 @@ class AccessPurposeRulesGoldenTest extends TestCase {
 	 * @param string $raw The configured JSON.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider configurations
 	 */
+	#[DataProvider('configurations')]
 	public function testTheConfigurationYieldsTheRecordedRules(string $raw): void {
 		$rules = (new AccessPurposeRules())->fromConfig(raw: $raw, purposes: CaseAccessPurposeService::PURPOSES);
 

@@ -31,6 +31,7 @@ use OCP\IUserManager;
 use OCP\IUserSession;
 use OCP\Notification\IManager as INotificationManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Container\ContainerInterface;
 use OCA\OpenRegister\Service\Rbac\SpecialRightGrant;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -305,9 +306,7 @@ class CaseRecordGrantsBackfillTest extends TestCase {
 		self::assertSame('handler', $this->signedIn);
 	}//end testASignedInPersonIsPutBackAfter()
 
-	/**
-	 * @dataProvider unusableAccounts
-	 */
+	#[DataProvider('unusableAccounts')]
 	public function testWithoutAUsableServiceAccountNothingRunsItSaysSoAndNoAdministratorIsBorrowed(string $configured, array $members, array $accounts): void {
 		$this->configured = $configured;
 		$this->serviceMembers = $members;

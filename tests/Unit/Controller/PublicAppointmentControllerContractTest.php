@@ -42,14 +42,14 @@ use OCA\Dossiq\Controller\PublicAppointmentController;
 use OCA\Dossiq\Service\AppointmentService;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Wire-contract tests for PublicAppointmentController.
- *
- * @covers \OCA\Dossiq\Controller\PublicAppointmentController
  */
+#[CoversClass(\OCA\Dossiq\Controller\PublicAppointmentController::class)]
 class PublicAppointmentControllerContractTest extends TestCase {
 
 	/**

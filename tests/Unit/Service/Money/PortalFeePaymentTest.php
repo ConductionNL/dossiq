@@ -28,6 +28,7 @@ use InvalidArgumentException;
 use OCA\Dossiq\Service\Money\CasePaymentReader;
 use OCA\Dossiq\Service\Money\PortalFeeCases;
 use OCA\Dossiq\Service\Money\PortalFeePayment;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -234,9 +235,7 @@ final class PortalFeePaymentTest extends TestCase {
 		];
 	}//end unusableFees()
 
-	/**
-	 * @dataProvider unusableFees
-	 */
+	#[DataProvider('unusableFees')]
 	public function testAnUnusableFeeIsRefusedBeforeAnythingIsRead(array $fee): void {
 		$this->cases->expects(self::never())->method('ownCase');
 

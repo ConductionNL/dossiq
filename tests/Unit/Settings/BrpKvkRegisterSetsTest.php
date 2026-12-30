@@ -28,11 +28,10 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Repair\InitializeSettings
- */
+#[CoversClass(\OCA\Dossiq\Repair\InitializeSettings::class)]
 class BrpKvkRegisterSetsTest extends TestCase {
 	private const PINNED_KVK = ['69599084', '68750110', '69599068', '55344526'];
 

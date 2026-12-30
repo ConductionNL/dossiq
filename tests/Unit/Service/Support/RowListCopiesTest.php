@@ -31,6 +31,7 @@ use OCA\Dossiq\Controller\RoutingController;
 use OCA\Dossiq\Service\Actions\AutomaticActionFlowMigrator;
 use OCA\Dossiq\Service\CaseType\ApprovalGateDeclaration;
 use OCA\Dossiq\Service\Grant\GrantService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -90,10 +91,9 @@ class RowListCopiesTest extends TestCase {
 	 * @param mixed                        $value    The stored value.
 	 * @param array<int, array<mixed>>     $expected The rows.
 	 *
-	 * @dataProvider cases
-	 *
 	 * @return void
 	 */
+	#[DataProvider('cases')]
 	public function testTheValueGivesTheExpectedRows(string $copy, mixed $value, array $expected): void {
 		[$class, $method] = explode(separator: '::', string: $copy);
 		$subject = (new ReflectionClass($class))->newInstanceWithoutConstructor();

@@ -28,6 +28,7 @@ use OCA\Dossiq\Kernel\Contracts\TermEndRollInterface;
 use OCA\OpenRegister\Exception\ValidationException;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -36,9 +37,8 @@ use RuntimeException;
 /**
  * Definitions live in the configured schema, request bookkeeping is never saved,
  * a refused save is 422 and an unexpected failure 500 and logged.
- *
- * @covers \OCA\Dossiq\Controller\TermijnDefinitieController
  */
+#[CoversClass(\OCA\Dossiq\Controller\TermijnDefinitieController::class)]
 class TermijnDefinitieControllerTest extends TestCase {
 
 	/**
