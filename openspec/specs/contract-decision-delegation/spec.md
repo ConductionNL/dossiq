@@ -127,6 +127,7 @@ throw a "decision service unavailable" error and SHALL NOT auto-approve or fall 
 approval.
 
 #### Scenario: decidesk not installed blocks the decision
+@e2e exclude covered by tests/Unit/Service/ContractDecisionDelegationServiceCoverageTest.php::testARaiseWithoutTheDecisionAppFailsClosedAndDispatchesNothing (phpunit): with no DecisionRequestedEvent class under any known namespace the raise throws "Decision service unavailable: the decision app is not installed", dispatches nothing and logs what it tried
 
 - **GIVEN** decidesk is not installed (the `DecisionRequestedEvent` class does not exist)
 - **WHEN** dossiq attempts to raise a decision
