@@ -26,8 +26,10 @@ the Dutch word "Kenmerken" the case type pages use for a type's fields.
 
 #### Scenario: A Dutch administrator opens the catalogue
 
-- **WHEN** they open Instellingen / Catalogus
-- **THEN** the folders read Zaaktypen, Attributen, Sjablonen, Objecttypen
+- **WHEN** they open Instellingen and read the entries under Advanced
+- **THEN** the catalogue entries read Zaaktypen, Attributen, Sjablonen, Objecttypen, in that order
+- **AND** `/settings/catalogue` redirects to Objecttypen, or to Zaaktypen when it carries a `category`
+- **AND** `tests/vitest/specsMatchPages.spec.js` checks the entries and the redirect
 
 ### Requirement: An object type says in how many case types it is used
 

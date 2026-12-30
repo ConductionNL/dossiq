@@ -14,8 +14,10 @@ listing the leaves `filinq-documents`, `shillinq-payment-requests-panel`, `shill
 #### Scenario: a Woo case with no fees, contract or projects
 
 - **GIVEN** a case with no payment requests, contract or projects
-- **THEN** the Gekoppeld card reads "Leges en betalingen, contract en projecten: niets gekoppeld"
-- **AND** it offers "Nieuw project" and "Openen in Planninq"
+- **THEN** the Gekoppeld card reads "Leges en betalingen, contract en projecten: niets gekoppeld", the line of the drawn board DqCase
+- **AND** the card gets that line from its leaves' nouns (the library's "{things}: nothing linked"), so the manifest names the nouns `fees and payments`, `contract` and `projects` and no empty text of its own
+- **AND** the leaves' own actions, such as the planninq project actions, stay offered
+- **AND** `tests/vitest/specsMatchPages.spec.js` checks the placement and the nouns
 
 ### Requirement: The full profile keeps the linked card and the money panels
 
