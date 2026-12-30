@@ -312,6 +312,21 @@ describe('the items of a delivered set', () => {
 		expect(compare.ariaLabel).toBe('Compare {fileName} with the original')
 	})
 
+	it('testNoFilesUrlOffersNoCompare', () => {
+		// Every widget of every page that offers Compare names the files URL
+		// the dialog reads; a widget without one has no Compare row action.
+		const widgets = manifest.pages.flatMap((p) => p.config?.widgets ?? [])
+		const compares = widgets.flatMap((w) =>
+			(w.content?.rowActions ?? [])
+				.filter((a) => a.dialog === 'DocumentCompareDialog')
+				.map((a) => ({ widget: w.id, filesUrl: a.props?.filesUrl })),
+		)
+		expect(compares.length).toBeGreaterThan(0)
+		for (const compare of compares) {
+			expect(compare.filesUrl, compare.widget).toMatch(/^\/apps\/dossiq\/api\/.+/)
+		}
+	})
+
 	it('opens the compare dialog on that item of that set of that case', () => {
 		const [compare] = widget.content.rowActions
 		expect(compare.props.filesUrl).toBe(

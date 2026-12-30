@@ -38,6 +38,7 @@ accepts or returns a raw BSN/KvK.
 REQ-POR-001: The system SHALL authenticate citizens via DigiD and businesses via eHerkenning, enforcing minimum trust level "substantieel", and SHALL reject lower trust levels and non-supported authentication methods.
 
 #### Scenario: Burger logs in via DigiD
+@e2e exclude not covered, spec drift: sign-in, trust levels, sessions and mandates moved to the shared Portaliq portal (see the status note). Dossiq has no session or login code: `ingelogdAls`, `sessieVerloopt`, `betrouwbaarheidsniveau`, `zaaktypeBeperking` and `namensPersoon` appear nowhere in lib, src or tests. It only receives a signed `X-Portal-Subject` assertion from Portaliq on its `/api/portal/*` routes, so no dossiq test can hold this scenario.
 - **GIVEN** a burger navigates to mijn.gemeente.nl
 - **WHEN** she clicks "Inloggen" and selects "Persoonlijk account (DigiD)"
 - **THEN** she is redirected to DigiD login (via OpenConnector)
@@ -46,6 +47,7 @@ REQ-POR-001: The system SHALL authenticate citizens via DigiD and businesses via
 - **AND** she is redirected to "Mijn zaken" overview page
 
 #### Scenario: Low-trust DigiD attempt is rejected
+@e2e exclude not covered, spec drift: sign-in, trust levels, sessions and mandates moved to the shared Portaliq portal (see the status note). Dossiq has no session or login code: `ingelogdAls`, `sessieVerloopt`, `betrouwbaarheidsniveau`, `zaaktypeBeperking` and `namensPersoon` appear nowhere in lib, src or tests. It only receives a signed `X-Portal-Subject` assertion from Portaliq on its `/api/portal/*` routes, so no dossiq test can hold this scenario.
 - **GIVEN** a user has a DigiD account with `betrouwbaarheidsniveau = "laag"`
 - **WHEN** she logs in via DigiD
 - **THEN** OpenConnector returns her BSN and trust level to the portal
@@ -54,6 +56,7 @@ REQ-POR-001: The system SHALL authenticate citizens via DigiD and businesses via
 - **AND** the attempt is logged to OpenRegister audit trail
 
 #### Scenario: Ondernemer logs in via eHerkenning
+@e2e exclude not covered, spec drift: sign-in, trust levels, sessions and mandates moved to the shared Portaliq portal (see the status note). Dossiq has no session or login code: `ingelogdAls`, `sessieVerloopt`, `betrouwbaarheidsniveau`, `zaaktypeBeperking` and `namensPersoon` appear nowhere in lib, src or tests. It only receives a signed `X-Portal-Subject` assertion from Portaliq on its `/api/portal/*` routes, so no dossiq test can hold this scenario.
 - **GIVEN** an ondernemer for "Janssen & Partners B.V." navigates to mijn.gemeente.nl
 - **WHEN** he clicks "Inloggen" and selects "Bedrijfsaccount (eHerkenning)"
 - **THEN** he is redirected to eHerkenning login
@@ -66,12 +69,14 @@ REQ-POR-001: The system SHALL authenticate citizens via DigiD and businesses via
 REQ-POR-002: The system SHALL bind each session token to the client's IP address and user-agent string, and SHALL invalidate the session if either changes.
 
 #### Scenario: Session is bound on creation
+@e2e exclude not covered, spec drift: sign-in, trust levels, sessions and mandates moved to the shared Portaliq portal (see the status note). Dossiq has no session or login code: `ingelogdAls`, `sessieVerloopt`, `betrouwbaarheidsniveau`, `zaaktypeBeperking` and `namensPersoon` appear nowhere in lib, src or tests. It only receives a signed `X-Portal-Subject` assertion from Portaliq on its `/api/portal/*` routes, so no dossiq test can hold this scenario.
 - **GIVEN** a burger logs in from IP 203.0.113.42 using Safari/Chrome browser
 - **WHEN** the session is created
 - **THEN** the session JWT includes claims: `ip = "203.0.113.42"`, `userAgent = "Mozilla/5.0 ... Safari/..."`
 - **AND** subsequent requests must include the same IP and user-agent in headers
 
 #### Scenario: Request from different IP is rejected
+@e2e exclude not covered, spec drift: sign-in, trust levels, sessions and mandates moved to the shared Portaliq portal (see the status note). Dossiq has no session or login code: `ingelogdAls`, `sessieVerloopt`, `betrouwbaarheidsniveau`, `zaaktypeBeperking` and `namensPersoon` appear nowhere in lib, src or tests. It only receives a signed `X-Portal-Subject` assertion from Portaliq on its `/api/portal/*` routes, so no dossiq test can hold this scenario.
 - **GIVEN** a burger has an active session from IP 203.0.113.42
 - **WHEN** she makes a request from IP 203.0.113.99 (e.g., mobile network changed)
 - **THEN** the portal validates the incoming request IP against the session's stored IP
@@ -85,6 +90,7 @@ REQ-POR-002: The system SHALL bind each session token to the client's IP address
 REQ-POR-003: The system SHALL allow a gemachtigde (wettelijk vertegenwoordiger, bewindvoerder, mantelzorger) to log in on behalf of another person using DigiD Machtigen, and SHALL similarly allow professional advisors to act via eHerkenning Ketenmachtiging.
 
 #### Scenario: Mantelzorger logs in via DigiD Machtigen for a dependent
+@e2e exclude not covered, spec drift: sign-in, trust levels, sessions and mandates moved to the shared Portaliq portal (see the status note). Dossiq has no session or login code: `ingelogdAls`, `sessieVerloopt`, `betrouwbaarheidsniveau`, `zaaktypeBeperking` and `namensPersoon` appear nowhere in lib, src or tests. It only receives a signed `X-Portal-Subject` assertion from Portaliq on its `/api/portal/*` routes, so no dossiq test can hold this scenario.
 - **GIVEN** a mantelzorger has been granted a DigiD Machtigen delegation for burgerBS = 123456789
 - **WHEN** she logs in and authorizes the delegation at the DigiD Machtigen challenge
 - **THEN** OpenConnector returns: her own BSN (555666777), the dependent's BSN (123456789), `machtigingsType = "mantelzorger"`, `geldig_tot = "2027-04-15"`
@@ -93,6 +99,7 @@ REQ-POR-003: The system SHALL allow a gemachtigde (wettelijk vertegenwoordiger, 
 - **AND** in the UI, she sees a banner: "Ingelogd als [Gemachtigde] namens [Dependent naam] tot [datum]"
 
 #### Scenario: Machtiging restriction by zaaktype
+@e2e exclude not covered, spec drift: sign-in, trust levels, sessions and mandates moved to the shared Portaliq portal (see the status note). Dossiq has no session or login code: `ingelogdAls`, `sessieVerloopt`, `betrouwbaarheidsniveau`, `zaaktypeBeperking` and `namensPersoon` appear nowhere in lib, src or tests. It only receives a signed `X-Portal-Subject` assertion from Portaliq on its `/api/portal/*` routes, so no dossiq test can hold this scenario.
 - **GIVEN** a gemachtigde's DigiD Machtigen delegation is limited to WMO (social care) cases only
 - **WHEN** she logs in and fetches the case list
 - **THEN** OpenConnector includes `machtiging.zaaktypeBeperking = ["WMO-aanvraag"]`
@@ -100,6 +107,7 @@ REQ-POR-003: The system SHALL allow a gemachtigde (wettelijk vertegenwoordiger, 
 - **AND** if she tries to access a non-WMO case via direct URL (e.g., /cases/zaak-omgeving-123), the portal returns a 403 and logs the unauthorized attempt
 
 #### Scenario: Professional advisor via eHerkenning Ketenmachtiging
+@e2e exclude not covered, spec drift: sign-in, trust levels, sessions and mandates moved to the shared Portaliq portal (see the status note). Dossiq has no session or login code: `ingelogdAls`, `sessieVerloopt`, `betrouwbaarheidsniveau`, `zaaktypeBeperking` and `namensPersoon` appear nowhere in lib, src or tests. It only receives a signed `X-Portal-Subject` assertion from Portaliq on its `/api/portal/*` routes, so no dossiq test can hold this scenario.
 - **GIVEN** an accountant acting on behalf of "Janssen & Partners B.V." logs in via eHerkenning Ketenmachtiging
 - **WHEN** OpenConnector returns his personal BSN and the company's KvK, plus `machtiging.type = "professionele-bewindvoerder"`
 - **THEN** a session is created with both the company KvK and his personal identity
@@ -184,6 +192,7 @@ REQ-POR-006: Dossiq SHALL contribute the public entries of a case as the portal'
 REQ-POR-007: Citizens SHALL be able to send messages to their case handler, with optional file attachments. Messages SHALL be stored in Dossiq and trigger notifications to the handler; handler replies SHALL surface in the portal.
 
 #### Scenario: Citizen sends a question message
+@e2e exclude partly covered by tests/Unit/Portal/PortalContributionProviderTest.php::testCitizenContributionShape (phpunit: the citizen contribution declares the `askAboutCase` and `replyToMessage` actions). Not covered, spec drift: there is no `PortaalBericht` with the fields this scenario lists, no `PUT /messages` and no handler email; the send form moved to Portaliq.
 - **GIVEN** burger is viewing case Z/2026/09128 with treatment handler "K. Bakker"
 - **WHEN** she clicks "Bericht sturen", types "Kunt u uitleggen wat voorwaarde 3 betekent?", and clicks Send
 - **THEN** the portal creates a PortaalBericht with:
@@ -197,6 +206,7 @@ REQ-POR-007: Citizens SHALL be able to send messages to their case handler, with
 - **AND** the message appears in the citizen's "Berichten" tab with status "Verzonden op [timestamp]"
 
 #### Scenario: Handler's reply is visible in the portal
+@e2e exclude partly covered by tests/Unit/Portal/PortalCaseMessagesTest.php::testTheResidentReadsTheirOwnMessagesOnTheCaseNewestFirst (phpunit: the resident's question and the handler's answer are both returned for the case, newest first, with their direction). Not covered: the notification that the handler has replied.
 - **GIVEN** the handler K. Bakker replied to the message within Dossiq (backend system)
 - **WHEN** the citizen refreshes the case detail page
 - **THEN** the portal queries Dossiq for messages on this case
@@ -204,6 +214,7 @@ REQ-POR-007: Citizens SHALL be able to send messages to their case handler, with
 - **AND** she receives a notification (email or Berichtenbox) saying "Je behandelaar K. Bakker heeft een antwoord gegeven"
 
 #### Scenario: Message with file attachment
+@e2e exclude partly covered by tests/Unit/Portal/PortalCaseMessagesTest.php::testTheResidentReadsTheirOwnMessagesOnTheCaseNewestFirst (phpunit: a message comes back with its attachment ids). Not covered, spec drift: the upload, the malware scan and the copy in the audit trail are not dossiq code.
 - **GIVEN** a citizen wants to attach a document to her question
 - **WHEN** she clicks "Bericht sturen", types a message, clicks "Bijlage toevoegen", selects a PDF file, and sends
 - **THEN** the file is uploaded to OpenRegister (via the portal's FileService)
@@ -216,6 +227,7 @@ REQ-POR-007: Citizens SHALL be able to send messages to their case handler, with
 REQ-POR-008: When a decision is issued, the citizen SHALL be able to file a formal objection (bezwaarschrift) if the deadline (typically 6 weeks after decision) has not passed. The submit SHALL create a bezwaar case in dossiq in the same request, with the contested case and decision as cross-references. No intermediate object SHALL be written.
 
 #### Scenario: Bezwaar form appears when deadline is open
+@e2e exclude not covered, spec drift: `BezwaarForm` does not exist in dossiq and nothing derives a bezwaar term of six weeks to show or hide an action; the form moved to Portaliq with the citizen views.
 - **GIVEN** case Z/2026/09128 has a decision "Beschikking omgevingsvergunning" issued on 2026-04-02
 - **AND** the bezwaarschrifttermijn is 6 weeks, so deadline is 2026-05-14
 - **AND** current date is 2026-04-12 (32 days before deadline)
@@ -227,6 +239,7 @@ REQ-POR-008: When a decision is issued, the citizen SHALL be able to file a form
   - A checkbox: "Ik ben het ermee eens dat mijn gegevens voor deze procedure worden gebruikt"
 
 #### Scenario: Bezwaar is submitted within deadline
+@e2e exclude partly covered by tests/Unit/Portal/RequestsAreFiledCasesTest.php::testTheRequestsAreTheResidentsBezwaarAndKlachtCases (phpunit: the resident's bezwaar cases are what the requests page lists). Not covered: the deadline check, the confirmation with the case number and term, and the case detail line "Bezwaar ingediend op".
 - **GIVEN** case Z/2026/09128 has a decision issued on 2026-04-02 with a bezwaar term until 2026-05-14
 - **AND** the citizen fills in the motivering and attaches one document on 2026-04-12
 - **WHEN** the citizen sends the bezwaar
@@ -235,6 +248,7 @@ REQ-POR-008: When a decision is issued, the citizen SHALL be able to file a form
 - **AND** the case detail shows "Bezwaar ingediend op 12 april 2026" with the bezwaar case number
 
 #### Scenario: Bezwaar deadline has expired
+@e2e exclude not covered, spec drift: no code hides a bezwaar action after a term or shows the expiry message; there is no bezwaar term in the citizen contribution.
 - **GIVEN** current date is 2026-05-20 (6 days after the 2026-05-14 deadline)
 - **WHEN** the citizen opens the case detail
 - **THEN** the "Bezwaar indienen" button is hidden
@@ -245,6 +259,7 @@ REQ-POR-008: When a decision is issued, the citizen SHALL be able to file a form
 REQ-POR-009: Citizens SHALL be able to file formal complaints (klacht) independently of any case. The submit SHALL create a case of case type `klacht` in the same request and return its number. Subsidie-aanvragen SHALL be directed to the appropriate application system.
 
 #### Scenario: Klacht intake form
+@e2e exclude not covered, spec drift: `KlachtForm` does not exist in dossiq, so the category list and the optional fields are not asserted here; the form moved to Portaliq.
 - **GIVEN** a citizen navigates to a standalone "Klacht indienen" form (accessible from the main menu or homepage)
 - **WHEN** she selects "Klacht indienen"
 - **THEN** KlachtForm opens with fields:
@@ -254,6 +269,7 @@ REQ-POR-009: Citizens SHALL be able to file formal complaints (klacht) independe
   - `aanvullingenVerzenden`: optional checkbox to allow handler to request more info
 
 #### Scenario: Klacht is submitted
+@e2e exclude partly covered by tests/Unit/Portal/RequestsAreFiledCasesTest.php::testTheComplaintStartsTheRequestsPage and ::testTheRequestsAreTheResidentsBezwaarAndKlachtCases (phpunit: the requests page lists the resident's bezwaar and klacht cases, and the `createKlacht` action starts the page). Not covered: the status "ontvangen", the receipt mail with the case number and the routing to the complaints coordinator.
 - **GIVEN** the klacht form is filled with categorie "Bejegening" and an omschrijving
 - **WHEN** the citizen sends it
 - **THEN** a klacht case with status "ontvangen" exists before the response returns
@@ -261,6 +277,7 @@ REQ-POR-009: Citizens SHALL be able to file formal complaints (klacht) independe
 - **AND** the case is routed to the klachtencoördinator
 
 #### Scenario: Subsidie-aanvraag selection
+@e2e exclude not covered, spec drift: `SubsidieForm` does not exist in dossiq and nothing queries opencatalogi for subsidies.
 - **GIVEN** a citizen navigates to "Subsidie aanvragen"
 - **WHEN** the SubsidieForm loads
 - **THEN** it queries opencatalogi for available subsidies in the municipality
@@ -274,6 +291,7 @@ REQ-POR-009: Citizens SHALL be able to file formal complaints (klacht) independe
 REQ-POR-010: Citizens SHALL be able to choose which notification channels (email, Berichtenbox, SMS) and which events (status change, document added, message from handler, deadline reminder) trigger notifications. Berichtenbox MUST always remain active for statutory notifications.
 
 #### Scenario: Citizen disables email notifications
+@e2e exclude not covered, spec drift: `PortaalNotificatieVoorkeur` appears nowhere in lib, src or tests, so no preference is stored or patched by dossiq.
 - **GIVEN** a citizen navigates to "Instellingen > Notificaties"
 - **WHEN** she views her current preferences (email enabled, Berichtenbox enabled)
 - **AND** unchecks the "Ontvang e-mailnotificaties" checkbox
@@ -282,6 +300,7 @@ REQ-POR-010: Citizens SHALL be able to choose which notification channels (email
 - **AND** a confirmation message displays: "Voorkeur opgeslagen. Je ontvangt voortaan geen e-mailnotificaties meer (behalve wettelijk verplichte berichten)."
 
 #### Scenario: Selective event notifications
+@e2e exclude not covered, spec drift: `PortaalNotificatieVoorkeur` appears nowhere in lib, src or tests, so there are no event preferences for a notification workflow to check.
 - **GIVEN** the citizen opens the event preferences
 - **WHEN** she unchecks "Statuswijziging" but leaves "Bericht van behandelaar" enabled
 - **THEN** the portal sends updates:
@@ -290,6 +309,7 @@ REQ-POR-010: Citizens SHALL be able to choose which notification channels (email
 - **AND** n8n's notification workflow checks these preferences before sending emails
 
 #### Scenario: Email verification when adding new email address
+@e2e exclude not covered, spec drift: `geverifieerd` appears nowhere in lib, src or tests; no verification mail, pending address or seven-day expiry exists.
 - **GIVEN** a citizen wants to change her notification email from marja@example.nl to marja.new@example.nl
 - **WHEN** she enters the new email and clicks "Opslaan"
 - **THEN** the portal sends a verification email to marja.new@example.nl with a link
@@ -298,6 +318,7 @@ REQ-POR-010: Citizens SHALL be able to choose which notification channels (email
 - **AND** if she doesn't verify within 7 days, the new email is discarded
 
 #### Scenario: Berichtenbox always active for legal notifications
+@e2e exclude not covered, spec drift: the warning text "Berichtenbox is wettelijk verplicht" appears nowhere in lib, src or tests, and no portal preference page exists in dossiq.
 - **GIVEN** a citizen disables email and wants to disable Berichtenbox
 - **WHEN** she unchecks "Ontvang berichten via Berichtenbox"
 - **THEN** the portal shows a warning: "Berichtenbox is wettelijk verplicht voor officiële bekendmakingen (beschikkingen, dwangsommen). Dit kan niet worden uitgeschakeld."
@@ -308,6 +329,7 @@ REQ-POR-010: Citizens SHALL be able to choose which notification channels (email
 REQ-POR-011: The portal MUST meet Web Content Accessibility Guidelines (WCAG) 2.2 Level AA. All interactive elements MUST be keyboard accessible; all information conveyed visually MUST have a text alternative; color contrast MUST meet WCAG standards.
 
 #### Scenario: Keyboard navigation through case list
+@e2e exclude not covered, spec drift: the citizen views this scenario describes are no longer in dossiq (`src/registry.js` records that the Zaakportaal "Mijn gemeente" portal moved to Portaliq), so no dossiq page, form or button exists to check; its accessibility is Portaliq's to prove.
 - **GIVEN** a citizen uses only a keyboard (no mouse) to navigate the portal
 - **WHEN** she presses Tab to navigate through the case list
 - **THEN** focus moves visibly through each case row
@@ -315,6 +337,7 @@ REQ-POR-011: The portal MUST meet Web Content Accessibility Guidelines (WCAG) 2.
 - **AND** all buttons (Bericht sturen, Bezwaar indienen) are reachable via Tab and activatable via Enter/Space
 
 #### Scenario: Screen reader announces case timeline
+@e2e exclude not covered, spec drift: the citizen views this scenario describes are no longer in dossiq (`src/registry.js` records that the Zaakportaal "Mijn gemeente" portal moved to Portaliq), so no dossiq page, form or button exists to check; its accessibility is Portaliq's to prove.
 - **GIVEN** a citizen uses a screen reader (NVDA, JAWS, VoiceOver)
 - **WHEN** she navigates to the timeline section
 - **THEN** the screen reader announces:
@@ -325,11 +348,13 @@ REQ-POR-011: The portal MUST meet Web Content Accessibility Guidelines (WCAG) 2.
   - "Deadline: April 15, 2026, 5 days remaining, on track"
 
 #### Scenario: Sufficient color contrast in timeline
+@e2e exclude not covered, spec drift: the citizen views this scenario describes are no longer in dossiq (`src/registry.js` records that the Zaakportaal "Mijn gemeente" portal moved to Portaliq), so no dossiq page, form or button exists to check; its accessibility is Portaliq's to prove.
 - **GIVEN** the timeline uses color to indicate status (green = on-track, orange = approaching, red = exceeded)
 - **WHEN** measured with a contrast checker (e.g., WebAIM)
 - **THEN** all text against colored backgrounds meets WCAG AA minimum contrast ratio of 4.5:1 for text
 
 #### Scenario: Form error messages are associated with inputs
+@e2e exclude not covered, spec drift: the citizen views this scenario describes are no longer in dossiq (`src/registry.js` records that the Zaakportaal "Mijn gemeente" portal moved to Portaliq), so no dossiq page, form or button exists to check; its accessibility is Portaliq's to prove.
 - **GIVEN** a citizen submits a bezwaarschrift form without filling "Motivering"
 - **WHEN** the form validation fails
 - **THEN** an error message appears inline near the field
@@ -342,6 +367,7 @@ REQ-POR-011: The portal MUST meet Web Content Accessibility Guidelines (WCAG) 2.
 REQ-POR-012: The portal SHALL use NL Design System components (Button, Link, TextInput, Select, etc.) for visual consistency and to align with government digital standards.
 
 #### Scenario: Buttons follow NL Design System
+@e2e exclude not covered, spec drift: the citizen views this scenario describes are no longer in dossiq (`src/registry.js` records that the Zaakportaal "Mijn gemeente" portal moved to Portaliq), so no dossiq page, form or button exists to check; its accessibility is Portaliq's to prove.
 - **GIVEN** the portal uses buttons throughout (Bezwaar indienen, Bericht sturen, etc.)
 - **WHEN** rendered
 - **THEN** all buttons match the NL Design System Button component style:
@@ -350,6 +376,7 @@ REQ-POR-012: The portal SHALL use NL Design System components (Button, Link, Tex
   - Disabled state: gray background, lower opacity
 
 #### Scenario: Form inputs use NL Design System
+@e2e exclude not covered, spec drift: the citizen views this scenario describes are no longer in dossiq (`src/registry.js` records that the Zaakportaal "Mijn gemeente" portal moved to Portaliq), so no dossiq page, form or button exists to check; its accessibility is Portaliq's to prove.
 - **GIVEN** forms (bezwaar, klacht, messaging) use text inputs and textareas
 - **WHEN** rendered
 - **THEN** all inputs use the NL Design System TextInput/Textarea style:
@@ -364,6 +391,7 @@ The portal SHALL offer login with eIDAS next to DigiD and eHerkenning when a bro
 Rows: `12.8` (dossiq matrix).
 
 #### Scenario: A low assurance login
+@e2e exclude not covered, spec drift: sign-in, trust levels, sessions and mandates moved to the shared Portaliq portal (see the status note). Dossiq has no session or login code: `ingelogdAls`, `sessieVerloopt`, `betrouwbaarheidsniveau`, `zaaktypeBeperking` and `namensPersoon` appear nowhere in lib, src or tests. It only receives a signed `X-Portal-Subject` assertion from Portaliq on its `/api/portal/*` routes, so no dossiq test can hold this scenario.
 - **GIVEN** a resident logging in with an eIDAS means at assurance level low
 - **WHEN** the broker returns the login
 - **THEN** the portal refuses it and says a higher level is needed

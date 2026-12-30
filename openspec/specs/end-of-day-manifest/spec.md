@@ -45,6 +45,7 @@ DqCloseDay: "Nog open van vandaag", "Vandaag vastgelegd" and "Morgen eerst" (en 
 from today", "Recorded today" and "First thing tomorrow").
 
 #### Scenario: Close out the day
+@e2e exclude covered without a browser in two halves: tests/vitest/endOfDayScreen.spec.js ("records each note on the row's own notes endpoint": the one button records every typed note on the row's notesUrl) and tests/Unit/Service/Queue/EndOfDayServiceTest.php::testSortsTheDayIntoOpenAndRecorded and ::testRecordedTodaySurvivesAReloadAndATaskRecordsOnTheTask (a case's notesUrl is the case's notes, a task's the task's, and a row with the reader's note of today moves to Recorded today) (vitest, phpunit)
 
 - **GIVEN** two opened rows with a typed note each
 - **WHEN** the reader presses "Dag afsluiten"

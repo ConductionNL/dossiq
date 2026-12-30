@@ -119,4 +119,69 @@ class SupplierPortalRegisterSchemasTest extends TestCase {
 			$byKey[$key] = true;
 		}
 	}
+
+	/**
+	 * Every supplier schema other than the supplier itself points back at its supplier.
+	 *
+	 * @spec openspec/specs/supplier-portal/spec.md#scenario-all-seven-schemas-exist-after-install
+	 *
+	 * @return void
+	 */
+	public function testEverySupplierSchemaReferencesItsSupplier(): void {
+		$schemas = $this->register['components']['schemas'] ?? [];
+		foreach (['supplierUser', 'supplierTender', 'supplierContract', 'caseSupplierInvoice', 'supplierMessage', 'supplierKpi'] as $slug) {
+			$ref = ($schemas[$slug]['properties']['supplierRef'] ?? null);
+			$this->assertIsArray($ref, "{$slug} declares supplierRef");
+			$this->assertSame('supplier', ($ref['$ref'] ?? null), "{$slug}.supplierRef references the supplier schema");
+		}
+	}
+
+	/**
+	 * The supplier case type that changes a bank account says in its description that it runs under the 4-eyes procedure.
+	 *
+	 * @spec openspec/specs/supplier-portal/spec.md#scenario-all-four-case-types-exist-after-install
+	 *
+	 * @return void
+	 */
+	public function testTheIbanChangeCaseTypeIsDescribedAsAFourEyesProcedure(): void {
+		$found = null;
+		foreach (($this->register['components']['objects'] ?? []) as $object) {
+			if (($object['@self']['slug'] ?? '') === 'leverancier-iban-wijziging') {
+				$found = $object;
+			}
+		}
+
+		$this->assertNotNull($found, 'the IBAN change case type is seeded');
+		$this->assertStringContainsString('4-ogen', (string)($found['description'] ?? ''));
+		$this->assertStringContainsString('4-ogen', (string)($found['purpose'] ?? ''));
+	}
+
+	/**
+	 * Every seeded supplier record that names a supplier names one of the three seeded suppliers.
+	 *
+	 * @spec openspec/specs/supplier-portal/spec.md#scenario-seed-data-materialises-with-correct-references
+	 *
+	 * @return void
+	 */
+	public function testEverySeededSupplierRefResolvesToASeededSupplier(): void {
+		$objects = ($this->register['components']['objects'] ?? []);
+		$suppliers = [];
+		foreach ($objects as $object) {
+			if (($object['@self']['schema'] ?? '') === 'supplier') {
+				$suppliers[] = '@ref:' . $object['@self']['slug'];
+			}
+		}
+
+		$checked = 0;
+		foreach ($objects as $object) {
+			if (isset($object['supplierRef']) === false) {
+				continue;
+			}
+
+			$checked++;
+			$this->assertContains($object['supplierRef'], $suppliers, 'supplierRef of ' . ($object['@self']['slug'] ?? '?'));
+		}
+
+		$this->assertGreaterThan(0, $checked, 'the seed carries records that name a supplier');
+	}
 }

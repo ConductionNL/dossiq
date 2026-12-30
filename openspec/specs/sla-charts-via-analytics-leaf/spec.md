@@ -1,53 +1,54 @@
 # sla-charts-via-analytics-leaf Specification
 
 ## Purpose
-Draw the doorlooptijd charts through OpenRegister's analytics leaf, while the SLA compliance calculation stays in dossiq as case logic.
+Draw the doorlooptijd compliance charts as widgets of the manifest dashboard, while the compliance figures are computed on the server as case logic.
 ## Requirements
-### Requirement: Doorlooptijd Charts Render Through The OR Analytics Leaf
+### Requirement: Doorlooptijd Charts Are Dashboard Widgets Over Server-Shaped Series
 
-Dossiq SHALL render the doorlooptijd (SLA) dashboard charts through OpenRegister's `analytics`
-integration leaf (ADR-019). Dossiq SHALL NOT embed a chart library (apexcharts) directly in the
-dashboard view after this migration.
+The doorlooptijd (SLA) compliance charts SHALL be widgets of the `Doorlooptijd` dashboard page in
+`src/manifest.json`, drawn by `@conduction/nextcloud-vue`'s declarative chart widgets. They SHALL read
+the series the server shapes from `/api/reports/processing-time` (one `view` per widget). The browser
+SHALL NOT load every case to compute them, and Dossiq SHALL NOT embed a chart library directly.
 
-@e2e exclude The chart render is driven by OpenRegister's page-level analytics-series surface (cross-app, ADR-019) — series are registered via `POST /api/integrations/analytics/series` and drawn by `@conduction/nextcloud-vue`'s declarative `CnChartWidget` (which owns the chart engine). The dossiq-side change is the removal of the bespoke `vue-apexcharts` import/option-shaping (a static no-direct-chart-lib check, verified by code review + the absence of the dep in `package.json`) plus the series-registration wiring; none is a dossiq-only browser UI surface drivable without the OR analytics-series surface installed. Mirrors the case-map-via-maps-leaf / inspection-forms-via-forms-leaf precedent.
+@e2e exclude The chart render is driven by the library's declarative chart widgets; the series are shaped server-side and locked by phpunit (tests/Unit/Service/Doorlooptijd/DeadlineComplianceTest.php), and the chart sizes by vitest (tests/vitest/doorlooptijdComplianceCharts.spec.js). None is a dossiq-only browser surface.
 
-#### Scenario: Compliance charts come from the analytics leaf
+#### Scenario: Compliance charts are sized and drawn from the dashboard manifest
 
-- **GIVEN** completed cases and the OR analytics leaf available
-- **WHEN** a team lead opens the doorlooptijd dashboard
-- **THEN** the compliance charts SHALL be rendered by the analytics leaf
-- **AND** `DoorlooptijdDashboard.vue` SHALL NOT import apexcharts directly
+- **GIVEN** the `Doorlooptijd` dashboard page
+- **WHEN** a team lead opens it
+- **THEN** the Naleving charts SHALL be drawn 140px high with no room added under them (tests/vitest/doorlooptijdComplianceCharts.spec.js)
 
-#### Scenario: Empty data degrades gracefully
+#### Scenario: Nothing closed shows full compliance
 
-- **GIVEN** no completed cases match the current filter
-- **WHEN** the dashboard renders
-- **THEN** the analytics leaf SHALL render its empty state
-- **AND** the dashboard SHALL NOT error
+- **GIVEN** no closed cases match the current filter
+- **WHEN** the on-time percentage is computed
+- **THEN** it SHALL be 100 (tests/Unit/Service/Doorlooptijd/DeadlineComplianceTest.php::testTheOnTimePercentIsHundredWhenNothingClosed)
 
 ---
 
-### Requirement: The SLA Compliance Calculation Stays In-App As Case-Domain Logic
+### Requirement: The Compliance Figures Are Computed On The Server As Case-Domain Logic
 
-Dossiq SHALL retain the SLA compliance calculation (`doorlooptijdHelpers.js`:
-`parseDurationToDays`, `getProcessingDays`, `getSlaTargetDays`, `buildCaseTypeMap`,
-`computeSlaCompliance`) in-app, because deriving SLA targets from case-type `processingDeadline`
-and applying case-type exclusions is zaak-domain logic the analytics leaf does not own.
+`OCA\Dossiq\Service\Doorlooptijd\DeadlineComplianceCalculator` SHALL compute the headline bands
+(open, at risk, overdue), the on-time percentage over the last twelve months, the monthly on-time
+against late series and the per-case RAG status of the open-case list, from cases that
+`CaseEnricher` has enriched. The KPI bands and the list's RAG status SHALL apply the same banding rule.
 
-@e2e exclude This is a pure-function arithmetic guarantee (the SLA maths stays in `doorlooptijdHelpers.js`, the series shaping in `chartShaping.js`) locked by Vitest (`doorlooptijdChartShaping.spec.js`) — not a browser UI surface. That `getSlaTargetDays` derives the target from the case-type `processingDeadline` and that the resulting series is handed to the analytics leaf are unit-test + code-review assertions, not dossiq-only e2e flows.
+@e2e exclude This is a pure computation locked by phpunit (tests/Unit/Service/Doorlooptijd/DeadlineComplianceTest.php), not a browser UI surface.
 
-#### Scenario: Domain calc feeds the leaf
+#### Scenario: The KPI counts bands and the on-time percent
 
-- **GIVEN** the dashboard after this migration
-- **WHEN** the compliance series is produced
-- **THEN** `computeSlaCompliance` SHALL still compute `overallRate`, `withinSla`, `total`,
-  `excluded`, and the per-case-type `byType` breakdown
-- **AND** the resulting series SHALL be handed to the analytics leaf for rendering
+- **GIVEN** enriched open and closed cases
+- **WHEN** the KPI is computed
+- **THEN** the open cases SHALL be counted per band and the on-time percent SHALL be derived from the closed cases (testTheKpiCountsBandsAndTheOnTimePercent)
 
-#### Scenario: SLA target still derives from case type
+#### Scenario: The monthly compliance buckets per month
 
-- **GIVEN** a case whose case type defines `processingDeadline`
-- **WHEN** SLA compliance is computed
-- **THEN** `getSlaTargetDays` SHALL derive the target from the case-type `processingDeadline`
-- **AND** the analytics leaf SHALL NOT be responsible for this derivation
+- **GIVEN** closed cases in several months
+- **WHEN** the monthly series is computed
+- **THEN** each month SHALL hold its on-time and late counts, over twelve months when no range is given (testTheMonthlyComplianceBucketsPerMonth, testTheMonthlyComplianceFallsBackToTwelveMonths)
 
+#### Scenario: The case list rates and sorts open cases
+
+- **GIVEN** open cases with deadlines
+- **WHEN** the case list is computed
+- **THEN** each case SHALL carry its RAG status and the most overdue case SHALL head the list (testTheCaseListRatesAndSortsOpenCases, testTheMostOverdueCaseHeadsTheList)

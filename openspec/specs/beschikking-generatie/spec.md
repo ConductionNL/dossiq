@@ -55,6 +55,7 @@ Before a beschikking can transition from `ontwerp` to `akkoord-mandaat`, the sys
 @e2e exclude covered by tests/Unit/Service/BeschikkingServiceTest.php::testMandaatRejectedWhenOverLimit (phpunit)
 
 #### Scenario: Authorized mandaatlevel is accepted and recorded
+@e2e exclude covered in part by tests/Unit/Service/DecisionDocument/DecisionDocumentTest.php::testABeschikkingIsApprovedUnderMandateOrNotAtAll (phpunit): the mandate is checked through the decision type's act, the state becomes `approved-mandate` and the act and allocation are recorded; the actor, the timestamp and the log entry are not asserted there
 
 - **GIVEN** an afdelingsmanager with valid mandaat
 - **WHEN** the handler submits PATCH `/api/beschikkingen/{id}/akkoord` with `akkoordDoor: afdelingsmanager-wmo-15`
@@ -70,6 +71,7 @@ Signing of a beschikking SHALL occur via an eIDAS-qualified Trust Service Provid
 **Feature tier**: V1
 
 #### Scenario: Valid signature is recorded and beschikking transitions to ondertekend
+@e2e exclude covered in part by tests/Unit/Service/BeschikkingServiceTest.php::testFilinqsSignedRequestSignsTheDecisionWithItsDocument (phpunit): a concluded signing request moves the decision to `signed`, links the signed document and records the signature; the TSP certificate fields and the log entry's evidence are not asserted
 
 - **GIVEN** the beschikking has status `akkoord-mandaat` and the handler initiates signing
 - **WHEN** the TSP flow is invoked via OpenConnector
@@ -81,6 +83,7 @@ Signing of a beschikking SHALL occur via an eIDAS-qualified Trust Service Provid
 - **AND** a `StateMachineLog` entry SHALL be created with `bewijsMateriaal.soort: tsp-handtekening-rapport`
 
 #### Scenario: Invalid signature blocks transition
+@e2e exclude covered in part by tests/Unit/Service/BeschikkingServiceTest.php::testARequestThatEndsUnsignedIsShownAsNotConcluded (phpunit): an expired, declined or cancelled request leaves the decision at `approved-mandate` with no signature and a new request can be asked; the warning to the handler is not asserted
 
 - **GIVEN** the TSP returns an invalid or expired certificate
 - **WHEN** the system processes the TSP response
@@ -255,6 +258,7 @@ The system SHALL provide an exportable audit-proof package containing all state 
 **Feature tier**: V1
 
 #### Scenario: Audit-pakket is exported with all evidence
+@e2e exclude covered in part by tests/Unit/Service/DecisionDocument/AuditPacketBuilderTest.php::testThePacketCarriesFiveEntriesWithTheReportLogsAndManifest and tests/Unit/Controller/BeschikkingControllerContractTest.php::testAuditPakketExportsThePacketForTheIdInThePath (phpunit): the ZIP holds the decision, the state-machine log, the validation report, a manifest and a SHA-256 signature entry, and the route exports the id from the path; the archived PDF, the mandaat regeling, delivery proofs and a real PKCS#7 signature are not in the packet, and the zip content-type and download headers are not testable because symfony/http-foundation is absent from the unit-test vendor tree
 
 - **GIVEN** a request to export an audit-pakket for a beschikking
 - **WHEN** the handler calls `GET /api/beschikkingen/{id}/audit-pakket` (download-endpoint)
@@ -270,6 +274,7 @@ The system SHALL provide an exportable audit-proof package containing all state 
 - **AND** the response SHALL include `Content-Type: application/zip` with appropriate download headers
 
 #### Scenario: eIDAS-signature is verifiable in audit-pakket
+@e2e exclude covered in part by tests/Unit/Service/DecisionDocument/AuditPacketBuilderTest.php::testWithoutASignatureTheReportIsEmpty (phpunit): the packet carries the validation report id and says no report is available; verifying the certificate chain against the Trust List needs a TSP and is not tested here
 
 - **GIVEN** an audit-pakket for a beschikking
 - **WHEN** the TSP validatierapport and the signed PDF are verified
@@ -283,6 +288,7 @@ Beschikking templates in Docudesk SHALL be versioned with an effective date (`in
 **Feature tier**: V1
 
 #### Scenario: Correct template version is selected based on known date
+@e2e exclude covered in part by tests/Unit/Service/BeschikkingServiceTest.php::testComposeAsksForTheTemplateVersionInForceOnTheDayOfComposing and ::testComposeStoresTheResolvedTemplateVersion, and tests/Unit/Service/DecisionDocument/FilinqTemplateEngineAdapterTest.php::testResolveVersionAsksFilinqForTheVersionInForceAtTheEndOfTheDate (phpunit): composing asks for the version in force on the day of composing, filinq answers from its version chain, and the answer is stored on the beschikking. Not tested: the choice between version 3 and 4 by `ingangsdatum`, which filinq owns
 
 - **GIVEN** template `tpl-wmo-toekenning-huishoudelijke-hulp` has:
   - version 3 with `ingangsdatum: 2025-01-01`
@@ -291,6 +297,7 @@ Beschikking templates in Docudesk SHALL be versioned with an effective date (`in
 - **THEN** version 4 SHALL be used (since 2026-04-01 ≥ 2026-01-01)
 
 #### Scenario: Old beschikking re-issued uses original template version
+@e2e exclude spec drift, no test can hold: `BeschikkingService::compose` always asks for the version in force on today's date; it has no `bekendmakingDatum` input, and a correction is composed as a new numbered beschikking, so a re-issue does not use the original template version. The spec needs a decision: let compose take the original bekendmakingsdatum, or drop the scenario
 
 - **GIVEN** a beschikking from 2025 is re-issued (corrected copy)
 - **WHEN** the composition occurs with the original `bekendmakingDatum: 2025-06-15`

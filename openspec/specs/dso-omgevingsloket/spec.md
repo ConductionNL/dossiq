@@ -373,6 +373,7 @@ OpenRegister MUST support attaching documents (bijlagen) to vergunningaanvragen,
 - **AND** the original DSO-LV document identifiers MUST be preserved
 
 #### Scenario: Generate beschikking document
+@e2e exclude covered in part by tests/Unit/Service/BeschikkingGenerationServiceTest.php::testGeneratedDocumentIsAttachedUnderTheSavedEntitysId (phpunit: the generated document is saved as an attachment and its id answered) and ::testGenerateBeschikkingOutcomeSelectsCorrectTemplate. Not asserted: the `verleend` and `geweigerd` status trigger, the attachment `type` of `beschikking`, and the link back to the vergunningaanvraag object.
 - **GIVEN** a vergunningaanvraag status is updated to `verleend` or `geweigerd`
 - **WHEN** the behandelaar generates a beschikking document (via Docudesk integration)
 - **THEN** the generated PDF MUST be attached as a bijlage with `type`: `beschikking`

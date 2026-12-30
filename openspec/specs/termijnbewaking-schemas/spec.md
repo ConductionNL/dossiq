@@ -91,6 +91,7 @@ beside the working weekdays and the opening hours. A default nobody could
 change was the risk; a default somebody administers is a decision.
 
 #### Scenario: A term ending on Koningsdag rolls
+@e2e exclude partly covered by tests/Unit/Service/DecisionDocument/ObjectionTermDatesTest.php::testATermEndingOnKoningsdagRunsToTheNextOrdinaryDay (phpunit: a term ending on 2026-04-27 ends on 2026-04-28). Not asserted there: that the armed timer carries the roll rule
 
 - **GIVEN** a definition with `rollToWorkingDay` true and a term that ends on 27 April
 - **WHEN** the instance is created
@@ -98,7 +99,7 @@ change was the risk; a default somebody administers is a decision.
 - **AND** the armed timer SHALL carry the roll rule
 
 #### Scenario: A term without the roll does not move
-@e2e exclude same fixture pair
+@e2e exclude covered by tests/Unit/Service/DecisionDocument/ObjectionTermDatesTest.php::testTheSameTermWithoutTheRollEndsOnKoningsdag (the Koningsdag fixture of the scenario above, with the roll off) (phpunit)
 
 - **GIVEN** the same term with `rollToWorkingDay` false
 - **WHEN** the instance is created
@@ -362,6 +363,7 @@ of the term, and a share SHALL be resolved to a date when the timer is armed.
 - **AND** both SHALL be a quarter of their own term
 
 #### Scenario: An extension re-resolves the shares
+@e2e exclude partly covered by tests/Unit/Service/Term/ThresholdSharesTest.php::testAnExtendedTermMovesTheShareRung (phpunit: the same half-share rung answers offset 21 on a 42 day term and 35 on a 70 day term). Not asserted: that the Awb 4:14 extension re-arms the timer with the recomputed date
 
 - **GIVEN** a term with a threshold declared as a share
 - **WHEN** the term is extended under Awb 4:14
