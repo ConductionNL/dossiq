@@ -47,6 +47,8 @@ The system SHALL store enforcement actions as `enforcementAction` objects in Ope
 - **THEN** the system SHALL create a `enforcementAction` record with: case (reference), type (from LHS lookup), ernst, gedrag, interventie, status="opgelegd"
 - **THEN** the behandelaar SHALL be able to override the suggestion with documented reasoning stored in the audit trail
 
+@e2e exclude covered in part by tests/Unit/Settings/LhsMatrixSeedTest.php::testAConsiderableViolationByAnIndifferentCompanyGetsAPenaltyPaymentOrder (phpunit: the shipped matrix answers `aanzienlijk` and `onverschillig` with a penalty-payment order for a company or government body, and with one answer per classification). Not asserted: the `enforcementAction` record, its status and the override with reasoning
+
 #### Scenario: Dwangsom tracking
 
 - **WHEN** a handhavingsactie of type "last_onder_dwangsom" is created
