@@ -18,6 +18,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Intake;
 use OCA\Dossiq\Service\Intake\CaseTypeIntake;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(\OCA\Dossiq\Service\Intake\CaseTypeIntake::class)]
 class CaseTypeIntakeTest extends TestCase {

@@ -33,14 +33,14 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * A gesture that fails with anything but a refusal answers 500 and logs it; a lost session plans as nobody.
- *
- * @covers \OCA\Dossiq\Controller\CaseActionsController
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseActionsController::class)]
 class CaseActionsControllerCoverageTest extends TestCase {
 
 	/**
@@ -49,17 +49,17 @@ class CaseActionsControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnexpectedFailureAnswers500(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$user = $this->createMock(IUser::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$guard = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
+		$guard = $this->createMock(CaseAccessQuestionInterface::class);
 		$guard->expects($this->once())->method('allowsRead')->with('case-1', $user)->willReturn(true);
 
-		$flows = $this->createMock(originalClassName: CaseFlowActionsInterface::class);
+		$flows = $this->createMock(CaseFlowActionsInterface::class);
 		$flows->method('startableFlows')->willThrowException(new LogicException('flows exploded'));
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with(
 			'CaseActionsController: gesture failed',
 			['exception' => 'flows exploded', 'caseId' => 'case-1']
@@ -67,8 +67,8 @@ class CaseActionsControllerCoverageTest extends TestCase {
 
 		$controller = new CaseActionsController(
 			appName: 'dossiq',
-			request: $this->createMock(originalClassName: IRequest::class),
-			copyService: $this->createMock(originalClassName: CaseCopyServiceInterface::class),
+			request: $this->createMock(IRequest::class),
+			copyService: $this->createMock(CaseCopyServiceInterface::class),
 			flowActions: $flows,
 			caseAccessGuard: $guard,
 			userSession: $session,
@@ -87,25 +87,25 @@ class CaseActionsControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testALostSessionStopsTheSeriesAsNobody(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('behandelaar');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturnOnConsecutiveCalls($user, null);
 
-		$guard = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
+		$guard = $this->createMock(CaseAccessQuestionInterface::class);
 		$guard->method('allowsHandle')->willReturn(true);
 
-		$flows = $this->createMock(originalClassName: CaseFlowActionsInterface::class);
+		$flows = $this->createMock(CaseFlowActionsInterface::class);
 		$flows->expects($this->once())->method('stopSeries')->with('case-1', 'flow-2', '')->willReturn(['stopped' => true]);
 
 		$controller = new CaseActionsController(
 			appName: 'dossiq',
-			request: $this->createMock(originalClassName: IRequest::class),
-			copyService: $this->createMock(originalClassName: CaseCopyServiceInterface::class),
+			request: $this->createMock(IRequest::class),
+			copyService: $this->createMock(CaseCopyServiceInterface::class),
 			flowActions: $flows,
 			caseAccessGuard: $guard,
 			userSession: $session,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 
 		self::assertSame(expected: ['stopped' => true], actual: $controller->stopSeries(caseId: 'case-1', flowId: 'flow-2')->getData());

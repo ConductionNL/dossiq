@@ -72,27 +72,27 @@ class FileRequestControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->people = $this->createMock(originalClassName: PersonLinkReader::class);
+		$this->people = $this->createMock(PersonLinkReader::class);
 		$this->people->method('emailOf')->willReturnCallback(
 			static fn (array $link): string => trim((string)($link['email'] ?? ''))
 		);
 		$this->people->method('nameOf')->willReturnCallback(
 			static fn (array $link): string => trim((string)($link['displayName'] ?? ''))
 		);
-		$this->fileRequests = $this->createMock(originalClassName: FileRequestService::class);
+		$this->fileRequests = $this->createMock(FileRequestService::class);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('behandelaar');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		$this->session = $session;
 
-		$this->access = $this->createMock(originalClassName: CaseAccessQuestion::class);
+		$this->access = $this->createMock(CaseAccessQuestion::class);
 		$this->access->method('allowsRead')->willReturn(true);
 		$this->access->method('allowsHandle')->willReturn(true);
 
 		$this->controller = new FileRequestController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			people: $this->people,
 			fileRequests: $this->fileRequests,
 			indicators: $this->indicators(),
@@ -139,12 +139,12 @@ class FileRequestControllerTest extends TestCase {
 			}
 		};
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getOpenRegisterClass')->willReturn($guard);
 
 		return new PartyIndicatorReader(
 			settingsService: $settings,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end indicators()
 
@@ -192,7 +192,7 @@ class FileRequestControllerTest extends TestCase {
 			]
 		);
 		$controller = new FileRequestController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			people: $this->people,
 			fileRequests: $this->fileRequests,
 			indicators: $this->indicators(refusal: 'Geheimhouding persoonsgegevens'),
@@ -286,15 +286,15 @@ class FileRequestControllerTest extends TestCase {
 	 * @spec openspec/specs/people-on-the-case/spec.md#requirement-req-poc-005-a-file-request-shall-be-addressed-to-a-party-of-the-case
 	 */
 	public function testACaseTheHandlerCannotSeeAnswersNotFound(): void {
-		$access = $this->createMock(originalClassName: CaseAccessQuestion::class);
+		$access = $this->createMock(CaseAccessQuestion::class);
 		$access->method('allowsRead')->willReturn(false);
 		$access->method('allowsHandle')->willReturn(false);
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('outsider');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		$controller = new FileRequestController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			people: $this->people,
 			fileRequests: $this->fileRequests,
 			indicators: $this->indicators(),
@@ -320,10 +320,10 @@ class FileRequestControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnAnonymousCallerIsRefusedByBothEndpoints(): void {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn(null);
 		$controller = new FileRequestController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			people: $this->people,
 			fileRequests: $this->fileRequests,
 			indicators: $this->indicators(),

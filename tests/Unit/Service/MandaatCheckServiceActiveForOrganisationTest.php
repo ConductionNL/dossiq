@@ -25,19 +25,20 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use DateTimeImmutable;
 use OCA\Dossiq\Service\MandaatCheckService;
 use OCA\Dossiq\Service\SettingsService;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Whether an organisation holds a mandate active on a date.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\MandaatCheckService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Mandate\MandateConditions::class)]
 #[UsesClass(\OCA\Dossiq\Service\Mandate\MandateRows::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\MandaatCheckService::class)]
 class MandaatCheckServiceActiveForOrganisationTest extends TestCase {
 	/**
 	 * The calls the fake object service received.

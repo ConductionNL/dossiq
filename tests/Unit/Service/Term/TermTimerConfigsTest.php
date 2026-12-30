@@ -115,7 +115,7 @@ class TermTimerConfigsTest extends TestCase {
 		$this->assertSame(expected: 'hersteltermijn_start', actual: $config['anchorEvent']);
 		$this->assertSame(expected: TermTimerServiceInterface::KIND_HERSTELTERMIJN, actual: $config['metadata']['kind']);
 		$this->assertSame(expected: 'AWB 4:5', actual: $config['metadata']['basis']);
-		$this->assertGreaterThanOrEqual(expected: 2, actual: count($config['escalationRules']));
+		$this->assertGreaterThanOrEqual(2, actual: count($config['escalationRules']));
 	}//end testAHersteltermijnIsAdvisory()
 
 	/**
@@ -137,6 +137,8 @@ class TermTimerConfigsTest extends TestCase {
 		$this->assertCount(1, $config['escalationRules']);
 		$this->assertSame('slaBreached', $config['escalationRules'][0]['trigger']);
 		$this->assertSame([], $config['escalationRules'][0]['notifyRole']);
+		$this->assertSame('rechtsmiddeltermijn-verlopen', $config['escalationRules'][0]['message']);
+		$this->assertSame('medium', $config['escalationRules'][0]['priority']);
 		$this->assertSame('2027-03-02', $config['anchorEventAt']->format('Y-m-d'));
 		$this->assertSame('remedy', $config['metadata']['kind']);
 		$this->assertSame('ti-9', $config['metadata']['termijnInstanceId']);

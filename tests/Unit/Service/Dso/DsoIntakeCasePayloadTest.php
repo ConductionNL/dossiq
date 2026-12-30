@@ -27,13 +27,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Dso;
 use OCA\Dossiq\Service\CaseType\CaseTypeReferenceResolver;
 use OCA\Dossiq\Service\Dso\DsoIntakeCasePayload;
 use OCA\Dossiq\Service\Lifecycle\CaseJournal;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-#[UsesClass(\OCA\Dossiq\Service\Dso\DsoUnmappedActivities::class)]
 #[CoversClass(\OCA\Dossiq\Service\Dso\DsoIntakeCasePayload::class)]
+#[UsesClass(\OCA\Dossiq\Service\Dso\DsoUnmappedActivities::class)]
 class DsoIntakeCasePayloadTest extends TestCase {
 
 	/**

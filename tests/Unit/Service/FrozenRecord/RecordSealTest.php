@@ -26,16 +26,17 @@ namespace OCA\Dossiq\Tests\Unit\Service\FrozenRecord;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Service\FrozenRecord\RecordSeal;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
 /**
  * The seal on the neutral fixture record kind.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\FrozenRecord\RecordSeal::class)]
 #[UsesClass(\OCA\Dossiq\Service\FrozenRecord\FreezeDefinition::class)]
 #[UsesClass(\OCA\Dossiq\Service\FrozenRecord\CanonicalValue::class)]
-#[CoversClass(\OCA\Dossiq\Service\FrozenRecord\RecordSeal::class)]
 class RecordSealTest extends TestCase {
 
 	/**

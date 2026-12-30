@@ -26,12 +26,13 @@ use DateTimeImmutable;
 use OCA\Dossiq\Service\CaseDateNormaliser;
 use OCA\Dossiq\Service\ProcessMining\ReportRequest;
 use OCA\Dossiq\Service\Reporting\ReportPeriod;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\ProcessMining\ReportRequest
- * @uses \OCA\Dossiq\Service\Reporting\ReportPeriod
- */
+#[CoversClass(\OCA\Dossiq\Service\ProcessMining\ReportRequest::class)]
+#[UsesClass(\OCA\Dossiq\Service\Reporting\ReportPeriod::class)]
 class ReportRequestPresetsTest extends TestCase {
 
 	/**
@@ -73,10 +74,9 @@ class ReportRequestPresetsTest extends TestCase {
 	 * @param array<string, mixed> $query   The query.
 	 * @param string|null          $refusal The expected refusal, or null when accepted.
 	 *
-	 * @dataProvider refusals
-	 *
 	 * @return void
 	 */
+	#[DataProvider('refusals')]
 	public function testRefusal(array $query, ?string $refusal): void {
 		$this->assertSame(expected: $refusal, actual: $this->requests()->refusal(query: $query));
 	}//end testRefusal()
@@ -106,10 +106,9 @@ class ReportRequestPresetsTest extends TestCase {
 	 * @param array<string, mixed>  $query   The query.
 	 * @param array<string, string> $filters The expected filters.
 	 *
-	 * @dataProvider presets
-	 *
 	 * @return void
 	 */
+	#[DataProvider('presets')]
 	public function testFilters(array $query, array $filters): void {
 		$this->assertSame(expected: $filters, actual: $this->requests()->filters(query: $query));
 	}//end testFilters()

@@ -26,13 +26,13 @@ use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\Dossiq\Service\Intake\CaseReceiptDates;
 use OCA\Dossiq\Service\Intake\IntakeTermStart;
 use OCA\Dossiq\Service\Term\WorkingDayRoll;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-#[UsesClass(\OCA\Dossiq\Service\Intake\IntakeTermStart::class)]
 #[CoversClass(\OCA\Dossiq\Service\Intake\CaseReceiptDates::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\IntakeTermStart::class)]
 class CaseReceiptDatesTest extends TestCase {
 
 	/**

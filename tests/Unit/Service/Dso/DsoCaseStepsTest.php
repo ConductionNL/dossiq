@@ -25,19 +25,19 @@ use OCA\Dossiq\Service\Dso\DsoStatusChangeNotifier;
 use OCA\Dossiq\Service\Lifecycle\CaseJournal;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
 /**
  * The fields a DSO status change writes.
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Dso\DsoCaseSteps::class)]
 #[UsesClass(\OCA\Dossiq\Service\Lifecycle\CaseJournal::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\RowList::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SessionUid::class)]
-#[CoversClass(\OCA\Dossiq\Service\Dso\DsoCaseSteps::class)]
 class DsoCaseStepsTest extends TestCase {
 
 	/**
@@ -46,14 +46,14 @@ class DsoCaseStepsTest extends TestCase {
 	 * @return DsoCaseSteps The steps.
 	 */
 	private function steps(): DsoCaseSteps {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('handler-1');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new DsoCaseSteps(
-			notifier: $this->createMock(originalClassName: DsoStatusChangeNotifier::class),
-			intakeCases: $this->createMock(originalClassName: DsoIntakeCasePayload::class),
+			notifier: $this->createMock(DsoStatusChangeNotifier::class),
+			intakeCases: $this->createMock(DsoIntakeCasePayload::class),
 			journal: new CaseJournal(userSession: $session),
 		);
 	}//end steps()

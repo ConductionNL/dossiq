@@ -45,23 +45,24 @@ use OCA\Dossiq\Service\Email\MailGatewayInterface;
 use OCA\Dossiq\Service\Email\ThreadingCheck;
 use OCA\Dossiq\Service\Email\UnmatchedMailIntake;
 use OCA\Dossiq\Service\EmailArchivalService;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Edge cases of the intake path.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\InboundMailIntake::class)]
 #[UsesClass(\OCA\Dossiq\Service\Email\InboundMailChecks::class)]
 #[UsesClass(\OCA\Dossiq\Service\Email\InboundMailFiling::class)]
 #[UsesClass(\OCA\Dossiq\Service\Email\Filters\FilterVerdict::class)]
 #[UsesClass(\OCA\Dossiq\Service\Email\InboundMessage::class)]
 #[UsesClass(\OCA\Dossiq\Service\Email\InboundMessageRow::class)]
 #[UsesClass(\OCA\Dossiq\Service\Email\ScreenedMessage::class)]
-#[CoversClass(\OCA\Dossiq\Service\Email\InboundMailIntake::class)]
 class InboundMailIntakeEdgesTest extends TestCase {
 
 	/** @var MailGatewayInterface&MockObject */
@@ -210,6 +211,6 @@ class InboundMailIntakeEdgesTest extends TestCase {
 	 * @return InboundMessage
 	 */
 	private function message(int $uid, string $subject): InboundMessage {
-		return new InboundMessage(accountId: 7, mailbox: 'INBOX', uid: $uid, messageId: '<' . $uid . '@voorbeeld.nl>', subject: $subject, from: 'aanvrager@voorbeeld.nl', to: 'postbus@gemeente.nl');
+		return new InboundMessage(accountId: 7, mailbox: 'INBOX', uid: $uid, fields: ['messageId' => '<' . $uid . '@voorbeeld.nl>', 'subject' => $subject, 'from' => 'aanvrager@voorbeeld.nl', 'to' => 'postbus@gemeente.nl']);
 	}//end message()
 }//end class

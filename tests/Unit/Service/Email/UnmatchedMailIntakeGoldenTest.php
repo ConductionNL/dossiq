@@ -32,23 +32,24 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use Psr\Log\NullLogger;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Golden test for UnmatchedMailIntake::caseFor().
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\UnmatchedMailIntake::class)]
 #[UsesClass(\OCA\Dossiq\Service\AssigneeResolver::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeHandling::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DocumentListingLabels::class)]
-#[CoversClass(\OCA\Dossiq\Service\Email\UnmatchedMailIntake::class)]
 class UnmatchedMailIntakeGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 
@@ -145,7 +146,7 @@ class UnmatchedMailIntakeGoldenTest extends TestCase {
 			}//end saveObject()
 		};
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturnCallback(
 			function () use ($world, $objects): ?object {
 				$this->calls[] = ['getObjectService', []];
@@ -164,7 +165,7 @@ class UnmatchedMailIntakeGoldenTest extends TestCase {
 				return ($config[$key] ?? $default);
 			}
 		);
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			function (string $app, string $key, string $default = '') use ($world): string {
 				$this->calls[] = ['getValueString', ['app' => $app, 'key' => $key, 'default' => $default]];

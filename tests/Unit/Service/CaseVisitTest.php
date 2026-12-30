@@ -15,10 +15,9 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\CaseVisit;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\CaseVisit
- */
+#[CoversClass(\OCA\Dossiq\Service\CaseVisit::class)]
 class CaseVisitTest extends TestCase {
 
 	/**

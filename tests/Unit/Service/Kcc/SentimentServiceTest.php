@@ -27,6 +27,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Kcc;
 use OCA\Dossiq\Service\Kcc\SentimentService;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(\OCA\Dossiq\Service\Kcc\SentimentService::class)]
 class SentimentServiceTest extends TestCase {
@@ -77,6 +78,18 @@ class SentimentServiceTest extends TestCase {
 		self::assertSame('boos', $result['label']);
 		self::assertTrue($result['escalationRecommended']);
 	}//end testAngryTextScoresStronglyNegative()
+
+	/**
+	 * @return void
+	 */
+	public function testAPileOfNegativeWordsIsClampedAtMinusOne(): void {
+		$result = $this->service->analyzeSentiment(
+			text: 'Ik ben woedend en boos! Dit is verschrikkelijk en schandalig.'
+		);
+
+		// -0.8 -0.6 -0.7 -0.7 sums to -2.8: the score stops at the bound.
+		self::assertSame(-1.0, $result['score']);
+	}//end testAPileOfNegativeWordsIsClampedAtMinusOne()
 
 	/**
 	 * @return void

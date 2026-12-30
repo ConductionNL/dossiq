@@ -31,9 +31,9 @@ use OCP\IConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
 /**
  * Minimal OpenRegister ObjectService double: answers every slug search with $rows.
@@ -115,14 +115,15 @@ class FakeMenuCaseTypeObjectService {
 
 /**
  * Unit tests for MenuCaseTypesService.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\MenuCaseTypesService::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeHandling::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeMenuEntry::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseType\SupersededCaseTypes::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\MenuCaseTypesService::class)]
 class MenuCaseTypesServiceTest extends TestCase {
 
 	private const WOO = MenuCaseTypesService::DEFAULT_CASE_TYPE;

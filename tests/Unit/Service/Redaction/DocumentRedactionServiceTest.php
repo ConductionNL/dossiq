@@ -53,36 +53,36 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Redaction\DocumentRedactionService
- * @covers \OCA\Dossiq\Service\Redaction\RedactedCopyRecorder
- * @covers \OCA\Dossiq\Service\Redaction\RedactionEntities
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Review\DisclosureAssessmentValidator
- * @uses \OCA\Dossiq\Review\DocumentText
- * @uses \OCA\Dossiq\Review\OutstandingDocuments
- * @uses \OCA\Dossiq\Service\FilinqRedactionClient
- * @uses \OCA\Dossiq\Service\ProcessMining\ProcessMiningDataLoader
- * @uses \OCA\Dossiq\Service\Redaction\AnonymisationAssist
- * @uses \OCA\Dossiq\Service\Redaction\RulesFloorProposal
- * @uses \OCA\Dossiq\Review\DocumentAssessments
- * @uses \OCA\Dossiq\Service\AssessmentBatchTarget
- * @uses \OCA\Dossiq\Service\Assessment\PartlyPublicRows
- * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore
- * @uses \OCA\Dossiq\Support\FleetAppId
- * @uses \OCA\Dossiq\Disclosure\DisclosureCaseDocuments
- * @uses \OCA\Dossiq\Disclosure\DisclosureRefusalGrounds
- * @uses \OCA\Dossiq\Service\Custody\DossierRegister
- * @uses \OCA\Dossiq\Service\Redaction\FilinqRedaction
- * @uses \OCA\Dossiq\Service\Redaction\RedactedUpload
- * @uses \OCA\Dossiq\Service\Redaction\RedactionRun
- * @uses \OCA\Dossiq\Service\DisclosureAssessmentLocation
- * @uses \OCA\Dossiq\Service\Assessment\AssessmentBatchWriter
- * @uses \OCA\Dossiq\Service\Assessment\AssessmentRecords
- * @uses \OCA\Dossiq\Service\Redaction\RedactionOriginal
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[CoversClass(\OCA\Dossiq\Service\Redaction\DocumentRedactionService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Redaction\RedactedCopyRecorder::class)]
+#[CoversClass(\OCA\Dossiq\Service\Redaction\RedactionEntities::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Review\DisclosureAssessmentValidator::class)]
+#[UsesClass(\OCA\Dossiq\Review\DocumentText::class)]
+#[UsesClass(\OCA\Dossiq\Review\OutstandingDocuments::class)]
+#[UsesClass(\OCA\Dossiq\Service\FilinqRedactionClient::class)]
+#[UsesClass(\OCA\Dossiq\Service\ProcessMining\ProcessMiningDataLoader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Redaction\AnonymisationAssist::class)]
+#[UsesClass(\OCA\Dossiq\Service\Redaction\RulesFloorProposal::class)]
+#[UsesClass(\OCA\Dossiq\Review\DocumentAssessments::class)]
+#[UsesClass(\OCA\Dossiq\Service\AssessmentBatchTarget::class)]
+#[UsesClass(\OCA\Dossiq\Service\Assessment\PartlyPublicRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore::class)]
+#[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosureCaseDocuments::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosureRefusalGrounds::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
+#[UsesClass(\OCA\Dossiq\Service\Redaction\FilinqRedaction::class)]
+#[UsesClass(\OCA\Dossiq\Service\Redaction\RedactedUpload::class)]
+#[UsesClass(\OCA\Dossiq\Service\Redaction\RedactionRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\DisclosureAssessmentLocation::class)]
+#[UsesClass(\OCA\Dossiq\Service\Assessment\AssessmentBatchWriter::class)]
+#[UsesClass(\OCA\Dossiq\Service\Assessment\AssessmentRecords::class)]
+#[UsesClass(\OCA\Dossiq\Service\Redaction\RedactionOriginal::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class DocumentRedactionServiceTest extends TestCase {
 
 	/**
@@ -198,7 +198,7 @@ class DocumentRedactionServiceTest extends TestCase {
 			text: new DocumentText(container: $this->extraction(), logger: new NullLogger()),
 			originals: new RedactionOriginal(
 				documents: new DisclosureCaseDocuments(settingsService: $settings, rootFolder: $rootFolder, logger: new NullLogger()),
-				zgw: $this->createMock(originalClassName: ZgwDocumentService::class),
+				zgw: $this->createMock(ZgwDocumentService::class),
 				l10n: new SourceL10n(),
 			),
 			copies: new RedactedCopyRecorder(store: new DocumentRecordStore(settingsService: $settings), rootFolder: $rootFolder),
@@ -250,7 +250,7 @@ class DocumentRedactionServiceTest extends TestCase {
 	private function fileService(): object {
 		$stored = &$this->stored;
 
-		$file = $this->createMock(originalClassName: File::class);
+		$file = $this->createMock(File::class);
 		$file->method('getId')->willReturn(7001);
 
 		return new class($stored, $file) {
@@ -302,7 +302,7 @@ class DocumentRedactionServiceTest extends TestCase {
 					return [];
 				}
 
-				$file = $this->createMock(originalClassName: File::class);
+				$file = $this->createMock(File::class);
 				$file->method('getId')->willReturn($id);
 				$file->method('getName')->willReturn($files[$id]);
 				$file->method('getSize')->willReturn(1234);

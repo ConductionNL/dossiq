@@ -13,6 +13,7 @@ namespace OCA\Dossiq\Tests\Unit\Support;
 
 use OCA\Dossiq\Support\FleetAppId;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -23,9 +24,8 @@ use RuntimeException;
  * The newest installed id wins, an app manager that throws for one candidate
  * does not end the search, and the enabled check and the app path both use
  * the id that was actually found.
- *
- * @covers \OCA\Dossiq\Support\FleetAppId
  */
+#[CoversClass(\OCA\Dossiq\Support\FleetAppId::class)]
 final class FleetAppIdResolutionTest extends TestCase {
 
 	/**

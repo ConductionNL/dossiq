@@ -75,7 +75,7 @@ class DossierRecordsTest extends TestCase {
 			$objectService = $this->register;
 		}
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ($config[$key] ?? $default)
@@ -115,6 +115,20 @@ class DossierRecordsTest extends TestCase {
 		$this->assertSame(expected: 'Brief', actual: $this->register->row('io', 'doc-1')['title']);
 		$this->assertFalse(condition: $this->records()->unlink(caseId: 'case-1', infoObjectId: 'doc-1'));
 	}//end testUnlinkingRemovesTheJoinsOnly()
+
+	/**
+	 * Unlinking reads every join of the pair, not only the first one found.
+	 *
+	 * @return void
+	 */
+	public function testUnlinkingRemovesEveryJoinOfThePair(): void {
+		$this->register->seed(schema: 'zio', uuid: 'j-1', row: ['case' => 'case-1', 'informatieobject' => 'doc-1']);
+		$this->register->seed(schema: 'zio', uuid: 'j-2', row: ['case' => 'case-1', 'informatieobject' => 'doc-1']);
+		$this->register->seed(schema: 'zio', uuid: 'j-3', row: ['case' => 'case-1', 'informatieobject' => 'doc-1']);
+
+		$this->assertTrue(condition: $this->records()->unlink(caseId: 'case-1', infoObjectId: 'doc-1'));
+		$this->assertSame(expected: [], actual: $this->register->all('zio'));
+	}//end testUnlinkingRemovesEveryJoinOfThePair()
 
 	/**
 	 * A document joined to two cases loses only the join to the case it is unlinked from.

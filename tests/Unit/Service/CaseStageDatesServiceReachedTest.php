@@ -18,14 +18,16 @@ use OCA\Dossiq\Service\CaseStageDatesService;
 use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * reachedDatesFor() over a settings double: the search, the fold, the case's
  * creation day for the first status, and every missing-configuration exit.
  *
- * @covers \OCA\Dossiq\Service\CaseStageDatesService
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseStageDatesService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class CaseStageDatesServiceReachedTest extends TestCase {
 
 	/**

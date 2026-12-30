@@ -19,17 +19,17 @@ use OCA\Dossiq\Service\Dmn\StoredDecisionTables;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Enforcement\LhsMatrixDecisionTableMigrator;
 use OCP\IUser;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
+#[CoversClass(\OCA\Dossiq\Service\Enforcement\LhsMatrixDecisionTableMigrator::class)]
 #[UsesClass(\OCA\Dossiq\Service\Dmn\StoredDecisionTables::class)]
 #[UsesClass(\OCA\Dossiq\Service\Enforcement\LhsMatrixCells::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\Enforcement\LhsMatrixDecisionTableMigrator::class)]
 class LhsMatrixDecisionTableMigratorTest extends TestCase {
 
 	/**

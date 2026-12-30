@@ -40,18 +40,20 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The deleted lens, the window fallback and the recorded restore.
  *
- * @covers \OCA\Dossiq\Service\Recycle\CaseRecycleService
- * @uses \OCA\Dossiq\Service\Recycle\DeletedCaseVisibility
- * @uses \OCA\Dossiq\Service\Recycle\DeletionWindowReader
- * @uses \OCA\Dossiq\Service\Recycle\LiveCaseReader
- * @uses \OCA\Dossiq\Service\Term\DayCount
- * @uses \OCA\Dossiq\Service\Support\ObjectAuditEvents
- * @uses \OCA\Dossiq\Service\Recycle\CaseStoreLocation
  */
+#[CoversClass(\OCA\Dossiq\Service\Recycle\CaseRecycleService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Recycle\DeletedCaseVisibility::class)]
+#[UsesClass(\OCA\Dossiq\Service\Recycle\DeletionWindowReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Recycle\LiveCaseReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectAuditEvents::class)]
+#[UsesClass(\OCA\Dossiq\Service\Recycle\CaseStoreLocation::class)]
 class CaseRecycleServiceTest extends TestCase {
 
 	/**
@@ -88,10 +90,10 @@ class CaseRecycleServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->settingsService = $this->createMock(originalClassName: SettingsService::class);
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
+		$this->settingsService = $this->createMock(SettingsService::class);
+		$this->userSession = $this->createMock(IUserSession::class);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('behandelaar');
 		$user->method('getDisplayName')->willReturn('Behandelaar');
 		$this->userSession->method('getUser')->willReturn($user);
@@ -123,7 +125,7 @@ class CaseRecycleServiceTest extends TestCase {
 	 * @return CaseRecycleService
 	 */
 	private function service(bool $lens = false): CaseRecycleService {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 
 		if ($lens === true) {
 			return new class(
@@ -178,7 +180,7 @@ class CaseRecycleServiceTest extends TestCase {
 			}
 		};
 
-		$this->settingsService = $this->createMock(originalClassName: SettingsService::class);
+		$this->settingsService = $this->createMock(SettingsService::class);
 		$this->settingsService->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => match ($key) {
 				'register' => 'dossiq',
@@ -549,12 +551,12 @@ class CaseRecycleServiceTest extends TestCase {
 
 		$warnings = [];
 		$service = function (?object $objects, array $config) use (&$warnings): CaseRecycleService {
-			$settings = $this->createMock(originalClassName: SettingsService::class);
+			$settings = $this->createMock(SettingsService::class);
 			$settings->method('getObjectService')->willReturn($objects);
 			$settings->method('getConfigValue')->willReturnCallback(
 				static fn (string $key, string $default = ''): string => ($config[$key] ?? $default)
 			);
-			$logger = $this->createMock(originalClassName: LoggerInterface::class);
+			$logger = $this->createMock(LoggerInterface::class);
 			$logger->method('warning')->willReturnCallback(
 				static function (string $message, array $context) use (&$warnings): void {
 					$warnings[] = [$message, $context];
@@ -666,7 +668,7 @@ class CaseRecycleServiceTest extends TestCase {
 				throw new RuntimeException('not configured');
 			}
 		};
-		$this->settingsService = $this->createMock(originalClassName: SettingsService::class);
+		$this->settingsService = $this->createMock(SettingsService::class);
 		$this->settingsService->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => match ($key) {
 				'register' => 'dossiq',

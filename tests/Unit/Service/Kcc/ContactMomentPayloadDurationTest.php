@@ -22,15 +22,16 @@ namespace OCA\Dossiq\Tests\Unit\Service\Kcc;
 
 use OCA\Dossiq\Service\Kcc\ContactMomentPayload;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for ContactMomentPayload's duration on create and on update.
+ *
  */
-#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 #[CoversClass(\OCA\Dossiq\Service\Kcc\ContactMomentPayload::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 class ContactMomentPayloadDurationTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

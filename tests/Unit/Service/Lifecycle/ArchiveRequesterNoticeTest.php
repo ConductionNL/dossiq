@@ -27,6 +27,7 @@ use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(\OCA\Dossiq\Service\Lifecycle\ArchiveRequesterNotice::class)]
 class ArchiveRequesterNoticeTest extends TestCase {
@@ -64,9 +65,9 @@ class ArchiveRequesterNoticeTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->store = $this->createMock(originalClassName: CaseStatusStore::class);
+		$this->store = $this->createMock(CaseStatusStore::class);
 		$this->store->method('loadCase')->willReturn(self::CASE);
-		$this->sender = $this->createMock(originalClassName: RequesterNoticeSender::class);
+		$this->sender = $this->createMock(RequesterNoticeSender::class);
 	}//end setUp()
 
 	/**
@@ -139,7 +140,7 @@ class ArchiveRequesterNoticeTest extends TestCase {
 	 * @return void
 	 */
 	public function testACaseThatCannotBeReadIsNotSentTo(): void {
-		$store = $this->createMock(originalClassName: CaseStatusStore::class);
+		$store = $this->createMock(CaseStatusStore::class);
 		$store->method('loadCase')->willReturn(null);
 		$this->sender->expects($this->never())->method('send');
 
@@ -155,7 +156,7 @@ class ArchiveRequesterNoticeTest extends TestCase {
 	 * @return void
 	 */
 	public function testACaseWithoutAResultOrNumberStillReads(): void {
-		$store = $this->createMock(originalClassName: CaseStatusStore::class);
+		$store = $this->createMock(CaseStatusStore::class);
 		$store->method('loadCase')->willReturn(['id' => 'case-2', 'title' => 'Klacht']);
 		$this->sender->expects($this->once())
 			->method('send')
@@ -178,7 +179,7 @@ class ArchiveRequesterNoticeTest extends TestCase {
 	 * @return void
 	 */
 	public function testACaseWithoutANumberOrTitleIsNamedAsTheRequest(): void {
-		$store = $this->createMock(originalClassName: CaseStatusStore::class);
+		$store = $this->createMock(CaseStatusStore::class);
 		$store->method('loadCase')->willReturn(['id' => 'case-3', 'title' => '  ', 'resultPublicDescription' => ' Uw verzoek is toegewezen. ']);
 		$this->sender->expects($this->once())
 			->method('send')

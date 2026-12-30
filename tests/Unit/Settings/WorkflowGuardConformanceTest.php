@@ -40,6 +40,8 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -67,36 +69,35 @@ use Psr\Log\NullLogger;
  *
  * Every sweep asserts it FOUND guards before asserting none of them is broken,
  * so an empty query cannot read as clean.
- *
- * @covers \OCA\Dossiq\Service\Transitions\TransitionSpecReader
- * @uses \OCA\Dossiq\Service\Transitions\CaseContentGuards
- * @uses \OCA\Dossiq\Service\Transitions\ActorGuards
- * @uses \OCA\Dossiq\Service\Transitions\StatusEntryGuards
- * @covers \OCA\Dossiq\Service\Transitions\GuardRegistry
- * @covers \OCA\Dossiq\Service\Transitions\RequiredFieldGuard
- * @covers \OCA\Dossiq\Service\Transitions\RequiredDocumentGuard
- * @covers \OCA\Dossiq\Service\Transitions\RoleGuard
- * @covers \OCA\Dossiq\Service\Transitions\ChecklistGuard
- *
- * @uses \OCA\Dossiq\Service\Transitions\GuardResult
- * @uses \OCA\Dossiq\Service\Transitions\DelegatedAuthorityGuard
- * @uses   \OCA\Dossiq\Review\DisclosureAssessmentValidator
- * @uses   \OCA\Dossiq\Review\OutstandingDocuments
- * @uses   \OCA\Dossiq\Service\Assessment\DocumentSearchOutcome
- * @uses   \OCA\Dossiq\Service\Transitions\DocumentAssessmentGuard
- * @uses   \OCA\Dossiq\Review\DocumentAssessments
- * @uses   \OCA\Dossiq\Service\AssessmentBatchTarget
- * @uses   \OCA\Dossiq\Service\Assessment\PartlyPublicRows
- * @uses   \OCA\Dossiq\Service\ZgwRulesBase
- * @uses   \OCA\Dossiq\Service\Zgw\ZtcPublishAndDeleteChecks
- * @uses   \OCA\Dossiq\Disclosure\DisclosureRefusalGrounds
- * @uses \OCA\Dossiq\Service\Transitions\DocumentCounts
- * @uses \OCA\Dossiq\Review\CaseDocumentScope
- * @uses \OCA\Dossiq\Service\Assessment\AssessmentBatchWriter
- * @uses \OCA\Dossiq\Service\Assessment\AssessmentRecords
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- * @uses \OCA\Dossiq\Service\Transitions\DateReachedGuard
  */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\TransitionSpecReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\CaseContentGuards::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\ActorGuards::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\StatusEntryGuards::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transitions\GuardRegistry::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transitions\RequiredFieldGuard::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transitions\RequiredDocumentGuard::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transitions\RoleGuard::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transitions\ChecklistGuard::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\GuardResult::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\DelegatedAuthorityGuard::class)]
+#[UsesClass(\OCA\Dossiq\Review\DisclosureAssessmentValidator::class)]
+#[UsesClass(\OCA\Dossiq\Review\OutstandingDocuments::class)]
+#[UsesClass(\OCA\Dossiq\Service\Assessment\DocumentSearchOutcome::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\DocumentAssessmentGuard::class)]
+#[UsesClass(\OCA\Dossiq\Review\DocumentAssessments::class)]
+#[UsesClass(\OCA\Dossiq\Service\AssessmentBatchTarget::class)]
+#[UsesClass(\OCA\Dossiq\Service\Assessment\PartlyPublicRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\ZgwRulesBase::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZtcPublishAndDeleteChecks::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosureRefusalGrounds::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\DocumentCounts::class)]
+#[UsesClass(\OCA\Dossiq\Review\CaseDocumentScope::class)]
+#[UsesClass(\OCA\Dossiq\Service\Assessment\AssessmentBatchWriter::class)]
+#[UsesClass(\OCA\Dossiq\Service\Assessment\AssessmentRecords::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\DateReachedGuard::class)]
+#[UsesClass(\OCA\Dossiq\Support\CaseFieldValue::class)]
 class WorkflowGuardConformanceTest extends TestCase {
 
 	/**
@@ -307,7 +308,7 @@ class WorkflowGuardConformanceTest extends TestCase {
 				documentAssessment: new DocumentAssessmentGuard(
 					new DocumentAssessments(
 						settingsService: $settings,
-						userSession: $this->createMock(originalClassName: IUserSession::class),
+						userSession: $this->createMock(IUserSession::class),
 						logger: new NullLogger()
 					),
 					new NullLogger(),

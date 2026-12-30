@@ -18,11 +18,11 @@ namespace OCA\Dossiq\Tests\Unit\Service\Flow;
 
 use OCA\Dossiq\Service\Flow\ShippedFlowAdoption;
 use OCA\Dossiq\Service\SettingsService;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The flows dossiq ships arrive inert, and something has to say so.
@@ -44,6 +44,7 @@ use RuntimeException;
  *
  * Every sweep here asserts it FOUND something before asserting it found nothing
  * wrong, so a glob that stops matching cannot read as a clean result.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\Flow\ShippedFlowAdoption::class)]
 class ShippedFlowAdoptionTest extends TestCase {

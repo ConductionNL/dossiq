@@ -25,19 +25,20 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Db\DoesNotExistException;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A transfer that cannot be read stays not found, and a failing addressee write
  * surfaces as a fixed, logged message.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\DoorverbindingService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\CastArray::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
-#[CoversClass(\OCA\Dossiq\Service\DoorverbindingService::class)]
 class DoorverbindingServiceCoverageTest extends TestCase {
 
 	/**

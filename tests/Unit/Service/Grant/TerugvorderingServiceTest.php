@@ -29,17 +29,17 @@ namespace OCA\Dossiq\Tests\Unit\Service\Grant;
 use DateTimeImmutable;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Grant\TerugvorderingService;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  *
  * @spec openspec/changes/archive/2026-06-13-subsidieverlening-keten/tasks.md#TASK-SUB-20
  */
-#[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
 #[CoversClass(\OCA\Dossiq\Service\Grant\TerugvorderingService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
 class TerugvorderingServiceTest extends TestCase {
 
 	private TerugvorderingService $service;

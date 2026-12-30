@@ -26,15 +26,15 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\LhsLookupService;
 use OCA\Dossiq\Service\SettingsService;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
+#[CoversClass(\OCA\Dossiq\Service\LhsLookupService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\LhsLookupService::class)]
 class LhsLookupServiceCoverageTest extends TestCase {
 
 	/**
@@ -91,7 +91,7 @@ class LhsLookupServiceCoverageTest extends TestCase {
 	 * @return LhsLookupService The lookup.
 	 */
 	private function lookup(object $register, string $slug, LoggerInterface $logger): LhsLookupService {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($register);
 		$settings->method('getConfigValue')->with('register')->willReturn($slug);
 
@@ -105,7 +105,7 @@ class LhsLookupServiceCoverageTest extends TestCase {
 	 */
 	public function testNoConfiguredRegisterFallsBack(): void {
 		$register = $this->register(answer: [['interventionStep' => 'never']]);
-		$cell     = $this->lookup(register: $register, slug: '', logger: $this->createMock(originalClassName: LoggerInterface::class))
+		$cell     = $this->lookup(register: $register, slug: '', logger: $this->createMock(LoggerInterface::class))
 			->lookup(behaviour: 'b', gevolg: '3');
 
 		$this->assertSame(expected: 0, actual: $register->searches);
@@ -119,7 +119,7 @@ class LhsLookupServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testFailingSearchIsLoggedAndFallsBack(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'LHS matrix lookup from register failed, using fallback: register down',
 			['app' => 'dossiq']
@@ -139,7 +139,7 @@ class LhsLookupServiceCoverageTest extends TestCase {
 	 */
 	public function testEmptySearchFallsBack(): void {
 		$register = $this->register(answer: []);
-		$cell     = $this->lookup(register: $register, slug: 'dossiq', logger: $this->createMock(originalClassName: LoggerInterface::class))
+		$cell     = $this->lookup(register: $register, slug: 'dossiq', logger: $this->createMock(LoggerInterface::class))
 			->lookup(behaviour: 'D', gevolg: '4');
 
 		$this->assertSame(expected: 1, actual: $register->searches);
@@ -155,7 +155,7 @@ class LhsLookupServiceCoverageTest extends TestCase {
 		$cell = $this->lookup(
 			register: $this->register(answer: [['interventionStep' => 'Gesprek']]),
 			slug: 'dossiq',
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		)->lookup(behaviour: 'C', gevolg: '2');
 
 		$this->assertSame(expected: ['interventionStep' => 'Gesprek', 'source' => 'register'], actual: $cell);

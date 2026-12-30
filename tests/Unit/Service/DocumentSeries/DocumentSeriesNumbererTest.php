@@ -29,12 +29,12 @@ use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\DocumentSeries\DocumentSeriesNumberer;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * An in-memory stand-in for OpenRegister's SequenceService: one counter per
@@ -72,9 +72,10 @@ class InMemorySequences {
 
 /**
  * Unit tests for DocumentSeriesNumberer.
+ *
  */
-#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[CoversClass(\OCA\Dossiq\Service\DocumentSeries\DocumentSeriesNumberer::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class DocumentSeriesNumbererTest extends TestCase {
 
 	/**

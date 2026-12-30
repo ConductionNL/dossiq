@@ -121,7 +121,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller {
 					$this->grants[] = $grant;
 				}
 			};
-			$this->shareManager = $this->createMock(originalClassName: IShareManager::class);
+			$this->shareManager = $this->createMock(IShareManager::class);
 			$this->shareManager->method('getSharesBy')->willReturn([]);
 			$this->restriction = new class {
 				public bool $readable = true;
@@ -185,7 +185,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller {
 					urlGenerator: $urls,
 					appManager: $apps,
 					container: $container,
-					logger: $this->createMock(originalClassName: LoggerInterface::class),
+					logger: $this->createMock(LoggerInterface::class),
 				),
 			);
 		}
@@ -199,7 +199,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller {
 		 * @return IShare
 		 */
 		private function share(string $sharedWith, int $status): IShare {
-			$share = $this->createMock(originalClassName: IShare::class);
+			$share = $this->createMock(IShare::class);
 			$share->method('getSharedWith')->willReturn($sharedWith);
 			$share->method('getStatus')->willReturn($status);
 			return $share;
@@ -215,7 +215,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller {
 		public function testAcceptsAPendingShareForTheCaller(): void {
 			$pending = $this->share(sharedWith: 'pieter', status: IShare::STATUS_PENDING);
 			$other = $this->share(sharedWith: 'anna', status: IShare::STATUS_PENDING);
-			$this->shareManager = $this->createMock(originalClassName: IShareManager::class);
+			$this->shareManager = $this->createMock(IShareManager::class);
 			$this->shareManager->expects(self::once())->method('getSharesBy')
 				->with(CaseFileEditorController::STORE_USER, IShare::TYPE_USER)
 				->willReturn([$other, $pending]);
@@ -234,7 +234,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller {
 		 * @spec openspec/specs/case-management/spec.md
 		 */
 		public function testLeavesAnAcceptedShareAlone(): void {
-			$this->shareManager = $this->createMock(originalClassName: IShareManager::class);
+			$this->shareManager = $this->createMock(IShareManager::class);
 			$this->shareManager->method('getSharesBy')->willReturn([$this->share(sharedWith: 'pieter', status: IShare::STATUS_ACCEPTED)]);
 			$this->shareManager->expects(self::never())->method('acceptShare');
 
@@ -249,7 +249,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller {
 		 * @spec openspec/specs/case-management/spec.md
 		 */
 		public function testAnAcceptFailureStillAnswersTheLink(): void {
-			$this->shareManager = $this->createMock(originalClassName: IShareManager::class);
+			$this->shareManager = $this->createMock(IShareManager::class);
 			$this->shareManager->method('getSharesBy')->willReturn([$this->share(sharedWith: 'pieter', status: IShare::STATUS_PENDING)]);
 			$this->shareManager->method('acceptShare')->willThrowException(new \RuntimeException(message: 'no'));
 

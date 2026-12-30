@@ -31,22 +31,22 @@ namespace OCA\Dossiq\Tests\Unit\Service\Lifecycle;
 use Error;
 use OCA\Dossiq\Service\CaseLifecycleService;
 use OCA\Dossiq\Service\Lifecycle\CaseJournal;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 use stdClass;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Both read the same journal from the same case.
  *
  * @spec openspec/specs/case-management/spec.md
  */
-#[UsesClass(\OCA\Dossiq\Service\Support\RowList::class)]
 #[CoversClass(\OCA\Dossiq\Service\CaseLifecycleService::class)]
 #[CoversClass(\OCA\Dossiq\Service\Lifecycle\CaseJournal::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\RowList::class)]
 class CaseJournalReadingCopiesTest extends TestCase {
 	/**
 	 * Both readers, crossed with every kind of stored journal.

@@ -37,19 +37,22 @@ use OCA\Dossiq\Service\Transitions\RoleGuard;
 use OCA\Dossiq\Service\Transitions\StatusChecklistGuard;
 use OCA\Dossiq\Service\Transitions\StatusEntryRequirementsGuard;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Pins, per guard type, whether the registry knows it and which evaluator answers it, for the acting user.
  *
- * @covers \OCA\Dossiq\Service\Transitions\GuardRegistry
- * @covers \OCA\Dossiq\Service\Transitions\CaseContentGuards
- * @covers \OCA\Dossiq\Service\Transitions\ActorGuards
- * @covers \OCA\Dossiq\Service\Transitions\StatusEntryGuards
- * @uses \OCA\Dossiq\Service\Transitions\GuardResult
  */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\GuardRegistry::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transitions\CaseContentGuards::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transitions\ActorGuards::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transitions\StatusEntryGuards::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\GuardResult::class)]
 class GuardRegistryWiringGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 
@@ -76,9 +79,8 @@ class GuardRegistryWiringGoldenTest extends TestCase {
 	 * @param bool $withOptional Whether the three optional evaluators are given.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider registries
 	 */
+	#[DataProvider('registries')]
 	public function testEachGuardTypeIsAnsweredAsRecorded(bool $withOptional): void {
 		$registry = $this->registry(withOptional: $withOptional);
 

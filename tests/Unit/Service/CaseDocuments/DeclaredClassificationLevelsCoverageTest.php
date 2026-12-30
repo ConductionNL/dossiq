@@ -28,12 +28,13 @@ use OCA\Dossiq\Service\CaseDocuments\DeclaredClassificationLevels;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The classification levels, read from the shipped informatieobject declaration.
  *
- * @covers \OCA\Dossiq\Service\CaseDocuments\DeclaredClassificationLevels
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDocuments\DeclaredClassificationLevels::class)]
 class DeclaredClassificationLevelsCoverageTest extends TestCase {
 
 	/**

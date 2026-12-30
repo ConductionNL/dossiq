@@ -167,26 +167,31 @@
             [
                 "ShippedConfigurationService::stamp",
                 {
-                    "set": "pkg",
-                    "targetSchema": "s-w1",
-                    "targetObject": "w1",
-                    "object": {
-                        "name": "W1"
-                    },
-                    "version": "1.2.0",
-                    "objectsKey": "case_type_schema"
+                    "row": {
+                        "set": "pkg",
+                        "targetSchema": "s-w1",
+                        "targetObject": "w1",
+                        "object": {
+                            "name": "W1"
+                        },
+                        "version": "1.2.0",
+                        "objectsKey": "case_type_schema"
+                    }
                 }
             ],
             [
                 "ShippedConfigurationService::stamp",
                 {
-                    "set": "pkg",
-                    "targetSchema": "s-w2",
-                    "targetObject": "w2",
-                    "object": {
-                        "name": "W2"
-                    },
-                    "version": "1.2.0"
+                    "row": {
+                        "set": "pkg",
+                        "targetSchema": "s-w2",
+                        "targetObject": "w2",
+                        "object": {
+                            "name": "W2"
+                        },
+                        "version": "1.2.0",
+                        "objectsKey": ""
+                    }
                 }
             ],
             [
@@ -212,14 +217,16 @@
             [
                 "ShippedConfigurationService::stamp",
                 {
-                    "set": "pkg",
-                    "targetSchema": "s-a2",
-                    "targetObject": "a2",
-                    "object": {
-                        "name": "A2"
-                    },
-                    "version": "1.2.0",
-                    "objectsKey": "status_type_schema"
+                    "row": {
+                        "set": "pkg",
+                        "targetSchema": "s-a2",
+                        "targetObject": "a2",
+                        "object": {
+                            "name": "A2"
+                        },
+                        "version": "1.2.0",
+                        "objectsKey": "status_type_schema"
+                    }
                 }
             ],
             [
@@ -495,26 +502,31 @@
             [
                 "ShippedConfigurationService::stamp",
                 {
-                    "set": "pkg",
-                    "targetSchema": "s-w1",
-                    "targetObject": "w1",
-                    "object": {
-                        "name": "W1"
-                    },
-                    "version": "1.2.0",
-                    "objectsKey": "case_type_schema"
+                    "row": {
+                        "set": "pkg",
+                        "targetSchema": "s-w1",
+                        "targetObject": "w1",
+                        "object": {
+                            "name": "W1"
+                        },
+                        "version": "1.2.0",
+                        "objectsKey": "case_type_schema"
+                    }
                 }
             ],
             [
                 "ShippedConfigurationService::stamp",
                 {
-                    "set": "pkg",
-                    "targetSchema": "s-w2",
-                    "targetObject": "w2",
-                    "object": {
-                        "name": "W2"
-                    },
-                    "version": "1.2.0"
+                    "row": {
+                        "set": "pkg",
+                        "targetSchema": "s-w2",
+                        "targetObject": "w2",
+                        "object": {
+                            "name": "W2"
+                        },
+                        "version": "1.2.0",
+                        "objectsKey": ""
+                    }
                 }
             ],
             [
@@ -540,14 +552,16 @@
             [
                 "ShippedConfigurationService::stamp",
                 {
-                    "set": "pkg",
-                    "targetSchema": "s-a2",
-                    "targetObject": "a2",
-                    "object": {
-                        "name": "A2"
-                    },
-                    "version": "1.2.0",
-                    "objectsKey": "status_type_schema"
+                    "row": {
+                        "set": "pkg",
+                        "targetSchema": "s-a2",
+                        "targetObject": "a2",
+                        "object": {
+                            "name": "A2"
+                        },
+                        "version": "1.2.0",
+                        "objectsKey": "status_type_schema"
+                    }
                 }
             ],
             [
@@ -1192,26 +1206,31 @@
             [
                 "ShippedConfigurationService::stamp",
                 {
-                    "set": "pkg",
-                    "targetSchema": "s-w1",
-                    "targetObject": "w1",
-                    "object": {
-                        "name": "W1"
-                    },
-                    "version": "1.2.0",
-                    "objectsKey": "case_type_schema"
+                    "row": {
+                        "set": "pkg",
+                        "targetSchema": "s-w1",
+                        "targetObject": "w1",
+                        "object": {
+                            "name": "W1"
+                        },
+                        "version": "1.2.0",
+                        "objectsKey": "case_type_schema"
+                    }
                 }
             ],
             [
                 "ShippedConfigurationService::stamp",
                 {
-                    "set": "pkg",
-                    "targetSchema": "s-w2",
-                    "targetObject": "w2",
-                    "object": {
-                        "name": "W2"
-                    },
-                    "version": "1.2.0"
+                    "row": {
+                        "set": "pkg",
+                        "targetSchema": "s-w2",
+                        "targetObject": "w2",
+                        "object": {
+                            "name": "W2"
+                        },
+                        "version": "1.2.0",
+                        "objectsKey": ""
+                    }
                 }
             ],
             [
@@ -1237,14 +1256,16 @@
             [
                 "ShippedConfigurationService::stamp",
                 {
-                    "set": "pkg",
-                    "targetSchema": "s-a2",
-                    "targetObject": "a2",
-                    "object": {
-                        "name": "A2"
-                    },
-                    "version": "1.2.0",
-                    "objectsKey": "status_type_schema"
+                    "row": {
+                        "set": "pkg",
+                        "targetSchema": "s-a2",
+                        "targetObject": "a2",
+                        "object": {
+                            "name": "A2"
+                        },
+                        "version": "1.2.0",
+                        "objectsKey": "status_type_schema"
+                    }
                 }
             ],
             [
@@ -1678,26 +1699,31 @@
             [
                 "ShippedConfigurationService::stamp",
                 {
-                    "set": "pkg",
-                    "targetSchema": "s-w1",
-                    "targetObject": "w1",
-                    "object": {
-                        "name": "W1"
-                    },
-                    "version": "1.2.0",
-                    "objectsKey": "case_type_schema"
+                    "row": {
+                        "set": "pkg",
+                        "targetSchema": "s-w1",
+                        "targetObject": "w1",
+                        "object": {
+                            "name": "W1"
+                        },
+                        "version": "1.2.0",
+                        "objectsKey": "case_type_schema"
+                    }
                 }
             ],
             [
                 "ShippedConfigurationService::stamp",
                 {
-                    "set": "pkg",
-                    "targetSchema": "s-w2",
-                    "targetObject": "w2",
-                    "object": {
-                        "name": "W2"
-                    },
-                    "version": "1.2.0"
+                    "row": {
+                        "set": "pkg",
+                        "targetSchema": "s-w2",
+                        "targetObject": "w2",
+                        "object": {
+                            "name": "W2"
+                        },
+                        "version": "1.2.0",
+                        "objectsKey": ""
+                    }
                 }
             ],
             [
@@ -1884,14 +1910,16 @@
             [
                 "ShippedConfigurationService::stamp",
                 {
-                    "set": "pkg",
-                    "targetSchema": "s-w1",
-                    "targetObject": "w1",
-                    "object": {
-                        "name": "W1"
-                    },
-                    "version": "1.2.0",
-                    "objectsKey": "case_type_schema"
+                    "row": {
+                        "set": "pkg",
+                        "targetSchema": "s-w1",
+                        "targetObject": "w1",
+                        "object": {
+                            "name": "W1"
+                        },
+                        "version": "1.2.0",
+                        "objectsKey": "case_type_schema"
+                    }
                 }
             ],
             [
@@ -2078,26 +2106,31 @@
             [
                 "ShippedConfigurationService::stamp",
                 {
-                    "set": "pkg",
-                    "targetSchema": "s-w1",
-                    "targetObject": "w1",
-                    "object": {
-                        "name": "W1"
-                    },
-                    "version": "1.2.0",
-                    "objectsKey": "case_type_schema"
+                    "row": {
+                        "set": "pkg",
+                        "targetSchema": "s-w1",
+                        "targetObject": "w1",
+                        "object": {
+                            "name": "W1"
+                        },
+                        "version": "1.2.0",
+                        "objectsKey": "case_type_schema"
+                    }
                 }
             ],
             [
                 "ShippedConfigurationService::stamp",
                 {
-                    "set": "pkg",
-                    "targetSchema": "s-w2",
-                    "targetObject": "w2",
-                    "object": {
-                        "name": "W2"
-                    },
-                    "version": "1.2.0"
+                    "row": {
+                        "set": "pkg",
+                        "targetSchema": "s-w2",
+                        "targetObject": "w2",
+                        "object": {
+                            "name": "W2"
+                        },
+                        "version": "1.2.0",
+                        "objectsKey": ""
+                    }
                 }
             ],
             [
@@ -2123,14 +2156,16 @@
             [
                 "ShippedConfigurationService::stamp",
                 {
-                    "set": "pkg",
-                    "targetSchema": "s-a2",
-                    "targetObject": "a2",
-                    "object": {
-                        "name": "A2"
-                    },
-                    "version": "1.2.0",
-                    "objectsKey": "status_type_schema"
+                    "row": {
+                        "set": "pkg",
+                        "targetSchema": "s-a2",
+                        "targetObject": "a2",
+                        "object": {
+                            "name": "A2"
+                        },
+                        "version": "1.2.0",
+                        "objectsKey": "status_type_schema"
+                    }
                 }
             ],
             [
@@ -2317,26 +2352,31 @@
             [
                 "ShippedConfigurationService::stamp",
                 {
-                    "set": "pkg",
-                    "targetSchema": "s-w1",
-                    "targetObject": "w1",
-                    "object": {
-                        "name": "W1"
-                    },
-                    "version": "1.2.0",
-                    "objectsKey": "case_type_schema"
+                    "row": {
+                        "set": "pkg",
+                        "targetSchema": "s-w1",
+                        "targetObject": "w1",
+                        "object": {
+                            "name": "W1"
+                        },
+                        "version": "1.2.0",
+                        "objectsKey": "case_type_schema"
+                    }
                 }
             ],
             [
                 "ShippedConfigurationService::stamp",
                 {
-                    "set": "pkg",
-                    "targetSchema": "s-w2",
-                    "targetObject": "w2",
-                    "object": {
-                        "name": "W2"
-                    },
-                    "version": "1.2.0"
+                    "row": {
+                        "set": "pkg",
+                        "targetSchema": "s-w2",
+                        "targetObject": "w2",
+                        "object": {
+                            "name": "W2"
+                        },
+                        "version": "1.2.0",
+                        "objectsKey": ""
+                    }
                 }
             ],
             [
@@ -2362,14 +2402,16 @@
             [
                 "ShippedConfigurationService::stamp",
                 {
-                    "set": "pkg",
-                    "targetSchema": "s-a2",
-                    "targetObject": "a2",
-                    "object": {
-                        "name": "A2"
-                    },
-                    "version": "1.2.0",
-                    "objectsKey": "status_type_schema"
+                    "row": {
+                        "set": "pkg",
+                        "targetSchema": "s-a2",
+                        "targetObject": "a2",
+                        "object": {
+                            "name": "A2"
+                        },
+                        "version": "1.2.0",
+                        "objectsKey": "status_type_schema"
+                    }
                 }
             ],
             [
@@ -2565,26 +2607,31 @@
             [
                 "ShippedConfigurationService::stamp",
                 {
-                    "set": "pkg",
-                    "targetSchema": "s-w1",
-                    "targetObject": "w1",
-                    "object": {
-                        "name": "W1"
-                    },
-                    "version": "1.2.0",
-                    "objectsKey": "case_type_schema"
+                    "row": {
+                        "set": "pkg",
+                        "targetSchema": "s-w1",
+                        "targetObject": "w1",
+                        "object": {
+                            "name": "W1"
+                        },
+                        "version": "1.2.0",
+                        "objectsKey": "case_type_schema"
+                    }
                 }
             ],
             [
                 "ShippedConfigurationService::stamp",
                 {
-                    "set": "pkg",
-                    "targetSchema": "s-w2",
-                    "targetObject": "w2",
-                    "object": {
-                        "name": "W2"
-                    },
-                    "version": "1.2.0"
+                    "row": {
+                        "set": "pkg",
+                        "targetSchema": "s-w2",
+                        "targetObject": "w2",
+                        "object": {
+                            "name": "W2"
+                        },
+                        "version": "1.2.0",
+                        "objectsKey": ""
+                    }
                 }
             ],
             [
@@ -2610,14 +2657,16 @@
             [
                 "ShippedConfigurationService::stamp",
                 {
-                    "set": "pkg",
-                    "targetSchema": "s-a2",
-                    "targetObject": "a2",
-                    "object": {
-                        "name": "A2"
-                    },
-                    "version": "1.2.0",
-                    "objectsKey": "status_type_schema"
+                    "row": {
+                        "set": "pkg",
+                        "targetSchema": "s-a2",
+                        "targetObject": "a2",
+                        "object": {
+                            "name": "A2"
+                        },
+                        "version": "1.2.0",
+                        "objectsKey": "status_type_schema"
+                    }
                 }
             ],
             [
@@ -2763,26 +2812,31 @@
             [
                 "ShippedConfigurationService::stamp",
                 {
-                    "set": "pkg",
-                    "targetSchema": "s-w1",
-                    "targetObject": "w1",
-                    "object": {
-                        "name": "W1"
-                    },
-                    "version": "2.0.0",
-                    "objectsKey": "case_type_schema"
+                    "row": {
+                        "set": "pkg",
+                        "targetSchema": "s-w1",
+                        "targetObject": "w1",
+                        "object": {
+                            "name": "W1"
+                        },
+                        "version": "2.0.0",
+                        "objectsKey": "case_type_schema"
+                    }
                 }
             ],
             [
                 "ShippedConfigurationService::stamp",
                 {
-                    "set": "pkg",
-                    "targetSchema": "s-w2",
-                    "targetObject": "w2",
-                    "object": {
-                        "name": "W2"
-                    },
-                    "version": "2.0.0"
+                    "row": {
+                        "set": "pkg",
+                        "targetSchema": "s-w2",
+                        "targetObject": "w2",
+                        "object": {
+                            "name": "W2"
+                        },
+                        "version": "2.0.0",
+                        "objectsKey": ""
+                    }
                 }
             ],
             [
@@ -2808,14 +2862,16 @@
             [
                 "ShippedConfigurationService::stamp",
                 {
-                    "set": "pkg",
-                    "targetSchema": "s-a2",
-                    "targetObject": "a2",
-                    "object": {
-                        "name": "A2"
-                    },
-                    "version": "2.0.0",
-                    "objectsKey": "status_type_schema"
+                    "row": {
+                        "set": "pkg",
+                        "targetSchema": "s-a2",
+                        "targetObject": "a2",
+                        "object": {
+                            "name": "A2"
+                        },
+                        "version": "2.0.0",
+                        "objectsKey": "status_type_schema"
+                    }
                 }
             ],
             [
@@ -2964,26 +3020,31 @@
             [
                 "ShippedConfigurationService::stamp",
                 {
-                    "set": "pkg",
-                    "targetSchema": "s-w1",
-                    "targetObject": "w1",
-                    "object": {
-                        "name": "W1"
-                    },
-                    "version": "1.0.0",
-                    "objectsKey": "case_type_schema"
+                    "row": {
+                        "set": "pkg",
+                        "targetSchema": "s-w1",
+                        "targetObject": "w1",
+                        "object": {
+                            "name": "W1"
+                        },
+                        "version": "1.0.0",
+                        "objectsKey": "case_type_schema"
+                    }
                 }
             ],
             [
                 "ShippedConfigurationService::stamp",
                 {
-                    "set": "pkg",
-                    "targetSchema": "s-w2",
-                    "targetObject": "w2",
-                    "object": {
-                        "name": "W2"
-                    },
-                    "version": "1.0.0"
+                    "row": {
+                        "set": "pkg",
+                        "targetSchema": "s-w2",
+                        "targetObject": "w2",
+                        "object": {
+                            "name": "W2"
+                        },
+                        "version": "1.0.0",
+                        "objectsKey": ""
+                    }
                 }
             ],
             [
@@ -3009,14 +3070,16 @@
             [
                 "ShippedConfigurationService::stamp",
                 {
-                    "set": "pkg",
-                    "targetSchema": "s-a2",
-                    "targetObject": "a2",
-                    "object": {
-                        "name": "A2"
-                    },
-                    "version": "1.0.0",
-                    "objectsKey": "status_type_schema"
+                    "row": {
+                        "set": "pkg",
+                        "targetSchema": "s-a2",
+                        "targetObject": "a2",
+                        "object": {
+                            "name": "A2"
+                        },
+                        "version": "1.0.0",
+                        "objectsKey": "status_type_schema"
+                    }
                 }
             ],
             [
@@ -3171,26 +3234,31 @@
             [
                 "ShippedConfigurationService::stamp",
                 {
-                    "set": "pkg",
-                    "targetSchema": "s-w1",
-                    "targetObject": "w1",
-                    "object": {
-                        "name": "W1"
-                    },
-                    "version": "1.0.0",
-                    "objectsKey": "case_type_schema"
+                    "row": {
+                        "set": "pkg",
+                        "targetSchema": "s-w1",
+                        "targetObject": "w1",
+                        "object": {
+                            "name": "W1"
+                        },
+                        "version": "1.0.0",
+                        "objectsKey": "case_type_schema"
+                    }
                 }
             ],
             [
                 "ShippedConfigurationService::stamp",
                 {
-                    "set": "pkg",
-                    "targetSchema": "s-w2",
-                    "targetObject": "w2",
-                    "object": {
-                        "name": "W2"
-                    },
-                    "version": "1.0.0"
+                    "row": {
+                        "set": "pkg",
+                        "targetSchema": "s-w2",
+                        "targetObject": "w2",
+                        "object": {
+                            "name": "W2"
+                        },
+                        "version": "1.0.0",
+                        "objectsKey": ""
+                    }
                 }
             ],
             [
@@ -3216,14 +3284,16 @@
             [
                 "ShippedConfigurationService::stamp",
                 {
-                    "set": "pkg",
-                    "targetSchema": "s-a2",
-                    "targetObject": "a2",
-                    "object": {
-                        "name": "A2"
-                    },
-                    "version": "1.0.0",
-                    "objectsKey": "status_type_schema"
+                    "row": {
+                        "set": "pkg",
+                        "targetSchema": "s-a2",
+                        "targetObject": "a2",
+                        "object": {
+                            "name": "A2"
+                        },
+                        "version": "1.0.0",
+                        "objectsKey": "status_type_schema"
+                    }
                 }
             ],
             [
@@ -3456,14 +3526,16 @@
             [
                 "ShippedConfigurationService::stamp",
                 {
-                    "set": "pkg",
-                    "targetSchema": "s-w1",
-                    "targetObject": "w1",
-                    "object": {
-                        "name": "W1"
-                    },
-                    "version": "1.2.0",
-                    "objectsKey": "case_type_schema"
+                    "row": {
+                        "set": "pkg",
+                        "targetSchema": "s-w1",
+                        "targetObject": "w1",
+                        "object": {
+                            "name": "W1"
+                        },
+                        "version": "1.2.0",
+                        "objectsKey": "case_type_schema"
+                    }
                 }
             ],
             [
@@ -3681,26 +3753,31 @@
             [
                 "ShippedConfigurationService::stamp",
                 {
-                    "set": "pkg",
-                    "targetSchema": "s-w1",
-                    "targetObject": "w1",
-                    "object": {
-                        "name": "W1"
-                    },
-                    "version": "1.2.0",
-                    "objectsKey": "case_type_schema"
+                    "row": {
+                        "set": "pkg",
+                        "targetSchema": "s-w1",
+                        "targetObject": "w1",
+                        "object": {
+                            "name": "W1"
+                        },
+                        "version": "1.2.0",
+                        "objectsKey": "case_type_schema"
+                    }
                 }
             ],
             [
                 "ShippedConfigurationService::stamp",
                 {
-                    "set": "pkg",
-                    "targetSchema": "s-w2",
-                    "targetObject": "w2",
-                    "object": {
-                        "name": "W2"
-                    },
-                    "version": "1.2.0"
+                    "row": {
+                        "set": "pkg",
+                        "targetSchema": "s-w2",
+                        "targetObject": "w2",
+                        "object": {
+                            "name": "W2"
+                        },
+                        "version": "1.2.0",
+                        "objectsKey": ""
+                    }
                 }
             ],
             [
@@ -3726,14 +3803,16 @@
             [
                 "ShippedConfigurationService::stamp",
                 {
-                    "set": "pkg",
-                    "targetSchema": "s-a2",
-                    "targetObject": "a2",
-                    "object": {
-                        "name": "A2"
-                    },
-                    "version": "1.2.0",
-                    "objectsKey": "status_type_schema"
+                    "row": {
+                        "set": "pkg",
+                        "targetSchema": "s-a2",
+                        "targetObject": "a2",
+                        "object": {
+                            "name": "A2"
+                        },
+                        "version": "1.2.0",
+                        "objectsKey": "status_type_schema"
+                    }
                 }
             ],
             [
@@ -3969,26 +4048,31 @@
             [
                 "ShippedConfigurationService::stamp",
                 {
-                    "set": "pkg",
-                    "targetSchema": "s-w1",
-                    "targetObject": "w1",
-                    "object": {
-                        "name": "W1"
-                    },
-                    "version": "1.2.0",
-                    "objectsKey": "case_type_schema"
+                    "row": {
+                        "set": "pkg",
+                        "targetSchema": "s-w1",
+                        "targetObject": "w1",
+                        "object": {
+                            "name": "W1"
+                        },
+                        "version": "1.2.0",
+                        "objectsKey": "case_type_schema"
+                    }
                 }
             ],
             [
                 "ShippedConfigurationService::stamp",
                 {
-                    "set": "pkg",
-                    "targetSchema": "s-w2",
-                    "targetObject": "w2",
-                    "object": {
-                        "name": "W2"
-                    },
-                    "version": "1.2.0"
+                    "row": {
+                        "set": "pkg",
+                        "targetSchema": "s-w2",
+                        "targetObject": "w2",
+                        "object": {
+                            "name": "W2"
+                        },
+                        "version": "1.2.0",
+                        "objectsKey": ""
+                    }
                 }
             ],
             [
@@ -4014,14 +4098,16 @@
             [
                 "ShippedConfigurationService::stamp",
                 {
-                    "set": "pkg",
-                    "targetSchema": "s-a2",
-                    "targetObject": "a2",
-                    "object": {
-                        "name": "A2"
-                    },
-                    "version": "1.2.0",
-                    "objectsKey": "status_type_schema"
+                    "row": {
+                        "set": "pkg",
+                        "targetSchema": "s-a2",
+                        "targetObject": "a2",
+                        "object": {
+                            "name": "A2"
+                        },
+                        "version": "1.2.0",
+                        "objectsKey": "status_type_schema"
+                    }
                 }
             ],
             [
@@ -4316,26 +4402,31 @@
             [
                 "ShippedConfigurationService::stamp",
                 {
-                    "set": "pkg",
-                    "targetSchema": "s-w1",
-                    "targetObject": "w1",
-                    "object": {
-                        "name": "W1"
-                    },
-                    "version": "1.2.0",
-                    "objectsKey": "case_type_schema"
+                    "row": {
+                        "set": "pkg",
+                        "targetSchema": "s-w1",
+                        "targetObject": "w1",
+                        "object": {
+                            "name": "W1"
+                        },
+                        "version": "1.2.0",
+                        "objectsKey": "case_type_schema"
+                    }
                 }
             ],
             [
                 "ShippedConfigurationService::stamp",
                 {
-                    "set": "pkg",
-                    "targetSchema": "s-w2",
-                    "targetObject": "w2",
-                    "object": {
-                        "name": "W2"
-                    },
-                    "version": "1.2.0"
+                    "row": {
+                        "set": "pkg",
+                        "targetSchema": "s-w2",
+                        "targetObject": "w2",
+                        "object": {
+                            "name": "W2"
+                        },
+                        "version": "1.2.0",
+                        "objectsKey": ""
+                    }
                 }
             ],
             [
@@ -4361,14 +4452,16 @@
             [
                 "ShippedConfigurationService::stamp",
                 {
-                    "set": "pkg",
-                    "targetSchema": "s-a2",
-                    "targetObject": "a2",
-                    "object": {
-                        "name": "A2"
-                    },
-                    "version": "1.2.0",
-                    "objectsKey": "status_type_schema"
+                    "row": {
+                        "set": "pkg",
+                        "targetSchema": "s-a2",
+                        "targetObject": "a2",
+                        "object": {
+                            "name": "A2"
+                        },
+                        "version": "1.2.0",
+                        "objectsKey": "status_type_schema"
+                    }
                 }
             ],
             [

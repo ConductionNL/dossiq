@@ -29,20 +29,21 @@ use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\DocumentSeries\DocumentSeriesNumberer;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Edge cases of DocumentSeriesNumberer: the scope key, the configured prefix,
  * and what is logged when a number or a case type cannot be read.
+ *
  */
-#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[CoversClass(\OCA\Dossiq\Service\DocumentSeries\DocumentSeriesNumberer::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class DocumentSeriesNumbererEdgeCasesTest extends TestCase {
 
 	/**

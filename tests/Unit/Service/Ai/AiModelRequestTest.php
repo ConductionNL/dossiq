@@ -19,10 +19,9 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Ai\AiModelRequest
- */
+#[CoversClass(\OCA\Dossiq\Service\Ai\AiModelRequest::class)]
 class AiModelRequestTest extends TestCase {
 
 	private IAppConfig&MockObject $config;

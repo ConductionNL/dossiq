@@ -17,15 +17,15 @@ use OCA\Dossiq\Service\Inspection\InspectionRunCarryOver;
 use OCA\Dossiq\Service\Inspection\InspectionRunService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Task\EngineInboxQuery;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
+#[CoversClass(\OCA\Dossiq\Service\Inspection\InspectionRunService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Inspection\InspectionRunCarryOver::class)]
 #[UsesClass(\OCA\Dossiq\Service\Inspection\InspectionAnswers::class)]
 #[UsesClass(\OCA\Dossiq\Service\Inspection\OfflineChecklistResult::class)]
 #[UsesClass(\OCA\Dossiq\Service\ChecklistService::class)]
-#[CoversClass(\OCA\Dossiq\Service\Inspection\InspectionRunService::class)]
-#[CoversClass(\OCA\Dossiq\Service\Inspection\InspectionRunCarryOver::class)]
 class InspectionRunShapeTest extends TestCase {
 
 	private function service(): InspectionRunService {

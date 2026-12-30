@@ -24,7 +24,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/specs/multi-tenancy/spec.md#req-005-tenant-membership-and-status-helpers-for-middleware
+ * @spec openspec/specs/multi-tenancy/spec.md#req-005-tenant-membership-and-platform-administrator-helpers
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use OCP\ICacheFactory;
 /**
  * Remembers a user's tenant ids for a minute.
  *
- * @spec openspec/specs/multi-tenancy/spec.md#req-005-tenant-membership-and-status-helpers-for-middleware
+ * @spec openspec/specs/multi-tenancy/spec.md#req-005-tenant-membership-and-platform-administrator-helpers
  */
 class TenantMembershipCache {
 
@@ -59,7 +59,7 @@ class TenantMembershipCache {
 	 *
 	 * @param ICacheFactory $cacheFactory The cache factory.
 	 *
-	 * @spec openspec/specs/multi-tenancy/spec.md#req-005-tenant-membership-and-status-helpers-for-middleware
+	 * @spec openspec/specs/multi-tenancy/spec.md#req-005-tenant-membership-and-platform-administrator-helpers
 	 */
 	public function __construct(ICacheFactory $cacheFactory) {
 		$this->cache = $cacheFactory->createDistributed(AppIdentity::APP_ID . '_tenant_members');
@@ -72,7 +72,7 @@ class TenantMembershipCache {
 	 *
 	 * @return array<int, string>|null
 	 *
-	 * @spec openspec/specs/multi-tenancy/spec.md#req-005-tenant-membership-and-status-helpers-for-middleware
+	 * @spec openspec/specs/multi-tenancy/spec.md#req-005-tenant-membership-and-platform-administrator-helpers
 	 */
 	public function get(string $userId): ?array {
 		$ids = $this->cache->get(self::key(userId: $userId));
@@ -91,7 +91,7 @@ class TenantMembershipCache {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/multi-tenancy/spec.md#req-005-tenant-membership-and-status-helpers-for-middleware
+	 * @spec openspec/specs/multi-tenancy/spec.md#req-005-tenant-membership-and-platform-administrator-helpers
 	 */
 	public function remember(string $userId, array $tenantIds): void {
 		$this->cache->set(self::key(userId: $userId), array_values($tenantIds), self::TTL);
@@ -104,7 +104,7 @@ class TenantMembershipCache {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/multi-tenancy/spec.md#req-005-tenant-membership-and-status-helpers-for-middleware
+	 * @spec openspec/specs/multi-tenancy/spec.md#req-005-tenant-membership-and-platform-administrator-helpers
 	 */
 	public function forget(string $userId): void {
 		$this->cache->remove(self::key(userId: $userId));

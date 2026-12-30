@@ -23,12 +23,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Intake;
 use OCA\Dossiq\Service\Intake\PortalReportCase;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
+#[CoversClass(\OCA\Dossiq\Service\Intake\PortalReportCase::class)]
 #[UsesClass(\OCA\Dossiq\Service\Intake\SystemCaseStore::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\UnscopedObjectReader::class)]
 #[UsesClass(\OCA\Dossiq\Service\Intake\WrittenCase::class)]
@@ -36,7 +37,6 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Dossiq\Service\Support\ReadableDay::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeHandling::class)]
-#[CoversClass(\OCA\Dossiq\Service\Intake\PortalReportCase::class)]
 class PortalReportCaseTest extends TestCase {
 
 	/**
@@ -73,7 +73,7 @@ class PortalReportCaseTest extends TestCase {
 		$this->register = new InMemoryRegister();
 		$this->register->seed(schema: 'caseType', uuid: 'type-report', row: self::DECLARING);
 		$this->register->seed(schema: 'caseType', uuid: 'type-ordinary', row: ['title' => 'Omgevingsvergunning']);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -81,7 +81,7 @@ class PortalReportCaseTest extends TestCase {
 	 * @return PortalReportCase
 	 */
 	private function opener(): PortalReportCase {
-				$settings = $this->createMock(originalClassName: SettingsService::class);
+				$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->register);
 		$settings->method('getConfigValue')->willReturnCallback(
 			fn (string $key, string $default = ''): string => [
@@ -185,4 +185,30 @@ class PortalReportCaseTest extends TestCase {
 		self::assertArrayNotHasKey(key: 'assignedGroup', array: $case);
 		self::assertSame(expected: ['caseType' => 'type-report', 'title' => 'Melding', 'portalReportRef' => 'report-5'], actual: $case);
 	}//end testAnUnreadableReceiptLeavesTheStartDateOut()
+
+	/**
+	 * A report with no receipt moment at all gets no start date either: an empty stamp is not "now".
+	 * @return void
+	 */
+	public function testAReportWithoutAReceiptMomentLeavesTheStartDateOut(): void {
+		$case = $this->opener()->caseFor(
+			report: ['id' => 'report-6'],
+			caseType: ['id' => 'type-report', 'title' => 'Melding']
+		);
+
+		self::assertArrayNotHasKey(key: 'startDate', array: $case);
+	}//end testAReportWithoutAReceiptMomentLeavesTheStartDateOut()
+
+	/**
+	 * A readable receipt moment becomes the start date, as a calendar day.
+	 * @return void
+	 */
+	public function testAReadableReceiptMomentBecomesTheStartDate(): void {
+		$case = $this->opener()->caseFor(
+			report: ['id' => 'report-7', 'receivedAt' => '2026-03-04T23:30:00+00:00'],
+			caseType: ['id' => 'type-report', 'title' => 'Melding']
+		);
+
+		self::assertSame(expected: '2026-03-04', actual: $case['startDate']);
+	}//end testAReadableReceiptMomentBecomesTheStartDate()
 }//end class

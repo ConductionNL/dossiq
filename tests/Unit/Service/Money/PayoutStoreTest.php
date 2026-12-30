@@ -30,17 +30,18 @@ namespace OCA\Dossiq\Tests\Unit\Service\Money;
 use OCA\Dossiq\Service\Money\PayoutStore;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for PayoutStore.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Money\PayoutStore::class)]
 #[UsesClass(\OCA\Dossiq\Service\Money\MoneyStore::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\Money\PayoutStore::class)]
 final class PayoutStoreTest extends TestCase {
 
 	/**
@@ -64,7 +65,7 @@ final class PayoutStoreTest extends TestCase {
 			'accruing_amount_schema' => 'accruingAmount',
 			'payout_schema' => 'payout',
 		];
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->register);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ($config[$key] ?? $default)

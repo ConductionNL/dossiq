@@ -16,10 +16,9 @@ namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 
 use OCA\Dossiq\Service\Zgw\ZgwAuditedResource;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Zgw\ZgwAuditedResource
- */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwAuditedResource::class)]
 class ZgwAuditedResourceTest extends TestCase {
 
 	/**

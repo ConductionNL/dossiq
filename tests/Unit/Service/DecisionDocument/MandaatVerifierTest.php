@@ -22,18 +22,18 @@ use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\CaseTypeResolverInterface;
 use OCA\Dossiq\Service\DecisionDocument\MandaatVerifier;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\MandaatVerifier::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentStatuses::class)]
-#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\MandaatVerifier::class)]
 class MandaatVerifierTest extends TestCase {
 
 	/**
@@ -57,8 +57,8 @@ class MandaatVerifierTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->cases     = $this->createMock(originalClassName: CaseStatusStore::class);
-		$this->caseTypes = $this->createMock(originalClassName: CaseTypeResolverInterface::class);
+		$this->cases     = $this->createMock(CaseStatusStore::class);
+		$this->caseTypes = $this->createMock(CaseTypeResolverInterface::class);
 		$this->cases->method('loadCase')->willReturnCallback(
 			static function (string $id): ?array {
 				if ($id === 'case-1') {
@@ -76,7 +76,7 @@ class MandaatVerifierTest extends TestCase {
 	 * @return MandaatVerifier
 	 */
 	private function verifier(): MandaatVerifier {
-		return new MandaatVerifier(cases: $this->cases, caseTypes: $this->caseTypes, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		return new MandaatVerifier(cases: $this->cases, caseTypes: $this->caseTypes, logger: $this->createMock(LoggerInterface::class));
 	}//end verifier()
 
 	/**

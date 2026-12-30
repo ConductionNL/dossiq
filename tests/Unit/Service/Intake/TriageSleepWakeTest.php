@@ -25,12 +25,12 @@ use OCA\Dossiq\Service\Email\IntakeLog;
 use OCA\Dossiq\Service\Intake\TriageSleep;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
-#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 #[CoversClass(\OCA\Dossiq\Service\Intake\TriageSleep::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 class TriageSleepWakeTest extends TestCase {
 
 	use MakesCaseDateNormaliser;

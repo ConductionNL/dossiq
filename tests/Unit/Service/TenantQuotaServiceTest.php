@@ -24,10 +24,9 @@ use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\TenantQuotaService
- */
+#[CoversClass(\OCA\Dossiq\Service\TenantQuotaService::class)]
 class TenantQuotaServiceTest extends TestCase {
 	private TenantQuotaService $svc;
 

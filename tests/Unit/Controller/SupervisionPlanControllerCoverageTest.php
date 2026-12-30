@@ -32,18 +32,21 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The planned map answers an empty map without a plan, and the refusal when the plan cannot be read.
- *
- * @covers \OCA\Dossiq\Controller\SupervisionPlanController
- * @uses   \OCA\Dossiq\Service\Inspection\SupervisionPlannedMapRead
- * @uses   \OCA\Dossiq\Service\Inspection\SupervisionPlannedMap
- * @uses   \OCA\Dossiq\Service\Csv\CsvWriter
- * @uses   \OCA\Dossiq\Service\Inspection\SupervisionScheduleProposal
  */
+#[CoversClass(\OCA\Dossiq\Controller\SupervisionPlanController::class)]
+#[UsesClass(\OCA\Dossiq\Service\Inspection\SupervisionPlannedMapRead::class)]
+#[UsesClass(\OCA\Dossiq\Service\Inspection\SupervisionPlannedMap::class)]
+#[UsesClass(\OCA\Dossiq\Service\Csv\CsvWriter::class)]
+#[UsesClass(\OCA\Dossiq\Service\Inspection\SupervisionScheduleProposal::class)]
+#[UsesClass(\OCA\Dossiq\Service\Inspection\SupervisionClusterRoutes::class)]
+#[UsesClass(\OCA\Dossiq\Service\Inspection\SupervisionPlanProgress::class)]
 class SupervisionPlanControllerCoverageTest extends TestCase {
 
 	/**
@@ -59,7 +62,7 @@ class SupervisionPlanControllerCoverageTest extends TestCase {
 	 * @return SupervisionPlanController
 	 */
 	private function controller(): SupervisionPlanController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->with('month', '')->willReturn('2026-11');
 
 		return new SupervisionPlanController(
@@ -68,9 +71,9 @@ class SupervisionPlanControllerCoverageTest extends TestCase {
 			progress: new SupervisionPlanProgress(),
 			proposal: new SupervisionScheduleProposal(
 				progress: new SupervisionPlanProgress(),
-				time: $this->createMock(originalClassName: ITimeFactory::class)
+				time: $this->createMock(ITimeFactory::class)
 			),
-			l10n: $this->createMock(originalClassName: IL10N::class),
+			l10n: $this->createMock(IL10N::class),
 		);
 	}//end controller()
 
@@ -80,7 +83,7 @@ class SupervisionPlanControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->reader = $this->createMock(originalClassName: SupervisionPlanReader::class);
+		$this->reader = $this->createMock(SupervisionPlanReader::class);
 	}//end setUp()
 
 	/**

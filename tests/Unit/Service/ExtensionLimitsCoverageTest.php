@@ -29,18 +29,19 @@ use OCA\Dossiq\Service\ExtensionLimits;
 use OCA\Dossiq\Service\ExtensionRun;
 use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The ceiling of extensions, read from the TermService's cached definition.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\ExtensionLimits::class)]
 #[UsesClass(\OCA\Dossiq\Service\ExtensionRun::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
-#[CoversClass(\OCA\Dossiq\Service\ExtensionLimits::class)]
 class ExtensionLimitsCoverageTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
@@ -187,7 +188,7 @@ class ExtensionLimitsCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoUsableCacheLeavesTheCeilingAtOne(): void {
-		foreach ([$this->createMock(originalClassName: TermService::class), $this->termServiceWith(cache: 'not-a-list')] as $termService) {
+		foreach ([$this->createMock(TermService::class), $this->termServiceWith(cache: 'not-a-list')] as $termService) {
 			try {
 				$this->limits(termService: $termService)->assertAllowed(run: $this->extension(extensions: 1));
 				$this->fail(message: 'A second extension passed the default ceiling.');

@@ -31,22 +31,22 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A referral to the committee writes its advice task and holds its uuid (advice-onto-task 4.4).
  *
  * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-objections-awb-record-stays-on-dossiq-req-adv-task-02
  */
+#[CoversClass(\OCA\Dossiq\Service\Objection\AdvisoryCommitteeService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\InternalWriteMarker::class)]
 #[UsesClass(\OCA\Dossiq\Service\Advice\AdviceTransitionGuards::class)]
 #[UsesClass(\OCA\Dossiq\Service\Advice\AdviceTransitionWriter::class)]
-#[CoversClass(\OCA\Dossiq\Service\Objection\AdvisoryCommitteeService::class)]
 class AdvisoryCommitteeReferralTaskTest extends TestCase {
 
 	/**
@@ -128,14 +128,14 @@ class AdvisoryCommitteeReferralTaskTest extends TestCase {
 			}
 		};
 
-		$config = ['register' => 'reg', 'bac_advice_request_schema' => 'req', 'bezwaaradviescommissie_schema' => 'com'];
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$config = ['register' => 'reg', 'bac_advice_request_schema' => 'req', 'objection_advisory_committee_schema' => 'com'];
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			static function (string $message) use (&$warnings): void {
 				$warnings[] = $message;
@@ -145,9 +145,9 @@ class AdvisoryCommitteeReferralTaskTest extends TestCase {
 		$service = new AdvisoryCommitteeService(
 			settingsService: $settings,
 			logger: $logger,
-			adviceDelegation: $this->createMock(originalClassName: AdviceDelegationService::class),
-			auditTrail: $this->createMock(originalClassName: RecordEntryTrail::class),
-			independence: $this->createMock(originalClassName: PanelIndependenceChecker::class),
+			adviceDelegation: $this->createMock(AdviceDelegationService::class),
+			auditTrail: $this->createMock(RecordEntryTrail::class),
+			independence: $this->createMock(PanelIndependenceChecker::class),
 			adviceTasks: $tasks,
 		);
 
@@ -162,7 +162,7 @@ class AdvisoryCommitteeReferralTaskTest extends TestCase {
 	 * @return AdviceTaskStore
 	 */
 	private function tasks(string $taskId): AdviceTaskStore {
-		$tasks = $this->createMock(originalClassName: AdviceTaskStore::class);
+		$tasks = $this->createMock(AdviceTaskStore::class);
 		$tasks->expects($this->once())->method('fileObjectionReferral')->willReturnCallback(
 			function (array $request, string $rowId) use ($taskId): string {
 				$this->assertSame(expected: 'req-1', actual: $rowId);

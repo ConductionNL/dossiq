@@ -22,11 +22,12 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Notes;
 
 use OCA\Dossiq\Service\Notes\MentionedNote;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests the object type a mention notification names.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\Notes\MentionedNote::class)]
 class MentionedNoteTest extends TestCase {

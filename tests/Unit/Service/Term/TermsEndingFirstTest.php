@@ -131,7 +131,7 @@ class TermsEndingFirstTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnavailableWithoutTheTermSchema(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(null);
 		$service = new TermsEndingFirst(settingsService: $settings, terms: $this->terms());
 
@@ -178,7 +178,7 @@ class TermsEndingFirstTest extends TestCase {
 				return ($this->cases[$id] ?? []);
 			}
 		};
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($store);
 		$settings->method('getConfigValue')->willReturnMap([['register', '', '1'], ['termijn_instance_schema', '', '2'], ['case_schema', '', '3']]);
 
@@ -192,11 +192,11 @@ class TermsEndingFirstTest extends TestCase {
 	 */
 	private function terms(): CaseTermsService {
 		$sources = new CaseTermSources(
-			termService: $this->createMock(originalClassName: TermService::class),
-			declarations: $this->createMock(originalClassName: TermDeclarationReader::class),
-			timers: $this->createMock(originalClassName: TermTimerService::class),
+			termService: $this->createMock(TermService::class),
+			declarations: $this->createMock(TermDeclarationReader::class),
+			timers: $this->createMock(TermTimerService::class),
 		);
 
-		return new CaseTermsService(sources: $sources, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		return new CaseTermsService(sources: $sources, logger: $this->createMock(LoggerInterface::class));
 	}//end terms()
 }//end class

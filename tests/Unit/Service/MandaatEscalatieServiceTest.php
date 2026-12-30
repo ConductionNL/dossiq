@@ -25,18 +25,18 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\Mandate\EscalationHandover;
 use OCA\Dossiq\Service\MandaatEscalatieService;
 use OCA\Dossiq\Service\SettingsService;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-#[UsesClass(\OCA\Dossiq\Service\Support\ConfiguredSchemaWriter::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Service\MandaatEscalatieService::class)]
 #[CoversClass(\OCA\Dossiq\Service\Mandate\EscalationHandover::class)]
 #[CoversClass(\OCA\Dossiq\Service\Mandate\RoleSeat::class)]
 #[CoversClass(\OCA\Dossiq\Service\Mandate\RegisterReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ConfiguredSchemaWriter::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class MandaatEscalatieServiceTest extends TestCase {
 
 	private FakeTermijnStore $objects;

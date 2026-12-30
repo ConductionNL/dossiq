@@ -23,13 +23,13 @@ use OCA\Dossiq\Service\Lifecycle\CaseEndingActs;
 use OCA\Dossiq\Service\Lifecycle\CaseHoldActs;
 use OCA\Dossiq\Service\Lifecycle\CaseIncompleteness;
 use OCA\Dossiq\Service\Lifecycle\DraftCaseActs;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[CoversClass(\OCA\Dossiq\Service\Lifecycle\CaseActs::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class CaseActsTest extends TestCase {
 
 	/**

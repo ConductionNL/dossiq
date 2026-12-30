@@ -37,20 +37,21 @@ use OCA\Dossiq\Service\Transitions\CaseResultWriter;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use OCA\Dossiq\Service\Transitions\StatusTypeLookup;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Golden test for CaseEndingActs.
  */
+#[CoversClass(\OCA\Dossiq\Service\Lifecycle\CaseEndingActs::class)]
 #[UsesClass(\OCA\Dossiq\Service\Lifecycle\StatusRows::class)]
 #[UsesClass(\OCA\Dossiq\Service\Lifecycle\EndingLanding::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
-#[CoversClass(\OCA\Dossiq\Service\Lifecycle\CaseEndingActs::class)]
+#[UsesClass(\OCA\Dossiq\Service\Lifecycle\EndingWrite::class)]
 class CaseEndingActsGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

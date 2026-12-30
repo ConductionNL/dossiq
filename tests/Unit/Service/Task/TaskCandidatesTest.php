@@ -40,12 +40,12 @@ use OCA\Dossiq\Service\Task\EngineTaskGateway;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Task\EngineTaskGateway
- * @uses \OCA\Dossiq\Service\Task\EngineTaskPayload
- * @uses \OCA\Dossiq\Service\Task\EngineTaskRow
- */
+#[CoversClass(\OCA\Dossiq\Service\Task\EngineTaskGateway::class)]
+#[UsesClass(\OCA\Dossiq\Service\Task\EngineTaskPayload::class)]
+#[UsesClass(\OCA\Dossiq\Service\Task\EngineTaskRow::class)]
 class TaskCandidatesTest extends TestCase {
 
 	/**
@@ -202,7 +202,7 @@ class TaskCandidatesTest extends TestCase {
 		$settings->method('getConfigValue')->willReturn('1');
 		$settings->method('isOpenRegisterAvailable')->willReturn(true);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($service);
 
 		return new class ($settings, $container, new NullLogger(), $service) extends EngineTaskGateway {

@@ -36,6 +36,8 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use PHPUnit\Framework\TestCase;
@@ -49,14 +51,13 @@ use OCA\Dossiq\Tests\Support\ZrcControllerOver;
  *
  * Ensures every read endpoint that was previously @PublicPage without JWT
  * validation now enforces authentication.
- *
- * @covers \OCA\Dossiq\Controller\ZrcController
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Controller\Support\ZrcCaseParts
- * @uses \OCA\Dossiq\Controller\Support\ZrcWriteParts
- * @uses \OCA\Dossiq\Controller\Support\ZrcCaseReadAccess
- * @uses \OCA\Dossiq\Controller\Support\ZrcRelatedCases
  */
+#[CoversClass(\OCA\Dossiq\Controller\ZrcController::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcCaseParts::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcWriteParts::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcCaseReadAccess::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcRelatedCases::class)]
 class ZrcControllerAuthTest extends TestCase {
 
 	use StubsObjectStoreBridge;
@@ -113,10 +114,10 @@ class ZrcControllerAuthTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$this->zgwService = $this->createMock(originalClassName: ZgwService::class);
-		$this->l10n = $this->createMock(originalClassName: IL10N::class);
-		$this->caseRelationService = $this->createMock(originalClassName: CaseRelationService::class);
+		$this->request = $this->createMock(IRequest::class);
+		$this->zgwService = $this->createMock(ZgwService::class);
+		$this->l10n = $this->createMock(IL10N::class);
+		$this->caseRelationService = $this->createMock(CaseRelationService::class);
 
 		$this->unauthResponse = new JSONResponse(
 			data: [
@@ -135,9 +136,9 @@ class ZrcControllerAuthTest extends TestCase {
 			l10n: $this->l10n,
 			caseRelationService: $this->caseRelationService,
 			statusEffects: $this->createMock(ZrcStatusEffects::class),
-			joinHoming: $this->createMock(originalClassName: DocumentJoinHoming::class),
-			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			joinHoming: $this->createMock(DocumentJoinHoming::class),
+			mappings: $this->createMock(ZgwMappingServiceInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			openRegister: $this->bridgeOf($this->zgwService)
 		);
 	}//end setUp()

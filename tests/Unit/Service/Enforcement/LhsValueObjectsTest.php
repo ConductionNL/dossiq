@@ -29,6 +29,7 @@ use OCA\Dossiq\Service\Enforcement\LhsOverride;
 use OCA\Dossiq\Service\Enforcement\LhsQuestion;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A question names its matrix cell, and an override names its authority.

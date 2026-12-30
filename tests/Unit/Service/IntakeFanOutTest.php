@@ -40,13 +40,13 @@ use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\Intake\IntakeFanOut;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\LifecycleRegister;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * An in-memory case store that can be told to refuse one case type.
@@ -129,12 +129,13 @@ class FanOutCaseStore {
 
 /**
  * Unit tests for one submission opening several cases, tracked together.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Intake\IntakeFanOut::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Routing\RoutingNote::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[UsesClass(\OCA\Dossiq\Service\Intake\FanOutRun::class)]
-#[CoversClass(\OCA\Dossiq\Service\Intake\IntakeFanOut::class)]
 class IntakeFanOutTest extends TestCase {
 
 	/**
@@ -189,7 +190,7 @@ class IntakeFanOutTest extends TestCase {
 	 * @return IntakeFanOut The fan-out under test.
 	 */
 	private function fanOut(): IntakeFanOut {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => match ($key) {
@@ -199,10 +200,10 @@ class IntakeFanOutTest extends TestCase {
 			}
 		);
 
-		$resolver = $this->createMock(originalClassName: CaseTypeResolver::class);
+		$resolver = $this->createMock(CaseTypeResolver::class);
 		$resolver->method('effectiveCaseType')->willReturnCallback(fn (): array => $this->caseType);
 
-		$relations = $this->createMock(originalClassName: CaseRelationService::class);
+		$relations = $this->createMock(CaseRelationService::class);
 		$relations->method('addRelation')->willReturnCallback(
 			function (string $caseId, string $targetId, string $natureRelationship): array {
 				$this->relations[] = $caseId . '|' . $targetId . '|' . $natureRelationship;

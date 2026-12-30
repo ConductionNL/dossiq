@@ -26,17 +26,17 @@ namespace OCA\Dossiq\Tests\Unit\Service\DecisionDocument;
 
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\DecisionDocument\SuccessorRequest;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
 /**
  * What a successor request says without a store: its kind, its fields, its case and its template.
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
-#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[CoversClass(\OCA\Dossiq\Service\DecisionDocument\SuccessorRequest::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 final class SuccessorRequestTest extends TestCase {
 
 	/**

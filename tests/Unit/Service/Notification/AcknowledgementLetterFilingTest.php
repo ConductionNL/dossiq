@@ -24,13 +24,14 @@ namespace OCA\Dossiq\Tests\Unit\Service\Notification;
 
 use OCA\Dossiq\Kernel\Contracts\CaseFileCollectorInterface;
 use OCA\Dossiq\Service\Notification\AcknowledgementLetterFiling;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The letter's file name, content and provenance, and when nothing is filed.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\Notification\AcknowledgementLetterFiling::class)]
 class AcknowledgementLetterFilingTest extends TestCase {

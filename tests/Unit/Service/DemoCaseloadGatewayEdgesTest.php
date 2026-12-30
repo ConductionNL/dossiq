@@ -29,19 +29,20 @@ use OCA\Dossiq\Service\DemoCaseloadGateway;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Demo caseload gateway edges.
+ *
  */
-#[UsesClass(\OCA\Dossiq\Service\Support\NormalisesObjectRows::class)]
 #[CoversClass(\OCA\Dossiq\Service\DemoCaseloadGateway::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\NormalisesObjectRows::class)]
 final class DemoCaseloadGatewayEdgesTest extends TestCase {
 
 	/**
@@ -87,10 +88,10 @@ final class DemoCaseloadGatewayEdgesTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->appManager = $this->createMock(originalClassName: IAppManager::class);
+		$this->appConfig = $this->createMock(IAppConfig::class);
+		$this->container = $this->createMock(ContainerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->appManager = $this->createMock(IAppManager::class);
 
 		$this->gateway = new DemoCaseloadGateway(
 			appConfig: $this->appConfig,

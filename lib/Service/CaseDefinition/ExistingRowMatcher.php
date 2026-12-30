@@ -82,29 +82,20 @@ class ExistingRowMatcher {
 	/**
 	 * The row this instance holds for a package row, or null.
 	 *
-	 * @param object               $objectService The OpenRegister object service.
-	 * @param string               $register      The register.
-	 * @param string               $schema        The schema the row goes to.
-	 * @param string               $schemaKey     The settings key naming that schema.
-	 * @param array<string, mixed> $row           The package row, its references already
-	 *                                            pointing at ids adopted this run.
-	 * @param array<int, string>   $caseTypes     The ids of case types adopted this run.
-	 * @param array<int, string>   $match         The properties the row's seed file matches on, when it names any.
+	 * @param RowMatchRun        $run       The package row (its references already pointing at ids
+	 *                                      adopted this run) and where to look.
+	 * @param array<int, string> $caseTypes The ids of case types adopted this run.
+	 * @param array<int, string> $match     The properties the row's seed file matches on, when it names any.
 	 *
 	 * @return array<string, mixed>|null The existing row.
 	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function find(
-		object $objectService,
-		string $register,
-		string $schema,
-		string $schemaKey,
-		array $row,
+		RowMatchRun $run,
 		array $caseTypes,
 		array $match = [],
 	): ?array {
-		$run = new RowMatchRun(objectService: $objectService, register: $register, schema: $schema, schemaKey: $schemaKey, row: $row);
 		if ($match !== []) {
 			return $this->findBy(run: $run, properties: $match);
 		}

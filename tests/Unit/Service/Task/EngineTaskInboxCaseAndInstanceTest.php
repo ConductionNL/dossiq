@@ -36,12 +36,12 @@ use OCA\OpenRegister\Db\TaskInboxCriteria;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Task\EngineTaskInbox
- * @uses \OCA\Dossiq\Service\Task\EngineInboxQuery
- * @uses \OCA\Dossiq\Service\Task\InboxCriteria
- */
+#[CoversClass(\OCA\Dossiq\Service\Task\EngineTaskInbox::class)]
+#[UsesClass(\OCA\Dossiq\Service\Task\EngineInboxQuery::class)]
+#[UsesClass(\OCA\Dossiq\Service\Task\InboxCriteria::class)]
 class EngineTaskInboxCaseAndInstanceTest extends TestCase {
 
 	/**

@@ -129,33 +129,63 @@ class DigestPreferences implements DigestPreferencesInterface {
 		// caught fault with a named fallback instead, and the job keeps running.
 		try {
 			$enabled = $this->userConfig->getValueBool($userId, AppIdentity::APP_ID, self::PREF_ENABLED, true);
-			$hour = $this->hourInRange(
-				hour: $this->userConfig->getValueInt(
-					$userId,
-					AppIdentity::APP_ID,
-					self::PREF_HOUR,
-					self::DEFAULT_HOUR
-				)
-			);
-
-			$routed = $this->routing->digestEnabledFor(userId: $userId);
-			if ($routed !== null) {
-				$enabled = $routed;
-				$decided = ($this->routing->digestDecidedBy(userId: $userId) ?? $decided);
-			}
+			$hour = $this->storedHour(userId: $userId);
+			[$enabled, $decided] = $this->routedSwitch(userId: $userId, local: [$enabled, $decided]);
 		} catch (InvalidArgumentException $e) {
 			$this->logger->warning('Dossiq: the digest settings could not be read: ' . $e->getMessage());
 		} catch (Throwable $e) {
 			$this->logger->warning('Dossiq: the routed digest switch could not be read: ' . $e->getMessage());
 		}
 
-		return [
-			'enabled' => $enabled,
-			'hour' => $hour,
-			'source' => (string)$decided['source'],
-			'scope' => (string)$decided['scope'],
-		];
+		return $this->settingsOf(settings: ['enabled' => $enabled, 'hour' => $hour, 'decided' => $decided]);
 	}//end forUser()
+
+	/**
+	 * This person's stored digest hour, kept within the day.
+	 *
+	 * @param string $userId The person.
+	 *
+	 * @return integer The hour, 0 to 23.
+	 */
+	private function storedHour(string $userId): int {
+		return $this->hourInRange(
+			hour: $this->userConfig->getValueInt($userId, AppIdentity::APP_ID, self::PREF_HOUR, self::DEFAULT_HOUR)
+		);
+	}//end storedHour()
+
+	/**
+	 * The digest switch the platform routes for this person, with who decided it; the local answer when nothing routes.
+	 *
+	 * @param string                                  $userId The person.
+	 * @param array{0: bool, 1: array<string, string>} $local  The local switch, and the local source and scope.
+	 *
+	 * @return array{0: bool, 1: array<string, mixed>} The switch and who decided it.
+	 */
+	private function routedSwitch(string $userId, array $local): array {
+		$routed = $this->routing->digestEnabledFor(userId: $userId);
+		if ($routed === null) {
+			return $local;
+		}
+
+		return [$routed, ($this->routing->digestDecidedBy(userId: $userId) ?? $local[1])];
+	}//end routedSwitch()
+
+	/**
+	 * The settings as the callers read them.
+	 *
+	 * @param array{enabled: bool, hour: int, decided: array<string, mixed>} $settings Whether the digest is on, the hour it is sent
+	 *                                                                           in, and who decided the switch at which scope.
+	 *
+	 * @return array{enabled: bool, hour: int, source: string, scope: string} The settings.
+	 */
+	private function settingsOf(array $settings): array {
+		return [
+			'enabled' => $settings['enabled'],
+			'hour' => $settings['hour'],
+			'source' => (string)$settings['decided']['source'],
+			'scope' => (string)$settings['decided']['scope'],
+		];
+	}//end settingsOf()
 
 	/**
 	 * Save this person's digest settings.

@@ -32,12 +32,11 @@ use OCA\Dossiq\Service\Transitions\BesluitvormingPublishHandler;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Transitions\BesluitvormingPublishHandler
- *
- * @uses \OCA\Dossiq\Service\Transitions\ActionResult
- */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\BesluitvormingPublishHandler::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\ActionResult::class)]
 class BesluitvormingPublishHandlerTest extends TestCase {
 	/**
 	 * The publication record publish() actually returns.

@@ -39,19 +39,19 @@ namespace OCA\Dossiq\Tests\Unit\Service\Email;
 use OCA\Dossiq\Service\Email\MailGatewayInterface;
 use OCA\Dossiq\Service\Email\SenderBlocklist;
 use OCP\IAppConfig;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Covers the block half, the allow half, and the line between them.
  *
  * @spec openspec/specs/inbound-mail-filters/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\SenderBlocklist::class)]
 #[UsesClass(\OCA\Dossiq\Service\Email\InboundMessage::class)]
 #[UsesClass(\OCA\Dossiq\Service\Email\MailAddress::class)]
-#[CoversClass(\OCA\Dossiq\Service\Email\SenderBlocklist::class)]
 final class SenderBlocklistTest extends TestCase {
 
 	/**

@@ -37,6 +37,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The duplicate declaration and the candidate sent to the check.
@@ -101,10 +102,10 @@ class DuplicatePolicyDeclarationTest extends TestCase {
 	 * @return DuplicatePolicy The policy.
 	 */
 	private function policy(object $detection, array $memberOf = []): DuplicatePolicy {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($detection);
 
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isInGroup')->willReturnCallback(
 			static fn (string $uid, string $group): bool => $uid === 'alice' && in_array($group, $memberOf, true)
 		);
@@ -118,7 +119,7 @@ class DuplicatePolicyDeclarationTest extends TestCase {
 	 * @return IUser The user.
 	 */
 	private function alice(): IUser {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 
 		return $user;

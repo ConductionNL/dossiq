@@ -35,20 +35,20 @@ use OCA\Shillinq\Event\PayableRaisedEvent;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IURLGenerator;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
+#[CoversClass(\OCA\Dossiq\Service\Money\PayoutService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Money\PayoutStore::class)]
 #[UsesClass(\OCA\Dossiq\Service\Money\PayoutRequest::class)]
+#[CoversClass(\OCA\Dossiq\Service\Money\PayoutRequester::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 #[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 #[UsesClass(\OCA\Dossiq\Service\Money\MoneyStore::class)]
 #[UsesClass(\OCA\Dossiq\Service\Money\PayoutCallback::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\Money\PayoutService::class)]
-#[CoversClass(\OCA\Dossiq\Service\Money\PayoutRequester::class)]
 class PayoutServiceTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

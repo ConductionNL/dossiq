@@ -139,12 +139,12 @@ class ReviewBatches implements ReviewBatchesInterface {
 	/**
 	 * Create a batch: write it, write it on each review, and give its reviewer a task.
 	 *
-	 * @param string $caseId The case UUID.
-	 * @param string $name The batch's name.
-	 * @param string $assignee The reviewer, a Nextcloud user.
-	 * @param list<string> $documents The documents, as `BatchSelection::select()` answered them.
-	 * @param string $userId Who creates the batch.
-	 * @param array<string, string> $filter The filter the documents were taken by, recorded on the batch.
+	 * @param string                                                                                         $caseId The case UUID.
+	 * @param array{name: string, assignee: string, documents: list<string>, filter?: array<string, string>} $batch  The batch's name, the reviewer
+	 *                                                                                                          (a Nextcloud user), the documents as
+	 *                                                                                                          `BatchSelection::select()` answered them,
+	 *                                                                                                          and the filter they were taken by.
+	 * @param string                                                                                         $userId Who creates the batch.
 	 *
 	 * @return array{
 	 *     batch: array<string, mixed>,
@@ -158,23 +158,23 @@ class ReviewBatches implements ReviewBatchesInterface {
 	 * @spec openspec/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	public function create(string $caseId, string $name, string $assignee, array $documents, string $userId, array $filter = []): array {
-		$name = trim($name);
-		$this->validate(caseId: $caseId, name: $name, assignee: $assignee, documents: $documents);
+	public function create(string $caseId, array $batch, string $userId): array {
+		$name = trim($batch['name']);
+		$this->validate(caseId: $caseId, name: $name, assignee: $batch['assignee'], documents: $batch['documents']);
 
-		$fields = ['case' => $caseId, 'name' => $name, 'documents' => $documents];
-		$fields += ['filter' => $filter, 'assignee' => $assignee, 'status' => 'open'];
-		$batch = $this->store->save(batch: $fields);
+		$fields = ['case' => $caseId, 'name' => $name, 'documents' => $batch['documents']];
+		$fields += ['filter' => ($batch['filter'] ?? []), 'assignee' => $batch['assignee'], 'status' => 'open'];
+		$stored = $this->store->save(batch: $fields);
 		try {
-			$this->stampReviews(caseId: $caseId, batchId: $this->batchIdOf(batch: $batch), documents: $documents);
+			$this->stampReviews(caseId: $caseId, batchId: $this->batchIdOf(batch: $stored), documents: $batch['documents']);
 		} catch (Throwable $e) {
-			$this->withdraw(batch: $batch);
+			$this->withdraw(batch: $stored);
 			throw $e;
 		}
 
-		$assigned = $this->assign(batch: $batch, written: ['userId' => $userId] + $fields);
+		$assigned = $this->assign(batch: $stored, written: ['userId' => $userId] + $fields);
 
-		$progress = ['assessed' => 0, 'total' => count($documents)];
+		$progress = ['assessed' => 0, 'total' => count($batch['documents'])];
 		return ['batch' => $assigned['batch'], 'taskCreated' => $assigned['taskId'] !== '', 'progress' => $progress, 'access' => $assigned['access']];
 	}//end create()
 
@@ -347,11 +347,10 @@ class ReviewBatches implements ReviewBatchesInterface {
 	 * a marking: it judges them apart from the review, so it writes nothing
 	 * on the reviews and holds no document against the other batches.
 	 *
-	 * @param string $caseId The case UUID.
-	 * @param string $sampleId The recall sample.
-	 * @param string $assignee The reviewer.
-	 * @param list<string> $documents The sampled documents.
-	 * @param string $userId Who drew the sample.
+	 * @param string               $caseId   The case UUID.
+	 * @param string               $sampleId The recall sample.
+	 * @param array<string, mixed> $handover The reviewer as `assignee`, the sampled documents as `documents`
+	 *                                       (a list of strings), and who drew the sample as `userId`.
 	 *
 	 * @return array<string, mixed> The batch.
 	 *
@@ -360,12 +359,13 @@ class ReviewBatches implements ReviewBatchesInterface {
 	 * @spec openspec/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	public function createSampleBatch(string $caseId, string $sampleId, string $assignee, array $documents, string $userId): array {
+	public function createSampleBatch(string $caseId, string $sampleId, array $handover): array {
+		$documents = $handover['documents'];
 		$name = $this->l10n->n('Recall sample of %n document', 'Recall sample of %n documents', count($documents));
 		$fields = ['case' => $caseId, 'name' => $name, 'documents' => $documents];
-		$fields += ['filter' => ['recallSample' => $sampleId], 'assignee' => $assignee, 'status' => 'open'];
+		$fields += ['filter' => ['recallSample' => $sampleId], 'assignee' => $handover['assignee'], 'status' => 'open'];
 
-		return $this->assign(batch: $this->store->save(batch: $fields), written: ['userId' => $userId] + $fields)['batch'];
+		return $this->assign(batch: $this->store->save(batch: $fields), written: ['userId' => $handover['userId']] + $fields)['batch'];
 	}//end createSampleBatch()
 
 	/**

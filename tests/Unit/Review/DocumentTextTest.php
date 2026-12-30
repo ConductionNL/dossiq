@@ -21,16 +21,17 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Review;
 
 use OCA\Dossiq\Review\DocumentText;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Review\DocumentText
  *
  * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
  */
+#[CoversClass(\OCA\Dossiq\Review\DocumentText::class)]
 class DocumentTextTest extends TestCase {
 
 	/**

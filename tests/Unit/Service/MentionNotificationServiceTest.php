@@ -30,12 +30,13 @@ use OCA\Dossiq\Service\Notes\MentionedNote;
 use OCA\Dossiq\Service\Queue\MentionQueueRecords;
 use OCP\Notification\IManager;
 use OCP\Notification\INotification;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Unit tests for the MentionNotificationService class.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\MentionNotificationService::class)]
 #[CoversClass(\OCA\Dossiq\Service\Notes\MentionedNote::class)]

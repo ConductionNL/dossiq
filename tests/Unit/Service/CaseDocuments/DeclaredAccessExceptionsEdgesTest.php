@@ -27,11 +27,11 @@ use OCA\Dossiq\Service\CaseDocuments\FileRestrictionMirror;
 use OCA\Dossiq\Service\CaseDocuments\RestrictedDocumentReaders;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\CaseDocuments\DeclaredAccessExceptions
- * @uses   \OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue
- */
+#[CoversClass(\OCA\Dossiq\Service\CaseDocuments\DeclaredAccessExceptions::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue::class)]
 class DeclaredAccessExceptionsEdgesTest extends TestCase {
 
 	/**
@@ -62,7 +62,7 @@ class DeclaredAccessExceptionsEdgesTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->saved   = [];
-		$this->readers = $this->createMock(originalClassName: RestrictedDocumentReaders::class);
+		$this->readers = $this->createMock(RestrictedDocumentReaders::class);
 		$this->readers->method('withReaders')->willReturnCallback(
 			static function (array $record): array {
 				$exception = (array)($record[AccessExceptionValue::PROPERTY] ?? []);
@@ -81,7 +81,7 @@ class DeclaredAccessExceptionsEdgesTest extends TestCase {
 				return (string)$record['id'];
 			}
 		);
-		$this->files = $this->createMock(originalClassName: FileRestrictionMirror::class);
+		$this->files = $this->createMock(FileRestrictionMirror::class);
 	}//end setUp()
 
 	/**
@@ -148,7 +148,7 @@ class DeclaredAccessExceptionsEdgesTest extends TestCase {
 		self::assertNull(actual: $history[0]['old']);
 		self::assertSame(expected: 'prijzen', actual: $history[0]['reason']);
 		$at = strtotime($history[0]['at']);
-		self::assertGreaterThanOrEqual(expected: $before, actual: $at);
-		self::assertLessThanOrEqual(expected: $after, actual: $at);
+		self::assertGreaterThanOrEqual($before, actual: $at);
+		self::assertLessThanOrEqual($after, actual: $at);
 	}//end testAnUndatedExceptionIsRecordedNowOverAHistoryThatIsNotAList()
 }//end class

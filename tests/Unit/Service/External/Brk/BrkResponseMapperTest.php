@@ -24,12 +24,12 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\External\Brk;
 
 use OCA\Dossiq\Service\External\Brk\BrkResponseMapper;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
-#[UsesClass(\OCA\Dossiq\Service\External\RegisterValues::class)]
 #[CoversClass(\OCA\Dossiq\Service\External\Brk\BrkResponseMapper::class)]
+#[UsesClass(\OCA\Dossiq\Service\External\RegisterValues::class)]
 class BrkResponseMapperTest extends TestCase {
 	/**
 	 * A full record maps every field, including zakelijkGerechtigden

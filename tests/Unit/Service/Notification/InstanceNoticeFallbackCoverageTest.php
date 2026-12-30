@@ -29,19 +29,20 @@ use OCA\Dossiq\Service\Notification\ApplicantMessage;
 use OCA\Dossiq\Service\Notification\InstanceNoticeFallback;
 use OCA\Dossiq\Service\Notification\MessageMoments;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A status that cannot be named goes out unnamed; a case type that cannot be read sends nothing.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Notification\InstanceNoticeFallback::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ReferenceId::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeHandling::class)]
-#[CoversClass(\OCA\Dossiq\Service\Notification\InstanceNoticeFallback::class)]
 class InstanceNoticeFallbackCoverageTest extends TestCase {
 
 	/**
@@ -78,10 +79,10 @@ class InstanceNoticeFallbackCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->caseTypes = $this->createMock(originalClassName: CaseTypeResolverInterface::class);
-		$this->messages = $this->createMock(originalClassName: ApplicantMessage::class);
-		$this->statuses = $this->createMock(originalClassName: CaseStatusStore::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->caseTypes = $this->createMock(CaseTypeResolverInterface::class);
+		$this->messages = $this->createMock(ApplicantMessage::class);
+		$this->statuses = $this->createMock(CaseStatusStore::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**

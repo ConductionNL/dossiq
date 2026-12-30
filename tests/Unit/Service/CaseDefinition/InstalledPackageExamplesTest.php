@@ -32,6 +32,8 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Writing the examples of an installed package: refused when the package is
@@ -39,12 +41,12 @@ use Psr\Log\LoggerInterface;
  * when it has no rows; failed when the write or the ledger fails, with the
  * rows taken back; installed with its counts otherwise.
  *
- * @covers \OCA\Dossiq\Service\CaseDefinition\InstalledPackageExamples
- * @uses   \OCA\Dossiq\Service\CaseDefinition\PackageExamples
- * @uses   \OCA\Dossiq\Service\CaseDefinition\PackageExampleDates
- * @uses   \OCA\Dossiq\Service\CaseDefinition\PackageInstallRun
- * @uses   \OCA\Dossiq\Service\Support\JsonEncodedStringProperties
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\InstalledPackageExamples::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDefinition\PackageExamples::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDefinition\PackageExampleDates::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDefinition\PackageInstallRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\JsonEncodedStringProperties::class)]
 class InstalledPackageExamplesTest extends TestCase {
 	/**
 	 * The package directory.
@@ -297,8 +299,8 @@ class InstalledPackageExamplesTest extends TestCase {
 		);
 		$stamped = [];
 		$this->ledger->method('stamp')->willReturnCallback(
-			static function (string $set, string $targetSchema, string $targetObject, array $object, ?string $version = null, ?array $shipped = null, string $objectsKey = '') use (&$stamped): bool {
-				$stamped[] = [$set, $targetObject, $version, $objectsKey];
+			static function (array $row) use (&$stamped): bool {
+				$stamped[] = [$row['set'], $row['targetObject'], ($row['version'] ?? null), ($row['objectsKey'] ?? '')];
 				return true;
 			}
 		);

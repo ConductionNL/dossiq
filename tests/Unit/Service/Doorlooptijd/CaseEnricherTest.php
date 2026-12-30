@@ -23,10 +23,10 @@ namespace OCA\Dossiq\Tests\Unit\Service\Doorlooptijd;
 use DateTimeImmutable;
 use OCA\Dossiq\Service\Doorlooptijd\CaseEnricher;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The day counts the throughput dashboard derives for a case.
@@ -35,12 +35,13 @@ use Psr\Log\LoggerInterface;
  * into one place, so the move can be shown to change none of them: the days
  * left carry a sign, and the throughput of a closed case never goes below
  * zero.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Doorlooptijd\CaseEnricher::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
 #[UsesClass(\OCA\Dossiq\Service\Doorlooptijd\CaseEnrichmentBasis::class)]
-#[CoversClass(\OCA\Dossiq\Service\Doorlooptijd\CaseEnricher::class)]
 class CaseEnricherTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
@@ -51,7 +52,7 @@ class CaseEnricherTest extends TestCase {
 	 */
 	private function enricher(): CaseEnricher {
 		return new CaseEnricher(
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			dates: $this->caseDates(),
 		);
 	}//end enricher()

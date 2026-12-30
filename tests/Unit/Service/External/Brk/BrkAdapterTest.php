@@ -30,18 +30,18 @@ use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
+#[CoversClass(\OCA\Dossiq\Service\External\Brk\BrkApiAdapter::class)]
+#[CoversClass(\OCA\Dossiq\Service\External\Brk\LogBrkAdapter::class)]
+#[CoversClass(\OCA\Dossiq\Service\External\Brk\BrkLookupResult::class)]
 #[UsesClass(\OCA\Dossiq\Service\External\Brk\BrkResponseMapper::class)]
 #[UsesClass(\OCA\Dossiq\Service\External\IntegrationMode::class)]
 #[UsesClass(\OCA\Dossiq\Service\External\RegisterValues::class)]
 #[UsesClass(\OCA\Dossiq\Service\External\HalResponseBody::class)]
-#[CoversClass(\OCA\Dossiq\Service\External\Brk\BrkApiAdapter::class)]
-#[CoversClass(\OCA\Dossiq\Service\External\Brk\LogBrkAdapter::class)]
-#[CoversClass(\OCA\Dossiq\Service\External\Brk\BrkLookupResult::class)]
 class BrkAdapterTest extends TestCase {
 	/**
 	 * Build an IntegrationMode over a config map.

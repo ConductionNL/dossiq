@@ -406,7 +406,7 @@ class DecisionConcludedListenerTest extends TestCase {
 	/**
 	 * Build a listener whose decisionRef lookup resolves to $record.
 	 *
-	 * @param array<string,mixed> $record The bezwaarDecision record the search returns.
+	 * @param array<string,mixed> $record The objectionDecision record the search returns.
 	 * @param AdvisoryCommitteeService $bac The BAC service mock the listener writes through.
 	 *
 	 * @return DecisionConcludedListener

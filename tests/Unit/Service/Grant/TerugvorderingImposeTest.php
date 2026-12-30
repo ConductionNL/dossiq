@@ -25,21 +25,21 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Grant\TerugvorderingService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCP\AppFramework\OCS\OCSBadRequestException;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Imposing a draft recovery.
  *
  * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
  */
+#[CoversClass(\OCA\Dossiq\Service\Grant\TerugvorderingService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Grant\GrantSchemaLookup::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
-#[CoversClass(\OCA\Dossiq\Service\Grant\TerugvorderingService::class)]
 class TerugvorderingImposeTest extends TestCase {
 
 	/**
@@ -62,7 +62,7 @@ class TerugvorderingImposeTest extends TestCase {
 	 * @return TerugvorderingService
 	 */
 	private function service(?LoggerInterface $logger = null): TerugvorderingService {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(value: $this->store);
 		$config   = ['register' => 'dossiq', 'terugvordering_schema' => 'terugvordering'];
 		$settings->method('getConfigValue')->willReturnCallback(
@@ -149,7 +149,7 @@ class TerugvorderingImposeTest extends TestCase {
 	public function testAFailedSaveIsABadRequest(): void {
 		$this->seedRecovery();
 		$this->store->refusedSchemas = ['terugvordering'];
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects(matcher: $this->once())->method('error')->with('Dossiq subsidie: impose recovery failed: Save refused for terugvordering');
 
 		$this->expectException(exception: OCSBadRequestException::class);

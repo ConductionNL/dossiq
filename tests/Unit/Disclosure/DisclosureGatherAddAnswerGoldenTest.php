@@ -38,6 +38,8 @@ use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\IL10N;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -45,12 +47,11 @@ use RuntimeException;
 
 /**
  * Golden tests for DisclosureGatherAdd::addPicks().
- *
- * @covers \OCA\Dossiq\Disclosure\DisclosureGatherAdd
- * @uses \OCA\Dossiq\Disclosure\DisclosurePickRun
- * @uses \OCA\Dossiq\Disclosure\DisclosurePickedFile
- * @uses \OCA\Dossiq\Service\Documents\CallerReadable
  */
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureGatherAdd::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosurePickRun::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosurePickedFile::class)]
+#[UsesClass(\OCA\Dossiq\Service\Documents\CallerReadable::class)]
 class DisclosureGatherAddAnswerGoldenTest extends TestCase {
 
 	/**
@@ -102,10 +103,10 @@ class DisclosureGatherAddAnswerGoldenTest extends TestCase {
 		$this->rootFolder = $this->createMock(IRootFolder::class);
 		$this->store = $this->createMock(DocumentRecordStore::class);
 		$this->collector = $this->createMock(CaseFileCollector::class);
-		$this->sources = $this->createMock(originalClassName: DisclosureSources::class);
+		$this->sources = $this->createMock(DisclosureSources::class);
 		$this->accessGuard = $this->createMock(CaseAccessQuestion::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
-		$this->collection = $this->createMock(originalClassName: DisclosureCollection::class);
+		$this->collection = $this->createMock(DisclosureCollection::class);
 		$this->user = $this->createMock(IUser::class);
 		$this->user->method('getUID')->willReturn('anna');
 	}//end setUp()

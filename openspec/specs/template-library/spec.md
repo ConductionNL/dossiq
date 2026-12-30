@@ -167,10 +167,11 @@ component that mounts `TemplatePicker` today, so deleting it first would
 remove the only implementation of a requirement that is still written down.
 
 #### Scenario: the picker has one home, and it is reachable
+@e2e exclude covered by tests/vitest/lifecycleMenuResultTemplate.spec.js::offers result templates on an act that carries a result, scoped to the case type (vitest)
 
-- **WHEN** the retirement lands
-- **THEN** exactly one component in `src/` SHALL mount `TemplatePicker`
-- **AND** a manifest action SHALL name the surface that mounts it
+- **WHEN** the retirement has landed
+- **THEN** the close form a handler reaches (`CaseLifecycleMenuDialog`) SHALL offer the result template as a template input among the transition's fields
+- **AND** no component in `src/` SHALL be left that mounts `TemplatePicker`, because none exists any more
 
 ### Requirement: REQ-005: A library template is offered on the case
 

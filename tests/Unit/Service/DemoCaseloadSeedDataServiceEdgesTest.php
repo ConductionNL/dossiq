@@ -36,8 +36,6 @@ use OCA\Dossiq\Service\DemoSeedRun;
 use OCA\Dossiq\Service\Task\EngineTaskGateway;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
 use OCP\IUserSession;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
@@ -45,15 +43,18 @@ use ReflectionMethod;
 use RuntimeException;
 use stdClass;
 use Stringable;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 require_once __DIR__ . '/../../Support/function-shadows.php';
 
 /**
  * Edge cases of DemoCaseloadSeedDataService.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\DemoCaseloadSeedDataService::class)]
 #[UsesClass(\OCA\Dossiq\Service\DemoSeedRun::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
-#[CoversClass(\OCA\Dossiq\Service\DemoCaseloadSeedDataService::class)]
 class DemoCaseloadSeedDataServiceEdgesTest extends TestCase {
 
 	/**

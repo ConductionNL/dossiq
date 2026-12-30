@@ -15,15 +15,15 @@ use DateTimeImmutable;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\Mandate\RoleHolders;
 use OCA\Dossiq\Service\SettingsService;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
+#[CoversClass(\OCA\Dossiq\Service\Mandate\RoleHolders::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\Mandate\RoleHolders::class)]
 class RoleHoldersTest extends TestCase {
 
 	/**
@@ -82,4 +82,19 @@ class RoleHoldersTest extends TestCase {
 			$this->assertSame(RefusedException::STATUS_INDETERMINATE, $e->getStatus());
 		}
 	}//end testAnUnconfiguredStoreHasNoHoldersAndAFailingOneIsUnknown()
+	public function testAnAssignmentOfAnotherRoleIsNotCountedEvenWhenTheStoreReturnsIt(): void {
+		$store = new class {
+			public function searchObjectsBySlug(string $register, string $schema, array $filters): array {
+				// A store that ignores the filter, as a degraded index may.
+				return [['userId' => 'els', 'roleId' => 'r-intake'], ['userId' => 'pieter', 'roleId' => 'r-vv']];
+			}
+		};
+		$settings = $this->createMock(SettingsService::class);
+		$settings->method('getObjectService')->willReturn($store);
+		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key): string => ['register' => 'dossiq', 'medewerker_rol_toewijzing_schema' => 'medewerkerRolToewijzing'][$key] ?? '');
+
+		$holders = new RoleHolders($settings, $this->createMock(LoggerInterface::class));
+
+		$this->assertSame(['pieter'], $holders->holdersOf(['r-vv'], new DateTimeImmutable('2026-12-07')));
+	}//end testAnAssignmentOfAnotherRoleIsNotCountedEvenWhenTheStoreReturnsIt()
 }//end class

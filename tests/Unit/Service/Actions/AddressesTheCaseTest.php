@@ -17,10 +17,9 @@ use OCA\Dossiq\Service\Actions\AddressesTheCase;
 use OCA\Dossiq\Service\CaseDocuments\CorrespondentWriter;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Actions\AddressesTheCase
- */
+#[CoversClass(\OCA\Dossiq\Service\Actions\AddressesTheCase::class)]
 class AddressesTheCaseTest extends TestCase {
 
 	/**

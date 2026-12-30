@@ -29,18 +29,20 @@ use OCA\Dossiq\Service\Email\MailMessageSource;
 use OCA\Dossiq\Service\Email\NextcloudMailGateway;
 use OCA\Mail\Events\NewMessagesSynchronized;
 use OCP\App\IAppManager;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 require_once __DIR__ . '/../../../Support/Mail/NewMessagesSynchronized.php';
 
 /**
  * The gateway's reads and moves through Mail's services, and their failures.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\NextcloudMailGateway::class)]
 #[UsesClass(\OCA\Dossiq\Service\Email\MailServices::class)]
 #[UsesClass(\OCA\Dossiq\Service\Email\MailEntityValues::class)]
 #[UsesClass(\OCA\Dossiq\Service\Email\MailMessageCalls::class)]
@@ -49,7 +51,6 @@ require_once __DIR__ . '/../../../Support/Mail/NewMessagesSynchronized.php';
 #[UsesClass(\OCA\Dossiq\Service\Email\MailDraftHandoff::class)]
 #[UsesClass(\OCA\Dossiq\Service\Email\MailSourceReader::class)]
 #[UsesClass(\OCA\Dossiq\Service\Email\ThreadingLookup::class)]
-#[CoversClass(\OCA\Dossiq\Service\Email\NextcloudMailGateway::class)]
 class NextcloudMailGatewayServicesTest extends TestCase {
 
 	/**

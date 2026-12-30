@@ -104,8 +104,8 @@ describe('SubstitutionSettings', () => {
 		expect(wrapper.vm.substitutions).toEqual([])
 		expect(wrapper.vm.loading).toBe(false)
 		expect(console.error).toHaveBeenCalledWith(
-			'[SubstitutionSettings] load failed',
-			expect.any(Error),
+			'[dossiq] [SubstitutionSettings] load failed',
+			{ error: expect.any(Error) },
 		)
 	})
 
@@ -138,8 +138,8 @@ describe('SubstitutionSettings', () => {
 		expect(mockGet).toHaveBeenCalledTimes(1)
 		expect(wrapper.vm.ownSubstitutions).toHaveLength(2)
 		expect(console.error).toHaveBeenCalledWith(
-			'[SubstitutionSettings] revoke failed',
-			expect.any(Error),
+			'[dossiq] [SubstitutionSettings] revoke failed',
+			{ error: expect.any(Error) },
 		)
 	})
 

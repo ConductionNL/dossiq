@@ -102,25 +102,23 @@
 
 <script>
 import axios from '@nextcloud/axios'
-import { subscribe, unsubscribe } from '@nextcloud/event-bus'
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
 import { caseTypeWidget } from '../../mixins/caseTypeWidget.js'
+import { readsOnPageRefresh } from '../../mixins/readsOnPageRefresh.js'
 import {
 	blueprintSections,
 	blueprintSummary,
 	parentTitleOf,
 } from '../../utils/caseTypeBlueprint.js'
 
-const PAGE_REFRESH = 'cn:page:refresh'
-
 export default {
 	name: 'CaseTypeBlueprintWidget',
 
 	components: { NcLoadingIcon },
 
-	mixins: [caseTypeWidget],
+	mixins: [caseTypeWidget, readsOnPageRefresh],
 
 	data() {
 		return {
@@ -212,25 +210,6 @@ export default {
 			}
 			return fields
 		},
-	},
-
-	/**
-	 * Read the blueprint once the widget is on the page.
-	 *
-	 * @return {Promise<void>}
-	 *
-	 * @spec openspec/specs/case-types/spec.md
-	 */
-	async mounted() {
-		// Saving a status or an attribute anywhere on the page bumps the page
-		// refresh signal; the blueprint re-reads rather than the reader
-		// reloading the page.
-		subscribe(PAGE_REFRESH, this.load)
-		await this.load()
-	},
-
-	beforeUnmount() {
-		unsubscribe(PAGE_REFRESH, this.load)
 	},
 
 	methods: {

@@ -26,17 +26,17 @@ use OCA\Dossiq\Service\Dmn\StoredDecisionTables;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryDecisionTableStore;
 use Opis\JsonSchema\Validator;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 use UnexpectedValueException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Service\Dmn\StoredDecisionTables::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class StoredDecisionTablesTest extends TestCase {
 
 	/**
@@ -331,11 +331,11 @@ class StoredDecisionTablesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableRegisterIsReported(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(null);
 		$absent = new StoredDecisionTables(
 			settingsService: $settings,
-			container: $this->createMock(originalClassName: ContainerInterface::class)
+			container: $this->createMock(ContainerInterface::class)
 		);
 
 		try {

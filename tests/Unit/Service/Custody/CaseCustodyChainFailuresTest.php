@@ -18,6 +18,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Custody;
 
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\Custody\CaseCustodyChain;
+use OCA\Dossiq\Service\Custody\CustodyMove;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
@@ -26,6 +27,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * An object service over the in-memory register whose saves can be made to
@@ -85,18 +88,16 @@ class CustodyFailingObjectService {
 	}//end saveObject()
 }//end class
 
-/**
- * @covers \OCA\Dossiq\Service\Custody\CaseCustodyChain
- * @uses \OCA\Dossiq\Tests\Support\InMemoryRegister
- * @uses \OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\Custody\CustodyMove
- * @uses \OCA\Dossiq\Service\Custody\CustodyRows
- * @uses \OCA\Dossiq\Service\Custody\DossierRegister
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[CoversClass(\OCA\Dossiq\Service\Custody\CaseCustodyChain::class)]
+#[UsesClass(\OCA\Dossiq\Tests\Support\InMemoryRegister::class)]
+#[UsesClass(\OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\CustodyMove::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\CustodyRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class CaseCustodyChainFailuresTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
@@ -161,14 +162,10 @@ class CaseCustodyChainFailuresTest extends TestCase {
 	 * @return array The opened holding.
 	 */
 	private function move(string $movedAt='2026-04-12T14:30:00+02:00'): array {
-		return $this->chain()->move(
-			caseId: 'case-1',
-			organisationUnit: 'toezicht',
-			handler: 'sofie',
-			reason: 'Handhaving',
-			movedBy: 'jan',
-			movedAt: $movedAt,
-		);
+		return $this->chain()->move(CustodyMove::create(
+			holder: ['caseId' => 'case-1', 'organisationUnit' => 'toezicht', 'handler' => 'sofie'],
+			credit: ['reason' => 'Handhaving', 'movedBy' => 'jan', 'movedAt' => $movedAt],
+		));
 	}//end move()
 
 	/**

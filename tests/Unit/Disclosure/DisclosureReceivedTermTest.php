@@ -25,14 +25,14 @@ use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use OCA\Dossiq\Disclosure\DisclosureReceivedTerm;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use stdClass;
 
-/**
- * @covers \OCA\Dossiq\Disclosure\DisclosureReceivedTerm
- * @uses   \OCA\Dossiq\Service\TermKind
- */
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureReceivedTerm::class)]
+#[UsesClass(\OCA\Dossiq\Service\TermKind::class)]
 class DisclosureReceivedTermTest extends TestCase {
 
 	/**
@@ -55,7 +55,7 @@ class DisclosureReceivedTermTest extends TestCase {
 				return null;
 			}
 		);
-		$terms = $this->createMock(originalClassName: TermService::class);
+		$terms = $this->createMock(TermService::class);
 		if ($instances === null) {
 			$terms->method('instancesForCase')->willThrowException(new RuntimeException('store down'));
 		} else {
@@ -109,7 +109,7 @@ class DisclosureReceivedTermTest extends TestCase {
 	public function testWithoutTheEngineOrTheServiceItIsNotAvailable(): void {
 		self::assertFalse($this->term([], engine: false)->isAvailable());
 
-		$bare = new DisclosureReceivedTerm(settingsService: $this->createMock(originalClassName: SettingsService::class));
+		$bare = new DisclosureReceivedTerm(settingsService: $this->createMock(SettingsService::class));
 		self::assertFalse($bare->isAvailable());
 		self::assertSame('the term service is not available.', $bare->refusal(caseId: 'c1', deadline: ''));
 	}//end testWithoutTheEngineOrTheServiceItIsNotAvailable()
@@ -125,8 +125,7 @@ class DisclosureReceivedTermTest extends TestCase {
 			'c1',
 			'termijngebeurtenis',
 			'De wettelijke termijn is niet gestart: the case has no statutory term.',
-			['event' => 'not-started', 'term' => 'statutory'],
-			'internal'
+			['fields' => ['event' => 'not-started', 'term' => 'statutory'], 'visibility' => 'internal'],
 		);
 
 		$this->term([], timeline: $timeline)->noteNotStarted(caseId: 'c1', reason: 'the case has no statutory term.');

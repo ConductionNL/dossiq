@@ -26,6 +26,7 @@ use OCA\Dossiq\Service\Intake\IntakeObjectDrain;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The drain, driven with the shipped portal-request plan.
@@ -82,14 +83,16 @@ class IntakeObjectDrainTest extends TestCase {
 		return $this->drain()->drain(
 			sources: $sources,
 			plan: DrainIntakeObjectsCommand::PLAN,
-			existing: static fn (array $source): string => $existing,
-			submit: function (array $case) use ($answer): array {
-				$this->written[] = $case;
-				return ($answer ?? ['id' => 'case-' . count($this->written)]);
-			},
-			markSource: function (array $source, string $caseId): void {
-				$this->marked[(string)$source['id']] = $caseId;
-			},
+			calls: [
+				'existing' => static fn (array $source): string => $existing,
+				'submit' => function (array $case) use ($answer): array {
+					$this->written[] = $case;
+					return ($answer ?? ['id' => 'case-' . count($this->written)]);
+				},
+				'markSource' => function (array $source, string $caseId): void {
+					$this->marked[(string)$source['id']] = $caseId;
+				},
+			],
 			apply: $apply
 		);
 	}//end run()
@@ -179,13 +182,15 @@ class IntakeObjectDrainTest extends TestCase {
 		$failing = $this->drain()->drain(
 			sources: [['id' => 'pv-7', 'kind' => 'bezwaarschrift']],
 			plan: DrainIntakeObjectsCommand::PLAN,
-			existing: static fn (array $source): string => '',
-			submit: static function (array $case): array {
-				throw new RuntimeException('down');
-			},
-			markSource: function (array $source, string $caseId): void {
-				$this->marked[(string)$source['id']] = $caseId;
-			},
+			calls: [
+				'existing' => static fn (array $source): string => '',
+				'submit' => static function (array $case): array {
+					throw new RuntimeException('down');
+				},
+				'markSource' => function (array $source, string $caseId): void {
+					$this->marked[(string)$source['id']] = $caseId;
+				},
+			],
 			apply: true
 		);
 		$this->assertSame('write-failed', $failing['refused'][0]['findings'][0]['code']);

@@ -18,15 +18,16 @@ namespace OCA\Dossiq\Tests\Unit\Service\Intake;
 
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Service\Intake\CaseTypeProperties;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
 /**
  * Answers to property entries.
+ *
  */
-#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Service\Intake\CaseTypeProperties::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class CaseTypePropertiesTest extends TestCase {
 
 	/**
@@ -44,7 +45,7 @@ class CaseTypePropertiesTest extends TestCase {
 	 * @return CaseTypeProperties
 	 */
 	private function properties(string $schema): CaseTypeProperties {
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ($key === 'property_definition_schema') ? $schema : $default
 		);

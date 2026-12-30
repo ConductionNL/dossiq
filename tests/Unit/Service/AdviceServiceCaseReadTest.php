@@ -48,26 +48,26 @@ final class AdviceServiceCaseReadTest extends TestCase {
 	 * @return AdviceService
 	 */
 	private function service(?array $tasks, ?array $rows=null): AdviceService {
-		$store = $this->createMock(originalClassName: AdviceTaskStore::class);
+		$store = $this->createMock(AdviceTaskStore::class);
 		$store->method('adviceRequestsOn')->with('case-1')->willReturn($tasks);
-		$settings   = $this->createMock(originalClassName: SettingsService::class);
-		$repository = $this->createMock(originalClassName: AdviceRepository::class);
+		$settings   = $this->createMock(SettingsService::class);
+		$repository = $this->createMock(AdviceRepository::class);
 		$rows ??= [['id' => 'row-1', 'status' => 'requested'], ['id' => 'row-2', 'status' => 'received']];
 		$repository->method('findForCase')->with('case-1')->willReturn($rows);
 
 		return new AdviceService(
 			settingsService: $settings,
-			userSession: $this->createMock(originalClassName: IUserSession::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			userSession: $this->createMock(IUserSession::class),
+			logger: $this->createMock(LoggerInterface::class),
 			filing: new AdviceRequestFiling(
-				delegation: $this->createMock(originalClassName: AdviceDelegationService::class),
+				delegation: $this->createMock(AdviceDelegationService::class),
 				settingsService: $settings,
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				logger: $this->createMock(LoggerInterface::class),
 				taskStore: $store
 			),
 			repository: $repository,
-			guard: $this->createMock(originalClassName: AdviceAuthorizationGuard::class),
-			notifier: $this->createMock(originalClassName: AdviceNotifier::class),
+			guard: $this->createMock(AdviceAuthorizationGuard::class),
+			notifier: $this->createMock(AdviceNotifier::class),
 			dates: $this->caseDates(),
 		);
 	}//end service()

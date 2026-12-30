@@ -29,20 +29,20 @@ use OCA\Decidiq\Event\GovernanceBodyStateRequestedEvent;
 use OCA\Dossiq\Service\Governance\GovernanceBodyReader;
 use OCA\Dossiq\Tests\Support\MakesBezwaarAuditTrail;
 use OCP\EventDispatcher\IEventDispatcher;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
+#[CoversClass(\OCA\Dossiq\Service\Governance\GovernanceBodyReader::class)]
 #[UsesClass(\OCA\Dossiq\Service\Objection\AdvisoryCommitteeService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Audit\RecordEntryTrail::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectAuditEvents::class)]
 #[UsesClass(\OCA\Dossiq\Service\Advice\AdviceTransitionGuards::class)]
 #[UsesClass(\OCA\Dossiq\Service\Advice\AdviceTransitionWriter::class)]
 #[UsesClass(\OCA\Dossiq\Service\Audit\RecordEntryCommand::class)]
-#[CoversClass(\OCA\Dossiq\Service\Governance\GovernanceBodyReader::class)]
 class GovernanceBodyReaderTest extends TestCase {
 	use MakesBezwaarAuditTrail;
 
@@ -188,7 +188,7 @@ class GovernanceBodyReaderTest extends TestCase {
 	 */
 	public function testACommitteeArchivedInDecidiqRefusesANewReferral(): void {
 		$this->startBezwaarStore();
-		$this->store->seed('bezwaaradviescommissie', 'committee-1', ['name' => 'BAC', 'active' => true, 'governanceBodyId' => 'gb-9']);
+		$this->store->seed('objectionAdvisoryCommittee', 'committee-1', ['name' => 'BAC', 'active' => true, 'governanceBodyId' => 'gb-9']);
 
 		$service = $this->realAdvisoryService(
 			trail: $this->bezwaarAuditTrail(),
@@ -207,7 +207,7 @@ class GovernanceBodyReaderTest extends TestCase {
 	 */
 	public function testWithoutDecidiqTheLocalRowDecides(): void {
 		$this->startBezwaarStore();
-		$this->store->seed('bezwaaradviescommissie', 'committee-1', ['name' => 'BAC', 'active' => true]);
+		$this->store->seed('objectionAdvisoryCommittee', 'committee-1', ['name' => 'BAC', 'active' => true]);
 
 		$service = $this->realAdvisoryService(trail: $this->bezwaarAuditTrail(), governanceBodies: $this->reader(mode: 'absent'));
 

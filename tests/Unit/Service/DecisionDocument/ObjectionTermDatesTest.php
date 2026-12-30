@@ -37,11 +37,12 @@ use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCA\Dossiq\Tests\Unit\Service\SlaCalculatorFake;
 use OCA\Dossiq\Tests\Unit\Service\WorkingCalendarFake;
 use OCA\Dossiq\Tests\Unit\Service\WorkingCalendarServiceFake;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\ObjectionTermDates::class)]
 #[UsesClass(\OCA\Dossiq\Service\TermTimerService::class)]
 #[UsesClass(\OCA\Dossiq\Service\WorkingDayCalculator::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
@@ -51,7 +52,6 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Dossiq\Service\Term\CalendarDay::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\EngineTimerCalls::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\TermTimerConfigs::class)]
-#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\ObjectionTermDates::class)]
 class ObjectionTermDatesTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

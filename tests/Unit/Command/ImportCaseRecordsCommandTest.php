@@ -33,30 +33,31 @@ use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Tester\CommandTester;
 
 /**
  * Built on the real import class over an in-memory register.
- *
- * @covers \OCA\Dossiq\Command\ImportCaseRecordsCommand
- * @covers \OCA\Dossiq\Service\Import\RecordImportSteps
- * @uses   \OCA\Dossiq\Service\Import\CaseRecordImport
- * @uses   \OCA\Dossiq\Service\Import\RecordImportAnswer
- * @uses   \OCA\Dossiq\Service\Term\PeriodDays
- * @uses   \OCA\Dossiq\Service\Import\RecordCaseMapping
- * @uses \OCA\Dossiq\Service\Import\RecordFieldShape
- * @uses   \OCA\Dossiq\Service\Import\RecordImportStore
- * @uses   \OCA\Dossiq\Service\Term\TermCarryOver
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\Import\RecordImportReferences
- * @uses \OCA\Dossiq\Service\Import\RecordMappingRun
- * @uses \OCA\Dossiq\Service\Import\RecordImportRequest
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- * @uses \OCA\Dossiq\Service\Term\CarriedTerm
- * @uses \OCA\Dossiq\Service\Import\RecordLookups
  */
+#[CoversClass(\OCA\Dossiq\Command\ImportCaseRecordsCommand::class)]
+#[CoversClass(\OCA\Dossiq\Service\Import\RecordImportSteps::class)]
+#[UsesClass(\OCA\Dossiq\Service\Import\CaseRecordImport::class)]
+#[UsesClass(\OCA\Dossiq\Service\Import\RecordImportAnswer::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\PeriodDays::class)]
+#[UsesClass(\OCA\Dossiq\Service\Import\RecordCaseMapping::class)]
+#[UsesClass(\OCA\Dossiq\Service\Import\RecordFieldShape::class)]
+#[UsesClass(\OCA\Dossiq\Service\Import\RecordImportStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermCarryOver::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Import\RecordImportReferences::class)]
+#[UsesClass(\OCA\Dossiq\Service\Import\RecordMappingRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\Import\RecordImportRequest::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\CarriedTerm::class)]
+#[UsesClass(\OCA\Dossiq\Service\Import\RecordLookups::class)]
 class ImportCaseRecordsCommandTest extends TestCase {
 
 	use MakesCaseDateNormaliser;
@@ -103,9 +104,9 @@ class ImportCaseRecordsCommandTest extends TestCase {
 		$apps = $this->createMock(IAppManager::class);
 		$apps->method('isInstalled')->willReturn($installed);
 		$dates = $this->caseDates();
-		$terms = $this->createMock(originalClassName: TermService::class);
+		$terms = $this->createMock(TermService::class);
 		$terms->method('instancesForCase')->willReturn(value: $instances);
-		$timers = $this->createMock(originalClassName: TermTimerService::class);
+		$timers = $this->createMock(TermTimerService::class);
 		$timers->method('armBeslistermijn')->willReturn(value: 'timer-1');
 
 		$import = new CaseRecordImport(
@@ -121,8 +122,8 @@ class ImportCaseRecordsCommandTest extends TestCase {
 				store: new RecordImportStore(
 					settingsService: $settings,
 					mapping: new RecordCaseMapping(dates: $dates),
-					time: $this->createMock(originalClassName: ITimeFactory::class),
-					logger: $this->createMock(originalClassName: LoggerInterface::class)
+					time: $this->createMock(ITimeFactory::class),
+					logger: $this->createMock(LoggerInterface::class)
 				),
 			),
 		);

@@ -20,13 +20,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Kcc;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Service\Kcc\RoutingTableEvaluator;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
+#[CoversClass(\OCA\Dossiq\Service\Kcc\RoutingTableEvaluator::class)]
 #[UsesClass(\OCA\Dossiq\Service\Kcc\RoutingRuleOrder::class)]
 #[UsesClass(\OCA\Dossiq\Service\Kcc\RuleConditions::class)]
-#[CoversClass(\OCA\Dossiq\Service\Kcc\RoutingTableEvaluator::class)]
 class RoutingTableEvaluatorTest extends TestCase {
 
 	private RoutingTableEvaluator $evaluator;

@@ -15,11 +15,41 @@ export const NEWEST_TERM_DEFINITIONS = 3
  * @spec openspec/specs/admin-settings/spec.md
  */
 export function newestTermDefinitions(definitions, limit = NEWEST_TERM_DEFINITIONS) {
-	return [...definitions]
-		.sort(
-			(a, b) =>
-				String(b.validFrom ?? '').localeCompare(String(a.validFrom ?? ''))
-				|| Number(b.version ?? 1) - Number(a.version ?? 1),
-		)
-		.slice(0, limit)
+	return [...definitions].sort(newestFirst).slice(0, limit)
+}
+
+/**
+ * Compare two term definitions: the later validity first, then the higher version.
+ *
+ * @param {object} a One definition.
+ * @param {object} b The other.
+ * @return {number} The comparison.
+ * @spec openspec/specs/admin-settings/spec.md
+ */
+function newestFirst(a, b) {
+	return (
+		validFromOf(b).localeCompare(validFromOf(a)) || versionOf(b) - versionOf(a)
+	)
+}
+
+/**
+ * A definition's validity start as text, '' when it has none.
+ *
+ * @param {object} definition The definition.
+ * @return {string} The date.
+ * @spec openspec/specs/admin-settings/spec.md
+ */
+function validFromOf(definition) {
+	return String(definition.validFrom ?? '')
+}
+
+/**
+ * A definition's version number, 1 when it has none.
+ *
+ * @param {object} definition The definition.
+ * @return {number} The version.
+ * @spec openspec/specs/admin-settings/spec.md
+ */
+function versionOf(definition) {
+	return Number(definition.version ?? 1)
 }

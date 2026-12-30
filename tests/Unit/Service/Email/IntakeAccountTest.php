@@ -29,11 +29,12 @@ namespace OCA\Dossiq\Tests\Unit\Service\Email;
 
 use OCA\Dossiq\Service\Email\IntakeAccount;
 use OCP\IAppConfig;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Unit tests for the intake mailbox setting.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\Email\IntakeAccount::class)]
 class IntakeAccountTest extends TestCase {

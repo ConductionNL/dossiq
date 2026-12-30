@@ -27,18 +27,18 @@ use OCA\Dossiq\Service\Lifecycle\SilenceCloseService;
 use OCA\Dossiq\Service\Lifecycle\SilenceCloseSteps;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use OCP\IUserSession;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
+#[CoversClass(\OCA\Dossiq\Service\Lifecycle\SilenceCloseService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Lifecycle\SilenceCloseSteps::class)]
 #[UsesClass(\OCA\Dossiq\Service\Lifecycle\CaseJournal::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\RowList::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SessionUid::class)]
-#[CoversClass(\OCA\Dossiq\Service\Lifecycle\SilenceCloseService::class)]
 class SilenceCloseServiceTest extends TestCase {
 
 	/**

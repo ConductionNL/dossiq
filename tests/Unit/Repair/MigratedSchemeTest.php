@@ -22,13 +22,13 @@ namespace OCA\Dossiq\Tests\Unit\Repair;
 
 use OCA\Dossiq\Repair\MigratedScheme;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for MigratedScheme.
- *
- * @covers \OCA\Dossiq\Repair\MigratedScheme
  */
+#[CoversClass(\OCA\Dossiq\Repair\MigratedScheme::class)]
 class MigratedSchemeTest extends TestCase {
 
 	/**
@@ -37,7 +37,7 @@ class MigratedSchemeTest extends TestCase {
 	 * @return void
 	 */
 	public function testPropertiesReadBack(): void {
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$value = new MigratedScheme(
 			scheme: ['schemeName' => 'Innovatiefonds'],
 			name: 'Innovatiefonds',

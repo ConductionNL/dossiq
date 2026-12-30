@@ -22,6 +22,7 @@ use OCA\Dossiq\Service\OptOutGate;
 use OCP\IL10N;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(\OCA\Dossiq\Service\Email\CaseMailOptOut::class)]
 class CaseMailOptOutDecisionTest extends TestCase {

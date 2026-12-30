@@ -39,14 +39,15 @@ use OCA\Shillinq\Event\PayableCancelRequestedEvent;
 use OCA\Shillinq\Event\PayableRaisedEvent;
 use OCA\Shillinq\Event\PayablesRequestedEvent;
 use OCP\EventDispatcher\IEventDispatcher;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
+#[CoversClass(\OCA\Dossiq\Service\Money\AmountObjectionService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Money\ObjectionRun::class)]
 #[UsesClass(\OCA\Dossiq\Service\Money\PayoutReader::class)]
 #[UsesClass(\OCA\Dossiq\Service\Money\PayoutRequester::class)]
@@ -61,7 +62,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\TermStarts::class)]
-#[CoversClass(\OCA\Dossiq\Service\Money\AmountObjectionService::class)]
 class AmountObjectionServiceFailuresTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

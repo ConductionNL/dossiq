@@ -24,11 +24,12 @@ namespace OCA\Dossiq\Tests\Unit\Service\Map;
 
 use OCA\Dossiq\Service\Map\MapLayerHosts;
 use OCP\IAppConfig;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Which URLs give an origin, and how the list is read and grown.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\Map\MapLayerHosts::class)]
 class MapLayerHostsTest extends TestCase {
@@ -77,6 +78,7 @@ class MapLayerHostsTest extends TestCase {
 	public function testOnlyAPlainHttpsHostGivesAnOrigin(): void {
 		$this->assertNull(MapLayerHosts::originOf('http://gis.example.nl/wms'));
 		$this->assertNull(MapLayerHosts::originOf('https://user:pw@gis.example.nl/wms'));
+		$this->assertNull(MapLayerHosts::originOf('https://user@gis.example.nl/wms'));
 		$this->assertNull(MapLayerHosts::originOf('https://*.example.nl/wms'));
 		$this->assertNull(MapLayerHosts::originOf('https://localhost/wms'));
 		$this->assertNull(MapLayerHosts::originOf('https://gis.example.nl;script-src/x'));

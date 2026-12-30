@@ -44,21 +44,22 @@ use OCA\Dossiq\Service\FormsIntakeService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\RealSchemaValidator;
 use OCA\OpenRegister\Service\Form\FormSubmission;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A bound form opens a clocked case; anything else opens nothing.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\FormsIntakeService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 #[UsesClass(\OCA\Dossiq\Service\Intake\IntakeFormBinding::class)]
 #[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DocumentListingLabels::class)]
-#[CoversClass(\OCA\Dossiq\Service\FormsIntakeService::class)]
 class FormsIntakeServiceTest extends TestCase {
 
 	/**

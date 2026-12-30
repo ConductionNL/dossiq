@@ -20,6 +20,7 @@ use OCA\Dossiq\Service\Email\AuthenticationResult;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(\OCA\Dossiq\Service\Email\AuthenticationResult::class)]
 class AuthenticationResultTest extends TestCase {

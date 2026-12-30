@@ -41,13 +41,13 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Architecture;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * No file under lib/ holds a holiday list, except the one on its way out.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class NoLocalCalendarTest extends TestCase {
 	/**
 	 * The repository root.

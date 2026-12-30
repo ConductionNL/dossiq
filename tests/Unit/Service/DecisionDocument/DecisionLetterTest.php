@@ -31,16 +31,16 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\TranslatedText;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCP\IL10N;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\DecisionLetter::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DocumentTypeResolver::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\DecisionLetter::class)]
 class DecisionLetterTest extends TestCase {
 
 	private const CASE_ID = 'case-a';
@@ -133,7 +133,7 @@ class DecisionLetterTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSigningRouteReadsInTheReadersLanguage(): void {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('getLanguageCode')->willReturn('en');
 		$english = new DecisionLetter(
 			settingsService: $this->settings,

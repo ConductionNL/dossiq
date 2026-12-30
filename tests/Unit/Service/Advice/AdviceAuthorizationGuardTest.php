@@ -31,11 +31,11 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Advice\AdviceAuthorizationGuard
- * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
- */
+#[CoversClass(\OCA\Dossiq\Service\Advice\AdviceAuthorizationGuard::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ConfiguredSchemaRows::class)]
 class AdviceAuthorizationGuardTest extends TestCase {
 	/**
 	 * The object service lookups made, as [id, register, schema].

@@ -177,35 +177,69 @@ class ConsultationSource extends RegisterBackedSource {
 
 		$items = [];
 		foreach ($rows as $row) {
-			$id = trim((string)($row['id'] ?? ''));
-			if ($id === '' || ($row['kind'] ?? '') !== AdviceTaskStore::KIND) {
-				continue;
+			if ($this->isAdviceTask(row: $row) === true) {
+				$items[] = $this->adviceItemOf(row: $row, id: trim((string)($row['id'] ?? '')));
 			}
-
-			$title = trim((string)($row['title'] ?? ''));
-			if ($title === '') {
-				$title = $id;
-			}
-
-			$due = trim((string)($row['dueDate'] ?? ''));
-			if ($due === '') {
-				$due = null;
-			}
-
-			$items[] = new QueueItem(
-				source: $this->name(),
-				subjectType: 'task',
-				subjectId: $id,
-				title: $title,
-				priority: (string)($row['priority'] ?? ''),
-				dueAt: $due,
-				coveredFor: null,
-				route: ['name' => 'TaskDetail', 'params' => ['id' => $id]]
-			);
 		}
 
 		return $items;
 	}//end adviceTaskItems()
+
+	/**
+	 * Whether an inbox row is an advice task with an id.
+	 *
+	 * @param array<string, mixed> $row The engine's task row.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	private function isAdviceTask(array $row): bool {
+		return trim((string)($row['id'] ?? '')) !== '' && ($row['kind'] ?? '') === AdviceTaskStore::KIND;
+	}//end isAdviceTask()
+
+	/**
+	 * The queue item of an advice task: its title (else its id), priority and due date.
+	 *
+	 * @param array<string, mixed> $row The engine's task row.
+	 * @param string               $id  The task's id.
+	 *
+	 * @return QueueItem The item.
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	private function adviceItemOf(array $row, string $id): QueueItem {
+		return new QueueItem(
+			fields: [
+				'source' => $this->name(),
+				'subjectType' => 'task',
+				'subjectId' => $id,
+				'title' => (string)$this->textOr(value: (string)($row['title'] ?? ''), fallback: $id),
+				'priority' => (string)($row['priority'] ?? ''),
+				'dueAt' => $this->textOr(value: (string)($row['dueDate'] ?? ''), fallback: null),
+				'route' => ['name' => 'TaskDetail', 'params' => ['id' => $id]],
+			]
+		);
+	}//end adviceItemOf()
+
+	/**
+	 * The trimmed text, or the fallback when it is empty.
+	 *
+	 * @param string      $value    The text.
+	 * @param string|null $fallback What an empty text becomes.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	private function textOr(string $value, ?string $fallback): ?string {
+		$text = trim($value);
+		if ($text === '') {
+			return $fallback;
+		}
+
+		return $text;
+	}//end textOr()
 
 	/**
 	 * The queue item for one waiting consultation.
@@ -220,20 +254,19 @@ class ConsultationSource extends RegisterBackedSource {
 	private function itemOf(array $row, string $id): QueueItem {
 		$case = trim((string)($row['parentCase'] ?? ''));
 		// The case has no consultations tab, so the row opens the case itself.
-		$route = $this->waitingRows()->routeOf(
-			case: $case,
-			caseRoute: ['name' => 'CaseDetail', 'params' => ['id' => $case]]
-		);
+		$route = $this->waitingRows()->routeOf(case: $case, caseRoute: ['name' => 'CaseDetail', 'params' => ['id' => $case]]);
 
 		return new QueueItem(
-			source: $this->name(),
-			subjectType: 'consultation',
-			subjectId: $id,
-			title: (string)($row['subject'] ?? $id),
-			priority: (string)($row['priority'] ?? ''),
-			dueAt: $this->dateOf(row: $row, key: 'latestResponseDate'),
-			coveredFor: null,
-			route: $route
+			fields: [
+				'source' => $this->name(),
+				'subjectType' => 'consultation',
+				'subjectId' => $id,
+				'title' => (string)($row['subject'] ?? $id),
+				'priority' => (string)($row['priority'] ?? ''),
+				'dueAt' => $this->dateOf(row: $row, key: 'latestResponseDate'),
+				'coveredFor' => null,
+				'route' => $route,
+			]
 		);
 	}//end itemOf()
 }//end class

@@ -26,11 +26,11 @@ use OCA\Dossiq\Service\Dmn\StoredDecisionTables;
 use OCA\Dossiq\Service\LhsLookupService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryDecisionTableStore;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The 16 shipped grid cells are the reference (decision 213). The lookup has
@@ -42,11 +42,12 @@ use Psr\Log\LoggerInterface;
  * The files are found by what they hold, not by a fixed path: the grid ships
  * as `lib/Settings/lhs_matrix_seed.json` and moves into the `lhs-matrix`
  * package, and the stored table ships with the `lhs-intervention` package.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\LhsLookupService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Dmn\StoredDecisionTables::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\LhsLookupService::class)]
 class LhsLookupAnswersTheGridTest extends TestCase {
 
 	/**

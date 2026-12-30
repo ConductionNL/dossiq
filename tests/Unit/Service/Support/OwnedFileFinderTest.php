@@ -29,10 +29,9 @@ use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\IUser;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Support\OwnedFileFinder
- */
+#[CoversClass(\OCA\Dossiq\Service\Support\OwnedFileFinder::class)]
 class OwnedFileFinderTest extends TestCase {
 
 	/**
@@ -41,9 +40,9 @@ class OwnedFileFinderTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoIdIsNoFile(): void {
-		$root = $this->createMock(originalClassName: IRootFolder::class);
+		$root = $this->createMock(IRootFolder::class);
 		$root->expects(self::never())->method('getFirstNodeById');
-		$cache = $this->createMock(originalClassName: IUserMountCache::class);
+		$cache = $this->createMock(IUserMountCache::class);
 		$cache->expects(self::never())->method('getMountsForFileId');
 
 		self::assertNull(actual: (new OwnedFileFinder(rootFolder: $root, mountCache: $cache))->byId(fileId: 0));
@@ -55,10 +54,10 @@ class OwnedFileFinderTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFileTheRootSeesIsTakenFromTheRoot(): void {
-		$file = $this->createMock(originalClassName: File::class);
-		$root = $this->createMock(originalClassName: IRootFolder::class);
+		$file = $this->createMock(File::class);
+		$root = $this->createMock(IRootFolder::class);
 		$root->method('getFirstNodeById')->with(7)->willReturn($file);
-		$cache = $this->createMock(originalClassName: IUserMountCache::class);
+		$cache = $this->createMock(IUserMountCache::class);
 		$cache->expects(self::never())->method('getMountsForFileId');
 
 		self::assertSame(expected: $file, actual: (new OwnedFileFinder(rootFolder: $root, mountCache: $cache))->byId(fileId: 7));
@@ -70,10 +69,10 @@ class OwnedFileFinderTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFileTheRootCannotSeeIsReadThroughItsOwnersFolder(): void {
-		$file = $this->createMock(originalClassName: File::class);
-		$ownerFolder = $this->createMock(originalClassName: Folder::class);
+		$file = $this->createMock(File::class);
+		$ownerFolder = $this->createMock(Folder::class);
 		$ownerFolder->method('getFirstNodeById')->with(7)->willReturn($file);
-		$root = $this->createMock(originalClassName: IRootFolder::class);
+		$root = $this->createMock(IRootFolder::class);
 		$root->method('getFirstNodeById')->willReturn(null);
 		$root->method('getUserFolder')->with('openregister')->willReturn($ownerFolder);
 
@@ -87,9 +86,9 @@ class OwnedFileFinderTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoCacheOrNoOwnedFileIsNoFile(): void {
-		$ownerFolder = $this->createMock(originalClassName: Folder::class);
-		$ownerFolder->method('getFirstNodeById')->willReturn($this->createMock(originalClassName: Folder::class));
-		$root = $this->createMock(originalClassName: IRootFolder::class);
+		$ownerFolder = $this->createMock(Folder::class);
+		$ownerFolder->method('getFirstNodeById')->willReturn($this->createMock(Folder::class));
+		$root = $this->createMock(IRootFolder::class);
 		$root->method('getFirstNodeById')->willReturn(null);
 		$root->method('getUserFolder')->willReturn($ownerFolder);
 
@@ -103,10 +102,10 @@ class OwnedFileFinderTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheFinderReadsThroughTheOwnersFolder(): void {
-		$file = $this->createMock(originalClassName: File::class);
-		$ownerFolder = $this->createMock(originalClassName: Folder::class);
+		$file = $this->createMock(File::class);
+		$ownerFolder = $this->createMock(Folder::class);
 		$ownerFolder->method('getFirstNodeById')->willReturn($file);
-		$root = $this->createMock(originalClassName: IRootFolder::class);
+		$root = $this->createMock(IRootFolder::class);
 		$root->method('getFirstNodeById')->willReturn(null);
 		$root->method('getUserFolder')->willReturn($ownerFolder);
 
@@ -123,11 +122,11 @@ class OwnedFileFinderTest extends TestCase {
 	 * @return IUserMountCache The cache.
 	 */
 	private function cacheOwnedBy(string $uid): IUserMountCache {
-		$owner = $this->createMock(originalClassName: IUser::class);
+		$owner = $this->createMock(IUser::class);
 		$owner->method('getUID')->willReturn($uid);
-		$mount = $this->createMock(originalClassName: ICachedMountFileInfo::class);
+		$mount = $this->createMock(ICachedMountFileInfo::class);
 		$mount->method('getUser')->willReturn($owner);
-		$cache = $this->createMock(originalClassName: IUserMountCache::class);
+		$cache = $this->createMock(IUserMountCache::class);
 		$cache->method('getMountsForFileId')->willReturn([$mount]);
 
 		return $cache;

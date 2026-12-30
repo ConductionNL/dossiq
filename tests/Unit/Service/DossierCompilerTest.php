@@ -24,19 +24,20 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\DossierCompiler;
 use OCA\Dossiq\Service\SettingsService;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for DossierCompiler.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\DossierCompiler::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ReferencedUuid::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDocumentSource::class)]
-#[CoversClass(\OCA\Dossiq\Service\DossierCompiler::class)]
 class DossierCompilerTest extends TestCase {
 
 	/**

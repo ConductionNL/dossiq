@@ -46,14 +46,17 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use DateTimeImmutable;
 use OCA\Dossiq\Service\WorkingDayCalculator;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for WorkingDayCalculator.
  *
- * @covers \OCA\Dossiq\Service\WorkingDayCalculator
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  */
+#[CoversClass(\OCA\Dossiq\Service\WorkingDayCalculator::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 class WorkingDayCalculatorTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
@@ -87,12 +90,11 @@ class WorkingDayCalculatorTest extends TestCase {
 	 * It is the only Easter offset that runs backwards (-2), and the one
 	 * DsoCaseService omitted, so it gets its own test.
 	 *
-	 * @dataProvider goodFridayProvider
-	 *
 	 * @param string $date The Goede Vrijdag date as 'Y-m-d'.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('goodFridayProvider')]
 	public function testGoodFridayIsNotAWorkingDay(string $date): void {
 		$day = new DateTimeImmutable($date);
 
@@ -123,13 +125,12 @@ class WorkingDayCalculatorTest extends TestCase {
 	 * working-day answer. Eerste Paasdag and Eerste Pinksterdag are Sundays and
 	 * are covered by the weekend rule.
 	 *
-	 * @dataProvider easterWeekdayHolidayProvider
-	 *
 	 * @param string $date The holiday date as 'Y-m-d'.
 	 * @param string $weekday The expected three-letter weekday name.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('easterWeekdayHolidayProvider')]
 	public function testEasterDerivedWeekdayHolidaysAreNotWorkingDays(string $date, string $weekday): void {
 		$day = new DateTimeImmutable($date);
 
@@ -168,12 +169,11 @@ class WorkingDayCalculatorTest extends TestCase {
 	 * Without these, an implementation that called every day in April a holiday
 	 * would pass the tests above.
 	 *
-	 * @dataProvider workingDayNearEasterProvider
-	 *
 	 * @param string $date The date as 'Y-m-d'.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('workingDayNearEasterProvider')]
 	public function testDaysAdjacentToEasterAreWorkingDays(string $date): void {
 		$this->assertTrue(
 			$this->calculator->isWorkingDay(new DateTimeImmutable($date)),

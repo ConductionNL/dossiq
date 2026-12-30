@@ -38,27 +38,28 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\AbstractLogger;
 use ReflectionMethod;
 use RuntimeException;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Golden test for DsoCaseService.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\DsoCaseService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Dso\DsoCaseSteps::class)]
+#[CoversClass(\OCA\Dossiq\Service\Intake\IntakeSourceRecords::class)]
+#[CoversClass(\OCA\Dossiq\Service\Support\AssigneeOrAdminGuard::class)]
 #[UsesClass(\OCA\Dossiq\Service\Lifecycle\CaseJournal::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\RowList::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SessionUid::class)]
-#[CoversClass(\OCA\Dossiq\Service\DsoCaseService::class)]
-#[CoversClass(\OCA\Dossiq\Service\Dso\DsoCaseSteps::class)]
-#[CoversClass(\OCA\Dossiq\Service\Intake\IntakeSourceRecords::class)]
-#[CoversClass(\OCA\Dossiq\Service\Support\AssigneeOrAdminGuard::class)]
 class DsoCaseServiceGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

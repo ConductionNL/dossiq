@@ -27,17 +27,18 @@ use OCA\Dossiq\Service\CaseDocuments\CorrespondentWriter;
 use OCA\Dossiq\Service\Email\InboundMessageDocument;
 use OCA\Dossiq\Service\EmailArchivalService;
 use OCA\Dossiq\Service\SettingsService;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The archive record written for a linked message, the audit line, and the PDF retry bookkeeping.
+ *
  */
-#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Service\EmailArchivalService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class EmailArchivalServiceTest extends TestCase {
 
 	/**

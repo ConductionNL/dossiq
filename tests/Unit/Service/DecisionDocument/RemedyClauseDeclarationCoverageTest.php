@@ -26,13 +26,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\DecisionDocument;
 
 use OCA\Dossiq\Service\DecisionDocument\RemedyClauseDeclaration;
 use OCP\IL10N;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\RemedyClauseDeclaration::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\StoredArray::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
-#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\RemedyClauseDeclaration::class)]
 class RemedyClauseDeclarationCoverageTest extends TestCase {
 
 	/**
@@ -41,7 +41,7 @@ class RemedyClauseDeclarationCoverageTest extends TestCase {
 	 * @return RemedyClauseDeclaration The declaration.
 	 */
 	private function declaration(): RemedyClauseDeclaration {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $params = []): string => vsprintf($text, $params));
 		return new RemedyClauseDeclaration(l10n: $l10n);
 	}//end declaration()

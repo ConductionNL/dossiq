@@ -331,7 +331,7 @@ class CaseFlowSeedDataRepairStepTest extends TestCase {
 				['id' => 'st-3', 'name' => 'Ontvangen', 'caseType' => 'ct-parent'],
 			]
 		);
-		$step->run(output: $this->createMock(originalClassName: IOutput::class));
+		$step->run(output: $this->createMock(IOutput::class));
 
 		$patches = array_values(array_filter($this->saved, static fn (array $s): bool => ($s['patch'] ?? false) === true));
 		$this->assertSame(
@@ -348,11 +348,11 @@ class CaseFlowSeedDataRepairStepTest extends TestCase {
 	 * @return void
 	 */
 	public function testADeletedSeedCaseIsNotRecreatedOnASecondRun(): void {
-		$this->step(store: $this->store())->run(output: $this->createMock(originalClassName: IOutput::class));
+		$this->step(store: $this->store())->run(output: $this->createMock(IOutput::class));
 		$this->assertNotSame(expected: [], actual: $this->savedTo(schema: 'case_schema'), message: 'the first run seeds the cases');
 
 		// Every case was deleted: the index finds none, the case type is there.
-		$this->step(store: $this->store(), caseType: ['id' => 'ct-existing'])->run(output: $this->createMock(originalClassName: IOutput::class));
+		$this->step(store: $this->store(), caseType: ['id' => 'ct-existing'])->run(output: $this->createMock(IOutput::class));
 
 		$this->assertSame(expected: [], actual: $this->savedTo(schema: 'case_schema'), message: 'a deleted demo case stays deleted');
 	}//end testADeletedSeedCaseIsNotRecreatedOnASecondRun()
@@ -365,7 +365,7 @@ class CaseFlowSeedDataRepairStepTest extends TestCase {
 	 */
 	public function testNoDemoCasesWithoutTheDemoDataDecision(): void {
 		$this->appConfig = ['demo_data_decided' => 'skipped'];
-		$this->step(store: $this->store())->run(output: $this->createMock(originalClassName: IOutput::class));
+		$this->step(store: $this->store())->run(output: $this->createMock(IOutput::class));
 
 		$this->assertNotSame(expected: [], actual: $this->savedTo(schema: 'status_type_schema'));
 		$this->assertSame(expected: [], actual: $this->savedTo(schema: 'case_schema'));

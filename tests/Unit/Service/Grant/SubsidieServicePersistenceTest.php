@@ -25,20 +25,21 @@ use OCA\Dossiq\Service\Grant\GrantService;
 use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCP\AppFramework\OCS\OCSBadRequestException;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Intake, status transitions and listing of subsidy applications.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Grant\GrantService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Grant\GrantSchemaLookup::class)]
 #[UsesClass(\OCA\Dossiq\Service\Grant\CofinancieringValidator::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\RowList::class)]
-#[CoversClass(\OCA\Dossiq\Service\Grant\GrantService::class)]
 class SubsidieServicePersistenceTest extends TestCase {
 
 	private InMemoryRegister $store;
@@ -104,7 +105,7 @@ class SubsidieServicePersistenceTest extends TestCase {
 	 * @return void
 	 */
 	public function testCreateAanvraagUsesTheTimerToRollTheTerm(): void {
-		$timer = $this->createMock(originalClassName: TermTimerService::class);
+		$timer = $this->createMock(TermTimerService::class);
 		$timer->expects($this->once())->method('rollTermEndFor')
 			->willReturn(new \DateTimeImmutable('2030-01-02'));
 		$service = new GrantService(settingsService: $this->settings(objectService: $this->store), logger: new NullLogger(), timerService: $timer);

@@ -49,7 +49,20 @@ let loading = null
  */
 export function addSurfaces(html, doc = document) {
 	const parsed = new DOMParser().parseFromString(html, 'text/html')
+	addInitialState(parsed, doc)
+	addStylesheets(parsed, doc)
+	const loads = addScripts(parsed, doc)
+	return Promise.all(loads).then(() => loads.length)
+}
 
+/**
+ * Add the hidden initial-state inputs `doc` does not have yet.
+ *
+ * @param {Document} parsed The parsed server page.
+ * @param {Document} doc The page to add to.
+ * @return {void}
+ */
+function addInitialState(parsed, doc) {
 	for (const input of parsed.querySelectorAll(
 		'input[type="hidden"][id^="initial-state-"]',
 	)) {
@@ -57,7 +70,16 @@ export function addSurfaces(html, doc = document) {
 			doc.body.appendChild(doc.importNode(input, true))
 		}
 	}
+}
 
+/**
+ * Add the stylesheets `doc` does not link yet.
+ *
+ * @param {Document} parsed The parsed server page.
+ * @param {Document} doc The page to add to.
+ * @return {void}
+ */
+function addStylesheets(parsed, doc) {
 	const hrefs = new Set(
 		[...doc.querySelectorAll('link[rel="stylesheet"]')].map((link) =>
 			link.getAttribute('href'),
@@ -71,12 +93,31 @@ export function addSurfaces(html, doc = document) {
 			doc.head.appendChild(el)
 		}
 	}
+}
 
-	const srcs = new Set(
+/**
+ * The `src` of every script already in a document.
+ *
+ * @param {Document} doc The document.
+ * @return {Set<string>} The sources.
+ */
+function scriptSrcs(doc) {
+	return new Set(
 		[...doc.querySelectorAll('script[src]')].map((script) =>
 			script.getAttribute('src'),
 		),
 	)
+}
+
+/**
+ * Add the scripts whose `src` `doc` does not have yet, in the order the server wrote them.
+ *
+ * @param {Document} parsed The parsed server page.
+ * @param {Document} doc The page to add to.
+ * @return {Array<Promise<Event>>} One promise per added script, settled once it loaded or failed.
+ */
+function addScripts(parsed, doc) {
+	const srcs = scriptSrcs(doc)
 	const nonce = doc.querySelector('script[nonce]')?.nonce || ''
 	const loads = []
 	for (const script of parsed.querySelectorAll('script[src]')) {
@@ -85,24 +126,36 @@ export function addSurfaces(html, doc = document) {
 			continue
 		}
 		srcs.add(src)
-		const el = doc.createElement('script')
-		if (script.getAttribute('type')) {
-			el.type = script.getAttribute('type')
-		}
-		if (nonce) {
-			el.nonce = nonce
-		}
-		el.async = false
-		el.src = src
-		loads.push(
-			new Promise((resolve) => {
-				el.addEventListener('load', resolve, { once: true })
-				el.addEventListener('error', resolve, { once: true })
-			}),
-		)
-		doc.head.appendChild(el)
+		const type = script.getAttribute('type')
+		loads.push(appendScript(doc, { src, type, nonce }))
 	}
-	return Promise.all(loads).then(() => loads.length)
+	return loads
+}
+
+/**
+ * Append one non-async script to the head and wait for it.
+ *
+ * @param {Document} doc The page to add to.
+ * @param {{src: string, type: string|null, nonce: string}} script The address, the type when the server gave one, and the page's script nonce or ''.
+ * @return {Promise<Event>} Settled once the script loaded or failed.
+ */
+function appendScript(doc, script) {
+	const { src, type, nonce } = script
+	const el = doc.createElement('script')
+	if (type) {
+		el.type = type
+	}
+	if (nonce) {
+		el.nonce = nonce
+	}
+	el.async = false
+	el.src = src
+	const loaded = new Promise((resolve) => {
+		el.addEventListener('load', resolve, { once: true })
+		el.addEventListener('error', resolve, { once: true })
+	})
+	doc.head.appendChild(el)
+	return loaded
 }
 
 /**

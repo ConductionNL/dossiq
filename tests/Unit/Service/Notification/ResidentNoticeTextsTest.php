@@ -25,17 +25,18 @@ use InvalidArgumentException;
 use OCA\Dossiq\Service\Notification\ResidentNoticeTexts;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Term\NoticeTemplates;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * What the card reads and writes.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Notification\ResidentNoticeTexts::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\NoticeTemplates::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\Notification\ResidentNoticeTexts::class)]
 class ResidentNoticeTextsTest extends TestCase {
 
 	/**
@@ -44,6 +45,13 @@ class ResidentNoticeTextsTest extends TestCase {
 	 * @var array<int, array{0: array<string, mixed>, 1: string|null}>
 	 */
 	public array $saved = [];
+
+	/**
+	 * The search queries, as the register was asked.
+	 *
+	 * @var array<int, array<string, mixed>>
+	 */
+	public array $queries = [];
 
 	/**
 	 * The texts over a register holding these noticeTemplate rows.
@@ -70,6 +78,7 @@ class ResidentNoticeTextsTest extends TestCase {
 			 * @return array<int, array<string, mixed>>
 			 */
 			public function searchObjects(array $query = [], mixed ...$rest): array {
+				$this->test->queries[] = $query;
 				$key = ($query['key'] ?? null);
 
 				return array_values(array_filter($this->rows, static fn (array $row): bool => $key === null || ($row['key'] ?? '') === $key));
@@ -87,7 +96,7 @@ class ResidentNoticeTextsTest extends TestCase {
 				return $object;
 			}
 		};
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		if ($configured === false) {
 			$objectService = null;
 		}
@@ -139,6 +148,26 @@ class ResidentNoticeTextsTest extends TestCase {
 			actual: $this->saved[0][0]
 		);
 	}//end testSaveWritesTheDutchRow()
+
+	/**
+	 * Saving updates the stored Dutch row, found past a row of another language, by its register id.
+	 *
+	 * @return void
+	 */
+	public function testSaveUpdatesTheStoredDutchRow(): void {
+		$stored = [
+			['key' => 'status-changed', 'language' => 'en', 'id' => 'row-en'],
+			['key' => 'status-changed', 'language' => 'nl', '@self' => ['id' => 'row-nl']],
+		];
+
+		$this->texts(stored: $stored)->save(key: 'status-changed', subject: 'Nieuwe status', body: 'Uw zaak staat nu op {status}.');
+
+		$this->assertCount(expectedCount: 1, haystack: $this->saved);
+		$this->assertSame(expected: 'row-nl', actual: $this->saved[0][1]);
+		$this->assertSame(expected: 'status-changed', actual: $this->queries[0]['key']);
+		$this->assertSame(expected: 'nl', actual: $this->queries[0]['language']);
+		$this->assertSame(expected: 10, actual: $this->queries[0]['_limit']);
+	}//end testSaveUpdatesTheStoredDutchRow()
 
 	/**
 	 * A save over a stored row updates that row; a restore writes the shipped wording back.

@@ -24,14 +24,15 @@ use OCA\Dossiq\Service\CitizenLookupGuard;
 use OCA\Dossiq\Service\Kcc\CitizenLookupRecorder;
 use OCA\Dossiq\Service\Kcc\GuardedCitizenLookup;
 use OCP\IUser;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The allow decision and the redaction are the guard's; a refusal is recorded
  * with no fields and the "geen kcc-rol" ground, an answer with the fields the
  * guard reveals to that user and the "kcc-rol" ground.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\Kcc\GuardedCitizenLookup::class)]
 class GuardedCitizenLookupTest extends TestCase {

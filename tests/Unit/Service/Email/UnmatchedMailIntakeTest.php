@@ -34,22 +34,23 @@ use OCA\Dossiq\Service\AssigneeResolver;
 use OCA\Dossiq\Service\Email\UnmatchedMailIntake;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\IAppConfig;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for UnmatchedMailIntake.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\UnmatchedMailIntake::class)]
 #[UsesClass(\OCA\Dossiq\Service\AssigneeResolver::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeHandling::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DocumentListingLabels::class)]
-#[CoversClass(\OCA\Dossiq\Service\Email\UnmatchedMailIntake::class)]
 class UnmatchedMailIntakeTest extends TestCase {
 
 	/**

@@ -23,15 +23,16 @@ namespace OCA\Dossiq\Tests\Unit\Service\Finding;
 use InvalidArgumentException;
 use OCA\Dossiq\Service\Finding\FindingOnCase;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
 /**
  * A finding is read only on its own case; the approving role comes from the case type.
+ *
  */
-#[UsesClass(\OCA\Dossiq\Service\Support\CaseRegisterReads::class)]
 #[CoversClass(\OCA\Dossiq\Service\Finding\FindingOnCase::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\CaseRegisterReads::class)]
 class FindingOnCaseTest extends TestCase {
 
 	/**
@@ -63,7 +64,7 @@ class FindingOnCaseTest extends TestCase {
 				return $this->byId[$id] ?? null;
 			}
 		};
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objects);
 		$settings->method('getConfigValue')->willReturnMap([['case_schema', '', 'case'], ['case_type_schema', '', 'caseType']]);
 

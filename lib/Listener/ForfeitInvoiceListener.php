@@ -97,14 +97,14 @@ class ForfeitInvoiceListener implements IEventListener {
 	}//end handle()
 
 	/**
-	 * Whether the object's schema is the configured handhavingsactie schema.
+	 * Whether the object's schema is the configured enforcementAction schema.
 	 *
 	 * @param string $actual The object's schema.
 	 *
 	 * @return bool True for an act.
 	 */
 	private function isActSchema(string $actual): bool {
-		$schema = (string)$this->settingsService->getConfigValue('handhavingsactie_schema');
+		$schema = (string)$this->settingsService->getConfigValue('enforcement_action_schema');
 		if ($schema === '' || ($actual !== $schema && str_ends_with($actual, '/' . $schema) === false)) {
 			return false;
 		}

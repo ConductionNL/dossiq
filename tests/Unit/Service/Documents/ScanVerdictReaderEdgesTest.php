@@ -26,13 +26,14 @@ use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * An app manager that throws, and a recorded scan without a usable check time.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\Documents\ScanVerdictReader::class)]
 class ScanVerdictReaderEdgesTest extends TestCase {

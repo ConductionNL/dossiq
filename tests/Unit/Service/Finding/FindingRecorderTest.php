@@ -27,17 +27,18 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\L10N\IFactory;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A finding is its own record on the case, with a verdict its case type declares.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Finding\FindingRecorder::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\CaseRegisterReads::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\Finding\FindingRecorder::class)]
 class FindingRecorderTest extends TestCase {
 
 	/**
@@ -132,14 +133,14 @@ class FindingRecorderTest extends TestCase {
 	 * @return FindingRecorder
 	 */
 	private function recorder(): FindingRecorder {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->objects);
 		$settings->method('getConfigValue')->willReturnMap([['case_schema', '', 'case'], ['case_type_schema', '', 'caseType']]);
 
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime('2026-11-30T09:15:00+00:00'));
 
-		$l10n = $this->createMock(originalClassName: IFactory::class);
+		$l10n = $this->createMock(IFactory::class);
 		$l10n->method('findLanguage')->willReturnCallback(fn (): string => $this->language);
 
 		return new FindingRecorder(settingsService: $settings, timeFactory: $time, l10nFactory: $l10n);

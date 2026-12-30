@@ -27,14 +27,15 @@ namespace OCA\Dossiq\Tests\Unit\Service\DocumentSeries;
 use InvalidArgumentException;
 use OCA\Dossiq\Service\DocumentSeries\DocumentSetNumberer;
 use OCA\Dossiq\Service\DocumentSeries\SeriesDefinition;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Unit tests for numbering a set of documents, on a neutral fixture case type.
  *
  * The fixture is a case type called `fixture-case` with one series, `exhibit`:
  * it stands for no procedure, so nothing here tests a procedure's data.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\DocumentSeries\DocumentSetNumberer::class)]
 #[CoversClass(\OCA\Dossiq\Service\DocumentSeries\SeriesDefinition::class)]

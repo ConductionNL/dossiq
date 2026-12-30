@@ -31,27 +31,28 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\WorkingDayCalculator;
 use OCA\Dossiq\Service\Term\DayCount;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for MilestoneService::findStalledCases().
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\MilestoneService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Milestone\StalledCaseDetector::class)]
+#[CoversClass(\OCA\Dossiq\Service\Milestone\MilestoneRepository::class)]
 #[UsesClass(\OCA\Dossiq\Service\Milestone\MilestoneProjection::class)]
 #[UsesClass(\OCA\Dossiq\Service\Milestone\ChainStep::class)]
 #[UsesClass(\OCA\Dossiq\Service\Milestone\CycleSearch::class)]
 #[UsesClass(\OCA\Dossiq\Service\WorkingDayCalculator::class)]
 #[UsesClass(\OCA\Dossiq\Service\Milestone\MilestoneSchedule::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\ConfiguredSchemaRows::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\MilestoneService::class)]
-#[CoversClass(\OCA\Dossiq\Service\Milestone\StalledCaseDetector::class)]
-#[CoversClass(\OCA\Dossiq\Service\Milestone\MilestoneRepository::class)]
 #[CoversClass(\OCA\Dossiq\Service\Milestone\StallCandidate::class)]
 #[CoversClass(\OCA\Dossiq\Service\Milestone\StallWindow::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ConfiguredSchemaRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class MilestoneServiceStalledTest extends TestCase {
 	use MatchesGoldenFiles;
 

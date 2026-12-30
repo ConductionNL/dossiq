@@ -55,7 +55,7 @@ class InterimReportHistoryTest extends TestCase {
 	 * @return InterimReportHistory
 	 */
 	private function history(): InterimReportHistory {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(value: $this->store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			callback: static fn (string $key): string => [
@@ -66,9 +66,10 @@ class InterimReportHistoryTest extends TestCase {
 			][$key] ?? ''
 		);
 
-		$timeline = $this->createMock(originalClassName: CaseTimelineInterface::class);
+		$timeline = $this->createMock(CaseTimelineInterface::class);
 		$timeline->method('record')->willReturnCallback(
-			callback: function (string $caseId, string $kind, string $message, array $fields = []): string {
+			callback: function (string $caseId, string $kind, string $message, array $options = []): string {
+				$fields = $options['fields'] ?? [];
 				$this->written[] = ['caseId' => $caseId, 'kind' => $kind, 'message' => $message, 'fields' => $fields];
 				return 'entry-' . count(value: $this->written);
 			}
@@ -155,9 +156,9 @@ class InterimReportHistoryTest extends TestCase {
 	 * @return void
 	 */
 	public function testNothingIsWrittenWithoutOpenRegister(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(value: null);
-		$timeline = $this->createMock(originalClassName: CaseTimelineInterface::class);
+		$timeline = $this->createMock(CaseTimelineInterface::class);
 		$timeline->expects($this->never())->method('record');
 
 		$history = new InterimReportHistory(settings: $settings, timeline: $timeline);

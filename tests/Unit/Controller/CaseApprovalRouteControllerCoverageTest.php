@@ -27,6 +27,7 @@ use OCA\Dossiq\Kernel\Contracts\CaseApprovalRouteInterface;
 use OCA\Dossiq\Kernel\Contracts\ReadableObjectsInterface;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -34,9 +35,8 @@ use RuntimeException;
 
 /**
  * Covers show() and the anonymous record() that CaseApprovalRouteControllerTest leaves out.
- *
- * @covers \OCA\Dossiq\Controller\CaseApprovalRouteController
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseApprovalRouteController::class)]
 class CaseApprovalRouteControllerCoverageTest extends TestCase {
 
 	/**
@@ -59,8 +59,8 @@ class CaseApprovalRouteControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->route = $this->createMock(originalClassName: CaseApprovalRouteInterface::class);
-		$this->readable = $this->createMock(originalClassName: ReadableObjectsInterface::class);
+		$this->route = $this->createMock(CaseApprovalRouteInterface::class);
+		$this->readable = $this->createMock(ReadableObjectsInterface::class);
 	}//end setUp()
 
 	/**
@@ -71,10 +71,10 @@ class CaseApprovalRouteControllerCoverageTest extends TestCase {
 	private function controller(): CaseApprovalRouteController {
 		return new CaseApprovalRouteController(
 			appName: 'dossiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			route: $this->route,
 			readable: $this->readable,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end controller()
 

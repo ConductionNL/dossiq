@@ -18,17 +18,17 @@ use OCA\Dossiq\Service\Mandate\MandateDecisions;
 use OCA\Dossiq\Service\Task\EngineTaskGateway;
 use OCP\IUser;
 use OCP\IUserSession;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  *
  * @spec openspec/specs/mandate-matrix/spec.md#requirement-an-escalated-decision-is-decided-on-its-user-task
  */
-#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[CoversClass(\OCA\Dossiq\Service\Mandate\MandateDecisions::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class MandateDecisionsTest extends TestCase {
 
 	private EngineTaskGateway&MockObject $tasks;

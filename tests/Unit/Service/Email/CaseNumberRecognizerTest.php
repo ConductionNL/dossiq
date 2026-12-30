@@ -32,21 +32,22 @@ use OCA\Dossiq\Service\Email\CaseNumberRecognizer;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCP\IUser;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Pattern validation, candidate extraction and case resolution.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\CaseNumberRecognizer::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Support\SuppressesWarnings::class)]
 #[UsesClass(\OCA\Dossiq\Service\Email\CaseSearchScope::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\Email\CaseNumberRecognizer::class)]
 final class CaseNumberRecognizerTest extends TestCase {
 
 	/**

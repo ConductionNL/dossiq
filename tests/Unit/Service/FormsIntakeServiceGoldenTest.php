@@ -26,20 +26,21 @@ use OCA\Dossiq\Service\FormsIntakeService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCA\OpenRegister\Service\Form\FormSubmission;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Golden test for FormsIntakeService::caseFor(): the answer, every store and settings call, and the logs.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\FormsIntakeService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Intake\IntakeFormBinding::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DocumentListingLabels::class)]
-#[CoversClass(\OCA\Dossiq\Service\FormsIntakeService::class)]
 class FormsIntakeServiceGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 
@@ -129,7 +130,7 @@ class FormsIntakeServiceGoldenTest extends TestCase {
 		}
 
 		$config = ($world['config'] ?? []) + ['register' => 'dossiq', 'case_schema' => 'case', 'case_type_schema' => 'caseType'];
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturnCallback(
 			static function () use (&$calls, $world, $store): ?object {
 				$calls[] = ['getObjectService'];

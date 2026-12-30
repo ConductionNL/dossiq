@@ -35,15 +35,19 @@ use OCA\Dossiq\Service\DecisionDocument\CaseRemedy;
 use OCA\Dossiq\Service\Notification\RequesterNoticeSender;
 use OCA\Dossiq\Service\DecisionMoves;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Pins the order of a send: the status check, the transport, then the save, the term and the clock.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSending::class)]
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDispatch::class)]
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\DecisionObjectionTerm::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRecorder::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRun::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
@@ -51,9 +55,6 @@ use RuntimeException;
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSteps::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentStatuses::class)]
-#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSending::class)]
-#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDispatch::class)]
-#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\DecisionObjectionTerm::class)]
 class DecisionDocumentSendingTest extends TestCase {
 
 	/**
@@ -112,13 +113,13 @@ class DecisionDocumentSendingTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->stateMachine = $this->createMock(originalClassName: DecisionMoves::class);
-		$this->repository = $this->createMock(originalClassName: DecisionDocumentRepository::class);
-		$this->delivery = $this->createMock(originalClassName: DecisionDocumentDelivery::class);
-		$this->scheduler = $this->createMock(originalClassName: ObjectionTermDates::class);
-		$this->remedy = $this->createMock(originalClassName: CaseRemedy::class);
-		$this->timeline = $this->createMock(originalClassName: CaseTimeline::class);
-		$this->lifecycle = $this->createMock(originalClassName: DecisionDocumentLifecycle::class);
+		$this->stateMachine = $this->createMock(DecisionMoves::class);
+		$this->repository = $this->createMock(DecisionDocumentRepository::class);
+		$this->delivery = $this->createMock(DecisionDocumentDelivery::class);
+		$this->scheduler = $this->createMock(ObjectionTermDates::class);
+		$this->remedy = $this->createMock(CaseRemedy::class);
+		$this->timeline = $this->createMock(CaseTimeline::class);
+		$this->lifecycle = $this->createMock(DecisionDocumentLifecycle::class);
 		$this->repository->method('requireBeschikking')->willReturn(['currentStatus' => 'signed', 'caseId' => 'case-9']);
 	}//end setUp()
 
@@ -128,7 +129,7 @@ class DecisionDocumentSendingTest extends TestCase {
 	 * @return DecisionDocumentSending
 	 */
 	private function sending(): DecisionDocumentSending {
-		$kinds = $this->createMock(originalClassName: MandaatVerifier::class);
+		$kinds = $this->createMock(MandaatVerifier::class);
 		$kinds->method('definitionFor')->willReturn(new DecisionDocumentDefinition(kind: 'beschikking', block: MandaatVerifier::DEFAULTS));
 
 		return new DecisionDocumentSending(
@@ -168,7 +169,7 @@ class DecisionDocumentSendingTest extends TestCase {
 		$this->remedy->expects($this->never())->method('bindTerm');
 		$this->stateMachine->expects($this->never())->method('logTransition');
 		$this->timeline->expects($this->once())->method('record')
-			->with('case-9', $this->anything(), 'Beschikking niet verzonden', $this->anything(), CaseTimeline::INTERNAL);
+			->with('case-9', $this->anything(), 'Beschikking niet verzonden', $this->callback(static fn (array $options): bool => ($options['visibility'] ?? null) === CaseTimeline::INTERNAL));
 
 		$this->expectException(exception: RefusedException::class);
 		$this->sending()->send(decisionId: 'b-1', actor: 'anna');

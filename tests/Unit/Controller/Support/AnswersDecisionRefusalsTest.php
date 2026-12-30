@@ -27,14 +27,14 @@ namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 use OCA\Dossiq\Controller\Support\AnswersDecisionRefusals;
 use OCA\Dossiq\Exception\InvalidTransitionException;
 use OCP\AppFramework\Http;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Controller\Support\AnswersDecisionRefusals
- * @uses \OCA\Dossiq\Exception\InvalidTransitionException
- */
+#[CoversClass(\OCA\Dossiq\Controller\Support\AnswersDecisionRefusals::class)]
+#[UsesClass(\OCA\Dossiq\Exception\InvalidTransitionException::class)]
 class AnswersDecisionRefusalsTest extends TestCase {
 
 	/**

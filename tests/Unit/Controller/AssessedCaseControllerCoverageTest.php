@@ -36,14 +36,14 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Signed out, extending and deciding are refused; a reviewer's edited spans reach the review.
- *
- * @covers \OCA\Dossiq\Controller\AssessedCaseController
  */
+#[CoversClass(\OCA\Dossiq\Controller\AssessedCaseController::class)]
 class AssessedCaseControllerCoverageTest extends TestCase {
 
 	/**
@@ -62,23 +62,23 @@ class AssessedCaseControllerCoverageTest extends TestCase {
 	 * @return AssessedCaseController
 	 */
 	private function controller(?IUser $user, array $params = []): AssessedCaseController {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
 		);
-		$this->redactions = $this->createMock(originalClassName: RedactionAssistActs::class);
+		$this->redactions = $this->createMock(RedactionAssistActs::class);
 
 		return new AssessedCaseController(
 			appName: 'dossiq',
 			request: $request,
 			userSession: $session,
-			changeGate: $this->createMock(originalClassName: CaseChangeGate::class),
-			assessments: $this->createMock(originalClassName: AssessmentActs::class),
-			termExtension: $this->createMock(originalClassName: TermExtensionActs::class),
-			decisions: $this->createMock(originalClassName: DecisionAssembly::class),
-			publications: $this->createMock(originalClassName: PublicationActs::class),
+			changeGate: $this->createMock(CaseChangeGate::class),
+			assessments: $this->createMock(AssessmentActs::class),
+			termExtension: $this->createMock(TermExtensionActs::class),
+			decisions: $this->createMock(DecisionAssembly::class),
+			publications: $this->createMock(PublicationActs::class),
 			redactions: $this->redactions,
 		);
 	}//end controller()
@@ -102,7 +102,7 @@ class AssessedCaseControllerCoverageTest extends TestCase {
 	 */
 	public function testEditedSpansReachTheReview(): void {
 		$spans = [['start' => 4, 'end' => 9]];
-		$controller = $this->controller(user: $this->createMock(originalClassName: IUser::class), params: ['decision' => 'approve', 'spans' => $spans]);
+		$controller = $this->controller(user: $this->createMock(IUser::class), params: ['decision' => 'approve', 'spans' => $spans]);
 		$answer = new JSONResponse(['status' => 'approved']);
 		$this->redactions->expects($this->once())
 			->method('review')

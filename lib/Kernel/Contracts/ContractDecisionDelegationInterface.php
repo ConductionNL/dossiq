@@ -55,11 +55,10 @@ interface ContractDecisionDelegationInterface {
 	 * method throws — it never silently returns null / auto-approves (mirrors
 	 * hydra-gate-unsafe-auth-resolver).
 	 *
-	 * @param string $caseRef The ZGW case reference (UUID) that owns this decision.
-	 * @param string $contractRef The contract object UUID.
-	 * @param string $decisionType Decision type slug (e.g. self::DECISION_TYPE_CONTRACT_RENEWAL).
-	 * @param array<string,mixed> $subject Subject fields: subjectRegister, subjectSchema, subjectId, subjectLabel.
-	 * @param array<string,mixed> $mandateContext Mandate context: requestedBy, mandateRole, mandateScope.
+	 * @param array<string, string> $refs           The `caseRef` (ZGW case UUID that owns this decision), the
+	 *                                              `contractRef` (contract object UUID) and the `decisionType` slug.
+	 * @param array<string,mixed>  $subject        Subject fields: subjectRegister, subjectSchema, subjectId, subjectLabel.
+	 * @param array<string,mixed>  $mandateContext Mandate context: requestedBy, mandateRole, mandateScope.
 	 *
 	 * @return string The decidesk decisionRef (UUID) to persist on the case.
 	 *
@@ -68,11 +67,5 @@ interface ContractDecisionDelegationInterface {
 	 * @spec openspec/changes/archive/2026-09-09-dossiq-delegation-via-events/specs/contract-decision-delegation/spec.md#requirement-req-pdcd-001-contract-decisions-are-raised-as-decidesk-decisions-via-events
 	 * @spec openspec/changes/archive/2026-09-09-dossiq-delegation-via-events/specs/contract-decision-delegation/spec.md#requirement-req-pdcd-002-delegation-fails-closed-when-decidesk-is-unavailable
 	 */
-	public function raiseContractDecision(
-		string $caseRef,
-		string $contractRef,
-		string $decisionType,
-		array $subject,
-		array $mandateContext,
-	): string;
+	public function raiseContractDecision(array $refs, array $subject, array $mandateContext): string;
 }//end interface

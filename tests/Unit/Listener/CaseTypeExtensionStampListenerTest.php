@@ -28,6 +28,7 @@ use RuntimeException;
 #[CoversClass(\OCA\Dossiq\Listener\CaseTypeExtensionStampListener::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Support\PreSaveCheck::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Support\SchemaMembership::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\CaseOnSave::class)]
 class CaseTypeExtensionStampListenerTest extends TestCase {
 
 	/**
@@ -55,7 +56,7 @@ class CaseTypeExtensionStampListenerTest extends TestCase {
 	 * @return CaseTypeExtensionStampListener
 	 */
 	private function listener(bool $fails = false, ?LoggerInterface $logger = null): CaseTypeExtensionStampListener {
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => match ($key) {
 				'case_schema' => self::SCHEMA,
@@ -63,7 +64,7 @@ class CaseTypeExtensionStampListenerTest extends TestCase {
 			}
 		);
 
-		$resolver = $this->createMock(originalClassName: CaseTypeResolverInterface::class);
+		$resolver = $this->createMock(CaseTypeResolverInterface::class);
 		if ($fails === true) {
 			$resolver->method('effectiveCaseType')->willThrowException(new RuntimeException('store down'));
 		} else {
@@ -73,7 +74,7 @@ class CaseTypeExtensionStampListenerTest extends TestCase {
 		return new CaseTypeExtensionStampListener(
 			settingsService: $settings,
 			resolver: $resolver,
-			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class))
+			logger: ($logger ?? $this->createMock(LoggerInterface::class))
 		);
 	}//end listener()
 
@@ -121,6 +122,11 @@ class CaseTypeExtensionStampListenerTest extends TestCase {
 			$this->assertSame(expected: ['extensionAllowed' => false, 'extensionPeriod' => null], actual: $moved->getModifiedData());
 		}
 
+		// Only the allowance differs: the rule is written all the same.
+		$allowance = new ObjectUpdatingEvent($this->entity(payload: ['caseType' => 'ct-closed', 'extensionAllowed' => true, 'extensionPeriod' => null]));
+		$this->listener()->handle($allowance);
+		$this->assertSame(expected: ['extensionAllowed' => false, 'extensionPeriod' => null], actual: $allowance->getModifiedData());
+
 		$same = new ObjectUpdatingEvent($this->entity(payload: ['caseType' => 'ct-extend', 'extensionAllowed' => true, 'extensionPeriod' => 'P42D']));
 		$this->listener()->handle($same);
 		$this->assertSame(expected: [], actual: $same->getModifiedData());
@@ -140,7 +146,7 @@ class CaseTypeExtensionStampListenerTest extends TestCase {
 		$this->listener()->handle($untyped);
 		$this->assertSame(expected: [], actual: $untyped->getModifiedData());
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning');
 		$failed = new ObjectUpdatingEvent($this->entity(payload: ['caseType' => 'ct-extend']));
 		$this->listener(fails: true, logger: $logger)->handle($failed);

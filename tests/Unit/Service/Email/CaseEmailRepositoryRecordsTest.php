@@ -27,16 +27,17 @@ require_once __DIR__ . '/RecordingObjectService.php';
 use JsonSerializable;
 use OCA\Dossiq\Service\Email\CaseEmailRepository;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
 /**
  * Case records, template variables, message records and identifier lookup.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\CaseEmailRepository::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ConfiguredSchemaRows::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\Email\CaseEmailRepository::class)]
 class CaseEmailRepositoryRecordsTest extends TestCase {
 
 	/**
@@ -49,7 +50,7 @@ class CaseEmailRepositoryRecordsTest extends TestCase {
 	 */
 	private function repository(?RecordingObjectService $objects, array $config = []): CaseEmailRepository {
 		$config += ['register' => 'dossiq', 'case_schema' => 'case', 'email_message_schema' => 'emailMessage', 'email_template_schema' => 'emailTemplate'];
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objects);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key): string => ($config[$key] ?? ''));
 
@@ -148,12 +149,14 @@ class CaseEmailRepositoryRecordsTest extends TestCase {
 		$objects = new RecordingObjectService();
 
 		$messageId = $this->repository(objects: $objects)->recordReceivedEmail(
-			caseId: 'c1',
-			from: 'jan@example.test',
-			recipient: 'zaken@gemeente.test',
-			subject: 'Re: Z-1',
-			body: 'Dank',
-			inReplyTo: 'msg-abc'
+			email: [
+				'caseId' => 'c1',
+				'from' => 'jan@example.test',
+				'recipient' => 'zaken@gemeente.test',
+				'subject' => 'Re: Z-1',
+				'body' => 'Dank',
+				'inReplyTo' => 'msg-abc',
+			]
 		);
 
 		$this->assertMatchesRegularExpression(pattern: '/^msg-[0-9a-f]{13}$/', string: $messageId);
@@ -172,15 +175,15 @@ class CaseEmailRepositoryRecordsTest extends TestCase {
 
 		$this->assertStringStartsWith(
 			prefix: 'msg-',
-			string: $repository->recordReceivedEmail(caseId: 'c', from: 'f', recipient: 't', subject: 's', body: 'b', inReplyTo: '')
+			string: $repository->recordReceivedEmail(email: ['caseId' => 'c', 'from' => 'f', 'recipient' => 't', 'subject' => 's', 'body' => 'b', 'inReplyTo' => ''])
 		);
 		$this->assertStringStartsWith(
 			prefix: 'msg-',
-			string: $repository->recordSentEmail(caseId: 'c', fromAddress: 'f', to: 't', subject: 's', body: 'b')
+			string: $repository->recordSentEmail(mail: ['caseId' => 'c', 'fromAddress' => 'f', 'to' => 't', 'subject' => 's', 'body' => 'b'])
 		);
 		$this->assertStringStartsWith(
 			prefix: 'msg-',
-			string: $this->repository(objects: null)->recordReceivedEmail(caseId: 'c', from: 'f', recipient: 't', subject: 's', body: 'b', inReplyTo: '')
+			string: $this->repository(objects: null)->recordReceivedEmail(email: ['caseId' => 'c', 'from' => 'f', 'recipient' => 't', 'subject' => 's', 'body' => 'b', 'inReplyTo' => ''])
 		);
 		$this->assertSame(expected: [], actual: $objects->calls);
 	}//end testNothingIsStoredWithoutStoreOrSchema()

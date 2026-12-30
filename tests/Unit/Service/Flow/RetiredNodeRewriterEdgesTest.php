@@ -25,11 +25,12 @@ use OCA\Dossiq\Service\SettingsService;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IL10N;
 use OCP\IUserSession;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
+#[CoversClass(\OCA\Dossiq\Service\Flow\RetiredNodeRewriter::class)]
 #[UsesClass(\OCA\Dossiq\Service\Flow\EdgeEndpoints::class)]
 #[UsesClass(\OCA\Dossiq\Service\External\RegisterValues::class)]
 #[UsesClass(\OCA\Dossiq\Service\Flow\RetiredNodeMap::class)]
@@ -40,7 +41,6 @@ use Psr\Container\ContainerInterface;
 #[UsesClass(\OCA\Dossiq\Service\Flow\RetiredDocumentSteps::class)]
 #[UsesClass(\OCA\Dossiq\Service\Flow\RetiredWebhookSteps::class)]
 #[UsesClass(\OCA\Dossiq\Service\Flow\RemovedStep::class)]
-#[CoversClass(\OCA\Dossiq\Service\Flow\RetiredNodeRewriter::class)]
 class RetiredNodeRewriterEdgesTest extends TestCase {
 
 	/**

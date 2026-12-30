@@ -23,20 +23,20 @@ namespace OCA\Dossiq\Tests\Unit\Service\Doorlooptijd;
 use DateTimeImmutable;
 use OCA\Dossiq\Service\Doorlooptijd\CaseTypeThroughputCalculator;
 use OCA\Dossiq\Service\Doorlooptijd\DeadlineComplianceCalculator;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
 /**
  * The summary figures the processing-time page shows above its charts.
  *
  * @spec openspec/specs/doorlooptijd-dashboard/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Doorlooptijd\DeadlineComplianceCalculator::class)]
+#[CoversClass(\OCA\Dossiq\Service\Doorlooptijd\CaseTypeThroughputCalculator::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
 #[UsesClass(\OCA\Dossiq\Service\Doorlooptijd\ThroughputBuckets::class)]
 #[UsesClass(\OCA\Dossiq\Service\Doorlooptijd\ClosedCaseTally::class)]
-#[CoversClass(\OCA\Dossiq\Service\Doorlooptijd\DeadlineComplianceCalculator::class)]
-#[CoversClass(\OCA\Dossiq\Service\Doorlooptijd\CaseTypeThroughputCalculator::class)]
 class ThroughputSummaryTest extends TestCase {
 
 	/**

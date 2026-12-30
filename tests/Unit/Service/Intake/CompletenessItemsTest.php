@@ -24,6 +24,7 @@ use OCA\Dossiq\Service\Intake\CompletenessItems;
 use OCA\Dossiq\Service\Intake\IntakeRequirements;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The completeness items a case type declares.

@@ -42,15 +42,16 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Portal\PortalContributionProvider;
 use OCA\Dossiq\Service\Term\TermLetters;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversMethod;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
 /**
  * The ontvangstbevestiging, and what the citizen may be told.
  *
  * @spec openspec/specs/burger-notifications/spec.md
  */
+#[CoversMethod(\OCA\Dossiq\Service\Term\TermLetters::class, 'render')]
 #[UsesClass(\OCA\Dossiq\Service\Support\LetterDays::class)]
 #[UsesClass(\OCA\Dossiq\Portal\PortalContributionProvider::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\TermLetters::class)]
@@ -58,7 +59,6 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\Dossiq\Service\Support\ReadableDay::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ReadableDay::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\NoticeTemplates::class)]
-#[CoversMethod(\OCA\Dossiq\Service\Term\TermLetters::class, 'render')]
 class IntakeConfirmationTextTest extends TestCase {
 
 	/**

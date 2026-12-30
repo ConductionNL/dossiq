@@ -34,18 +34,20 @@ use OCA\Dossiq\Service\Zgw\ZgwWriteMapping;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A saved entity is serialised before it is mapped out; a patch keeps what it does not name.
  *
- * @covers \OCA\Dossiq\Service\Zgw\ZgwWriteMapping
- * @uses   \OCA\Dossiq\Service\Zgw\ResourceRoute
- * @uses   \OCA\Dossiq\Service\Zgw\ResourceWrite
- * @uses   \OCA\Dossiq\Service\Zgw\ZgwPatchMerger
- * @uses   \OCA\Dossiq\Service\Zgw\ZgwReadOnlyEcho
- * @uses   \OCA\Dossiq\Service\Zgw\ZgwStoredStringFields
- * @uses   \OCA\Dossiq\Repair\Support\ZgwMappingFiles
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwWriteMapping::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ResourceRoute::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ResourceWrite::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwPatchMerger::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwReadOnlyEcho::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwStoredStringFields::class)]
+#[UsesClass(\OCA\Dossiq\Repair\Support\ZgwMappingFiles::class)]
 class ZgwWriteMappingCoverageTest extends TestCase {
 
 	/**
@@ -68,11 +70,11 @@ class ZgwWriteMappingCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->fieldMapping = $this->createMock(originalClassName: ZgwFieldMapping::class);
-		$parts = $this->createMock(originalClassName: ZgwRequestParts::class);
+		$this->fieldMapping = $this->createMock(ZgwFieldMapping::class);
+		$parts = $this->createMock(ZgwRequestParts::class);
 		$parts->method('baseUrl')->willReturn('https://nc.example/zaken/api/v1/zaken');
 
-		$zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
+		$zgw = $this->createMock(ZgwServiceInterface::class);
 		$zgw->method('fieldMapping')->willReturn($this->fieldMapping);
 		$zgw->method('requestParts')->willReturn($parts);
 
@@ -90,7 +92,7 @@ class ZgwWriteMappingCoverageTest extends TestCase {
 	private function write(?array $existing = null, array $body = []): ResourceWrite {
 		return new ResourceWrite(
 			route: new ResourceRoute(
-				request: $this->createMock(originalClassName: IRequest::class),
+				request: $this->createMock(IRequest::class),
 				api: 'zaken',
 				resource: 'zaken',
 				uuid: 'case-1'

@@ -28,15 +28,16 @@ use OCA\Dossiq\Service\Lifecycle\StatusRows;
 use OCA\Dossiq\Service\Support\LanguageMapText;
 use OCA\Dossiq\Service\Transitions\CaseResultWriter;
 use OCA\Dossiq\Service\Transitions\StatusTypeLookup;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
+#[CoversClass(\OCA\Dossiq\Service\Lifecycle\EndingLanding::class)]
 #[UsesClass(\OCA\Dossiq\Service\Lifecycle\StatusRows::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\RowList::class)]
-#[CoversClass(\OCA\Dossiq\Service\Lifecycle\EndingLanding::class)]
+#[UsesClass(\OCA\Dossiq\Service\Lifecycle\EndingWrite::class)]
 class EndingLandingTest extends TestCase {
 
 	/**
@@ -47,9 +48,9 @@ class EndingLandingTest extends TestCase {
 	 * @return EndingLanding The landing.
 	 */
 	private function landing(array $rows): EndingLanding {
-		$results = $this->createMock(originalClassName: CaseResultWriter::class);
+		$results = $this->createMock(CaseResultWriter::class);
 		$results->method('resolveClosingResult')->willReturn(value: 'result-1');
-		$statuses = $this->createMock(originalClassName: StatusTypeLookup::class);
+		$statuses = $this->createMock(StatusTypeLookup::class);
 		$statuses->method('rowsOf')->willReturn(value: $rows);
 
 		return new EndingLanding(results: $results, statuses: $statuses, rows: new StatusRows(text: new LanguageMapText()));

@@ -35,14 +35,14 @@ use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The application endpoints: a session is required, the service's refusal is a 400.
- *
- * @covers \OCA\Dossiq\Controller\SubsidieController
  */
+#[CoversClass(\OCA\Dossiq\Controller\SubsidieController::class)]
 class SubsidieControllerApplicationTest extends TestCase {
 
 	/**
@@ -73,7 +73,7 @@ class SubsidieControllerApplicationTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->request = $this->createMock(IRequest::class);
-		$this->subsidies = $this->createMock(originalClassName: GrantServiceInterface::class);
+		$this->subsidies = $this->createMock(GrantServiceInterface::class);
 		$this->session = $this->createMock(IUserSession::class);
 	}//end setUp()
 
@@ -83,7 +83,7 @@ class SubsidieControllerApplicationTest extends TestCase {
 	 * @return SubsidieController
 	 */
 	private function controller(): SubsidieController {
-		$access = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
+		$access = $this->createMock(CaseAccessQuestionInterface::class);
 		$access->method('allowsRead')->willReturnCallback(
 			static fn (string $caseId): bool => ($caseId === 'case-1')
 		);
@@ -91,7 +91,7 @@ class SubsidieControllerApplicationTest extends TestCase {
 		return new SubsidieController(
 			request: $this->request,
 			subsidyService: $this->subsidies,
-			decisionService: $this->createMock(originalClassName: GrantDecisionService::class),
+			decisionService: $this->createMock(GrantDecisionService::class),
 			tussenrapportage: $this->createMock(TussenrapportageServiceInterface::class),
 			determinationService: $this->createMock(VaststellingServiceInterface::class),
 			userSession: $this->session,

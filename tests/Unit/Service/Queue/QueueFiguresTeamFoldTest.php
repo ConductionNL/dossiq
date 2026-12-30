@@ -48,7 +48,7 @@ class QueueFiguresTeamFoldTest extends TestCase {
 			['startDate' => '2026-10-10', 'caseType' => 'woo'],
 			['startDate' => '2026-10-12', 'caseType' => 'bezwaar'],
 		];
-		$teamCases = $this->createMock(originalClassName: ReaderTeamCases::class);
+		$teamCases = $this->createMock(ReaderTeamCases::class);
 		$teamCases->expects($this->once())
 			->method('casesOf')
 			->with('pieter', $all)

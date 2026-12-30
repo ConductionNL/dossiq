@@ -22,12 +22,12 @@ namespace OCA\Dossiq\Tests\Unit\Service\Lifecycle;
 
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\Lifecycle\LoadsCaseOrRefuses;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
-#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[CoversClass(\OCA\Dossiq\Service\Lifecycle\LoadsCaseOrRefuses::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class LoadsCaseOrRefusesTest extends TestCase {
 
 	/**

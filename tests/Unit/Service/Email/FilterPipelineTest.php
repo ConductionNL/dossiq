@@ -47,14 +47,16 @@ use OCA\Dossiq\Service\Email\JunkRules;
 use OCA\Dossiq\Service\Email\SenderBlocklist;
 use OCA\Dossiq\Tests\Support\FakeMailGateway;
 use OCP\IAppConfig;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for the intake filter pipeline.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\Filters\FilterPipeline::class)]
 #[UsesClass(\OCA\Dossiq\Service\Email\Filters\AutoReplyFilter::class)]
 #[UsesClass(\OCA\Dossiq\Service\Email\Filters\BlockedSenderFilter::class)]
 #[UsesClass(\OCA\Dossiq\Service\Email\Filters\BounceNotificationFilter::class)]
@@ -67,7 +69,6 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\Dossiq\Service\Email\JunkRules::class)]
 #[UsesClass(\OCA\Dossiq\Service\Email\SenderBlocklist::class)]
 #[UsesClass(\OCA\Dossiq\Service\Email\MailAddress::class)]
-#[CoversClass(\OCA\Dossiq\Service\Email\Filters\FilterPipeline::class)]
 class FilterPipelineTest extends TestCase {
 
 	/**
@@ -122,8 +123,10 @@ class FilterPipelineTest extends TestCase {
 			accountId: 7,
 			mailbox: 'INBOX',
 			uid: 1,
-			subject: $subject,
-			from: $from,
+			fields: [
+				'subject' => $subject,
+				'from' => $from,
+			],
 		))->withSource(source: $source);
 	}//end message()
 

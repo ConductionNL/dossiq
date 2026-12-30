@@ -23,15 +23,16 @@ namespace OCA\Dossiq\Tests\Unit\Service\Notes;
 
 use OCA\Dossiq\Service\Notes\MentionedNote;
 use OCA\Dossiq\Service\Notes\NoteMention;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
 /**
  * Tests the writer name a mention shows.
+ *
  */
-#[UsesClass(\OCA\Dossiq\Service\Notes\MentionedNote::class)]
 #[CoversClass(\OCA\Dossiq\Service\Notes\NoteMention::class)]
+#[UsesClass(\OCA\Dossiq\Service\Notes\MentionedNote::class)]
 class NoteMentionTest extends TestCase {
 	/**
 	 * The writer is the display name, and the note is the one given.

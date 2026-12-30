@@ -124,14 +124,14 @@ class DocumentClearanceProjectorTest extends TestCase {
 	 * @return DocumentClearanceProjector
 	 */
 	private function projector(array $doubles): DocumentClearanceProjector {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default=''): string => ($this->config[$key] ?? $default)
 		);
 
 		$mapper    = ($doubles['mapper'] ?? null);
 		$baselines = ($doubles['baselines'] ?? null);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$held      = ['mapper' => $mapper, 'baselines' => $baselines];
 		$container->method('has')->willReturnCallback(
 			static fn (string $id): bool => ($held[self::heldKey(id: $id)] !== null)
@@ -140,7 +140,7 @@ class DocumentClearanceProjectorTest extends TestCase {
 			static fn (string $id): ?object => $held[self::heldKey(id: $id)]
 		);
 
-		$slugs = $this->createMock(originalClassName: SchemaSlugResolver::class);
+		$slugs = $this->createMock(SchemaSlugResolver::class);
 		$slugs->method('resolve')->willReturnCallback(
 			function (object $schemaMapper, string $slug) use ($doubles): ?object {
 				$this->assertSame(expected: 'informatieobject', actual: $slug);
@@ -152,7 +152,7 @@ class DocumentClearanceProjectorTest extends TestCase {
 			appConfig: $appConfig,
 			slugs: $slugs,
 			container: $container,
-			logger: ($doubles['logger'] ?? $this->createMock(originalClassName: LoggerInterface::class)),
+			logger: ($doubles['logger'] ?? $this->createMock(LoggerInterface::class)),
 		);
 	}//end projector()
 
@@ -279,6 +279,18 @@ class DocumentClearanceProjectorTest extends TestCase {
 	}//end testAGroupTakenOffTheMapLosesItsClearance()
 
 	/**
+	 * A schema without any configuration yet gets the block as its first key.
+	 *
+	 * @return void
+	 */
+	public function testASchemaWithoutConfigurationGetsTheBlock(): void {
+		$schema = $this->schema(configuration: null);
+
+		$this->assertTrue(condition: $this->projector(doubles: ['schema' => $schema, 'mapper' => $this->mapper()])->reapply());
+		$this->assertSame(expected: [DocumentClearanceProjector::ANNOTATION], actual: array_keys((array)$schema->configuration));
+	}//end testASchemaWithoutConfigurationGetsTheBlock()
+
+	/**
 	 * Without OpenRegister, or without the schema, nothing is written.
 	 *
 	 * @return void
@@ -298,7 +310,7 @@ class DocumentClearanceProjectorTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingWriteIsLoggedNotThrown(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error');
 
 		$projector = $this->projector(
@@ -387,7 +399,7 @@ class DocumentClearanceProjectorTest extends TestCase {
 				throw new RuntimeException('no store');
 			}
 		};
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning');
 		$logger->expects($this->never())->method('error');
 

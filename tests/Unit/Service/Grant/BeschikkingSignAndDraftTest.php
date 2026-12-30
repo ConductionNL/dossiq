@@ -36,15 +36,17 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\IUser;
 use OCP\IUserSession;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Signing derives the signer from the session; a draft keeps a declared state-aid category.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Grant\GrantDecisionService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Grant\GrantSchemaLookup::class)]
 #[UsesClass(\OCA\Dossiq\Service\Grant\GrantService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Grant\StaatssteunClassifier::class)]
@@ -55,7 +57,6 @@ use RuntimeException;
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator::class)]
 #[UsesClass(\OCA\Dossiq\Service\Grant\DecisionStatusMoves::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
-#[CoversClass(\OCA\Dossiq\Service\Grant\GrantDecisionService::class)]
 class BeschikkingSignAndDraftTest extends TestCase {
 
 	/**
@@ -146,7 +147,7 @@ class BeschikkingSignAndDraftTest extends TestCase {
 	 * @return SettingsService The mock.
 	 */
 	private function settings(object $objectService): SettingsService {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => match ($key) {
@@ -176,8 +177,8 @@ class BeschikkingSignAndDraftTest extends TestCase {
 		?StaatssteunClassifier $classifier = null,
 	): GrantDecisionService {
 		$settings = $this->settings(objectService: $objectService);
-		$logger ??= $this->createMock(originalClassName: LoggerInterface::class);
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$logger ??= $this->createMock(LoggerInterface::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new GrantDecisionService(
@@ -198,7 +199,7 @@ class BeschikkingSignAndDraftTest extends TestCase {
 	 * @return IUser The mock.
 	 */
 	private function user(string $uid): IUser {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 
 		return $user;
@@ -250,7 +251,7 @@ class BeschikkingSignAndDraftTest extends TestCase {
 		$this->assertSame(expected: 'draft', actual: $patch->data['status']);
 		$signedOn = DateTimeImmutable::createFromFormat(DateTimeImmutable::ATOM, $patch->data['signedOn']);
 		$this->assertNotFalse(condition: $signedOn);
-		$this->assertGreaterThanOrEqual(expected: $before->getTimestamp(), actual: $signedOn->getTimestamp());
+		$this->assertGreaterThanOrEqual($before->getTimestamp(), actual: $signedOn->getTimestamp());
 		$this->assertSame(expected: 'b-7', actual: $result['id']);
 		$this->assertSame(expected: 'jdevries', actual: $result['signedBy']);
 	}//end testSigningPatchesTheSessionUserAndTheMoment()
@@ -300,7 +301,7 @@ class BeschikkingSignAndDraftTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingSignatureIsLoggedAndRefused(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('error')
 			->with('Dossiq subsidie: sign beschikking failed: store down');
@@ -319,7 +320,7 @@ class BeschikkingSignAndDraftTest extends TestCase {
 	 */
 	public function testADeclaredStateAidCategoryIsKept(): void {
 		$store = self::objectService();
-		$classifier = $this->createMock(originalClassName: StaatssteunClassifier::class);
+		$classifier = $this->createMock(StaatssteunClassifier::class);
 		$classifier->expects($this->never())->method('classify');
 
 		$created = $this->service(objectService: $store, classifier: $classifier)->createDraft(
@@ -341,7 +342,7 @@ class BeschikkingSignAndDraftTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheClassifierReceivesTheAmountsTheArticleAndTheDaebFlag(): void {
-		$classifier = $this->createMock(originalClassName: StaatssteunClassifier::class);
+		$classifier = $this->createMock(StaatssteunClassifier::class);
 		$classifier->expects($this->once())
 			->method('classify')
 			->with(2500.0, 100.0, 'art. 25', true)
@@ -362,7 +363,7 @@ class BeschikkingSignAndDraftTest extends TestCase {
 	 * @return void
 	 */
 	public function testABlankArticleIsNoArticle(): void {
-		$classifier = $this->createMock(originalClassName: StaatssteunClassifier::class);
+		$classifier = $this->createMock(StaatssteunClassifier::class);
 		$classifier->expects($this->once())
 			->method('classify')
 			->with(500.0, 0.0, null, false)
@@ -381,7 +382,7 @@ class BeschikkingSignAndDraftTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingDraftSaveIsLoggedAndRefused(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('error')
 			->with('Dossiq subsidie: createDraft beschikking failed: disk full');

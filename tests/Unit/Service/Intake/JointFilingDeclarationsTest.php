@@ -14,12 +14,12 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Intake;
 
 use OCA\Dossiq\Service\Intake\JointFilingDeclarations;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
-#[UsesClass(\OCA\Dossiq\Service\Support\ReferenceId::class)]
 #[CoversClass(\OCA\Dossiq\Service\Intake\JointFilingDeclarations::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReferenceId::class)]
 class JointFilingDeclarationsTest extends TestCase {
 
 	/**

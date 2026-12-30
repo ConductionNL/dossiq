@@ -49,21 +49,21 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Term\WorkingDayRoll;
 use OCA\OpenRegister\Service\Flow\Timer\SlaAddition;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar;
+use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversMethod;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
-use Psr\Log\LoggerInterface;
 
 /**
  * The stamp a case is given at intake.
  *
  * @spec openspec/specs/burger-notifications/spec.md
  */
-#[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
-#[UsesClass(\OCA\Dossiq\Service\Term\WorkingDayRoll::class)]
 #[CoversClass(\OCA\Dossiq\Service\Intake\IntakeTermStart::class)]
 #[CoversMethod(\OCA\Dossiq\Service\Term\WorkingDayRoll::class, 'firstWorkingMomentAtOrAfter')]
+#[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\WorkingDayRoll::class)]
 class IntakeTermStartTest extends TestCase {
 
 	/**
@@ -144,7 +144,7 @@ class IntakeTermStartTest extends TestCase {
 	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-case-records-when-it-arrived-and-when-its-clock-starts-req-term-040
 	 */
 	public function testAnUnreachableCalendarStampsNothing(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getOpenRegisterClass')->willReturn(null);
 
 		$intake = new IntakeTermStart(calendar: new WorkingDayRoll(settings: $settings));
@@ -262,7 +262,7 @@ class IntakeTermStartTest extends TestCase {
 	 * @spec openspec/specs/termijn-binding/spec.md
 	 */
 	public function testWithoutACalendarTheTermStartsAtArrival(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getOpenRegisterClass')->willReturn(null);
 		$intake = new IntakeTermStart(calendar: new WorkingDayRoll(settings: $settings));
 
@@ -386,7 +386,7 @@ class IntakeTermStartTest extends TestCase {
 			class_alias(FakeIntakeCalendars::class, WorkingDayRoll::ENGINE_CALENDARS);
 		}
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getOpenRegisterClass')->willReturnCallback(
 			static function (string $class) use ($answering): object {
 				if ($class === WorkingDayRoll::ENGINE_CALCULATOR) {

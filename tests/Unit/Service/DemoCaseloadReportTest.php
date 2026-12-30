@@ -26,14 +26,15 @@ use OCA\Dossiq\Service\DemoCaseloadReport;
 use OCA\Dossiq\Service\Task\EngineTaskInbox;
 use OCP\IUser;
 use OCP\IUserSession;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The caseload buckets count closed and open cases, split the open ones by a
  * deadline in the past or within three days, and count the actor's open and
  * soon-due engine tasks.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\DemoCaseloadReport::class)]
 class DemoCaseloadReportTest extends TestCase {

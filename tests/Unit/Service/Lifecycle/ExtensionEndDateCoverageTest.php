@@ -27,11 +27,12 @@ namespace OCA\Dossiq\Tests\Unit\Service\Lifecycle;
 use DateInterval;
 use DateTimeImmutable;
 use OCA\Dossiq\Service\Lifecycle\ExtensionEndDate;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * An unreadable current end date neither blocks a named date nor a period, which then counts from today.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\Lifecycle\ExtensionEndDate::class)]
 class ExtensionEndDateCoverageTest extends TestCase {

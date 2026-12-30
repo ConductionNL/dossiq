@@ -84,34 +84,58 @@ final class QueueCaseTypeRows {
 	 * @spec openspec/specs/werkvoorraad-intelligent-queue/spec.md
 	 */
 	public function prime(object $objectService, string $register, string $schema, array $ids): void {
-		$wanted = array_values(
-			array_filter(
-				array_unique(array_map('strval', $ids)),
-				fn (string $id): bool => $id !== '' && array_key_exists($register.'|'.$schema.'|'.$id, $this->rows) === false
-			)
-		);
+		$wanted = $this->unreadIds(prefix: $register.'|'.$schema.'|', ids: $ids);
 
 		// No case type schema: nothing to read. One type is one read either way.
 		if ($schema === '' || count($wanted) < 2) {
 			return;
 		}
 
+		$filters = ['_ids' => $wanted, '_limit' => count($wanted)];
 		try {
-			$found = $this->searchObjectsAsArrays(
-				objectService: $objectService,
-				register: $register,
-				schema: $schema,
-				filters: ['_ids' => $wanted, '_limit' => count($wanted)]
-			);
+			$found = $this->searchObjectsAsArrays(objectService: $objectService, register: $register, schema: $schema, filters: $filters);
 		} catch (\Throwable $e) {
 			return;
 		}
 
-		foreach ($found as $row) {
+		$this->remember(answer: ['prefix' => $register.'|'.$schema.'|', 'rows' => $found], wanted: $wanted);
+	}//end prime()
+
+	/**
+	 * The distinct, non-empty ids that are not read yet under this register and schema.
+	 *
+	 * @param string             $prefix The `register|schema|` key prefix.
+	 * @param array<int, string> $ids    The case type ids.
+	 *
+	 * @return list<string> The ids still to read.
+	 *
+	 * @spec openspec/specs/werkvoorraad-intelligent-queue/spec.md
+	 */
+	private function unreadIds(string $prefix, array $ids): array {
+		return array_values(
+			array_filter(
+				array_unique(array_map('strval', $ids)),
+				fn (string $id): bool => $id !== '' && array_key_exists($prefix.$id, $this->rows) === false
+			)
+		);
+	}//end unreadIds()
+
+	/**
+	 * Keep the found rows that were asked for, by their key.
+	 *
+	 * @param array{prefix: string, rows: array<int, array<string, mixed>>} $answer The `register|schema|` key prefix and the rows the search answered.
+	 * @param list<string>                                                  $wanted The ids asked for.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/werkvoorraad-intelligent-queue/spec.md
+	 */
+	private function remember(array $answer, array $wanted): void {
+		foreach ($answer['rows'] as $row) {
 			$id = (string)($row['id'] ?? ($row['@self']['id'] ?? ''));
 			if (in_array($id, $wanted, true) === true) {
-				$this->rows[$register.'|'.$schema.'|'.$id] = $row;
+				$this->rows[$answer['prefix'].$id] = $row;
 			}
 		}
-	}//end prime()
+	}//end remember()
 }//end class

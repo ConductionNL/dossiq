@@ -228,21 +228,31 @@ class AdmissibilityJudgement implements AdmissibilityJudgementInterface {
 		}
 
 		$warnings = [];
-
 		if ($declaration['inadmissibleResultType'] === '') {
 			$warnings[] = $this->l10n->t('This case type judges admissibility at intake and names no result for an inadmissible '
 				. 'aanvraag. Name one, or the close has no outcome to record.');
 		}
 
 		if ($this->tellsTheApplicant(caseType: $caseType) === false) {
-			$warnings[] = $this->l10n->t(
-				'This case type closes an inadmissible aanvraag without telling the applicant. Add the moment %s to its automatic messages.',
-				[$declaration['moment']]
-			);
+			$warnings[] = $this->untoldWarning(moment: $declaration['moment']);
 		}
 
 		return $warnings;
 	}//end publicationWarnings()
+
+	/**
+	 * The warning for a case type that closes an inadmissible aanvraag in silence.
+	 *
+	 * @param string $moment The moment its automatic messages should name.
+	 *
+	 * @return string The warning.
+	 */
+	private function untoldWarning(string $moment): string {
+		return $this->l10n->t(
+			'This case type closes an inadmissible aanvraag without telling the applicant. Add the moment %s to its automatic messages.',
+			[$moment]
+		);
+	}//end untoldWarning()
 
 	/**
 	 * Record the verdict an intake worker reached, and act on it.
@@ -289,12 +299,7 @@ class AdmissibilityJudgement implements AdmissibilityJudgementInterface {
 		$case = $this->caseOf(caseId: $caseId);
 		$declaration = $this->declaredOn(case: $case);
 
-		$record = [
-			'verdict' => $verdict,
-			'judgedBy' => $judgement['judgedBy'],
-			'judgedOn' => (new DateTimeImmutable())->format('c'),
-			'reason' => $judgement['reason'],
-		];
+		$record = $this->recordOf(judgement: $judgement);
 
 		// 🔴 THE VERDICT IS WRITTEN BEFORE THE CLOSE, AND THAT ORDER MATTERS.
 		// The close can be refused: a case missing its required data is refused
@@ -324,14 +329,7 @@ class AdmissibilityJudgement implements AdmissibilityJudgementInterface {
 	 * @throws RefusedException When the verdict is unknown or the reason is empty.
 	 */
 	private function assertJudgeable(string $verdict, string $reason): void {
-		if (in_array($verdict, [self::ADMISSIBLE, self::INADMISSIBLE], true) === false) {
-			throw new RefusedException(
-				rule: 'admissibility-verdict-unknown',
-				sentence: 'Say whether the aanvraag is ontvankelijk or niet-ontvankelijk.',
-				status: RefusedException::STATUS_UNPROCESSABLE,
-			);
-		}
-
+		$this->assertKnownVerdict(verdict: $verdict);
 		if ($reason === '') {
 			throw new RefusedException(
 				rule: 'admissibility-reason-required',
@@ -341,6 +339,25 @@ class AdmissibilityJudgement implements AdmissibilityJudgementInterface {
 			);
 		}
 	}//end assertJudgeable()
+
+	/**
+	 * Refuse a verdict that is not one of the two.
+	 *
+	 * @param string $verdict The trimmed verdict.
+	 *
+	 * @return void
+	 *
+	 * @throws RefusedException When the verdict is unknown.
+	 */
+	private function assertKnownVerdict(string $verdict): void {
+		if (in_array($verdict, [self::ADMISSIBLE, self::INADMISSIBLE], true) === false) {
+			throw new RefusedException(
+				rule: 'admissibility-verdict-unknown',
+				sentence: 'Say whether the aanvraag is ontvankelijk or niet-ontvankelijk.',
+				status: RefusedException::STATUS_UNPROCESSABLE,
+			);
+		}
+	}//end assertKnownVerdict()
 
 	/**
 	 * The declaration on the case's case type, refused when it asks for no verdict.
@@ -387,19 +404,51 @@ class AdmissibilityJudgement implements AdmissibilityJudgementInterface {
 
 		$told = $this->tellApplicant(judgement: $judgement);
 
+		$outcome = ['closed' => $closed, 'told' => $told, 'moment' => $declaration['moment']];
+		return $this->closedAnswer(record: $record, outcome: $outcome);
+	}//end closeInadmissible()
+
+	/**
+	 * The answer after a close: what was recorded, what the close did, what happened to the message.
+	 *
+	 * What happened to the message is reported rather than assumed, so a
+	 * surface can say "and the applicant was not told, because the case
+	 * carries no address" instead of leaving it to be discovered.
+	 *
+	 * @param array<string, mixed> $record  The recorded verdict.
+	 * @param array<string, mixed> $outcome What the close did (closed), what happened to the message (told) and the declared moment (moment).
+	 *
+	 * @return array<string, mixed> The answer.
+	 */
+	private function closedAnswer(array $record, array $outcome): array {
+		$told = $outcome['told'];
+
 		return [
 			'verdict' => $record['verdict'],
 			'record' => $record,
 			'closed' => true,
-			'close' => $closed,
-			// What happened to the message, reported rather than assumed, so a
-			// surface can say "and the applicant was not told, because the case
-			// carries no address" instead of leaving it to be discovered.
+			'close' => $outcome['closed'],
 			'applicantTold' => $told['sent'],
 			'applicantMessage' => $told,
-			'moment' => $declaration['moment'],
+			'moment' => $outcome['moment'],
 		];
-	}//end closeInadmissible()
+	}//end closedAnswer()
+
+	/**
+	 * The verdict as it is written on the case.
+	 *
+	 * @param array{verdict: string, reason: string, judgedBy: string} $judgement The trimmed verdict and reason, and the worker.
+	 *
+	 * @return array<string, string> The record.
+	 */
+	private function recordOf(array $judgement): array {
+		return [
+			'verdict' => $judgement['verdict'],
+			'judgedBy' => $judgement['judgedBy'],
+			'judgedOn' => (new DateTimeImmutable())->format('c'),
+			'reason' => $judgement['reason'],
+		];
+	}//end recordOf()
 
 	/**
 	 * Refuse to close when the case type names no result for an inadmissible aanvraag.

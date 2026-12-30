@@ -26,12 +26,13 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\SentimentService;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Unit tests for SentimentService.
  *
- * @covers \OCA\Dossiq\Service\SentimentService
  */
+#[CoversClass(\OCA\Dossiq\Service\SentimentService::class)]
 class SentimentServiceTest extends TestCase {
 
 	/**
@@ -73,7 +74,7 @@ class SentimentServiceTest extends TestCase {
 		$this->assertTrue(condition: $result['escalationRecommended']);
 		$this->assertSame(expected: 'rood', actual: $result['escalationLevel']);
 		$this->assertSame(expected: 'boos', actual: $result['label']);
-		$this->assertLessThanOrEqual(expected: -0.5, actual: $result['score']);
+		$this->assertLessThanOrEqual(-0.5, actual: $result['score']);
 	}//end testSeriousTriggersEscalateToRood()
 
 	/**
@@ -90,7 +91,7 @@ class SentimentServiceTest extends TestCase {
 		$this->assertFalse(condition: $result['escalationRecommended']);
 		$this->assertSame(expected: 'geen', actual: $result['escalationLevel']);
 		$this->assertSame(expected: 'positief', actual: $result['label']);
-		$this->assertGreaterThan(expected: 0.0, actual: $result['score']);
+		$this->assertGreaterThan(0.0, actual: $result['score']);
 	}//end testPositiveTextDoesNotEscalate()
 
 	/**

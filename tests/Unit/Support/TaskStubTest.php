@@ -24,15 +24,15 @@ use JsonSerializable;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Db\TaskStubContract;
 use OCA\OpenRegister\Kernel\Contracts\TaskInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
  * The Task stub answers OpenRegister's kernel task contract, so an installed
  * OpenRegister's TaskService can declare it as its TaskInterface.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class TaskStubTest extends TestCase {
 
 	/**

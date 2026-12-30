@@ -252,7 +252,7 @@ class KpiCacheInvalidationListenerTest extends TestCase {
 		$this->cache->method('get')->with('dossiq_kpis_alice_ver')->willReturn(3);
 		$this->cache->expects($this->once())->method('set')->with('dossiq_kpis_alice_ver', 4);
 
-		$this->listener->handle($this->createMock(originalClassName: ObjectUpdatedEvent::class));
+		$this->listener->handle($this->createMock(ObjectUpdatedEvent::class));
 
 		$source = '';
 		foreach (token_get_all((string)file_get_contents(filename: __DIR__.'/../../../lib/Listener/KpiCacheInvalidationListener.php')) as $token) {

@@ -39,22 +39,23 @@ use OCP\EventDispatcher\Event;
 use OCP\App\IAppManager;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for IntegrationStatusService.
  *
  * The integriq event classes come from tests/Stubs/Integriq/Event, which mirror
  * design D6 of the hydra change connection-registry.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\IntegrationStatusService::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\TemplateAdapterChoice::class)]
 #[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
-#[CoversClass(\OCA\Dossiq\Service\IntegrationStatusService::class)]
 class IntegrationStatusServiceTest extends TestCase {
 
 	/**
@@ -84,8 +85,8 @@ class IntegrationStatusServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->dispatcher = $this->createMock(IEventDispatcher::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->sent = [];
 		$this->dispatcher->method('dispatchTyped')->willReturnCallback(
 			function (Event $event): void {
@@ -243,7 +244,7 @@ class IntegrationStatusServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAThrowingListenerNeverEscapes(): void {
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willThrowException(new RuntimeException('registry down'));
 		$this->logger->expects($this->atLeastOnce())->method('warning')
 			->with($this->stringContains(string: 'could not send'), $this->anything());
@@ -341,12 +342,12 @@ class IntegrationStatusServiceTest extends TestCase {
 	 * @return IntegrationStatusService
 	 */
 	private function serviceForTemplates(bool $filinq, string $named): IntegrationStatusService {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('isInstalled')->willReturnCallback(
 			static fn (string $id): bool => ($filinq === true && $id === 'filinq')
 		);
 		$appManager->method('isEnabledForUser')->willReturn($filinq);
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn($named);
 
 		return new IntegrationStatusService(

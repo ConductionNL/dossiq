@@ -28,17 +28,21 @@ use DateTimeImmutable;
 use OCA\Dossiq\Service\ProcessMining\WorkingClock;
 use OCA\Dossiq\Service\WorkingDayCalculator;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The working clock, its degraded posture, and the names of both.
  *
- * @covers \OCA\Dossiq\Service\ProcessMining\WorkingClock
- * @uses \OCA\Dossiq\Service\WorkingDayCalculator
  */
+#[CoversClass(\OCA\Dossiq\Service\ProcessMining\WorkingClock::class)]
+#[UsesClass(\OCA\Dossiq\Service\WorkingDayCalculator::class)]
 class WorkingClockTest extends TestCase {
 	/**
 	 * A container that has never heard of the engine.
@@ -91,11 +95,10 @@ class WorkingClockTest extends TestCase {
 	 * that matters. It runs in its own process so the aliases do not leak
 	 * into another test's `class_exists()`.
 	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
-	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testWithTheEngineTheAnswerIsTheEngines(): void {
 		if (class_exists(WorkingClock::ENGINE_CALCULATOR) === false) {
 			class_alias(FakeEngineCalculator::class, WorkingClock::ENGINE_CALCULATOR);
@@ -147,11 +150,10 @@ class WorkingClockTest extends TestCase {
 	 * reports the calendar, because the calculator has not stopped being the
 	 * calculator on the strength of one bad pair of dates.
 	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
-	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testARefusedIntervalFallsBackWithoutDowngradingTheReport(): void {
 		if (class_exists(WorkingClock::ENGINE_CALCULATOR) === false) {
 			class_alias(FakeEngineCalculator::class, WorkingClock::ENGINE_CALCULATOR);

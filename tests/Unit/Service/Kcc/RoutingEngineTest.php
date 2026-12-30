@@ -23,15 +23,16 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Kcc;
 
 use OCA\Dossiq\Service\Kcc\RoutingEngine;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for RoutingEngine.
+ *
  */
-#[UsesClass(\OCA\Dossiq\Service\Kcc\RoutingRuleOrder::class)]
 #[CoversClass(\OCA\Dossiq\Service\Kcc\RoutingEngine::class)]
+#[UsesClass(\OCA\Dossiq\Service\Kcc\RoutingRuleOrder::class)]
 class RoutingEngineTest extends TestCase {
 
 	private RoutingEngine $engine;

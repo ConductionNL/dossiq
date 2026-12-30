@@ -63,16 +63,18 @@ use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\IUser;
 use OCP\IUserSession;
-use PHPUnit\Framework\Attributes\CoversMethod;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Intake refuses a budget that does not reconcile; a draft carries its ground.
  *
  * @spec openspec/specs/subsidieverlening-keten/spec.md
  */
+#[CoversMethod(\OCA\Dossiq\Service\Grant\GrantService::class, 'createAanvraag')]
+#[CoversMethod(\OCA\Dossiq\Service\Grant\GrantDecisionService::class, 'createDraft')]
 #[UsesClass(\OCA\Dossiq\Service\Grant\CofinancieringValidator::class)]
 #[UsesClass(\OCA\Dossiq\Service\Grant\StaatssteunClassifier::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
@@ -84,8 +86,6 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator::class)]
 #[UsesClass(\OCA\Dossiq\Service\Grant\DecisionStatusMoves::class)]
-#[CoversMethod(\OCA\Dossiq\Service\Grant\GrantService::class, 'createAanvraag')]
-#[CoversMethod(\OCA\Dossiq\Service\Grant\GrantDecisionService::class, 'createDraft')]
 class SubsidyGuardsAreConsultedTest extends TestCase {
 
 	/**
@@ -242,9 +242,9 @@ class SubsidyGuardsAreConsultedTest extends TestCase {
 	 * @return GrantDecisionService The service.
 	 */
 	private function beschikkingen(): GrantDecisionService {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('behandelaar');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new GrantDecisionService(
@@ -262,7 +262,7 @@ class SubsidyGuardsAreConsultedTest extends TestCase {
 	 * @return SettingsService The settings service.
 	 */
 	private function settings(): SettingsService {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static function (string $key, string $default = ''): string {

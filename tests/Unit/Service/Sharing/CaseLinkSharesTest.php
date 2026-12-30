@@ -450,13 +450,13 @@ final class CaseLinkSharesTest extends TestCase {
 			['caseId' => 'case-1', 'createdBy' => 'ann', 'capabilities' => ['read', 'comment'], 'documents' => 1]
 		);
 
-		$stored = $this->shares(objects: $this->objects())->store(
-			caseId: 'case-1',
-			label: 'Aanvrager',
-			createdBy: 'ann',
-			link: ['id' => 7, 'uuid' => 'link-7', 'url' => 'https://nc.example/l/A', 'expiresAt' => '2026-12-31', 'capabilities' => ['read', 'comment']],
-			documents: [['fileId' => 3, 'linkId' => 8]],
-			extra: ['recipientEmail' => 'a@example.org', 'status' => 'overridden']
+		$stored = $this->shares(objects: $this->objects())->store(record: [
+			'caseId' => 'case-1',
+			'label' => 'Aanvrager',
+			'createdBy' => 'ann',
+			'link' => ['id' => 7, 'uuid' => 'link-7', 'url' => 'https://nc.example/l/A', 'expiresAt' => '2026-12-31', 'capabilities' => ['read', 'comment']],
+			'documents' => [['fileId' => 3, 'linkId' => 8]],
+			'extra' => ['recipientEmail' => 'a@example.org', 'status' => 'overridden']]
 		);
 
 		$expected = [
@@ -484,7 +484,7 @@ final class CaseLinkSharesTest extends TestCase {
 	 * @return void
 	 */
 	public function testStoreRecordsAReadOnlyLinkAsViewOnly(): void {
-		$this->shares(objects: $this->objects())->store(caseId: 'case-1', label: '', createdBy: 'ann', link: ['capabilities' => ['read']], documents: [], extra: []);
+		$this->shares(objects: $this->objects())->store(record: ['caseId' => 'case-1', 'label' => '', 'createdBy' => 'ann', 'link' => ['capabilities' => ['read']], 'documents' => [], 'extra' => []]);
 
 		$record = $this->callsOf(kind: 'saveObject')[0][1];
 		$this->assertSame('bekijken', $record['permissionLevel']);
@@ -500,13 +500,13 @@ final class CaseLinkSharesTest extends TestCase {
 	public function testStoreRefusals(): void {
 		$this->assertSame(
 			['error' => 'OpenRegister is not available'],
-			$this->shares(objects: $this->objects(), installed: false)->store(caseId: 'case-1', label: '', createdBy: 'ann', link: [], documents: [], extra: [])
+			$this->shares(objects: $this->objects(), installed: false)->store(record: ['caseId' => 'case-1', 'label' => '', 'createdBy' => 'ann', 'link' => [], 'documents' => [], 'extra' => []])
 		);
 
-		$unconfigured = $this->shares(objects: $this->objects(), config: ['register' => '5'])->store(caseId: 'case-1', label: '', createdBy: 'ann', link: [], documents: [], extra: []);
+		$unconfigured = $this->shares(objects: $this->objects(), config: ['register' => '5'])->store(record: ['caseId' => 'case-1', 'label' => '', 'createdBy' => 'ann', 'link' => [], 'documents' => [], 'extra' => []]);
 		$this->assertSame(CaseLinkShares::REASON_NOT_CONFIGURED, $unconfigured['reason']);
 
-		$failed = $this->shares(objects: $this->objects(fail: new RuntimeException('write down')))->store(caseId: 'case-1', label: '', createdBy: 'ann', link: [], documents: [], extra: []);
+		$failed = $this->shares(objects: $this->objects(fail: new RuntimeException('write down')))->store(record: ['caseId' => 'case-1', 'label' => '', 'createdBy' => 'ann', 'link' => [], 'documents' => [], 'extra' => []]);
 		$this->assertSame(
 			['error' => 'The link could not be recorded on the case, so it was withdrawn again.', 'reason' => CaseLinkShares::REASON_ROLLED_BACK],
 			$failed

@@ -26,6 +26,7 @@ use OCA\Dossiq\Service\External\HalResponseBody;
 use OCP\Http\Client\IResponse;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(\OCA\Dossiq\Service\External\HalResponseBody::class)]
 class HalResponseBodyTest extends TestCase {

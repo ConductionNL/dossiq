@@ -27,8 +27,6 @@ namespace OCA\Dossiq\Tests\Unit\Service\Enforcement;
 
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Enforcement\LhsRecommendationStore;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -36,6 +34,8 @@ use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The slice of OpenRegister's ObjectService the store calls, for mocking.
@@ -89,9 +89,9 @@ class LhsStoreObjectService {
  *
  * @spec openspec/specs/enforcement-lhs/spec.md
  */
-#[UsesClass(\OCA\Dossiq\Service\Support\ObjectArray::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\ObjectArray::class)]
 #[CoversClass(\OCA\Dossiq\Service\Enforcement\LhsRecommendationStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectArray::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectArray::class)]
 class LhsRecommendationStoreTest extends TestCase {
 
 	/**

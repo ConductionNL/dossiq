@@ -28,18 +28,18 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
 /**
  * A draft is not received; its create is no receipt, sending it is.
  *
  * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-the-case-create-must-carry-its-term-fields
  */
+#[CoversClass(\OCA\Dossiq\Service\Intake\ReceiptMoment::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DocumentListingLabels::class)]
-#[CoversClass(\OCA\Dossiq\Service\Intake\ReceiptMoment::class)]
 class ReceiptMomentTest extends TestCase {
 
 	/**
@@ -139,6 +139,17 @@ class ReceiptMomentTest extends TestCase {
 		$this->assertNull($receipt->receivedObject(event: $event, for: 'a-listener'));
 		$this->assertNull($receipt->activatedAt(event: $event));
 	}//end testAnUpdateIsNoReceipt()
+
+	/**
+	 * A save still under way carries its object but is no receipt yet: only the stored create or the activation is.
+	 *
+	 * @return void
+	 */
+	public function testACreateStillUnderWayIsNoReceipt(): void {
+		$event = new ObjectCreatingEvent($this->entity(status: 'active'));
+
+		$this->assertNull((new ReceiptMoment())->receivedObject(event: $event, for: 'a-listener'));
+	}//end testACreateStillUnderWayIsNoReceipt()
 
 	/**
 	 * With decision 227 a sent draft is announced as created and then as activated: one receipt.

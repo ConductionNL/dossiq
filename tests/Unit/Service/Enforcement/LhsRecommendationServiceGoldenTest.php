@@ -74,7 +74,7 @@ class LhsRecommendationServiceGoldenTest extends TestCase {
 	}//end refusal()
 
 	public function testARecommendationFromTheTableIsPersistedWithItsInspection(): void {
-		$row = $this->service('bestuursdwang')->recommend('case-1', 'ernstig', 'calculerend', 'bedrijf', 7, 'insp-r');
+		$row = $this->service('bestuursdwang')->recommend(['caseId' => 'case-1', 'severity' => 'ernstig', 'behaviour' => 'calculerend', 'actorType' => 'bedrijf', 'inspection' => 'insp-r'], 7);
 
 		self::assertSame(
 			[
@@ -99,7 +99,7 @@ class LhsRecommendationServiceGoldenTest extends TestCase {
 	}//end testARecommendationFromTheTableIsPersistedWithItsInspection()
 
 	public function testTheMatrixAnswersWhenTheTableDoesNotAndNoInspectionIsLeftOut(): void {
-		$row = $this->service(null)->recommend('case-1', 'gering', 'goedwillend', 'burger');
+		$row = $this->service(null)->recommend(['caseId' => 'case-1', 'severity' => 'gering', 'behaviour' => 'goedwillend', 'actorType' => 'burger']);
 
 		self::assertSame('warning', $row['recommendedIntervention']);
 		self::assertArrayNotHasKey('inspection', $row);
@@ -108,9 +108,9 @@ class LhsRecommendationServiceGoldenTest extends TestCase {
 	}//end testTheMatrixAnswersWhenTheTableDoesNotAndNoInspectionIsLeftOut()
 
 	public function testRecommendRefusesWithoutASessionOrACell(): void {
-		self::assertSame('Authenticatie vereist voor LHS-aanbeveling', $this->refusal(fn () => $this->service('x', signedIn: false)->recommend('c', 'a', 'b', 'c')));
+		self::assertSame('Authenticatie vereist voor LHS-aanbeveling', $this->refusal(fn () => $this->service('x', signedIn: false)->recommend(['caseId' => 'c', 'severity' => 'a', 'behaviour' => 'b', 'actorType' => 'c'])));
 		self::assertSame([], $this->calls);
-		self::assertSame('Geen LHS-cel gevonden voor combinatie a:b:c', $this->refusal(fn () => $this->service(null)->recommend('c', 'a', 'b', 'c')));
+		self::assertSame('Geen LHS-cel gevonden voor combinatie a:b:c', $this->refusal(fn () => $this->service(null)->recommend(['caseId' => 'c', 'severity' => 'a', 'behaviour' => 'b', 'actorType' => 'c'])));
 	}//end testRecommendRefusesWithoutASessionOrACell()
 
 	public function testAnOverrideDownIsWrittenOverTheStoredRow(): void {

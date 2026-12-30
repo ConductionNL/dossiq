@@ -21,12 +21,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\KccSeedTarget;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use stdClass;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for KccSeedTarget.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\KccSeedTarget::class)]
 class KccSeedTargetTest extends TestCase {

@@ -24,16 +24,17 @@ namespace OCA\Dossiq\Tests\Unit\Service\Finding;
 
 use OCA\Dossiq\Service\Finding\FindingOnCase;
 use OCA\Dossiq\Service\SettingsService;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A finding on a missing case is refused; writes are partial and must store something.
+ *
  */
-#[UsesClass(\OCA\Dossiq\Service\Support\CaseRegisterReads::class)]
 #[CoversClass(\OCA\Dossiq\Service\Finding\FindingOnCase::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\CaseRegisterReads::class)]
 class FindingOnCaseCoverageTest extends TestCase {
 
 	/**
@@ -84,7 +85,7 @@ class FindingOnCaseCoverageTest extends TestCase {
 			}
 		};
 		$spy = $objects;
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objects);
 		$settings->method('getConfigValue')->willReturnMap([['case_schema', '', 'case'], ['case_type_schema', '', 'caseType']]);
 

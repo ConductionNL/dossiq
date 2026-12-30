@@ -92,6 +92,9 @@ export function specialisationMatches(bodies, search) {
 	).length
 }
 
+/** The cell text for a value that is empty. */
+const DASH = '—'
+
 /**
  * The words of one row: name, kind, contact group, address, specialisations.
  * An empty cell reads as a dash.
@@ -102,22 +105,42 @@ export function specialisationMatches(bodies, search) {
  * @spec openspec/changes/archive/2026-12-07-advisory-bodies-in-the-admin-settings/specs/admin-settings/spec.md#requirement-an-administrator-keeps-the-advisory-bodies-on-the-advanced-tab
  */
 export function advisoryBodyRow(t, body) {
+	const specialisations = specialisationsOf(body)
+	return {
+		id: String(body?.id ?? body?.['@self']?.id ?? ''),
+		name: textOrDash(body?.name),
+		kind: kindLabel(t, body),
+		group: textOrDash(body?.defaultGroup),
+		email: textOrDash(body?.email),
+		specialisations:
+			specialisations.length > 0 ? specialisations.join(', ') : DASH,
+		active: body?.active !== false,
+	}
+}
+
+/**
+ * The words for a body's kind; an unknown kind reads as itself, none as a dash.
+ *
+ * @param {(app: string, text: string) => string} t The app's translate.
+ * @param {object} body The body.
+ * @return {string} The kind.
+ */
+function kindLabel(t, body) {
 	const kinds = {
 		internal: t('dossiq', 'Internal department'),
 		external: t('dossiq', 'External organisation'),
 	}
-	const dash = '—'
-	const specialisations = specialisationsOf(body)
-	return {
-		id: String(body?.id ?? body?.['@self']?.id ?? ''),
-		name: String(body?.name ?? '').trim() || dash,
-		kind: kinds[body?.type] ?? (body?.type || dash),
-		group: String(body?.defaultGroup ?? '').trim() || dash,
-		email: String(body?.email ?? '').trim() || dash,
-		specialisations:
-			specialisations.length > 0 ? specialisations.join(', ') : dash,
-		active: body?.active !== false,
-	}
+	return kinds[body?.type] ?? (body?.type || DASH)
+}
+
+/**
+ * A cell's text trimmed, or a dash when it is empty.
+ *
+ * @param {unknown} value The value.
+ * @return {string} The text.
+ */
+function textOrDash(value) {
+	return String(value ?? '').trim() || DASH
 }
 
 /**

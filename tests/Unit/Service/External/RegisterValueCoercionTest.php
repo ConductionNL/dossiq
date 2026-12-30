@@ -24,14 +24,14 @@ namespace OCA\Dossiq\Tests\Unit\Service\External;
 
 use OCA\Dossiq\Service\External\Brk\BrkResponseMapper;
 use OCA\Dossiq\Service\External\Woz\WozResponseMapper;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-#[UsesClass(\OCA\Dossiq\Service\External\RegisterValues::class)]
 #[CoversClass(\OCA\Dossiq\Service\External\Brk\BrkResponseMapper::class)]
 #[CoversClass(\OCA\Dossiq\Service\External\Woz\WozResponseMapper::class)]
+#[UsesClass(\OCA\Dossiq\Service\External\RegisterValues::class)]
 class RegisterValueCoercionTest extends TestCase {
 
 	/**

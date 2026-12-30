@@ -31,6 +31,7 @@ use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,9 +39,8 @@ use RuntimeException;
 
 /**
  * Tests for {@see ExternalInspectionRunController}.
- *
- * @covers \OCA\Dossiq\Controller\ExternalInspectionRunController
  */
+#[CoversClass(\OCA\Dossiq\Controller\ExternalInspectionRunController::class)]
 final class ExternalInspectionRunControllerTest extends TestCase {
 
 	/**
@@ -85,11 +85,11 @@ final class ExternalInspectionRunControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$this->session = $this->createMock(originalClassName: IUserSession::class);
-		$this->guard = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
-		$this->runs = $this->createMock(originalClassName: ExternalInspectionRunInterface::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->request = $this->createMock(IRequest::class);
+		$this->session = $this->createMock(IUserSession::class);
+		$this->guard = $this->createMock(CaseAccessQuestionInterface::class);
+		$this->runs = $this->createMock(ExternalInspectionRunInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -191,7 +191,7 @@ final class ExternalInspectionRunControllerTest extends TestCase {
 	 * @return IUser The user.
 	 */
 	private function signedIn(): IUser {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('behandelaar');
 		$this->session->method('getUser')->willReturn($user);
 

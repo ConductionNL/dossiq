@@ -25,19 +25,20 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Grant\TerugvorderingService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCP\AppFramework\OCS\OCSBadRequestException;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Opening a clawback case.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Grant\TerugvorderingService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Grant\GrantSchemaLookup::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
-#[CoversClass(\OCA\Dossiq\Service\Grant\TerugvorderingService::class)]
 class TerugvorderingPersistenceTest extends TestCase {
 
 	private InMemoryRegister $store;

@@ -29,14 +29,14 @@ namespace OCA\Dossiq\Tests\Unit\Service\Kcc;
 use DateTimeImmutable;
 use OCA\Dossiq\Service\Kcc\RoutingEngine;
 use OCA\Dossiq\Service\Kcc\RoutingTableEvaluator;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
-#[UsesClass(\OCA\Dossiq\Service\Kcc\RoutingRuleOrder::class)]
-#[UsesClass(\OCA\Dossiq\Service\Kcc\RuleConditions::class)]
 #[CoversClass(\OCA\Dossiq\Service\Kcc\RoutingTableEvaluator::class)]
 #[CoversClass(\OCA\Dossiq\Service\Kcc\RoutingEngine::class)]
+#[UsesClass(\OCA\Dossiq\Service\Kcc\RoutingRuleOrder::class)]
+#[UsesClass(\OCA\Dossiq\Service\Kcc\RuleConditions::class)]
 class KccRoutingParityTest extends TestCase {
 
 	/**

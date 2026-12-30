@@ -33,6 +33,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionMethod;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * An archive entry that cannot be read fails the deployment and rolls back what was created.
@@ -40,11 +42,11 @@ use ReflectionMethod;
  * A real ZipArchive never answers false for an entry it lists, so the entries
  * are handed to the deployment step directly.
  *
- * @covers \OCA\Dossiq\Service\CaseDefinition\WorkflowDeployer
- * @uses   \OCA\Dossiq\Service\CaseDefinition\RowTarget
- * @uses   \OCA\Dossiq\Service\CaseDefinition\WorkflowEntry
- * @uses   \OCA\Dossiq\Service\CaseDefinition\TemplateToStore
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\WorkflowDeployer::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDefinition\RowTarget::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDefinition\WorkflowEntry::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDefinition\TemplateToStore::class)]
 class WorkflowDeployerCoverageTest extends TestCase {
 
 	/**
@@ -102,7 +104,7 @@ class WorkflowDeployerCoverageTest extends TestCase {
 			}//end deleteObject()
 		};
 
-		$deployer = new WorkflowDeployer(logger: new NullLogger(), settings: $this->createMock(originalClassName: SettingsService::class));
+		$deployer = new WorkflowDeployer(logger: new NullLogger(), settings: $this->createMock(SettingsService::class));
 		$target   = new RowTarget(objectService: $objects, register: 'dossiq', schema: 'workflowTemplate', strategy: 'replace');
 		$entries  = [
 			'workflows/a.json' => new WorkflowEntry(name: 'workflows/a.json', content: '{"title": "a"}'),

@@ -29,11 +29,10 @@ namespace OCA\Dossiq\Tests\Unit\AppInfo;
 
 use OCA\Dossiq\Middleware\MiddlewareRegistrar;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Middleware\MiddlewareRegistrar
- */
+#[CoversClass(\OCA\Dossiq\Middleware\MiddlewareRegistrar::class)]
 class MiddlewareRegistrarTest extends TestCase {
 	/**
 	 * No isolation middleware is registered.
@@ -87,7 +86,7 @@ class MiddlewareRegistrarTest extends TestCase {
 	 */
 	private function registrations(): array {
 		$registered = [];
-		$context    = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context    = $this->createMock(IRegistrationContext::class);
 		$context->method('registerMiddleware')->willReturnCallback(
 			static function (string $class) use (&$registered): void {
 				$registered[] = ltrim($class, '\\');

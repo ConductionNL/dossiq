@@ -28,20 +28,21 @@ use OCA\Dossiq\Service\KccWerkplekSeedDataService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\FakeKccSeedObjectService;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 require_once __DIR__ . '/../../Support/function-shadows.php';
 
 /**
  * Missing OpenRegister, missing schemas and an unreadable schema.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\KccWerkplekSeedDataService::class)]
 #[UsesClass(\OCA\Dossiq\Service\KccSeedTarget::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\KccWerkplekSeedDataService::class)]
 class KccWerkplekSeedDataServiceCoverageTest extends TestCase {
 
 	/**
@@ -54,13 +55,13 @@ class KccWerkplekSeedDataServiceCoverageTest extends TestCase {
 	 * @return KccWerkplekSeedDataService
 	 */
 	private function service(?object $objects, array $config, ?LoggerInterface $logger = null): KccWerkplekSeedDataService {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => ($config[$key] ?? '')
 		);
 
-		return new KccWerkplekSeedDataService($settings, $logger ?? $this->createMock(originalClassName: LoggerInterface::class));
+		return new KccWerkplekSeedDataService($settings, $logger ?? $this->createMock(LoggerInterface::class));
 	}
 
 	/**
@@ -129,7 +130,7 @@ class KccWerkplekSeedDataServiceCoverageTest extends TestCase {
 			}
 		};
 		$warned = [];
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			static function (string $message, array $context) use (&$warned): void {
 				$warned[] = [$message, $context];

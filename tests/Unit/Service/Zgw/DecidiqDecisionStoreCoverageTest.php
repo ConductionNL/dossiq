@@ -32,11 +32,11 @@ use OCP\IUserSession;
 use JsonSerializable;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Zgw\DecidiqDecisionStore
- * @uses \OCA\Dossiq\Service\DelegatedDecisionRequest
- */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\DecidiqDecisionStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\DelegatedDecisionRequest::class)]
 class DecidiqDecisionStoreCoverageTest extends TestCase {
 
 	/**
@@ -45,13 +45,13 @@ class DecidiqDecisionStoreCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testReceivesNewDecisionsFollowsTheSchema(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->expects($this->exactly(count: 2))->method('decidiqDecisionSchemaId')->willReturnOnConsecutiveCalls('42', '');
 		$store = new DecidiqDecisionStore(
 			settings: $settings,
-			delegation: $this->createMock(originalClassName: ContractDecisionDelegationService::class),
-			dates: $this->createMock(originalClassName: CaseDateNormaliser::class),
-			userSession: $this->createMock(originalClassName: IUserSession::class),
+			delegation: $this->createMock(ContractDecisionDelegationService::class),
+			dates: $this->createMock(CaseDateNormaliser::class),
+			userSession: $this->createMock(IUserSession::class),
 		);
 
 		$this->assertTrue(condition: $store->receivesNewDecisions());
@@ -67,15 +67,15 @@ class DecidiqDecisionStoreCoverageTest extends TestCase {
 	 * @return DecidiqDecisionStore
 	 */
 	private function store(?object $objectService, ?CaseDateNormaliser $dates = null): DecidiqDecisionStore {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
 		$settings->method('decidiqDecisionSchemaId')->willReturn('42');
 
 		return new DecidiqDecisionStore(
 			settings: $settings,
-			delegation: $this->createMock(originalClassName: ContractDecisionDelegationService::class),
-			dates: ($dates ?? $this->createMock(originalClassName: CaseDateNormaliser::class)),
-			userSession: $this->createMock(originalClassName: IUserSession::class),
+			delegation: $this->createMock(ContractDecisionDelegationService::class),
+			dates: ($dates ?? $this->createMock(CaseDateNormaliser::class)),
+			userSession: $this->createMock(IUserSession::class),
 		);
 	}//end store()
 
@@ -145,7 +145,7 @@ class DecidiqDecisionStoreCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFullMomentIsKeptAndANonScalarTitleIsDropped(): void {
-		$dates = $this->createMock(originalClassName: CaseDateNormaliser::class);
+		$dates = $this->createMock(CaseDateNormaliser::class);
 		$dates->expects($this->never())->method('toMoment');
 
 		$request = $this->store(objectService: null, dates: $dates)->requestFor(

@@ -15,10 +15,9 @@ namespace OCA\Dossiq\Tests\Unit\Service\CaseDefinition;
 use OCA\Dossiq\Service\CaseDefinition\RowTarget;
 use PHPUnit\Framework\TestCase;
 use stdClass;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\CaseDefinition\RowTarget
- */
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\RowTarget::class)]
 class RowTargetTest extends TestCase {
 
 	public function testInSchemaKeepsTheRegisterAndLeavesTheOriginalAlone(): void {

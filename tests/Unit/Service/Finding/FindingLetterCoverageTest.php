@@ -31,15 +31,16 @@ use OCA\Dossiq\Service\Finding\FindingLetter;
 use OCA\Dossiq\Service\Finding\FindingOnCase;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Defaults;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
 /**
  * A letter without a declared block fills 'finding'; fields come from properties kept as a map, or stay empty.
+ *
  */
-#[UsesClass(\OCA\Dossiq\Service\Actions\ActionResult::class)]
 #[CoversClass(\OCA\Dossiq\Service\Finding\FindingLetter::class)]
+#[UsesClass(\OCA\Dossiq\Service\Actions\ActionResult::class)]
 class FindingLetterCoverageTest extends TestCase {
 
 	/**
@@ -50,7 +51,7 @@ class FindingLetterCoverageTest extends TestCase {
 	 * @return array<string, mixed> The data the template received.
 	 */
 	private function dataFor(array $case): array {
-		$findings = $this->createMock(originalClassName: FindingOnCase::class);
+		$findings = $this->createMock(FindingOnCase::class);
 		$findings->method('approvingRole')->willReturn('');
 		$findings->method('read')->willReturn(
 			[
@@ -68,7 +69,7 @@ class FindingLetterCoverageTest extends TestCase {
 		$findings->method('write')->willReturn(['id' => 'f-1']);
 
 		$data      = [];
-		$documents = $this->createMock(originalClassName: CaseDocumentGenerationServiceInterface::class);
+		$documents = $this->createMock(CaseDocumentGenerationServiceInterface::class);
 		$documents->expects($this->once())->method('generateFromFilinqSlug')->willReturnCallback(
 			static function (string $caseId, array $template, array $given) use (&$data): ActionResult {
 				$data = $given;
@@ -77,9 +78,9 @@ class FindingLetterCoverageTest extends TestCase {
 			}
 		);
 
-		$clock = $this->createMock(originalClassName: ITimeFactory::class);
+		$clock = $this->createMock(ITimeFactory::class);
 		$clock->method('getDateTime')->willReturn(new DateTime('2026-12-07T08:00:00+00:00'));
-		$defaults = $this->createMock(originalClassName: Defaults::class);
+		$defaults = $this->createMock(Defaults::class);
 		$defaults->method('getName')->willReturn('Gemeente Zuiddrecht');
 
 		(new FindingLetter(findings: $findings, documents: $documents, clock: $clock, defaults: $defaults))->write(caseId: 'case-1', findingId: 'f-1');

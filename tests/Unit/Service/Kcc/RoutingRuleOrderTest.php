@@ -23,11 +23,12 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Kcc;
 
 use OCA\Dossiq\Service\Kcc\RoutingRuleOrder;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Unit tests for RoutingRuleOrder.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\Kcc\RoutingRuleOrder::class)]
 class RoutingRuleOrderTest extends TestCase {

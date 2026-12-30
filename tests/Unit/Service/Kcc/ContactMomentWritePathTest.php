@@ -29,10 +29,10 @@ use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\OCS\OCSBadRequestException;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Pins what the service stores, refuses and returns, through its public methods.
@@ -43,12 +43,12 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Kcc\ContactMomentService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Kcc\ContactMomentPayload::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DocumentListingLabels::class)]
 #[UsesClass(\OCA\Dossiq\Service\Kcc\KccCaller::class)]
-#[CoversClass(\OCA\Dossiq\Service\Kcc\ContactMomentService::class)]
 class ContactMomentWritePathTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

@@ -27,19 +27,21 @@ use OCA\Dossiq\Service\Kcc\RoutingRuleService;
 use OCA\Dossiq\Service\Kcc\RoutingTableEvaluator;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\AppFramework\OCS\OCSBadRequestException;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for RoutingRuleService, over the real routing engine and
  * routing-table evaluator, with the settings service and the OpenRegister
  * object service standing in for the storage boundary.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Kcc\RoutingRuleService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Kcc\RoutingEngine::class)]
 #[UsesClass(\OCA\Dossiq\Service\Kcc\RoutingTableEvaluator::class)]
 #[UsesClass(\OCA\Dossiq\Service\Kcc\RoutingRuleOrder::class)]
@@ -47,7 +49,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DocumentListingLabels::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\Kcc\RoutingRuleService::class)]
 class RoutingRuleServiceTest extends TestCase {
 
 	/**

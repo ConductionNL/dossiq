@@ -147,6 +147,8 @@ class NoticeOfDefaultRowsTest extends TestCase {
 
 		self::assertSame(expected: 'running', actual: $row['penaltyState']);
 		self::assertSame(expected: 'amount-open', actual: $row['financeState']);
+		self::assertSame(expected: 50.0, actual: $row['penaltyEuros']);
+		self::assertSame(expected: '2026-10-20', actual: $row['penaltySince']);
 	}
 
 	/**
@@ -246,7 +248,7 @@ class NoticeOfDefaultRowsTest extends TestCase {
 	 * @return SettingsService
 	 */
 	private function settings(FakeTermijnStore $objects, string $noticeSchema): SettingsService {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => match ($key) {

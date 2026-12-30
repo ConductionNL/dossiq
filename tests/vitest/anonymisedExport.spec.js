@@ -100,6 +100,7 @@ describe('exporting the selection anonymised', () => {
 		await expect(exportCasesAnonymised(['c1'])).resolves.toBe(false)
 
 		expect(showError).toHaveBeenCalledWith('A case type could not be read')
+		expect(showError).toHaveBeenCalledTimes(1)
 		expect(click).not.toHaveBeenCalled()
 		click.mockRestore()
 	})

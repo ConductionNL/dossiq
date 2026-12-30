@@ -17,13 +17,14 @@ namespace OCA\Dossiq\Tests\Unit\Service\DecisionDocument;
 use OCA\Dossiq\Service\DecisionDocument\DecisionTemplateEngine;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Unit tests for DecisionTemplateEngine.
+ *
  */
 #[CoversClass(\OCA\Dossiq\Service\DecisionDocument\DecisionTemplateEngine::class)]
 class DecisionTemplateEngineTest extends TestCase {

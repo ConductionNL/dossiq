@@ -28,15 +28,16 @@ use OCA\Dossiq\Service\Term\TermDefinitions;
 use OCA\Dossiq\Service\Term\WorkingDayRoll;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The calendar-day count behind a term's end date.
  *
- * @covers \OCA\Dossiq\Service\Term\TermDefinitions
- * @uses \OCA\Dossiq\Service\Term\TermDefinitionReadings
- *
- * @uses \OCA\Dossiq\Service\Term\WorkingDayRoll
  */
+#[CoversClass(\OCA\Dossiq\Service\Term\TermDefinitions::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermDefinitionReadings::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\WorkingDayRoll::class)]
 class TermDefinitionsEndDateTest extends TestCase {
 
 	/**
@@ -47,8 +48,8 @@ class TermDefinitionsEndDateTest extends TestCase {
 	 */
 	private function definitions(): TermDefinitions {
 		return new TermDefinitions(
-			settingsService: $this->createMock(originalClassName: SettingsService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			settingsService: $this->createMock(SettingsService::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end definitions()
 
@@ -152,7 +153,7 @@ class TermDefinitionsEndDateTest extends TestCase {
 	 * @spec openspec/specs/termijnbewaking-schemas/spec.md
 	 */
 	public function testAWorkingDayTermWithNoEngineFallsBackAndSaysSo(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('warning')
 			->with(
@@ -161,7 +162,7 @@ class TermDefinitionsEndDateTest extends TestCase {
 			);
 
 		$definitions = new TermDefinitions(
-			settingsService: $this->createMock(originalClassName: SettingsService::class),
+			settingsService: $this->createMock(SettingsService::class),
 			logger: $logger,
 			roll: $this->workingDayRollThatCannotAnswer(),
 		);
@@ -181,7 +182,7 @@ class TermDefinitionsEndDateTest extends TestCase {
 	 * @return WorkingDayRoll The roll.
 	 */
 	private function workingDayRollThatCannotAnswer(): WorkingDayRoll {
-		$roll = $this->createMock(originalClassName: WorkingDayRoll::class);
+		$roll = $this->createMock(WorkingDayRoll::class);
 		$roll->method('endAfter')->willReturn(null);
 
 		return $roll;

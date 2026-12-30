@@ -32,15 +32,15 @@ use OCA\Dossiq\Controller\MunicipalRoleSetController;
 use OCA\Dossiq\Service\Starter\MunicipalRoleSetService;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * Wire-contract tests for MunicipalRoleSetController.
- *
- * @covers \OCA\Dossiq\Controller\MunicipalRoleSetController
  */
+#[CoversClass(\OCA\Dossiq\Controller\MunicipalRoleSetController::class)]
 class MunicipalRoleSetControllerTest extends TestCase {
 
 	/**
@@ -72,7 +72,7 @@ class MunicipalRoleSetControllerTest extends TestCase {
 
 		$this->controller = new MunicipalRoleSetController(
 			appName: 'dossiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			roleSet: $this->roleSet,
 			logger: new NullLogger(),
 		);

@@ -24,11 +24,11 @@ use OCA\Dossiq\Service\Relation\CaseRelationDetails;
 use OCA\Dossiq\Service\Relation\CaseRelationStore;
 use OCP\IUserManager;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Relation\CaseRelationDetails
- * @uses \OCA\Dossiq\Service\Relation\RelationDetailsRun
- */
+#[CoversClass(\OCA\Dossiq\Service\Relation\CaseRelationDetails::class)]
+#[UsesClass(\OCA\Dossiq\Service\Relation\RelationDetailsRun::class)]
 class CaseRelationDetailsEdgesTest extends TestCase {
 
 	/**

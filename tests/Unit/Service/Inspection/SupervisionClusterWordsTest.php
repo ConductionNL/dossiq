@@ -24,15 +24,16 @@ namespace OCA\Dossiq\Tests\Unit\Service\Inspection;
 
 use OCA\Dossiq\Service\Inspection\SupervisionClusterWords;
 use OCP\IL10N;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
 
 /**
  * A cluster's title, count text and summary line.
+ *
  */
-#[UsesClass(\OCA\Dossiq\Service\Tenant\BillingWords::class)]
 #[CoversClass(\OCA\Dossiq\Service\Inspection\SupervisionClusterWords::class)]
+#[UsesClass(\OCA\Dossiq\Service\Tenant\BillingWords::class)]
 class SupervisionClusterWordsTest extends TestCase {
 
 	/**

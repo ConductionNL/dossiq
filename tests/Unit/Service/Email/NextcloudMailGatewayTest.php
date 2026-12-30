@@ -38,22 +38,23 @@ use OCA\Dossiq\Service\Email\AuthenticationResult;
 use OCA\Dossiq\Service\Email\MailMessageSource;
 use OCA\Dossiq\Service\Email\NextcloudMailGateway;
 use OCP\App\IAppManager;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for the Nextcloud Mail gateway.
+ *
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\NextcloudMailGateway::class)]
 #[UsesClass(\OCA\Dossiq\Service\Email\MailServices::class)]
 #[UsesClass(\OCA\Dossiq\Service\Email\MailEntityValues::class)]
 #[UsesClass(\OCA\Dossiq\Service\Email\MailMessageCalls::class)]
 #[UsesClass(\OCA\Dossiq\Service\Email\MailSenderChecks::class)]
 #[UsesClass(\OCA\Dossiq\Service\Email\MailOutboxDelivery::class)]
 #[UsesClass(\OCA\Dossiq\Service\Email\MailDraftHandoff::class)]
-#[CoversClass(\OCA\Dossiq\Service\Email\NextcloudMailGateway::class)]
 class NextcloudMailGatewayTest extends TestCase {
 
 	/**
