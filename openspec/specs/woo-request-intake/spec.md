@@ -456,6 +456,7 @@ and name come from the filinq template, not from the data. The `woo-besluit` and
 `woo-inventarislijst` templates themselves are filinq content (filinq's `woo-request-workflow`).
 
 #### Scenario: filinq drafts the besluit
+@e2e exclude covered by tests/Unit/Service/DecisionDocument/AssessedDecisionTest.php::testFilinqDraftsTheBesluitAndTheInventory (phpunit)
 - **GIVEN** filinq installed with the organisation's `woo-besluit` template
 - **WHEN** the handler creates the decision on a fully assessed Woo case
 - **THEN** a besluit document and an inventory document SHALL be on the case, and the response SHALL say `drafted`
