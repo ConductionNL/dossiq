@@ -207,9 +207,7 @@ class CarryInspectionRunsOntoTasks implements IRepairStep {
 			$output->warning(sprintf('Inspection run %s names no planned inspection with a case; not carried over.', $ref));
 			return 'failed';
 		}
-		$carried = $this->carriedFor(caseId: $caseId);
-		$earlier = $this->carry->earlierLegacyRef(schema: $schema, object: $object);
-		if (isset($carried[$ref]) === true || ($earlier !== '' && isset($carried[$earlier]) === true)) {
+		if ($this->isCarried(caseId: $caseId, source: $source) === true) {
 			return 'already';
 		}
 
@@ -225,6 +223,22 @@ class CarryInspectionRunsOntoTasks implements IRepairStep {
 		$this->carried[$caseId][$ref] = true;
 		return 'carried';
 	}//end carryOne()
+
+	/**
+	 * Whether the case already holds the run, under its reference or the one it had before.
+	 *
+	 * @param string                                              $caseId The case uuid.
+	 * @param array{schema: string, object: array<string, mixed>} $source The source schema slug and the source run.
+	 *
+	 * @return bool True when it was carried already.
+	 */
+	private function isCarried(string $caseId, array $source): bool {
+		$carried = $this->carriedFor(caseId: $caseId);
+		$ref     = $this->carry->legacyRef(schema: $source['schema'], object: $source['object']);
+		$earlier = $this->carry->earlierLegacyRef(schema: $source['schema'], object: $source['object']);
+
+		return isset($carried[$ref]) === true || ($earlier !== '' && isset($carried[$earlier]) === true);
+	}//end isCarried()
 
 	/**
 	 * The legacy references already on a case's inspection tasks.
