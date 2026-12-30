@@ -37,6 +37,8 @@ use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Typed stub for the OpenRegister ObjectService.
@@ -61,10 +63,10 @@ interface ContactMomentObjectServiceStub {
 /**
  * Unit tests for ContactMomentService::createContactMoment().
  *
- * @covers \OCA\Dossiq\Service\ContactMomentService
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\Support\CastArray
  */
+#[CoversClass(\OCA\Dossiq\Service\ContactMomentService::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\CastArray::class)]
 class ContactMomentServiceTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

@@ -25,16 +25,17 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\RealSchemaValidator;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A setting names a case type by identifier or uuid; the case stores the uuid.
  *
- * @covers \OCA\Dossiq\Service\Intake\IntakeCaseTypes
- * @uses   \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
- *
  * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-portal-filing-must-not-be-held-in-an-intermediate-object
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Intake\IntakeCaseTypes::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class IntakeCaseTypesTest extends TestCase {
 
 	/**

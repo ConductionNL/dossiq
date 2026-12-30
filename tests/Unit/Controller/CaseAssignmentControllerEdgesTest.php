@@ -37,6 +37,7 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -44,9 +45,8 @@ use RuntimeException;
 
 /**
  * Edge cases of the claim/release/state endpoints.
- *
- * @covers \OCA\Dossiq\Controller\CaseAssignmentController
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseAssignmentController::class)]
 class CaseAssignmentControllerEdgesTest extends TestCase {
 
 	/**

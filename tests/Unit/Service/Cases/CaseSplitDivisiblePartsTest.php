@@ -37,20 +37,22 @@ use OCA\Dossiq\Service\Transitions\CaseMoveLedger;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The parts a split may divide, answered before anything is chosen.
  *
- * @covers \OCA\Dossiq\Service\Cases\CaseSplitExecutor
- * @uses \OCA\Dossiq\Service\Cases\CaseSplitFields
- * @uses \OCA\Dossiq\Service\Cases\CaseSplitPlan
- * @uses \OCA\Dossiq\Service\Cases\CaseSplitPolicy
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\SettingsService
- * @uses \OCA\Dossiq\Service\Cases\CaseSplitStore
- * @uses \OCA\Dossiq\Service\Custody\DossierRegister
  */
+#[CoversClass(\OCA\Dossiq\Service\Cases\CaseSplitExecutor::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\CaseSplitFields::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\CaseSplitPlan::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\CaseSplitPolicy::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\CaseSplitStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
 class CaseSplitDivisiblePartsTest extends TestCase {
 	/**
 	 * The store the executor reads.

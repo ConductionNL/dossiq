@@ -38,15 +38,17 @@ use Psr\Log\NullLogger;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for CaseTypeVersionWindow.
  *
- * @covers \OCA\Dossiq\Service\CaseType\CaseTypeVersionWindow
- * @uses \OCA\Dossiq\Service\CaseTypeStore
- * @uses \OCA\Dossiq\Service\CaseType\AlwaysAvailableActs
- * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseType\CaseTypeVersionWindow::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseTypeStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\AlwaysAvailableActs::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 class CaseTypeVersionWindowTest extends TestCase {
 
 	/**

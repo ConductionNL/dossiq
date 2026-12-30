@@ -22,10 +22,9 @@ namespace OCA\Dossiq\Tests\Unit\Service\Task;
 
 use OCA\Dossiq\Service\Task\EngineTaskPayload;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Task\EngineTaskPayload
- */
+#[CoversClass(\OCA\Dossiq\Service\Task\EngineTaskPayload::class)]
 class EngineTaskPayloadDeclarationTest extends TestCase {
 
 	/**

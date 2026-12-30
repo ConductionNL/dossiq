@@ -18,6 +18,8 @@ use OCA\OpenRegister\Db\FlowTimer;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * An engine that cancels the old take-back timer but refuses to arm the new one.
@@ -50,11 +52,10 @@ class ArmRefusingTimerEngine extends FlowTimerEngineFake {
  * @category Test
  * @package  OCA\Dossiq\Tests\Unit\Service\Routing
  *
- * @covers \OCA\Dossiq\Service\Routing\TakeBackWindow
- *
  * @spec openspec/specs/role-based-step-routing/spec.md#requirement-work-not-taken-up-returns-to-the-pool-req-rtp-03
- * @uses \OCA\Dossiq\Service\Routing\RoutedCase
  */
+#[CoversClass(\OCA\Dossiq\Service\Routing\TakeBackWindow::class)]
+#[UsesClass(\OCA\Dossiq\Service\Routing\RoutedCase::class)]
 class TakeBackWindowArmRefusedTest extends TestCase {
 
 	/**

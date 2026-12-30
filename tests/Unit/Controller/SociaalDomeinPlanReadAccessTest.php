@@ -38,16 +38,17 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Both plan reads check the case first.
- *
- * @covers \OCA\Dossiq\Controller\SociaalDomeinPlanController
- * @covers \OCA\Dossiq\Service\SociaalDomein\FamilyPlanAccess
- * @uses \OCA\Dossiq\Controller\Support\TranslatesRefusals
  */
+#[UsesClass(\OCA\Dossiq\Controller\Support\TranslatesRefusals::class)]
+#[CoversClass(\OCA\Dossiq\Controller\SociaalDomeinPlanController::class)]
+#[CoversClass(\OCA\Dossiq\Service\SociaalDomein\FamilyPlanAccess::class)]
 class SociaalDomeinPlanReadAccessTest extends TestCase {
 
 	/**

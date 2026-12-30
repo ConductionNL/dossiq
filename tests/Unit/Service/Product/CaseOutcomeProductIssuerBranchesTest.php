@@ -30,16 +30,18 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Which outcomes issue or change a product, and how a failure is reported.
  *
- * @covers \OCA\Dossiq\Service\Product\CaseOutcomeProductIssuer
- * @uses   \OCA\Dossiq\Service\Product\ProductOutcome
- * @uses   \OCA\Dossiq\Service\Product\ProductDecision
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Product\CaseOutcomeProductIssuer::class)]
+#[UsesClass(\OCA\Dossiq\Service\Product\ProductOutcome::class)]
+#[UsesClass(\OCA\Dossiq\Service\Product\ProductDecision::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class CaseOutcomeProductIssuerBranchesTest extends TestCase {
 
 	/**

@@ -89,15 +89,11 @@ class SubstitutionService implements SubstitutionServiceInterface {
 	 * overlapping full-scope substitution for the same absentee. A disjoint
 	 * scope for the same period is accepted.
 	 *
-	 * @param string $absentee Handler being covered (user id).
-	 * @param string $substitute Waarnemer (user id).
-	 * @param string $startDate Inclusive start (Y-m-d).
-	 * @param string $endDate Inclusive end (Y-m-d), required.
-	 * @param string $scope One of all|caseTypes|cases.
-	 * @param array<int, string> $scopeRefs caseType/case UUIDs when narrowed.
-	 * @param string $reason One of verlof|ziekte|anders.
-	 * @param string $createdBy Creating user id (self or coordinator).
-	 * @param string $comment Optional free-text comment.
+	 * @param array<string, mixed> $fields The substitution: absentee, substitute, startDate (Y-m-d)
+	 *                                     and endDate (Y-m-d, inclusive) are required; scope
+	 *                                     (all|caseTypes|cases, default all), scopeRefs (caseType/case
+	 *                                     UUIDs when narrowed), reason (verlof|ziekte|anders, default
+	 *                                     verlof), createdBy (creating user id) and comment are optional.
 	 *
 	 * @return array<string, mixed> The created substitution object.
 	 *
@@ -107,27 +103,17 @@ class SubstitutionService implements SubstitutionServiceInterface {
 	 * @spec openspec/specs/handler-vervanging-waarneming/spec.md
 	 */
 	#[Override]
-	public function create(
-		string $absentee,
-		string $substitute,
-		string $startDate,
-		string $endDate,
-		string $scope = 'all',
-		array $scopeRefs = [],
-		string $reason = 'verlof',
-		string $createdBy = '',
-		string $comment = '',
-	): array {
+	public function create(array $fields): array {
 		$request = new SubstitutionRequest();
-		$request->absentee = trim($absentee);
-		$request->substitute = trim($substitute);
-		$request->startDate = $startDate;
-		$request->endDate = $endDate;
-		$request->scope = $scope;
-		$request->scopeRefs = $scopeRefs;
-		$request->reason = $reason;
-		$request->createdBy = $createdBy;
-		$request->comment = $comment;
+		$request->absentee = trim((string)($fields['absentee'] ?? ''));
+		$request->substitute = trim((string)($fields['substitute'] ?? ''));
+		$request->startDate = (string)($fields['startDate'] ?? '');
+		$request->endDate = (string)($fields['endDate'] ?? '');
+		$request->scope = (string)($fields['scope'] ?? 'all');
+		$request->scopeRefs = (array)($fields['scopeRefs'] ?? []);
+		$request->reason = (string)($fields['reason'] ?? 'verlof');
+		$request->createdBy = (string)($fields['createdBy'] ?? '');
+		$request->comment = (string)($fields['comment'] ?? '');
 
 		$row = $this->substitutionRow(request: $request, period: $this->validatedPeriod(request: $request));
 		$saved = $this->saveSubstitution(row: $row);
@@ -444,8 +430,7 @@ class SubstitutionService implements SubstitutionServiceInterface {
 	 *
 	 * @param string $actorId The acting user id.
 	 * @param string $absentee The item's current assignee.
-	 * @param string $caseId The case id (for scope checks).
-	 * @param string|null $caseType The case's caseType (for scope checks).
+	 * @param array{id?: string, caseType?: string|null} $case The case for scope checks: its id and its caseType.
 	 * @param DateTimeImmutable|null $date Reference date; defaults to today.
 	 *
 	 * @return array<string, mixed>|null The covering substitution, or null.
@@ -455,8 +440,7 @@ class SubstitutionService implements SubstitutionServiceInterface {
 	public function resolveActingCapacity(
 		string $actorId,
 		string $absentee,
-		string $caseId = '',
-		?string $caseType = null,
+		array $case = [],
 		?DateTimeImmutable $date = null,
 	): ?array {
 		if ($this->actsForSomebodyElse(actorId: $actorId, absentee: $absentee) === false) {
@@ -468,7 +452,7 @@ class SubstitutionService implements SubstitutionServiceInterface {
 			static fn (array $sub): bool => (string)($sub['absentee'] ?? '') === $absentee
 		);
 
-		return $this->firstCovering(substitutions: $covering, probe: ['caseType' => $caseType, 'id' => $caseId]);
+		return $this->firstCovering(substitutions: $covering, probe: ['caseType' => ($case['caseType'] ?? null), 'id' => (string)($case['id'] ?? '')]);
 	}//end resolveActingCapacity()
 
 	/**

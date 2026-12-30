@@ -15,12 +15,13 @@ use OCA\Dossiq\Service\Support\ReadsGroupMembership;
 use OCP\IGroupManager;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Membership, administration, no uid and a failing check.
  *
- * @covers \OCA\Dossiq\Service\Support\ReadsGroupMembership
  */
+#[CoversClass(\OCA\Dossiq\Service\Support\ReadsGroupMembership::class)]
 final class ReadsGroupMembershipTest extends TestCase {
 
 	/**

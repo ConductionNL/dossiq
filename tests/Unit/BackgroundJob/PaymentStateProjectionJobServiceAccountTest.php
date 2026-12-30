@@ -30,6 +30,8 @@ use OCA\Dossiq\Tests\Support\AnonymousRefusingRegister;
 use OCA\Dossiq\Tests\Support\MakesBackgroundServiceAccount;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -37,14 +39,13 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 
 /**
  * The payment projection runs as the configured account, or not at all.
- *
- * @covers \OCA\Dossiq\BackgroundJob\PaymentStateProjectionJob
- * @uses \OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount
- * @uses \OCA\Dossiq\Service\ServiceAccount\ServiceAccount
- * @uses \OCA\Dossiq\BackgroundJob\OpenCaseSweep
- * @uses \OCA\Dossiq\Service\EmailArchivalService
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\BackgroundJob\PaymentStateProjectionJob::class)]
+#[UsesClass(\OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount::class)]
+#[UsesClass(\OCA\Dossiq\Service\ServiceAccount\ServiceAccount::class)]
+#[UsesClass(\OCA\Dossiq\BackgroundJob\OpenCaseSweep::class)]
+#[UsesClass(\OCA\Dossiq\Service\EmailArchivalService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class PaymentStateProjectionJobServiceAccountTest extends TestCase {
 	use MakesBackgroundServiceAccount;
 

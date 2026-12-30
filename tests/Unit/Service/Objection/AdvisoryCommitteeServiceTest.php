@@ -26,20 +26,19 @@ use OCA\Dossiq\Service\Transitions\GuardFailedException;
 use OCA\Dossiq\Tests\Support\MakesBezwaarAuditTrail;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Objection\AdvisoryCommitteeService
- *
- * @uses \OCA\Dossiq\Service\Audit\RecordEntryTrail
- * @uses \OCA\Dossiq\Service\Audit\EntryNotWrittenException
- * @uses \OCA\Dossiq\Service\Transitions\GuardFailedException
- * @uses \OCA\Dossiq\Service\InternalWriteMarker
- * @uses \OCA\Dossiq\Service\Support\ObjectAuditEvents
- * @uses \OCA\Dossiq\Service\Audit\RecordEntryCommand
- * @uses \OCA\Dossiq\Service\Advice\AdviceTransitionGuards
- * @uses \OCA\Dossiq\Service\Advice\AdviceTransitionWriter
- * @uses \OCA\Dossiq\Service\Objection\ReadsPanelMembers
- */
+#[CoversClass(\OCA\Dossiq\Service\Objection\AdvisoryCommitteeService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Audit\RecordEntryTrail::class)]
+#[UsesClass(\OCA\Dossiq\Service\Audit\EntryNotWrittenException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\GuardFailedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\InternalWriteMarker::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectAuditEvents::class)]
+#[UsesClass(\OCA\Dossiq\Service\Audit\RecordEntryCommand::class)]
+#[UsesClass(\OCA\Dossiq\Service\Advice\AdviceTransitionGuards::class)]
+#[UsesClass(\OCA\Dossiq\Service\Advice\AdviceTransitionWriter::class)]
+#[UsesClass(\OCA\Dossiq\Service\Objection\ReadsPanelMembers::class)]
 class AdvisoryCommitteeServiceTest extends TestCase {
 	use MakesBezwaarAuditTrail;
 
@@ -56,7 +55,7 @@ class AdvisoryCommitteeServiceTest extends TestCase {
 	 * @return void
 	 */
 	private function seedDeliberation(string $uuid): void {
-		$this->store->seed('bezwaaradviescommissie', 'committee-1', ['chair' => 'chair-1', 'active' => true]);
+		$this->store->seed('objectionAdvisoryCommittee', 'committee-1', ['chair' => 'chair-1', 'active' => true]);
 		$this->store->seed('bacAdviceRequest', $uuid, [
 			'bezwaar' => 'bezwaar-1',
 			'committee' => 'committee-1',
@@ -121,7 +120,7 @@ class AdvisoryCommitteeServiceTest extends TestCase {
 	 */
 	public function testOnlyTheCommitteeChairSignsTheAdvice(): void {
 		$this->seedDeliberation(uuid: 'req-1');
-		$this->store->seed('bezwaaradviescommissie', 'committee-2', ['active' => true]);
+		$this->store->seed('objectionAdvisoryCommittee', 'committee-2', ['active' => true]);
 		$this->store->seed('bacAdviceRequest', 'req-2', ['committee' => 'committee-2'] + $this->store->row('bacAdviceRequest', 'req-1'));
 
 		foreach ([['req-1', 'member-1', 'advice-issued'], ['req-1', 'member-1', 'inadmissible'], ['req-2', 'chair-1', 'advice-issued']] as [$request, $uid, $status]) {

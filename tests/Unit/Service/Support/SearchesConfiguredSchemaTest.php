@@ -16,12 +16,13 @@ use OCA\Dossiq\Service\Support\SearchesConfiguredSchema;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use stdClass;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Rows, unconfigured and failing searches.
  *
- * @covers \OCA\Dossiq\Service\Support\SearchesConfiguredSchema
  */
+#[CoversClass(\OCA\Dossiq\Service\Support\SearchesConfiguredSchema::class)]
 final class SearchesConfiguredSchemaTest extends TestCase {
 
 	/**

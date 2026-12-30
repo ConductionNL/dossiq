@@ -33,13 +33,13 @@ use OCA\Dossiq\Kernel\Contracts\CaseDateNormaliserInterface;
 use OCA\Dossiq\Kernel\Contracts\SignedPayoutCallbackInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for PayoutCallbackFields.
- *
- * @covers \OCA\Dossiq\Controller\PayoutCallbackFields
  */
+#[CoversClass(\OCA\Dossiq\Controller\PayoutCallbackFields::class)]
 final class PayoutCallbackFieldsTest extends TestCase {
 
 	/**

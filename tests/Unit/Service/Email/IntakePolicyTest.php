@@ -36,13 +36,15 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for the per-case-type intake policy.
  *
- * @covers \OCA\Dossiq\Service\Email\IntakePolicy
- * @uses \OCA\Dossiq\Service\Email\AuthenticationResult
  */
+#[CoversClass(\OCA\Dossiq\Service\Email\IntakePolicy::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\AuthenticationResult::class)]
 class IntakePolicyTest extends TestCase {
 
 	/**

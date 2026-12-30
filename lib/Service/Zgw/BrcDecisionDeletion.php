@@ -133,9 +133,36 @@ final class BrcDecisionDeletion {
 	 */
 	private function validateAndDeleteDecision(object $objectService, mixed $existingObj, array $decision): ?JSONResponse {
 		['uuid' => $uuid, 'request' => $request] = $decision;
-		$existingData = $this->objectToArray(row: $existingObj);
 
-		// Run destroy business rules.
+		$refusal = $this->refusalOf(existingData: $this->objectToArray(row: $existingObj));
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		// Build the besluit URL for OIO cleanup.
+		$decisionUrl = $this->zgwService->requestParts()->baseUrl($request, self::ZGW_API, 'besluiten') . '/' . $uuid;
+
+		$this->deleteLinksLogged(objectService: $objectService, uuid: $uuid);
+
+		// Brc-009: Sync-delete OIOs in DRC (cross-component side-effect).
+		$this->sync->deleteOiosForDecision(decisionUrl: $decisionUrl);
+
+		// Delete the besluit itself.
+		$objectService->deleteObject(new ObjectDeletion(uuid: $uuid));
+
+		return null;
+	}//end validateAndDeleteDecision()
+
+	/**
+	 * The error answer when the destroy business rules refuse the delete.
+	 *
+	 * @param array $existingData The stored besluit
+	 *
+	 * @return JSONResponse|null The validation error, or null when the rules allow it
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+	 */
+	private function refusalOf(array $existingData): ?JSONResponse {
 		$check = new ZgwWriteCheck(zgwApi: self::ZGW_API, resource: self::DECISION_RESOURCE, action: 'destroy', body: []);
 		$check->existingObject = $existingData;
 		$ruleResult            = $this->zgwService->resources()->rules()->validate(write: $check);
@@ -146,16 +173,23 @@ final class BrcDecisionDeletion {
 			);
 		}
 
-		// Build the besluit URL for OIO cleanup.
-		$decisionUrl = $this->zgwService->requestParts()->baseUrl(
-			$request,
-			self::ZGW_API,
-			'besluiten'
-		) . '/' . $uuid;
+		return null;
+	}//end refusalOf()
 
-		// Brc-009: the besluit's BesluitInformatieObjecten go with it. A besluit
-		// decidiq holds (REQ-BRC-022) has no relation an OpenRegister cascade on
-		// the local schema could follow, so they are deleted here by reference.
+	/**
+	 * Delete the besluit's besluitinformatieobjecten (brc-009), logging a failure instead of stopping.
+	 *
+	 * A besluit decidiq holds (REQ-BRC-022) has no relation an OpenRegister cascade on
+	 * the local schema could follow, so they are deleted here by reference.
+	 *
+	 * @param object $objectService The object service
+	 * @param string $uuid          The besluit UUID
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+	 */
+	private function deleteLinksLogged(object $objectService, string $uuid): void {
 		try {
 			$this->deleteDocumentLinks(objectService: $objectService, uuid: $uuid);
 		} catch (\Throwable $e) {
@@ -164,15 +198,7 @@ final class BrcDecisionDeletion {
 				['rule' => 'brc-009', 'resource' => 'besluitinformatieobjecten', 'decision' => $uuid, 'exception' => $e]
 			);
 		}
-
-		// Brc-009: Sync-delete OIOs in DRC (cross-component side-effect).
-		$this->sync->deleteOiosForDecision(decisionUrl: $decisionUrl);
-
-		// Delete the besluit itself.
-		$objectService->deleteObject(new ObjectDeletion(uuid: $uuid));
-
-		return null;
-	}//end validateAndDeleteDecision()
+	}//end deleteLinksLogged()
 
 	/**
 	 * Delete the besluitinformatieobjecten that point at a besluit (brc-009).

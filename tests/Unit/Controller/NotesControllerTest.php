@@ -28,20 +28,26 @@ use OCA\Dossiq\Controller\NotesController;
 use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\MentionNotificationService;
 use OCA\Dossiq\Service\Notes\MentionedNote;
+use OCA\Dossiq\Service\Queue\MentionQueueRecords;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use OCP\Notification\IManager;
+use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Unit tests for NotesController.
- *
- * @covers \OCA\Dossiq\Controller\NotesController
- * @uses \OCA\Dossiq\Service\Notes\MentionedNote
  */
+#[UsesClass(\OCA\Dossiq\Service\Notes\MentionedNote::class)]
+#[UsesClass(\OCA\Dossiq\Service\Notes\NoteMention::class)]
+#[UsesClass(\OCA\Dossiq\Service\MentionNotificationService::class)]
+#[CoversClass(\OCA\Dossiq\Controller\NotesController::class)]
 class NotesControllerTest extends TestCase {
 
 	/**
@@ -183,6 +189,61 @@ class NotesControllerTest extends TestCase {
 		$response = $this->controller->mention();
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 	}//end testMentionEmptyMentionedUserIdsIsBadRequest()
+
+	/**
+	 * When the bell of the first of two mentioned users fails, the second is
+	 * still notified and the author gets a 200 with the count that went out.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/ncvue-w2-leaves-adoption/spec.md#scenario-a-notification-failure-for-one-recipient-does-not-block-the-others
+	 */
+	public function testAFailedBellForOneRecipientStillNotifiesTheOtherAndAnswers200(): void {
+		$notification = $this->createMock(originalClassName: INotification::class);
+		foreach (['setApp', 'setUser', 'setDateTime', 'setObject', 'setSubject'] as $setter) {
+			$notification->method($setter)->willReturn($notification);
+		}
+
+		$recipients = [];
+		$bells      = $this->createMock(originalClassName: IManager::class);
+		$bells->method('createNotification')->willReturn($notification);
+		$bells->method('notify')->willReturnCallback(
+			function () use (&$recipients): void {
+				if ($recipients === []) {
+					$recipients[] = 'failed';
+					throw new \RuntimeException('Notification service unavailable');
+				}
+
+				$recipients[] = 'rang';
+			}
+		);
+
+		$serviceLogger = $this->createMock(originalClassName: LoggerInterface::class);
+		$serviceLogger->expects($this->once())->method('warning');
+
+		$controller = new NotesController(
+			request: $this->request,
+			mentionSvc: new MentionNotificationService(
+				notificationManager: $bells,
+				queueRecords: $this->createMock(originalClassName: MentionQueueRecords::class),
+				logger: $serviceLogger,
+			),
+			userSession: $this->userSession,
+			logger: $this->logger,
+			caseAccessGuard: $this->caseAccessGuard,
+			userManager: $this->userManager,
+		);
+
+		$this->userSession->method('getUser')->willReturn($this->mockUser(uid: 'alice', displayName: 'Alice'));
+		$this->withReadableCaseAndKnownUsers();
+		$this->withBody(payload: ['objectId' => 'case-1', 'noteId' => 'note-9', 'mentionedUserIds' => ['bob', 'carol']]);
+
+		$response = $controller->mention();
+
+		$this->assertSame(expected: ['failed', 'rang'], actual: $recipients);
+		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+		$this->assertSame(expected: ['notified' => 1], actual: $response->getData());
+	}//end testAFailedBellForOneRecipientStillNotifiesTheOtherAndAnswers200()
 
 	/**
 	 * A well-formed request delegates to the service with the actor's uid

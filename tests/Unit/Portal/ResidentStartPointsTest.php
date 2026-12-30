@@ -29,23 +29,24 @@ namespace OCA\Dossiq\Tests\Unit\Portal;
 use OCA\Dossiq\Portal\PortalContributionProvider;
 use OCA\Dossiq\Portal\PortalPages;
 use OCA\Dossiq\Service\Intake\IntakeCaseTypes;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Portal\PortalPages
- * @uses \OCA\Dossiq\Portal\DeclaredRows
- * @uses   \OCA\Dossiq\Portal\PortalContributionProvider
- * @uses   \OCA\Dossiq\Portal\CitizenManifest
- * @uses   \OCA\Dossiq\Portal\PortalConversation
- * @uses \OCA\Dossiq\Portal\CitizenCaseCollection
- * @uses \OCA\Dossiq\Portal\OverviewWords
- * @uses \OCA\Dossiq\Portal\PortalStarts
- * @uses \OCA\Dossiq\Portal\PortalThemes
- * @uses \OCA\Dossiq\Portal\ResidentDocumentsPage
- * @uses \OCA\Dossiq\Portal\ResidentPortal
- * @uses \OCA\Dossiq\Portal\SharedCaseCollection
- * @uses \OCA\Dossiq\Portal\PageStartAction
- */
+#[CoversClass(\OCA\Dossiq\Portal\PortalPages::class)]
+#[UsesClass(\OCA\Dossiq\Portal\DeclaredRows::class)]
+#[UsesClass(\OCA\Dossiq\Portal\PortalContributionProvider::class)]
+#[UsesClass(\OCA\Dossiq\Portal\CitizenManifest::class)]
+#[UsesClass(\OCA\Dossiq\Portal\PortalConversation::class)]
+#[UsesClass(\OCA\Dossiq\Portal\CitizenCaseCollection::class)]
+#[UsesClass(\OCA\Dossiq\Portal\OverviewWords::class)]
+#[UsesClass(\OCA\Dossiq\Portal\PortalStarts::class)]
+#[UsesClass(\OCA\Dossiq\Portal\PortalThemes::class)]
+#[UsesClass(\OCA\Dossiq\Portal\ResidentDocumentsPage::class)]
+#[UsesClass(\OCA\Dossiq\Portal\ResidentPortal::class)]
+#[UsesClass(\OCA\Dossiq\Portal\SharedCaseCollection::class)]
+#[UsesClass(\OCA\Dossiq\Portal\PageStartAction::class)]
 class ResidentStartPointsTest extends TestCase {
 	/**
 	 * A resident arrives as `citizen` or, since DigiD, as `client`.
@@ -66,12 +67,11 @@ class ResidentStartPointsTest extends TestCase {
 	 * action is the tile's page. The action must declare the label and
 	 * summary the tile reads.
 	 *
-	 * @dataProvider residentAudienceProvider
-	 *
 	 * @param string $audience The resident audience.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('residentAudienceProvider')]
 	public function testAPageOffersTheRequestThatStartsFromNothing(string $audience): void {
 		$contribution = $this->provider()->getContribution(['audience' => $audience]);
 
@@ -90,12 +90,11 @@ class ResidentStartPointsTest extends TestCase {
 	/**
 	 * The overview carries a tile to that page right after what the resident still has to do.
 	 *
-	 * @dataProvider residentAudienceProvider
-	 *
 	 * @param string $audience The resident audience.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('residentAudienceProvider')]
 	public function testTheOverviewHasATileToTheStartPage(string $audience): void {
 		$overview = $this->page(contribution: $this->provider()->getContribution(['audience' => $audience]), id: 'overzicht');
 		$types = array_column($overview['blocks'], 'type');

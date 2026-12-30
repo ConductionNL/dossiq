@@ -13,6 +13,7 @@
  */
 
 import axios from '@nextcloud/axios'
+import { subscribe, unsubscribe } from '@nextcloud/event-bus'
 import fs from 'fs'
 import path from 'path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -100,6 +101,16 @@ describe('deleting a reusable step', () => {
 		)
 		expect(del.mock.calls[0][0]).toContain('/api/starter/steps/st-1')
 		expect(mockShowSuccess).toHaveBeenCalled()
+	})
+
+	it('deletes a row known only by its @self id, and refreshes the page', async () => {
+		const del = vi.spyOn(axios, 'delete').mockResolvedValue({ data: { ok: true } })
+		const refreshed = vi.fn()
+		subscribe('cn:page:refresh', refreshed)
+		await expect(deleteReusableStep({ item: { '@self': { id: 'st-2' }, name: 'Advies' } }, () => true)).resolves.toBe(true)
+		unsubscribe('cn:page:refresh', refreshed)
+		expect(del.mock.calls[0][0]).toContain('/api/starter/steps/st-2')
+		expect(refreshed).toHaveBeenCalledTimes(1)
 	})
 
 	it('names the case type that still uses the step', async () => {

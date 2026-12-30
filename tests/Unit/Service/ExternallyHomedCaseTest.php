@@ -38,16 +38,17 @@ use OCA\Dossiq\Service\Transitions\OfferedTransitions;
 use OCA\Dossiq\Service\Transitions\StatusChecklist;
 use OCA\Dossiq\Service\Transitions\TransitionDeclarations;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The declaration, and the moves it refuses.
  *
- * @covers \OCA\Dossiq\Service\Cases\ExternalHome
- * @covers \OCA\Dossiq\Service\Transitions\CaseDeclarations
- *
  * @spec openspec/specs/case-management/spec.md
- * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Service\Cases\ExternalHome::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transitions\CaseDeclarations::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class ExternallyHomedCaseTest extends TestCase {
 
 	/**

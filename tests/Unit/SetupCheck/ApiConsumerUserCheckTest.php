@@ -18,14 +18,14 @@ use OCP\IL10N;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\SetupCheck\SetupResult;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\SetupCheck\ApiConsumerUserCheck
- * @uses   \OCA\Dossiq\SetupCheck\SetupOutcome
- */
+#[CoversClass(\OCA\Dossiq\SetupCheck\ApiConsumerUserCheck::class)]
+#[UsesClass(\OCA\Dossiq\SetupCheck\SetupOutcome::class)]
 class ApiConsumerUserCheckTest extends TestCase {
 
 	private const THEIR = 'Their ZGW calls read OpenRegister without a signed-in user, and see nothing once OpenRegister lets only signed-in callers read by default. Link an enabled user to each one on the OpenRegister API keys screen.';

@@ -20,6 +20,7 @@ use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\Email\CaseMailOptOut;
 use OCA\Dossiq\Service\Email\OutboundCaseMail;
 use OCA\Dossiq\Service\Term\TermNoticeLedger;
+use OCA\Dossiq\Service\Term\TermNotice;
 use OCA\Dossiq\Service\Term\TermNoticeSender;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
@@ -103,14 +104,16 @@ class TermNoticeSenderGoldenTest extends TestCase {
 	 */
 	private function sendWith(TermNoticeSender $sender, string $dedupeKey = ''): array {
 		return $sender->send(
-			template: 'herinnering',
-			instanceId: 'inst-1',
-			recipient: ' Anna@Example.ORG ',
-			caseRef: 'case-1',
-			subject: 'Herinnering',
-			body: "Regel 1\n<b>",
-			dedupeKey: $dedupeKey,
-			case: ['id' => 'case-1'],
+			notice: new TermNotice(
+				template: 'herinnering',
+				instanceId: 'inst-1',
+				recipient: ' Anna@Example.ORG ',
+				caseRef: 'case-1',
+				subject: 'Herinnering',
+				body: "Regel 1\n<b>",
+				dedupeKey: $dedupeKey,
+				case: ['id' => 'case-1'],
+			)
 		);
 	}//end sendWith()
 
@@ -144,7 +147,7 @@ class TermNoticeSenderGoldenTest extends TestCase {
 				['claim', $key, 'herinnering', 'inst-1'],
 				['decide', 'anna@example.org', 'service', 'case-1'],
 				['senderFor', ['id' => 'case-1'], 'notice'],
-				['send', [['from' => 'zaken@example.org'], 'anna@example.org', 'Herinnering', 'Regel 1<br />' . "\n" . '&lt;b&gt;', ['u' => 1], [], "Regel 1\n<b>"]],
+				['send', [['from' => 'zaken@example.org'], ['to' => 'anna@example.org', 'subject' => 'Herinnering', 'body' => 'Regel 1<br />' . "\n" . '&lt;b&gt;', 'unsubscribe' => ['u' => 1], 'plain' => "Regel 1\n<b>"]]],
 				['settle', $key, 'sent'],
 				['log', 'info', 'Dossiq term notice sent', ['app' => 'dossiq', 'template' => 'herinnering', 'instance' => 'inst-1', 'category' => 'service', 'code' => 'allowed']],
 			],
@@ -166,7 +169,7 @@ class TermNoticeSenderGoldenTest extends TestCase {
 	}//end testACallerKeyNamesTheNotice()
 
 	public function testANonMailAddressIsRefusedAndLoggedWithoutAClaim(): void {
-		$refusal = $this->refusal(fn () => $this->sender()->send('beschikking', 'i', 'geen adres', 'c', 's', 'b'));
+		$refusal = $this->refusal(fn () => $this->sender()->send(new TermNotice('beschikking', 'i', 'geen adres', 'c', 's', 'b')));
 
 		self::assertSame(['no-email-address', 'This notice has no e-mail address to go to, so it was not sent.'], $refusal);
 		self::assertSame(

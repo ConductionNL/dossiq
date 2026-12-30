@@ -35,15 +35,15 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\ContactMomentController;
 use OCP\AppFramework\Http\Attribute\UserRateLimit;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 
 /**
  * The per-account limit on a citizen lookup.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class CitizenLookupRateLimitTest extends TestCase {
 
 	/**

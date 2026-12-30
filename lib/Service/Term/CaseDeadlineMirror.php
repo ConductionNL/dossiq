@@ -69,9 +69,9 @@ class CaseDeadlineMirror implements CaseDeadlineMirrorInterface {
 	 * deadlineFor()) or a term instance is followed before it is stored, so a
 	 * skipped follow never hides a change.
 	 *
-	 * @var array<string, string>
+	 * @var SettledTermMarks
 	 */
-	private array $settled = [];
+	private readonly SettledTermMarks $settled;
 
 	/**
 	 * Per case uuid, the two fields follow() compares, as the case was created in this request.
@@ -132,6 +132,7 @@ class CaseDeadlineMirror implements CaseDeadlineMirrorInterface {
 		private readonly TermInstanceStore $store,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->settled = new SettledTermMarks();
 		$this->terms = new StatutoryTermReading();
 		$this->cases = new MirroredCaseDeadline(settingsService: $settingsService, logger: $logger);
 	}//end __construct()
@@ -205,7 +206,8 @@ class CaseDeadlineMirror implements CaseDeadlineMirrorInterface {
 	 */
 	private function touch(string $caseId): void {
 		$caseId = trim($caseId);
-		unset($this->settled[$caseId], $this->created[$caseId]);
+		$this->settled->forget(caseId: $caseId);
+		unset($this->created[$caseId]);
 		$this->touched[$caseId] = true;
 	}//end touch()
 
@@ -229,14 +231,13 @@ class CaseDeadlineMirror implements CaseDeadlineMirrorInterface {
 
 		$caseId = trim((string)($instance['case'] ?? ''));
 		$mark = $this->terms->settledMark(instance: $instance);
-		if ($caseId !== '' && $mark !== null && ($this->settled[$caseId] ?? null) === $mark) {
-			// Followed for this very instance, and the case was not saved since.
+		if ($this->settled->has(caseId: $caseId, mark: $mark) === true) {
 			return false;
 		}
 
 		$written = $this->follow(caseId: $caseId);
-		if ($this->lastFollowSettled === true && $caseId !== '' && $mark !== null) {
-			$this->settled[$caseId] = $mark;
+		if ($this->lastFollowSettled === true) {
+			$this->settled->remember(caseId: $caseId, mark: $mark);
 		}
 
 		return $written;
@@ -390,41 +391,103 @@ class CaseDeadlineMirror implements CaseDeadlineMirrorInterface {
 	#[Override]
 	public function follow(string $caseId): bool {
 		$this->lastFollowSettled = false;
-		$created = $this->takeCreated(caseId: $caseId);
 		try {
-			$deadline = $this->decidedDeadline(caseId: $caseId);
-			if ($created !== null && $deadline !== null && $this->terms->agrees(case: $created, deadline: $deadline) === true) {
-				// The case was stored agreeing with its term a moment ago, and nothing saved it since.
-				$this->lastFollowSettled = true;
-				return false;
-			}
-
-			$case = $this->storedCase(caseId: $caseId);
+			$look = $this->lookFor(caseId: $caseId);
 		} catch (Throwable $e) {
 			// The term itself is saved, and it is the source. A case whose copy
 			// lags is put right by its next save and by the repair step.
-			$this->logger->warning(
-				'Dossiq termijn: the case or its terms could not be read to follow its statutory term',
-				['case' => $caseId, 'error' => $e->getMessage()]
-			);
-
+			$this->noteUnreadable(caseId: $caseId, error: $e);
 			return false;
 		}
 
-		if ($deadline === null || $deadline === '' || $case === null) {
+		return $this->settle(caseId: $caseId, look: $look);
+	}//end follow()
+
+	/**
+	 * Write the case when what follow() read disagrees with its term.
+	 *
+	 * @param string                                                             $caseId The case uuid.
+	 * @param array{known: bool, deadline?: string, case?: array<string, mixed>}|null $look   What lookFor() read.
+	 *
+	 * @return bool True when the case was written.
+	 */
+	private function settle(string $caseId, array|null $look): bool {
+		if ($look === null) {
 			return false;
 		}
 
-		if ($this->terms->agrees(case: $case, deadline: $deadline) === true) {
+		if ($look['known'] === true || $this->terms->agrees(case: $look['case'], deadline: $look['deadline']) === true) {
 			$this->lastFollowSettled = true;
 			return false;
 		}
 
-		$written = $this->write(caseId: $caseId, deadline: $deadline);
-		$this->lastFollowSettled = $written;
+		$this->lastFollowSettled = $this->write(caseId: $caseId, deadline: $look['deadline']);
 
-		return $written;
-	}//end follow()
+		return $this->lastFollowSettled;
+	}//end settle()
+
+	/**
+	 * What follow() needs to know of a case: whether it was just created agreeing with its term, else its deadline and the stored case.
+	 *
+	 * @param string $caseId The case uuid.
+	 *
+	 * @return array{known: bool, deadline?: string, case?: array<string, mixed>}|null Null when there is nothing to follow.
+	 *
+	 * @throws Throwable When the case or its terms cannot be read.
+	 */
+	private function lookFor(string $caseId): array|null {
+		$created  = $this->takeCreated(caseId: $caseId);
+		$deadline = $this->decidedDeadline(caseId: $caseId);
+		if ($this->createdAgrees(created: $created, deadline: $deadline) === true) {
+			// The case was stored agreeing with its term a moment ago, and nothing saved it since.
+			return ['known' => true];
+		}
+
+		return self::lookOf(deadline: $deadline, case: $this->storedCase(caseId: $caseId));
+	}//end lookFor()
+
+	/**
+	 * What follow() works from when the case was read: the deadline its term decides and the stored case.
+	 *
+	 * @param string|null               $deadline The `Y-m-d` deadline, or null when no term decides.
+	 * @param array<string, mixed>|null $case     The stored case, or null when it is not there.
+	 *
+	 * @return array{known: bool, deadline: string, case: array<string, mixed>}|null Null when there is nothing to follow.
+	 */
+	private static function lookOf(string|null $deadline, array|null $case): array|null {
+		if ($deadline === null || $deadline === '' || $case === null) {
+			return null;
+		}
+
+		return ['known' => false, 'deadline' => $deadline, 'case' => $case];
+	}//end lookOf()
+
+	/**
+	 * Whether the case as it was created already agrees with the deadline its term decides.
+	 *
+	 * @param array<string, string>|null $created  The created case's two fields, or null when not known.
+	 * @param string|null                $deadline The `Y-m-d` deadline, or null.
+	 *
+	 * @return bool True when nothing needs reading or writing.
+	 */
+	private function createdAgrees(?array $created, ?string $deadline): bool {
+		return $created !== null && $deadline !== null && $this->terms->agrees($created, $deadline) === true;
+	}//end createdAgrees()
+
+	/**
+	 * Note that the case or its terms could not be read to follow its statutory term.
+	 *
+	 * @param string    $caseId The case uuid.
+	 * @param Throwable $error  Why they could not be read.
+	 *
+	 * @return void
+	 */
+	private function noteUnreadable(string $caseId, Throwable $error): void {
+		$this->logger->warning(
+			'Dossiq termijn: the case or its terms could not be read to follow its statutory term',
+			['case' => $caseId, 'error' => $error->getMessage()]
+		);
+	}//end noteUnreadable()
 
 	/**
 	 * The case as it was created in this request, once, as the two fields agrees() reads; null when not known.

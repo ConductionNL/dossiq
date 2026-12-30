@@ -29,15 +29,16 @@ use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The store lookups of the ZGW business rules, in the request context.
  *
- * @covers \OCA\Dossiq\Service\Zgw\ZgwRuleLookups
- * @uses   \OCA\Dossiq\Service\Zgw\LookupNotCompleted
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwRuleLookups::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\LookupNotCompleted::class)]
 final class ZgwRuleLookupsTest extends TestCase {
 	/**
 	 * A store answering from closures, recording each call.

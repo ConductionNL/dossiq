@@ -77,11 +77,7 @@ class LocalMandates {
 		}
 
 		$overCeiling = false;
-		foreach ($held as $delegation) {
-			if (in_array($act, (array)($delegation['acts'] ?? []), true) === false) {
-				continue;
-			}
-
+		foreach (array_filter($held, static fn (array $delegation): bool => in_array($act, (array)($delegation['acts'] ?? []), true)) as $delegation) {
 			if ($this->covers(delegation: $delegation, amountCents: $amountCents) === true) {
 				return ['authorised' => true, 'allocation' => (string)($delegation['migratedFromObject'] ?? ''), 'reason' => ''];
 			}
@@ -89,13 +85,23 @@ class LocalMandates {
 			$overCeiling = true;
 		}
 
-		$reason = 'no-allocation';
+		return ['authorised' => false, 'allocation' => '', 'reason' => self::refusalReason(overCeiling: $overCeiling)];
+	}//end check()
+
+	/**
+	 * Why no mandate authorises the act: one covered it but not the amount, or none covered it.
+	 *
+	 * @param bool $overCeiling Whether a mandate for the act was over its ceiling.
+	 *
+	 * @return string
+	 */
+	private static function refusalReason(bool $overCeiling): string {
 		if ($overCeiling === true) {
-			$reason = 'over-ceiling';
+			return 'over-ceiling';
 		}
 
-		return ['authorised' => false, 'allocation' => '', 'reason' => $reason];
-	}//end check()
+		return 'no-allocation';
+	}//end refusalReason()
 
 	/**
 	 * The authorities an account holds today, ceilings in cents; null when the matrix cannot be read.
@@ -112,17 +118,25 @@ class LocalMandates {
 			return null;
 		}
 
-		return array_map(
-			fn (array $delegation): array => [
-				'allocation'    => (string)($delegation['migratedFromObject'] ?? ''),
-				'acts'          => array_values((array)($delegation['acts'] ?? [])),
-				'ceilingCents'  => $this->ceilingCents(delegation: $delegation),
-				'validTo'       => ($delegation['validTo'] ?? null),
-				'delegateGroup' => null,
-			],
-			$held
-		);
+		return array_map(fn (array $delegation): array => $this->heldEntry(delegation: $delegation), $held);
 	}//end heldBy()
+
+	/**
+	 * One held mandate, in the shape decidiq answers it.
+	 *
+	 * @param array<string, mixed> $delegation The local delegation.
+	 *
+	 * @return array{allocation: string, acts: array<int, mixed>, ceilingCents: mixed, validTo: mixed, delegateGroup: null}
+	 */
+	private function heldEntry(array $delegation): array {
+		return [
+			'allocation'    => (string)($delegation['migratedFromObject'] ?? ''),
+			'acts'          => array_values((array)($delegation['acts'] ?? [])),
+			'ceilingCents'  => $this->ceilingCents(delegation: $delegation),
+			'validTo'       => ($delegation['validTo'] ?? null),
+			'delegateGroup' => null,
+		];
+	}//end heldEntry()
 
 	/**
 	 * The accounts that may perform the act for the amount; null when the matrix cannot be read.
@@ -193,14 +207,26 @@ class LocalMandates {
 			return null;
 		}
 
+		return self::inForce(delegations: $all, today: $today);
+	}//end current()
+
+	/**
+	 * The delegations in force today: started, and not yet ended.
+	 *
+	 * @param array<int, array<string, mixed>> $delegations The local delegations.
+	 * @param string                           $today       Today, Y-m-d.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private static function inForce(array $delegations, string $today): array {
 		return array_values(
 			array_filter(
-				$all,
+				$delegations,
 				static fn (array $delegation): bool => (string)($delegation['validFrom'] ?? '') <= $today
 					&& (($delegation['validTo'] ?? null) === null || (string)$delegation['validTo'] >= $today)
 			)
 		);
-	}//end current()
+	}//end inForce()
 
 	/**
 	 * Whether the delegation's ceiling covers the amount; no amount or no ceiling always does.

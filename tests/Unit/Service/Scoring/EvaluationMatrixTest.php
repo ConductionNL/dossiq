@@ -180,6 +180,23 @@ class EvaluationMatrixTest extends TestCase {
 	}//end testOnlyHandedInScoresCountAndAnUnscoredBidHasNoRank()
 
 	/**
+	 * A calibrated or finalised evaluation counts like a submitted one.
+	 *
+	 * @return void
+	 */
+	public function testCalibratedAndFinalisedScoresCount(): void {
+		$evaluations = self::rows(file: '61-board-evaluations.json');
+		foreach ($evaluations as $index => $evaluation) {
+			$evaluations[$index]['state'] = ['calibrated', 'finalised'][(int)($evaluation['evaluator'] === 'Joris Vink')];
+		}
+
+		$matrix = $this->matrix(evaluations: $evaluations);
+
+		$this->assertSame(2, $matrix['evaluators']);
+		$this->assertSame([1, 2, 3, 4, 5], array_column($matrix['rows'], 'rank'));
+	}//end testCalibratedAndFinalisedScoresCount()
+
+	/**
 	 * Board DqTender's 'Wat nu?' counts: the bids in before the closing day
 	 * (a withdrawn one left out, a late one counted apart), and the day itself.
 	 *

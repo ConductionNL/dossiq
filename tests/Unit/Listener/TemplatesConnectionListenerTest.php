@@ -25,6 +25,7 @@ use OCA\Dossiq\Service\IntegrationStatusService;
 use OCP\App\Events\AppDisableEvent;
 use OCP\App\Events\AppEnableEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -67,9 +68,8 @@ final class TemplatesConnectionListenerTest extends TestCase {
 	 * @param Event $event The app change.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider watchedChanges
 	 */
+	#[DataProvider('watchedChanges')]
 	public function testAWatchedAppChangeReportsTheTemplatesRow(Event $event): void {
 		$status = $this->createMock(IntegrationStatusService::class);
 		$status->expects($this->once())->method('recordReportedCards')->willReturn(true);

@@ -30,14 +30,15 @@ use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use ReflectionProperty;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 require_once __DIR__ . '/../../Support/function-shadows.php';
 
 /**
  * An unreadable matrix cell, an unreadable case type, an unknown priority and a malformed threshold.
  *
- * @covers \OCA\Dossiq\Service\CasePriorityService
  */
+#[CoversClass(\OCA\Dossiq\Service\CasePriorityService::class)]
 class CasePriorityServiceCoverageTest extends TestCase {
 
 	/**

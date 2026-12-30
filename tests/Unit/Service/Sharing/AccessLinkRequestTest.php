@@ -39,13 +39,15 @@ class AccessLinkRequestTest extends TestCase {
 	 */
 	public function testPropertiesReadBack(): void {
 		$subject = new AccessLinkRequest(
-			userId: 'userId-value',
-			subjectType: 'subjectType-value',
-			subjectId: 'subjectId-value',
-			capabilities: ['capabilities' => 1],
-			expiresAt: 'expiresAt-value',
-			password: 'password-value',
-			label: 'label-value'
+			fields: [
+				'userId' => 'userId-value',
+				'subjectType' => 'subjectType-value',
+				'subjectId' => 'subjectId-value',
+				'capabilities' => ['capabilities' => 1],
+				'expiresAt' => 'expiresAt-value',
+				'password' => 'password-value',
+				'label' => 'label-value',
+			]
 		);
 
 		self::assertSame(expected: 'userId-value', actual: $subject->userId);

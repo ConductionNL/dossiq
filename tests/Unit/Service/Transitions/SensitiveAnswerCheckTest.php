@@ -18,13 +18,12 @@ use OCA\Dossiq\Service\Transitions\SensitiveAnswerCheck;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Transitions\SensitiveAnswerCheck
- *
- * @uses \OCA\Dossiq\Service\Support\UnscopedObjectReader
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\SensitiveAnswerCheck::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\UnscopedObjectReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 class SensitiveAnswerCheckTest extends TestCase {
 
 	/**

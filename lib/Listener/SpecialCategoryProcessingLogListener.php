@@ -95,43 +95,79 @@ class SpecialCategoryProcessingLogListener implements IEventListener {
 	 */
 	#[Override]
 	public function handle(Event $event): void {
-		if (($event instanceof ObjectCreatedEvent || $event instanceof ObjectUpdatedEvent) === false) {
-			return;
-		}
-
-		$after = $this->savedObject(event: $event);
-		if ($after === null || $this->slugResolver->resolveFromPayload(payload: $after) !== self::CASE_SCHEMA) {
+		$after = $this->savedCase(event: $event);
+		if ($after === null) {
 			return;
 		}
 
 		$categories = self::categories(value: ($after[SpecialCategoryClassification::FIELD] ?? null));
-		$previous = [];
-		if ($event instanceof ObjectUpdatedEvent) {
-			$before = $this->previousObject(event: $event);
-			$previous = self::categories(value: (($before ?? [])[SpecialCategoryClassification::FIELD] ?? null));
-		}
-
+		$previous = $this->previousCategories(event: $event);
 		if ($categories === $previous) {
 			return;
 		}
 
-		$caseId = trim((string) ($after['id'] ?? ''));
+		$this->logChange(caseId: trim((string) ($after['id'] ?? '')), bio: ['categories' => $categories, 'previous' => $previous]);
+	}//end handle()
+
+	/**
+	 * The saved case of a create or update, or null for any other event or object.
+	 *
+	 * @param Event $event The object event.
+	 *
+	 * @return array<string, mixed>|null The case as saved.
+	 */
+	private function savedCase(Event $event): array|null {
+		if (($event instanceof ObjectCreatedEvent || $event instanceof ObjectUpdatedEvent) === false) {
+			return null;
+		}
+
+		$after = $this->savedObject(event: $event);
+		if ($after === null || $this->slugResolver->resolveFromPayload(payload: $after) !== self::CASE_SCHEMA) {
+			return null;
+		}
+
+		return $after;
+	}//end savedCase()
+
+	/**
+	 * The categories the case had before an update; none before a create.
+	 *
+	 * @param Event $event The object event.
+	 *
+	 * @return array<int, string> The previous categories.
+	 */
+	private function previousCategories(Event $event): array {
+		if (($event instanceof ObjectUpdatedEvent) === false) {
+			return [];
+		}
+
+		$before = $this->previousObject(event: $event);
+		return self::categories(value: (($before ?? [])[SpecialCategoryClassification::FIELD] ?? null));
+	}//end previousCategories()
+
+	/**
+	 * Write the change of a case's special categories to the processing log; a failure is logged, not thrown.
+	 *
+	 * @param string                                                         $caseId The case.
+	 * @param array{categories: array<int, string>, previous: array<int, string>} $bio    The categories now and before.
+	 *
+	 * @return void
+	 */
+	private function logChange(string $caseId, array $bio): void {
 		try {
 			$this->auditTrail->emit(
 				[
 					'action' => self::ACTION,
 					'actor' => $this->actor(),
 					'resource' => 'case:'.$caseId,
-					'bio' => ['caseId' => $caseId, 'categories' => $categories, 'previous' => $previous],
+					'bio' => ['caseId' => $caseId, 'categories' => $bio['categories'], 'previous' => $bio['previous']],
 				]
 			);
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				'Dossiq: the special categories of a case could not be written to the processing log',
-				['caseId' => $caseId, 'exception' => $e->getMessage()]
-			);
+			$message = 'Dossiq: the special categories of a case could not be written to the processing log';
+			$this->logger->warning($message, ['caseId' => $caseId, 'exception' => $e->getMessage()]);
 		}
-	}//end handle()
+	}//end logChange()
 
 	/**
 	 * The categories of a value, trimmed and sorted, so a reordering is no change.

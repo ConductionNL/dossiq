@@ -23,12 +23,11 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\InternalWriteMarker;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Service\InternalWriteMarker
- */
+#[CoversClass(\OCA\Dossiq\Service\InternalWriteMarker::class)]
 class InternalWriteMarkerTest extends TestCase {
 	/**
 	 * Marked inside a write, also a nested one, and released after each.

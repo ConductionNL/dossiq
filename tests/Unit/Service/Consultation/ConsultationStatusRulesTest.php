@@ -26,16 +26,16 @@ namespace OCA\Dossiq\Tests\Unit\Service\Consultation;
 
 use OCA\Dossiq\Service\Consultation\ConsultationStatusRules;
 use OCA\Dossiq\Service\Obligations\ObligationService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * The status graph, the advice types, the blocking rule and the mirroring obligation.
  *
- * @covers \OCA\Dossiq\Service\Consultation\ConsultationStatusRules
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Consultation\ConsultationStatusRules::class)]
 class ConsultationStatusRulesTest extends TestCase {
 
 	/**
@@ -48,8 +48,8 @@ class ConsultationStatusRulesTest extends TestCase {
 
 		$rules->assertMove(current: 'open', newStatus: 'received');
 		$rules->assertMove(current: 'received', newStatus: 'in_handling');
-		$rules->assertMove(current: 'in_handling', newStatus: 'advice_uitgebracht');
-		$rules->assertMove(current: 'advice_uitgebracht', newStatus: 'closed');
+		$rules->assertMove(current: 'in_handling', newStatus: 'advice_given');
+		$rules->assertMove(current: 'advice_given', newStatus: 'closed');
 		$rules->assertMove(current: 'in_handling', newStatus: 'withdrawn');
 
 		$this->expectException(exception: RuntimeException::class);
@@ -111,10 +111,34 @@ class ConsultationStatusRulesTest extends TestCase {
 		$rules = new ConsultationStatusRules();
 
 		$this->assertTrue(condition: $rules->blocks(consultation: ['mandatory' => true, 'status' => 'in_handling']));
-		$this->assertFalse(condition: $rules->blocks(consultation: ['mandatory' => true, 'status' => 'advice_uitgebracht']));
+		$this->assertFalse(condition: $rules->blocks(consultation: ['mandatory' => true, 'status' => 'advice_given']));
 		$this->assertFalse(condition: $rules->blocks(consultation: ['mandatory' => true, 'status' => 'closed']));
 		$this->assertFalse(condition: $rules->blocks(consultation: ['mandatory' => 1, 'status' => 'open']));
 	}//end testOnlyAnUnreleasedMandatoryRequestBlocks()
+
+	/**
+	 * A negative advice holds its case until a case worker acknowledges it, answered or closed alike.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/consultation-management/spec.md#scenario-negative-advice-blocks-case-progression
+	 */
+	public function testAnUnacknowledgedNegativeAdviceStillBlocks(): void {
+		$rules    = new ConsultationStatusRules();
+		$negative = ['mandatory' => true, 'advice' => 'negative'];
+
+		$this->assertTrue(condition: $rules->blocks(consultation: $negative + ['status' => 'advice_given']));
+		$this->assertTrue(condition: $rules->blocks(consultation: $negative + ['status' => 'closed']));
+		$this->assertTrue(condition: $rules->negativeAdviceAwaitsAcknowledgement(consultation: $negative + ['status' => 'advice_given']));
+
+		$acknowledged = $negative + ['status' => 'advice_given', 'negativeAdviceAcknowledgedAt' => '2026-12-27T23:00:00+00:00'];
+		$this->assertFalse(condition: $rules->blocks(consultation: $acknowledged));
+		$this->assertFalse(condition: $rules->negativeAdviceAwaitsAcknowledgement(consultation: $acknowledged));
+
+		$this->assertFalse(condition: $rules->blocks(consultation: $negative + ['status' => 'withdrawn']));
+		$this->assertFalse(condition: $rules->blocks(consultation: ['advice' => 'negative', 'status' => 'advice_given']));
+		$this->assertFalse(condition: $rules->blocks(consultation: ['mandatory' => true, 'advice' => 'positive', 'status' => 'advice_given']));
+	}//end testAnUnacknowledgedNegativeAdviceStillBlocks()
 
 	/**
 	 * A mandatory request places an advice obligation with its due date; an optional one places none.
@@ -165,7 +189,7 @@ class ConsultationStatusRulesTest extends TestCase {
 		$this->assertSame(expected: [], actual: $rules->stepsBeforeAnswer(current: ''));
 		$this->assertSame(expected: [], actual: $rules->stepsBeforeAnswer(current: 'legacy'));
 
-		foreach (['advice_uitgebracht', 'closed', 'withdrawn'] as $finished) {
+		foreach (['advice_given', 'closed', 'withdrawn'] as $finished) {
 			try {
 				$rules->stepsBeforeAnswer(current: $finished);
 				$this->fail(message: $finished . ' took an answer');

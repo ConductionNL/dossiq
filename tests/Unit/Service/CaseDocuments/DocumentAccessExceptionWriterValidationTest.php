@@ -36,12 +36,12 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\CaseDocuments\DocumentAccessExceptionWriter
- * @uses   \OCA\Dossiq\Service\CaseDocuments\DocumentAccessExceptionRule
- * @uses   \OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue
- */
+#[CoversClass(\OCA\Dossiq\Service\CaseDocuments\DocumentAccessExceptionWriter::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DocumentAccessExceptionRule::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue::class)]
 class DocumentAccessExceptionWriterValidationTest extends TestCase {
 
 	/**

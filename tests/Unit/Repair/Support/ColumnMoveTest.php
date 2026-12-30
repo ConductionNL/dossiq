@@ -13,11 +13,10 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Repair\Support;
 
 use OCA\Dossiq\Repair\Support\ColumnMove;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Repair\Support\ColumnMove
- */
+#[CoversClass(\OCA\Dossiq\Repair\Support\ColumnMove::class)]
 class ColumnMoveTest extends TestCase {
 
 	public function testTheTargetExistsWhenTheTableCarriesIt(): void {

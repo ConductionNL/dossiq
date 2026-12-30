@@ -27,13 +27,13 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Architecture;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The case schema in the live and mock registers.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class CaseSchemaHoldsReferencesNotCopiesTest extends TestCase {
 	/**
 	 * The shipped live register.

@@ -29,19 +29,21 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use stdClass;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The transfer scope, and each OpenRegister service: absent app, missing
  * method, failing container, and the service itself.
  *
- * @covers \OCA\Dossiq\Service\Transfer\TransferRegisterGateway
- * @uses \OCA\Dossiq\Service\SettingsService
- * @uses \OCA\Dossiq\Service\Settings\OpenRegisterBridge
- * @uses \OCA\Dossiq\Service\Settings\ConfigurationImport
- * @uses \OCA\Dossiq\Service\Settings\SchemaAnnotationReconciler
- * @uses \OCA\Dossiq\Service\Settings\SchemaKeyReconciler
- * @uses \OCA\Dossiq\Service\Settings\SchemaSlugResolver
  */
+#[CoversClass(\OCA\Dossiq\Service\Transfer\TransferRegisterGateway::class)]
+#[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\OpenRegisterBridge::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\ConfigurationImport::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\SchemaAnnotationReconciler::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\SchemaKeyReconciler::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\SchemaSlugResolver::class)]
 class TransferRegisterGatewayTest extends TestCase {
 
 	private ContainerInterface $container;

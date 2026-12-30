@@ -30,11 +30,11 @@ use OCA\Dossiq\Service\CaseDocuments\RestrictedDocumentReaders;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\CaseDocuments\RestrictedDocumentReaders
- * @uses   \OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue
- */
+#[CoversClass(\OCA\Dossiq\Service\CaseDocuments\RestrictedDocumentReaders::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue::class)]
 class RestrictedDocumentReadersEdgesTest extends TestCase {
 
 	/**
@@ -123,12 +123,13 @@ class RestrictedDocumentReadersEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheHandlersOfItsCasesAreAddedOnce(): void {
-		$this->caseIds->method('caseIdsOf')->with('d')->willReturn(['c1', 'c2', 'c3']);
+		$this->caseIds->method('caseIdsOf')->with('d')->willReturn(['c1', 'c2', 'c3', 'c4']);
 		$this->store->method('findCase')->willReturnMap(
 			[
 				['c1', ['assignee' => ' alice ']],
 				['c2', ['assignee' => 'bob']],
 				['c3', null],
+				['c4', ['assignee' => 'alice']],
 			]
 		);
 

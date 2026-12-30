@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -100,6 +100,7 @@ describe('exporting the selection anonymised', () => {
 		await expect(exportCasesAnonymised(['c1'])).resolves.toBe(false)
 
 		expect(showError).toHaveBeenCalledWith('A case type could not be read')
+		expect(showError).toHaveBeenCalledTimes(1)
 		expect(click).not.toHaveBeenCalled()
 		click.mockRestore()
 	})

@@ -30,18 +30,20 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The advice_store setting and the advice task written beside the schema row.
  *
- * @covers \OCA\Dossiq\Service\Advice\AdviceTaskStore
- *
  * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-an-advice-request-runs-as-an-openregister-task-req-adv-task-01
- * @uses \OCA\Dossiq\Service\Advice\AdviceTaskRow
- * @uses \OCA\Dossiq\Service\Advice\ConsultationTaskFollower
- * @uses \OCA\Dossiq\Service\Advice\AdvicePortalParty
- * @uses \OCA\Dossiq\Portal\PortalTaskSeam
  */
+#[CoversClass(\OCA\Dossiq\Service\Advice\AdviceTaskStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Advice\AdviceTaskRow::class)]
+#[UsesClass(\OCA\Dossiq\Service\Advice\ConsultationTaskFollower::class)]
+#[UsesClass(\OCA\Dossiq\Service\Advice\AdvicePortalParty::class)]
+#[UsesClass(\OCA\Dossiq\Portal\PortalTaskSeam::class)]
+#[CoversClass(\OCA\Dossiq\Service\Advice\AdviceRequestTaskFollower::class)]
 class AdviceTaskStoreTest extends TestCase {
 
 	/**
@@ -92,7 +94,7 @@ class AdviceTaskStoreTest extends TestCase {
 	}//end store()
 
 	/**
-	 * An adviesAanvraag payload as AdviceService saves it.
+	 * An adviceRequestRecord payload as AdviceService saves it.
 	 *
 	 * @param string $type intern or extern.
 	 *
@@ -126,11 +128,11 @@ class AdviceTaskStoreTest extends TestCase {
 	}//end testOnlyTaskSelectsTheTaskStore()
 
 	/**
-	 * An instance that never set `advice_store` stores advice as tasks (the default since design decision 7).
+	 * An instance that never set `advice_store` keeps advice on the schemas (design decision 7).
 	 *
 	 * @return void
 	 */
-	public function testAnUnsetSettingSelectsTheTaskStore(): void {
+	public function testAnUnsetSettingKeepsTheSchemaStore(): void {
 		// SettingsService&MockObject $settings: the app config answers the default it is given.
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturnCallback(
@@ -141,10 +143,10 @@ class AdviceTaskStoreTest extends TestCase {
 			tasks: $this->createMock(EngineTaskKeyedGateway::class)
 		);
 
-		$this->assertSame(expected: 'task', actual: $store->store());
-		$this->assertTrue(condition: $store->writesTasks());
-		$this->assertSame(expected: 'task', actual: $this->store(setting: '')->store());
-	}//end testAnUnsetSettingSelectsTheTaskStore()
+		$this->assertSame(expected: 'schema', actual: $store->store());
+		$this->assertFalse(condition: $store->writesTasks());
+		$this->assertSame(expected: 'schema', actual: $this->store(setting: '')->store());
+	}//end testAnUnsetSettingKeepsTheSchemaStore()
 
 	/**
 	 * With the schema store nothing reaches the engine.
@@ -494,12 +496,12 @@ class AdviceTaskStoreTest extends TestCase {
 	 */
 	public function testTheConsultationFollowerUsesThisStore(): void {
 		[$store, $verbs] = $this->following(setting: 'task', keys: ['dossiq:consultation/cn-1' => 'task-1']);
-		$this->assertTrue(condition: $store->consultationFollower()->follow(rowId: 'cn-1', update: ['status' => 'advice_uitgebracht']));
+		$this->assertTrue(condition: $store->consultationFollower()->follow(rowId: 'cn-1', update: ['status' => 'advice_given']));
 		$this->assertSame(expected: 'task-1', actual: $verbs[0]['complete']['taskId']);
 		$this->assertSame(expected: 'welstand', actual: $verbs[0]['complete']['actor']);
 
 		[$schemaStore, $schemaVerbs] = $this->following(setting: 'schema', keys: ['dossiq:consultation/cn-1' => 'task-1']);
-		$this->assertFalse(condition: $schemaStore->consultationFollower()->follow(rowId: 'cn-1', update: ['status' => 'advice_uitgebracht']));
+		$this->assertFalse(condition: $schemaStore->consultationFollower()->follow(rowId: 'cn-1', update: ['status' => 'advice_given']));
 		$this->assertSame(expected: [], actual: $schemaVerbs->getArrayCopy());
 	}//end testTheConsultationFollowerUsesThisStore()
 	/**
@@ -537,9 +539,9 @@ class AdviceTaskStoreTest extends TestCase {
 
 		$received = ['id' => 'row-1', 'status' => 'received'] + self::request();
 		$expired  = ['uuid' => 'row-2', 'status' => 'expired'] + self::request();
-		$this->assertSame(expected: 'moved', actual: $store->move(slug: 'adviesAanvraag', row: $received));
-		$this->assertSame(expected: 'moved', actual: $store->move(slug: 'adviesAanvraag', row: $expired));
-		$this->assertSame(expected: 'moved', actual: $store->move(slug: 'adviesAanvraag', row: ['id' => 'row-3'] + self::request()));
+		$this->assertSame(expected: 'moved', actual: $store->move(slug: 'adviceRequestRecord', row: $received));
+		$this->assertSame(expected: 'moved', actual: $store->move(slug: 'adviceRequestRecord', row: $expired));
+		$this->assertSame(expected: 'moved', actual: $store->move(slug: 'adviceRequestRecord', row: ['id' => 'row-3'] + self::request()));
 		$this->assertSame(
 			expected: 'moved',
 			actual: $store->move(slug: 'consultation', row: ['id' => 'row-4', 'parentCase' => 'case-1', 'status' => 'closed', 'closedAt' => '2026-11-30'])
@@ -580,9 +582,9 @@ class AdviceTaskStoreTest extends TestCase {
 	public function testARowIsMovedOnce(): void {
 		$store = $this->moving(keys: ['dossiq:adviesAanvraag/row-1' => 'task-9']);
 
-		$this->assertSame(expected: 'present', actual: $store->move(slug: 'adviesAanvraag', row: ['id' => 'row-1'] + self::request()));
-		$this->assertSame(expected: 'skipped', actual: $store->move(slug: 'adviesAanvraag', row: self::request()));
-		$this->assertSame(expected: 'skipped', actual: $store->move(slug: 'adviesAanvraag', row: ['id' => 'row-2', 'case' => ''] + self::request()));
+		$this->assertSame(expected: 'present', actual: $store->move(slug: 'adviceRequestRecord', row: ['id' => 'row-1'] + self::request()));
+		$this->assertSame(expected: 'skipped', actual: $store->move(slug: 'adviceRequestRecord', row: self::request()));
+		$this->assertSame(expected: 'skipped', actual: $store->move(slug: 'adviceRequestRecord', row: ['id' => 'row-2', 'case' => ''] + self::request()));
 		$this->assertSame(expected: 'skipped', actual: $store->move(slug: 'adviceRequest', row: ['id' => 'row-3'] + self::request()));
 		$this->assertSame(expected: [], actual: $this->written);
 
@@ -607,7 +609,7 @@ class AdviceTaskStoreTest extends TestCase {
 	}//end storeListing()
 
 	/**
-	 * The case's advice tasks read as advice requests, in the status a reader of adviesAanvraag knows.
+	 * The case's advice tasks read as advice requests, in the status a reader of adviceRequestRecord knows.
 	 *
 	 * @return void
 	 *

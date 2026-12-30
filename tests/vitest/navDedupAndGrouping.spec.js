@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -164,5 +164,27 @@ describe('one manifest carries both structures (REQ-PNDG-008)', () => {
 		expect(ids(simple)).toEqual(ids(full))
 		expect(routes(simple)).toEqual(routes(full))
 		expect(ids(full)).toHaveLength(78)
+	})
+})
+
+describe('the Tasks page and its menu place', () => {
+	it.each([
+		['full', full],
+		['simple', simple],
+	])('keeps /tasks as the Tasks index page in the %s structure', (_name, manifest) => {
+		const page = manifest.pages.find((candidate) => candidate.id === 'Tasks')
+
+		expect(page).toBeDefined()
+		expect(page.route).toBe('/tasks')
+		expect(page.type).toBe('index')
+	})
+
+	it('puts Tasks under the Cases caption of the simple menu, after Board and before Objects', () => {
+		const ids = mainNav(simple).map((item) => item.id)
+
+		expect(ids.indexOf('Tasks')).toBeGreaterThan(ids.indexOf('CasesCaption'))
+		expect(ids.indexOf('Tasks')).toBeGreaterThan(ids.indexOf('WorkflowBoard'))
+		expect(ids.indexOf('Tasks')).toBeLessThan(ids.indexOf('CaseObjectsMenu'))
+		expect(ids.indexOf('Tasks')).toBeLessThan(ids.indexOf('RelationsCaption'))
 	})
 })

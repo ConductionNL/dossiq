@@ -27,12 +27,11 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Controller\DocumentVerdictsController
- */
+#[CoversClass(\OCA\Dossiq\Controller\DocumentVerdictsController::class)]
 class DocumentVerdictsControllerTest extends TestCase {
 
 	/**

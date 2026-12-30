@@ -11,8 +11,6 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
- *
- * @covers \OCA\Dossiq\Service\Lifecycle\ExtensionEndDate
  */
 
 declare(strict_types=1);
@@ -22,9 +20,11 @@ namespace OCA\Dossiq\Tests\Unit\Service\Lifecycle;
 use DateTimeImmutable;
 use OCA\Dossiq\Service\Lifecycle\ExtensionEndDate;
 use OCA\Dossiq\Service\TermTimerService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
+#[CoversClass(\OCA\Dossiq\Service\Lifecycle\ExtensionEndDate::class)]
 class ExtensionEndDateTest extends TestCase {
 
 	/**

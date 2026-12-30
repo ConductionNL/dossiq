@@ -296,7 +296,6 @@ answers. A rights row SHALL NOT grant `delete` on a case, whatever it names:
 deleting a case stays with administrators.
 
 #### Scenario: A member of the case's group reads it, and only reads it
-@e2e exclude covered by tests/Unit/Service/Access/CaseTypeRightsEnforcedAccessTest.php::testTheAssignedGroupChangesNothing (phpunit)
 - **GIVEN** a case at `vertrouwelijk` whose `assignedGroup` is a group the user is in
 - **WHEN** the user reads it
 - **THEN** the read SHALL be allowed

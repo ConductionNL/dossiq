@@ -14,11 +14,10 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Disclosure;
 
 use OCA\Dossiq\Service\Publication\PublicationResultLink;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Service\Publication\PublicationResultLink
- */
+#[CoversClass(\OCA\Dossiq\Service\Publication\PublicationResultLink::class)]
 class WooResultLinkTest extends TestCase {
 
 	public function testAPublishedDecisionWithAUrlLinksTheRequester(): void {

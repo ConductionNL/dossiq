@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -32,7 +32,6 @@ export function deleteRefusalText(answer, name) {
 			'dossiq',
 			'Not deleted: {name} is used by {caseType}. Take the step out there first.',
 			{ name, caseType: String(answer?.usedBy ?? '') },
-			undefined,
 			{ escape: false },
 		)
 	}
@@ -72,20 +71,41 @@ async function askToDelete(question) {
  * @spec openspec/changes/starter-content-and-templates/specs/template-library/spec.md
  */
 export async function deleteReusableStep({ item }, confirmFn = askToDelete) {
-	const id = String(item?.id ?? item?.['@self']?.id ?? '')
+	const id = stepIdOf(item)
 	if (id === '') {
 		return false
 	}
 	const name = String(item?.name ?? '')
 	if (
 		!(await confirmFn(
-			t('dossiq', 'Delete the reusable step {name}?', { name }, undefined, {
+			t('dossiq', 'Delete the reusable step {name}?', { name }, {
 				escape: false,
 			}),
 		))
 	) {
 		return false
 	}
+	return deleteConfirmedStep(id, name)
+}
+
+/**
+ * The id of a step row: its own, else its `@self` id; '' without one.
+ *
+ * @param {object} item The row.
+ * @return {string} The id.
+ */
+function stepIdOf(item) {
+	return String(item?.id ?? item?.['@self']?.id ?? '')
+}
+
+/**
+ * Delete a step the admin confirmed, and say how it went.
+ *
+ * @param {string} id The step's id.
+ * @param {string} name The step's name, for the refusal sentence.
+ * @return {Promise<boolean>} True when it was deleted.
+ */
+async function deleteConfirmedStep(id, name) {
 	try {
 		await deleteStep(id)
 		showSuccess(t('dossiq', 'Step deleted.'))

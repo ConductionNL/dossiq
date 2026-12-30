@@ -18,12 +18,12 @@ use OCA\Dossiq\Service\Transitions\CaseTypeReader;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Transitions\CaseTypeReader
- * @uses   \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses   \OCA\Dossiq\Service\Support\SerialisedResult
- */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\CaseTypeReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 class CaseTypeReaderTest extends TestCase {
 
 	/** @var array<string, string> */

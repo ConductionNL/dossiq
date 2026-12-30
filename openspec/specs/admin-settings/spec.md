@@ -386,6 +386,8 @@ The Roles tab SHALL allow managing role types with generic role mapping per case
 - THEN all 4 role types MUST be displayed
 - AND each role type MUST show the name and the generic role mapping
 
+@e2e exclude The Roles tab is a case type's Role types list on its Statuses tab. `tests/e2e/case-type-results-and-role-types-lists.spec.ts` (CT-08a) adds four role types with their generic roles and asserts each is listed with its name and generic role.
+
 #### Scenario: Add a role type
 - GIVEN the admin is on the Roles tab
 - WHEN they click "+ Add" and enter:
@@ -394,17 +396,23 @@ The Roles tab SHALL allow managing role types with generic role mapping per case
 - AND click Save
 - THEN the role type MUST be created and linked to the current case type
 
+@e2e exclude Covered by `tests/e2e/case-type-results-and-role-types-lists.spec.ts` (CT-08a, Add role type): the role type is stored on this case type with the generic role picked.
+
 #### Scenario: Generic role dropdown options
 - GIVEN the admin is adding or editing a role type
 - THEN the "Generic role" field MUST be a dropdown with the following options:
   - initiator, handler, advisor, decision_maker, stakeholder, coordinator, contact, co_initiator
 - AND the admin MUST select exactly one generic role per role type
 
+@e2e exclude Covered by `tests/e2e/case-type-confidentiality-and-generic-roles.spec.ts` (CT-08b): the Generic role select offers the eight roles and the one picked is stored.
+
 #### Scenario: Delete a role type with active assignments
 - GIVEN role type "Technisch adviseur" has 2 active role assignments on cases
 - WHEN the admin tries to delete it
 - THEN the system MUST display the refusal "Verwijderen van Technisch adviseur: dit roltype is in gebruik bij 2 betrokkenen op zaken."
 - AND the system SHOULD either block deletion or offer to remove the assignments first
+
+@e2e exclude The refusal is a server-side delete guard on the roleType schema. `tests/Unit/Listener/CaseTypePartDeleteGuardTest.php::testARoleTypeAssignedOnACaseIsNotDeleted` (phpunit) asserts the delete is stopped with `role-type-in-use` and a message that counts the people holding the role (seen failing when the guard stops nothing); unused role types still delete (`testUnusedPartsAreDeleted`). The guard blocks the delete; it does not offer to remove the assignments first.
 
 #### Scenario: Multiple role types with the same generic role
 - GIVEN the admin creates role type "Externe adviseur" with genericRole "advisor"

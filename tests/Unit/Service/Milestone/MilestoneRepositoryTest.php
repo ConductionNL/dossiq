@@ -46,6 +46,7 @@ final class MilestoneRepositoryTest extends TestCase {
 		'milestone_definition_schema' => '21',
 		'milestone_record_schema'     => '22',
 		'case_schema'                 => '10',
+		'case_type_schema'            => '11',
 	];
 
 	/**
@@ -265,4 +266,32 @@ final class MilestoneRepositoryTest extends TestCase {
 			self::assertNull(actual: $repository->findCaseTypeId(caseId: 'case-1'), message: $name);
 		}
 	}//end testNoCaseTypeWhenItCannotBeRead()
+
+	/**
+	 * The reversal group is the trimmed milestoneReversalGroup of the case's type; unset or non-string reads as none.
+	 *
+	 * @return void
+	 */
+	public function testReversalGroupIsReadFromTheCaseType(): void {
+		$named = self::objectService(case: self::caseEntity(data: ['caseType' => 'ct-7', 'milestoneReversalGroup' => ' dossiq-coordinatoren ']));
+		$unset = self::objectService(case: self::caseEntity(data: ['caseType' => 'ct-7']));
+		$odd = self::objectService(case: self::caseEntity(data: ['caseType' => 'ct-7', 'milestoneReversalGroup' => ['x']]));
+
+		self::assertSame(expected: 'dossiq-coordinatoren', actual: $this->repository(objectService: $named)->findReversalGroup(caseId: 'case-1'));
+		self::assertSame(expected: '', actual: $this->repository(objectService: $unset)->findReversalGroup(caseId: 'case-1'));
+		self::assertSame(expected: '', actual: $this->repository(objectService: $odd)->findReversalGroup(caseId: 'case-1'));
+	}//end testReversalGroupIsReadFromTheCaseType()
+
+	/**
+	 * Without a case type, OpenRegister or a case type schema the group is unknown, never empty.
+	 *
+	 * @return void
+	 */
+	public function testReversalGroupIsUnknownWhenTheCaseTypeCannotBeFound(): void {
+		$service = self::objectService(case: self::caseEntity(data: ['caseType' => 'ct-7']));
+
+		self::assertNull(actual: $this->repository(objectService: null)->findReversalGroup(caseId: 'case-1'));
+		self::assertNull(actual: $this->repository(objectService: self::objectService(case: self::caseEntity(data: [])))->findReversalGroup(caseId: 'case-1'));
+		self::assertNull(actual: $this->repository(objectService: $service, config: ['register' => '5', 'case_schema' => '10'])->findReversalGroup(caseId: 'case-1'));
+	}//end testReversalGroupIsUnknownWhenTheCaseTypeCannotBeFound()
 }//end class

@@ -55,16 +55,17 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The link the draft writes, and the guard the endpoint applies.
  *
- * @covers \OCA\Dossiq\Controller\BezwaarDecisionController
- * @uses \OCA\Dossiq\Service\Objection\DecisionService
- * @uses \OCA\Dossiq\Service\Access\CaseAccessQuestion
- *
  * @spec openspec/specs/bezwaar-decision/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Controller\BezwaarDecisionController::class)]
+#[UsesClass(\OCA\Dossiq\Service\Objection\DecisionService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseAccessQuestion::class)]
 class BezwaarDecisionIsReachableTest extends TestCase {
 
 	/**
@@ -83,7 +84,7 @@ class BezwaarDecisionIsReachableTest extends TestCase {
 			(string)file_get_contents(__DIR__ . '/../../../../lib/Settings/dossiq_register.json'),
 			true
 		);
-		$schema = $register['components']['schemas']['bezwaarDecision'];
+		$schema = $register['components']['schemas']['objectionDecision'];
 
 		self::assertContains(
 			'bezwaar',

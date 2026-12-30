@@ -40,19 +40,21 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use stdClass;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Edge cases of the SettingsService.
  *
- * @covers \OCA\Dossiq\Service\SettingsService
- * @uses \OCA\Dossiq\Service\Settings\OpenRegisterBridge
- * @uses \OCA\Dossiq\Service\Settings\ConfigurationImport
- * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
- * @uses \OCA\Dossiq\Service\Settings\SchemaAnnotationReconciler
- * @uses \OCA\Dossiq\Service\Settings\SchemaKeyReconciler
- * @uses \OCA\Dossiq\Service\Settings\SchemaSlugResolver
- * @uses \OCA\Dossiq\Service\Settings\RegisterStorageDeclaration
  */
+#[CoversClass(\OCA\Dossiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\OpenRegisterBridge::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\ConfigurationImport::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\SchemaAnnotationReconciler::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\SchemaKeyReconciler::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\SchemaSlugResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterStorageDeclaration::class)]
 class SettingsServiceEdgesTest extends TestCase {
 
 	/**

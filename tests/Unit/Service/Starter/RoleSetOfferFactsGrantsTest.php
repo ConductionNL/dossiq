@@ -25,13 +25,15 @@ namespace OCA\Dossiq\Tests\Unit\Service\Starter;
 use OCA\Dossiq\Service\Starter\RoleSetOfferFacts;
 use OCA\Dossiq\Service\Starter\StarterStore;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A role row without an id has no grants to count, so the store is not asked about it.
  *
- * @covers \OCA\Dossiq\Service\Starter\RoleSetOfferFacts
- * @uses \OCA\Dossiq\Service\Support\TranslatedText
  */
+#[CoversClass(\OCA\Dossiq\Service\Starter\RoleSetOfferFacts::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
 class RoleSetOfferFactsGrantsTest extends TestCase {
 
 	/**

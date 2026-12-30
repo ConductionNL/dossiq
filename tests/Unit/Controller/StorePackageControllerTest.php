@@ -29,15 +29,16 @@ use OCA\Dossiq\Service\Setup\CaseTypePackageChoice;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
- * @covers \OCA\Dossiq\Controller\StorePackageController
  *
  * @spec openspec/specs/dossiq-store-surface/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Controller\StorePackageController::class)]
 class StorePackageControllerTest extends TestCase {
 
 	/**

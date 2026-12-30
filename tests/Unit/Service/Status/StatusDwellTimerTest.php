@@ -45,21 +45,23 @@ use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCA\Dossiq\Tests\Unit\Service\FlowTimerEngineFake;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
- * @covers \OCA\Dossiq\Service\Status\StatusDwellTimer
- * @covers \OCA\Dossiq\Service\Status\StatusDeclarations
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\Status\DerivedStatusEvaluator
- * @uses \OCA\Dossiq\Service\Status\DerivedStatusService
- * @uses \OCA\Dossiq\Service\Status\StatusDeclaration
- * @uses \OCA\Dossiq\Service\Status\StatusDwellService
- * @uses \OCA\Dossiq\Service\WorkingDayCalculator
  *
  * @spec openspec/specs/status-transition-engine/spec.md
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses \OCA\Dossiq\Service\Status\StatusDwell
  */
+#[CoversClass(\OCA\Dossiq\Service\Status\StatusDwellTimer::class)]
+#[CoversClass(\OCA\Dossiq\Service\Status\StatusDeclarations::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Status\DerivedStatusEvaluator::class)]
+#[UsesClass(\OCA\Dossiq\Service\Status\DerivedStatusService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Status\StatusDeclaration::class)]
+#[UsesClass(\OCA\Dossiq\Service\Status\StatusDwellService::class)]
+#[UsesClass(\OCA\Dossiq\Service\WorkingDayCalculator::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Status\StatusDwell::class)]
 class StatusDwellTimerTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

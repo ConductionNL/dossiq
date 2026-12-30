@@ -8,7 +8,7 @@ retrofit: true
 ## Purpose
 
 
-Provide per-tenant isolation for dossiq by mapping each tenant 1:1 to an OpenRegister `Organisation` entity (per ADR-022) and delegating lifecycle state-machine to OR's `TenantLifecycleService`. Dossiq exposes a thin domain surface — provisioning, resource-usage aggregation, current-tenant resolution, and the membership/status helpers `TenantMiddleware` needs to short-circuit suspended tenants — while generic tenant CRUD is rendered by the manifest off the OR object endpoints.
+Provide per-tenant isolation for dossiq by mapping each tenant 1:1 to an OpenRegister `Organisation` entity (per ADR-022) and delegating lifecycle state-machine to OR's `TenantLifecycleService`. Dossiq exposes a thin domain surface — provisioning, resource-usage aggregation, current-tenant resolution, and the membership and platform-administrator helpers the request checks use — while generic tenant CRUD is rendered by the manifest off the OR object endpoints.
 
 ## Requirements
 
@@ -105,22 +105,39 @@ The system SHALL compute resource usage by reading the Organisation's storage / 
 - WHEN computing `users`
 - THEN the service SHALL sum `count($group->getUsers())` for every group id in `Organisation.groups`, skipping group ids the NC group manager can't resolve
 
-### REQ-005: Tenant membership and status helpers for middleware
+### REQ-005: Tenant membership and platform-administrator helpers
 
-The system SHALL provide three helpers used by `TenantMiddleware` and request scoping: `isUserInTenant(userId, tenantId)` returning `true` only when the user's resolved tenant uuid/id matches; `isPlatformAdmin(userId)` delegating to `IGroupManager::isAdmin`; and `getTenantStatus(tenantId)` returning the Organisation status (`active`, `suspended`, `deprovisioning`, `archived`, ...) or `null` when OR cannot resolve the tenant.
+The system SHALL provide the helpers the request checks use. `TenantService::isPlatformAdmin(userId)` SHALL answer
+`true` exactly when Nextcloud's group manager reports the user as an administrator; `MandateValidationMiddleware`
+uses it to let a platform administrator past the mandate check. `TenantAuthenticationService::listTenantsForUser(userId)`
+SHALL list the tenants a user belongs to from the `tenantUser` rows, and `isMemberOf(tenantId, userId)` SHALL answer
+whether a tenant is among them; `TenantSessionService` uses it to verify a tenant switch. There is no tenant status
+helper.
 
-#### Scenario: isUserInTenant
+#### Scenario: isPlatformAdmin
+@e2e exclude a server-side helper (TenantService::isPlatformAdmin delegating to IGroupManager::isAdmin) with no screen of its own; asserted by PHPUnit in TenantServiceCoverageTest::testPlatformAdminAsksTheGroupManager
 
-- WHEN the user's resolved tenant carries `uuid == tenantId` or, when uuid is missing, `id == tenantId`
-- THEN the helper SHALL return `true`; otherwise `false`
+- WHEN the group manager reports the user as an administrator
+- THEN the helper SHALL return `true`
+- AND for any other user it SHALL return `false`
 
-#### Scenario: getTenantStatus
-@e2e exclude a fault-injection path (failed lookup, unreadable audit trail, unknown caller, unavailable service) a browser cannot provoke
+#### Scenario: Membership
+@e2e exclude a server-side lookup (listTenantsForUser over tenantUser rows, isMemberOf on its result) with no screen of its own; asserted by PHPUnit in TenantAuthenticationLookupsGoldenTest::testTheMembershipListAndItsQuery and TenantAuthenticationServiceCoverageTest::testEmptyIdsAreNoMember
 
-- WHEN OR can load the Organisation
-- THEN the helper SHALL return the status string
-- AND when OR is unavailable or `findByUuid` throws it SHALL return `null` (so middleware can fail open or closed by policy)
+- WHEN the user's `tenantUser` rows name a tenant
+- THEN `listTenantsForUser` SHALL list it once, trimmed, skipping empty references
+- AND `isMemberOf` SHALL return `true` for it and `false` for any other tenant
+- AND an empty tenant or user id SHALL be no member, without a lookup
 
-#### Notes
+#### Scenario: A failed membership lookup fails closed
+@e2e exclude a fault-injection path (the tenantUser lookup throws) a browser cannot provoke; asserted by PHPUnit in TenantAuthenticationLookupsGoldenTest::testAFailedMembershipLookupIsThrown
 
-- Both helpers swallow `Throwable` from OR — flagged as observed-but-suspicious: a silent `null` from `getTenantStatus` is indistinguishable from "tenant active". Callers MUST short-circuit on `null` rather than treat it as a transient-skip.
+- WHEN the `tenantUser` lookup fails
+- THEN the failure SHALL be logged and thrown, never answered as "member of no tenant"
+
+#### Scenario: A membership list is kept for a minute
+@e2e exclude a server-side cache (TenantMembershipCache, dropped by TenantMembershipChangedListener) with no screen of its own; asserted by PHPUnit in TenantAuthenticationLookupsGoldenTest::testAMembershipListIsKeptUntilItIsForgotten and TenantMembershipChangedListenerTest
+
+- WHEN a user's membership list was read in the last minute
+- THEN the next ask SHALL be answered without a lookup
+- AND a change to a `tenantUser` row SHALL drop the kept list at once

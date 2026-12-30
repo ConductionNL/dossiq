@@ -110,10 +110,10 @@ class ConfigKeys {
 		'advisory_report_schema',
 		'appeal_decision_schema',
 		'portal_filing_case_types',
-		'inspectie_checklist_schema',
-		'inspectie_rapport_schema',
-		'handhavingsactie_schema',
-		'advies_aanvraag_schema',
+		'inspection_checklist_form_schema',
+		'inspection_report_schema',
+		'enforcement_action_schema',
+		'advice_request_record_schema',
 		'advice_reminder_days',
 		// The complaint targets the process analysis page holds a quarter against
 		// (ComplaintPatterns); empty reads the default.
@@ -148,13 +148,13 @@ class ConfigKeys {
 		// Bezwaar (lifecycle) — Awb Hoofdstuk 7.
 		'bezwaar_schema',
 		// Bezwaar advisory committee (BAC) — Awb Art. 7:13.
-		'bezwaaradviescommissie_schema',
+		'objection_advisory_committee_schema',
 		'bac_advice_request_schema',
 		'bac_default_committee',
 		// Beroep escalation (beroep-escalation spec) — Awb hoofdstuk 8.
-		'beroep_schema',
+		'appeal_schema',
 		// Bezwaar decision (bezwaar-decision spec) — Awb art. 7:11/7:12.
-		'bezwaar_decision_schema',
+		'objection_decision_schema',
 		// Beschikking lifecycle (beschikking-generatie spec) — Awb besluit.
 		'beschikking_schema',
 		'state_machine_log_schema',
@@ -330,7 +330,6 @@ class ConfigKeys {
 		// Consultation management (consultation-management spec).
 		'consultation_schema',
 		'obligation_schema',
-		'advice_response_schema',
 		'advisory_body_schema',
 		// Consultation behaviour knobs edited by ConsultationSettingsTab.vue.
 		// ⚠️ Registered here because updateSettings() is an ALLOWLIST: a key

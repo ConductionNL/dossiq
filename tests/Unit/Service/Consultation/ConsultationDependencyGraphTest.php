@@ -28,21 +28,23 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Service\Consultation\ConsultationDependencyGraph;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Self-dependency, direct and indirect loops, and chains that end.
  *
- * @covers \OCA\Dossiq\Service\Consultation\ConsultationDependencyGraph
- * @uses \OCA\Dossiq\Service\Consultation\ConsultationRepository
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\SettingsService
- * @uses \OCA\Dossiq\Service\Settings\OpenRegisterBridge
- * @uses \OCA\Dossiq\Service\Settings\ConfigurationImport
- * @uses \OCA\Dossiq\Service\Settings\SchemaAnnotationReconciler
- * @uses \OCA\Dossiq\Service\Settings\SchemaKeyReconciler
- * @uses \OCA\Dossiq\Service\Settings\SchemaSlugResolver
- * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
  */
+#[CoversClass(\OCA\Dossiq\Service\Consultation\ConsultationDependencyGraph::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationRepository::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\OpenRegisterBridge::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\ConfigurationImport::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\SchemaAnnotationReconciler::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\SchemaKeyReconciler::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\SchemaSlugResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ConfiguredSchemaRows::class)]
 class ConsultationDependencyGraphTest extends TestCase {
 
 	/**

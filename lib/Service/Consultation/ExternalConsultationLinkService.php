@@ -124,22 +124,53 @@ class ExternalConsultationLinkService implements ExternalConsultationLinkService
 	 * @return array<string, mixed> What minting the link answered.
 	 */
 	private function mintedLink(array $invite, array $minter): array {
-		$body = $invite['body'];
-
-		return $this->shares->createTokenShare(
-			caseId: $invite['caseId'],
-			label: $body,
-			createdBy: $minter['userId'],
-			expiresAt: $this->deadlineOf(consultation: $invite['consultation']),
-			capabilities: ['read', 'comment'],
-			password: $minter['password'],
-			sharedDocuments: [],
-			extra: [
-				'advisoryBody' => $body,
-				'consultationId' => $invite['consultationId'],
-			]
-		);
+		return $this->shares->createTokenShare(request: $this->linkRequest(invite: $invite, minter: $minter));
 	}//end mintedLink()
+
+	/**
+	 * The read-and-comment link to mint for the advisory body, as the sharing service takes it.
+	 *
+	 * @param array<string, mixed>                         $invite The `consultation`, its `consultationId`, the advisory `body` and the `caseId`.
+	 * @param array{userId: string, password: string|null} $minter The `userId` minting it and the link's `password`, or null.
+	 *
+	 * @return array<string, mixed> The case, label, minter, deadline, capabilities, password and the consultation it serves.
+	 */
+	private function linkRequest(array $invite, array $minter): array {
+		return [
+			'caseId' => $invite['caseId'],
+			'label' => $invite['body'],
+			'createdBy' => $minter['userId'],
+			'expiresAt' => $this->deadlineOf(consultation: $invite['consultation']),
+			'capabilities' => ['read', 'comment'],
+			'password' => $minter['password'],
+			'sharedDocuments' => [],
+			'extra' => $this->linkExtra(invite: $invite),
+		];
+	}//end linkRequest()
+
+	/**
+	 * The consultation fields the share record carries: the advisory body, the consultation and, under the task store, its task.
+	 *
+	 * @param array<string, mixed> $invite The `consultation`, its `consultationId` and the advisory `body`.
+	 *
+	 * @return array<string, string> The extra share fields.
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	private function linkExtra(array $invite): array {
+		$extra = [
+			'advisoryBody' => $invite['body'],
+			'consultationId' => $invite['consultationId'],
+		];
+
+		// A consultation read from its advice task names that task (advice-onto-task 4.10d).
+		$task = trim((string)($invite['consultation']['task'] ?? ''));
+		if ($task !== '') {
+			$extra['adviceTask'] = $task;
+		}
+
+		return $extra;
+	}//end linkExtra()
 
 	/**
 	 * The minted link with where it goes, refusing when the share could not be minted.

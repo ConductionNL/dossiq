@@ -25,14 +25,14 @@ use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
 use OCA\Dossiq\Service\ServiceAccount\ServiceAccountUnavailableException;
 use OCA\Dossiq\Service\CaseDocuments\DocumentIntegrityVerifier;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
  * Tests for DocumentIntegrityCheckJob.
- *
- * @covers \OCA\Dossiq\BackgroundJob\DocumentIntegrityCheckJob
  */
+#[CoversClass(\OCA\Dossiq\BackgroundJob\DocumentIntegrityCheckJob::class)]
 class DocumentIntegrityCheckJobTest extends TestCase {
 
 	/**

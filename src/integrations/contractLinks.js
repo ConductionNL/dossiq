@@ -60,21 +60,29 @@ export function contractLinkRows(links) {
 	if (Array.isArray(links) === false) {
 		return []
 	}
-	const rows = []
-	for (const link of links) {
-		const href = typeof link?.originUrl === 'string' ? link.originUrl.trim() : ''
-		if (/^https?:\/\//i.test(href) === false) {
-			continue
-		}
-		const system = linkSystemName({ ...link, originUrl: href })
-		const key = [link.originKey, link.externalId]
-			.find((value) => typeof value === 'string' && value.trim() !== '')
-		const label = key === undefined
-			? t('dossiq', 'Open in {system}', { system })
-			: t('dossiq', 'Open in {system} ({key})', { system, key: key.trim() })
-		rows.push({ label, href, icon: 'OpenInNew' })
+	return links.map((link) => contractLinkRow(link)).filter((row) => row !== null)
+}
+
+/**
+ * The Linked card row for one contract link, labelled "Open in <system> (<key>)".
+ *
+ * @param {object} link One entry of the contract links read.
+ * @return {{label: string, href: string, icon: string}|null} The row, or null without an http(s) address.
+ *
+ * @spec openspec/changes/case-contract-link/specs/case-contract-link/spec.md#requirement-a-case-page-links-to-where-the-case-lives-outside
+ */
+function contractLinkRow(link) {
+	const href = typeof link?.originUrl === 'string' ? link.originUrl.trim() : ''
+	if (/^https?:\/\//i.test(href) === false) {
+		return null
 	}
-	return rows
+	const system = linkSystemName({ ...link, originUrl: href })
+	const key = [link.originKey, link.externalId]
+		.find((value) => typeof value === 'string' && value.trim() !== '')
+	const label = key === undefined
+		? t('dossiq', 'Open in {system}', { system })
+		: t('dossiq', 'Open in {system} ({key})', { system, key: key.trim() })
+	return { label, href, icon: 'OpenInNew' }
 }
 
 /**
@@ -89,6 +97,22 @@ export async function readContractLinks(objectId) {
 	const url = generateUrl('/apps/integriq/api/contracts/links/{uuid}', { uuid: objectId })
 	const { data } = await axios.get(url)
 	return Array.isArray(data?.results) ? data.results : []
+}
+
+/**
+ * The Linked card rows of a case, empty when the read fails.
+ *
+ * @param {string} objectId The case uuid.
+ * @return {Promise<Array<{label: string, href: string, icon: string}>>} The rows.
+ *
+ * @spec openspec/changes/case-contract-link/specs/case-contract-link/spec.md#requirement-a-case-without-a-contract-shows-no-link
+ */
+async function contractRowsOf(objectId) {
+	try {
+		return contractLinkRows(await readContractLinks(objectId))
+	} catch {
+		return []
+	}
 }
 
 /**
@@ -112,18 +136,13 @@ const pending = new Map()
  */
 export async function mountContractLinks(el, props) {
 	const objectId = String(props?.objectId || '')
-	const report = typeof props?.onSummary === 'function' ? props.onSummary : null
-	if (objectId === '' || report === null) {
+	const report = props?.onSummary
+	if (objectId === '' || typeof report !== 'function') {
 		return
 	}
 	const token = {}
 	pending.set(el, token)
-	let rows
-	try {
-		rows = contractLinkRows(await readContractLinks(objectId))
-	} catch {
-		rows = []
-	}
+	const rows = await contractRowsOf(objectId)
 	if (pending.get(el) !== token) {
 		return
 	}
@@ -142,21 +161,33 @@ export function unmountContractLinks(el) {
 }
 
 /**
- * The leaf descriptor: a mount-mode leaf without a card of its own.
+ * The leaf descriptor: a mount-mode leaf without a card of its own. Written as
+ * one literal beside the function that registers it, so
+ * `scripts/check-integration-parity.sh` reads its id, render mode, mount and
+ * unmount straight off the call (hydra gate 24). The server half is
+ * `RegisterContractLinksLeafListener`.
+ *
+ * @type {object}
+ */
+const contractLinksDescriptor = {
+	id: 'dossiq-contract-links',
+	label: t('dossiq', 'Outside links'),
+	icon: 'OpenInNew',
+	group: 'external',
+	requiredApp: 'integriq',
+	renderMode: 'mount',
+	chrome: 'card',
+	mount: mountContractLinks,
+	unmount: unmountContractLinks,
+}
+
+/**
+ * The leaf descriptor, for a caller that registers it itself.
  *
  * @return {object} The descriptor for `registerIntegration`.
  */
 export function contractLinksLeaf() {
-	return {
-		id: CONTRACT_LINKS_LEAF,
-		label: t('dossiq', 'Outside links'),
-		icon: 'OpenInNew',
-		group: 'external',
-		renderMode: 'mount',
-		chrome: 'card',
-		mount: mountContractLinks,
-		unmount: unmountContractLinks,
-	}
+	return contractLinksDescriptor
 }
 
 /**
@@ -164,16 +195,19 @@ export function contractLinksLeaf() {
  * installed app id, the question `IAppManager::isInstalled()` answers on the
  * server.
  *
- * @param {function(object): void} register `registerIntegration`.
- * @param {object}                 [roots]  The app web roots; defaults to `OC.appswebroots`.
+ * The parameter is named like the function it receives, so the parity check
+ * reads the call below as a registration.
+ *
+ * @param {function(object): void} registerIntegration `registerIntegration`.
+ * @param {object}                 [roots]             The app web roots; defaults to `OC.appswebroots`.
  * @return {boolean} Whether the leaf was registered.
  *
  * @spec openspec/changes/case-contract-link/specs/case-contract-link/spec.md#requirement-a-case-without-a-contract-shows-no-link
  */
-export function registerContractLinksLeaf(register, roots = globalThis.OC?.appswebroots ?? {}) {
+export function registerContractLinksLeaf(registerIntegration, roots = globalThis.OC?.appswebroots ?? {}) {
 	if (Object.hasOwn(roots || {}, 'integriq') === false) {
 		return false
 	}
-	register(contractLinksLeaf())
+	registerIntegration(contractLinksDescriptor)
 	return true
 }

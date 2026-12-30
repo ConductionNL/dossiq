@@ -34,6 +34,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Minimal ObjectService stub with named-parameter signatures.
@@ -70,9 +72,9 @@ interface SamenwerkObjectServiceStub {
 /**
  * Unit tests for SamenwerkverzoekService.
  *
- * @covers \OCA\Dossiq\Service\SamenwerkverzoekService
- * @uses \OCA\Dossiq\Service\Support\SavedObjectArray
  */
+#[CoversClass(\OCA\Dossiq\Service\SamenwerkverzoekService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SavedObjectArray::class)]
 class SamenwerkverzoekServiceTest extends TestCase {
 
 	/**

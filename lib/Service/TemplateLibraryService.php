@@ -222,8 +222,27 @@ class TemplateLibraryService implements TemplateLibraryServiceInterface {
 	 */
 	#[Override]
 	public function activateTemplate(string $templateId): array {
-		$template = $this->caseTypeTemplate(templateId: $templateId);
+		$template  = $this->caseTypeTemplate(templateId: $templateId);
+		$activated = $this->activate(template: $template, store: $this->activationStore());
 
+		$this->logger->info(
+			'Template activated: ' . $templateId . ' -> caseType ' . $activated['caseTypeId'],
+			['app' => AppIdentity::APP_ID]
+		);
+
+		return array_merge(['templateId' => $templateId, 'caseType' => $activated['caseTypeId']], $activated['created']);
+	}//end activateTemplate()
+
+	/**
+	 * The object service and register an activation saves into.
+	 *
+	 * @return array{0: object, 1: mixed} The object service and the register.
+	 *
+	 * @throws \RuntimeException If OpenRegister is unavailable or the register is not configured
+	 *
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 */
+	private function activationStore(): array {
 		$objectService = $this->settingsService->getObjectService();
 		if ($objectService === null) {
 			throw new RuntimeException('OpenRegister is not available');
@@ -234,34 +253,54 @@ class TemplateLibraryService implements TemplateLibraryServiceInterface {
 			throw new RuntimeException('Dossiq register not configured');
 		}
 
+		return [$objectService, $register];
+	}//end activationStore()
+
+	/**
+	 * Save the case type and the template's entities; a save that throws takes back what was saved.
+	 *
+	 * @param array<string, mixed>       $template The template.
+	 * @param array{0: object, 1: mixed} $store    The object service and the register.
+	 *
+	 * @return array{caseTypeId: string, created: array<string, mixed>} The case type and what was created.
+	 *
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 */
+	private function activate(array $template, array $store): array {
+		[$objectService, $register] = $store;
+
 		// A save that throws takes back what this activation saved; the throw goes on to the caller.
 		$this->saved = [];
-		$activated = false;
+		$activated   = false;
 		try {
-			$caseTypeId = $this->createCaseType(template: $template, store: [$objectService, $register]);
-
-			$created = $this->createTemplateEntities(
-				activation: new TemplateActivation(objectService: $objectService, register: $register, caseTypeId: $caseTypeId),
-				template: $template,
-			);
-			$activated = true;
+			$caseTypeId = $this->createCaseType(template: $template, store: $store);
+			$activation = new TemplateActivation(objectService: $objectService, register: $register, caseTypeId: $caseTypeId);
+			$created    = $this->createTemplateEntities(activation: $activation, template: $template);
+			$activated  = true;
 		} finally {
-			if ($activated === false) {
-				$this->rollBack(objectService: $objectService, register: $register, ids: array_reverse($this->saved));
-			}
-
-			$this->saved = [];
+			$this->settle(activated: $activated, store: $store);
 		}
 
-		$result = array_merge(['templateId' => $templateId, 'caseType' => $caseTypeId], $created);
+		return ['caseTypeId' => $caseTypeId, 'created' => $created];
+	}//end activate()
 
-		$this->logger->info(
-			'Template activated: ' . $templateId . ' -> caseType ' . $caseTypeId,
-			['app' => AppIdentity::APP_ID]
-		);
+	/**
+	 * End an activation: roll back what it saved unless it completed, and forget the saved ids.
+	 *
+	 * @param bool                       $activated Whether the activation completed.
+	 * @param array{0: object, 1: mixed} $store     The object service and the register.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 */
+	private function settle(bool $activated, array $store): void {
+		if ($activated === false) {
+			$this->rollBack(objectService: $store[0], register: $store[1], ids: array_reverse($this->saved));
+		}
 
-		return $result;
-	}//end activateTemplate()
+		$this->saved = [];
+	}//end settle()
 
 	/**
 	 * Create the template's case type and answer its id.

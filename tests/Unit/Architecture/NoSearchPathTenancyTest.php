@@ -31,15 +31,15 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Architecture;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
 /**
  * No search_path, and none of the five pipeline classes, anywhere under lib/.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class NoSearchPathTenancyTest extends TestCase {
 	/**
 	 * The repository root.

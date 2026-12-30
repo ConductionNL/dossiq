@@ -17,17 +17,18 @@ use OCA\Dossiq\Service\Settings\MenuStructure;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * What the page hands the frontend is what MenuStructure and MenuOverlay decide
  * from the stored app config.
  *
- * @covers \OCA\Dossiq\Service\Settings\MenuLayout
- *
  * @spec openspec/specs/nav-dedup-and-grouping/spec.md#REQ-PNDG-007
- * @uses \OCA\Dossiq\Service\Settings\MenuOverlay
- * @uses \OCA\Dossiq\Service\Settings\MenuStructure
  */
+#[CoversClass(\OCA\Dossiq\Service\Settings\MenuLayout::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\MenuOverlay::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\MenuStructure::class)]
 final class MenuLayoutTest extends TestCase {
 
 	/**

@@ -188,17 +188,27 @@ class CaseIntakeFiling {
 			);
 		} catch (Throwable $e) {
 			$this->logger->info('dossiq: the intake filing was refused by the create path', ['exception' => $e->getMessage()]);
-
-			throw new RefusedException(
-				rule: 'intake-refused-by-create-path',
-				sentence: 'dossiq refused to file this case: ' . $this->reasonOf(error: $e),
-				status: RefusedException::STATUS_UNPROCESSABLE,
-				previous: $e
-			);
+			throw $this->refusedBy(error: $e);
 		}
 
 		return $saved;
 	}//end save()
+
+	/**
+	 * The refusal a failed create answers with, carrying the create path's own words.
+	 *
+	 * @param Throwable $error What the create path threw.
+	 *
+	 * @return RefusedException The refusal.
+	 */
+	private function refusedBy(Throwable $error): RefusedException {
+		return new RefusedException(
+			rule: 'intake-refused-by-create-path',
+			sentence: 'dossiq refused to file this case: ' . $this->reasonOf(error: $error),
+			status: RefusedException::STATUS_UNPROCESSABLE,
+			previous: $error
+		);
+	}//end refusedBy()
 
 	/**
 	 * The payload the create form would write, built from an allowlist.
@@ -259,19 +269,7 @@ class CaseIntakeFiling {
 	 */
 	private function publishedCaseType(string $type): array {
 		$type = trim($type);
-		$candidates = [];
-		if ($type !== '') {
-			$byId = $this->caseTypes->readCaseType(caseTypeId: $type);
-			if ($byId !== []) {
-				$candidates[] = $byId;
-			}
-
-			if ($candidates === []) {
-				$candidates = $this->caseTypes->versionsWithIdentifier(identifier: $type);
-			}
-		}
-
-		foreach ($candidates as $candidate) {
+		foreach ($this->candidatesFor(type: $type) as $candidate) {
 			if (($candidate['isDraft'] ?? false) !== true && (string)($candidate['id'] ?? '') !== '') {
 				return $candidate;
 			}
@@ -285,6 +283,26 @@ class CaseIntakeFiling {
 	}//end publishedCaseType()
 
 	/**
+	 * The case types a classified type may name: the one with that uuid, else the versions with that identifier.
+	 *
+	 * @param string $type The trimmed classified request type.
+	 *
+	 * @return array<int, array<string, mixed>> The candidates, empty for an empty type.
+	 */
+	private function candidatesFor(string $type): array {
+		if ($type === '') {
+			return [];
+		}
+
+		$byId = $this->caseTypes->readCaseType(caseTypeId: $type);
+		if ($byId !== []) {
+			return [$byId];
+		}
+
+		return $this->caseTypes->versionsWithIdentifier(identifier: $type);
+	}//end candidatesFor()
+
+	/**
 	 * The transcript as plain text, one message per line.
 	 *
 	 * @param array<int, array<string, mixed>> $messages The messages.
@@ -294,25 +312,35 @@ class CaseIntakeFiling {
 	private function transcript(array $messages): string {
 		$lines = [];
 		foreach ($messages as $message) {
-			if (is_array($message) === false) {
-				continue;
+			$line = $this->lineOf(message: $message);
+			if ($line !== '') {
+				$lines[] = $line;
 			}
-
-			$text = trim((string)($message['text'] ?? ''));
-			if ($text === '') {
-				continue;
-			}
-
-			$channel = trim((string)($message['channel'] ?? ''));
-			if ($channel !== '') {
-				$text = '[' . $channel . '] ' . $text;
-			}
-
-			$lines[] = $text;
 		}
 
 		return implode("\n", $lines);
 	}//end transcript()
+
+	/**
+	 * One message as a transcript line, prefixed with its channel; '' for a message without text.
+	 *
+	 * @param mixed $message The message.
+	 *
+	 * @return string The line.
+	 */
+	private function lineOf(mixed $message): string {
+		if (is_array($message) === false) {
+			return '';
+		}
+
+		$text = trim((string)($message['text'] ?? ''));
+		$channel = trim((string)($message['channel'] ?? ''));
+		if ($text === '' || $channel === '') {
+			return $text;
+		}
+
+		return '[' . $channel . '] ' . $text;
+	}//end lineOf()
 
 	/**
 	 * The refusal's own words: a dossiq sentence when it is one, else the message.

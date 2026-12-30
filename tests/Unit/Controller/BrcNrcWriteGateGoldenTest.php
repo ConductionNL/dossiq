@@ -31,9 +31,13 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 use OCA\Dossiq\Controller\BrcController;
 use OCA\Dossiq\Controller\NrcController;
 use OCA\Dossiq\Service\SettingsService;
+use OCA\Dossiq\Service\Zgw\ResourceRoute;
 use OCA\Dossiq\Service\ZgwService;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
@@ -43,16 +47,16 @@ use Psr\Log\LoggerInterface;
 /**
  * The decision and notification endpoints' refusals and answers.
  *
- * @covers \OCA\Dossiq\Controller\BrcController
- * @covers \OCA\Dossiq\Controller\NrcController
- *
  * @spec openspec/specs/zgw-api-mapping/spec.md
- * @uses \OCA\Dossiq\Controller\ZgwController
- * @uses \OCA\Dossiq\Service\Zgw\BrcCrossRegisterSync
- * @uses \OCA\Dossiq\Service\Zgw\BrcDocumentLinkHandler
- * @uses \OCA\Dossiq\Service\Zgw\BrcDecisionDeletion
- * @uses \OCA\Dossiq\Service\Zgw\BrcHelperFactory
  */
+#[CoversClass(\OCA\Dossiq\Controller\BrcController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\NrcController::class)]
+#[UsesClass(\OCA\Dossiq\Controller\ZgwController::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\BrcCrossRegisterSync::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\BrcDocumentLinkHandler::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\BrcDecisionDeletion::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\BrcHelperFactory::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ResourceRoute::class)]
 class BrcNrcWriteGateGoldenTest extends TestCase {
 
 	use StubsObjectStoreBridge;
@@ -108,10 +112,9 @@ class BrcNrcWriteGateGoldenTest extends TestCase {
 	 * @param string $scope     The scope it needs.
 	 * @param string $store     The store call it would reach.
 	 *
-	 * @dataProvider writes
-	 *
 	 * @return void
 	 */
+	#[DataProvider('writes')]
 	public function testAJwtRefusalIsAnsweredFirst(string $component, string $endpoint, string $scope, string $store): void {
 		$refusal = new JSONResponse(data: ['detail' => 'no token'], statusCode: 401);
 		$this->authOf($this->zgw)->method('refusal')->with($this->request)->willReturn($refusal);
@@ -129,10 +132,9 @@ class BrcNrcWriteGateGoldenTest extends TestCase {
 	 * @param string $scope     The scope it needs.
 	 * @param string $store     The store call it would reach.
 	 *
-	 * @dataProvider writes
-	 *
 	 * @return void
 	 */
+	#[DataProvider('writes')]
 	public function testAConsumerWithoutTheScopeIsRefused(string $component, string $endpoint, string $scope, string $store): void {
 		$this->authOf($this->zgw)->method('refusal')->willReturn(null);
 		$this->authOf($this->zgw)->expects(self::once())->method('hasScope')->with($this->request, $component, $scope)->willReturn(false);
@@ -163,17 +165,16 @@ class BrcNrcWriteGateGoldenTest extends TestCase {
 	 * @param string $scope     The scope it needs.
 	 * @param string $store     The store call it reaches.
 	 *
-	 * @dataProvider writes
-	 *
 	 * @return void
 	 */
+	#[DataProvider('writes')]
 	public function testAnAllowedWriteReachesTheStore(string $component, string $endpoint, string $scope, string $store): void {
 		$api = ['brc' => 'besluiten', 'nrc' => 'notificaties'][$component];
 		$arguments = [
-			'create' => [$this->request, $api, 'others'],
-			'update' => [$this->request, $api, 'others', 'u-1', false],
-			'patch' => [$this->request, $api, 'others', 'u-1', true],
-			'destroy' => [$this->request, $api, 'others', 'u-1'],
+			'create' => [new ResourceRoute(request: $this->request, api: $api, resource: 'others')],
+			'update' => [new ResourceRoute(request: $this->request, api: $api, resource: 'others', uuid: 'u-1'), false],
+			'patch' => [new ResourceRoute(request: $this->request, api: $api, resource: 'others', uuid: 'u-1'), true],
+			'destroy' => [new ResourceRoute(request: $this->request, api: $api, resource: 'others', uuid: 'u-1')],
 		][$endpoint];
 		$answer = new JSONResponse(data: ['url' => 'x'], statusCode: 200);
 		$this->authOf($this->zgw)->method('refusal')->willReturn(null);

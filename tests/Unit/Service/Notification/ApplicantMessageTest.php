@@ -27,13 +27,13 @@ use OCA\Dossiq\Service\Timeline\TimelineKinds;
 use OCA\Dossiq\Tests\Unit\Service\Transitions\SourceL10n;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Notification\ApplicantMessage
- * @uses \OCA\Dossiq\Service\CaseTypeAcknowledgement
- * @uses \OCA\Dossiq\Service\Email\CaseContactDirectory
- * @uses \OCA\Dossiq\Exception\NoticeNotSentException
- */
+#[CoversClass(\OCA\Dossiq\Service\Notification\ApplicantMessage::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseTypeAcknowledgement::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\CaseContactDirectory::class)]
+#[UsesClass(\OCA\Dossiq\Exception\NoticeNotSentException::class)]
 class ApplicantMessageTest extends TestCase {
 
 	/**
@@ -121,8 +121,12 @@ class ApplicantMessageTest extends TestCase {
 			'case-1',
 			TimelineKinds::PORTAL_MESSAGE,
 			'Bericht aan de aanvrager verzonden',
-			self::callback(static fn (array $fields): bool => $fields['moment'] === 'case-decided' && $fields['template'] === 'niet-ontvankelijk' && $fields['sentAt'] !== ''),
-			CaseTimeline::PUBLIC_ENTRY
+			self::callback(
+				static fn (array $options): bool => ($options['fields']['moment'] ?? null) === 'case-decided'
+					&& ($options['fields']['template'] ?? null) === 'niet-ontvankelijk'
+					&& ($options['fields']['sentAt'] ?? '') !== ''
+					&& ($options['visibility'] ?? null) === CaseTimeline::PUBLIC_ENTRY
+			)
 		)->willReturn('entry-1');
 		$messages = $this->messages($notifications, $timeline);
 

@@ -30,19 +30,20 @@ use OCA\Dossiq\Repair\CarryInspectionRunsOntoTasks;
 use OCA\Dossiq\Service\Inspection\InspectionRunCarryOver;
 use OCA\Dossiq\Service\Inspection\InspectionTemplateMapper;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * A schema that cannot be read is skipped, said once, and nothing is carried.
- *
- * @covers \OCA\Dossiq\Repair\CarryInspectionRunsOntoTasks
- * @uses   \OCA\Dossiq\Service\Inspection\InspectionRunCarryOver
- * @uses   \OCA\Dossiq\Service\Support\ObjectSearch
- * @uses   \OCA\Dossiq\Service\ChecklistService
- * @uses   \OCA\Dossiq\Service\Inspection\InspectionAnswers
  */
+#[CoversClass(\OCA\Dossiq\Repair\CarryInspectionRunsOntoTasks::class)]
+#[UsesClass(\OCA\Dossiq\Service\Inspection\InspectionRunCarryOver::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\ChecklistService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Inspection\InspectionAnswers::class)]
 class CarryInspectionRunsOntoTasksCoverageTest extends TestCase {
 
 	/**
@@ -114,4 +115,25 @@ class CarryInspectionRunsOntoTasksCoverageTest extends TestCase {
 		$this->assertSame(expected: $expected, actual: $logged);
 		$this->assertSame(expected: 0, actual: $tasks->imports);
 	}//end testUnreadableSchemasAreSkipped()
+	/**
+	 * Without OpenRegister's task layer the step warns and carries nothing.
+	 *
+	 * @return void
+	 */
+	public function testWithoutTheTaskLayerNothingIsCarried(): void {
+		$settings = $this->createMock(SettingsServiceInterface::class);
+		$settings->method('getObjectService')->willReturn(new \stdClass());
+		$settings->method('getOpenRegisterClass')->willReturn(null);
+		$settings->method('getConfigValue')->willReturnMap([['register', '', 'dossiq']]);
+		$output = $this->createMock(IOutput::class);
+		$output->expects($this->once())->method('warning');
+		$output->expects($this->never())->method('info');
+
+		$step = new CarryInspectionRunsOntoTasks(
+			settingsService: $settings,
+			inbox: $this->createMock(EngineInboxQueryInterface::class),
+			logger: $this->createMock(LoggerInterface::class)
+		);
+		$step->run(output: $output);
+	}//end testWithoutTheTaskLayerNothingIsCarried()
 }//end class

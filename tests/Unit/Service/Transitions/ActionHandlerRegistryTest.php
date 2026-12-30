@@ -21,10 +21,9 @@ use OCA\Dossiq\Service\Transitions\CreateTaskHandler;
 use OCA\Dossiq\Service\Transitions\RaiseDecisionHandler;
 use OCA\Dossiq\Service\Transitions\ResumeTermHandler;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Transitions\ActionHandlerRegistry
- */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\ActionHandlerRegistry::class)]
 class ActionHandlerRegistryTest extends TestCase {
 
 	private CreateTaskHandler $createTask;

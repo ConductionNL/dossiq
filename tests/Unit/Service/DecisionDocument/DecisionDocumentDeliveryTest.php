@@ -25,15 +25,15 @@ namespace OCA\Dossiq\Tests\Unit\Service\DecisionDocument;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDelivery;
 use OCA\Dossiq\Service\Notification\RequesterNoticeSender;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The decision notice goes to the one requester sender, with the requester the case names.
  *
- * @covers \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDelivery
- *
  * @spec openspec/specs/burger-notifications/spec.md#requirement-a-requester-notice-goes-out-through-a-real-channel-or-is-recorded-as-not-sent-req-wrn-001
  */
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDelivery::class)]
 class DecisionDocumentDeliveryTest extends TestCase {
 
 	/**

@@ -20,11 +20,10 @@ namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 
 use OCA\Dossiq\Controller\Support\AllowsGroupMembers;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Controller\Support\AllowsGroupMembers
- */
+#[CoversClass(\OCA\Dossiq\Controller\Support\AllowsGroupMembers::class)]
 class AllowsGroupMembersTest extends TestCase {
 
 	/**

@@ -28,6 +28,7 @@ use OCA\Dossiq\Listener\Registrar\UnnarrowedListenerRegistrar;
 use OCA\Dossiq\Listener\DeliberationStartGuard;
 use OCA\Dossiq\Service\AdviceDelegationService;
 use OCA\Dossiq\Service\Objection\AdvisoryCommitteeService;
+use OCA\Dossiq\Service\Audit\RecordEntryCommand;
 use OCA\Dossiq\Service\Audit\RecordEntryTrail;
 use OCA\Dossiq\Service\Objection\PanelIndependenceChecker;
 use OCA\Dossiq\Service\InternalWriteMarker;
@@ -201,8 +202,8 @@ class DeliberationStartGuardTest extends TestCase {
 		$recorded = [];
 		$trail = $this->createMock(RecordEntryTrail::class);
 		$trail->method('recordRefusal')->willReturnCallback(
-			static function (string $register, string $schema, string $objectUuid, string $event) use (&$recorded): bool {
-				$recorded[] = [$register, $schema, $objectUuid, $event];
+			static function (RecordEntryCommand $command) use (&$recorded): bool {
+				$recorded[] = [$command->register, $command->schema, $command->objectUuid, $command->event];
 				return true;
 			}
 		);
@@ -608,7 +609,7 @@ class DeliberationStartGuardTest extends TestCase {
 			}
 		};
 		$this->store = $guarded;
-		$this->store->seed('bezwaaradviescommissie', 'committee-1', ['chair' => 'chair-1']);
+		$this->store->seed('objectionAdvisoryCommittee', 'committee-1', ['chair' => 'chair-1']);
 		$this->seedRequest(row: ['status' => 'in-deliberation', 'panel' => ['a.bakker'], 'committee' => 'committee-1']);
 		$service = $this->realAdvisoryService(trail: $this->bezwaarAuditTrail(uid: 'chair-1'));
 		$saves = 0;

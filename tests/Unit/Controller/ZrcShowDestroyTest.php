@@ -23,12 +23,15 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 use OCA\Dossiq\Controller\ZrcController;
 use OCA\Dossiq\Service\CaseRelationService;
 use OCA\Dossiq\Service\CaseDocuments\DocumentJoinHoming;
+use OCA\Dossiq\Service\Zgw\ResourceRoute;
 use OCA\Dossiq\Service\Zgw\ZrcStatusEffects;
 use OCA\Dossiq\Service\ZgwMappingService;
 use OCA\Dossiq\Service\ZgwService;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
@@ -64,22 +67,21 @@ class ZrcShowDestroyStore {
 	}//end find()
 }//end class
 
-/**
- * @covers \OCA\Dossiq\Controller\ZrcController
- * @uses \OCA\Dossiq\Service\BeschikkingGenerationService
- * @uses \OCA\Dossiq\Controller\Support\ZrcCaseParts
- * @uses \OCA\Dossiq\Controller\Support\ZrcCaseRemoval
- * @uses \OCA\Dossiq\Controller\Support\ZrcClosedCaseState
- * @uses \OCA\Dossiq\Controller\Support\ZrcDestroy
- * @uses \OCA\Dossiq\Controller\Support\ZrcDocumentLinkSync
- * @uses \OCA\Dossiq\Controller\Support\ZrcPermissionDenied
- * @uses \OCA\Dossiq\Controller\Support\ZrcWriteParts
- * @uses \OCA\Dossiq\Service\Zgw\MappedObjectCalls
- * @uses \OCA\Dossiq\Service\Zgw\ZgwParentStateResolver
- * @uses \OCA\Dossiq\Controller\Support\ZrcCaseReadAccess
- * @uses \OCA\Dossiq\Controller\Support\ZrcRelatedCases
- * @uses \OCA\Dossiq\Service\Zgw\CaseConfidentiality
- */
+#[CoversClass(\OCA\Dossiq\Controller\ZrcController::class)]
+#[UsesClass(\OCA\Dossiq\Service\BeschikkingGenerationService::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcCaseParts::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcCaseRemoval::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcClosedCaseState::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcDestroy::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcDocumentLinkSync::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcPermissionDenied::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcWriteParts::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\MappedObjectCalls::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwParentStateResolver::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcCaseReadAccess::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcRelatedCases::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\CaseConfidentiality::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ResourceRoute::class)]
 class ZrcShowDestroyTest extends TestCase {
 
 	use StubsObjectStoreBridge;
@@ -160,8 +162,8 @@ class ZrcShowDestroyTest extends TestCase {
 			}
 		);
 		$this->resourcesOf($zgw)->method('destroy')->willReturnCallback(
-			function ($request, string $api, string $resource, string $uuid, $mapping, $closed, $forced): JSONResponse {
-				$this->calls[] = 'destroy ' . $resource . ' ' . $uuid . ' ' . var_export($closed, true) . ' ' . var_export($forced, true);
+			function (ResourceRoute $route, $mapping, $closed, $forced): JSONResponse {
+				$this->calls[] = 'destroy ' . $route->resource . ' ' . $route->uuid . ' ' . var_export($closed, true) . ' ' . var_export($forced, true);
 				return new JSONResponse([], $this->status);
 			}
 		);

@@ -217,8 +217,21 @@ class CaseNumberRecognizer implements CaseNumberRecognizerInterface {
 			return [];
 		}
 
+		return $this->uniqueCandidates(found: ($matches[1] ?? []));
+	}//end extractCaseNumberCandidates()
+
+	/**
+	 * The captured candidates trimmed, without empty ones and duplicates, in order.
+	 *
+	 * @param array<int, mixed> $found The first capture group of every match.
+	 *
+	 * @return list<string> The candidates.
+	 *
+	 * @spec openspec/specs/email-case-matching/spec.md
+	 */
+	private function uniqueCandidates(array $found): array {
 		$candidates = [];
-		foreach (($matches[1] ?? []) as $candidate) {
+		foreach ($found as $candidate) {
 			$candidate = trim((string)$candidate);
 			if ($candidate !== '' && in_array($candidate, $candidates, true) === false) {
 				$candidates[] = $candidate;
@@ -226,7 +239,7 @@ class CaseNumberRecognizer implements CaseNumberRecognizerInterface {
 		}
 
 		return $candidates;
-	}//end extractCaseNumberCandidates()
+	}//end uniqueCandidates()
 
 	/**
 	 * Resolve candidates to the distinct cases the mailbox owner may see.
@@ -354,30 +367,55 @@ class CaseNumberRecognizer implements CaseNumberRecognizerInterface {
 				objectService: $scope->objectService,
 				register: $scope->register,
 				schema: $scope->schema,
-				filters: [
-					'identifier' => $identifier,
-					'_limit' => 10,
-					'_rbac' => true,
-					'_multitenancy' => true,
-					// 🔴 REQUIRED, NOT DECORATION. OpenRegister skips the
-					// organisation filter for a caller whose RBAC already grants
-					// the schema ("let RBAC handle access control"), and for a
-					// schema with public read. A case handler holds that grant,
-					// so without this flag the lookup spans every organisation.
-					// Asking explicitly keeps the owner's active organisation
-					// (and its parents) as the boundary in every case.
-					'_multitenancy_explicit' => true,
-				],
+				filters: $this->exactFilters(identifier: $identifier),
 			);
 		} catch (Throwable $e) {
 			$this->logger->warning('Dossiq: resolving a case number failed: ' . $e->getMessage(), ['app' => AppIdentity::APP_ID]);
 			return [];
 		}
 
+		return self::exactOnly(rows: $rows, identifier: $identifier);
+	}//end exactMatches()
+
+	/**
+	 * The rows whose identifier equals the candidate exactly, re-indexed.
+	 *
+	 * @param array<int, array<string, mixed>> $rows       The rows the search answered.
+	 * @param string                           $identifier The candidate identifier.
+	 *
+	 * @return array<int, array<string, mixed>> The exact matches.
+	 */
+	private static function exactOnly(array $rows, string $identifier): array {
 		return array_values(
 			array_filter($rows, static fn (array $row): bool => (string)($row['identifier'] ?? '') === $identifier)
 		);
-	}//end exactMatches()
+	}//end exactOnly()
+
+	/**
+	 * The search filters of an exact case-number lookup, inside the owner's organisation.
+	 *
+	 * @param string $identifier The case number.
+	 *
+	 * @return array<string, mixed> The filters.
+	 *
+	 * @spec openspec/specs/email-case-matching/spec.md
+	 */
+	private function exactFilters(string $identifier): array {
+		return [
+			'identifier' => $identifier,
+			'_limit' => 10,
+			'_rbac' => true,
+			'_multitenancy' => true,
+			// 🔴 REQUIRED, NOT DECORATION. OpenRegister skips the
+			// organisation filter for a caller whose RBAC already grants
+			// the schema ("let RBAC handle access control"), and for a
+			// schema with public read. A case handler holds that grant,
+			// so without this flag the lookup spans every organisation.
+			// Asking explicitly keeps the owner's active organisation
+			// (and its parents) as the boundary in every case.
+			'_multitenancy_explicit' => true,
+		];
+	}//end exactFilters()
 
 	/**
 	 * The object's uuid from an OpenRegister row.

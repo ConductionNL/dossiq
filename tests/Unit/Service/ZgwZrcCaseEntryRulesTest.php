@@ -28,6 +28,8 @@ use OCA\Dossiq\Service\ZgwZrcRulesService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The ObjectService shape the entry rules call with named arguments.
@@ -42,20 +44,19 @@ interface CaseEntryObjectServiceStub {
  * Written against ZgwZrcRulesService while it was one class, and green there
  * first; the bodies below did not change when the class was split by concern.
  *
- * @covers \OCA\Dossiq\Service\ZgwZrcRulesService
- * @covers \OCA\Dossiq\Service\Zgw\ZrcCaseTypeDefaults
- * @uses \OCA\Dossiq\Service\Zgw\ZrcCaseFieldRules
- * @uses \OCA\Dossiq\Service\Zgw\ZrcCaseRelationRules
- * @uses \OCA\Dossiq\Service\Zgw\ZrcSubResourceRules
- * @uses \OCA\Dossiq\Service\ZgwRulesBase
- * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleLookups
- * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleResults
- * @uses \OCA\Dossiq\Service\FieldValidator
- * @uses \OCA\Dossiq\Service\CaseType\CaseTypeHandling
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
- * @uses \OCA\Dossiq\Service\Zgw\ZgwReferenceResolver
  */
+#[CoversClass(\OCA\Dossiq\Service\ZgwZrcRulesService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZrcCaseTypeDefaults::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZrcCaseFieldRules::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZrcCaseRelationRules::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZrcSubResourceRules::class)]
+#[UsesClass(\OCA\Dossiq\Service\ZgwRulesBase::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRuleLookups::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRuleResults::class)]
+#[UsesClass(\OCA\Dossiq\Service\FieldValidator::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeHandling::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwReferenceResolver::class)]
 class ZgwZrcCaseEntryRulesTest extends TestCase {
 	private const TYPE_UUID = 'aabbccdd-1111-2222-3333-444455556666';
 

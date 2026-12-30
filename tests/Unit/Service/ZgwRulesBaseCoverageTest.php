@@ -33,18 +33,20 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The base's validator and lookup delegations, and a fetch whose request fails.
  *
- * @covers \OCA\Dossiq\Service\ZgwRulesBase
- * @uses   \OCA\Dossiq\Service\Zgw\ZgwRuleLookups
- * @uses   \OCA\Dossiq\Service\Zgw\ZgwRuleResults
- * @uses   \OCA\Dossiq\Service\Zgw\ZgwReferenceResolver
- * @uses   \OCA\Dossiq\Service\Outbound\OutboundUrlGuard
- * @uses   \OCA\Dossiq\Service\Outbound\HostResolver
- * @uses   \OCA\Dossiq\Service\FieldValidator
  */
+#[CoversClass(\OCA\Dossiq\Service\ZgwRulesBase::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRuleLookups::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRuleResults::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwReferenceResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\Outbound\OutboundUrlGuard::class)]
+#[UsesClass(\OCA\Dossiq\Service\Outbound\HostResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\FieldValidator::class)]
 class ZgwRulesBaseCoverageTest extends TestCase {
 	use OutboundFakes;
 

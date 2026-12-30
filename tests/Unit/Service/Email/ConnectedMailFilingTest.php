@@ -151,7 +151,10 @@ class ConnectedMailFilingTest extends TestCase {
 	public function testAMailThePersonMayNotReadFilesNothing(): void {
 		$outcome = $this->filing->fileOnCase(caseId: 'case-1', reference: '7/42', userId: 'iemand-anders');
 
-		self::assertFalse($outcome['filed']);
+		self::assertSame(
+			['filed' => false, 'files' => 0, 'reason' => 'the message is not readable as the person who connected it'],
+			$outcome
+		);
 		self::assertSame([], $this->stored);
 	}//end testAMailThePersonMayNotReadFilesNothing()
 
@@ -177,6 +180,30 @@ class ConnectedMailFilingTest extends TestCase {
 			$filing->fileOnCase(caseId: 'case-1', reference: '7/42', userId: 'behandelaar')
 		);
 	}//end testAMailThatCannotBeReadFilesNothing()
+
+	/**
+	 * A mail Mail cannot read is logged with the case and the reference.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableMailIsLoggedWithItsCaseAndReference(): void {
+		$mail = $this->createMock(\OCA\Dossiq\Service\Email\MailGatewayInterface::class);
+		$mail->method('connectedMessage')->willThrowException(new RuntimeException('IMAP down'));
+		$logger = $this->createMock(\Psr\Log\LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			$this->anything(),
+			['case' => 'case-1', 'mail' => '7/42', 'error' => 'IMAP down']
+		);
+		$filing = new ConnectedMailFiling(
+			mail: $mail,
+			documents: $this->createMock(CaseDocumentsService::class),
+			correspondents: $this->createMock(CorrespondentWriter::class),
+			types: $this->createMock(DocumentTypeResolver::class),
+			logger: $logger
+		);
+
+		$filing->fileOnCase(caseId: 'case-1', reference: '7/42', userId: 'behandelaar');
+	}//end testAnUnreadableMailIsLoggedWithItsCaseAndReference()
 
 	/**
 	 * A linked id that is not `<account>/<message>` is not a mail reference.

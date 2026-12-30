@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -102,12 +103,11 @@ class RegisterJsonDuplicateKeysTest extends TestCase {
 	/**
 	 * No object in a register file names the same key twice.
 	 *
-	 * @dataProvider registerFiles
-	 *
 	 * @param string $file The register file.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('registerFiles')]
 	public function testNoObjectDeclaresAKeyTwice(string $file): void {
 		$this->assertSame([], $this->duplicateKeys((string)file_get_contents($file)), basename($file));
 	}//end testNoObjectDeclaresAKeyTwice()

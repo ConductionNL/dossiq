@@ -29,11 +29,11 @@ use OCA\Dossiq\Service\SociaalDomein\HouseholdCases;
 use OCA\Dossiq\Service\SociaalDomein\SociaalDomeinStore;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\SociaalDomein\HouseholdCases
- * @uses   \OCA\Dossiq\Service\Support\TrustedRevealRead
- */
+#[CoversClass(\OCA\Dossiq\Service\SociaalDomein\HouseholdCases::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\TrustedRevealRead::class)]
 class HouseholdCasesCoverageTest extends TestCase {
 
 	/**

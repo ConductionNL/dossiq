@@ -23,12 +23,13 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\CaseDocumentSource;
 use PHPUnit\Framework\TestCase;
 use stdClass;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for CaseDocumentSource.
  *
- * @covers \OCA\Dossiq\Service\CaseDocumentSource
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDocumentSource::class)]
 class CaseDocumentSourceTest extends TestCase {
 
 	/**

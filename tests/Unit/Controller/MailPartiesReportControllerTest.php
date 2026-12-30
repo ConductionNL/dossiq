@@ -36,13 +36,13 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Controller\MailPartiesReportController
- * @uses   \OCA\Dossiq\Disclosure\DisclosureReportSwitches
- */
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosureReportSwitches::class)]
+#[CoversClass(\OCA\Dossiq\Controller\MailPartiesReportController::class)]
 class MailPartiesReportControllerTest extends TestCase {
 
 	/**

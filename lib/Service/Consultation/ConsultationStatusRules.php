@@ -46,7 +46,7 @@ final class ConsultationStatusRules {
 		'open',
 		'received',
 		'in_handling',
-		'advice_uitgebracht',
+		'advice_given',
 		'closed',
 		'withdrawn',
 	];
@@ -67,8 +67,8 @@ final class ConsultationStatusRules {
 	private const STATUS_TRANSITIONS = [
 		'open' => ['received', 'withdrawn'],
 		'received' => ['in_handling', 'withdrawn'],
-		'in_handling' => ['advice_uitgebracht', 'withdrawn'],
-		'advice_uitgebracht' => ['closed'],
+		'in_handling' => ['advice_given', 'withdrawn'],
+		'advice_given' => ['closed'],
 		'closed' => [],
 		'withdrawn' => [],
 	];
@@ -76,7 +76,7 @@ final class ConsultationStatusRules {
 	/**
 	 * The status an answer writes.
 	 */
-	private const ANSWERED = 'advice_uitgebracht';
+	private const ANSWERED = 'advice_given';
 
 	/**
 	 * The forward step out of each status that comes before the answer.
@@ -89,7 +89,7 @@ final class ConsultationStatusRules {
 	/**
 	 * The statuses in which a request no longer holds its case.
 	 */
-	private const RELEASED_STATUSES = ['advice_uitgebracht', 'closed', 'withdrawn'];
+	private const RELEASED_STATUSES = ['advice_given', 'closed', 'withdrawn'];
 
 	/**
 	 * Refuse a status that is not one of the declared statuses.
@@ -193,7 +193,8 @@ final class ConsultationStatusRules {
 
 	/**
 	 * Whether one consultation is holding its case: a mandatory request that
-	 * has not been answered, closed or withdrawn.
+	 * has not been answered, closed or withdrawn, or one answered with a negative
+	 * advice that no case worker has acknowledged yet.
 	 *
 	 * @param array<string, mixed> $consultation The consultation row.
 	 *
@@ -207,9 +208,31 @@ final class ConsultationStatusRules {
 		}
 
 		$status = (string)($consultation['status'] ?? '');
+		if ($status === 'withdrawn') {
+			return false;
+		}
+
+		if ($this->negativeAdviceAwaitsAcknowledgement(consultation: $consultation) === true) {
+			return true;
+		}
 
 		return in_array($status, self::RELEASED_STATUSES, true) === false;
 	}//end blocks()
+
+	/**
+	 * Whether the request holds a negative advice that no case worker has acknowledged yet.
+	 *
+	 * @param array<string, mixed> $consultation The consultation row.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/consultation-management/spec.md#scenario-negative-advice-blocks-case-progression
+	 */
+	public function negativeAdviceAwaitsAcknowledgement(array $consultation): bool {
+		return ($consultation['advice'] ?? '') === 'negative'
+			&& (string)($consultation['status'] ?? '') !== 'withdrawn'
+			&& trim((string)($consultation['negativeAdviceAcknowledgedAt'] ?? '')) === '';
+	}//end negativeAdviceAwaitsAcknowledgement()
 
 	/**
 	 * The obligation that mirrors a mandatory advice request, or null for one
@@ -241,4 +264,32 @@ final class ConsultationStatusRules {
 		];
 	}//end mirroringObligation()
 
+	/**
+	 * Assert that every field required to create a consultation is present.
+	 *
+	 * @param array<string, mixed> $data Consultation data to validate
+	 *
+	 * @return void
+	 *
+	 * @throws \RuntimeException If any required field is missing or empty
+	 *
+	 * @spec openspec/changes/archive/2026-06-13-consultation-management/tasks.md#TASK-CN-02
+	 */
+	public function assertRequiredFields(array $data): void {
+		if (empty($data['parentCase']) === true) {
+			throw new RuntimeException('parentCase is required');
+		}
+
+		if (empty($data['adviceAuthority']) === true) {
+			throw new RuntimeException('adviceAuthority is required');
+		}
+
+		if (empty($data['questionFormulation']) === true) {
+			throw new RuntimeException('questionFormulation is required');
+		}
+
+		if (empty($data['latestResponseDate']) === true) {
+			throw new RuntimeException('latestResponseDate is required');
+		}
+	}//end assertRequiredFields()
 }//end class

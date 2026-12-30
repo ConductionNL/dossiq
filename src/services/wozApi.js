@@ -30,8 +30,8 @@ const BASE_URL = generateUrl('/apps/dossiq/api/external/woz')
 /**
  * Look up WOZ object(s) by postcode + huisnummer.
  *
- * @param {string} postcode Dutch postcode, e.g. `1234AB`.
- * @param {string} huisnummer House number.
+ * @param {{postcode: string, huisnummer: string}} address Dutch postcode
+ *   (e.g. `1234AB`) and house number.
  * @param {object} [options] Optional extra query params.
  * @param {string} [options.huisletter] House letter.
  * @param {string} [options.huisnummertoevoeging] House number addition.
@@ -40,16 +40,30 @@ const BASE_URL = generateUrl('/apps/dossiq/api/external/woz')
  *
  * @spec openspec/changes/archive/2026-07-14-brk-woz-register-adapters/proposal.md
  */
-export async function lookupWozValue(postcode, huisnummer, options = {}) {
-	const params = { postcode, huisnummer }
-	if (options.huisletter) {
-		params.huisletter = options.huisletter
-	}
-	if (options.huisnummertoevoeging) {
-		params.huisnummertoevoeging = options.huisnummertoevoeging
+export async function lookupWozValue(address, options = {}) {
+	const params = {
+		postcode: address.postcode,
+		huisnummer: address.huisnummer,
+		...filledOptions(options),
 	}
 	const response = await axios.get(`${BASE_URL}/value`, { params })
 	return response.data
+}
+
+/**
+ * The house letter and addition of the options, only those that are filled in.
+ *
+ * @param {{huisletter?: string, huisnummertoevoeging?: string}} options The options.
+ * @return {object} The filled-in ones.
+ */
+function filledOptions(options) {
+	const filled = {}
+	for (const key of ['huisletter', 'huisnummertoevoeging']) {
+		if (options[key]) {
+			filled[key] = options[key]
+		}
+	}
+	return filled
 }
 
 /**

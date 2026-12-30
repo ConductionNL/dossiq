@@ -27,12 +27,12 @@ use OCA\Dossiq\Service\ProcessMining\ReportAnswer;
 use OCA\Dossiq\Service\ProcessMining\ReportViews;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\ProcessMining\ReportAnswer
- * @uses \OCA\Dossiq\Service\ProcessMining\ReportViews
- * @uses \OCA\Dossiq\Service\Csv\CsvWriter
- */
+#[CoversClass(\OCA\Dossiq\Service\ProcessMining\ReportAnswer::class)]
+#[UsesClass(\OCA\Dossiq\Service\ProcessMining\ReportViews::class)]
+#[UsesClass(\OCA\Dossiq\Service\Csv\CsvWriter::class)]
 class ReportAnswerTest extends TestCase {
 
 	/**

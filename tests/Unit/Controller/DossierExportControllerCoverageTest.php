@@ -31,6 +31,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,9 +39,8 @@ use RuntimeException;
 
 /**
  * The unauthenticated and failing arms of the dossier export.
- *
- * @covers \OCA\Dossiq\Controller\DossierExportController
  */
+#[CoversClass(\OCA\Dossiq\Controller\DossierExportController::class)]
 class DossierExportControllerCoverageTest extends TestCase {
 
 	/**

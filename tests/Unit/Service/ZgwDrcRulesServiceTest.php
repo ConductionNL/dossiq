@@ -32,6 +32,8 @@ use OCA\Dossiq\Service\ZgwDrcRulesService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The ObjectService shape the DRC rules call with named arguments.
@@ -47,19 +49,18 @@ interface DrcObjectServiceStub {
 /**
  * Characterisation tests for the DRC rules.
  *
- * @covers \OCA\Dossiq\Service\ZgwDrcRulesService
- * @covers \OCA\Dossiq\Service\Zgw\DrcObjectLinkRules
- * @covers \OCA\Dossiq\Service\Zgw\DrcDocumentRelations
- * @covers \OCA\Dossiq\Service\Zgw\DrcLockRule
- * @covers \OCA\Dossiq\Service\ZgwRulesBase
- * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleLookups
- * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleResults
- *
- * @uses \OCA\Dossiq\Service\FieldValidator
- * @uses \OCA\Dossiq\Service\Zgw\DocumentLink
- * @uses \OCA\Dossiq\Service\Zgw\RelationSearch
- * @uses \OCA\Dossiq\Service\Zgw\ZgwReferenceResolver
  */
+#[CoversClass(\OCA\Dossiq\Service\ZgwDrcRulesService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Zgw\DrcObjectLinkRules::class)]
+#[CoversClass(\OCA\Dossiq\Service\Zgw\DrcDocumentRelations::class)]
+#[CoversClass(\OCA\Dossiq\Service\Zgw\DrcLockRule::class)]
+#[CoversClass(\OCA\Dossiq\Service\ZgwRulesBase::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRuleLookups::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRuleResults::class)]
+#[UsesClass(\OCA\Dossiq\Service\FieldValidator::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\DocumentLink::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\RelationSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwReferenceResolver::class)]
 class ZgwDrcRulesServiceTest extends TestCase {
 
 	private const IOT_UUID = '70000000-1111-2222-3333-444455556666';

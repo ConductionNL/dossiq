@@ -30,10 +30,9 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Session\CaseSessionMarks
- */
+#[CoversClass(\OCA\Dossiq\Service\Session\CaseSessionMarks::class)]
 final class CaseSessionMarksTest extends TestCase {
 
 	/**

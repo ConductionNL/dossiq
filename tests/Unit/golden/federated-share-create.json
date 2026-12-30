@@ -51,7 +51,7 @@
         },
         "calls": [
             "canUserAccessCase case-1 behandelaar",
-            "createFederatedShare [\"case-1\",\"bob@remote.example\",[\"title\"],[\"doc-1\"],\"bewerken\",\"behandelaar\"]"
+            "createFederatedShare [{\"caseId\":\"case-1\",\"remoteCloudId\":\"bob@remote.example\",\"sharedFields\":[\"title\"],\"sharedDocuments\":[\"doc-1\"],\"permissionLevel\":\"bewerken\",\"createdBy\":\"behandelaar\"}]"
         ]
     },
     "shared with the defaults": {
@@ -64,7 +64,7 @@
         },
         "calls": [
             "canUserAccessCase case-1 behandelaar",
-            "createFederatedShare [\"case-1\",\"bob@remote.example\",[],[],\"bekijken\",\"behandelaar\"]"
+            "createFederatedShare [{\"caseId\":\"case-1\",\"remoteCloudId\":\"bob@remote.example\",\"sharedFields\":[],\"sharedDocuments\":[],\"permissionLevel\":\"bekijken\",\"createdBy\":\"behandelaar\"}]"
         ]
     },
     "the remote refuses": {
@@ -75,7 +75,7 @@
         },
         "calls": [
             "canUserAccessCase case-1 behandelaar",
-            "createFederatedShare [\"case-1\",\"bob@remote.example\",[\"title\"],[\"doc-1\"],\"bewerken\",\"behandelaar\"]"
+            "createFederatedShare [{\"caseId\":\"case-1\",\"remoteCloudId\":\"bob@remote.example\",\"sharedFields\":[\"title\"],\"sharedDocuments\":[\"doc-1\"],\"permissionLevel\":\"bewerken\",\"createdBy\":\"behandelaar\"}]"
         ]
     }
 }

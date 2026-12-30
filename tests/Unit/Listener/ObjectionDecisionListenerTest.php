@@ -114,7 +114,7 @@ class ObjectionDecisionListenerTest extends TestCase {
 				return match ($key) {
 					'register' => 'dossiq-register',
 					'bezwaar_schema' => 'objectionProceeding',
-					'bezwaar_decision_schema' => 'bezwaardecision',
+					'objection_decision_schema' => 'bezwaardecision',
 					default => $default,
 				};
 			}
@@ -217,7 +217,7 @@ class ObjectionDecisionListenerTest extends TestCase {
 	}//end recordSave()
 
 	/**
-	 * A bezwaarDecision row in the shape `findAll()` returns it.
+	 * A objectionDecision row in the shape `findAll()` returns it.
 	 *
 	 * @param array<string, mixed> $object The decision's properties.
 	 * @param string $uuid The decision's uuid.
@@ -396,7 +396,7 @@ class ObjectionDecisionListenerTest extends TestCase {
 			)
 		);
 
-		$this->assertNull($this->capturedSave, 'a published bezwaarDecision must not be reverted');
+		$this->assertNull($this->capturedSave, 'a published objectionDecision must not be reverted');
 	}//end testPublishedDecisionSatisfiesTheGuard()
 
 	/**
@@ -533,7 +533,7 @@ class ObjectionDecisionListenerTest extends TestCase {
 	 */
 	public function testTheRevertIsLoggedAndNeedsAPreviousStatus(): void {
 		$this->logger->expects($this->once())->method('warning')->with(
-			'Dossiq bezwaar-decision: blocked transition into "' . self::PROTECTED_STATUS . '" — no published bezwaarDecision; reverted to "In handling"',
+			'Dossiq bezwaar-decision: blocked transition into "' . self::PROTECTED_STATUS . '" — no published objectionDecision; reverted to "In handling"',
 			['bezwaarId' => 'bezwaar-1']
 		);
 		$this->listener($this->objectService([]))->handle($this->event($this->objectionOnProtectedStatus(), ['status' => 'In handling']));

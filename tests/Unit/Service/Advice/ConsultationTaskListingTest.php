@@ -28,15 +28,16 @@ use OCA\Dossiq\Service\Advice\ConsultationTaskReader;
 use OCA\Dossiq\Service\Task\EngineInboxQuery;
 use OCA\Dossiq\Service\Task\EngineTaskKeyedGateway;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The department's consultations read from their advice tasks across every case.
  *
- * @covers \OCA\Dossiq\Service\Advice\ConsultationTaskListing
- * @uses   \OCA\Dossiq\Service\Advice\ConsultationTaskReader
- *
  * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-department-reports-read-the-store-the-setting-names-req-adv-task-06
  */
+#[CoversClass(\OCA\Dossiq\Service\Advice\ConsultationTaskListing::class)]
+#[UsesClass(\OCA\Dossiq\Service\Advice\ConsultationTaskReader::class)]
 class ConsultationTaskListingTest extends TestCase {
 
 	/**

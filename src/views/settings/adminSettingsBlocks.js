@@ -37,10 +37,44 @@ export function wooRefusalGroundSource() {
  * @spec openspec/specs/woo-refusal-grounds/spec.md
  */
 export function wooRefusalGroundColumns(t) {
+	return [...wooRefusalGroundColumnsPart1(t), ...wooRefusalGroundColumnsPart2(t)]
+}
+
+/**
+ * Part of what wooRefusalGroundColumns returns.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {Array<object>} The part.
+ */
+function wooRefusalGroundColumnsPart1(t) {
+	return [
+		...wooRefusalGroundColumnsPart1Part1(t),
+		...wooRefusalGroundColumnsPart1Part2(t),
+	]
+}
+
+/**
+ * Part of what wooRefusalGroundColumnsPart1 returns.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {Array<object>} The part.
+ */
+function wooRefusalGroundColumnsPart1Part1(t) {
 	return [
 		{ key: 'code', label: t('dossiq', 'Code'), cellClass: 'cn-cell--strong' },
 		{ key: 'label', label: t('dossiq', 'Label') },
 		{ key: 'article', label: t('dossiq', 'Article') },
+	]
+}
+
+/**
+ * Part of what wooRefusalGroundColumnsPart1 returns.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {Array<object>} The part.
+ */
+function wooRefusalGroundColumnsPart1Part2(t) {
+	return [
 		{
 			key: 'kind',
 			label: t('dossiq', 'Kind'),
@@ -51,6 +85,17 @@ export function wooRefusalGroundColumns(t) {
 				temporary: 'Temporary',
 			},
 		},
+	]
+}
+
+/**
+ * Part of what wooRefusalGroundColumns returns.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {Array<object>} The part.
+ */
+function wooRefusalGroundColumnsPart2(t) {
+	return [
 		{
 			key: 'status',
 			label: t('dossiq', 'Active'),
@@ -76,6 +121,22 @@ function termText(t, days) {
 }
 
 /**
+ * How one advisory body is listed: internal, external, or external by email.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @param {{type: string, email?: string, name: string}} body The advisory body.
+ * @return {string} The label.
+ */
+function adviserLabel(t, body) {
+	if (body.type !== 'external') {
+		return t('dossiq', '{name} (internal)', { name: body.name })
+	}
+	return body.email
+		? t('dossiq', '{name} (external, by email)', { name: body.name })
+		: t('dossiq', '{name} (external)', { name: body.name })
+}
+
+/**
  * The advice card's rows: the standard term, who is asked and when a reminder goes out.
  *
  * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
@@ -87,29 +148,56 @@ function termText(t, days) {
 export function adviceRows(t, settings, bodies) {
 	const deadline = Number(settings.defaultDeadlineDays ?? 28)
 	const warning = Number(settings.warningOffsetDays ?? 5)
-	const advisers = bodies.map((body) => {
-		if (body.type === 'external') {
-			return body.email
-				? t('dossiq', '{name} (external, by email)', { name: body.name })
-				: t('dossiq', '{name} (external)', { name: body.name })
-		}
-		return t('dossiq', '{name} (internal)', { name: body.name })
-	})
+	const advisers = bodies.map((body) => adviserLabel(t, body))
 	return [
-		{
-			label: t('dossiq', 'Standard term'),
-			value: t('dossiq', '{term} after the request, adjustable per adviser', {
-				term: termText(t, deadline),
-			}),
-		},
-		{
-			label: t('dossiq', 'Advisers'),
-			value:
-				advisers.length > 0 ? advisers.join(', ') : t('dossiq', 'None yet'),
-			muted: advisers.length === 0,
-		},
+		standardTermRow(t, deadline),
+		advisersRow(t, advisers),
 		{ label: t('dossiq', 'Reminder'), value: termText(t, warning) },
 	]
+}
+
+/**
+ * The row with the standard advice term.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @param {number} deadline The standard term in days.
+ * @return {object} The row.
+ */
+function standardTermRow(t, deadline) {
+	return {
+		label: t('dossiq', 'Standard term'),
+		value: t('dossiq', '{term} after the request, adjustable per adviser', {
+			term: termText(t, deadline),
+		}),
+	}
+}
+
+/**
+ * The row with the advisers, muted while there are none.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @param {Array<string>} advisers The adviser labels.
+ * @return {object} The row.
+ */
+function advisersRow(t, advisers) {
+	return {
+		label: t('dossiq', 'Advisers'),
+		value: advisers.length > 0 ? advisers.join(', ') : t('dossiq', 'None yet'),
+		muted: advisers.length === 0,
+	}
+}
+
+/**
+ * The publication date rules, by key, in words.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {Record<string, string>} The rule texts.
+ */
+function publicationDateRules(t) {
+	return {
+		'first-wednesday': t('dossiq', 'First Wednesday after the decision'),
+		'decision-date': t('dossiq', 'The day of the decision'),
+	}
 }
 
 /**
@@ -122,10 +210,7 @@ export function adviceRows(t, settings, bodies) {
  * @spec openspec/specs/vth-admin-settings/spec.md
  */
 export function publicationRows(t, settings) {
-	const dateRules = {
-		'first-wednesday': t('dossiq', 'First Wednesday after the decision'),
-		'decision-date': t('dossiq', 'The day of the decision'),
-	}
+	const dateRules = publicationDateRules(t)
 	const notSet = t('dossiq', 'Not set')
 	return [
 		{
@@ -133,17 +218,38 @@ export function publicationRows(t, settings) {
 			value: settings.template || notSet,
 			muted: !settings.template,
 		},
-		{
-			label: t('dossiq', 'Publication date'),
-			value: dateRules[settings.dateRule] ?? notSet,
-			muted: !dateRules[settings.dateRule],
-		},
-		{
-			label: t('dossiq', 'Objection period'),
-			value: t(
-				'dossiq',
-				'6 weeks after the publication date, unless the case type sets its own term; a reminder goes out one week before',
-			),
-		},
+		publicationDateRow(t, dateRules[settings.dateRule]),
+		objectionPeriodRow(t),
 	]
+}
+
+/**
+ * The row with the publication date rule, muted while none is set.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @param {string|undefined} rule The rule in words.
+ * @return {object} The row.
+ */
+function publicationDateRow(t, rule) {
+	return {
+		label: t('dossiq', 'Publication date'),
+		value: rule ?? t('dossiq', 'Not set'),
+		muted: !rule,
+	}
+}
+
+/**
+ * The row with the objection period.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {object} The row.
+ */
+function objectionPeriodRow(t) {
+	return {
+		label: t('dossiq', 'Objection period'),
+		value: t(
+			'dossiq',
+			'6 weeks after the publication date, unless the case type sets its own term; a reminder goes out one week before',
+		),
+	}
 }

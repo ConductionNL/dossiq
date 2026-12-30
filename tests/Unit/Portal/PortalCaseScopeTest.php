@@ -21,14 +21,14 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Portal;
 
 use OCA\Dossiq\Portal\PortalCaseScope;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
 /**
  * Tests for PortalCaseScope.
- *
- * @covers \OCA\Dossiq\Portal\PortalCaseScope
  */
+#[CoversClass(\OCA\Dossiq\Portal\PortalCaseScope::class)]
 class PortalCaseScopeTest extends TestCase {
 
 	/**

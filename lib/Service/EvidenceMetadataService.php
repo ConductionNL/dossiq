@@ -228,27 +228,22 @@ class EvidenceMetadataService implements EvidenceMetadataServiceInterface {
 	 * "pending"; all other types are "not_applicable". The sensitivity level
 	 * defaults to "internal" unless explicitly overridden.
 	 *
-	 * @param string $inspectionRef The owning inspection.
-	 * @param string $type One of photo/voice_memo/document/sketch.
-	 * @param array<string, mixed> $extra Additional fields (localBlobRef, tags, etc.).
-	 * @param array{lat?: float, lon?: float}|null $caseAddress Fallback for sensorless GPS.
-	 * @param array{lat?: float, lon?: float, accuracy?: float}|null $gpsReading The sensor reading.
+	 * @param string               $inspectionRef The owning inspection.
+	 * @param string               $type          One of photo/voice_memo/document/sketch.
+	 * @param array<string, mixed> $extra         Additional fields (localBlobRef, tags, etc.).
+	 * @param array<string, mixed> $position      The sensor reading as `gpsReading` (lat, lon, accuracy) and the
+	 *                                            fallback for sensorless GPS as `caseAddress` (lat, lon); either
+	 *                                            null or absent when there is none.
 	 *
 	 * @return array<string, mixed> The fieldEvidence payload.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-mobiel-inspectie-offline/tasks.md#task-8
 	 */
 	#[Override]
-	public function buildEvidencePayload(
-		string $inspectionRef,
-		string $type,
-		array $extra = [],
-		?array $caseAddress = null,
-		?array $gpsReading = null,
-	): array {
+	public function buildEvidencePayload(string $inspectionRef, string $type, array $extra = [], array $position = []): array {
 		$this->refuseCaptureOverItsLimit(type: $type, extra: $extra);
 
-		$gps = $this->classifyGps(reading: $gpsReading, caseAddress: $caseAddress);
+		$gps = $this->classifyGps(reading: ($position['gpsReading'] ?? null), caseAddress: ($position['caseAddress'] ?? null));
 		$payload = ['inspectionRef' => $inspectionRef] + $this->capturePayload(type: $type, extra: $extra);
 
 		return $this->withGpsLocation(payload: $payload, gps: $gps);

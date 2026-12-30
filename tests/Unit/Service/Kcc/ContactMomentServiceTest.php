@@ -28,14 +28,16 @@ use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for ContactMomentService payload building.
  *
- * @covers \OCA\Dossiq\Service\Kcc\ContactMomentService
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\Kcc\ContactMomentPayload
  */
+#[CoversClass(\OCA\Dossiq\Service\Kcc\ContactMomentService::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Kcc\ContactMomentPayload::class)]
 class ContactMomentServiceTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

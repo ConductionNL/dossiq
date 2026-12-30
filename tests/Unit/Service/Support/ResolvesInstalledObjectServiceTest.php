@@ -17,12 +17,13 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 use stdClass;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The object service when installed, resolvable, or neither.
  *
- * @covers \OCA\Dossiq\Service\Support\ResolvesInstalledObjectService
  */
+#[CoversClass(\OCA\Dossiq\Service\Support\ResolvesInstalledObjectService::class)]
 final class ResolvesInstalledObjectServiceTest extends TestCase {
 
 	/**

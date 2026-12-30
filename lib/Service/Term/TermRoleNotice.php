@@ -117,32 +117,86 @@ class TermRoleNotice {
 	 * @return bool Whether anybody was told.
 	 */
 	private function escalate(string $caseId): bool {
-		$case = ($this->findInConfiguredSchema(schemaKey: 'case_schema', id: $caseId) ?? []);
-		if ($case === [] || (string)($case['overdueEscalatedAt'] ?? '') !== '') {
-			return false;
-		}
-
-		$type = ($this->findInConfiguredSchema(schemaKey: 'case_type_schema', id: (string)($case['caseType'] ?? '')) ?? []);
-		$genericRole = self::declaredRole(caseType: $type);
+		[$case, $genericRole] = $this->escalationTarget(caseId: $caseId);
 		if ($genericRole === '') {
 			return false;
 		}
 
-		[$users, $roleName] = $this->holders(caseId: $caseId, genericRole: $genericRole);
+		[$users, $roleName] = $this->reachableHolders(caseId: $caseId, genericRole: $genericRole);
 		if ($users === []) {
-			$this->logger->info('Dossiq termijn: an overdue case has nobody in the role to escalate to', ['case' => $caseId, 'role' => $genericRole]);
-
 			return false;
 		}
 
-		foreach ($users as $user) {
-			$this->send(userId: $user, caseId: $caseId, deadline: (string)($case['deadline'] ?? ''));
-		}
-
+		$this->notifyAll(users: $users, overdue: ['caseId' => $caseId, 'deadline' => (string)($case['deadline'] ?? '')]);
 		$this->record(case: $case, users: $users, roleName: $roleName);
 
 		return true;
 	}//end escalate()
+
+	/**
+	 * The case and the role it escalates to; no role for an unknown case, a
+	 * case already escalated, or a case type that declares none.
+	 *
+	 * @param string $caseId The case.
+	 *
+	 * @return array{0: array<string, mixed>, 1: string} The case and the generic role.
+	 */
+	private function escalationTarget(string $caseId): array {
+		$case = ($this->findInConfiguredSchema(schemaKey: 'case_schema', id: $caseId) ?? []);
+		if ($case === [] || (string)($case['overdueEscalatedAt'] ?? '') !== '') {
+			return [[], ''];
+		}
+
+		return [$case, $this->escalationRole(case: $case)];
+	}//end escalationTarget()
+
+	/**
+	 * The holders of the role on the case, logged when there are none.
+	 *
+	 * @param string $caseId      The case.
+	 * @param string $genericRole The generic role kind.
+	 *
+	 * @return array{0: array<int, string>, 1: string} The user ids and the role's name.
+	 */
+	private function reachableHolders(string $caseId, string $genericRole): array {
+		$holders = $this->holders(caseId: $caseId, genericRole: $genericRole);
+		if ($holders[0] === []) {
+			$this->logger->info('Dossiq termijn: an overdue case has nobody in the role to escalate to', ['case' => $caseId, 'role' => $genericRole]);
+		}
+
+		return $holders;
+	}//end reachableHolders()
+
+	/**
+	 * The generic role the case's type escalates an overdue case to.
+	 *
+	 * @param array<string, mixed> $case The case.
+	 *
+	 * @return string The role, or '' when the case type declares none.
+	 *
+	 * @spec openspec/specs/complaint-management/spec.md
+	 */
+	private function escalationRole(array $case): string {
+		$type = ($this->findInConfiguredSchema(schemaKey: 'case_type_schema', id: (string)($case['caseType'] ?? '')) ?? []);
+
+		return self::declaredRole(caseType: $type);
+	}//end escalationRole()
+
+	/**
+	 * Tell every holder of the role that the case is overdue.
+	 *
+	 * @param array<int, string>                      $users   The holders' user ids.
+	 * @param array{caseId: string, deadline: string} $overdue The case uuid, and the deadline that passed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/complaint-management/spec.md
+	 */
+	private function notifyAll(array $users, array $overdue): void {
+		foreach ($users as $user) {
+			$this->send(...$overdue, userId: $user);
+		}
+	}//end notifyAll()
 
 	/**
 	 * The generic role a case type escalates an overdue case to, or ''.
@@ -172,37 +226,100 @@ class TermRoleNotice {
 	 * @return array{0: array<int, string>, 1: string} The user ids and the role's name.
 	 */
 	private function holders(string $caseId, string $genericRole): array {
+		$roles = $this->roleRows(caseId: $caseId);
+		$types = $this->typesOf(roles: $roles);
+		$held = array_filter(
+			$roles,
+			fn (array $role): bool => $this->heldByUser(role: $role, wanted: ['types' => $types, 'genericRole' => $genericRole])
+		);
+		$users = array_unique(array_map(static fn (array $role): string => (string)($role['participant'] ?? ''), $held));
+
+		return [array_values($users), self::firstRoleName(held: $held, types: $types)];
+	}//end holders()
+
+	/**
+	 * Whether a role row is of the generic kind and held by a Nextcloud user.
+	 *
+	 * @param array<string, mixed>                                                     $role   The role row.
+	 * @param array{types: array<string, array<string, mixed>>, genericRole: string} $wanted The role types by id, and the generic role kind.
+	 *
+	 * @return bool
+	 */
+	private function heldByUser(array $role, array $wanted): bool {
+		$type = $wanted['types'][(string)($role['roleType'] ?? '')];
+		return (string)($type['genericRole'] ?? '') === $wanted['genericRole']
+			&& $this->isUser(participant: (string)($role['participant'] ?? '')) === true;
+	}//end heldByUser()
+
+	/**
+	 * The first non-empty name among the role types of the held roles.
+	 *
+	 * @param array<int, array<string, mixed>>    $held  The held role rows, in order.
+	 * @param array<string, array<string, mixed>> $types The role types by id.
+	 *
+	 * @return string
+	 */
+	private static function firstRoleName(array $held, array $types): string {
+		foreach ($held as $role) {
+			$name = trim((string)($types[(string)($role['roleType'] ?? '')]['name'] ?? ''));
+			if ($name !== '') {
+				return $name;
+			}
+		}
+
+		return '';
+	}//end firstRoleName()
+
+	/**
+	 * The role rows of a case; none when OpenRegister or the role schema is not configured.
+	 *
+	 * @param string $caseId The case.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function roleRows(string $caseId): array {
 		$objectService = $this->settingsService->getObjectService();
 		$register = (string)$this->settingsService->getConfigValue('register');
 		$schema = (string)$this->settingsService->getConfigValue('role_schema');
 		if ($objectService === null || $register === '' || $schema === '') {
-			return [[], ''];
+			return [];
 		}
 
-		$roles = $this->searchObjectsAsArrays(
+		return $this->searchObjectsAsArrays(
 			objectService: $objectService,
 			register: $register,
 			schema: $schema,
 			filters: ['case' => $caseId, '_limit' => self::ROLE_WINDOW],
 		);
+	}//end roleRows()
 
+	/**
+	 * The role type of each role row, keyed by the type id; an unreadable type is empty.
+	 *
+	 * @param array<int, array<string, mixed>> $roles The role rows.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private function typesOf(array $roles): array {
 		$types = [];
-		$users = [];
-		$roleName = '';
 		foreach ($roles as $role) {
 			$typeId = (string)($role['roleType'] ?? '');
 			$types[$typeId] ??= ($this->findInConfiguredSchema(schemaKey: 'role_type_schema', id: $typeId) ?? []);
-			$participant = (string)($role['participant'] ?? '');
-			if ((string)($types[$typeId]['genericRole'] ?? '') === $genericRole && $participant !== '' && $this->users->userExists($participant) === true) {
-				$users[$participant] = $participant;
-				if ($roleName === '') {
-					$roleName = trim((string)($types[$typeId]['name'] ?? ''));
-				}
-			}
 		}
 
-		return [array_values($users), $roleName];
-	}//end holders()
+		return $types;
+	}//end typesOf()
+
+	/**
+	 * Whether the participant is an existing Nextcloud user.
+	 *
+	 * @param string $participant The participant's id.
+	 *
+	 * @return bool
+	 */
+	private function isUser(string $participant): bool {
+		return $participant !== '' && $this->users->userExists($participant) === true;
+	}//end isUser()
 
 	/**
 	 * Tell one user that a case they hold the role on has run out of its term.

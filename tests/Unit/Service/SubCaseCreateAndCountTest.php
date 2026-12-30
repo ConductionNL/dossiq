@@ -30,19 +30,22 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\SubCase\CaseObjectReader;
 use OCA\Dossiq\Service\SubCase\SubCaseDeriver;
 use OCA\Dossiq\Service\SubCaseService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for SubCaseService create guards and counts.
  *
- * @covers \OCA\Dossiq\Service\SubCaseService
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses   \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
- * @uses   \OCA\Dossiq\Service\Support\ObjectSearch
- * @uses   \OCA\Dossiq\Service\Support\SerialisedResult
  */
+#[CoversClass(\OCA\Dossiq\Service\SubCaseService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ConfiguredSchemaRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 class SubCaseCreateAndCountTest extends TestCase {
 
 	/**
@@ -182,9 +185,8 @@ class SubCaseCreateAndCountTest extends TestCase {
 	 * @param string                    $reason   The expected reason.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider refusals
 	 */
+	#[DataProvider('refusals')]
 	public function testRefusedSubCaseIsNotDerived(?array $parent, ?array $caseType, string $reason): void {
 		$this->givenParent(parent: $parent, caseType: $caseType);
 		$this->deriver->expects($this->never())->method('derive');

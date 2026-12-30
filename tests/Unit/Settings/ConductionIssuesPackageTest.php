@@ -18,13 +18,13 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Reads the shipped JSON, so a renamed status or field breaks here and not on the demo.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class ConductionIssuesPackageTest extends TestCase {
 
 	/**
@@ -496,6 +496,35 @@ class ConductionIssuesPackageTest extends TestCase {
 			$this->assertSame(expected: $identifier === 'conduction-issue', actual: isset($fields['type']), message: $identifier.' type');
 		}
 	}//end testStoryFieldsTypeAndDeprecatedPlanningFields()
+
+	/**
+	 * Scenario: the outside key and link fields are marked deprecated wherever a case type declares them.
+	 *
+	 * Their values move to integriq's synchronisation contract (originKey, originUrl), so every
+	 * declaration says so, and the package's version moves with it.
+	 *
+	 * @return void
+	 */
+	public function testOutsideReferenceFieldsAreDeprecated(): void {
+		$doc     = $this->read(relative: 'packages/conduction-issues/case-type.json');
+		$checked = 0;
+		foreach ($doc['propertyDefinitions'] as $field) {
+			if (in_array(needle: $field['name'], haystack: ['externeSleutel', 'repository', 'issueNummer', 'issueUrl'], strict: true) === false) {
+				continue;
+			}
+
+			$this->assertStringStartsWith(prefix: 'Verouderd:', string: $field['description'], message: $field['caseType'].' '.$field['name']);
+			$this->assertStringContainsString(needle: 'originKey, originUrl', haystack: $field['description'], message: $field['caseType'].' '.$field['name']);
+			$checked++;
+		}
+
+		// Nine case types declare externeSleutel; five of them also carry the three tracker fields.
+		$this->assertSame(expected: 24, actual: $checked);
+
+		$package = $this->read(relative: 'packages/conduction-issues/package.json');
+		$this->assertSame(expected: '1.4.0', actual: $package['version']);
+		$this->assertStringContainsString(needle: 'ExterneSleutel, repository, issueNummer and issueUrl are deprecated', haystack: $package['description']);
+	}//end testOutsideReferenceFieldsAreDeprecated()
 
 	/**
 	 * Scenario: the list shows issue columns, each one a column the Cases page declares.

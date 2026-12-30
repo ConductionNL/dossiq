@@ -34,19 +34,20 @@ use OCA\Dossiq\Disclosure\DisclosureRequestRefused;
 use OCP\ICacheFactory;
 use OCP\IRequest;
 use OCP\Security\Bruteforce\IThrottler;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Drives the controller with a real verifier, a real ledger and a mocked intake.
- *
- * @covers \OCA\Dossiq\Controller\PortalRequestController
- * @covers \OCA\Dossiq\Portal\PortalSubmissionLedger
- * @uses   \OCA\Dossiq\Portal\PortalAssertionVerifier
- * @uses   \OCA\Dossiq\Disclosure\DisclosureRequestRefused
- * @uses \OCA\Dossiq\Controller\Support\SubmissionMadeOnce
  */
+#[UsesClass(\OCA\Dossiq\Portal\PortalAssertionVerifier::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosureRequestRefused::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\SubmissionMadeOnce::class)]
+#[CoversClass(\OCA\Dossiq\Controller\PortalRequestController::class)]
+#[CoversClass(\OCA\Dossiq\Portal\PortalSubmissionLedger::class)]
 class PortalWooRequestSubmissionKeyTest extends TestCase {
 
 	private const KEY = '0f8fad5b-d9cb-469f-a165-70867728950e';
@@ -113,6 +114,8 @@ class PortalWooRequestSubmissionKeyTest extends TestCase {
 	 * The second send with the same key gets the first case back, and no second case is made.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-repeated-portal-submission-returns-the-first-ones-answer-req-psm-001
 	 */
 	public function testASecondSendWithTheSameKeyGetsTheFirstCase(): void {
 		$this->intake->expects(self::once())->method('start')

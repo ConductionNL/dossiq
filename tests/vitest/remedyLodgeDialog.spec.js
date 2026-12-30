@@ -190,6 +190,9 @@ describe('RemedyLodgeDialog', () => {
 		expect(wrapper.emitted('close')).toHaveLength(1)
 	})
 
+	/**
+	 * @spec openspec/specs/remedy-lodging/spec.md#scenario-a-late-objection-is-registered-and-the-handler-is-told
+	 */
 	it('says a late lodging is registered and marked, before moving on', async () => {
 		const { wrapper, axios, push } = await mountDialog()
 		axios.post.mockResolvedValue({
@@ -209,6 +212,9 @@ describe('RemedyLodgeDialog', () => {
 		expect(push).not.toHaveBeenCalled()
 	})
 
+	/**
+	 * @spec openspec/specs/remedy-lodging/spec.md#scenario-no-decision-yet
+	 */
 	it('shows the sentence of a refusal and stays open', async () => {
 		const { wrapper, axios, push } = await mountDialog()
 		axios.post.mockRejectedValue({

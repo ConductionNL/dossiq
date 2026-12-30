@@ -15,6 +15,7 @@ validation is insufficient as the API can bypass it. Server-side enforcement
 prevents incomplete case types from reaching production.
 
 #### Scenario: Publish blocked — no status types
+@e2e exclude covered in part by tests/Unit/Service/CaseTypePublishServiceTest.php::testATypeWithNoStatusesIsRefused (the admin publish refuses a type with no status, with the line "Give the case type at least one status."); the ZGW publish route allows a type without status types (tests/Unit/Service/ZgwZtcRulesServiceTest.php::testValidatePublishAllowsNoStatusTypes, decision Q-dossiq-L11-6), so the 422 and its quoted error text are not asserted anywhere (phpunit)
 - GIVEN a draft case type "Testtype" with no linked status types
 - WHEN the API receives a PATCH/PUT setting `isDraft = false`
 - THEN the server MUST return HTTP 422 with:
@@ -73,6 +74,7 @@ This protects live cases from losing their type reference.
 - AND if confirmed (`?confirm=true`), the deletion MUST proceed
 
 #### Scenario: Deletion succeeds — no cases
+@e2e exclude covered in part by tests/Unit/Service/ZgwZtcRulesServiceTest.php::testValidateDeletionAllowedWhenNoCasesExist (the guard neither blocks nor asks for confirmation); the delete itself runs in OpenRegister and is not asserted here (phpunit)
 - GIVEN a case type "Ongebruikt Type" with no associated cases
 - WHEN the admin deletes it and confirms
 - THEN the case type MUST be deleted from OpenRegister
@@ -82,6 +84,7 @@ The system SHALL pin the publish and deletion guard behaviour with unit tests
 covering both happy and error paths.
 
 #### Scenario: Unit tests cover publish and deletion paths
+@e2e exclude a property of the test suite, not of a screen; tests/Unit/Service/ZgwZtcRulesServiceTest.php holds the publish tests testValidatePublishFailsWithNoFinalStatus, testValidatePublishFailsWithMissingValidFrom, testValidatePublishSucceedsWithAllPrerequisites and testValidatePublishReportsEveryUnmetPrecondition, and the deletion tests testValidateDeletionBlockedWhenActiveCasesExist and testValidateDeletionAllowedWhenNoCasesExist (phpunit)
 - GIVEN the `ZgwZtcRulesServiceTest` suite
 - WHEN `composer test` runs
 - THEN it MUST include ≥4 `validatePublish()` tests (no status types, no final
@@ -197,6 +200,7 @@ The system SHALL pin the walk with unit tests pairing every refusal with
 an acceptance, so a guard that refused every case type could not pass.
 
 #### Scenario: unit tests cover every refusal and its control
+@e2e exclude a statement about the unit suite, not a page; covered by tests/Unit/Service/CaseType/CaseTypeReachabilityTest.php, whose tests name the wildcard move, the empty and the foreign fromStatus, the foreign toStatus, the orphaned status, the de-duplication (testABrokenMoveIsNotAlsoReportedAsAnOrphan), the lifecycle that cannot close, the case type with no moves and the sound lifecycle (phpunit)
 
 - **GIVEN** the `CaseTypeReachabilityTest` suite
 - **WHEN** `composer test` runs

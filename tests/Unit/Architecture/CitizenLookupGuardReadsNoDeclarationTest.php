@@ -31,13 +31,13 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Architecture;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The guard's code names no schema, property or authorization block.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class CitizenLookupGuardReadsNoDeclarationTest extends TestCase {
 	/**
 	 * The guard under scan.

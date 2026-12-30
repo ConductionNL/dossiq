@@ -222,14 +222,16 @@ final class CaseRebindControllerTest extends TestCase {
 			'confirmDropped' => ['b' => 'field-b'],
 		];
 		$this->rebind->expects(self::once())->method('rebind')->with(
-			caseId: 'case-1',
-			targetCaseTypeId: 't-9',
-			targetStatusId: '',
-			reason: 'Wrong type chosen at intake',
-			properties: ['x' => 1],
-			actorUid: 'anna',
-			remap: ['old' => 'new'],
-			confirmDropped: ['field-b'],
+			[
+				'caseId' => 'case-1',
+				'targetCaseTypeId' => 't-9',
+				'targetStatusId' => '',
+				'reason' => 'Wrong type chosen at intake',
+				'properties' => ['x' => 1],
+				'actorUid' => 'anna',
+				'remap' => ['old' => 'new'],
+				'confirmDropped' => ['field-b'],
+			]
 		)->willReturn(['rebound' => true]);
 
 		$response = $this->controller->rebind('case-1');

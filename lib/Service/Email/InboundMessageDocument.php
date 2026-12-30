@@ -83,8 +83,25 @@ class InboundMessageDocument {
 			$title = $name;
 		}
 
+		$document = $this->documentMetadata(metadata: $metadata, names: ['title' => $title, 'sender' => $sender]);
+		$summary  = $this->documents->uploadDocument(caseId: $caseId, fileName: $name, content: $source, metadata: $document);
+
+		return $this->addresses->forId(id: (string)($summary['id'] ?? ''));
+	}//end file()
+
+	/**
+	 * The document metadata of an incoming message: title, format, sender, date and document type.
+	 *
+	 * @param array<string, mixed> $metadata The message metadata.
+	 * @param array{title: string, sender: string} $names The document title and the party the message came from, or ''.
+	 *
+	 * @return array<string, mixed> The metadata.
+	 *
+	 * @spec openspec/specs/case-email-integration/spec.md
+	 */
+	private function documentMetadata(array $metadata, array $names): array {
 		$document = [
-			'title' => $title,
+			'title' => $names['title'],
 			'format' => 'message/rfc822',
 			'description' => (string)($metadata['from'] ?? ''),
 			'direction' => 'incoming',
@@ -92,14 +109,12 @@ class InboundMessageDocument {
 			'creatiedatum' => $this->names->day(sentAt: (string)($metadata['sentAt'] ?? '')),
 			'informatieobjecttype' => $this->type(),
 		];
-		if ($sender !== '') {
-			$document['sender'] = $sender;
+		if ($names['sender'] !== '') {
+			$document['sender'] = $names['sender'];
 		}
 
-		$summary = $this->documents->uploadDocument(caseId: $caseId, fileName: $name, content: $source, metadata: $document);
-
-		return $this->addresses->forId(id: (string)($summary['id'] ?? ''));
-	}//end file()
+		return $document;
+	}//end documentMetadata()
 
 	/**
 	 * The `E-mail` type's catalogue id, or its name when the catalogue has none.

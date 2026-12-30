@@ -289,7 +289,7 @@ detail page SHALL link to that page, not to a case.
 #### Scenario: A bezwaar decision opens its own page
 @e2e exclude covered by tests/Unit/Settings/CaseSearchDeclarationsTest.php::testABezwaarDecisionOpensItsOwnPage (phpunit)
 
-- **GIVEN** a `bezwaarDecision` the handler may read
+- **GIVEN** a `objectionDecision` the handler may read
 - **WHEN** the handler searches its title
 - **THEN** the hit SHALL carry the url `/apps/dossiq/bezwaar-decisions/<uuid>`
 

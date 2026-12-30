@@ -351,46 +351,14 @@ import CalendarBlankOutline from 'vue-material-design-icons/CalendarBlankOutline
 import FileDocumentCheckOutline from 'vue-material-design-icons/FileDocumentCheckOutline.vue'
 import Gavel from 'vue-material-design-icons/Gavel.vue'
 import GenerateDocumentDialog from './GenerateDocumentDialog.vue'
-import { caseDialogTokenAware } from '../mixins/caseDialog.js'
+import { documentAssessmentReads } from '../mixins/documentAssessmentReads.js'
+import { readAssessedRows } from '../services/assessedRows.js'
 import { caseEyebrow, fetchCaseSummary } from '../services/caseSummary.js'
 import { nextStepOf } from '../utils/caseNextStep.js'
+import { responseSentence } from '../utils/responseSentence.js'
 import { serverSentence } from '../utils/serverSentence.js'
 
 const PAGE_REFRESH = 'cn:page:refresh'
-
-/**
- * The sentence a failed request carries, or the fallback.
- *
- * @param {object} failure The axios error.
- * @param {string} fallback What to say when the server said nothing.
- * @return {string} The sentence.
- */
-function sentenceOf(failure, fallback) {
-	const data = failure?.response?.data
-	return String(data?.message || data?.error || fallback)
-}
-
-/**
- * Read the documents of a case with their assessments.
- *
- * @param {{register: string, schema: string, caseField?: string}} source Where the assessments live.
- * @param {string} caseId The case.
- * @return {Promise<Array<object>>} The documents.
- */
-async function readAssessedDocuments(source, caseId) {
-	const { data } = await axios.get(
-		generateUrl(
-			`/apps/openregister/api/objects/${encodeURIComponent(source.register)}/${encodeURIComponent(source.schema)}`,
-		),
-		{
-			params: {
-				[source.caseField || 'case']: caseId,
-				_limit: 500,
-			},
-		},
-	)
-	return data?.results || []
-}
 
 /**
  * The refusal grounds' labels by code, from the register's ground catalogue
@@ -480,30 +448,13 @@ export default {
 		NcTextArea,
 	},
 
-	mixins: [caseDialogTokenAware],
+	mixins: [documentAssessmentReads],
 
 	props: {
 		/** What the dialog is called, in the words of the case type that configures it. */
 		title: {
 			type: String,
 			default: 'Decide',
-		},
-
-		/** Where the outstanding documents are read; `{caseId}` is filled in. */
-		outstandingUrl: {
-			type: String,
-			default:
-				'/apps/dossiq/api/cases/{caseId}/document-assessments/outstanding',
-		},
-
-		/**
-		 * Every document under review with its assessment, read to tell a case
-		 * without documents from one whose documents are all assessed. ''
-		 * skips the read.
-		 */
-		assessedUrl: {
-			type: String,
-			default: '/apps/dossiq/api/cases/{caseId}/document-assessments',
 		},
 
 		/** Where the decision is posted; `{caseId}` is filled in. Empty disables saving. */
@@ -845,22 +796,6 @@ export default {
 		},
 
 		/**
-		 * A configured url with the case filled in.
-		 *
-		 * @param {string} template The url with `{caseId}`.
-		 * @return {string} The url to call.
-		 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003
-		 */
-		urlOf(template) {
-			return generateUrl(
-				String(template).replace(
-					'{caseId}',
-					encodeURIComponent(this.targetCaseId),
-				),
-			)
-		},
-
-		/**
 		 * Read what still waits, and how the assessed documents were classified.
 		 *
 		 * @return {Promise<void>}
@@ -914,7 +849,7 @@ export default {
 				}))
 			} catch (failure) {
 				this.outstanding = []
-				this.loadError = sentenceOf(
+				this.loadError = responseSentence(
 					failure,
 					t('dossiq', 'The documents of this case could not be read.'),
 				)
@@ -941,7 +876,7 @@ export default {
 
 			try {
 				const [rows, labels] = await Promise.all([
-					readAssessedDocuments(source, this.targetCaseId),
+					readAssessedRows(source, this.targetCaseId),
 					readGroundLabels(source.register),
 				])
 				this.groundLabels = labels
@@ -1044,7 +979,7 @@ export default {
 				// one) follows from fields the server just wrote.
 				emit(PAGE_REFRESH, {})
 			} catch (failure) {
-				this.error = sentenceOf(
+				this.error = responseSentence(
 					failure,
 					t('dossiq', 'The decision could not be recorded.'),
 				)

@@ -33,9 +33,12 @@ use OCA\Dossiq\Controller\ZtcController;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
+use OCA\Dossiq\Service\Zgw\ResourceRoute;
 use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 use Psr\Log\LoggerInterface;
@@ -43,18 +46,19 @@ use Psr\Log\LoggerInterface;
 /**
  * The catalogue endpoints' list, create, parent-draft and audit-trail answers.
  *
- * @covers \OCA\Dossiq\Controller\ZtcController
  *
  * @spec openspec/specs/zgw-api-mapping/spec.md
- * @uses \OCA\Dossiq\Controller\ZgwController
- * @uses \OCA\Dossiq\Service\Zgw\ValidityDateFilter
- * @uses \OCA\Dossiq\Service\Zgw\ZtcHelperFactory
- * @uses \OCA\Dossiq\Service\Zgw\ZtcTypeNameResolver
- * @uses \OCA\Dossiq\Service\Zgw\ZtcCrossReferenceEnricher
- * @uses \OCA\Dossiq\Service\Zgw\ZtcRelatedTypeLookup
- * @uses \OCA\Dossiq\Service\Zgw\ZtcUrlValidityFilter
- * @uses \OCA\Dossiq\Service\Zgw\ZtcStoredUuidUrls
  */
+#[CoversClass(\OCA\Dossiq\Controller\ZtcController::class)]
+#[UsesClass(\OCA\Dossiq\Controller\ZgwController::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ValidityDateFilter::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZtcHelperFactory::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZtcTypeNameResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZtcCrossReferenceEnricher::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZtcRelatedTypeLookup::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZtcUrlValidityFilter::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZtcStoredUuidUrls::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ResourceRoute::class)]
 class ZtcControllerCoverageTest extends TestCase {
 
 	use StubsZgwServiceParts;
@@ -222,7 +226,7 @@ class ZtcControllerCoverageTest extends TestCase {
 		$this->partsOf($this->zgw)->expects(self::once())->method('replaceField')->with('informatieobjecttype', 'iot-uuid');
 		$answer = new JSONResponse(data: ['url' => 'ziot'], statusCode: 201);
 		$this->resourcesOf($this->zgw)->expects(self::once())->method('create')
-			->with($this->request, 'catalogi', 'zaaktype-informatieobjecttypen', null, true, true)
+			->with(new ResourceRoute(request: $this->request, api: 'catalogi', resource: 'zaaktype-informatieobjecttypen'), null, true, true)
 			->willReturn($answer);
 
 		self::assertSame(expected: $answer, actual: $this->controller()->create(resource: 'zaaktype-informatieobjecttypen'));
@@ -266,7 +270,7 @@ class ZtcControllerCoverageTest extends TestCase {
 			->with($store, 'statustypen', ['caseType' => 'zt-1'])->willReturn(false);
 		$answer = new JSONResponse(data: ['url' => 'st'], statusCode: 200);
 		$this->resourcesOf($this->zgw)->expects(self::once())->method('update')
-			->with($this->request, 'catalogi', 'statustypen', 'st-1', true, false)->willReturn($answer);
+			->with(new ResourceRoute(request: $this->request, api: 'catalogi', resource: 'statustypen', uuid: 'st-1'), true, false)->willReturn($answer);
 
 		self::assertSame(expected: $answer, actual: $this->controller()->patch(resource: 'statustypen', uuid: 'st-1'));
 		self::assertSame(expected: [['st-1', 'r-1', 's-st']], actual: $store->finds);
@@ -284,7 +288,7 @@ class ZtcControllerCoverageTest extends TestCase {
 		$this->parentState->expects(self::never())->method('resolveParentZaaktypeDraft');
 		$answer = new JSONResponse(data: [], statusCode: 204);
 		$this->resourcesOf($this->zgw)->expects(self::once())->method('destroy')
-			->with($this->request, 'catalogi', 'statustypen', 'gone', null)->willReturn($answer);
+			->with(new ResourceRoute(request: $this->request, api: 'catalogi', resource: 'statustypen', uuid: 'gone'), null)->willReturn($answer);
 
 		self::assertSame(expected: $answer, actual: $this->controller()->destroy(resource: 'statustypen', uuid: 'gone'));
 	}//end testAnUnreadableStoredObjectLeavesTheParentDraftUnknown()

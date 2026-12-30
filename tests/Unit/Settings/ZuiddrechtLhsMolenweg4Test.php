@@ -91,7 +91,7 @@ class ZuiddrechtLhsMolenweg4Test extends TestCase {
 		$this->assertSame(expected: 'Molenweg 4, 3312 KL Zuiddrecht', actual: $task['metadata']['location']['address']);
 
 		$schemas = array_column($set['objects'], 'schema');
-		$this->assertNotContains(needle: 'inspectieRapport', haystack: $schemas);
+		$this->assertNotContains(needle: 'inspectionReport', haystack: $schemas);
 		$this->assertNotContains(needle: 'inspectionChecklistRun', haystack: $schemas);
 		$this->assertArrayNotHasKey(key: 'inspectierapport-molenweg-4', array: $objects);
 	}//end testMolenweg4InspectionIsATaskOnItsCase()

@@ -76,6 +76,23 @@ class FirstResponseOutcomeTest extends TestCase {
 		$this->assertSame(3, $this->objects->read('case-1')['firstResponseOverrunDays']);
 	}//end testAMissedFirstResponseStoresHowLateItWas()
 
+
+	/**
+	 * A first response sent at the very moment it was due met its term: the
+	 * term is missed only after it, so the boundary itself is not an overrun.
+	 *
+	 * @return void
+	 */
+	public function testAResponseSentExactlyWhenDueMetItsTerm(): void {
+		$this->objects->store('case-1', ['id' => 'case-1']);
+		$due = new DateTimeImmutable('2026-09-09T17:00:00+02:00');
+
+		$recorded = $this->outcome()->record(caseId: 'case-1', due: $due, sent: $due);
+
+		$this->assertSame('met', $recorded['status']);
+		$this->assertSame(0, $recorded['overrunDays']);
+	}//end testAResponseSentExactlyWhenDueMetItsTerm()
+
 	/**
 	 * Scenario: A met first response is recorded too. Storing only the misses
 	 * makes the denominator a second query with different filters, and the two

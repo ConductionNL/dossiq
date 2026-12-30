@@ -6,8 +6,8 @@
   },
   "components": {
     "schemas": {
-      "handhavingsactie": {
-        "version": "1.2.0",
+      "enforcementAction": {
+        "version": "1.3.0",
         "properties": {
           "estimatedCost": {
             "type": "number",

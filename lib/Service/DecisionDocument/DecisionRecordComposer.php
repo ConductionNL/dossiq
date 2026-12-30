@@ -89,23 +89,10 @@ class DecisionRecordComposer {
 	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md
 	 */
 	private function readCaseTitle(array $store, string $caseId): string {
-		$caseSchema = $this->settingsService->getConfigValue('case_schema');
-		if ($caseSchema === '') {
-			return '';
-		}
-
 		try {
-			$case = $this->findObjectAsArray(
-				objectService: $store['objectService'],
-				register: $store['register'],
-				schema: $caseSchema,
-				id: $caseId,
-			);
+			$case = $this->findCase(store: $store, caseId: $caseId);
 		} catch (\Throwable $e) {
-			$this->logger->warning(
-				'DecisionRecordComposer: the case title could not be read for the decision summary',
-				['app' => AppIdentity::APP_ID, 'caseId' => $caseId, 'error' => $e->getMessage()],
-			);
+			$this->logTitleUnreadable(caseId: $caseId, error: $e->getMessage());
 			return '';
 		}
 
@@ -116,6 +103,47 @@ class DecisionRecordComposer {
 
 		return $title;
 	}//end readCaseTitle()
+
+	/**
+	 * The case as an array; null when the case schema is not configured or the case is missing.
+	 *
+	 * @param array{objectService: object, register: string} $store  The OpenRegister ObjectService and the dossiq register.
+	 * @param string                                         $caseId The case UUID.
+	 *
+	 * @return array<string, mixed>|null The case.
+	 *
+	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md
+	 */
+	private function findCase(array $store, string $caseId): ?array {
+		$caseSchema = $this->settingsService->getConfigValue('case_schema');
+		if ($caseSchema === '') {
+			return null;
+		}
+
+		return $this->findObjectAsArray(
+			objectService: $store['objectService'],
+			register: $store['register'],
+			schema: $caseSchema,
+			id: $caseId,
+		);
+	}//end findCase()
+
+	/**
+	 * Log that the case title could not be read.
+	 *
+	 * @param string $caseId The case UUID.
+	 * @param string $error  The failure message.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md
+	 */
+	private function logTitleUnreadable(string $caseId, string $error): void {
+		$this->logger->warning(
+			'DecisionRecordComposer: the case title could not be read for the decision summary',
+			['app' => AppIdentity::APP_ID, 'caseId' => $caseId, 'error' => $error],
+		);
+	}//end logTitleUnreadable()
 
 	/**
 	 * Fetch all assessment objects belonging to a case.
@@ -158,16 +186,8 @@ class DecisionRecordComposer {
 
 		$weigeringsgronden = [];
 		foreach ($assessments as $assessment) {
-			$classification = $assessment['classification'] ?? null;
-			if ($classification !== null && isset($summary[$classification]) === true) {
-				$summary[$classification]++;
-			}
-
-			foreach (($assessment['weigeringsgronden'] ?? []) as $code) {
-				if (in_array($code, $weigeringsgronden, true) === false) {
-					$weigeringsgronden[] = $code;
-				}
-			}
+			$summary = $this->tallied(summary: $summary, assessment: $assessment);
+			$weigeringsgronden = $this->withGrounds(known: $weigeringsgronden, assessment: $assessment);
 		}
 
 		return [
@@ -175,4 +195,43 @@ class DecisionRecordComposer {
 			'weigeringsgronden' => $weigeringsgronden,
 		];
 	}//end summariseAssessments()
+
+	/**
+	 * The tally with this assessment's classification counted.
+	 *
+	 * @param array<string, int>   $summary    Counts per classification so far.
+	 * @param array<string, mixed> $assessment One assessment row.
+	 *
+	 * @return array<string, int> The counts.
+	 *
+	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md
+	 */
+	private function tallied(array $summary, array $assessment): array {
+		$classification = $assessment['classification'] ?? null;
+		if ($classification !== null && isset($summary[$classification]) === true) {
+			$summary[$classification]++;
+		}
+
+		return $summary;
+	}//end tallied()
+
+	/**
+	 * The distinct grounds so far plus those this assessment names.
+	 *
+	 * @param array<int, mixed>    $known      The grounds collected so far.
+	 * @param array<string, mixed> $assessment One assessment row.
+	 *
+	 * @return array<int, mixed> The grounds, each once.
+	 *
+	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md
+	 */
+	private function withGrounds(array $known, array $assessment): array {
+		foreach (($assessment['weigeringsgronden'] ?? []) as $code) {
+			if (in_array($code, $known, true) === false) {
+				$known[] = $code;
+			}
+		}
+
+		return $known;
+	}//end withGrounds()
 }//end class

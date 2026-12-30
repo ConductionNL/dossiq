@@ -34,16 +34,17 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Throwable;
 
 /**
  * Golden test for CaseTaskCancelController::cancel.
- *
- * @covers \OCA\Dossiq\Controller\CaseTaskCancelController
- * @uses \OCA\Dossiq\Service\Notice\CaseActNotices
  */
+#[UsesClass(\OCA\Dossiq\Service\Notice\CaseActNotices::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseTaskCancelController::class)]
 class CaseTaskCancelGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

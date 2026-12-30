@@ -65,8 +65,8 @@ class MandaatGebruikService implements MandaatGebruikServiceInterface {
 	 * @param string $decisionId Decision id.
 	 * @param string $mandateId Mandate id.
 	 * @param string $userId User id.
-	 * @param array<string, mixed> $roleSnapshot Role snapshot at decision time.
-	 * @param array<string, mixed> $conditionsApplied Voorwaarden snapshot.
+	 * @param array<string, mixed> $snapshots The role at decision time as `roleSnapshot` and the terms that
+	 *                                        applied as `conditionsApplied`; either may be absent.
 	 *
 	 * @return array<string, mixed>
 	 *
@@ -77,8 +77,7 @@ class MandaatGebruikService implements MandaatGebruikServiceInterface {
 		string $decisionId,
 		string $mandateId,
 		string $userId,
-		array $roleSnapshot = [],
-		array $conditionsApplied = [],
+		array $snapshots = [],
 	): array {
 		return $this->storeUse(
 			row: [
@@ -87,8 +86,8 @@ class MandaatGebruikService implements MandaatGebruikServiceInterface {
 				'mandateId' => $mandateId,
 				'userId' => $userId,
 				'moment' => (new DateTimeImmutable())->format('Y-m-d\TH:i:sP'),
-				'roleOnMomentFromDecision' => $roleSnapshot,
-				'usedTerms' => $conditionsApplied,
+				'roleOnMomentFromDecision' => ($snapshots['roleSnapshot'] ?? []),
+				'usedTerms' => ($snapshots['conditionsApplied'] ?? []),
 				'mandateVersionId' => $mandateId,
 			]
 		);

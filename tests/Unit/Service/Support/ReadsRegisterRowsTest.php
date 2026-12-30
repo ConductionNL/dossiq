@@ -15,12 +15,13 @@ use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\ReadsRegisterRows;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The query asked, and no query without OpenRegister or an id.
  *
- * @covers \OCA\Dossiq\Service\Support\ReadsRegisterRows
  */
+#[CoversClass(\OCA\Dossiq\Service\Support\ReadsRegisterRows::class)]
 final class ReadsRegisterRowsTest extends TestCase {
 
 	/**

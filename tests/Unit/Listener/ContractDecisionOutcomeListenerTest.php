@@ -103,6 +103,52 @@ class ContractDecisionOutcomeListenerTest extends TestCase {
 	}//end testAPendingOrForeignDecisionChangesNothing()
 
 	/**
+	 * The saved contract carries neither the register's `@self` block nor its `id`: the save names it by uuid.
+	 *
+	 * @return void
+	 */
+	public function testTheSavedContractCarriesNeitherSelfNorId(): void {
+		$this->contract = ['@self' => ['id' => 'c-1'], 'id' => 'c-1', 'status' => 'renewal-decision', 'decisionRef' => 'dec-1', 'title' => 'Hosting'];
+
+		$this->listener()->handle($this->event(type: 'contract-renewal', status: 'approved'));
+
+		$this->assertNotNull($this->saved);
+		$this->assertArrayNotHasKey('@self', $this->saved['object']);
+		$this->assertArrayNotHasKey('id', $this->saved['object']);
+		$this->assertSame('Hosting', $this->saved['object']['title']);
+	}//end testTheSavedContractCarriesNeitherSelfNorId()
+
+	/**
+	 * A status in capitals reads as its lowercase self, and the lowercase one is kept as the outcome.
+	 *
+	 * @return void
+	 */
+	public function testAStatusInCapitalsReadsAsLowercase(): void {
+		$this->contract = ['id' => 'c-1', 'status' => 'renewal-decision', 'decisionRef' => 'dec-1'];
+
+		$this->listener()->handle($this->event(type: 'contract-renewal', status: 'APPROVED'));
+
+		$this->assertNotNull($this->saved);
+		$this->assertSame('active', $this->saved['object']['status']);
+		$this->assertSame('approved', $this->saved['object']['decisionOutcome']);
+	}//end testAStatusInCapitalsReadsAsLowercase()
+
+	/**
+	 * An event naming no contract, or no decision, changes nothing.
+	 *
+	 * @return void
+	 */
+	public function testAnEventWithoutAContractOrADecisionChangesNothing(): void {
+		$this->contract = ['id' => 'c-1', 'status' => 'renewal-decision', 'decisionRef' => 'dec-1'];
+		$this->listener()->handle($this->event(type: 'contract-renewal', status: 'approved', subjectId: ''));
+
+		$this->contract = ['id' => 'c-1', 'status' => 'renewal-decision', 'decisionRef' => ''];
+		$this->listener()->handle($this->event(type: 'contract-renewal', status: 'approved', decisionId: ''));
+
+		$this->assertNull($this->saved);
+	}//end testAnEventWithoutAContractOrADecisionChangesNothing()
+
+	/**
 	 * The listener over this test's register.
 	 *
 	 * @return ContractDecisionOutcomeListener The listener.
@@ -120,20 +166,22 @@ class ContractDecisionOutcomeListenerTest extends TestCase {
 	 *
 	 * @param string $type   The decision type.
 	 * @param string $status decidiq's status.
-	 * @param string $schema The subject schema.
+	 * @param string $schema     The subject schema.
+	 * @param string $subjectId  The contract id.
+	 * @param string $decisionId The decision id.
 	 *
 	 * @return DecisionConcludedEvent The event.
 	 */
-	private function event(string $type, string $status, string $schema = 'supplierContract'): DecisionConcludedEvent {
+	private function event(string $type, string $status, string $schema = 'supplierContract', string $subjectId = 'c-1', string $decisionId = 'dec-1'): DecisionConcludedEvent {
 		return new DecisionConcludedEvent(
-			decisionId: 'dec-1',
+			decisionId: $decisionId,
 			decisionType: $type,
 			status: $status,
 			outcome: $status,
 			sourceApp: 'procest',
 			subjectRegister: 'dossiq',
 			subjectSchema: $schema,
-			subjectId: 'c-1',
+			subjectId: $subjectId,
 		);
 	}//end event()
 

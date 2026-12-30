@@ -22,15 +22,15 @@ namespace OCA\Dossiq\Tests\Unit\Service\ProcessMining;
 
 use OCA\Dossiq\Service\ProcessMining\DwellHeatmap;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Process analytics shows dwell time as a heatmap: statuses against weeks,
  * each cell the median (REQ-CRS-36, row 10.4).
  *
- * @covers \OCA\Dossiq\Service\ProcessMining\DwellHeatmap
- *
  * @spec openspec/specs/process-mining-bottlenecks/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\ProcessMining\DwellHeatmap::class)]
 class DwellHeatmapTest extends TestCase {
 
 	/**

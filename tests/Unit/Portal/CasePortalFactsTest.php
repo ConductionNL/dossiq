@@ -22,13 +22,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Portal;
 
 use OCA\Dossiq\Portal\CasePortalFacts;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The facts a resident reads on their case come from the definitions that say so.
- *
- * @covers \OCA\Dossiq\Portal\CasePortalFacts
  */
+#[CoversClass(\OCA\Dossiq\Portal\CasePortalFacts::class)]
 class CasePortalFactsTest extends TestCase {
 
 	/**
@@ -129,6 +129,26 @@ class CasePortalFactsTest extends TestCase {
 			actual: $facts
 		);
 	}//end testLabelsFallBackAndValuesReadAsText()
+
+	/**
+	 * A label reads trimmed, whichever of title, definition or name it comes from.
+	 *
+	 * @return void
+	 */
+	public function testALabelReadsTrimmed(): void {
+		$facts = (new CasePortalFacts())->factsOf(
+			properties: [
+				['name' => 'onderwerp', 'value' => 'a'],
+				['name' => 'kenmerk', 'value' => 'b'],
+			],
+			definitions: [
+				['name' => 'onderwerp', 'title' => ['nl' => '  Onderwerp  '], 'order' => 1, 'portalVisible' => true],
+				['name' => 'kenmerk', 'definition' => ' Het kenmerk ', 'order' => 2, 'portalVisible' => true],
+			]
+		);
+
+		$this->assertSame(expected: ['Onderwerp', 'Het kenmerk'], actual: array_column($facts, 'label'));
+	}//end testALabelReadsTrimmed()
 
 	/**
 	 * A case carries at most MAX facts, the first ones in the definitions' order.

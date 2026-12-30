@@ -183,6 +183,24 @@ describe('the failed automatic actions card', () => {
 			}),
 		).toBe('last')
 		expect(failureReason({ log: [] })).toBe('')
+		// A step that did not fail is passed over, the reason is trimmed, and the run's own error comes last.
+		expect(
+			failureReason({
+				log: [
+					{ status: 'failed', error: ' bad ' },
+					{ status: 'completed', error: 'ignored' },
+				],
+			}),
+		).toBe('bad')
+		expect(
+			failureReason({
+				log: [{ status: 'completed', error: 'not a failure' }],
+				error: ' run error ',
+			}),
+		).toBe('run error')
+		expect(
+			failureReason({ log: [{ status: 'failed', reason: 'because' }] }),
+		).toBe('because')
 	})
 
 	it('is a registry widget with its ratchet reason, translated into Dutch', () => {
@@ -194,5 +212,23 @@ describe('the failed automatic actions card', () => {
 			'Op deze zaak is niets mislukt.',
 		)
 		expect(nl['Duty open']).toBe('Plicht open')
+	})
+})
+
+describe('the reason of a failed step', () => {
+	it('takes the first field the step gives, in the order error, reason, message', () => {
+		const reasonOf = (entry) =>
+			failureReason({ log: [{ status: 'failed', ...entry }] })
+		expect(reasonOf({ error: ' e ', reason: 'r', message: 'm' })).toBe('e')
+		expect(reasonOf({ reason: 'r', message: 'm' })).toBe('r')
+		expect(reasonOf({ error: null, message: ' m ' })).toBe('m')
+		expect(reasonOf({ error: '', reason: 'r' })).toBe('')
+	})
+
+	it('does not read a field that is not text, and skips a step that did not fail', () => {
+		expect(
+			failureReason({ log: [{ status: 'failed', error: 42, reason: 'r' }] }),
+		).toBe('')
+		expect(failureReason({ log: [{ status: 'ok', error: 'e' }] })).toBe('')
 	})
 })

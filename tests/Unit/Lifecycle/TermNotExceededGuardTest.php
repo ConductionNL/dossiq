@@ -25,17 +25,19 @@ use OCA\Dossiq\Kernel\Contracts\TermServiceInterface;
 use OCA\Dossiq\Lifecycle\TermNotExceededGuard;
 use OCA\Dossiq\Service\TermKind;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A transition refuses once the case's term of one kind ran out, and allows again after an extension.
  *
- * @covers \OCA\Dossiq\Lifecycle\TermNotExceededGuard
- * @uses   \OCA\Dossiq\Lifecycle\GuardVerdict
- * @uses   \OCA\Dossiq\Service\TermKind
  *
  * @spec openspec/changes/archive/2026-12-07-one-term-capability/specs/termijn-binding/spec.md#requirement-a-transition-can-refuse-once-a-term-ran-out-req-term-one-03
  */
+#[CoversClass(\OCA\Dossiq\Lifecycle\TermNotExceededGuard::class)]
+#[UsesClass(\OCA\Dossiq\Lifecycle\GuardVerdict::class)]
+#[UsesClass(\OCA\Dossiq\Service\TermKind::class)]
 final class TermNotExceededGuardTest extends TestCase {
 	private const REFUSAL = 'The term of this case has run out. Record an extension or a suspension before you go on.';
 

@@ -42,30 +42,31 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The stopping rule and recall samples through the routes, on the real services.
  *
- * @covers \OCA\Dossiq\Controller\RecallController
- * @uses \OCA\Dossiq\Review\RecallSamples
- * @uses \OCA\Dossiq\Review\RecallSampleStore
- * @uses \OCA\Dossiq\Review\StoppingRules
- * @uses \OCA\Dossiq\Review\StoppingRuleMet
- * @uses \OCA\Dossiq\Review\DocumentRelevance
- * @uses \OCA\Dossiq\Review\ReviewBatches
- * @uses \OCA\Dossiq\Review\ReviewBatchStore
- * @uses \OCA\Dossiq\Review\ReviewConfiguration
- * @uses \OCA\Dossiq\Review\ReviewDepth
- * @uses \OCA\Dossiq\Review\RecallEstimator
- * @uses \OCA\Dossiq\Disclosure\DisclosureCaseDocuments
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- *
  * @spec openspec/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Controller\RecallController::class)]
+#[UsesClass(\OCA\Dossiq\Review\RecallSamples::class)]
+#[UsesClass(\OCA\Dossiq\Review\RecallSampleStore::class)]
+#[UsesClass(\OCA\Dossiq\Review\StoppingRules::class)]
+#[UsesClass(\OCA\Dossiq\Review\StoppingRuleMet::class)]
+#[UsesClass(\OCA\Dossiq\Review\DocumentRelevance::class)]
+#[UsesClass(\OCA\Dossiq\Review\ReviewBatches::class)]
+#[UsesClass(\OCA\Dossiq\Review\ReviewBatchStore::class)]
+#[UsesClass(\OCA\Dossiq\Review\ReviewConfiguration::class)]
+#[UsesClass(\OCA\Dossiq\Review\ReviewDepth::class)]
+#[UsesClass(\OCA\Dossiq\Review\RecallEstimator::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosureCaseDocuments::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class RecallControllerTest extends TestCase {
 
 	/**

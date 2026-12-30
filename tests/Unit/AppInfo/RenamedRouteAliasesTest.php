@@ -30,13 +30,12 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\AppInfo;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 class RenamedRouteAliasesTest extends TestCase {
 
 	/**
@@ -89,6 +88,37 @@ class RenamedRouteAliasesTest extends TestCase {
 			'document review throughput' => ['wooReport#throughput', 'GET', '/api/document-review/reports/throughput', '/api/woo/reports/throughput', []],
 		];
 	}//end renamedRoutes()
+
+	/**
+	 * The kept aliases without their call arguments, for the tests that only read the addresses.
+	 *
+	 * PHPUnit 13 refuses a data set with more values than the test method takes.
+	 *
+	 * @return array<string, array{0: string, 1: string, 2: string, 3: string}>
+	 */
+	public static function keptAliasAddresses(): array {
+		return self::addressesOf(rows: self::keptAliases());
+	}//end keptAliasAddresses()
+
+	/**
+	 * The renamed routes without their call arguments, for the tests that only read the addresses.
+	 *
+	 * @return array<string, array{0: string, 1: string, 2: string, 3: string}>
+	 */
+	public static function renamedRouteAddresses(): array {
+		return self::addressesOf(rows: self::renamedRoutes());
+	}//end renamedRouteAddresses()
+
+	/**
+	 * The first four values of each row: route, verb, new URL and old URL.
+	 *
+	 * @param array<string, array<int, mixed>> $rows The data sets.
+	 *
+	 * @return array<string, array{0: string, 1: string, 2: string, 3: string}>
+	 */
+	private static function addressesOf(array $rows): array {
+		return array_map(static fn (array $row): array => array_slice($row, 0, 4), $rows);
+	}//end addressesOf()
 
 	/**
 	 * The route table, keyed by `VERB url`.
@@ -155,7 +185,7 @@ class RenamedRouteAliasesTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	#[DataProvider('renamedRoutes')]
+	#[DataProvider('renamedRouteAddresses')]
 	public function testTheOldUrlIsGoneAndTheNewOneAnswers(string $route, string $verb, string $newUrl, string $oldUrl): void {
 		$routes = $this->routesByAddress();
 
@@ -173,7 +203,7 @@ class RenamedRouteAliasesTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	#[DataProvider('keptAliases')]
+	#[DataProvider('keptAliasAddresses')]
 	public function testBothUrlsAreRouted(string $route, string $verb, string $newUrl, string $oldUrl): void {
 		$routes = $this->routesByAddress();
 
@@ -192,7 +222,7 @@ class RenamedRouteAliasesTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	#[DataProvider('keptAliases')]
+	#[DataProvider('keptAliasAddresses')]
 	public function testTheAliasHasTheSameAuthPosture(string $route, string $verb, string $newUrl, string $oldUrl): void {
 		[$class, $method] = $this->target(routeName: $route);
 		$original = new ReflectionMethod($class, $method);

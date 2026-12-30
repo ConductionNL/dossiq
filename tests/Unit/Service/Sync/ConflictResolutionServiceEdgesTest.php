@@ -40,6 +40,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use stdClass;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * An object as OpenRegister returns it: data through jsonSerialize, with a metadata block.
@@ -161,11 +163,11 @@ class ConflictEdgesObjectServiceDouble {
 /**
  * Edge cases of ConflictResolutionService.
  *
- * @covers \OCA\Dossiq\Service\Sync\ConflictResolutionService
- * @uses   \OCA\Dossiq\Service\Sync\ConflictResolutionOutcome
- * @uses   \OCA\Dossiq\Service\Sync\ConflictResolutionRequest
- * @uses   \OCA\Dossiq\Service\Sync\DottedPath
  */
+#[CoversClass(\OCA\Dossiq\Service\Sync\ConflictResolutionService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Sync\ConflictResolutionOutcome::class)]
+#[UsesClass(\OCA\Dossiq\Service\Sync\ConflictResolutionRequest::class)]
+#[UsesClass(\OCA\Dossiq\Service\Sync\DottedPath::class)]
 class ConflictResolutionServiceEdgesTest extends TestCase {
 
 	private const RESOLVED_AT = '2026-11-13T10:00:00+00:00';

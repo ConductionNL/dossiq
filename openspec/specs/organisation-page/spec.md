@@ -20,11 +20,11 @@ with the nature and size of their interest. The beneficial owners card SHALL sho
 - **GIVEN** organisation 90733105 with officers Gerrit and Mila van Dijk, "Bestuurder", "Alleen/zelfstandig bevoegd"
 - **WHEN** a registration employee opens it
 - **THEN** the Officers table shows both, with their authority and the date they took office
-- @e2e exclude {needs the kvk example set data; checked live after the cast lands}
+- @e2e exclude covered by tests/vitest/organisationRegisterCards.spec.js::shows each officer with role, authority and the date they took office (vitest; the card and its columns are asserted, the live kvk example data is checked after the cast lands)
 
 #### Scenario: a reader without the right to beneficial owners sees no card
 
 - **GIVEN** an organisation whose beneficial owners the reader's response does not carry
 - **WHEN** the page opens
 - **THEN** no beneficial owners card is shown
-- @e2e exclude {visibleWhen on an absent field; property authorization is deployment configuration}
+- @e2e exclude covered by tests/vitest/organisationRegisterCards.spec.js::hides the card when the response does not carry the beneficial owners (vitest; property authorization itself is deployment configuration)

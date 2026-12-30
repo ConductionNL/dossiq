@@ -36,11 +36,11 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\CaseDocuments\CaseFileCollector
- * @uses   \OCA\Dossiq\Service\CaseDocuments\MailHeaderReader
- */
+#[CoversClass(\OCA\Dossiq\Service\CaseDocuments\CaseFileCollector::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\MailHeaderReader::class)]
 class CaseFileCollectorTest extends TestCase {
 
 	private const CASE_ID = 'case-1';

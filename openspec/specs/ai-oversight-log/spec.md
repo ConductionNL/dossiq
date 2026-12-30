@@ -13,7 +13,7 @@ Record what the AI assistance did on a case, so an overseer can query the entrie
 - **WHEN** a behandelaar requests `GET /api/ai/audit?caseId=<case-a>`
 - **THEN** only case A's entries return, newest first, with paging metadata
 
-@e2e exclude the HTTP contract of GET /api/ai/audit (filter, order, paging; PHPUnit); the page over the same entries is scenario 'Oversight page lists AI activity'
+@e2e exclude the HTTP contract of GET /api/ai/audit (filter, order, paging; PHPUnit); the page over the same entries is hermiq's, reached through scenario 'Oversight page lists AI activity'
 
 #### Scenario: Stub removed
 @e2e exclude covered by tests/Unit/Controller/AiControllerAuditIndexTest.php::testAuditIndexReturnsRealEntriesNotStub (phpunit)
@@ -44,14 +44,22 @@ Record what the AI assistance did on a case, so an overseer can query the entrie
 
 ### Requirement: Oversight surface
 
-The manifest SHALL declare an "AI oversight" `index` page at `/settings/ai-oversight` over `(dossiq, aiAuditEntry)` with a detail page showing the full entry (prompt, suggestion, human decision), following the existing settings index-page pattern.
+The AI oversight list of audit entries and its detail page live in hermiq. The dossiq manifest SHALL carry one Settings entry, `AiOversightLink` ("AI oversight"), that links to `/apps/hermiq/ai-oversight` and is shown only while hermiq is installed (`visibleIf: {appInstalled: hermiq}`). The dossiq manifest SHALL declare no AI oversight page of its own.
 
 #### Scenario: Oversight page lists AI activity
+@e2e exclude the list and its detail page are specified and tested in hermiq; dossiq's Settings entry is covered by tests/vitest/aiOversightSettingsLink.spec.js ('opens hermiq\'s AI oversight page', 'declares no AI oversight page of dossiq itself') (vitest)
 
-- **GIVEN** an authorized user opens Settings → AI oversight
-- **THEN** a list of AI audit entries renders with type, action, model, userAction and user columns
-- **AND** opening a row shows the full prompt/suggestion/decision detail
+- **GIVEN** hermiq is installed
+- **WHEN** an authorized user opens Settings
+- **THEN** an "AI oversight" entry is listed and opens `/apps/hermiq/ai-oversight`
+- **AND** dossiq declares no `/settings/ai-oversight` page of its own
 
+#### Scenario: No hermiq, no entry
+@e2e exclude the entry's visibility rule is covered by tests/vitest/aiOversightSettingsLink.spec.js ('is offered only while hermiq is installed') (vitest)
+
+- **GIVEN** an instance without hermiq
+- **WHEN** the Settings page is read
+- **THEN** the "AI oversight" entry is hidden
 
 ### Requirement: Suggestion-time logging completeness
 

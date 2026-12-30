@@ -31,15 +31,16 @@ use OCA\Dossiq\Listener\CaseTypeIntakeListener;
 use OCA\Dossiq\Listener\Registrar\CaseTypeIntakeListenerRegistrar;
 use OCA\Dossiq\Listener\Registrar\IntakeListenerRegistrar;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Tests\Support\PreSaveBlockRows;
 
 /**
  * What the case-type intake registrar attaches.
- *
- * @covers \OCA\Dossiq\Listener\Registrar\CaseTypeIntakeListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\PreSaveBlock
  */
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\PreSaveBlock::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\CaseTypeIntakeListenerRegistrar::class)]
 class CaseTypeIntakeListenerRegistrarTest extends TestCase {
 
 	/**

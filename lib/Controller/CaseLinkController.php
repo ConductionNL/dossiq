@@ -115,15 +115,26 @@ class CaseLinkController extends Controller {
 			return new JSONResponse(['error' => 'Name what this case is linked to.'], Http::STATUS_BAD_REQUEST);
 		}
 
-		$payload = $this->request->getParam('record');
-		if (is_array($payload) === false) {
-			$payload = [];
-		}
+		$payload = $this->recordPayload();
 
 		return $this->answer(
 			act: fn (): array => $this->links->link(caseId: $caseId, role: $role, targetId: $targetId, payload: $payload)
 		);
 	}//end link()
+
+	/**
+	 * The record the request carries for the link, or none.
+	 *
+	 * @return array<string, mixed> The record.
+	 */
+	private function recordPayload(): array {
+		$payload = $this->request->getParam('record');
+		if (is_array($payload) === false) {
+			return [];
+		}
+
+		return $payload;
+	}//end recordPayload()
 
 	/**
 	 * Run a configured cascade on a target the caller may change the case of.

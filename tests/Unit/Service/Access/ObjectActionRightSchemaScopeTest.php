@@ -26,6 +26,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A handler whose active organisation does not own the case schema is still asked.
@@ -36,8 +37,8 @@ use RuntimeException;
  * every action (handle, read, update, claim) was refused to the assignee
  * and GET /api/access-links/case/{id} answered 403.
  *
- * @covers \OCA\Dossiq\Service\Access\ObjectActionRight
  */
+#[CoversClass(\OCA\Dossiq\Service\Access\ObjectActionRight::class)]
 class ObjectActionRightSchemaScopeTest extends TestCase {
 
 	/**

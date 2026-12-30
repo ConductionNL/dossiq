@@ -25,15 +25,15 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Import;
 
 use OCA\Dossiq\Service\Import\RecordImportAnswer;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * An answer opens empty under its key and source app, and every outcome counts where it belongs.
  *
- * @covers \OCA\Dossiq\Service\Import\RecordImportAnswer
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Import\RecordImportAnswer::class)]
 final class RecordImportAnswerTest extends TestCase {
 
 	/**

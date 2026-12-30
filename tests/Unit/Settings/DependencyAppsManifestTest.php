@@ -18,6 +18,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
 use OCA\Dossiq\Settings\DependencyApps;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -27,9 +28,8 @@ use PHPUnit\Framework\TestCase;
  * full-profile Integrations page is a manifest page and declares the same apps
  * in its footer widget's props (REQ-ADMIN-021, dossiq#2452). A sibling added to
  * one and not the other would make the two pages disagree about what is missing.
- *
- * @covers \OCA\Dossiq\Settings\DependencyApps
  */
+#[CoversClass(\OCA\Dossiq\Settings\DependencyApps::class)]
 class DependencyAppsManifestTest extends TestCase {
 
 	/**

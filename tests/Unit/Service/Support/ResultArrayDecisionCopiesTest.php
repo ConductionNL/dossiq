@@ -33,21 +33,23 @@ use JsonSerializable;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository;
 use OCA\Dossiq\Service\Obligations\ObligationService;
 use OCA\Dossiq\Service\WorkflowStepAuthorizationResolver;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 use stdClass;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Every copy answers the same array for the same result.
  *
- * @covers \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository
- * @covers \OCA\Dossiq\Service\Obligations\ObligationService
- * @covers \OCA\Dossiq\Service\WorkflowStepAuthorizationResolver
- *
  * @spec openspec/specs/case-management/spec.md
- * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository::class)]
+#[CoversClass(\OCA\Dossiq\Service\Obligations\ObligationService::class)]
+#[CoversClass(\OCA\Dossiq\Service\WorkflowStepAuthorizationResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 class ResultArrayDecisionCopiesTest extends TestCase {
 	/**
 	 * Every class carrying a copy, crossed with every kind of result.
@@ -127,10 +129,9 @@ class ResultArrayDecisionCopiesTest extends TestCase {
 	 * @param mixed        $value    The result.
 	 * @param array<mixed> $expected The array it becomes.
 	 *
-	 * @dataProvider cases
-	 *
 	 * @return void
 	 */
+	#[DataProvider('cases')]
 	public function testTheResultBecomesTheExpectedArray(string $class, mixed $value, array $expected): void {
 		$subject = (new ReflectionClass($class))->newInstanceWithoutConstructor();
 

@@ -47,16 +47,18 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Wire-contract tests for AiController.
- *
- * @covers \OCA\Dossiq\Controller\AiController
- * @uses   \OCA\Dossiq\Controller\Support\SuggestionActionReport
  */
+#[UsesClass(\OCA\Dossiq\Controller\Support\SuggestionActionReport::class)]
+#[CoversClass(\OCA\Dossiq\Controller\AiController::class)]
 class AiControllerContractTest extends TestCase {
 
 	/**
@@ -423,13 +425,15 @@ class AiControllerContractTest extends TestCase {
 		$this->auditService->expects($this->once())
 			->method('recordUserAction')
 			->with(
-				'case-1',
-				'routing',
-				'rejected',
-				['team' => 'vergunningen'],
-				['team' => 'handhaving'],
-				'Betreft een handhavingsverzoek.',
-				'alice'
+				[
+					'caseId' => 'case-1',
+					'type' => 'routing',
+					'userAction' => 'rejected',
+					'suggestion' => ['team' => 'vergunningen'],
+					'actualValue' => ['team' => 'handhaving'],
+					'reason' => 'Betreft een handhavingsverzoek.',
+					'userId' => 'alice',
+				]
 			)
 			->willReturn($written);
 
@@ -453,7 +457,17 @@ class AiControllerContractTest extends TestCase {
 
 		$this->auditService->expects($this->once())
 			->method('recordUserAction')
-			->with('case-1', 'routing', 'accepted', [], null, null, 'alice')
+			->with(
+				[
+					'caseId' => 'case-1',
+					'type' => 'routing',
+					'userAction' => 'accepted',
+					'suggestion' => [],
+					'actualValue' => null,
+					'reason' => null,
+					'userId' => 'alice',
+				]
+			)
 			->willReturn(['id' => 'audit-2']);
 
 		$response = $this->controller->recordAction();
@@ -501,13 +515,15 @@ class AiControllerContractTest extends TestCase {
 		$this->auditService->expects($this->once())
 			->method('recordUserAction')
 			->with(
-				'case-1',
-				'qa',
-				'ignored',
-				['text' => 'Het besluit valt binnen de termijn.'],
-				null,
-				null,
-				'alice',
+				[
+					'caseId' => 'case-1',
+					'type' => 'qa',
+					'userAction' => 'ignored',
+					'suggestion' => ['text' => 'Het besluit valt binnen de termijn.'],
+					'actualValue' => null,
+					'reason' => null,
+					'userId' => 'alice',
+				],
 				$this->callback(
 					static fn (array $context): bool => $context['unusedBecause'] === 'superseded'
 						&& $context['prompt'] === 'Valt het besluit binnen de termijn?'
@@ -527,9 +543,8 @@ class AiControllerContractTest extends TestCase {
 	 * @param array<string, string> $extra The action and cause.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider refusedActionProvider
 	 */
+	#[DataProvider('refusedActionProvider')]
 	public function testRecordActionRefusesAnUnknownActionOrCause(array $extra): void {
 		$this->authenticate();
 		$this->withParams(array_merge(['caseId' => 'case-1', 'type' => 'qa'], $extra));

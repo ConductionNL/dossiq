@@ -30,11 +30,11 @@ use OCA\Dossiq\Service\Zgw\ZgwTrailReader;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Zgw\ZgwTrailReader
- * @uses   \OCA\Dossiq\Service\Zgw\ZgwAuditedResource
- */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwTrailReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwAuditedResource::class)]
 class ZgwAuditTrailTest extends TestCase {
 
 	private const URL = 'https://zgw.test/zaken/api/v1/zaken/z-1';

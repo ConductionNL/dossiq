@@ -195,7 +195,7 @@ When a besluitvorming case is archived, the system SHALL verify that all require
 - **WHEN** an authorized user retrieves the case via the OpenRegister API
 - **THEN** the `files` collection MUST include references to:
   - The primary voorstelnotitie
-  - All received adviesdocumenten (via linked `adviesAanvraag.adviesDocument`)
+  - All received adviesdocumenten (via linked `adviceRequestRecord.adviesDocument`)
   - The signed besluitdocument
   - The bekendmakingsbewijs (DROP/LVBB publication confirmation)
 - **AND** the case `statusHistory` MUST show all status transitions with timestamps

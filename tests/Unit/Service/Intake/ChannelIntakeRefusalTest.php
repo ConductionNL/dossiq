@@ -40,17 +40,18 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The refusal paths of ChannelIntake::caseFor().
  *
- * @covers \OCA\Dossiq\Service\Intake\ChannelIntake
- * @uses   \OCA\Dossiq\Service\CommunicationChannel
- *
  * @spec openspec/specs/intake-from-a-channel/spec.md
- * @uses \OCA\Dossiq\Service\Intake\RoutedMessage
- * @uses \OCA\Dossiq\Service\Intake\RoutedCaseFields
  */
+#[CoversClass(\OCA\Dossiq\Service\Intake\ChannelIntake::class)]
+#[UsesClass(\OCA\Dossiq\Service\CommunicationChannel::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\RoutedMessage::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\RoutedCaseFields::class)]
 class ChannelIntakeRefusalTest extends TestCase {
 
 	private const MESSAGE = ['channelId' => 'mail-1', 'externalId' => 'msg-9', 'text' => 'Hallo'];
@@ -164,12 +165,12 @@ class ChannelIntakeRefusalTest extends TestCase {
 	 */
 	private function expectRefusal(string $reason): void {
 		$this->log->expects($this->once())->method('recordChannelMessage')->with(
-			'mail-1',
-			'msg-9',
-			'jan@example.org',
-			'Onderwerp',
-			IntakeLog::OUTCOME_REFUSED,
-			$this->stringContains($reason)
+			['channel' => 'mail-1', 'channelMessageId' => 'msg-9', 'sender' => 'jan@example.org', 'subject' => 'Onderwerp'],
+			$this->callback(
+				static fn (array $placed): bool => $placed['outcome'] === IntakeLog::OUTCOME_REFUSED
+					&& str_contains($placed['reason'], $reason)
+					&& !isset($placed['case'])
+			)
 		);
 	}//end expectRefusal()
 
@@ -305,13 +306,8 @@ class ChannelIntakeRefusalTest extends TestCase {
 	public function testAWrittenCaseIsRecordedUnderItsSelfId(): void {
 		$this->freshLog();
 		$this->log->expects($this->once())->method('recordChannelMessage')->with(
-			'mail-1',
-			'msg-9',
-			'jan@example.org',
-			'Onderwerp',
-			IntakeLog::OUTCOME_CASE,
-			'Opened by routing rule "Meldingen".',
-			'case-self'
+			['channel' => 'mail-1', 'channelMessageId' => 'msg-9', 'sender' => 'jan@example.org', 'subject' => 'Onderwerp'],
+			['outcome' => IntakeLog::OUTCOME_CASE, 'reason' => 'Opened by routing rule "Meldingen".', 'case' => 'case-self']
 		);
 		$objects = self::objectService(saved: ['@self' => ['id' => 'case-self'], 'id' => 'other']);
 

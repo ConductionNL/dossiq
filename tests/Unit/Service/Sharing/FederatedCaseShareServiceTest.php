@@ -245,14 +245,7 @@ final class FederatedCaseShareServiceTest extends TestCase {
 			['action' => 'federated_case_share_created', 'anchor' => 'case', 'actor' => 'ann', 'resource' => 'case-1', 'tenantId' => 'bob@partner.example']
 		);
 
-		$result = $this->service(objects: $this->objects(found: ['case-1' => $this->caseRow()]), federation: $this->federation())->createFederatedShare(
-			caseId: 'case-1',
-			remoteCloudId: 'bob@partner.example',
-			sharedFields: ['title', 'status', 'dueDate'],
-			sharedDocuments: ['doc-2'],
-			permissionLevel: 'bekijken',
-			createdBy: 'ann'
-		);
+		$result = $this->service(objects: $this->objects(found: ['case-1' => $this->caseRow()]), federation: $this->federation())->createFederatedShare(['caseId' => 'case-1', 'remoteCloudId' => 'bob@partner.example', 'sharedFields' => ['title', 'status', 'dueDate'], 'sharedDocuments' => ['doc-2'], 'permissionLevel' => 'bekijken', 'createdBy' => 'ann']);
 
 		$pending = [
 			'caseId' => 'case-1',
@@ -288,14 +281,7 @@ final class FederatedCaseShareServiceTest extends TestCase {
 			['caseId' => 'case-1', 'remoteCloudId' => 'bob@partner.example', 'shareId' => 'fshare-1']
 		);
 
-		$result = $this->service(objects: $this->objects(found: ['case-1' => $this->caseRow()], serialise: true), federation: $this->federation())->createFederatedShare(
-			caseId: 'case-1',
-			remoteCloudId: 'bob@partner.example',
-			sharedFields: [2 => 'title'],
-			sharedDocuments: ['doc-1'],
-			permissionLevel: 'bekijken',
-			createdBy: 'ann'
-		);
+		$result = $this->service(objects: $this->objects(found: ['case-1' => $this->caseRow()], serialise: true), federation: $this->federation())->createFederatedShare(['caseId' => 'case-1', 'remoteCloudId' => 'bob@partner.example', 'sharedFields' => [2 => 'title'], 'sharedDocuments' => ['doc-1'], 'permissionLevel' => 'bekijken', 'createdBy' => 'ann']);
 
 		$this->assertSame(
 			[
@@ -322,14 +308,7 @@ final class FederatedCaseShareServiceTest extends TestCase {
 	 */
 	public function testCreateRefusesBeforeReading(): void {
 		$objects = $this->objects(found: ['case-1' => $this->caseRow()]);
-		$create = static fn (FederatedCaseShareService $service, array $fields): array => $service->createFederatedShare(
-			caseId: 'case-1',
-			remoteCloudId: 'bob@partner.example',
-			sharedFields: $fields,
-			sharedDocuments: [],
-			permissionLevel: 'bekijken',
-			createdBy: 'ann'
-		);
+		$create = static fn (FederatedCaseShareService $service, array $fields): array => $service->createFederatedShare(['caseId' => 'case-1', 'remoteCloudId' => 'bob@partner.example', 'sharedFields' => $fields, 'sharedDocuments' => [], 'permissionLevel' => 'bekijken', 'createdBy' => 'ann']);
 
 		$this->assertSame(
 			['error' => 'Federated case sharing requires the OpenRegister federation leaf'],
@@ -356,14 +335,7 @@ final class FederatedCaseShareServiceTest extends TestCase {
 			objects: $this->objects(found: ['case-1' => $this->caseRow(), 'case-broken' => new RuntimeException('store down')]),
 			federation: $this->federation()
 		);
-		$create = static fn (string $caseId, array $documents): array => $service->createFederatedShare(
-			caseId: $caseId,
-			remoteCloudId: 'bob@partner.example',
-			sharedFields: ['title'],
-			sharedDocuments: $documents,
-			permissionLevel: 'bekijken',
-			createdBy: 'ann'
-		);
+		$create = static fn (string $caseId, array $documents): array => $service->createFederatedShare(['caseId' => $caseId, 'remoteCloudId' => 'bob@partner.example', 'sharedFields' => ['title'], 'sharedDocuments' => $documents, 'permissionLevel' => 'bekijken', 'createdBy' => 'ann']);
 
 		$this->logger->expects($this->once())->method('warning')->with(
 			'CaseSharingService: createFederatedShare case load failed',
@@ -395,14 +367,7 @@ final class FederatedCaseShareServiceTest extends TestCase {
 		$result = $this->service(
 			objects: $this->objects(found: ['case-1' => $this->caseRow()]),
 			federation: $this->federation(fail: new RuntimeException('partner down'))
-		)->createFederatedShare(
-			caseId: 'case-1',
-			remoteCloudId: 'bob@partner.example',
-			sharedFields: ['title'],
-			sharedDocuments: [],
-			permissionLevel: 'bekijken',
-			createdBy: 'ann'
-		);
+		)->createFederatedShare(['caseId' => 'case-1', 'remoteCloudId' => 'bob@partner.example', 'sharedFields' => ['title'], 'sharedDocuments' => [], 'permissionLevel' => 'bekijken', 'createdBy' => 'ann']);
 
 		$this->assertSame(['error' => 'Could not mint the federated share token'], $result);
 		$saves = $this->callsOf(kind: 'saveObject');

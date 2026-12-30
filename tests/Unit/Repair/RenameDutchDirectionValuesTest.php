@@ -30,17 +30,17 @@ use OCP\DB\IPreparedStatement;
 use OCP\DB\IResult;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
 
 /**
  * Unit tests for RenameDutchDirectionValues.
- *
- * @covers \OCA\Dossiq\Repair\RenameDutchDirectionValues
- * @covers \OCA\Dossiq\Repair\Support\ReadsRegisterShards
- * @covers \OCA\Dossiq\Repair\Support\ListsOpenRegisterTables
  */
+#[CoversClass(\OCA\Dossiq\Repair\RenameDutchDirectionValues::class)]
+#[CoversClass(\OCA\Dossiq\Repair\Support\ReadsRegisterShards::class)]
+#[CoversClass(\OCA\Dossiq\Repair\Support\ListsOpenRegisterTables::class)]
 class RenameDutchDirectionValuesTest extends TestCase {
 
 	/**

@@ -27,15 +27,16 @@ use OCP\Config\IUserConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for QueueViewPreferences.
  *
- * @covers \OCA\Dossiq\Service\Queue\QueueViewPreferences
- * @uses   \OCA\Dossiq\Service\Queue\JsonPreference
- *
  * @spec openspec/specs/werkvoorraad-intelligent-queue/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Queue\QueueViewPreferences::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\JsonPreference::class)]
 class QueueViewPreferencesTest extends TestCase {
 
 	/**

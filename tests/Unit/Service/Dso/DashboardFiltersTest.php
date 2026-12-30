@@ -22,12 +22,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Dso;
 
 use OCA\Dossiq\Service\Dso\DashboardFilters;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Every property reads back what the constructor was given.
  *
- * @covers \OCA\Dossiq\Service\Dso\DashboardFilters
  */
+#[CoversClass(\OCA\Dossiq\Service\Dso\DashboardFilters::class)]
 class DashboardFiltersTest extends TestCase {
 	/**
 	 * Each property reads back unchanged.

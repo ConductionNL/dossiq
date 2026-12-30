@@ -83,35 +83,68 @@ class FindingRecorder implements FindingRecorderInterface {
 	 */
 	#[Override]
 	public function record(string $caseId, string $verdict, string $motivation, string $recordedBy): array {
-		$motivation = trim($motivation);
-		if ($motivation === '') {
-			throw new InvalidArgumentException('Write the motivation for the verdict.');
-		}
-
+		$motivation = self::requiredMotivation(motivation: $motivation);
 		$reads         = new CaseRegisterReads(settingsService: $this->settingsService);
 		$objectService = $reads->objectService();
 		$caseType      = $reads->caseTypeOf(location: [$objectService, AppIdentity::REGISTER_SLUG], caseId: $caseId) ?? [];
 		$declared      = $this->declaredVerdict(caseType: $caseType, verdict: trim($verdict));
 
+		$finding = [
+			'case'         => $caseId,
+			'verdict'      => (string)$declared['key'],
+			'verdictLabel' => $this->labelOf(label: $declared['label'] ?? null, fallback: (string)$declared['key']),
+			'motivation'   => $motivation,
+			'recordedBy'   => $recordedBy,
+		];
+
+		return $this->store(objectService: $objectService, finding: $finding);
+	}//end record()
+
+	/**
+	 * The motivation, trimmed; a finding without one is refused.
+	 *
+	 * @param string $motivation Why the worker reached the verdict.
+	 *
+	 * @return string The trimmed motivation.
+	 *
+	 * @throws InvalidArgumentException When the motivation is empty.
+	 *
+	 * @spec openspec/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
+	 */
+	private static function requiredMotivation(string $motivation): string {
+		$motivation = trim($motivation);
+		if ($motivation === '') {
+			throw new InvalidArgumentException('Write the motivation for the verdict.');
+		}
+
+		return $motivation;
+	}//end requiredMotivation()
+
+	/**
+	 * Save a finding, stamped with the moment it is recorded.
+	 *
+	 * @param object               $objectService OpenRegister's object service.
+	 * @param array<string, mixed> $finding       The finding without its `recordedAt`.
+	 *
+	 * @return array<string, mixed> The stored finding.
+	 *
+	 * @throws RuntimeException When the register refuses the write.
+	 *
+	 * @spec openspec/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
+	 */
+	private function store(object $objectService, array $finding): array {
 		$stored = $this->saveObjectAsArray(
 			objectService: $objectService,
 			register: AppIdentity::REGISTER_SLUG,
 			schema: self::SCHEMA,
-			object: [
-				'case'         => $caseId,
-				'verdict'      => (string)$declared['key'],
-				'verdictLabel' => $this->labelOf(label: $declared['label'] ?? null, fallback: (string)$declared['key']),
-				'motivation'   => $motivation,
-				'recordedBy'   => $recordedBy,
-				'recordedAt'   => $this->timeFactory->getDateTime()->format(DATE_ATOM),
-			]
+			object: ($finding + ['recordedAt' => $this->timeFactory->getDateTime()->format(DATE_ATOM)])
 		);
 		if ($stored === null) {
 			throw new RuntimeException('The register stored no finding.');
 		}
 
 		return $stored;
-	}//end record()
+	}//end store()
 
 	/**
 	 * The verdicts the case's type offers, read as the reader reads them, and the findings the case holds, newest first.
