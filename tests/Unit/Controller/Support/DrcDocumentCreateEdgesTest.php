@@ -33,6 +33,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Http;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -45,10 +46,10 @@ use RuntimeException;
  */
 #[CoversClass(\OCA\Dossiq\Controller\Support\DrcDocumentCreate::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\DrcChunkedUpload::class)]
-#[UsesClass(\OCA\Dossiq\Controller\Support\MapsAndStoresDocumentContent::class)]
+#[UsesTrait(\OCA\Dossiq\Controller\Support\MapsAndStoresDocumentContent::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\MappedObjectCalls::class)]
 #[UsesClass(\OCA\Dossiq\Service\ZgwWriteCheck::class)]
-#[UsesClass(\OCA\Dossiq\Support\NormalisesObjectRows::class)]
+#[UsesTrait(\OCA\Dossiq\Support\NormalisesObjectRows::class)]
 class DrcDocumentCreateEdgesTest extends TestCase {
 
 	use StubsZgwServiceParts;

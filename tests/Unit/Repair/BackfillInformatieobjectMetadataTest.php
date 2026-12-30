@@ -28,6 +28,7 @@ use OCP\Files\IRootFolder;
 use OCP\Files\NotFoundException;
 use OCP\IUser;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -42,8 +43,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  */
 #[CoversClass(\OCA\Dossiq\Repair\BackfillInformatieobjectMetadata::class)]
 #[UsesClass(\OCA\Dossiq\Repair\Support\InformatieobjectFileWrite::class)]
-#[UsesClass(\OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Repair\InformatieobjectTarget::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 final class BackfillInformatieobjectMetadataTest extends TestCase {

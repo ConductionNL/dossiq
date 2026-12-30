@@ -15,7 +15,7 @@ use OCA\Dossiq\BulkAction\ReadsCaseObject;
 use OCA\OpenRegister\BulkAction\BulkActionResult;
 use OCA\OpenRegister\BulkAction\BulkStep;
 use OCA\OpenRegister\Db\ObjectEntity;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
@@ -23,7 +23,7 @@ use PHPUnit\Framework\TestCase;
  * A step with a case id runs the work on it; one without is skipped.
  */
 #[UsesClass(\OCA\Dossiq\BulkAction\BulkOutcome::class)]
-#[CoversClass(\OCA\Dossiq\BulkAction\ReadsCaseObject::class)]
+#[CoversTrait(\OCA\Dossiq\BulkAction\ReadsCaseObject::class)]
 final class ReadsCaseObjectTest extends TestCase {
 
 	/**

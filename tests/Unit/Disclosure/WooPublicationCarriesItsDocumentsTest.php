@@ -42,6 +42,8 @@ use OCP\App\IAppManager;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -52,7 +54,7 @@ use Psr\Log\LoggerInterface;
  */
 #[CoversClass(\OCA\Dossiq\Disclosure\DisclosureCaseDocuments::class)]
 #[CoversClass(\OCA\Dossiq\Service\Publication\OutcomePublisher::class)]
-#[CoversClass(\OCA\Dossiq\Service\Support\FindsFilesById::class)]
+#[CoversTrait(\OCA\Dossiq\Service\Support\FindsFilesById::class)]
 #[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 #[UsesClass(\OCA\Dossiq\Service\Publication\CasePublicationState::class)]
 #[UsesClass(\OCA\Dossiq\Service\Publication\PublicationCategory::class)]
@@ -61,7 +63,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Dossiq\Service\Publication\CatalogTransport::class)]
 #[UsesClass(\OCA\Dossiq\Service\Publication\PublishPreconditions::class)]
 #[UsesClass(\OCA\Dossiq\Service\Publication\DecisionPublicationRecord::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue::class)]
 #[UsesClass(\OCA\Dossiq\Service\Publication\DisclosableDocumentCheck::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
