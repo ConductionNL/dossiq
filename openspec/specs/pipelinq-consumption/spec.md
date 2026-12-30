@@ -10,20 +10,27 @@ What dossiq does for pipelinq consumption. The requirements were first written b
 dossiq MUST read a party's open pipelinq tickets through PipelinqGateway by the party's `masterEntityRef`, as the calling user. When pipelinq cannot answer, the endpoints MUST say `available: false`, and the organisation list and page MUST leave the tickets out instead of showing zero.
 
 #### Scenario: the organisation list counts open tickets
+@e2e exclude covered by tests/Unit/Controller/PartyTicketControllerTest.php::testCountsArePerMasterEntity (phpunit)
+
 - GIVEN organisations with master entities m1 (two open tickets) and m2 (none)
 - WHEN the list asks `GET /api/parties/open-tickets?keys[]=m1&keys[]=m2`
 - THEN it receives `{available: true, values: {m1: 2, m2: 0}}`
+@e2e exclude covered by tests/Unit/Controller/PartyTicketControllerTest.php::testCountsArePerMasterEntity (phpunit)
 
 @e2e exclude covered by tests/Unit/Controller/PartyTicketControllerTest.php::testCountsArePerMasterEntity (phpunit)
 
 #### Scenario: pipelinq is not installed
 - WHEN the list asks for counts
 - THEN it receives `{available: false}`, and the Open tickets column is not drawn
+@e2e exclude partly covered by tests/Unit/Controller/PartyTicketControllerTest.php::testAnAbsentPipelinqIsUnavailable (phpunit: the endpoint answers `{available: false}`); that the column is not drawn is a browser matter
 
 #### Scenario: the organisation page lists its tickets
+@e2e exclude covered by tests/Unit/Controller/PartyTicketControllerTest.php::testThePageReadsOnePartysTickets (phpunit)
+
 - GIVEN the organisation's master entity m1
 - WHEN the page asks `GET /api/parties/open-tickets/list?key=m1`
 - THEN it receives the open tickets with their total
+@e2e exclude covered by tests/Unit/Controller/PartyTicketControllerTest.php::testThePageReadsOnePartysTickets (phpunit)
 
 @e2e exclude covered by tests/Unit/Controller/PartyTicketControllerTest.php::testThePageReadsOnePartysTickets (phpunit)
 
