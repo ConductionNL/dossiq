@@ -30,6 +30,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 
@@ -102,7 +103,7 @@ class AttachmentCaseStore {
 }//end class
 
 #[CoversClass(\OCA\Dossiq\Service\Task\TaskAttachmentService::class)]
-#[CoversClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[CoversTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Task\CaseTask::class)]
 class TaskAttachmentEdgesTest extends TestCase {
 

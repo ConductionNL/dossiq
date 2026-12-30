@@ -31,6 +31,7 @@ use OCA\Dossiq\Tests\Support\RealSchemaValidator;
 use OCA\Dossiq\Tests\Unit\Service\FakeTermijnStore;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 
@@ -49,7 +50,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Dossiq\Service\Email\CaseMailOptOut::class)]
 #[UsesClass(\OCA\Dossiq\Service\OptOutGate::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseFieldWriter::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 #[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\TermNotice::class)]

@@ -29,6 +29,8 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 
@@ -38,8 +40,8 @@ use PHPUnit\Framework\Attributes\UsesClass;
  * @spec openspec/specs/zgw-business-rules-compliance/spec.md
  */
 #[CoversClass(\OCA\Dossiq\Service\Archival\ArchivalBaseDateResolver::class)]
-#[CoversClass(\OCA\Dossiq\Service\Archival\ReadsConfiguredRows::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[CoversTrait(\OCA\Dossiq\Service\Archival\ReadsConfiguredRows::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class ArchivalBaseDateResolverTest extends TestCase {
 

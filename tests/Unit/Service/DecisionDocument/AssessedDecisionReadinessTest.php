@@ -27,6 +27,7 @@ use OCA\Dossiq\Service\DecisionDocument\AssessedDecisionReadiness;
 use OCA\Dossiq\Service\DecisionDocument\LocalDecisionRecord;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -39,7 +40,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionRecordComposer::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\PublicationReadiness::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\CaseReadAndPatch::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Assessment\DocumentSearchOutcome::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\CaseDecisionLink::class)]
 class AssessedDecisionReadinessTest extends TestCase {
