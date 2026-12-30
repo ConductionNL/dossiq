@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -18,7 +18,7 @@ const manifest = JSON.parse(
 	fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'),
 )
 
-const find = (node) => {
+function find(node) {
 	if (Array.isArray(node)) {
 		for (const entry of node) {
 			const hit = find(entry)

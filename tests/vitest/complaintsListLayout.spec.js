@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -19,7 +19,7 @@ const register = read('lib/Settings/dossiq_register.json')
 const presentation = read('lib/Settings/register.d/96-case-type-list-presentation.json')
 const nl = read('l10n/source/nl.json').translations
 
-const find = (node, identifier) => {
+function find(node, identifier) {
 	if (Array.isArray(node)) {
 		for (const entry of node) {
 			const hit = find(entry, identifier)
