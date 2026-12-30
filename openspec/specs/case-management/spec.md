@@ -4374,6 +4374,24 @@ Rows: `2.22` (dossiq matrix).
 - **WHEN** an administrator inspects its flow runs
 - **THEN** the run shows its variables and each step it took
 
+#### Scenario: Runs that wrote the case
+@e2e exclude the sync flows that write a case need Jira or GitHub; covered by tests/vitest/caseFlowRuns.spec.js
+- **GIVEN** a case written by a `jira-issue-upsert` run, whose audit row carries `flowRun`, `flowNode` and `flowStep`, and whose run has no subject
+- **WHEN** an administrator opens the case's flow runs dialog
+- **THEN** that run is listed with its flow name, status, time and the step that wrote the case, and opens OpenRegister's run page
+
+#### Scenario: Subject runs stay
+@e2e exclude needs a running case flow; covered by tests/vitest/caseFlowRuns.spec.js
+- **GIVEN** a case flow such as Case behandeling running with the case as its subject
+- **WHEN** an administrator opens the dialog
+- **THEN** it is listed once, even when it also wrote the case
+
+#### Scenario: Nothing touched the case
+@e2e exclude covered by tests/vitest/caseFlowRuns.spec.js
+- **GIVEN** a case no flow wrote or ran on
+- **WHEN** an administrator opens the dialog
+- **THEN** it says no flow has run on or changed this case
+
 ### Requirement: A handler looks up an address object and links it to the case (REQ-CRS-32)
 
 A handler SHALL be able to search an address, pick the address object the registry answers, and link it to the case. The link SHALL carry the registry identification of the object.
