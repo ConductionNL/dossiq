@@ -197,6 +197,7 @@ idempotent it SHALL key on something dossiq controls.
 `POST /api/store/publish` MUST answer: 401 to an anonymous caller, 403 to a user `canPublish()` does not admit, 400 without an `item`, and otherwise the outcome OpenRegister's store service gives for dossiq's store.
 
 #### Scenario: a publish to dossiq's store
+@e2e exclude covered by tests/Unit/Controller/StoreControllerTest.php::testPublishIsPassedToTheEngine (phpunit)
 
 
 - GIVEN a signed-in user
@@ -215,6 +216,7 @@ idempotent it SHALL key on something dossiq controls.
 `POST /api/store/packages/{id}/install` SHALL be refused to anyone who is no administrator before anything is written. It SHALL refuse a malformed id with 400, a package that is not on request with 404, and a package the installer refuses with 422.
 
 #### Scenario: A package that installs automatically
+@e2e exclude covered by tests/Unit/Controller/StorePackageControllerTest.php::testAPackageNotOnOfferIsNotInstalled and tests/Unit/Service/Setup/CaseTypePackageChoiceTest.php (an `install: auto` package is not offered) (phpunit)
 - GIVEN a package with `install: auto`
 - WHEN an administrator posts its install
 - THEN the answer is 404 and nothing is written
