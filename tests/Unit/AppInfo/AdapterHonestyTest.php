@@ -98,7 +98,6 @@ class NotAnAdapter {
 #[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
 #[UsesClass(\OCA\Dossiq\Service\BerichtenboxAdapter\IntegriqAdapter::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\FilinqTemplateEngineAdapter::class)]
-#[UsesClass(\OCA\Dossiq\Service\Registrar\ConfiguredAdapter::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\TemplateAdapterChoice::class)]
 #[UsesClass(\OCA\Dossiq\Service\Registrar\AdapterBinding::class)]
 class AdapterHonestyTest extends TestCase {
