@@ -29,7 +29,6 @@ use OCA\Dossiq\Service\Flow\OccurrenceRows;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use stdClass;
-use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A store answer of any shape reads as the id and title of every row with an id.

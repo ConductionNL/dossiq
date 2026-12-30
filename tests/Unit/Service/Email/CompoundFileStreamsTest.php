@@ -32,7 +32,6 @@ use OCA\Dossiq\Service\Email\CompoundFileStreams;
 use OCA\Dossiq\Tests\Support\CompoundFileBuilder;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(\OCA\Dossiq\Service\Email\CompoundFileStreams::class)]
 class CompoundFileStreamsTest extends TestCase {

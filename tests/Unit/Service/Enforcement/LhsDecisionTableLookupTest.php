@@ -44,7 +44,6 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(\OCA\Dossiq\Service\Enforcement\LhsDecisionTableLookup::class)]
 #[CoversClass(\OCA\Dossiq\Service\Dmn\StoredDecisionTables::class)]

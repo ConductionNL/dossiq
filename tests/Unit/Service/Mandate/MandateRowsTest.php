@@ -25,7 +25,6 @@ namespace OCA\Dossiq\Tests\Unit\Service\Mandate;
 use OCA\Dossiq\Service\Mandate\MandateRows;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(\OCA\Dossiq\Service\Mandate\MandateRows::class)]
 class MandateRowsTest extends TestCase {

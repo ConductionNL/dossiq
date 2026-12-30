@@ -29,7 +29,6 @@ namespace OCA\Dossiq\Tests\Unit\Service\Grant;
 use OCA\Dossiq\Service\Grant\StaatssteunClassifier;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  *

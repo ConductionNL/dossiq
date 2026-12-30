@@ -16,7 +16,6 @@ namespace OCA\Dossiq\Tests\Unit\Service\Flow;
 use OCA\Dossiq\Service\Flow\PlannedFlowQuery;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(\OCA\Dossiq\Service\Flow\PlannedFlowQuery::class)]
 class PlannedFlowQueryTest extends TestCase {

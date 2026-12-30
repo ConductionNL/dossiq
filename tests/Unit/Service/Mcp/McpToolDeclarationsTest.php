@@ -37,7 +37,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
-use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(\OCA\Dossiq\Service\Mcp\AppointmentTools::class)]
 #[CoversClass(\OCA\Dossiq\Service\Mcp\CaseTools::class)]

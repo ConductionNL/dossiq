@@ -28,7 +28,6 @@ use InvalidArgumentException;
 use OCA\Dossiq\Service\Drafts\CaseDraftData;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(\OCA\Dossiq\Service\Drafts\CaseDraftData::class)]
 class CaseDraftDataTest extends TestCase {

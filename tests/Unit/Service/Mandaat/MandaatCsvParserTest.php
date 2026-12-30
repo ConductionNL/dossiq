@@ -17,7 +17,6 @@ use OCA\Dossiq\Service\Mandaat\MandaatCsvParser;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
-use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(\OCA\Dossiq\Service\Mandaat\MandaatCsvParser::class)]
 class MandaatCsvParserTest extends TestCase {

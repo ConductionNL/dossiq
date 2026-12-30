@@ -25,7 +25,6 @@ namespace OCA\Dossiq\Tests\Unit\Service\Flow;
 use OCA\Dossiq\Service\Flow\FlowMigrationSummary;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Every count 0, no rows, and the note as given.

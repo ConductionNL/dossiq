@@ -25,7 +25,6 @@ use OCA\Dossiq\Service\Intake\IntakeTermStart;
 use OCA\Dossiq\Service\Term\WorkingDayRoll;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(\OCA\Dossiq\Service\Intake\IntakeTermStart::class)]
 class IntakeTermStartReceiptTest extends TestCase {

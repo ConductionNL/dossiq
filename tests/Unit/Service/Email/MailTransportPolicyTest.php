@@ -26,7 +26,6 @@ use OCA\Dossiq\Service\Email\MailTransportPolicy;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(\OCA\Dossiq\Service\Email\MailTransportPolicy::class)]
 class MailTransportPolicyTest extends TestCase {

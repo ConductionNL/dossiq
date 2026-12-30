@@ -24,7 +24,6 @@ use OCA\Dossiq\Service\Money\PayoutRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
-use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * What a payout request checks of itself: its IBAN and its account holder.

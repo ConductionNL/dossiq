@@ -27,7 +27,6 @@ use OCA\Dossiq\Service\External\IntegrationMode;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(\OCA\Dossiq\Service\External\IntegrationMode::class)]
 class IntegrationTierTest extends TestCase {
