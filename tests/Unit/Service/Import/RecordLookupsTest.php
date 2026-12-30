@@ -21,11 +21,10 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Import;
 
 use OCA\Dossiq\Service\Import\RecordLookups;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Service\Import\RecordLookups
- */
+#[CoversClass(\OCA\Dossiq\Service\Import\RecordLookups::class)]
 class RecordLookupsTest extends TestCase {
 
 	/**

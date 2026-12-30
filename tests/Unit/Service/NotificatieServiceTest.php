@@ -27,12 +27,11 @@ use OCA\Dossiq\Service\ZgwMappingService;
 use OCA\Integriq\Event\DeliveryRequestedEvent;
 use OCA\Integriq\Event\SourceRequestedEvent;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Dossiq\Service\NotificatieService
- */
+#[CoversClass(\OCA\Dossiq\Service\NotificatieService::class)]
 class NotificatieServiceTest extends TestCase {
 
 	/**

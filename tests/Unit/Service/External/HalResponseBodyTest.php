@@ -24,11 +24,10 @@ namespace OCA\Dossiq\Tests\Unit\Service\External;
 
 use OCA\Dossiq\Service\External\HalResponseBody;
 use OCP\Http\Client\IResponse;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Service\External\HalResponseBody
- */
+#[CoversClass(\OCA\Dossiq\Service\External\HalResponseBody::class)]
 class HalResponseBodyTest extends TestCase {
 
 	/**

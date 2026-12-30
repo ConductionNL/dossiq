@@ -47,9 +47,12 @@ use OCA\Dossiq\Service\Sharing\OpenRegisterSharingGateway;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Tests\Support\RealSchemaValidator;
 use OCA\Dossiq\Tests\Unit\Service\Transitions\SourceL10n;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * One saved share, in the shape OpenRegister hands back.
@@ -123,26 +126,25 @@ final class PssShareStore {
 /**
  * No share without a scope, and no scope without a consent.
  *
- * @covers \OCA\Dossiq\Service\CaseSharingService
- * @uses \OCA\Dossiq\Service\Custody\CaseTransferConsentGate
- * @uses \OCA\Dossiq\Service\Custody\ConsentRefusal
- * @uses \OCA\Dossiq\Service\Custody\ConsentStanding
- * @uses \OCA\Dossiq\Service\SettingsService
- * @uses \OCA\Dossiq\Service\Sharing\CaseAccessLinkService
- * @uses \OCA\Dossiq\Service\Access\CaseAccessQuestion
- * @uses \OCA\Dossiq\Service\Sharing\CaseLinkShares
- * @uses \OCA\Dossiq\Service\Sharing\CaseLinkShareRecord
- * @uses \OCA\Dossiq\Service\Sharing\FederatedCaseShareService
- * @uses \OCA\Dossiq\Service\Sharing\FederatedShareSnapshot
- * @uses \OCA\Dossiq\Service\Sharing\OpenRegisterSharingGateway
- * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
- * @uses \OCA\Dossiq\Service\CaseShare\ShareStore
- * @uses \OCA\Dossiq\Service\Custody\DossierRegister
- *
  * @spec openspec/specs/dossiq-sociaal-domein-avg-consent/spec.md
- * @uses \OCA\Dossiq\Service\Custody\StoredInstant
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseSharingService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\CaseTransferConsentGate::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\ConsentRefusal::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\ConsentStanding::class)]
+#[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Sharing\CaseAccessLinkService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseAccessQuestion::class)]
+#[UsesClass(\OCA\Dossiq\Service\Sharing\CaseLinkShares::class)]
+#[UsesClass(\OCA\Dossiq\Service\Sharing\CaseLinkShareRecord::class)]
+#[UsesClass(\OCA\Dossiq\Service\Sharing\FederatedCaseShareService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Sharing\FederatedShareSnapshot::class)]
+#[UsesClass(\OCA\Dossiq\Service\Sharing\OpenRegisterSharingGateway::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseShare\ShareStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\StoredInstant::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class PartnerShareScopeTest extends TestCase {
 
 	/**
@@ -387,9 +389,8 @@ class PartnerShareScopeTest extends TestCase {
 	 * @param string $key The settings key left unset.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider storeKeys
 	 */
+	#[DataProvider('storeKeys')]
 	public function testNoShareIsWrittenWithoutAConfiguredStore(string $key): void {
 		$this->seedConsent();
 		$this->unset = [$key];

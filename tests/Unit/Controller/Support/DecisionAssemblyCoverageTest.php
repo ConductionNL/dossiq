@@ -29,17 +29,19 @@ use OCA\Dossiq\Kernel\Contracts\DecisionLetterInterface;
 use OCA\Dossiq\Kernel\Contracts\AssessedDecisionInterface;
 use OCP\AppFramework\Http;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The decision assembly's answers when it succeeds and when unseen pages refuse it.
  *
- * @covers \OCA\Dossiq\Controller\Support\DecisionAssembly
  *
  * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-7
- * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\DecisionAssembly::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 final class DecisionAssemblyCoverageTest extends TestCase {
 
 	/**

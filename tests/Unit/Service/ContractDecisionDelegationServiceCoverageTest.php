@@ -30,16 +30,18 @@ use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 require_once __DIR__ . '/../../Support/function-shadows.php';
 
 /**
  * raiseRecordedDecision dispatches the caller's request unchanged and fails closed like the other raises.
  *
- * @covers \OCA\Dossiq\Service\ContractDecisionDelegationService
- * @uses \OCA\Dossiq\Service\DelegatedDecisionRequest
- * @uses \OCA\Dossiq\Service\DecisionStateRead
  */
+#[CoversClass(\OCA\Dossiq\Service\ContractDecisionDelegationService::class)]
+#[UsesClass(\OCA\Dossiq\Service\DelegatedDecisionRequest::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionStateRead::class)]
 class ContractDecisionDelegationServiceCoverageTest extends TestCase {
 
 	/**

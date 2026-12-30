@@ -35,6 +35,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -42,9 +43,8 @@ use RuntimeException;
 
 /**
  * Copy, Start and Plan follow-up behind their guards.
- *
- * @covers \OCA\Dossiq\Controller\CaseActionsController
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseActionsController::class)]
 class CaseActionsControllerTest extends TestCase {
 
 	/**

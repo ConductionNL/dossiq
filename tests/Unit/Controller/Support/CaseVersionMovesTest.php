@@ -32,14 +32,15 @@ use OCA\Dossiq\Kernel\Contracts\CaseVersionMoveInterface;
 use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for CaseVersionMoves.
- *
- * @covers \OCA\Dossiq\Controller\Support\CaseVersionMoves
- * @uses \OCA\Dossiq\Controller\Support\CaseCaller
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\CaseVersionMoves::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\CaseCaller::class)]
 final class CaseVersionMovesTest extends TestCase {
 
 	/**

@@ -30,13 +30,12 @@ use OCA\Dossiq\Service\Email\SenderIdentity;
 use OCA\Dossiq\Tests\Support\FakeMailGateway;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Email\SenderIdentity
- *
- * @uses \OCA\Dossiq\Service\Email\IntakeAccount
- * @uses \OCA\Dossiq\Exception\RefusedException
- */
+#[CoversClass(\OCA\Dossiq\Service\Email\SenderIdentity::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\IntakeAccount::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class SenderIdentityPerCaseTypeTest extends TestCase {
 
 	/**

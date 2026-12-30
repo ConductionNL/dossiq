@@ -29,15 +29,15 @@ use OCA\Dossiq\Service\Support\LanguageMapText;
 use OCA\Dossiq\Service\Transitions\CaseResultWriter;
 use OCA\Dossiq\Service\Transitions\StatusTypeLookup;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Lifecycle\EndingLanding
- * @uses   \OCA\Dossiq\Service\Lifecycle\StatusRows
- * @uses   \OCA\Dossiq\Exception\RefusedException
- * @uses   \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses   \OCA\Dossiq\Service\Support\RowList
- * @uses \OCA\Dossiq\Service\Lifecycle\EndingWrite
- */
+#[CoversClass(\OCA\Dossiq\Service\Lifecycle\EndingLanding::class)]
+#[UsesClass(\OCA\Dossiq\Service\Lifecycle\StatusRows::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\RowList::class)]
+#[UsesClass(\OCA\Dossiq\Service\Lifecycle\EndingWrite::class)]
 class EndingLandingTest extends TestCase {
 
 	/**

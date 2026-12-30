@@ -1,4 +1,4 @@
-/**
+/*!
  * What a selection actually holds, said in words.
  *
  * A handler who believes they selected four hundred cases and selected

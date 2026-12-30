@@ -29,15 +29,17 @@ use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A warm transfer is created open, answered once, only by the employee it was
  * sent to, and every failure surfaces as a fixed message.
  *
- * @covers \OCA\Dossiq\Service\DoorverbindingService
- * @uses   \OCA\Dossiq\Service\Support\CastArray
- * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  */
+#[CoversClass(\OCA\Dossiq\Service\DoorverbindingService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\CastArray::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 class DoorverbindingServiceTest extends TestCase {
 
 	/**

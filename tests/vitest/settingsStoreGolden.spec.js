@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * Golden test for the settings store's fetch and save: the request each makes,
  * the state it leaves and what it answers, recorded before they were split.
  *

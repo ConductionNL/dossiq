@@ -30,12 +30,12 @@ use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\CaseVoorbladService
- * @uses \OCA\Dossiq\Service\Support\CastArray
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[CoversClass(\OCA\Dossiq\Service\CaseVoorbladService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\CastArray::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class CaseVoorbladServiceTest extends TestCase {
 
 	/**

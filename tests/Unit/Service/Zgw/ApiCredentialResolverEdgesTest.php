@@ -39,13 +39,15 @@ use OCP\Security\Ip\IRange;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The resolver as the container builds it: the connection address read from the request's server values.
  *
- * @covers \OCA\Dossiq\Service\Zgw\ApiCredentialResolver
- * @uses \OCA\Dossiq\Service\ZgwAuthValidationException
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ApiCredentialResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\ZgwAuthValidationException::class)]
 class ApiCredentialResolverEdgesTest extends TestCase {
 	private const HEADER = 'X-SSL-Client-SHA256';
 

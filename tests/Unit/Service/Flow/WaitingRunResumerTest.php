@@ -24,14 +24,13 @@ use OCA\Dossiq\Service\Flow\WaitingRunResumer;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunMapper;
 use OCA\OpenRegister\Service\Flow\FlowRunService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Service\Flow\WaitingRunResumer
- */
+#[CoversClass(\OCA\Dossiq\Service\Flow\WaitingRunResumer::class)]
 class WaitingRunResumerTest extends TestCase {
 
 	/**

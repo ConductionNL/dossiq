@@ -33,21 +33,22 @@ namespace OCA\Dossiq\Tests\Unit\Settings;
 
 use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
 use OCA\Dossiq\Service\Settings\SchemaSlugMap;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Asserts every shipped seed payload only writes properties its schema declares.
  *
- * @covers \OCA\Dossiq\Service\CaseDefinition\PackageInstaller
  *
  * `RegisterFragmentMerger` is declared as USED, not covered: the test reads a
  * merged register to know which properties a schema declares, so it executes
  * the merger without asserting anything about it. Without the tag, PHPUnit's
  * strict-coverage mode marks the test risky, which only shows up under a
  * coverage driver and so is green locally and red in CI.
- *
- * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\PackageInstaller::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 class SeedPayloadSchemaConformanceTest extends TestCase {
 
 	/**

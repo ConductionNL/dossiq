@@ -17,13 +17,12 @@ namespace OCA\Dossiq\Tests\Unit\Service\Complaint;
 use OCA\Dossiq\Service\Complaint\ComplaintPatternFigures;
 use OCA\Dossiq\Service\Complaint\QuarterPeriod;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Complaint\ComplaintPatternFigures
- *
- * @uses \OCA\Dossiq\Service\Complaint\QuarterPeriod
- * @uses \OCA\Dossiq\Service\Term\DayCount
- */
+#[CoversClass(\OCA\Dossiq\Service\Complaint\ComplaintPatternFigures::class)]
+#[UsesClass(\OCA\Dossiq\Service\Complaint\QuarterPeriod::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
 class ComplaintPatternFiguresTest extends TestCase {
 
 	/**

@@ -27,6 +27,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The writes that replace a case go through openregister's
@@ -36,12 +38,12 @@ use Psr\Log\LoggerInterface;
  * any other shape is a TypeError, and both writers catch that and report a
  * failed member rather than throwing it.
  *
- * @covers \OCA\Dossiq\BulkAction\SetCaseAttributeAction
- * @covers \OCA\Dossiq\Service\Support\CaseAssigneeWriter
- * @uses \OCA\Dossiq\Service\Support\ReassignmentBatch
- * @uses \OCA\Dossiq\BulkAction\BulkOutcome
- * @uses \OCA\Dossiq\Service\Support\ReassignedItem
  */
+#[CoversClass(\OCA\Dossiq\BulkAction\SetCaseAttributeAction::class)]
+#[CoversClass(\OCA\Dossiq\Service\Support\CaseAssigneeWriter::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReassignmentBatch::class)]
+#[UsesClass(\OCA\Dossiq\BulkAction\BulkOutcome::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReassignedItem::class)]
 final class UpdateObjectCallShapeTest extends TestCase {
 
 	/**

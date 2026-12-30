@@ -29,14 +29,14 @@ use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\MandaatImportService
- * @covers \OCA\Dossiq\Service\Mandaat\MandaatRepository
- * @covers \OCA\Dossiq\Service\Mandaat\MandaatCsvParser
- * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaWriter
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[CoversClass(\OCA\Dossiq\Service\MandaatImportService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Mandaat\MandaatRepository::class)]
+#[CoversClass(\OCA\Dossiq\Service\Mandaat\MandaatCsvParser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ConfiguredSchemaWriter::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class MandaatImportServiceTest extends TestCase {
 	private FakeTermijnStore $objects;
 	private MandaatImportService $service;

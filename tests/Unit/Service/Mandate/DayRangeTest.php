@@ -20,13 +20,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Mandate;
 
 use OCA\Dossiq\Service\Mandate\DayRange;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A range includes its first and last day, reads a timestamp by its day and never holds an empty value.
- *
- * @covers \OCA\Dossiq\Service\Mandate\DayRange
  */
+#[CoversClass(\OCA\Dossiq\Service\Mandate\DayRange::class)]
 class DayRangeTest extends TestCase {
 
 	/**

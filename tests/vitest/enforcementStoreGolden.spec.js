@@ -131,7 +131,7 @@ describe('createAction golden', () => {
 		const saved = await store.createAction(data)
 
 		expect(data.intervention).toBe('Last onder dwangsom')
-		expect(saveObject).toHaveBeenCalledWith('handhavingsactie', {
+		expect(saveObject).toHaveBeenCalledWith('enforcementAction', {
 			severity: 'gering',
 			behaviour: 'calculerend',
 			case: 'c1',

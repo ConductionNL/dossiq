@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -32,7 +32,6 @@ export function deleteRefusalText(answer, name) {
 			'dossiq',
 			'Not deleted: {name} is used by {caseType}. Take the step out there first.',
 			{ name, caseType: String(answer?.usedBy ?? '') },
-			undefined,
 			{ escape: false },
 		)
 	}
@@ -79,7 +78,7 @@ export async function deleteReusableStep({ item }, confirmFn = askToDelete) {
 	const name = String(item?.name ?? '')
 	if (
 		!(await confirmFn(
-			t('dossiq', 'Delete the reusable step {name}?', { name }, undefined, {
+			t('dossiq', 'Delete the reusable step {name}?', { name }, {
 				escape: false,
 			}),
 		))

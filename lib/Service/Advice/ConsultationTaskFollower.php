@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Advice;
 
 use OCA\Dossiq\Service\Task\EngineTaskKeyedGateway;
+use OCA\OpenRegister\Kernel\Contracts\Value\TaskActorRef;
 use OCP\IUserSession;
 
 /**
@@ -109,7 +110,7 @@ class ConsultationTaskFollower {
 			return false;
 		}
 
-		return $this->tasks->editDueDate(taskId: $taskId, dueDate: $newDeadline, actor: $this->actor());
+		return $this->tasks->editDueDate(task: new TaskActorRef(uuid: $taskId, actor: $this->actor()), dueDate: $newDeadline);
 	}//end extend()
 
 	/**

@@ -25,14 +25,15 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Repair\Support;
 
 use OCA\Dossiq\Repair\Support\RepairSchema;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * One search over the schema passes the filters through with the register and schema.
- *
- * @covers \OCA\Dossiq\Repair\Support\RepairSchema
- * @uses   \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Repair\Support\RepairSchema::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class RepairSchemaCoverageTest extends TestCase {
 
 	/**

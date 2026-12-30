@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -14,6 +14,7 @@
  *
  * @spec exclude remote conditions read once per record are specified in nextcloud-vue (remote-conditions-read-once-per-record, action-buttons); this test pins dossiq's use of it.
  */
+
 import { buildManifest } from '@conduction/nextcloud-vue/src/utils/buildManifest.js'
 import { mount } from '@vue/test-utils'
 import fs from 'fs'

@@ -1,4 +1,4 @@
-/**
+/*!
  * The read and the in-place update the case-panel stores (advice,
  * enforcement, inspection) share for the objects they list.
  *
@@ -11,7 +11,7 @@ import { useObjectStore } from './object.js'
 /**
  * Read the objects of one schema that match a filter, at most 100.
  *
- * @param {string} schema The schema slug, e.g. `adviesAanvraag`.
+ * @param {string} schema The schema slug, e.g. `adviceRequestRecord`.
  * @param {object} filter What the objects must match, e.g. `{ case: caseId }`.
  * @return {Promise<Array>} The objects; an empty list when the answer holds none.
  * @spec openspec/specs/vth-module/spec.md

@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden test for validateTaskTransition: the answer for every pair of
  * statuses, recorded before the function was split into steps.
  *

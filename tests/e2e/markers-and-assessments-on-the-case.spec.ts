@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Dossiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -174,13 +174,13 @@ test.describe('A case says what needs looking at, and who said so', () => {
 
 		// The marker: an advice request nobody answered by the date it was
 		// asked for. The CONDITION is seeded, never the marker, and it is
-		// seeded as its own `adviesAanvraag` object because a request points
+		// seeded as its own `adviceRequestRecord` object because a request points
 		// back at the case rather than living on it. Its deadline is past, so
 		// the advice timer may store it `expired` at once; that still counts
 		// as overdue, because expiry is not an answer.
 		await seed('marked', plainType)
 		markedAdvice = objectId(
-			await createObject(api, token, 'adviesAanvraag', {
+			await createObject(api, token, 'adviceRequestRecord', {
 				case: cases.marked,
 				type: 'extern',
 				subject: `${RUN_PREFIX} advies brandveiligheid`,
@@ -583,7 +583,7 @@ test.describe('A case says what needs looking at, and who said so', () => {
 		// The work: the advice arrived, late (expired -> received is allowed).
 		// No gesture anywhere touches the marker, and the case itself is saved
 		// only to trigger the derivation that reads the request again.
-		await updateObject(api, token, 'adviesAanvraag', markedAdvice, {
+		await updateObject(api, token, 'adviceRequestRecord', markedAdvice, {
 			status: 'received',
 		})
 		await updateObject(api, token, 'case', cases.marked, {

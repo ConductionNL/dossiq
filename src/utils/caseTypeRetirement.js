@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -113,7 +113,6 @@ export function withdrawCaseType({ item }) {
 				'dossiq',
 				'{title} is withdrawn. It no longer appears under New case; its running cases stay readable and can be finished.',
 				{ title: title || t('dossiq', 'The case type') },
-				undefined,
 				{ escape: false },
 			),
 	})
@@ -134,7 +133,6 @@ export function restoreWithdrawnCaseType({ item }) {
 				'dossiq',
 				'{title} is restored and appears under New case again.',
 				{ title: title || t('dossiq', 'The case type') },
-				undefined,
 				{ escape: false },
 			),
 	})

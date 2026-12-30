@@ -15,13 +15,12 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Catalogue;
 
 use OCA\Dossiq\Service\Catalogue\ObjectTypeSchemaResolver;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Dossiq\Service\Catalogue\ObjectTypeSchemaResolver
- */
+#[CoversClass(\OCA\Dossiq\Service\Catalogue\ObjectTypeSchemaResolver::class)]
 class ObjectTypeSchemaNamingTest extends TestCase {
 
 	private function resolver(): ObjectTypeSchemaResolver {

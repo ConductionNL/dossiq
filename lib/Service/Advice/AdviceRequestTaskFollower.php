@@ -25,14 +25,14 @@ namespace OCA\Dossiq\Service\Advice;
 use OCA\Dossiq\Service\Task\EngineTaskKeyedGateway;
 
 /**
- * Ends an adviesAanvraag's task as its row is answered or expires, while both stores are written.
+ * Ends an adviceRequestRecord's task as its row is answered or expires, while both stores are written.
  *
  * @spec openspec/changes/advice-onto-task/tasks.md
  */
 class AdviceRequestTaskFollower {
 
 	/**
-	 * The adviesAanvraag statuses that end its task.
+	 * The adviceRequestRecord statuses that end its task.
 	 *
 	 * @var list<string>
 	 */
@@ -53,7 +53,7 @@ class AdviceRequestTaskFollower {
 	}//end __construct()
 
 	/**
-	 * Follow an adviesAanvraag's answer or expiry onto its task.
+	 * Follow an adviceRequestRecord's answer or expiry onto its task.
 	 *
 	 * `received` completes the task with the advice text as its result, by the
 	 * acting user; an external advice (`type: extern`) is closed by dossiq as
@@ -61,7 +61,7 @@ class AdviceRequestTaskFollower {
 	 * Any other status, the schema store, or a row without a keyed task leaves
 	 * the engine alone.
 	 *
-	 * @param string                                                         $rowId      The adviesAanvraag uuid.
+	 * @param string                                                         $rowId      The adviceRequestRecord uuid.
 	 * @param array{update: array<string, mixed>, row: array<string, mixed>} $transition The patch the transition wrote, and the row as saved.
 	 *
 	 * @return boolean Whether a task followed.
@@ -86,7 +86,7 @@ class AdviceRequestTaskFollower {
 	/**
 	 * The engine task a transition follows; empty when the status leaves the task as it is or no task exists.
 	 *
-	 * @param string $rowId  The adviesAanvraag uuid.
+	 * @param string $rowId  The adviceRequestRecord uuid.
 	 * @param string $status The status the transition wrote.
 	 *
 	 * @return string

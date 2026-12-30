@@ -34,19 +34,20 @@ use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use OCA\Dossiq\Tests\Unit\Service\Transitions\SourceL10n;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A remedy term is armed the moment it is bound, so it runs out.
  *
- * @covers \OCA\Dossiq\Service\Term\RemedyTermTimer
- * @covers \OCA\Dossiq\Service\DecisionDocument\CaseRemedy
- * @uses   \OCA\Dossiq\Service\DecisionDocument\RemedyClauseDeclaration
- * @uses   \OCA\Dossiq\Service\TermKind
- *
  * @spec openspec/changes/archive/2026-12-07-one-term-capability/specs/termijn-binding/spec.md#requirement-what-happens-when-a-remedy-term-expires-is-declared-req-term-one-02
- * @uses \OCA\Dossiq\Service\Support\StoredArray
- * @uses \OCA\Dossiq\Service\LeadTimeClock
  */
+#[CoversClass(\OCA\Dossiq\Service\Term\RemedyTermTimer::class)]
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\CaseRemedy::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\RemedyClauseDeclaration::class)]
+#[UsesClass(\OCA\Dossiq\Service\TermKind::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\StoredArray::class)]
+#[UsesClass(\OCA\Dossiq\Service\LeadTimeClock::class)]
 final class RemedyTermTimerTest extends TestCase {
 	/**
 	 * The armed timer's id is stored on the instance; no timer leaves it as it was.

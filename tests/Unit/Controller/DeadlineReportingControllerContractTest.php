@@ -48,28 +48,29 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCA\Dossiq\Service\Reporting\ReportingAudience;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Wire-contract tests for DeadlineReportingController.
- *
- * @covers \OCA\Dossiq\Controller\DeadlineReportingController
- * @uses \OCA\Dossiq\Service\DeadlineReportingService
- * @uses \OCA\Dossiq\Service\Reporting\ReportingAudience
- * @uses \OCA\Dossiq\Service\Term\FirstResponseOutcome
- * @uses \OCA\Dossiq\Service\Term\TermCaseTypeResolver
- * @uses \OCA\Dossiq\Service\Term\TermOutcome
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses \OCA\Dossiq\Service\Term\DayCount
- * @uses \OCA\Dossiq\Service\Reporting\PerTypeRows
- * @uses \OCA\Dossiq\Service\Term\TermDashboardFigures
- * @uses \OCA\Dossiq\Service\Reporting\AnnualPayoutStatement
- * @uses \OCA\Dossiq\Service\Term\TermLookups
- * @uses \OCA\Dossiq\Service\Support\ReferenceId
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Controller\DeadlineReportingController::class)]
+#[UsesClass(\OCA\Dossiq\Service\DeadlineReportingService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Reporting\ReportingAudience::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\FirstResponseOutcome::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermCaseTypeResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermOutcome::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
+#[UsesClass(\OCA\Dossiq\Service\Reporting\PerTypeRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermDashboardFigures::class)]
+#[UsesClass(\OCA\Dossiq\Service\Reporting\AnnualPayoutStatement::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermLookups::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReferenceId::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class DeadlineReportingControllerContractTest extends TestCase {
 
 	/**

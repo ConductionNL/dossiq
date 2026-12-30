@@ -36,15 +36,15 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Tests for AiController::classify(), summarize() and suggestRouting().
- *
- * @covers \OCA\Dossiq\Controller\AiController
  */
+#[CoversClass(\OCA\Dossiq\Controller\AiController::class)]
 class AiControllerClassifySummarizeTest extends TestCase {
 
 	/**

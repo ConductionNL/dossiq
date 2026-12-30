@@ -30,12 +30,12 @@ use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\ContractDecisionDelegationService
- * @uses \OCA\Dossiq\Service\DelegatedDecisionRequest
- * @uses \OCA\Dossiq\Service\DecisionStateRead
- */
+#[CoversClass(\OCA\Dossiq\Service\ContractDecisionDelegationService::class)]
+#[UsesClass(\OCA\Dossiq\Service\DelegatedDecisionRequest::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionStateRead::class)]
 class DecisionDelegationGoldenTest extends TestCase {
 
 	/**

@@ -16,11 +16,10 @@ namespace OCA\Dossiq\Tests\Unit\Settings;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Service\Term\AnchoredDeadline;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 class DeadlineRulePackagesTest extends TestCase {
 
 	/**

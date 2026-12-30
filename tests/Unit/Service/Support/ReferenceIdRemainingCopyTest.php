@@ -29,19 +29,21 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Support;
 
 use OCA\Dossiq\Listener\CaseCompletedSatisfactionListener;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 use stdClass;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Every copy reads the same id from the same reference.
  *
- * @covers \OCA\Dossiq\Listener\CaseCompletedSatisfactionListener
- *
  * @spec openspec/specs/case-management/spec.md
- * @uses \OCA\Dossiq\Service\Support\ReferenceId
  */
+#[CoversClass(\OCA\Dossiq\Listener\CaseCompletedSatisfactionListener::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReferenceId::class)]
 class ReferenceIdRemainingCopyTest extends TestCase {
 	/**
 	 * Every class carrying a copy, crossed with every kind of reference.
@@ -82,10 +84,9 @@ class ReferenceIdRemainingCopyTest extends TestCase {
 	 * @param mixed        $value    The reference.
 	 * @param string       $expected The id it reads.
 	 *
-	 * @dataProvider cases
-	 *
 	 * @return void
 	 */
+	#[DataProvider('cases')]
 	public function testTheReferenceGivesTheExpectedId(string $copy, mixed $value, string $expected): void {
 		[$class, $method] = explode(separator: '::', string: $copy);
 		$subject = (new ReflectionClass($class))->newInstanceWithoutConstructor();

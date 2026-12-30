@@ -33,14 +33,14 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for WidgetAudienceController.
- *
- * @covers \OCA\Dossiq\Controller\WidgetAudienceController
  */
+#[CoversClass(\OCA\Dossiq\Controller\WidgetAudienceController::class)]
 class WidgetAudienceControllerTest extends TestCase {
 
 	/**

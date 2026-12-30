@@ -25,15 +25,15 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Enforcement;
 
 use OCA\Dossiq\Service\Enforcement\LhsMatrixCells;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * One rule per cell, none when a cell is off its axes.
  *
- * @covers \OCA\Dossiq\Service\Enforcement\LhsMatrixCells
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Enforcement\LhsMatrixCells::class)]
 class LhsMatrixCellsTest extends TestCase {
 
 	/**

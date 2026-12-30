@@ -29,14 +29,16 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\L10N\IFactory;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A finding is its own record on the case, with a verdict its case type declares.
  *
- * @covers \OCA\Dossiq\Service\Finding\FindingRecorder
- * @uses   \OCA\Dossiq\Service\Support\CaseRegisterReads
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\Finding\FindingRecorder::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\CaseRegisterReads::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class FindingRecorderTest extends TestCase {
 
 	/**

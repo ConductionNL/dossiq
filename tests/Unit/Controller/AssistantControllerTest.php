@@ -40,17 +40,16 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Dossiq\Controller\AssistantController
- *
- * @uses \OCA\Dossiq\Service\Assistant\HermiqAssistantException
- * @uses \OCA\Dossiq\Service\Assistant\HermiqAiFeatureClient
- * @uses \OCA\Dossiq\Service\Ai\CaseTypeAiFeatures
- */
+#[UsesClass(\OCA\Dossiq\Service\Assistant\HermiqAssistantException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Assistant\HermiqAiFeatureClient::class)]
+#[UsesClass(\OCA\Dossiq\Service\Ai\CaseTypeAiFeatures::class)]
+#[CoversClass(\OCA\Dossiq\Controller\AssistantController::class)]
 class AssistantControllerTest extends TestCase {
 	/**
 	 * Mock request.

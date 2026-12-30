@@ -29,11 +29,10 @@ namespace OCA\Dossiq\Tests\Unit\AppInfo;
 
 use OCA\Dossiq\Middleware\MiddlewareRegistrar;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Middleware\MiddlewareRegistrar
- */
+#[CoversClass(\OCA\Dossiq\Middleware\MiddlewareRegistrar::class)]
 class MiddlewareRegistrarTest extends TestCase {
 	/**
 	 * No isolation middleware is registered.

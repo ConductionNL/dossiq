@@ -22,15 +22,15 @@ namespace OCA\Dossiq\Tests\Unit\Service\Intake;
 
 use OCA\Dossiq\Service\Intake\CompletenessItems;
 use OCA\Dossiq\Service\Intake\IntakeRequirements;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The completeness items a case type declares.
  *
- * @covers \OCA\Dossiq\Service\Intake\CompletenessItems
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Intake\CompletenessItems::class)]
 class CompletenessItemsTest extends TestCase {
 
 	/**

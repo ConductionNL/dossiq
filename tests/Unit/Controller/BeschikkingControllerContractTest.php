@@ -37,18 +37,19 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Wire-contract tests for BeschikkingController::auditPakket().
- *
- * @covers \OCA\Dossiq\Controller\BeschikkingController
- * @uses \OCA\Dossiq\Controller\Support\JsonRequestBody
- * @uses \OCA\Dossiq\Controller\Support\ComposeRequestBody
- * @uses \OCA\Dossiq\Controller\Support\AnswersOpenRegisterRefusals
  */
+#[UsesClass(\OCA\Dossiq\Controller\Support\JsonRequestBody::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ComposeRequestBody::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\AnswersOpenRegisterRefusals::class)]
+#[CoversClass(\OCA\Dossiq\Controller\BeschikkingController::class)]
 class BeschikkingControllerContractTest extends TestCase {
 
 	/**

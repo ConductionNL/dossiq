@@ -34,14 +34,16 @@ use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Golden tests for CaseEmailService::processInbound().
  *
- * @covers \OCA\Dossiq\Service\CaseEmailService
- * @covers \OCA\Dossiq\Service\Email\ReceivedEmail
- * @uses \OCA\Dossiq\Service\Email\SentMailRecorder
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseEmailService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Email\ReceivedEmail::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\SentMailRecorder::class)]
 class CaseEmailInboundGoldenTest extends TestCase {
 
 	/**

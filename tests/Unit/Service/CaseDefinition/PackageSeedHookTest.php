@@ -16,11 +16,10 @@ namespace OCA\Dossiq\Tests\Unit\Service\CaseDefinition;
 use OCA\Dossiq\Kernel\Contracts\ExampleSetSeedHookInterface;
 use OCA\Dossiq\Kernel\Contracts\PackageInstallerInterface;
 use OCA\Dossiq\Service\CaseDefinition\PackageSeedHook;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Service\CaseDefinition\PackageSeedHook
- */
+#[CoversClass(\OCA\Dossiq\Service\CaseDefinition\PackageSeedHook::class)]
 class PackageSeedHookTest extends TestCase {
 
 	public function testItIsTheSeedHookShapeOpenRegisterCalls(): void {

@@ -32,6 +32,8 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 use OCP\AppFramework\Http;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,12 +41,11 @@ use RuntimeException;
 
 /**
  * The own-applicatie read and the failing lookups.
- *
- * @covers \OCA\Dossiq\Controller\AcController
- * @uses   \OCA\Dossiq\Controller\Support\ApplicatieDirectory
- * @uses   \OCA\Dossiq\Controller\Support\ApplicatieRepresentation
- * @uses   \OCA\Dossiq\Controller\Support\AutorisatieHandler
  */
+#[UsesClass(\OCA\Dossiq\Controller\Support\ApplicatieDirectory::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ApplicatieRepresentation::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\AutorisatieHandler::class)]
+#[CoversClass(\OCA\Dossiq\Controller\AcController::class)]
 class AcControllerCoverageTest extends TestCase {
 
 	use StubsZgwServiceParts;

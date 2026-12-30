@@ -35,6 +35,8 @@ use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * An object service stand-in that records what is saved and finds by id.
@@ -81,12 +83,10 @@ class RecordingAdviceStore {
 	}
 }
 
-/**
- * @covers \OCA\Dossiq\Service\DecisionAdvice\DecisionAdviceService
- * @covers \OCA\Dossiq\Service\DecisionAdvice\DecisionAdviceRefusal
- * @covers \OCA\Dossiq\Service\DecisionAdvice\DecisionAdviceStore
- * @uses   \OCA\Dossiq\Service\DecisionAdvice\AdviceTable
- */
+#[CoversClass(\OCA\Dossiq\Service\DecisionAdvice\DecisionAdviceService::class)]
+#[CoversClass(\OCA\Dossiq\Service\DecisionAdvice\DecisionAdviceRefusal::class)]
+#[CoversClass(\OCA\Dossiq\Service\DecisionAdvice\DecisionAdviceStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionAdvice\AdviceTable::class)]
 class DecisionAdviceServiceTest extends TestCase {
 
 	private const TABLE = [

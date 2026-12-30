@@ -5,7 +5,7 @@
  *
  * Controller for case share creation/revocation and case transfer workflow.
  *
- * Pure CRUD over the caseShare / partnerOrganization / casetransfer schemas
+ * Pure CRUD over the caseShare / partnerOrganization / caseTransfer schemas
  * is handled by the OpenRegister manifest renderer; this controller only
  * owns the domain-specific endpoints (token generation, audit logging,
  * transfer accept/reject).
@@ -317,10 +317,6 @@ class CaseSharingController extends Controller {
 	 * @spec openspec/specs/case-share-via-shares-leaf/spec.md#requirement-a-case-share-mints-an-openregister-access-link-req-cal-01
 	 */
 	private function optionalText(mixed $value): ?string {
-		if ($value === null) {
-			return null;
-		}
-
 		$text = trim((string)$value);
 		if ($text === '') {
 			return null;

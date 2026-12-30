@@ -32,6 +32,8 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -51,13 +53,12 @@ interface DsoTransitionBodyRequest extends IRequest {
 
 /**
  * A valid status moves a case the user may change, and a case they may not reach is not found.
- *
- * @covers \OCA\Dossiq\Controller\DsoController
- * @uses   \OCA\Dossiq\Controller\Support\SignedInCaller
- * @uses   \OCA\Dossiq\Controller\Support\KeepsReadableCaseRows
- * @uses   \OCA\Dossiq\Controller\Support\RequestBodyFields
- * @uses   \OCA\Dossiq\Controller\Support\JsonRequestBody
  */
+#[CoversClass(\OCA\Dossiq\Controller\DsoController::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\SignedInCaller::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\KeepsReadableCaseRows::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\RequestBodyFields::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\JsonRequestBody::class)]
 class DsoControllerTransitionCoverageTest extends TestCase {
 
 	/**

@@ -23,12 +23,11 @@ namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 use OCA\Dossiq\Controller\Support\PublicEntryPoints;
 use OCP\AppFramework\Http\Response;
 use OCP\AppFramework\Http\TemplateResponse;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
-/**
- * @covers \OCA\Dossiq\Controller\Support\PublicEntryPoints
- */
+#[CoversClass(\OCA\Dossiq\Controller\Support\PublicEntryPoints::class)]
 class PublicEntryPointsTest extends TestCase {
 
 	/**

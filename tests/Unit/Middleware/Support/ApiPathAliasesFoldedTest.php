@@ -18,18 +18,19 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Middleware\Support;
 
 use OCA\Dossiq\Middleware\Support\ApiPathAliases;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * An unversioned route and its `/api/v1/` alias become one route wherever that
  * answers the same requests in the same order, and expanded() gives back the
  * declaration withVersionedAliases() gives.
- *
- * @covers \OCA\Dossiq\Middleware\Support\ApiPathAliases
- * @uses   \OCA\Dossiq\Middleware\Support\StandardProtocolPaths
- * @uses \OCA\Dossiq\Middleware\Support\FoldedApiRoute
- * @uses \OCA\Dossiq\Middleware\Support\RouteOrder
  */
+#[CoversClass(\OCA\Dossiq\Middleware\Support\ApiPathAliases::class)]
+#[UsesClass(\OCA\Dossiq\Middleware\Support\StandardProtocolPaths::class)]
+#[UsesClass(\OCA\Dossiq\Middleware\Support\FoldedApiRoute::class)]
+#[UsesClass(\OCA\Dossiq\Middleware\Support\RouteOrder::class)]
 class ApiPathAliasesFoldedTest extends TestCase {
 
 	/**

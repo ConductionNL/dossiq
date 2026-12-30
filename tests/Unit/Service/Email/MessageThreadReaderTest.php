@@ -20,13 +20,12 @@ namespace OCA\Dossiq\Tests\Unit\Service\Email;
 use OCA\Dossiq\Service\Email\CompoundFileStreams;
 use OCA\Dossiq\Service\Email\MessageThreadReader;
 use OCA\Dossiq\Tests\Support\CompoundFileBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Service\Email\MessageThreadReader
- * @covers \OCA\Dossiq\Service\Email\MessageThreadHeaders
- * @covers \OCA\Dossiq\Service\Email\CompoundFileStreams
- */
+#[CoversClass(\OCA\Dossiq\Service\Email\MessageThreadReader::class)]
+#[CoversClass(\OCA\Dossiq\Service\Email\MessageThreadHeaders::class)]
+#[CoversClass(\OCA\Dossiq\Service\Email\CompoundFileStreams::class)]
 class MessageThreadReaderTest extends TestCase {
 
 	/**

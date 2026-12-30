@@ -17,14 +17,14 @@ use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
 use OCA\Dossiq\SetupCheck\BackgroundServiceAccountCheck;
 use OCP\IL10N;
 use OCP\SetupCheck\SetupResult;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\SetupCheck\BackgroundServiceAccountCheck
- * @uses   \OCA\Dossiq\SetupCheck\SetupOutcome
- */
+#[CoversClass(\OCA\Dossiq\SetupCheck\BackgroundServiceAccountCheck::class)]
+#[UsesClass(\OCA\Dossiq\SetupCheck\SetupOutcome::class)]
 class BackgroundServiceAccountCheckTest extends TestCase {
 
 	private const UNTIL = 'Until you choose one in the Dossiq settings, reminders on suspended terms are not sent and nothing is saved.';

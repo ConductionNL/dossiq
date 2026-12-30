@@ -30,13 +30,13 @@ use DateTimeImmutable;
 use OCA\Dossiq\Service\Kcc\RoutingEngine;
 use OCA\Dossiq\Service\Kcc\RoutingTableEvaluator;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Kcc\RoutingTableEvaluator
- * @covers \OCA\Dossiq\Service\Kcc\RoutingEngine
- * @uses \OCA\Dossiq\Service\Kcc\RoutingRuleOrder
- * @uses \OCA\Dossiq\Service\Kcc\RuleConditions
- */
+#[CoversClass(\OCA\Dossiq\Service\Kcc\RoutingTableEvaluator::class)]
+#[CoversClass(\OCA\Dossiq\Service\Kcc\RoutingEngine::class)]
+#[UsesClass(\OCA\Dossiq\Service\Kcc\RoutingRuleOrder::class)]
+#[UsesClass(\OCA\Dossiq\Service\Kcc\RuleConditions::class)]
 class KccRoutingParityTest extends TestCase {
 
 	/**

@@ -26,14 +26,13 @@ use OCA\Dossiq\Service\Email\CaseEmailMatchPreferences;
 use OCA\Dossiq\Service\Email\MailMessageSource;
 use OCP\Config\IUserConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Service\Email\MailMessageSource
- * @covers \OCA\Dossiq\Service\Email\CaseEmailMatchPreferences
- */
+#[CoversClass(\OCA\Dossiq\Service\Email\MailMessageSource::class)]
+#[CoversClass(\OCA\Dossiq\Service\Email\CaseEmailMatchPreferences::class)]
 class MailSourceFailuresTest extends TestCase {
 
 	/**

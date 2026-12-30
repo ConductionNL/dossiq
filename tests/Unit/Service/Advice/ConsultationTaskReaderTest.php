@@ -25,15 +25,15 @@ namespace OCA\Dossiq\Tests\Unit\Service\Advice;
 use OCA\Dossiq\Service\Advice\AdviceTaskStore;
 use OCA\Dossiq\Service\Advice\ConsultationTaskReader;
 use OCA\Dossiq\Service\Task\EngineTaskKeyedGateway;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A case's consultations read from their tasks, each as the consultation row it stands for.
  *
- * @covers \OCA\Dossiq\Service\Advice\ConsultationTaskReader
- *
  * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-cases-consultations-read-the-store-the-setting-names-req-adv-task-05
  */
+#[CoversClass(\OCA\Dossiq\Service\Advice\ConsultationTaskReader::class)]
 class ConsultationTaskReaderTest extends TestCase {
 
 	/**

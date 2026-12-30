@@ -1,4 +1,4 @@
-/**
+/*!
  * What a case type opens to its applicant in the portal, read and written.
  *
  * The case type editor's Portal section draws a form; this module turns the
@@ -19,6 +19,7 @@
  *
  * @spec openspec/specs/portal-contribution/spec.md
  */
+
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 

@@ -29,12 +29,13 @@ use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Unit tests for BurgerIdentificationService.
  *
- * @covers \OCA\Dossiq\Service\BurgerIdentificationService
  */
+#[CoversClass(\OCA\Dossiq\Service\BurgerIdentificationService::class)]
 class BurgerIdentificationServiceTest extends TestCase {
 
 	/**

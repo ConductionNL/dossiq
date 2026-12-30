@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Dossiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -85,7 +85,7 @@ test.describe('handing a case over from the case page', () => {
 	})
 
 	test.afterAll(async () => {
-		await cleanupRunObjects(api, token, ['case', 'casetransfer'])
+		await cleanupRunObjects(api, token, ['case', 'caseTransfer'])
 		await api.delete(
 			`/ocs/v2.php/cloud/groups/${encodeURIComponent(TEAM)}?format=json`,
 			{
@@ -135,7 +135,7 @@ test.describe('handing a case over from the case page', () => {
 		expect(response.ok(), `handover -> ${response.status()}`).toBeTruthy()
 		const transfer = await response.json()
 		// The dialog wrote the transfer record; teardown removes it with the case.
-		trackCreatedObject('casetransfer', objectId(transfer))
+		trackCreatedObject('caseTransfer', objectId(transfer))
 		expect(transfer.doorzending).toBe(false)
 		// Nobody outside is told about a move inside the organisation.
 		expect(transfer.announcement.reason).toBe('internal-move')

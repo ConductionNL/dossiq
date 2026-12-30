@@ -20,14 +20,15 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
- * @covers \OCA\Dossiq\Service\Mandate\MandateDecisions
- *
- * @uses \OCA\Dossiq\Exception\RefusedException
  *
  * @spec openspec/specs/mandate-matrix/spec.md#requirement-an-escalated-decision-is-decided-on-its-user-task
  */
+#[CoversClass(\OCA\Dossiq\Service\Mandate\MandateDecisions::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class MandateDecisionsTest extends TestCase {
 
 	private EngineTaskGateway&MockObject $tasks;

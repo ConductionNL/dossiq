@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden test for the state entries of the acts menu (hold, take off hold,
  * promote), recorded before they were built from one table.
  *

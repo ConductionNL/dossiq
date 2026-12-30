@@ -21,16 +21,16 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Money;
 
 use OCA\Dossiq\Service\Money\PayoutRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * What a payout request checks of itself: its IBAN and its account holder.
  *
- * @covers \OCA\Dossiq\Service\Money\PayoutRequest
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Money\PayoutRequest::class)]
 class PayoutRequestTest extends TestCase {
 
 	/**

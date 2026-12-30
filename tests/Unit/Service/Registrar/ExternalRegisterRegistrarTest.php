@@ -25,14 +25,16 @@ use OCA\Dossiq\Service\External\Woz\WozAdapterInterface;
 use OCA\Dossiq\Service\Registrar\ExternalRegisterRegistrar;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The external-register registrar binds the BRK and the WOZ seams, in that order.
  *
- * @covers \OCA\Dossiq\Service\Registrar\ExternalRegisterRegistrar
- * @uses \OCA\Dossiq\Service\Registrar\BrkRegistrar
- * @uses \OCA\Dossiq\Service\Registrar\WozRegistrar
  */
+#[CoversClass(\OCA\Dossiq\Service\Registrar\ExternalRegisterRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Service\Registrar\BrkRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Service\Registrar\WozRegistrar::class)]
 class ExternalRegisterRegistrarTest extends TestCase {
 
 	/**

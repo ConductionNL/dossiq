@@ -30,15 +30,15 @@ use OCP\ICacheFactory;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Unit tests for the KpiController class.
- *
- * @covers \OCA\Dossiq\Controller\KpiController
  */
+#[CoversClass(\OCA\Dossiq\Controller\KpiController::class)]
 class KpiControllerTest extends TestCase {
 
 	/**

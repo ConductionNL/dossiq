@@ -44,22 +44,23 @@ use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCP\IGroupManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Handing a case internally, accepting it, refusing it back, and what stays outstanding.
  *
- * @covers \OCA\Dossiq\Service\Transfer\InternalHandover
- * @covers \OCA\Dossiq\Service\Transfer\TeamDirectory
- * @covers \OCA\Dossiq\Service\Transfer\CaseSeatReconciler
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\Routing\RoutingNote
- * @uses \OCA\Dossiq\Service\People\CaseSeats
- *
  * @spec openspec/specs/case-management/spec.md
- * @uses \OCA\Dossiq\Service\Custody\DossierRegister
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- * @uses \OCA\Dossiq\Service\Transfer\HandoverSettlement
  */
+#[CoversClass(\OCA\Dossiq\Service\Transfer\InternalHandover::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transfer\TeamDirectory::class)]
+#[CoversClass(\OCA\Dossiq\Service\Transfer\CaseSeatReconciler::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Routing\RoutingNote::class)]
+#[UsesClass(\OCA\Dossiq\Service\People\CaseSeats::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transfer\HandoverSettlement::class)]
 class InternalCaseHandoverTest extends TestCase {
 
 	/**
@@ -342,7 +343,7 @@ class InternalCaseHandoverTest extends TestCase {
 				$map = [
 					'register' => 'dossiq',
 					'case_schema' => 'case',
-					'case_transfer_schema' => 'casetransfer',
+					'case_transfer_schema' => 'caseTransfer',
 					'role_schema' => 'role',
 					'role_type_schema' => 'roleType',
 				];

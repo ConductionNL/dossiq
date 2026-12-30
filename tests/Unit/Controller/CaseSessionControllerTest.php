@@ -26,15 +26,15 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * REQ-CSS-1 and REQ-CSS-2 behind the case page's Plan a session action.
- *
- * @covers \OCA\Dossiq\Controller\CaseSessionController
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseSessionController::class)]
 class CaseSessionControllerTest extends TestCase {
 
 	/** @var SessionServiceInterface&MockObject */

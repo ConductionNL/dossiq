@@ -1,4 +1,4 @@
-/**
+/*!
  * Pinia store module for parent-child case (sub-case) state.
  *
  * Exposes the spec-named actions (`fetchSubCases`, `fetchParentCase`,
@@ -11,6 +11,7 @@
  *
  * @spec openspec/changes/archive/2026-06-13-deelzaak-support/tasks.md#T04
  */
+
 import { defineStore } from 'pinia'
 import {
 	fetchParentCase as apiFetchParentCase,
