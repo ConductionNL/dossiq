@@ -331,6 +331,7 @@ vocabulary also holds, and SHALL NOT evaluate an expression itself.
 - **THEN** the computed value SHALL be set by the engine
 
 #### Scenario: a Twig expression is not accepted on a case-type property
+@e2e exclude covered by tests/Unit/Settings/CaseTypeCalculationForwardingTest.php::testATwigComputedExpressionIsNotForwardedToTheCaseSchema (phpunit)
 
 - **GIVEN** a property definition carrying a Twig `computed` expression
 - **WHEN** the case type is published
