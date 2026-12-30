@@ -14,6 +14,8 @@ dossiq MUST read a party's open pipelinq tickets through PipelinqGateway by the 
 - WHEN the list asks `GET /api/parties/open-tickets?keys[]=m1&keys[]=m2`
 - THEN it receives `{available: true, values: {m1: 2, m2: 0}}`
 
+@e2e exclude covered by tests/Unit/Controller/PartyTicketControllerTest.php::testCountsArePerMasterEntity (phpunit)
+
 #### Scenario: pipelinq is not installed
 - WHEN the list asks for counts
 - THEN it receives `{available: false}`, and the Open tickets column is not drawn
@@ -22,6 +24,8 @@ dossiq MUST read a party's open pipelinq tickets through PipelinqGateway by the 
 - GIVEN the organisation's master entity m1
 - WHEN the page asks `GET /api/parties/open-tickets/list?key=m1`
 - THEN it receives the open tickets with their total
+
+@e2e exclude covered by tests/Unit/Controller/PartyTicketControllerTest.php::testThePageReadsOnePartysTickets (phpunit)
 
 ### Requirement: One seam names pipelinq, and an absent pipelinq is a different answer from an empty one (REQ-PLQ-01)
 
