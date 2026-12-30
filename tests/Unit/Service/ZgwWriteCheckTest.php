@@ -27,12 +27,13 @@ use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwWriteCheck;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The check carries the write; the scope flags are facts on it, not arguments with a default.
  *
- * @covers \OCA\Dossiq\Service\ZgwWriteCheck
  */
+#[CoversClass(\OCA\Dossiq\Service\ZgwWriteCheck::class)]
 class ZgwWriteCheckTest extends TestCase {
 
 	/**

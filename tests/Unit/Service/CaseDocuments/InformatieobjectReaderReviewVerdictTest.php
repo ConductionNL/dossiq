@@ -25,14 +25,14 @@ use OCA\Dossiq\Service\CaseDocuments\InformatieobjectReader;
 use OCA\Dossiq\Service\CaseDocumentsService;
 use OCA\Dossiq\Service\ZgwDocumentService;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The listing's rows carry the case's review verdict and its grounds for their document.
  *
- * @covers \OCA\Dossiq\Service\CaseDocuments\InformatieobjectReader
- *
  * @spec openspec/specs/files-review-row-verdict/spec.md#requirement-each-document-row-carries-its-verdict
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDocuments\InformatieobjectReader::class)]
 class InformatieobjectReaderReviewVerdictTest extends TestCase {
 
 	/**

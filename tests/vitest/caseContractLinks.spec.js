@@ -151,6 +151,14 @@ describe('the contract links leaf', () => {
 		expect(contractLinksLeaf()).toMatchObject({ id: CONTRACT_LINKS_LEAF, renderMode: 'mount', chrome: 'card' })
 	})
 
+	it('declares the id and mount pair the parity check reads, and the server half names', () => {
+		const leaf = contractLinksLeaf()
+		expect(leaf.id).toBe('dossiq-contract-links')
+		expect(leaf.requiredApp).toBe('integriq')
+		expect(leaf.mount).toBe(mountContractLinks)
+		expect(leaf.unmount).toBe(unmountContractLinks)
+	})
+
 	it('is registered only when integriq is installed', () => {
 		const register = vi.fn()
 		expect(registerContractLinksLeaf(register, { dossiq: '/apps/dossiq' })).toBe(false)

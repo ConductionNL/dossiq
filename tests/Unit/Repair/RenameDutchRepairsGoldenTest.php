@@ -32,6 +32,7 @@ use OCP\DB\IResult;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -99,10 +100,9 @@ class RenameDutchRepairsGoldenTest extends TestCase {
 	 * @param class-string         $repair The repair step.
 	 * @param array<string, mixed> $world  The database.
 	 *
-	 * @dataProvider worlds
-	 *
 	 * @return void
 	 */
+	#[DataProvider('worlds')]
 	public function testTheRepairMatchesTheRecording(string $repair, array $world): void {
 		$output = $this->createMock(IOutput::class);
 		$output->method('info')->willReturnCallback(

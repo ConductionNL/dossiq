@@ -28,14 +28,14 @@ use OCA\Dossiq\Controller\WorkflowDefinitionController;
 use OCA\Dossiq\Kernel\Contracts\WorkflowDefinitionServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\WorkflowLifecycleGuardInterface;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every endpoint besides publish: the service's answer, or its null as a refusal.
- *
- * @covers \OCA\Dossiq\Controller\WorkflowDefinitionController
  */
+#[CoversClass(\OCA\Dossiq\Controller\WorkflowDefinitionController::class)]
 class WorkflowDefinitionControllerLifecycleTest extends TestCase {
 
 	/**

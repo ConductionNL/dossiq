@@ -31,15 +31,15 @@ use OCA\Dossiq\Tests\Support\ConnectionRequest;
 use OCP\AppFramework\Http;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Dossiq\Controller\AdviceController
- * @uses   \OCA\Dossiq\Controller\Support\AdviceWrites
- * @uses   \OCA\Dossiq\Controller\Support\JsonRequestBody
- */
+#[CoversClass(\OCA\Dossiq\Controller\AdviceController::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\AdviceWrites::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\JsonRequestBody::class)]
 class AdviceControllerCoverageTest extends TestCase {
 
 	/**

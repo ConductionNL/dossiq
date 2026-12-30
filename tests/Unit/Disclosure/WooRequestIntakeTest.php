@@ -31,6 +31,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJobList;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -747,10 +748,9 @@ class WooRequestIntakeTest extends TestCase {
 	 *
 	 * @param array<string, mixed> $overrides What makes it unusable.
 	 *
-	 * @dataProvider unusableRequests
-	 *
 	 * @return void
 	 */
+	#[DataProvider('unusableRequests')]
 	public function testAnUnusableRequestIsRefused(array $overrides): void {
 		try {
 			$this->intake->start($this->request($overrides));

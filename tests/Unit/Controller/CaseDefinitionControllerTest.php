@@ -34,15 +34,15 @@ use OCA\Dossiq\Service\CaseDefinitionImportService;
 use OCA\Dossiq\Service\CaseTypeCopyService;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Unit tests for CaseDefinitionController::copy() and ::delete().
- *
- * @covers \OCA\Dossiq\Controller\CaseDefinitionController
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseDefinitionController::class)]
 class CaseDefinitionControllerTest extends TestCase {
 
 	/**

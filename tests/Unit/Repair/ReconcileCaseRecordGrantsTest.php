@@ -27,6 +27,7 @@ use OCA\Dossiq\Tests\Support\ShippedPrivateRecords;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use OCA\Dossiq\Service\Settings\SchemaSlugMap;
@@ -332,9 +333,8 @@ class ReconcileCaseRecordGrantsTest extends TestCase {
 
 	/**
 	 * The control: an enabled administrator exists, the service account does not work, and the step refuses to borrow the administrator.
-	 *
-	 * @dataProvider unusableServiceAccounts
 	 */
+	#[DataProvider('unusableServiceAccounts')]
 	public function testWithoutAUsableServiceAccountTheRegisteredStepRefusesToBorrowAnAdministrator(string $configured, array $disabled, bool $member): void {
 		$shipped = $this->shippedCase();
 		$shipped->serviceAccount = $configured;

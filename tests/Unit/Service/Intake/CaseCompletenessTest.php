@@ -25,14 +25,16 @@ use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use OCA\Dossiq\Service\CaseDocumentsService;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Ticks the declared items against documents and fields.
  *
- * @covers \OCA\Dossiq\Service\Intake\CaseCompleteness
- * @uses \OCA\Dossiq\Service\Support\FilledValue
- * @uses \OCA\Dossiq\Service\Intake\CompletenessItems
  */
+#[CoversClass(\OCA\Dossiq\Service\Intake\CaseCompleteness::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\FilledValue::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\CompletenessItems::class)]
 class CaseCompletenessTest extends TestCase {
 
 	/**

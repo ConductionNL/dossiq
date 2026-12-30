@@ -28,13 +28,15 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Which pause reasons a case type declares, and which one a case or pause names.
  *
- * @covers \OCA\Dossiq\Service\Pause\PauseReasonReader
- * @uses   \OCA\Dossiq\Service\Pause\PauseReason
  */
+#[CoversClass(\OCA\Dossiq\Service\Pause\PauseReasonReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Pause\PauseReason::class)]
 class PauseReasonReaderTest extends TestCase {
 	/**
 	 * Case types the store holds, by id.

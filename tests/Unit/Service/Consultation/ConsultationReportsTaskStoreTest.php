@@ -29,15 +29,16 @@ use OCA\Dossiq\Service\Consultation\ConsultationRepository;
 use OCA\Dossiq\Service\Consultation\ConsultationTerms;
 use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Due-soon and bottlenecks from the advice tasks, or from the rows when the task store does not answer.
  *
- * @covers \OCA\Dossiq\Service\Consultation\ConsultationReports
- * @uses   \OCA\Dossiq\Service\Consultation\ConsultationTerms
- *
  * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-department-reports-read-the-store-the-setting-names-req-adv-task-06
  */
+#[CoversClass(\OCA\Dossiq\Service\Consultation\ConsultationReports::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationTerms::class)]
 class ConsultationReportsTaskStoreTest extends TestCase {
 
 	/**

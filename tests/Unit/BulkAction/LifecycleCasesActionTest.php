@@ -25,6 +25,7 @@ use OCA\OpenRegister\Db\BulkJobMember;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\IL10N;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -89,9 +90,8 @@ class LifecycleCasesActionTest extends TestCase {
 	 * @param string               $expected The refusal code.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider refusals
 	 */
+	#[DataProvider('refusals')]
 	public function testARefusedGestureIsSkippedWithItsCode(string $gesture, array $state, string $expected): void {
 		$lifecycle = $this->createMock(CaseLifecycleService::class);
 		$lifecycle->method('state')->with('case-1')->willReturn($state);

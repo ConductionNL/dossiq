@@ -52,30 +52,31 @@ use OCA\Dossiq\Service\Email\SenderIdentity;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for the handling-switch half of CaseTypePublishService::validate().
  *
- * @covers \OCA\Dossiq\Service\CaseTypePublishService
- * @covers \OCA\Dossiq\Service\CaseType\PublicationChecks
- * @covers \OCA\Dossiq\Service\CaseType\CaseTypeDeclarationChecks
- *
- * @uses \OCA\Dossiq\Service\CaseType\CaseTypeHandling
- * @uses \OCA\Dossiq\Service\CaseTypeAcknowledgement
- * @uses \OCA\Dossiq\Service\CaseTypeResolver
- * @uses \OCA\Dossiq\Service\CaseTypeStore
- * @uses \OCA\Dossiq\Service\UnreadTriggerService
- * @uses \OCA\Dossiq\Service\Status\CaseStateFieldRuleProjector
- * @uses \OCA\Dossiq\Service\CaseType\CaseTypeVersionWindow
- * @uses   \OCA\Dossiq\Service\Access\FieldRoleRuleDeclaration
- * @uses   \OCA\Dossiq\Service\DecisionDocument\RemedyClauseDeclaration
- * @uses   \OCA\Dossiq\Service\CaseType\CaseTypeReachability
- * @uses   \OCA\Dossiq\Service\Status\StatusFieldRuleDeclaration
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses \OCA\Dossiq\Service\CaseType\RowOrigins
- * @uses \OCA\Dossiq\Service\Cases\CaseMergeStore
- * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseTypePublishService::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseType\PublicationChecks::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseType\CaseTypeDeclarationChecks::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeHandling::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseTypeAcknowledgement::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseTypeResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseTypeStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\UnreadTriggerService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Status\CaseStateFieldRuleProjector::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeVersionWindow::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\FieldRoleRuleDeclaration::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\RemedyClauseDeclaration::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeReachability::class)]
+#[UsesClass(\OCA\Dossiq\Service\Status\StatusFieldRuleDeclaration::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\RowOrigins::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\CaseMergeStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 class CaseTypePublishValidationTest extends TestCase {
 
 	/**

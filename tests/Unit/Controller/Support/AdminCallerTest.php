@@ -29,13 +29,13 @@ use OCA\Dossiq\Controller\Support\AdminCaller;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for AdminCaller.
- *
- * @covers \OCA\Dossiq\Controller\Support\AdminCaller
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\AdminCaller::class)]
 final class AdminCallerTest extends TestCase {
 
 	/**

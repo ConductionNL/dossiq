@@ -36,14 +36,14 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Signed out, extending and deciding are refused; a reviewer's edited spans reach the review.
- *
- * @covers \OCA\Dossiq\Controller\AssessedCaseController
  */
+#[CoversClass(\OCA\Dossiq\Controller\AssessedCaseController::class)]
 class AssessedCaseControllerCoverageTest extends TestCase {
 
 	/**

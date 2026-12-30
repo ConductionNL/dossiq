@@ -30,6 +30,7 @@ use OCA\Dossiq\Service\Substitution\SubstitutionAccessGuard;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,9 +38,8 @@ use RuntimeException;
 
 /**
  * Covers what the other SubstitutionController tests leave out.
- *
- * @covers \OCA\Dossiq\Controller\SubstitutionController
  */
+#[CoversClass(\OCA\Dossiq\Controller\SubstitutionController::class)]
 class SubstitutionControllerCoverageTest extends TestCase {
 
 	/**

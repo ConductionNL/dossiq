@@ -25,6 +25,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 use OCA\Dossiq\Service\Zgw\ZgwRequestParts;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Serves `php://input` from a string.
@@ -100,10 +101,9 @@ final class ZgwRequestPartsInput {
  * JSON first with the route keys merged back, the parameters otherwise, read
  * once; a field replaced only once read; the path uuid; the base url.
  *
- * @covers \OCA\Dossiq\Service\Zgw\ZgwRequestParts
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwRequestParts::class)]
 final class ZgwRequestPartsTest extends TestCase {
 
 	/**

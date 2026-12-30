@@ -29,6 +29,7 @@ use OCA\Dossiq\Service\Zgw\ApiCredentialResolver;
 use OCA\Dossiq\Service\ZgwAuthValidationException;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -128,13 +129,12 @@ class ZgwAuthMiddlewareScopeTest extends TestCase {
 	/**
 	 * A method is allowed by exactly its own action scope, and refused naming it otherwise.
 	 *
-	 * @dataProvider methodScopes
-	 *
 	 * @param string $method The HTTP method.
 	 * @param string $action The scope action it needs.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('methodScopes')]
 	public function testEachMethodNeedsItsOwnAction(string $method, string $action): void {
 		$granted = ['scopes' => [['component' => 'zrc', 'scopes' => ['zaken.' . $action]]]];
 		$this->assertNull($this->refusal($this->middleware(method: $method, group: 'zaken', config: $granted)));
@@ -168,14 +168,13 @@ class ZgwAuthMiddlewareScopeTest extends TestCase {
 	/**
 	 * A grant covers its own component's resource prefix and not another's.
 	 *
-	 * @dataProvider componentPrefixes
-	 *
 	 * @param string $group     The API group.
 	 * @param string $component The component it maps to.
 	 * @param string $prefix    The resource prefix that component accepts.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('componentPrefixes')]
 	public function testAGrantCoversOnlyItsOwnResourcePrefix(string $group, string $component, string $prefix): void {
 		$this->assertNull(
 			$this->refusal(

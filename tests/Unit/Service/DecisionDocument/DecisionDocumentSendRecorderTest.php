@@ -19,13 +19,12 @@ use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRun;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRecorder
- *
- * @covers \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRun
- * @uses \OCA\Dossiq\Exception\RefusedException
- */
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRecorder::class)]
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRun::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class DecisionDocumentSendRecorderTest extends TestCase {
 
 	private CaseTimeline&MockObject $timeline;

@@ -33,15 +33,15 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A status from integriq lands on the stored letter and, when it names a case, on its timeline.
  *
- * @covers \OCA\Dossiq\Service\BerichtenboxService
- * @covers \OCA\Dossiq\Service\Berichtenbox\BerichtenboxJournal
- *
  * @spec openspec/specs/berichtenbox-integration/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\BerichtenboxService::class)]
+#[CoversClass(\OCA\Dossiq\Service\Berichtenbox\BerichtenboxJournal::class)]
 class BerichtenboxDeliveryStatusTest extends TestCase {
 
 	/**

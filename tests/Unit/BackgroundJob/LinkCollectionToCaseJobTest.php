@@ -28,6 +28,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJobList;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -132,9 +133,8 @@ class LinkCollectionToCaseJobTest extends TestCase {
 	 * @param string $missing The key left out.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider missingParts
 	 */
+	#[DataProvider('missingParts')]
 	public function testAnIncompleteArgumentLinksNothing(string $missing): void {
 		$objectService = new class {
 

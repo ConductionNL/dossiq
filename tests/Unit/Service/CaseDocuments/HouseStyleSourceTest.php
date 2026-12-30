@@ -31,12 +31,13 @@ use OCP\Files\SimpleFS\ISimpleFolder;
 use OCP\IConfig;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The instance's house style as starting documents read it.
  *
- * @covers \OCA\Dossiq\Service\CaseDocuments\HouseStyleSource
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDocuments\HouseStyleSource::class)]
 class HouseStyleSourceTest extends TestCase {
 
 	private const PNG = "\x89PNG\r\n\x1a\nrest";

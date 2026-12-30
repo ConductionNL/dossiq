@@ -48,14 +48,14 @@ class LegalHoldApplierGoldenTest extends TestCase {
 	private static function candidates(): array {
 		return [
 			'c-free' => ['count' => 1, 'schemas' => ['bezwaar']],
-			'c-held' => ['count' => 2, 'schemas' => ['bezwaar', 'beroep']],
-			'c-missing' => ['count' => 1, 'schemas' => ['beroep']],
+			'c-held' => ['count' => 2, 'schemas' => ['bezwaar', 'appeal']],
+			'c-missing' => ['count' => 1, 'schemas' => ['appeal']],
 			'c-throws' => ['count' => 1, 'schemas' => []],
 			'c-scalar' => ['count' => 3, 'schemas' => ['bezwaar']],
 			'c-refused' => ['schemas' => ['bezwaar']],
 			'c-deleted' => ['count' => 1],
-			7 => ['count' => 1, 'schemas' => ['beroep']],
-			'c-two' => ['count' => 2, 'schemas' => ['bezwaar', 'beroep']],
+			7 => ['count' => 1, 'schemas' => ['appeal']],
+			'c-two' => ['count' => 2, 'schemas' => ['bezwaar', 'appeal']],
 		];
 	}//end candidates()
 

@@ -30,6 +30,8 @@ use OCA\Dossiq\Service\SettingsService;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -156,11 +158,10 @@ class MigrateArchivalHoldsAndTmloTest extends TestCase {
 	/**
 	 * TMLO is switched on once, keeping the rest of the configuration; anything unreadable is left alone or logged.
 	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
-	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testTmloIsEnabledOnceAndUnreadableRegistersAreLeftAlone(): void {
 		$this->declareOpenRegisterClasses();
 		$test = $this;
@@ -268,11 +269,10 @@ class MigrateArchivalHoldsAndTmloTest extends TestCase {
 	 * Without OpenRegister's register mapper class, TMLO is left alone and the
 	 * container is not asked for it, even when it would answer.
 	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
-	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testWithoutTheRegisterMapperClassTmloIsLeftAlone(): void {
 		self::assertFalse(class_exists('OCA\\OpenRegister\\Db\\RegisterMapper'));
 		$test = $this;
@@ -304,11 +304,10 @@ class MigrateArchivalHoldsAndTmloTest extends TestCase {
 	/**
 	 * Every suspended trigger's case gets a hold unless it has one; the count is of new holds only.
 	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
-	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testSuspendedTriggersPlaceAHoldOnTheirCase(): void {
 		$this->declareOpenRegisterClasses();
 		$test = $this;

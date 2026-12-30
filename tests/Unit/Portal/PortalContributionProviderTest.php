@@ -34,6 +34,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use OCA\Dossiq\Service\Intake\RequestCaseIntake;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -763,12 +764,11 @@ class PortalContributionProviderTest extends TestCase {
 	 * link in one go. No `type`, `register` or `schema`, so portaliq's flat
 	 * writer can never take it for a create of its own.
 	 *
-	 * @dataProvider residentAudienceProvider
-	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-resident-starts-a-woo-request-from-the-portal-req-portal-020
 	 */
+	#[DataProvider('residentAudienceProvider')]
 	public function testAResidentStartsAWooRequestFromTheirDossier(string $audience): void {
 		$actions = [];
 		foreach ($this->provider->getContribution(['audience' => $audience])['actions'] as $action) {
@@ -812,12 +812,11 @@ class PortalContributionProviderTest extends TestCase {
 	 * (DisclosureDecisionNotice) and only declares the key, so portaliq sends the
 	 * e-mail for it and writes nothing of its own.
 	 *
-	 * @dataProvider residentAudienceProvider
-	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-decision-notice-says-what-happened
 	 */
+	#[DataProvider('residentAudienceProvider')]
 	public function testTheWooDecisionNoticeIsADeclaredKeyNotAChangeRule(string $audience): void {
 		$contribution = $this->provider->getContribution(['audience' => $audience]);
 
@@ -827,12 +826,11 @@ class PortalContributionProviderTest extends TestCase {
 	/**
 	 * Every page names its menu group, and no page repeats the site's own case list or inbox.
 	 *
-	 * @dataProvider residentAudienceProvider
-	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-every-dossiq-portal-page-names-its-menu-group
 	 */
+	#[DataProvider('residentAudienceProvider')]
 	public function testTheResidentPagesShareOneGroupAndDoNotRepeatTheSiteSections(string $audience): void {
 		$contribution = $this->provider->getContribution(['audience' => $audience]);
 
@@ -999,12 +997,11 @@ class PortalContributionProviderTest extends TestCase {
 	 * Portaliq drops a block whose reference does not resolve, and a page
 	 * whose blocks all drop, so a typo here would lose a page in silence.
 	 *
-	 * @dataProvider audienceProvider
-	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-every-dossiq-portal-page-names-its-menu-group
 	 */
+	#[DataProvider('audienceProvider')]
 	public function testEveryPageHasAGroupAndResolvableBlocks(string $audience): void {
 		$contribution = $this->provider->getContribution(['audience' => $audience]);
 		$collections = array_column($contribution['collections'], 'id');
@@ -1244,9 +1241,8 @@ class PortalContributionProviderTest extends TestCase {
 	 * Register-drift pin: every scopeField + projected field declared by every
 	 * collection AND action, across all three audiences, must exist as a
 	 * property on its schema.
-	 *
-	 * @dataProvider audienceProvider
 	 */
+	#[DataProvider('audienceProvider')]
 	public function testEveryDeclaredFieldExistsOnItsSchema(string $audience): void {
 		$contribution = $this->provider->getContribution(['audience' => $audience]);
 		$this->assertIsArray($contribution);
@@ -1366,10 +1362,9 @@ class PortalContributionProviderTest extends TestCase {
 	 * a projected collection projects it: portaliq projects before it maps, so
 	 * a name left out of `fields` would arrive empty.
 	 *
-	 * @dataProvider audienceProvider
-	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-req-portal-005-an-inbox-collection-must-name-the-fields-that-carry-its-message
 	 */
+	#[DataProvider('audienceProvider')]
 	public function testEveryMessageFieldIsProjectedAndOnItsSchema(string $audience): void {
 		$contribution = $this->provider->getContribution(['audience' => $audience]);
 		foreach (($contribution['collections'] ?? []) as $collection) {

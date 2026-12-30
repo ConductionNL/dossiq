@@ -31,6 +31,8 @@ use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The `update` seam the writer calls on OpenRegister's mapper.
@@ -55,11 +57,9 @@ interface QuotaLimitMapperStub {
 	public function findByUuid(string $uuid): Organisation;
 }
 
-/**
- * @covers \OCA\Dossiq\Service\OrganisationQuotaLimits
- * @uses \OCA\Dossiq\Service\TenantOrganisationResolver
- * @uses \OCA\Dossiq\Service\OrganisationLookup
- */
+#[CoversClass(\OCA\Dossiq\Service\OrganisationQuotaLimits::class)]
+#[UsesClass(\OCA\Dossiq\Service\TenantOrganisationResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\OrganisationLookup::class)]
 class OrganisationQuotaLimitsTest extends TestCase {
 	/**
 	 * Organisations handed to the mapper's update(), in order.

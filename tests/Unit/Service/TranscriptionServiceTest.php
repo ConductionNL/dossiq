@@ -30,10 +30,9 @@ use OCA\Dossiq\Service\TranscriberInterface;
 use OCA\Dossiq\Service\TranscriptionService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\TranscriptionService
- */
+#[CoversClass(\OCA\Dossiq\Service\TranscriptionService::class)]
 class TranscriptionServiceTest extends TestCase {
 	/**
 	 * @return void

@@ -23,6 +23,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -51,13 +52,12 @@ class BackfillAdviceRequestObjectionEdgesTest extends TestCase {
 	/**
 	 * Without a configured register or schema nothing is read.
 	 *
-	 * @dataProvider unconfigured
-	 *
 	 * @param string $register The configured register.
 	 * @param string $schema   The configured advice-request schema.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('unconfigured')]
 	public function testAnUnconfiguredSchemaSkipsTheBackfill(string $register, string $schema): void {
 		$objectService = $this->objectService(rows: []);
 		$output = $this->createMock(IOutput::class);

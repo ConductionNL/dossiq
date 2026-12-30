@@ -32,12 +32,13 @@ use OCP\Files\File;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Without OpenRegister a projection runs as it is; a moved file without a record is projected afresh.
  *
- * @covers \OCA\Dossiq\Service\CaseDocuments\DocumentProjectionService
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDocuments\DocumentProjectionService::class)]
 class DocumentProjectionServiceCoverageTest extends TestCase {
 
 	/**

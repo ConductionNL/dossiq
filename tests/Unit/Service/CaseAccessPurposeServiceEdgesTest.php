@@ -42,16 +42,18 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Edge cases of CaseAccessPurposeService.
  *
- * @covers \OCA\Dossiq\Service\CaseAccessPurposeService
- * @uses   \OCA\Dossiq\Service\CaseVisit
- * @uses   \OCA\Dossiq\Service\AccessPurposeRules
- * @uses   \OCA\Dossiq\Service\Support\ObjectAuditEvents
- * @uses   \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseAccessPurposeService::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseVisit::class)]
+#[UsesClass(\OCA\Dossiq\Service\AccessPurposeRules::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectAuditEvents::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class CaseAccessPurposeServiceEdgesTest extends TestCase {
 
 	/**

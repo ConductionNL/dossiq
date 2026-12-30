@@ -37,6 +37,7 @@ use OCA\Dossiq\Service\Workflow\WorkflowLifecycleGuard;
 use OCA\Dossiq\Service\WorkflowDefinitionService;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -153,10 +154,9 @@ class MigrateWorkflowDefinitionsLabelsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider lifecyclesThatAreNotADraft
-	 *
 	 * @spec openspec/specs/vth-workflow-templates/spec.md
 	 */
+	#[DataProvider('lifecyclesThatAreNotADraft')]
 	public function testACaseTypeHoldingMoreThanDraftsIsLeftAlone(string $lifecycle): void {
 		$this->runStep(
 			caseType: self::caseType(),

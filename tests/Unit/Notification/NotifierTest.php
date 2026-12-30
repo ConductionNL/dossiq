@@ -33,6 +33,7 @@ use OCP\L10N\IFactory;
 use OCP\Notification\INotification;
 use OCP\Notification\UnknownNotificationException;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
@@ -388,14 +389,13 @@ class NotifierTest extends TestCase {
 	 * A bell entry with an empty message is a dead end. Every renderer carries
 	 * a fallback, and this pins that none of them was written without one.
 	 *
-	 * @dataProvider registeredSubjectProvider
-	 *
 	 * @param string $subjectKey The subject key under test.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/ncvue-w2-leaves-adoption/spec.md#REQ-W2L-005
 	 */
+	#[DataProvider('registeredSubjectProvider')]
 	public function testABareSubjectStillYieldsANextStep(string $subjectKey): void {
 		$parsedSubject = null;
 		$parsedMessage = null;
@@ -433,8 +433,6 @@ class NotifierTest extends TestCase {
 	 * mention wording and the recipient reads text about a note they were
 	 * never mentioned in. This pins the arm per key.
 	 *
-	 * @dataProvider subjectWordingProvider
-	 *
 	 * @param string $subjectKey The subject key under test.
 	 * @param array<string,mixed> $parameters The stored subject parameters.
 	 * @param string $expectedSubject The wording the recipient should read.
@@ -444,6 +442,7 @@ class NotifierTest extends TestCase {
 	 *
 	 * @spec openspec/specs/ncvue-w2-leaves-adoption/spec.md#REQ-W2L-005
 	 */
+	#[DataProvider('subjectWordingProvider')]
 	public function testEachSubjectRendersAsItself(
 		string $subjectKey,
 		array $parameters,

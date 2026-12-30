@@ -34,14 +34,14 @@ use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for CaseLetterController.
- *
- * @covers \OCA\Dossiq\Controller\CaseLetterController
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseLetterController::class)]
 class CaseLetterControllerTest extends TestCase {
 
 	/**

@@ -20,7 +20,7 @@ import { guarded } from './storeRequest.js'
  */
 async function saveNewRequest(store, requestData) {
 	const objectStore = useObjectStore()
-	const saved = await objectStore.saveObject('adviesAanvraag', {
+	const saved = await objectStore.saveObject('adviceRequestRecord', {
 		...requestData,
 		status: 'requested',
 		requestedAt: new Date().toISOString(),
@@ -81,7 +81,7 @@ async function saveExpiredRequest(store, requestId) {
  */
 function saveAsExpired(request) {
 	const objectStore = useObjectStore()
-	return objectStore.saveObject('adviesAanvraag', {
+	return objectStore.saveObject('adviceRequestRecord', {
 		...request,
 		status: 'expired',
 	})
@@ -180,7 +180,7 @@ export const useAdviceStore = defineStore('advice', {
 		async fetchRequests(caseId) {
 			const found = await guarded(this, {
 				work: async () => {
-					this.requests = await fetchListed('adviesAanvraag', {
+					this.requests = await fetchListed('adviceRequestRecord', {
 						case: caseId,
 					})
 					return this.requests
@@ -224,7 +224,7 @@ export const useAdviceStore = defineStore('advice', {
 			this.loading = true
 			try {
 				return await saveListedChange(this.requests, {
-					schema: 'adviesAanvraag',
+					schema: 'adviceRequestRecord',
 					id: requestId,
 					changes: (request) => ({
 						status: 'received',

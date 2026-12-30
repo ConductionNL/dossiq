@@ -26,6 +26,8 @@ namespace OCA\Dossiq\Tests\Unit\Service\Access;
 
 use OCA\Dossiq\Service\Access\CaseTeamOnlyScale;
 use OCA\Dossiq\Tests\Support\SiblingOpenRegister;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -116,11 +118,10 @@ class CaseTeamOnlyScaleTest extends TestCase {
 	 * The block passes OpenRegister's own validator against the case schema's
 	 * properties, run from the checkout beside this app in a process of its own.
 	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
-	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testTheBlockIsOneOpenRegisterAccepts(): void {
 		SiblingOpenRegister::loadNamespace(namespace: 'Service\\Rbac');
 		$validator = 'OCA\\OpenRegister\\Service\\Rbac\\ClassificationDeclarationValidator';

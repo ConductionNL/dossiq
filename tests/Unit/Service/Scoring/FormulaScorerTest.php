@@ -17,11 +17,11 @@ use InvalidArgumentException;
 use OCA\Dossiq\Service\Scoring\FormulaScorer;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Scoring\FormulaScorer
- * @uses \OCA\Dossiq\Service\Scoring\FormulaTokens
- */
+#[CoversClass(\OCA\Dossiq\Service\Scoring\FormulaScorer::class)]
+#[UsesClass(\OCA\Dossiq\Service\Scoring\FormulaTokens::class)]
 final class FormulaScorerTest extends TestCase {
 
 	/**

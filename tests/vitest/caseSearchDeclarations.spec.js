@@ -138,6 +138,10 @@ const SILENT = [
 	// only dossiq-sensitive reads them, so no desk list searches or filters on them.
 	'subjectBsn',
 	'sensitiveProperties',
+	// Days from start to end of a completed case, a stored calculation a
+	// dashboard averages (dossiq#10846): `readOnly`, `facetable: false`, never a
+	// list filter.
+	'turnaroundDays',
 	// The co-applicant's pseudonymous portal subject (#7597): a one-way
 	// reference dossiq seats as a role row, never typed into a search box.
 	'coApplicantSubject',

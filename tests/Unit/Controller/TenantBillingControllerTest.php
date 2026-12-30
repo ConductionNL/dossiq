@@ -28,11 +28,10 @@ use OCA\Dossiq\Service\Tenant\TenantBillingOverview;
 use OCA\Dossiq\Service\TenantBillingService;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Controller\TenantBillingController
- */
+#[CoversClass(\OCA\Dossiq\Controller\TenantBillingController::class)]
 class TenantBillingControllerTest extends TestCase {
 	/**
 	 * The controller over a billing double.

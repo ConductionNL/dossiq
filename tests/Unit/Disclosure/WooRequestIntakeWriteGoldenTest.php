@@ -32,6 +32,7 @@ use OCA\Dossiq\Service\Intake\RequestCaseIntake;
 use OCA\Dossiq\Disclosure\DisclosureRequestRefused;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -109,10 +110,9 @@ class WooRequestIntakeWriteGoldenTest extends TestCase {
 	 * @param array<string, mixed>|null $written     What the store answers on the write.
 	 * @param bool                      $definitions Whether the case type declares the requester properties.
 	 *
-	 * @dataProvider starts
-	 *
 	 * @return void
 	 */
+	#[DataProvider('starts')]
 	public function testStartWritesWhatWasRecorded(array $request, array $caseType, ?array $written, bool $definitions): void {
 		$intake = $this->intake(caseType: $caseType, written: $written, definitions: $definitions);
 		try {
@@ -148,10 +148,9 @@ class WooRequestIntakeWriteGoldenTest extends TestCase {
 	 * @param array<string, mixed>|null $written  What the store answers on the write.
 	 * @param array<string, string>     $extra    More intake fields the answers reader gives.
 	 *
-	 * @dataProvider receipts
-	 *
 	 * @return void
 	 */
+	#[DataProvider('receipts')]
 	public function testReceiveWritesWhatWasRecorded(array $caseType, ?array $written, array $extra = []): void {
 		$answers = $this->createMock(DisclosureReceivedAnswers::class);
 		$answers->method('toRequest')->willReturn(

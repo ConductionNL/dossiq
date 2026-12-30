@@ -26,6 +26,7 @@ namespace OCA\Dossiq\Tests\Unit\Portal;
 
 use OCA\Dossiq\Portal\CaseTypeTheme;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -58,10 +59,9 @@ class CaseTypeThemeCoverageTest extends TestCase {
 	 * @param array<string, mixed> $caseType The case type.
 	 * @param string|null          $expected The theme.
 	 *
-	 * @dataProvider caseTypes
-	 *
 	 * @return void
 	 */
+	#[DataProvider('caseTypes')]
 	public function testThemeOf(array $caseType, ?string $expected): void {
 		self::assertSame(expected: $expected, actual: (new CaseTypeTheme())->themeOf(caseType: $caseType));
 	}//end testThemeOf()

@@ -226,7 +226,7 @@ class AdvisoryCommitteeService implements AdvisoryCommitteeServiceInterface {
 	 */
 	private function committeeSchema(array $store): string {
 		$committeeSchema = $this->settingsService->getConfigValue(
-			key: 'bezwaaradviescommissie_schema'
+			key: 'objection_advisory_committee_schema'
 		);
 
 		if (in_array('', [$store['register'], $store['schema'], $committeeSchema], true) === true) {
@@ -588,7 +588,7 @@ class AdvisoryCommitteeService implements AdvisoryCommitteeServiceInterface {
 		$chair = '';
 		$committeeId = (string)($request['current']['committee'] ?? '');
 		if ($committeeId !== '') {
-			$schema    = $this->settingsService->getConfigValue(key: 'bezwaaradviescommissie_schema');
+			$schema    = $this->settingsService->getConfigValue(key: 'objection_advisory_committee_schema');
 			$committee = $this->findObjectAsArray(objectService: $request['objectService'], register: $request['register'], schema: $schema, id: $committeeId);
 			if ($committee !== null) {
 				$committee = ($this->governanceBodies?->resolve(row: $committee) ?? $committee);

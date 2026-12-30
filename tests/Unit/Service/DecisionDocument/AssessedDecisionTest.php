@@ -37,6 +37,8 @@ use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Object service stub for WOO decision tests (OpenRegister object-first signature).
@@ -89,28 +91,28 @@ interface WOODecisionObjectServiceStub {
 /**
  * Unit tests for AssessedDecision.
  *
- * @covers \OCA\Dossiq\Service\DecisionDocument\AssessedDecision
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionRecordComposer
- * @uses \OCA\Dossiq\Service\DecisionDocument\PublicationReadiness
- * @uses \OCA\Dossiq\Service\DecisionDocument\CaseDecisionLink
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Disclosure\DisclosurePublicationSummary
- * @uses \OCA\Dossiq\Service\AssembledDecision
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionRaiser
- * @uses \OCA\Dossiq\Service\DecisionDocument\LocalDecisionRecord
- * @uses \OCA\Dossiq\Service\DecisionDocument\AssessedDecisionStatusMoves
- * @uses \OCA\Dossiq\Service\DecisionDocument\AssessedDecisionReadiness
- * @uses \OCA\Dossiq\Service\DisclosureDecisionSubject
- * @uses \OCA\Dossiq\Service\DossierCompiler
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentMove
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentStatuses
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator
- * @uses \OCA\Dossiq\Service\Support\CaseReadAndPatch
  */
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\AssessedDecision::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionRecordComposer::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\PublicationReadiness::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\CaseDecisionLink::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Disclosure\DisclosurePublicationSummary::class)]
+#[UsesClass(\OCA\Dossiq\Service\AssembledDecision::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionRaiser::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\LocalDecisionRecord::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\AssessedDecisionStatusMoves::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\AssessedDecisionReadiness::class)]
+#[UsesClass(\OCA\Dossiq\Service\DisclosureDecisionSubject::class)]
+#[UsesClass(\OCA\Dossiq\Service\DossierCompiler::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentMove::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentStatuses::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\CaseReadAndPatch::class)]
 class AssessedDecisionTest extends TestCase {
 
 	/**

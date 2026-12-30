@@ -24,6 +24,7 @@ use OCA\Dossiq\Portal\PortalAssertionVerifier;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -141,10 +142,9 @@ class PortalAssertionVerifierTest extends TestCase {
 	 *
 	 * @param string $token The token.
 	 *
-	 * @dataProvider refusedTokens
-	 *
 	 * @return void
 	 */
+	#[DataProvider('refusedTokens')]
 	public function testARefusedTokenAnswersNull(string $token): void {
 		self::assertNull($this->verifier()->verify($token));
 	}//end testARefusedTokenAnswersNull()

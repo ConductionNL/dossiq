@@ -29,13 +29,13 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Controller\DecisionAdviceController
- * @uses \OCA\Dossiq\Service\DecisionAdvice\DecisionAdviceRefusal
- */
+#[CoversClass(\OCA\Dossiq\Controller\DecisionAdviceController::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionAdvice\DecisionAdviceRefusal::class)]
 class DecisionAdviceControllerTest extends TestCase {
 
 	private IRequest&MockObject $request;

@@ -33,12 +33,12 @@ use OCP\IURLGenerator;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Assistant\HermiqAiFeatureClient
- * @uses \OCA\Dossiq\Service\Assistant\HermiqAssistantException
- * @uses \OCA\Dossiq\Service\Assistant\HermiqServiceCall
- */
+#[CoversClass(\OCA\Dossiq\Service\Assistant\HermiqAiFeatureClient::class)]
+#[UsesClass(\OCA\Dossiq\Service\Assistant\HermiqAssistantException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Assistant\HermiqServiceCall::class)]
 class HermiqAiFeatureCallGoldenTest extends TestCase {
 
 	/**

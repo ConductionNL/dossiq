@@ -149,6 +149,53 @@ class MilestoneRepository implements MilestoneRepositoryInterface {
 	}//end findCaseTypeId()
 
 	/**
+	 * The group a case's type names as allowed to reverse milestones.
+	 *
+	 * @param string $caseId The case UUID.
+	 *
+	 * @return string|null The group, an empty string when the type names none, or null when the type cannot be found; a failing read propagates.
+	 *
+	 * @spec openspec/specs/milestone-tracking/spec.md
+	 */
+	#[Override]
+	public function findReversalGroup(string $caseId): ?string {
+		$caseType = $this->caseTypeObjectOf(caseId: $caseId);
+		if ($caseType === null) {
+			return null;
+		}
+
+		$group = ($caseType->getObject()['milestoneReversalGroup'] ?? '');
+		if (is_string($group) === false) {
+			return '';
+		}
+
+		return trim($group);
+	}//end findReversalGroup()
+
+	/**
+	 * The case type object of a case, or null when the case, its type or the configuration is missing.
+	 *
+	 * @param string $caseId The case UUID.
+	 *
+	 * @return object|null
+	 */
+	private function caseTypeObjectOf(string $caseId): ?object {
+		$caseTypeId = $this->findCaseTypeId(caseId: $caseId);
+		$objectService = $this->settingsService->getObjectService();
+		$register = $this->settingsService->getConfigValue('register');
+		$schema = $this->settingsService->getConfigValue('case_type_schema');
+		if ($caseTypeId === null || $objectService === null || empty($register) === true || empty($schema) === true) {
+			return null;
+		}
+
+		$objectService->setRegister($register);
+		$objectService->setSchema($schema);
+		$objectService->setObject($caseTypeId);
+
+		return $objectService->getObject();
+	}//end caseTypeObjectOf()
+
+	/**
 	 * The object service with the configured register and case schema.
 	 *
 	 * @return array{0: object, 1: mixed, 2: mixed}|null The service, register and schema, or null when one is missing.

@@ -148,7 +148,7 @@ class DossiqEnsureCommitteeNodeTest extends TestCase {
 
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($withStore === true ? $objectService : null);
-		$settings->method('getConfigValue')->willReturnCallback(fn (string $key): string => $key === 'bezwaaradviescommissie_schema' && $this->schemaMissing === true ? '' : $this->configValue);
+		$settings->method('getConfigValue')->willReturnCallback(fn (string $key): string => $key === 'objection_advisory_committee_schema' && $this->schemaMissing === true ? '' : $this->configValue);
 
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
