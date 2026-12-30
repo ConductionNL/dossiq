@@ -47,6 +47,16 @@ use Override;
  */
 class SeedDemoCaseloadCommand extends Command {
 	/**
+	 * Help text of the --verify-only option.
+	 */
+	private const VERIFY_ONLY_HELP = 'Report what is already in the register and create nothing.';
+
+	/**
+	 * Help text of the --file option.
+	 */
+	private const FILE_HELP = 'Seed the cases of this file (same format as lib/Settings/demo_caseload_seed_data.json) instead of the shipped ones.';
+
+	/**
 	 * Wire the command against the seeder and the user/group managers.
 	 *
 	 * @param DemoCaseloadSeedDataServiceInterface $seeder The demo caseload seeder.
@@ -74,18 +84,8 @@ class SeedDemoCaseloadCommand extends Command {
 	protected function configure(): void {
 		$this->setName(name: 'dossiq:demo:seed')
 			->setDescription('Seed a demo caseload of cases and tasks, so the dashboard has something to show.')
-			->addOption(
-				name: 'verify-only',
-				shortcut: null,
-				mode: InputOption::VALUE_NONE,
-				description: 'Report what is already in the register and create nothing.'
-			)
-			->addOption(
-				name: 'file',
-				shortcut: null,
-				mode: InputOption::VALUE_REQUIRED,
-				description: 'Seed the cases of this file (same format as lib/Settings/demo_caseload_seed_data.json) instead of the shipped ones.'
-			);
+			->addOption(name: 'verify-only', mode: InputOption::VALUE_NONE, description: self::VERIFY_ONLY_HELP)
+			->addOption(name: 'file', mode: InputOption::VALUE_REQUIRED, description: self::FILE_HELP);
 	}//end configure()
 
 	/**
@@ -108,14 +108,10 @@ class SeedDemoCaseloadCommand extends Command {
 		}
 
 		$verifyOnly = (bool)$input->getOption('verify-only');
-		$file       = $input->getOption('file');
-		if (is_string($file) === false || $file === '') {
-			$file = null;
-		}
 
 		try {
 			if ($verifyOnly === false) {
-				$this->seed(output: $output, file: $file);
+				$this->seed(output: $output, file: $this->fileOption(input: $input));
 			}
 
 			$buckets = $this->report->buckets();
@@ -155,6 +151,22 @@ class SeedDemoCaseloadCommand extends Command {
 		$output->writeln('<comment>Seeding as admin user "' . $admin->getUID() . '".</comment>');
 		return true;
 	}//end impersonateAdmin()
+
+	/**
+	 * The --file option as a path, or null when it is absent or empty.
+	 *
+	 * @param InputInterface $input Console input.
+	 *
+	 * @return string|null The caseload file, or null for the shipped one.
+	 */
+	private function fileOption(InputInterface $input): ?string {
+		$file = $input->getOption('file');
+		if (is_string($file) === false || $file === '') {
+			return null;
+		}
+
+		return $file;
+	}//end fileOption()
 
 	/**
 	 * Seed the caseload and print what was created.
