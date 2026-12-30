@@ -80,6 +80,7 @@ the reply — so the existing oversight page and audit export cover the
 conversational surface with no second audit mechanism.
 
 #### Scenario: Exchange is audited
+@e2e exclude covered in part by tests/Unit/Service/Assistant/CaseAssistantServiceTest.php::testHappyPathBuildsSummarySendsSessionAndRecordsAudit (phpunit): a successful converse round-trip hands one assistant audit entry (type, case, user, model) to the AI audit sink; that the existing `/api/ai/audit` endpoint then lists it is the audit service's read, not run here
 - **GIVEN** a successful converse round-trip
 - **WHEN** the reply is returned to the user
 - **THEN** an audit entry for the exchange MUST exist in the AI audit
