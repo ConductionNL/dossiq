@@ -69,6 +69,7 @@ own `POST /api/notes/mention` endpoint and rendered by a registered `INotifier`.
 - **AND** a uid mentioned twice SHALL receive exactly one notification
 
 #### Scenario: A notification failure for one recipient does not block the others
+@e2e exclude covered by tests/Unit/Controller/NotesControllerTest.php::testAFailedBellForOneRecipientStillNotifiesTheOtherAndAnswers200 and tests/Unit/Service/MentionNotificationServiceTest.php::testExceptionForOneRecipientIsCaughtAndOthersStillNotified (phpunit)
 
 - **GIVEN** two mentioned users, where dispatching the first notification throws
 - **WHEN** `notifyMention()` processes the recipient list
