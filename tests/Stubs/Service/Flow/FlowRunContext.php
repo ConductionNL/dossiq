@@ -18,20 +18,7 @@ if (class_exists('\\OCA\\OpenRegister\\Service\\Flow\\FlowRunContext', false) ==
     /**
      * Minimal FlowRunContext stand-in.
      */
-    class FlowRunContext {
-
-        /**
-         * Context key carrying the executing run's uuid.
-         *
-         * @var string
-         */
-        public const CONTEXT_RUN = 'x-openregister-attribution-run';
-
-        /**
-         * Context key carrying the run's step-sequence base.
-         *
-         * @var string
-         */
-        public const CONTEXT_BASE = 'x-openregister-attribution-base';
+    class FlowRunContext implements FlowRunContextInterface {
+        // CONTEXT_RUN and CONTEXT_BASE are FlowRunContextInterface's constants.
     }
 }

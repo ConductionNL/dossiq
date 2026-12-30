@@ -28,6 +28,7 @@ use OCA\Dossiq\Service\Intake\RequestCaseIntake;
 use OCA\Dossiq\Disclosure\DisclosureRequestRefused;
 use OCP\IRequest;
 use OCP\Security\Bruteforce\IThrottler;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -290,10 +291,9 @@ class PortalRequestControllerTest extends TestCase {
 	 * @param string $reason The refusal.
 	 * @param int    $status The expected status.
 	 *
-	 * @dataProvider refusals
-	 *
 	 * @return void
 	 */
+	#[DataProvider('refusals')]
 	public function testARefusalAnswersItsStatus(string $reason, int $status): void {
 		$controller = $this->controller(PortalAssertionVerifierTest::mint(), ['onderwerp' => 'x']);
 		$this->intake->method('start')->willThrowException(new DisclosureRequestRefused(reason: $reason, detail: 'detail'));

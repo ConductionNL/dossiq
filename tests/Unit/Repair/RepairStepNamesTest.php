@@ -44,6 +44,7 @@ use OCA\Dossiq\Repair\SeedGemachtigdeRoleType;
 use OCA\Dossiq\Repair\SeedIntakeSources;
 use OCA\Dossiq\Repair\SeedKccWerkplekData;
 use OCP\Migration\IRepairStep;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
@@ -135,9 +136,8 @@ class RepairStepNamesTest extends TestCase {
 	 * @param string                    $name  The name it reports.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider steps
 	 */
+	#[DataProvider('steps')]
 	public function testTheStepNamesWhatItDoes(string $class, string $name): void {
 		$step = (new ReflectionClass($class))->newInstanceWithoutConstructor();
 

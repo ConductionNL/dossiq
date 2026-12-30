@@ -36,6 +36,7 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -74,9 +75,8 @@ class DocumentReviewControllerCoverageTest extends TestCase {
 	 * @param string $sentence The sentence expected.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider rules
 	 */
+	#[DataProvider('rules')]
 	public function testRefusedBatchAnswersTheRulesSentence(string $rule, string $sentence): void {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => 'T:'.$text);

@@ -30,6 +30,7 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -197,9 +198,8 @@ class DocumentAssessmentControllerTest extends TestCase {
 	 * @param string $endpoint The action under test.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider endpoints
 	 */
+	#[DataProvider('endpoints')]
 	public function testRefusalsAndFailuresCarryTheirExactBodies(string $endpoint): void {
 		$response = $this->controller(signedIn: false, mayRead: true)->$endpoint(id: 'case-1');
 		$this->assertSame([401, ['error' => 'not_authenticated']], [$response->getStatus(), $response->getData()]);
@@ -227,9 +227,8 @@ class DocumentAssessmentControllerTest extends TestCase {
 	 * @param string $endpoint The action under test.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider endpoints
 	 */
+	#[DataProvider('endpoints')]
 	public function testTheGuardIsAskedAboutTheRoutedCase(string $endpoint): void {
 		$user = $this->createMock(IUser::class);
 		$session = $this->createMock(IUserSession::class);

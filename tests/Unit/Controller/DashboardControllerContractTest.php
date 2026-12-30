@@ -49,6 +49,7 @@ use OCP\AppFramework\Services\IInitialState;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -191,9 +192,8 @@ class DashboardControllerContractTest extends TestCase {
 	 * @param callable $replacement What it answers instead.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider unreadableFeatureLists
 	 */
+	#[DataProvider('unreadableFeatureLists')]
 	public function testAnUnreadableFeatureListGivesAnEmptyRoadmap(string $function, callable $replacement): void {
 		$provided = [];
 		$initialState = $this->createMock(IInitialState::class);

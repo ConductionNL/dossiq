@@ -35,6 +35,7 @@ use OCA\Dossiq\Service\Zgw\ResourceRoute;
 use OCA\Dossiq\Service\ZgwService;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
@@ -110,10 +111,9 @@ class BrcNrcWriteGateGoldenTest extends TestCase {
 	 * @param string $scope     The scope it needs.
 	 * @param string $store     The store call it would reach.
 	 *
-	 * @dataProvider writes
-	 *
 	 * @return void
 	 */
+	#[DataProvider('writes')]
 	public function testAJwtRefusalIsAnsweredFirst(string $component, string $endpoint, string $scope, string $store): void {
 		$refusal = new JSONResponse(data: ['detail' => 'no token'], statusCode: 401);
 		$this->authOf($this->zgw)->method('refusal')->with($this->request)->willReturn($refusal);
@@ -131,10 +131,9 @@ class BrcNrcWriteGateGoldenTest extends TestCase {
 	 * @param string $scope     The scope it needs.
 	 * @param string $store     The store call it would reach.
 	 *
-	 * @dataProvider writes
-	 *
 	 * @return void
 	 */
+	#[DataProvider('writes')]
 	public function testAConsumerWithoutTheScopeIsRefused(string $component, string $endpoint, string $scope, string $store): void {
 		$this->authOf($this->zgw)->method('refusal')->willReturn(null);
 		$this->authOf($this->zgw)->expects(self::once())->method('hasScope')->with($this->request, $component, $scope)->willReturn(false);
@@ -165,10 +164,9 @@ class BrcNrcWriteGateGoldenTest extends TestCase {
 	 * @param string $scope     The scope it needs.
 	 * @param string $store     The store call it reaches.
 	 *
-	 * @dataProvider writes
-	 *
 	 * @return void
 	 */
+	#[DataProvider('writes')]
 	public function testAnAllowedWriteReachesTheStore(string $component, string $endpoint, string $scope, string $store): void {
 		$api = ['brc' => 'besluiten', 'nrc' => 'notificaties'][$component];
 		$arguments = [

@@ -27,6 +27,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJobList;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -131,9 +132,8 @@ class LinkCollectionToCaseJobTest extends TestCase {
 	 * @param string $missing The key left out.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider missingParts
 	 */
+	#[DataProvider('missingParts')]
 	public function testAnIncompleteArgumentLinksNothing(string $missing): void {
 		$objectService = new class {
 

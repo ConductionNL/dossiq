@@ -39,6 +39,7 @@ use OCP\App\IAppManager;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -232,9 +233,8 @@ class CreatesIgnoreCallerIdentityTest extends TestCase {
 	 * @param string $path The create path.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider createPaths
 	 */
+	#[DataProvider('createPaths')]
 	public function testAForgedIdOnCreateDoesNotTouchTheNamedObject(string $path): void {
 		$this->create(path: $path);
 

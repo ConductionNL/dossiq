@@ -23,6 +23,7 @@ use OCA\Dossiq\Service\Stuf\StufRegisterAccess;
 use OCP\App\IAppManager;
 use OCP\AppFramework\IAppContainer;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -150,7 +151,7 @@ class StufRegisterAccessTest extends TestCase {
 		];
 	}
 
-	/** @dataProvider nothingFound */
+	#[DataProvider('nothingFound')]
 	public function testFindingByIdReadsAnEmptyAnswerAsNotFound(mixed $answer): void {
 		$this->assertNull($this->access($this->objectService($answer))->findById('stufEndpoint', 'e-1'));
 	}

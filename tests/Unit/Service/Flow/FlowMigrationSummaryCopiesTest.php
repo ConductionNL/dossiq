@@ -32,6 +32,7 @@ use OCA\Dossiq\Service\Actions\AutomaticActionFlowMigrator;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Workflow\WorkflowTemplateFlowMigrator;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use ReflectionClass;
@@ -67,10 +68,9 @@ class FlowMigrationSummaryCopiesTest extends TestCase {
 	 *
 	 * @param class-string $class The migration.
 	 *
-	 * @dataProvider migrations
-	 *
 	 * @return void
 	 */
+	#[DataProvider('migrations')]
 	public function testWithoutOpenRegisterNothingStarts(string $class): void {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->expects(self::never())->method('get');
@@ -86,10 +86,9 @@ class FlowMigrationSummaryCopiesTest extends TestCase {
 	 *
 	 * @param class-string $class The migration.
 	 *
-	 * @dataProvider migrations
-	 *
 	 * @return void
 	 */
+	#[DataProvider('migrations')]
 	public function testWithoutAFlowServiceNothingStarts(string $class): void {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willThrowException(new RuntimeException('no such service'));

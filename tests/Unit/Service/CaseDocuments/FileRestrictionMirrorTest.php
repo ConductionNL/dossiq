@@ -25,6 +25,8 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\CaseDocuments;
 
 use OCA\Dossiq\Service\CaseDocuments\FileRestrictionMirror;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -90,11 +92,10 @@ class FileRestrictionMirrorTest extends TestCase {
 	/**
 	 * Without OpenRegister's class the mirror is unavailable and refuses, without asking the container.
 	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
-	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testWithoutOpenRegisterTheMirrorIsUnavailableAndRefuses(): void {
 		$this->assertFalse(class_exists(FileRestrictionMirror::SERVICE));
 		$container = $this->createMock(ContainerInterface::class);

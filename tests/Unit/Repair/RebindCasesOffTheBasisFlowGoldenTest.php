@@ -27,6 +27,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Workflow\BackfilledTemplateLabels;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -130,10 +131,9 @@ class RebindCasesOffTheBasisFlowGoldenTest extends TestCase {
 	 * @param array<string, array<string, array<string, mixed>>> $rows  The rows by schema, then by id.
 	 * @param list<string>                                       $fails The calls that throw: `search:<schema>`, `find:<id>`, `save:<id>`.
 	 *
-	 * @dataProvider worlds
-	 *
 	 * @return void
 	 */
+	#[DataProvider('worlds')]
 	public function testTheRebindMatchesTheRecording(array $rows, array $fails): void {
 		$output = $this->createMock(IOutput::class);
 		$output->method('info')->willReturnCallback(

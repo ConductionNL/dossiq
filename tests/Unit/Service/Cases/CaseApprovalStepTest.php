@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Cases;
 
 use OCA\Dossiq\Service\Cases\CaseSignOffStep;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 
@@ -81,9 +82,8 @@ class CaseApprovalStepTest extends TestCase {
 	 * and signed unless returned; its time is the last record's, else the stage's.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider decidedStages
 	 */
+	#[DataProvider('decidedStages')]
 	public function testADecidedStage(array $stage, array $last, string $state, string $signed, string $at, string $comment): void {
 		$row = (new CaseSignOffStep())->row(['status' => 'decided', 'label' => 'Jurist'] + $stage, $last, ['reader' => 'x', 'person' => 'P'], '2026-01-01');
 

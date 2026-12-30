@@ -36,6 +36,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -231,9 +232,8 @@ final class ReadGuardedEndpointsTest extends TestCase {
 	 * @param string $schema   The schema of its object.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider endpoints
 	 */
+	#[DataProvider('endpoints')]
 	public function testAReadableObjectIsAnswered(string $endpoint, string $schema): void {
 		$this->readableBy = [$schema => ['o-1']];
 
@@ -252,9 +252,8 @@ final class ReadGuardedEndpointsTest extends TestCase {
 	 * @param string $schema   The schema of its object.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider endpoints
 	 */
+	#[DataProvider('endpoints')]
 	public function testAnUnreadableObjectIsNotFoundAndNotRead(string $endpoint, string $schema): void {
 		$this->readableBy = [$schema => ['o-1']];
 
@@ -276,9 +275,8 @@ final class ReadGuardedEndpointsTest extends TestCase {
 	 * @param string $schema   The schema of its object.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider endpoints
 	 */
+	#[DataProvider('endpoints')]
 	public function testAnotherUserIsRefusedWhatBobMayRead(string $endpoint, string $schema): void {
 		$this->readableBy = [$schema => ['o-1']];
 		$this->actingUid = 'carla';
@@ -295,9 +293,8 @@ final class ReadGuardedEndpointsTest extends TestCase {
 	 * @param string $schema   The schema of its object.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider endpoints
 	 */
+	#[DataProvider('endpoints')]
 	public function testNoSessionIsUnauthorised(string $endpoint, string $schema): void {
 		$this->readableBy = [$schema => ['o-1']];
 		$this->actingUid = null;
@@ -314,9 +311,8 @@ final class ReadGuardedEndpointsTest extends TestCase {
 	 * @param string $endpoint The endpoint.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider endpoints
 	 */
+	#[DataProvider('endpoints')]
 	public function testAFailedReadIsUnavailable(string $endpoint): void {
 		$this->readFails = true;
 
@@ -341,9 +337,8 @@ final class ReadGuardedEndpointsTest extends TestCase {
 	 * @param string $schema   The schema of its object.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider endpointsWithAMissingAnswer
 	 */
+	#[DataProvider('endpointsWithAMissingAnswer')]
 	public function testAnUnreadableObjectAnswersAsAMissingOne(string $endpoint, string $schema): void {
 		$this->readableBy = [$schema => ['o-1']];
 		$unreadable = $this->call(endpoint: $endpoint, id: 'o-2');

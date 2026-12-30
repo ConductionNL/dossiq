@@ -33,6 +33,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -94,10 +95,9 @@ class DsoCaseMutationsGoldenTest extends TestCase {
 	 * @param string               $field   Its required field.
 	 * @param mixed                $invalid A value of that field it refuses, or null when any value goes.
 	 *
-	 * @dataProvider actions
-	 *
 	 * @return void
 	 */
+	#[DataProvider('actions')]
 	public function testTheActionMatchesTheRecording(string $action, array $body, string $field, mixed $invalid): void {
 		$worlds = [
 			'no session' => [false, $body, 'found'],

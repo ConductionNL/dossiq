@@ -61,6 +61,7 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -242,9 +243,8 @@ class AssessedCaseControllerAuthorizationTest extends TestCase {
 	 * @param array<int, string> $args The method arguments.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider mutationEndpointProvider
 	 */
+	#[DataProvider('mutationEndpointProvider')]
 	public function testAuthenticatedNonAssigneeIsRejectedFromEveryMutationEndpoint(string $method, array $args): void {
 		$controller = $this->controllerFor('mallory');
 
@@ -273,10 +273,9 @@ class AssessedCaseControllerAuthorizationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider publicationEndpointProvider
-	 *
 	 * @spec openspec/specs/case-access-control/spec.md
 	 */
+	#[DataProvider('publicationEndpointProvider')]
 	public function testANonHandlerIsRefusedPublicationWithA403(string $method): void {
 		$this->publicationService->expects($this->never())->method('publish');
 		$this->publicationService->expects($this->never())->method('withdraw');

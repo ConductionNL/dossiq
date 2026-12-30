@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\Zgw\ZgwResourceOperations;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionParameter;
 use PHPUnit\Framework\Attributes\CoversNothing;
@@ -66,10 +67,9 @@ class ZgwScopeFlagsArePassedTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider arguments
-	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
+	#[DataProvider('arguments')]
 	public function testTheArgumentHasNoDefault(string $class, string $method, string $name): void {
 		$parameter = new ReflectionParameter(function: [$class, $method], param: $name);
 
