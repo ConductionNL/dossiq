@@ -193,6 +193,7 @@ MUST play no part in the authorization decision.
 - **THEN** the system MUST return 401 Unauthorized
 
 #### Scenario: Authenticated non-authorized user is rejected
+@e2e exclude covered by tests/Unit/Controller/AssessedCaseControllerAuthorizationTest.php::testANonHandlerIsRefusedPublicationWithA403 and tests/Unit/Controller/AssessedCaseControllerAuthorizationTest.php::testAuthenticatedNonAssigneeIsRejectedFromEveryMutationEndpoint (phpunit: a user who does not handle the case gets 403 with no group configured; the publication step is never reached)
 
 
 - **GIVEN** an authenticated user who is not an admin and is not the case
