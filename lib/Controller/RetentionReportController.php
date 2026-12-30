@@ -33,10 +33,12 @@ use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\ReportingAudienceInterface;
 use OCA\Dossiq\Kernel\Contracts\RetentionReportInterface;
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUserSession;
+use RuntimeException;
 
 /**
  * The retention report, behind the reporting audience gate.
@@ -85,7 +87,11 @@ class RetentionReportController extends Controller {
 			$chosen = (int)$year;
 		}
 
-		return new JSONResponse($this->report->forYear(year: $chosen, today: $today));
+		try {
+			return new JSONResponse($this->report->forYear(year: $chosen, today: $today));
+		} catch (RuntimeException $exception) {
+			return new JSONResponse(['message' => $exception->getMessage()], Http::STATUS_SERVICE_UNAVAILABLE);
+		}
 	}//end index()
 
 	/**

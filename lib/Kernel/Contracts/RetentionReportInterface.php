@@ -43,6 +43,8 @@ interface RetentionReportInterface {
 	 * @param int               $year  The year.
 	 * @param DateTimeImmutable $today Today.
 	 *
+	 * @throws \RuntimeException When the report engine or a retention template is not available.
+	 *
 	 * @return array<string, mixed> `year`, `toDestroy`, `toTransfer`, `overdue`, `byYear` and `cases`.
 	 *
 	 * @spec openspec/specs/retention-report/spec.md#requirement-the-retention-report-counts-closed-cases-by-the-year-their-retention-period-ends

@@ -155,4 +155,19 @@ class RetentionReportTest extends TestCase {
 			report: $report
 		);
 	}//end controller()
+
+	/**
+	 * A missing report engine or template answers 503 with the message instead of a bare 500.
+	 *
+	 * @return void
+	 */
+	public function testAnUnavailableEngineAnswers503(): void {
+		$report = $this->createMock(RetentionReportInterface::class);
+		$report->method('forYear')->willThrowException(new \RuntimeException('reimport the dossiq register'));
+
+		$answer = $this->controller(report: $report, inAudience: true)->index(year: '2026');
+
+		$this->assertSame(expected: Http::STATUS_SERVICE_UNAVAILABLE, actual: $answer->getStatus());
+		$this->assertSame(expected: 'reimport the dossiq register', actual: $answer->getData()['message']);
+	}//end testAnUnavailableEngineAnswers503()
 }//end class
