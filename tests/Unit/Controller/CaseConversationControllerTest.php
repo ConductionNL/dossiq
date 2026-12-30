@@ -43,6 +43,8 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -50,13 +52,12 @@ use Psr\Log\LoggerInterface;
 /**
  * Ending a conversation and attaching a capture, each behind the case guard.
  *
- * @covers \OCA\Dossiq\Controller\CaseConversationController
- * @uses   \OCA\Dossiq\Service\Conversation\CaseCaptureService
- * @uses   \OCA\Dossiq\Service\Conversation\CaseConversationService
- * @uses \OCA\Dossiq\Service\Conversation\CaptureFiling
- *
  * @spec openspec/specs/case-management/spec.md
  */
+#[UsesClass(\OCA\Dossiq\Service\Conversation\CaseCaptureService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Conversation\CaseConversationService::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseConversationController::class)]
+#[UsesClass(\OCA\Dossiq\Service\Conversation\CaptureFiling::class)]
 class CaseConversationControllerTest extends TestCase {
 
 	/**

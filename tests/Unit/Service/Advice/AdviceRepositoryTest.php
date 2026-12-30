@@ -25,6 +25,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Advice;
 use OCA\Dossiq\Service\Advice\AdviceRepository;
 use OCA\Dossiq\Service\Advice\AdviceTaskStore;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -146,10 +147,10 @@ class AdviceRepositoryTest extends TestCase {
 	}//end incompleteConfig()
 
 	/**
-	 * @dataProvider incompleteConfig
 	 *
 	 * @param array<string, string> $config The config values.
 	 */
+	#[DataProvider('incompleteConfig')]
 	public function testReadsDegradeToEmptyWhenTheSchemaIsNotConfigured(array $config): void {
 		$service = $this->objectService([]);
 		$repository = new AdviceRepository($this->settings($service, $config), $this->createMock(LoggerInterface::class));
@@ -161,10 +162,10 @@ class AdviceRepositoryTest extends TestCase {
 	}//end testReadsDegradeToEmptyWhenTheSchemaIsNotConfigured()
 
 	/**
-	 * @dataProvider incompleteConfig
 	 *
 	 * @param array<string, string> $config The config values.
 	 */
+	#[DataProvider('incompleteConfig')]
 	public function testSaveRefusesWhenTheSchemaIsNotConfigured(array $config): void {
 		$repository = new AdviceRepository($this->settings($this->objectService([]), $config), $this->createMock(LoggerInterface::class));
 

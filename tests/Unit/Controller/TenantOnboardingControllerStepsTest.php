@@ -32,14 +32,14 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The progress and complete endpoints, against doubles of their two collaborators.
- *
- * @covers \OCA\Dossiq\Controller\TenantOnboardingController
  */
+#[CoversClass(\OCA\Dossiq\Controller\TenantOnboardingController::class)]
 class TenantOnboardingControllerStepsTest extends TestCase {
 
 	/**

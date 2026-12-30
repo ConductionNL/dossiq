@@ -34,15 +34,15 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Only an administrator updates a template, and an unknown template answers 404.
- *
- * @covers \OCA\Dossiq\Controller\EmailTemplateController
  */
+#[CoversClass(\OCA\Dossiq\Controller\EmailTemplateController::class)]
 class EmailTemplateControllerCoverageTest extends TestCase {
 
 	/**

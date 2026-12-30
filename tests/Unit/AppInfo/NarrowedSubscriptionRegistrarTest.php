@@ -17,7 +17,9 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -34,10 +36,9 @@ use Psr\Log\LoggerInterface;
  *
  * @category Test
  * @package  OCA\Dossiq\Tests\Unit\AppInfo
- *
- * @covers \OCA\Dossiq\Listener\Registrar\NarrowedSubscriptionRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\FilteredSubscription
  */
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\FilteredSubscription::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\NarrowedSubscriptionRegistrar::class)]
 class NarrowedSubscriptionRegistrarTest extends TestCase {
 
 	private const LIFECYCLE = ['objectionProceeding', 'objection', 'hearingSession', 'advisoryReport', 'decision'];

@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Settings;
 
 use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 
@@ -64,10 +65,9 @@ final class PersonalDataMarksTest extends TestCase {
 	 * @param string $schema   The schema slug.
 	 * @param string $property The property name.
 	 *
-	 * @dataProvider personalFields
-	 *
 	 * @return void
 	 */
+	#[DataProvider('personalFields')]
 	public function testAPersonalFieldIsMarked(string $schema, string $property): void {
 		$definition = (self::schemas()[$schema]['properties'][$property] ?? []);
 

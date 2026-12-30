@@ -36,6 +36,7 @@ use OCA\Dossiq\Service\CasePriorityService;
 use OCA\Dossiq\Service\CaseType\PortalWithdrawalTarget;
 use OCA\Dossiq\Service\Relation\CaseRelationCodec;
 use OCA\Dossiq\Service\Term\TermCaseTypeResolver;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -105,10 +106,9 @@ class ReferenceIdCopiesTest extends TestCase {
 	 * @param mixed        $value    The reference.
 	 * @param string       $expected The id it reads.
 	 *
-	 * @dataProvider cases
-	 *
 	 * @return void
 	 */
+	#[DataProvider('cases')]
 	public function testTheReferenceGivesTheExpectedId(string $copy, mixed $value, string $expected): void {
 		[$class, $method] = explode(separator: '::', string: $copy);
 		$subject = (new ReflectionClass($class))->newInstanceWithoutConstructor();

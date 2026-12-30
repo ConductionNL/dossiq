@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Cases;
 
 use OCA\Dossiq\Service\Cases\RebindMove;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 
@@ -133,10 +134,9 @@ class RebindMoveTest extends TestCase {
 	 *
 	 * @param mixed $raw The case's activity.
 	 *
-	 * @dataProvider unreadableJournalProvider
-	 *
 	 * @return void
 	 */
+	#[DataProvider('unreadableJournalProvider')]
 	public function testAnUnreadableJournalStartsWithThisEntry(mixed $raw): void {
 		$case = ($raw === null) ? [] : ['activity' => $raw];
 

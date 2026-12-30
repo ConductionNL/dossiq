@@ -33,6 +33,8 @@ use OCA\Dossiq\Controller\ZtcController;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
@@ -44,19 +46,19 @@ use Psr\Log\LoggerInterface;
 /**
  * The catalogue endpoints' list, create, parent-draft and audit-trail answers.
  *
- * @covers \OCA\Dossiq\Controller\ZtcController
  *
  * @spec openspec/specs/zgw-api-mapping/spec.md
- * @uses \OCA\Dossiq\Controller\ZgwController
- * @uses \OCA\Dossiq\Service\Zgw\ValidityDateFilter
- * @uses \OCA\Dossiq\Service\Zgw\ZtcHelperFactory
- * @uses \OCA\Dossiq\Service\Zgw\ZtcTypeNameResolver
- * @uses \OCA\Dossiq\Service\Zgw\ZtcCrossReferenceEnricher
- * @uses \OCA\Dossiq\Service\Zgw\ZtcRelatedTypeLookup
- * @uses \OCA\Dossiq\Service\Zgw\ZtcUrlValidityFilter
- * @uses \OCA\Dossiq\Service\Zgw\ZtcStoredUuidUrls
- * @uses \OCA\Dossiq\Service\Zgw\ResourceRoute
  */
+#[CoversClass(\OCA\Dossiq\Controller\ZtcController::class)]
+#[UsesClass(\OCA\Dossiq\Controller\ZgwController::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ValidityDateFilter::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZtcHelperFactory::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZtcTypeNameResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZtcCrossReferenceEnricher::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZtcRelatedTypeLookup::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZtcUrlValidityFilter::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZtcStoredUuidUrls::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ResourceRoute::class)]
 class ZtcControllerCoverageTest extends TestCase {
 
 	use StubsZgwServiceParts;

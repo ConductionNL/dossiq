@@ -32,12 +32,11 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Controller\PayoutController
- */
+#[CoversClass(\OCA\Dossiq\Controller\PayoutController::class)]
 class PayoutControllerTest extends TestCase {
 
 	/**

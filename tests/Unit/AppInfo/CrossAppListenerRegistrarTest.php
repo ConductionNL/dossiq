@@ -32,11 +32,11 @@ use OCA\Dossiq\Listener\Registrar\ListenerRegistrar;
 use OCA\Dossiq\Tests\Support\InMemoryEventDispatcher;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Listener\Registrar\CrossAppListenerRegistrar
- */
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\CrossAppListenerRegistrar::class)]
 class CrossAppListenerRegistrarTest extends TestCase {
 
 	/**
@@ -192,9 +192,8 @@ class CrossAppListenerRegistrarTest extends TestCase {
 	 * @param string $listener The dossiq listener class.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider portalFacts
 	 */
+	#[DataProvider('portalFacts')]
 	public function testBothPortalFactsAreBoundWherePortaliqIsPresent(string $event, string $listener): void {
 		$this->assertTrue(class_exists($event), $event . ' must be loadable in the test env for this to prove anything');
 
@@ -250,9 +249,8 @@ class CrossAppListenerRegistrarTest extends TestCase {
 	 * @param string $event    The other app's event class.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider crossAppEvents
 	 */
+	#[DataProvider('crossAppEvents')]
 	public function testTheListenerIsRegisteredByNameWithoutAGuard(string $listener, string $event): void {
 		$source = $this->source(class: CrossAppListenerRegistrar::class);
 		$short = substr($listener, (strrpos($listener, '\\') + 1));
@@ -286,9 +284,8 @@ class CrossAppListenerRegistrarTest extends TestCase {
 	 * @param string $event    The other app's event class.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider crossAppEvents
 	 */
+	#[DataProvider('crossAppEvents')]
 	public function testTheRealEventReachesItsListener(string $listener, string $event): void {
 		$this->assertTrue(class_exists($event), $event . ' needs a contract-exact stub in tests/Stubs, loaded by tests/bootstrap.php');
 
@@ -363,9 +360,8 @@ class CrossAppListenerRegistrarTest extends TestCase {
 	 * @param string $needle The spelling that must still appear.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider crossAppSpellings
 	 */
+	#[DataProvider('crossAppSpellings')]
 	public function testBothCrossAppRegistrationsSurvivedTheMove(string $needle): void {
 		$this->assertStringContainsString(
 			needle: $needle,
@@ -417,9 +413,8 @@ class CrossAppListenerRegistrarTest extends TestCase {
 	 * @param string $listener The dossiq listener, by name.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider portalSeams
 	 */
+	#[DataProvider('portalSeams')]
 	public function testEveryPortalSeamReachesItsListener(string $event, string $listener): void {
 		$registered = $this->registrations(registrar: new CrossAppListenerRegistrar());
 

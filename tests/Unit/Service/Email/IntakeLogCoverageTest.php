@@ -28,6 +28,7 @@ use OCA\Dossiq\Service\Email\IntakeLog;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -100,10 +101,9 @@ class IntakeLogCoverageTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider incompleteKeys
-	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
+	#[DataProvider('incompleteKeys')]
 	public function testAnIncompleteKeySearchesNothing(int $accountId, string $mailbox, int $uid): void {
 		$log = $this->log();
 		$log->expects($this->never())->method('search');

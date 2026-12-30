@@ -28,17 +28,19 @@ use OCA\Dossiq\Tests\Support\SiblingOpenRegister;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversNothing;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * OpenRegister's real classes replace the stubs for the whole process once
  * loaded, so each test runs in a process of its own.
- *
- * @coversNothing
- * @runTestsInSeparateProcesses
- * @preserveGlobalState disabled
  */
+#[CoversNothing]
+#[RunTestsInSeparateProcesses]
+#[PreserveGlobalState(false)]
 class SensitiveCaseAnswersAccessTest extends TestCase {
 	/**
 	 * Put OpenRegister's real source in front of the stubs, for this process only.

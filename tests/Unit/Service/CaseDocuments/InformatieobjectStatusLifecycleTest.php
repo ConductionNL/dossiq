@@ -31,6 +31,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\CaseDocuments\InformatieobjectStatusLifecycle;
 use OCA\Dossiq\Tests\Unit\Fixtures\PatchingObjectService;
 use OCA\Dossiq\Tests\Unit\Fixtures\ReplacingObjectService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -77,12 +78,11 @@ class InformatieobjectStatusLifecycleTest extends TestCase {
 	/**
 	 * A single transition changes the status and keeps everything else.
 	 *
-	 * @dataProvider objectServices
-	 *
 	 * @param class-string<ReplacingObjectService> $serviceClass The object-service shape.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('objectServices')]
 	public function testAStatusChangeKeepsTheRestOfTheDocument(string $serviceClass): void {
 		$objectService = $this->objectService(serviceClass: $serviceClass);
 		$objectService->stored['inf-1'] = self::DOCUMENT;
@@ -102,12 +102,11 @@ class InformatieobjectStatusLifecycleTest extends TestCase {
 	/**
 	 * Archiving a final document keeps its lock stamp.
 	 *
-	 * @dataProvider objectServices
-	 *
 	 * @param class-string<ReplacingObjectService> $serviceClass The object-service shape.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('objectServices')]
 	public function testArchivingKeepsTheLockStamp(string $serviceClass): void {
 		$objectService = $this->objectService(serviceClass: $serviceClass);
 		$objectService->stored['inf-1'] = array_merge(
@@ -131,12 +130,11 @@ class InformatieobjectStatusLifecycleTest extends TestCase {
 	 * The answer has to be TRUE for a document that could move, not merely
 	 * present, which is all the old citation checked.
 	 *
-	 * @dataProvider objectServices
-	 *
 	 * @param class-string<ReplacingObjectService> $serviceClass The object-service shape.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('objectServices')]
 	public function testABulkRunMovesEveryDocumentThatMayMove(string $serviceClass): void {
 		$objectService = $this->objectService(serviceClass: $serviceClass);
 		$objectService->stored['inf-1'] = self::DOCUMENT;

@@ -38,6 +38,7 @@ use OCA\Dossiq\Service\Custody\TakeoverStore;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Task\EngineTaskGateway;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
@@ -299,10 +300,9 @@ class CaseTakeoverEscalationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider noDeclaredPeriod
-	 *
 	 * @spec openspec/specs/case-management/spec.md#requirement-a-colleague-may-ask-the-holder-for-a-case-req-cus-02
 	 */
+	#[DataProvider('noDeclaredPeriod')]
 	public function testWithoutAUsablePeriodTheDefaultApplies(string $situation): void {
 		$takeovers = $this->takeovers();
 		$takeovers->request(caseId: 'case-1', requestedBy: 'sofie', reason: 'Mijn wijk');

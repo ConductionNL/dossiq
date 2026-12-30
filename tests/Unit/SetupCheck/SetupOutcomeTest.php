@@ -13,6 +13,7 @@ namespace OCA\Dossiq\Tests\Unit\SetupCheck;
 
 use OCA\Dossiq\SetupCheck\SetupOutcome;
 use OCP\SetupCheck\SetupResult;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -21,10 +22,10 @@ use ReflectionMethod;
  * Each outcome is the one Nextcloud's named constructor builds, and no setup
  * check builds one statically any more.
  *
- * @covers \OCA\Dossiq\SetupCheck\SetupOutcome
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\SetupCheck\SetupOutcome::class)]
 final class SetupOutcomeTest extends TestCase {
 
 	/**

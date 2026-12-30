@@ -35,14 +35,15 @@ namespace OCA\Dossiq\Tests\Unit;
 
 use OCA\Dossiq\Prerequisites;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * One declaration, read live and mirrored nowhere else.
- *
- * @covers \OCA\Dossiq\Prerequisites
- * @uses \OCA\Dossiq\Support\FleetAppId
  */
+#[CoversClass(\OCA\Dossiq\Prerequisites::class)]
+#[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
 class PrerequisitesTest extends TestCase {
 
 	/**

@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 
 use OCA\Dossiq\Service\Zgw\ZrcCaseFieldRules;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -82,10 +83,9 @@ class ZrcCaseFieldRulesEdgesTest extends TestCase {
 	 * @param array      $field    The field the rule accepts.
 	 * @param array|null $existing The stored zaak, null on create.
 	 *
-	 * @dataProvider acceptedFields
-	 *
 	 * @return void
 	 */
+	#[DataProvider('acceptedFields')]
 	public function testAnAcceptedFieldLetsTheLaterRulesRun(array $field, ?array $existing): void {
 		$refused = $this->ruleGroup(class: ZrcCaseFieldRules::class, objects: null)->validateCaseFields(
 			$this->passing(body: $field + ['archiefstatus' => 'gearchiveerd']),

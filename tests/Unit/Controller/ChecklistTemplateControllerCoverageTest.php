@@ -30,6 +30,7 @@ use OCA\Dossiq\Controller\ChecklistTemplateController;
 use OCA\Dossiq\Kernel\Contracts\ChecklistTemplateStoreInterface;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,9 +38,8 @@ use RuntimeException;
 
 /**
  * Coverage tests for ChecklistTemplateController.
- *
- * @covers \OCA\Dossiq\Controller\ChecklistTemplateController
  */
+#[CoversClass(\OCA\Dossiq\Controller\ChecklistTemplateController::class)]
 class ChecklistTemplateControllerCoverageTest extends TestCase {
 
 	/**

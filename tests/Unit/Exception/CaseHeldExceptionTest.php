@@ -15,12 +15,11 @@ namespace OCA\Dossiq\Tests\Unit\Exception;
 
 use OCA\Dossiq\Exception\CaseHeldException;
 use OCA\Dossiq\Exception\HeldCaseErrors;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Exception\CaseHeldException
- * @covers \OCA\Dossiq\Exception\HeldCaseErrors
- */
+#[CoversClass(\OCA\Dossiq\Exception\CaseHeldException::class)]
+#[CoversClass(\OCA\Dossiq\Exception\HeldCaseErrors::class)]
 class CaseHeldExceptionTest extends TestCase {
 
 	public function testHookErrorsNamingKnownRulesBecomeAHeldCase(): void {

@@ -161,21 +161,33 @@ export function unmountContractLinks(el) {
 }
 
 /**
- * The leaf descriptor: a mount-mode leaf without a card of its own.
+ * The leaf descriptor: a mount-mode leaf without a card of its own. Written as
+ * one literal beside the function that registers it, so
+ * `scripts/check-integration-parity.sh` reads its id, render mode, mount and
+ * unmount straight off the call (hydra gate 24). The server half is
+ * `RegisterContractLinksLeafListener`.
+ *
+ * @type {object}
+ */
+const contractLinksDescriptor = {
+	id: 'dossiq-contract-links',
+	label: t('dossiq', 'Outside links'),
+	icon: 'OpenInNew',
+	group: 'external',
+	requiredApp: 'integriq',
+	renderMode: 'mount',
+	chrome: 'card',
+	mount: mountContractLinks,
+	unmount: unmountContractLinks,
+}
+
+/**
+ * The leaf descriptor, for a caller that registers it itself.
  *
  * @return {object} The descriptor for `registerIntegration`.
  */
 export function contractLinksLeaf() {
-	return {
-		id: CONTRACT_LINKS_LEAF,
-		label: t('dossiq', 'Outside links'),
-		icon: 'OpenInNew',
-		group: 'external',
-		renderMode: 'mount',
-		chrome: 'card',
-		mount: mountContractLinks,
-		unmount: unmountContractLinks,
-	}
+	return contractLinksDescriptor
 }
 
 /**
@@ -183,16 +195,19 @@ export function contractLinksLeaf() {
  * installed app id, the question `IAppManager::isInstalled()` answers on the
  * server.
  *
- * @param {function(object): void} register `registerIntegration`.
- * @param {object}                 [roots]  The app web roots; defaults to `OC.appswebroots`.
+ * The parameter is named like the function it receives, so the parity check
+ * reads the call below as a registration.
+ *
+ * @param {function(object): void} registerIntegration `registerIntegration`.
+ * @param {object}                 [roots]             The app web roots; defaults to `OC.appswebroots`.
  * @return {boolean} Whether the leaf was registered.
  *
  * @spec openspec/changes/case-contract-link/specs/case-contract-link/spec.md#requirement-a-case-without-a-contract-shows-no-link
  */
-export function registerContractLinksLeaf(register, roots = globalThis.OC?.appswebroots ?? {}) {
+export function registerContractLinksLeaf(registerIntegration, roots = globalThis.OC?.appswebroots ?? {}) {
 	if (Object.hasOwn(roots || {}, 'integriq') === false) {
 		return false
 	}
-	register(contractLinksLeaf())
+	registerIntegration(contractLinksDescriptor)
 	return true
 }

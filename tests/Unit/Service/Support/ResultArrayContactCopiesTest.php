@@ -37,6 +37,7 @@ use OCA\Dossiq\Service\Kcc\RoutingRuleService;
 use OCA\Dossiq\Service\DecisionMoves;
 use OCA\Dossiq\Service\Transitions\CaseResultWriter;
 use OCA\Dossiq\Service\Transitions\CaseTypeReader;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -141,10 +142,9 @@ class ResultArrayContactCopiesTest extends TestCase {
 	 * @param mixed        $value    The result.
 	 * @param array<mixed> $expected The array it becomes.
 	 *
-	 * @dataProvider cases
-	 *
 	 * @return void
 	 */
+	#[DataProvider('cases')]
 	public function testTheResultBecomesTheExpectedArray(string $class, mixed $value, array $expected): void {
 		$subject = (new ReflectionClass($class))->newInstanceWithoutConstructor();
 

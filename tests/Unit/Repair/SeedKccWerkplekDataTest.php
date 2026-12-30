@@ -24,15 +24,15 @@ use OCA\Dossiq\Repair\SeedKccWerkplekData;
 use OCA\Dossiq\Service\KccWerkplekSeedDataService;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * No OpenRegister, a complete seed, a partial one and a failing one.
- *
- * @covers \OCA\Dossiq\Repair\SeedKccWerkplekData
  */
+#[CoversClass(\OCA\Dossiq\Repair\SeedKccWerkplekData::class)]
 final class SeedKccWerkplekDataTest extends TestCase {
 
 	/** @var array<int, array{0: string, 1: string}> */

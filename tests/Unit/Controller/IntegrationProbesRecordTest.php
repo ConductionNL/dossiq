@@ -48,19 +48,20 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use Psr\Container\ContainerInterface;
 use PHPUnit\Framework\TestCase;
 use OCP\App\IAppManager;
 
 /**
  * The probe and save side of pluggable-integration-registry.
- *
- * @covers \OCA\Dossiq\Controller\EmailSettingsController
- * @covers \OCA\Dossiq\Controller\Support\MailIntakeSettings
- * @covers \OCA\Dossiq\Controller\SettingsController
- * @uses   \OCA\Dossiq\Controller\Support\AdminCaller
- * @covers \OCA\Dossiq\Controller\StufController
  * */
+#[CoversClass(\OCA\Dossiq\Controller\EmailSettingsController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\Support\MailIntakeSettings::class)]
+#[CoversClass(\OCA\Dossiq\Controller\SettingsController::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\AdminCaller::class)]
+#[CoversClass(\OCA\Dossiq\Controller\StufController::class)]
 class IntegrationProbesRecordTest extends TestCase {
 
 	/**

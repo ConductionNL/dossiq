@@ -29,22 +29,24 @@ use OCA\Dossiq\Service\Import\RecordCaseMapping;
 use OCA\Dossiq\Service\Session\SessionDefinitionReader;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCA\Dossiq\Tests\Unit\Support\SeedAsReadInDutch;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The register's Klacht case type: its statuses, results, roles, hearing and the
  * import that carries stored complaint records onto cases.
  *
- * @covers \OCA\Dossiq\Service\Import\RecordCaseMapping
- * @uses \OCA\Dossiq\Service\Import\RecordFieldShape
- * @covers \OCA\Dossiq\Service\Import\RecordValues
- * @covers \OCA\Dossiq\Service\Session\SessionDefinitionReader
- * @covers \OCA\Dossiq\Service\Session\SessionDefinition
- * @uses   \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\Import\RecordMappingRun
  *
  * @spec openspec/specs/complaint-management/spec.md#requirement-a-complaint-is-a-case-of-the-shipped-complaint-case-type-req-cmp-ct-01
  */
+#[CoversClass(\OCA\Dossiq\Service\Import\RecordCaseMapping::class)]
+#[UsesClass(\OCA\Dossiq\Service\Import\RecordFieldShape::class)]
+#[CoversClass(\OCA\Dossiq\Service\Import\RecordValues::class)]
+#[CoversClass(\OCA\Dossiq\Service\Session\SessionDefinitionReader::class)]
+#[CoversClass(\OCA\Dossiq\Service\Session\SessionDefinition::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Import\RecordMappingRun::class)]
 class ComplaintCaseTypeTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

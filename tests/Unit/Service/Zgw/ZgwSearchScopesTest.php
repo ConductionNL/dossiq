@@ -21,6 +21,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 
 use OCA\Dossiq\Service\Zgw\ZgwSearchScope;
 use OCA\Dossiq\Service\Zgw\ZgwSearchScopes;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 
@@ -78,9 +79,8 @@ final class ZgwSearchScopesTest extends TestCase {
 	 * @param mixed $schema The stored schema reference.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider unsearchableReferences
 	 */
+	#[DataProvider('unsearchableReferences')]
 	public function testUnsearchableReferencesYieldNoScope(mixed $register, mixed $schema): void {
 		$this->assertNull(
 			actual: (new ZgwSearchScopes())->ofMapping(

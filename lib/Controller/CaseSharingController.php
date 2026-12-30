@@ -317,10 +317,6 @@ class CaseSharingController extends Controller {
 	 * @spec openspec/specs/case-share-via-shares-leaf/spec.md#requirement-a-case-share-mints-an-openregister-access-link-req-cal-01
 	 */
 	private function optionalText(mixed $value): ?string {
-		if ($value === null) {
-			return null;
-		}
-
 		$text = trim((string)$value);
 		if ($text === '') {
 			return null;

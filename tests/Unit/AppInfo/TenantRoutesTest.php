@@ -26,11 +26,10 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\AppInfo;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 class TenantRoutesTest extends TestCase {
 	/**
 	 * No tenant route deletes, and the delete paths behind the old route are gone.

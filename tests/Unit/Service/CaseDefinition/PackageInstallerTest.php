@@ -37,6 +37,7 @@ use OCA\Dossiq\Service\Starter\StarterStore;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\AbstractLogger;
@@ -1477,9 +1478,8 @@ class PackageInstallerTest extends TestCase {
 	 * @param mixed $held How the existing row holds the flag.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider waysAStoreAnswersASetFlag
 	 */
+	#[DataProvider('waysAStoreAnswersASetFlag')]
 	public function testASeedRowIsAdoptedByAFlagWhateverTheExistingRowIsCalled(mixed $held = true): void {
 		$this->register->seed('60', 'made-here', ['key' => 'made.here', 'name' => 'Made here', 'active' => $held]);
 		$root = $this->sharedSeedMatching(
@@ -1573,9 +1573,8 @@ class PackageInstallerTest extends TestCase {
 	 * @param mixed $match The `match` value.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider matchesThatNameNoProperty
 	 */
+	#[DataProvider('matchesThatNameNoProperty')]
 	public function testASeedMatchThatNamesNoPropertyIsInvalid(mixed $match): void {
 		$root = $this->sharedSeedMatching(
 			match: $match,
@@ -1845,10 +1844,9 @@ class PackageInstallerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider decisionsThatAreNotAnOptIn
-	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 */
+	#[DataProvider('decisionsThatAreNotAnOptIn')]
 	public function testExampleRowsAreSkippedWithoutTheOptIn(?string $decided): void {
 		if ($decided !== null) {
 			$this->appConfigValues[DemoDataService::DECIDED_KEY] = $decided;

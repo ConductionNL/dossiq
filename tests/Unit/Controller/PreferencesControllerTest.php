@@ -33,11 +33,10 @@ use OCP\IConfig;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Controller\PreferencesController
- */
+#[CoversClass(\OCA\Dossiq\Controller\PreferencesController::class)]
 class PreferencesControllerTest extends TestCase {
 
 	/**

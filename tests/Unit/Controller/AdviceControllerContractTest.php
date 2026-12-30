@@ -49,6 +49,8 @@ use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -313,15 +315,14 @@ class AdviceControllerRequestStub implements IRequest {
 
 /**
  * Wire-contract tests for AdviceController.
- *
- * @covers \OCA\Dossiq\Controller\AdviceController
- * @uses \OCA\Dossiq\Controller\Support\AdviceWrites
- * @uses \OCA\Dossiq\Controller\Support\JsonRequestBody
- * @uses \OCA\Dossiq\Middleware\Support\ApiPathAliases
- * @uses \OCA\Dossiq\Middleware\Support\FoldedApiRoute
- * @uses \OCA\Dossiq\Middleware\Support\RouteOrder
- * @uses \OCA\Dossiq\Middleware\Support\StandardProtocolPaths
  */
+#[CoversClass(\OCA\Dossiq\Controller\AdviceController::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\AdviceWrites::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\JsonRequestBody::class)]
+#[UsesClass(\OCA\Dossiq\Middleware\Support\ApiPathAliases::class)]
+#[UsesClass(\OCA\Dossiq\Middleware\Support\FoldedApiRoute::class)]
+#[UsesClass(\OCA\Dossiq\Middleware\Support\StandardProtocolPaths::class)]
+#[UsesClass(\OCA\Dossiq\Middleware\Support\RouteOrder::class)]
 class AdviceControllerContractTest extends TestCase {
 
 	/**

@@ -40,13 +40,13 @@ use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for SubsidieController::createTussenrapportage().
- *
- * @covers \OCA\Dossiq\Controller\SubsidieController
  */
+#[CoversClass(\OCA\Dossiq\Controller\SubsidieController::class)]
 final class SubsidieControllerCreateTussenrapportageTest extends TestCase {
 
 	/**

@@ -31,6 +31,8 @@ use OCP\IRequest;
 use OCP\ISession;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,12 +41,11 @@ use RuntimeException;
 /**
  * The household card's empty answers and its error branches.
  *
- * @covers \OCA\Dossiq\Controller\HouseholdCasesController
- * @uses \OCA\Dossiq\Controller\Support\HouseholdReaderGate
- * @uses \OCA\Dossiq\Exception\RefusedException
- *
  * @spec openspec/specs/dossiq-sociaal-domein-avg-consent/spec.md
  */
+#[UsesClass(\OCA\Dossiq\Controller\Support\HouseholdReaderGate::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[CoversClass(\OCA\Dossiq\Controller\HouseholdCasesController::class)]
 class HouseholdCasesControllerCoverageTest extends TestCase {
 
 	/**

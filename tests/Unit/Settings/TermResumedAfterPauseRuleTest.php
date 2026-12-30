@@ -18,12 +18,13 @@ namespace OCA\Dossiq\Tests\Unit\Settings;
 
 use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
 use OCA\Dossiq\Service\TermService;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @coversNothing
  * @spec openspec/specs/termijn-pause-extension/spec.md
  */
+#[CoversNothing]
 class TermResumedAfterPauseRuleTest extends TestCase {
 
 	/**

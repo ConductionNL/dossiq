@@ -23,13 +23,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Repair;
 
 use OCA\Dossiq\Repair\FlowRewrite;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The rewrite of one stored flow.
- *
- * @covers \OCA\Dossiq\Repair\FlowRewrite
  */
+#[CoversClass(\OCA\Dossiq\Repair\FlowRewrite::class)]
 class FlowRewriteCoverageTest extends TestCase {
 
 	/**

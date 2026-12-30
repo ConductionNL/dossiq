@@ -11,6 +11,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Pipelinq;
 
 use OCA\Dossiq\Service\Pipelinq\PipelinqGateway;
 use OCA\Dossiq\Service\Pipelinq\ProgrammeConsumer;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -200,9 +201,7 @@ class ProgrammeConsumerBehaviourTest extends TestCase {
 		];
 	}//end modes()
 
-	/**
-	 * @dataProvider modes
-	 */
+	#[DataProvider('modes')]
 	public function testAComputableFigureSaysHowItWasDerived(string $mode, mixed $progress, string $sentence): void {
 		$result = $this->consumer([PipelinqGateway::PROGRAMMES => $this->portfolio(['progressFor' => ['computable' => true, 'mode' => $mode, 'progress' => $progress]])])
 			->progressOf(programmeId: 'p1');

@@ -28,20 +28,21 @@ use OCA\Dossiq\Repair\CarryInspectionRunsOntoTasks;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Task\EngineInboxQuery;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Tests for {@see CarryInspectionRunsOntoTasks}.
- *
- * @covers \OCA\Dossiq\Repair\CarryInspectionRunsOntoTasks
- * @uses   \OCA\Dossiq\Service\Inspection\InspectionRunCarryOver
- * @uses   \OCA\Dossiq\Service\Inspection\InspectionAnswers
- * @uses   \OCA\Dossiq\Service\Inspection\OfflineChecklistResult
- * @uses   \OCA\Dossiq\Service\ChecklistService
- * @uses   \OCA\Dossiq\Service\Support\ChecklistPayloadReader
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Repair\CarryInspectionRunsOntoTasks::class)]
+#[UsesClass(\OCA\Dossiq\Service\Inspection\InspectionRunCarryOver::class)]
+#[UsesClass(\OCA\Dossiq\Service\Inspection\InspectionAnswers::class)]
+#[UsesClass(\OCA\Dossiq\Service\Inspection\OfflineChecklistResult::class)]
+#[UsesClass(\OCA\Dossiq\Service\ChecklistService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ChecklistPayloadReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 final class CarryInspectionRunsOntoTasksTest extends TestCase {
 
 	/**

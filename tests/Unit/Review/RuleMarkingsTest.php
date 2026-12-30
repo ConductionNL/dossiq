@@ -21,15 +21,16 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Review;
 
 use OCA\Dossiq\Review\RuleMarkings;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * What the triage rules of a case have marked.
  *
- * @covers \OCA\Dossiq\Review\RuleMarkings
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Review\RuleMarkings::class)]
 class RuleMarkingsTest extends TestCase {
 
 	/**

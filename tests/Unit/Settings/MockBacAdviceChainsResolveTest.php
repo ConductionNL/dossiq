@@ -27,11 +27,10 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 class MockBacAdviceChainsResolveTest extends TestCase {
 	/**
 	 * The mock register's objects, grouped by schema and keyed by id.

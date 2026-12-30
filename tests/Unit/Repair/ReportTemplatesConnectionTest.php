@@ -23,15 +23,15 @@ namespace OCA\Dossiq\Tests\Unit\Repair;
 use OCA\Dossiq\Repair\ReportTemplatesConnection;
 use OCA\Dossiq\Service\IntegrationStatusService;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Sent, not sent, and a failure that never fails the upgrade.
- *
- * @covers \OCA\Dossiq\Repair\ReportTemplatesConnection
  */
+#[CoversClass(\OCA\Dossiq\Repair\ReportTemplatesConnection::class)]
 final class ReportTemplatesConnectionTest extends TestCase {
 
 	/**
