@@ -26,19 +26,20 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Portal;
 
 use OCA\Dossiq\Portal\CitizenManifest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The resident's manifest declarations, exactly.
- *
- * @covers \OCA\Dossiq\Portal\CitizenManifest
- * @uses \OCA\Dossiq\Portal\CitizenCaseCollection
- * @uses \OCA\Dossiq\Portal\PortalConversation
- * @uses \OCA\Dossiq\Portal\JointFilingAction
- * @uses \OCA\Dossiq\Portal\PortalStarts
- * @uses \OCA\Dossiq\Portal\PortalThemes
- * @uses \OCA\Dossiq\Portal\SharedCaseCollection
  */
+#[CoversClass(\OCA\Dossiq\Portal\CitizenManifest::class)]
+#[UsesClass(\OCA\Dossiq\Portal\CitizenCaseCollection::class)]
+#[UsesClass(\OCA\Dossiq\Portal\PortalConversation::class)]
+#[UsesClass(\OCA\Dossiq\Portal\JointFilingAction::class)]
+#[UsesClass(\OCA\Dossiq\Portal\PortalStarts::class)]
+#[UsesClass(\OCA\Dossiq\Portal\PortalThemes::class)]
+#[UsesClass(\OCA\Dossiq\Portal\SharedCaseCollection::class)]
 class CitizenManifestGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/../golden/citizen-manifest.json';
 

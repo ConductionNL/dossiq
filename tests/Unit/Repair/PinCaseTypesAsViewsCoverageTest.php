@@ -31,14 +31,14 @@ use OCA\Dossiq\Repair\PinCaseTypesAsViews;
 use OCP\IConfig;
 use OCP\IUserManager;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Without case types there is nothing to carry over, and no user is visited.
- *
- * @covers \OCA\Dossiq\Repair\PinCaseTypesAsViews
  */
+#[CoversClass(\OCA\Dossiq\Repair\PinCaseTypesAsViews::class)]
 class PinCaseTypesAsViewsCoverageTest extends TestCase {
 
 	/**

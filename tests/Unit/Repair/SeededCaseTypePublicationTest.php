@@ -23,12 +23,11 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Repair;
 
 use OCA\Dossiq\Repair\SeededCaseTypePublication;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
-/**
- * @covers \OCA\Dossiq\Repair\SeededCaseTypePublication
- */
+#[CoversClass(\OCA\Dossiq\Repair\SeededCaseTypePublication::class)]
 class SeededCaseTypePublicationTest extends TestCase {
 
 	/**

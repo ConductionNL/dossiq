@@ -30,13 +30,12 @@ use OCA\Dossiq\Service\Money\MoneyConfigKeys;
 use OCA\Dossiq\Disclosure\DisclosureReportSwitches;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Repair\CarryRenamedSettingKeys
- */
+#[CoversClass(\OCA\Dossiq\Repair\CarryRenamedSettingKeys::class)]
 final class CarryRenamedSettingKeysEdgesTest extends TestCase {
 
 	/**

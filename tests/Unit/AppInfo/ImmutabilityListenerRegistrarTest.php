@@ -25,34 +25,34 @@ namespace OCA\Dossiq\Tests\Unit\AppInfo;
 use OCA\Dossiq\Listener\Registrar\ImmutabilityListenerRegistrar;
 use OCA\Dossiq\Listener\DisclosureDeliveredSetGuard;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Tests\Support\PreSaveBlockRows;
 
-/**
- * @covers \OCA\Dossiq\Listener\Registrar\ImmutabilityListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\CaseAccessListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\CaseActivityListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\CaseLinkListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\CaseRequesterListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\ContactListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\DocumentListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\ForfeitInvoiceListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\IntakeFormListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\IntakeListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\ObjectListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\OnboardingListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\PersonListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\ReviewListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\DisclosureListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\CacheInvalidationListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\CaseTypeIntakeListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\DeleteGuardListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\IntakeValidationListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\SubsystemListenerRegistrars
- * @uses \OCA\Dossiq\Listener\Registrar\TenderListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\TemplateAndLayerListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\PreSaveBlock
- */
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\ImmutabilityListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\CaseAccessListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\CaseActivityListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\CaseLinkListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\CaseRequesterListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\ContactListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\DocumentListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\ForfeitInvoiceListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\IntakeFormListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\IntakeListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\ObjectListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\OnboardingListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\PersonListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\ReviewListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\DisclosureListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\CacheInvalidationListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\CaseTypeIntakeListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\DeleteGuardListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\IntakeValidationListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\SubsystemListenerRegistrars::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\TenderListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\TemplateAndLayerListenerRegistrar::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Registrar\PreSaveBlock::class)]
 class ImmutabilityListenerRegistrarTest extends TestCase {
 
 	/**

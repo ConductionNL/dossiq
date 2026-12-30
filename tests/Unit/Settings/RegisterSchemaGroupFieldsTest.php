@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -43,9 +44,8 @@ use PHPUnit\Framework\TestCase;
  *
  * And the organisation role carries `ncGroupId`, the one link from a role to a
  * team, which the resident's team name and the migration both read.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class RegisterSchemaGroupFieldsTest extends TestCase {
 
 	/**

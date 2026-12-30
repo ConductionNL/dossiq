@@ -23,13 +23,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit;
 
 use OCA\Dossiq\Capabilities;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Dossiq announces the resolve endpoint, and the composition root registers it.
- *
- * @covers \OCA\Dossiq\Capabilities
  */
+#[CoversClass(\OCA\Dossiq\Capabilities::class)]
 class CapabilitiesTest extends TestCase {
 
 	/**

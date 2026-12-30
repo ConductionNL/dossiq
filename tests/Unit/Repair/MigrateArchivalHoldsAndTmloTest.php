@@ -29,17 +29,17 @@ use OCA\Dossiq\Repair\MigrateArchivalToOpenRegister;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Dossiq\Repair\MigrateArchivalToOpenRegister
- * @uses   \OCA\Dossiq\Repair\ProofOfTransferExport
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[CoversClass(\OCA\Dossiq\Repair\MigrateArchivalToOpenRegister::class)]
+#[UsesClass(\OCA\Dossiq\Repair\ProofOfTransferExport::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class MigrateArchivalHoldsAndTmloTest extends TestCase {
 
 	/**

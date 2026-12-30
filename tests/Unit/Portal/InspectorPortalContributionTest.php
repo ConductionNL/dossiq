@@ -25,13 +25,13 @@ namespace OCA\Dossiq\Tests\Unit\Portal;
 use OCA\Dossiq\Portal\ChecklistTaskAction;
 use OCA\Dossiq\Portal\InspectorPortalContribution;
 use OCA\Dossiq\Portal\PortalPages;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The inspector's two collections, scoped to the assigned inspector, the submit action, and the pages built over them.
- *
- * @covers \OCA\Dossiq\Portal\InspectorPortalContribution
  */
+#[CoversClass(\OCA\Dossiq\Portal\InspectorPortalContribution::class)]
 class InspectorPortalContributionTest extends TestCase {
 
 	/**

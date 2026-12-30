@@ -25,6 +25,8 @@ use OCA\Dossiq\Repair\FoldCasePropertiesOntoCase;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -33,11 +35,10 @@ use RuntimeException;
  * A case without properties gets its caseProperty answers, named after their
  * definitions; a case that already has properties, cannot be read or cannot
  * be saved is counted, not overwritten.
- *
- * @covers \OCA\Dossiq\Repair\FoldCasePropertiesOntoCase
- * @uses \OCA\Dossiq\Repair\CasePropertyStore
- * @uses \OCA\Dossiq\Repair\Support\SerialisedRows
  */
+#[CoversClass(\OCA\Dossiq\Repair\FoldCasePropertiesOntoCase::class)]
+#[UsesClass(\OCA\Dossiq\Repair\CasePropertyStore::class)]
+#[UsesClass(\OCA\Dossiq\Repair\Support\SerialisedRows::class)]
 final class FoldCasePropertiesOntoCaseTest extends TestCase {
 	/** @var array<string, string> */
 	private array $config = ['register' => 'reg', 'case_schema' => 'case', 'case_property_schema' => 'caseProperty', 'property_definition_schema' => 'propertyDefinition'];

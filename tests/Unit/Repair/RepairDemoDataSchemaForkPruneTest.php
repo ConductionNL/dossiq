@@ -23,6 +23,7 @@ use OCA\Dossiq\Repair\RepairDemoDataSchemaFork;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\App\IAppManager;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -31,9 +32,8 @@ use RuntimeException;
 
 /**
  * Covers the run around the retirement and the configuration prune.
- *
- * @covers \OCA\Dossiq\Repair\RepairDemoDataSchemaFork
  */
+#[CoversClass(\OCA\Dossiq\Repair\RepairDemoDataSchemaFork::class)]
 class RepairDemoDataSchemaForkPruneTest extends TestCase {
 
 	private IAppManager&MockObject $appManager;

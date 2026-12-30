@@ -31,12 +31,11 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\Notification\IManager as INotificationManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Dossiq\Portal\ApplicantPortalActs
- */
+#[CoversClass(\OCA\Dossiq\Portal\ApplicantPortalActs::class)]
 class ApplicantPortalActsUnknownCaseTest extends TestCase {
 
 	/**

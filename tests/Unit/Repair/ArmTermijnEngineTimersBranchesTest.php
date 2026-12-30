@@ -21,18 +21,18 @@ use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Tests\Unit\Service\FakeTermijnStore;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
-/**
- * @covers \OCA\Dossiq\Repair\ArmTermijnEngineTimers
- * @uses \OCA\Dossiq\Repair\Support\RepairSchema
- * @uses \OCA\Dossiq\Repair\Support\RepairSchemas
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[CoversClass(\OCA\Dossiq\Repair\ArmTermijnEngineTimers::class)]
+#[UsesClass(\OCA\Dossiq\Repair\Support\RepairSchema::class)]
+#[UsesClass(\OCA\Dossiq\Repair\Support\RepairSchemas::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class ArmTermijnEngineTimersBranchesTest extends TestCase {
 
 	/**

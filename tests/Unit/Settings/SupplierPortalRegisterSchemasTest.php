@@ -21,11 +21,10 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Repair\InitializeSettings
- */
+#[CoversClass(\OCA\Dossiq\Repair\InitializeSettings::class)]
 class SupplierPortalRegisterSchemasTest extends TestCase {
 	/**
 	 * @var array<string,mixed>

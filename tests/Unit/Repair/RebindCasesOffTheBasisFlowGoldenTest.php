@@ -27,7 +27,9 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Workflow\BackfilledTemplateLabels;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -37,13 +39,13 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * Every read, write, log line and output line of the rebind, per world.
  *
- * @covers \OCA\Dossiq\Repair\RebindCasesOffTheBasisFlow
- * @uses \OCA\Dossiq\Repair\FlowRebindRun
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  *
  * @spec openspec/specs/status-transition-engine/spec.md
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Repair\RebindCasesOffTheBasisFlow::class)]
+#[UsesClass(\OCA\Dossiq\Repair\FlowRebindRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class RebindCasesOffTheBasisFlowGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

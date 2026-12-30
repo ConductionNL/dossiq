@@ -26,11 +26,10 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 class BezwaarAuditTrailPropertyIsFrozenTest extends TestCase {
 	/**
 	 * In both descriptors, hearingSession and bacAdviceRequest call the array frozen (REQ-BAT-004).

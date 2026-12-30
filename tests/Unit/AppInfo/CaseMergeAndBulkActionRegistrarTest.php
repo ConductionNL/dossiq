@@ -15,6 +15,7 @@ use OCA\Dossiq\Listener\Registrar\BulkActionRegistrar;
 use OCA\Dossiq\Listener\Registrar\CaseMergeRegistrar;
 use OCA\OpenRegister\Event\BulkActionRegistrationEvent;
 use OCA\OpenRegister\Event\ObjectsMergedEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -23,10 +24,9 @@ use PHPUnit\Framework\TestCase;
  *
  * @category Test
  * @package  OCA\Dossiq\Tests\Unit\AppInfo
- *
- * @covers \OCA\Dossiq\Listener\Registrar\CaseMergeRegistrar
- * @covers \OCA\Dossiq\Listener\Registrar\BulkActionRegistrar
  */
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\CaseMergeRegistrar::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Registrar\BulkActionRegistrar::class)]
 class CaseMergeAndBulkActionRegistrarTest extends TestCase {
 	use RecordsRegistrations;
 

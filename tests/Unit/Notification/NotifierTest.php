@@ -32,16 +32,17 @@ use OCP\IURLGenerator;
 use OCP\L10N\IFactory;
 use OCP\Notification\INotification;
 use OCP\Notification\UnknownNotificationException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for the Dossiq Notifier class.
- *
- * @covers \OCA\Dossiq\Notification\Notifier
- * @uses   \OCA\Dossiq\Service\QuotaLimitLabel
- * @uses \OCA\Dossiq\Notification\DeadlineNotificationWording
  */
+#[CoversClass(\OCA\Dossiq\Notification\Notifier::class)]
+#[UsesClass(\OCA\Dossiq\Service\QuotaLimitLabel::class)]
+#[UsesClass(\OCA\Dossiq\Notification\DeadlineNotificationWording::class)]
 class NotifierTest extends TestCase {
 
 	/**

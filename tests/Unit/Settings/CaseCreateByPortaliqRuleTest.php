@@ -31,12 +31,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
 use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @coversNothing
  * @spec openspec/specs/woo-request-intake/spec.md
  */
+#[CoversNothing]
 class CaseCreateByPortaliqRuleTest extends TestCase {
 
 	/**
