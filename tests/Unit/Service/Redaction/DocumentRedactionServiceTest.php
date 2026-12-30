@@ -114,6 +114,13 @@ class DocumentRedactionServiceTest extends TestCase {
 	private array $stored = [];
 
 	/**
+	 * The spans the deterministic rules floor finds.
+	 *
+	 * @var list<array<string, mixed>>
+	 */
+	private array $ruleSpans = [];
+
+	/**
 	 * Seed a case with one partly public and one public document.
 	 *
 	 * @return void
@@ -180,7 +187,7 @@ class DocumentRedactionServiceTest extends TestCase {
 			]
 		);
 		$ai = $this->createMock(AiService::class);
-		$ai->method('detectDeterministicPiiSpans')->willReturn([]);
+		$ai->method('detectDeterministicPiiSpans')->willReturnCallback(fn (): array => $this->ruleSpans);
 
 		$rootFolder = $this->rootFolder();
 		$assessments = new DocumentAssessments(settingsService: $settings, userSession: $session, logger: new NullLogger());
@@ -357,6 +364,28 @@ class DocumentRedactionServiceTest extends TestCase {
 		self::assertSame($entities, $this->assessment()['redaction']['entities']);
 		self::assertArrayNotHasKey('checkedBy', $this->assessment()['redaction']);
 	}//end testDetectMergesFilinqAndHermiqAndStoresAnUncheckedList()
+
+	/**
+	 * Sending a document for redaction stores filinq's entities, the rules floor's spans and
+	 * Hermiq's spans together, unchecked, on the assessment.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/woo-case-type/spec.md
+	 */
+	public function testTheRulesFloorSpansAreStoredWithFilinqsAndHermiqs(): void {
+		$this->ruleSpans = [['start' => 8, 'end' => 13, 'category' => 'name']];
+
+		$detected = $this->service()->detect(caseId: 'case-1', documentRef: 'doc-1', userId: 'pjansen');
+
+		$stored = $this->assessment()['redaction'];
+		self::assertSame(expected: $detected['redaction']['entities'], actual: $stored['entities']);
+		self::assertSame(
+			expected: ['Sanne de Vries' => 'filinq', '06 1234 5678' => 'filinq', 'Sanne' => 'rule', 'P. Jansen' => 'hermiq'],
+			actual: array_column(array: $stored['entities'], column_key: 'source', index_key: 'value')
+		);
+		self::assertArrayNotHasKey(key: 'checkedBy', array: $stored, message: 'the list is stored unchecked');
+	}//end testTheRulesFloorSpansAreStoredWithFilinqsAndHermiqs()
 
 	/**
 	 * A public document is not redacted, and nothing is written.

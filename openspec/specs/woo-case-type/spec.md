@@ -272,6 +272,7 @@ Documents assessed as "Deels openbaar" MUST be redacted through filinq, with a n
 
 
 #### Scenario: Send document for redaction
+@e2e exclude covered by tests/Unit/Service/Redaction/DocumentRedactionServiceTest.php::testTheRulesFloorSpansAreStoredWithFilinqsAndHermiqs and ::testAPublicDocumentIsNotRedacted (phpunit)
 
 - **GIVEN** a document assessed as "Deels openbaar"
 - **WHEN** the case worker starts its redaction
