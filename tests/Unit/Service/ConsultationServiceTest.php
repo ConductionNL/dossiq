@@ -884,7 +884,7 @@ class ConsultationServiceTest extends TestCase {
 	 * @spec openspec/specs/consultation-management/spec.md
 	 */
 	public function testAReceivedRequestCannotGoBackToOpen(): void {
-		$objectService = $this->createMock(originalClassName: ConsultationObjectServiceStub::class);
+		$objectService = $this->createMock(ConsultationObjectServiceStub::class);
 		$objectService->method('find')->willReturn(['id' => 'con-uuid', 'status' => 'received']);
 		$objectService->expects($this->never())->method('saveObject');
 		$this->settings->method('getObjectService')->willReturn($objectService);
