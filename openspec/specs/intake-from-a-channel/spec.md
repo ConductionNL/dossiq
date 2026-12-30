@@ -49,7 +49,7 @@ absence SHALL change nothing else in the app.
 - **AND** it SHALL NOT appear in the review inbox
 
 #### Scenario: An instance without integriq is unaffected
-@e2e tests/e2e/intake-from-a-channel.spec.ts
+@e2e exclude covered in part by tests/Unit/Listener/IntakeWithoutIntegriqTest.php::testTheListenerNamesNoIntegriqType and ::testAnEventThatIsNotIntegriqsDoesNothingAndLogsNothing (phpunit): the listener's constructor and handler need no integriq class, and an event that is not integriq's reaches no intake and logs no error. Spec drift: the listener IS registered, by event name and without a class_exists guard (CrossAppListenerRegistrar), because the guard reads false before integriq's autoloader exists; without integriq that event is never raised, so the listener is never built
 
 - **GIVEN** an instance running dossiq and no integriq
 - **WHEN** the app boots
