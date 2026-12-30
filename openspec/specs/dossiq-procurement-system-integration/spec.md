@@ -40,6 +40,7 @@ change):
 | `e-signature` | bidirectional | Generic e-signature provider | Contract |
 
 #### Scenario: Reviewer scans for forbidden HTTP
+@e2e exclude covered by tests/Unit/Architecture/NoDirectProcurementTransportTest.php::testNoForbiddenPlatformHostIsHardCoded (phpunit): no file under lib/ names tenderned.nl, mercell.com, negometrix.com, peppol.eu or ghx.com; the raw-client half is covered over the contract and publication code by testContractAndPublicationCodeOpenNoRawClient
 
 - **GIVEN** the dossiq codebase
 - **WHEN** scanned for `curl_init`, `GuzzleHttp\Client`,
