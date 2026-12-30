@@ -32,13 +32,14 @@ use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * An object is readable only when the caller's own read finds it; a failed read throws.
  *
  */
 #[CoversClass(\OCA\Dossiq\Service\Access\ReadableObjects::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 final class ReadableObjectsTest extends TestCase {
 

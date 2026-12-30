@@ -32,9 +32,10 @@ use RuntimeException;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 #[CoversClass(\OCA\Dossiq\Service\Advice\AdviceRepository::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ConfiguredSchemaRows::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class AdviceRepositoryTest extends TestCase {

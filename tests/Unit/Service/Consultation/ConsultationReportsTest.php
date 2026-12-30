@@ -31,6 +31,7 @@ use OCA\Dossiq\Service\Consultation\ConsultationReports;
 use OCA\Dossiq\Service\Consultation\ConsultationTerms;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * What each report is built from, and the reader filter.
@@ -39,7 +40,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(\OCA\Dossiq\Service\Consultation\ConsultationReports::class)]
 #[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationRepository::class)]
 #[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationTerms::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Settings\OpenRegisterBridge::class)]
 #[UsesClass(\OCA\Dossiq\Service\Settings\ConfigurationImport::class)]

@@ -42,6 +42,7 @@ use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Golden test for CaseRecordImport.
@@ -54,7 +55,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Dossiq\Service\Import\RecordImportReferences::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
 #[UsesClass(\OCA\Dossiq\Service\Import\RecordImportStore::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Import\RecordImportRequest::class)]
 class CaseRecordImportGoldenTest extends TestCase {
 	use MatchesGoldenFiles;

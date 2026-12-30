@@ -14,13 +14,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Support;
 use OCA\Dossiq\Service\Support\ReadsMergedRegisterConfig;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * The shipped register is read and handed to the fragment merger.
  *
  */
-#[CoversClass(\OCA\Dossiq\Service\Support\ReadsMergedRegisterConfig::class)]
+#[CoversTrait(\OCA\Dossiq\Service\Support\ReadsMergedRegisterConfig::class)]
 final class ReadsMergedRegisterConfigTest extends TestCase {
 
 	/**

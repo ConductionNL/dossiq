@@ -30,6 +30,7 @@ use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Every use of a mandate is logged as a row, the rows of a case or a mandate
@@ -38,7 +39,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
  *
  */
 #[CoversClass(\OCA\Dossiq\Service\MandaatGebruikService::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class MandaatGebruikServiceTest extends TestCase {
 

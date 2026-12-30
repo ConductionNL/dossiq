@@ -32,6 +32,7 @@ use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * What a case type needs before it is published or deleted, asked of the class itself.
@@ -41,7 +42,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(\OCA\Dossiq\Service\Zgw\ZtcPublishAndDeleteChecks::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRuleLookups::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRuleResults::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\DeadlineMonitoringSeedDataService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\SchemaFilter::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]

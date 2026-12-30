@@ -19,12 +19,13 @@ use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 #[CoversClass(\OCA\Dossiq\Service\Queue\Source\ApprovalSource::class)]
 #[CoversClass(\OCA\Dossiq\Service\Queue\Source\RegisterBackedSource::class)]
 #[UsesClass(\OCA\Dossiq\Service\Queue\QueueItem::class)]
 #[UsesClass(\OCA\Dossiq\Service\Queue\Source\WaitingRequestRows::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class ApprovalSourceTest extends TestCase {
 	use PersonalSourcesL10n;

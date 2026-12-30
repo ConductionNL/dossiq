@@ -67,6 +67,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use PHPUnit\Framework\Attributes\CoversMethod;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Intake refuses a budget that does not reconcile; a draft carries its ground.
@@ -77,7 +78,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversMethod(\OCA\Dossiq\Service\Grant\GrantDecisionService::class, 'createDraft')]
 #[UsesClass(\OCA\Dossiq\Service\Grant\CofinancieringValidator::class)]
 #[UsesClass(\OCA\Dossiq\Service\Grant\StaatssteunClassifier::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Grant\GrantDecisionService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Grant\GrantService::class)]

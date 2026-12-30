@@ -40,6 +40,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * A stored row as an entity answers it.
@@ -248,7 +249,7 @@ final class GoldenPackageObjects {
 #[UsesClass(\OCA\Dossiq\Service\CaseDefinition\AdoptedCaseTypeFill::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDefinition\ExistingRowMatcher::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDefinition\PackageSeedRules::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDefinition\RowMatchRun::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class PackageWriterGoldenTest extends TestCase {

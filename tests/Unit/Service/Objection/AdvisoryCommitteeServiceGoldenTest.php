@@ -44,17 +44,18 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Golden test for AdvisoryCommitteeService.
  */
 #[CoversClass(\OCA\Dossiq\Service\Objection\AdvisoryCommitteeService::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\GuardFailedException::class)]
 #[UsesClass(\OCA\Dossiq\Service\InternalWriteMarker::class)]
 #[UsesClass(\OCA\Dossiq\Service\Advice\AdviceTransitionGuards::class)]
 #[UsesClass(\OCA\Dossiq\Service\Advice\AdviceTransitionWriter::class)]
-#[UsesClass(\OCA\Dossiq\Service\Objection\ReadsPanelMembers::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Objection\ReadsPanelMembers::class)]
 #[UsesClass(\OCA\Dossiq\Service\Audit\RecordEntryCommand::class)]
 class AdvisoryCommitteeServiceGoldenTest extends TestCase {
 	use MatchesGoldenFiles;

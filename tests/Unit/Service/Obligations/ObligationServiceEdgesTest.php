@@ -37,6 +37,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * A store answering what it is told to, and recording what it was given.
@@ -148,7 +149,7 @@ class SerialisedObligation implements JsonSerializable {
 #[CoversClass(\OCA\Dossiq\Service\Obligations\ObligationService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Obligations\ObligationDeclaration::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class ObligationServiceEdgesTest extends TestCase {
 

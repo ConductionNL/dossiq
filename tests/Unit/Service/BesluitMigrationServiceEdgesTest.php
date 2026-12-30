@@ -42,6 +42,7 @@ use RuntimeException;
 use Stringable;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Edge cases of BesluitMigrationService.
@@ -50,7 +51,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(\OCA\Dossiq\Service\BesluitMigrationService::class)]
 #[UsesClass(\OCA\Dossiq\Service\BesluitMigrationRun::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 class BesluitMigrationServiceEdgesTest extends TestCase {
 	use MakesCaseDateNormaliser;

@@ -33,6 +33,7 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * What dossiq's side of a bulk act does, and what it refuses.
@@ -45,7 +46,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
  * @spec openspec/specs/case-management/spec.md
  */
 #[CoversClass(\OCA\Dossiq\Service\Bulk\BulkJobHandoff::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 #[UsesClass(\OCA\Dossiq\Service\Bulk\MixedCaseTypeVersionsException::class)]
 #[UsesClass(\OCA\Dossiq\Service\People\CoordinatorRequirement::class)]

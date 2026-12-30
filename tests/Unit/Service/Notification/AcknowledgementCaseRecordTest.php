@@ -29,6 +29,7 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * An object service that finds one case, or throws on every read.
@@ -71,8 +72,8 @@ class AcknowledgementRecordStore {
  */
 #[CoversClass(\OCA\Dossiq\Service\Notification\AcknowledgementCaseRecord::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\RefusesWhenIndeterminate::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\RefusesWhenIndeterminate::class)]
 class AcknowledgementCaseRecordTest extends TestCase {
 
 	/**

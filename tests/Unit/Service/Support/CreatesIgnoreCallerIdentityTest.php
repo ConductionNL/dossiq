@@ -47,6 +47,7 @@ use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * A store that writes to the object a payload names, as OpenRegister's saveObject() does.
@@ -145,7 +146,7 @@ class ObjectNamingStore {
 #[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationRecords::class)]
 #[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationTerms::class)]
 #[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationStatusRules::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 #[UsesClass(\OCA\Dossiq\Service\Objection\DecisionValidator::class)]
 #[UsesClass(\OCA\Dossiq\Service\Grant\StaatssteunClassifier::class)]

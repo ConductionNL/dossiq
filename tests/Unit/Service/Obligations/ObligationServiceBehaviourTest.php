@@ -38,6 +38,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * The in-memory register, updating the row an object's own id names, as
@@ -81,7 +82,7 @@ class ObligationRegister extends InMemoryRegister {
 #[CoversClass(\OCA\Dossiq\Service\Obligations\ObligationService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Obligations\ObligationDeclaration::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class ObligationServiceBehaviourTest extends TestCase {
 

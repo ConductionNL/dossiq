@@ -24,6 +24,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * An object store whose searches and writes can be made to fail.
@@ -137,8 +138,8 @@ class FailingRefusalStore {
  */
 #[CoversClass(\OCA\Dossiq\Service\Routing\RefusalOutcome::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseFieldWriter::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\RefusesWhenIndeterminate::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\RefusesWhenIndeterminate::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class RefusalOutcomeEdgeCasesTest extends TestCase {

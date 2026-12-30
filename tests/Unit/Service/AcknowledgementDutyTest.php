@@ -63,6 +63,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * An in-memory case store with the PATCH seam the writer prefers.
@@ -143,7 +144,7 @@ class AcknowledgementCaseStore {
 #[UsesClass(\OCA\Dossiq\Service\CaseFieldWriter::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseTypeAcknowledgement::class)]
 #[UsesClass(\OCA\Dossiq\Service\Email\CaseContactDirectory::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\TermNotificationService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\TermNoticeSources::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\TermLetters::class)]

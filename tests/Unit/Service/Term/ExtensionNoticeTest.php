@@ -26,10 +26,11 @@ use Psr\Log\NullLogger;
 use RuntimeException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 #[CoversClass(\OCA\Dossiq\Service\Term\ExtensionNotice::class)]
 #[UsesClass(\OCA\Dossiq\Exception\NoticeNotSentException::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 class ExtensionNoticeTest extends TestCase {
 
 	/**

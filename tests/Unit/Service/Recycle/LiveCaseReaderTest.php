@@ -29,10 +29,11 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 #[CoversClass(\OCA\Dossiq\Service\Recycle\LiveCaseReader::class)]
 #[UsesClass(\OCA\Dossiq\Service\Recycle\CaseStoreLocation::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 class LiveCaseReaderTest extends TestCase {
 
 	/**

@@ -32,6 +32,7 @@ use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Which outcomes issue or change a product, and how a failure is reported.
@@ -40,7 +41,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(\OCA\Dossiq\Service\Product\CaseOutcomeProductIssuer::class)]
 #[UsesClass(\OCA\Dossiq\Service\Product\ProductOutcome::class)]
 #[UsesClass(\OCA\Dossiq\Service\Product\ProductDecision::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesTrait(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class CaseOutcomeProductIssuerBranchesTest extends TestCase {
 
