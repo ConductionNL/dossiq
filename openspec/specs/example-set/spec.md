@@ -47,6 +47,7 @@ The handled Woo request SHALL be at its final status with result Deels openbaar 
 The fragment SHALL declare the service account `dossiq-background` in group `dossiq-background-service`, and SHALL set dossiq's app config `background_service_account` to that account through `{{account:background.uid}}`. It SHALL set `woo_publication_catalog_slug` to `zuiddrecht`. After its objects, it SHALL link the granted parking permit and the handled Woo request to their results through changes on those cases.
 
 #### Scenario: Background jobs have an account after install
+@e2e exclude covered in part by tests/Unit/Settings/ZuiddrechtBackgroundAccountTest.php::testTheConfiguredAccountIsTheSetsBackgroundAccount and ::testAFinishedCasePointsAtItsResult (phpunit): the set points `background_service_account` at its declared account `dossiq-background`, that account is in `dossiq-background-service`, and a change links each of the two finished cases to the result the set holds for it. Not tested: that the installer creates the account enabled, which is openregister's example-set installer
 - **GIVEN** a fresh instance
 - **WHEN** the set is installed
 - **THEN** `dossiq background_service_account` SHALL name an enabled account in `dossiq-background-service`, and both finished cases SHALL point at their result
