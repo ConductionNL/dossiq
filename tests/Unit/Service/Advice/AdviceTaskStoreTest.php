@@ -496,12 +496,12 @@ class AdviceTaskStoreTest extends TestCase {
 	 */
 	public function testTheConsultationFollowerUsesThisStore(): void {
 		[$store, $verbs] = $this->following(setting: 'task', keys: ['dossiq:consultation/cn-1' => 'task-1']);
-		$this->assertTrue(condition: $store->consultationFollower()->follow(rowId: 'cn-1', update: ['status' => 'advice_uitgebracht']));
+		$this->assertTrue(condition: $store->consultationFollower()->follow(rowId: 'cn-1', update: ['status' => 'advice_given']));
 		$this->assertSame(expected: 'task-1', actual: $verbs[0]['complete']['taskId']);
 		$this->assertSame(expected: 'welstand', actual: $verbs[0]['complete']['actor']);
 
 		[$schemaStore, $schemaVerbs] = $this->following(setting: 'schema', keys: ['dossiq:consultation/cn-1' => 'task-1']);
-		$this->assertFalse(condition: $schemaStore->consultationFollower()->follow(rowId: 'cn-1', update: ['status' => 'advice_uitgebracht']));
+		$this->assertFalse(condition: $schemaStore->consultationFollower()->follow(rowId: 'cn-1', update: ['status' => 'advice_given']));
 		$this->assertSame(expected: [], actual: $schemaVerbs->getArrayCopy());
 	}//end testTheConsultationFollowerUsesThisStore()
 	/**

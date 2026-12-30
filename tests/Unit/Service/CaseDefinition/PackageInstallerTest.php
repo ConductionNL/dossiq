@@ -848,6 +848,44 @@ class PackageInstallerTest extends TestCase {
 	}//end testANewerVersionAddsNewRowsAndLeavesExistingOnesAlone()
 
 	/**
+	 * Scenario "Upgrade adds new seed case types" (vth-case-type-seed): a newer version that
+	 * ships a second case type writes it, with its status, and leaves the installed case type
+	 * and an edit made to it here alone.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/vth-case-type-seed/spec.md
+	 */
+	public function testANewerVersionAddsACaseTypeAndLeavesTheInstalledOneAlone(): void {
+		$this->installer()->install(id: 'fixture-case-type');
+		$this->register->rows['caseType'][self::CASE_TYPE]['title'] = 'Edited here';
+		$before = $this->register->row('caseType', self::CASE_TYPE);
+
+		$second = '0f1c0000-0000-4000-8000-000000000002';
+		$root   = $this->variant(
+			static function (string $dir) use ($second): void {
+				self::editJson($dir . '/package.json', static fn (array $m): array => ['version' => '1.1.0'] + $m);
+				self::editJson(
+					$dir . '/case-type.json',
+					static function (array $c) use ($second): array {
+						$c['caseType']      = [$c['caseType'], ['id' => $second, 'title' => 'Gebruiksmelding brandveiligheid', 'identifier' => 'gebruiksmelding-brandveiligheid']];
+						$c['statusTypes'][] = ['id' => '0f1c0000-0000-4000-8000-000000000013', 'name' => 'Ontvangen', 'order' => 1, 'caseType' => $second];
+						return $c;
+					}
+				);
+			}
+		);
+
+		$outcome = $this->installer(root: $root)->install(id: 'fixture-case-type');
+
+		$this->assertSame(PackageInstaller::INSTALLED, $outcome['status'], $outcome['message']);
+		$this->assertSame(2, $outcome['written'], 'only the new case type and its status are written');
+		$this->assertSame('Gebruiksmelding brandveiligheid', $this->register->row('caseType', $second)['title']);
+		$this->assertSame($before, $this->register->row('caseType', self::CASE_TYPE), 'the installed case type is untouched');
+		$this->assertCount(2, $this->register->rows['caseType'], 'no case type is written twice');
+	}//end testANewerVersionAddsACaseTypeAndLeavesTheInstalledOneAlone()
+
+	/**
 	 * Version 1.1.0 of the fixture with a new case type description and a renamed first status.
 	 *
 	 * @return string The package root.

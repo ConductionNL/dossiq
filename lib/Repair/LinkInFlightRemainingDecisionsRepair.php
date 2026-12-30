@@ -100,7 +100,7 @@ class LinkInFlightRemainingDecisionsRepair implements IRepairStep {
 		'expired',
 		'received',
 		'cancelled',
-		'advice_uitgebracht',
+		'advice_given',
 		'closed',
 		'withdrawn',
 		'besloten',

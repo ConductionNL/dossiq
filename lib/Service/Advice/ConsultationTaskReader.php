@@ -203,7 +203,7 @@ class ConsultationTaskReader {
 	 * Open: `in_handling` once someone took it (`active`), else `open`; the
 	 * task cannot tell `received` from `in_handling` (design D4). Finished:
 	 * `withdrawn` for a cancelled task, `closed` once the case worker
-	 * processed the advice (`metadata.processedAt`), else `advice_uitgebracht`.
+	 * processed the advice (`metadata.processedAt`), else `advice_given`.
 	 *
 	 * @param array<string, mixed> $task The task row.
 	 *
@@ -226,7 +226,7 @@ class ConsultationTaskReader {
 			return 'closed';
 		}
 
-		return 'advice_uitgebracht';
+		return 'advice_given';
 	}//end status()
 
 	/**
