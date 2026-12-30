@@ -27,9 +27,10 @@ use PHPUnit\Framework\TestCase;
  * the app routes: no documented path without a route, no versioned route
  * left out.
  */
+#[CoversClass(\OCA\Dossiq\Middleware\Support\StandardProtocolPaths::class)]
 #[UsesClass(\OCA\Dossiq\Middleware\Support\ApiPathAliases::class)]
 #[UsesClass(\OCA\Dossiq\Middleware\Support\FoldedApiRoute::class)]
-#[CoversClass(\OCA\Dossiq\Middleware\Support\StandardProtocolPaths::class)]
+#[UsesClass(\OCA\Dossiq\Middleware\Support\RouteOrder::class)]
 class OpenApiDocumentTest extends TestCase {
 
 	/**

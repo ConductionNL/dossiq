@@ -40,11 +40,11 @@ class InFlightDecisionLinkRunTest extends TestCase {
 	 */
 	public function testTheRunKeepsItsCollaborators(): void {
 		$objects = new stdClass();
-		$output  = $this->createMock(originalClassName: IOutput::class);
+		$output  = $this->createMock(IOutput::class);
 		$run     = new InFlightDecisionLinkRun(
 			objectService: $objects,
 			output: $output,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 		self::assertSame($objects, $run->objectService);
@@ -60,8 +60,8 @@ class InFlightDecisionLinkRunTest extends TestCase {
 	public function testOutcomesAreCountedPerOutcome(): void {
 		$run = new InFlightDecisionLinkRun(
 			objectService: new stdClass(),
-			output: $this->createMock(originalClassName: IOutput::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			output: $this->createMock(IOutput::class),
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 		$run->count(outcome: 'linked');
@@ -77,11 +77,11 @@ class InFlightDecisionLinkRunTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedListIsWarnedOnTheOutputAndLogged(): void {
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())
 			->method('warning')
 			->with('Could not list cases for type contract: register offline');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('warning')
 			->with(

@@ -34,11 +34,12 @@ use Psr\Log\LoggerInterface;
 /**
  * A throughput read is written on the audit trail of each case it counted, or refused.
  *
+ *
  * @spec openspec/specs/woo-review-reports/spec.md#requirement-throughput-per-reviewer-per-day-read-by-the-named-group-only-req-wrr-002
  */
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureReportReadLog::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectAuditEvents::class)]
-#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureReportReadLog::class)]
 class DisclosureReportReadLogTest extends TestCase {
 
 	/**
@@ -62,7 +63,7 @@ class DisclosureReportReadLogTest extends TestCase {
 			static fn (string $key, string $default = ''): string => (['register' => 'dossiq', 'case_schema' => 'case'][$key] ?? $default)
 		);
 
-		return new DisclosureReportReadLog(settingsService: $settings, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		return new DisclosureReportReadLog(settingsService: $settings, logger: $this->createMock(LoggerInterface::class));
 	}//end readLog()
 
 	/**

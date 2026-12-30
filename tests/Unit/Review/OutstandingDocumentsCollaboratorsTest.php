@@ -35,10 +35,10 @@ use PHPUnit\Framework\TestCase;
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Dossiq\Review\OutstandingDocuments::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Review\CaseDocumentScope::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Review\OutstandingDocuments::class)]
 class OutstandingDocumentsCollaboratorsTest extends TestCase {
 
 	/**

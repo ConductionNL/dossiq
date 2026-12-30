@@ -40,11 +40,11 @@ use RuntimeException;
 /**
  * Edge tests for DrcDocumentLocks.
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\DrcDocumentLocks::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\DrcLockCheck::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\MappedObjectCalls::class)]
 #[UsesClass(\OCA\Dossiq\Support\NormalisesObjectRows::class)]
 #[UsesClass(\OCA\Dossiq\Controller\EioDocument::class)]
-#[CoversClass(\OCA\Dossiq\Controller\Support\DrcDocumentLocks::class)]
 class DrcDocumentLocksEdgesTest extends TestCase {
 
 	use StubsZgwServiceParts;
@@ -92,12 +92,12 @@ class DrcDocumentLocksEdgesTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(argumentIndex: 0);
 
-		$this->zgwService = $this->createMock(originalClassName: ZgwServiceInterface::class);
-		$this->request    = $this->createMock(originalClassName: IRequest::class);
-		$this->logger     = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->zgwService = $this->createMock(ZgwServiceInterface::class);
+		$this->request    = $this->createMock(IRequest::class);
+		$this->logger     = $this->createMock(LoggerInterface::class);
 
 		$this->locks = new DrcDocumentLocks(zgwService: $this->zgwService, request: $this->request, l10n: $l10n, objects: new MappedObjectCalls(), logger: $this->logger);
 	}//end setUp()

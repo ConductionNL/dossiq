@@ -47,19 +47,20 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * What the backfill writes, and what it heals.
  *
+ *
  * @spec openspec/changes/archive/2026-11-25-translatable-titles-read-as-text/specs/case-types/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Repair\MigrateWorkflowDefinitions::class)]
+#[CoversClass(\OCA\Dossiq\Service\Workflow\BackfillSchemas::class)]
+#[CoversClass(\OCA\Dossiq\Service\Workflow\BackfillTarget::class)]
+#[CoversClass(\OCA\Dossiq\Service\Workflow\BackfillCaseType::class)]
+#[CoversClass(\OCA\Dossiq\Service\Workflow\BackfilledTemplateLabels::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
 #[UsesClass(\OCA\Dossiq\Service\Workflow\BackfilledTemplateShape::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Workflow\WorkflowLifecycleGuard::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[UsesClass(\OCA\Dossiq\Service\Workflow\DefaultRoute::class)]
-#[CoversClass(\OCA\Dossiq\Repair\MigrateWorkflowDefinitions::class)]
-#[CoversClass(\OCA\Dossiq\Service\Workflow\BackfillSchemas::class)]
-#[CoversClass(\OCA\Dossiq\Service\Workflow\BackfillTarget::class)]
-#[CoversClass(\OCA\Dossiq\Service\Workflow\BackfillCaseType::class)]
-#[CoversClass(\OCA\Dossiq\Service\Workflow\BackfilledTemplateLabels::class)]
 class MigrateWorkflowDefinitionsLabelsTest extends TestCase {
 
 	/**

@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * A record names its property, case type, type and default; only an enum carries its values.
  *
+ *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 #[CoversClass(\OCA\Dossiq\Repair\Support\PropertyDefinitionRecord::class)]

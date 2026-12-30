@@ -28,8 +28,8 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[CoversClass(\OCA\Dossiq\Controller\Support\AnswersRefusedSteps::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class AnswersRefusedStepsTest extends TestCase {
 
 	/**

@@ -30,10 +30,10 @@ use stdClass;
 /**
  * Done steps skip, missing OpenRegister is reported, otherwise the work runs once.
  */
+#[CoversClass(\OCA\Dossiq\Repair\Support\RunsOnce::class)]
 #[UsesClass(\OCA\Dossiq\Repair\Support\RepairSchemas::class)]
 #[UsesClass(\OCA\Dossiq\Repair\SeedContributedCaseTypes::class)]
 #[UsesClass(\OCA\Dossiq\Repair\Support\RepairSchema::class)]
-#[CoversClass(\OCA\Dossiq\Repair\Support\RunsOnce::class)]
 class RunsOnceTest extends TestCase {
 
 	/**

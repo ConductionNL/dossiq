@@ -82,7 +82,7 @@ class SeedVerwerkingsactiviteitenTest extends TestCase {
 		$this->settingsService = $this->createMock(SettingsService::class);
 		$this->container = $this->createMock(ContainerInterface::class);
 		$this->mapper = new InMemoryVerwerkingsactiviteitMapperDouble();
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$this->appConfig = $this->createMock(IAppConfig::class);
 
 		$this->step = new SeedVerwerkingsactiviteiten(
 			settingsService: $this->settingsService,
@@ -168,7 +168,7 @@ class SeedVerwerkingsactiviteitenTest extends TestCase {
 			->with('openregister', 'defaultOrganisation', '')
 			->willReturn('org-default');
 
-		$this->step->run($this->createMock(originalClassName: IOutput::class));
+		$this->step->run($this->createMock(IOutput::class));
 
 		$this->assertSame(expected: 'org-default', actual: $this->mapper->findByCode(code: 'zaakafhandeling')->getOrganisationId());
 		$this->assertSame(expected: 'org-default', actual: $this->mapper->findByCode(code: 'zaak-archivering')->getOrganisationId());
@@ -194,12 +194,12 @@ class SeedVerwerkingsactiviteitenTest extends TestCase {
 		);
 
 		// Seeded before the binding: every activity unbound.
-		$this->step->run($this->createMock(originalClassName: IOutput::class));
+		$this->step->run($this->createMock(IOutput::class));
 		$this->assertNull(actual: $this->mapper->findByCode(code: 'zaakafhandeling')->getOrganisationId());
 		$this->mapper->findByCode(code: 'zaak-archivering')->setOrganisationId('org-tenant');
 
 		$default = 'org-default';
-		$this->step->run($this->createMock(originalClassName: IOutput::class));
+		$this->step->run($this->createMock(IOutput::class));
 
 		$this->assertSame(expected: 'org-default', actual: $this->mapper->findByCode(code: 'zaakafhandeling')->getOrganisationId());
 		$this->assertSame(expected: 'org-tenant', actual: $this->mapper->findByCode(code: 'zaak-archivering')->getOrganisationId());
@@ -218,7 +218,7 @@ class SeedVerwerkingsactiviteitenTest extends TestCase {
 		$this->container->method('get')->willReturn($this->mapper);
 		$this->appConfig->method('getValueString')->willReturn('');
 
-		$this->step->run($this->createMock(originalClassName: IOutput::class));
+		$this->step->run($this->createMock(IOutput::class));
 
 		$this->assertNull(actual: $this->mapper->findByCode(code: 'zaakafhandeling')->getOrganisationId());
 

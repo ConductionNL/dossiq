@@ -32,9 +32,9 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 
+#[CoversClass(\OCA\Dossiq\Repair\RewriteRenamedLayoutIds::class)]
 #[UsesClass(\OCA\Dossiq\Service\Dashboard\RenamedLayoutIds::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Repair\RewriteRenamedLayoutIds::class)]
 final class RewriteRenamedLayoutIdsTest extends TestCase {
 
 	/**

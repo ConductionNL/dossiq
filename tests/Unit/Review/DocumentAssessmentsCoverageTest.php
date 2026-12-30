@@ -36,6 +36,7 @@ use Psr\Log\LoggerInterface;
 /**
  * A checked redaction is written onto the existing assessment, with its redacted copy when named.
  */
+#[CoversClass(\OCA\Dossiq\Review\DocumentAssessments::class)]
 #[UsesClass(\OCA\Dossiq\Service\AssessmentBatchTarget::class)]
 #[UsesClass(\OCA\Dossiq\Service\Assessment\PartlyPublicRows::class)]
 #[UsesClass(\OCA\Dossiq\Disclosure\DisclosureRefusalGrounds::class)]
@@ -49,7 +50,6 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Dossiq\Service\Assessment\AssessmentRecords::class)]
 #[UsesClass(\OCA\Dossiq\Service\DossierCompiler::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Review\DocumentAssessments::class)]
 class DocumentAssessmentsCoverageTest extends TestCase {
 
 	/**
@@ -102,7 +102,7 @@ class DocumentAssessmentsCoverageTest extends TestCase {
 			}//end patchObject()
 		};
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (['register' => 'dossiq', 'woo_assessment_schema' => 'wooAssessment'][$key] ?? $default)
@@ -110,8 +110,8 @@ class DocumentAssessmentsCoverageTest extends TestCase {
 
 		return new DocumentAssessments(
 			settingsService: $settings,
-			userSession: $this->createMock(originalClassName: IUserSession::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			userSession: $this->createMock(IUserSession::class),
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end service()
 

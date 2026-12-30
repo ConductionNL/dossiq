@@ -29,15 +29,16 @@ use OCA\Dossiq\Service\Consultation\ConsultationRepository;
 use OCA\Dossiq\Service\Consultation\ConsultationTerms;
 use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Due-soon and bottlenecks from the advice tasks, or from the rows when the task store does not answer.
  *
- * @covers \OCA\Dossiq\Service\Consultation\ConsultationReports
- * @uses   \OCA\Dossiq\Service\Consultation\ConsultationTerms
- *
  * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-department-reports-read-the-store-the-setting-names-req-adv-task-06
  */
+#[CoversClass(\OCA\Dossiq\Service\Consultation\ConsultationReports::class)]
+#[UsesClass(\OCA\Dossiq\Service\Consultation\ConsultationTerms::class)]
 class ConsultationReportsTaskStoreTest extends TestCase {
 
 	/**
@@ -80,15 +81,15 @@ class ConsultationReportsTaskStoreTest extends TestCase {
 	 * @return ConsultationReports
 	 */
 	private function reports(?array $fromTasks): ConsultationReports {
-		$repository = $this->createMock(originalClassName: ConsultationRepository::class);
+		$repository = $this->createMock(ConsultationRepository::class);
 		$repository->method('getWaitingConsultations')->willReturn(self::ROWS);
 		$repository->method('getRecentConsultations')->willReturn(self::ROWS);
 
-		$tasks = $this->createMock(originalClassName: ConsultationTaskListing::class);
+		$tasks = $this->createMock(ConsultationTaskListing::class);
 		$tasks->method('waiting')->willReturn($fromTasks);
 		$tasks->method('recent')->with(ConsultationTerms::BOTTLENECK_WINDOW_DAYS)->willReturn($fromTasks);
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key, string $default = ''): string => $default);
 
 		return new ConsultationReports(

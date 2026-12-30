@@ -23,6 +23,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 use OCA\Dossiq\Controller\ZrcController;
 use OCA\Dossiq\Service\CaseRelationService;
 use OCA\Dossiq\Service\CaseDocuments\DocumentJoinHoming;
+use OCA\Dossiq\Service\Zgw\ResourceRoute;
 use OCA\Dossiq\Service\Zgw\ZrcStatusEffects;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwMappingService;
@@ -303,8 +304,8 @@ final class ZrcWritePathTest extends TestCase {
 		$patch = $this->controller()->patch(resource: 'zaakinformatieobjecten', uuid: 'u2');
 
 		// The store cannot find the existing zaak, so the closed-state lookup fails closed: closed, no geforceerd.
-		$this->assertSame(['u1', false, null, true, false], [$this->updates[0][3], $this->updates[0][4], $this->updates[0][5], $this->updates[0][6], $this->updates[0][7]]);
-		$this->assertSame(['u2', true], [$this->updates[1][3], $this->updates[1][4]]);
+		$this->assertSame(['u1', false, null, true, false], [$this->updates[0][0]->uuid, $this->updates[0][1], $this->updates[0][2], $this->updates[0][3], $this->updates[0][4]]);
+		$this->assertSame(['u2', true], [$this->updates[1][0]->uuid, $this->updates[1][1]]);
 		$this->assertSame([], $update->getData()['relevanteAndereZaken']);
 		$this->assertSame(expected: 'Hoort bij, omgekeerd: kent', actual: $patch->getData()['aardRelatieWeergave']);
 	}

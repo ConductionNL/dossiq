@@ -12,15 +12,103 @@ import { caseIdFromLocation } from './savedMail.js'
  *
  * @param {Array<unknown>} args The dispatch arguments.
  * @return {object|null} The node.
+ * @spec openspec/specs/case-management/spec.md
  */
 function clickedNode(args) {
-	let node = null
-	for (const arg of args) {
-		if (arg !== null && typeof arg === 'object') {
-			node = arg.item !== null && typeof arg.item === 'object' ? arg.item : arg
-		}
+	const objects = args.filter(isObject)
+	return objects.length === 0 ? null : itemOf(objects[objects.length - 1])
+}
+
+/**
+ * Whether a value is an object (not null).
+ *
+ * @param {unknown} value The value.
+ * @return {boolean}
+ * @spec openspec/specs/case-management/spec.md
+ */
+function isObject(value) {
+	return value !== null && typeof value === 'object'
+}
+
+/**
+ * A node argument's wrapped `item` when it has one, else the argument.
+ *
+ * @param {object} arg The argument.
+ * @return {object} The node.
+ * @spec openspec/specs/case-management/spec.md
+ */
+function itemOf(arg) {
+	return isObject(arg.item) ? arg.item : arg
+}
+
+/**
+ * The file id of a clicked node, 0 without one.
+ *
+ * @param {object|null} node The node.
+ * @return {number} The id.
+ * @spec openspec/specs/case-management/spec.md
+ */
+function fileIdOf(node) {
+	return Number(node?.fileid ?? node?.fileId ?? 0)
+}
+
+/**
+ * Whether a file id and the case of the page name a case file.
+ *
+ * @param {number} fileId The file id.
+ * @param {string} caseId The case, '' off a case page.
+ * @return {boolean}
+ * @spec openspec/specs/case-management/spec.md
+ */
+function isCaseFile(fileId, caseId) {
+	return Number.isFinite(fileId) && fileId > 0 && caseId !== ''
+}
+
+/**
+ * The editor link of the server's answer.
+ *
+ * @param {object} data The answer.
+ * @return {string} The link.
+ * @throws {Error} When the answer holds no link.
+ * @spec openspec/specs/case-management/spec.md
+ */
+function editorUrlOf(data) {
+	if (typeof data?.url !== 'string' || data.url === '') {
+		throw new Error('no editor link')
 	}
-	return node
+	return data.url
+}
+
+/**
+ * Asks the server to share a case file for editing; its editor link.
+ *
+ * @param {string} caseId The case.
+ * @param {number} fileId The file.
+ * @return {Promise<string>} The link.
+ * @throws {Error} When the server refuses or answers no link.
+ * @spec openspec/specs/case-management/spec.md
+ */
+async function editorLinkFor(caseId, fileId) {
+	const { data } = await axios.post(
+		generateUrl(
+			`/apps/dossiq/api/cases/${encodeURIComponent(caseId)}/files/${fileId}/editor`,
+		),
+	)
+	return editorUrlOf(data)
+}
+
+/**
+ * The sentence a refusal is shown with: the server's, else a general one.
+ *
+ * @param {object} error The request's error.
+ * @return {string} The sentence.
+ * @spec openspec/specs/case-management/spec.md
+ */
+function refusalOf(error) {
+	return (
+		error?.response?.data?.error
+		|| t('dossiq', 'This file could not be opened for editing.')
+	)
 }
 
 /**
@@ -36,28 +124,16 @@ function clickedNode(args) {
  * @spec openspec/specs/case-management/spec.md
  */
 export async function openCaseFileInEditor(...args) {
-	const node = clickedNode(args)
-	const fileId = Number(node?.fileid ?? node?.fileId ?? 0)
+	const fileId = fileIdOf(clickedNode(args))
 	const caseId = caseIdFromLocation()
-	if (!Number.isFinite(fileId) || fileId <= 0 || caseId === '') {
+	if (!isCaseFile(fileId, caseId)) {
 		showError(t('dossiq', 'This file is not on a case.'))
 		return
 	}
 
 	try {
-		const { data } = await axios.post(
-			generateUrl(
-				`/apps/dossiq/api/cases/${encodeURIComponent(caseId)}/files/${fileId}/editor`,
-			),
-		)
-		if (typeof data?.url !== 'string' || data.url === '') {
-			throw new Error('no editor link')
-		}
-		window.location.assign(data.url)
+		window.location.assign(await editorLinkFor(caseId, fileId))
 	} catch (e) {
-		showError(
-			e?.response?.data?.error
-				|| t('dossiq', 'This file could not be opened for editing.'),
-		)
+		showError(refusalOf(e))
 	}
 }

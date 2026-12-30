@@ -27,15 +27,17 @@ use DateTimeImmutable;
 use OCA\Dossiq\Service\FrozenRecord\FreezeDefinition;
 use OCA\Dossiq\Service\FrozenRecord\RecordSeal;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Seals are stored on records and verified later, so the hash of a given
  * record must never change between releases.
  *
- * @covers \OCA\Dossiq\Service\FrozenRecord\RecordSeal
- * @uses   \OCA\Dossiq\Service\FrozenRecord\FreezeDefinition
- * @uses   \OCA\Dossiq\Service\FrozenRecord\CanonicalValue
  */
+#[CoversClass(\OCA\Dossiq\Service\FrozenRecord\RecordSeal::class)]
+#[UsesClass(\OCA\Dossiq\Service\FrozenRecord\FreezeDefinition::class)]
+#[UsesClass(\OCA\Dossiq\Service\FrozenRecord\CanonicalValue::class)]
 class RecordSealEdgeTest extends TestCase {
 
 	/**

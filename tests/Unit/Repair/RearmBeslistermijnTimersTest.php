@@ -26,6 +26,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
+#[CoversClass(\OCA\Dossiq\Repair\RearmBeslistermijnTimers::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\CaseDeadlineMirror::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\TermInstanceStore::class)]
 #[UsesClass(\OCA\Dossiq\Service\TermKind::class)]
@@ -34,7 +35,6 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\MirroredCaseDeadline::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\StatutoryTermReading::class)]
-#[CoversClass(\OCA\Dossiq\Repair\RearmBeslistermijnTimers::class)]
 class RearmBeslistermijnTimersTest extends TestCase {
 
 	/**
@@ -62,10 +62,10 @@ class RearmBeslistermijnTimersTest extends TestCase {
 		);
 		$logger = $this->createMock(LoggerInterface::class);
 
-		$timers = $this->createMock(originalClassName: TermTimerService::class);
+		$timers = $this->createMock(TermTimerService::class);
 		$timers->expects(self::once())->method('cancelForInstance')->with('old', self::anything())->willReturn(1);
 		$timers->expects(self::once())->method('armBeslistermijn')->willReturn('timer-rearmed');
-		$terms = $this->createMock(originalClassName: TermService::class);
+		$terms = $this->createMock(TermService::class);
 		$terms->expects(self::once())->method('updateTermijnInstance')
 			->with('old', ['engineTimerId' => 'timer-rearmed', 'timerBreachesAfterLastDay' => true]);
 

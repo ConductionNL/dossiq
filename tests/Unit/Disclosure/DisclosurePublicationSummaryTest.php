@@ -32,8 +32,8 @@ use PHPUnit\Framework\TestCase;
 /**
  * Tests for DisclosurePublicationSummary.
  */
-#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\AssessedDecision::class)]
 #[CoversClass(\OCA\Dossiq\Disclosure\DisclosurePublicationSummary::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\AssessedDecision::class)]
 class DisclosurePublicationSummaryTest extends TestCase {
 	/**
 	 * A titled case is named by its title, trimmed.

@@ -30,6 +30,7 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,10 +39,10 @@ use RuntimeException;
 /**
  * LeaverHandoverController::preview, which mutates nothing.
  *
- * @covers \OCA\Dossiq\Controller\LeaverHandoverController
  *
  * @spec openspec/specs/people-on-the-case/spec.md#requirement-everything-a-leaver-holds-moves-in-one-act-req-hand-07
  */
+#[CoversClass(\OCA\Dossiq\Controller\LeaverHandoverController::class)]
 class LeaverHandoverControllerTest extends TestCase {
 
 	/**
@@ -64,8 +65,8 @@ class LeaverHandoverControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->handover = $this->createMock(originalClassName: LeaverHandoverService::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->handover = $this->createMock(LeaverHandoverService::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -145,17 +146,17 @@ class LeaverHandoverControllerTest extends TestCase {
 	 * @return LeaverHandoverController
 	 */
 	private function controller(string $who, array $params): LeaverHandoverController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
 		);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($who);
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isAdmin')->willReturnCallback(static fn (string $uid): bool => $uid === 'admin');
 
 		return new LeaverHandoverController(

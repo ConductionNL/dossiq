@@ -43,8 +43,8 @@ use Psr\Log\NullLogger;
  *
  * @spec openspec/specs/case-access-control/spec.md
  */
-#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Repair\SeedStaffGroup::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class SeedStaffGroupTest extends TestCase {
 
 	/**

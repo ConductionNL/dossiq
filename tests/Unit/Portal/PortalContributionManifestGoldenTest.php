@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The manifest of every audience, exactly.
  */
+#[CoversClass(\OCA\Dossiq\Portal\PortalContributionProvider::class)]
 #[UsesClass(\OCA\Dossiq\Portal\PortalPages::class)]
 #[UsesClass(\OCA\Dossiq\Portal\DeclaredRows::class)]
 #[UsesClass(\OCA\Dossiq\Portal\CitizenManifest::class)]
@@ -49,7 +50,6 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\Dossiq\Portal\SharedCaseCollection::class)]
 #[UsesClass(\OCA\Dossiq\Portal\SupplierPortalContribution::class)]
 #[UsesClass(\OCA\Dossiq\Portal\PageStartAction::class)]
-#[CoversClass(\OCA\Dossiq\Portal\PortalContributionProvider::class)]
 class PortalContributionManifestGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/../golden/portal-contribution-manifests.json';
 

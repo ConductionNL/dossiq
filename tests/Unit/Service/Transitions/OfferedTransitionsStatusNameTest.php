@@ -30,13 +30,13 @@ use OCA\Dossiq\Service\Transitions\TransitionLabel;
 use OCA\Dossiq\Service\Transitions\TransitionSpecReader;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Transitions\OfferedTransitions
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
- * @uses \OCA\Dossiq\Service\Support\TranslatedText
- * @uses \OCA\Dossiq\Service\Transitions\TransitionLabel
- */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\OfferedTransitions::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\TransitionLabel::class)]
 class OfferedTransitionsStatusNameTest extends TestCase {
 
 	/**
@@ -45,15 +45,15 @@ class OfferedTransitionsStatusNameTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnOfferedMoveNamesTheStatusItLeadsTo(): void {
-		$guards = $this->createMock(originalClassName: GuardRegistry::class);
+		$guards = $this->createMock(GuardRegistry::class);
 		$guards->method('evaluateAll')->willReturn([]);
-		$spec = $this->createMock(originalClassName: TransitionSpecReader::class);
+		$spec = $this->createMock(TransitionSpecReader::class);
 		$spec->method('guardsWithImplicit')->willReturn([]);
 		$spec->method('isRoleHidden')->willReturn(false);
-		$statuses = $this->createMock(originalClassName: StatusDeclarations::class);
+		$statuses = $this->createMock(StatusDeclarations::class);
 		$statuses->method('isDerivedStatus')->willReturn(false);
 		$statuses->method('nameOf')->willReturnMap([['st-3', 'Besluit']]);
-		$moves = $this->createMock(originalClassName: TransitionDeclarations::class);
+		$moves = $this->createMock(TransitionDeclarations::class);
 		$moves->method('withheldReasons')->willReturn([]);
 		$moves->method('explanationOf')->willReturn('');
 		$moves->method('closingChoice')->willReturn([]);
@@ -76,16 +76,16 @@ class OfferedTransitionsStatusNameTest extends TestCase {
 	 * @return void
 	 */
 	public function testALabelThatIsOnlyTheDestinationReadsInTheReadersLanguage(): void {
-		$guards = $this->createMock(originalClassName: GuardRegistry::class);
+		$guards = $this->createMock(GuardRegistry::class);
 		$guards->method('evaluateAll')->willReturn([]);
-		$spec = $this->createMock(originalClassName: TransitionSpecReader::class);
+		$spec = $this->createMock(TransitionSpecReader::class);
 		$spec->method('guardsWithImplicit')->willReturn([]);
 		$spec->method('isRoleHidden')->willReturn(false);
-		$statuses = $this->createMock(originalClassName: StatusDeclarations::class);
+		$statuses = $this->createMock(StatusDeclarations::class);
 		$statuses->method('isDerivedStatus')->willReturn(false);
 		$statuses->method('nameOf')->willReturnMap([['st-3', 'Hearing']]);
 		$statuses->method('isNameOf')->willReturnMap([['st-3', 'Hoorgesprek', true], ['st-3', 'Plan the hearing', false]]);
-		$moves = $this->createMock(originalClassName: TransitionDeclarations::class);
+		$moves = $this->createMock(TransitionDeclarations::class);
 		$moves->method('withheldReasons')->willReturn([]);
 		$moves->method('explanationOf')->willReturn('');
 		$moves->method('closingChoice')->willReturn([]);
@@ -112,12 +112,12 @@ class OfferedTransitionsStatusNameTest extends TestCase {
 	 * @return void
 	 */
 	public function testATranslatableLabelReadsInTheReadersLanguage(): void {
-		$guards = $this->createMock(originalClassName: GuardRegistry::class);
+		$guards = $this->createMock(GuardRegistry::class);
 		$guards->method('evaluateAll')->willReturn([]);
-		$spec = $this->createMock(originalClassName: TransitionSpecReader::class);
+		$spec = $this->createMock(TransitionSpecReader::class);
 		$spec->method('guardsWithImplicit')->willReturn([]);
 		$spec->method('isRoleHidden')->willReturn(false);
-		$statuses = $this->createMock(originalClassName: StatusDeclarations::class);
+		$statuses = $this->createMock(StatusDeclarations::class);
 		$statuses->method('isDerivedStatus')->willReturn(false);
 		$statuses->method('nameOf')->willReturnMap([['st-3', 'In progress']]);
 		$statuses->method('isNameOf')->willReturnMap(
@@ -128,11 +128,11 @@ class OfferedTransitionsStatusNameTest extends TestCase {
 				['st-3', 'Take on', false],
 			]
 		);
-		$moves = $this->createMock(originalClassName: TransitionDeclarations::class);
+		$moves = $this->createMock(TransitionDeclarations::class);
 		$moves->method('withheldReasons')->willReturn([]);
 		$moves->method('explanationOf')->willReturn('');
 		$moves->method('closingChoice')->willReturn([]);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('getLanguageCode')->willReturn('en');
 
 		$offer = new OfferedTransitions(
@@ -165,16 +165,16 @@ class OfferedTransitionsStatusNameTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnlabelledMoveKeepsItsOwnLabel(): void {
-		$guards = $this->createMock(originalClassName: GuardRegistry::class);
+		$guards = $this->createMock(GuardRegistry::class);
 		$guards->method('evaluateAll')->willReturn([]);
-		$spec = $this->createMock(originalClassName: TransitionSpecReader::class);
+		$spec = $this->createMock(TransitionSpecReader::class);
 		$spec->method('guardsWithImplicit')->willReturn([]);
 		$spec->method('isRoleHidden')->willReturn(false);
-		$statuses = $this->createMock(originalClassName: StatusDeclarations::class);
+		$statuses = $this->createMock(StatusDeclarations::class);
 		$statuses->method('isDerivedStatus')->willReturn(false);
 		$statuses->method('nameOf')->willReturnMap([['st-3', 'Besluit']]);
 		$statuses->method('isNameOf')->willReturn(true);
-		$moves = $this->createMock(originalClassName: TransitionDeclarations::class);
+		$moves = $this->createMock(TransitionDeclarations::class);
 		$moves->method('withheldReasons')->willReturn([]);
 		$moves->method('explanationOf')->willReturn('');
 		$moves->method('closingChoice')->willReturn([]);

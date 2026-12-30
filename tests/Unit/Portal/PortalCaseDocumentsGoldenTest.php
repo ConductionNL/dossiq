@@ -40,13 +40,13 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 /**
  * The resident's documents of a case, allowed and refused, as exact entries.
  */
-#[UsesClass(\OCA\Dossiq\Service\Support\UnscopedObjectReader::class)]
-#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue::class)]
-#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Portal\PortalCaseDocuments::class)]
 #[CoversClass(\OCA\Dossiq\Portal\PortalCaseReads::class)]
 #[CoversClass(\OCA\Dossiq\Portal\PortalCaseRead::class)]
 #[CoversClass(\OCA\Dossiq\Portal\PortalDocumentsRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\UnscopedObjectReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class PortalCaseDocumentsGoldenTest extends TestCase {
 	private const CASE_ID = 'case-1';
 

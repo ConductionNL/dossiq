@@ -27,8 +27,8 @@ use OCA\Dossiq\Service\TermService;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\Event;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -74,7 +74,7 @@ class CasePhaseTermListenerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->phases = $this->createMock(PhaseTermService::class);
-		$this->terms = $this->createMock(originalClassName: TermService::class);
+		$this->terms = $this->createMock(TermService::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 

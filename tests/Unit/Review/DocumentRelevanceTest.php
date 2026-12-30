@@ -32,8 +32,10 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * The reviews of a case are read for the whole case, whoever asks, and only for that case.
  *
+ *
  * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-rule-of-the-case-reads-the-whole-case-req-cra-011
  */
+#[CoversClass(\OCA\Dossiq\Review\DocumentRelevance::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[UsesClass(\OCA\Dossiq\Listener\LinkMarkerListener::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Support\ReadsEventObjects::class)]
@@ -41,7 +43,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[UsesClass(\OCA\Dossiq\Review\ReviewDepth::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[UsesClass(\OCA\Dossiq\Review\RelevanceReading::class)]
-#[CoversClass(\OCA\Dossiq\Review\DocumentRelevance::class)]
 class DocumentRelevanceTest extends TestCase {
 
 	/**

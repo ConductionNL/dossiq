@@ -32,8 +32,8 @@ use PHPUnit\Framework\TestCase;
 /**
  * One search over the schema passes the filters through with the register and schema.
  */
-#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Repair\Support\RepairSchema::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class RepairSchemaCoverageTest extends TestCase {
 
 	/**

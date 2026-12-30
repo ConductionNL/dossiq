@@ -36,10 +36,10 @@ use Psr\Log\LoggerInterface;
  * The factory hands out the default ZGW mapping loader under its contract,
  * wired to the collaborators it was given.
  */
+#[CoversClass(\OCA\Dossiq\Repair\RepairHelperFactory::class)]
 #[UsesClass(\OCA\Dossiq\Repair\LoadDefaultZgwMappings::class)]
 #[UsesClass(\OCA\Dossiq\Repair\Support\ZgwDefaultMappings::class)]
 #[UsesClass(\OCA\Dossiq\Repair\Support\ZgwMappingFiles::class)]
-#[CoversClass(\OCA\Dossiq\Repair\RepairHelperFactory::class)]
 final class RepairHelperFactoryTest extends TestCase {
 
 	/**

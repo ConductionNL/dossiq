@@ -55,6 +55,10 @@ use Psr\Log\LoggerInterface;
 /**
  * Seed rows, decision, assessment, request and publication against the real schemas.
  */
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\AssessedDecision::class)]
+#[CoversClass(\OCA\Dossiq\Review\DocumentAssessments::class)]
+#[CoversClass(\OCA\Dossiq\Service\Intake\RequestCaseIntake::class)]
+#[CoversClass(\OCA\Dossiq\Service\Publication\OutcomePublisher::class)]
 #[UsesClass(\OCA\Dossiq\Service\AssessmentBatchTarget::class)]
 #[UsesClass(\OCA\Dossiq\Service\Assessment\PartlyPublicRows::class)]
 #[UsesClass(\OCA\Dossiq\Disclosure\DisclosureRefusalGrounds::class)]
@@ -97,10 +101,6 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Dossiq\Service\DisclosureDecisionSubject::class)]
 #[UsesClass(\OCA\Dossiq\Service\Publication\DisclosableDocumentCheck::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\AssessedDecisionReadiness::class)]
-#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\AssessedDecision::class)]
-#[CoversClass(\OCA\Dossiq\Review\DocumentAssessments::class)]
-#[CoversClass(\OCA\Dossiq\Service\Intake\RequestCaseIntake::class)]
-#[CoversClass(\OCA\Dossiq\Service\Publication\OutcomePublisher::class)]
 class WooWritesMatchTheRealSchemasTest extends TestCase {
 
 	private const CASE = '3c0f5a00-0000-4000-a000-0000000c0001';
@@ -192,7 +192,7 @@ class WooWritesMatchTheRealSchemasTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheAssembledDecisionFitsTheDecisionSchema(): void {
-		$assessments = $this->createMock(originalClassName: DocumentAssessments::class);
+		$assessments = $this->createMock(DocumentAssessments::class);
 		$assessments->method('getOutstanding')->willReturn(['count' => 0, 'documents' => []]);
 		$assessments->method('getDocumentsUnderReview')->willReturn([['id' => 'io-1']]);
 		$this->store->seed(schema: 'case', uuid: self::CASE, row: ['title' => 'Parkeren', 'caseType' => RequestCaseIntake::CASE_TYPE_ID]);
@@ -203,8 +203,8 @@ class WooWritesMatchTheRealSchemasTest extends TestCase {
 		$service = new AssessedDecision(
 			settingsService: $this->settings,
 			assessmentService: $assessments,
-			userSession: $this->createMock(originalClassName: IUserSession::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			userSession: $this->createMock(IUserSession::class),
+			logger: $this->createMock(LoggerInterface::class),
 			decisionDelegation: $delegation
 		);
 		$result = $service->assembleDecision(caseId: self::CASE);
@@ -232,8 +232,8 @@ class WooWritesMatchTheRealSchemasTest extends TestCase {
 
 		$service = new DocumentAssessments(
 			settingsService: $this->settings,
-			userSession: $this->createMock(originalClassName: IUserSession::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			userSession: $this->createMock(IUserSession::class),
+			logger: $this->createMock(LoggerInterface::class)
 		);
 		$service->bulkUpsert(caseId: self::CASE, assessments: [['documentRef' => 'io-1', 'classification' => 'deels_openbaar', 'weigeringsgronden' => ['5.1.2.e']]]);
 
@@ -296,19 +296,19 @@ class WooWritesMatchTheRealSchemasTest extends TestCase {
 			apiClient: $client,
 			publicationCategory: new PublicationCategory(),
 			appManager: $apps,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			dossierReturn: null,
 			caseLedger: new CasePublicationState(
 				settingsService: $this->settings,
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				logger: $this->createMock(LoggerInterface::class),
 				urlGenerator: $urls
 			),
 			sources: new PublicationSources(
 				settingsService: $this->settings,
 				caseDocuments: new DisclosureCaseDocuments(
 					settingsService: $this->settings,
-					rootFolder: $this->createMock(originalClassName: IRootFolder::class),
-					logger: $this->createMock(originalClassName: LoggerInterface::class)
+					rootFolder: $this->createMock(IRootFolder::class),
+					logger: $this->createMock(LoggerInterface::class)
 				),
 			),
 		);

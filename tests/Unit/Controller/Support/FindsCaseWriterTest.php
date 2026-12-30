@@ -27,8 +27,8 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-#[UsesClass(\OCA\Dossiq\Controller\Support\CaseCaller::class)]
 #[CoversClass(\OCA\Dossiq\Controller\Support\FindsCaseWriter::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\CaseCaller::class)]
 class FindsCaseWriterTest extends TestCase {
 
 	/**

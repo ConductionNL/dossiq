@@ -20,11 +20,11 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
+#[CoversClass(\OCA\Dossiq\Portal\JointFilingAction::class)]
+#[CoversClass(\OCA\Dossiq\Portal\CitizenManifest::class)]
 #[UsesClass(\OCA\Dossiq\Portal\PortalConversation::class)]
 #[UsesClass(\OCA\Dossiq\Portal\SharedCaseCollection::class)]
 #[UsesClass(\OCA\Dossiq\Portal\PortalStarts::class)]
-#[CoversClass(\OCA\Dossiq\Portal\JointFilingAction::class)]
-#[CoversClass(\OCA\Dossiq\Portal\CitizenManifest::class)]
 class JointFilingActionTest extends TestCase {
 
 	/**

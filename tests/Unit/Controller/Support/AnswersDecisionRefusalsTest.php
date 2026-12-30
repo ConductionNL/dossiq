@@ -33,8 +33,8 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-#[UsesClass(\OCA\Dossiq\Exception\InvalidTransitionException::class)]
 #[CoversClass(\OCA\Dossiq\Controller\Support\AnswersDecisionRefusals::class)]
+#[UsesClass(\OCA\Dossiq\Exception\InvalidTransitionException::class)]
 class AnswersDecisionRefusalsTest extends TestCase {
 
 	/**

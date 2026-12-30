@@ -31,6 +31,7 @@ use RuntimeException;
 /**
  * The four shipped files, and what a broken or incomplete file does.
  *
+ *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 #[CoversClass(\OCA\Dossiq\Repair\Support\ZgwMappingFiles::class)]

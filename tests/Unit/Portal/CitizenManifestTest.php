@@ -32,6 +32,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * REQ-WDS-001 and REQ-WDS-003 through the contribution portaliq reads.
  */
+#[CoversClass(\OCA\Dossiq\Portal\CitizenManifest::class)]
 #[UsesClass(\OCA\Dossiq\Portal\CitizenCaseCollection::class)]
 #[UsesClass(\OCA\Dossiq\Portal\PortalContributionProvider::class)]
 #[UsesClass(\OCA\Dossiq\Portal\PortalPages::class)]
@@ -47,7 +48,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\Dossiq\Middleware\Support\StandardProtocolPaths::class)]
 #[UsesClass(\OCA\Dossiq\Portal\PageStartAction::class)]
 #[UsesClass(\OCA\Dossiq\Middleware\Support\FoldedApiRoute::class)]
-#[CoversClass(\OCA\Dossiq\Portal\CitizenManifest::class)]
+#[UsesClass(\OCA\Dossiq\Middleware\Support\RouteOrder::class)]
 class CitizenManifestTest extends TestCase {
 
 	/**

@@ -100,7 +100,7 @@ class DefaultNotificationChannelsTest extends TestCase {
 	 * @return IOutput
 	 */
 	private function recordingOutput(): IOutput {
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		foreach (['info', 'warning'] as $level) {
 			$output->method($level)->willReturnCallback(
 				function (string $message) use ($level): void {

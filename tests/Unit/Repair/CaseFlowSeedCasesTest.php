@@ -25,13 +25,11 @@ use OCA\Dossiq\Service\Transitions\StatusTypeLookup;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 #[CoversClass(\OCA\Dossiq\Repair\CaseFlowSeedCases::class)]
 #[CoversClass(\OCA\Dossiq\Repair\CaseFlowSeedRun::class)]
-#[UsesClass(\OCA\Dossiq\Repair\CaseFlowSeedIndex::class)]
 class CaseFlowSeedCasesTest extends TestCase {
 
 	/**
@@ -97,7 +95,7 @@ class CaseFlowSeedCasesTest extends TestCase {
 			objectService: $store,
 			schemas: ['register' => 'dossiq', 'caseType' => 'case_type', 'statusType' => 'status_type', 'case' => 'case_schema'],
 			data: ['cases' => $cases],
-			output: $output ?? $this->createMock(originalClassName: IOutput::class),
+			output: $output ?? $this->createMock(IOutput::class),
 		);
 	}//end run()
 
@@ -111,12 +109,12 @@ class CaseFlowSeedCasesTest extends TestCase {
 	 */
 	private function cases(array $statuses = [], array $present = []): CaseFlowSeedCases {
 		$index = $this->getMockBuilder(className: CaseFlowSeedIndex::class)
-			->setConstructorArgs([$this->createMock(originalClassName: SettingsService::class)])
+			->setConstructorArgs([$this->createMock(SettingsService::class)])
 			->onlyMethods(['caseTitlesFor'])
 			->getMock();
 		$index->method('caseTitlesFor')->willReturn($present);
 
-		$lookup = $this->createMock(originalClassName: StatusTypeLookup::class);
+		$lookup = $this->createMock(StatusTypeLookup::class);
 		$lookup->method('statusesOf')->willReturn($statuses);
 
 		return new CaseFlowSeedCases(statuses: $lookup, index: $index);
@@ -155,7 +153,7 @@ class CaseFlowSeedCasesTest extends TestCase {
 	 */
 	public function testACasePlantedBeforeIsSkippedAndAFailedWriteIsReported(): void {
 		$store = $this->store(refusedTitle: 'Aanvraag C');
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('warning')
 			->with('Case-flow seed: could not create case "Aanvraag C": schema rejected the object');
 		$run = $this->seedRun(store: $store, cases: [['title' => 'Aanvraag A'], ['title' => 'Aanvraag C'], ['title' => 'Aanvraag D']], output: $output);

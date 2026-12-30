@@ -36,6 +36,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureCollectionQueries::class)]
 #[UsesClass(\OCA\Dossiq\Disclosure\DisclosureCaseDocuments::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
@@ -43,7 +44,6 @@ use RuntimeException;
 #[UsesClass(\OCA\Dossiq\Service\Access\CaseReviewerAccess::class)]
 #[UsesClass(\OCA\Dossiq\Service\Access\CaseRecordReaders::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseTypeStore::class)]
-#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureCollectionQueries::class)]
 class DisclosureCollectionQueryStoreTest extends TestCase {
 
 	use MakesCaseReviewerAccess;
@@ -75,11 +75,11 @@ class DisclosureCollectionQueryStoreTest extends TestCase {
 		return new DisclosureCollectionQueries(
 			settingsService: $settings,
 			rootFolder: $root,
-			sources: $this->createMock(originalClassName: DisclosureSources::class),
+			sources: $this->createMock(DisclosureSources::class),
 			caseDocuments: new DisclosureCaseDocuments(
 				settingsService: $settings,
 				rootFolder: $root,
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				logger: $this->createMock(LoggerInterface::class)
 			),
 			access: $this->caseReviewerAccessOver($settings),
 		);

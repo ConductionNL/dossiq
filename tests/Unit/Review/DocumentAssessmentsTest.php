@@ -83,6 +83,7 @@ interface RedactionProposalObjectServiceStub {
 /**
  * Unit tests for DocumentAssessments.
  */
+#[CoversClass(\OCA\Dossiq\Review\DocumentAssessments::class)]
 #[UsesClass(\OCA\Dossiq\Service\AssessmentBatchTarget::class)]
 #[UsesClass(\OCA\Dossiq\Service\Assessment\PartlyPublicRows::class)]
 #[UsesClass(\OCA\Dossiq\Disclosure\DisclosureRefusalGrounds::class)]
@@ -99,7 +100,6 @@ interface RedactionProposalObjectServiceStub {
 #[UsesClass(\OCA\Dossiq\Service\DossierCompiler::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[UsesClass(\OCA\Dossiq\Review\RelevanceReading::class)]
-#[CoversClass(\OCA\Dossiq\Review\DocumentAssessments::class)]
 class DocumentAssessmentsTest extends TestCase {
 
 	/**
@@ -1047,7 +1047,7 @@ class DocumentAssessmentsTest extends TestCase {
 
 		$config = ['register' => 'dossiq', 'woo_assessment_schema' => 'wooDocumentAssessment'];
 		$service = function (?object $objects, array $config): DocumentAssessments {
-			$settings = $this->createMock(originalClassName: SettingsService::class);
+			$settings = $this->createMock(SettingsService::class);
 			$settings->method('getObjectService')->willReturn($objects);
 			$settings->method('getConfigValue')->willReturnCallback(
 				static fn (string $key, string $default = ''): string => ($config[$key] ?? $default)

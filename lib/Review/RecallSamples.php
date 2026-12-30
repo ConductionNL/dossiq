@@ -89,11 +89,10 @@ class RecallSamples implements RecallSamplesInterface {
 	/**
 	 * Draw a sample from the case's null set, store it and hand it to a reviewer as a sample batch.
 	 *
-	 * @param string $caseId The case UUID.
-	 * @param int $size The sample size.
-	 * @param string $assignee The reviewer of the sample.
-	 * @param string $userId Who draws it.
-	 * @param int|null $seed The seed, or null for a fresh one.
+	 * @param string               $caseId  The case UUID.
+	 * @param array<string, mixed> $request The sample size as `size`, the reviewer of the sample as `assignee`,
+	 *                                      and the seed as `seed` (absent or null for a fresh one).
+	 * @param string               $userId  Who draws it.
 	 *
 	 * @return array<string, mixed> The stored sample.
 	 *
@@ -102,9 +101,11 @@ class RecallSamples implements RecallSamplesInterface {
 	 * @spec openspec/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
 	 */
 	#[Override]
-	public function draw(string $caseId, int $size, string $assignee, string $userId, ?int $seed = null): array {
+	public function draw(string $caseId, array $request, string $userId): array {
+		$assignee = (string)($request['assignee'] ?? '');
 		$this->assertAssigneeChosen(assignee: $assignee);
-		$row = $this->drawnSample(caseId: $caseId, request: ['size' => $size, 'seed' => $seed, 'userId' => $userId]);
+		$drawing = ['size' => (int)($request['size'] ?? 0), 'seed' => ($request['seed'] ?? null), 'userId' => $userId];
+		$row = $this->drawnSample(caseId: $caseId, request: $drawing);
 		$sample = $this->store->save(sample: $row);
 		$sample['batch'] = $this->sampleBatchId(sampleId: self::idOf(row: $sample), row: $row + ['assignee' => $assignee]);
 
@@ -152,9 +153,7 @@ class RecallSamples implements RecallSamplesInterface {
 		$batch = $this->batches->createSampleBatch(
 			caseId: $row['case'],
 			sampleId: $sampleId,
-			assignee: $row['assignee'],
-			documents: $row['documents'],
-			userId: $row['drawnBy']
+			handover: ['assignee' => $row['assignee'], 'documents' => $row['documents'], 'userId' => $row['drawnBy']]
 		);
 
 		return self::idOf(row: $batch);
@@ -227,11 +226,11 @@ class RecallSamples implements RecallSamplesInterface {
 	/**
 	 * Judge one sampled document in or out of scope, in the sample only; estimate when it was the last.
 	 *
-	 * @param string $caseId The case UUID.
-	 * @param string $sampleId The recall sample.
-	 * @param string $documentRef The sampled document.
-	 * @param bool $inScope Whether the document is about the request after all.
-	 * @param string $userId Who judges.
+	 * @param string               $caseId   The case UUID.
+	 * @param string               $sampleId The recall sample.
+	 * @param array<string, mixed> $verdict  The sampled document as `documentRef`, and as `inScope`
+	 *                                       whether it is about the request after all.
+	 * @param string               $userId   Who judges.
 	 *
 	 * @return array<string, mixed> The sample, with its progress and, once complete, its estimate.
 	 *
@@ -240,9 +239,10 @@ class RecallSamples implements RecallSamplesInterface {
 	 * @spec openspec/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
 	 */
 	#[Override]
-	public function judge(string $caseId, string $sampleId, string $documentRef, bool $inScope, string $userId): array {
+	public function judge(string $caseId, string $sampleId, array $verdict, string $userId): array {
 		$sample = $this->find(caseId: $caseId, sampleId: $sampleId);
-		$judgement = ['documentRef' => $documentRef, 'inScope' => $inScope, 'caseId' => $caseId, 'userId' => $userId];
+		$judgement = ['documentRef' => (string)($verdict['documentRef'] ?? ''), 'inScope' => ($verdict['inScope'] === true)];
+		$judgement += ['caseId' => $caseId, 'userId' => $userId];
 
 		return $this->withProgress(sample: $this->store->save(sample: $this->withJudgement(sample: $sample, judgement: $judgement)));
 	}//end judge()
@@ -447,10 +447,8 @@ class RecallSamples implements RecallSamplesInterface {
 	 */
 	private function estimateOf(array $sample): array {
 		return $this->estimator->estimate(
-			found: (int)($sample['found'] ?? 0),
-			nullSetSize: (int)($sample['nullSetSize'] ?? 0),
-			k: $sample['k'],
-			n: count((array)$sample['documents']),
+			population: ['found' => (int)($sample['found'] ?? 0), 'nullSetSize' => (int)($sample['nullSetSize'] ?? 0)],
+			sample: ['k' => $sample['k'], 'n' => count((array)$sample['documents'])],
 			confidence: $sample['confidence'],
 		);
 	}//end estimateOf()

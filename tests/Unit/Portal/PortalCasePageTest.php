@@ -32,6 +32,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
+#[CoversClass(\OCA\Dossiq\Portal\PortalContributionProvider::class)]
 #[UsesClass(\OCA\Dossiq\Portal\PortalPages::class)]
 #[UsesClass(\OCA\Dossiq\Portal\DeclaredRows::class)]
 #[UsesClass(\OCA\Dossiq\Portal\CitizenManifest::class)]
@@ -47,7 +48,6 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\Dossiq\Portal\InspectorPortalContribution::class)]
 #[UsesClass(\OCA\Dossiq\Portal\SupplierPortalContribution::class)]
 #[UsesClass(\OCA\Dossiq\Portal\PageStartAction::class)]
-#[CoversClass(\OCA\Dossiq\Portal\PortalContributionProvider::class)]
 class PortalCasePageTest extends TestCase {
 	/**
 	 * A resident arrives as `citizen` or, since DigiD, as `client`.

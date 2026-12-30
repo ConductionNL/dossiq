@@ -40,6 +40,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * Golden tests for CaseFlowSeedDataRepairStep::run().
  */
+#[CoversClass(\OCA\Dossiq\Repair\CaseFlowSeedDataRepairStep::class)]
 #[UsesClass(\OCA\Dossiq\Repair\CaseFlowSeedCases::class)]
 #[UsesClass(\OCA\Dossiq\Repair\CaseFlowSeedFile::class)]
 #[UsesClass(\OCA\Dossiq\Repair\CaseFlowSeedIndex::class)]
@@ -48,7 +49,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
 #[UsesClass(\OCA\Dossiq\Repair\CaseFlowSeedLifecycle::class)]
 #[UsesClass(\OCA\Dossiq\Service\Workflow\BackfilledTemplateShape::class)]
-#[CoversClass(\OCA\Dossiq\Repair\CaseFlowSeedDataRepairStep::class)]
 class CaseFlowSeedRunGoldenTest extends TestCase {
 
 	/**

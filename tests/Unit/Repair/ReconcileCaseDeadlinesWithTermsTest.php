@@ -24,6 +24,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
+#[CoversClass(\OCA\Dossiq\Repair\ReconcileCaseDeadlinesWithTerms::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\CaseDeadlineMirror::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\TermInstanceStore::class)]
 #[UsesClass(\OCA\Dossiq\Service\TermKind::class)]
@@ -32,7 +33,6 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\MirroredCaseDeadline::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\StatutoryTermReading::class)]
-#[CoversClass(\OCA\Dossiq\Repair\ReconcileCaseDeadlinesWithTerms::class)]
 class ReconcileCaseDeadlinesWithTermsTest extends TestCase {
 
 	/**

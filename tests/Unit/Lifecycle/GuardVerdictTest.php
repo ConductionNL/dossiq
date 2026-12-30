@@ -22,6 +22,7 @@ use ReflectionMethod;
  * Each verdict is the one OpenRegister's named constructor builds, and no
  * lifecycle guard builds one statically any more.
  *
+ *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 #[CoversClass(\OCA\Dossiq\Lifecycle\GuardVerdict::class)]

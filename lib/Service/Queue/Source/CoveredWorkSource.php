@@ -131,23 +131,31 @@ class CoveredWorkSource implements QueueSource {
 	public function itemsFor(string $userId): array {
 		$work = $this->substitutions->getSubstitutedWorkFor(userId: $userId);
 
-		$items = [];
-		foreach ($this->rowsOf(work: $work, key: 'cases') as $row) {
-			$item = $this->itemOf(row: $row, subjectType: 'case');
-			if ($item !== null) {
-				$items[] = $item;
-			}
-		}
+		return [
+			...$this->itemsOf(rows: $this->rowsOf(work: $work, key: 'cases'), subjectType: 'case'),
+			...$this->itemsOf(rows: $this->rowsOf(work: $work, key: 'tasks'), subjectType: 'task'),
+		];
+	}//end itemsFor()
 
-		foreach ($this->rowsOf(work: $work, key: 'tasks') as $row) {
-			$item = $this->itemOf(row: $row, subjectType: 'task');
+	/**
+	 * The items of the rows that can be marked as covered work.
+	 *
+	 * @param array<int, array<string, mixed>> $rows        The rows.
+	 * @param string                         $subjectType What the items point at, one of SUBJECTS' keys.
+	 *
+	 * @return array<int, QueueItem> The items.
+	 */
+	private function itemsOf(array $rows, string $subjectType): array {
+		$items = [];
+		foreach ($rows as $row) {
+			$item = $this->itemOf(row: $row, subjectType: $subjectType);
 			if ($item !== null) {
 				$items[] = $item;
 			}
 		}
 
 		return $items;
-	}//end itemsFor()
+	}//end itemsOf()
 
 	/**
 	 * One half of the resolver's answer.
@@ -190,21 +198,35 @@ class CoveredWorkSource implements QueueSource {
 			return null;
 		}
 
-		$due = $this->dueOf(row: $row, dateKey: self::SUBJECTS[$subjectType]['dateKey']);
-
-		$item = new QueueItem(
-			source: $this->name(),
-			subjectType: $subjectType,
-			subjectId: $id,
-			title: (string)($row['title'] ?? $id),
-			priority: (string)($row['priority'] ?? ''),
-			dueAt: $due,
-			coveredFor: $absentee,
-			route: ['name' => self::SUBJECTS[$subjectType]['route'], 'params' => ['id' => $id]]
-		);
+		$item = $this->coveredItem(row: $row, subject: ['type' => $subjectType, 'id' => $id, 'absentee' => $absentee]);
 
 		return $item->withCover(name: $this->displayNameOf(userId: $absentee), until: $this->untilOf(row: $row));
 	}//end itemOf()
+
+	/**
+	 * The queue item of a row covered for an absentee, before the cover is named.
+	 *
+	 * @param array<string, mixed>                            $row     The row.
+	 * @param array{type: string, id: string, absentee: string} $subject The SUBJECTS key the item points at, the row's id and the absentee.
+	 *
+	 * @return QueueItem The item.
+	 */
+	private function coveredItem(array $row, array $subject): QueueItem {
+		$config = self::SUBJECTS[$subject['type']];
+
+		return new QueueItem(
+			fields: [
+				'source' => $this->name(),
+				'subjectType' => $subject['type'],
+				'subjectId' => $subject['id'],
+				'title' => (string)($row['title'] ?? $subject['id']),
+				'priority' => (string)($row['priority'] ?? ''),
+				'dueAt' => $this->dueOf(row: $row, dateKey: $config['dateKey']),
+				'coveredFor' => $subject['absentee'],
+				'route' => ['name' => $config['route'], 'params' => ['id' => $subject['id']]],
+			]
+		);
+	}//end coveredItem()
 
 	/**
 	 * The absentee's display name, or their user id when none is known.

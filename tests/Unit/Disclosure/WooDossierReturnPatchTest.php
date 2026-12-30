@@ -34,8 +34,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 /**
  * The PATCH path and the failed write.
  */
-#[UsesClass(\OCA\Dossiq\Service\Support\UnscopedObjectReader::class)]
 #[CoversClass(\OCA\Dossiq\Service\Publication\SourceCollectionReturn::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\UnscopedObjectReader::class)]
 class WooDossierReturnPatchTest extends TestCase {
 
 	private const COLLECTION = '0c0c0c0c-0000-4000-a000-000000000001';

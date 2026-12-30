@@ -34,8 +34,8 @@ use PHPUnit\Framework\TestCase;
 /**
  * The My work widget's links.
  */
-#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 #[CoversClass(\OCA\Dossiq\Dashboard\QueueWidgetItems::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 class QueueWidgetItemsTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

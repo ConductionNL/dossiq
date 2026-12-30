@@ -30,15 +30,15 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Anonymous callers, a failing lookup and a caller who may not look up.
- *
- * @covers \OCA\Dossiq\Controller\PersonLookupController
  */
+#[CoversClass(\OCA\Dossiq\Controller\PersonLookupController::class)]
 class PersonLookupControllerCoverageTest extends TestCase {
 
 	/**
@@ -54,7 +54,7 @@ class PersonLookupControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->lookup = $this->createMock(originalClassName: PersonNumberLookupInterface::class);
+		$this->lookup = $this->createMock(PersonNumberLookupInterface::class);
 	}//end setUp()
 
 	/**
@@ -65,9 +65,9 @@ class PersonLookupControllerCoverageTest extends TestCase {
 	 * @return PersonLookupController
 	 */
 	private function controller(?IUser $user): PersonLookupController {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturn('999990019');
 
 		return new PersonLookupController(appName: 'dossiq', request: $request, lookup: $this->lookup, userSession: $session);
@@ -93,7 +93,7 @@ class PersonLookupControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testFailingLookupIs503(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$this->lookup->expects($this->once())
 			->method('findWithRegistry')
 			->with($user, '999990019')
@@ -113,7 +113,7 @@ class PersonLookupControllerCoverageTest extends TestCase {
 	public function testRefusedCallerIs403(): void {
 		$this->lookup->method('findWithRegistry')->willReturn(null);
 
-		$response = $this->controller(user: $this->createMock(originalClassName: IUser::class))->lookup();
+		$response = $this->controller(user: $this->createMock(IUser::class))->lookup();
 
 		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $response->getStatus());
 		$this->assertSame(expected: 'You may not look a citizen up by BSN.', actual: $response->getData()['message']);
@@ -127,7 +127,7 @@ class PersonLookupControllerCoverageTest extends TestCase {
 	public function testFoundPersonCarriesTotal(): void {
 		$this->lookup->method('findWithRegistry')->willReturn(['results' => [['bsn' => '999990019']]]);
 
-		$response = $this->controller(user: $this->createMock(originalClassName: IUser::class))->lookup();
+		$response = $this->controller(user: $this->createMock(IUser::class))->lookup();
 
 		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
 		$this->assertSame(expected: ['results' => [['bsn' => '999990019']], 'total' => 1], actual: $response->getData());

@@ -40,15 +40,16 @@ use RuntimeException;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Dossiq\Tests\Support\FunctionShadow;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The seed run over the intake-source catalogue.
  *
- * @covers \OCA\Dossiq\Service\Intake\IntakeSourceSeeder
- *
  * @spec openspec/specs/case-management/spec.md
- * @uses \OCA\Dossiq\Service\Intake\IntakeSourceRegister
  */
+#[CoversClass(\OCA\Dossiq\Service\Intake\IntakeSourceSeeder::class)]
+#[UsesClass(\OCA\Dossiq\Service\Intake\IntakeSourceRegister::class)]
 class IntakeSourceSeederSeedTest extends TestCase {
 
 	private const OBJECT_SERVICE = 'OCA\OpenRegister\Service\ObjectService';
@@ -220,7 +221,7 @@ class IntakeSourceSeederSeedTest extends TestCase {
 	 * @return IntakeSourceSeeder The seeder.
 	 */
 	private function seeder(array $services, ?LoggerInterface $logger = null): IntakeSourceSeeder {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($services): object {
 				if (isset($services[$id]) === false) {
@@ -234,7 +235,7 @@ class IntakeSourceSeederSeedTest extends TestCase {
 
 		return new IntakeSourceSeeder(
 			container: $container,
-			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class))
+			logger: ($logger ?? $this->createMock(LoggerInterface::class))
 		);
 	}//end seeder()
 
@@ -404,7 +405,7 @@ class IntakeSourceSeederSeedTest extends TestCase {
 				}
 			}
 		);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with(
 			'Dossiq: failed to seed an intake source',
 			['slug' => $refusedSlug, 'exception' => 'Anonymous may not create']
@@ -442,7 +443,7 @@ class IntakeSourceSeederSeedTest extends TestCase {
 	 */
 	public function testAMissingRegisterReportsNotAvailable(): void {
 		$objects = $this->objectService(find: static fn (): array => []);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('info')->with(
 			'Dossiq: the OpenRegister intake-sources register is not present, no channel seeded',
 			['exception' => 'no such register']

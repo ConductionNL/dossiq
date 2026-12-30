@@ -42,6 +42,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
+#[CoversClass(\OCA\Dossiq\Portal\PortalCaseDocuments::class)]
+#[CoversClass(\OCA\Dossiq\Portal\PortalContributionProvider::class)]
 #[UsesClass(\OCA\Dossiq\Portal\PortalPages::class)]
 #[UsesClass(\OCA\Dossiq\Portal\DeclaredRows::class)]
 #[UsesClass(\OCA\Dossiq\Portal\CitizenManifest::class)]
@@ -59,8 +61,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 #[UsesClass(\OCA\Dossiq\Portal\ResidentPortal::class)]
 #[UsesClass(\OCA\Dossiq\Portal\SharedCaseCollection::class)]
 #[UsesClass(\OCA\Dossiq\Portal\PageStartAction::class)]
-#[CoversClass(\OCA\Dossiq\Portal\PortalCaseDocuments::class)]
-#[CoversClass(\OCA\Dossiq\Portal\PortalContributionProvider::class)]
 class PortalCaseDocumentsTest extends TestCase {
 	private const CASE_ID = '11111111-1111-4111-8111-111111111111';
 

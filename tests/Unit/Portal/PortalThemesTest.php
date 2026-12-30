@@ -19,11 +19,11 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
+#[CoversClass(\OCA\Dossiq\Portal\PortalThemes::class)]
 #[UsesClass(\OCA\Dossiq\Portal\CitizenManifest::class)]
 #[UsesClass(\OCA\Dossiq\Portal\CitizenCaseCollection::class)]
 #[UsesClass(\OCA\Dossiq\Portal\PortalConversation::class)]
 #[UsesClass(\OCA\Dossiq\Portal\SharedCaseCollection::class)]
-#[CoversClass(\OCA\Dossiq\Portal\PortalThemes::class)]
 class PortalThemesTest extends TestCase {
 
 	/**

@@ -39,10 +39,10 @@ use Psr\Log\LoggerInterface;
 /**
  * OpenRegister at construction and when it cannot be read.
  */
-#[UsesClass(\OCA\Dossiq\Service\Zgw\ApiCredentialResolver::class)]
-#[UsesClass(\OCA\Dossiq\Service\Zgw\CredentialRefusal::class)]
 #[CoversClass(\OCA\Dossiq\Middleware\ZgwAuthMiddleware::class)]
 #[CoversClass(\OCA\Dossiq\Middleware\ZgwAuthException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ApiCredentialResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\CredentialRefusal::class)]
 class ZgwAuthMiddlewareServicesTest extends TestCase {
 
 	/**

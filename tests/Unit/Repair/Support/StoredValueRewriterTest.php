@@ -20,10 +20,10 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
+#[CoversClass(\OCA\Dossiq\Repair\Support\StoredValueRewriter::class)]
 #[UsesClass(\OCA\Dossiq\Repair\Support\ValueRewrite::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Repair\Support\StoredValueRewriter::class)]
 class StoredValueRewriterTest extends TestCase {
 
 	private function rewrite(): ValueRewrite {

@@ -29,18 +29,19 @@ use OCA\Dossiq\Service\Money\CasePaymentState;
 use OCA\Dossiq\Service\Money\UnpaidCaseGate;
 use OCA\Dossiq\Service\Transitions\PaymentFirstRule;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The engine's own transition route refuses a move the payment rule holds.
  *
- * @covers \OCA\Dossiq\Service\Transitions\PaymentFirstRule
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\Money\UnpaidCaseGate
- * @uses \OCA\Dossiq\Service\Money\CasePaymentState
- * @uses \OCA\Dossiq\Service\Transitions\CaseTypeOfCase
- *
  * @spec openspec/specs/financial-integration/spec.md#requirement-a-case-type-decides-whether-an-unpaid-case-proceeds-req-fee-04
  */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\PaymentFirstRule::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Money\UnpaidCaseGate::class)]
+#[UsesClass(\OCA\Dossiq\Service\Money\CasePaymentState::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\CaseTypeOfCase::class)]
 class PaymentFirstRuleTest extends TestCase {
 	/**
 	 * The rule over a case type that does or does not require payment, and a live state.
@@ -57,7 +58,7 @@ class PaymentFirstRuleTest extends TestCase {
 			$declared = ['paymentRequiredBeforeHandling' => $required];
 		}
 
-		$caseTypes = $this->createMock(originalClassName: CaseTypeReaderInterface::class);
+		$caseTypes = $this->createMock(CaseTypeReaderInterface::class);
 		$caseTypes->method('paymentRule')->with('type-1')->willReturn($declared);
 
 		$reads = $this->never();
@@ -65,7 +66,7 @@ class PaymentFirstRuleTest extends TestCase {
 			$reads = $this->atMost(allowedInvocations: 1);
 		}
 
-		$payments = $this->createMock(originalClassName: CasePaymentReaderInterface::class);
+		$payments = $this->createMock(CasePaymentReaderInterface::class);
 		$payments->expects($reads)->method('stateOf')->with('case-1')->willReturn($state);
 
 		return new PaymentFirstRule(

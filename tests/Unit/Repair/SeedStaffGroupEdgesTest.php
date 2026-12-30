@@ -72,8 +72,8 @@ class StaffGroupCaseObjectService {
 	}//end searchObjects()
 }//end class
 
-#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Repair\SeedStaffGroup::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class SeedStaffGroupEdgesTest extends TestCase {
 
 	/**

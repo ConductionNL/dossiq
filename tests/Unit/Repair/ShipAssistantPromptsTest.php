@@ -25,8 +25,8 @@ use RuntimeException;
  * The initial prompt library goes to hermiq once, under the scope the case
  * surface reads back, and dossiq restores nothing an administrator touched.
  */
-#[UsesClass(\OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity::class)]
 #[CoversClass(\OCA\Dossiq\Repair\ShipAssistantPrompts::class)]
+#[UsesClass(\OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity::class)]
 class ShipAssistantPromptsTest extends TestCase {
 
 	/**

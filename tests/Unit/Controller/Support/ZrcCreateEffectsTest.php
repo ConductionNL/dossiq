@@ -37,10 +37,11 @@ use PHPUnit\Framework\TestCase;
 /**
  * The side effects per resource of a saved create.
  *
+ *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
-#[UsesClass(\OCA\Dossiq\Controller\ZrcCreateRun::class)]
 #[CoversClass(\OCA\Dossiq\Controller\Support\ZrcCreateEffects::class)]
+#[UsesClass(\OCA\Dossiq\Controller\ZrcCreateRun::class)]
 final class ZrcCreateEffectsTest extends TestCase {
 
 	/**
@@ -78,10 +79,10 @@ final class ZrcCreateEffectsTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->related = $this->createMock(originalClassName: ZrcRelatedCases::class);
-		$this->links   = $this->createMock(originalClassName: ZrcDocumentLinkSync::class);
-		$this->status  = $this->createMock(originalClassName: ZrcStatusEffectsInterface::class);
-		$this->homing  = $this->createMock(originalClassName: DocumentJoinHomingInterface::class);
+		$this->related = $this->createMock(ZrcRelatedCases::class);
+		$this->links   = $this->createMock(ZrcDocumentLinkSync::class);
+		$this->status  = $this->createMock(ZrcStatusEffectsInterface::class);
+		$this->homing  = $this->createMock(DocumentJoinHomingInterface::class);
 	}//end setUp()
 
 	/**

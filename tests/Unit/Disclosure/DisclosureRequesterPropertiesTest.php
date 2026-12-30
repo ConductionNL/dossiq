@@ -22,10 +22,10 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureRequesterProperties::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Intake\CaseTypeProperties::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureRequesterProperties::class)]
 class DisclosureRequesterPropertiesTest extends TestCase {
 
 	private SettingsService&MockObject $settings;

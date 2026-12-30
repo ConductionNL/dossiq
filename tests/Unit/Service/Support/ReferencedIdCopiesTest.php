@@ -29,21 +29,23 @@ namespace OCA\Dossiq\Tests\Unit\Service\Support;
 use OCA\Dossiq\Listener\OneStatutoryTermPerCaseListener;
 use OCA\Dossiq\Listener\TermStatusClockListener;
 use OCA\Dossiq\Service\Cases\CaseMergeStore;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 use stdClass;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Every copy reads the same id from the same reference.
  *
- * @covers \OCA\Dossiq\Listener\OneStatutoryTermPerCaseListener
- * @covers \OCA\Dossiq\Listener\TermStatusClockListener
- * @covers \OCA\Dossiq\Service\Cases\CaseMergeStore
- *
  * @spec openspec/specs/case-management/spec.md
- * @uses \OCA\Dossiq\Service\Support\ReferencedUuid
  */
+#[CoversClass(\OCA\Dossiq\Listener\OneStatutoryTermPerCaseListener::class)]
+#[CoversClass(\OCA\Dossiq\Listener\TermStatusClockListener::class)]
+#[CoversClass(\OCA\Dossiq\Service\Cases\CaseMergeStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReferencedUuid::class)]
 class ReferencedIdCopiesTest extends TestCase {
 	/**
 	 * Every copy, crossed with every kind of reference.
@@ -83,10 +85,9 @@ class ReferencedIdCopiesTest extends TestCase {
 	 * @param mixed  $value    The reference.
 	 * @param string $expected The id it reads.
 	 *
-	 * @dataProvider cases
-	 *
 	 * @return void
 	 */
+	#[DataProvider('cases')]
 	public function testTheReferenceGivesTheExpectedId(string $copy, mixed $value, string $expected): void {
 		[$class, $method] = explode(separator: '::', string: $copy);
 		$subject = (new ReflectionClass($class))->newInstanceWithoutConstructor();

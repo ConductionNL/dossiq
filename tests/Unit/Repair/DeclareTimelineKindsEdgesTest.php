@@ -85,7 +85,7 @@ class DeclareTimelineKindsEdgesTest extends TestCase {
 	 */
 	private function repairOutput(): IOutput {
 		$this->lines = [];
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->method('info')->willReturnCallback(
 			function (string $message): void {
 				$this->lines[] = $message;
@@ -105,7 +105,7 @@ class DeclareTimelineKindsEdgesTest extends TestCase {
 	 * @return DeclareTimelineKinds The step under test.
 	 */
 	private function step(array $services, ?LoggerInterface $logger = null): DeclareTimelineKinds {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $name) use ($services) {
 				if (array_key_exists($name, $services) === false) {
@@ -118,7 +118,7 @@ class DeclareTimelineKindsEdgesTest extends TestCase {
 
 		return new DeclareTimelineKinds(
 			container: $container,
-			logger: $logger ?? $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $logger ?? $this->createMock(LoggerInterface::class),
 		);
 	}//end step()
 
@@ -186,7 +186,7 @@ class DeclareTimelineKindsEdgesTest extends TestCase {
 			}//end declareBlock()
 		};
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'Dossiq timeline: text block {block} was not seeded, {reason}',
 			[

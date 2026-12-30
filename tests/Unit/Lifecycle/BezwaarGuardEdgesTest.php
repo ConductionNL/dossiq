@@ -33,8 +33,8 @@ use PHPUnit\Framework\TestCase;
 /**
  * Edge cases of HoorzittingAfzienGuard.
  */
-#[UsesClass(\OCA\Dossiq\Lifecycle\GuardVerdict::class)]
 #[CoversClass(\OCA\Dossiq\Lifecycle\HoorzittingAfzienGuard::class)]
+#[UsesClass(\OCA\Dossiq\Lifecycle\GuardVerdict::class)]
 final class BezwaarGuardEdgesTest extends TestCase {
 
 	private const HEARING_REFUSAL = 'De hoorzitting mag alleen worden overgeslagen als het hoorrecht is afgezien (AWB art. 7:3).';

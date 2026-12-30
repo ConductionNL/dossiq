@@ -39,9 +39,9 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
+#[CoversClass(\OCA\Dossiq\Repair\MigrateGrantSchemeToCaseType::class)]
 #[UsesClass(\OCA\Dossiq\Repair\Support\PropertyDefinitionRecord::class)]
 #[UsesClass(\OCA\Dossiq\Repair\MigratedScheme::class)]
-#[CoversClass(\OCA\Dossiq\Repair\MigrateGrantSchemeToCaseType::class)]
 class MigrateGrantSchemeToCaseTypeTest extends TestCase {
 	/**
 	 * Every payload the step asked to save, in order.

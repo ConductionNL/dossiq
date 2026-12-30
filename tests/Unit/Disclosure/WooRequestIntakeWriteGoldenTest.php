@@ -40,8 +40,10 @@ use Psr\Log\LoggerInterface;
 /**
  * Every case write `start()` and `receive()` hand to the case store, and what they answer.
  *
+ *
  * @spec openspec/specs/woo-request-intake/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Intake\RequestCaseIntake::class)]
 #[UsesClass(\OCA\Dossiq\Disclosure\DisclosureRequestForm::class)]
 #[UsesClass(\OCA\Dossiq\Disclosure\DisclosureRequestRefused::class)]
 #[UsesClass(\OCA\Dossiq\Disclosure\DisclosureRequesterProperties::class)]
@@ -51,7 +53,6 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Dossiq\Disclosure\IntakeRegister::class)]
 #[UsesClass(\OCA\Dossiq\Service\Intake\CaseTypeProperties::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\Intake\RequestCaseIntake::class)]
 class WooRequestIntakeWriteGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 
@@ -151,13 +152,13 @@ class WooRequestIntakeWriteGoldenTest extends TestCase {
 	 */
 	#[DataProvider('receipts')]
 	public function testReceiveWritesWhatWasRecorded(array $caseType, ?array $written, array $extra = []): void {
-		$answers = $this->createMock(originalClassName: DisclosureReceivedAnswers::class);
+		$answers = $this->createMock(DisclosureReceivedAnswers::class);
 		$answers->method('toRequest')->willReturn(
 			['onderwerp' => 'Notulen', 'omschrijving' => 'Raad 2025', 'origin' => 'portal-form', 'verzoekerNaam' => 'Cees']
 		);
 		$answers->method('intake')->willReturn(['intakeChannel' => 'website', 'receivedAt' => '2026-10-01T09:00:00+02:00'] + $extra);
 
-		$term = $this->createMock(originalClassName: DisclosureReceivedTerm::class);
+		$term = $this->createMock(DisclosureReceivedTerm::class);
 		$term->method('isAvailable')->willReturn(true);
 		$term->method('answer')->willReturnCallback(
 			fn (string $caseId, array $case, string $caseUrl): array => ['outcome' => 'armed', 'caseId' => $caseId, 'case' => $case, 'caseUrl' => $caseUrl]
@@ -209,14 +210,14 @@ class WooRequestIntakeWriteGoldenTest extends TestCase {
 			}
 		}
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($register);
 		$settings->method('getConfigValue')->willReturnCallback(
 			fn (string $key, string $default = ''): string => ['register' => 'dossiq', 'property_definition_schema' => 'propertyDefinition'][$key] ?? $default
 		);
 		$settings->method('getPortalName')->willReturn('Mijn Zuiddrecht');
 
-		$cases = $this->createMock(originalClassName: SystemCaseStore::class);
+		$cases = $this->createMock(SystemCaseStore::class);
 		$cases->method('currentCaseType')->willReturnCallback(
 			function (object $objectService, string $register, string $caseTypeId) use ($caseType): array {
 				$this->log[] = ['currentCaseType' => ['register' => $register, 'caseTypeId' => $caseTypeId]];
@@ -236,13 +237,13 @@ class WooRequestIntakeWriteGoldenTest extends TestCase {
 			}
 		);
 
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(IURLGenerator::class);
 		$urls->method('getAbsoluteURL')->willReturnCallback(fn (string $path): string => 'https://gemeente.test' . $path);
 
 		return new RequestCaseIntake(
 			settingsService: $settings,
 			urlGenerator: $urls,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			receivedTerm: $term,
 			receivedAnswers: $answers,
 			cases: $cases,

@@ -21,13 +21,13 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Term\TermCaseTypeResolver;
 use OCA\Dossiq\Service\Term\TermDashboardFigures;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Term\TermDashboardFigures
- * @uses   \OCA\Dossiq\Service\Term\TermOutcome
- * @uses   \OCA\Dossiq\Service\Term\DayCount
- * @uses   \OCA\Dossiq\Service\Term\TermCaseTypeResolver
- */
+#[CoversClass(\OCA\Dossiq\Service\Term\TermDashboardFigures::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermOutcome::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermCaseTypeResolver::class)]
 class TermDashboardFiguresTallyTest extends TestCase {
 
 	/**

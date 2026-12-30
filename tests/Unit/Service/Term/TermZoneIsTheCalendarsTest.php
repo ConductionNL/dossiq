@@ -33,17 +33,21 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\TenantConfigurationService;
 use OCA\Dossiq\Service\TenantContext;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The engine calendar's zone wins over the tenant's.
  *
- * @covers \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\SettingsService
- * @uses \OCA\Dossiq\Service\TenantConfigurationService
- * @uses \OCA\Dossiq\Service\TenantContext
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Dossiq\Service\TenantConfigurationService::class)]
+#[UsesClass(\OCA\Dossiq\Service\TenantContext::class)]
 class TermZoneIsTheCalendarsTest extends TestCase {
 	// The clock is a seam here too: this suite is about which zone wins,
 	// not about which day it is.
@@ -99,11 +103,10 @@ class TermZoneIsTheCalendarsTest extends TestCase {
 	 * It runs in its own process, so the alias cannot leak into another test's
 	 * `class_exists()`.
 	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
-	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testTheCalendarZoneWinsOverTheTenants(): void {
 		if (class_exists(CaseDateNormaliser::ENGINE_CALENDAR_CLASS) === false) {
 			class_alias(FakeZoneCalendars::class, CaseDateNormaliser::ENGINE_CALENDAR_CLASS);
@@ -123,13 +126,12 @@ class TermZoneIsTheCalendarsTest extends TestCase {
 	 * already the next day, and the tenant administers another zone to show the
 	 * calendar's zone decides the start date.
 	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
-	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/termijnbewaking-schemas/spec.md#requirement-term-dates-count-in-the-organisation-calendars-zone-req-term-016
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testTheStartDateIsTheDayInTheCalendarsZone(): void {
 		if (class_exists(CaseDateNormaliser::ENGINE_CALENDAR_CLASS) === false) {
 			class_alias(FakeZoneCalendars::class, CaseDateNormaliser::ENGINE_CALENDAR_CLASS);

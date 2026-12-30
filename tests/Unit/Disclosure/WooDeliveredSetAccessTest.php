@@ -34,12 +34,13 @@ use RuntimeException;
 /**
  * The reconcile after a delivered set is stored (REQ-WRT-006).
  *
+ *
  * @spec openspec/specs/woo-review-triage/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureDeliveredSetWriter::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureDeliveredSetWriter::class)]
 class WooDeliveredSetAccessTest extends TestCase {
 
 	/**

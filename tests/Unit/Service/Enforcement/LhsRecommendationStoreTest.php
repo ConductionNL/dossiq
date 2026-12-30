@@ -34,6 +34,8 @@ use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The slice of OpenRegister's ObjectService the store calls, for mocking.
@@ -85,12 +87,11 @@ class LhsStoreObjectService {
 /**
  * The store reads and writes recommendations and reads the matrix, refusing loudly.
  *
- * @covers \OCA\Dossiq\Service\Enforcement\LhsRecommendationStore
- * @uses   \OCA\Dossiq\Service\Support\ObjectArray
- *
  * @spec openspec/specs/enforcement-lhs/spec.md
- * @uses \OCA\Dossiq\Service\Support\ObjectArray
  */
+#[CoversClass(\OCA\Dossiq\Service\Enforcement\LhsRecommendationStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectArray::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectArray::class)]
 class LhsRecommendationStoreTest extends TestCase {
 
 	/**

@@ -40,27 +40,29 @@ use OCA\Dossiq\Service\Relation\CaseRelationStore;
 use OCA\Dossiq\Service\Starter\StarterStore;
 use OCA\Dossiq\Service\Workflow\WorkflowDefinitionRepository;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 use stdClass;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Every copy answers the same row for the same result.
  *
- * @covers \OCA\Dossiq\Service\DossierCompiler
- * @covers \OCA\Dossiq\Service\Starter\StarterStore
- * @covers \OCA\Dossiq\Listener\LinkMarkerListener
- * @covers \OCA\Dossiq\Listener\Support\EventObjectPayload
- * @covers \OCA\Dossiq\Service\SubCase\CaseObjectReader
- * @covers \OCA\Dossiq\Service\Intake\ReceiptMoment
- * @covers \OCA\Dossiq\Service\Relation\CaseRelationStore
- * @covers \OCA\Dossiq\Service\Workflow\WorkflowDefinitionRepository
- * @uses \OCA\Dossiq\Service\Workflow\DefinitionRows
- *
  * @spec openspec/specs/case-management/spec.md
- * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */
+#[CoversClass(\OCA\Dossiq\Service\DossierCompiler::class)]
+#[CoversClass(\OCA\Dossiq\Service\Starter\StarterStore::class)]
+#[CoversClass(\OCA\Dossiq\Listener\LinkMarkerListener::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Support\EventObjectPayload::class)]
+#[CoversClass(\OCA\Dossiq\Service\SubCase\CaseObjectReader::class)]
+#[CoversClass(\OCA\Dossiq\Service\Intake\ReceiptMoment::class)]
+#[CoversClass(\OCA\Dossiq\Service\Relation\CaseRelationStore::class)]
+#[CoversClass(\OCA\Dossiq\Service\Workflow\WorkflowDefinitionRepository::class)]
+#[UsesClass(\OCA\Dossiq\Service\Workflow\DefinitionRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 class ResultRowCopiesTest extends TestCase {
 	/**
 	 * Every class carrying a copy, crossed with every kind of result.
@@ -144,10 +146,9 @@ class ResultRowCopiesTest extends TestCase {
 	 * @param mixed        $value    The result.
 	 * @param array<mixed>|null $expected The row it becomes, or null.
 	 *
-	 * @dataProvider cases
-	 *
 	 * @return void
 	 */
+	#[DataProvider('cases')]
 	public function testTheResultBecomesTheExpectedRow(string $copy, mixed $value, ?array $expected): void {
 		[$class, $method] = explode(separator: '::', string: $copy);
 		$subject = (new ReflectionClass($class))->newInstanceWithoutConstructor();

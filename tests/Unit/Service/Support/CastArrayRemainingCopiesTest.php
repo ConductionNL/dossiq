@@ -32,21 +32,23 @@ use JsonSerializable;
 use OCA\Dossiq\BackgroundJob\OpenRegisterObjects;
 use OCA\Dossiq\Service\BelplanRoutingService;
 use OCA\Dossiq\Service\CaseVoorbladService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 use stdClass;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Every copy answers the same array for the same result.
  *
- * @covers \OCA\Dossiq\BackgroundJob\OpenRegisterObjects
- * @covers \OCA\Dossiq\Service\BelplanRoutingService
- * @covers \OCA\Dossiq\Service\CaseVoorbladService
- *
  * @spec openspec/specs/case-management/spec.md
- * @uses \OCA\Dossiq\Service\Support\CastArray
  */
+#[CoversClass(\OCA\Dossiq\BackgroundJob\OpenRegisterObjects::class)]
+#[CoversClass(\OCA\Dossiq\Service\BelplanRoutingService::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseVoorbladService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\CastArray::class)]
 class CastArrayRemainingCopiesTest extends TestCase {
 	/**
 	 * Every copy, crossed with every kind of result.
@@ -116,10 +118,9 @@ class CastArrayRemainingCopiesTest extends TestCase {
 	 * @param mixed        $value    The result.
 	 * @param array<mixed> $expected The array it becomes.
 	 *
-	 * @dataProvider cases
-	 *
 	 * @return void
 	 */
+	#[DataProvider('cases')]
 	public function testTheResultBecomesTheExpectedArray(string $copy, mixed $value, array $expected): void {
 		[$class, $method] = explode(separator: '::', string: $copy);
 		$subject = (new ReflectionClass($class))->newInstanceWithoutConstructor();

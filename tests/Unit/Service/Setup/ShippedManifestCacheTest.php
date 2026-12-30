@@ -27,12 +27,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Setup;
 use OCA\Dossiq\Service\Setup\ShippedManifestCache;
 use OCP\ICache;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Read once per file version, every time without a cache, nothing from a missing file.
  *
- * @covers \OCA\Dossiq\Service\Setup\ShippedManifestCache
  */
+#[CoversClass(\OCA\Dossiq\Service\Setup\ShippedManifestCache::class)]
 class ShippedManifestCacheTest extends TestCase {
 
 	/**
@@ -70,7 +71,7 @@ class ShippedManifestCacheTest extends TestCase {
 	 */
 	public function testAMissReadsTheFileAndKeepsTheResult(): void {
 		$key = 'items-' . filemtime(filename: $this->path) . '-' . filesize(filename: $this->path);
-		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache = $this->createMock(ICache::class);
 		$cache->expects($this->once())->method('get')->with($key)->willReturn(value: null);
 		$cache->expects($this->once())->method('set')->with($key, ['n' => 3], 86400);
 
@@ -86,7 +87,7 @@ class ShippedManifestCacheTest extends TestCase {
 	 * @return void
 	 */
 	public function testAKeptResultIsReturnedWithoutReading(): void {
-		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache = $this->createMock(ICache::class);
 		$cache->method('get')->willReturn(value: ['kept']);
 		$cache->expects($this->never())->method('set');
 

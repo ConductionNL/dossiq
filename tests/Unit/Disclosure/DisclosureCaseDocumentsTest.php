@@ -37,10 +37,10 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureCaseDocuments::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\FindsFilesById::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureCaseDocuments::class)]
 class DisclosureCaseDocumentsTest extends TestCase {
 
 	/**

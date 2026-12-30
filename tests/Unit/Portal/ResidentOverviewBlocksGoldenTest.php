@@ -34,10 +34,10 @@ use ReflectionMethod;
 /**
  * Golden test for PortalPages::residentOverviewBlocks.
  */
+#[CoversClass(\OCA\Dossiq\Portal\PortalPages::class)]
 #[UsesClass(\OCA\Dossiq\Portal\DeclaredRows::class)]
 #[UsesClass(\OCA\Dossiq\Portal\OverviewWords::class)]
 #[UsesClass(\OCA\Dossiq\Portal\ResidentPortal::class)]
-#[CoversClass(\OCA\Dossiq\Portal\PortalPages::class)]
 class ResidentOverviewBlocksGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

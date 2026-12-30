@@ -23,11 +23,11 @@ namespace OCA\Dossiq\Tests\Unit\Service\Intake;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\Intake\IntakeRequirements;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Intake\IntakeRequirements
- * @uses   \OCA\Dossiq\Exception\RefusedException
- */
+#[CoversClass(\OCA\Dossiq\Service\Intake\IntakeRequirements::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class IntakeRequirementsAnswersTest extends TestCase {
 
 	/**
@@ -86,4 +86,18 @@ class IntakeRequirementsAnswersTest extends TestCase {
 			(new IntakeRequirements())->sentenceFor(missing: [])
 		);
 	}//end testTheSentenceForNothingMissing()
+
+	/**
+	 * A declared list that is not a list reads as no requirement, per list.
+	 *
+	 * @return void
+	 */
+	public function testADeclaredListThatIsNotAListIsNoRequirement(): void {
+		$declared = (new IntakeRequirements())->declarationFor(
+			caseType: ['intakeRequirements' => ['requiredBeforeCreation' => 'summary', 'requiredBeforeComplete' => ['summary']]]
+		);
+
+		self::assertSame([], $declared['requiredBeforeCreation']);
+		self::assertSame(['summary'], $declared['requiredBeforeComplete']);
+	}//end testADeclaredListThatIsNotAListIsNoRequirement()
 }//end class

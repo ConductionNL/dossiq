@@ -32,12 +32,12 @@ use Psr\Log\NullLogger;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 
+#[CoversClass(\OCA\Dossiq\Repair\MapLegacyArchivalActions::class)]
 #[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 #[UsesClass(\OCA\Dossiq\Repair\LinkInFlightRemainingDecisionsRepair::class)]
 #[UsesClass(\OCA\Dossiq\Repair\Support\RepairSchema::class)]
 #[UsesClass(\OCA\Dossiq\Repair\Support\RepairSchemas::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Repair\MapLegacyArchivalActions::class)]
 class MapLegacyArchivalActionsTest extends TestCase {
 
 	/**
@@ -122,12 +122,12 @@ class MapLegacyArchivalActionsTest extends TestCase {
 			}
 		};
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (['register' => 'dossiq', 'result_type_schema' => 'resultType'][$key] ?? $default)
 		);
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($this->config[$key] ?? $default)
 		);

@@ -39,20 +39,17 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseReviewerAccess::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseRecordLookup::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\CaseRecordReaders::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseTypeStore::class)]
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureCollectionQueries::class)]
 #[UsesClass(\OCA\Dossiq\Disclosure\DisclosureCorpusRefused::class)]
 #[UsesClass(\OCA\Dossiq\Disclosure\DisclosureCaseDocuments::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 #[UsesClass(\OCA\Dossiq\Disclosure\DisclosureSources::class)]
-#[UsesClass(\OCA\Dossiq\Service\Access\CaseRecordLookup::class)]
-#[UsesClass(\OCA\Dossiq\Service\Access\CaseReviewerAccess::class)]
-#[UsesClass(\OCA\Dossiq\Service\CaseTypeStore::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureCollectionQueries::class)]
-#[UsesClass(\OCA\Dossiq\Service\Access\CaseReviewerAccess::class)]
-#[UsesClass(\OCA\Dossiq\Service\Access\CaseRecordLookup::class)]
-#[UsesClass(\OCA\Dossiq\Service\Access\CaseRecordReaders::class)]
-#[UsesClass(\OCA\Dossiq\Service\CaseTypeStore::class)]
 class DisclosureCollectionQueryTest extends TestCase {
 
 	use MakesCaseReviewerAccess;
@@ -115,7 +112,7 @@ class DisclosureCollectionQueryTest extends TestCase {
 			caseDocuments: new DisclosureCaseDocuments(
 				settingsService: $settings,
 				rootFolder: $root,
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				logger: $this->createMock(LoggerInterface::class)
 			),
 			access: $this->caseReviewerAccessOver($settings),
 		);
@@ -123,7 +120,7 @@ class DisclosureCollectionQueryTest extends TestCase {
 
 	protected function setUp(): void {
 		$this->register = new InMemoryRegister();
-		$this->sources = $this->createMock(originalClassName: DisclosureSources::class);
+		$this->sources = $this->createMock(DisclosureSources::class);
 	}//end setUp()
 
 	/**

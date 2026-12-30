@@ -34,10 +34,10 @@ use PHPUnit\Framework\TestCase;
 /**
  * The report facts and appointments go through the readers, or answer nothing without them.
  */
+#[CoversClass(\OCA\Dossiq\Portal\PortalContributionProvider::class)]
 #[UsesClass(\OCA\Dossiq\Portal\PortalCaseReaders::class)]
 #[UsesClass(\OCA\Dossiq\Portal\OverviewWords::class)]
 #[UsesClass(\OCA\Dossiq\Portal\PortalPages::class)]
-#[CoversClass(\OCA\Dossiq\Portal\PortalContributionProvider::class)]
 final class PortalContributionProviderReadersTest extends TestCase {
 
 	/**

@@ -149,11 +149,6 @@ covered by PHPUnit + smoke tests, not Playwright browser assertions.
 - AND late cases and tasks MUST be shown in red
 - AND "Naar Mijn werk" MUST navigate into the app
 
-#### Scenario: Dashboard preview panel
-- GIVEN the user opens the Dossiq app dashboard (home view)
-- THEN `src/views/dashboard/MyWorkPreview.vue` MUST show a summary of the
-  user's assigned work
-
 ### Requirement: Lenses on the Cases index [V1]
 
 You switch between your cases, unclaimed cases and all cases on one list.
@@ -512,9 +507,8 @@ component SHALL subtract dates for this itself.
   urgency chip, sourced from `GET /api/work-queue`. This is deliberately
   narrower than the retired board below — the list itself stays a plain
   `CnIndexPage`; only the ordering signal and the chip are new.
-- **Dashboard widgets** (unchanged, still present): `lib/Dashboard/MyTasksWidget.php`,
-  `lib/Dashboard/OverdueCasesWidget.php`, `lib/Dashboard/CasesOverviewWidget.php`
-  + `src/views/dashboard/MyWorkPreview.vue`.
+- **Dashboard widgets**: `lib/Dashboard/MyOpenWorkWidget.php` (the "Mijn werk" summary) and
+  `lib/Dashboard/CasesOverviewWidget.php`.
 
 **Deliberately dropped (was the old werkvoorraad board):**
 - Task aggregation, All/Cases/Tasks filter tabs, client-side urgency grouping

@@ -46,11 +46,11 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 /**
  * Allowed and refused answers to a clarification request.
  */
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
-#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[CoversClass(\OCA\Dossiq\Portal\PortalWooAnswer::class)]
 #[CoversClass(\OCA\Dossiq\Portal\WooAnswerSubmission::class)]
 #[CoversClass(\OCA\Dossiq\Portal\WooAnswerRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class PortalWooAnswerOutcomesTest extends TestCase {
 	private const ANNA = 'subject-anna';
 

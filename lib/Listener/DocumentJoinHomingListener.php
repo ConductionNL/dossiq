@@ -99,7 +99,7 @@ class DocumentJoinHomingListener implements IEventListener {
 	 */
 	#[Override]
 	public function handle(Event $event): void {
-		if (($event instanceof ObjectCreatedEvent) === false && ($event instanceof ObjectUpdatedEvent) === false) {
+		if (self::isWritten(event: $event) === false) {
 			return;
 		}
 
@@ -108,6 +108,29 @@ class DocumentJoinHomingListener implements IEventListener {
 			return;
 		}
 
+		$this->route(event: $event, payload: $payload);
+	}//end handle()
+
+	/**
+	 * Whether an event announces an object that was created or updated.
+	 *
+	 * @param Event $event The event.
+	 *
+	 * @return bool True for a created or an updated object.
+	 */
+	private static function isWritten(Event $event): bool {
+		return ($event instanceof ObjectCreatedEvent) === true || ($event instanceof ObjectUpdatedEvent) === true;
+	}//end isWritten()
+
+	/**
+	 * Send a written object to the homing it needs: a new file of a record, or a document join.
+	 *
+	 * @param Event                $event   The created or updated event.
+	 * @param array<string, mixed> $payload The object as written.
+	 *
+	 * @return void
+	 */
+	private function route(Event $event, array $payload): void {
 		$schema = $this->slugResolver->resolveFromPayload(payload: $payload);
 		if ($schema === self::RECORD_SCHEMA && $event instanceof ObjectUpdatedEvent) {
 			$this->homeRecordWithNewFile(event: $event, payload: $payload);
@@ -118,6 +141,17 @@ class DocumentJoinHomingListener implements IEventListener {
 			return;
 		}
 
+		$this->homeJoin(payload: $payload);
+	}//end route()
+
+	/**
+	 * Home the case and the record a document join names, when it names both.
+	 *
+	 * @param array<string, mixed> $payload The join as written.
+	 *
+	 * @return void
+	 */
+	private function homeJoin(array $payload): void {
 		$caseId = trim((string)($payload['case'] ?? ''));
 		$recordId = trim((string)($payload['informatieobject'] ?? ''));
 		if ($caseId === '' || $recordId === '') {
@@ -125,7 +159,7 @@ class DocumentJoinHomingListener implements IEventListener {
 		}
 
 		$this->homing->home(caseUrl: $caseId, informatieobjectUrl: $recordId);
-	}//end handle()
+	}//end homeJoin()
 
 	/**
 	 * Home a record's file when an update gave it a new `fileId`, into the case of its earliest join.

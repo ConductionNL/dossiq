@@ -34,12 +34,12 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
+#[CoversClass(\OCA\Dossiq\Repair\MigrateArchivalToOpenRegister::class)]
 #[UsesClass(\OCA\Dossiq\Repair\ProofOfTransferExport::class)]
 #[UsesClass(\OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Repair\ProofDocumentTarget::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Repair\MigrateArchivalToOpenRegister::class)]
 class MigrateArchivalRunTest extends TestCase {
 
 	/**

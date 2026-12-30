@@ -114,22 +114,39 @@ class ConnectedMailFiling {
 			return ['filed' => false, 'files' => 0, 'reason' => 'not a mail reference'];
 		}
 
+		$message = $this->readMessage(mail: ['caseId' => $caseId, 'reference' => $reference, 'userId' => $userId], ids: $ids);
+		if (is_string($message) === true) {
+			return ['filed' => false, 'files' => 0, 'reason' => $message];
+		}
+
+		return ['filed' => true, 'files' => $this->storeFiles(caseId: $caseId, message: $message), 'reason' => ''];
+	}//end fileOnCase()
+
+	/**
+	 * Read the connected mail as the person who connected it, or say why it cannot be filed.
+	 *
+	 * @param array{caseId: string, reference: string, userId: string} $mail The case uuid (for the log line), the linked mail id and who connected it.
+	 * @param int[]                                                    $ids  The account id and message id the reference names.
+	 *
+	 * @return array<string, mixed>|string The message, or the reason it is not filed.
+	 *
+	 * @spec openspec/specs/case-email-integration/spec.md
+	 */
+	private function readMessage(array $mail, array $ids): array|string {
+		['caseId' => $caseId, 'reference' => $reference, 'userId' => $userId] = $mail;
+		[$accountId, $messageId] = $ids;
 		try {
-			$message = $this->mail->connectedMessage(userId: $userId, accountId: $ids[0], messageId: $ids[1]);
+			$message = $this->mail->connectedMessage(userId: $userId, accountId: $accountId, messageId: $messageId);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Dossiq: a connected mail could not be read from Mail, so it is not filed',
 				['case' => $caseId, 'mail' => $reference, 'error' => $e->getMessage()]
 			);
-			return ['filed' => false, 'files' => 0, 'reason' => 'Mail could not read the message'];
+			return 'Mail could not read the message';
 		}
 
-		if ($message === null) {
-			return ['filed' => false, 'files' => 0, 'reason' => 'the message is not readable as the person who connected it'];
-		}
-
-		return ['filed' => true, 'files' => $this->storeFiles(caseId: $caseId, message: $message), 'reason' => ''];
-	}//end fileOnCase()
+		return $message ?? 'the message is not readable as the person who connected it';
+	}//end readMessage()
 
 	/**
 	 * Write the message and its attachments as incoming documents of the case.
@@ -142,6 +159,28 @@ class ConnectedMailFiling {
 	 * @spec openspec/specs/case-email-integration/spec.md
 	 */
 	private function storeFiles(string $caseId, array $message): int {
+		$common = $this->commonMetadata(caseId: $caseId, message: $message);
+		$stored = 0;
+		foreach ($this->filesOf(message: $message) as [$name, $content, $metadata]) {
+			if ($this->storeOne(caseId: $caseId, file: [$name, $content, array_merge($common, $metadata)]) === true) {
+				$stored++;
+			}
+		}
+
+		return $stored;
+	}//end storeFiles()
+
+	/**
+	 * The metadata every file of the message carries: incoming e-mail, its day, and the sending party when the case has one.
+	 *
+	 * @param string               $caseId  The case uuid.
+	 * @param array<string, mixed> $message The message the gateway read.
+	 *
+	 * @return array<string, mixed> The shared metadata.
+	 *
+	 * @spec openspec/specs/case-email-integration/spec.md
+	 */
+	private function commonMetadata(string $caseId, array $message): array {
 		$common = [
 			'direction' => 'incoming',
 			'keywords' => ['email'],
@@ -152,6 +191,19 @@ class ConnectedMailFiling {
 			$common['sender'] = $sender;
 		}
 
+		return $common;
+	}//end commonMetadata()
+
+	/**
+	 * The files of the message: its source when it has one, then each attachment.
+	 *
+	 * @param array<string, mixed> $message The message the gateway read.
+	 *
+	 * @return array<int, array{0: string, 1: string, 2: array<string, mixed>}> Name, content and own metadata per file.
+	 *
+	 * @spec openspec/specs/case-email-integration/spec.md
+	 */
+	private function filesOf(array $message): array {
 		$files = [];
 		if ($message['source'] !== '') {
 			$files[] = $this->messageFile(message: $message);
@@ -161,21 +213,33 @@ class ConnectedMailFiling {
 			$files[] = $this->attachmentFile(attachment: $attachment, index: $index, subject: $message['subject']);
 		}
 
-		$stored = 0;
-		foreach ($files as [$name, $content, $metadata]) {
-			try {
-				$this->documents->uploadDocument(caseId: $caseId, fileName: $name, content: $content, metadata: array_merge($common, $metadata));
-				$stored++;
-			} catch (Throwable $e) {
-				$this->logger->warning(
-					'Dossiq: a file of a connected mail could not be filed on its case',
-					['case' => $caseId, 'file' => $name, 'error' => $e->getMessage()]
-				);
-			}
+		return $files;
+	}//end filesOf()
+
+	/**
+	 * File one document on the case; a failure is logged and answers false.
+	 *
+	 * @param string                                          $caseId The case uuid.
+	 * @param array{0: string, 1: string, 2: array<string, mixed>} $file   Name, content and metadata.
+	 *
+	 * @return bool Whether the file was stored.
+	 *
+	 * @spec openspec/specs/case-email-integration/spec.md
+	 */
+	private function storeOne(string $caseId, array $file): bool {
+		[$name, $content, $metadata] = $file;
+		try {
+			$this->documents->uploadDocument(caseId: $caseId, fileName: $name, content: $content, metadata: $metadata);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'Dossiq: a file of a connected mail could not be filed on its case',
+				['case' => $caseId, 'file' => $name, 'error' => $e->getMessage()]
+			);
+			return false;
 		}
 
-		return $stored;
-	}//end storeFiles()
+		return true;
+	}//end storeOne()
 
 	/**
 	 * The message itself as a document: its name, bytes and metadata.
@@ -187,17 +251,13 @@ class ConnectedMailFiling {
 	 * @spec openspec/specs/case-email-integration/spec.md
 	 */
 	private function messageFile(array $message): array {
-		$name  = self::fileName(name: $message['subject'], fallback: 'mail', extension: 'eml');
-		$title = $message['subject'];
-		if ($title === '') {
-			$title = $name;
-		}
+		$name = self::fileName(name: $message['subject'], fallback: 'mail', extension: 'eml');
 
 		return [
 			$name,
 			$message['source'],
 			[
-				'title' => $title,
+				'title' => self::orElse(value: $message['subject'], fallback: $name),
 				'format' => 'message/rfc822',
 				'description' => $message['from'],
 				'informatieobjecttype' => $this->type(name: self::MESSAGE_TYPE),
@@ -217,23 +277,37 @@ class ConnectedMailFiling {
 	 * @spec openspec/specs/case-email-integration/spec.md
 	 */
 	private function attachmentFile(array $attachment, int $index, string $subject): array {
-		$name   = self::fileName(name: $attachment['name'], fallback: 'attachment-' . ($index + 1), extension: '');
-		$format = $attachment['mimeType'];
-		if ($format === '') {
-			$format = 'application/octet-stream';
-		}
+		$name = self::fileName(name: $attachment['name'], fallback: 'attachment-' . ($index + 1), extension: '');
 
 		return [
 			$name,
 			$attachment['content'],
 			[
 				'title' => $name,
-				'format' => $format,
+				'format' => self::orElse(value: $attachment['mimeType'], fallback: 'application/octet-stream'),
 				'description' => $subject,
 				'informatieobjecttype' => $this->type(name: self::ATTACHMENT_TYPE),
 			],
 		];
 	}//end attachmentFile()
+
+	/**
+	 * The value, or the fallback when the value is empty.
+	 *
+	 * @param string $value    The value.
+	 * @param string $fallback What an empty value reads as.
+	 *
+	 * @return string The value or the fallback.
+	 *
+	 * @spec openspec/specs/case-email-integration/spec.md
+	 */
+	private static function orElse(string $value, string $fallback): string {
+		if ($value === '') {
+			return $fallback;
+		}
+
+		return $value;
+	}//end orElse()
 
 	/**
 	 * The catalogue row of a document type name, or the name when the catalogue has none.

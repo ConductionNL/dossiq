@@ -48,8 +48,8 @@ class RoleRowPartyLinkListenerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->linker = $this->createMock(originalClassName: RoleRowPartyLink::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->linker = $this->createMock(RoleRowPartyLink::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -58,7 +58,7 @@ class RoleRowPartyLinkListenerTest extends TestCase {
 	 * @return RoleRowPartyLinkListener The listener.
 	 */
 	private function listener(): RoleRowPartyLinkListener {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => ($key === 'role_schema' ? '12' : '')
 		);

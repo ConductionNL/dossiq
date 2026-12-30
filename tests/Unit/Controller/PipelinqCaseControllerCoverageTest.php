@@ -35,14 +35,14 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Party kinds and languages behind their guards, the untyped case's own kinds, and an accepted declaration.
- *
- * @covers \OCA\Dossiq\Controller\PipelinqCaseController
  */
+#[CoversClass(\OCA\Dossiq\Controller\PipelinqCaseController::class)]
 class PipelinqCaseControllerCoverageTest extends TestCase {
 
 	/**
@@ -81,20 +81,20 @@ class PipelinqCaseControllerCoverageTest extends TestCase {
 	 * @return PipelinqCaseController The controller.
 	 */
 	private function controller(?IUser $user): PipelinqCaseController {
-		$this->kinds     = $this->createMock(originalClassName: PartyKindConsumerInterface::class);
-		$this->cases     = $this->createMock(originalClassName: MilestoneRepositoryInterface::class);
-		$this->access    = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
-		$this->languages = $this->createMock(originalClassName: CorrespondenceLanguageConsumerInterface::class);
-		$gateway         = $this->createMock(originalClassName: PipelinqGatewayInterface::class);
+		$this->kinds     = $this->createMock(PartyKindConsumerInterface::class);
+		$this->cases     = $this->createMock(MilestoneRepositoryInterface::class);
+		$this->access    = $this->createMock(CaseAccessQuestionInterface::class);
+		$this->languages = $this->createMock(CorrespondenceLanguageConsumerInterface::class);
+		$gateway         = $this->createMock(PipelinqGatewayInterface::class);
 		$gateway->method('isAvailable')->willReturn(false);
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		return new PipelinqCaseController(
 			appName: 'dossiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			gateway: $gateway,
 			kinds: $this->kinds,
 			languages: $this->languages,
@@ -130,7 +130,7 @@ class PipelinqCaseControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAPartysLanguageNeedsReadAccess(): void {
-		$user       = $this->createMock(originalClassName: IUser::class);
+		$user       = $this->createMock(IUser::class);
 		$controller = $this->controller(user: $user);
 		$this->access->expects($this->once())->method('allowsRead')->with('case-1', $user)->willReturn(false);
 		$this->languages->expects($this->never())->method('forParty');
@@ -144,7 +144,7 @@ class PipelinqCaseControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testThePartyKindsNeedReadAccess(): void {
-		$user       = $this->createMock(originalClassName: IUser::class);
+		$user       = $this->createMock(IUser::class);
 		$controller = $this->controller(user: $user);
 		$this->access->expects($this->once())->method('allowsRead')->with('case-1', $user)->willReturn(false);
 		$this->cases->expects($this->never())->method('findCaseTypeId');
@@ -158,7 +158,7 @@ class PipelinqCaseControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUntypedCaseAnswersDossiqsOwnKinds(): void {
-		$controller = $this->controller(user: $this->createMock(originalClassName: IUser::class));
+		$controller = $this->controller(user: $this->createMock(IUser::class));
 		$this->access->method('allowsRead')->willReturn(true);
 		$this->cases->method('findCaseTypeId')->with('case-1')->willReturn(null);
 		$this->kinds->method('vocabulary')->willReturn(['source' => 'pipelinq', 'kinds' => [['key' => 'person']]]);
@@ -176,7 +176,7 @@ class PipelinqCaseControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnAcceptedDeclarationAnswersTheAcceptedKinds(): void {
-		$controller = $this->controller(user: $this->createMock(originalClassName: IUser::class));
+		$controller = $this->controller(user: $this->createMock(IUser::class));
 		$this->kinds->expects($this->once())->method('declareAcceptance')->with('ct-1', ['person'])->willReturn(['declared' => true, 'reason' => '']);
 		$this->kinds->method('acceptanceOf')->with('ct-1')->willReturn(['person']);
 

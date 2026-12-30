@@ -58,6 +58,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * Files a Woo request through the intake and reads what the case became.
  */
+#[CoversClass(\OCA\Dossiq\Service\Intake\CaseCreationAnnouncer::class)]
+#[CoversClass(\OCA\Dossiq\Service\Intake\CaseOpeningDefaults::class)]
+#[CoversClass(\OCA\Dossiq\Service\Intake\SystemCaseStore::class)]
 #[UsesClass(\OCA\Dossiq\Service\Intake\RequestCaseIntake::class)]
 #[UsesClass(\OCA\Dossiq\Disclosure\DisclosureRequestForm::class)]
 #[UsesClass(\OCA\Dossiq\Disclosure\DisclosureRequesterProperties::class)]
@@ -72,9 +75,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[UsesClass(\OCA\Dossiq\Service\Support\SerialisedResult::class)]
 #[UsesClass(\OCA\Dossiq\Disclosure\IntakeRegister::class)]
 #[UsesClass(\OCA\Dossiq\Service\Intake\CaseTypeProperties::class)]
-#[CoversClass(\OCA\Dossiq\Service\Intake\CaseCreationAnnouncer::class)]
-#[CoversClass(\OCA\Dossiq\Service\Intake\CaseOpeningDefaults::class)]
-#[CoversClass(\OCA\Dossiq\Service\Intake\SystemCaseStore::class)]
 class PortalFiledCaseOpensLikeAStaffCaseTest extends TestCase {
 
 	private const RESIDENT = 'subject-ref-anna';

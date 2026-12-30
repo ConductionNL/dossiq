@@ -74,7 +74,7 @@ class WorkQueueReadersTeamsGoldenTest extends TestCase {
 		foreach ($worlds as $name => $world) {
 			$this->logLines = [];
 			$scope = $this->scopeFor(teams: $world['teams'], groups: $groups);
-			$kept  = $scope->ofTeams(teamGroupIds: $scope->teamGroupIds(user: $this->createMock(originalClassName: IUser::class)), handlers: $handlers);
+			$kept  = $scope->ofTeams(teamGroupIds: $scope->teamGroupIds(user: $this->createMock(IUser::class)), handlers: $handlers);
 			$record[$name] = ['kept' => $kept, 'log' => $this->logLines];
 		}
 
@@ -113,7 +113,7 @@ class WorkQueueReadersTeamsGoldenTest extends TestCase {
 
 		return new WorkloadScope(
 			groupManager: $groupManager,
-			userManager: $this->createMock(originalClassName: IUserManager::class),
+			userManager: $this->createMock(IUserManager::class),
 			teams: $teamService,
 			logger: $logger,
 		);

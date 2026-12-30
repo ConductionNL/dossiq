@@ -59,14 +59,15 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * What the upgrade does with a contributed case type.
  *
+ *
  * @spec openspec/specs/case-types/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Repair\SeedContributedCaseTypes::class)]
 #[UsesClass(\OCA\Dossiq\Contribution\CaseTypeContributionRegistry::class)]
 #[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
 #[UsesClass(\OCA\Dossiq\Tests\Support\InMemoryRegister::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Repair\SeedContributedCaseTypes::class)]
 class SeedContributedCaseTypesTest extends TestCase {
 
 	/**
@@ -295,10 +296,10 @@ class SeedContributedCaseTypesTest extends TestCase {
 	 * @return void
 	 */
 	private function seedWith(array $contributed, bool $configured = true): void {
-		$registry = $this->createMock(originalClassName: CaseTypeContributionRegistry::class);
+		$registry = $this->createMock(CaseTypeContributionRegistry::class);
 		$registry->method('all')->willReturn($contributed);
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static function (string $key, string $default = '') use ($configured): string {
@@ -318,6 +319,6 @@ class SeedContributedCaseTypesTest extends TestCase {
 			registry: $registry,
 			settingsService: $settings,
 			logger: new NullLogger(),
-		))->run($this->createMock(originalClassName: IOutput::class));
+		))->run($this->createMock(IOutput::class));
 	}//end seedWith()
 }//end class

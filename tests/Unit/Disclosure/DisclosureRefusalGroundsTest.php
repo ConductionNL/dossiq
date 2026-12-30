@@ -34,9 +34,9 @@ use Psr\Log\NullLogger;
 /**
  * REQ-WRG-007 over the seeded rows of the real fragment.
  */
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureRefusalGrounds::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureRefusalGrounds::class)]
 class DisclosureRefusalGroundsTest extends TestCase {
 
 	/**
@@ -133,7 +133,7 @@ class DisclosureRefusalGroundsTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutOpenRegisterTheListThrows(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(null);
 		$grounds = new DisclosureRefusalGrounds(settingsService: $settings, logger: new NullLogger());
 

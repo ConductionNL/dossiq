@@ -47,6 +47,11 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * The intake on an in-memory register that plays OpenRegister's part: a case
  * write gets an identifier, and the deadline the term engine mirrors onto it.
  */
+#[CoversClass(\OCA\Dossiq\Service\Intake\RequestCaseIntake::class)]
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureReceivedAnswers::class)]
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureReceivedTerm::class)]
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureRequestForm::class)]
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureRequestRefused::class)]
 #[UsesClass(\OCA\Dossiq\Disclosure\DisclosureRequesterProperties::class)]
 #[UsesClass(\OCA\Dossiq\Service\Intake\WrittenCase::class)]
 #[UsesClass(\OCA\Dossiq\Service\TermKind::class)]
@@ -62,11 +67,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[UsesClass(\OCA\Dossiq\Disclosure\IntakeRegister::class)]
 #[UsesClass(\OCA\Dossiq\Service\Intake\CaseTypeProperties::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\Intake\RequestCaseIntake::class)]
-#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureReceivedAnswers::class)]
-#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureReceivedTerm::class)]
-#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureRequestForm::class)]
-#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureRequestRefused::class)]
 class WooRequestIntakeReceiveTest extends TestCase {
 
 	use MakesCaseDateNormaliser;
@@ -214,7 +214,7 @@ class WooRequestIntakeReceiveTest extends TestCase {
 
 		$terms = null;
 		if ($withTerms === true) {
-			$terms = $this->createMock(originalClassName: TermService::class);
+			$terms = $this->createMock(TermService::class);
 			$terms->method('instancesForCase')->willReturnCallback(fn (string $caseId): array => $this->instances);
 		}
 
@@ -465,8 +465,7 @@ class WooRequestIntakeReceiveTest extends TestCase {
 			'generated-1',
 			'termijngebeurtenis',
 			self::stringContains('timer'),
-			['event' => 'not-started', 'term' => 'statutory'],
-			'internal'
+			['fields' => ['event' => 'not-started', 'term' => 'statutory'], 'visibility' => 'internal'],
 		);
 
 		$answer = $this->intake()->receive($this->answers(), '2026-11-27T10:15:00+01:00');

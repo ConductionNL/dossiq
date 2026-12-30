@@ -22,12 +22,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Relation;
 
 use OCA\Dossiq\Service\Relation\RoleLinkRequest;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Every property reads back what the constructor was given.
  *
- * @covers \OCA\Dossiq\Service\Relation\RoleLinkRequest
  */
+#[CoversClass(\OCA\Dossiq\Service\Relation\RoleLinkRequest::class)]
 class RoleLinkRequestTest extends TestCase {
 	/**
 	 * Each property reads back unchanged.

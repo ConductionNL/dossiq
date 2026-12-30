@@ -28,15 +28,15 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Architecture;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
 /**
  * The design's grep gate over lib/, src/ and appinfo/.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class NoDanglingOriReferenceTest extends TestCase {
 	/**
 	 * The repository root.
@@ -86,7 +86,7 @@ class NoDanglingOriReferenceTest extends TestCase {
 			}
 		}
 
-		self::assertGreaterThan(expected: 100, actual: $searched, message: 'The gate searched too few files to mean anything.');
+		self::assertGreaterThan(100, actual: $searched, message: 'The gate searched too few files to mean anything.');
 		self::assertSame(expected: [self::ALLOWED], actual: $matches, message: 'Only RetireOriRegister may name the ORI register.');
 	}//end testOnlyTheRetireStepNamesTheOriRegister()
 }//end class

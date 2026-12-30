@@ -38,6 +38,7 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
+#[CoversClass(\OCA\Dossiq\Repair\RewriteRetiredFlowNodes::class)]
 #[UsesClass(\OCA\Dossiq\Service\Flow\RetiredDocumentSteps::class)]
 #[UsesClass(\OCA\Dossiq\Service\Flow\RetiredNodeMap::class)]
 #[UsesClass(\OCA\Dossiq\Service\Flow\RetiredNodeRewriter::class)]
@@ -51,7 +52,6 @@ use RuntimeException;
 #[UsesClass(\OCA\Dossiq\Repair\RetiredActionReport::class)]
 #[UsesClass(\OCA\Dossiq\Service\Flow\RemovedStep::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Repair\RewriteRetiredFlowNodes::class)]
 class RewriteRetiredFlowNodesTest extends TestCase {
 
 	/**

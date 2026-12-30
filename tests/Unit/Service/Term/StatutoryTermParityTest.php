@@ -34,6 +34,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Term;
 
 use DateTimeImmutable;
+use OCA\Dossiq\Tests\Support\TermEventArgs;
 use OCA\Dossiq\Controller\DeadlineReportingController;
 use OCA\Dossiq\Controller\AssessedCaseController;
 use OCA\Dossiq\Controller\Support\TermExtensionActs;
@@ -75,44 +76,46 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * REQ-WTO-003: the term behaves as opencatalogi's did.
  *
- * @covers \OCA\Dossiq\Service\DeadlineReportingService
- * @uses \OCA\Dossiq\Service\Term\TermCaseTypeResolver
- * @uses \OCA\Dossiq\Service\Term\TermOutcome
- * @uses \OCA\Dossiq\Controller\DeadlineReportingController
- * @uses \OCA\Dossiq\Controller\AssessedCaseController
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\DeadlineExtensionService
- * @uses \OCA\Dossiq\Service\DeadlinePauseService
- * @uses \OCA\Dossiq\Service\InformationRequestService
- * @uses \OCA\Dossiq\Service\TermKind
- * @uses \OCA\Dossiq\Service\Term\CaseDeadlineMirror
- * @uses \OCA\Dossiq\Service\Term\TermInstanceStore
- * @uses \OCA\Dossiq\Service\Term\CaseTypeTerm
- * @uses \OCA\Dossiq\Service\Term\DayCount
- * @uses \OCA\Dossiq\Service\Reporting\PerTypeRows
- * @uses \OCA\Dossiq\Service\Term\TermDashboardFigures
- * @uses \OCA\Dossiq\Service\Reporting\AnnualPayoutStatement
- * @uses \OCA\Dossiq\Service\InformationRequestRun
- * @uses \OCA\Dossiq\Service\PauseRegistrationRun
- * @uses \OCA\Dossiq\Service\Term\TermLookups
- * @uses \OCA\Dossiq\Service\ExtensionRun
- * @uses \OCA\Dossiq\Service\Support\ReferenceId
- * @uses \OCA\Dossiq\Controller\Support\AssessmentActs
- * @uses \OCA\Dossiq\Controller\Support\CaseChangeGate
- * @uses \OCA\Dossiq\Controller\Support\DecisionAssembly
- * @uses \OCA\Dossiq\Controller\Support\PublicationActs
- * @uses \OCA\Dossiq\Controller\Support\RedactionAssistActs
- * @uses \OCA\Dossiq\Controller\Support\TermExtensionActs
- * @uses \OCA\Dossiq\Service\ExtensionLimits
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- * @uses \OCA\Dossiq\Service\Term\MirroredCaseDeadline
- * @uses \OCA\Dossiq\Service\Term\StatutoryTermReading
  */
+#[CoversClass(\OCA\Dossiq\Service\DeadlineReportingService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermCaseTypeResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermOutcome::class)]
+#[UsesClass(\OCA\Dossiq\Controller\DeadlineReportingController::class)]
+#[UsesClass(\OCA\Dossiq\Controller\AssessedCaseController::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\DeadlineExtensionService::class)]
+#[UsesClass(\OCA\Dossiq\Service\DeadlinePauseService::class)]
+#[UsesClass(\OCA\Dossiq\Service\InformationRequestService::class)]
+#[UsesClass(\OCA\Dossiq\Service\TermKind::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\CaseDeadlineMirror::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermInstanceStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\CaseTypeTerm::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
+#[UsesClass(\OCA\Dossiq\Service\Reporting\PerTypeRows::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermDashboardFigures::class)]
+#[UsesClass(\OCA\Dossiq\Service\Reporting\AnnualPayoutStatement::class)]
+#[UsesClass(\OCA\Dossiq\Service\InformationRequestRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\PauseRegistrationRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermLookups::class)]
+#[UsesClass(\OCA\Dossiq\Service\ExtensionRun::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReferenceId::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\AssessmentActs::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\CaseChangeGate::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\DecisionAssembly::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\PublicationActs::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\RedactionAssistActs::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\TermExtensionActs::class)]
+#[UsesClass(\OCA\Dossiq\Service\ExtensionLimits::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\MirroredCaseDeadline::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\StatutoryTermReading::class)]
 class StatutoryTermParityTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
@@ -170,7 +173,7 @@ class StatutoryTermParityTest extends TestCase {
 		];
 		$this->events = [];
 
-		$this->termService = $this->createMock(originalClassName: TermService::class);
+		$this->termService = $this->createMock(TermService::class);
 		$this->termService->method('instancesForCase')->willReturnCallback(
 			fn (string $caseId): array => array_values(
 				array_filter($this->terms, static fn (array $term): bool => $term['case'] === $caseId)
@@ -191,7 +194,8 @@ class StatutoryTermParityTest extends TestCase {
 			}
 		);
 		$this->termService->method('recordEvent')->willReturnCallback(
-			function (string $termInstanceId, string $type, string $basis, string $rationale, int $daysImpact): array {
+			function (array $event): array {
+				[$termInstanceId, $type, $basis, $rationale, $daysImpact] = TermEventArgs::list(event: $event);
 				$event = ['instance' => $termInstanceId, 'type' => $type, 'basis' => $basis, 'rationale' => $rationale, 'daysImpact' => $daysImpact];
 				$this->events[] = $event;
 
@@ -199,7 +203,7 @@ class StatutoryTermParityTest extends TestCase {
 			}
 		);
 
-		$this->timers = $this->createMock(originalClassName: TermTimerService::class);
+		$this->timers = $this->createMock(TermTimerService::class);
 		$this->timers->method('rollTermEndFor')->willReturnCallback(
 			static fn (DateTimeImmutable $date): DateTimeImmutable => $date
 		);
@@ -281,10 +285,12 @@ class StatutoryTermParityTest extends TestCase {
 		$this->timers->expects(self::once())->method('suspendBeslistermijn');
 
 		$result = $this->informationRequests()->ask(
-			caseId: self::CASE_ID,
-			items: ['Welke periode bedoelt u?'],
-			recipient: 'verzoeker@example.nl',
-			durationDays: 28,
+			request: [
+				'caseId' => self::CASE_ID,
+				'items' => ['Welke periode bedoelt u?'],
+				'recipient' => 'verzoeker@example.nl',
+				'durationDays' => 28,
+			],
 		);
 
 		self::assertTrue($result['suspended']);
@@ -301,7 +307,7 @@ class StatutoryTermParityTest extends TestCase {
 	public function testAResumePutsTheTermBackOnTheClock(): void {
 		$this->timers->expects(self::once())->method('resumeBeslistermijn');
 		$requests = $this->informationRequests();
-		$requests->ask(caseId: self::CASE_ID, items: ['Welke periode bedoelt u?'], recipient: 'verzoeker@example.nl', durationDays: 28);
+		$requests->ask(request: ['caseId' => self::CASE_ID, 'items' => ['Welke periode bedoelt u?'], 'recipient' => 'verzoeker@example.nl', 'durationDays' => 28]);
 		$asked = new DateTimeImmutable((string)$this->terms['t1']['pauzeStartDatum']);
 
 		$result = $requests->receive(caseId: self::CASE_ID, items: ['Januari tot en met maart'], when: $asked->modify('+7 days'));
@@ -421,16 +427,16 @@ class StatutoryTermParityTest extends TestCase {
 			c: [
 				'appName' => 'dossiq',
 				'request' => $request,
-				'assessmentService' => $this->createMock(originalClassName: DocumentAssessments::class),
+				'assessmentService' => $this->createMock(DocumentAssessments::class),
 				'deadlineService' => $deadlines,
-				'decisionService' => $this->createMock(originalClassName: AssessedDecision::class),
-				'publicationService' => $this->createMock(originalClassName: OutcomePublisher::class),
-				'anonymisationAssist' => $this->createMock(originalClassName: AnonymisationAssist::class),
+				'decisionService' => $this->createMock(AssessedDecision::class),
+				'publicationService' => $this->createMock(OutcomePublisher::class),
+				'anonymisationAssist' => $this->createMock(AnonymisationAssist::class),
 				'userSession' => $this->signedIn(),
-				'caseAccessGuard' => $this->createMock(originalClassName: CaseAccessQuestion::class),
-				'logger' => $this->createMock(originalClassName: LoggerInterface::class),
-				'l10n' => $this->createMock(originalClassName: IL10N::class),
-				'handlerActs' => $this->createMock(originalClassName: \OCA\Dossiq\Service\Cases\HandlerActsAsSystem::class),
+				'caseAccessGuard' => $this->createMock(CaseAccessQuestion::class),
+				'logger' => $this->createMock(LoggerInterface::class),
+				'l10n' => $this->createMock(IL10N::class),
+				'handlerActs' => $this->createMock(\OCA\Dossiq\Service\Cases\HandlerActsAsSystem::class),
 			]
 		);
 	}//end extendController()
@@ -447,7 +453,7 @@ class StatutoryTermParityTest extends TestCase {
 		return new InformationRequestService(
 			termService: $this->termService,
 			pause: new DeadlinePauseService(termService: $this->termService, timerService: $this->timers),
-			notifications: $this->createMock(originalClassName: TermNotificationService::class),
+			notifications: $this->createMock(TermNotificationService::class),
 			terms: $terms,
 			logger: new NullLogger(),
 		);

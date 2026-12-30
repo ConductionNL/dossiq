@@ -27,9 +27,10 @@ use PHPUnit\Framework\TestCase;
  * answers the same requests in the same order, and expanded() gives back the
  * declaration withVersionedAliases() gives.
  */
+#[CoversClass(\OCA\Dossiq\Middleware\Support\ApiPathAliases::class)]
 #[UsesClass(\OCA\Dossiq\Middleware\Support\StandardProtocolPaths::class)]
 #[UsesClass(\OCA\Dossiq\Middleware\Support\FoldedApiRoute::class)]
-#[CoversClass(\OCA\Dossiq\Middleware\Support\ApiPathAliases::class)]
+#[UsesClass(\OCA\Dossiq\Middleware\Support\RouteOrder::class)]
 class ApiPathAliasesFoldedTest extends TestCase {
 
 	/**

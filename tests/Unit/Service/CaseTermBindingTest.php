@@ -23,12 +23,13 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use DateTimeImmutable;
 use OCA\Dossiq\Service\CaseTermBinding;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A binding starts with its case and start moment and nothing declared or planned.
  *
- * @covers \OCA\Dossiq\Service\CaseTermBinding
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseTermBinding::class)]
 class CaseTermBindingTest extends TestCase {
 
 	/**

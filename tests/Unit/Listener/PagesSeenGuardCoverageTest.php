@@ -44,14 +44,14 @@ class PagesSeenGuardCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnreadableFieldsReadAsNoVerdict(): void {
-		$entity = $this->createMock(originalClassName: ObjectEntity::class);
+		$entity = $this->createMock(ObjectEntity::class);
 		$entity->method('getSchema')->willReturn('wooAssessment');
 		$entity->method('getObject')->willThrowException(new RuntimeException('corrupt json'));
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getConfigValue')->willReturn('wooAssessment');
-		$pagesSeen = $this->createMock(originalClassName: PagesSeenInterface::class);
+		$pagesSeen = $this->createMock(PagesSeenInterface::class);
 		$pagesSeen->expects($this->never())->method('unseenFor');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('debug')
 			->with('Dossiq: the pages-seen guard could not read an object: corrupt json');
 		$event = new ObjectCreatingEvent($entity);

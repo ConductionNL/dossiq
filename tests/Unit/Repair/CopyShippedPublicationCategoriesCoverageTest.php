@@ -36,8 +36,8 @@ use RuntimeException;
 /**
  * The repair step names itself, and a decision type that cannot be read is logged and skipped.
  */
-#[UsesClass(\OCA\Dossiq\Service\Publication\PublicationCategory::class)]
 #[CoversClass(\OCA\Dossiq\Repair\CopyShippedPublicationCategories::class)]
+#[UsesClass(\OCA\Dossiq\Service\Publication\PublicationCategory::class)]
 class CopyShippedPublicationCategoriesCoverageTest extends TestCase {
 
 	/**
@@ -62,7 +62,7 @@ class CopyShippedPublicationCategoriesCoverageTest extends TestCase {
 			}
 		};
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($failing);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (['register' => 'dossiq', 'decision_type_schema' => 'decisionType'][$key] ?? $default)
@@ -79,7 +79,7 @@ class CopyShippedPublicationCategoriesCoverageTest extends TestCase {
 	public function testName(): void {
 		self::assertSame(
 			expected: 'Copy the shipped publication categories onto stored decision types',
-			actual: $this->step(logger: $this->createMock(originalClassName: LoggerInterface::class), fragDir: '')->getName()
+			actual: $this->step(logger: $this->createMock(LoggerInterface::class), fragDir: '')->getName()
 		);
 	}//end testName()
 
@@ -97,12 +97,12 @@ class CopyShippedPublicationCategoriesCoverageTest extends TestCase {
 			json_encode(['components' => ['objects' => [['@self' => ['schema' => 'decisionType'], 'id' => 'dt-1', 'publicationCategory' => $category]]]])
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'CopyShippedPublicationCategories: a decision type kept its row without a category',
 			['decisionType' => 'dt-1', 'error' => 'register offline']
 		);
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')->with('Copied the publication category onto 0 stored decision type(s).');
 
 		try {

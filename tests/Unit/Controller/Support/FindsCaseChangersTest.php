@@ -29,8 +29,8 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-#[UsesClass(\OCA\Dossiq\Controller\Support\AnswersSignedOutCallers::class)]
 #[CoversClass(\OCA\Dossiq\Controller\Support\FindsCaseChangers::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\AnswersSignedOutCallers::class)]
 class FindsCaseChangersTest extends TestCase {
 
 	private function host(?IUser $user, bool $mayChange): object {

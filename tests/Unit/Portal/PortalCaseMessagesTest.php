@@ -32,6 +32,8 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
+#[CoversClass(\OCA\Dossiq\Portal\PortalCaseMessages::class)]
+#[CoversClass(\OCA\Dossiq\Portal\PortalContributionProvider::class)]
 #[UsesClass(\OCA\Dossiq\Portal\PortalPages::class)]
 #[UsesClass(\OCA\Dossiq\Portal\DeclaredRows::class)]
 #[UsesClass(\OCA\Dossiq\Portal\CitizenManifest::class)]
@@ -40,8 +42,6 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\Dossiq\Portal\PortalCaseReaders::class)]
 #[UsesClass(\OCA\Dossiq\Portal\PortalCaseScope::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Portal\PortalCaseMessages::class)]
-#[CoversClass(\OCA\Dossiq\Portal\PortalContributionProvider::class)]
 class PortalCaseMessagesTest extends TestCase {
 	private const CASE_ID = '22222222-2222-4222-8222-222222222222';
 

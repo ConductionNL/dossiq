@@ -29,6 +29,7 @@ use OCA\Dossiq\Service\Email\IntakePolicy;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -58,18 +59,18 @@ class IntakeRoleGateCopiesTest extends TestCase {
 	private function controller(string $class, ?string $uid): object {
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$policy = $this->createMock(originalClassName: IntakePolicy::class);
+		$policy = $this->createMock(IntakePolicy::class);
 		$policy->method('mayRunIntake')->willReturnCallback(static fn (string $userId): bool => $userId === 'intaker');
 
 		$controller = (new ReflectionClass($class))->newInstanceWithoutConstructor();
-		$log = $this->createMock(originalClassName: IntakeLogInterface::class);
-		$guard = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
+		$log = $this->createMock(IntakeLogInterface::class);
+		$guard = $this->createMock(CaseAccessQuestionInterface::class);
 		(function () use ($session, $policy, $log, $guard): void {
 			if (property_exists($this, 'roleGate') === true) {
 				$this->userSession = $session;
@@ -126,9 +127,8 @@ class IntakeRoleGateCopiesTest extends TestCase {
 	 * @param class-string $class The controller class.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider copies
 	 */
+	#[DataProvider('copies')]
 	public function testTheGateRefusesAndAllows(string $class): void {
 		self::assertSame([401, ['message' => 'unauthenticated']], $this->gate(class: $class, uid: null));
 		self::assertSame([403, ['message' => 'Not authorized']], $this->gate(class: $class, uid: 'burger'));
@@ -142,9 +142,8 @@ class IntakeRoleGateCopiesTest extends TestCase {
 	 * @param class-string $class The controller class.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider copies
 	 */
+	#[DataProvider('copies')]
 	public function testTheCallerIdIsTheSignedInUid(string $class): void {
 		self::assertSame('', $this->call(controller: $this->controller(class: $class, uid: null), method: 'callerId'));
 		self::assertSame('intaker', $this->call(controller: $this->controller(class: $class, uid: 'intaker'), method: 'callerId'));

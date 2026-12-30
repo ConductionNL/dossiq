@@ -36,6 +36,7 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 /**
  * Tests for DocumentReferenceRules: the delete refusal (drc-008a).
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\DocumentReferenceRules::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\MappedObjectCalls::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\DocumentReferences::class)]
 #[UsesClass(\OCA\Dossiq\Support\NormalisesObjectRows::class)]
@@ -43,7 +44,6 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 #[UsesClass(\OCA\Dossiq\Service\Zgw\RelationSearch::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZtcHelperFactory::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRuleResults::class)]
-#[CoversClass(\OCA\Dossiq\Controller\Support\DocumentReferenceRules::class)]
 class DocumentReferenceRulesDeleteTest extends TestCase {
 
 	use StubsObjectStoreBridge;
@@ -79,17 +79,17 @@ class DocumentReferenceRulesDeleteTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(argumentIndex: 0);
 
 		$this->store = new DrcFakeObjectService();
-		$this->zgwService = $this->createMock(originalClassName: ZgwServiceInterface::class);
+		$this->zgwService = $this->createMock(ZgwServiceInterface::class);
 		$this->bridgeOf($this->zgwService)->method('objectService')->willReturn(value: $this->store);
 		$this->zgwService->method('loadMappingConfig')->willReturnCallback(
 			callback: static fn (string $api, string $resource): array => ['sourceRegister' => $api, 'sourceSchema' => $resource]
 		);
 
-		$this->guard = new DocumentReferenceRules(zgwService: $this->zgwService, l10n: $l10n, objects: new MappedObjectCalls(), logger: $this->createMock(originalClassName: LoggerInterface::class), openRegister: $this->bridgeOf($this->zgwService));
+		$this->guard = new DocumentReferenceRules(zgwService: $this->zgwService, l10n: $l10n, objects: new MappedObjectCalls(), logger: $this->createMock(LoggerInterface::class), openRegister: $this->bridgeOf($this->zgwService));
 	}//end setUp()
 
 	/**
@@ -139,6 +139,6 @@ class DocumentReferenceRulesDeleteTest extends TestCase {
 
 		$this->assertNotNull(actual: $refusal);
 		$this->assertSame(expected: $refusal->getStatus(), actual: $refusal->getData()['rule']);
-		$this->assertGreaterThanOrEqual(expected: 400, actual: $refusal->getStatus());
+		$this->assertGreaterThanOrEqual(400, actual: $refusal->getStatus());
 	}//end testAFailedSearchRefusesTheDelete()
 }//end class

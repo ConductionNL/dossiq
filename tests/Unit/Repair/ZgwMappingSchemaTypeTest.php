@@ -47,9 +47,9 @@ use Psr\Log\LoggerInterface;
  * creates a zaaktype first, so that single 400 emptied the rest of both VNG
  * contract collections.
  */
+#[CoversClass(\OCA\Dossiq\Repair\LoadDefaultZgwMappings::class)]
 #[UsesClass(\OCA\Dossiq\Repair\Support\ZgwDefaultMappings::class)]
 #[UsesClass(\OCA\Dossiq\Repair\Support\ZgwMappingFiles::class)]
-#[CoversClass(\OCA\Dossiq\Repair\LoadDefaultZgwMappings::class)]
 class ZgwMappingSchemaTypeTest extends TestCase {
 
 	/**

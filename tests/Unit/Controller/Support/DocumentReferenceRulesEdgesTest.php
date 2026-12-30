@@ -35,6 +35,7 @@ use RuntimeException;
 /**
  * Tests for DocumentReferenceRules: what it does when its collaborators cannot help.
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\DocumentReferenceRules::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\MappedObjectCalls::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\DocumentReferences::class)]
 #[UsesClass(\OCA\Dossiq\Support\NormalisesObjectRows::class)]
@@ -43,7 +44,6 @@ use RuntimeException;
 #[UsesClass(\OCA\Dossiq\Service\Zgw\RelationSearch::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwSearchScope::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwSearchScopes::class)]
-#[CoversClass(\OCA\Dossiq\Controller\Support\DocumentReferenceRules::class)]
 class DocumentReferenceRulesEdgesTest extends TestCase {
 
 	use StubsObjectStoreBridge;
@@ -94,9 +94,9 @@ class DocumentReferenceRulesEdgesTest extends TestCase {
 	private function rules(bool $withStore=true, array $mappings=[]): DocumentReferenceRules {
 		$this->store = new DrcFakeObjectService();
 		$this->store->objects[self::DOC] = ['id' => self::DOC, 'title' => 'Besluit', 'usageRightsIndication' => true];
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 
-		$zgwService = $this->createMock(originalClassName: ZgwServiceInterface::class);
+		$zgwService = $this->createMock(ZgwServiceInterface::class);
 		$objectService = null;
 		if ($withStore === true) {
 			$objectService = $this->store;
@@ -114,7 +114,7 @@ class DocumentReferenceRulesEdgesTest extends TestCase {
 			}
 		);
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(argumentIndex: 0);
 
 		return new DocumentReferenceRules(

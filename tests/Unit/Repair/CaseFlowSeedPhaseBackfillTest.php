@@ -30,8 +30,8 @@ use PHPUnit\Framework\TestCase;
 /**
  * CaseFlowSeedPhaseBackfill::pending over plain seed and row arrays.
  */
-#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
 #[CoversClass(\OCA\Dossiq\Repair\CaseFlowSeedPhaseBackfill::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
 class CaseFlowSeedPhaseBackfillTest extends TestCase {
 
 	/**

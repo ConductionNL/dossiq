@@ -34,9 +34,9 @@ use Psr\Log\NullLogger;
  * TermijnDefinitie existed on any fresh install, so no termijn timer ever
  * armed. These tests pin both halves of the fix.
  */
+#[CoversClass(\OCA\Dossiq\Repair\SeedDeadlineMonitoringData::class)]
 #[UsesClass(\OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity::class)]
 #[UsesClass(\OCA\Dossiq\Service\DeadlineMonitoringSeedDataService::class)]
-#[CoversClass(\OCA\Dossiq\Repair\SeedDeadlineMonitoringData::class)]
 class SeedDeadlineMonitoringDataTest extends TestCase {
 
 	/**

@@ -30,11 +30,11 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\CaseTypeSlugResolver
- * @uses \OCA\Dossiq\Service\StoredCaseTypeReader
- */
+#[CoversClass(\OCA\Dossiq\Service\CaseTypeSlugResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\StoredCaseTypeReader::class)]
 class CaseTypeSlugResolverReadTest extends TestCase {
 
 	private const UUID = '0b8d6c1e-2f3a-4b5c-8d9e-0f1a2b3c4d5e';

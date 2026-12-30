@@ -21,9 +21,9 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
+#[CoversClass(\OCA\Dossiq\Repair\Support\MovesShardColumns::class)]
 #[UsesClass(\OCA\Dossiq\Repair\Support\ColumnMove::class)]
 #[UsesClass(\OCA\Dossiq\Repair\Support\ColumnMoveTally::class)]
-#[CoversClass(\OCA\Dossiq\Repair\Support\MovesShardColumns::class)]
 class MovesShardColumnsTest extends TestCase {
 
 	/**

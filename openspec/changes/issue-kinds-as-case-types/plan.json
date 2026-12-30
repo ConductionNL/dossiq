@@ -1,0 +1,17 @@
+{
+  "change": "issue-kinds-as-case-types",
+  "project": "dossiq",
+  "repo": "ConductionNL/dossiq",
+  "base_branch": "main",
+  "tracking_issue": 10856,
+  "feature_branch": "feature/10856/issue-kinds-as-case-types",
+  "created": "2026-12-28",
+  "tasks": [
+    { "id": 1, "title": "Case types Taak, Bug, Wens and Vraag with the statuses, roles, results, flow and fields of Issue", "status": "done" },
+    { "id": 2, "title": "Component as a choice of app ids; component, prioriteit and trackerStatus as filters", "status": "done" },
+    { "id": 3, "title": "Story fields, deprecated planning fields, type on Issue only", "status": "done" },
+    { "id": 4, "title": "List columns for the issue case types", "status": "done" },
+    { "id": 5, "title": "Package 1.3.0 imports cleanly", "status": "done" },
+    { "id": 6, "title": "Archive after integriq maps issue types onto the case types", "status": "pending" }
+  ]
+}

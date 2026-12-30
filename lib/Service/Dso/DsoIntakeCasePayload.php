@@ -76,35 +76,77 @@ class DsoIntakeCasePayload {
 	public function payloadFor(string $permitApplicationId, array $permitApplication, string $triageCaseType = ''): array {
 		$caseType = $this->caseTypeFor(permitApplication: $permitApplication);
 		$triage = ($caseType === []);
-		if ($triage === true && trim($triageCaseType) !== '') {
-			$caseType = $this->caseTypes->resolve(reference: trim($triageCaseType));
+		if ($triage === true) {
+			$reference = ['id' => $permitApplicationId, 'triageCaseType' => $triageCaseType];
+			$caseType  = $this->triageCaseType(permitApplication: $permitApplication, reference: $reference);
+		}
+
+		$context = ['id' => $permitApplicationId, 'caseType' => $caseType, 'triage' => $triage];
+		$case    = $this->journal->append(
+			case: $this->newCase(permitApplication: $permitApplication, context: $context),
+			entry: ['type' => 'dsoIntake', 'note' => 'Zaak aangemaakt vanuit DSO vergunningaanvraag ' . $permitApplicationId . '.']
+		);
+
+		return $this->withTriageNote(case: $case, permitApplication: $permitApplication);
+	}//end payloadFor()
+
+	/**
+	 * The case type of a record no activity mapping answers: the configured triage type.
+	 *
+	 * @param array<string, mixed>                    $permitApplication The record
+	 * @param array{id: string, triageCaseType: string} $reference         The record's UUID and the triage case type reference
+	 *
+	 * @return array<string, mixed> The case type row
+	 *
+	 * @throws \RuntimeException When no triage type is configured or it does not resolve
+	 */
+	private function triageCaseType(array $permitApplication, array $reference): array {
+		$caseType = [];
+		if (trim($reference['triageCaseType']) !== '') {
+			$caseType = $this->caseTypes->resolve(reference: trim($reference['triageCaseType']));
 		}
 
 		if ($caseType === []) {
-			$caseType = $this->resolvedCaseType(permitApplicationId: $permitApplicationId, permitApplication: $permitApplication);
+			$caseType = $this->resolvedCaseType(permitApplicationId: $reference['id'], permitApplication: $permitApplication);
 		}
 
-		$procedureType = $this->determineProcedureType(activiteiten: $this->activitiesOf(permitApplication: $permitApplication));
-		$submitted = (string)($permitApplication['submissionDate'] ?? ($permitApplication['indieningsdatum'] ?? ''));
-		$name = $this->nameOf(permitApplicationId: $permitApplicationId, permitApplication: $permitApplication);
+		return $caseType;
+	}//end triageCaseType()
 
-		$case = [
-			'title' => mb_substr($this->titlePrefix(triage: $triage) . $name, 0, 255),
-			'caseType' => $this->caseTypes->idOf(caseType: $caseType),
+	/**
+	 * The case payload before its journal: title, case type, dates and status.
+	 *
+	 * @param array<string, mixed>                                            $permitApplication The record
+	 * @param array<string, mixed> $context           The record's UUID (id), its case type row (caseType) and whether it waits for triage (triage)
+	 *
+	 * @return array<string, mixed> The case
+	 */
+	private function newCase(array $permitApplication, array $context): array {
+		$submitted = (string)($permitApplication['submissionDate'] ?? ($permitApplication['indieningsdatum'] ?? ''));
+		$name = $this->nameOf(permitApplicationId: $context['id'], permitApplication: $permitApplication);
+
+		return [
+			'title' => mb_substr($this->titlePrefix(triage: $context['triage']) . $name, 0, 255),
+			'caseType' => $this->caseTypes->idOf(caseType: $context['caseType']),
 			'dsoStatus' => 'submitted',
-			'procedureType' => $procedureType,
-			'permitApplicationRef' => $permitApplicationId,
+			'procedureType' => $this->determineProcedureType(activiteiten: $this->activitiesOf(permitApplication: $permitApplication)),
+			'permitApplicationRef' => $context['id'],
 			'startDate' => $this->startOf(submitted: $submitted),
 		]
 			+ $this->receivedAtField(submitted: $submitted)
 			+ $this->descriptionField(permitApplication: $permitApplication)
-			+ $this->statusField(caseType: $caseType);
+			+ $this->statusField(caseType: $context['caseType']);
+	}//end newCase()
 
-		$case = $this->journal->append(
-			case: $case,
-			entry: ['type' => 'dsoIntake', 'note' => 'Zaak aangemaakt vanuit DSO vergunningaanvraag ' . $permitApplicationId . '.']
-		);
-
+	/**
+	 * The case with a triage note naming the activities no case type answers to, if any.
+	 *
+	 * @param array<string, mixed> $case              The case
+	 * @param array<string, mixed> $permitApplication The record
+	 *
+	 * @return array<string, mixed> The case
+	 */
+	private function withTriageNote(array $case, array $permitApplication): array {
 		$unmapped = $this->unmappedActivities(permitApplication: $permitApplication);
 		if ($unmapped === []) {
 			return $case;
@@ -117,7 +159,7 @@ class DsoIntakeCasePayload {
 				'note' => 'Geen zaaktype voor de activiteiten: ' . implode(', ', $unmapped) . '. Te beoordelen door de DSO-triage.',
 			]
 		);
-	}//end payloadFor()
+	}//end withTriageNote()
 
 	/**
 	 * The activities of a record that no mapping row answered to, by name.

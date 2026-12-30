@@ -34,13 +34,13 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
+#[CoversClass(\OCA\Dossiq\Portal\PortalCaseSteps::class)]
 #[UsesClass(\OCA\Dossiq\Portal\CaseSteps::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\UnscopedObjectReader::class)]
 #[UsesClass(\OCA\Dossiq\Service\Transitions\StatusPublicLabels::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
 #[UsesClass(\OCA\Dossiq\Portal\PortalCaseReads::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Portal\PortalCaseSteps::class)]
 class PortalCaseStepsTest extends TestCase {
 	private const CASE_ID = '22222222-2222-4222-8222-222222222222';
 

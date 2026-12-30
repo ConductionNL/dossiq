@@ -48,19 +48,20 @@ use Psr\Log\LoggerInterface;
 /**
  * The throughput route through the real switches, report and read log, over an in-memory register.
  *
+ *
  * @spec openspec/specs/woo-review-reports/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Controller\WooReportController::class)]
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureReportSwitches::class)]
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureThroughputReport::class)]
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureReportReadLog::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[UsesClass(\OCA\Dossiq\Service\Csv\CsvWriter::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectAuditEvents::class)]
 #[UsesClass(\OCA\Dossiq\Disclosure\ReportPeriod::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\RecordedReportRead::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Controller\WooReportController::class)]
-#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureReportSwitches::class)]
-#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureThroughputReport::class)]
-#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureReportReadLog::class)]
-#[CoversClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 class WooReportControllerTest extends TestCase {
 
 	use MakesCaseDateNormaliser;
@@ -199,7 +200,7 @@ class WooReportControllerTest extends TestCase {
 			throughputReport: $report,
 			reads: new RecordedReportRead(
 				report: $report,
-				readLog: new DisclosureReportReadLog(settingsService: $settings, logger: $this->createMock(originalClassName: LoggerInterface::class)),
+				readLog: new DisclosureReportReadLog(settingsService: $settings, logger: $this->createMock(LoggerInterface::class)),
 				dates: $this->caseDates(),
 			),
 			userSession: $session,

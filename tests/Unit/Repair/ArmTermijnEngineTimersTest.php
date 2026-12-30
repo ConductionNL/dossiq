@@ -42,6 +42,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
+#[CoversClass(\OCA\Dossiq\Repair\ArmTermijnEngineTimers::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\TermService::class)]
 #[UsesClass(\OCA\Dossiq\Service\TermTimerService::class)]
@@ -60,7 +61,6 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Dossiq\Service\Term\EngineTimerCalls::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\TermStarts::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\TermTimerConfigs::class)]
-#[CoversClass(\OCA\Dossiq\Repair\ArmTermijnEngineTimers::class)]
 class ArmTermijnEngineTimersTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

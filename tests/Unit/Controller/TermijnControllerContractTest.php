@@ -71,6 +71,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Wire-contract tests for TermijnController's four lifecycle actions.
  */
+#[CoversClass(\OCA\Dossiq\Controller\TermijnController::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 #[UsesClass(\OCA\Dossiq\Service\DeadlineExtensionService::class)]
 #[UsesClass(\OCA\Dossiq\Service\TermTimerService::class)]
@@ -85,7 +86,6 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Dossiq\Service\Term\EngineTimerCalls::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\TermTimerConfigs::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\CaseAccessRefusal::class)]
-#[CoversClass(\OCA\Dossiq\Controller\TermijnController::class)]
 class TermijnControllerContractTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
@@ -148,7 +148,7 @@ class TermijnControllerContractTest extends TestCase {
 		parent::setUp();
 
 		$this->request = $this->createMock(IRequest::class);
-		$this->term = $this->createMock(originalClassName: TermService::class);
+		$this->term = $this->createMock(TermService::class);
 		$this->pause = $this->createMock(DeadlinePauseService::class);
 		$this->extension = $this->createMock(DeadlineExtensionService::class);
 		$this->userSession = $this->createMock(IUserSession::class);
@@ -433,9 +433,9 @@ class TermijnControllerContractTest extends TestCase {
 	 */
 	public function testCreateAsksTheCaseWriteRight(): void {
 		$this->signIn();
-		$slugs = $this->createMock(originalClassName: CaseTypeSlugResolver::class);
+		$slugs = $this->createMock(CaseTypeSlugResolver::class);
 		$slugs->method('toSlug')->willReturnArgument(0);
-		$guard = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
+		$guard = $this->createMock(CaseAccessQuestionInterface::class);
 		$guard->method('allowsHandle')->willReturnCallback(static fn (string $caseId): bool => $caseId === 'case-own');
 		$controller = new TermijnController(
 			appName: 'dossiq',
@@ -471,7 +471,7 @@ class TermijnControllerContractTest extends TestCase {
 	 */
 	public function testAnUnresolvableCaseTypeIsRefusedWith400(): void {
 		$this->signIn();
-		$slugs = $this->createMock(originalClassName: CaseTypeSlugResolver::class);
+		$slugs = $this->createMock(CaseTypeSlugResolver::class);
 		$slugs->method('toSlug')->willReturn(value: '');
 		$controller = new TermijnController(
 			appName: 'dossiq',

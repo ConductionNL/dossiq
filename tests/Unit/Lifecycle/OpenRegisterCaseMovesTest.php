@@ -37,8 +37,8 @@ use RuntimeException;
 /**
  * The move, the system move, the off-edge move and the offered moves.
  */
-#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[CoversClass(\OCA\Dossiq\Lifecycle\OpenRegisterCaseMoves::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class OpenRegisterCaseMovesTest extends TestCase {
 
 	/**

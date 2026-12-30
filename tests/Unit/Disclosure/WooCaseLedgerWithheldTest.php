@@ -30,8 +30,8 @@ use Psr\Log\LoggerInterface;
 /**
  * CasePublicationState::recordWithheld().
  */
-#[UsesClass(\OCA\Dossiq\Service\Publication\WithheldEntries::class)]
 #[CoversClass(\OCA\Dossiq\Service\Publication\CasePublicationState::class)]
+#[UsesClass(\OCA\Dossiq\Service\Publication\WithheldEntries::class)]
 class WooCaseLedgerWithheldTest extends TestCase {
 
 	/**

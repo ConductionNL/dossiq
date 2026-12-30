@@ -36,11 +36,11 @@ use PHPUnit\Framework\TestCase;
 /**
  * Unit tests for the signalering dashboard widgets.
  */
-#[UsesClass(\OCA\Dossiq\Dashboard\DashboardPageWidget::class)]
 #[CoversClass(\OCA\Dossiq\Dashboard\CasesOverviewWidget::class)]
 #[CoversClass(\OCA\Dossiq\Dashboard\DeadlineAlertsWidget::class)]
 #[CoversClass(\OCA\Dossiq\Dashboard\StalledCasesWidget::class)]
 #[CoversClass(\OCA\Dossiq\Dashboard\TaskRemindersWidget::class)]
+#[UsesClass(\OCA\Dossiq\Dashboard\DashboardPageWidget::class)]
 class SignaleringWidgetsTest extends TestCase {
 
 
@@ -80,8 +80,8 @@ class SignaleringWidgetsTest extends TestCase {
 	protected function setUp(): void {
 		$this->l10n = $this->createMock(IL10N::class);
 		$this->url = $this->createMock(IURLGenerator::class);
-		$this->audience = $this->createMock(originalClassName: WidgetAudience::class);
-		$this->session = $this->createMock(originalClassName: IUserSession::class);
+		$this->audience = $this->createMock(WidgetAudience::class);
+		$this->session = $this->createMock(IUserSession::class);
 
 		$this->l10n->method('t')->willReturnArgument(0);
 		$this->url->method('linkToRouteAbsolute')->willReturn('https://example.com/apps/dossiq/dashboard');

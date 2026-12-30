@@ -30,9 +30,9 @@ use RuntimeException;
 /**
  * Characterisation tests for the retired flow rewrite walk.
  */
+#[CoversClass(\OCA\Dossiq\Repair\RewriteRetiredFlowNodes::class)]
 #[UsesClass(\OCA\Dossiq\Repair\FlowRewrite::class)]
 #[UsesClass(\OCA\Dossiq\Repair\FlowRewriteRun::class)]
-#[CoversClass(\OCA\Dossiq\Repair\RewriteRetiredFlowNodes::class)]
 class RetiredFlowRewriteTest extends TestCase {
 
 	/**

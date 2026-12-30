@@ -33,10 +33,9 @@ use OCP\IUser;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\CaseDocuments\InformatieobjectReader
- */
+#[CoversClass(\OCA\Dossiq\Service\CaseDocuments\InformatieobjectReader::class)]
 class InformatieobjectReaderTest extends TestCase {
 
 	private CaseDocumentsService&MockObject $fileService;

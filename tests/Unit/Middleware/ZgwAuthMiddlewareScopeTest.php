@@ -39,12 +39,13 @@ use Psr\Log\LoggerInterface;
  * Which method needs which scope, which resource prefix a component accepts,
  * and that the caller is authenticated even when its consumer is a superuser.
  *
+ *
  * @spec openspec/specs/zgw-api-mapping/spec.md
  */
-#[UsesClass(\OCA\Dossiq\Service\Zgw\ApiCredentialResolver::class)]
-#[UsesClass(\OCA\Dossiq\Service\Zgw\CredentialRefusal::class)]
 #[CoversClass(\OCA\Dossiq\Middleware\ZgwAuthMiddleware::class)]
 #[CoversClass(\OCA\Dossiq\Middleware\ZgwAuthException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ApiCredentialResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\CredentialRefusal::class)]
 class ZgwAuthMiddlewareScopeTest extends TestCase {
 
 	/**

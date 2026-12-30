@@ -32,11 +32,11 @@ use PHPUnit\Framework\TestCase;
 /**
  * Tests for DrcLockCheck.
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\DrcLockCheck::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\MappedObjectCalls::class)]
 #[UsesClass(\OCA\Dossiq\Support\NormalisesObjectRows::class)]
 #[UsesClass(\OCA\Dossiq\Controller\EioDocument::class)]
 #[UsesClass(\OCA\Dossiq\Controller\EioUpdateRun::class)]
-#[CoversClass(\OCA\Dossiq\Controller\Support\DrcLockCheck::class)]
 class DrcLockCheckTest extends TestCase {
 
 	/**
@@ -68,7 +68,7 @@ class DrcLockCheckTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(argumentIndex: 0);
 
 		$this->store = new DrcFakeObjectService();

@@ -38,6 +38,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
  */
+#[CoversClass(\OCA\Dossiq\Review\BatchSelection::class)]
 #[UsesClass(\OCA\Dossiq\Review\DocumentRelevance::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDocuments\CaseDocumentProvenance::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore::class)]
@@ -45,7 +46,6 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Review\BatchSelection::class)]
 class BatchSelectionTest extends TestCase {
 
 	/**
@@ -98,7 +98,7 @@ class BatchSelectionTest extends TestCase {
 				store: new DocumentRecordStore(settingsService: $settings),
 				caseDocuments: new DisclosureCaseDocuments(
 					settingsService: $settings,
-					rootFolder: $this->createMock(originalClassName: IRootFolder::class),
+					rootFolder: $this->createMock(IRootFolder::class),
 					logger: $logger
 				),
 			),

@@ -40,9 +40,9 @@ final class TranslatedTextReaderLanguageTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheLanguageFactoryNamesTheLanguageAndTheTranslatorIsNotAsked(): void {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->expects($this->never())->method('getLanguageCode');
-		$languages = $this->createMock(originalClassName: IFactory::class);
+		$languages = $this->createMock(IFactory::class);
 		$languages->expects($this->once())->method('findLanguage')->with('dossiq')->willReturn('en');
 
 		$text = new TranslatedText(l10n: $l10n, map: new LanguageMapText(), languages: $languages);
@@ -57,7 +57,7 @@ final class TranslatedTextReaderLanguageTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutAFactoryTheTranslatorOrDutchDecides(): void {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('getLanguageCode')->willReturn('en');
 
 		$english = new TranslatedText(l10n: $l10n);

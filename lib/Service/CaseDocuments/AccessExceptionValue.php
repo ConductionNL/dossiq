@@ -63,14 +63,23 @@ class AccessExceptionValue {
 			return null;
 		}
 
+		return ['users' => $users, 'groups' => $groups, ...self::provenanceOf(raw: $raw)];
+	}//end exceptionOf()
+
+	/**
+	 * Why, by whom and when the exception was set, each '' when the record does not say.
+	 *
+	 * @param array<string, mixed> $raw The stored exception.
+	 *
+	 * @return array{reason: string, setBy: string, setAt: string} The provenance.
+	 */
+	private static function provenanceOf(array $raw): array {
 		return [
-			'users' => $users,
-			'groups' => $groups,
 			'reason' => (string)($raw['reason'] ?? ''),
 			'setBy' => (string)($raw['setBy'] ?? ''),
 			'setAt' => (string)($raw['setAt'] ?? ''),
 		];
-	}//end exceptionOf()
+	}//end provenanceOf()
 
 	/**
 	 * A list of principal ids, trimmed, without empties and duplicates.

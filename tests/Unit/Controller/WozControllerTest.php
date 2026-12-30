@@ -35,9 +35,9 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
+#[CoversClass(\OCA\Dossiq\Controller\WozController::class)]
 #[UsesClass(\OCA\Dossiq\Service\External\Woz\WozLookupResult::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\SignedIn::class)]
-#[CoversClass(\OCA\Dossiq\Controller\WozController::class)]
 class WozControllerTest extends TestCase {
 
 	/**

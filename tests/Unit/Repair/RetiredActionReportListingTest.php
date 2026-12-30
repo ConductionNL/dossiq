@@ -32,9 +32,9 @@ use RuntimeException;
  * Each stored action of a retired type is named once, by slug, id or uuid,
  * read without RBAC under the system identity; an unreadable type is logged.
  */
+#[CoversClass(\OCA\Dossiq\Repair\RetiredActionReport::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Repair\RetiredActionReport::class)]
 final class RetiredActionReportListingTest extends TestCase {
 	public function testEveryActionOfARetiredTypeIsNamedWithItsReason(): void {
 		$store = new class {
@@ -62,14 +62,14 @@ final class RetiredActionReportListingTest extends TestCase {
 		};
 
 		$warnings = [];
-		$output   = $this->createMock(originalClassName: IOutput::class);
+		$output   = $this->createMock(IOutput::class);
 		$output->method('warning')->willReturnCallback(
 			static function (string $line) use (&$warnings): void {
 				$warnings[] = $line;
 			}
 		);
 		$logged = [];
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			static function (string $message, array $context) use (&$logged): void {
 				$logged[] = [$message, $context];

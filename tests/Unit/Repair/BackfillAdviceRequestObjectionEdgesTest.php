@@ -33,8 +33,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 /**
  * Covers the backfill's refusals, its tally and its per-row failure.
  */
-#[UsesClass(\OCA\Dossiq\Repair\AdviceRequestStore::class)]
 #[CoversClass(\OCA\Dossiq\Repair\BackfillAdviceRequestObjection::class)]
+#[UsesClass(\OCA\Dossiq\Repair\AdviceRequestStore::class)]
 class BackfillAdviceRequestObjectionEdgesTest extends TestCase {
 
 	/**

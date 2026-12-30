@@ -33,6 +33,9 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
+#[CoversClass(\OCA\Dossiq\Portal\CitizenManifest::class)]
+#[CoversClass(\OCA\Dossiq\Portal\PortalPages::class)]
+#[CoversClass(\OCA\Dossiq\Portal\PageStartAction::class)]
 #[UsesClass(\OCA\Dossiq\Portal\DeclaredRows::class)]
 #[UsesClass(\OCA\Dossiq\Portal\PortalContributionProvider::class)]
 #[UsesClass(\OCA\Dossiq\Portal\PortalConversation::class)]
@@ -42,9 +45,6 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\Dossiq\Portal\OverviewWords::class)]
 #[UsesClass(\OCA\Dossiq\Portal\ResidentDocumentsPage::class)]
 #[UsesClass(\OCA\Dossiq\Portal\ResidentPortal::class)]
-#[CoversClass(\OCA\Dossiq\Portal\CitizenManifest::class)]
-#[CoversClass(\OCA\Dossiq\Portal\PortalPages::class)]
-#[CoversClass(\OCA\Dossiq\Portal\PageStartAction::class)]
 class RequestsAreFiledCasesTest extends TestCase {
 
 	/**

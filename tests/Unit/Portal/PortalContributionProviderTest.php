@@ -39,6 +39,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
+#[CoversClass(\OCA\Dossiq\Portal\PortalContributionProvider::class)]
 #[UsesClass(\OCA\Dossiq\Portal\PortalPages::class)]
 #[UsesClass(\OCA\Dossiq\Portal\DeclaredRows::class)]
 #[UsesClass(\OCA\Dossiq\Portal\CitizenManifest::class)]
@@ -56,7 +57,6 @@ use RuntimeException;
 #[UsesClass(\OCA\Dossiq\Portal\SharedCaseCollection::class)]
 #[UsesClass(\OCA\Dossiq\Portal\SupplierPortalContribution::class)]
 #[UsesClass(\OCA\Dossiq\Portal\PageStartAction::class)]
-#[CoversClass(\OCA\Dossiq\Portal\PortalContributionProvider::class)]
 class PortalContributionProviderTest extends TestCase {
 	/**
 	 * The provider under test.

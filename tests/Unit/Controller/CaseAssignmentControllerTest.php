@@ -36,6 +36,7 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -43,9 +44,8 @@ use RuntimeException;
 
 /**
  * Claim and release behind their guards.
- *
- * @covers \OCA\Dossiq\Controller\CaseAssignmentController
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseAssignmentController::class)]
 class CaseAssignmentControllerTest extends TestCase {
 
 	/**
@@ -75,11 +75,11 @@ class CaseAssignmentControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->assignment = $this->createMock(originalClassName: CaseAssignmentService::class);
-		$this->guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
+		$this->assignment = $this->createMock(CaseAssignmentService::class);
+		$this->guard = $this->createMock(CaseAccessQuestion::class);
+		$this->userSession = $this->createMock(IUserSession::class);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('behandelaar');
 		$this->userSession->method('getUser')->willReturn($user);
 	}//end setUp()
@@ -90,16 +90,16 @@ class CaseAssignmentControllerTest extends TestCase {
 	 * @return CaseAssignmentController
 	 */
 	private function controller(): CaseAssignmentController {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		return new CaseAssignmentController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			assignment: $this->assignment,
 			caseAccessGuard: $this->guard,
 			userSession: $this->userSession,
 			l10n: $l10n,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end controller()
 
@@ -283,7 +283,7 @@ class CaseAssignmentControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnonymousCallerIsUnauthenticated(): void {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn(null);
 		$this->userSession = $session;
 		$this->assignment->expects($this->never())->method('state');

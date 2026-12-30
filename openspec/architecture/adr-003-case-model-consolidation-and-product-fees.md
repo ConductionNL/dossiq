@@ -10,7 +10,7 @@ Dossiq grew a set of top-level entities that are, on inspection, **not
 independent objects** — each one already references a `case` and only exists in
 the context of one:
 
-- `voorstel` (proposal), `adviesAanvraag` / `adviceRequest` / `adviceResponse`
+- `voorstel` (proposal), `adviceRequestRecord` / `adviceRequest` / `adviceResponse`
   (advice), `beroep` (appeal), `bezwaar` + `bezwaarDecision` +
   `bacAdviceRequest` + `bezwaaradviescommissie` (the objection subsystem) — all
   hang off a case. They were surfaced as their own index + detail pages and

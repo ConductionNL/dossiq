@@ -46,9 +46,9 @@ use RuntimeException;
 /**
  * Edge cases of CaseResidentThread.
  */
+#[CoversClass(\OCA\Dossiq\Portal\CaseResidentThread::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Portal\CaseResidentThread::class)]
 class CaseResidentThreadEdgesTest extends TestCase {
 
 	/**

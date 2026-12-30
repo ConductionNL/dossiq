@@ -31,10 +31,9 @@ namespace OCA\Dossiq\Tests\Unit\Service\Email;
 use OCA\Dossiq\Service\Email\CompoundFileStreams;
 use OCA\Dossiq\Tests\Support\CompoundFileBuilder;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Email\CompoundFileStreams
- */
+#[CoversClass(\OCA\Dossiq\Service\Email\CompoundFileStreams::class)]
 class CompoundFileStreamsTest extends TestCase {
 
 	/**

@@ -33,10 +33,11 @@ use PHPUnit\Framework\TestCase;
 /**
  * The column and detail labels of the resident's case collections.
  *
+ *
  * @spec openspec/specs/portal-contribution/spec.md#requirement-the-applicant-reads-the-case-in-the-portals-language
  */
-#[UsesClass(\OCA\Dossiq\Portal\PortalConversation::class)]
 #[CoversClass(\OCA\Dossiq\Portal\OverviewWords::class)]
+#[UsesClass(\OCA\Dossiq\Portal\PortalConversation::class)]
 class OverviewWordsCollectionsTest extends TestCase {
 	/**
 	 * Words that answer in "English": the key itself.

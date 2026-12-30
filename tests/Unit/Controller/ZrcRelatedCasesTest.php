@@ -37,10 +37,10 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\ZrcControllerOver;
 
-#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcCaseParts::class)]
-#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcWriteParts::class)]
 #[CoversClass(\OCA\Dossiq\Controller\ZrcController::class)]
 #[CoversClass(\OCA\Dossiq\Controller\Support\ZrcRelatedCases::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcCaseParts::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ZrcWriteParts::class)]
 class ZrcRelatedCasesTest extends TestCase {
 
 	use StubsObjectStoreBridge;
@@ -121,8 +121,8 @@ class ZrcRelatedCasesTest extends TestCase {
 			caseRelationService: $service,
 			statusEffects: $this->createMock(ZrcStatusEffects::class),
 			joinHoming: $this->createMock(DocumentJoinHoming::class),
-			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			mappings: $this->createMock(ZgwMappingServiceInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			openRegister: $this->bridgeOf($zgw)
 		);
 	}//end controller()

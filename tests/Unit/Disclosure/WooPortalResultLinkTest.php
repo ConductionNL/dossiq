@@ -35,10 +35,10 @@ use Psr\Log\NullLogger;
 /**
  * REQ-WDS-003 through CasePublicationState::writeCaseState(), the seam publish() and withdraw() write through.
  */
-#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
-#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 #[CoversClass(\OCA\Dossiq\Service\Publication\PublicationResultLink::class)]
 #[CoversClass(\OCA\Dossiq\Service\Publication\CasePublicationState::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 class WooPortalResultLinkTest extends TestCase {
 
 	/**

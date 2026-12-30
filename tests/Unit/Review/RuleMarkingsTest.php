@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * What the triage rules of a case have marked.
  *
+ *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 #[CoversClass(\OCA\Dossiq\Review\RuleMarkings::class)]

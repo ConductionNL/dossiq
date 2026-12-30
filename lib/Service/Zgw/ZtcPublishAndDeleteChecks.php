@@ -321,19 +321,14 @@ class ZtcPublishAndDeleteChecks {
 		$closedCount = $tally['closed'];
 
 		if ($activeCount > 0) {
-			return [
-				'blocked' => true,
-				'requiresConfirmation' => false,
-				'message' => "Cannot delete case type: $activeCount active case(s) still use this type. "
-					. 'Close or reassign all cases first.',
-			];
+			$message = "Cannot delete case type: $activeCount active case(s) still use this type. " . 'Close or reassign all cases first.';
+
+			return ['blocked' => true, 'requiresConfirmation' => false, 'message' => $message];
 		}
 
-		return [
-			'blocked' => false,
-			'requiresConfirmation' => true,
-			'message' => "Deleting will affect $closedCount closed case(s). Confirm to proceed.",
-		];
+		$message = "Deleting will affect $closedCount closed case(s). Confirm to proceed.";
+
+		return ['blocked' => false, 'requiresConfirmation' => true, 'message' => $message];
 	}//end deletionVerdict()
 
 	/**
@@ -349,12 +344,8 @@ class ZtcPublishAndDeleteChecks {
 	private function loadFinalStatusSlugs(string $register, string $caseTypeId): array {
 		$objectService = $this->lookups->objectService();
 		$statusSchema = (string)$this->settingsService->getConfigValue(key: 'status_type_schema');
-		$finalStatusTypes = $this->searchObjectsAsArrays(
-			objectService: $objectService,
-			register: $register,
-			schema: $statusSchema,
-			filters: ['caseType' => $caseTypeId, 'isFinal' => true],
-		);
+		$filters = ['caseType' => $caseTypeId, 'isFinal' => true];
+		$finalStatusTypes = $this->searchObjectsAsArrays(objectService: $objectService, register: $register, schema: $statusSchema, filters: $filters);
 
 		$finalSlugs = [];
 		foreach ($finalStatusTypes as $row) {

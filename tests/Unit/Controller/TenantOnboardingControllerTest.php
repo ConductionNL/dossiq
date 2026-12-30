@@ -36,6 +36,9 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
+#[CoversClass(\OCA\Dossiq\Controller\TenantOnboardingController::class)]
+#[CoversClass(\OCA\Dossiq\Service\TenantOnboardingService::class)]
+#[CoversClass(\OCA\Dossiq\Service\TenantService::class)]
 #[UsesClass(\OCA\Dossiq\Service\TenantOrganisationResolver::class)]
 #[UsesClass(\OCA\Dossiq\Service\Task\EngineInboxQuery::class)]
 #[UsesClass(\OCA\Dossiq\Service\Task\InboxCriteria::class)]
@@ -45,9 +48,6 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\Dossiq\Service\OrganisationLookup::class)]
 #[UsesClass(\OCA\Dossiq\Service\Onboarding\LegacyStepRows::class)]
 #[UsesClass(\OCA\Dossiq\Service\Onboarding\OnboardingRegisterReads::class)]
-#[CoversClass(\OCA\Dossiq\Controller\TenantOnboardingController::class)]
-#[CoversClass(\OCA\Dossiq\Service\TenantOnboardingService::class)]
-#[CoversClass(\OCA\Dossiq\Service\TenantService::class)]
 class TenantOnboardingControllerTest extends TestCase {
 	use MakesTenantAnchors;
 
@@ -90,8 +90,8 @@ class TenantOnboardingControllerTest extends TestCase {
 			onboarding: $onboarding,
 			userSession: $this->createMock(IUserSession::class),
 			guide: new \OCA\Dossiq\Service\Tenant\OnboardingStepGuide(
-				l10n: $this->createMock(originalClassName: \OCP\IL10N::class),
-				urls: $this->createMock(originalClassName: \OCP\IURLGenerator::class),
+				l10n: $this->createMock(\OCP\IL10N::class),
+				urls: $this->createMock(\OCP\IURLGenerator::class),
 			),
 		);
 	}//end controller()

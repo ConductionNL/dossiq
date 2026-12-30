@@ -44,11 +44,15 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * Runs the intake against an in-memory register holding the seeded type and a C1-shaped dossier.
  *
+ *
  * The two readers the intake builds for itself: what the case type asks about
  * the requester, and what the write answered. They are used here, not covered:
  * their own rules are asserted through this path because that is the only
  * caller either has.
  */
+#[CoversClass(\OCA\Dossiq\Service\Intake\RequestCaseIntake::class)]
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureRequestRefused::class)]
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureRequestForm::class)]
 #[UsesClass(\OCA\Dossiq\BackgroundJob\LinkCollectionToCaseJob::class)]
 #[UsesClass(\OCA\Dossiq\Service\Intake\CollectionLinkQueue::class)]
 #[UsesClass(\OCA\Dossiq\Disclosure\DisclosureRequesterProperties::class)]
@@ -60,15 +64,10 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeHandling::class)]
 #[UsesClass(\OCA\Dossiq\Service\Intake\CaseOpeningDefaults::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ReadableDay::class)]
-#[UsesClass(\OCA\Dossiq\BackgroundJob\LinkCollectionToCaseJob::class)]
-#[UsesClass(\OCA\Dossiq\Service\Intake\CollectionLinkQueue::class)]
 #[UsesClass(\OCA\Dossiq\Disclosure\IntakeRegister::class)]
 #[UsesClass(\OCA\Dossiq\Service\Intake\CaseTypeProperties::class)]
 #[UsesClass(\OCA\Dossiq\Service\Intake\CollectionLink::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\Intake\RequestCaseIntake::class)]
-#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureRequestRefused::class)]
-#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureRequestForm::class)]
 class WooRequestIntakeTest extends TestCase {
 
 	private const RESIDENT = 'subject-ref-anna';

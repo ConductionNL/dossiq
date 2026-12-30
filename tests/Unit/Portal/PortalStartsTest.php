@@ -19,6 +19,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
+#[CoversClass(\OCA\Dossiq\Portal\PortalStarts::class)]
 #[UsesClass(\OCA\Dossiq\Listener\CasePortalThemeListener::class)]
 #[UsesClass(\OCA\Dossiq\Portal\CitizenManifest::class)]
 #[UsesClass(\OCA\Dossiq\Portal\CitizenCaseCollection::class)]
@@ -26,7 +27,6 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\Dossiq\Portal\PortalThemes::class)]
 #[UsesClass(\OCA\Dossiq\Portal\SharedCaseCollection::class)]
 #[UsesClass(\OCA\Dossiq\Portal\CaseTypeTheme::class)]
-#[CoversClass(\OCA\Dossiq\Portal\PortalStarts::class)]
 class PortalStartsTest extends TestCase {
 
 	/**
@@ -124,6 +124,7 @@ class PortalStartsTest extends TestCase {
 		$this->assertArrayNotHasKey(key: 'theme', array: $actions[0]);
 		$this->assertArrayNotHasKey(key: 'iconPath', array: $actions[0]);
 		$this->assertSame(expected: 'Waar gaat het over?', actual: $actions[0]['fieldConfigs']['title']['label']);
+		$this->assertSame(expected: 'Vertel ons meer', actual: $actions[0]['fieldConfigs']['description']['label']);
 	}//end testOnlyACompleteStartIsOffered()
 
 	/**

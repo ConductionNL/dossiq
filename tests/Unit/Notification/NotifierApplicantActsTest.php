@@ -32,8 +32,8 @@ use PHPUnit\Framework\TestCase;
 /**
  * A withdrawal with and without a reason, and each portal act, exactly as the handler reads them.
  */
-#[UsesClass(\OCA\Dossiq\Notification\NotificationText::class)]
 #[CoversClass(\OCA\Dossiq\Notification\Notifier::class)]
+#[UsesClass(\OCA\Dossiq\Notification\NotificationText::class)]
 class NotifierApplicantActsTest extends TestCase {
 
 	private function notifier(): Notifier {

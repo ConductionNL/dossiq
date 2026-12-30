@@ -36,13 +36,15 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for ActionFlowSteps.
  *
- * @covers \OCA\Dossiq\Service\Actions\ActionFlowSteps
- * @uses   \OCA\Dossiq\Service\Actions\ProjectedAction
  */
+#[CoversClass(\OCA\Dossiq\Service\Actions\ActionFlowSteps::class)]
+#[UsesClass(\OCA\Dossiq\Service\Actions\ProjectedAction::class)]
 final class ActionFlowStepsTest extends TestCase {
 
 	/**
@@ -78,16 +80,16 @@ final class ActionFlowStepsTest extends TestCase {
 				return $id;
 			}
 		};
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($registry);
-		$map = $this->createMock(originalClassName: RetiredNodeMap::class);
+		$map = $this->createMock(RetiredNodeMap::class);
 		$map->method('rowFor')->willReturn($row);
 
 		return new ActionFlowSteps(
 			map: $map,
 			translator: $translator,
 			container: $container,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end steps()
 
@@ -100,7 +102,7 @@ final class ActionFlowStepsTest extends TestCase {
 		$steps = $this->steps(
 			known: ['dossiq.action.notify'],
 			row: null,
-			translator: $this->createMock(originalClassName: RetiredNodeTranslator::class)
+			translator: $this->createMock(RetiredNodeTranslator::class)
 		);
 		$projected = new ProjectedAction(action: ['type' => 'notify', 'config' => '{"to":"handler"}'], marker: 'm1');
 
@@ -114,7 +116,7 @@ final class ActionFlowStepsTest extends TestCase {
 	 * @return void
 	 */
 	public function testARetiredTypeBecomesWhatTheTranslatorAnswers(): void {
-		$translator = $this->createMock(originalClassName: RetiredNodeTranslator::class);
+		$translator = $this->createMock(RetiredNodeTranslator::class);
 		$translator->expects($this->once())->method('stepsFor')
 			->with(['replacement' => 'filinq.render'], ['template' => 't1'])
 			->willReturn([['type' => 'filinq.render', 'config' => ['template' => 't1']]]);
@@ -131,7 +133,7 @@ final class ActionFlowStepsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnmappableTypeAndAMissingNodeAreSkipped(): void {
-		$translator = $this->createMock(originalClassName: RetiredNodeTranslator::class);
+		$translator = $this->createMock(RetiredNodeTranslator::class);
 		$translator->method('stepsFor')->willThrowException(new UnmappableStep(message: 'it wrote a local table'));
 		$unmappable = $this->steps(known: [], row: ['replacement' => 'x'], translator: $translator)
 			->resolveSteps(projected: new ProjectedAction(action: ['type' => 'legacy'], marker: 'm3'));
@@ -140,7 +142,7 @@ final class ActionFlowStepsTest extends TestCase {
 			actual: $unmappable
 		);
 
-		$missing = $this->steps(known: [], row: null, translator: $this->createMock(originalClassName: RetiredNodeTranslator::class))
+		$missing = $this->steps(known: [], row: null, translator: $this->createMock(RetiredNodeTranslator::class))
 			->resolveSteps(projected: new ProjectedAction(action: ['type' => 'notify', 'config' => 'not json'], marker: 'm4'));
 		$this->assertSame(
 			expected: [

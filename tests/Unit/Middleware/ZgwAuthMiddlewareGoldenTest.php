@@ -34,12 +34,13 @@ use Psr\Log\LoggerInterface;
 /**
  * Every gate outcome matches the recording.
  *
+ *
  * @spec openspec/specs/zgw-api-mapping/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Middleware\ZgwAuthMiddleware::class)]
 #[UsesClass(\OCA\Dossiq\Middleware\ZgwAuthException::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ApiCredentialResolver::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\CredentialRefusal::class)]
-#[CoversClass(\OCA\Dossiq\Middleware\ZgwAuthMiddleware::class)]
 class ZgwAuthMiddlewareGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

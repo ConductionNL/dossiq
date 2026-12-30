@@ -42,15 +42,16 @@ use PHPUnit\Framework\TestCase;
 /**
  * A sent forward and a confirmed move are logged on the entry with who did it.
  *
+ *
  * @spec openspec/specs/inbound-mail-filters/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\ForwardActs::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\IntakeEntries::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\IntakeRoleGate::class)]
 #[UsesClass(\OCA\Dossiq\Service\Email\InboundMessage::class)]
 #[UsesClass(\OCA\Dossiq\Service\Email\InboundMessageRow::class)]
 #[UsesClass(\OCA\Dossiq\Service\Email\MailAddress::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SessionUid::class)]
-#[CoversClass(\OCA\Dossiq\Controller\Support\ForwardActs::class)]
 final class ForwardActsCoverageTest extends TestCase {
 
 	/**
@@ -82,7 +83,7 @@ final class ForwardActsCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testASentForwardIsRecordedOnTheEntry(): void {
-		$log = $this->createMock(originalClassName: IntakeLogInterface::class);
+		$log = $this->createMock(IntakeLogInterface::class);
 		$log->expects($this->once())->method('amend')->with(
 			'e-1',
 			[
@@ -92,7 +93,7 @@ final class ForwardActsCoverageTest extends TestCase {
 				'forwardedReason' => 'elsewhere',
 			]
 		)->willReturn(true);
-		$bounce = $this->createMock(originalClassName: BounceActionInterface::class);
+		$bounce = $this->createMock(BounceActionInterface::class);
 		$bounce->expects($this->once())->method('bounce')->with(
 			$this->isInstanceOf(InboundMessage::class),
 			'Clerk <Clerk@Example.org>',
@@ -103,7 +104,7 @@ final class ForwardActsCoverageTest extends TestCase {
 		$acts = new ForwardActs(
 			entries: $this->entries(log: $log),
 			bounce: $bounce,
-			move: $this->createMock(originalClassName: MoveActionInterface::class)
+			move: $this->createMock(MoveActionInterface::class)
 		);
 
 		$response = $acts->bounceEntry(
@@ -121,7 +122,7 @@ final class ForwardActsCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAConfirmedMoveIsRecordedOnTheEntry(): void {
-		$log = $this->createMock(originalClassName: IntakeLogInterface::class);
+		$log = $this->createMock(IntakeLogInterface::class);
 		$log->expects($this->once())->method('amend')->with(
 			'e-1',
 			[
@@ -130,7 +131,7 @@ final class ForwardActsCoverageTest extends TestCase {
 				'movedBy' => 'intaker',
 			]
 		)->willReturn(true);
-		$move = $this->createMock(originalClassName: MoveActionInterface::class);
+		$move = $this->createMock(MoveActionInterface::class);
 		$move->expects($this->once())->method('move')->with(
 			$this->isInstanceOf(InboundMessage::class),
 			'Archief',
@@ -140,7 +141,7 @@ final class ForwardActsCoverageTest extends TestCase {
 		)->willReturn(['moved' => true, 'entryId' => 'e-3']);
 		$acts = new ForwardActs(
 			entries: $this->entries(log: $log),
-			bounce: $this->createMock(originalClassName: BounceActionInterface::class),
+			bounce: $this->createMock(BounceActionInterface::class),
 			move: $move
 		);
 
@@ -158,18 +159,18 @@ final class ForwardActsCoverageTest extends TestCase {
 	 * @return IntakeEntries
 	 */
 	private function entries(IntakeLogInterface $log): IntakeEntries {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('intaker');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$policy = $this->createMock(originalClassName: IntakePolicyInterface::class);
+		$policy = $this->createMock(IntakePolicyInterface::class);
 		$policy->method('mayRunIntake')->willReturn(true);
 
 		return new IntakeEntries(
 			log: $log,
 			roleGate: new IntakeRoleGate(userSession: $session, policy: $policy),
 			userSession: $session,
-			caseAccessGuard: $this->createMock(originalClassName: CaseAccessQuestionInterface::class),
+			caseAccessGuard: $this->createMock(CaseAccessQuestionInterface::class),
 		);
 	}//end entries()
 }//end class

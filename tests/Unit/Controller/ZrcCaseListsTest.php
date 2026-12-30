@@ -88,6 +88,8 @@ class ZrcCaseListsStore {
 	}//end searchObjectsPaginated()
 }//end class
 
+#[CoversClass(\OCA\Dossiq\Controller\ZrcController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\ZrcNestedController::class)]
 #[UsesClass(\OCA\Dossiq\Service\BeschikkingGenerationService::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\ZrcCaseParts::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\ZrcCaseReadAccess::class)]
@@ -95,8 +97,6 @@ class ZrcCaseListsStore {
 #[UsesClass(\OCA\Dossiq\Service\Zgw\CaseConfidentiality::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\ZrcCaseDecisions::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwOutboundMapping::class)]
-#[CoversClass(\OCA\Dossiq\Controller\ZrcController::class)]
-#[CoversClass(\OCA\Dossiq\Controller\ZrcNestedController::class)]
 class ZrcCaseListsTest extends TestCase {
 
 	use StubsObjectStoreBridge;
@@ -139,7 +139,7 @@ class ZrcCaseListsTest extends TestCase {
 		$zgw = $this->zgw(store: $store);
 
 		return new ZrcNestedController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			zgwService: $zgw,
 			zaken: $this->controllerOver(zgw: $zgw),
 			logger: $this->logger(),
@@ -200,7 +200,7 @@ class ZrcCaseListsTest extends TestCase {
 			caseRelationService: $this->createMock(CaseRelationService::class),
 			statusEffects: $this->createMock(ZrcStatusEffects::class),
 			joinHoming: $this->createMock(DocumentJoinHoming::class),
-			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
+			mappings: $this->createMock(ZgwMappingServiceInterface::class),
 			logger: $this->logger(),
 			openRegister: $this->bridgeOf($zgw)
 		);

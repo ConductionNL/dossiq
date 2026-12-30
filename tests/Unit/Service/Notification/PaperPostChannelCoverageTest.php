@@ -31,12 +31,13 @@ use OCA\Dossiq\Service\Task\EngineTaskGateway;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * An engine that cannot say whether a task exists still gets one; a letter without subject takes its template.
  *
- * @covers \OCA\Dossiq\Service\Notification\PaperPostChannel
  */
+#[CoversClass(\OCA\Dossiq\Service\Notification\PaperPostChannel::class)]
 class PaperPostChannelCoverageTest extends TestCase {
 
 	/**
@@ -45,7 +46,7 @@ class PaperPostChannelCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnanswerableDuplicateCheckStillHandsOver(): void {
-		$tasks = $this->createMock(originalClassName: EngineTaskGateway::class);
+		$tasks = $this->createMock(EngineTaskGateway::class);
 		$tasks->expects($this->once())
 			->method('keyTaken')
 			->with('dossiq:paper-post:case-1:ack-1')
@@ -61,18 +62,18 @@ class PaperPostChannelCoverageTest extends TestCase {
 			)
 			->willReturn('task-7');
 
-		$letters = $this->createMock(originalClassName: PaperLetter::class);
+		$letters = $this->createMock(PaperLetter::class);
 		$letters->expects($this->once())
 			->method('make')
 			->with($this->anything(), $this->anything(), 'ontvangstbevestiging')
 			->willReturn(['id' => 'doc-1', 'fileId' => 42]);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $params = []): string => vsprintf($text, $params));
 
 		$channel = new PaperPostChannel(
 			tasks: $tasks,
 			letters: $letters,
-			assignees: $this->createMock(originalClassName: AssigneeResolver::class),
+			assignees: $this->createMock(AssigneeResolver::class),
 			l10n: $l10n
 		);
 

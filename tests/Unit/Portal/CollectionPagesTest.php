@@ -27,12 +27,13 @@ use PHPUnit\Framework\TestCase;
 /**
  * Tests for CollectionPages.
  *
+ *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
+#[CoversClass(\OCA\Dossiq\Portal\CollectionPages::class)]
 #[UsesClass(\OCA\Dossiq\Portal\PortalPages::class)]
 #[UsesClass(\OCA\Dossiq\Portal\DeclaredRows::class)]
 #[UsesClass(\OCA\Dossiq\Portal\OverviewWords::class)]
-#[CoversClass(\OCA\Dossiq\Portal\CollectionPages::class)]
 class CollectionPagesTest extends TestCase {
 
 	/**

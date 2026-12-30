@@ -15,10 +15,9 @@ namespace OCA\Dossiq\Tests\Unit\Service\Import;
 
 use OCA\Dossiq\Service\Import\RecordImportRequest;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Import\RecordImportRequest
- */
+#[CoversClass(\OCA\Dossiq\Service\Import\RecordImportRequest::class)]
 class RecordImportRequestTest extends TestCase {
 
 	/**

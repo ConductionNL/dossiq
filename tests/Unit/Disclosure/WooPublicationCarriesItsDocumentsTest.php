@@ -50,6 +50,9 @@ use Psr\Log\LoggerInterface;
 /**
  * Publish a case with every kind of assessment, as the handler.
  */
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureCaseDocuments::class)]
+#[CoversClass(\OCA\Dossiq\Service\Publication\OutcomePublisher::class)]
+#[CoversClass(\OCA\Dossiq\Service\Support\FindsFilesById::class)]
 #[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 #[UsesClass(\OCA\Dossiq\Service\Publication\CasePublicationState::class)]
 #[UsesClass(\OCA\Dossiq\Service\Publication\PublicationCategory::class)]
@@ -62,9 +65,6 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue::class)]
 #[UsesClass(\OCA\Dossiq\Service\Publication\DisclosableDocumentCheck::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureCaseDocuments::class)]
-#[CoversClass(\OCA\Dossiq\Service\Publication\OutcomePublisher::class)]
-#[CoversClass(\OCA\Dossiq\Service\Support\FindsFilesById::class)]
 class WooPublicationCarriesItsDocumentsTest extends TestCase {
 
 	private const CASE = 'case-r3';
@@ -247,7 +247,7 @@ class WooPublicationCarriesItsDocumentsTest extends TestCase {
 		$client = $this->createMock(OpenCatalogiApiClient::class);
 		$client->method('createPublication')->willReturn(['id' => 'pub-1']);
 		$client->method('attachFile')->willReturnCallback(
-			function (string $register, string $schema, string $objectId, string $fileName, string $base64Content): array {
+			function (string $objectId, string $fileName, string $base64Content): array {
 				$this->attached[] = [$fileName, (string)base64_decode($base64Content, true)];
 				return [];
 			}

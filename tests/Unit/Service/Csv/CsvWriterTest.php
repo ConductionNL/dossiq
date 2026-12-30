@@ -15,10 +15,9 @@ namespace OCA\Dossiq\Tests\Unit\Service\Csv;
 
 use OCA\Dossiq\Service\Csv\CsvWriter;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Csv\CsvWriter
- */
+#[CoversClass(\OCA\Dossiq\Service\Csv\CsvWriter::class)]
 class CsvWriterTest extends TestCase {
 
 	public function testCellsAreQuotedWithInnerQuotesDoubled(): void {

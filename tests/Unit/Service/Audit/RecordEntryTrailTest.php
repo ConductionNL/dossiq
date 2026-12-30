@@ -28,14 +28,19 @@ use OCA\Dossiq\Service\Audit\EntryNotWrittenException;
 use OCA\Dossiq\Tests\Support\MakesBezwaarAuditTrail;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Audit\RecordEntryTrail
- * @covers \OCA\Dossiq\Service\Audit\EntryNotWrittenException
- * @uses \OCA\Dossiq\Service\Support\ObjectAuditEvents
- */
+#[CoversClass(\OCA\Dossiq\Service\Audit\RecordEntryTrail::class)]
+#[CoversClass(\OCA\Dossiq\Service\Audit\EntryNotWrittenException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectAuditEvents::class)]
 class RecordEntryTrailTest extends TestCase {
 	use MakesBezwaarAuditTrail;
+
+	/**
+	 * The hearing session every entry here is written on.
+	 */
+	private const SESSION = ['register' => 'dossiq', 'schema' => 'hearingSession', 'objectUuid' => 'session-1'];
 
 	protected function setUp(): void {
 		parent::setUp();
@@ -50,9 +55,7 @@ class RecordEntryTrailTest extends TestCase {
 	 */
 	public function testRecordWritesOneTaggedRowThroughTheMapper(): void {
 		$this->bezwaarAuditTrail()->record(
-			register: 'dossiq',
-			schema: 'hearingSession',
-			objectUuid: 'session-1',
+			target: self::SESSION,
 			event: 'hearing-scheduled',
 			payload: ['case' => 'case-1'],
 			tag: StatutoryEntryTags::TAG_SCHEDULED,
@@ -72,14 +75,12 @@ class RecordEntryTrailTest extends TestCase {
 	public function testTheContextKeepsTheEntryKeyOrder(): void {
 		$trail = $this->bezwaarAuditTrail();
 		$trail->record(
-			register: 'dossiq',
-			schema: 'hearingSession',
-			objectUuid: 'session-1',
+			target: self::SESSION,
 			event: 'hearing-waived',
 			payload: [],
 			tag: StatutoryEntryTags::TAG_WAIVER
 		);
-		$trail->record(register: 'dossiq', schema: 'hearingSession', objectUuid: 'session-1', event: 'panel-member-added', payload: []);
+		$trail->record(target: self::SESSION, event: 'panel-member-added', payload: []);
 
 		$this->assertSame(['event', 'tag', 'actor', 'at', 'payload'], array_keys($this->rowContext(uuid: 'session-1', action: 'dossiq.bezwaar.hearing-waived')));
 		$this->assertSame(['event', 'actor', 'at', 'payload'], array_keys($this->rowContext(uuid: 'session-1', action: 'dossiq.bezwaar.panel-member-added')));
@@ -99,8 +100,8 @@ class RecordEntryTrailTest extends TestCase {
 
 		$this->assertMatchesRegularExpression(pattern: '/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$/', string: $entry['at']);
 		$stamped = (new \DateTimeImmutable($entry['at']))->getTimestamp();
-		$this->assertGreaterThanOrEqual(expected: $before, actual: $stamped);
-		$this->assertLessThanOrEqual(expected: $after, actual: $stamped);
+		$this->assertGreaterThanOrEqual($before, actual: $stamped);
+		$this->assertLessThanOrEqual($after, actual: $stamped);
 		$this->assertSame(expected: (new \DateTimeImmutable())->format('P'), actual: substr(string: $entry['at'], offset: -6));
 	}//end testAnEntryIsStampedWithAnAtomTimestamp()
 
@@ -111,14 +112,12 @@ class RecordEntryTrailTest extends TestCase {
 	 */
 	public function testTheActorComesFromTheSessionNeverThePayload(): void {
 		$this->bezwaarAuditTrail(uid: 'handler-1')->record(
-			register: 'dossiq',
-			schema: 'hearingSession',
-			objectUuid: 'session-1',
+			target: self::SESSION,
 			event: 'verslag-recorded',
 			payload: ['actor' => 'someone-else'],
 			tag: StatutoryEntryTags::TAG_VERSLAG,
 		);
-		$this->bezwaarAuditTrail(uid: null)->record(register: 'dossiq', schema: 'hearingSession', objectUuid: 'session-1', event: 'hearing-waived', payload: []);
+		$this->bezwaarAuditTrail(uid: null)->record(target: self::SESSION, event: 'hearing-waived', payload: []);
 
 		$this->assertSame('handler-1', $this->rowContext(uuid: 'session-1', action: 'dossiq.bezwaar.verslag-recorded')['actor']);
 		$this->assertSame('system', $this->rowContext(uuid: 'session-1', action: 'dossiq.bezwaar.hearing-waived')['actor']);
@@ -136,7 +135,7 @@ class RecordEntryTrailTest extends TestCase {
 		];
 		foreach ($cases as $label => [$trail, $uuid]) {
 			try {
-				$trail->record(register: 'dossiq', schema: 'hearingSession', objectUuid: $uuid, event: 'hearing-scheduled', payload: []);
+				$trail->record(target: ['register' => 'dossiq', 'schema' => 'hearingSession', 'objectUuid' => $uuid], event: 'hearing-scheduled', payload: []);
 				$this->fail($label.': record() must throw');
 			} catch (EntryNotWrittenException $notWritten) {
 				$this->assertInstanceOf(RuntimeException::class, $notWritten);
@@ -148,6 +147,6 @@ class RecordEntryTrailTest extends TestCase {
 
 		$this->trail->failsAll = true;
 		$this->expectException(exception: EntryNotWrittenException::class);
-		$this->bezwaarAuditTrail()->record(register: 'dossiq', schema: 'hearingSession', objectUuid: 'session-1', event: 'hearing-scheduled', payload: []);
+		$this->bezwaarAuditTrail()->record(target: self::SESSION, event: 'hearing-scheduled', payload: []);
 	}
 }

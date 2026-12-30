@@ -34,8 +34,8 @@ use RuntimeException;
 /**
  * Proof records that cannot be read.
  */
-#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Repair\ProofOfTransferExport::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class ProofOfTransferExportCoverageTest extends TestCase {
 
 	/**
@@ -44,15 +44,15 @@ class ProofOfTransferExportCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnreadableProofsExportNothing(): void {
-		$objects = $this->createMock(originalClassName: SubstitutionObjectServiceStub::class);
+		$objects = $this->createMock(SubstitutionObjectServiceStub::class);
 		$objects->method('searchObjectsBySlug')->willThrowException(new RuntimeException('index down'));
 		$objects->expects($this->never())->method('saveObject');
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getObjectService')->willReturn($objects);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => ['archief_bewijs_schema' => 'archiveProof', 'case_document_schema' => 'caseDocument'][$key] ?? ''
 		);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')
 			->with('Archival migration: could not read proof records', ['error' => 'index down']);
 

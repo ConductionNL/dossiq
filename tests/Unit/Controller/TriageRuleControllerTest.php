@@ -47,6 +47,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
  */
+#[CoversClass(\OCA\Dossiq\Controller\TriageRuleController::class)]
 #[UsesClass(\OCA\Dossiq\Review\TriageRules::class)]
 #[UsesClass(\OCA\Dossiq\Review\TriageConditions::class)]
 #[UsesClass(\OCA\Dossiq\Review\TriageFacts::class)]
@@ -58,7 +59,6 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
 #[UsesClass(\OCA\Dossiq\Review\RuleMarkings::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Controller\TriageRuleController::class)]
 class TriageRuleControllerTest extends TestCase {
 
 	/**
@@ -98,7 +98,7 @@ class TriageRuleControllerTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$caseDocuments = new DisclosureCaseDocuments(
 			settingsService: $settings,
-			rootFolder: $this->createMock(originalClassName: IRootFolder::class),
+			rootFolder: $this->createMock(IRootFolder::class),
 			logger: $logger
 		);
 		$guard = $this->createMock(CaseAccessQuestion::class);

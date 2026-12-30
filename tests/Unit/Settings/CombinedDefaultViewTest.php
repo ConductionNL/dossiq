@@ -27,13 +27,13 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Reads src/manifest.json.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class CombinedDefaultViewTest extends TestCase {
 	/**
 	 * The app manifest.

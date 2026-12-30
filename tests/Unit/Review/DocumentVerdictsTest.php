@@ -32,10 +32,10 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
+#[CoversClass(\OCA\Dossiq\Review\DocumentVerdicts::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Review\CaseAssessmentRows::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Review\DocumentVerdicts::class)]
 class DocumentVerdictsTest extends TestCase {
 
 	/**
@@ -47,7 +47,7 @@ class DocumentVerdictsTest extends TestCase {
 	 * @return DocumentVerdicts
 	 */
 	private function verdicts(InMemoryRegister $register, bool $groundsReadable = true): DocumentVerdicts {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($register);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => [
@@ -56,10 +56,10 @@ class DocumentVerdictsTest extends TestCase {
 			][$key] ?? $default
 		);
 
-		$assessments = $this->createMock(originalClassName: DocumentAssessments::class);
+		$assessments = $this->createMock(DocumentAssessments::class);
 		$assessments->method('getDocumentsUnderReview')->willReturn(['d1', 'd2', 'd3', 'd4', 'd5', 'd6', 'd7']);
 
-		$titles = $this->createMock(originalClassName: OutstandingDocuments::class);
+		$titles = $this->createMock(OutstandingDocuments::class);
 		$titles->method('titleOf')->willReturnCallback(
 			static fn (string $documentId): string => [
 				'd2' => 'Mail aannemer over planning',
@@ -67,7 +67,7 @@ class DocumentVerdictsTest extends TestCase {
 			][$documentId] ?? $documentId
 		);
 
-		$grounds = $this->createMock(originalClassName: DisclosureRefusalGrounds::class);
+		$grounds = $this->createMock(DisclosureRefusalGrounds::class);
 		if ($groundsReadable === true) {
 			$grounds->method('byCode')->willReturnCallback(
 				static fn (string $code): ?array => [
@@ -78,7 +78,7 @@ class DocumentVerdictsTest extends TestCase {
 			$grounds->method('byCode')->willThrowException(new RuntimeException('register down'));
 		}
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $params = []): string => vsprintf(str_replace('(partly)', '(deels)', $text), $params)
 		);
@@ -273,7 +273,7 @@ class DocumentVerdictsTest extends TestCase {
 		$register->hiddenFromCaller = ['wooDocumentAssessment'];
 		$answer = $this->verdicts(register: $register)->forCase(caseId: 'case-1');
 
-		self::assertGreaterThan(expected: 0, actual: $all['assessed']);
+		self::assertGreaterThan(0, actual: $all['assessed']);
 		self::assertSame(expected: $all['assessed'], actual: $answer['assessed']);
 		self::assertSame(expected: $all['counts'], actual: $answer['counts']);
 		self::assertSame(expected: [], actual: $answer['grounds']);

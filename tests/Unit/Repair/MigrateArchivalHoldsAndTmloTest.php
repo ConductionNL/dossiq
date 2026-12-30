@@ -37,9 +37,9 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
+#[CoversClass(\OCA\Dossiq\Repair\MigrateArchivalToOpenRegister::class)]
 #[UsesClass(\OCA\Dossiq\Repair\ProofOfTransferExport::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Repair\MigrateArchivalToOpenRegister::class)]
 class MigrateArchivalHoldsAndTmloTest extends TestCase {
 
 	/**

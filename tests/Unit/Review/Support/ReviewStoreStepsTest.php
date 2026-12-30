@@ -21,8 +21,8 @@ use RuntimeException;
 /**
  * The store is available only when the reviews store is and the schema is configured.
  */
-#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[CoversClass(\OCA\Dossiq\Review\Support\ReviewStoreSteps::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 final class ReviewStoreStepsTest extends TestCase {
 
 	/**

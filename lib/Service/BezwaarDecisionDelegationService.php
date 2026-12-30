@@ -82,7 +82,7 @@ class BezwaarDecisionDelegationService implements ObjectionDecisionDelegationInt
 			externalReference: $objectionId,
 			subject: [
 				'subjectRegister' => (string)($payload['subjectRegister'] ?? ''),
-				'subjectSchema' => (string)($payload['subjectSchema'] ?? 'bezwaarDecision'),
+				'subjectSchema' => (string)($payload['subjectSchema'] ?? 'objectionDecision'),
 				'subjectId' => (string)($payload['subjectId'] ?? $objectionId),
 				'subjectLabel' => (string)($payload['subjectLabel'] ?? ''),
 			],

@@ -26,11 +26,11 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 
+#[CoversClass(\OCA\Dossiq\Repair\MoveDecisionStatusOntoCurrentStatus::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle::class)]
 #[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator::class)]
 #[UsesClass(\OCA\Dossiq\Service\Grant\DecisionStatusMoves::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Repair\MoveDecisionStatusOntoCurrentStatus::class)]
 class MoveDecisionStatusOntoCurrentStatusTest extends TestCase {
 
 	/**

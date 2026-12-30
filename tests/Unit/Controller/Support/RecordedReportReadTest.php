@@ -39,8 +39,8 @@ use PHPUnit\Framework\TestCase;
 /**
  * Unit tests for RecordedReportRead.
  */
-#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[CoversClass(\OCA\Dossiq\Controller\Support\RecordedReportRead::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 final class RecordedReportReadTest extends TestCase {
 
 	/**
@@ -56,11 +56,11 @@ final class RecordedReportReadTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheScopeIsTheCaseElseThePeriodAsDays(): void {
-		$dates = $this->createMock(originalClassName: CaseDateNormaliserInterface::class);
+		$dates = $this->createMock(CaseDateNormaliserInterface::class);
 		$dates->method('toCalendarDateOrNull')->willReturnMap([['2026-10-01T22:00:00.000Z', '2026-10-02']]);
 		$reads = new RecordedReportRead(
-			report: $this->createMock(originalClassName: DisclosureThroughputReportInterface::class),
-			readLog: $this->createMock(originalClassName: DisclosureReportReadLogInterface::class),
+			report: $this->createMock(DisclosureThroughputReportInterface::class),
+			readLog: $this->createMock(DisclosureReportReadLogInterface::class),
 			dates: $dates,
 		);
 
@@ -71,8 +71,8 @@ final class RecordedReportReadTest extends TestCase {
 		);
 
 		$withoutDates = new RecordedReportRead(
-			report: $this->createMock(originalClassName: DisclosureThroughputReportInterface::class),
-			readLog: $this->createMock(originalClassName: DisclosureReportReadLogInterface::class),
+			report: $this->createMock(DisclosureThroughputReportInterface::class),
+			readLog: $this->createMock(DisclosureReportReadLogInterface::class),
 		);
 		$this->assertSame(
 			expected: ['from' => '2026-10-01T22:00:00.000Z', 'to' => ''],
@@ -86,10 +86,10 @@ final class RecordedReportReadTest extends TestCase {
 	 * @return void
 	 */
 	public function testAReadIsRecordedThenAnswered(): void {
-		$report = $this->createMock(originalClassName: DisclosureThroughputReportInterface::class);
+		$report = $this->createMock(DisclosureThroughputReportInterface::class);
 		$report->expects($this->once())->method('forCase')->with('case-1')->willReturn(self::REPORT);
 		$report->expects($this->once())->method('forPeriod')->with('2026-10-01', '2026-10-31')->willReturn(self::REPORT);
-		$readLog = $this->createMock(originalClassName: DisclosureReportReadLogInterface::class);
+		$readLog = $this->createMock(DisclosureReportReadLogInterface::class);
 		$readLog->expects($this->exactly(count: 2))->method('recordThroughputRead')
 			->willReturnCallback(
 				function (string $readerId, array $scope, array $caseIds): array {
@@ -113,10 +113,10 @@ final class RecordedReportReadTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusalComesBackInsteadOfTheReport(): void {
-		$report = $this->createMock(originalClassName: DisclosureThroughputReportInterface::class);
+		$report = $this->createMock(DisclosureThroughputReportInterface::class);
 		$report->method('forPeriod')->willThrowException(new RefusedException(rule: 'woo-throughput-period', sentence: 'x', status: 400));
 		$report->method('forCase')->willReturn(self::REPORT);
-		$readLog = $this->createMock(originalClassName: DisclosureReportReadLogInterface::class);
+		$readLog = $this->createMock(DisclosureReportReadLogInterface::class);
 		$readLog->method('recordThroughputRead')
 			->willThrowException(new RefusedException(rule: 'woo-throughput-not-recorded', sentence: 'y', status: 503));
 		$reads = new RecordedReportRead(report: $report, readLog: $readLog);
@@ -140,7 +140,7 @@ final class RecordedReportReadTest extends TestCase {
 	 */
 	public function testAGoneCaseIsLeftOutOfTheReport(): void {
 		$withGone = ['rows' => [['reviewer' => 'anna', 'day' => '2026-10-02', 'total' => 5]], 'cases' => ['case-1', 'case-gone'], 'truncated' => false];
-		$report = $this->createMock(originalClassName: DisclosureThroughputReportInterface::class);
+		$report = $this->createMock(DisclosureThroughputReportInterface::class);
 		$report->expects($this->exactly(count: 2))->method('forPeriod')
 			->willReturnCallback(
 				static function (string $from, string $to, array $without = []) use ($withGone): array {
@@ -151,7 +151,7 @@ final class RecordedReportReadTest extends TestCase {
 					return $withGone;
 				}
 			);
-		$readLog = $this->createMock(originalClassName: DisclosureReportReadLogInterface::class);
+		$readLog = $this->createMock(DisclosureReportReadLogInterface::class);
 		$readLog->expects($this->once())->method('recordThroughputRead')
 			->with('anna', ['from' => '2026-10-01', 'to' => '2026-10-31'], ['case-1', 'case-gone'])
 			->willReturn(['written' => 1, 'gone' => ['case-gone']]);
@@ -171,9 +171,9 @@ final class RecordedReportReadTest extends TestCase {
 	public function testACaseNewInTheSecondReportIsRecordedToo(): void {
 		$first = ['rows' => [], 'cases' => ['case-1', 'case-gone'], 'truncated' => false];
 		$second = ['rows' => [], 'cases' => ['case-1', 'case-new'], 'truncated' => false];
-		$report = $this->createMock(originalClassName: DisclosureThroughputReportInterface::class);
+		$report = $this->createMock(DisclosureThroughputReportInterface::class);
 		$report->method('forCase')->willReturnOnConsecutiveCalls($first, $second);
-		$readLog = $this->createMock(originalClassName: DisclosureReportReadLogInterface::class);
+		$readLog = $this->createMock(DisclosureReportReadLogInterface::class);
 		$calls = [];
 		$readLog->expects($this->exactly(count: 2))->method('recordThroughputRead')
 			->willReturnCallback(
@@ -194,11 +194,11 @@ final class RecordedReportReadTest extends TestCase {
 	 * @return void
 	 */
 	public function testCasesThatKeepGoingAreRefused(): void {
-		$report = $this->createMock(originalClassName: DisclosureThroughputReportInterface::class);
+		$report = $this->createMock(DisclosureThroughputReportInterface::class);
 		$report->method('forCase')->willReturnCallback(
 			static fn (string $caseId, array $without = []): array => ['rows' => [], 'cases' => ['case-' . count($without)], 'truncated' => false]
 		);
-		$readLog = $this->createMock(originalClassName: DisclosureReportReadLogInterface::class);
+		$readLog = $this->createMock(DisclosureReportReadLogInterface::class);
 		$readLog->method('recordThroughputRead')->willReturnCallback(
 			static fn (string $readerId, array $scope, array $caseIds): array => ['written' => 0, 'gone' => $caseIds]
 		);

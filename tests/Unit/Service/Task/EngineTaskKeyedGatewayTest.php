@@ -22,21 +22,24 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Task;
 
+use DateTimeImmutable;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Task\EngineTaskKeyedGateway;
+use OCA\OpenRegister\Kernel\Contracts\Value\TaskActorRef;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A task found by its key, and a task closed on its deadline.
  *
- * @covers \OCA\Dossiq\Service\Task\EngineTaskKeyedGateway
- * @uses   \OCA\Dossiq\Service\Task\EngineTaskGateway
- *
  * @spec openspec/changes/advice-onto-task/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Task\EngineTaskKeyedGateway::class)]
+#[UsesClass(\OCA\Dossiq\Service\Task\EngineTaskGateway::class)]
 class EngineTaskKeyedGatewayTest extends TestCase {
 
 	/**
@@ -50,7 +53,7 @@ class EngineTaskKeyedGatewayTest extends TestCase {
 		$settings = $this->getMockBuilder(className: SettingsService::class)->disableOriginalConstructor()->getMock();
 		$settings->method('isOpenRegisterAvailable')->willReturn(true);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 
 		return new class ($settings, $container, new NullLogger(), $service) extends EngineTaskKeyedGateway {
 
@@ -229,6 +232,46 @@ class EngineTaskKeyedGatewayTest extends TestCase {
 	}//end testATaskAnsweredOutsideIsClosedByDossiq()
 
 	/**
+	 * A due date moves through the engine's edit verb under the field `dueAt`, the only date field an edit accepts.
+	 *
+	 * @return void
+	 */
+	public function testADueDateIsEditedUnderTheEnginesOwnFieldName(): void {
+		if (class_exists(\OCA\OpenRegister\Kernel\Contracts\Value\TaskActorRef::class) === false) {
+			$this->markTestSkipped('The OpenRegister task contracts are not installed.');
+		}
+
+		$engine = new class {
+
+			/**
+			 * The edits asked for: the changes of each.
+			 *
+			 * @var list<array<string, mixed>>
+			 */
+			public array $edits = [];
+
+			/**
+			 * Record an edit.
+			 *
+			 * @param object               $ref     The task and the actor.
+			 * @param array<string, mixed> $changes The new values by field.
+			 *
+			 * @return object The task.
+			 */
+			public function edit(object $ref, array $changes): object {
+				$this->edits[] = $changes;
+
+				return $this;
+			}
+		};
+
+		$this->assertTrue(condition: $this->gatewayWith(service: $engine)->editDueDate(task: new TaskActorRef(uuid: ' task-1 ', actor: 'welstand'), dueDate: '2027-02-01'));
+		$this->assertSame(expected: [['dueAt' => '2027-02-01']], actual: $engine->edits);
+		$this->assertFalse(condition: $this->gatewayWith(service: $engine)->editDueDate(task: new TaskActorRef(uuid: ' ', actor: 'welstand'), dueDate: '2027-02-01'));
+		$this->assertCount(expectedCount: 1, haystack: $engine->edits);
+	}//end testADueDateIsEditedUnderTheEnginesOwnFieldName()
+
+	/**
 	 * No task, no engine, or a refusal: false, with the reason kept.
 	 *
 	 * @return void
@@ -292,4 +335,193 @@ class EngineTaskKeyedGatewayTest extends TestCase {
 		$unreachable = $this->gatewayWith(service: null);
 		$this->assertFalse(condition: $unreachable->completeWithResult(taskId: 'task-1', outcome: 'received', resultText: null, actor: 'x'));
 	}//end testCompletingWithAResultUsesTheEnginesAnswerVerb()
+
+	/**
+	 * An engine answering one finished consultation task under one key, or refusing.
+	 *
+	 * @param boolean $refuses Whether the lookup throws.
+	 *
+	 * @return object The engine double.
+	 */
+	private static function rowEngine(bool $refuses = false): object {
+		return new class ($refuses) {
+
+			/**
+			 * Constructor.
+			 *
+			 * @param boolean $refuses Whether the lookup throws.
+			 */
+			public function __construct(private readonly bool $refuses) {
+			}
+
+			/**
+			 * The tasks under a key.
+			 *
+			 * @param string $key The key.
+			 *
+			 * @return list<object> The task entities.
+			 */
+			public function findByKey(string $key): array {
+				if ($this->refuses === true) {
+					throw new RuntimeException('engine down');
+				}
+
+				if ($key !== 'dossiq:consultation/row-1') {
+					return [];
+				}
+
+				return [new class () {
+					/**
+					 * The task's getUuid.
+					 *
+					 * @return string
+					 */
+					public function getUuid(): string {
+						return 'task-1';
+					}
+
+					/**
+					 * The task's getTitle.
+					 *
+					 * @return string
+					 */
+					public function getTitle(): string {
+						return 'Brandveiligheid';
+					}
+
+					/**
+					 * The task's getKind.
+					 *
+					 * @return string
+					 */
+					public function getKind(): string {
+						return 'advice';
+					}
+
+					/**
+					 * The task's getState.
+					 *
+					 * @return string
+					 */
+					public function getState(): string {
+						return 'completed';
+					}
+
+					/**
+					 * The task's isInTerminalState.
+					 *
+					 * @return bool
+					 */
+					public function isInTerminalState(): bool {
+						return true;
+					}
+
+					/**
+					 * The task's getOutcome.
+					 *
+					 * @return string
+					 */
+					public function getOutcome(): string {
+						return 'received';
+					}
+
+					/**
+					 * The task's getDueAt.
+					 *
+					 * @return DateTimeImmutable
+					 */
+					public function getDueAt(): DateTimeImmutable {
+						return new DateTimeImmutable('2026-11-20');
+					}
+
+					/**
+					 * The task's getAssignee.
+					 *
+					 * @return ?string
+					 */
+					public function getAssignee(): ?string {
+						return null;
+					}
+
+					/**
+					 * The task's getCreated.
+					 *
+					 * @return DateTimeImmutable
+					 */
+					public function getCreated(): DateTimeImmutable {
+						return new DateTimeImmutable('2026-11-01T09:00:00+00:00');
+					}
+
+					/**
+					 * The task's getCompletedAt.
+					 *
+					 * @return ?DateTimeImmutable
+					 */
+					public function getCompletedAt(): ?DateTimeImmutable {
+						return null;
+					}
+
+					/**
+					 * The task's getMetadata.
+					 *
+					 * @return array
+					 */
+					public function getMetadata(): array {
+						return ['legacyRef' => 'consultation/row-1'];
+					}
+
+					/**
+					 * The task's getObjectUuid.
+					 *
+					 * @return string
+					 */
+					public function getObjectUuid(): string {
+						return 'case-9';
+					}
+				}];
+			}
+		};
+	}//end rowEngine()
+
+	/**
+	 * The task under the key reads in the shape `tasksOnObject` answers, plus its case.
+	 *
+	 * @return void
+	 */
+	public function testAKeyedTaskReadsAsARow(): void {
+		$row = $this->gatewayWith(service: self::rowEngine())->keyedTaskRow(key: ' dossiq:consultation/row-1 ');
+
+		$this->assertSame(
+			expected: [
+				'uuid'       => 'task-1',
+				'title'      => 'Brandveiligheid',
+				'kind'       => 'advice',
+				'state'      => 'completed',
+				'isTerminal' => true,
+				'outcome'    => 'received',
+				'dueAt'      => '2026-11-20',
+				'assignee'   => null,
+				'metadata'   => ['legacyRef' => 'consultation/row-1'],
+				'objectUuid' => 'case-9',
+				'createdAt'  => '2026-11-01T09:00:00+00:00',
+				'decidedAt'  => '',
+			],
+			actual: $row
+		);
+	}//end testAKeyedTaskReadsAsARow()
+
+	/**
+	 * A key nobody carries, a blank key, an unreachable engine and a refusing engine all read as no row.
+	 *
+	 * @return void
+	 */
+	public function testNoTaskReadsAsNull(): void {
+		$this->assertNull(actual: $this->gatewayWith(service: self::rowEngine())->keyedTaskRow(key: 'dossiq:consultation/row-9'));
+		$this->assertNull(actual: $this->gatewayWith(service: self::rowEngine())->keyedTaskRow(key: '  '));
+		$this->assertNull(actual: $this->gatewayWith(service: null)->keyedTaskRow(key: 'dossiq:consultation/row-1'));
+
+		$failing = $this->gatewayWith(service: self::rowEngine(refuses: true));
+		$this->assertNull(actual: $failing->keyedTaskRow(key: 'dossiq:consultation/row-1'));
+		$this->assertSame(expected: 'engine down', actual: $failing->lastError());
+	}//end testNoTaskReadsAsNull()
 }//end class

@@ -40,11 +40,11 @@ class InformatieobjectAddressTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheAddressEndsInTheId(): void {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => ['register' => '27', 'dossier_informatieobject_schema' => '58'][$key] ?? ''
 		);
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(IURLGenerator::class);
 		$urls->expects(self::once())->method('linkToRouteAbsolute')
 			->with('openregister.objects.show', ['register' => '27', 'schema' => '58', 'id' => 'io-1'])
 			->willReturn('http://nc/index.php/apps/openregister/api/objects/27/58/io-1');

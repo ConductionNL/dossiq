@@ -38,9 +38,6 @@ namespace OCA\Dossiq\Tests\Unit\Flow;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
-/**
- * Structural assertion over source files, not behaviour.
- */
 #[CoversNothing]
 class FlowStorageRunsAsTheRunsIdentityTest extends TestCase {
 

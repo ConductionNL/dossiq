@@ -42,6 +42,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureCollection::class)]
 #[UsesClass(\OCA\Dossiq\Disclosure\DisclosureSearchPlans::class)]
 #[UsesClass(\OCA\Dossiq\Review\DocumentAssessments::class)]
 #[UsesClass(\OCA\Dossiq\Service\AssessmentBatchTarget::class)]
@@ -63,7 +64,6 @@ use RuntimeException;
 #[UsesClass(\OCA\Dossiq\Service\Assessment\AssessmentBatchWriter::class)]
 #[UsesClass(\OCA\Dossiq\Service\Assessment\AssessmentRecords::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureCollection::class)]
 class DisclosureCollectionConversationsTest extends TestCase {
 
 	use MakesCaseReviewerAccess;
@@ -100,7 +100,7 @@ class DisclosureCollectionConversationsTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$caseDocuments = new DisclosureCaseDocuments(
 			settingsService: $settings,
-			rootFolder: $this->createMock(originalClassName: IRootFolder::class),
+			rootFolder: $this->createMock(IRootFolder::class),
 			logger: $logger
 		);
 		$access = $this->caseReviewerAccessOver($settings);
@@ -111,13 +111,13 @@ class DisclosureCollectionConversationsTest extends TestCase {
 			store: new DocumentRecordStore(settingsService: $settings),
 			assessments: new DocumentAssessments(
 				settingsService: $settings,
-				userSession: $this->createMock(originalClassName: IUserSession::class),
+				userSession: $this->createMock(IUserSession::class),
 				logger: $logger,
 				caseDocuments: $caseDocuments
 			),
 			plans: new DisclosureSearchPlans(
 				settingsService: $settings,
-				templates: $this->createMock(originalClassName: RecordTemplateReader::class),
+				templates: $this->createMock(RecordTemplateReader::class),
 				access: $access
 			),
 			provenance: new CaseDocumentProvenance(store: new DocumentRecordStore(settingsService: $settings), caseDocuments: $caseDocuments),

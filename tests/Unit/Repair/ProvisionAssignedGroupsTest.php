@@ -36,8 +36,8 @@ use Psr\Log\NullLogger;
  * does that at install, and sweep the shipped register data so a NEW group
  * assignment cannot ship without its provisioning.
  */
-#[UsesClass(\OCA\Dossiq\Repair\MintedGroup::class)]
 #[CoversClass(\OCA\Dossiq\Repair\ProvisionAssignedGroups::class)]
+#[UsesClass(\OCA\Dossiq\Repair\MintedGroup::class)]
 class ProvisionAssignedGroupsTest extends TestCase {
 
 	/**

@@ -41,12 +41,12 @@ use Psr\Log\NullLogger;
 /**
  * Unit tests for the plan-string migration.
  */
+#[CoversClass(\OCA\Dossiq\Repair\MigrateCasePlanStrings::class)]
 #[UsesClass(\OCA\Dossiq\Service\SociaalDomein\SociaalDomeinStore::class)]
 #[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\StoredArray::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Repair\MigrateCasePlanStrings::class)]
 class CasePlanStringMigrationTest extends TestCase {
 
 	/**

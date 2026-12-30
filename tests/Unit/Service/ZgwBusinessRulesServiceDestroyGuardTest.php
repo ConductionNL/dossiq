@@ -32,16 +32,17 @@ use OCA\Dossiq\Service\ZgwZtcRulesService;
 use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * What the delete of a case type answers per verdict of the delete check.
  *
- * @covers \OCA\Dossiq\Service\ZgwBusinessRulesService
- * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleResults
- *
  * @spec openspec/specs/zgw-business-rules-compliance/spec.md
- * @uses \OCA\Dossiq\Service\ZgwWriteCheck
  */
+#[CoversClass(\OCA\Dossiq\Service\ZgwBusinessRulesService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRuleResults::class)]
+#[UsesClass(\OCA\Dossiq\Service\ZgwWriteCheck::class)]
 class ZgwBusinessRulesServiceDestroyGuardTest extends TestCase {
 	/**
 	 * How often the delete went on to the per-register rules.
@@ -74,7 +75,7 @@ class ZgwBusinessRulesServiceDestroyGuardTest extends TestCase {
 		$rules = new ZgwBusinessRulesService(
 			ztcRules: $ztc,
 			dispatcher: $dispatcher,
-			results: new ZgwRuleResults(logger: $this->createMock(originalClassName: LoggerInterface::class))
+			results: new ZgwRuleResults(logger: $this->createMock(LoggerInterface::class))
 		);
 
 		return $rules->validate(write: ZgwWriteCheckArguments::check(
@@ -144,7 +145,7 @@ class ZgwBusinessRulesServiceDestroyGuardTest extends TestCase {
 			$rules = new ZgwBusinessRulesService(
 				ztcRules: $ztc,
 				dispatcher: $dispatcher,
-				results: new ZgwRuleResults(logger: $this->createMock(originalClassName: LoggerInterface::class))
+				results: new ZgwRuleResults(logger: $this->createMock(LoggerInterface::class))
 			);
 
 			$answer = $rules->validate(write: ZgwWriteCheckArguments::check(

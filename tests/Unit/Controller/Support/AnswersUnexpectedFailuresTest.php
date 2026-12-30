@@ -27,8 +27,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-#[UsesClass(\OCA\Dossiq\Controller\Support\AnswersOpenRegisterRefusals::class)]
 #[CoversClass(\OCA\Dossiq\Controller\Support\AnswersUnexpectedFailures::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\AnswersOpenRegisterRefusals::class)]
 class AnswersUnexpectedFailuresTest extends TestCase {
 
 	/**

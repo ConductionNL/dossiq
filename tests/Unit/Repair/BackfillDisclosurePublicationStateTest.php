@@ -37,12 +37,12 @@ use Psr\Log\NullLogger;
 /**
  * Design D-2 through the repair step's run().
  */
+#[CoversClass(\OCA\Dossiq\Repair\BackfillDisclosurePublicationState::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Publication\PublicationResultLink::class)]
 #[UsesClass(\OCA\Dossiq\Service\Settings\RegisterFragmentMerger::class)]
 #[UsesClass(\OCA\Dossiq\Repair\DisclosureBackfillStore::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Repair\BackfillDisclosurePublicationState::class)]
 class BackfillDisclosurePublicationStateTest extends TestCase {
 
 	/**

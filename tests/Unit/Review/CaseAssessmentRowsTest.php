@@ -27,9 +27,9 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
+#[CoversClass(\OCA\Dossiq\Review\CaseAssessmentRows::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Review\CaseAssessmentRows::class)]
 class CaseAssessmentRowsTest extends TestCase {
 
 	/**
@@ -41,7 +41,7 @@ class CaseAssessmentRowsTest extends TestCase {
 	 * @return CaseAssessmentRows
 	 */
 	private function rows(?InMemoryRegister $register, string $schema = 'wooDocumentAssessment'): CaseAssessmentRows {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($register);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => [

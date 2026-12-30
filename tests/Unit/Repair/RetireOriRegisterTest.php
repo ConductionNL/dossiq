@@ -33,6 +33,7 @@ use ReflectionClass;
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  *
+ *
  * @spec openspec/specs/ori-removal/spec.md
  */
 #[CoversClass(\OCA\Dossiq\Repair\RetireOriRegister::class)]

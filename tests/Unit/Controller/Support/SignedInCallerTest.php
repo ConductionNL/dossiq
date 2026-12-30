@@ -46,8 +46,8 @@ final class SignedInCallerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheCallerIsTheSessionUser(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$user = $this->createMock(IUser::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturnOnConsecutiveCalls($user, null);
 		$caller = new SignedInCaller(userSession: $session);
 
@@ -61,13 +61,13 @@ final class SignedInCallerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheDashboardKeepsTheReadableCases(): void {
-		$access = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
+		$access = $this->createMock(CaseAccessQuestionInterface::class);
 		$access->method('allowsRead')->willReturnCallback(static fn (string $caseId): bool => ($caseId === 'zaak-1'));
-		$caller = new SignedInCaller(userSession: $this->createMock(originalClassName: IUserSession::class), caseAccess: $access);
+		$caller = new SignedInCaller(userSession: $this->createMock(IUserSession::class), caseAccess: $access);
 
 		$outcome = $caller->readableDashboard(
 			outcome: ['error' => null, 'results' => [['id' => 'zaak-1'], ['id' => 'zaak-2'], ['id' => ''], 'not a row']],
-			reader: $this->createMock(originalClassName: IUser::class)
+			reader: $this->createMock(IUser::class)
 		);
 
 		$this->assertSame(expected: ['error' => null, 'results' => [['id' => 'zaak-1']]], actual: $outcome);
@@ -79,8 +79,8 @@ final class SignedInCallerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnErrorPassesAndNoQuestionReadsNothing(): void {
-		$caller = new SignedInCaller(userSession: $this->createMock(originalClassName: IUserSession::class));
-		$reader = $this->createMock(originalClassName: IUser::class);
+		$caller = new SignedInCaller(userSession: $this->createMock(IUserSession::class));
+		$reader = $this->createMock(IUser::class);
 
 		$failed = ['error' => 'OpenRegister is unavailable', 'results' => [['id' => 'zaak-1']]];
 		$this->assertSame(expected: $failed, actual: $caller->readableDashboard(outcome: $failed, reader: $reader));

@@ -39,8 +39,8 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-#[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
 #[CoversClass(\OCA\Dossiq\Disclosure\DisclosureSources::class)]
+#[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
 class DisclosureSourcesTest extends TestCase {
 
 	private InMemoryEventDispatcher $dispatcher;

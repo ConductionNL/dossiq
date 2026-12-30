@@ -27,6 +27,7 @@ use OCA\Dossiq\Service\ZgwMappingService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The ObjectService shape the resolver calls.
@@ -38,8 +39,8 @@ interface ParentStateObjectServiceStub {
 /**
  * Tests for the parent zaak and parent zaaktype answers.
  *
- * @covers \OCA\Dossiq\Service\Zgw\ZgwParentStateResolver
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwParentStateResolver::class)]
 class ZgwParentStateResolverTest extends TestCase {
 
 	private const CASE_UUID = 'a0000000-1111-2222-3333-444455556666';

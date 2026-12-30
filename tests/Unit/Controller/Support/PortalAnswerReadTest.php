@@ -36,8 +36,8 @@ use PHPUnit\Framework\TestCase;
 /**
  * Unit tests for PortalAnswerRead.
  */
-#[UsesClass(\OCA\Dossiq\Portal\WooAnswerSubmission::class)]
 #[CoversClass(\OCA\Dossiq\Controller\Support\PortalAnswerRead::class)]
+#[UsesClass(\OCA\Dossiq\Portal\WooAnswerSubmission::class)]
 final class PortalAnswerReadTest extends TestCase {
 
 	/**
@@ -83,7 +83,7 @@ final class PortalAnswerReadTest extends TestCase {
 	 * @return IRequest
 	 */
 	private function request(array $params, mixed $uploaded): IRequest {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnMap($params);
 		$request->method('getUploadedFile')->with('bijlagen')->willReturn($uploaded);
 		return $request;

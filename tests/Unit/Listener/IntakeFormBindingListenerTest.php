@@ -70,15 +70,15 @@ class IntakeFormBindingListenerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => match ($key) {
 				'case_type_schema' => 'caseType',
 				default => '',
 			}
 		);
-		$this->check = $this->createMock(originalClassName: IntakeFormBindingCheckInterface::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->check = $this->createMock(IntakeFormBindingCheckInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->listener = new IntakeFormBindingListener(settingsService: $settings, check: $this->check, logger: $this->logger);
 	}//end setUp()
 
@@ -182,7 +182,7 @@ class IntakeFormBindingListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadablePayloadIsSkipped(): void {
-		$entity = $this->createMock(originalClassName: ObjectEntity::class);
+		$entity = $this->createMock(ObjectEntity::class);
 		$entity->method('jsonSerialize')->willThrowException(new RuntimeException('no data'));
 		$this->check->expects($this->never())->method('findingsFor');
 		$this->logger->expects($this->once())->method('debug')

@@ -29,12 +29,11 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Architecture;
 
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Tests\Unit\Architecture\TermCalendarScanner
- */
+#[CoversClass(\OCA\Dossiq\Tests\Unit\Architecture\TermCalendarScanner::class)]
 class EveryTermOnTheCalendarTest extends TestCase {
 	/**
 	 * The app root, so the scanner walks the real tree.

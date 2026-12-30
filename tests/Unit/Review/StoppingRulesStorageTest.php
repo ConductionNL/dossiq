@@ -36,11 +36,11 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  *
  * @spec openspec/specs/document-review/spec.md#requirement-a-stopping-rule-is-declared-before-review-and-then-fixed-req-wrs-001
  */
+#[CoversClass(\OCA\Dossiq\Review\StoppingRules::class)]
 #[UsesClass(\OCA\Dossiq\Review\DocumentRelevance::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Review\StoppingRules::class)]
 class StoppingRulesStorageTest extends TestCase {
 
 	/**
@@ -105,7 +105,7 @@ class StoppingRulesStorageTest extends TestCase {
 			settingsService: $settings,
 			reviews: new DocumentRelevance(settingsService: $settings, logger: $this->logger),
 			logger: $this->logger,
-			writes: $this->createMock(originalClassName: \OCA\Dossiq\Review\ReviewWrites::class)
+			writes: $this->createMock(\OCA\Dossiq\Review\ReviewWrites::class)
 		);
 	}//end rules()
 

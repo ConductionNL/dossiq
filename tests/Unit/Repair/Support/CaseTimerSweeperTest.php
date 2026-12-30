@@ -23,11 +23,11 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
+#[CoversClass(\OCA\Dossiq\Repair\Support\CaseTimerSweeper::class)]
 #[UsesClass(\OCA\Dossiq\Repair\Support\CaseTimerSweep::class)]
 #[UsesClass(\OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Repair\Support\CaseTimerSweeper::class)]
 class CaseTimerSweeperTest extends TestCase {
 
 	/**

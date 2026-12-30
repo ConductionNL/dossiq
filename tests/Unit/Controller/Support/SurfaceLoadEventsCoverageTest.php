@@ -25,8 +25,6 @@ declare(strict_types=1);
 
 namespace OCA\Viewer\Event {
 
-use PHPUnit\Framework\Attributes\CoversClass;
-
 	use OCP\EventDispatcher\Event;
 
 	if (class_exists('OCA\\Viewer\\Event\\LoadViewer', false) === false) {
@@ -43,6 +41,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller\Support {
 	use OCA\Dossiq\Controller\Support\SurfaceLoadEvents;
 	use OCP\EventDispatcher\Event;
 	use OCP\EventDispatcher\IEventDispatcher;
+	use PHPUnit\Framework\Attributes\CoversClass;
 	use PHPUnit\Framework\TestCase;
 
 	/**
@@ -58,7 +57,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller\Support {
 		 */
 		public function testTheFilesPageDispatchesTheInstalledViewerEvent(): void {
 			$dispatched = [];
-			$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+			$dispatcher = $this->createMock(IEventDispatcher::class);
 			$dispatcher->expects($this->atLeastOnce())->method('dispatchTyped')->willReturnCallback(
 				callback: static function (Event $event) use (&$dispatched): void {
 					$dispatched[] = $event::class;

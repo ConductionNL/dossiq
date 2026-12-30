@@ -19,8 +19,8 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
-#[UsesClass(\OCA\Dossiq\Repair\Support\RepairSchema::class)]
 #[CoversClass(\OCA\Dossiq\Repair\Support\RepairSchemas::class)]
+#[UsesClass(\OCA\Dossiq\Repair\Support\RepairSchema::class)]
 class RepairSchemasTest extends TestCase {
 
 	/**

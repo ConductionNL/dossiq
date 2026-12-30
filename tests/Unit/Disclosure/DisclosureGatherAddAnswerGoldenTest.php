@@ -48,10 +48,10 @@ use RuntimeException;
 /**
  * Golden tests for DisclosureGatherAdd::addPicks().
  */
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureGatherAdd::class)]
 #[UsesClass(\OCA\Dossiq\Disclosure\DisclosurePickRun::class)]
 #[UsesClass(\OCA\Dossiq\Disclosure\DisclosurePickedFile::class)]
 #[UsesClass(\OCA\Dossiq\Service\Documents\CallerReadable::class)]
-#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureGatherAdd::class)]
 class DisclosureGatherAddAnswerGoldenTest extends TestCase {
 
 	/**
@@ -103,10 +103,10 @@ class DisclosureGatherAddAnswerGoldenTest extends TestCase {
 		$this->rootFolder = $this->createMock(IRootFolder::class);
 		$this->store = $this->createMock(DocumentRecordStore::class);
 		$this->collector = $this->createMock(CaseFileCollector::class);
-		$this->sources = $this->createMock(originalClassName: DisclosureSources::class);
+		$this->sources = $this->createMock(DisclosureSources::class);
 		$this->accessGuard = $this->createMock(CaseAccessQuestion::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
-		$this->collection = $this->createMock(originalClassName: DisclosureCollection::class);
+		$this->collection = $this->createMock(DisclosureCollection::class);
 		$this->user = $this->createMock(IUser::class);
 		$this->user->method('getUID')->willReturn('anna');
 	}//end setUp()

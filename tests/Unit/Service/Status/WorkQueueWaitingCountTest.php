@@ -39,17 +39,19 @@ use OCA\Dossiq\Service\WorkQueueService;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
- * @covers \OCA\Dossiq\Service\WorkQueueService::tallyWaitingOn
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\Queue\QueueUrgencySettings
- * @uses \OCA\Dossiq\Service\WorkQueueService
- * @uses \OCA\Dossiq\Service\Queue\UrgencyScorer
- * @uses \OCA\Dossiq\Service\Queue\QueueCaseFacts
  *
  * @spec openspec/specs/status-transition-engine/spec.md
  */
+#[CoversMethod(\OCA\Dossiq\Service\WorkQueueService::class, 'tallyWaitingOn')]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\QueueUrgencySettings::class)]
+#[UsesClass(\OCA\Dossiq\Service\WorkQueueService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\UrgencyScorer::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\QueueCaseFacts::class)]
 class WorkQueueWaitingCountTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
@@ -67,12 +69,12 @@ class WorkQueueWaitingCountTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->queue = new WorkQueueService(
-			settingsService: $this->createMock(originalClassName: SettingsService::class),
-			engineTasks: $this->createMock(originalClassName: EngineTaskInbox::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			urgencySettings: new QueueUrgencySettings(settings: $this->createMock(originalClassName: SettingsService::class)),
+			settingsService: $this->createMock(SettingsService::class),
+			engineTasks: $this->createMock(EngineTaskInbox::class),
+			logger: $this->createMock(LoggerInterface::class),
+			urgencySettings: new QueueUrgencySettings(settings: $this->createMock(SettingsService::class)),
 			scorer: new UrgencyScorer(dates: $this->caseDates(), logger: $this->createMock(LoggerInterface::class)),
-			caseFacts: new QueueCaseFacts(settingsService: $this->createMock(SettingsService::class), journal: $this->createMock(originalClassName: CaseJournal::class), dates: $this->caseDates(), logger: $this->createMock(LoggerInterface::class)),
+			caseFacts: new QueueCaseFacts(settingsService: $this->createMock(SettingsService::class), journal: $this->createMock(CaseJournal::class), dates: $this->caseDates(), logger: $this->createMock(LoggerInterface::class)),
 		);
 	}//end setUp()
 

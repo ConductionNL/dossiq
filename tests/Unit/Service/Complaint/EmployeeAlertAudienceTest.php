@@ -26,12 +26,13 @@ use OCP\IGroupManager;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for the employee complaint alert audience.
  *
- * @covers \OCA\Dossiq\Service\Complaint\EmployeeAlertAudience
  */
+#[CoversClass(\OCA\Dossiq\Service\Complaint\EmployeeAlertAudience::class)]
 class EmployeeAlertAudienceTest extends TestCase {
 
 	/**

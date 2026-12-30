@@ -22,9 +22,9 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
+#[CoversClass(\OCA\Dossiq\Integration\CaseLeafReader::class)]
 #[UsesClass(\OCA\Dossiq\Integration\CaseLeafRegister::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Integration\CaseLeafReader::class)]
 class CaseLeafReaderTest extends TestCase {
 
 	/**

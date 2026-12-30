@@ -33,11 +33,12 @@ use Psr\Log\LoggerInterface;
 /**
  * Every assessed document gets one in-scope review, once.
  *
+ *
  * @spec openspec/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
  */
-#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[CoversClass(\OCA\Dossiq\Repair\CreateDocumentReviews::class)]
 #[CoversClass(\OCA\Dossiq\Review\DocumentRelevance::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class CreateDocumentReviewsTest extends TestCase {
 
 	/**

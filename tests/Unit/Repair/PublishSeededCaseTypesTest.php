@@ -118,11 +118,11 @@ class FakePublishCaseTypeObjectService {
 /**
  * PublishSeededCaseTypes.
  */
+#[CoversClass(\OCA\Dossiq\Repair\PublishSeededCaseTypes::class)]
 #[UsesClass(\OCA\Dossiq\Repair\SeededCaseTypePublication::class)]
 #[UsesClass(\OCA\Dossiq\Repair\Support\RepairSchema::class)]
 #[UsesClass(\OCA\Dossiq\Repair\Support\RepairSchemas::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Repair\PublishSeededCaseTypes::class)]
 class PublishSeededCaseTypesTest extends TestCase {
 
 	/**

@@ -44,6 +44,8 @@ use Psr\Log\NullLogger;
 /**
  * REQ-WDS-001 through the controller portaliq forwards to, with the real services.
  */
+#[CoversClass(\OCA\Dossiq\Controller\PortalWooAnswerController::class)]
+#[CoversClass(\OCA\Dossiq\Portal\PortalWooAnswer::class)]
 #[UsesClass(\OCA\Dossiq\Portal\PortalAssertionVerifier::class)]
 #[UsesClass(\OCA\Dossiq\Service\AanvullingsverzoekService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\AskedItems::class)]
@@ -58,8 +60,6 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\PortalAnswerRead::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Controller\PortalWooAnswerController::class)]
-#[CoversClass(\OCA\Dossiq\Portal\PortalWooAnswer::class)]
 class PortalWooAnswerTest extends TestCase {
 
 	/**
@@ -159,7 +159,7 @@ class PortalWooAnswerTest extends TestCase {
 	 */
 	public function testTheAnswerLandsOnTheOpenRequest(): void {
 		$this->acts->expects($this->once())->method('recordWrite')
-			->with('case-87', 'answer', ['applicantAnswer'], $this->isType('string'))
+			->with('case-87', 'answer', ['applicantAnswer'], $this->callback('is_string'))
 			->willReturn(true);
 
 		$response = $this->controller(['requestId' => 'req-1', 'antwoord' => 'Het gaat om de speeltuinen in Oosthaven, 2023 tot nu'])->answer();
@@ -191,7 +191,7 @@ class PortalWooAnswerTest extends TestCase {
 		$tmp = tempnam(sys_get_temp_dir(), 'wds');
 		file_put_contents($tmp, 'kaart bytes');
 		$this->acts->expects($this->once())->method('recordWrite')
-			->with('case-87', 'answer', ['applicantAnswer', 'documents'], $this->isType('string'))
+			->with('case-87', 'answer', ['applicantAnswer', 'documents'], $this->callback('is_string'))
 			->willReturn(true);
 
 		$response = $this->controller(

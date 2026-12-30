@@ -23,11 +23,11 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
+#[CoversClass(\OCA\Dossiq\Integration\CaseLeafProvider::class)]
+#[CoversClass(\OCA\Dossiq\Integration\CaseLeafReader::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
 #[UsesClass(\OCA\Dossiq\Integration\CaseLeafRegister::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Integration\CaseLeafProvider::class)]
-#[CoversClass(\OCA\Dossiq\Integration\CaseLeafReader::class)]
 class CaseLeafProviderEdgeTest extends TestCase {
 
 	/**

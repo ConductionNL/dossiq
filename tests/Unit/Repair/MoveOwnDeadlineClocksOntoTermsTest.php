@@ -38,8 +38,10 @@ use Psr\Log\LoggerInterface;
 /**
  * Open cases that counted their own deadline move onto their statutory term, and the lead settings retire.
  *
+ *
  * @spec openspec/changes/archive/2026-12-07-one-term-capability/specs/termijn-binding/spec.md#requirement-every-clock-on-a-case-is-a-term-instance-req-term-one-01
  */
+#[CoversClass(\OCA\Dossiq\Repair\MoveOwnDeadlineClocksOntoTerms::class)]
 #[UsesClass(\OCA\Dossiq\Repair\Support\CaseClockRebind::class)]
 #[UsesClass(\OCA\Dossiq\Repair\Support\CaseTimerSweep::class)]
 #[UsesClass(\OCA\Dossiq\Repair\Support\CaseTimerSweeper::class)]
@@ -47,7 +49,6 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Dossiq\Service\Support\ReferencedUuid::class)]
 #[UsesClass(\OCA\Dossiq\Service\TermKind::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Repair\MoveOwnDeadlineClocksOntoTerms::class)]
 final class MoveOwnDeadlineClocksOntoTermsTest extends TestCase {
 	/**
 	 * Open DSO cases are bound, kept or listed, and an administrator's own lead is reported as rungs.

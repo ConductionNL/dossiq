@@ -30,8 +30,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * Characterisation tests for the in-flight contract decision link.
  */
-#[UsesClass(\OCA\Dossiq\Repair\InFlightDecisionLinkRun::class)]
 #[CoversClass(\OCA\Dossiq\Repair\LinkInFlightContractDecisionsRepair::class)]
+#[UsesClass(\OCA\Dossiq\Repair\InFlightDecisionLinkRun::class)]
 class LinkInFlightContractDecisionsRepairTest extends TestCase {
 
 	/**
@@ -72,7 +72,8 @@ class LinkInFlightContractDecisionsRepairTest extends TestCase {
 
 		$delegation = $this->createMock(ContractDecisionDelegationService::class);
 		$delegation->method('raiseContractDecision')->willReturnCallback(
-			static function (string $caseRef): string {
+			static function (array $refs): string {
+				$caseRef = $refs['caseRef'];
 				if ($caseRef === 'case-down') {
 					throw new RuntimeException('decidesk unavailable');
 				}

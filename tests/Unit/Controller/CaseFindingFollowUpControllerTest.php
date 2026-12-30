@@ -30,15 +30,15 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Approving a finding and writing its letter answer with the right status.
- *
- * @covers \OCA\Dossiq\Controller\CaseFindingFollowUpController
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseFindingFollowUpController::class)]
 class CaseFindingFollowUpControllerTest extends TestCase {
 
 	/** @var FindingApproval&MockObject */
@@ -59,10 +59,10 @@ class CaseFindingFollowUpControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->approval   = $this->createMock(originalClassName: FindingApproval::class);
-		$this->letter     = $this->createMock(originalClassName: FindingLetter::class);
-		$this->caseAccess = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
-		$this->user       = $this->createMock(originalClassName: IUser::class);
+		$this->approval   = $this->createMock(FindingApproval::class);
+		$this->letter     = $this->createMock(FindingLetter::class);
+		$this->caseAccess = $this->createMock(CaseAccessQuestionInterface::class);
+		$this->user       = $this->createMock(IUser::class);
 		$this->user->method('getUID')->willReturn('joris');
 		$this->user->method('getDisplayName')->willReturn('Joris Vink');
 	}//end setUp()
@@ -75,12 +75,12 @@ class CaseFindingFollowUpControllerTest extends TestCase {
 	 * @return CaseFindingFollowUpController
 	 */
 	private function controller(bool $signedIn = true): CaseFindingFollowUpController {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($signedIn === true ? $this->user : null);
 
 		return new CaseFindingFollowUpController(
 			appName: 'dossiq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			approval: $this->approval,
 			letter: $this->letter,
 			userSession: $session,

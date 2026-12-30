@@ -32,12 +32,11 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Dossiq\Controller\AccrualNoticeController
- */
+#[CoversClass(\OCA\Dossiq\Controller\AccrualNoticeController::class)]
 class AccrualNoticeControllerTest extends TestCase {
 
 	private const BODY = ['caseId' => 'case-1', 'receiptDate' => '2026-03-15', 'notificationChannel' => 'post', 'sender' => ' J. de Vries '];

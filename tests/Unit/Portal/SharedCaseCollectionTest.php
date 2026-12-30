@@ -30,9 +30,14 @@ use PHPUnit\Framework\TestCase;
  * "Gedeelde zaken" reads cases through co-applicant role rows only, has a page
  * of its own, and leaves "Mijn zaken" on its own portalSubject scope.
  *
+ *
  * @spec openspec/specs/portal-contribution/spec.md#requirement-a-co-applicant-reads-the-cases-shared-with-them-req-portal-031
  */
+#[CoversClass(\OCA\Dossiq\Portal\SharedCaseCollection::class)]
+#[CoversClass(\OCA\Dossiq\Portal\CitizenManifest::class)]
+#[CoversClass(\OCA\Dossiq\Portal\PortalPages::class)]
 #[UsesClass(\OCA\Dossiq\Portal\DeclaredRows::class)]
+#[CoversClass(\OCA\Dossiq\Portal\PortalContributionProvider::class)]
 #[UsesClass(\OCA\Dossiq\Portal\CitizenCaseCollection::class)]
 #[UsesClass(\OCA\Dossiq\Portal\OverviewWords::class)]
 #[UsesClass(\OCA\Dossiq\Portal\PortalConversation::class)]
@@ -41,10 +46,6 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\Dossiq\Portal\ResidentDocumentsPage::class)]
 #[UsesClass(\OCA\Dossiq\Portal\ResidentPortal::class)]
 #[UsesClass(\OCA\Dossiq\Portal\PageStartAction::class)]
-#[CoversClass(\OCA\Dossiq\Portal\SharedCaseCollection::class)]
-#[CoversClass(\OCA\Dossiq\Portal\CitizenManifest::class)]
-#[CoversClass(\OCA\Dossiq\Portal\PortalPages::class)]
-#[CoversClass(\OCA\Dossiq\Portal\PortalContributionProvider::class)]
 class SharedCaseCollectionTest extends TestCase {
 
 	/**

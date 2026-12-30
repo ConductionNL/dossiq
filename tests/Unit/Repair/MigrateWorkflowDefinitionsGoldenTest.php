@@ -43,6 +43,10 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * Pins every store call (with its system scope), every log and output line
  * of the backfill over a store holding every kind of case type.
  */
+#[CoversClass(\OCA\Dossiq\Repair\MigrateWorkflowDefinitions::class)]
+#[CoversClass(\OCA\Dossiq\Service\Workflow\BackfillSchemas::class)]
+#[CoversClass(\OCA\Dossiq\Service\Workflow\BackfillTarget::class)]
+#[CoversClass(\OCA\Dossiq\Service\Workflow\BackfillCaseType::class)]
 #[UsesClass(\OCA\Dossiq\Service\Workflow\BackfilledTemplateLabels::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
 #[UsesClass(\OCA\Dossiq\Service\Workflow\BackfilledTemplateShape::class)]
@@ -51,10 +55,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[UsesClass(\OCA\Dossiq\Service\Support\JsonEncodedStringProperties::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[UsesClass(\OCA\Dossiq\Service\Workflow\DefaultRoute::class)]
-#[CoversClass(\OCA\Dossiq\Repair\MigrateWorkflowDefinitions::class)]
-#[CoversClass(\OCA\Dossiq\Service\Workflow\BackfillSchemas::class)]
-#[CoversClass(\OCA\Dossiq\Service\Workflow\BackfillTarget::class)]
-#[CoversClass(\OCA\Dossiq\Service\Workflow\BackfillCaseType::class)]
 class MigrateWorkflowDefinitionsGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

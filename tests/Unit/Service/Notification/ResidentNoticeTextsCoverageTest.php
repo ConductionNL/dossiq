@@ -29,13 +29,15 @@ use OCA\Dossiq\Service\Notification\ResidentNoticeTexts;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Term\NoticeTemplates;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A preview without a case number shows the example number; an unknown notice is refused.
  *
- * @covers \OCA\Dossiq\Service\Notification\ResidentNoticeTexts
- * @uses   \OCA\Dossiq\Service\Term\NoticeTemplates
  */
+#[CoversClass(\OCA\Dossiq\Service\Notification\ResidentNoticeTexts::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\NoticeTemplates::class)]
 class ResidentNoticeTextsCoverageTest extends TestCase {
 
 	/**
@@ -45,7 +47,7 @@ class ResidentNoticeTextsCoverageTest extends TestCase {
 	 */
 	private function texts(): ResidentNoticeTexts {
 		return new ResidentNoticeTexts(
-			settings: $this->createMock(originalClassName: SettingsService::class),
+			settings: $this->createMock(SettingsService::class),
 			templates: new NoticeTemplates()
 		);
 	}//end texts()

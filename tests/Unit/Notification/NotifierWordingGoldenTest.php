@@ -38,10 +38,10 @@ use ReflectionClass;
 /**
  * Every subject's wording, exactly.
  */
-#[UsesClass(\OCA\Dossiq\Service\QuotaLimitLabel::class)]
-#[UsesClass(\OCA\Dossiq\Notification\DeadlineNotificationWording::class)]
 #[CoversClass(\OCA\Dossiq\Notification\Notifier::class)]
 #[CoversClass(\OCA\Dossiq\Notification\NotificationText::class)]
+#[UsesClass(\OCA\Dossiq\Service\QuotaLimitLabel::class)]
+#[UsesClass(\OCA\Dossiq\Notification\DeadlineNotificationWording::class)]
 class NotifierWordingGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/../golden/notifier-wording.json';
 

@@ -22,14 +22,14 @@ namespace OCA\Dossiq\Tests\Unit\Service\CaseDocuments;
 
 use OCA\Dossiq\Service\CaseDocuments\CasePartyIndex;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The parties of a case, matched by every way a submitted value may name one.
  *
- * @covers \OCA\Dossiq\Service\CaseDocuments\CasePartyIndex
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseDocuments\CasePartyIndex::class)]
 class CasePartyIndexTest extends TestCase {
 
 	/**

@@ -46,7 +46,7 @@ final class ReportShippedFlowAdoptionTest extends TestCase {
 	 * @param array                  $pending What outstanding() answers.
 	 */
 	private function report(array|RuntimeException $census, array $pending = []): void {
-		$adoption = $this->createMock(originalClassName: ShippedFlowAdoption::class);
+		$adoption = $this->createMock(ShippedFlowAdoption::class);
 		if ($census instanceof RuntimeException) {
 			$adoption->method('census')->willThrowException($census);
 		} else {
@@ -54,7 +54,7 @@ final class ReportShippedFlowAdoptionTest extends TestCase {
 			$adoption->method('outstanding')->with($census['flows'])->willReturn($pending);
 		}
 
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		foreach (['info', 'warning'] as $level) {
 			$output->method($level)->willReturnCallback(
 				function (string $line) use ($level): void {
@@ -63,7 +63,7 @@ final class ReportShippedFlowAdoptionTest extends TestCase {
 			);
 		}
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			function (string $message, array $context = []): void {
 				$this->logged[] = [$message, $context];

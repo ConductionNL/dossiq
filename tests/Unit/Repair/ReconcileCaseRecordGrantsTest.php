@@ -37,6 +37,8 @@ use ReflectionClass;
 use ReflectionNamedType;
 use RuntimeException;
 
+#[CoversClass(\OCA\Dossiq\Repair\ReconcileCaseRecordGrants::class)]
+#[CoversClass(\OCA\Dossiq\Service\Access\CaseRecordGrantsBackfill::class)]
 #[UsesClass(\OCA\Dossiq\Service\Access\CaseReviewerAccess::class)]
 #[UsesClass(\OCA\Dossiq\Service\Access\CaseRecordReaders::class)]
 #[UsesClass(\OCA\Dossiq\Service\Access\CaseRecordLookup::class)]
@@ -48,8 +50,6 @@ use RuntimeException;
 #[UsesClass(\OCA\Dossiq\Service\ServiceAccount\ServiceAccount::class)]
 #[UsesClass(\OCA\Dossiq\Service\ServiceAccount\ServiceAccountUnavailableException::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Repair\ReconcileCaseRecordGrants::class)]
-#[CoversClass(\OCA\Dossiq\Service\Access\CaseRecordGrantsBackfill::class)]
 class ReconcileCaseRecordGrantsTest extends TestCase {
 
 	private const CASE_ID = '44444444-4444-4444-8444-444444444444';

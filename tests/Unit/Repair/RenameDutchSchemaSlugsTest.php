@@ -32,9 +32,9 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
+#[CoversClass(\OCA\Dossiq\Repair\RenameDutchSchemaSlugs::class)]
 #[UsesClass(\OCA\Dossiq\Repair\RenameDutchSchemaSlugDecisions::class)]
 #[UsesClass(\OCA\Dossiq\Repair\SlugRenamePlan::class)]
-#[CoversClass(\OCA\Dossiq\Repair\RenameDutchSchemaSlugs::class)]
 class RenameDutchSchemaSlugsTest extends TestCase {
 
 	/**

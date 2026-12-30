@@ -60,6 +60,7 @@ use OCA\Dossiq\Tests\Support\ZrcControllerOver;
 /**
  * Wire-contract tests for ZrcController.
  *
+ *
  * The ZGW controllers inherit from ZgwController, which in turn composes the
  * NormalisesObjectRows trait, so exercising this controller necessarily runs
  * code declared on both. CI runs phpunit.xml with
@@ -67,6 +68,8 @@ use OCA\Dossiq\Tests\Support\ZrcControllerOver;
  * executed-but-unlisted code risky and fails the run — so both are declared as
  * used rather than covered.
  */
+#[CoversClass(\OCA\Dossiq\Controller\ZrcController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\ZrcNestedController::class)]
 #[UsesClass(\OCA\Dossiq\Controller\ZgwController::class)]
 #[UsesClass(\OCA\Dossiq\Support\NormalisesObjectRows::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
@@ -77,8 +80,6 @@ use OCA\Dossiq\Tests\Support\ZrcControllerOver;
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRequestParts::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\ZrcCaseReadAccess::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\ZrcRelatedCases::class)]
-#[CoversClass(\OCA\Dossiq\Controller\ZrcController::class)]
-#[CoversClass(\OCA\Dossiq\Controller\ZrcNestedController::class)]
 class ZrcControllerContractTest extends TestCase {
 
 	use StubsObjectStoreBridge;
@@ -150,16 +151,16 @@ class ZrcControllerContractTest extends TestCase {
 			l10n: $this->l10n,
 			caseRelationService: $this->caseRelationService,
 			statusEffects: $this->createMock(ZrcStatusEffects::class),
-			joinHoming: $this->createMock(originalClassName: DocumentJoinHoming::class),
-			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			joinHoming: $this->createMock(DocumentJoinHoming::class),
+			mappings: $this->createMock(ZgwMappingServiceInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			openRegister: $this->bridgeOf($this->zgwService)
 		);
 		$this->nested = new ZrcNestedController(
 			request: $this->request,
 			zgwService: $this->zgwService,
 			zaken: $this->controller,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			openRegister: $this->bridgeOf($this->zgwService)
 		);
 	}//end setUp()

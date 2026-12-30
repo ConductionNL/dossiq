@@ -38,12 +38,12 @@ use PHPUnit\Framework\TestCase;
 /**
  * The lifecycle seed's less travelled paths.
  */
+#[CoversClass(\OCA\Dossiq\Repair\CaseFlowSeedLifecycle::class)]
 #[UsesClass(\OCA\Dossiq\Repair\CaseFlowSeedRun::class)]
 #[UsesClass(\OCA\Dossiq\Repair\CaseFlowSeedPhaseBackfill::class)]
 #[UsesClass(\OCA\Dossiq\Service\Workflow\BackfilledTemplateShape::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Repair\CaseFlowSeedLifecycle::class)]
 class CaseFlowSeedLifecycleCoverageTest extends TestCase {
 
 	/**
@@ -167,7 +167,7 @@ class CaseFlowSeedLifecycleCoverageTest extends TestCase {
 			['id' => 'st-intake', 'name' => 'Ontvangen', 'role' => 'intake', 'order' => 1],
 			['id' => 'st-done', 'name' => 'Afgehandeld', 'role' => 'closed', 'order' => 2, 'isFinal' => true],
 		];
-		$lookup = $this->createMock(originalClassName: StatusTypeLookupInterface::class);
+		$lookup = $this->createMock(StatusTypeLookupInterface::class);
 		$lookup->method('rowsOf')->willReturn($rows);
 		$lookup->method('statusesOf')->willReturn(array_column($rows, 'name', 'id'));
 
@@ -175,7 +175,7 @@ class CaseFlowSeedLifecycleCoverageTest extends TestCase {
 			objectService: $store,
 			schemas: ['register' => 'dossiq', 'caseType' => 'caseType', 'statusType' => 'statusType'],
 			data: [],
-			output: $this->createMock(originalClassName: IOutput::class)
+			output: $this->createMock(IOutput::class)
 		);
 		$run->caseTypeId = 'ct-1';
 

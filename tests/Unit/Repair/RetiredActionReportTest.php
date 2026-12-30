@@ -30,9 +30,9 @@ use RuntimeException;
 /**
  * Characterisation tests for the retired automatic action report.
  */
+#[CoversClass(\OCA\Dossiq\Repair\RewriteRetiredFlowNodes::class)]
 #[UsesClass(\OCA\Dossiq\Repair\RetiredActionReport::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Repair\RewriteRetiredFlowNodes::class)]
 class RetiredActionReportTest extends TestCase {
 
 	/**

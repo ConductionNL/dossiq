@@ -13,12 +13,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Support;
 
 use OCA\Dossiq\Service\Support\DescribesValues;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Strings as themselves, anything else by type.
  *
- * @covers \OCA\Dossiq\Service\Support\DescribesValues
  */
+#[CoversClass(\OCA\Dossiq\Service\Support\DescribesValues::class)]
 final class DescribesValuesTest extends TestCase {
 
 	/**

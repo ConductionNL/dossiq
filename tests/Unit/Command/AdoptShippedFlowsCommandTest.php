@@ -24,13 +24,12 @@ use OCA\Dossiq\Command\AdoptShippedFlowsCommand;
 use OCA\Dossiq\Service\Flow\ShippedFlowAdoption;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 
-/**
- * @covers \OCA\Dossiq\Command\AdoptShippedFlowsCommand
- */
+#[CoversClass(\OCA\Dossiq\Command\AdoptShippedFlowsCommand::class)]
 class AdoptShippedFlowsCommandTest extends TestCase {
 
 	/**

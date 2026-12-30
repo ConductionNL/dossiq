@@ -35,12 +35,12 @@ use OCA\Dossiq\Service\WorkflowDefinitionService;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Task\TaskDeclarationReader
- * @uses \OCA\Dossiq\Service\Task\TaskDeclaration
- * @uses \OCA\Dossiq\Service\Workflow\WorkflowJsonProperty
- */
+#[CoversClass(\OCA\Dossiq\Service\Task\TaskDeclarationReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Task\TaskDeclaration::class)]
+#[UsesClass(\OCA\Dossiq\Service\Workflow\WorkflowJsonProperty::class)]
 class TaskDeclarationReaderMatchingTest extends TestCase {
 
 	/**

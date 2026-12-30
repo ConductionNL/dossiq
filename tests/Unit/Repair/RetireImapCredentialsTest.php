@@ -45,6 +45,7 @@ use RuntimeException;
 /**
  * Covers the deletion, the key it keeps, both namespaces, and the failure path.
  *
+ *
  * @spec openspec/specs/inbound-mail-filters/spec.md
  */
 #[CoversClass(\OCA\Dossiq\Repair\RetireImapCredentials::class)]

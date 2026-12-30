@@ -36,11 +36,12 @@ use Psr\Log\LoggerInterface;
 /**
  * One objection-period trigger handed to the remedy term of its decision.
  *
+ *
  * @spec openspec/changes/archive/2026-12-07-one-term-capability/specs/termijn-binding/spec.md#requirement-what-happens-when-a-remedy-term-expires-is-declared-req-term-one-02
  */
+#[CoversClass(\OCA\Dossiq\Repair\Support\ObjectionTriggerRebind::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\FlowTimerEngine::class)]
 #[UsesClass(\OCA\Dossiq\Service\TermKind::class)]
-#[CoversClass(\OCA\Dossiq\Repair\Support\ObjectionTriggerRebind::class)]
 final class ObjectionTriggerRebindTest extends TestCase {
 	/**
 	 * A decision without a remedy term gets one from the announcement day.

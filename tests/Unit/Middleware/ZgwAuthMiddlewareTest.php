@@ -33,9 +33,9 @@ use Psr\Log\LoggerInterface;
 /**
  * Unit tests for the ZgwAuthMiddleware class.
  */
+#[CoversClass(\OCA\Dossiq\Middleware\ZgwAuthMiddleware::class)]
 #[UsesClass(\OCA\Dossiq\Middleware\ZgwAuthException::class)]
 #[UsesClass(\OCA\Dossiq\Service\CaseDocuments\DeclaredClassificationLevels::class)]
-#[CoversClass(\OCA\Dossiq\Middleware\ZgwAuthMiddleware::class)]
 class ZgwAuthMiddlewareTest extends TestCase {
 
 	/**

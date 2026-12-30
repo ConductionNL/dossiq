@@ -27,17 +27,18 @@ use OCA\Dossiq\Service\Zgw\ZgwRuleLookups;
 use OCA\Dossiq\Service\Zgw\ZgwRuleResults;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Each answer of the three checks, with the store holding, missing or drafting the object.
  *
- * @covers \OCA\Dossiq\Service\Zgw\ZgwReferenceResolver
- * @uses   \OCA\Dossiq\Service\FieldValidator
- * @uses   \OCA\Dossiq\Service\Zgw\ZgwRuleLookups
- * @uses   \OCA\Dossiq\Service\Zgw\ZgwRuleResults
- *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md#task-decomp-041
  */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\ZgwReferenceResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\FieldValidator::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRuleLookups::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRuleResults::class)]
 class ZgwReferenceResolverTest extends TestCase {
 
 	/**
@@ -59,7 +60,7 @@ class ZgwReferenceResolverTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -228,7 +229,7 @@ class ZgwReferenceResolverTest extends TestCase {
 	 * @return ZgwReferenceResolver
 	 */
 	private function resolver(?object $store, string $register='5', string $schema='7'): ZgwReferenceResolver {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturn($schema);
 
 		$lookups = new ZgwRuleLookups(settingsService: $settings);

@@ -46,6 +46,7 @@ use RuntimeException;
 /**
  * A resource without a mapping, a failing update, and an update that carries content.
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\DrcDocumentUpdate::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\DrcLockCheck::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\MappedObjectCalls::class)]
 #[UsesClass(\OCA\Dossiq\Controller\EioDocument::class)]
@@ -54,7 +55,6 @@ use RuntimeException;
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwFieldMapping::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwInboundMapping::class)]
 #[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwOutboundMapping::class)]
-#[CoversClass(\OCA\Dossiq\Controller\Support\DrcDocumentUpdate::class)]
 class DrcDocumentUpdateCoverageTest extends TestCase {
 
 	use StubsObjectStoreBridge;
@@ -100,9 +100,9 @@ class DrcDocumentUpdateCoverageTest extends TestCase {
 		$this->store = new DrcFakeObjectService();
 		$this->store->objects['doc-1'] = ['id' => 'doc-1', 'title' => 'old', 'locked' => true, 'lockId' => 'abc'];
 
-		$this->documents  = $this->createMock(originalClassName: ZgwDocumentServiceInterface::class);
-		$this->logger     = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->zgwService = $this->createMock(originalClassName: ZgwServiceInterface::class);
+		$this->documents  = $this->createMock(ZgwDocumentServiceInterface::class);
+		$this->logger     = $this->createMock(LoggerInterface::class);
+		$this->zgwService = $this->createMock(ZgwServiceInterface::class);
 		$this->bridgeOf(zgw: $this->zgwService)->method('objectService')->willReturn(value: $this->store);
 	}//end setUp()
 
@@ -112,13 +112,13 @@ class DrcDocumentUpdateCoverageTest extends TestCase {
 	 * @return DrcDocumentUpdate The helper.
 	 */
 	private function update(): DrcDocumentUpdate {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(argumentIndex: 0);
 
 		return new DrcDocumentUpdate(
 			zgwService: $this->zgwService,
 			documents: $this->documents,
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			l10n: $l10n,
 			objects: new MappedObjectCalls(),
 			logger: $this->logger,
@@ -166,7 +166,7 @@ class DrcDocumentUpdateCoverageTest extends TestCase {
 		$body = ['titel' => 'new', 'lock' => 'abc', 'inhoud' => 'aGVsbG8='];
 		$this->zgwService->method('loadMappingConfig')->willReturn(value: ['sourceRegister' => '5', 'sourceSchema' => '7']);
 		$this->partsOf(zgw: $this->zgwService)->method('body')->willReturn(value: $body);
-		$rules = $this->createMock(originalClassName: ZgwBusinessRulesServiceInterface::class);
+		$rules = $this->createMock(ZgwBusinessRulesServiceInterface::class);
 		$rules->method('validate')->willReturn(value: ['valid' => true, 'enrichedBody' => $body]);
 		$this->resourcesOf(zgw: $this->zgwService)->method('rules')->willReturn(value: $rules);
 		$this->mappingOf(zgw: $this->zgwService)->method('inboundEntity')->willReturn(value: new \stdClass());

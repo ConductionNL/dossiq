@@ -92,6 +92,22 @@ final class TermTimerFields {
 	}//end metadata()
 
 	/**
+	 * The rule that fires on the breach itself: medium priority, no role notified, no incident.
+	 *
+	 * @param string $message The message key.
+	 *
+	 * @return array<string, mixed> The rule.
+	 *
+	 * @spec openspec/changes/archive/2026-11-21-termijnbewaking-op-engine-timers/tasks.md
+	 */
+	public function breachRule(string $message): array {
+		return array_merge(
+			self::PAUSE_EXPIRED_RULE,
+			['notifyRole' => [], 'priority' => 'medium', 'message' => $message]
+		);
+	}//end breachRule()
+
+	/**
 	 * The rules of a hersteltermijn helper timer: the expiry, then one per reminder.
 	 *
 	 * @param array<int, int> $offsets Days before the pause ends, one per reminder.

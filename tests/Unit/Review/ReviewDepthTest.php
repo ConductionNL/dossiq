@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Depth per document type, and the seeded sample of pages.
  *
+ *
  * @spec openspec/specs/document-review/spec.md#requirement-review-depth-is-set-per-document-type-on-the-case-type-and-recorded-req-wrt-004
  */
 #[CoversClass(\OCA\Dossiq\Review\ReviewDepth::class)]

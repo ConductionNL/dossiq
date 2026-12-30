@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Tests\Support\AuthoredText;
 
@@ -33,10 +34,10 @@ use OCA\Dossiq\Tests\Support\AuthoredText;
  * `Inspectie`, a status of `toezichtzaak-milieu`), and the template was
  * dropped on every install without a run saying which status was missing.
  *
- * @coversNothing
  *
  * @spec openspec/changes/archive/2026-10-30-vth-package/tasks.md#task-3
  */
+#[CoversNothing]
 class PackageFlowStatusReferencesTest extends TestCase {
 
 	/**

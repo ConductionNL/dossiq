@@ -44,6 +44,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * What a release, a not-junk correction and a filing by hand send through the intake and write in the log.
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\IntakeFilingActs::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\IntakeEntries::class)]
 #[UsesClass(\OCA\Dossiq\Controller\Support\IntakeRoleGate::class)]
 #[UsesClass(\OCA\Dossiq\Controller\ManualFiling::class)]
@@ -51,7 +52,6 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\Dossiq\Service\Email\InboundMessage::class)]
 #[UsesClass(\OCA\Dossiq\Service\Email\InboundMessageRow::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SessionUid::class)]
-#[CoversClass(\OCA\Dossiq\Controller\Support\IntakeFilingActs::class)]
 final class IntakeFilingActsFilingTest extends TestCase {
 
 	/**

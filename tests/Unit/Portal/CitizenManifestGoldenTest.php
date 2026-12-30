@@ -33,13 +33,13 @@ use PHPUnit\Framework\TestCase;
 /**
  * The resident's manifest declarations, exactly.
  */
+#[CoversClass(\OCA\Dossiq\Portal\CitizenManifest::class)]
 #[UsesClass(\OCA\Dossiq\Portal\CitizenCaseCollection::class)]
 #[UsesClass(\OCA\Dossiq\Portal\PortalConversation::class)]
 #[UsesClass(\OCA\Dossiq\Portal\JointFilingAction::class)]
 #[UsesClass(\OCA\Dossiq\Portal\PortalStarts::class)]
 #[UsesClass(\OCA\Dossiq\Portal\PortalThemes::class)]
 #[UsesClass(\OCA\Dossiq\Portal\SharedCaseCollection::class)]
-#[CoversClass(\OCA\Dossiq\Portal\CitizenManifest::class)]
 class CitizenManifestGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/../golden/citizen-manifest.json';
 

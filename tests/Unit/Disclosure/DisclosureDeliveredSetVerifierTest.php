@@ -38,11 +38,11 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 /**
  * REQ-WDS-003 on the verifier, over a set the real writer wrote.
  */
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureDeliveredSetVerifier::class)]
 #[UsesClass(\OCA\Dossiq\Disclosure\DisclosureDeliveredSetWriter::class)]
 #[UsesClass(\OCA\Dossiq\Disclosure\DisclosureCaseDocuments::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureDeliveredSetVerifier::class)]
 class DisclosureDeliveredSetVerifierTest extends TestCase {
 
 	/**
@@ -92,7 +92,7 @@ class DisclosureDeliveredSetVerifierTest extends TestCase {
 			sets: $writer,
 			documents: new DisclosureCaseDocuments(
 				settingsService: $settings,
-				rootFolder: $this->createMock(originalClassName: IRootFolder::class),
+				rootFolder: $this->createMock(IRootFolder::class),
 				logger: new NullLogger()
 			),
 		);

@@ -30,9 +30,9 @@ use OCA\Dossiq\Service\ObjectSchemaSlugResolver;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -216,7 +216,7 @@ class BezwaarLegalHoldApplyTest extends TestCase {
 		$this->held = ['case-2', 'case-3'];
 
 		$this->created(slug: 'objection', object: ['case' => 'case-1']);
-		$this->created(slug: 'beroep', object: ['case' => 'case-2']);
+		$this->created(slug: 'appeal', object: ['case' => 'case-2']);
 		$this->created(slug: 'appealDecision', object: ['case' => 'case-3']);
 		$this->created(slug: 'appealDecision', object: ['case' => 'case-4']);
 		$this->created(slug: 'objection', object: ['case' => 'case-boom']);
@@ -255,18 +255,18 @@ class BezwaarLegalHoldApplyTest extends TestCase {
 		$this->declareOpenRegisterClasses();
 		$this->held = ['case-9'];
 
-		$this->created(slug: 'bezwaarDecision', object: ['objectionProceeding' => 'objection-1']);
-		$this->created(slug: 'bezwaarDecision', object: ['objectionProceeding' => 'objection-missing']);
-		$this->created(slug: 'bezwaarDecision', object: ['objectionProceeding' => 'objection-text']);
-		$this->created(slug: 'bezwaarDecision', object: ['objectionProceeding' => 'objection-2']);
-		$this->created(slug: 'bezwaarDecision', object: ['objectionProceeding' => 'objection-boom']);
+		$this->created(slug: 'objectionDecision', object: ['objectionProceeding' => 'objection-1']);
+		$this->created(slug: 'objectionDecision', object: ['objectionProceeding' => 'objection-missing']);
+		$this->created(slug: 'objectionDecision', object: ['objectionProceeding' => 'objection-text']);
+		$this->created(slug: 'objectionDecision', object: ['objectionProceeding' => 'objection-2']);
+		$this->created(slug: 'objectionDecision', object: ['objectionProceeding' => 'objection-boom']);
 
 		$this->assertSame(
 			[
 				'find objection-1 false false',
 				'find case-9 false false',
 				'has case-9',
-				'release case-9: Awb-procedure (bezwaarDecision) afgehandeld — archivering hervat',
+				'release case-9: Awb-procedure (objectionDecision) afgehandeld — archivering hervat',
 				'find objection-missing false false',
 				'find objection-text false false',
 				'find objection-2 false false',

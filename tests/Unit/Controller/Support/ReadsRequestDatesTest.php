@@ -30,8 +30,8 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-#[UsesClass(\OCA\Dossiq\Controller\Support\ReadsJsonRequests::class)]
 #[CoversClass(\OCA\Dossiq\Controller\Support\ReadsRequestDates::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ReadsJsonRequests::class)]
 class ReadsRequestDatesTest extends TestCase {
 
 	/**

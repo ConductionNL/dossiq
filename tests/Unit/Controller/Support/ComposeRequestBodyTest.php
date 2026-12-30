@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * What a compose request names: its template and the fields it sets.
  *
+ *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 #[CoversClass(\OCA\Dossiq\Controller\Support\ComposeRequestBody::class)]

@@ -29,10 +29,10 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
+#[CoversClass(\OCA\Dossiq\Repair\ArmTermijnEngineTimers::class)]
 #[UsesClass(\OCA\Dossiq\Repair\Support\RepairSchema::class)]
 #[UsesClass(\OCA\Dossiq\Repair\Support\RepairSchemas::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Repair\ArmTermijnEngineTimers::class)]
 class ArmTermijnEngineTimersBranchesTest extends TestCase {
 
 	/**
@@ -77,8 +77,8 @@ class ArmTermijnEngineTimersBranchesTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->settings = $this->createMock(SettingsService::class);
-		$this->timers = $this->createMock(originalClassName: TermTimerService::class);
-		$this->terms = $this->createMock(originalClassName: TermService::class);
+		$this->timers = $this->createMock(TermTimerService::class);
+		$this->terms = $this->createMock(TermService::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->messages = [];
 	}//end setUp()

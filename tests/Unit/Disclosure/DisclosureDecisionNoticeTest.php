@@ -39,9 +39,9 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureDecisionNotice::class)]
 #[UsesClass(\OCA\Dossiq\Portal\PortalContributionProvider::class)]
 #[UsesClass(\OCA\Dossiq\Disclosure\PublishedDecision::class)]
-#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureDecisionNotice::class)]
 class DisclosureDecisionNoticeTest extends TestCase {
 
 	/**

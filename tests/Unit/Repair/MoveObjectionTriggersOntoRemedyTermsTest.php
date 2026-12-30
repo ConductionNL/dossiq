@@ -34,13 +34,14 @@ use Psr\Log\LoggerInterface;
 /**
  * Active triggers are handed over and switched off; one that cannot be bound is listed and left on.
  *
+ *
  * @spec openspec/changes/archive/2026-12-07-one-term-capability/specs/termijn-binding/spec.md#requirement-what-happens-when-a-remedy-term-expires-is-declared-req-term-one-02
  */
+#[CoversClass(\OCA\Dossiq\Repair\MoveObjectionTriggersOntoRemedyTerms::class)]
 #[UsesClass(\OCA\Dossiq\Repair\Support\ObjectionTriggerRebind::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\FlowTimerEngine::class)]
 #[UsesClass(\OCA\Dossiq\Service\TermKind::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Repair\MoveObjectionTriggersOntoRemedyTerms::class)]
 final class MoveObjectionTriggersOntoRemedyTermsTest extends TestCase {
 	/**
 	 * Two triggers bind, one is reported and stays active.

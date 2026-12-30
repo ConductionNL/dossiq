@@ -26,10 +26,10 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 
+#[CoversClass(\OCA\Dossiq\Service\Publication\CasePublicationState::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
 #[UsesClass(\OCA\Dossiq\Service\Publication\PublicationResultLink::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Service\Publication\CasePublicationState::class)]
 class WooCaseLedgerTest extends TestCase {
 
 	private SettingsService&MockObject $settings;
@@ -196,7 +196,7 @@ class WooCaseLedgerTest extends TestCase {
 	}//end testWithoutADeliveredSetWriterTheSendAloneAnswers()
 
 	public function testWithADeliveredSetWriterDeliveryAndWithdrawalGoThroughIt(): void {
-		$sets = $this->createMock(originalClassName: DisclosureDeliveredSetWriter::class);
+		$sets = $this->createMock(DisclosureDeliveredSetWriter::class);
 		$send = static fn (): string => 'pub-1';
 		$sets->expects($this->once())->method('deliver')
 			->with('case-1', 'dec-1', [['id' => 'f-1']], $send)

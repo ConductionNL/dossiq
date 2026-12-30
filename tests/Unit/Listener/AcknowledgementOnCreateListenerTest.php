@@ -57,13 +57,13 @@ class AcknowledgementOnCreateListenerTest extends TestCase {
 	 * @return AcknowledgementOnCreateListener The listener.
 	 */
 	private function listener(string $slug, IJobList $jobList): AcknowledgementOnCreateListener {
-		$resolver = $this->createMock(originalClassName: ObjectSchemaSlugResolver::class);
+		$resolver = $this->createMock(ObjectSchemaSlugResolver::class);
 		$resolver->method('resolveFromPayload')->willReturn($slug);
 
 		return new AcknowledgementOnCreateListener(
 			jobList: $jobList,
 			slugResolver: $resolver,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end listener()
 
@@ -92,7 +92,7 @@ class AcknowledgementOnCreateListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testACreatedCaseQueuesItsAcknowledgement(): void {
-		$jobList = $this->createMock(originalClassName: IJobList::class);
+		$jobList = $this->createMock(IJobList::class);
 		$jobList->expects($this->once())
 			->method('add')
 			->with(
@@ -106,12 +106,35 @@ class AcknowledgementOnCreateListenerTest extends TestCase {
 	}//end testACreatedCaseQueuesItsAcknowledgement()
 
 	/**
+	 * A case a resync re-imports is not acknowledged again.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/quiet-resync-notifies-nobody/specs/case-notifications/spec.md
+	 */
+	public function testAQuietlyWrittenCaseQueuesNoAcknowledgement(): void {
+		$jobList = $this->createMock(IJobList::class);
+		$jobList->expects($this->never())->method('add');
+
+		$entity = new ObjectEntity();
+		$entity->setUuid('case-9');
+		$entity->setObject(['id' => 'case-9']);
+		$quiet = new class($entity) extends ObjectCreatedEvent {
+			public function isQuiet(): bool {
+				return true;
+			}
+		};
+
+		$this->listener(slug: 'case', jobList: $jobList)->handle($quiet);
+	}//end testAQuietlyWrittenCaseQueuesNoAcknowledgement()
+
+	/**
 	 * An object of another schema is left alone.
 	 *
 	 * @return void
 	 */
 	public function testAnotherSchemaIsLeftAlone(): void {
-		$jobList = $this->createMock(originalClassName: IJobList::class);
+		$jobList = $this->createMock(IJobList::class);
 		$jobList->expects($this->never())->method('add');
 
 		$this->listener(slug: 'caseTask', jobList: $jobList)->handle($this->event(object: ['id' => 't1']));
@@ -129,7 +152,7 @@ class AcknowledgementOnCreateListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnresolvableSchemaQueuesNothing(): void {
-		$jobList = $this->createMock(originalClassName: IJobList::class);
+		$jobList = $this->createMock(IJobList::class);
 		$jobList->expects($this->never())->method('add');
 
 		$this->listener(slug: '', jobList: $jobList)->handle($this->event(object: ['id' => 'x1']));
@@ -141,7 +164,7 @@ class AcknowledgementOnCreateListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testACaseWithoutAnIdQueuesNothing(): void {
-		$jobList = $this->createMock(originalClassName: IJobList::class);
+		$jobList = $this->createMock(IJobList::class);
 		$jobList->expects($this->never())->method('add');
 
 		$entity = new ObjectEntity();
@@ -158,7 +181,7 @@ class AcknowledgementOnCreateListenerTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-the-case-create-must-carry-its-term-fields
 	 */
 	public function testADraftIsAcknowledgedWhenItIsSentNotWhenItIsSaved(): void {
-		$jobList = $this->createMock(originalClassName: IJobList::class);
+		$jobList = $this->createMock(IJobList::class);
 		$jobList->expects($this->once())
 			->method('add')
 			->with(AcknowledgementDispatchJob::class, ['caseId' => 'case-d', 'attempt' => 1]);

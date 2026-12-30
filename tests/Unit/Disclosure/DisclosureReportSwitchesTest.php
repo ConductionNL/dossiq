@@ -34,11 +34,12 @@ use PHPUnit\Framework\TestCase;
 /**
  * The switches are off unless an administrator said yes, and the throughput needs an existing reader group.
  *
+ *
  * @spec openspec/specs/woo-review-reports/spec.md#requirement-both-reports-are-opt-in-per-organisation-off-by-default-req-wrr-001
  */
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureReportSwitches::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[UsesClass(\OCA\Dossiq\Service\Settings\RenamedSettingKeys::class)]
-#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureReportSwitches::class)]
 class DisclosureReportSwitchesTest extends TestCase {
 
 	/**
@@ -185,10 +186,10 @@ class DisclosureReportSwitchesTest extends TestCase {
 	 * @return IUserSession The session.
 	 */
 	private function sessionOf(?string $uid): IUserSession {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$user    = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 

@@ -35,13 +35,15 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for CaseCopyService.
  *
- * @covers \OCA\Dossiq\Service\CaseCopyService
- * @uses \OCA\Dossiq\Service\DocumentLinkStore
  */
+#[CoversClass(\OCA\Dossiq\Service\CaseCopyService::class)]
+#[UsesClass(\OCA\Dossiq\Service\DocumentLinkStore::class)]
 class CaseCopyServiceTest extends TestCase {
 
 	/**

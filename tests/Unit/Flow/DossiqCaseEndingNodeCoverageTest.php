@@ -38,8 +38,10 @@ use UnexpectedValueException;
 /**
  * Covers what DossiqCaseEndingNodeTest leaves out.
  */
-#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[CoversClass(\OCA\Dossiq\Flow\DossiqCaseEndingNode::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Flow\FlowItemCaseId::class)]
+#[UsesClass(\OCA\Dossiq\Flow\FlowStepRefusal::class)]
 class DossiqCaseEndingNodeCoverageTest extends TestCase {
 
 	/**
@@ -69,9 +71,9 @@ class DossiqCaseEndingNodeCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->endings = $this->createMock(originalClassName: CaseEndingActs::class);
-		$this->urls = $this->createMock(originalClassName: IURLGenerator::class);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$this->endings = $this->createMock(CaseEndingActs::class);
+		$this->urls = $this->createMock(IURLGenerator::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => '[nl] ' . $text);
 		$this->node = new DossiqCaseEndingNode(endings: $this->endings, l10n: $l10n, urls: $this->urls);
 	}//end setUp()

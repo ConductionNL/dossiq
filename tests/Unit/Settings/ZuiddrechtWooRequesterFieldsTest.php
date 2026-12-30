@@ -69,7 +69,7 @@ class ZuiddrechtWooRequesterFieldsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSetSeedsWooRequests(): void {
-		$this->assertGreaterThanOrEqual(expected: 10, actual: count($this->wooRequests()));
+		$this->assertGreaterThanOrEqual(10, actual: count($this->wooRequests()));
 	}//end testTheSetSeedsWooRequests()
 
 	/**

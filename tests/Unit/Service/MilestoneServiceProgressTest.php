@@ -29,13 +29,16 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Per-case milestone progress, marking a milestone and reversing one.
  *
- * @covers \OCA\Dossiq\Service\MilestoneService
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Service\MilestoneService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Milestone\MilestoneDurations::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class MilestoneServiceProgressTest extends TestCase {
 
 	/**
@@ -72,10 +75,10 @@ class MilestoneServiceProgressTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->settings = $this->createMock(originalClassName: SettingsService::class);
-		$this->repository = $this->createMock(originalClassName: MilestoneRepository::class);
-		$this->detector = $this->createMock(originalClassName: StalledCaseDetector::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->settings = $this->createMock(SettingsService::class);
+		$this->repository = $this->createMock(MilestoneRepository::class);
+		$this->detector = $this->createMock(StalledCaseDetector::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -131,7 +134,7 @@ class MilestoneServiceProgressTest extends TestCase {
 		$this->repository->expects($this->never())->method('findRecords');
 
 		$this->assertSame(
-			expected: ['milestones' => [], 'reached' => 0, 'total' => 0, 'percentage' => 0],
+			expected: ['milestones' => [], 'reached' => 0, 'total' => 0, 'percentage' => 0, 'durations' => []],
 			actual: $this->service()->getCaseProgress(caseId: 'case-1', caseTypeId: 'type-1')
 		);
 	}//end testCaseProgressWithoutDefinitionsIsEmpty()
@@ -170,6 +173,8 @@ class MilestoneServiceProgressTest extends TestCase {
 				'reached' => true,
 				'reachedAt' => '2026-01-02T10:00:00',
 				'reachedBy' => 'alice',
+				'triggerSource' => null,
+				'triggeredBy' => 'alice',
 			],
 			actual: $progress['milestones'][0]
 		);
@@ -186,10 +191,84 @@ class MilestoneServiceProgressTest extends TestCase {
 				'reached' => false,
 				'reachedAt' => null,
 				'reachedBy' => null,
+				'triggerSource' => null,
+				'triggeredBy' => null,
 			],
 			actual: $progress['milestones'][2]
 		);
 	}//end testCaseProgressJoinsDefinitionsAndRecords()
+
+	/**
+	 * Each reached milestone names how and by whom it was reached, and the answer carries the
+	 * time between consecutive reached milestones, in the order they were reached.
+	 *
+	 * @return void
+	 */
+	public function testProgressCarriesTheTriggerAndTheDurationsBetweenReachedMilestones(): void {
+		$this->repository->method('findDefinitions')->willReturn(
+			[
+				['id' => 'd1', 'identifier' => 'intake', 'order' => 1],
+				['id' => 'd2', 'identifier' => 'assessment', 'order' => 2],
+				['id' => 'd3', 'identifier' => 'decision', 'order' => 3],
+				['id' => 'd4', 'identifier' => 'closed', 'order' => 4],
+			]
+		);
+		$this->repository->method('findRecords')->willReturn(
+			[
+				['milestoneDefinition' => 'd1', 'reachedAt' => '2026-03-01T09:00:00', 'reachedBy' => 'alice', 'trigger' => 'manual'],
+				['milestoneDefinition' => 'd3', 'reachedAt' => '2026-03-15T09:00:00', 'reachedBy' => 'flow-7', 'trigger' => 'workflow'],
+				['milestoneDefinition' => 'd2', 'reachedAt' => '2026-03-05T09:00:00', 'reachedBy' => 'bob', 'trigger' => 'manual'],
+			]
+		);
+
+		$progress = $this->service()->getCaseProgress(caseId: 'case-1', caseTypeId: 'type-1');
+
+		$this->assertSame(expected: 'manual', actual: $progress['milestones'][0]['triggerSource']);
+		$this->assertSame(expected: 'alice', actual: $progress['milestones'][0]['triggeredBy']);
+		$this->assertSame(expected: 'workflow', actual: $progress['milestones'][2]['triggerSource']);
+		$this->assertSame(expected: 'flow-7', actual: $progress['milestones'][2]['triggeredBy']);
+		$this->assertNull(actual: $progress['milestones'][3]['triggerSource']);
+		$this->assertSame(
+			expected: [
+				['from' => 'intake', 'to' => 'assessment', 'seconds' => 345600, 'days' => 4],
+				['from' => 'assessment', 'to' => 'decision', 'seconds' => 864000, 'days' => 10],
+			],
+			actual: $progress['durations']
+		);
+	}//end testProgressCarriesTheTriggerAndTheDurationsBetweenReachedMilestones()
+
+	/**
+	 * A milestone reached without a readable time adds no duration.
+	 *
+	 * @return void
+	 */
+	public function testAMilestoneWithoutAReadableTimeAddsNoDuration(): void {
+		$this->repository->method('findDefinitions')->willReturn(
+			[
+				['id' => 'd1', 'identifier' => 'intake', 'order' => 1],
+				['id' => 'd2', 'identifier' => 'assessment', 'order' => 2],
+			]
+		);
+		$this->repository->method('findRecords')->willReturn(
+			[
+				['milestoneDefinition' => 'd1', 'reachedAt' => '2026-03-01T09:00:00', 'reachedBy' => 'alice'],
+				['milestoneDefinition' => 'd2', 'reachedAt' => 'not a time', 'reachedBy' => 'bob'],
+			]
+		);
+
+		$this->assertSame(expected: [], actual: $this->service()->getCaseProgress(caseId: 'case-1', caseTypeId: 'type-1')['durations']);
+	}//end testAMilestoneWithoutAReadableTimeAddsNoDuration()
+
+	/**
+	 * The reversal group of a case is whatever the repository reads from its case type.
+	 *
+	 * @return void
+	 */
+	public function testReversalGroupIsTheRepositorysAnswer(): void {
+		$this->repository->method('findReversalGroup')->with('case-1')->willReturn('dossiq-coordinatoren');
+
+		$this->assertSame(expected: 'dossiq-coordinatoren', actual: $this->service()->reversalGroupOnCase(caseId: 'case-1'));
+	}//end testReversalGroupIsTheRepositorysAnswer()
 
 	/**
 	 * A case whose type does not resolve has no progress.

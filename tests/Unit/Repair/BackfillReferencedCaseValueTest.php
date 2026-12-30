@@ -27,10 +27,10 @@ use RuntimeException;
 /**
  * Characterisation tests for BackfillReferencedCaseValue.
  */
-#[UsesClass(\OCA\Dossiq\Repair\CaseValueBackfill::class)]
-#[UsesClass(\OCA\Dossiq\Repair\PendingCaseValue::class)]
 #[CoversClass(\OCA\Dossiq\Repair\BackfillReferencedCaseValue::class)]
 #[CoversClass(\OCA\Dossiq\Repair\BackfillCaseStatusRole::class)]
+#[UsesClass(\OCA\Dossiq\Repair\CaseValueBackfill::class)]
+#[UsesClass(\OCA\Dossiq\Repair\PendingCaseValue::class)]
 class BackfillReferencedCaseValueTest extends TestCase {
 
 	/**

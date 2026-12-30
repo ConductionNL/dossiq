@@ -28,6 +28,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
+#[CoversClass(\OCA\Dossiq\Repair\RearmBeslistermijnTimers::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\CaseDeadlineMirror::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\TermInstanceStore::class)]
 #[UsesClass(\OCA\Dossiq\Service\TermKind::class)]
@@ -36,7 +37,6 @@ use RuntimeException;
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\MirroredCaseDeadline::class)]
 #[UsesClass(\OCA\Dossiq\Service\Term\StatutoryTermReading::class)]
-#[CoversClass(\OCA\Dossiq\Repair\RearmBeslistermijnTimers::class)]
 class RearmBeslistermijnTimersFailuresTest extends TestCase {
 
 	/**
@@ -81,8 +81,8 @@ class RearmBeslistermijnTimersFailuresTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->settings = $this->createMock(SettingsService::class);
-		$this->timers = $this->createMock(originalClassName: TermTimerService::class);
-		$this->terms = $this->createMock(originalClassName: TermService::class);
+		$this->timers = $this->createMock(TermTimerService::class);
+		$this->terms = $this->createMock(TermService::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->messages = [];
 	}//end setUp()

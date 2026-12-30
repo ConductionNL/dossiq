@@ -30,10 +30,10 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
+#[CoversClass(\OCA\Dossiq\Review\DisclosureAssessmentValidator::class)]
 #[UsesClass(\OCA\Dossiq\Disclosure\DisclosureRefusalGrounds::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Review\DisclosureAssessmentValidator::class)]
 class DisclosureAssessmentValidatorTest extends TestCase {
 
 	/**
@@ -61,7 +61,7 @@ class DisclosureAssessmentValidatorTest extends TestCase {
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->grounds);
 		$this->validator = new DisclosureAssessmentValidator(
-			refusalGrounds: new DisclosureRefusalGrounds(settingsService: $settings, logger: $this->createMock(originalClassName: LoggerInterface::class))
+			refusalGrounds: new DisclosureRefusalGrounds(settingsService: $settings, logger: $this->createMock(LoggerInterface::class))
 		);
 	}//end setUp()
 

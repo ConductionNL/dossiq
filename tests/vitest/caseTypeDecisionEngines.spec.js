@@ -148,6 +148,18 @@ describe('the engines and rows', () => {
 		})
 	})
 
+	it('names an engine by its id when filinq gives it no name', () => {
+		expect(enginesFrom({ results: [{ id: 'vendor:xential', type: 'vendor' }] })).toEqual([
+			{ id: 'vendor:xential', name: 'vendor:xential', type: 'vendor' },
+		])
+	})
+
+	it('writes filinq for a row whose engine was left empty', () => {
+		expect(
+			decisionDocumentsPayload({}, [{ kind: 'ontvangst', template: 'T', engine: '' }]),
+		).toEqual({ decisionDocuments: { ontvangst: { engine: 'filinq', template: 'T' } } })
+	})
+
 	it('refuses an engine the register would refuse', () => {
 		const rows = decisionRowsFrom(CASE_TYPE)
 		rows[0].engine = 'smartdocuments'

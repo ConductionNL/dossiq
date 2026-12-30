@@ -33,14 +33,15 @@ use PHPUnit\Framework\TestCase;
 /**
  * Assessments are counted per reviewer per day, by verdict, in the instance time zone.
  *
+ *
  * @spec openspec/specs/woo-review-reports/spec.md#requirement-throughput-per-reviewer-per-day-read-by-the-named-group-only-req-wrr-002
  */
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureThroughputReport::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 #[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 #[UsesClass(\OCA\Dossiq\Service\Csv\CsvWriter::class)]
 #[UsesClass(\OCA\Dossiq\Disclosure\ReportPeriod::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
-#[CoversClass(\OCA\Dossiq\Disclosure\DisclosureThroughputReport::class)]
-#[CoversClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
 class DisclosureThroughputReportTest extends TestCase {
 
 	use MakesCaseDateNormaliser;

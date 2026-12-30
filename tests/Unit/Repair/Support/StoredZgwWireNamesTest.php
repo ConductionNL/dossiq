@@ -39,8 +39,8 @@ use RuntimeException;
 /**
  * Tests for StoredZgwWireNames.
  */
-#[UsesClass(\OCA\Dossiq\Repair\Support\ZgwWireNames::class)]
 #[CoversClass(\OCA\Dossiq\Repair\Support\StoredZgwWireNames::class)]
+#[UsesClass(\OCA\Dossiq\Repair\Support\ZgwWireNames::class)]
 class StoredZgwWireNamesTest extends TestCase {
 
 	/**

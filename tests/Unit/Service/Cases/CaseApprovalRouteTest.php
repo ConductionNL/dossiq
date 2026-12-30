@@ -22,13 +22,13 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Cases\CaseApprovalRoute
- * @uses \OCA\Dossiq\Service\Cases\CaseSignOffStep
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- * @uses \OCA\Dossiq\Support\FleetAppId
- */
+#[CoversClass(\OCA\Dossiq\Service\Cases\CaseApprovalRoute::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\CaseSignOffStep::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
 class CaseApprovalRouteTest extends TestCase {
 
 	/**

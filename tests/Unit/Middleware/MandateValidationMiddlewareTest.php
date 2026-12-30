@@ -40,6 +40,8 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
+#[CoversClass(\OCA\Dossiq\Middleware\MandateValidationMiddleware::class)]
+#[CoversClass(\OCA\Dossiq\Middleware\MandateDeniedException::class)]
 #[UsesClass(\OCA\Dossiq\Service\TenantContext::class)]
 #[UsesClass(\OCA\Dossiq\Service\TenantSessionService::class)]
 #[UsesClass(\OCA\Dossiq\Service\TenantOrganisationResolver::class)]
@@ -47,8 +49,6 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\Dossiq\Service\TenantService::class)]
 #[UsesClass(\OCA\Dossiq\Service\Support\ObjectAuditEvents::class)]
 #[UsesClass(\OCA\Dossiq\Service\OrganisationLookup::class)]
-#[CoversClass(\OCA\Dossiq\Middleware\MandateValidationMiddleware::class)]
-#[CoversClass(\OCA\Dossiq\Middleware\MandateDeniedException::class)]
 class MandateValidationMiddlewareTest extends TestCase {
 	use MakesActiveOrganisationContext;
 	use MakesTenantAnchors;

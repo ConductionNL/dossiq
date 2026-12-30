@@ -35,6 +35,7 @@ use OCA\Dossiq\Tests\Support\FunctionShadow;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -42,9 +43,8 @@ use RuntimeException;
 
 /**
  * The package endpoints answer as they always did.
- *
- * @covers \OCA\Dossiq\Controller\CaseDefinitionController
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseDefinitionController::class)]
 class CaseDefinitionTransferTest extends TestCase {
 
 	/**

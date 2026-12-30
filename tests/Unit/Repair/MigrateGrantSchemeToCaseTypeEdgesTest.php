@@ -46,9 +46,9 @@ use RuntimeException;
 /**
  * Edge cases of MigrateGrantSchemeToCaseType.
  */
+#[CoversClass(\OCA\Dossiq\Repair\MigrateGrantSchemeToCaseType::class)]
 #[UsesClass(\OCA\Dossiq\Repair\Support\PropertyDefinitionRecord::class)]
 #[UsesClass(\OCA\Dossiq\Repair\MigratedScheme::class)]
-#[CoversClass(\OCA\Dossiq\Repair\MigrateGrantSchemeToCaseType::class)]
 class MigrateGrantSchemeToCaseTypeEdgesTest extends TestCase {
 
 	/**
