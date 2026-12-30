@@ -158,6 +158,7 @@ class ComplaintPatternsTest extends TestCase {
 		$this->assertStringStartsWith(prefix: '%PDF-1.4', string: $pdf);
 		$this->assertStringEndsWith(suffix: "%%EOF\n", string: $pdf);
 		$this->assertStringContainsString(needle: '(Third quarter 2026) Tj', haystack: $pdf);
+		$this->assertStringContainsString(needle: 'Look at what these complaints have in common', haystack: $pdf);
 	}//end testTheAnswerCarriesNoEmployee()
 
 	/**
