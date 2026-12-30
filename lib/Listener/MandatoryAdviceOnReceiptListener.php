@@ -31,6 +31,7 @@ namespace OCA\Dossiq\Listener;
 
 use OCA\Dossiq\BackgroundJob\MandatoryAdviceJob;
 use OCA\Dossiq\Kernel\Contracts\ObjectSchemaSlugResolverInterface;
+use OCA\Dossiq\Listener\Support\QuietWrite;
 use OCA\Dossiq\Service\Intake\ReceiptMoment;
 use Override;
 use OCP\BackgroundJob\IJobList;
@@ -73,6 +74,11 @@ class MandatoryAdviceOnReceiptListener implements IEventListener {
 	 */
 	#[Override]
 	public function handle(Event $event): void {
+		// A re-import asks no adviser for advice on a case that was received long ago.
+		if ((new QuietWrite())->silences(event: $event) === true) {
+			return;
+		}
+
 		$argument = $this->jobArgument(event: $event);
 		if ($argument !== null) {
 			$this->queue->add(MandatoryAdviceJob::class, $argument);
