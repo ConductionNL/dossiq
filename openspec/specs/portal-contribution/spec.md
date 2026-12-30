@@ -801,13 +801,13 @@ The citizen manifest SHALL declare an endpoint action `beantwoordVraag` on the c
 - **AND** the handler's notification names the documents with the answer
 
 #### Scenario: Somebody else's question is not answerable
-<!-- @e2e exclude covered by tests/Unit/Portal/PortalWooAnswerTest.php::testAnotherSubjectsRequestIsRefused (phpunit) -->
+@e2e exclude covered by tests/Unit/Portal/PortalWooAnswerTest.php::testAnotherSubjectsRequestIsRefused and tests/Unit/Portal/PortalWooAnswerOutcomesTest.php::testARequestTheResidentMayNotAnswerIsNotFound (phpunit)
 - **GIVEN** an open request whose `portalSubject` is not the caller's
 - **WHEN** `beantwoordVraag` names it
 - **THEN** the answer is 404 and nothing on the request or the case changes
 
 #### Scenario: An answered request is not answered twice
-<!-- @e2e exclude covered by tests/Unit/Portal/PortalWooAnswerTest.php::testAClosedRequestIsRefused (phpunit) -->
+@e2e exclude covered by tests/Unit/Portal/PortalWooAnswerOutcomesTest.php::testARequestTheResidentMayNotAnswerIsNotFound (phpunit)
 - **GIVEN** a request the handler closed as complete
 - **WHEN** `beantwoordVraag` names it
 - **THEN** the answer is 404 and nothing is written

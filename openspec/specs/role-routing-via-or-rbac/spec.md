@@ -23,6 +23,8 @@ matching the pre-migration default.
 - AND the admin roleType editor MUST expose an editable "NC Group ID" field
   bound to it
 
+@e2e exclude covered by tests/Unit/Settings/RoleTypeNcGroupIdSchemaTest.php::testRoleTypeDeclaresNcGroupIdAsANullableString and tests/Unit/Settings/RoleTypeNcGroupIdSchemaTest.php::testTheRoleTypeDetailPageExposesNcGroupId (phpunit)
+
 ---
 
 ### Requirement: Publish Resolves Roles to Group Authorization on Transitions
