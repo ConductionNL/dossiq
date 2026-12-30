@@ -29,6 +29,7 @@ use RuntimeException;
 #[UsesClass(\OCA\Dossiq\Listener\Support\PreSaveCheck::class)]
 #[UsesClass(\OCA\Dossiq\Listener\Support\SchemaMembership::class)]
 #[UsesClass(\OCA\Dossiq\Portal\CaseTypeTheme::class)]
+#[UsesClass(\OCA\Dossiq\Listener\Support\CaseOnSave::class)]
 class CasePortalThemeListenerTest extends TestCase {
 
 	/**

@@ -36,15 +36,15 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Missing-citizen and quick-action paths of ContactMomentController.
- *
- * @covers \OCA\Dossiq\Controller\ContactMomentController
  */
+#[CoversClass(\OCA\Dossiq\Controller\ContactMomentController::class)]
 class ContactMomentControllerCoverageTest extends TestCase {
 
 	/**

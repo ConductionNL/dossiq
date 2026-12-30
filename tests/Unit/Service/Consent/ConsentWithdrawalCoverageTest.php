@@ -34,13 +34,15 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A withdrawal whose write OpenRegister refuses or fails.
  *
- * @covers \OCA\Dossiq\Service\Consent\ConsentWithdrawal
- * @uses   \OCA\Dossiq\Service\Custody\DossierRegister
  */
+#[CoversClass(\OCA\Dossiq\Service\Consent\ConsentWithdrawal::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
 class ConsentWithdrawalCoverageTest extends TestCase {
 
 	/**

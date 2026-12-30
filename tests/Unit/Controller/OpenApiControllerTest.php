@@ -22,15 +22,15 @@ use OCP\App\IAppManager;
 use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\Http\Response;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use ReflectionProperty;
 
 /**
  * Pins what GET /api/openapi.json serves.
- *
- * @covers \OCA\Dossiq\Controller\OpenApiController
  */
+#[CoversClass(\OCA\Dossiq\Controller\OpenApiController::class)]
 class OpenApiControllerTest extends TestCase {
 
 	/**

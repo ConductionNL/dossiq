@@ -43,6 +43,8 @@ use OCP\IUser;
 use OCP\IUserManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A guard that reports nothing must OMIT `details`, not send an empty one.
@@ -83,17 +85,17 @@ use Psr\Log\NullLogger;
  * reporting it as invalid on all three tests. A docblock is parsed, not just
  * read, and the parser does not care that the tag sits mid-sentence.
  *
- * @covers \OCA\Dossiq\Service\Transitions\GuardRegistry
- * @uses \OCA\Dossiq\Service\Transitions\CaseContentGuards
- * @uses \OCA\Dossiq\Service\Transitions\ActorGuards
- * @uses \OCA\Dossiq\Service\Transitions\StatusEntryGuards
- * @uses \OCA\Dossiq\Service\Transitions\ChecklistGuard
- * @uses \OCA\Dossiq\Service\Transitions\GuardResult
- * @uses \OCA\Dossiq\Service\Transitions\DelegatedAuthorityGuard
- * @uses \OCA\Dossiq\Service\Transitions\RequiredDocumentGuard
- * @uses \OCA\Dossiq\Service\Transitions\RequiredFieldGuard
- * @uses \OCA\Dossiq\Service\Transitions\RoleGuard
  */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\GuardRegistry::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\CaseContentGuards::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\ActorGuards::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\StatusEntryGuards::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\ChecklistGuard::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\GuardResult::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\DelegatedAuthorityGuard::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\RequiredDocumentGuard::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\RequiredFieldGuard::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\RoleGuard::class)]
 class GuardSnapshotDetailsTest extends TestCase {
 	/**
 	 * A guard with nothing to report carries no `details` key at all.

@@ -19,11 +19,11 @@ use OCA\Dossiq\Service\Workflow\WorkflowLifecycleGuard;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Workflow\WorkflowLifecycleGuard
- * @uses \OCA\Dossiq\Service\Workflow\DefaultRoute
- */
+#[CoversClass(\OCA\Dossiq\Service\Workflow\WorkflowLifecycleGuard::class)]
+#[UsesClass(\OCA\Dossiq\Service\Workflow\DefaultRoute::class)]
 class WorkflowLifecycleGuardStatusTest extends TestCase {
 
 	private WorkflowDefinitionRepository&MockObject $repository;

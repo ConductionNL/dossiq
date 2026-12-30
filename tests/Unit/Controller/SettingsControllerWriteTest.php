@@ -32,6 +32,8 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -47,12 +49,11 @@ use Psr\Container\ContainerInterface;
  * that the returned payload carries the service's result. A test that only
  * checked for a 200, or only that the response was a JSONResponse, would pass
  * against a controller that silently wrote nothing.
- *
- * @covers \OCA\Dossiq\Controller\SettingsController
- * @uses   \OCA\Dossiq\Controller\Support\AdminCaller
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\Settings\SettingValueRules
  */
+#[UsesClass(\OCA\Dossiq\Controller\Support\AdminCaller::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Settings\SettingValueRules::class)]
+#[CoversClass(\OCA\Dossiq\Controller\SettingsController::class)]
 class SettingsControllerWriteTest extends TestCase {
 
 	/**

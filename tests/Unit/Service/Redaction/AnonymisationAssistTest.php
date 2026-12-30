@@ -34,16 +34,16 @@ use OCA\Dossiq\Service\Assistant\HermiqAnonymisationClient;
 use OCA\Dossiq\Service\Assistant\HermiqAssistantException;
 use OCA\Dossiq\Service\Redaction\AnonymisationAssist;
 use OCA\Dossiq\Review\DocumentAssessments;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Redaction\AnonymisationAssist
- * @uses \OCA\Dossiq\Service\Redaction\RulesFloorProposal
- *
- * @uses \OCA\Dossiq\Service\Assistant\HermiqAssistantException
- * @uses \OCA\Dossiq\Service\OversightDecision
- */
+#[CoversClass(\OCA\Dossiq\Service\Redaction\AnonymisationAssist::class)]
+#[UsesClass(\OCA\Dossiq\Service\Redaction\RulesFloorProposal::class)]
+#[UsesClass(\OCA\Dossiq\Service\Assistant\HermiqAssistantException::class)]
+#[UsesClass(\OCA\Dossiq\Service\OversightDecision::class)]
 class AnonymisationAssistTest extends TestCase {
 	/**
 	 * @var AiService|\PHPUnit\Framework\MockObject\MockObject
@@ -525,22 +525,23 @@ class AnonymisationAssistTest extends TestCase {
 	 * @param string     $expected The reported user action.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider reviewReportProvider
 	 */
+	#[DataProvider('reviewReportProvider')]
 	public function testReviewReportsTheDecisionToOversight(string $decision, ?array $edited, string $expected): void {
 		$spans = [['start' => 0, 'end' => 9, 'category' => 'bsn', 'source' => 'rule']];
 		$this->withPendingProposal(spans: $spans);
 		$this->auditService->expects($this->once())
 			->method('recordUserAction')
 			->with(
-				'case-1',
-				'extraction',
-				$expected,
-				['spans' => $spans],
-				$expected === 'modified' ? ['spans' => $edited] : null,
-				null,
-				'bob',
+				[
+					'caseId' => 'case-1',
+					'type' => 'extraction',
+					'userAction' => $expected,
+					'suggestion' => ['spans' => $spans],
+					'actualValue' => $expected === 'modified' ? ['spans' => $edited] : null,
+					'reason' => null,
+					'userId' => 'bob',
+				],
 				$this->callback(static fn (array $context): bool => $context['documentId'] === 'doc-1')
 			);
 
@@ -578,13 +579,15 @@ class AnonymisationAssistTest extends TestCase {
 		$this->auditService->expects($this->once())
 			->method('recordUserAction')
 			->with(
-				'case-1',
-				'extraction',
-				'ignored',
-				['spans' => []],
-				null,
-				null,
-				'carol',
+				[
+					'caseId' => 'case-1',
+					'type' => 'extraction',
+					'userAction' => 'ignored',
+					'suggestion' => ['spans' => []],
+					'actualValue' => null,
+					'reason' => null,
+					'userId' => 'carol',
+				],
 				$this->callback(static fn (array $context): bool => $context['unusedBecause'] === 'superseded')
 			);
 
@@ -601,13 +604,15 @@ class AnonymisationAssistTest extends TestCase {
 		$this->auditService->expects($this->once())
 			->method('recordUserAction')
 			->with(
-				'case-1',
-				'extraction',
-				'accepted',
-				['spans' => []],
-				null,
-				null,
-				'bob',
+				[
+					'caseId' => 'case-1',
+					'type' => 'extraction',
+					'userAction' => 'accepted',
+					'suggestion' => ['spans' => []],
+					'actualValue' => null,
+					'reason' => null,
+					'userId' => 'bob',
+				],
 				[
 					'unusedBecause' => '',
 					'model' => 'hermiq',
@@ -636,13 +641,15 @@ class AnonymisationAssistTest extends TestCase {
 		$this->auditService->expects($this->once())
 			->method('recordUserAction')
 			->with(
-				'case-1',
-				'extraction',
-				'ignored',
-				['spans' => [['start' => 1, 'end' => 2]]],
-				null,
-				null,
-				'dave',
+				[
+					'caseId' => 'case-1',
+					'type' => 'extraction',
+					'userAction' => 'ignored',
+					'suggestion' => ['spans' => [['start' => 1, 'end' => 2]]],
+					'actualValue' => null,
+					'reason' => null,
+					'userId' => 'dave',
+				],
 				[
 					'unusedBecause' => 'superseded',
 					'model' => 'hermiq',

@@ -24,8 +24,8 @@ const manifest = JSON.parse(
 const page = manifest.pages.find((p) => p.id === 'LhsRecommendationDetail')
 
 const RETIRING = [
-	'inspectieChecklist',
-	'inspectieRapport',
+	'inspectionChecklistForm',
+	'inspectionReport',
 	'inspectionChecklistRun',
 	'inspectionChecklist',
 	'inspectionResult',

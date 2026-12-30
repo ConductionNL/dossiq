@@ -22,16 +22,18 @@ use OCA\Dossiq\Service\Money\SettlementOverview;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\AnonymousRefusingRegister;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The settlement card on the Overview tab of a grant case.
  *
- * @covers \OCA\Dossiq\Service\Money\SettlementOverview
- * @uses \OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser
- * @uses \OCA\Dossiq\Service\Money\GrantedAmounts
- * @uses \OCA\Dossiq\Service\Money\GrantingSummary
- * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  */
+#[CoversClass(\OCA\Dossiq\Service\Money\SettlementOverview::class)]
+#[UsesClass(\OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Money\GrantedAmounts::class)]
+#[UsesClass(\OCA\Dossiq\Service\Money\GrantingSummary::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\LanguageMapText::class)]
 class SettlementOverviewTest extends TestCase {
 
 	private AnonymousRefusingRegister $register;
@@ -504,6 +506,31 @@ class SettlementOverviewTest extends TestCase {
 		$this->assertSame(expected: $empty, actual: $this->overview()->accountabilityForCase(caseId: 'case-1'));
 		$this->assertSame(expected: $empty, actual: $this->overview()->accountabilityForCase(caseId: ''));
 	}//end testWithoutReportsOrRecoveriesTheAccountabilityIsEmpty()
+
+	/**
+	 * A recovery alone, or a piece of evidence alone, is something to account for.
+	 *
+	 * @return void
+	 */
+	public function testARecoveryOrEvidenceAloneIsNotEmpty(): void {
+		$this->register->seed(schema: 'subsidieAanvraag', id: 'application-8', row: ['case' => 'case-8']);
+		$this->register->seed(schema: 'subsidieUitvoering', id: 'execution-8', row: ['subsidieaanvraag' => 'application-8']);
+		$this->register->seed(schema: 'terugvordering', id: 'recovery-8', row: ['subsidieuitvoering' => 'execution-8']);
+		$this->register->seed(schema: 'subsidieAanvraag', id: 'application-9', row: ['case' => 'case-9']);
+		$this->register->seed(
+			schema: 'bewijsstuk',
+			id: 'evidence-9',
+			row: ['title' => 'begroting.pdf', 'evidenceType' => 'budget', 'linkedIn' => 'request', 'gekoppeldObjectRef' => 'application-9']
+		);
+
+		$recovery = $this->overview()->accountabilityForCase(caseId: 'case-8');
+		$evidence = $this->overview()->accountabilityForCase(caseId: 'case-9');
+
+		$this->assertFalse(condition: $recovery['empty']);
+		$this->assertSame(expected: [[], ['recovery-8'], []], actual: [$recovery['interimReports'], array_column($recovery['recoveries'], 'id'), $recovery['evidence']]);
+		$this->assertFalse(condition: $evidence['empty']);
+		$this->assertSame(expected: [[], [], ['evidence-9']], actual: [$evidence['interimReports'], $evidence['recoveries'], array_column($evidence['evidence'], 'id')]);
+	}//end testARecoveryOrEvidenceAloneIsNotEmpty()
 
 	/**
 	 * An application without an execution has nothing granted to account for, even with a decision on it.

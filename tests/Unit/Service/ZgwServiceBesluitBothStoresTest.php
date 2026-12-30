@@ -26,6 +26,7 @@ use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwMappingService;
 use OCA\Dossiq\Service\ZgwPaginationHelper;
 use OCA\Dossiq\Service\ZgwService;
+use OCA\Dossiq\Service\Zgw\ResourceRoute;
 use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -34,42 +35,43 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Service\Zgw\ZgwFieldMapping;
 use OCA\Dossiq\Tests\Support\PlainEntitiesFieldMapping;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Show, update, patch, destroy and index with a besluit in only one of the two stores.
  *
- * @covers \OCA\Dossiq\Service\ZgwService
- *
  * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
- * @uses \OCA\Dossiq\Repair\Support\ZgwMappingFiles
- * @uses \OCA\Dossiq\Service\ZgwWriteCheck
- * @uses \OCA\Dossiq\Service\Zgw\ResourceRoute
- * @uses \OCA\Dossiq\Service\Zgw\ResourceWrite
- * @uses \OCA\Dossiq\Service\Zgw\RuleFlags
- * @uses \OCA\Dossiq\Service\Zgw\StoreFailureAnswer
- * @uses \OCA\Dossiq\Service\Zgw\ZgwErrorAnswers
- * @uses \OCA\Dossiq\Service\Zgw\ZgwFieldMapping
- * @uses \OCA\Dossiq\Service\Zgw\ZgwInboundMapping
- * @uses \OCA\Dossiq\Service\Zgw\ZgwNotifications
- * @uses \OCA\Dossiq\Service\Zgw\ZgwOutboundMapping
- * @uses \OCA\Dossiq\Service\Zgw\ZgwPatchMerger
- * @uses \OCA\Dossiq\Service\Zgw\ZgwQueryFilters
- * @uses \OCA\Dossiq\Service\Zgw\ZgwReadOnlyEcho
- * @uses \OCA\Dossiq\Service\Zgw\ZgwRequestParts
- * @uses \OCA\Dossiq\Service\Zgw\ZgwResourceDestroy
- * @uses \OCA\Dossiq\Service\Zgw\ZgwResourceList
- * @uses \OCA\Dossiq\Service\Zgw\ZgwResourceOperations
- * @uses \OCA\Dossiq\Service\Zgw\ZgwResourceOperationsFactory
- * @uses \OCA\Dossiq\Service\Zgw\ZgwResourceParts
- * @uses \OCA\Dossiq\Service\Zgw\ZgwResourceShow
- * @uses \OCA\Dossiq\Service\Zgw\ZgwResourceWrite
- * @uses \OCA\Dossiq\Service\Zgw\ZgwStoredObject
- * @uses \OCA\Dossiq\Service\Zgw\ZgwStoredStringFields
- * @uses \OCA\Dossiq\Service\Zgw\ZgwWriteMapping
- * @uses \OCA\Dossiq\Service\Zgw\ZgwWriteRules
- * @uses \OCA\Dossiq\Service\Zgw\ZgwWriteStore
- * @uses \OCA\Dossiq\Service\Zgw\MappedObjectCalls
  */
+#[CoversClass(\OCA\Dossiq\Service\ZgwService::class)]
+#[UsesClass(\OCA\Dossiq\Repair\Support\ZgwMappingFiles::class)]
+#[UsesClass(\OCA\Dossiq\Service\ZgwWriteCheck::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ResourceRoute::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ResourceWrite::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\RuleFlags::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\StoreFailureAnswer::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwErrorAnswers::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwFieldMapping::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwInboundMapping::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwNotifications::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwOutboundMapping::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwPatchMerger::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwQueryFilters::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwReadOnlyEcho::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwRequestParts::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwResourceDestroy::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwResourceList::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwResourceOperations::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwResourceOperationsFactory::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwResourceParts::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwResourceShow::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwResourceWrite::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwStoredObject::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwStoredStringFields::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwWriteMapping::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwWriteRules::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\ZgwWriteStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Zgw\MappedObjectCalls::class)]
 final class ZgwServiceBesluitBothStoresTest extends TestCase {
 
 	/**
@@ -133,7 +135,7 @@ final class ZgwServiceBesluitBothStoresTest extends TestCase {
 		));
 		$pagination = $this->createMock(ZgwPaginationHelper::class);
 		$pagination->method('wrapResults')->willReturnCallback(
-			static fn (array $mappedObjects, int $totalCount): array => ['count' => $totalCount, 'results' => $mappedObjects]
+			static fn (array $mappedObjects, array $window): array => ['count' => $window['totalCount'], 'results' => $mappedObjects]
 		);
 
 		$service = (new \ReflectionClass(objectOrClass: BothStoresZgwService::class))->newInstanceWithoutConstructor();
@@ -219,7 +221,7 @@ final class ZgwServiceBesluitBothStoresTest extends TestCase {
 	private function update(ZgwService $service, string $uuid, array $params, bool $partial = false): JSONResponse {
 		$request = $this->request(uuid: $uuid, params: $params);
 
-		return $service->resources()->update($request, 'besluiten', 'besluiten', $uuid, $partial, null, null, true);
+		return $service->resources()->update(new ResourceRoute(request: $request, api: 'besluiten', resource: 'besluiten', uuid: $uuid), $partial, null, null, true);
 	}//end update()
 
 	/**
@@ -231,7 +233,7 @@ final class ZgwServiceBesluitBothStoresTest extends TestCase {
 	 * @return int The status
 	 */
 	private function destroy(ZgwService $service, string $uuid): int {
-		return $service->resources()->destroy($this->request(uuid: $uuid), 'besluiten', 'besluiten', $uuid, null, null, true)->getStatus();
+		return $service->resources()->destroy(new ResourceRoute(request: $this->request(uuid: $uuid), api: 'besluiten', resource: 'besluiten', uuid: $uuid), null, null, true)->getStatus();
 	}//end destroy()
 
 	/**

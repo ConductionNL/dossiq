@@ -309,19 +309,31 @@ class BrondatumArchiefValidator extends ZgwRulesBase {
 	 */
 	private function checkProcestermijnCompatibility(
 		string $afleidingswijze,
-		?string $procestermijn,
-	): ?array {
+		string|null $procestermijn,
+	): array|null {
 		$only = self::ONLY_AFLEIDINGSWIJZE_FOR_PROCESTERMIJN[$procestermijn ?? ''] ?? null;
 		if ($only !== null && $afleidingswijze !== $only) {
 			return $this->invalidForProcestermijnError(afleidingswijze: $afleidingswijze, procestermijn: $procestermijn);
 		}
 
-		if (($procestermijn === '' || $procestermijn === null) && $afleidingswijze === 'termijn') {
+		if ($this->lacksProcestermijn(afleidingswijze: $afleidingswijze, procestermijn: $procestermijn) === true) {
 			return $this->procestermijnMissingError();
 		}
 
 		return null;
 	}//end checkProcestermijnCompatibility()
+
+	/**
+	 * Whether afleidingswijze `termijn` is chosen while the selectielijstklasse has no procestermijn.
+	 *
+	 * @param string      $afleidingswijze The afleidingswijze value
+	 * @param string|null $procestermijn   The selectielijstklasse procestermijn value
+	 *
+	 * @return bool True when the procestermijn is missing for it.
+	 */
+	private function lacksProcestermijn(string $afleidingswijze, string|null $procestermijn): bool {
+		return $afleidingswijze === 'termijn' && ($procestermijn === '' || $procestermijn === null);
+	}//end lacksProcestermijn()
 
 	/**
 	 * The error for an afleidingswijze the selectielijstklasse's procestermijn does not allow.

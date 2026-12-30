@@ -36,6 +36,5 @@ keep:
 - container-image.yml
 - documentation.yml
 - openspec-sync.yml
-- issue-triage.yml
 - backport.yml
 - scorecard.yml

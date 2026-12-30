@@ -31,27 +31,27 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IUserSession;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Repair\RewriteRetiredFlowNodes
- * @uses \OCA\Dossiq\Service\Flow\RetiredDocumentSteps
- * @uses \OCA\Dossiq\Service\Flow\RetiredNodeMap
- * @uses \OCA\Dossiq\Service\Flow\RetiredNodeRewriter
- * @uses \OCA\Dossiq\Service\Flow\EdgeEndpoints
- * @uses \OCA\Dossiq\Service\External\RegisterValues
- * @uses \OCA\Dossiq\Service\Flow\RetiredNodeTranslator
- * @uses \OCA\Dossiq\Service\Flow\RetiredTemplateSyntax
- * @uses \OCA\Dossiq\Service\Flow\RetiredWebhookSteps
- * @uses \OCA\Dossiq\Repair\FlowRewrite
- * @uses \OCA\Dossiq\Repair\FlowRewriteRun
- * @uses \OCA\Dossiq\Repair\RetiredActionReport
- * @uses \OCA\Dossiq\Service\Flow\RemovedStep
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- */
+#[CoversClass(\OCA\Dossiq\Repair\RewriteRetiredFlowNodes::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\RetiredDocumentSteps::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\RetiredNodeMap::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\RetiredNodeRewriter::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\EdgeEndpoints::class)]
+#[UsesClass(\OCA\Dossiq\Service\External\RegisterValues::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\RetiredNodeTranslator::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\RetiredTemplateSyntax::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\RetiredWebhookSteps::class)]
+#[UsesClass(\OCA\Dossiq\Repair\FlowRewrite::class)]
+#[UsesClass(\OCA\Dossiq\Repair\FlowRewriteRun::class)]
+#[UsesClass(\OCA\Dossiq\Repair\RetiredActionReport::class)]
+#[UsesClass(\OCA\Dossiq\Service\Flow\RemovedStep::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class RewriteRetiredFlowNodesTest extends TestCase {
 
 	/**

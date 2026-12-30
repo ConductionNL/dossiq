@@ -28,6 +28,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\UnlockRequest;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * An object service that records what it is asked, and refuses a lock when told to.
@@ -110,9 +111,7 @@ final class RecordingMappedObjectService {
 	}
 }//end class
 
-/**
- * @covers \OCA\Dossiq\Service\Zgw\MappedObjectCalls
- */
+#[CoversClass(\OCA\Dossiq\Service\Zgw\MappedObjectCalls::class)]
 final class MappedObjectCallsTest extends TestCase {
 	private const MAPPING = ['sourceRegister' => 'documenten', 'sourceSchema' => 'eio'];
 

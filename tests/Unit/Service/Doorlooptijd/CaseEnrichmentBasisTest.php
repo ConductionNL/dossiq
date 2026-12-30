@@ -14,11 +14,10 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Doorlooptijd;
 
 use OCA\Dossiq\Service\Doorlooptijd\CaseEnrichmentBasis;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Service\Doorlooptijd\CaseEnrichmentBasis
- */
+#[CoversClass(\OCA\Dossiq\Service\Doorlooptijd\CaseEnrichmentBasis::class)]
 class CaseEnrichmentBasisTest extends TestCase {
 
 	/**

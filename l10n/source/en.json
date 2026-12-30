@@ -2082,7 +2082,7 @@
         "Book": "Book",
         "Book Appointment": "Book appointment",
         "Books the hours a handler writes on a case.": "Books the hours a handler writes on a case.",
-        "born {birth.date|date} · BSN {citizenServiceNumber|masked}": "born {birth.date|date} · BSN {citizenServiceNumber|masked}",
+        "born {birth.date|date}": "born {birth.date|date}",
         "Both": "Both",
         "Both reports are off until you switch them on. The throughput report counts what each reviewer did per day, so only the group you name may read it.": "Both reports are off until you switch them on. The throughput report counts what each reviewer did per day, so only the group you name may read it.",
         "Bottleneck": "Bottleneck",

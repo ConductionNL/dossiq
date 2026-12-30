@@ -36,27 +36,29 @@ use OCA\Dossiq\Service\CasePriorityService;
 use OCA\Dossiq\Service\CaseType\PortalWithdrawalTarget;
 use OCA\Dossiq\Service\Relation\CaseRelationCodec;
 use OCA\Dossiq\Service\Term\TermCaseTypeResolver;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 use stdClass;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Every copy reads the same id from the same reference.
  *
- * @covers \OCA\Dossiq\Listener\CaseInheritedDeadlineListener
- * @covers \OCA\Dossiq\Listener\Support\InheritedCaseDeadline
- * @covers \OCA\Dossiq\Listener\CaseTypeParentCycleListener
- * @covers \OCA\Dossiq\Listener\RequesterRegistrySubscriptionListener
- * @covers \OCA\Dossiq\Service\CaseAttentionMarkerService
- * @covers \OCA\Dossiq\Service\CasePriorityService
- * @covers \OCA\Dossiq\Service\CaseType\PortalWithdrawalTarget
- * @covers \OCA\Dossiq\Service\Relation\CaseRelationCodec
- * @covers \OCA\Dossiq\Service\Term\TermCaseTypeResolver
- *
  * @spec openspec/specs/case-management/spec.md
- * @uses \OCA\Dossiq\Service\Support\ReferenceId
  */
+#[CoversClass(\OCA\Dossiq\Listener\CaseInheritedDeadlineListener::class)]
+#[CoversClass(\OCA\Dossiq\Listener\Support\InheritedCaseDeadline::class)]
+#[CoversClass(\OCA\Dossiq\Listener\CaseTypeParentCycleListener::class)]
+#[CoversClass(\OCA\Dossiq\Listener\RequesterRegistrySubscriptionListener::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseAttentionMarkerService::class)]
+#[CoversClass(\OCA\Dossiq\Service\CasePriorityService::class)]
+#[CoversClass(\OCA\Dossiq\Service\CaseType\PortalWithdrawalTarget::class)]
+#[CoversClass(\OCA\Dossiq\Service\Relation\CaseRelationCodec::class)]
+#[CoversClass(\OCA\Dossiq\Service\Term\TermCaseTypeResolver::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReferenceId::class)]
 class ReferenceIdCopiesTest extends TestCase {
 	/**
 	 * Every class carrying a copy, crossed with every kind of reference.
@@ -104,10 +106,9 @@ class ReferenceIdCopiesTest extends TestCase {
 	 * @param mixed        $value    The reference.
 	 * @param string       $expected The id it reads.
 	 *
-	 * @dataProvider cases
-	 *
 	 * @return void
 	 */
+	#[DataProvider('cases')]
 	public function testTheReferenceGivesTheExpectedId(string $copy, mixed $value, string $expected): void {
 		[$class, $method] = explode(separator: '::', string: $copy);
 		$subject = (new ReflectionClass($class))->newInstanceWithoutConstructor();

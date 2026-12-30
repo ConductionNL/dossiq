@@ -54,7 +54,85 @@ class ShippedStatusPhases {
 	 * @spec openspec/specs/process-mining/spec.md#requirement-an-existing-install-gets-the-shipped-phases
 	 */
 	public function bySlug(): array {
+		$config = $this->mergedRegister();
+		if ($config === null) {
+			return [];
+		}
+
+		$phases = [];
+		foreach ((array)($config['components']['objects'] ?? []) as $row) {
+			$found = self::phaseOf(row: $row);
+			if ($found !== null) {
+				$phases[$found[0]] = $found[1];
+			}
+		}
+
+		return $phases;
+	}//end bySlug()
+
+	/**
+	 * Whether a register object is a status type.
+	 *
+	 * @param mixed $row The register object.
+	 *
+	 * @return bool True for a status type.
+	 */
+	private static function isStatusType(mixed $row): bool {
+		return is_array($row) === true && ($row['@self']['schema'] ?? '') === 'statusType';
+	}//end isStatusType()
+
+	/**
+	 * The slug and the phase of a status type, or null when it is no status type, has no slug or names no phase.
+	 *
+	 * @param mixed $row The register object.
+	 *
+	 * @return array{0: string, 1: mixed}|null The slug and the phase.
+	 */
+	private static function phaseOf(mixed $row): ?array {
+		if (self::isStatusType(row: $row) === false) {
+			return null;
+		}
+
+		$slug = (string)($row['@self']['slug'] ?? '');
+
+		if ($slug === '' || empty($row['phase']) === true) {
+			return null;
+		}
+
+		return [$slug, $row['phase']];
+	}//end phaseOf()
+
+	/**
+	 * The shipped register with its fragments merged in, or null when it cannot be read.
+	 *
+	 * @return array<string, mixed>|null The register, null when its file is missing or is not JSON.
+	 */
+	private function mergedRegister(): ?array {
+		[$file, $dir] = $this->registerPaths();
+		if (file_exists($file) === false) {
+			return null;
+		}
+
+		$base = json_decode((string)file_get_contents($file), true);
+		if (is_array($base) === false) {
+			return null;
+		}
+
+		[$config] = (new RegisterFragmentMerger())->merge(base: $base, fragmentDir: $dir);
+
+		return $config;
+	}//end mergedRegister()
+
+	/**
+	 * Where the shipped register and its fragments are: the paths given, else the app's own.
+	 *
+	 * @return array{0: string, 1: string} The register file and the fragment directory.
+	 *
+	 * @spec openspec/specs/process-mining/spec.md#requirement-an-existing-install-gets-the-shipped-phases
+	 */
+	private function registerPaths(): array {
 		$settings = dirname(__DIR__, 2) . '/Settings';
+
 		$file = $this->registerFile;
 		if ($file === '') {
 			$file = $settings . '/dossiq_register.json';
@@ -65,29 +143,6 @@ class ShippedStatusPhases {
 			$dir = $settings . '/register.d';
 		}
 
-		if (file_exists($file) === false) {
-			return [];
-		}
-
-		$base = json_decode((string)file_get_contents($file), true);
-		if (is_array($base) === false) {
-			return [];
-		}
-
-		[$config] = (new RegisterFragmentMerger())->merge(base: $base, fragmentDir: $dir);
-
-		$phases = [];
-		foreach ((array)($config['components']['objects'] ?? []) as $row) {
-			if (is_array($row) === false || ($row['@self']['schema'] ?? '') !== 'statusType') {
-				continue;
-			}
-
-			$slug = (string)($row['@self']['slug'] ?? '');
-			if ($slug !== '' && empty($row['phase']) === false) {
-				$phases[$slug] = $row['phase'];
-			}
-		}
-
-		return $phases;
-	}//end bySlug()
+		return [$file, $dir];
+	}//end registerPaths()
 }//end class

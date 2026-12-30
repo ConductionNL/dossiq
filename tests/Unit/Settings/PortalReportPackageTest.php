@@ -23,12 +23,11 @@ namespace OCA\Dossiq\Tests\Unit\Settings;
 use OCA\Dossiq\Service\Access\CaseTypeRightsMatrixRows;
 use OCA\Dossiq\Service\Intake\PortalReportCase;
 use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 class PortalReportPackageTest extends TestCase {
 
 	/**

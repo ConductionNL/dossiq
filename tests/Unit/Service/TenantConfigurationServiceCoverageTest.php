@@ -32,11 +32,11 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\TenantConfigurationService
- * @uses   \OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser
- */
+#[CoversClass(\OCA\Dossiq\Service\TenantConfigurationService::class)]
+#[UsesClass(\OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser::class)]
 class TenantConfigurationServiceCoverageTest extends TestCase {
 
 	/**

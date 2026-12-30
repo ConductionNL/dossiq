@@ -91,10 +91,7 @@ import { NcButton, NcEmptyContent, NcLoadingIcon } from '@nextcloud/vue'
 import AccountSwitch from 'vue-material-design-icons/AccountSwitch.vue'
 import SubstitutionFormModal from '../../modals/SubstitutionFormModal.vue'
 import { loadOnMount } from '../../mixins/loadOnMount.js'
-import {
-	listSubstitutions,
-	revokeSubstitution,
-} from '../../services/substitutionApi.js'
+import { substitutionList } from '../../mixins/substitutionList.js'
 
 export default {
 	name: 'SubstitutionSettings',
@@ -106,12 +103,10 @@ export default {
 		SubstitutionFormModal,
 	},
 
-	mixins: [loadOnMount],
+	mixins: [loadOnMount, substitutionList],
 
 	data() {
 		return {
-			loading: true,
-			substitutions: [],
 			showModal: false,
 		}
 	},
@@ -130,35 +125,9 @@ export default {
 
 	methods: {
 		/** @spec openspec/specs/handler-vervanging-waarneming/spec.md */
-		async load() {
-			this.loading = true
-			try {
-				this.substitutions = await listSubstitutions()
-			} catch (err) {
-				console.error('[SubstitutionSettings] load failed', err)
-				this.substitutions = []
-			} finally {
-				this.loading = false
-			}
-		},
-
-		/** @spec openspec/specs/handler-vervanging-waarneming/spec.md */
 		async onCreated() {
 			this.showModal = false
 			await this.load()
-		},
-
-		/**
-		 * @param {string} id Identifier of the id.
-		 * @spec openspec/specs/handler-vervanging-waarneming/spec.md
-		 */
-		async revoke(id) {
-			try {
-				await revokeSubstitution(id)
-				await this.load()
-			} catch (err) {
-				console.error('[SubstitutionSettings] revoke failed', err)
-			}
 		},
 	},
 }

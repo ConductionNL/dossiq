@@ -39,17 +39,19 @@ use OCA\Dossiq\Service\WorkQueueService;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
- * @covers \OCA\Dossiq\Service\WorkQueueService::tallyWaitingOn
- * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\Queue\QueueUrgencySettings
- * @uses \OCA\Dossiq\Service\WorkQueueService
- * @uses \OCA\Dossiq\Service\Queue\UrgencyScorer
- * @uses \OCA\Dossiq\Service\Queue\QueueCaseFacts
  *
  * @spec openspec/specs/status-transition-engine/spec.md
  */
+#[CoversMethod(\OCA\Dossiq\Service\WorkQueueService::class, 'tallyWaitingOn')]
+#[UsesClass(\OCA\Dossiq\Service\CaseDateNormaliser::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\QueueUrgencySettings::class)]
+#[UsesClass(\OCA\Dossiq\Service\WorkQueueService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\UrgencyScorer::class)]
+#[UsesClass(\OCA\Dossiq\Service\Queue\QueueCaseFacts::class)]
 class WorkQueueWaitingCountTest extends TestCase {
 	use MakesCaseDateNormaliser;
 

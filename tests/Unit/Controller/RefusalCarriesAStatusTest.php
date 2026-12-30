@@ -64,25 +64,26 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Every refusal carries a status the caller can read (REQ-QG-CRN-2).
- *
- * @covers \OCA\Dossiq\Exception\RefusedException
- * @covers \OCA\Dossiq\Controller\StatusTransitionController
- * @covers \OCA\Dossiq\Controller\MandaatMatrixController
- * @uses \OCA\Dossiq\Service\Mandate\CaseMandates
- * @covers \OCA\Dossiq\Controller\BeschikkingController
- * @covers \OCA\Dossiq\Middleware\MandateValidationMiddleware
- * @uses \OCA\Dossiq\Service\Transitions\GuardFailedException
- * @uses   \OCA\Dossiq\Middleware\MandateDeniedException
- * @uses \OCA\Dossiq\Controller\Support\JsonRequestBody
- * @uses \OCA\Dossiq\Controller\Support\ComposeRequestBody
- * @uses \OCA\Dossiq\Service\Transitions\CaseStatusMoves
  */
+#[UsesClass(\OCA\Dossiq\Service\Mandate\CaseMandates::class)]
+#[CoversClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[CoversClass(\OCA\Dossiq\Controller\StatusTransitionController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\MandaatMatrixController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\BeschikkingController::class)]
+#[CoversClass(\OCA\Dossiq\Middleware\MandateValidationMiddleware::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\GuardFailedException::class)]
+#[UsesClass(\OCA\Dossiq\Middleware\MandateDeniedException::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\JsonRequestBody::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\ComposeRequestBody::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\CaseStatusMoves::class)]
 class RefusalCarriesAStatusTest extends TestCase {
 	/**
 	 * A signed-in user session.

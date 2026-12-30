@@ -31,18 +31,19 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * A register that cannot be read is answered as such, not as "nobody" or "not found".
  *
- * @covers \OCA\Dossiq\Controller\PersonLookupController
- * @covers \OCA\Dossiq\Controller\PersonReachabilityController
- * @covers \OCA\Dossiq\Controller\CaseNextStatusController
  *
  * @spec openspec/changes/archive/2026-11-28-bsn-exact-lookup/specs/initiator-selection/spec.md#requirement-a-person-is-found-by-bsn-through-a-guarded-recorded-lookup
  */
+#[CoversClass(\OCA\Dossiq\Controller\PersonLookupController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\PersonReachabilityController::class)]
+#[CoversClass(\OCA\Dossiq\Controller\CaseNextStatusController::class)]
 final class PersonReadFailureTest extends TestCase {
 
 	/**

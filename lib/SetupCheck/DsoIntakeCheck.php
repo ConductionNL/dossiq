@@ -112,17 +112,22 @@ class DsoIntakeCheck implements ISetupCheck {
 			);
 		}
 
+		return $outcome->warning($this->intakeOffAdvice());
+	}//end run()
+
+	/**
+	 * Say that DSO intake is off and what turns it on.
+	 *
+	 * @return string The message, translated.
+	 */
+	private function intakeOffAdvice(): string {
 		$off = $this->l10n->t('DSO intake is off, so no DSO verzoek becomes a case.');
 		if (FleetAppId::isInstalled(appManager: $this->appManager, canonical: 'integriq') === false) {
-			return $outcome->warning(
-				$off.' '.$this->l10n->t('integriq is not installed. Install integriq and upgrade Dossiq to turn it on.')
-			);
+			return $off.' '.$this->l10n->t('integriq is not installed. Install integriq and upgrade Dossiq to turn it on.');
 		}
 
-		return $outcome->warning(
-			$off.' '.$this->l10n->t(
-				'No DSO intake schema is set. Set dso_vergunningaanvraag_schema to the id of integriq\'s dso_verzoek schema to turn it on.'
-			)
+		return $off.' '.$this->l10n->t(
+			'No DSO intake schema is set. Set dso_vergunningaanvraag_schema to the id of integriq\'s dso_verzoek schema to turn it on.'
 		);
-	}//end run()
+	}//end intakeOffAdvice()
 }//end class

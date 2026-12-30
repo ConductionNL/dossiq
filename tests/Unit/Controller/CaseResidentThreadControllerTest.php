@@ -25,13 +25,13 @@ use OCA\Dossiq\Portal\CaseResidentThread;
 use OCP\AppFramework\Http;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * GET /api/cases/{id}/resident-thread: `{results}` for a reader, 403 for anyone else.
- *
- * @covers \OCA\Dossiq\Controller\CaseResidentThreadController
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseResidentThreadController::class)]
 class CaseResidentThreadControllerTest extends TestCase {
 
 	/**

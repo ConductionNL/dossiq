@@ -169,8 +169,7 @@ class SubstitutionAuditService implements SubstitutionAuditServiceInterface {
 		$sub = $this->substitutionService->resolveActingCapacity(
 			actorId: $stamp->actorId,
 			absentee: $stamp->absentee,
-			caseId: $stamp->caseId,
-			caseType: $caseType
+			case: ['id' => $stamp->caseId, 'caseType' => $caseType]
 		);
 		if ($sub === null) {
 			return null;

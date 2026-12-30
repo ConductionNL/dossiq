@@ -384,6 +384,16 @@ describe('interpolateTemplate', () => {
 			'{{transition.label}}',
 		)
 	})
+
+	it('reads only the case and transition roots, whatever the transition holds', () => {
+		expect(
+			store.interpolateTemplate(
+				'{{other.label}}',
+				{ label: 'C' },
+				{ label: 'Approve' },
+			),
+		).toBe('{{other.label}}')
+	})
 })
 
 describe('export and import', () => {
@@ -480,6 +490,28 @@ describe('export and import', () => {
 		)
 		expect(result.success).toBe(false)
 		expect(result.missingTypes.documentTypes).toEqual(['Zienswijze'])
+	})
+
+	it('accepts an import whose document types the case type already has', async () => {
+		objectStore.saveObject.mockImplementation(async (type, data) => ({
+			id: 'imp',
+			...data,
+		}))
+		const result = await store.importWorkflow(
+			{
+				manifest: {
+					statusTypes: [],
+					roleTypes: [],
+					documentTypes: ['Permit'],
+				},
+			},
+			'ct',
+			statusTypes,
+			roleTypes,
+			docTypes,
+		)
+		expect(result.success).toBe(true)
+		expect(result.missingTypes ?? null).toBeNull()
 	})
 
 	it('creates the missing types on the case type, statuses after the existing ones (dossiq#5835)', async () => {
@@ -623,6 +655,7 @@ describe('editing the current template', () => {
 		store.removeTransition(tr.id)
 		expect(store.parsedTransitions).toEqual([])
 		expect(store.addTransition('a', 'b').label).toBe('')
+		expect(store.addTransition('a', 'b').allowedRoles).toEqual([])
 	})
 
 	it('moves a node and removes a status with its steps, transitions and position', () => {

@@ -35,13 +35,12 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Dossiq\Controller\LhsController
- */
+#[CoversClass(\OCA\Dossiq\Controller\LhsController::class)]
 class LhsControllerCoverageTest extends TestCase {
 
 	/**
@@ -112,7 +111,7 @@ class LhsControllerCoverageTest extends TestCase {
 		$response = $controller->recommend();
 
 		$this->assertSame(expected: ['id' => 'rec-1'], actual: $response->getData());
-		$this->assertSame(expected: 'insp-7', actual: end($seen));
+		$this->assertSame(expected: 'insp-7', actual: $seen[0]['inspection']);
 	}//end testRecommendPassesTheInspection()
 
 	/**

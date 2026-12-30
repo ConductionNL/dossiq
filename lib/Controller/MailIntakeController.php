@@ -287,20 +287,28 @@ class MailIntakeController extends Controller {
 		$filing->caseId = trim($caseId);
 		$filing->reason = $reason;
 
+		return $this->fileWithChoices(filing: $filing, choices: ['addSender' => $addSender, 'notifyHandler' => $notifyHandler]);
+	}//end fileOnCase()
+
+	/**
+	 * File the message by hand, then run the dialog's choices and add what they did to the answer.
+	 *
+	 * @param ManualFiling        $filing  The filing.
+	 * @param array<string, bool> $choices addSender and notifyHandler.
+	 *
+	 * @return JSONResponse The filing's answer with the choices' outcome merged in.
+	 */
+	private function fileWithChoices(ManualFiling $filing, array $choices): JSONResponse {
 		$response = $this->filing->fileByHand(filing: $filing);
 		$response->setData(
 			array_merge(
 				(array)$response->getData(),
-				$this->choices->run(
-					filing: $filing,
-					choices: ['addSender' => $addSender, 'notifyHandler' => $notifyHandler],
-					callerId: $this->callerId()
-				)
+				$this->choices->run(filing: $filing, choices: $choices, callerId: $this->callerId())
 			)
 		);
 
 		return $response;
-	}//end fileOnCase()
+	}//end fileWithChoices()
 
 	/**
 	 * Refuse a caller who is not the intake role.

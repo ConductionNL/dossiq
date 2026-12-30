@@ -57,8 +57,12 @@ inspect capacity-stamped actions, bulk reassignment — SHALL remain an app page
 because it operates on other users' records and is not a personal setting. Its
 coordinator-role check SHALL remain enforced server-side.
 
+Since 20 October 2026 its one home is the Substitution tab of the admin settings,
+and the old `/substitution-admin` address redirects there.
+
 #### Scenario: The admin console is unaffected
+@e2e exclude covered by tests/vitest/substitutionAdminAddress.spec.js::sends the old address to the Substitution tab of the admin settings and has no page or menu entry of its own any more (vitest), and tests/Unit/Controller/SubstitutionControllerContractTest.php::testBothReadEndpointsRefuseASessionLessCallerWith403 and testActionsRefusesAnUnrelatedCallerBeforeReadingTheAuditTrail (phpunit)
 
 - **GIVEN** the manifest
-- **THEN** the `/substitution-admin` page still exists
+- **THEN** the app declares no `/substitution-admin` page and no menu entry for it, and a bookmark to `/substitution-admin` sends the browser to the Substitution tab of the admin settings (Ruben, 20 October 2026)
 - **AND** a non-coordinator calling its endpoints is refused server-side

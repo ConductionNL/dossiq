@@ -29,6 +29,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -51,9 +52,8 @@ interface ShareMaintenanceObjectServiceStub {
 
 /**
  * Golden test for ShareMaintenanceJob::run.
- *
- * @covers \OCA\Dossiq\BackgroundJob\ShareMaintenanceJob
  */
+#[CoversClass(\OCA\Dossiq\BackgroundJob\ShareMaintenanceJob::class)]
 class ShareMaintenanceJobGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 

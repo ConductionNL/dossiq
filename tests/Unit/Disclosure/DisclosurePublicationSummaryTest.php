@@ -25,14 +25,15 @@ namespace OCA\Dossiq\Tests\Unit\Disclosure;
 
 use OCA\Dossiq\Service\DecisionDocument\AssessedDecision;
 use OCA\Dossiq\Disclosure\DisclosurePublicationSummary;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for DisclosurePublicationSummary.
- *
- * @covers \OCA\Dossiq\Disclosure\DisclosurePublicationSummary
- * @uses \OCA\Dossiq\Service\DecisionDocument\AssessedDecision
  */
+#[CoversClass(\OCA\Dossiq\Disclosure\DisclosurePublicationSummary::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\AssessedDecision::class)]
 class DisclosurePublicationSummaryTest extends TestCase {
 	/**
 	 * A titled case is named by its title, trimmed.

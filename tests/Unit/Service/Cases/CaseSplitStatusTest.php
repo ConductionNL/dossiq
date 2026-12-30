@@ -43,6 +43,8 @@ use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A split opens the second case the way OpenRegister lets a handler create
@@ -52,25 +54,24 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * The register below refuses a create in any other status, as OpenRegister
  * does once a lifecycle schema declares its initial state (openregister#5400).
  *
- * @covers \OCA\Dossiq\Service\Cases\CaseSplitExecutor
- * @uses \OCA\Dossiq\Service\Cases\CaseSplitFields
- * @covers \OCA\Dossiq\Service\Cases\CaseSplitStore
- * @uses \OCA\Dossiq\Service\Cases\CaseSplitPlan
- * @uses \OCA\Dossiq\Service\Cases\CaseSplitPolicy
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\SettingsService
- * @uses \OCA\Dossiq\Service\Transitions\CaseMoveLedger
- * @uses \OCA\Dossiq\Service\Transitions\CaseStatusStore
- * @uses \OCA\Dossiq\Service\Support\TranslatedText
- *
  * @spec openspec/specs/case-management/spec.md
- * @uses \OCA\Dossiq\Service\Custody\DossierRegister
- * @uses \OCA\Dossiq\Service\Cases\SplitCases
- * @uses \OCA\Dossiq\Service\Support\JsonEncodedStringProperties
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- * @uses \OCA\Dossiq\Service\Relation\CaseRelationCodec
  */
+#[CoversClass(\OCA\Dossiq\Service\Cases\CaseSplitExecutor::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\CaseSplitFields::class)]
+#[CoversClass(\OCA\Dossiq\Service\Cases\CaseSplitStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\CaseSplitPlan::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\CaseSplitPolicy::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\SearchesObjects::class)]
+#[UsesClass(\OCA\Dossiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\CaseMoveLedger::class)]
+#[UsesClass(\OCA\Dossiq\Service\Transitions\CaseStatusStore::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\TranslatedText::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
+#[UsesClass(\OCA\Dossiq\Service\Cases\SplitCases::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\JsonEncodedStringProperties::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\Relation\CaseRelationCodec::class)]
 class CaseSplitStatusTest extends TestCase {
 
 	/**
@@ -139,6 +140,9 @@ class CaseSplitStatusTest extends TestCase {
 			 */
 			public bool $mayDeleteCases = true;
 
+			/** @var array<int, string> The register of every delete, in order. */
+			public array $deletedFrom = [];
+
 			/**
 			 * Remove one row, refusing a case when the handler may not.
 			 *
@@ -152,6 +156,7 @@ class CaseSplitStatusTest extends TestCase {
 				$register = $deletion->target->register ?? '';
 				$schema = $deletion->target->schema ?? '';
 				$uuid = $deletion->uuid ?? '';
+				$this->deletedFrom[] = (string)$register;
 				if ($schema === 'case' && $this->mayDeleteCases === false) {
 					throw new RuntimeException("User 'jan' does not have permission to 'delete' objects in schema 'case'");
 				}
@@ -365,6 +370,8 @@ class CaseSplitStatusTest extends TestCase {
 		self::assertSame(expected: CaseSplitExecutor::UNWRITABLE, actual: $refused->getRule());
 		self::assertStringContainsString(needle: 'removed again', haystack: $refused->getSentence());
 		$this->assertNothingLeftBehind();
+		self::assertNotSame(expected: [], actual: $this->register->deletedFrom);
+		self::assertSame(expected: ['dossiq'], actual: array_values(array_unique($this->register->deletedFrom)));
 	}//end testAMoveThatCannotBeRecordedRemovesTheSecondCase()
 
 	/**

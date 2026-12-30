@@ -31,15 +31,15 @@ use OCA\Dossiq\Controller\ChecklistRunFailure;
 use OCA\OpenRegister\Exception\CustomValidationException as OpenRegisterCustomValidationException;
 use OCA\OpenRegister\Exception\ValidationException as OpenRegisterValidationException;
 use OCP\AppFramework\Http;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Unit tests for ChecklistRunFailure.
- *
- * @covers \OCA\Dossiq\Controller\ChecklistRunFailure
  */
+#[CoversClass(\OCA\Dossiq\Controller\ChecklistRunFailure::class)]
 final class ChecklistRunFailureTest extends TestCase {
 
 	/**

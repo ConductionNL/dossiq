@@ -64,6 +64,8 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -71,11 +73,10 @@ use RuntimeException;
 
 /**
  * Wire-contract tests for MandaatMatrixController.
- *
- * @covers \OCA\Dossiq\Controller\MandaatMatrixController
- * @uses \OCA\Dossiq\Service\Mandate\CaseMandates
- * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[UsesClass(\OCA\Dossiq\Service\Mandate\CaseMandates::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[CoversClass(\OCA\Dossiq\Controller\MandaatMatrixController::class)]
 class MandaatMatrixControllerContractTest extends TestCase {
 
 	/**

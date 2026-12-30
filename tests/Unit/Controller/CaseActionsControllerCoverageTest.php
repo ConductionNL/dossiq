@@ -33,14 +33,14 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * A gesture that fails with anything but a refusal answers 500 and logs it; a lost session plans as nobody.
- *
- * @covers \OCA\Dossiq\Controller\CaseActionsController
  */
+#[CoversClass(\OCA\Dossiq\Controller\CaseActionsController::class)]
 class CaseActionsControllerCoverageTest extends TestCase {
 
 	/**

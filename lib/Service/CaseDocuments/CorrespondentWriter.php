@@ -120,17 +120,10 @@ class CorrespondentWriter {
 			return null;
 		}
 
-		$sender = ($current['sender'] ?? null);
-		if ($namesSender === true) {
-			$sender = $metadata['sender'];
-		}
+		// A submitted key wins even when it is null; an absent one keeps the stored value.
+		$merged = array_replace($current, $metadata);
 
-		$recipients = ($current['recipients'] ?? null);
-		if ($namesRecipients === true) {
-			$recipients = $metadata['recipients'];
-		}
-
-		return ['sender' => $sender, 'recipients' => $recipients];
+		return ['sender' => ($merged['sender'] ?? null), 'recipients' => ($merged['recipients'] ?? null)];
 	}//end editedCorrespondents()
 
 	/**
@@ -220,18 +213,7 @@ class CorrespondentWriter {
 	public function addressedParties(string $caseId, array $roles): array {
 		$parties = $this->partiesOf(caseId: $caseId);
 		foreach ($roles as $role) {
-			$found = [];
-			foreach ($parties as $party) {
-				if (is_array($party) === false || (string)($party['role'] ?? '') !== $role) {
-					continue;
-				}
-
-				$identifier = $this->rules->identifierOf(party: $party);
-				if ($identifier !== '' && in_array($identifier, $found, true) === false) {
-					$found[] = $identifier;
-				}
-			}
-
+			$found = $this->partiesInRole(parties: $parties, role: $role);
 			if ($found !== []) {
 				return $found;
 			}
@@ -239,6 +221,26 @@ class CorrespondentWriter {
 
 		return [];
 	}//end addressedParties()
+
+	/**
+	 * The identifiers of the parties linked in one role, each once, in order.
+	 *
+	 * @param array<int|string, mixed> $parties The case's parties.
+	 * @param string                   $role    The link role.
+	 *
+	 * @return array<int, string> The identifiers.
+	 *
+	 * @spec openspec/specs/document-zaakdossier/spec.md#requirement-req-zak-013-the-writers-set-the-correspondent-not-the-person
+	 */
+	private function partiesInRole(array $parties, string $role): array {
+		$inRole = array_filter(
+			$parties,
+			static fn(mixed $party): bool => is_array($party) === true && (string)($party['role'] ?? '') === $role
+		);
+		$identifiers = array_map(fn(array $party): string => $this->rules->identifierOf(party: $party), $inRole);
+
+		return array_values(array_unique(array_filter($identifiers, static fn(string $id): bool => $id !== '')));
+	}//end partiesInRole()
 
 	/**
 	 * A case's documents with their correspondents named, optionally narrowed
@@ -280,18 +282,11 @@ class CorrespondentWriter {
 		$correspondent = $reader['correspondent'];
 		$described = [];
 		foreach ($documents as $document) {
-			if (is_array($document) === false) {
+			if (is_array($document) === false || $this->rules->mentions(document: $document, identifier: $correspondent) === false) {
 				continue;
 			}
 
-			if ($this->rules->mentions(document: $document, identifier: $correspondent) === false) {
-				continue;
-			}
-
-			$described[] = array_merge(
-				$document,
-				$this->rules->describe(document: $document, parties: $parties)
-			);
+			$described[] = array_merge($document, $this->rules->describe(document: $document, parties: $parties));
 		}
 
 		return $described;

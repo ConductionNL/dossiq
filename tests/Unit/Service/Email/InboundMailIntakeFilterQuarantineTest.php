@@ -41,15 +41,15 @@ use OCA\Dossiq\Service\EmailArchivalService;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Email\InboundMailIntake
- * @uses   \OCA\Dossiq\Service\Email\InboundMailChecks
- * @uses   \OCA\Dossiq\Service\Email\InboundMailFiling
- * @uses   \OCA\Dossiq\Service\Email\InboundMessage
- * @uses   \OCA\Dossiq\Service\Email\Filters\FilterVerdict
- * @uses \OCA\Dossiq\Service\Email\ScreenedMessage
- */
+#[CoversClass(\OCA\Dossiq\Service\Email\InboundMailIntake::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\InboundMailChecks::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\InboundMailFiling::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\InboundMessage::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\Filters\FilterVerdict::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\ScreenedMessage::class)]
 class InboundMailIntakeFilterQuarantineTest extends TestCase {
 
 	/**
@@ -131,7 +131,7 @@ class InboundMailIntakeFilterQuarantineTest extends TestCase {
 	 * @return InboundMessage
 	 */
 	private function message(string $subject): InboundMessage {
-		return new InboundMessage(accountId: 7, mailbox: 'INBOX', uid: 1, messageId: '<1@voorbeeld.nl>', subject: $subject, from: 'aanvrager@voorbeeld.nl', to: 'postbus@gemeente.nl');
+		return new InboundMessage(accountId: 7, mailbox: 'INBOX', uid: 1, fields: ['messageId' => '<1@voorbeeld.nl>', 'subject' => $subject, 'from' => 'aanvrager@voorbeeld.nl', 'to' => 'postbus@gemeente.nl']);
 	}//end message()
 
 	/**
@@ -148,10 +148,12 @@ class InboundMailIntakeFilterQuarantineTest extends TestCase {
 			->method('record')
 			->with(
 				$message,
-				$verdict,
-				self::RESULTS,
-				IntakeLog::OUTCOME_QUARANTINED,
-				'Looks like a newsletter'
+				[
+					'verdict' => $verdict,
+					'results' => self::RESULTS,
+					'outcome' => IntakeLog::OUTCOME_QUARANTINED,
+					'reason' => 'Looks like a newsletter',
+				]
 			)
 			->willReturn('entry-1');
 
@@ -172,11 +174,11 @@ class InboundMailIntakeFilterQuarantineTest extends TestCase {
 			->method('record')
 			->with(
 				$this->anything(),
-				$this->anything(),
-				self::RESULTS,
-				IntakeLog::OUTCOME_QUARANTINED,
-				$this->anything(),
-				''
+				$this->callback(
+					callback: static fn (array $placed): bool => $placed['results'] === self::RESULTS
+						&& $placed['outcome'] === IntakeLog::OUTCOME_QUARANTINED
+						&& $placed['caseId'] === ''
+				)
 			)
 			->willReturn('entry-1');
 

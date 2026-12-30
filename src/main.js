@@ -142,7 +142,7 @@ try {
  */
 function tryLoadTranslations() {
 	try {
-		const result = loadTranslations('dossiq', () => {})
+		const result = loadTranslations('dossiq')
 		if (result && typeof result.then === 'function') {
 			result.then(
 				() => {},

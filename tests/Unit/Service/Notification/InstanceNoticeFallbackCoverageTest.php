@@ -33,14 +33,16 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A status that cannot be named goes out unnamed; a case type that cannot be read sends nothing.
  *
- * @covers \OCA\Dossiq\Service\Notification\InstanceNoticeFallback
- * @uses   \OCA\Dossiq\Service\Support\ReferenceId
- * @uses   \OCA\Dossiq\Service\CaseType\CaseTypeHandling
  */
+#[CoversClass(\OCA\Dossiq\Service\Notification\InstanceNoticeFallback::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReferenceId::class)]
+#[UsesClass(\OCA\Dossiq\Service\CaseType\CaseTypeHandling::class)]
 class InstanceNoticeFallbackCoverageTest extends TestCase {
 
 	/**

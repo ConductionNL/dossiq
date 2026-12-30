@@ -23,13 +23,15 @@ namespace OCA\Dossiq\Tests\Unit\Service\Kcc;
 use DateTimeImmutable;
 use OCA\Dossiq\Service\Kcc\RoutingEngine;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for RoutingEngine's condition guard and continuity ranking.
  *
- * @covers \OCA\Dossiq\Service\Kcc\RoutingEngine
- * @uses \OCA\Dossiq\Service\Kcc\RoutingRuleOrder
  */
+#[CoversClass(\OCA\Dossiq\Service\Kcc\RoutingEngine::class)]
+#[UsesClass(\OCA\Dossiq\Service\Kcc\RoutingRuleOrder::class)]
 class RoutingEngineContinuityTest extends TestCase {
 
 	/**

@@ -3,7 +3,7 @@
 /**
  * Repair step: carry every older stored inspection run onto a task.
  *
- * Change inspection-checklists-onto-task, task 4.2. Every `inspectieRapport`,
+ * Change inspection-checklists-onto-task, task 4.2. Every `inspectionReport`,
  * `inspectionChecklistRun` and `inspectionResult`, and (task 4.2b) every
  * `checklistResult` the offline leaf queued, becomes one inspection
  * task through OpenRegister's trusted import path, carrying
@@ -132,36 +132,63 @@ class CarryInspectionRunsOntoTasks implements IRepairStep {
 	 */
 	#[Override]
 	public function run(IOutput $output): void {
-		$objects = $this->settingsService->getObjectService();
-		$tasks = $this->settingsService->getOpenRegisterClass(class: InspectionRunServiceInterface::TASK_SERVICE);
-		$register = $this->settingsService->getConfigValue('register');
-		if ($objects === null || $tasks === null || $register === '') {
+		$place = $this->carryPlace();
+		if ($place === null) {
 			$output->warning('OpenRegister, its task layer or the register is not available. Skipping the inspection run carry-over.');
 			return;
 		}
 
 		$counts = ['carried' => 0, 'already' => 0, 'failed' => 0];
-		$this->runAsSystemIfAvailable(
-			objectService: $objects,
-			operation: function () use ($objects, $tasks, $register, &$counts, $output): void {
-				$this->loadTemplates(objects: $objects, register: $register);
-				foreach (array_keys(InspectionRunCarryOver::SOURCES) as $schema) {
-					foreach ($this->read(objects: $objects, place: [$register, $schema]) as $object) {
-						if ($schema === InspectionRunCarryOver::OFFLINE_RESULT) {
-							$object = $this->withPlannedCase(objects: $objects, register: $register, object: $object);
-						}
-
-						$outcome = $this->carryOne(sink: ['tasks' => $tasks, 'output' => $output], source: ['schema' => $schema, 'object' => $object]);
-						$counts[$outcome]++;
-					}
-				}
-			}
-		);
+		$work = function () use ($place, &$counts, $output): void {
+			$counts = $this->carryAll(place: $place, sink: ['tasks' => $place['tasks'], 'output' => $output]);
+		};
+		$this->runAsSystemIfAvailable(objectService: $place['objects'], operation: $work);
 
 		$output->info(
 			sprintf('Inspection run carry-over: %d carried, %d already carried, %d failed.', $counts['carried'], $counts['already'], $counts['failed'])
 		);
 	}//end run()
+
+	/**
+	 * OpenRegister's object service, its TaskService and the register, or null when one is missing.
+	 *
+	 * @return array{objects: object, tasks: object, register: string}|null Where the runs are carried.
+	 */
+	private function carryPlace(): array|null {
+		$objects = $this->settingsService->getObjectService();
+		$tasks = $this->settingsService->getOpenRegisterClass(class: InspectionRunServiceInterface::TASK_SERVICE);
+		$register = $this->settingsService->getConfigValue('register');
+		if ($objects === null || $tasks === null || $register === '') {
+			return null;
+		}
+
+		return ['objects' => $objects, 'tasks' => $tasks, 'register' => $register];
+	}//end carryPlace()
+
+	/**
+	 * Carry every source run of every source schema, and count the outcomes.
+	 *
+	 * @param array{objects: object, tasks: object, register: string} $place OpenRegister's object service and the register.
+	 * @param array{tasks: object, output: IOutput}                    $sink  OpenRegister's TaskService and the output.
+	 *
+	 * @return array<string, int> The carried, already and failed counts.
+	 */
+	private function carryAll(array $place, array $sink): array {
+		['objects' => $objects, 'register' => $register] = $place;
+		$counts = ['carried' => 0, 'already' => 0, 'failed' => 0];
+		$this->loadTemplates(objects: $objects, register: $register);
+		foreach (array_keys(InspectionRunCarryOver::SOURCES) as $schema) {
+			foreach ($this->read(objects: $objects, place: [$register, $schema]) as $object) {
+				if ($schema === InspectionRunCarryOver::OFFLINE_RESULT) {
+					$object = $this->withPlannedCase(objects: $objects, register: $register, object: $object);
+				}
+
+				$counts[$this->carryOne(sink: $sink, source: ['schema' => $schema, 'object' => $object])]++;
+			}
+		}
+
+		return $counts;
+	}//end carryAll()
 
 	/**
 	 * Carry one source run, unless its case already holds it.
@@ -180,7 +207,9 @@ class CarryInspectionRunsOntoTasks implements IRepairStep {
 			$output->warning(sprintf('Inspection run %s names no planned inspection with a case; not carried over.', $ref));
 			return 'failed';
 		}
-		if (isset($this->carriedFor(caseId: $caseId)[$ref]) === true) {
+		$carried = $this->carriedFor(caseId: $caseId);
+		$earlier = $this->carry->earlierLegacyRef(schema: $schema, object: $object);
+		if (isset($carried[$ref]) === true || ($earlier !== '' && isset($carried[$earlier]) === true)) {
 			return 'already';
 		}
 

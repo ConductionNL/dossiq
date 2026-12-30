@@ -27,6 +27,7 @@ use OCA\Dossiq\BackgroundJob\MandatoryAdviceJob;
 use OCA\Dossiq\Kernel\Contracts\MandatoryAdviceRequestsInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -34,9 +35,8 @@ use RuntimeException;
 
 /**
  * Unit tests for MandatoryAdviceJob.
- *
- * @covers \OCA\Dossiq\BackgroundJob\MandatoryAdviceJob
  */
+#[CoversClass(\OCA\Dossiq\BackgroundJob\MandatoryAdviceJob::class)]
 class MandatoryAdviceJobTest extends TestCase {
 
 	/**

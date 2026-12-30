@@ -14,11 +14,10 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\ZrcCreateRun;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Controller\ZrcCreateRun
- */
+#[CoversClass(\OCA\Dossiq\Controller\ZrcCreateRun::class)]
 class ZrcCreateRunTest extends TestCase {
 
 	/**

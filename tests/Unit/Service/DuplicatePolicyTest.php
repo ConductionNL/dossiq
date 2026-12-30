@@ -38,13 +38,15 @@ use OCP\IUser;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unit tests for the per-case-type duplicate policy.
  *
- * @covers \OCA\Dossiq\Service\Intake\DuplicatePolicy
- * @uses \OCA\Dossiq\Exception\RefusedException
  */
+#[CoversClass(\OCA\Dossiq\Service\Intake\DuplicatePolicy::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class DuplicatePolicyTest extends TestCase {
 
 	/**

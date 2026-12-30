@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Access;
 
 use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -30,10 +31,10 @@ use PHPUnit\Framework\TestCase;
  * every case type to an assignee outside the dossiq groups, and an extended
  * caseType rendered as nothing.
  *
- * @coversNothing
  *
  * @spec openspec/specs/signalering-widgets/spec.md
  */
+#[CoversNothing]
 class CaseTypeReadableByAssigneeTest extends TestCase {
 
 	/**

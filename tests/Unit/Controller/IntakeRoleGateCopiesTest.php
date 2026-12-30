@@ -29,6 +29,7 @@ use OCA\Dossiq\Service\Email\IntakePolicy;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -126,9 +127,8 @@ class IntakeRoleGateCopiesTest extends TestCase {
 	 * @param class-string $class The controller class.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider copies
 	 */
+	#[DataProvider('copies')]
 	public function testTheGateRefusesAndAllows(string $class): void {
 		self::assertSame([401, ['message' => 'unauthenticated']], $this->gate(class: $class, uid: null));
 		self::assertSame([403, ['message' => 'Not authorized']], $this->gate(class: $class, uid: 'burger'));
@@ -142,9 +142,8 @@ class IntakeRoleGateCopiesTest extends TestCase {
 	 * @param class-string $class The controller class.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider copies
 	 */
+	#[DataProvider('copies')]
 	public function testTheCallerIdIsTheSignedInUid(string $class): void {
 		self::assertSame('', $this->call(controller: $this->controller(class: $class, uid: null), method: 'callerId'));
 		self::assertSame('intaker', $this->call(controller: $this->controller(class: $class, uid: 'intaker'), method: 'callerId'));

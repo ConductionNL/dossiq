@@ -32,11 +32,11 @@ use OCA\Dossiq\Review\DocumentAssessments;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Redaction\AnonymisationAssist
- * @uses   \OCA\Dossiq\Service\Redaction\RulesFloorProposal
- */
+#[CoversClass(\OCA\Dossiq\Service\Redaction\AnonymisationAssist::class)]
+#[UsesClass(\OCA\Dossiq\Service\Redaction\RulesFloorProposal::class)]
 class AnonymisationAssistCoverageTest extends TestCase {
 
 	/**

@@ -186,6 +186,26 @@ class SentimentAnalysisJob extends TimedJob {
 			return null;
 		}
 
+		$run = $this->configuredRun(objectService: $objectService);
+		if ($run === null) {
+			return null;
+		}
+
+		$run->triggerWords = $this->triggerWords();
+
+		return $run;
+	}//end openRun()
+
+	/**
+	 * A run carrying the configured register and schemas, or null when one is not configured.
+	 *
+	 * @param object $objectService OpenRegister's object service.
+	 *
+	 * @return SentimentRun|null The run, without its trigger words.
+	 *
+	 * @spec openspec/specs/kcc-werkplek-zaaksysteem-bridge/spec.md#requirement-realtime-sentiment-detectie-en-escalatie-aanbeveling
+	 */
+	private function configuredRun(object $objectService): ?SentimentRun {
 		$run = new SentimentRun();
 		$run->objectService = $objectService;
 		$run->register = $this->settingsService->getConfigValue('register');
@@ -195,10 +215,8 @@ class SentimentAnalysisJob extends TimedJob {
 			return null;
 		}
 
-		$run->triggerWords = $this->triggerWords();
-
 		return $run;
-	}//end openRun()
+	}//end configuredRun()
 
 	/**
 	 * OpenRegister as this job sees it.

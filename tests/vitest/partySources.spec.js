@@ -113,8 +113,7 @@ describe('party sources', () => {
 				schema: 'brpPerson',
 				label: 'BRP',
 				title: '{displayName}',
-				secondary:
-					'born {birth.date|date} · BSN {citizenServiceNumber|masked}',
+				secondary: 'born {birth.date|date}',
 			})
 			expect(company).toMatchObject({
 				id: 'company',
@@ -133,9 +132,7 @@ describe('party sources', () => {
 		}
 		const nl = read('l10n', 'source', 'nl.json').translations
 		expect(nl['Kind of requester']).toBe('Soort aanvrager')
-		expect(
-			nl['born {birth.date|date} · BSN {citizenServiceNumber|masked}'],
-		).toBe('geboren {birth.date|date} · BSN {citizenServiceNumber|masked}')
+		expect(nl['born {birth.date|date}']).toBe('geboren {birth.date|date}')
 		expect(nl['trade name {tradeName} · CoC number {kvkNumber}']).toBe(
 			'handelsnaam {tradeName} · KvK-nummer {kvkNumber}',
 		)

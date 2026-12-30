@@ -28,14 +28,16 @@ use OCP\L10N\IFactory;
 use OCP\Notification\IManager;
 use OCP\Notification\INotification;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for FilingFollowUps.
  *
- * @covers \OCA\Dossiq\Service\Intake\FilingFollowUps
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
- * @uses \OCA\Dossiq\Service\Support\ReferenceId
  */
+#[CoversClass(\OCA\Dossiq\Service\Intake\FilingFollowUps::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ReferenceId::class)]
 class FilingFollowUpsTest extends TestCase {
 
 	/**
@@ -161,6 +163,7 @@ class FilingFollowUpsTest extends TestCase {
 		}
 
 		$notification->expects($this->once())->method('setUser')->with('anouk');
+		$notification->expects($this->once())->method('setObject')->with('case', 'case-1');
 		$notification->expects($this->once())->method('setSubject')->with(
 			'case_role_notified',
 			['message' => 'A message from Henk Bakker was linked to this case: Vraag 2026-0206']

@@ -627,7 +627,7 @@
       "id": "f18d026b-191f-5475-9ee3-125ed58c8be1",
       "name": "externeSleutel",
       "definition": "Externe sleutel",
-      "description": "Een oude sleutel uit Jira, bijvoorbeeld WOO-589",
+      "description": "Verouderd: de externe verwijzing staat op het synchronisatiecontract in integriq (originKey, originUrl). Een oude sleutel uit Jira, bijvoorbeeld WOO-589",
       "propertyType": "string",
       "caseType": "0be24be1-2157-58fb-9e70-3757dbe32f61"
     },
@@ -635,7 +635,7 @@
       "id": "f24e79f4-1d1b-589d-a702-5dcb9fde9862",
       "name": "repository",
       "definition": "Repository",
-      "description": "De repository van het gekoppelde issue, eigenaar/naam",
+      "description": "Verouderd: de externe verwijzing staat op het synchronisatiecontract in integriq (originKey, originUrl). De repository van het gekoppelde issue, eigenaar/naam",
       "propertyType": "string",
       "caseType": "0be24be1-2157-58fb-9e70-3757dbe32f61"
     },
@@ -643,7 +643,7 @@
       "id": "5d1aa06a-2140-5700-8a16-a04def31947e",
       "name": "issueNummer",
       "definition": "Issuenummer",
-      "description": "Het nummer van het gekoppelde issue in de repository",
+      "description": "Verouderd: de externe verwijzing staat op het synchronisatiecontract in integriq (originKey, originUrl). Het nummer van het gekoppelde issue in de repository",
       "propertyType": "integer",
       "caseType": "0be24be1-2157-58fb-9e70-3757dbe32f61"
     },
@@ -651,7 +651,7 @@
       "id": "883c7e24-48e2-539d-9152-27d54e15d567",
       "name": "issueUrl",
       "definition": "Issue-URL",
-      "description": "De link naar het gekoppelde issue",
+      "description": "Verouderd: de externe verwijzing staat op het synchronisatiecontract in integriq (originKey, originUrl). De link naar het gekoppelde issue",
       "propertyType": "string",
       "caseType": "0be24be1-2157-58fb-9e70-3757dbe32f61"
     },
@@ -858,7 +858,7 @@
       "id": "8a738287-3bc7-588a-9588-0df027a75550",
       "name": "externeSleutel",
       "definition": "Externe sleutel",
-      "description": "Een oude sleutel uit Jira, bijvoorbeeld WOO-589",
+      "description": "Verouderd: de externe verwijzing staat op het synchronisatiecontract in integriq (originKey, originUrl). Een oude sleutel uit Jira, bijvoorbeeld WOO-589",
       "propertyType": "string",
       "caseType": "703bd5fe-11be-5800-8bdd-ae1b72671b49"
     },
@@ -959,7 +959,7 @@
       "id": "5659342f-f9bd-5eca-a532-3bf01e6dcfc5",
       "name": "externeSleutel",
       "definition": "Externe sleutel",
-      "description": "Een oude sleutel uit Jira, bijvoorbeeld WOO-589",
+      "description": "Verouderd: de externe verwijzing staat op het synchronisatiecontract in integriq (originKey, originUrl). Een oude sleutel uit Jira, bijvoorbeeld WOO-589",
       "propertyType": "string",
       "caseType": "a09be2c7-b170-52c7-8f59-596ae03daf9b"
     },
@@ -1029,7 +1029,7 @@
       "id": "2e597702-5fcd-5f2d-9b0d-61889ffee67e",
       "name": "externeSleutel",
       "definition": "Externe sleutel",
-      "description": "Een oude sleutel uit Jira, bijvoorbeeld WOO-589",
+      "description": "Verouderd: de externe verwijzing staat op het synchronisatiecontract in integriq (originKey, originUrl). Een oude sleutel uit Jira, bijvoorbeeld WOO-589",
       "propertyType": "string",
       "caseType": "176d44f4-b235-5397-bdd2-c01a19e12a7c"
     },
@@ -1132,7 +1132,7 @@
       "id": "9b31b03d-63eb-5b10-9c72-5d10b1d1c07c",
       "name": "externeSleutel",
       "definition": "Externe sleutel",
-      "description": "Een oude sleutel uit Jira, bijvoorbeeld WOO-589",
+      "description": "Verouderd: de externe verwijzing staat op het synchronisatiecontract in integriq (originKey, originUrl). Een oude sleutel uit Jira, bijvoorbeeld WOO-589",
       "propertyType": "string",
       "caseType": "0c56a54e-9bdf-55d2-b1fd-c9aa09ec4bb5"
     },
@@ -1225,7 +1225,7 @@
       "id": "74a00537-c207-5fec-8298-ff5a47a558d8",
       "name": "externeSleutel",
       "definition": "Externe sleutel",
-      "description": "Een oude sleutel uit Jira, bijvoorbeeld WOO-589",
+      "description": "Verouderd: de externe verwijzing staat op het synchronisatiecontract in integriq (originKey, originUrl). Een oude sleutel uit Jira, bijvoorbeeld WOO-589",
       "propertyType": "string",
       "caseType": "d38663fc-6869-5748-95ed-b0ba11d79186"
     },
@@ -1233,7 +1233,7 @@
       "id": "056bbcf1-5560-598a-8285-26f942263386",
       "name": "repository",
       "definition": "Repository",
-      "description": "De repository van het gekoppelde issue, eigenaar/naam",
+      "description": "Verouderd: de externe verwijzing staat op het synchronisatiecontract in integriq (originKey, originUrl). De repository van het gekoppelde issue, eigenaar/naam",
       "propertyType": "string",
       "caseType": "d38663fc-6869-5748-95ed-b0ba11d79186"
     },
@@ -1241,7 +1241,7 @@
       "id": "58e70cf7-7297-5b82-acf5-dd468802d665",
       "name": "issueNummer",
       "definition": "Issuenummer",
-      "description": "Het nummer van het gekoppelde issue in de repository",
+      "description": "Verouderd: de externe verwijzing staat op het synchronisatiecontract in integriq (originKey, originUrl). Het nummer van het gekoppelde issue in de repository",
       "propertyType": "integer",
       "caseType": "d38663fc-6869-5748-95ed-b0ba11d79186"
     },
@@ -1249,7 +1249,7 @@
       "id": "b7aff080-5b35-58fe-b68e-d01a2c74b7a2",
       "name": "issueUrl",
       "definition": "Issue-URL",
-      "description": "De link naar het gekoppelde issue",
+      "description": "Verouderd: de externe verwijzing staat op het synchronisatiecontract in integriq (originKey, originUrl). De link naar het gekoppelde issue",
       "propertyType": "string",
       "caseType": "d38663fc-6869-5748-95ed-b0ba11d79186"
     },
@@ -1502,7 +1502,7 @@
       "id": "2bcdec9a-a2d6-5867-9978-fc8954e39a70",
       "name": "externeSleutel",
       "definition": "Externe sleutel",
-      "description": "Een oude sleutel uit Jira, bijvoorbeeld WOO-589",
+      "description": "Verouderd: de externe verwijzing staat op het synchronisatiecontract in integriq (originKey, originUrl). Een oude sleutel uit Jira, bijvoorbeeld WOO-589",
       "propertyType": "string",
       "caseType": "8e7b10a0-a178-599c-a996-dc27f51958d3"
     },
@@ -1510,7 +1510,7 @@
       "id": "4822aca3-5c16-5cb7-a60f-4b24f14ace14",
       "name": "repository",
       "definition": "Repository",
-      "description": "De repository van het gekoppelde issue, eigenaar/naam",
+      "description": "Verouderd: de externe verwijzing staat op het synchronisatiecontract in integriq (originKey, originUrl). De repository van het gekoppelde issue, eigenaar/naam",
       "propertyType": "string",
       "caseType": "8e7b10a0-a178-599c-a996-dc27f51958d3"
     },
@@ -1518,7 +1518,7 @@
       "id": "e0e3c2c1-fba7-5424-be91-796bf3bec580",
       "name": "issueNummer",
       "definition": "Issuenummer",
-      "description": "Het nummer van het gekoppelde issue in de repository",
+      "description": "Verouderd: de externe verwijzing staat op het synchronisatiecontract in integriq (originKey, originUrl). Het nummer van het gekoppelde issue in de repository",
       "propertyType": "integer",
       "caseType": "8e7b10a0-a178-599c-a996-dc27f51958d3"
     },
@@ -1526,7 +1526,7 @@
       "id": "87e0d00e-2fae-5e08-8cd3-ebffb7eeed76",
       "name": "issueUrl",
       "definition": "Issue-URL",
-      "description": "De link naar het gekoppelde issue",
+      "description": "Verouderd: de externe verwijzing staat op het synchronisatiecontract in integriq (originKey, originUrl). De link naar het gekoppelde issue",
       "propertyType": "string",
       "caseType": "8e7b10a0-a178-599c-a996-dc27f51958d3"
     },
@@ -1779,7 +1779,7 @@
       "id": "a3cbbb75-9dec-55ba-b300-72225837a4c7",
       "name": "externeSleutel",
       "definition": "Externe sleutel",
-      "description": "Een oude sleutel uit Jira, bijvoorbeeld WOO-589",
+      "description": "Verouderd: de externe verwijzing staat op het synchronisatiecontract in integriq (originKey, originUrl). Een oude sleutel uit Jira, bijvoorbeeld WOO-589",
       "propertyType": "string",
       "caseType": "4e67e4da-2c88-5260-8211-4cb03f438648"
     },
@@ -1787,7 +1787,7 @@
       "id": "37d4a3ea-aad8-56a4-859c-b826b6fb20e1",
       "name": "repository",
       "definition": "Repository",
-      "description": "De repository van het gekoppelde issue, eigenaar/naam",
+      "description": "Verouderd: de externe verwijzing staat op het synchronisatiecontract in integriq (originKey, originUrl). De repository van het gekoppelde issue, eigenaar/naam",
       "propertyType": "string",
       "caseType": "4e67e4da-2c88-5260-8211-4cb03f438648"
     },
@@ -1795,7 +1795,7 @@
       "id": "a401720b-e051-5737-a958-66b1601c1f76",
       "name": "issueNummer",
       "definition": "Issuenummer",
-      "description": "Het nummer van het gekoppelde issue in de repository",
+      "description": "Verouderd: de externe verwijzing staat op het synchronisatiecontract in integriq (originKey, originUrl). Het nummer van het gekoppelde issue in de repository",
       "propertyType": "integer",
       "caseType": "4e67e4da-2c88-5260-8211-4cb03f438648"
     },
@@ -1803,7 +1803,7 @@
       "id": "672d326e-045b-5887-98e7-61ace5b7a5f8",
       "name": "issueUrl",
       "definition": "Issue-URL",
-      "description": "De link naar het gekoppelde issue",
+      "description": "Verouderd: de externe verwijzing staat op het synchronisatiecontract in integriq (originKey, originUrl). De link naar het gekoppelde issue",
       "propertyType": "string",
       "caseType": "4e67e4da-2c88-5260-8211-4cb03f438648"
     },
@@ -2056,7 +2056,7 @@
       "id": "66430257-bbaf-5fbf-bd3d-f209ed7b8ee6",
       "name": "externeSleutel",
       "definition": "Externe sleutel",
-      "description": "Een oude sleutel uit Jira, bijvoorbeeld WOO-589",
+      "description": "Verouderd: de externe verwijzing staat op het synchronisatiecontract in integriq (originKey, originUrl). Een oude sleutel uit Jira, bijvoorbeeld WOO-589",
       "propertyType": "string",
       "caseType": "3ded704c-3a9b-5a22-b963-0934cf4c404e"
     },
@@ -2064,7 +2064,7 @@
       "id": "6b4ce2f4-ec39-542a-b6a0-1896d5a1415c",
       "name": "repository",
       "definition": "Repository",
-      "description": "De repository van het gekoppelde issue, eigenaar/naam",
+      "description": "Verouderd: de externe verwijzing staat op het synchronisatiecontract in integriq (originKey, originUrl). De repository van het gekoppelde issue, eigenaar/naam",
       "propertyType": "string",
       "caseType": "3ded704c-3a9b-5a22-b963-0934cf4c404e"
     },
@@ -2072,7 +2072,7 @@
       "id": "b5a1b367-c007-50c7-acf4-f1ff31e04819",
       "name": "issueNummer",
       "definition": "Issuenummer",
-      "description": "Het nummer van het gekoppelde issue in de repository",
+      "description": "Verouderd: de externe verwijzing staat op het synchronisatiecontract in integriq (originKey, originUrl). Het nummer van het gekoppelde issue in de repository",
       "propertyType": "integer",
       "caseType": "3ded704c-3a9b-5a22-b963-0934cf4c404e"
     },
@@ -2080,7 +2080,7 @@
       "id": "dfd16ffb-afb8-5152-84e6-52931e49933d",
       "name": "issueUrl",
       "definition": "Issue-URL",
-      "description": "De link naar het gekoppelde issue",
+      "description": "Verouderd: de externe verwijzing staat op het synchronisatiecontract in integriq (originKey, originUrl). De link naar het gekoppelde issue",
       "propertyType": "string",
       "caseType": "3ded704c-3a9b-5a22-b963-0934cf4c404e"
     },

@@ -61,11 +61,13 @@ final class CaseFlowSeedLifecycle {
 	 * @param StatusTypeLookupInterface $statuses      The statuses of a case type, with their roles
 	 * @param BackfilledTemplateShape   $shape         The steps of a template built from statuses
 	 * @param CaseFlowSeedPhaseBackfill $phaseBackfill Which stored statuses still lack the seed's phase
+	 * @param TransitionPairs           $pairs         Merges wanted edges into a template's stored transitions
 	 */
 	public function __construct(
 		private readonly StatusTypeLookupInterface $statuses,
 		private readonly BackfilledTemplateShape $shape = new BackfilledTemplateShape(),
 		private readonly CaseFlowSeedPhaseBackfill $phaseBackfill = new CaseFlowSeedPhaseBackfill(),
+		private readonly TransitionPairs $pairs = new TransitionPairs(),
 	) {
 	}//end __construct()
 
@@ -97,7 +99,7 @@ final class CaseFlowSeedLifecycle {
 
 		$edges = $this->resolvedEdges(declared: (array)($lifecycle['edges'] ?? []), byRole: $byRole);
 		if ($edges !== []) {
-			$this->addEdges(run: $run, templates: $templates, edges: $edges);
+			$this->addEdges(run: $run, target: ['templates' => $templates, 'edges' => $edges]);
 		}
 	}//end apply()
 
@@ -213,72 +215,82 @@ final class CaseFlowSeedLifecycle {
 	/**
 	 * Add the missing edges to every template of the case type, or create one when it has none.
 	 *
-	 * @param CaseFlowSeedRun                             $run       The seed run
-	 * @param string                                      $templates The workflowTemplate schema
-	 * @param array<int, array{from: string, to: string}> $edges     The edges the flow walks
+	 * @param CaseFlowSeedRun $run The seed run
+	 * @param array{templates: string, edges: array<int, array{from: string, to: string}>} $target The templates schema and the edges
 	 *
 	 * @return void
 	 */
-	private function addEdges(CaseFlowSeedRun $run, string $templates, array $edges): void {
-		$rows = $this->searchObjectsAsArrays(
+	private function addEdges(CaseFlowSeedRun $run, array $target): void {
+		$rows = $this->templateRows(run: $run, templates: $target['templates']);
+		if ($rows === []) {
+			$this->createTemplate(run: $run, target: $target);
+			return;
+		}
+
+		foreach ($rows as $row) {
+			$this->addEdgesTo(run: $run, target: ($target + ['template' => $row]));
+		}
+	}//end addEdges()
+
+	/**
+	 * The case type's stored workflow templates.
+	 *
+	 * @param CaseFlowSeedRun $run       The seed run
+	 * @param string          $templates The workflowTemplate schema
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function templateRows(CaseFlowSeedRun $run, string $templates): array {
+		return $this->searchObjectsAsArrays(
 			objectService: $run->objectService,
 			register: $run->schemas['register'],
 			schema: $templates,
 			filters: ['caseType' => $run->caseTypeId, '_limit' => 100]
 		);
-
-		if ($rows === []) {
-			$this->createTemplate(run: $run, templates: $templates, edges: $edges);
-			return;
-		}
-
-		foreach ($rows as $row) {
-			$this->addEdgesTo(run: $run, templates: $templates, template: $row, edges: $edges);
-		}
-	}//end addEdges()
+	}//end templateRows()
 
 	/**
 	 * Add the edges a template lacks.
 	 *
-	 * @param CaseFlowSeedRun                             $run       The seed run
-	 * @param string                                      $templates The workflowTemplate schema
-	 * @param array<string, mixed>                        $template  The stored template
-	 * @param array<int, array{from: string, to: string}> $edges     The edges the flow walks
+	 * @param CaseFlowSeedRun      $run    The seed run
+	 * @param array<string, mixed> $target The workflowTemplate schema (`templates`), the stored `template` and the `edges` the flow walks
 	 *
 	 * @return void
 	 */
-	private function addEdgesTo(CaseFlowSeedRun $run, string $templates, array $template, array $edges): void {
-		$transitions = $this->decoded(value: ($template['transitions'] ?? []));
-
-		$present = [];
-		foreach ($transitions as $transition) {
-			$present[$this->pairKey(from: ($transition['fromStatus'] ?? ''), to: ($transition['toStatus'] ?? ''))] = true;
-		}
-
-		$added = 0;
-		foreach ($this->transitionsFor(run: $run, edges: $edges) as $transition) {
-			$key = $this->pairKey(from: $transition['fromStatus'], to: $transition['toStatus']);
-			if (isset($present[$key]) === false) {
-				$transitions[] = $transition;
-				$present[$key] = true;
-				$added++;
-			}
-		}
+	private function addEdgesTo(CaseFlowSeedRun $run, array $target): void {
+		$template = $target['template'];
+		$transitions = $this->pairs->decoded(value: ($template['transitions'] ?? []));
+		[$merged, $added] = $this->pairs->withMissingEdges(
+			existing: $transitions,
+			wanted: $this->transitionsFor(run: $run, edges: $target['edges'])
+		);
 
 		$id = (string)($template['id'] ?? '');
 		if ($added === 0 || $id === '') {
 			return;
 		}
 
+		$this->writeTransitions(run: $run, write: ['schema' => $target['templates'], 'id' => $id, 'transitions' => $merged]);
+	}//end addEdgesTo()
+
+	/**
+	 * Write a template's transitions back; the schema stores them as JSON text.
+	 *
+	 * @param CaseFlowSeedRun $run The seed run
+	 * @param array{schema: string, id: string, transitions: array<int, array<string, mixed>>} $write The template schema, id and merged transitions
+	 *
+	 * @return void
+	 */
+	private function writeTransitions(CaseFlowSeedRun $run, array $write): void {
 		$this->patchObjectAsArray(
 			objectService: $run->objectService,
 			register: $run->schemas['register'],
-			schema: $templates,
-			id: $id,
+			schema: $write['schema'],
+			id: $write['id'],
 			// The schema stores transitions as JSON text; a read hands them back decoded.
-			changes: ['transitions' => json_encode($transitions, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)]
+			changes: ['transitions' => json_encode($write['transitions'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)]
 		);
-	}//end addEdgesTo()
+	}//end writeTransitions()
 
 	/**
 	 * Create the case type's template with its statuses as steps and the declared edges.
@@ -287,34 +299,58 @@ final class CaseFlowSeedLifecycle {
 	 * version 1, pinned on the case type), so the backfill finds a flow and
 	 * leaves the case type alone.
 	 *
-	 * @param CaseFlowSeedRun                             $run       The seed run
-	 * @param string                                      $templates The workflowTemplate schema
-	 * @param array<int, array{from: string, to: string}> $edges     The edges the flow walks
+	 * @param CaseFlowSeedRun $run The seed run
+	 * @param array{templates: string, edges: array<int, array{from: string, to: string}>} $target The templates schema and the edges
 	 *
 	 * @return void
 	 */
-	private function createTemplate(CaseFlowSeedRun $run, string $templates, array $edges): void {
-		$statuses = $this->shape->ordered(statuses: $this->statuses->rowsOf(caseTypeId: $run->caseTypeId));
+	private function createTemplate(CaseFlowSeedRun $run, array $target): void {
 		$created = $run->objectService->saveObject(
-			object: [
-				'title' => $this->caseTypeTitle(run: $run),
-				'caseType' => $run->caseTypeId,
-				'version' => 1,
-				'isActive' => true,
-				'isDraft' => false,
-				'lifecycleStatus' => 'published',
-				'steps' => json_encode($this->shape->steps(statuses: $statuses), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-				'transitions' => json_encode($this->transitionsFor(run: $run, edges: $edges), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-				'nodePositions' => '',
-			],
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $run->schemas['register'], schema: $templates))
+			object: $this->templateDocument(run: $run, edges: $target['edges']),
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $run->schemas['register'], schema: $target['templates']))
 		);
 
-		$templateId = $this->idOf(value: $created);
+		$templateId = $this->pairs->idOf(value: $created);
 		if ($templateId === '') {
 			return;
 		}
 
+		$this->pinTemplate(run: $run, templateId: $templateId);
+	}//end createTemplate()
+
+	/**
+	 * The new template: published, active, version 1, its statuses as steps and the declared edges.
+	 *
+	 * @param CaseFlowSeedRun                             $run   The seed run
+	 * @param array<int, array{from: string, to: string}> $edges The edges the flow walks
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function templateDocument(CaseFlowSeedRun $run, array $edges): array {
+		$statuses = $this->shape->ordered(statuses: $this->statuses->rowsOf(caseTypeId: $run->caseTypeId));
+
+		return [
+			'title' => $this->caseTypeTitle(run: $run),
+			'caseType' => $run->caseTypeId,
+			'version' => 1,
+			'isActive' => true,
+			'isDraft' => false,
+			'lifecycleStatus' => 'published',
+			'steps' => json_encode($this->shape->steps(statuses: $statuses), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+			'transitions' => json_encode($this->transitionsFor(run: $run, edges: $edges), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+			'nodePositions' => '',
+		];
+	}//end templateDocument()
+
+	/**
+	 * Pin the created template on the case type, so the backfill finds a flow.
+	 *
+	 * @param CaseFlowSeedRun $run        The seed run
+	 * @param string          $templateId The created template
+	 *
+	 * @return void
+	 */
+	private function pinTemplate(CaseFlowSeedRun $run, string $templateId): void {
 		$this->patchObjectAsArray(
 			objectService: $run->objectService,
 			register: $run->schemas['register'],
@@ -322,7 +358,7 @@ final class CaseFlowSeedLifecycle {
 			id: $run->caseTypeId,
 			changes: ['workflowDefinition' => $templateId]
 		);
-	}//end createTemplate()
+	}//end pinTemplate()
 
 	/**
 	 * The edges as template transitions, labelled with the target status's name.
@@ -373,37 +409,6 @@ final class CaseFlowSeedLifecycle {
 	}//end caseTypeTitle()
 
 	/**
-	 * Transitions as a list, whether stored as JSON text or as an array.
-	 *
-	 * @param mixed $value The stored transitions
-	 *
-	 * @return array<int, array<string, mixed>>
-	 */
-	private function decoded(mixed $value): array {
-		if (is_string($value) === true) {
-			$value = json_decode($value, true);
-		}
-
-		if (is_array($value) === false) {
-			return [];
-		}
-
-		return array_values(array_filter($value, 'is_array'));
-	}//end decoded()
-
-	/**
-	 * A from/to pair as one key; a reference may be an id or an object carrying one.
-	 *
-	 * @param mixed $from The edge's source status
-	 * @param mixed $to   The edge's target status
-	 *
-	 * @return string
-	 */
-	private function pairKey(mixed $from, mixed $to): string {
-		return $this->idOf(value: $from) . '>' . $this->idOf(value: $to);
-	}//end pairKey()
-
-	/**
 	 * A random (version 4) uuid for a new edge.
 	 *
 	 * @return string
@@ -416,27 +421,4 @@ final class CaseFlowSeedLifecycle {
 		return substr($hex, 0, 8) . '-' . substr($hex, 8, 4) . '-' . substr($hex, 12, 4) . '-'
 			. substr($hex, 16, 4) . '-' . substr($hex, 20, 12);
 	}//end uuid()
-
-	/**
-	 * A reference or a saved object as its id.
-	 *
-	 * @param mixed $value The reference
-	 *
-	 * @return string
-	 */
-	private function idOf(mixed $value): string {
-		if (is_object($value) === true && method_exists($value, 'jsonSerialize') === true) {
-			$value = $value->jsonSerialize();
-		}
-
-		if (is_array($value) === true) {
-			$value = ($value['id'] ?? ($value['uuid'] ?? ''));
-		}
-
-		if (is_scalar($value) === false) {
-			return '';
-		}
-
-		return (string)$value;
-	}//end idOf()
 }//end class

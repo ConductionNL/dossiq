@@ -36,16 +36,17 @@ use OCA\Dossiq\Kernel\Contracts\DsoDoorsturenNotifierInterface;
 use OCA\Dossiq\Kernel\Contracts\DsoObjectRepositoryInterface;
 use OCA\Dossiq\Kernel\Contracts\SamenwerkverzoekServiceInterface;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for GuardedCaseActions.
- *
- * @covers \OCA\Dossiq\Controller\Support\GuardedCaseActions
- * @covers \OCA\Dossiq\Controller\Support\CooperationRequestActions
- * @uses \OCA\Dossiq\Controller\Support\RequestBodyFields
  */
+#[CoversClass(\OCA\Dossiq\Controller\Support\GuardedCaseActions::class)]
+#[CoversClass(\OCA\Dossiq\Controller\Support\CooperationRequestActions::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\RequestBodyFields::class)]
 final class GuardedCaseActionsTest extends TestCase {
 
 	/**
@@ -227,7 +228,8 @@ final class GuardedCaseActionsTest extends TestCase {
 		$messages = [];
 		$timeline = $this->createMock(CaseTimelineInterface::class);
 		$timeline->expects($this->exactly(2))->method('record')->willReturnCallback(
-			static function (string $caseId, string $kind, string $message, array $fields) use (&$messages): string {
+			static function (string $caseId, string $kind, string $message, array $options = []) use (&$messages): string {
+				$fields = $options['fields'] ?? [];
 				$messages[] = [$caseId, $message, $fields['counterpart']];
 				return 'entry';
 			}

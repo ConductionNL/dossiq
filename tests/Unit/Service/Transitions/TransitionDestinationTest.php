@@ -22,12 +22,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Transitions;
 
 use OCA\Dossiq\Service\Transitions\TransitionDestination;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for TransitionDestination.
  *
- * @covers \OCA\Dossiq\Service\Transitions\TransitionDestination
  */
+#[CoversClass(\OCA\Dossiq\Service\Transitions\TransitionDestination::class)]
 class TransitionDestinationTest extends TestCase {
 
 	/**

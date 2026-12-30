@@ -43,12 +43,10 @@ interface RecordEntryTrailInterface {
 	 * The repair step that copies the old arrays writes through here, with the
 	 * original entry as context, so a copied row and a live one share one path.
 	 *
-	 * @param string               $register   The register the record lives in.
-	 * @param string               $schema     The record's schema.
-	 * @param string               $objectUuid The record's uuid.
-	 * @param string               $action     The full action.
-	 * @param array<string, mixed> $context    The row's context.
-	 * @param string|null          $actorId    An explicit actor, or null for the session's.
+	 * @param array<string, string> $target  Where the record lives: `register`, `schema` and the record's `objectUuid`.
+	 * @param string                $action  The full action.
+	 * @param array<string, mixed>  $context The row's context.
+	 * @param string|null           $actorId An explicit actor, or null for the session's.
 	 *
 	 * @return void
 	 *
@@ -56,5 +54,5 @@ interface RecordEntryTrailInterface {
 	 *
 	 * @spec openspec/specs/bezwaar-awb-audit-trail/spec.md
 	 */
-	public function write(string $register, string $schema, string $objectUuid, string $action, array $context, ?string $actorId = null): void;
+	public function write(array $target, string $action, array $context, ?string $actorId = null): void;
 }//end interface

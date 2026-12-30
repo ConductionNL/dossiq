@@ -13,17 +13,18 @@ use ArrayObject;
 use OCA\Dossiq\Service\Advice\AdviceTaskStore;
 use OCA\Dossiq\Service\Advice\ConsultationTaskFollower;
 use OCA\Dossiq\Service\Task\EngineTaskKeyedGateway;
+use OCA\OpenRegister\Kernel\Contracts\Value\TaskActorRef;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A consultation's answer and withdrawal follow onto its advice task.
  *
- * @covers \OCA\Dossiq\Service\Advice\ConsultationTaskFollower
- *
  * @spec openspec/changes/advice-onto-task/tasks.md
  */
+#[CoversClass(\OCA\Dossiq\Service\Advice\ConsultationTaskFollower::class)]
 class ConsultationTaskFollowerTest extends TestCase {
 
 	/**
@@ -52,6 +53,12 @@ class ConsultationTaskFollowerTest extends TestCase {
 		$tasks->method('cancel')->willReturnCallback(
 			function (string $taskId, ?string $reason, ?string $actor) use ($verbs): bool {
 				$verbs[] = ['cancel' => compact('taskId', 'reason', 'actor')];
+				return true;
+			}
+		);
+		$tasks->method('editDueDate')->willReturnCallback(
+			function (TaskActorRef $task, string $dueDate) use ($verbs): bool {
+				$verbs[] = ['editDueDate' => ['taskId' => $task->uuid, 'dueDate' => $dueDate, 'actor' => $task->actor]];
 				return true;
 			}
 		);
@@ -163,4 +170,33 @@ class ConsultationTaskFollowerTest extends TestCase {
 		$this->assertSame(expected: [], actual: $verbs->getArrayCopy());
 		$this->assertSame(expected: [], actual: $schemaVerbs->getArrayCopy());
 	}//end testOnlyAnAnswerOrAWithdrawalFollows()
+
+	/**
+	 * An approved extension moves the task's due date to the new deadline, by the acting user.
+	 *
+	 * @return void
+	 */
+	public function testAnApprovedExtensionMovesTheTasksDueDate(): void {
+		[$follower, $verbs] = $this->follower(setting: 'task', keys: ['dossiq:consultation/cn-1' => 'task-1']);
+
+		$this->assertTrue(condition: $follower->extend(rowId: ' cn-1 ', newDeadline: '2027-02-01'));
+		$this->assertSame(
+			expected: [['editDueDate' => ['taskId' => 'task-1', 'dueDate' => '2027-02-01', 'actor' => 'welstand']]],
+			actual: $verbs->getArrayCopy()
+		);
+	}//end testAnApprovedExtensionMovesTheTasksDueDate()
+
+	/**
+	 * An extension touches no task while advice is still written as rows, or when no task carries the key.
+	 *
+	 * @return void
+	 */
+	public function testAnExtensionLeavesTasksAloneWithoutATaskStoreOrATask(): void {
+		[$schema, $schemaVerbs] = $this->follower(setting: 'schema', keys: ['dossiq:consultation/cn-1' => 'task-1']);
+		[$task, $taskVerbs] = $this->follower(setting: 'task', keys: []);
+
+		$this->assertFalse(condition: $schema->extend(rowId: 'cn-1', newDeadline: '2027-02-01'));
+		$this->assertFalse(condition: $task->extend(rowId: 'cn-1', newDeadline: '2027-02-01'));
+		$this->assertSame(expected: [], actual: array_merge($schemaVerbs->getArrayCopy(), $taskVerbs->getArrayCopy()));
+	}//end testAnExtensionLeavesTasksAloneWithoutATaskStoreOrATask()
 }//end class

@@ -91,10 +91,7 @@ class DocumentRecordStore implements DocumentRecordStoreInterface {
 		}
 
 		$rows = $this->searchObjectsAsArrays(
-			objectService: $objectService,
-			register: $register,
-			schema: $infoSchema,
-			filters: ['fileId' => $fileId, '_limit' => 1],
+			objectService: $objectService, register: $register, schema: $infoSchema, filters: ['fileId' => $fileId, '_limit' => 1],
 		);
 		if ($rows === []) {
 			return null;
@@ -116,22 +113,13 @@ class DocumentRecordStore implements DocumentRecordStoreInterface {
 		[$objectService, $register] = $this->requireRegister();
 		$uuid = $this->idOf(row: $record);
 		$schema = $this->schema(key: 'dossier_informatieobject_schema');
-		$object = $this->withoutSelf(row: $record);
-		if ($uuid === '') {
-			return $this->resolveSavedUuid(
-				saved: $objectService->saveObject(
-					object: $object,
-					options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema))
-				)
-			);
+		$target = new ObjectFindTarget(register: $register, schema: $schema);
+		$options = new ObjectSaveOptions(target: $target);
+		if ($uuid !== '') {
+			$options = new ObjectSaveOptions(target: $target, uuid: $uuid);
 		}
 
-		$saved = $objectService->saveObject(
-			object: $object,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema), uuid: $uuid)
-		);
-
-		return $this->resolveSavedUuid(saved: $saved);
+		return $this->resolveSavedUuid(saved: $objectService->saveObject(object: $this->withoutSelf(row: $record), options: $options));
 	}//end saveRecord()
 
 	/**
@@ -202,21 +190,12 @@ class DocumentRecordStore implements DocumentRecordStoreInterface {
 		}
 
 		[$objectService, $register] = $this->requireRegister();
+		$target = new ObjectFindTarget(register: $register, schema: $this->schema(key: 'dossier_zaakinformatieobject_schema'));
+		// The schema's enum spells it this way, and createJoin() writes the same.
+		$stamp = ['natureRelationshipDisplay' => 'Hoort at omgekeerd', 'registrationDate' => date('Y-m-d\TH:i:s\Z')];
 		$objectService->saveObject(
-			object: array_merge(
-				$extra,
-				[
-					'case' => $caseId,
-					'informatieobject' => $recordId,
-					// The schema's enum spells it this way, and createJoin() writes the same.
-					'natureRelationshipDisplay' => 'Hoort at omgekeerd',
-					'registrationDate' => date('Y-m-d\TH:i:s\Z'),
-				]
-			),
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(
-					register: $register,
-					schema: $this->schema(key: 'dossier_zaakinformatieobject_schema')
-				))
+			object: array_merge($extra, ['case' => $caseId, 'informatieobject' => $recordId], $stamp),
+			options: new ObjectSaveOptions(target: $target)
 		);
 
 		return true;
@@ -269,10 +248,7 @@ class DocumentRecordStore implements DocumentRecordStoreInterface {
 		}
 
 		$rows = $this->searchObjectsAsArrays(
-			objectService: $objectService,
-			register: $register,
-			schema: $typeSchema,
-			filters: ['_limit' => 1, '_order' => ['title' => 'ASC']],
+			objectService: $objectService, register: $register, schema: $typeSchema, filters: ['_limit' => 1, '_order' => ['title' => 'ASC']],
 		);
 		if ($rows === []) {
 			return [];
@@ -296,18 +272,11 @@ class DocumentRecordStore implements DocumentRecordStoreInterface {
 	 */
 	#[Override]
 	public function storeFileOnObject(string $objectId, string $fileName, string $content): int {
-		$fileService = $this->settingsService->getFileService();
-		if ($fileService === null) {
-			throw new RuntimeException('OpenRegister is not available');
-		}
+		$fileService = ($this->settingsService->getFileService() ?? throw new RuntimeException('OpenRegister is not available'));
 
 		try {
 			$file = $fileService->addFile(
-				objectEntity: $objectId,
-				fileName: $fileName,
-				content: $content,
-				share: false,
-				tags: [],
+				objectEntity: $objectId, fileName: $fileName, content: $content, share: false, tags: [],
 				registerId: $this->settingsService->getConfigValue('register'),
 			);
 		} catch (Throwable $e) {
@@ -341,11 +310,7 @@ class DocumentRecordStore implements DocumentRecordStoreInterface {
 			return null;
 		}
 
-		if ($row === null || $row === []) {
-			return null;
-		}
-
-		if ($this->rowInSchema(row: $row, schema: $this->schema(key: $schemaKey)) === false) {
+		if ($row === null || $row === [] || $this->rowInSchema(row: $row, schema: $this->schema(key: $schemaKey)) === false) {
 			return null;
 		}
 
@@ -389,10 +354,7 @@ class DocumentRecordStore implements DocumentRecordStoreInterface {
 	private function rowOf(mixed $value): array {
 		$row = [];
 		if (is_object($value) === true && is_callable([$value, 'jsonSerialize']) === true) {
-			$row = (array)$value->jsonSerialize();
-			if (isset($row['id']) === false && is_callable([$value, 'getUuid']) === true) {
-				$row['id'] = (string)call_user_func([$value, 'getUuid']);
-			}
+			$row = $this->entityRow(entity: $value);
 		}
 
 		if (is_array($value) === true) {
@@ -405,6 +367,22 @@ class DocumentRecordStore implements DocumentRecordStoreInterface {
 
 		return $row;
 	}//end rowOf()
+
+	/**
+	 * The row of an entity, with its uuid as `id` when it serialises without one.
+	 *
+	 * @param object $entity An entity that serialises to a row.
+	 *
+	 * @return array<string, mixed> The row.
+	 */
+	private function entityRow(object $entity): array {
+		$row = (array)call_user_func([$entity, 'jsonSerialize']);
+		if (isset($row['id']) === false && is_callable([$entity, 'getUuid']) === true) {
+			$row['id'] = (string)call_user_func([$entity, 'getUuid']);
+		}
+
+		return $row;
+	}//end entityRow()
 
 	/**
 	 * A row without its metadata block, as saveObject wants it.

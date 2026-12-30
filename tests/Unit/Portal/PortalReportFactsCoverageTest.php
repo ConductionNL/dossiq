@@ -27,16 +27,17 @@ namespace OCA\Dossiq\Tests\Unit\Portal;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Portal\PortalReportFacts;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * A report whose facts cannot be read, and a report case without a case type.
- *
- * @covers \OCA\Dossiq\Portal\PortalReportFacts
- * @uses   \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Portal\PortalReportFacts::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 class PortalReportFactsCoverageTest extends TestCase {
 
 	/**

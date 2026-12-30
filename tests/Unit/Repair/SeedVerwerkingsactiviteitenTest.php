@@ -27,15 +27,15 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Db\Verwerkingsactiviteit;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
  * Unit tests for the SeedVerwerkingsactiviteiten repair step.
- *
- * @covers \OCA\Dossiq\Repair\SeedVerwerkingsactiviteiten
  */
+#[CoversClass(\OCA\Dossiq\Repair\SeedVerwerkingsactiviteiten::class)]
 class SeedVerwerkingsactiviteitenTest extends TestCase {
 	/**
 	 * The mocked settings service.

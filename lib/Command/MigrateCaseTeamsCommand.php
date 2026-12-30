@@ -164,18 +164,27 @@ class MigrateCaseTeamsCommand extends Command {
 		$table = new Table($output);
 		$table->setHeaders(['Case', 'Title', 'Stored value', 'Role', 'Reason', 'Hint']);
 		foreach ($unmapped as $row) {
-			$table->addRow(
-				[
-					$row['case'],
-					$row['title'],
-					$row['value'],
-					$row['roleName'],
-					$row['reason'],
-					implode(', ', $row['hints']),
-				]
-			);
+			$table->addRow($this->unmappedCells(row: $row));
 		}
 
 		return $table;
 	}//end unmappedTable()
+
+	/**
+	 * The table cells of one unmapped row.
+	 *
+	 * @param array<string, mixed> $row The unmapped row.
+	 *
+	 * @return array<int, mixed> The cells, in header order.
+	 */
+	private function unmappedCells(array $row): array {
+		return [
+			$row['case'],
+			$row['title'],
+			$row['value'],
+			$row['roleName'],
+			$row['reason'],
+			implode(', ', $row['hints']),
+		];
+	}//end unmappedCells()
 }//end class

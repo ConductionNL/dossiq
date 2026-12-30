@@ -26,12 +26,12 @@ use OCA\Dossiq\Tests\Unit\Support\RequestWithBody;
 use OCA\Dossiq\Controller\Support\RequestBodyFields;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Controller\Support\RequestBodyFields
- * @uses \OCA\Dossiq\Controller\Support\JsonRequestBody
- */
+#[CoversClass(\OCA\Dossiq\Controller\Support\RequestBodyFields::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\JsonRequestBody::class)]
 class RequestBodyFieldsTest extends TestCase {
 
 	/**

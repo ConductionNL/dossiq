@@ -31,6 +31,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * OpenRegister's evaluator, recording the question it was asked.
@@ -109,9 +111,9 @@ class UpdateRightAskHandlerDouble {
 /**
  * The update right is OpenRegister's answer, and no answer is a refusal.
  *
- * @covers \OCA\Dossiq\Service\Access\ObjectUpdateRight
- * @uses \OCA\Dossiq\Service\Access\ObjectActionRight
  */
+#[CoversClass(\OCA\Dossiq\Service\Access\ObjectUpdateRight::class)]
+#[UsesClass(\OCA\Dossiq\Service\Access\ObjectActionRight::class)]
 class ObjectUpdateRightTest extends TestCase {
 
 	/**

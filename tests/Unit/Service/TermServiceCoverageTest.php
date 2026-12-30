@@ -32,14 +32,16 @@ use OCA\Dossiq\Service\TermTimerService;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The paths of TermService the store-backed suites do not reach.
  *
- * @covers \OCA\Dossiq\Service\TermService
- * @uses   \OCA\Dossiq\Service\Term\TermStarts
- * @uses   \OCA\Dossiq\Service\TermKind
  */
+#[CoversClass(\OCA\Dossiq\Service\TermService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Term\TermStarts::class)]
+#[UsesClass(\OCA\Dossiq\Service\TermKind::class)]
 final class TermServiceCoverageTest extends TestCase {
 
 	/**
@@ -314,8 +316,8 @@ final class TermServiceCoverageTest extends TestCase {
 	 */
 	public function testAnEventCarriesItsItemsAsAList(): void {
 		$service = $this->service(withTimers: false);
-		$service->recordEvent(termInstanceId: 'inst-1', type: 'opschorting', basis: 'AWB 4:15', rationale: 'r', daysImpact: 3, items: ['k' => 'doc-1', 'j' => 'doc-2']);
-		$service->recordEvent(termInstanceId: 'inst-1', type: 'opschorting', basis: 'AWB 4:15', rationale: 'r', daysImpact: 3);
+		$service->recordEvent(event: ['termInstanceId' => 'inst-1', 'type' => 'opschorting', 'basis' => 'AWB 4:15', 'rationale' => 'r', 'daysImpact' => 3, 'items' => ['k' => 'doc-1', 'j' => 'doc-2']]);
+		$service->recordEvent(event: ['termInstanceId' => 'inst-1', 'type' => 'opschorting', 'basis' => 'AWB 4:15', 'rationale' => 'r', 'daysImpact' => 3]);
 
 		$this->assertSame(['doc-1', 'doc-2'], $this->saved[0][1]['items']);
 		$this->assertArrayNotHasKey('items', $this->saved[1][1]);

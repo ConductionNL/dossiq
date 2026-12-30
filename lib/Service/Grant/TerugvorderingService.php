@@ -210,8 +210,32 @@ class TerugvorderingService {
 	 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
 	 */
 	public function impose(string $recoveryId, ?DateTimeImmutable $imposedOn = null): array {
-		[$objectService, $register, $schema] = $this->resolve();
-		$current = $this->findObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: $recoveryId);
+		$store = $this->resolve();
+		[$objectService, $register, $schema] = $store;
+		$current = $this->draftRecovery(store: $store, recoveryId: $recoveryId);
+		$changes = $this->impositionChanges(day: ($imposedOn ?? new DateTimeImmutable()));
+
+		try {
+			$patched = $this->patchObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: $recoveryId, changes: $changes);
+			return ($patched ?? array_merge($current, $changes));
+		} catch (Throwable $e) {
+			$this->logger->error('Dossiq subsidie: impose recovery failed: ' . $e->getMessage());
+			throw new OCSBadRequestException('Kon terugvordering niet opleggen');
+		}
+	}//end impose()
+
+	/**
+	 * The recovery, refused unless it is a draft.
+	 *
+	 * @param array{0: object, 1: string, 2: string} $store      The object service, register and schema.
+	 * @param string                                 $recoveryId The terugvordering id.
+	 *
+	 * @return array<string, mixed> The draft recovery.
+	 *
+	 * @throws OCSBadRequestException When the recovery is unknown or not a draft.
+	 */
+	private function draftRecovery(array $store, string $recoveryId): array {
+		$current = $this->findObjectAsArray(objectService: $store[0], register: $store[1], schema: $store[2], id: $recoveryId);
 		if ($current === null) {
 			throw new OCSBadRequestException('Terugvordering niet gevonden');
 		}
@@ -220,27 +244,24 @@ class TerugvorderingService {
 			throw new OCSBadRequestException('Alleen een concept-terugvordering kan worden opgelegd');
 		}
 
-		$day     = ($imposedOn ?? new DateTimeImmutable());
-		$changes = [
+		return $current;
+	}//end draftRecovery()
+
+	/**
+	 * What imposing writes: approved, imposed, and the objection and payment terms from the day.
+	 *
+	 * @param DateTimeImmutable $day The day it is imposed.
+	 *
+	 * @return array<string, mixed> The changes.
+	 */
+	private function impositionChanges(DateTimeImmutable $day): array {
+		return [
 			'managerGoedgekeurd' => true,
 			'status' => 'opgelegd',
 			'objectionPeriodEnd' => $this->computeBezwaartermijn(publication: $day)->format('Y-m-d'),
 			'paymentTermEnd' => $this->computeBetaaltermijn(publication: $day)->format('Y-m-d'),
 		];
-
-		try {
-			return ($this->patchObjectAsArray(
-				objectService: $objectService,
-				register: $register,
-				schema: $schema,
-				id: $recoveryId,
-				changes: $changes
-			) ?? array_merge($current, $changes));
-		} catch (Throwable $e) {
-			$this->logger->error('Dossiq subsidie: impose recovery failed: ' . $e->getMessage());
-			throw new OCSBadRequestException('Kon terugvordering niet opleggen');
-		}
-	}//end impose()
+	}//end impositionChanges()
 
 	/**
 	 * The legal basis, terms and opening state of a clawback published on a date.

@@ -23,6 +23,7 @@ namespace OCA\Dossiq\Tests\Unit\Access;
 use OCA\Dossiq\Service\Access\CaseTeamAccessRules;
 use OCA\Dossiq\Service\People\RoleHolderUid;
 use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -30,10 +31,10 @@ use PHPUnit\Framework\TestCase;
  * over role rows, matched on the stamped holderUid, on read only, and kept when
  * the handling teams are projected onto the block.
  *
- * @coversNothing
  *
  * @spec openspec/changes/archive/2026-12-07-case-role-binding-grants-read/tasks.md
  */
+#[CoversNothing]
 class CaseRoleBindingReadDeclarationTest extends TestCase {
 
 	/**

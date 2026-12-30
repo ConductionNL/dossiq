@@ -28,20 +28,21 @@ use OCA\Dossiq\Repair\CarryInspectionRunsOntoTasks;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Task\EngineInboxQuery;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Tests for {@see CarryInspectionRunsOntoTasks}.
- *
- * @covers \OCA\Dossiq\Repair\CarryInspectionRunsOntoTasks
- * @uses   \OCA\Dossiq\Service\Inspection\InspectionRunCarryOver
- * @uses   \OCA\Dossiq\Service\Inspection\InspectionAnswers
- * @uses   \OCA\Dossiq\Service\Inspection\OfflineChecklistResult
- * @uses   \OCA\Dossiq\Service\ChecklistService
- * @uses   \OCA\Dossiq\Service\Support\ChecklistPayloadReader
- * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
+#[CoversClass(\OCA\Dossiq\Repair\CarryInspectionRunsOntoTasks::class)]
+#[UsesClass(\OCA\Dossiq\Service\Inspection\InspectionRunCarryOver::class)]
+#[UsesClass(\OCA\Dossiq\Service\Inspection\InspectionAnswers::class)]
+#[UsesClass(\OCA\Dossiq\Service\Inspection\OfflineChecklistResult::class)]
+#[UsesClass(\OCA\Dossiq\Service\ChecklistService::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ChecklistPayloadReader::class)]
+#[UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 final class CarryInspectionRunsOntoTasksTest extends TestCase {
 
 	/**
@@ -54,7 +55,7 @@ final class CarryInspectionRunsOntoTasksTest extends TestCase {
 		$store = self::store(
 			[
 				'inspectionChecklistTemplate' => [['@self' => ['id' => 't-1'], 'name' => 'Fundering', 'legacyRef' => 'inspectieChecklist/a-1', 'sections' => []]],
-				'inspectieRapport' => [['@self' => ['id' => 'r-1'], 'case' => 'case-1', 'checklist' => 'a-1', 'inspector' => 'u1', 'result' => 'conform', 'items' => []]],
+				'inspectionReport' => [['@self' => ['id' => 'r-1'], 'case' => 'case-1', 'checklist' => 'a-1', 'inspector' => 'u1', 'result' => 'conform', 'items' => []]],
 				'inspectionChecklistRun' => [['@self' => ['id' => 'b-1'], 'case' => 'case-1', 'template' => 't-1', 'status' => 'submitted', 'inspector' => 'u1', 'responses' => []]],
 				'inspectionResult' => [['@self' => ['id' => 'c-bad'], 'case' => 'case-2', 'checklist' => 'x', 'completedBy' => 'u2', 'answers' => []]],
 			]
@@ -65,7 +66,7 @@ final class CarryInspectionRunsOntoTasksTest extends TestCase {
 		$first->expects($this->once())->method('info')->with($this->stringContains('2 carried, 0 already carried, 1 failed'));
 		$this->step(store: $store, tasks: $tasks)->run($first);
 
-		$this->assertSame(['inspectieRapport/r-1', 'inspectionChecklistRun/b-1'], array_map(static fn (array $t): string => $t['metadata']['legacyRef'], $tasks->imported));
+		$this->assertSame(['inspectionReport/r-1', 'inspectionChecklistRun/b-1'], array_map(static fn (array $t): string => $t['metadata']['legacyRef'], $tasks->imported));
 		$this->assertSame('t-1', $tasks->imported[0]['templateId'], 'the report found the template folded from its checklist');
 		$this->assertSame([7, 11], [$tasks->imported[0]['registerId'], $tasks->imported[0]['schemaId']]);
 		$this->assertSame('system:dossiq', $tasks->actors[0]);
@@ -75,6 +76,25 @@ final class CarryInspectionRunsOntoTasksTest extends TestCase {
 		$this->step(store: $store, tasks: $tasks)->run($second);
 		$this->assertCount(2, $tasks->imported);
 	}//end testEachRunIsCarriedOnceAndARefusalIsCounted()
+
+	/**
+	 * A report carried before its schema was renamed is not carried again under the new slug.
+	 *
+	 * @return void
+	 */
+	public function testAReportCarriedUnderItsDutchSlugIsNotCarriedAgain(): void {
+		$tasks = self::taskLayer(refuse: '');
+		$tasks->imported[] = ['objectUuid' => 'case-1', 'kind' => 'inspection', 'metadata' => ['legacyRef' => 'inspectieRapport/r-1']];
+		$store = self::store(
+			['inspectionReport' => [['@self' => ['id' => 'r-1'], 'case' => 'case-1', 'checklist' => 'a-1', 'inspector' => 'u1', 'result' => 'conform', 'items' => []]]]
+		);
+
+		$output = $this->createMock(IOutput::class);
+		$output->expects($this->once())->method('info')->with($this->stringContains('0 carried, 1 already carried, 0 failed'));
+		$this->step(store: $store, tasks: $tasks)->run($output);
+
+		$this->assertCount(1, $tasks->imported);
+	}//end testAReportCarriedUnderItsDutchSlugIsNotCarriedAgain()
 
 	/**
 	 * An offline leaf result is carried onto the case and inspector of its

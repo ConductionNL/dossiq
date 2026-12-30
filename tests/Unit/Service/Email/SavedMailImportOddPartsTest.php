@@ -29,12 +29,12 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Dossiq\Service\Email\SavedMailImport
- * @uses   \OCA\Dossiq\Service\Email\SavedMailFile
- * @uses   \OCA\Dossiq\Support\FleetAppId
- */
+#[CoversClass(\OCA\Dossiq\Service\Email\SavedMailImport::class)]
+#[UsesClass(\OCA\Dossiq\Service\Email\SavedMailFile::class)]
+#[UsesClass(\OCA\Dossiq\Support\FleetAppId::class)]
 class SavedMailImportOddPartsTest extends TestCase {
 
 	/**
@@ -136,7 +136,7 @@ class SavedMailImportOddPartsTest extends TestCase {
 		};
 		$this->cases->expects($this->once())
 			->method('recordReceivedEmail')
-			->with('case-1', '42', '', 'bezwaar.msg', '', '')
+			->with(['caseId' => 'case-1', 'from' => '42', 'recipient' => '', 'subject' => 'bezwaar.msg', 'body' => '', 'inReplyTo' => ''])
 			->willReturn('msg-1');
 
 		$outcome = $this->importAnswering(parsed: $parsed)->import(caseId: 'case-1', fileName: 'bezwaar.msg', raw: 'CFB-bytes');
@@ -177,7 +177,8 @@ class SavedMailImportOddPartsTest extends TestCase {
 		$this->cases->expects($this->exactly(2))
 			->method('recordReceivedEmail')
 			->willReturnCallback(
-				static function (string $caseId, string $from, string $recipient) use (&$recipients): string {
+				static function (array $email) use (&$recipients): string {
+					$recipient = $email['recipient'];
 					$recipients[] = $recipient;
 					return 'msg';
 				}

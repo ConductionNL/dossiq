@@ -36,16 +36,17 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Regression tests for StatusTransitionController body parsing.
- *
- * @covers \OCA\Dossiq\Controller\StatusTransitionController
- * @uses \OCA\Dossiq\Service\Transitions\CaseStatusMoves
  */
+#[UsesClass(\OCA\Dossiq\Service\Transitions\CaseStatusMoves::class)]
+#[CoversClass(\OCA\Dossiq\Controller\StatusTransitionController::class)]
 class StatusTransitionControllerBodyRegressionTest extends TestCase {
 
 	/**

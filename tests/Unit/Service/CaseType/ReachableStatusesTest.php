@@ -14,11 +14,10 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\CaseType;
 
 use OCA\Dossiq\Service\CaseType\ReachableStatuses;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Dossiq\Service\CaseType\ReachableStatuses
- */
+#[CoversClass(\OCA\Dossiq\Service\CaseType\ReachableStatuses::class)]
 class ReachableStatusesTest extends TestCase {
 
 	/**

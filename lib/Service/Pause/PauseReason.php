@@ -153,7 +153,7 @@ final class PauseReason {
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 */
 	private function defaultDays(mixed $value): ?int {
-		if (is_int($value) === false && (is_string($value) === false || preg_match('/^\d+$/', trim($value)) !== 1)) {
+		if (is_int($value) === false && $this->isDigits(value: $value) === false) {
 			return null;
 		}
 
@@ -164,6 +164,17 @@ final class PauseReason {
 
 		return $days;
 	}//end defaultDays()
+
+	/**
+	 * Whether a value is a string of digits only, surrounding blanks aside.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool True when it is.
+	 */
+	private function isDigits(mixed $value): bool {
+		return is_string($value) === true && preg_match('/^\d+$/', trim($value)) === 1;
+	}//end isDigits()
 
 	/**
 	 * Whether this reason chases at all.

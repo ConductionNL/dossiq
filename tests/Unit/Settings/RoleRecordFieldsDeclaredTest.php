@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
 use OCA\Dossiq\Tests\Unit\Fixtures\ShippedRegisterSchema;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -76,9 +77,8 @@ class RoleRecordFieldsDeclaredTest extends TestCase {
 	 * @param array<string, mixed> $role The role as the package declares it.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider roles
 	 */
+	#[DataProvider('roles')]
 	public function testTheRecordFieldsAreDeclared(array $role): void {
 		$record = ($role['record'] ?? null);
 		if (is_array($record) === false) {

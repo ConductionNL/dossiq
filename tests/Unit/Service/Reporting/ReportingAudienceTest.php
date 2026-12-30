@@ -28,13 +28,15 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The gate a fleet-wide report asks before it answers.
  *
- * @covers \OCA\Dossiq\Service\Reporting\ReportingAudience
- * @uses \OCA\Dossiq\Controller\ProcessMiningController
  */
+#[CoversClass(\OCA\Dossiq\Service\Reporting\ReportingAudience::class)]
+#[UsesClass(\OCA\Dossiq\Controller\ProcessMiningController::class)]
 class ReportingAudienceTest extends TestCase {
 
 	/**

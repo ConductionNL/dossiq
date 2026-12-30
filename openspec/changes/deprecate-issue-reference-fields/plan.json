@@ -1,0 +1,6 @@
+{
+  "change": "deprecate-issue-reference-fields",
+  "tracking_issue": 5302,
+  "tracking_repo": "ConductionNL/integriq",
+  "feature_branch": "feature/5302/deprecate-issue-package-refs"
+}

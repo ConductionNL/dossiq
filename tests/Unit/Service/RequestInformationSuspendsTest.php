@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use DateTimeImmutable;
+use OCA\Dossiq\Tests\Support\TermEventArgs;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\CaseTermsService;
 use OCA\Dossiq\Service\DeadlinePauseService;
@@ -34,16 +35,18 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * REQ-TERM-067: asking the applicant and suspending the term are one act.
  *
- * @covers \OCA\Dossiq\Service\InformationRequestService
- * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Exception\NoticeNotSentException
- * @uses \OCA\Dossiq\Service\TermKind
- * @uses \OCA\Dossiq\Service\InformationRequestRun
  */
+#[CoversClass(\OCA\Dossiq\Service\InformationRequestService::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Exception\NoticeNotSentException::class)]
+#[UsesClass(\OCA\Dossiq\Service\TermKind::class)]
+#[UsesClass(\OCA\Dossiq\Service\InformationRequestRun::class)]
 class RequestInformationSuspendsTest extends TestCase {
 	use BindsTermFixtures;
 
@@ -94,17 +97,8 @@ class RequestInformationSuspendsTest extends TestCase {
 			fn (string $caseId): array => $this->instances
 		);
 		$this->termService->method('recordEvent')->willReturnCallback(
-			function (
-				string $instanceId,
-				string $type,
-				string $basis,
-				string $rationale,
-				int $daysImpact,
-				?DateTimeImmutable $moment = null,
-				string $documentLink = '',
-				string $actor = 'system',
-				array $items = [],
-			): array {
+			function (array $recorded): array {
+				[$instanceId, $type, $basis, , $daysImpact, $moment, , , $items] = TermEventArgs::list(event: $recorded);
 				$event = [
 					'deadlineInstance' => $instanceId,
 					'type' => $type,
@@ -112,6 +106,7 @@ class RequestInformationSuspendsTest extends TestCase {
 					'daysImpact' => $daysImpact,
 					'items' => $items,
 					'moment' => ($moment ?? new DateTimeImmutable())->format('c'),
+					'momentGiven' => ($moment !== null),
 				];
 				$this->events[] = $event;
 
@@ -135,10 +130,12 @@ class RequestInformationSuspendsTest extends TestCase {
 			->willReturn(['id' => 't1', 'status' => 'paused']);
 
 		$result = $this->service()->ask(
-			caseId: 'c1',
-			items: ['Bankafschrift', 'Bouwtekening'],
-			recipient: 'burger1',
-			durationDays: 14,
+			request: [
+				'caseId' => 'c1',
+				'items' => ['Bankafschrift', 'Bouwtekening'],
+				'recipient' => 'burger1',
+				'durationDays' => 14,
+			],
 		);
 
 		self::assertTrue($result['sent']);
@@ -148,6 +145,7 @@ class RequestInformationSuspendsTest extends TestCase {
 		self::assertSame(InformationRequestService::EVENT_REQUESTED, $this->events[0]['type']);
 		self::assertSame(['Bankafschrift', 'Bouwtekening'], $this->events[0]['items'], 'what was asked');
 		self::assertNotSame('', $this->events[0]['moment'], 'when it was asked');
+		self::assertTrue($this->events[0]['momentGiven'], 'the moment of the letter, not a later default');
 		self::assertSame(14, $this->events[0]['daysImpact'], 'the suspension it caused');
 	}//end testTheLetterAndThePauseHappenTogether()
 
@@ -163,10 +161,12 @@ class RequestInformationSuspendsTest extends TestCase {
 		$this->pause->expects(self::never())->method('registerPauze');
 
 		$result = $this->service()->ask(
-			caseId: 'c1',
-			items: ['Bankafschrift'],
-			recipient: 'burger1',
-			durationDays: 14,
+			request: [
+				'caseId' => 'c1',
+				'items' => ['Bankafschrift'],
+				'recipient' => 'burger1',
+				'durationDays' => 14,
+			],
 		);
 
 		self::assertFalse($result['sent']);
@@ -195,7 +195,7 @@ class RequestInformationSuspendsTest extends TestCase {
 		);
 		$this->pause->expects(self::never())->method('registerPauze');
 
-		$result = $this->service()->ask(caseId: 'c1', items: ['Bankafschrift'], recipient: '', durationDays: 14);
+		$result = $this->service()->ask(request: ['caseId' => 'c1', 'items' => ['Bankafschrift'], 'recipient' => '', 'durationDays' => 14]);
 
 		self::assertFalse($result['sent']);
 		self::assertFalse($result['suspended'], 'the term keeps running');
@@ -214,7 +214,7 @@ class RequestInformationSuspendsTest extends TestCase {
 		$this->notifications->method('sendTermijnNotification')
 			->willThrowException(new RuntimeException('the transport is unreachable'));
 
-		$this->service()->ask(caseId: 'c1', items: ['Bankafschrift'], recipient: 'burger1', durationDays: 14);
+		$this->service()->ask(request: ['caseId' => 'c1', 'items' => ['Bankafschrift'], 'recipient' => 'burger1', 'durationDays' => 14]);
 
 		self::assertCount(1, $this->events);
 		self::assertSame(InformationRequestService::EVENT_FAILED, $this->events[0]['type']);
@@ -259,7 +259,7 @@ class RequestInformationSuspendsTest extends TestCase {
 
 		$this->expectException(RefusedException::class);
 
-		$this->service()->ask(caseId: 'c1', items: ['', '   '], recipient: 'burger1', durationDays: 14);
+		$this->service()->ask(request: ['caseId' => 'c1', 'items' => ['', '   '], 'recipient' => 'burger1', 'durationDays' => 14]);
 	}//end testARequestNamingNothingIsRefused()
 
 	/**
@@ -271,7 +271,7 @@ class RequestInformationSuspendsTest extends TestCase {
 		$this->instances = [];
 
 		try {
-			$this->service()->ask(caseId: 'c1', items: ['Bankafschrift'], recipient: 'burger1', durationDays: 14);
+			$this->service()->ask(request: ['caseId' => 'c1', 'items' => ['Bankafschrift'], 'recipient' => 'burger1', 'durationDays' => 14]);
 			self::fail('A case with no running term cannot be suspended.');
 		} catch (RefusedException $refusal) {
 			self::assertSame('no-running-term-to-suspend', $refusal->getRule());

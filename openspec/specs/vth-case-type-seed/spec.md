@@ -48,7 +48,7 @@ The system SHALL provide seed data for supervision case types with inspection-sp
 - **THEN** the repair step SHALL import a case type "Toezichtzaak Bouw" with:
   - Status types: Gepland, Inspectie fase 1, Inspectie fase 2, Inspectie fase 3, Rapport, Opvolging, Afgehandeld
   - Role types: inspecteur, contactpersoon, opdrachtgever
-  - Document types: constateringsrapport, inspectieRapport, foto's
+  - Document types: constateringsrapport, inspectionReport, foto's
   - Property definitions: bouwvergunningZaak (reference to permit case), inspectieFases (array: fundering/ruwbouw/oplevering), laatsteInspectieResultaat (enum: conform/niet_conform/deels_conform)
 
 #### Scenario: Import Toezichtzaak Milieu case type

@@ -30,14 +30,16 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * No BSN and no name leave, an address leaves as its postcode area and a date as its year,
  * and every export is in the processing log.
  *
- * @covers \OCA\Dossiq\Service\Export\AnonymisedCaseExport
- * @uses   \OCA\Dossiq\Service\Custody\DossierRegister
  */
+#[CoversClass(\OCA\Dossiq\Service\Export\AnonymisedCaseExport::class)]
+#[UsesClass(\OCA\Dossiq\Service\Custody\DossierRegister::class)]
 class AnonymisedCaseExportTest extends TestCase {
 
 	/**

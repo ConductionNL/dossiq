@@ -38,6 +38,8 @@ use OCA\OpenRegister\Service\Rules\NamedConditionEvaluator;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A stand-in for OpenRegister's named-condition evaluator with a tiny dialect:
@@ -74,16 +76,16 @@ class FixtureConditionEvaluator {
 /**
  * The decision document capability on the fixture kind `notice` of case type `fixture-case`.
  *
- * @covers \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition
- * @covers \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator
- * @covers \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle
- * @uses   \OCA\Dossiq\Service\FrozenRecord\FreezeDefinition
- * @uses   \OCA\Dossiq\Service\FrozenRecord\FrozenRecordGuard
- * @uses   \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\FrozenRecord\CanonicalValue
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentMove
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentStatuses
  */
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition::class)]
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator::class)]
+#[CoversClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle::class)]
+#[UsesClass(\OCA\Dossiq\Service\FrozenRecord\FreezeDefinition::class)]
+#[UsesClass(\OCA\Dossiq\Service\FrozenRecord\FrozenRecordGuard::class)]
+#[UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
+#[UsesClass(\OCA\Dossiq\Service\FrozenRecord\CanonicalValue::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentMove::class)]
+#[UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionDocumentStatuses::class)]
 class DecisionDocumentTest extends TestCase {
 
 	/**
@@ -580,6 +582,9 @@ class DecisionDocumentTest extends TestCase {
 		$signed = array_merge(self::VALID, ['currentStatus' => 'signed', 'reference' => 'N-2026-000001']);
 
 		self::assertSame('decision-document-frozen', $freeze->rule);
+		self::assertSame('notice', $freeze->successor['series'] ?? null);
+		self::assertSame('N', $freeze->successor['defaultPrefix'] ?? null);
+		self::assertSame('supersededBy', $freeze->successor['supersededByField'] ?? null);
 		self::assertTrue($guard->isFrozen(definition: $freeze, stored: $signed));
 		$this->refused(
 			fn () => $guard->assertUpdatable(definition: $freeze, stored: $signed, incoming: array_merge($signed, ['decision' => 'refused'])),

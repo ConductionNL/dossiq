@@ -3,7 +3,7 @@
 /**
  * Repair step: fold the two older checklist template schemas into the one.
  *
- * Change inspection-checklists-onto-task, task 4.1 (design D1). Every `inspectieChecklist`
+ * Change inspection-checklists-onto-task, task 4.1 (design D1). Every `inspectionChecklistForm`
  * (stack A) and every `inspectionChecklist` with its `checklistItem` rows
  * (stack C) becomes one `inspectionChecklistTemplate` carrying `legacyRef`.
  * A source whose `legacyRef` is already on a template is skipped, so a second
@@ -159,7 +159,7 @@ class FoldInspectionChecklistTemplates implements IRepairStep {
 	 */
 	private function candidates(ChecklistFoldRun $run): array {
 		$candidates = [];
-		foreach ($this->read(run: $run, schema: 'inspectieChecklist') as $checklist) {
+		foreach ($this->read(run: $run, schema: 'inspectionChecklistForm') as $checklist) {
 			$candidates[] = ['template' => $this->mapper->fromStackA(checklist: $checklist), 'unresolved' => []];
 		}
 

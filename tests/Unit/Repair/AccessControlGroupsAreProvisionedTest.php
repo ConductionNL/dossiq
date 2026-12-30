@@ -39,13 +39,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Repair;
 
 use OCA\Dossiq\Repair\ProvisionAssignedGroups;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Asserts no access gate names a group nothing creates.
- *
- * @coversNothing
  */
+#[CoversNothing]
 final class AccessControlGroupsAreProvisionedTest extends TestCase {
 
 	/**

@@ -27,17 +27,16 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Dossiq\Controller\BrkController
- *
- * @uses \OCA\Dossiq\Service\External\Brk\BrkLookupResult
- * @uses \OCA\Dossiq\Controller\Support\SignedIn
- */
+#[UsesClass(\OCA\Dossiq\Service\External\Brk\BrkLookupResult::class)]
+#[UsesClass(\OCA\Dossiq\Controller\Support\SignedIn::class)]
+#[CoversClass(\OCA\Dossiq\Controller\BrkController::class)]
 class BrkControllerCoverageTest extends TestCase {
 
 	/**

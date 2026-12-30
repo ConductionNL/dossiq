@@ -23,14 +23,14 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
 use OCA\Dossiq\Tests\Support\RealSchemaValidator;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Decision 127: `case.selectionListClass` is the archival category, read by
  * OpenRegister through `x-openregister-archival.categoryProperty`.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class CaseArchivalCategoryDeclaredTest extends TestCase {
 
 	/**
